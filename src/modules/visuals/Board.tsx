@@ -265,7 +265,7 @@ export function Board({ manifest }: { manifest: Manifest }) {
   const index = data(manifest);
   const tiles: Tile[] = [];
   for (const feature of index?.featured ?? []) {
-    const visual = index!.visuals.find(v => v.id === feature.visual);
+    const visual = index!.visuals.find(v => v.versions.some(version => version.studioId === feature.visual));
     if (visual?.selected) tiles.push({ feature, visual });
   }
   const visuals = useStable(tiles.map(p => p.visual));

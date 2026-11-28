@@ -155,6 +155,8 @@ export type FileTypeSpec = {
       contributor: string;
       id: string;
       studioId?: string;
+      /** Its permanent address, such as /prototypes/<id>, or /<section>/<id> for an item of a module's section. */
+      address?: string;
       artifacts?: readonly { studioId?: string; systemUsage: 'assigned' | 'independent' }[];
     };
   }) => string[];

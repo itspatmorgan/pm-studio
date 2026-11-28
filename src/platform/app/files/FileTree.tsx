@@ -647,6 +647,8 @@ export default function FileTree({
     const local = import.meta.env.DEV && live;
     const changeable = local && editable && node.path !== 'meta.json' && !fixed(node);
     const menuItem = policy.itemForNode ? policy.itemForNode(node, items) : items.get(node.path);
+    // A bundled folder shows as one item, so nothing is made inside it: it would be hidden under that one row.
+    const bundled = node.dir && Boolean(policy.bundleItem?.(node, items, { proto, manifest }));
     const environment = {
       local,
       editable,
@@ -676,7 +678,7 @@ export default function FileTree({
               PrototypeHeader.tsx): make something here; reach it (open it elsewhere, then copy where it is);
               change it; delete it, last and alone. A group with nothing in it leaves no line. */}
           {menuGroups<ReactNode>([
-            node.dir && editable
+            node.dir && editable && !bundled
               ? newOptions(node.path).map(o => (
                   <ContextMenuItem key={o.target} onClick={() => setTimeout(() => startCreate(node.path, o.target))}>
                     <HugeiconsIcon icon={o.icon} /> {o.label}

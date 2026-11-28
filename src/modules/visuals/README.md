@@ -25,8 +25,9 @@ and no separate record to keep in step with the files.
 Every project and version has a permanent ID, so links survive renames and moves, as a prototype's do. A project's is
 its `meta.json` `studioId`, and a version's is its view's, both assigned by the platform. Addresses: `/visuals/<project>`
 for a project and `/visuals/<project>/artifacts/<version>` for a version. A link to a visual is a link to its current
-pick (its lead version), as its row in the navigation opens. Folder names name a visual in `featured.ts`
-(`<project>/<folder>`), but never an address: only IDs resolve.
+pick (its lead version), as its row in the navigation opens. `featured.ts` names a visual the same way, by one of its
+versions' IDs, so renaming or moving a featured visual's folder keeps it featured. A folder's name is never an address:
+only IDs resolve.
 
 A project's sidebar has its own page above its contents: **Overview**, the contact sheet of every visual at its pick,
 with the project's line and a note only when visuals still need a pick. It's always there and can't be renamed, moved
@@ -76,7 +77,8 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 
 - `build.ts` reads every project's folders in its order (a folder with versions is a visual; one without groups visuals)
   and validates each version's declaration (its format, a family its visual's other versions share, its status), one
-  pick per visual, nothing but versions inside a visual's folder, and the Featured list, and puts the index in the manifest as `contributions.visuals`. The published manifest
+  pick per visual, nothing but versions inside a visual's folder (any other file there would be hidden in the
+  navigation), and the Featured list, and puts the index in the manifest as `contributions.visuals`. The published manifest
   carries it, so itspatmorgan.com reads the same list. The list is `featured`, and its clips are under `public/featured/`;
   the site reads both from the Studio's address.
 - `app.tsx` adds Visuals to the rail, the `/visuals` route, a project's page and navigation, and the front page board.
@@ -142,7 +144,8 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   where each tile grows by its format's aspect ratio, its name in the corner (shown on hover or focus where there's a pointer, always on touch), a soft spotlight on hover, and a
   peek that grows out of its tile once the live view has drawn; `shared.tsx` holds the live preview and origins.
 - `featured.ts` is the board: which visuals lead, in order, with each one's tile width and peek (line, title, summary,
-  links). Featuring is curation, not a kind of visual: a visual of any family can be featured, and stays one visual.
+  links). Each entry names its visual by one of its versions' IDs and the board draws the visual's current pick, so a
+  rename or move keeps it featured. Featuring is curation, not a kind of visual: a visual of any family can be featured.
 - `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service.
 
 ## Library
@@ -172,6 +175,11 @@ These platform changes were made in this studio for Visuals and Featured, and ar
   them only, as prototypes do: `/<section>/<item>` and `/<section>/<item>/artifacts/<artifact>`; a folder's name or a
   file's path names nothing (`router.tsx`, `findPrototype`, `prototypeLink`, `artifactLink`, `artifactLinks.ts`,
   `isModuleSection` in `src/platform/core/roots.ts`).
+- **Describing a section's files.** `sectionItem.describe(proto, item, manifest)` names one of a section item's files and
+  gives it a fixed size (`src/platform/app/artifacts/contributedDescriptions.ts`). Artifact resolution returns them, so an
+  embed's title bar and a canvas say "Bot Signals · v01" rather than "V01", and a canvas lays a version out at its
+  format's width and shows all of its height (a screen with a height, `screenBox` in the canvas tools). Visuals answers
+  for every version. A bundled folder's row offers no New items, since anything made inside it would be hidden.
 - **A module's own item page and tree policy.** A module app can declare `sectionItem: { policy, landing, shows }`
   (`src/platform/app/modules.ts`). `PrototypeNav` uses `policy(base)` for that section's items, and the section item
   route shows `landing` at the item's own address instead of its first item (`src/platform/app/router.tsx`,

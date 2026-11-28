@@ -26,7 +26,7 @@ export type VisualVersion = {
 // (src/visuals/<project>/<visual>/v01.tsx…), named by the folder's name (visualName in shared.tsx, as the navigation names any folder), moved and renamed like any folder. Folders that
 // hold no versions group visuals. Its versions declare its family, and at most one is picked.
 export type Visual = {
-  /** Its name in the section: <project>/<folder path>, such as ade/missed-threats, as featured.ts refers to it. */
+  /** Its name in the section: <project>/<folder path>, such as ade/missed-threats, as the Featured board keys it. */
   id: string;
   /** The project's folder name in src/visuals/. */
   project: string;

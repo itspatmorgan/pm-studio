@@ -167,7 +167,7 @@ export function ArtifactHost({
       </div>
     );
   return (
-    <EmbedFrame proto={target?.proto} item={target?.item} label={label} className={className}>
+    <EmbedFrame proto={target?.proto} item={target?.item} label={label ?? (resolution.state === 'resolved' ? resolution.label : undefined)} className={className}>
       {body}
       {children}
     </EmbedFrame>

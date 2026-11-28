@@ -101,9 +101,10 @@ export default {
         const entries = fs.readdirSync(path.join(dir, folder), { withFileTypes: true }).filter(e => !e.name.startsWith('.'));
         const files = entries.filter(e => e.isFile() && VERSION.test(e.name)).map(e => e.name);
         if (folder && files.length) {
-          const strays = entries.filter(e => e.isDirectory() || (e.isFile() && e.name.endsWith('.tsx') && !VERSION.test(e.name)));
+          // The navigation shows a visual's folder as one row, so anything else in it would be hidden there.
+          const strays = entries.filter(e => e.isDirectory() || (e.isFile() && !VERSION.test(e.name)));
           for (const stray of strays)
-            fail(`${where}/${folder}/${stray.name}`, 'is inside a visual: a visual\'s folder holds only its versions (v01.tsx, v02.tsx…).');
+            fail(`${where}/${folder}/${stray.name}`, 'is inside a visual: a visual\'s folder holds only its versions (v01.tsx, v02.tsx…). Move it beside the visual.');
           return readVisual(folder, files);
         }
         const dirs = entries
@@ -126,10 +127,11 @@ export default {
     const seen = new Set<string>();
     for (const feature of FEATURED) {
       const where = `featured.ts: "${feature.visual}"`;
-      if (seen.has(feature.visual)) fail(where, 'is listed twice.');
-      seen.add(feature.visual);
-      const visual = visuals.find(v => v.id === feature.visual);
-      if (!visual) fail(where, 'is not a visual in src/visuals/ (<project>/<visual>).');
+      const visual = visuals.find(v => v.versions.some(version => version.studioId === feature.visual));
+      // Two entries naming versions of one visual feature it twice.
+      if (visual && seen.has(visual.id)) fail(where, `features ${visual.id}, which another entry already does.`);
+      if (visual) seen.add(visual.id);
+      if (!visual) fail(where, 'is not the permanent ID of any visual\'s version in src/visuals/.');
       else if (!visual.selected) fail(where, 'has no selected version to show.');
       else if (!BOARD.includes(visual.selected.format))
         fail(where, `is drawn at ${visual.selected.format}; a featured visual needs a board format (${BOARD.join(', ')}).`);

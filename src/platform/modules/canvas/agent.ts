@@ -14,6 +14,7 @@ import { CaptureUpdateAction, exportScene, getCommonBounds, restoreElements } fr
 import type { ExcalidrawElement, NonDeletedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import { artifactLabel } from '@/platform/app/data/manifest';
+import { repoPath } from '@/platform/app/data/files';
 import type { Artifact, Manifest, Prototype } from '@/platform/app/data/types';
 import { appPathOf, artifactPath } from '@/platform/app/artifacts/artifactLinks';
 import { prototypeAddress, resourceId } from '#studio/files';
@@ -51,7 +52,8 @@ export function createCanvasAgent({ api, proto, item, manifest, editable, persis
 
   const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}`;
   const origin = window.location.origin;
-  const file = `src/prototypes/${proto.contributorKey}/${proto.id}/${item.path}`;
+  // Where the canvas is in the repository, wherever its prototype lives (src/prototypes/ or a module's section).
+  const file = repoPath(proto, item.path);
 
   const ctx: Ctx = {
     base: prototypeAddress(resourceId(proto.studioId)),
@@ -63,7 +65,7 @@ export function createCanvasAgent({ api, proto, item, manifest, editable, persis
       return {
         path,
         sourcePath: found.item.path,
-        title: artifactLabel(found.item.path),
+        title: resolution.label ?? artifactLabel(found.item.path),
         type,
         typeLabel: resolution.typeLabel,
         preview: resolution.preview.available,

@@ -11,6 +11,7 @@ import type { ArtifactAction, ArtifactActionContext } from '@/platform/app/data/
 import type { FileTreePolicy } from '@/platform/app/files/FileTree';
 import { MODULES } from '@/platform/app/data/modules';
 import { setContributedActions } from '@/platform/app/items/contributedActions';
+import { setContributedDescriptions, type DescribeArtifact } from '@/platform/app/artifacts/contributedDescriptions';
 import { isEnabled } from '@/platform/app/data/config';
 
 // What the palette gives a module to draw its entries: the manifest, the open prototype and item (so an
@@ -79,6 +80,9 @@ export type ModuleApp = {
     policy?: (base: FileTreePolicy) => FileTreePolicy;
     landing?: ComponentType<{ proto: Prototype; item?: Artifact }>;
     shows?: (item: Artifact) => boolean;
+    /** What one of the item's files is, where it's shown elsewhere (an embed, a canvas): its name, and for a file drawn
+     * at one fixed size, that size (artifacts/contributedDescriptions.ts). */
+    describe?: DescribeArtifact;
   };
   /** @stable Where the shared Documentation address (/documentation) opens, instead of the Context & Skills browser. Receives the manifest; return undefined to leave the default. */
   landing?: (manifest: Manifest) => string | undefined;
@@ -101,6 +105,15 @@ export const moduleApps: InstalledModule[] = Object.entries(apps)
 
 // The actions they add to an item's menu, handed to the menu (items/contributedActions.ts) so it needn't import this.
 setContributedActions(moduleApps.flatMap(({ app }) => (app.useActions ? [app.useActions] : [])));
+
+// What each section says about its items' files, handed to artifact resolution (artifacts/contributedDescriptions.ts).
+setContributedDescriptions(
+  Object.fromEntries(
+    moduleApps.flatMap(({ spec, app }) =>
+      spec.section && app.sectionItem?.describe ? [[spec.section.key, app.sectionItem.describe]] : [],
+    ),
+  ),
+);
 
 // The modules that have something for the front page, in the order they show there.
 export const homeApps = (local: boolean, slot: 'overview' | 'homeBoard' = 'overview'): InstalledModule[] =>

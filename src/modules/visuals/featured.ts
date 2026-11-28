@@ -8,7 +8,8 @@
 // one project can feature more than one visual.
 
 export type FeaturedVisual = {
-  /** The visual, as <project>/<visual> (src/visuals/<project>/<visual>/). The board draws its selected version. */
+  /** The visual, named by the permanent ID of one of its versions (its pick, usually), so renaming or moving its folder
+   * keeps it featured. The board draws the visual's current pick, whichever version that is. */
   visual: string;
   /** The tile's width on the board: a wide lead (two thirds), a third, or a half. */
   tile: 'wide' | 'third' | 'half';
@@ -28,7 +29,7 @@ const SITE = 'https://itspatmorgan.com';
 
 export const FEATURED: FeaturedVisual[] = [
   {
-    visual: 'unknown-arts/article-art',
+    visual: 'z29gs4rdpkeb3kc2',
     tile: 'wide',
     line: 'Tool for Unknown Arts',
     title: 'Pattern Engine',
@@ -41,7 +42,7 @@ export const FEATURED: FeaturedVisual[] = [
     clip: { video: '/featured/pattern-engine.mp4', poster: '/featured/pattern-engine.jpg' },
   },
   {
-    visual: 'brand/pixel-wave',
+    visual: 'kr6jxa701c70653w',
     tile: 'third',
     line: 'Type study',
     title: 'Pixel Wave',
@@ -51,7 +52,7 @@ export const FEATURED: FeaturedVisual[] = [
     clip: { video: '/featured/pixel-wave.mp4', poster: '/featured/pixel-wave.jpg' },
   },
   {
-    visual: 'ade/auto-accepted',
+    visual: 'txcgzk5n4kcghqpv',
     tile: 'third',
     line: 'Sublime Security',
     title: 'Giving a security agent the right amount of control',
@@ -64,7 +65,7 @@ export const FEATURED: FeaturedVisual[] = [
     clip: null,
   },
   {
-    visual: 'design-studio/at-a-glance',
+    visual: '7fz9b433wn57aqnj',
     tile: 'third',
     line: 'Design Studio',
     title: 'Building a design environment for people and agents',
@@ -77,7 +78,7 @@ export const FEATURED: FeaturedVisual[] = [
     clip: null,
   },
   {
-    visual: 'brand/mark-sizes',
+    visual: 'egxhnxp9k7qpmsts',
     tile: 'third',
     line: 'Identity',
     title: 'Pixel Mark',
@@ -86,7 +87,7 @@ export const FEATURED: FeaturedVisual[] = [
     clip: { video: '/featured/pixel-mark.mp4', poster: '/featured/pixel-mark.jpg' },
   },
   {
-    visual: 'expansion/bot-signals',
+    visual: '6bxternk4dfakd0r',
     tile: 'half',
     line: 'Signal Sciences',
     title: 'Expanding a security platform for a new use case',
@@ -96,7 +97,7 @@ export const FEATURED: FeaturedVisual[] = [
     clip: null,
   },
   {
-    visual: 'query-builder/visual-query',
+    visual: 'rg0wej5qt0abax6e',
     tile: 'half',
     line: 'JupiterOne',
     title: 'Making a complex query language approachable',

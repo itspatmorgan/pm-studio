@@ -11,6 +11,7 @@ import type { ArtifactContext } from '../data/fileTypeModule';
 import type { Manifest, Prototype, PrototypeRef } from '../data/types';
 import { artifactReference } from './artifactReference';
 import { appPathOf, artifactPath, resolveArtifactPath } from './artifactLinks';
+import { describeArtifact } from './contributedDescriptions';
 
 export type AvailabilityCode =
   | 'invalid_reference'
@@ -31,8 +32,11 @@ export type ArtifactResolution =
       typeLabel: string;
       presentation: 'preview' | 'card';
       preview: { available: boolean; code?: AvailabilityCode; message?: string };
-      // The screens a live preview of it can be laid out at: its system's, for a type that uses one. The first is the default.
-      screens?: Readonly<Prototype['screens']>;
+      // The screens a live preview of it can be laid out at: its system's, for a type that uses one, or the one fixed size
+      // its section declares for it (a visual at its format, with its height). The first is the default.
+      screens?: Readonly<{ name: string; width: number; height?: number }[]>;
+      // Its name where it's shown on its own, when its section gives one (contributedDescriptions.ts).
+      label?: string;
     };
 const hosts: HostSurfaceSpec[] = [
   { id: 'document', scopes: ['prototype'], references: 'same-prototype' },
@@ -99,6 +103,7 @@ export function inspectArtifact(request: ArtifactRequest, manifest: Manifest): A
     ...target.proto,
   }).embeds[request.surface];
   const available = state?.available === true;
+  const described = describeArtifact(target.proto, target.item, manifest);
   const code: AvailabilityCode =
     target.proto.systemMissing && spec.systemUsage === 'assigned' ? 'missing_system' : 'unsupported_preview';
   return {
@@ -106,7 +111,10 @@ export function inspectArtifact(request: ArtifactRequest, manifest: Manifest): A
     target,
     href: artifactPath(target.proto, target.item),
     typeLabel: spec.label,
-    ...(available && spec.systemUsage === 'assigned' && { screens: target.proto.screens }),
+    ...(available && described?.size
+      ? { screens: [described.size] }
+      : available && spec.systemUsage === 'assigned' && { screens: target.proto.screens }),
+    ...(described?.label && { label: described.label }),
     presentation: available ? 'preview' : 'card',
     preview: available
       ? { available: true }

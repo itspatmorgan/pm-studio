@@ -3,7 +3,7 @@ import { canvasIdentity } from './identity.ts';
 // beside sticky notes, text, and arrows, drawn with Excalidraw. The file is Excalidraw's own
 // format (an .excalidraw file is JSON), so its name, without the extension, is the canvas's name
 // in the navigation.
-import { defineFileType, parsePrototypeAddress } from '#studio/files';
+import { defineFileType } from '#studio/files';
 
 // Version 1 of the canvas file (see format.ts). A newer one is opened but never saved over.
 const KNOWN_VERSION = 1;
@@ -53,11 +53,14 @@ export default defineFileType({
     // paths ("/prototypes/samples/hello-world/lofi/main", or the older "/samples/hello-world/lofi/main").
     if (prototype && Array.isArray(canvas.elements)) {
       // (This file can import only ../index.ts, so the address is checked here in both forms.)
+      // The artifact a link names by its permanent address: /prototypes/<id>/artifacts/<id>, or a module section item's
+      // own, /<section>/<id>/artifacts/<id>.
+      const artifactIdOf = (link: string) =>
+        prototype.address
+          ? new RegExp(`^${prototype.address}/artifacts/([0-9a-z]{16})$`).exec(link.split(/[?#]/)[0]!)?.[1]
+          : undefined;
       const isHere = (link: string) => {
-        if (prototype.studioId) {
-          const address = parsePrototypeAddress(link.split(/[?#]/)[0]);
-          return Boolean(address?.artifactId && address.prototypeId === prototype.studioId);
-        }
+        if (prototype.address) return Boolean(artifactIdOf(link));
         return (
           link.startsWith(`/prototypes/${prototype.contributor}/${prototype.id}/`) ||
           link.startsWith(`/${prototype.contributor}/${prototype.id}/`)
@@ -80,7 +83,7 @@ export default defineFileType({
       );
       const unsized = (canvas.elements as { link?: unknown; customData?: { viewport?: unknown } }[]).filter(el => {
         if (typeof el?.link !== 'string') return false;
-        const artifactId = parsePrototypeAddress(el.link.split(/[?#]/)[0])?.artifactId;
+        const artifactId = artifactIdOf(el.link);
         const viewport = el.customData?.viewport;
         return (
           artifactId &&
