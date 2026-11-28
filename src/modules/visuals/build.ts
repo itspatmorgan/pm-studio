@@ -49,8 +49,9 @@ export default {
       // The project's visuals were once its "pieces"; the old name is refused rather than read, so it can't linger.
       if ('pieces' in meta) fail(`${where}/meta.json`, 'lists "pieces", the old name: rename it to "visuals".');
       const declared = Array.isArray(meta.visuals) ? (meta.visuals as Record<string, unknown>[]) : null;
-      if (!declared || !declared.length)
-        fail(`${where}/meta.json`, 'needs "visuals": its visuals in order, each { "id", "name", "title", "family" }.');
+      // A new project starts with none ([]): explicit, and valid. Its page says how to add the first.
+      if (!declared)
+        fail(`${where}/meta.json`, 'needs "visuals": its visuals in order, each { "id", "name", "title", "family" }, or [] for none yet.');
 
       let record: IterationsRecord = { formatVersion: 1, versions: {} };
       const recordFile = path.join(dir, '_iterations.json');

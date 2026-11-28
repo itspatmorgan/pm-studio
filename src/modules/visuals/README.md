@@ -74,7 +74,11 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   lead visual, live (`Cover` in `shared.tsx`), with its owner and created date; in list view, an `ItemRow` with its count of
   visuals. Each project has the platform's `ItemMenu` (open in editor, reveal, copy link or path; for maintainers, rename,
   archive or restore, and delete), and archived projects show under the platform's Archived heading. Search (`?q=`)
-  matches projects (their line too) and their visuals.
+  matches projects (their line too) and their visuals. **New project** (`NewProjectDialog.tsx`, dev only, for a contributor)
+  asks for a name, a line and a system (the one most projects use, by default), and the module's `create` route
+  (`server.ts`) writes `meta.json` with every field (you as owner and maintainer, `visuals: []`) and an empty
+  `_iterations.json`, then the project opens. A project with no visuals yet is valid; its page says what a visual is and
+  copies a prompt for the agent to make the first one.
 - `VisualPage.tsx` is a project's page. At `/visuals/<project>` it shows All visuals: a contact sheet with every visual in
   an equal cell, fitted at its true shape, at its pick (or its newest version, marked "No pick yet"), in the project's
   order; arrow keys move across it. A project of one visual opens that visual. At a version's address
@@ -132,7 +136,9 @@ These platform changes were made in this studio for Visuals and Featured, and ar
 
 - **Collections for picture-first sections.** `CollectionCard` takes an optional `cover`, drawn edge to edge in place of
   its icon tile, and the item menu is exported as `ItemMenu`, so a module section's index matches Prototypes' (and a
-  deleted section item returns to its own index). Prototypes could adopt covers too.
+  deleted section item returns to its own index). Prototypes could adopt covers too. Next: a section could declare its item
+  noun (a Visuals "project") so the shared dialogs name it, and declare its creation (fields and route) so the platform
+  draws New for any section; today each module draws its own, and section items get plain verbs ("Rename", "Delete").
 
 - **A board surface for views.** `src/platform/modules/view/type.ts` lists `visuals/board` in the view type's `embeds`, so a view can be hosted on the board this module declares.
 - **Bare hosting.** `ArtifactHost` takes `chrome: 'frame' | 'bare'`. `bare` draws the artifact without the embed frame, for places where the visual is the whole tile.

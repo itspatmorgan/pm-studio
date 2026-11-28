@@ -11,7 +11,8 @@ A visual lives in a project (the work it is for, such as a case study) as a visu
 
 To make a visual:
 
-1. Find its project in `src/visuals/`, or start one: `src/visuals/<project>/` with `meta.json` (`formatVersion`,
+1. Find its project in `src/visuals/`, or start one. With the dev server running, New project on `/visuals` does it (a
+   name, a line, a system). By hand: `src/visuals/<project>/` with `meta.json` (`formatVersion`,
    `title`, `line`, `created`, `ownerContributorId`, `systemId`, `maintainers`, `visuals: []`) and `_iterations.json`
    (`{ "formatVersion": 1, "versions": {} }`).
 2. Pick the visual's family in `families.ts` (it sets the formats it may take) and add the visual to `visuals` in

@@ -7,6 +7,7 @@ import { MODULES } from '@/platform/app/data/modules';
 import { policyFor } from '@/platform/core/permissions';
 import { Button } from '@/platform/systems/studio/components/button';
 import { Input } from '@/platform/systems/studio/components/input';
+import { isSectionKey } from '@/platform/core/roots';
 import {
   Dialog,
   DialogContent,
@@ -48,7 +49,7 @@ export default function RenamePrototypeDialog({ proto, open, onOpenChange }: Pro
         {/* key: reset the fields to the saved values each time it opens */}
         <form key={String(open)} action={save} className='grid gap-4'>
           <DialogHeader>
-            <DialogTitle>Rename prototype</DialogTitle>
+            <DialogTitle>{isSectionKey(proto.contributorKey) ? 'Rename' : 'Rename prototype'}</DialogTitle>
             <DialogDescription>
               {policyFor(proto.contributorKey, MODULES) !== 'owner'
                 ? 'Its link stays the same when its title changes.'

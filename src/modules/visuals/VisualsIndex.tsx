@@ -23,6 +23,7 @@ import {
 } from '#studio/components';
 import { ArchivedHeading, Collection, CollectionCard, ContributorAvatar, ItemMenu, ItemRow, ViewToggle } from '#studio/ui';
 import { Cover, data, visualsOf, projectHref, useOrigins, useStable } from './shared.tsx';
+import { NewProjectButton } from './NewProjectDialog.tsx';
 import type { Visual, VisualProject } from './visuals.ts';
 
 export type IndexSearch = { q?: string };
@@ -163,17 +164,15 @@ export function VisualsIndex() {
           <p className='min-w-0 truncate text-sm leading-8 text-muted-foreground'>
             Brand and marketing images, like case study cards, social posts, and website art.
           </p>
-          {!none && (
-            <div className='flex flex-wrap items-center gap-2'>
-              <SearchBox value={search.q ?? ''} />
-              <ViewToggle />
-            </div>
-          )}
+          <div className='flex flex-wrap items-center gap-2'>
+            {!none && <SearchBox value={search.q ?? ''} />}
+            {!none && <ViewToggle />}
+            <NewProjectButton />
+          </div>
         </div>
       </header>
       {none ? (
-        // Nothing yet. Making a project from here comes with the New project dialog; until then, an agent makes one with the
-        // Visuals skill.
+        // Nothing yet: New project is in the header, as on Prototypes and Systems.
         <Empty className='border border-dashed'>
           <EmptyHeader>
             <EmptyMedia variant='icon'>
@@ -182,7 +181,7 @@ export function VisualsIndex() {
             <EmptyTitle>No visuals yet</EmptyTitle>
             <EmptyDescription>
               {import.meta.env.DEV && me
-                ? 'A project holds the visuals for one piece of work, like a case study or a launch. Ask your agent to start one.'
+                ? 'A project holds the visuals for one piece of work, like a case study or a launch. Start one with New project.'
                 : 'Projects your team makes will show up here.'}
             </EmptyDescription>
           </EmptyHeader>

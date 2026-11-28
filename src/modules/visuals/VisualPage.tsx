@@ -21,6 +21,7 @@ import {
   ArrowRight01Icon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
+  Image02Icon,
   LayoutTwoColumnIcon,
   Note01Icon,
   SlidersHorizontalIcon,
@@ -39,6 +40,11 @@ import {
   ContextMenuSeparator,
   ContextMenuShortcut,
   ContextMenuTrigger,
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
   Textarea,
   Tooltip,
   TooltipContent,
@@ -199,9 +205,39 @@ function ProjectPage({ project, visuals, proto }: { project: VisualProject; visu
         <header className='mb-6'>
           <h1 className='text-lg font-semibold tracking-tight text-foreground'>All visuals</h1>
           <p className='mt-0.5 text-sm text-muted-foreground'>
-            {[project.title, `${visuals.length} visuals`, open ? `${open} without a pick` : 'every visual picked'].join(' · ')}
+            {visuals.length
+              ? [project.title, `${visuals.length} ${visuals.length === 1 ? 'visual' : 'visuals'}`, open ? `${open} without a pick` : 'every visual picked'].join(' · ')
+              : project.title}
           </p>
         </header>
+        {!visuals.length && (
+          // A new project: what a visual is, and the step that makes the first one. Visuals are drawn by an agent with real
+          // content (the Visuals skill), so the step is a prompt to hand it.
+          <Empty className='border border-dashed'>
+            <EmptyHeader>
+              <EmptyMedia variant='icon'>
+                <HugeiconsIcon icon={Image02Icon} />
+              </EmptyMedia>
+              <EmptyTitle>No visuals yet</EmptyTitle>
+              <EmptyDescription>
+                A visual is one image at one format, such as a case study’s card or one of its scenes, made better version
+                by version. Ask your agent for the first one.
+              </EmptyDescription>
+            </EmptyHeader>
+            <Button
+              variant='outline'
+              onClick={() =>
+                void navigator.clipboard
+                  .writeText(
+                    `Start the first visual in the Visuals project "${project.title}" (src/visuals/${project.id}/), following the use-visuals skill. It should show: `,
+                  )
+                  .then(() => toast.add({ title: 'Prompt copied' }))
+              }
+            >
+              Copy prompt for the first visual
+            </Button>
+          </Empty>
+        )}
         <div
           ref={area}
           onKeyDown={move}

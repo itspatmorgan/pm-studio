@@ -1,5 +1,6 @@
-// Confirms deleting a prototype you own, in dev. The whole folder goes to the Trash
-// (src/platform/node/build/vite-files-plugin.js), and the app goes back to the Prototypes page.
+// Confirms deleting a prototype you own (or a section item you maintain), in dev. The whole folder goes to the Trash
+// (src/platform/node/build/vite-files-plugin.js), and the app goes back to the item's index. A section names its items
+// itself (a Visuals project), so its item gets the plain verb rather than "prototype".
 import { useState } from 'react';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { deletePrototype } from '#studio/data';
@@ -67,7 +68,7 @@ export default function DeletePrototypeDialog({ proto, open, onOpenChange }: Pro
             Cancel
           </Button>
           <Button variant='destructive' disabled={deleting} onClick={remove}>
-            {deleting ? 'Deleting' : 'Delete prototype'}
+            {deleting ? 'Deleting' : isSectionKey(proto.contributorKey) ? 'Delete' : 'Delete prototype'}
           </Button>
         </DialogFooter>
       </DialogContent>

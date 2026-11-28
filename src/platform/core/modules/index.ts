@@ -75,10 +75,14 @@ export type ModuleSpec = {
 
 // A module can add routes to the dev server (<module folder>/server.ts, served by
 // src/platform/node/build/vite-files-plugin.js at POST /__studio/<id>/<route>). A handler gets who is asking (their
-// contributor key, or null) and the request's JSON, and returns what to send back; a manifest it returns
-// is sent to the open app. It throws an Error to answer with that message. Dev only: the deployed site has no server.
+// contributor key and their permanent contributor ID, each null when nobody is set up) and the request's JSON, and
+// returns what to send back; a manifest it returns is sent to the open app. The ID is what a module writes as an
+// owner (ownerContributorId), so a route that creates something owned needs no access to the studio's directory. It
+// throws an Error to answer with that message. Dev only: the deployed site has no server.
 export type ServerRoute = (request: {
   me: string | null;
+  /** Optional so routes and tests written before it still fit; the dev server always passes it. */
+  meId?: string | null;
   body: unknown;
 }) =>
   | { status?: number; body: object; manifest?: unknown }
