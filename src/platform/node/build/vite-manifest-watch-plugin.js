@@ -18,15 +18,13 @@ import { identifyAuthored, prototypeFolderOf } from '../lib/prototype-identifica
 import { resolveContributor } from '../cli/resolve-contributor.js';
 import { ENABLED_MODULES, PROTOTYPE_DIRS } from '../lib/modules.js';
 import { CONTRIBUTORS_DIR } from '../lib/contributors.js';
-import { contributedRecords, contributedWatchDirs } from '../lib/module-builds.js';
+import { contributedWatchDirs } from '../lib/module-builds.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const PROTOS = path.join(ROOT, 'src', 'prototypes');
 const SYSTEM_CONTENT = path.join(ROOT, 'src', 'platform');
 // Folders the enabled modules' build.ts hooks ask to watch, such as the Manual's pages.
 const HOOK_DIRS = contributedWatchDirs();
-// Files the enabled modules' build.ts hooks read inside an item's folder (ModuleBuild.records).
-const RECORDS = contributedRecords();
 // Where systems live: the supplied root (inside src/platform) and the team's.
 const SYSTEMS = SYSTEM_ROOTS.map(systemsRoot => path.join(ROOT, systemsRoot));
 // Where modules live: the supplied root (inside src/platform) and the team's.
@@ -66,7 +64,6 @@ function relevant(file, kind) {
   return (
     kind !== 'change' ||
     path.basename(file) === 'meta.json' ||
-    RECORDS.has(path.basename(file)) ||
     hasFidelity(file) ||
     lacksIdentity(file)
   );

@@ -549,8 +549,7 @@ const sectionItemSplatRoute = createRoute({
 });
 
 // A section item's file by its permanent identity, as a prototype's is. A file the section's landing shows opens in the
-// landing, as above. An identity that names no file is offered to the section (ModuleApp.sectionItem.resolve), for a
-// thing of its own, such as a visual, which opens its current pick.
+// landing, as above.
 const sectionItemArtifactRoute = createRoute({
   getParentRoute: () => sectionItemRoute,
   path: 'artifacts/$artifact',
@@ -558,7 +557,7 @@ const sectionItemArtifactRoute = createRoute({
   loader: async ({ params, deps }): Promise<ItemData | LandingData> => {
     const section = sectionApp(params.contributor)?.sectionItem;
     const { proto } = await loadProto(params);
-    const item = findArtifactByIdentity(proto, params.artifact) ?? section?.resolve?.(proto, params.artifact, await loadManifest());
+    const item = findArtifactByIdentity(proto, params.artifact);
     if (!item) throw notFound();
     if (section?.landing && section.shows?.(item) && !deps.mode)
       return {

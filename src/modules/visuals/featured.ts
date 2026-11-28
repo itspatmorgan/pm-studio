@@ -51,7 +51,7 @@ export const FEATURED: FeaturedVisual[] = [
     clip: { video: '/featured/pixel-wave.mp4', poster: '/featured/pixel-wave.jpg' },
   },
   {
-    visual: 'ade/card',
+    visual: 'ade/auto-accepted',
     tile: 'third',
     line: 'Sublime Security',
     title: 'Giving a security agent the right amount of control',
@@ -64,7 +64,7 @@ export const FEATURED: FeaturedVisual[] = [
     clip: null,
   },
   {
-    visual: 'design-studio/card',
+    visual: 'design-studio/at-a-glance',
     tile: 'third',
     line: 'Design Studio',
     title: 'Building a design environment for people and agents',
@@ -77,7 +77,7 @@ export const FEATURED: FeaturedVisual[] = [
     clip: null,
   },
   {
-    visual: 'brand/pixel-mark',
+    visual: 'brand/mark-sizes',
     tile: 'third',
     line: 'Identity',
     title: 'Pixel Mark',
@@ -86,7 +86,7 @@ export const FEATURED: FeaturedVisual[] = [
     clip: { video: '/featured/pixel-mark.mp4', poster: '/featured/pixel-mark.jpg' },
   },
   {
-    visual: 'expansion/card',
+    visual: 'expansion/bot-signals',
     tile: 'half',
     line: 'Signal Sciences',
     title: 'Expanding a security platform for a new use case',
@@ -96,7 +96,7 @@ export const FEATURED: FeaturedVisual[] = [
     clip: null,
   },
   {
-    visual: 'query-builder/card',
+    visual: 'query-builder/visual-query',
     tile: 'half',
     line: 'JupiterOne',
     title: 'Making a complex query language approachable',

@@ -1,6 +1,6 @@
-// New visual, from the "+" beside a project's Visuals heading (the file tree's CreationDialog, nav.tsx). It asks for what a
-// visual declares (a short name, a sentence on what it says, its family, and a format that family uses), adds it through
-// the module's route (server.ts, create-visual), and opens its v01 once the manifest has it. v01 is an empty frame for an
+// New visual, from the "+" beside a project's Artifacts heading (the file tree's CreationDialog, nav.tsx). It asks for a
+// short name (its folder's), its family, and a format that family uses, adds it through the module's route (server.ts,
+// create-visual), and opens its v01 once the manifest has it. v01 is an empty frame for an
 // agent to draw, so creating it also copies the prompt that asks for it.
 import { useEffect, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
@@ -50,8 +50,8 @@ export function NewVisualDialog({
   }, [formats, format]);
   // Open v01 once the manifest, rebuilt as its files appear, lists the visual with its version.
   useEffect(() => {
-    const visual = created && data(manifest)?.visuals.find(v => v.studioId === created);
-    if (visual && visual.versions.length) {
+    const visual = created && data(manifest)?.visuals.find(v => v.versions.some(version => version.studioId === created));
+    if (visual) {
       setCreated(null);
       setSaving(false);
       onCreated({ manifest });
@@ -64,20 +64,19 @@ export function NewVisualDialog({
     setSaving(true);
     setError(null);
     const name = String(form.get('name') ?? '');
-    const title = String(form.get('title') ?? '');
     try {
-      const result = (await callModule('visuals', 'create-visual', { project: proto.id, name, title, family, format })) as {
+      const result = (await callModule('visuals', 'create-visual', { project: proto.id, name, family, format })) as {
         visual?: string;
-        studioId?: string;
+        version?: string;
         error?: string;
       };
-      if (!result?.visual || !result.studioId) throw new Error(result?.error ?? 'Couldn’t add this visual.');
-      const prompt = `Draw v01 of the visual "${name}" (${title || name}) in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill. Read the project's documents first, if it has any. It should show: `;
+      if (!result?.visual || !result.version) throw new Error(result?.error ?? 'Couldn’t add this visual.');
+      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill. Read the project's documents first, if it has any. It should show: `;
       await navigator.clipboard.writeText(prompt).then(
         () => toast.add({ title: 'Visual added. Its prompt is copied for your agent.' }),
         () => toast.add({ title: 'Visual added' }),
       );
-      setCreated(result.studioId);
+      setCreated(result.version);
     } catch (e) {
       setError((e as Error).message);
       setSaving(false);
@@ -100,12 +99,8 @@ export function NewVisualDialog({
           </DialogHeader>
           <label className='grid gap-1.5 text-sm font-medium'>
             Name
-            <Input name='name' required maxLength={24} autoFocus placeholder='Missed threats' />
-            <span className='text-xs font-normal text-muted-foreground'>A few words to remember it by, shown in the navigation.</span>
-          </label>
-          <label className='grid gap-1.5 text-sm font-medium'>
-            What it says
-            <Input name='title' maxLength={160} placeholder='Each missed threat needed a new rule' />
+            <Input name='name' required maxLength={40} autoFocus placeholder='Missed threats' />
+            <span className='text-xs font-normal text-muted-foreground'>A few words to remember it by. It names its folder, so you can rename it there.</span>
           </label>
           <div className='grid grid-cols-2 gap-3'>
             <div className='grid gap-1.5'>

@@ -8,14 +8,8 @@
   "maintainers": [
     "patrick"
   ],
-  "visuals": [
-    {
-      "studioId": "yx6p5spt35rkp6dt",
-      "id": "article-art",
-      "name": "Article art",
-      "title": "Article art, drawn live",
-      "family": "feature-art"
-    }
+  "order": [
+    "article-art"
   ],
   "studioId": "n2pmhd658eq819x5"
 }

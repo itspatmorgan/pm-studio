@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { Link } from '@tanstack/react-router';
 import { ArtifactHost } from '#studio/ui';
 import { cn } from '#studio/runtime';
-import { allPrototypes, contribution, withItems, type ArtifactContext, type Manifest } from '#studio/data';
+import { allPrototypes, artifactLabel, contribution, withItems, type ArtifactContext, type Manifest } from '#studio/data';
 import { FORMATS } from './lib/formats.ts';
 import type { Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
 
@@ -11,16 +11,15 @@ export const data = (manifest: Manifest) => contribution<VisualsContribution>(ma
 // The version that stands for a visual: its selected one, or while none is, its newest.
 export const leadOf = (visual: Visual): VisualVersion => visual.selected ?? visual.versions.at(-1)!;
 export const sizeOf = (visual: Visual, version: VisualVersion = leadOf(visual)) => FORMATS[version.format];
-// A project's page (/visuals/<project>), and one version's address in it (/visuals/<project>/<visual>/v01). A visual's
-// address is its lead version's.
-// Addresses by permanent identity, as a prototype's are: a project at /visuals/<project>, any file of it, a version
-// among them, at /visuals/<project>/artifacts/<file>, and a visual at /visuals/<project>/artifacts/<visual>, which opens
-// its current pick (app.tsx, sectionItem.resolve). Renaming or moving any of them never breaks a link.
+// Addresses by permanent identity, as a prototype's are: a project at /visuals/<project>, and any file of it, a version
+// among them, at /visuals/<project>/artifacts/<file>. A link to a visual is a link to its current pick (its lead version),
+// as its navigation row opens. Renaming or moving any of them never breaks a link.
 export const projectHref = (project: Pick<VisualProject, 'studioId'>) => `/visuals/${project.studioId}`;
 export const versionHref = (visual: Visual, version: VisualVersion = leadOf(visual)) =>
   `/visuals/${visual.projectStudioId}/artifacts/${version.studioId}`;
-export const visualHref = (visual: Visual) => `/visuals/${visual.projectStudioId}/artifacts/${visual.studioId}`;
-// A version's name: v01 for card/v01.tsx.
+// A visual's name: its folder's, as the navigation names any folder ("missed-threats" is "Missed Threats").
+export const visualName = (visual: Pick<Visual, 'folder'>) => artifactLabel(visual.folder);
+// A version's name: v01 for missed-threats/v01.tsx.
 export const versionName = (version: VisualVersion) => version.path.split('/').at(-1)!.replace(/\.tsx$/, '');
 // A project's visuals, in its order.
 export const visualsOf = (index: VisualsContribution, project: VisualProject) =>
@@ -134,7 +133,7 @@ export function Live({
             chrome='bare'
             interaction={interactive ? 'interactive' : 'inert'}
             still={still && (!settle || reached)}
-            label={`${visual.name}, ${versionName(version)}`}
+            label={`${visualName(visual)}, ${versionName(version)}`}
             className='h-full w-full'
           />
         </div>

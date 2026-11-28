@@ -11,33 +11,38 @@ would open its first view.
 
 ## The model: project, visual, version
 
-A project holds visuals; each visual has versions. These are the names everywhere: in the interface, in `meta.json`
-(`visuals`, not the old `pieces`, which the build refuses), and in code (`VisualProject`, `Visual`, `VisualVersion`).
+A project holds visuals; each visual has versions. These are the names everywhere: in the interface and in code
+(`VisualProject`, `Visual`, `VisualVersion`).
 
-Every project and visual has a permanent ID, so links survive renames and moves, as a prototype's do. A project's is
-its `meta.json` `studioId` (assigned by the platform, as for any section item); a visual's is the `studioId` on its
-entry in `visuals` (written by New visual, required by the build, unique); a version's is its view's. Addresses:
-`/visuals/<project>` for a project, `/visuals/<project>/artifacts/<visual>` for a visual (its current pick), and
-`/visuals/<project>/artifacts/<version>` for one version. Folder names (`ade`, `card`) still name things in
-`meta.json` and `featured.ts`, but never an address: only IDs resolve.
+It is built on Prototypes' foundations rather than beside them. A project is a section item: a prototype-shaped folder
+with its `meta.json`. A **visual is a folder** of versions in it, named by its folder's name like any folder in a
+prototype ("missed-threats" shows as "Missed Threats"), so it's renamed, moved, deleted and dragged into the project's
+order (`meta.json` `order`) in the tree, with its links repaired. A folder that holds no versions groups visuals. A
+**version** is a view, and **each version declares its own facts** in its `defineVisual`, as a view declares
+`/** @lofi */`: its format, its family, its status and the direction for the next version. There is no list of visuals
+and no separate record to keep in step with the files.
 
+Every project and version has a permanent ID, so links survive renames and moves, as a prototype's do. A project's is
+its `meta.json` `studioId`, and a version's is its view's, both assigned by the platform. Addresses: `/visuals/<project>`
+for a project and `/visuals/<project>/artifacts/<version>` for a version. A link to a visual is a link to its current
+pick (its lead version), as its row in the navigation opens. Folder names name a visual in `featured.ts`
+(`<project>/<folder>`), but never an address: only IDs resolve.
 
 A project's sidebar has its own page above its contents: **Overview**, the contact sheet of every visual at its pick,
 with the project's line and a note only when visuals still need a pick. It's always there and can't be renamed, moved
-or deleted. Below it, the **Artifacts** list holds what you make and change: visuals, and any documents or canvases you
-add (a brief or notes, when a project needs one). Every prompt the app copies asks the agent to read the project's
-documents first, if it has any.
-
-A project of one visual is fine; its address opens the visual.
+or deleted. Below it, the **Artifacts** list holds what you make and change: visuals, folders that group them, and any
+documents or canvases you add (a brief or notes, when a project needs one). Every prompt the app copies asks the agent
+to read the project's documents first, if it has any.
 
 ```
 src/visuals/ade/
-  meta.json            title, line, systemId, maintainers, visuals: [{ id, name, title, family }] in order
-  _iterations.json     each version's status and note, keyed by the view's permanent id
-  card/
+  meta.json            title, line, systemId, maintainers, order
+  missed-threats/      a visual
     v01.tsx            a version: a view drawn at a format
-  message-gap/
-    v01.tsx
+    v02.tsx
+  scenes/              a folder grouping visuals
+    team-control/
+      v01.tsx
 ```
 
 ```tsx
@@ -45,7 +50,7 @@ src/visuals/ade/
 import { Frame, defineVisual } from '@module/visuals';
 import { SublimeCard } from '@/systems/website/components/sublime';
 
-export const visual = defineVisual({ format: 'board-card' });
+export const visual = defineVisual({ format: 'board-card', family: 'project-card', status: 'selected' });
 
 export default function AdeCard() {
   return (
@@ -56,10 +61,11 @@ export default function AdeCard() {
 }
 ```
 
-- **Status** in `_iterations.json`: `exploring` (in the running, the default), `selected` (picked; at most one per visual)
-  or `rejected`, and a note.
+- **Status** in `defineVisual`: `status: 'selected'` (picked; at most one per visual) or `status: 'rejected'`, and absent
+  while the version is in the running. `direction` is a sentence or two on what the next version should change.
+  `declaration.ts` reads and changes these fields in place, for the build and the module's route.
 - **Families** (`families.ts`) say what kind of visual it is and which formats it may take: project card, case study
-  scene, feature art, identity. Every visual names one.
+  scene, feature art, identity. Every version names one, the same as its visual's other versions.
 - **Formats** (`lib/formats.ts`) are one shared library of named canvas sizes. A view never invents a size.
 - **Frame** lays its children out on the format's exact pixel canvas and scales it to the space it is given; **Stage**
   is a frame with the composition centred and a margin, for a scene made for a page.
@@ -68,8 +74,9 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 
 ## Files
 
-- `build.ts` validates every project (its visuals, each visual's family, each version's format, one selection per visual,
-  records that match files) and the Featured list, and puts the index in the manifest as `contributions.visuals`. The published manifest
+- `build.ts` reads every project's folders in its order (a folder with versions is a visual; one without groups visuals)
+  and validates each version's declaration (its format, a family its visual's other versions share, its status), one
+  pick per visual, nothing but versions inside a visual's folder, and the Featured list, and puts the index in the manifest as `contributions.visuals`. The published manifest
   carries it, so itspatmorgan.com reads the same list. The list is `featured`, and its clips are under `public/featured/`;
   the site reads both from the Studio's address.
 - `app.tsx` adds Visuals to the rail, the `/visuals` route, a project's page and navigation, and the front page board.
@@ -80,20 +87,18 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   archive or restore, and delete), and archived projects show under the platform's Archived heading. Search (`?q=`)
   matches projects (their line too) and their visuals. **New project** (`NewProjectDialog.tsx`, dev only, for a contributor)
   asks for a name, a line and a system (the one most projects use, by default), and the module's `create` route
-  (`server.ts`) writes `meta.json` with every field (you as owner and maintainer, `visuals: []`) and an empty
-  `_iterations.json`, then the project opens. A project with no visuals yet is valid; its page says what a visual is and
+  (`server.ts`) writes `meta.json` with every field (you as owner and maintainer), then the project opens. A project with no visuals yet is valid; its page says what a visual is and
   copies a prompt for the agent to make the first one.
 - **New visual** is the first choice under the "+" beside a project's Artifacts heading (the file tree's `newOptions`,
   `creationTarget` and `CreationDialog`, in `nav.tsx` and `NewVisualDialog.tsx`), followed by New document and New
-  canvas, the other artifacts a project holds (views, diagrams and folders aren't offered). It asks for a short name, a sentence, a kind (family) and a format that family uses. The module's
-  `create-visual` route (maintainers only) adds the visual to the end of `meta.json`'s `visuals`, written into the file as
-  it is, and writes `<visual>/v01.tsx`: an empty frame at that format with its permanent identity (`createResourceId`),
-  in the running. The visual opens, and the prompt asking an agent to draw v01 is copied. Visual rows carry an image mark
+  canvas and New folder, the other artifacts a project holds (plain views and diagrams aren't offered). It asks for a
+  short name, a kind (family) and a format that family uses. The module's `create-visual` route (maintainers only)
+  writes `<visual>/v01.tsx` in a folder named from the name: an empty frame at that format and family with its
+  permanent identity (`createResourceId`), in the running. The visual opens, and the prompt asking an agent to draw v01 is copied. Visual rows carry an image mark
   (`bundleIcon`).
-- `VisualPage.tsx` is a project's page. At `/visuals/<project>` it shows All visuals: a contact sheet with every visual in
+- `VisualPage.tsx` is a project's page. At `/visuals/<project>` it shows Overview: a contact sheet with every visual in
   an equal cell, fitted at its true shape, at its pick (or its newest version, marked "No pick yet"), in the project's
-  order; arrow keys move across it. A project of one visual opens that visual. At a version's address
-  (`/visuals/<project>/<visual>/v03`) it shows that visual in three layers: the header names the visual and holds the
+  order; arrow keys move across it. At a version's address (`/visuals/<project>/artifacts/<version>`) it shows that visual in three layers: the header names the visual and holds the
   stage's Tune (which opens the ordinary viewer, `?mode=viewer`, with its DialKit dials, when it has any); the stage
   plays the version; the versions panel is the review's control plane, built like an effect chain. A toolbar names
   it and holds a chip per status (In the running, Picked, Rejected) with its count; clicking one shows only those
@@ -115,19 +120,20 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   Statuses read without color, as glyphs (`StatusGlyph` in `shared.tsx`): in the running ○, picked ● with a
   check, rejected ⊘.
 - `server.ts` is the route the panel saves through (`POST /__studio/visuals/record`): it changes one version's status or
-  note in the project's `_iterations.json`, for its maintainers only, keeping every other entry as it is on disk, and
-  puts the visual's previous selection back in the running when another is selected.
-- `nav.tsx` is the project's navigation, the file tree policy under the heading "Visuals": All visuals first
-  (`Leading`), then the visuals in the project's order, one row each named by the visual's title, the same name its tile
-  shows on All visuals (`bundleLabel`; the folder bundles its versions, and its row opens the lead one and stays lit on any of them), then the
-  project's own files, then `exports/`. Visual folders and `exports/` can't be renamed or moved from the tree. The
-  visual page's film strip lists the versions.
+  direction in that version's own `defineVisual`, for the project's maintainers only, leaving the rest of the file as
+  written, and puts the visual's previous pick back in the running when another is picked. An edit to a view rebuilds
+  the manifest, as the lofi marker does, so the change shows at once.
+- `nav.tsx` is the project's navigation: Overview above (`Above`), then the prototype file tree with Visuals' policy.
+  A visual's folder bundles its versions into one row named by its family's word and its folder's name ("Scene · Missed
+  Threats", `bundleLabel`), with an image mark (`bundleIcon`); the row opens the lead version and stays lit on any of
+  them. Rows are renamed, moved and dragged like a prototype's, and `exports/` stays last and fixed. The visual page's
+  versions panel lists the versions.
 - **Performance.** Every live preview is mounted only near the screen and held still (the view module's still embeds)
   unless it is the one being looked at: the stage plays; index tiles play while pointed at; board tiles play while on
   screen and pause behind the peek. A moving visual that declares a still moment (`defineVisual({ still: <seconds> })`)
   plays to that moment before its first hold, so a held preview shows the finished frame, not one partway through.
 - **Loading.** Until a preview has drawn, `Live` shows a quiet placeholder at the visual's shape, then fades the preview in once it reports ready or an error, the signal Canvas waits on. Every preview goes
-  through `Live`, so the index, All visuals, the film strip and the board load the same way.
+  through `Live`, so the index, Overview, the versions panel and the board load the same way.
 - `Board.tsx` is Featured on the front page: justified rows
   where each tile grows by its format's aspect ratio, its name in the corner (shown on hover or focus where there's a pointer, always on touch), a soft spotlight on hover, and a
   peek that grows out of its tile once the live view has drawn; `shared.tsx` holds the live preview and origins.
@@ -161,22 +167,20 @@ These platform changes were made in this studio for Visuals and Featured, and ar
   them only, as prototypes do: `/<section>/<item>` and `/<section>/<item>/artifacts/<artifact>`; a folder's name or a
   file's path names nothing (`router.tsx`, `findPrototype`, `prototypeLink`, `artifactLink`, `artifactLinks.ts`,
   `isModuleSection` in `src/platform/core/roots.ts`).
-  `sectionItem.resolve` answers an ID that names no file (a visual, which opens its pick).
 - **A module's own item page and tree policy.** A module app can declare `sectionItem: { policy, landing, shows }`
   (`src/platform/app/modules.ts`). `PrototypeNav` uses `policy(base)` for that section's items, and the section item
   route shows `landing` at the item's own address instead of its first item (`src/platform/app/router.tsx`,
   `PrototypeLayout.tsx`). `shows(item)` names files whose address opens the landing too (Visuals: every version), and
   `?mode=viewer` opens such a file in the ordinary viewer instead, as `?mode=source` opens its source. Prototypes could
   use the same slot for a cover page.
-- **Module records rebuild the manifest.** `ModuleBuild.records` names files a module's build reads inside items
-  (`_iterations.json`); `src/platform/node/build/vite-manifest-watch-plugin.js` rebuilds the manifest when one changes,
-  as it does for `meta.json`, so a status set by the app or an agent shows at once (`contributedRecords` in
-  `src/platform/node/lib/module-builds.js`, the type in `src/platform/core/modules/index.ts`).
+- **Order for a module's build.** `byOrder` and `parseOrder` (`src/platform/core/order.ts`) are exported from
+  `#studio/files`, so a module's build reads an item's folders in the order its navigation shows them.
 - **The front page with a board.** `Home.tsx` gives the first screen to the greeting and a large search over a faint dot
   field, and the board starts below it under a fade that lifts when you scroll.
 - **Tree badges, order and bundled folders.** `FileTreePolicy` takes `arrange(nodes, context)` and `badge(item, context)`,
   which also marks a bundled folder's row for the item it opens;
-  `bundleItem` also gets the context, `bundleLabel(node)` names a bundled folder's row for the folder, `heading`
-  replaces "Artifacts" over the list, and `Leading` puts rows of the section's own first in the list (All visuals) (`src/platform/app/files/FileTree.tsx`, `FileTreeContext` in `#studio/ui`), the brief's "item badges" and "policy
+  `bundleItem` also gets the context, `bundleLabel(node)` names a bundled folder's row for the folder, `bundleIcon` marks
+  a bundled folder's row as the section's own kind of thing, `heading` replaces "Artifacts" over the list, `Leading` puts
+  rows of the section's own first in the list, and `Above` puts its own fixed pages above it (Overview) (`src/platform/app/files/FileTree.tsx`, `FileTreeContext` in `#studio/ui`), the brief's "item badges" and "policy
   ordering" hooks.
 - **`withItems` in `#studio/data`.** Exported so a module can build an artifact origin for a view it finds through `allPrototypes`.

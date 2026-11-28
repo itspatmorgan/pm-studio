@@ -1,15 +1,14 @@
-// A project's own page, beside its navigation, which lists All visuals and then the project's visuals (nav.tsx).
+// A project's own page, beside its navigation, which lists Overview and then the project's visuals (nav.tsx).
 //
-// - At the project's address (/visuals/<project>) it shows All visuals: a contact sheet, every visual in an equal cell at
-//   its pick (or, with none yet, its newest version, marked), in the project's order, to judge the set together. A
-//   project of one visual opens that visual.
-// - At a version's address (/visuals/<project>/<visual>/v03) it shows that visual in three layers, each with one job. The
+// - At the project's address (/visuals/<project>) it shows Overview: a contact sheet, every visual in an equal cell at
+//   its pick (or, with none yet, its newest version, marked), in the project's order, to judge the set together.
+// - At a version's address (/visuals/<project>/artifacts/<version>) it shows that visual in three layers, each with one job. The
 //   header names the visual, with Tune in its corner. The stage plays the version at its true shape. The versions panel
 //   is the review's control plane, built like an effect chain: newest first after a Next slot, each version a device
 //   (a title bar over its thumbnail) with the one on stage carrying its tools (Pick, Reject, Compare), and
 //   each version's direction a note in its title bar. A filter narrows it, any version folds to a
 //   strip, and it can be dragged taller within bounds. Keys do the routine: ← newer, → older, P S X U flag, C compare,
-//   D direction. Flags and notes show at once and save to _iterations.json through the module's route (server.ts).
+//   D direction. Flags and directions show at once and save to the version's own defineVisual through the module's route (server.ts).
 //
 // Performance: only the stage plays; thumbnails are still; contact sheet cells play while pointed at.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactElement } from 'react';
@@ -53,7 +52,7 @@ import {
   toast,
 } from '#studio/components';
 import { FORMATS } from './lib/formats.ts';
-import { Live, StatusGlyph, data, leadOf, visualsOf, useSize, versionHref, versionName, visualHref } from './shared.tsx';
+import { Live, StatusGlyph, data, leadOf, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
@@ -68,13 +67,13 @@ const LABEL: Record<Status, string> = {
   rejected: 'Rejected',
 };
 
-// Changes one version's status or note through the module's own route (server.ts), which edits only that version's entry
-// in _iterations.json, so whatever an agent wrote to the others stays.
-const saveRecord = (project: string, version: string, change: { status?: Status; note?: string }) =>
+// Changes one version's status or direction through the module's own route (server.ts), which edits that version's own
+// defineVisual, as the lofi switch edits a view's marker.
+const saveRecord = (project: string, version: string, change: { status?: Status; direction?: string }) =>
   callModule('visuals', 'record', { project, version, ...change });
 
 function useSave(proto: Prototype) {
-  return async (studioId: string, change: { status?: Status; note?: string }) => {
+  return async (studioId: string, change: { status?: Status; direction?: string }) => {
     try {
       await saveRecord(proto.id, studioId, change);
       return true;
@@ -165,13 +164,10 @@ function Cell({ visual, proto, width }: { visual: Visual; proto: Prototype; widt
         />
       </div>
       <div className='mt-2 flex items-baseline gap-2 px-0.5'>
-        <span className='min-w-0 flex-1 truncate text-[13px] leading-5 font-medium text-foreground'>{visual.name}</span>
+        <span className='min-w-0 flex-1 truncate text-[13px] leading-5 font-medium text-foreground'>{visualName(visual)}</span>
         <span className='shrink-0 text-xs text-muted-foreground tabular-nums'>
           {visual.selected ? versionName(version) : 'No pick yet'}
         </span>
-      </div>
-      <div className='truncate px-0.5 text-xs leading-5 text-muted-foreground' title={visual.title}>
-        {visual.title}
       </div>
     </Link>
   );
@@ -208,11 +204,11 @@ function ProjectPage({ project, visuals, proto }: { project: VisualProject; visu
             <ul className='mt-3 flex flex-col gap-1'>
               {undecided.length > 0 && (
                 <li>
-                  <Link to={visualHref(undecided[0]!) as never} className={NOTE}>
+                  <Link to={versionHref(undecided[0]!) as never} className={NOTE}>
                     <StatusGlyph status='exploring' size={11} className='shrink-0' />
                     {undecided.length === 1
-                      ? `${undecided[0]!.name} has no pick yet`
-                      : `${undecided.length} visuals have no pick yet, starting with ${undecided[0]!.name}`}
+                      ? `${visualName(undecided[0]!)} has no pick yet`
+                      : `${undecided.length} visuals have no pick yet, starting with ${visualName(undecided[0]!)}`}
                     <span aria-hidden>→</span>
                   </Link>
                 </li>
@@ -327,8 +323,8 @@ function DirectionSheet({
   onClose: () => void;
   onSave: (note: string) => Promise<void>;
 }) {
-  const [note, setNote] = useState(from.note ?? '');
-  useEffect(() => setNote(from.note ?? ''), [from.studioId, from.note]);
+  const [note, setNote] = useState(from.direction ?? '');
+  useEffect(() => setNote(from.direction ?? ''), [from.studioId, from.direction]);
   // It closes on Esc, its close button, or a click anywhere outside it. A click on what opened a direction is left to
   // that control, which toggles it.
   const sheet = useRef<HTMLDivElement>(null);
@@ -344,12 +340,12 @@ function DirectionSheet({
   const next = `v${String(visual.versions.length + 1).padStart(2, '0')}`;
   const name = versionName(from);
   const prompt = (text: string) =>
-    `Make ${next} of "${visual.title}", a visual in the project ${project.title} (src/visuals/${visual.id}/), from ${name}${
+    `Make ${next} of "${visualName(visual)}", a visual in the project ${project.title} (src/visuals/${visual.id}/), from ${name}${
       text ? `: ${text}` : '.'
     } Read the project's documents first, if it has any.`;
   const save = async (copy: boolean) => {
     const text = note.trim();
-    if (text !== (from.note ?? '')) await onSave(text);
+    if (text !== (from.direction ?? '')) await onSave(text);
     if (copy) await navigator.clipboard.writeText(prompt(text)).then(() => toast.add({ title: `Prompt for ${next} copied` }));
     onClose();
   };
@@ -602,7 +598,7 @@ function Versions({
             ))}
             <ContextMenuSeparator />
             <ContextMenuItem onClick={() => onDirecting(version.studioId)}>
-              {version.note ? 'Edit direction' : 'Add direction'}
+              {version.direction ? 'Edit direction' : 'Add direction'}
               {on && <ContextMenuShortcut>D</ContextMenuShortcut>}
             </ContextMenuItem>
           </>
@@ -762,7 +758,7 @@ function Versions({
                               <span className='font-medium tabular-nums'>{versionName(v)}</span>
                               <span className='opacity-70'>{LABEL[v.status]}</span>
                             </span>
-                            {v.note && <span className='leading-snug opacity-80'>Next: {v.note}</span>}
+                            {v.direction && <span className='leading-snug opacity-80'>Next: {v.direction}</span>}
                           </TooltipContent>
                         </Tooltip>
                       </ContextMenuTrigger>
@@ -848,10 +844,10 @@ function Versions({
                   <span className='text-xs text-muted-foreground'>Next</span>
                 </span>
                 <span className='flex flex-col justify-between gap-1 p-2.5' style={{ height: H }}>
-                  <span className={cn('line-clamp-4 text-xs leading-snug', latest.note ? 'text-foreground' : 'text-muted-foreground')}>
-                    {latest.note || (editable ? `What should change from ${versionName(latest)}?` : 'No direction yet')}
+                  <span className={cn('line-clamp-4 text-xs leading-snug', latest.direction ? 'text-foreground' : 'text-muted-foreground')}>
+                    {latest.direction || (editable ? `What should change from ${versionName(latest)}?` : 'No direction yet')}
                   </span>
-                  {editable && <span className='text-[11px] text-muted-foreground'>{latest.note ? 'Edit, or copy the prompt' : 'Add direction'}</span>}
+                  {editable && <span className='text-[11px] text-muted-foreground'>{latest.direction ? 'Edit, or copy the prompt' : 'Add direction'}</span>}
                 </span>
               </button>
             </li>
@@ -917,7 +913,7 @@ function Versions({
                               {versionName(version)}
                             </span>
                             {held && <span className='text-[10px] text-muted-foreground'>pinned</span>}
-                            {version.note && (
+                            {version.direction && (
                               // Its direction for the next version: read it on hover, edit it on click.
                               <Tooltip>
                                 <TooltipTrigger
@@ -927,7 +923,7 @@ function Versions({
                                       data-direction-trigger
                                       disabled={!editable}
                                       onClick={() => onDirecting(directing === version.studioId ? null : version.studioId)}
-                                      aria-label={`Direction from ${versionName(version)}: ${version.note}`}
+                                      aria-label={`Direction from ${versionName(version)}: ${version.direction}`}
                                       className={cn(quiet, 'size-5', directing === version.studioId && 'bg-muted text-foreground')}
                                     >
                                       <HugeiconsIcon icon={Note01Icon} size={12} />
@@ -936,7 +932,7 @@ function Versions({
                                 />
                                 <TooltipContent side='top' className='flex-col items-start gap-0.5'>
                                   <span className='opacity-70'>Direction from {versionName(version)}</span>
-                                  <span className='leading-snug'>{version.note}</span>
+                                  <span className='leading-snug'>{version.direction}</span>
                                 </TooltipContent>
                               </Tooltip>
                             )}
@@ -989,19 +985,19 @@ function VisualDetail({
   const me = useMe();
   const navigate = useNavigate();
   const persist = useSave(proto);
-  // Flags and directions show at once: a change is applied here while it's written to _iterations.json, and dropped
+  // Flags and directions show at once: a change is applied here while it's written to the version's file, and dropped
   // once the manifest says the same.
-  const [pending, setPending] = useState<Record<string, { status?: Status; note?: string }>>({});
+  const [pending, setPending] = useState<Record<string, { status?: Status; direction?: string }>>({});
   useEffect(() => {
     setPending(was => {
       const left = Object.entries(was).filter(([id, change]) => {
         const real = visual.versions.find(v => v.studioId === id);
-        return real && ((change.status && change.status !== real.status) || (change.note !== undefined && change.note !== (real.note ?? '')));
+        return real && ((change.status && change.status !== real.status) || (change.direction !== undefined && change.direction !== (real.direction ?? '')));
       });
       return left.length === Object.keys(was).length ? was : Object.fromEntries(left);
     });
   }, [visual]);
-  const save = (studioId: string, change: { status?: Status; note?: string }) => {
+  const save = (studioId: string, change: { status?: Status; direction?: string }) => {
     setPending(was => {
       const next = { ...was, [studioId]: { ...was[studioId], ...change } };
       // Picking a version puts the visual's previous pick back in the running, as the route does.
@@ -1077,10 +1073,9 @@ function VisualDetail({
     <main className='flex min-h-0 min-w-0 flex-1 flex-col'>
       <header className='flex shrink-0 items-center gap-3 px-5 pt-3'>
         <div className='min-w-0'>
-          {/* Its name, then what kind of visual it is and its size. The sentence on what it says shows on hover and on its
-              tile; here the visual itself is on screen. */}
-          <h1 className='truncate text-base font-semibold tracking-tight text-foreground' title={visual.title}>
-            {visual.name}
+          {/* Its name, then what kind of visual it is and its size. */}
+          <h1 className='truncate text-base font-semibold tracking-tight text-foreground'>
+            {visualName(visual)}
           </h1>
           <p className='truncate text-xs text-muted-foreground tabular-nums'>
             {[family?.label, `${format.width}×${format.height}`].filter(Boolean).join(' · ')}
@@ -1156,7 +1151,7 @@ function VisualDetail({
         directing={directing}
         onDirecting={setDirecting}
         onFlag={flag}
-        onNote={(version, note) => save(version.studioId, { note })}
+        onNote={(version, note) => save(version.studioId, { direction: note })}
         onPick={open}
       />
     </main>

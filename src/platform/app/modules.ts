@@ -79,9 +79,6 @@ export type ModuleApp = {
     policy?: (base: FileTreePolicy) => FileTreePolicy;
     landing?: ComponentType<{ proto: Prototype; item?: Artifact }>;
     shows?: (item: Artifact) => boolean;
-    /** An identity in the item's address (/<section>/<item>/artifacts/<id>) that names no file of it: the section's
-     * own kind of thing, such as a visual, answered with the file to open (its current pick). */
-    resolve?: (proto: Prototype, id: string, manifest: Manifest) => Artifact | undefined;
   };
   /** @stable Where the shared Documentation address (/documentation) opens, instead of the Context & Skills browser. Receives the manifest; return undefined to leave the default. */
   landing?: (manifest: Manifest) => string | undefined;

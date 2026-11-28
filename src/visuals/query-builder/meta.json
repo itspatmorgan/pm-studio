@@ -8,14 +8,8 @@
   "maintainers": [
     "patrick"
   ],
-  "visuals": [
-    {
-      "studioId": "92txv6bz4aq99vqx",
-      "id": "card",
-      "name": "Visual query",
-      "title": "A query, built visually",
-      "family": "project-card"
-    }
+  "order": [
+    "visual-query"
   ],
   "studioId": "xtrc3vfmg5c5d94x"
 }

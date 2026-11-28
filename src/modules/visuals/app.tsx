@@ -4,7 +4,6 @@
 // policy (nav.tsx).
 import { createRoute } from '@tanstack/react-router';
 import { Image02Icon } from '@hugeicons/core-free-icons';
-import { data } from './shared.tsx';
 import type { ModuleApp } from '#studio/ui';
 import { APP_NAME } from '#studio/data';
 import { Board } from './Board.tsx';
@@ -26,18 +25,11 @@ export default {
     }),
   ],
   homeBoard: Board,
-  // A project opens on All visuals, a contact sheet of its visuals at their picks, the first row of its navigation; the
-  // visuals follow, one row each. A version opens on the same page, on its visual's stage.
+  // A project opens on Overview, a contact sheet of its visuals at their picks, above its navigation's list; the visuals
+  // follow, one row each. A version opens on the same page, on its visual's stage.
   sectionItem: {
     policy: visualPolicy,
     landing: VisualPage,
-    shows: item => /^[a-z0-9-]+\/v\d{2,}\.tsx$/.test(item.path),
-    // A visual's own address (/visuals/<project>/artifacts/<visual>) opens its current pick, or its newest version
-    // before one is picked, so a link to a visual follows it as it improves.
-    resolve: (proto, id, manifest) => {
-      const visual = data(manifest)?.visuals.find(v => v.studioId === id && v.project === proto.id);
-      const lead = visual && (visual.selected ?? visual.versions.at(-1));
-      return lead && proto.artifacts.find(a => a.studioId === lead.studioId);
-    },
+    shows: item => /\/v\d{2,}\.tsx$/.test(item.path),
   },
 } satisfies ModuleApp;

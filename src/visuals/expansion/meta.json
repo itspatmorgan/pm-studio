@@ -8,14 +8,8 @@
   "maintainers": [
     "patrick"
   ],
-  "visuals": [
-    {
-      "studioId": "5r092dx15rqddq7h",
-      "id": "card",
-      "name": "Bot signals",
-      "title": "Bot signals at a glance",
-      "family": "project-card"
-    }
+  "order": [
+    "bot-signals"
   ],
   "studioId": "5b8zmvct95rmw2mj"
 }

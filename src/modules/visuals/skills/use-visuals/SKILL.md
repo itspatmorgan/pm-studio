@@ -16,28 +16,28 @@ visual in the project will need, suggest a document for it rather than creating 
 To make a visual:
 
 1. Find its project in `src/visuals/`, or start one. With the dev server running, New project on `/visuals` does it (a
-   name, a line, a system). By hand: `src/visuals/<project>/` with `meta.json` (`formatVersion`,
-   `title`, `line`, `created`, `ownerContributorId`, `systemId`, `maintainers`, `visuals: []`) and `_iterations.json`
-   (`{ "formatVersion": 1, "versions": {} }`). The dev server (or `pnpm studio identify src/visuals/<project> --yes`)
+   name, a line, a system). By hand: `src/visuals/<project>/meta.json` (`formatVersion`, `title`, `line`, `created`,
+   `ownerContributorId`, `systemId`, `maintainers`). The dev server (or `pnpm studio identify src/visuals/<project> --yes`)
    adds its permanent `studioId`; never write or change one by hand.
-2. Pick the visual's family in `families.ts` (it sets the formats it may take) and add the visual to `visuals` in
-   `meta.json`, in the project's order: `{ "studioId", "id", "name", "title", "family" }`. Prefer New visual, which
-   writes all of it. By hand, its `studioId` is a new permanent identity (sixteen lowercase letters and digits, unique,
-   never reused or changed). Its id is its folder's name; its name is a few words to remember it by (up to 24
-   characters, such as "Missed threats"); its title is a sentence on what it says. Link to things by ID:
-   `/visuals/<project studioId>/artifacts/<visual or version studioId>`, never by folder name.
-3. Create `<visual>/v01.tsx` (New visual, the + beside a project's Visuals heading, adds the visual and an empty v01 with
-   its identity; then draw it). With the dev server running, the view gets its `@studio-id`; then mark it `selected` in
-   `_iterations.json`, keyed on that id.
-4. In the view, export `visual = defineVisual({ format })` beside the default export, and draw it in
-   `<Frame format={visual.format}>` (or `<Stage>` for a scene made for a page). Compose at the format's pixel size.
-5. Use the system's components for everything drawn. Show real product and real words; never stand-ins.
-6. For a new version, copy the selected one to the next number in the same visual, change it, and record its status and
-   a note.
-7. Check it on `/visuals/<project>` and open it at full size, in light and dark, and with reduced motion. Run
-   `pnpm build`.
+2. A visual is a folder of versions in the project, named by its folder: a few words in lowercase and dashes, such as
+   `missed-threats`. Prefer New visual (the first choice under the + beside a project's Artifacts heading), which asks for
+   the name, family and format and writes the folder with an empty v01. By hand, create `<visual>/v01.tsx`; the dev server
+   gives the view its `@studio-id`. Group visuals in plain folders when a project needs it, and arrange them in
+   `meta.json` `order` (or by dragging in the tree). A visual's folder holds only its versions.
+3. In the view, export `visual = defineVisual({ format, family })` beside the default export: a format from
+   `lib/formats.ts` and the visual's family from `families.ts` (which sets the formats it may take; every version of a
+   visual names the same one). Draw it in `<Frame format={visual.format}>` (or `<Stage>` for a scene made for a page),
+   composed at the format's pixel size.
+4. Use the system's components for everything drawn. Show real product and real words; never stand-ins.
+5. A version declares where it stands in its own `defineVisual`: `status: 'selected'` for the pick (one per visual),
+   `status: 'rejected'`, or no status while it's in the running, and `direction`, what the next version should change.
+   When you pick one, take `status: 'selected'` off the previous pick. The person usually sets these on the visual's page.
+6. For a new version, copy the lead one to the next number in the same folder (its `@studio-id` line removed, so it gets
+   its own), take its status and direction off, and change it as the latest version's direction asks.
+7. Link to things by ID: `/visuals/<project studioId>/artifacts/<version studioId>`, never by folder name. Check it on
+   `/visuals/<project studioId>` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
 
-To feature a visual on the front page board, add it to `featured.ts` as `<project>/<visual>` with its tile width, peek line,
+To feature a visual on the front page board, add it to `featured.ts` as `<project>/<folder>` with its tile width, peek line,
 title, summary and links. Featuring is curation, not a family: don't make a second copy of a visual to feature it. Only a
 visual whose selected version is drawn at a board format can be featured, and it has to be compelling on its own.
 

@@ -1,14 +1,14 @@
-/** @studio-id kqsfhhasrj68d8bx */
-import { Stage, defineVisual } from '@module/visuals';
-import { AutoAccepted } from '@/systems/website/components/sublime';
+/** @studio-id txcgzk5n4kcghqpv */
+import { Frame, defineVisual } from '@module/visuals';
+import { SublimeCard } from '@/systems/website/components/sublime';
 
-// The case study's evidence slide, as a visual; its title is the slide's own headline.
-export const visual = defineVisual({ format: 'scene' });
+// ADÉ's Work card visual, featured on the board: the agent's detection rule auto-accepted after a 14-day hunt.
+export const visual = defineVisual({ format: 'board-card', family: 'project-card', status: 'selected' });
 
-export default function View() {
+export default function AdeCard() {
   return (
-    <Stage format='scene' className='cs-page sb bg-background'>
-      <AutoAccepted />
-    </Stage>
+    <Frame format={visual.format} className='texture-bg'>
+      <SublimeCard />
+    </Frame>
   );
 }

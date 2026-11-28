@@ -4,40 +4,36 @@ import type { FormatId } from './lib/formats.ts';
 import type { Family } from './families.ts';
 import type { FeaturedVisual } from './featured.ts';
 
-// Where a version stands: in the running (exploring, the default), picked (selected) or rejected. A visual has at most one
-// pick: the one a board shows and an export renders. Rejected versions fold away and aren't built from.
+// Where a version stands: in the running (exploring, when its defineVisual declares no status), picked (selected) or
+// rejected. A visual has at most one pick: the one a board shows and an export renders. Rejected versions fold away.
 export const STATUSES = ['exploring', 'rejected', 'selected'] as const;
 export type Status = (typeof STATUSES)[number];
 
 export type VisualVersion = {
-  /** The view's permanent id, which the version's record is keyed on, so renaming the file keeps its notes. */
+  /** The view's permanent id: its address, /visuals/<project>/artifacts/<this>. */
   studioId: string;
-  /** Its path in the project's folder, such as card/v01.tsx. */
+  /** Its path in the project's folder, such as missed-threats/v01.tsx. */
   path: string;
   format: FormatId;
   /** A moving visual's still moment, in seconds (its defineVisual `still`), where a held preview stops. Absent for a still. */
   still?: number;
   status: Status;
-  note?: string;
+  /** What the next version should change from this one (its defineVisual `direction`). */
+  direction?: string;
 };
 
-// A visual: one visual in a project, drawn at one format and made better version by version. Its versions are the files
-// in its folder (src/visuals/<project>/<visual>/v01.tsx…), and at most one is selected.
+// A visual: one image in a project, drawn at one format and made better version by version. It is a folder of versions
+// (src/visuals/<project>/<visual>/v01.tsx…), named by the folder's name (visualName in shared.tsx, as the navigation names any folder), moved and renamed like any folder. Folders that
+// hold no versions group visuals. Its versions declare its family, and at most one is picked.
 export type Visual = {
-  /** Its permanent identity (meta.json "visuals"[].studioId): its address, /visuals/<project>/artifacts/<this>, opens its pick. */
-  studioId: string;
-  /** Its name in the section: <project>/<visual>, such as ade/card, as featured.ts and meta.json refer to it. */
+  /** Its name in the section: <project>/<folder path>, such as ade/missed-threats, as featured.ts refers to it. */
   id: string;
   /** The project's folder name in src/visuals/. */
   project: string;
-  /** The project's permanent identity, for the visual's addresses (/visuals/<this>/artifacts/<id>). */
+  /** The project's permanent identity, for the visual's addresses (/visuals/<this>/artifacts/<version>). */
   projectStudioId: string;
-  /** The visual's folder name in the project. */
+  /** The visual's folder in the project, such as missed-threats or scenes/missed-threats. */
   folder: string;
-  /** A short name to remember it by, shown in the navigation after its family and as its heading ("Missed threats"). */
-  name: string;
-  /** What it says or shows, in a sentence: its description under the name. */
-  title: string;
   family: string;
   /** Versions in order, v01 first. */
   versions: VisualVersion[];
@@ -46,8 +42,8 @@ export type Visual = {
 };
 
 // A project: the work a set of visuals is for, such as a case study, a product, or a series. It is the folder
-// (src/visuals/<project>/), opened at /visuals/<project> like a prototype, and holds what the visuals share: its brief,
-// sources and exports, beside the visuals themselves.
+// (src/visuals/<project>/), opened at /visuals/<id> like a prototype, and holds what the visuals share (a brief, sources,
+// exports) beside the visuals themselves.
 export type VisualProject = {
   /** Its permanent identity (meta.json studioId), as a prototype's: its address is /visuals/<this>. */
   studioId: string;
@@ -56,7 +52,7 @@ export type VisualProject = {
   title: string;
   /** The line that introduces it: the company for a case study, or what kind of work it is. */
   line: string;
-  /** Its visuals' ids (<project>/<visual>) in the project's own order, the story's order for a case study. */
+  /** Its visuals' ids (<project>/<folder>) in the project's order (meta.json "order", as a prototype's files are). */
   visuals: string[];
 };
 
@@ -67,11 +63,4 @@ export type VisualsContribution = {
   families: readonly Family[];
   /** The featured visuals on the front page board, in order (featured.ts). */
   featured: FeaturedVisual[];
-};
-
-// The record beside a project's visuals (_iterations.json): only each version's status and note. The files in the visuals'
-// folders are the version list, so a record entry with no file, or a file with no entry, is reported rather than guessed at.
-export type IterationsRecord = {
-  formatVersion: 1;
-  versions: Record<string, { status: Status; note?: string }>;
 };

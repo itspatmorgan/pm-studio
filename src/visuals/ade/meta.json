@@ -8,56 +8,14 @@
   "maintainers": [
     "patrick"
   ],
-  "visuals": [
-    {
-      "studioId": "5wvk847wevxpjpyk",
-      "id": "card",
-      "name": "Auto-accepted",
-      "title": "ADÉ, auto-accepted",
-      "family": "project-card"
-    },
-    {
-      "studioId": "45rm46mvz1wt9nn0",
-      "id": "message-gap",
-      "name": "Missed threats",
-      "title": "Each missed threat needed a new rule",
-      "family": "case-study-scene"
-    },
-    {
-      "studioId": "jrh3srm1gp2fkjpz",
-      "id": "job-review",
-      "name": "Readable rules",
-      "title": "The agent writes rules that people can read and change",
-      "family": "case-study-scene"
-    },
-    {
-      "studioId": "kwy643vf913f51eh",
-      "id": "handoff",
-      "name": "Starts at the threat",
-      "title": "The agent starts where the team finds the threat",
-      "family": "case-study-scene"
-    },
-    {
-      "studioId": "havn067f8zcb6k6y",
-      "id": "auto-accepted",
-      "name": "Preview before live",
-      "title": "Each rule shows what it would catch before it goes live",
-      "family": "case-study-scene"
-    },
-    {
-      "studioId": "b9zjeqtd34kcxes7",
-      "id": "automation-config",
-      "name": "Team control",
-      "title": "Each team decides how much the agent does alone",
-      "family": "case-study-scene"
-    },
-    {
-      "studioId": "nre9asrfsdwdqnay",
-      "id": "jobs",
-      "name": "Under 2 hours",
-      "title": "Missed threats now get a rule in under 2 hours",
-      "family": "case-study-scene"
-    }
+  "order": [
+    "auto-accepted",
+    "missed-threats",
+    "readable-rules",
+    "starts-at-the-threat",
+    "preview-before-live",
+    "team-control",
+    "under-2-hours"
   ],
   "studioId": "qfyt3y16jwwywj5x"
 }

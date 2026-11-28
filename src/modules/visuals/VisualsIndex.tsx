@@ -22,7 +22,7 @@ import {
   InputGroupInput,
 } from '#studio/components';
 import { ArchivedHeading, Collection, CollectionCard, ContributorAvatar, ItemMenu, ItemRow, ViewToggle } from '#studio/ui';
-import { Cover, data, visualsOf, projectHref, useOrigins, useStable } from './shared.tsx';
+import { Cover, data, visualsOf, projectHref, useOrigins, useStable, visualName } from './shared.tsx';
 import { NewProjectButton } from './NewProjectDialog.tsx';
 import type { Visual, VisualProject } from './visuals.ts';
 
@@ -110,7 +110,7 @@ export function VisualsIndex() {
     .filter(
       ({ project, visuals }) =>
         !q ||
-        [project.title, project.id, project.line, ...visuals.flatMap(v => [v.name, v.title])].some(f => f.toLowerCase().includes(q)),
+        [project.title, project.id, project.line, ...visuals.map(visualName)].some(f => f.toLowerCase().includes(q)),
     )
     .map(({ project, visuals, lead }) => {
       const entry = entries.get(project.id);

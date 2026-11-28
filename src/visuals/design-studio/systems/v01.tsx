@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { StudioSystems } from '@/systems/website/components/design-studio';
 
 // The product page's systems slide. Its title is the slide's own headline.
-export const visual = defineVisual({ format: 'board-square' });
+export const visual = defineVisual({ format: 'board-square', family: 'case-study-scene', status: 'selected' });
 
 export default function View() {
   return (
