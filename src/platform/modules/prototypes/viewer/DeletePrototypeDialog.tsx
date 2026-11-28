@@ -6,6 +6,7 @@ import { deletePrototype } from '#studio/data';
 import type { PrototypeInfo } from '@/platform/app/data/types';
 import { toast } from '@/platform/systems/studio/components/toast';
 import { Button } from '@/platform/systems/studio/components/button';
+import { isSectionKey } from '@/platform/core/roots';
 import {
   Dialog,
   DialogContent,
@@ -29,8 +30,10 @@ export default function DeletePrototypeDialog({ proto, open, onOpenChange }: Pro
     try {
       await deletePrototype(proto);
       onOpenChange(false);
-      // Keep index filters in place. Leave an open prototype before invalidating it.
-      if (router.state.location.pathname !== '/prototypes') await navigate({ to: '/prototypes' as never });
+      // Back to the item's own index: a module section's (/visuals) for its items, otherwise /prototypes. Keep that index's
+      // filters in place if it's already open. Leave an open prototype before invalidating it.
+      const index = isSectionKey(proto.contributorKey) ? `/${proto.contributorKey}` : '/prototypes';
+      if (router.state.location.pathname !== index) await navigate({ to: index as never });
       toast.add({ title: `Moved “${proto.title}” to the Trash` });
     } catch (e) {
       setError((e as Error).message);

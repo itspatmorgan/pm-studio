@@ -7,12 +7,23 @@
 // projects costs about as much as a page of pictures. Pointing at one plays it.
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Cancel01Icon, Search01Icon } from '@hugeicons/core-free-icons';
-import { allPrototypes, useManifest } from '#studio/data';
+import { Cancel01Icon, Image02Icon, Search01Icon } from '@hugeicons/core-free-icons';
+import { allPrototypes, useManifest, useMe, type PrototypeInfo } from '#studio/data';
 import { cn } from '#studio/runtime';
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '#studio/components';
-import { ContributorAvatar } from '#studio/ui';
-import { Tiles, data, visualsOf, projectHref, useOrigins, useSize, useStable, type TileItem } from './shared.tsx';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from '#studio/components';
+import { ArchivedHeading, Collection, CollectionCard, ContributorAvatar, ItemMenu, ItemRow, ViewToggle } from '#studio/ui';
+import { Cover, data, visualsOf, projectHref, useOrigins, useStable } from './shared.tsx';
+import type { Visual, VisualProject } from './visuals.ts';
 
 export type IndexSearch = { q?: string };
 export const validateIndexSearch = (search: Record<string, unknown>): IndexSearch =>
@@ -71,49 +82,79 @@ const formatDate = (date: string) => {
 
 export function VisualsIndex() {
   const manifest = useManifest();
+  const me = useMe();
   const index = data(manifest);
   const search = validateIndexSearch(useSearch({ strict: false }) as Record<string, unknown>);
-  // Each project with its lead visual, the first in its order that has a version.
+  // Every project, with its lead visual (the first in its order that has a version) for its cover. A project with no
+  // visual yet is listed too, with an empty cover.
   const projects = (index?.projects ?? [])
-    .map(project => ({ project, visuals: index ? visualsOf(index, project).filter(p => p.versions.length) : [] }))
-    .filter(p => p.visuals.length)
+    .map(project => {
+      const visuals = index ? visualsOf(index, project) : [];
+      return { project, visuals, lead: visuals.find(v => v.versions.length) };
+    })
     .sort((a, b) => a.project.title.localeCompare(b.project.title));
-  const covers = useStable(projects.map(p => p.visuals[0]!));
+  const covers = useStable(projects.flatMap(p => (p.lead ? [p.lead] : [])));
   const origins = useOrigins(manifest, covers);
-  const [area, { width }] = useSize<HTMLDivElement>();
   if (!index) return null;
-  const q = (search.q ?? '').trim().toLowerCase();
-  const shown = projects.filter(
-    ({ project, visuals }) =>
-      !q ||
-      [project.title, project.id, project.line, ...visuals.flatMap(p => [p.name, p.title])].some(f => f.toLowerCase().includes(q)),
-  );
-  // Under each tile, the same line as a prototype's card: who made it and when.
-  // A project is a maintained section, whose manifest entry names its maintainers but carries no photo. The person is its
-  // owner, so their name and photo come from an entry of their own with the same permanent owner id.
+  // A project is a manifest entry of the section, which carries what the platform's menu and archive need (status,
+  // maintainers). Its owner's name and photo come from an entry of their own with the same permanent owner id, since a
+  // maintained section's entry names its maintainers but carries no photo.
   const all = allPrototypes(manifest);
-  const owners = new Map(all.filter(p => p.contributorKey === 'visuals').map(p => [p.id, p]));
+  const entries = new Map(all.filter(p => p.contributorKey === 'visuals').map(p => [p.id, p]));
   const people = new Map(
     all.filter(p => p.contributorKey !== 'visuals' && p.ownerContributorId).map(p => [p.ownerContributorId!, p]),
   );
-  const items: TileItem[] = shown.map(({ project, visuals }) => {
-    const owner = owners.get(project.id);
-    const person = owner?.ownerContributorId ? people.get(owner.ownerContributorId) : undefined;
-    const name = person?.contributor || owner?.contributor || owner?.contributorKey || '';
-    return {
-      key: project.id,
-      visual: visuals[0]!,
-      href: projectHref(project.id),
-      title: project.title,
-      meta: owner && (
-        <>
-          <ContributorAvatar name={name} github={person?.contributorGithub} avatar={person?.contributorAvatar} />
-          <span className='truncate'>{name.split(' ')[0]}</span>
-          {owner.created && <span className='shrink-0'>· {formatDate(owner.created)}</span>}
-        </>
-      ),
-    };
-  });
+  const q = (search.q ?? '').trim().toLowerCase();
+  const items: Item[] = projects
+    .filter(
+      ({ project, visuals }) =>
+        !q ||
+        [project.title, project.id, project.line, ...visuals.flatMap(v => [v.name, v.title])].some(f => f.toLowerCase().includes(q)),
+    )
+    .map(({ project, visuals, lead }) => {
+      const entry = entries.get(project.id);
+      const person = entry?.ownerContributorId ? people.get(entry.ownerContributorId) : undefined;
+      return {
+        project,
+        lead,
+        count: visuals.length,
+        entry,
+        owner: { name: person?.contributor || entry?.contributor || '', github: person?.contributorGithub, avatar: person?.contributorAvatar },
+        archived: entry?.status === 'archived',
+      };
+    });
+  const active = items.filter(i => !i.archived);
+  const archived = items.filter(i => i.archived);
+  const none = !projects.length;
+  const byline = (item: Item, date = true) => (
+    <>
+      {item.owner.name && <ContributorAvatar name={item.owner.name} github={item.owner.github} avatar={item.owner.avatar} />}
+      <span className='truncate'>{item.owner.name.split(' ')[0]}</span>
+      {date && item.entry?.created && <span className='shrink-0'>· {formatDate(item.entry.created)}</span>}
+    </>
+  );
+  const card = (item: Item) => (
+    <CollectionCard
+      link={{ to: projectHref(item.project.id) }}
+      icon={Image02Icon}
+      title={item.project.title}
+      archived={item.archived}
+      cover={<Cover visual={item.lead} origin={item.lead && origins[item.lead.id]} />}
+      meta={byline(item)}
+      menu={item.entry && <ItemMenu proto={item.entry} triggerClassName='bg-background/85 backdrop-blur-[6px]' />}
+    />
+  );
+  const row = (item: Item) => (
+    <ItemRow
+      key={item.project.id}
+      link={{ to: projectHref(item.project.id) }}
+      icon={Image02Icon}
+      title={item.project.title}
+      archived={item.archived}
+      meta={`${item.count} ${item.count === 1 ? 'visual' : 'visuals'}`}
+      menu={item.entry && <ItemMenu proto={item.entry} inline />}
+    />
+  );
   return (
     <main className='mx-auto w-full max-w-5xl px-6 pt-12 pb-16'>
       <header className='mb-8'>
@@ -122,22 +163,58 @@ export function VisualsIndex() {
           <p className='min-w-0 truncate text-sm leading-8 text-muted-foreground'>
             Brand and marketing images, like case study cards, social posts, and website art.
           </p>
-          <SearchBox value={search.q ?? ''} />
+          {!none && (
+            <div className='flex flex-wrap items-center gap-2'>
+              <SearchBox value={search.q ?? ''} />
+              <ViewToggle />
+            </div>
+          )}
         </div>
       </header>
-      <div ref={area}>
-        {!items.length ? (
-          <div className='py-16 text-center'>
-            <p className='mb-2 text-lg font-semibold text-foreground'>No matches</p>
-            <p className='mb-4 text-sm text-muted-foreground'>Try a different search.</p>
-            <Link to={'/visuals' as never} className='text-sm text-primary hover:underline'>
-              View all visuals
-            </Link>
-          </div>
-        ) : (
-          <Tiles items={items} origins={origins} width={width} />
-        )}
-      </div>
+      {none ? (
+        // Nothing yet. Making a project from here comes with the New project dialog; until then, an agent makes one with the
+        // Visuals skill.
+        <Empty className='border border-dashed'>
+          <EmptyHeader>
+            <EmptyMedia variant='icon'>
+              <HugeiconsIcon icon={Image02Icon} />
+            </EmptyMedia>
+            <EmptyTitle>No visuals yet</EmptyTitle>
+            <EmptyDescription>
+              {import.meta.env.DEV && me
+                ? 'A project holds the visuals for one piece of work, like a case study or a launch. Ask your agent to start one.'
+                : 'Projects your team makes will show up here.'}
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : !items.length ? (
+        <div className='py-16 text-center'>
+          <p className='mb-2 text-lg font-semibold text-foreground'>No matches</p>
+          <p className='mb-4 text-sm text-muted-foreground'>Try a different search.</p>
+          <Link to={'/visuals' as never} className='text-sm text-primary hover:underline'>
+            View all visuals
+          </Link>
+        </div>
+      ) : (
+        <>
+          <Collection items={active} keyOf={i => i.project.id} card={card} row={row} />
+          {archived.length > 0 && (
+            <section className='mt-10'>
+              <ArchivedHeading />
+              <Collection items={archived} keyOf={i => i.project.id} card={card} row={row} />
+            </section>
+          )}
+        </>
+      )}
     </main>
   );
 }
+
+type Item = {
+  project: VisualProject;
+  lead?: Visual;
+  count: number;
+  entry?: PrototypeInfo;
+  owner: { name: string; github?: string; avatar?: string };
+  archived: boolean;
+};

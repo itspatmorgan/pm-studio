@@ -32,6 +32,9 @@ export { Collection, ViewToggle, ArchivedHeading } from '../app/items/Collection
 export { CollectionCard } from '../app/items/CollectionCard.tsx';
 /** One item in a Collection's list view, or in a home block. */
 export { ItemRow } from '../app/items/ItemRow.tsx';
+/** An item's "…" menu on its card or row: the same actions as its navigation's menu (reach it; for its owner or a section
+ * item's maintainers, rename, archive or restore, and delete). Place it in the card's "card-wrap" group. */
+export { default as ItemMenu } from '../modules/prototypes/gallery/PrototypeCardMenu.tsx';
 /** A compiled Markdown page with its title, description and table of contents. */
 export { DocLayout } from '../app/docs/DocLayout.tsx';
 /** The app path relative links in a shown document resolve from. */

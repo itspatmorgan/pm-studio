@@ -69,10 +69,12 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   carries it, so itspatmorgan.com reads the same list. The list is `featured`, and its clips are under `public/featured/`;
   the site reads both from the Studio's address.
 - `app.tsx` adds Visuals to the rail, the `/visuals` route, a project's page and navigation, and the front page board.
-- `VisualsIndex.tsx` is the index, on the Prototypes gallery's frame (title, a line, search on the right) and listing
-  what Prototypes lists: projects, one tile each, drawn as its lead visual fitted into a frame of one shape in an even grid,
-  with its name, its owner and its created date under it, as on a prototype's card. Search (`?q=`) matches projects
-  (their line too) and their visuals.
+- `VisualsIndex.tsx` is the index, an entity index like Prototypes' and Systems': title, a line, search and the shared
+  cards/list toggle. It lists projects through the platform's `Collection`, each as a `CollectionCard` whose `cover` is its
+  lead visual, live (`Cover` in `shared.tsx`), with its owner and created date; in list view, an `ItemRow` with its count of
+  visuals. Each project has the platform's `ItemMenu` (open in editor, reveal, copy link or path; for maintainers, rename,
+  archive or restore, and delete), and archived projects show under the platform's Archived heading. Search (`?q=`)
+  matches projects (their line too) and their visuals.
 - `VisualPage.tsx` is a project's page. At `/visuals/<project>` it shows All visuals: a contact sheet with every visual in
   an equal cell, fitted at its true shape, at its pick (or its newest version, marked "No pick yet"), in the project's
   order; arrow keys move across it. A project of one visual opens that visual. At a version's address
@@ -127,6 +129,10 @@ removing the module is refused while views import it.
 ## Upstream candidates
 
 These platform changes were made in this studio for Visuals and Featured, and are candidates to send upstream once they hold up:
+
+- **Collections for picture-first sections.** `CollectionCard` takes an optional `cover`, drawn edge to edge in place of
+  its icon tile, and the item menu is exported as `ItemMenu`, so a module section's index matches Prototypes' (and a
+  deleted section item returns to its own index). Prototypes could adopt covers too.
 
 - **A board surface for views.** `src/platform/modules/view/type.ts` lists `visuals/board` in the view type's `embeds`, so a view can be hosted on the board this module declares.
 - **Bare hosting.** `ArtifactHost` takes `chrome: 'frame' | 'bare'`. `bare` draws the artifact without the embed frame, for places where the visual is the whole tile.

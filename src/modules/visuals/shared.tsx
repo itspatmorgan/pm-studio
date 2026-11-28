@@ -171,74 +171,37 @@ export function useStable(visuals: Visual[]) {
   return ref.current.visuals;
 }
 
-// A picture library's tile: a frame of one shape for every project, with the project's lead visual fitted inside it at its
-// own shape, and its name and who made it under it. The visual is drawn only while near the screen and held still unless pointed
-// at or focused, so a page of many costs about as much as a page of pictures.
-export type TileItem = { key: string; visual: Visual; href: string; title: string; meta?: ReactNode };
-
-function Tile({ item, origin, width, height }: { item: TileItem; origin?: ArtifactContext; width: number; height: number }) {
-  const [box] = useSize<HTMLDivElement>();
+// A project's cover on its collection card (CollectionCard's `cover`): its lead visual, live, fitted into a frame of one
+// shape for every project, with a mat around it when its shape differs, so a grid of projects lines up whatever the
+// visuals' shapes. It measures its own width, draws only near the screen, and plays while the pointer is on its card.
+// A project with no visual yet shows the frame empty.
+export function Cover({ visual, origin, aspect = 16 / 10 }: { visual?: Visual; origin?: ArtifactContext; aspect?: number }) {
+  const [box, { width }] = useSize<HTMLDivElement>();
   const near = useNear(box, { release: true });
   const [playing, setPlaying] = useState(false);
-  // Fit the visual inside the frame, keeping its shape, with a mat around it when its shape differs from the frame's.
-  const size = sizeOf(item.visual);
+  const height = width / aspect;
+  const size = visual ? sizeOf(visual) : null;
   const mat = Math.round(width * 0.06);
-  const scale = Math.min((width - mat * 2) / size.width, (height - mat * 2) / size.height);
-  const fits = Math.abs(size.width / size.height - width / height) < 0.08;
-  const w = fits ? width : size.width * scale;
-  const h = fits ? height : size.height * scale;
+  const scale = size ? Math.min((width - mat * 2) / size.width, (height - mat * 2) / size.height) : 0;
+  const fits = size ? Math.abs(size.width / size.height - aspect) < 0.08 : false;
+  const w = !size ? 0 : fits ? width : size.width * scale;
+  const h = !size ? 0 : fits ? height : size.height * scale;
   return (
-    <Link
-      to={item.href as never}
+    <div
+      ref={box}
       onPointerEnter={() => setPlaying(true)}
       onPointerLeave={() => setPlaying(false)}
-      onFocus={() => setPlaying(true)}
-      onBlur={() => setPlaying(false)}
-      className='group block min-w-0 outline-none'
+      className='flex items-center justify-center overflow-hidden'
+      style={{ aspectRatio: aspect }}
     >
-      <div
-        ref={box}
-        className='flex items-center justify-center overflow-hidden rounded-[10px] bg-muted/50 ring-1 ring-foreground/[0.07] transition-[box-shadow] duration-200 group-hover:ring-foreground/20 group-focus-visible:ring-2 group-focus-visible:ring-ring'
-        style={{ height }}
-      >
+      {visual && width > 0 && (
         <div
           className={cn('shrink-0 overflow-hidden bg-muted', !fits && 'rounded-[6px] shadow-sm ring-1 ring-foreground/[0.06]')}
           style={{ width: w, height: h }}
         >
-          {near && <Live visual={item.visual} origin={origin} width={w} height={h} still={!playing} />}
+          {near && <Live visual={visual} origin={origin} width={w} height={h} still={!playing} />}
         </div>
-      </div>
-      <div className='mt-3 min-w-0 px-0.5'>
-        <div className='truncate text-sm leading-5 font-medium text-foreground'>{item.title}</div>
-        {item.meta && <div className='mt-1.5 flex min-w-0 items-center gap-1.5 text-xs leading-5 text-muted-foreground'>{item.meta}</div>}
-      </div>
-    </Link>
-  );
-}
-
-// Tiles in an even grid that fills `width`: every frame the same shape, so columns and rows line up whatever the visuals'
-// shapes. Three across at full width, fewer as it narrows.
-export function Tiles({
-  items,
-  origins,
-  width,
-  gap = 16,
-  aspect = 16 / 10,
-}: {
-  items: TileItem[];
-  origins: Record<string, ArtifactContext>;
-  width: number;
-  gap?: number;
-  aspect?: number;
-}) {
-  if (!width) return null;
-  const columns = width >= 720 ? 3 : width >= 440 ? 2 : 1;
-  const cell = (width - gap * (columns - 1)) / columns;
-  return (
-    <div className='grid gap-y-10' style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, columnGap: gap }}>
-      {items.map(item => (
-        <Tile key={item.key} item={item} origin={origins[item.visual.id]} width={cell} height={cell / aspect} />
-      ))}
+      )}
     </div>
   );
 }
