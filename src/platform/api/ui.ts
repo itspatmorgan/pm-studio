@@ -30,6 +30,8 @@ export { HomeHint } from '../app/items/HomeSection.tsx';
 export { Collection, ViewToggle, ArchivedHeading } from '../app/items/Collection.tsx';
 /** One item in a Collection's card view. */
 export { CollectionCard } from '../app/items/CollectionCard.tsx';
+/** The grid of cards a collection's index draws, for a page that shows only cards. Its children are <li>s, one card each. */
+export { ItemGrid } from '../app/items/ItemGrid.tsx';
 /** One item in a Collection's list view, or in a home block. */
 export { ItemRow } from '../app/items/ItemRow.tsx';
 /** An item's "…" menu on its card or row: the same actions as its navigation's menu (reach it; for its owner or a section

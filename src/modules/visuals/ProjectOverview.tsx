@@ -1,10 +1,10 @@
 // A project's Overview (/visuals/<project>), the page above its Artifacts (nav.tsx). Built from the platform's collection
 // pieces, as the Visuals index is, so a visual reads the same here and there:
 //
-// - The header: the project's title, its line and byline (owner, started), and the cards/list toggle every index shares.
+// - The header: the project's title and its byline (owner, started).
 // - Next up, only when something asks for action: a visual whose newest version has a direction (its next version is
 //   still to make, with the prompt to copy for it), or one with no pick yet.
-// - The visuals as a Collection: each a card with its pick (or newest version) as its cover, what kind it is and its
+// - The visuals as cards (the platform's ItemGrid of CollectionCards): each with its pick (or newest version) as its cover, what kind it is and its
 //   size, and where it stands. Visuals in a folder are grouped under the folder's name, in the project's order.
 // - Documents: the project's documents and canvases, when it has any.
 import { Fragment } from 'react';
@@ -12,7 +12,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { CanvasIcon, Copy01Icon, FileEditIcon, Folder01Icon, Image02Icon, Link01Icon, MoreHorizontalIcon, Note01Icon } from '@hugeicons/core-free-icons';
 import { useRouter } from '@tanstack/react-router';
 import { artifactLabel, artifactLink, openInEditor, revealInFinder, useManifest, type Prototype } from '#studio/data';
-import { Collection, CollectionCard, ItemRow, ViewToggle, menuGroups } from '#studio/ui';
+import { CollectionCard, ItemGrid, ItemRow, menuGroups } from '#studio/ui';
 import { cn } from '#studio/runtime';
 import {
   Button,
@@ -88,29 +88,14 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
       menu={<VisualMenu visual={visual} proto={proto} />}
     />
   );
-  const row = (visual: Visual) => (
-    <ItemRow
-      key={visual.id}
-      link={{ to: versionHref(visual) }}
-      icon={Image02Icon}
-      title={visualName(visual)}
-      meta={standing(visual)}
-      menu={<VisualMenu visual={visual} proto={proto} inline />}
-    />
-  );
-
   return (
     <main className='min-w-0 flex-1 overflow-y-auto'>
       <div className='mx-auto w-full max-w-5xl px-6 pt-12 pb-16'>
         <header className='mb-8'>
           <h1 className='text-2xl font-semibold tracking-tight text-foreground'>{project.title}</h1>
-          <div className='mt-0.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3'>
-            <p className='flex min-w-0 items-center gap-1.5 text-sm leading-8 text-muted-foreground'>
-              {project.line && <span className='truncate'>{project.line} ·</span>}
-              <Byline owner={ownerOf(manifest, proto)} created={proto.created} />
-            </p>
-            {visuals.length > 0 && <ViewToggle />}
-          </div>
+          <p className='mt-0.5 flex min-w-0 items-center gap-1.5 text-sm leading-8 text-muted-foreground'>
+            <Byline owner={ownerOf(manifest, proto)} created={proto.created} />
+          </p>
         </header>
 
         {!visuals.length && (
@@ -193,7 +178,11 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
             {(group.folder || next.length > 0 || documents.length > 0) && (
               <h2 className={HEADING}>{group.folder ? artifactLabel(group.folder) : 'Visuals'}</h2>
             )}
-            <Collection items={group.visuals} keyOf={v => v.id} card={card} row={row} />
+            <ItemGrid>
+              {group.visuals.map(visual => (
+                <li key={visual.id}>{card(visual)}</li>
+              ))}
+            </ItemGrid>
           </section>
         ))}
 
@@ -222,7 +211,7 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
 // The "…" on a visual's card: reaching it, as the platform's item menu does (open its folder in the editor or Finder, copy
 // a link to its current pick or its folder's path). Renaming, moving and deleting a visual are its folder's, in the
 // navigation.
-function VisualMenu({ visual, proto, inline }: { visual: Visual; proto: Prototype; inline?: boolean }) {
+function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
   const router = useRouter();
   const local = import.meta.env.DEV;
   const copy = (text: string, title: string) => void navigator.clipboard.writeText(text).then(() => toast.add({ title }));
@@ -239,13 +228,13 @@ function VisualMenu({ visual, proto, inline }: { visual: Visual; proto: Prototyp
     ],
   ]);
   return (
-    <div className={inline ? undefined : 'absolute top-2 right-2'}>
+    <div className='absolute top-2 right-2'>
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Actions for ${visualName(visual)}`}
           className={cn(
             'inline-flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity outline-none hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/card-wrap:opacity-100 group-focus-within/card-wrap:opacity-100 data-[popup-open]:opacity-100 [@media(hover:none)]:opacity-100',
-            !inline && 'bg-background/85 backdrop-blur-[6px]',
+            'bg-background/85 backdrop-blur-[6px]',
           )}
         >
           <HugeiconsIcon icon={MoreHorizontalIcon} size={16} />
