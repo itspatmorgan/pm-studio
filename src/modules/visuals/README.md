@@ -114,9 +114,9 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   side: the arrow in its title bar points down to fold and right to unfold, clicking a folded strip unfolds it, and rejected
   ones start folded. Right-clicking a version opens it, compares it with the one on stage, folds it, flags it, edits its direction,
   or copies its link or file path. Editing a direction opens a sheet above the panel, where ⌘↵ saves it and copies a
-  prompt for the next version, made from that one. The panel opens at 200px and can be dragged from its top edge (or
-  resized with ↑ ↓ while its edge is focused) between 160px and 360px, kept under 45% of the window; double-clicking the
-  edge returns it to 200px, and it folds to a 32px line that still does the job: the version on stage in a fixed slot
+  prompt for the next version, made from that one. The panel opens at 200px and can be dragged from its top edge between
+  160px and 360px, kept under 45% of the window. The edge works like the sidebar's (SectionNav): a thin strip that lights
+  the border, arrows to step (Shift for more), Home and End for the limits, and Enter or a double-click back to 200px; and it folds to a 32px line that still does the job: the version on stage in a fixed slot
   with its tools (Pick, Reject, Compare), then a chip per version, newest first, which previews on hover, opens on
   click and has the same right-click menu as its card. Everything in the chain is sized from the thumbnails' height,
   so it scales as one visual. Keys: ← newer, → older (skipping rejected versions), P pick, X reject, U back in the running, C compare, D direction, Esc.

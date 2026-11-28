@@ -614,6 +614,9 @@ function Versions({
       className={cn('relative shrink-0 border-t border-border', !dragging && 'transition-[height] duration-200 ease-out motion-reduce:transition-none')}
       style={{ height: (open ? shownHeight : 32) + 1 }}
     >
+      {/* The resize handle, the same as the sidebar's (SectionNav): a thin strip over the top border that lights the border
+          on hover, focus and while dragging; the resize cursor holds everywhere while dragging; double-click resets; arrows
+          step (Shift for more), Home and End go to the limits, Enter resets. */}
       {open && (
         <div
           role='separator'
@@ -622,42 +625,51 @@ function Versions({
           aria-valuemin={PANEL_MIN}
           aria-valuemax={PANEL_MAX}
           aria-valuenow={shownHeight}
+          title='Drag to resize. Double-click to reset.'
           tabIndex={0}
           onPointerDown={event => {
+            if (event.button !== 0) return;
             event.preventDefault();
-            event.currentTarget.setPointerCapture(event.pointerId);
             const start = { y: event.clientY, height: shownHeight };
             setDragging(true);
-            const target = event.currentTarget;
+            document.body.style.cursor = 'row-resize';
+            document.body.style.userSelect = 'none';
             const move = (e: PointerEvent) => resize(start.height + start.y - e.clientY);
             const up = (e: PointerEvent) => {
               rememberHeight(resize(start.height + start.y - e.clientY));
               setDragging(false);
-              target.removeEventListener('pointermove', move);
-              target.removeEventListener('pointerup', up);
-              target.removeEventListener('pointercancel', up);
+              document.body.style.cursor = '';
+              document.body.style.userSelect = '';
+              window.removeEventListener('pointermove', move);
+              window.removeEventListener('pointerup', up);
+              window.removeEventListener('pointercancel', up);
             };
-            target.addEventListener('pointermove', move);
-            target.addEventListener('pointerup', up);
-            target.addEventListener('pointercancel', up);
+            window.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', up);
+            window.addEventListener('pointercancel', up);
           }}
           onDoubleClick={() => rememberHeight(resize(PANEL_DEFAULT))}
           onKeyDown={event => {
-            const by = { ArrowUp: 24, ArrowDown: -24 }[event.key];
-            if (!by) return;
+            const step = event.shiftKey ? 24 : 8;
+            const next = {
+              ArrowUp: shownHeight + step,
+              ArrowDown: shownHeight - step,
+              Home: PANEL_MIN,
+              End: PANEL_MAX,
+              Enter: PANEL_DEFAULT,
+            }[event.key];
+            if (next === undefined) return;
             event.preventDefault();
             event.stopPropagation();
-            rememberHeight(resize(shownHeight + by));
+            rememberHeight(resize(next));
           }}
-          className='group/resize absolute inset-x-0 top-0 z-10 flex h-2 cursor-row-resize justify-center outline-none'
-        >
-          <span
-            className={cn(
-              'mt-0.5 h-1 w-10 rounded-full bg-foreground/20 opacity-0 transition-opacity group-hover/resize:opacity-100 group-focus-visible/resize:opacity-100',
-              dragging && 'opacity-100',
-            )}
-          />
-        </div>
+          className={cn(
+            'absolute inset-x-0 top-0 z-10 h-1.5 -translate-y-1/2 cursor-row-resize touch-none',
+            'after:absolute after:inset-x-0 after:top-1/2 after:h-px after:transition-colors',
+            'hover:after:bg-ring focus-visible:outline-none focus-visible:after:bg-ring',
+            dragging && 'after:bg-ring',
+          )}
+        />
       )}
       {editingFrom && editable && (
         <DirectionSheet
