@@ -1,17 +1,18 @@
 // The /visuals index. It keeps the Prototypes gallery's frame (title, a line of what it is, search on the right) so the
-// two read as one product, and lists what Prototypes lists: projects. A visual project is the work a set of pieces is for
-// (a case study, a product, a series), and each tile is one project, drawn as its lead piece at that piece's true shape,
-// in justified rows. Opening one opens the project, with its pieces and their versions in its navigation.
+// two read as one product, and lists what Prototypes lists: projects. A project is the work a set of visuals is for
+// (a case study, a product, a series), and each tile is one project, drawn as its lead visual fitted
+// into a frame of one shape, in an even grid. Opening one opens the project, with its visuals and their versions in its navigation.
 //
 // Performance: a tile is drawn only while near the screen, and held still a moment after it draws, so a page of many
 // projects costs about as much as a page of pictures. Pointing at one plays it.
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, Search01Icon } from '@hugeicons/core-free-icons';
-import { useManifest } from '#studio/data';
+import { allPrototypes, useManifest } from '#studio/data';
 import { cn } from '#studio/runtime';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '#studio/components';
-import { Tiles, data, piecesOf, projectHref, useOrigins, useSize, useStable, type TileItem } from './shared.tsx';
+import { ContributorAvatar } from '#studio/ui';
+import { Tiles, data, visualsOf, projectHref, useOrigins, useSize, useStable, type TileItem } from './shared.tsx';
 
 export type IndexSearch = { q?: string };
 export const validateIndexSearch = (search: Record<string, unknown>): IndexSearch =>
@@ -63,40 +64,54 @@ function SearchBox({ value }: { value: string }) {
   );
 }
 
+const formatDate = (date: string) => {
+  const d = new Date(`${date}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? date : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
+
 export function VisualsIndex() {
   const manifest = useManifest();
   const index = data(manifest);
   const search = validateIndexSearch(useSearch({ strict: false }) as Record<string, unknown>);
-  // Each project with its lead piece, the first in its order that has a version.
+  // Each project with its lead visual, the first in its order that has a version.
   const projects = (index?.projects ?? [])
-    .map(project => ({ project, pieces: index ? piecesOf(index, project).filter(p => p.versions.length) : [] }))
-    .filter(p => p.pieces.length)
+    .map(project => ({ project, visuals: index ? visualsOf(index, project).filter(p => p.versions.length) : [] }))
+    .filter(p => p.visuals.length)
     .sort((a, b) => a.project.title.localeCompare(b.project.title));
-  const covers = useStable(projects.map(p => p.pieces[0]!));
+  const covers = useStable(projects.map(p => p.visuals[0]!));
   const origins = useOrigins(manifest, covers);
   const [area, { width }] = useSize<HTMLDivElement>();
   if (!index) return null;
   const q = (search.q ?? '').trim().toLowerCase();
   const shown = projects.filter(
-    ({ project, pieces }) =>
+    ({ project, visuals }) =>
       !q ||
-      [project.title, project.id, project.line, ...pieces.map(p => p.title)].some(f => f.toLowerCase().includes(q)),
+      [project.title, project.id, project.line, ...visuals.flatMap(p => [p.name, p.title])].some(f => f.toLowerCase().includes(q)),
   );
-  const pieceCount = projects.reduce((n, p) => n + p.pieces.length, 0);
-  const items: TileItem[] = shown.map(({ project, pieces }) => {
-    const open = pieces.filter(p => !p.selected).length;
+  // Under each tile, the same line as a prototype's card: who made it and when.
+  // A project is a maintained section, whose manifest entry names its maintainers but carries no photo. The person is its
+  // owner, so their name and photo come from an entry of their own with the same permanent owner id.
+  const all = allPrototypes(manifest);
+  const owners = new Map(all.filter(p => p.contributorKey === 'visuals').map(p => [p.id, p]));
+  const people = new Map(
+    all.filter(p => p.contributorKey !== 'visuals' && p.ownerContributorId).map(p => [p.ownerContributorId!, p]),
+  );
+  const items: TileItem[] = shown.map(({ project, visuals }) => {
+    const owner = owners.get(project.id);
+    const person = owner?.ownerContributorId ? people.get(owner.ownerContributorId) : undefined;
+    const name = person?.contributor || owner?.contributor || owner?.contributorKey || '';
     return {
       key: project.id,
-      visual: pieces[0]!,
+      visual: visuals[0]!,
       href: projectHref(project.id),
       title: project.title,
-      line: [
-        project.line,
-        `${pieces.length} ${pieces.length === 1 ? 'piece' : 'pieces'}`,
-        open ? `${open} to decide` : '',
-      ]
-        .filter(Boolean)
-        .join(' · '),
+      meta: owner && (
+        <>
+          <ContributorAvatar name={name} github={person?.contributorGithub} avatar={person?.contributorAvatar} />
+          <span className='truncate'>{name.split(' ')[0]}</span>
+          {owner.created && <span className='shrink-0'>· {formatDate(owner.created)}</span>}
+        </>
+      ),
     };
   });
   return (
@@ -105,7 +120,7 @@ export function VisualsIndex() {
         <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Visuals</h1>
         <div className='mt-0.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3'>
           <p className='min-w-0 truncate text-sm leading-8 text-muted-foreground'>
-            {projects.length} projects, {pieceCount} pieces, each made better version by version.
+            Brand and marketing images, like case study cards, social posts, and website art.
           </p>
           <SearchBox value={search.q ?? ''} />
         </div>
@@ -120,7 +135,7 @@ export function VisualsIndex() {
             </Link>
           </div>
         ) : (
-          <Tiles items={items} origins={origins} width={width} row={260} />
+          <Tiles items={items} origins={origins} width={width} />
         )}
       </div>
     </main>

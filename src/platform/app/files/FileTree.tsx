@@ -272,7 +272,7 @@ export type FileTreeContext = { proto: Prototype; manifest: Manifest };
 export type FileTreePolicy = {
   scope: 'prototype' | 'systemContent';
   noun: 'artifacts' | 'files';
-  // The list's heading, when it names what a section's items hold better than "Artifacts", such as a visual's pieces.
+  // The list's heading, when it names what a section's items hold better than "Artifacts", such as a project's visuals.
   heading?: string;
   // Rows of the section's own at the top of the list, before its files, such as a visual project's overview row.
   Leading?: ComponentType<FileTreeContext>;
@@ -285,9 +285,9 @@ export type FileTreePolicy = {
   hideFolderControls?: boolean;
   itemForNode?(node: FileNode, items: Map<string, Artifact>): Artifact | undefined;
   bundleItem?(node: FileNode, items: Map<string, Artifact>, context: FileTreeContext): Artifact | undefined;
-  // The name a bundled folder's row shows, when it should be the folder's rather than its item's: a visual's piece
-  // shows its folder's name, not the name of the version it opens.
-  bundleLabel?(node: FileNode): string | undefined;
+  // The name a bundled folder's row shows, when it should be the folder's rather than its item's: a project's visual
+  // shows the visual's name, not the name of the version it opens.
+  bundleLabel?(node: FileNode, context: FileTreeContext): string | undefined;
   creationTarget?: string;
   // The order of the rows, on top of the prototype's order: a section can put some first, such as a visual's selected
   // version. It gets every level of the tree and returns it rearranged, never with rows added or removed.
@@ -829,7 +829,7 @@ export default function FileTree({
                     />
                   )}
                   <span className='min-w-0 flex-1 truncate' title={repoPath(proto, bundled.path)}>
-                    {policy.bundleLabel?.(node) ?? artifactLabel(bundled.path, proto)}
+                    {policy.bundleLabel?.(node, { proto, manifest }) ?? artifactLabel(bundled.path, proto)}
                   </span>
                   {policy.badge?.(bundled, { proto, manifest })}
                 </Link>,

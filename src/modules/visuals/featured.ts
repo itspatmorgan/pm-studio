@@ -1,17 +1,18 @@
-// Snapshots: the visuals this studio leads with, in board order. Studio's front page shows them live below the search,
-// and itspatmorgan.com mirrors the same list through the published manifest (contributions.visuals.snapshots). A visual
-// is here only if it is compelling on its own: the board is the most visual view of the studio, so every snapshot has
-// to earn its place.
+// Featured: the visuals this studio leads with, in board order. Featuring is curation, not a kind of visual: any
+// visual of any family can be featured. Studio's front page shows them live below the search, and itspatmorgan.com
+// mirrors the same list through the published manifest (contributions.visuals.featured). A visual is here only if it is
+// compelling on its own: the board is the most visual view of the studio, so every featured visual has to earn its place.
 //
-// A snapshot is a piece of a visual project (drawn at its selected version's format) plus what the peek says about the
-// work and where it leads: snapshot, then peek, then source.
+// An entry names a visual (drawn at its selected version's format) plus how the board places it and what its peek says
+// about the work and where it leads: tile, then peek, then source. The peek belongs to the entry, not the project, since
+// one project can feature more than one visual.
 
-export type Snapshot = {
-  /** The piece, as <project>/<piece> (src/visuals/<project>/<piece>/). The board draws its selected version. */
+export type FeaturedVisual = {
+  /** The visual, as <project>/<visual> (src/visuals/<project>/<visual>/). The board draws its selected version. */
   visual: string;
   /** The tile's width on the board: a wide lead (two thirds), a third, or a half. */
   tile: 'wide' | 'third' | 'half';
-  /** A few words above the title in the peek: the company for a case study, or what kind of piece it is. */
+  /** A few words above the title in the peek: the company for a case study, or what kind of visual it is. */
   line: string;
   title: string;
   /** Two or three sentences for the peek: what the work is and why it matters, in the site's own words. */
@@ -24,7 +25,7 @@ export type Snapshot = {
 
 const SITE = 'https://itspatmorgan.com';
 
-export const SNAPSHOTS: Snapshot[] = [
+export const FEATURED: FeaturedVisual[] = [
   {
     visual: 'unknown-arts/article-art',
     tile: 'wide',
@@ -36,7 +37,7 @@ export const SNAPSHOTS: Snapshot[] = [
       { label: 'Open Pattern Engine', href: '/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx' },
       { label: 'Read the articles', href: `${SITE}/writing` },
     ],
-    clip: { video: '/snapshots/pattern-engine.mp4', poster: '/snapshots/pattern-engine.jpg' },
+    clip: { video: '/featured/pattern-engine.mp4', poster: '/featured/pattern-engine.jpg' },
   },
   {
     visual: 'brand/pixel-wave',
@@ -46,7 +47,7 @@ export const SNAPSHOTS: Snapshot[] = [
     summary:
       'A split-flap text reveal for crafted interfaces. Letters flip through Geist Pixel and settle into Geist Sans, then pixelate again under the pointer.',
     links: [{ label: 'Open its component page', href: '/systems/v4576ka1mbpbqdp1/components/pixel-wave-text' }],
-    clip: { video: '/snapshots/pixel-wave.mp4', poster: '/snapshots/pixel-wave.jpg' },
+    clip: { video: '/featured/pixel-wave.mp4', poster: '/featured/pixel-wave.jpg' },
   },
   {
     visual: 'ade/card',
@@ -81,7 +82,7 @@ export const SNAPSHOTS: Snapshot[] = [
     title: 'Pixel Mark',
     summary: 'My mark: four pixels that spell P in braille. Its pixels cycle on hover, and it doubles as my site’s sidebar toggle.',
     links: [{ label: 'Open its component page', href: '/systems/v4576ka1mbpbqdp1/components/logo' }],
-    clip: { video: '/snapshots/pixel-mark.mp4', poster: '/snapshots/pixel-mark.jpg' },
+    clip: { video: '/featured/pixel-mark.mp4', poster: '/featured/pixel-mark.jpg' },
   },
   {
     visual: 'expansion/card',

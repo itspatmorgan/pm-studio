@@ -2,28 +2,29 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArtifactHost } from '#studio/ui';
+import { cn } from '#studio/runtime';
 import { allPrototypes, contribution, withItems, type ArtifactContext, type Manifest } from '#studio/data';
 import { FORMATS } from './lib/formats.ts';
-import type { VisualEntry, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
+import type { Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
 
 export const data = (manifest: Manifest) => contribution<VisualsContribution>(manifest, 'visuals');
 // The version that stands for a visual: its selected one, or while none is, its newest.
-export const leadOf = (visual: VisualEntry): VisualVersion => visual.selected ?? visual.versions.at(-1)!;
-export const sizeOf = (visual: VisualEntry, version: VisualVersion = leadOf(visual)) => FORMATS[version.format];
-// A project's page (/visuals/<project>), and one version's address in it (/visuals/<project>/<piece>/v01). A piece's
+export const leadOf = (visual: Visual): VisualVersion => visual.selected ?? visual.versions.at(-1)!;
+export const sizeOf = (visual: Visual, version: VisualVersion = leadOf(visual)) => FORMATS[version.format];
+// A project's page (/visuals/<project>), and one version's address in it (/visuals/<project>/<visual>/v01). A visual's
 // address is its lead version's.
 export const projectHref = (project: string) => `/visuals/${project}`;
-export const versionHref = (visual: VisualEntry, version: VisualVersion = leadOf(visual)) =>
+export const versionHref = (visual: Visual, version: VisualVersion = leadOf(visual)) =>
   `/visuals/${visual.project}/${version.path.replace(/\.tsx$/, '')}`;
-export const visualHref = (visual: VisualEntry) => versionHref(visual);
+export const visualHref = (visual: Visual) => versionHref(visual);
 // A version's name: v01 for card/v01.tsx.
 export const versionName = (version: VisualVersion) => version.path.split('/').at(-1)!.replace(/\.tsx$/, '');
-// A project's pieces, in its order.
-export const piecesOf = (index: VisualsContribution, project: VisualProject) =>
-  project.pieces.flatMap(id => index.visuals.filter(v => v.id === id));
+// A project's visuals, in its order.
+export const visualsOf = (index: VisualsContribution, project: VisualProject) =>
+  project.visuals.flatMap(id => index.visuals.filter(v => v.id === id));
 
 // Each visual's selected version, as the origin its preview resolves from.
-export function useOrigins(manifest: Manifest, visuals: VisualEntry[]) {
+export function useOrigins(manifest: Manifest, visuals: Visual[]) {
   const [origins, setOrigins] = useState<Record<string, ArtifactContext>>({});
   useEffect(() => {
     let live = true;
@@ -84,7 +85,7 @@ export function Live({
   interactive,
   still = false,
 }: {
-  visual: VisualEntry;
+  visual: Visual;
   version?: VisualVersion;
   origin?: ArtifactContext;
   width: number;
@@ -94,21 +95,55 @@ export function Live({
   // module's still embeds). Turning it off plays it again from where it stopped.
   still?: boolean;
 }) {
-  if (!origin || !width) return <div className='h-full w-full bg-muted/50' />;
+  // A moving visual plays to its declared still moment before it is held, so it stops on the frame that tells its story
+  // rather than partway through its entrance. One without a still moment is held as soon as it settles.
+  const settle = origin && width ? (version.still ?? 0) : 0;
+  const [reached, setReached] = useState(false);
+  useEffect(() => {
+    if (!settle || reached) return;
+    const timer = setTimeout(() => setReached(true), settle * 1000);
+    return () => clearTimeout(timer);
+  }, [settle, reached]);
+  // Until the preview has drawn, a quiet placeholder at the visual's shape shows instead of a blank page, and the preview
+  // fades in over it once it reports it's ready (or failed, so an error shows).
+  const frame = useRef<HTMLDivElement>(null);
+  const [drawn, setDrawn] = useState(false);
+  const live = Boolean(origin && width);
+  useEffect(() => {
+    const el = frame.current;
+    if (!live || drawn || !el) return;
+    const settled = () => Boolean(el.querySelector(SETTLED));
+    if (settled()) return setDrawn(true);
+    const watch = new MutationObserver(() => settled() && setDrawn(true));
+    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: SETTLED_ATTRIBUTES });
+    return () => watch.disconnect();
+  }, [live, drawn]);
   return (
-    <ArtifactHost
-      request={{ reference: version.path.split('/').at(-1)!, origin, surface: 'visuals/board' }}
-      width={width}
-      height={height}
-      viewport={sizeOf(visual, version).width}
-      chrome='bare'
-      interaction={interactive ? 'interactive' : 'inert'}
-      still={still}
-      label={`${visual.title}, ${versionName(version)}`}
-      className='h-full w-full'
-    />
+    <div ref={frame} className='relative h-full w-full'>
+      {!drawn && <div aria-hidden className='absolute inset-0 bg-muted' />}
+      {live && (
+        <div className={cn('relative h-full w-full transition-opacity duration-200 ease-out motion-reduce:transition-none', drawn ? 'opacity-100' : 'opacity-0')}>
+          <ArtifactHost
+            request={{ reference: version.path.split('/').at(-1)!, origin: origin!, surface: 'visuals/board' }}
+            width={width}
+            height={height}
+            viewport={sizeOf(visual, version).width}
+            chrome='bare'
+            interaction={interactive ? 'interactive' : 'inert'}
+            still={still && (!settle || reached)}
+            label={`${visual.name}, ${versionName(version)}`}
+            className='h-full w-full'
+          />
+        </div>
+      )}
+    </div>
   );
 }
+
+// A preview has drawn once it reports ready, or an error to show (the same signal Canvas waits on).
+const SETTLED =
+  '[data-preview-state="ready"], [data-preview-state="error"], [data-artifact-phase="ready"], [data-artifact-phase="error"], [role="alert"]';
+const SETTLED_ATTRIBUTES = ['data-preview-state', 'data-artifact-phase', 'role'];
 
 // A link to a Studio address (written loosely, since module routes aren't in the router's types) or a website URL.
 export function Go({ href, className, children }: { href: string; className: string; children: ReactNode }) {
@@ -129,42 +164,29 @@ export function Go({ href, className, children }: { href: string; className: str
 }
 
 // The same list while its ids are the same, so effects keyed on it don't rerun on every render.
-export function useStable(visuals: VisualEntry[]) {
+export function useStable(visuals: Visual[]) {
   const key = visuals.map(v => `${v.id}:${leadOf(v).studioId}`).join(',');
   const ref = useRef({ key, visuals });
   if (ref.current.key !== key) ref.current = { key, visuals };
   return ref.current.visuals;
 }
 
-// Justified rows, as on a photo site: items keep their aspect ratios, and each row is scaled so its items fill the width
-// exactly at one shared height, close to `target`. The last row keeps the target height rather than stretching.
-export function justify<T>(items: T[], aspectOf: (item: T) => number, width: number, gap: number, target: number) {
-  const rows: { items: T[]; height: number }[] = [];
-  let row: T[] = [];
-  let sum = 0;
-  for (const item of items) {
-    row.push(item);
-    sum += aspectOf(item);
-    const height = (width - gap * (row.length - 1)) / sum;
-    if (height <= target) {
-      rows.push({ items: row, height });
-      row = [];
-      sum = 0;
-    }
-  }
-  if (row.length) rows.push({ items: row, height: Math.min(target, (width - gap * (row.length - 1)) / sum) });
-  return rows;
-}
-
-// A picture library's tile: a piece drawn at its own shape, with a name and a line under it and nothing around it. It is
-// drawn only while near the screen and held still unless pointed at or focused, so a page of many costs about as much
-// as a page of pictures.
-export type TileItem = { key: string; visual: VisualEntry; href: string; title: string; line?: string };
+// A picture library's tile: a frame of one shape for every project, with the project's lead visual fitted inside it at its
+// own shape, and its name and who made it under it. The visual is drawn only while near the screen and held still unless pointed
+// at or focused, so a page of many costs about as much as a page of pictures.
+export type TileItem = { key: string; visual: Visual; href: string; title: string; meta?: ReactNode };
 
 function Tile({ item, origin, width, height }: { item: TileItem; origin?: ArtifactContext; width: number; height: number }) {
   const [box] = useSize<HTMLDivElement>();
   const near = useNear(box, { release: true });
   const [playing, setPlaying] = useState(false);
+  // Fit the visual inside the frame, keeping its shape, with a mat around it when its shape differs from the frame's.
+  const size = sizeOf(item.visual);
+  const mat = Math.round(width * 0.06);
+  const scale = Math.min((width - mat * 2) / size.width, (height - mat * 2) / size.height);
+  const fits = Math.abs(size.width / size.height - width / height) < 0.08;
+  const w = fits ? width : size.width * scale;
+  const h = fits ? height : size.height * scale;
   return (
     <Link
       to={item.href as never}
@@ -172,61 +194,57 @@ function Tile({ item, origin, width, height }: { item: TileItem; origin?: Artifa
       onPointerLeave={() => setPlaying(false)}
       onFocus={() => setPlaying(true)}
       onBlur={() => setPlaying(false)}
-      className='group block shrink-0 outline-none'
-      style={{ width }}
+      className='group block min-w-0 outline-none'
     >
       <div
         ref={box}
-        className='overflow-hidden rounded-[10px] bg-muted/50 ring-1 ring-foreground/[0.07] transition-[box-shadow] duration-200 group-hover:ring-foreground/20 group-focus-visible:ring-2 group-focus-visible:ring-ring'
+        className='flex items-center justify-center overflow-hidden rounded-[10px] bg-muted/50 ring-1 ring-foreground/[0.07] transition-[box-shadow] duration-200 group-hover:ring-foreground/20 group-focus-visible:ring-2 group-focus-visible:ring-ring'
         style={{ height }}
       >
-        {near && <Live visual={item.visual} origin={origin} width={width} height={height} still={!playing} />}
+        <div
+          className={cn('shrink-0 overflow-hidden bg-muted', !fits && 'rounded-[6px] shadow-sm ring-1 ring-foreground/[0.06]')}
+          style={{ width: w, height: h }}
+        >
+          {near && <Live visual={item.visual} origin={origin} width={w} height={h} still={!playing} />}
+        </div>
       </div>
-      <div className='mt-2 min-w-0 px-0.5'>
-        <div className='truncate text-[13px] leading-5 font-medium text-foreground'>{item.title}</div>
-        {item.line && <div className='truncate text-xs leading-5 text-muted-foreground'>{item.line}</div>}
+      <div className='mt-3 min-w-0 px-0.5'>
+        <div className='truncate text-sm leading-5 font-medium text-foreground'>{item.title}</div>
+        {item.meta && <div className='mt-1.5 flex min-w-0 items-center gap-1.5 text-xs leading-5 text-muted-foreground'>{item.meta}</div>}
       </div>
     </Link>
   );
 }
 
-// Tiles in justified rows that fill `width`, each at its lead version's shape.
+// Tiles in an even grid that fills `width`: every frame the same shape, so columns and rows line up whatever the visuals'
+// shapes. Three across at full width, fewer as it narrows.
 export function Tiles({
   items,
   origins,
   width,
   gap = 16,
-  row = 230,
+  aspect = 16 / 10,
 }: {
   items: TileItem[];
   origins: Record<string, ArtifactContext>;
   width: number;
   gap?: number;
-  row?: number;
+  aspect?: number;
 }) {
   if (!width) return null;
-  const aspect = (item: TileItem) => sizeOf(item.visual).width / sizeOf(item.visual).height;
+  const columns = width >= 720 ? 3 : width >= 440 ? 2 : 1;
+  const cell = (width - gap * (columns - 1)) / columns;
   return (
-    <div className='flex flex-col gap-6'>
-      {justify(items, aspect, width, gap, row).map(r => (
-        <div key={r.items[0]!.key} className='flex' style={{ gap }}>
-          {r.items.map(item => (
-            <Tile
-              key={item.key}
-              item={item}
-              origin={origins[item.visual.id]}
-              width={r.height * aspect(item)}
-              height={r.height}
-            />
-          ))}
-        </div>
+    <div className='grid gap-y-10' style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, columnGap: gap }}>
+      {items.map(item => (
+        <Tile key={item.key} item={item} origin={origins[item.visual.id]} width={cell} height={cell / aspect} />
       ))}
     </div>
   );
 }
 
-// A version's status as a glyph that reads without color: open ○, shortlisted ◐, picked ● with a check, rejected ⊘.
-// The same marks in the versions panel and the navigation.
+// A version's status as a glyph that reads without color: in the running ○, picked ● with a check, rejected ⊘.
+// The same marks wherever versions are listed: the versions panel and the film strip.
 export function StatusGlyph({ status, size = 12, className }: { status: VisualVersion['status']; size?: number; className?: string }) {
   const r = 5.25;
   return (
@@ -244,9 +262,8 @@ export function StatusGlyph({ status, size = 12, className }: { status: VisualVe
             r={r}
             fill='none'
             strokeWidth='1.5'
-            className={status === 'shortlisted' ? 'stroke-foreground/80' : 'stroke-muted-foreground/60'}
+            className='stroke-muted-foreground/60'
           />
-          {status === 'shortlisted' && <path d={`M6 ${6 - r} A${r} ${r} 0 0 1 6 ${6 + r} Z`} className='fill-foreground/80' />}
           {status === 'rejected' && <path d='M2.6 9.4 9.4 2.6' strokeWidth='1.5' className='stroke-muted-foreground/60' />}
         </>
       )}

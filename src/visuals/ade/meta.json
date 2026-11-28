@@ -6,39 +6,46 @@
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": "v4576ka1mbpbqdp1",
   "maintainers": ["patrick"],
-  "pieces": [
+  "visuals": [
     {
       "id": "card",
+      "name": "Auto-accepted",
       "title": "ADÉ, auto-accepted",
       "family": "project-card"
     },
     {
       "id": "message-gap",
+      "name": "Missed threats",
       "title": "Each missed threat needed a new rule",
       "family": "case-study-scene"
     },
     {
       "id": "job-review",
+      "name": "Readable rules",
       "title": "The agent writes rules that people can read and change",
       "family": "case-study-scene"
     },
     {
       "id": "handoff",
+      "name": "Starts at the threat",
       "title": "The agent starts where the team finds the threat",
       "family": "case-study-scene"
     },
     {
       "id": "auto-accepted",
+      "name": "Preview before live",
       "title": "Each rule shows what it would catch before it goes live",
       "family": "case-study-scene"
     },
     {
       "id": "automation-config",
+      "name": "Team control",
       "title": "Each team decides how much the agent does alone",
       "family": "case-study-scene"
     },
     {
       "id": "jobs",
+      "name": "Under 2 hours",
       "title": "Missed threats now get a rule in under 2 hours",
       "family": "case-study-scene"
     }

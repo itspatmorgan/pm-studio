@@ -1,15 +1,15 @@
-// A visual project's own page, beside its navigation, which lists All pieces and then the project's pieces (nav.tsx).
+// A project's own page, beside its navigation, which lists All visuals and then the project's visuals (nav.tsx).
 //
-// - At the project's address (/visuals/<project>) it shows All pieces: a contact sheet, every piece in an equal cell at
+// - At the project's address (/visuals/<project>) it shows All visuals: a contact sheet, every visual in an equal cell at
 //   its pick (or, with none yet, its newest version, marked), in the project's order, to judge the set together. A
-//   project of one piece opens that piece.
-// - At a version's address (/visuals/<project>/<piece>/v03) it shows that piece in three layers, each with one job. The
-//   header names the piece. The stage plays the version at its true shape, with Compare and Tune in its corner. The
-//   versions panel runs the round: a chain of the piece's versions, where each version's note, its direction for the
-//   next one, sits on the arrow between them, and an inspector for the version on stage with its flag (Pick,
-//   Shortlist, Reject) and that direction. The panel keeps one small height however many versions there are: the chain
-//   scrolls sideways and rejected versions fold to stubs. Keys do the routine: ← → step, P S X U flag, C compare, D
-//   direction. Flags and notes show at once and save to _iterations.json through the module's route (server.ts).
+//   project of one visual opens that visual.
+// - At a version's address (/visuals/<project>/<visual>/v03) it shows that visual in three layers, each with one job. The
+//   header names the visual, with Tune in its corner. The stage plays the version at its true shape. The versions panel
+//   is the review's control plane, built like an effect chain: newest first after a Next slot, each version a device
+//   (a title bar over its thumbnail) with the one on stage carrying its tools (Pick, Reject, Compare), and
+//   each version's direction a note in its title bar. A filter narrows it, any version folds to a
+//   strip, and it can be dragged taller within bounds. Keys do the routine: ← newer, → older, P S X U flag, C compare,
+//   D direction. Flags and notes show at once and save to _iterations.json through the module's route (server.ts).
 //
 // Performance: only the stage plays; thumbnails are still; contact sheet cells play while pointed at.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactElement } from 'react';
@@ -19,28 +19,45 @@ import {
   ArrowDown01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
-  Bookmark02Icon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
+  LayoutTwoColumnIcon,
+  Note01Icon,
   SlidersHorizontalIcon,
 } from '@hugeicons/core-free-icons';
 import type { Artifact, Prototype } from '#studio/data';
 import { callModule, canChangePrototype, contribution, useManifest, useMe } from '#studio/data';
 import { cn } from '#studio/runtime';
-import { Button, Textarea, Tooltip, TooltipContent, TooltipTrigger, toast } from '#studio/components';
+import {
+  Button,
+  ContextMenu,
+  ContextMenuCheckboxItem,
+  ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuTrigger,
+  Textarea,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+  toast,
+} from '#studio/components';
 import { FORMATS } from './lib/formats.ts';
-import { Live, StatusGlyph, data, leadOf, piecesOf, useSize, versionHref, versionName } from './shared.tsx';
-import type { Status, VisualEntry, VisualProject, VisualVersion } from './visuals.ts';
+import { Live, StatusGlyph, data, leadOf, visualsOf, useSize, versionHref, versionName } from './shared.tsx';
+import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
 const FLAGS: { status: Exclude<Status, 'exploring'>; label: string; key: string; icon: IconSvgElement; on: string }[] = [
-  { status: 'selected', label: 'Pick', key: 'P', icon: CheckmarkCircle02Icon, on: 'bg-info text-info-foreground ring-1 ring-info-border' },
-  { status: 'shortlisted', label: 'Shortlist', key: 'S', icon: Bookmark02Icon, on: 'bg-foreground text-background' },
-  { status: 'rejected', label: 'Reject', key: 'X', icon: Cancel01Icon, on: 'bg-muted-foreground/25 text-foreground' },
+  // A set flag reads quietly at title-bar size: a light ground and the icon at full strength (Pick in its blue).
+  { status: 'selected', label: 'Pick', key: 'P', icon: CheckmarkCircle02Icon, on: 'bg-info text-info-foreground' },
+  { status: 'rejected', label: 'Reject', key: 'X', icon: Cancel01Icon, on: 'bg-muted text-foreground' },
 ];
 const LABEL: Record<Status, string> = {
-  exploring: 'Unflagged',
-  shortlisted: 'Shortlisted',
+  exploring: 'In the running',
   selected: 'Picked',
   rejected: 'Rejected',
 };
@@ -71,7 +88,7 @@ function Fitted({
   still,
   className,
 }: {
-  visual: VisualEntry;
+  visual: Visual;
   version: VisualVersion;
   proto: Prototype;
   box: { width: number; height: number };
@@ -100,31 +117,30 @@ export function VisualPage({ proto, item }: { proto: Prototype; item?: Artifact 
   const index = data(manifest);
   const navigate = useNavigate();
   const project = index?.projects.find(p => p.id === proto.id);
-  const pieces = index && project ? piecesOf(index, project).filter(p => p.versions.length) : [];
-  const piece = item && pieces.find(p => p.versions.some(v => v.path === item.path));
-  // A project of one piece is that piece, so its address opens the piece.
-  const only = !item && pieces.length === 1 ? pieces[0] : undefined;
+  const visuals = index && project ? visualsOf(index, project).filter(p => p.versions.length) : [];
+  const opened = item && visuals.find(p => p.versions.some(v => v.path === item.path));
+  // A project of one visual is that visual, so its address opens the visual.
+  const only = !item && visuals.length === 1 ? visuals[0] : undefined;
   useEffect(() => {
     if (only) void navigate({ to: versionHref(only) as never, replace: true });
   }, [only, navigate]);
   if (!index || !project || only) return null;
-  if (piece) return <PiecePage key={piece.id} project={project} visual={piece} item={item!} proto={proto} />;
-  return <ProjectPage project={project} pieces={pieces} proto={proto} />;
+  if (opened) return <VisualDetail key={opened.id} project={project} visual={opened} item={item!} proto={proto} />;
+  return <ProjectPage project={project} visuals={visuals} proto={proto} />;
 }
 
-// ─── All pieces ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// ─── All visuals ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// Cells are all one size, so the eye compares the pieces, not their tiles. Each piece fits inside its cell at its true
+// Cells are all one size, so the eye compares the visuals, not their tiles. Each visual fits inside its cell at its true
 // shape, on a quiet ground.
 const CELL_MIN = 260;
 const CELL_GAP = 20;
 const CELL_RATIO = 3 / 4;
 
-function Cell({ visual, proto, width }: { visual: VisualEntry; proto: Prototype; width: number }) {
+function Cell({ visual, proto, width }: { visual: Visual; proto: Prototype; width: number }) {
   const [playing, setPlaying] = useState(false);
   const version = leadOf(visual);
   const height = width * CELL_RATIO;
-  const format = FORMATS[version.format];
   return (
     <Link
       to={versionHref(visual) as never}
@@ -149,23 +165,23 @@ function Cell({ visual, proto, width }: { visual: VisualEntry; proto: Prototype;
         />
       </div>
       <div className='mt-2 flex items-baseline gap-2 px-0.5'>
-        <span className='min-w-0 flex-1 truncate text-[13px] leading-5 font-medium text-foreground'>{visual.title}</span>
+        <span className='min-w-0 flex-1 truncate text-[13px] leading-5 font-medium text-foreground'>{visual.name}</span>
         <span className='shrink-0 text-xs text-muted-foreground tabular-nums'>
           {visual.selected ? versionName(version) : 'No pick yet'}
         </span>
       </div>
-      <div className='truncate px-0.5 text-xs leading-5 text-muted-foreground tabular-nums'>
-        {format.label} · {format.width}×{format.height}
+      <div className='truncate px-0.5 text-xs leading-5 text-muted-foreground' title={visual.title}>
+        {visual.title}
       </div>
     </Link>
   );
 }
 
-function ProjectPage({ project, pieces, proto }: { project: VisualProject; pieces: VisualEntry[]; proto: Prototype }) {
+function ProjectPage({ project, visuals, proto }: { project: VisualProject; visuals: Visual[]; proto: Prototype }) {
   const [area, { width }] = useSize<HTMLDivElement>();
   const columns = Math.max(1, Math.floor((width + CELL_GAP) / (CELL_MIN + CELL_GAP)));
   const cell = (width - CELL_GAP * (columns - 1)) / columns;
-  const open = pieces.filter(p => !p.selected).length;
+  const open = visuals.filter(p => !p.selected).length;
   // Arrow keys move across the sheet as they would in a grid of photos.
   const move = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const step = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns } as Record<string, number>)[event.key];
@@ -181,9 +197,9 @@ function ProjectPage({ project, pieces, proto }: { project: VisualProject; piece
     <main className='min-w-0 flex-1 overflow-y-auto'>
       <div className='mx-auto w-full max-w-[1152px] px-6 pt-8 pb-16'>
         <header className='mb-6'>
-          <h1 className='text-lg font-semibold tracking-tight text-foreground'>All pieces</h1>
+          <h1 className='text-lg font-semibold tracking-tight text-foreground'>All visuals</h1>
           <p className='mt-0.5 text-sm text-muted-foreground'>
-            {[project.title, `${pieces.length} pieces`, open ? `${open} without a pick` : 'every piece picked'].join(' · ')}
+            {[project.title, `${visuals.length} visuals`, open ? `${open} without a pick` : 'every visual picked'].join(' · ')}
           </p>
         </header>
         <div
@@ -192,14 +208,14 @@ function ProjectPage({ project, pieces, proto }: { project: VisualProject; piece
           className='grid'
           style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, columnGap: CELL_GAP, rowGap: CELL_GAP + 8 }}
         >
-          {width > 0 && pieces.map(p => <Cell key={p.id} visual={p} proto={proto} width={cell} />)}
+          {width > 0 && visuals.map(p => <Cell key={p.id} visual={p} proto={proto} width={cell} />)}
         </div>
       </div>
     </main>
   );
 }
 
-// ─── A piece ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+// ─── A visual ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 // A choice remembered in this browser, such as whether the versions panel is open.
 function useRemembered(key: string, initial: boolean) {
@@ -220,6 +236,24 @@ function useRemembered(key: string, initial: boolean) {
   return [value, change] as const;
 }
 
+// A size remembered in this browser, such as the versions panel's height.
+function useRememberedSize(key: string, initial: number) {
+  const [value, setValue] = useState(() => {
+    try {
+      const stored = Number(localStorage.getItem(key));
+      return Number.isFinite(stored) && stored > 0 ? stored : initial;
+    } catch {
+      return initial;
+    }
+  });
+  const remember = (next: number) => {
+    try {
+      localStorage.setItem(key, String(Math.round(next)));
+    } catch {}
+  };
+  return [value, setValue, remember] as const;
+}
+
 const quiet =
   'grid shrink-0 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none';
 
@@ -232,89 +266,145 @@ function Tip({ label, children }: { label: string; children: ReactElement }) {
   );
 }
 
-// The note on a version is its direction for the next one. Writing it opens a small sheet above the panel; saving with
-// ⌘↵ also copies a prompt for the agent to make the next version from it.
-function Direction({
+// The sheet for writing one version's direction, the note on what to change in the version after it. It opens above the
+// panel; saving with ⌘↵ also copies a prompt for the agent to make the next version from that one.
+function DirectionSheet({
   project,
   visual,
-  current,
-  editable,
-  open,
-  onOpenChange,
+  from,
+  onClose,
   onSave,
 }: {
   project: VisualProject;
-  visual: VisualEntry;
-  current: VisualVersion;
-  editable: boolean;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  visual: Visual;
+  from: VisualVersion;
+  onClose: () => void;
   onSave: (note: string) => Promise<void>;
 }) {
-  const [note, setNote] = useState(current.note ?? '');
-  useEffect(() => setNote(current.note ?? ''), [current.studioId, current.note]);
+  const [note, setNote] = useState(from.note ?? '');
+  useEffect(() => setNote(from.note ?? ''), [from.studioId, from.note]);
+  // It closes on Esc, its close button, or a click anywhere outside it. A click on what opened a direction is left to
+  // that control, which toggles it.
+  const sheet = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const away = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target || sheet.current?.contains(target) || target.closest('[data-direction-trigger]')) return;
+      onClose();
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [onClose]);
   const next = `v${String(visual.versions.length + 1).padStart(2, '0')}`;
-  const name = versionName(current);
+  const name = versionName(from);
   const prompt = (text: string) =>
-    `Make ${next} of "${visual.title}", a piece of the visual project ${project.title} (src/visuals/${visual.id}/), from ${name}${
+    `Make ${next} of "${visual.title}", a visual in the project ${project.title} (src/visuals/${visual.id}/), from ${name}${
       text ? `: ${text}` : '.'
     }`;
   const save = async (copy: boolean) => {
     const text = note.trim();
-    if (text !== (current.note ?? '')) await onSave(text);
+    if (text !== (from.note ?? '')) await onSave(text);
     if (copy) await navigator.clipboard.writeText(prompt(text)).then(() => toast.add({ title: `Prompt for ${next} copied` }));
-    onOpenChange(false);
+    onClose();
   };
   return (
-    <>
-      <button
-        type='button'
-        disabled={!editable}
-        onClick={() => onOpenChange(!open)}
-        title={current.note || undefined}
-        className='flex h-6 min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left text-xs outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:hover:bg-transparent'
-      >
-        <span className='shrink-0 text-muted-foreground'>Next:</span>
-        <span className={cn('min-w-0 truncate', current.note ? 'text-foreground' : 'text-muted-foreground/70')}>
-          {current.note || (editable ? 'Add direction (D)' : 'No direction')}
-        </span>
-      </button>
-      {open && editable && (
-        <div className='absolute bottom-full left-2 z-20 mb-2 w-[min(420px,calc(100%-16px))] origin-bottom-left rounded-xl border border-border bg-popover p-3 shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'>
-          <p className='mb-2 text-xs text-muted-foreground'>
-            Direction from {name}. Copying the prompt asks the agent for {next}.
-          </p>
-          <Textarea
-            autoFocus
-            aria-label={`Direction from ${name}`}
-            value={note}
-            onChange={e => setNote(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Escape') {
-                e.stopPropagation();
-                onOpenChange(false);
-              }
-              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void save(true);
-            }}
-            placeholder='What works, and what to change next'
-            className='min-h-[72px] resize-none text-sm'
-            rows={3}
-          />
-          <div className='mt-2 flex items-center justify-end gap-2'>
-            <Button variant='ghost' size='sm' onClick={() => void save(false)}>
-              Save
-            </Button>
-            <Button size='sm' onClick={() => void save(true)}>
-              Save and copy prompt <span className='opacity-60'>⌘↵</span>
-            </Button>
-          </div>
-        </div>
-      )}
-    </>
+    <div
+      ref={sheet}
+      role='dialog'
+      aria-label={`Direction from ${name}`}
+      className='absolute bottom-full left-2 z-20 mb-2 w-[min(420px,calc(100%-16px))] origin-bottom-left rounded-xl border border-border bg-popover p-3 shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
+    >
+      <div className='mb-2 flex items-start gap-2'>
+        <p className='min-w-0 flex-1 text-xs text-muted-foreground'>
+          Direction from {name}. Copying the prompt asks the agent for {next}, made from {name}.
+        </p>
+        <Tip label='Close (Esc)'>
+          <button type='button' aria-label='Close' onClick={onClose} className={cn(quiet, '-mt-1 -mr-1 size-6')}>
+            <HugeiconsIcon icon={Cancel01Icon} size={14} />
+          </button>
+        </Tip>
+      </div>
+      <Textarea
+        autoFocus
+        aria-label={`Direction from ${name}`}
+        value={note}
+        onChange={e => setNote(e.target.value)}
+        onKeyDown={e => {
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+            onClose();
+          }
+          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void save(true);
+        }}
+        placeholder='What works, and what to change next'
+        className='min-h-[72px] resize-none text-sm'
+        rows={3}
+      />
+      <div className='mt-2 flex items-center justify-end gap-2'>
+        <Button variant='ghost' size='sm' onClick={() => void save(false)}>
+          Save
+        </Button>
+        <Button size='sm' onClick={() => void save(true)}>
+          Save and copy prompt <span className='opacity-60'>⌘↵</span>
+        </Button>
+      </div>
+    </div>
   );
 }
 
-// The versions panel: an inspector for the version on stage, then the chain of versions.
+// The versions panel, built like an effect chain: each version is a card (a title bar over its thumbnail), the one on
+// stage carries its own tools in its title bar, and a version's direction for the next one is a note in its title bar. The newest version leads, right after a Next slot for the version still to make; older ones run to
+// the right. A filter narrows the chain, and any version folds to a strip (rejected ones start folded).
+//
+// The panel's height, in pixels: where it opens, its smallest, and its largest (also kept under 45% of the window).
+const PANEL_DEFAULT = 200;
+const PANEL_MIN = 160;
+const PANEL_MAX = 360;
+// Its toolbar, the chain's room above and below its devices, and a device's title bar.
+const TOOLBAR = 30;
+const CHAIN_PAD = 8;
+const TITLE = 24;
+// A folded version's width, and every open card's least width: the same for all, so the one on stage is marked by its
+// outline alone and its tools still fit when the panel is small.
+const FOLDED = 28;
+const CARD_MIN = 156;
+// How long the pointer rests on a chip in the folded line before its preview shows.
+const PEEK_DELAY = 700;
+// Every card in the chain (a version, a folded version, the Next slot) has the same frame and title bar, so the chain
+// reads as one row of equal parts.
+const CARD = 'flex shrink-0 flex-col overflow-hidden rounded-[10px] border border-border bg-card outline-none transition-colors';
+const CARD_TITLE = 'flex shrink-0 items-center gap-1.5 border-b border-border px-2';
+
+// The toolbar's status chips, one per status with its count. They filter: clicking one shows only the versions with that
+// status (the one on stage and a pinned one always show), and clicking it again shows them all. Remembered per browser.
+const CHIPS: { status: Status; label: string }[] = [
+  { status: 'exploring', label: 'In the running' },
+  { status: 'selected', label: 'Picked' },
+  { status: 'rejected', label: 'Rejected' },
+];
+
+function useStatusFilter() {
+  const key = 'visuals:versions-only';
+  const [only, setOnly] = useState<Status | null>(() => {
+    try {
+      const stored = localStorage.getItem(key);
+      return stored && (STATUSES as readonly string[]).includes(stored) ? (stored as Status) : null;
+    } catch {
+      return null;
+    }
+  });
+  const choose = (status: Status) =>
+    setOnly(was => {
+      const next = was === status ? null : status;
+      try {
+        if (next) localStorage.setItem(key, next);
+        else localStorage.removeItem(key);
+      } catch {}
+      return next;
+    });
+  return [only, choose] as const;
+}
+
 function Versions({
   project,
   visual,
@@ -322,8 +412,9 @@ function Versions({
   current,
   pinned,
   editable,
-  showRejected,
-  onShowRejected,
+  onCompare,
+  onCompareWith,
+  onSetStatus,
   directing,
   onDirecting,
   onFlag,
@@ -331,193 +422,507 @@ function Versions({
   onPick,
 }: {
   project: VisualProject;
-  visual: VisualEntry;
+  visual: Visual;
   proto: Prototype;
   current: VisualVersion;
   pinned?: VisualVersion;
   editable: boolean;
-  showRejected: boolean;
-  onShowRejected: (show: boolean) => void;
-  directing: boolean;
-  onDirecting: (open: boolean) => void;
+  /** Pins the version on stage to compare with the next one picked, or stops comparing. */
+  onCompare: () => void;
+  /** Pins this version beside the one on stage. */
+  onCompareWith: (version: VisualVersion) => void;
+  onSetStatus: (version: VisualVersion, status: Status) => void;
+  /** The version whose direction is being written, if any. */
+  directing: string | null;
+  onDirecting: (studioId: string | null) => void;
   onFlag: (status: Status) => void;
-  onNote: (note: string) => Promise<void>;
+  onNote: (version: VisualVersion, note: string) => Promise<void>;
   onPick: (version: VisualVersion) => void;
 }) {
   const [open, setOpen] = useRemembered('visuals:versions', true);
   const versions = visual.versions;
-  const rejected = versions.filter(v => v.status === 'rejected').length;
+  const latest = versions.at(-1)!;
+  const [only, chooseStatus] = useStatusFilter();
+  // Folding is per version and lasts while you're here: rejected versions start folded, and any can be folded or opened.
+  const [foldedIds, setFoldedIds] = useState<Record<string, boolean>>({});
+  const isFolded = (v: VisualVersion) =>
+    v.studioId !== current.studioId && v.studioId !== pinned?.studioId && (foldedIds[v.studioId] ?? v.status === 'rejected');
+  const toggleFold = (v: VisualVersion) => setFoldedIds(was => ({ ...was, [v.studioId]: !isFolded(v) }));
+  const canFold = (v: VisualVersion) => v.studioId !== current.studioId && v.studioId !== pinned?.studioId;
+  // The open panel's height: drag its top edge (or focus it and use the arrow keys) to give the chain more room while
+  // reviewing, within bounds; double-click it to go back to where it opens. Everything in the chain grows with it.
+  const [height, setHeight, rememberHeight] = useRememberedSize('visuals:versions-height', PANEL_DEFAULT);
+  const [dragging, setDragging] = useState(false);
+  const panelMax = () => Math.max(PANEL_MIN, Math.min(PANEL_MAX, Math.round(window.innerHeight * 0.45)));
+  const resize = (next: number) => {
+    const clamped = Math.min(panelMax(), Math.max(PANEL_MIN, Math.round(next)));
+    setHeight(clamped);
+    return clamped;
+  };
   const chain = useRef<HTMLOListElement>(null);
-  // Keep the version on stage in view as you step.
+  // Keep the version on stage in view as you step, by scrolling the chain sideways only. (scrollIntoView would also scroll
+  // the panel's clipping layer, and with the panel folded that pushes its one line out of sight.)
   useLayoutEffect(() => {
-    chain.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const list = chain.current;
+    const card = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!open || !list || !card) return;
+    const left = card.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
+    const right = left + card.offsetWidth;
+    if (left < list.scrollLeft + 12) list.scrollLeft = left - 12;
+    else if (right > list.scrollLeft + list.clientWidth - 12) list.scrollLeft = right - list.clientWidth + 12;
   }, [current.studioId, open]);
-  const H = 40;
+  const shownHeight = Math.max(PANEL_MIN, Math.min(height, typeof window === 'undefined' ? height : panelMax()));
+  // Everything in the chain is sized from the thumbnails' height, so it scales as one visual rather than reflowing.
+  const H = Math.max(40, shownHeight - TOOLBAR - CHAIN_PAD * 2 - TITLE - 2);
+  // The even gap between cards, scaled with them.
+  const gap = Math.round(Math.min(14, Math.max(8, H * 0.08)));
+  const copy = (text: string, title: string) => void navigator.clipboard.writeText(text).then(() => toast.add({ title }));
+  const keep = (v: VisualVersion) => !only || v.status === only;
+  // Newest first. A version the filter hides still shows when it's on stage or pinned.
+  const ordered = [...versions].reverse();
+  const shown = ordered.filter(v => keep(v) || v.studioId === current.studioId || v.studioId === pinned?.studioId);
+  const editingFrom = directing ? versions.find(v => v.studioId === directing) : undefined;
   const name = versionName(current);
-  return (
-    <section aria-label='Versions' className='relative shrink-0 border-t border-border'>
-      {!open ? (
-        <div className='flex h-8 items-center gap-2 px-2'>
-          <Tip label='Show versions'>
-            <button type='button' aria-expanded={false} aria-label='Show versions' onClick={() => setOpen(true)} className={cn(quiet, 'size-6')}>
-              <HugeiconsIcon icon={ArrowDown01Icon} size={14} className='rotate-180' />
+
+  const tools = (
+    <div className='flex items-center' role='group' aria-label={`Flag ${name}`}>
+      {FLAGS.map(flag => {
+        const on = current.status === flag.status;
+        return (
+          <Tip key={flag.status} label={`${flag.label} (${flag.key})`}>
+            <button
+              type='button'
+              aria-pressed={on}
+              aria-label={flag.label}
+              disabled={!editable}
+              onClick={event => {
+                event.stopPropagation();
+                onFlag(on ? 'exploring' : flag.status);
+              }}
+              className={cn(quiet, 'size-[22px]', on && flag.on, on && 'hover:bg-[inherit] hover:text-[inherit]')}
+            >
+              <HugeiconsIcon icon={flag.icon} size={13} strokeWidth={on ? 2 : 1.5} />
             </button>
           </Tip>
-          <span className='text-xs font-semibold text-foreground tabular-nums'>{name}</span>
-          <span className='mr-2 text-xs text-muted-foreground'>{LABEL[current.status]}</span>
-          <ol aria-label='Versions' className='flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden'>
-            {versions.map(v => (
-              <li key={v.studioId} className='flex'>
-                <button
-                  type='button'
-                  aria-label={`${versionName(v)}, ${LABEL[v.status]}`}
-                  onClick={() => onPick(v)}
-                  className={cn(
-                    'grid size-5 place-items-center rounded-full outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
-                    v.studioId === current.studioId && 'bg-muted ring-1 ring-foreground/30',
-                  )}
-                >
-                  <StatusGlyph status={v.status} size={10} />
-                </button>
-              </li>
+        );
+      })}
+      {versions.length > 1 && (
+        <Tip label={pinned ? `Stop comparing with ${versionName(pinned)} (Esc)` : 'Compare (C)'}>
+          <button
+            type='button'
+            aria-pressed={Boolean(pinned)}
+            aria-label={pinned ? 'Stop comparing' : 'Compare'}
+            onClick={event => {
+              event.stopPropagation();
+              onCompare();
+            }}
+            className={cn(quiet, 'ml-0.5 size-[22px]', pinned && 'bg-muted text-foreground')}
+          >
+            <HugeiconsIcon icon={LayoutTwoColumnIcon} size={13} strokeWidth={pinned ? 2 : 1.5} />
+          </button>
+        </Tip>
+      )}
+    </div>
+  );
+
+  // A version's right-click menu, the same on its card and on its chip in the folded line.
+  const menuFor = (version: VisualVersion) => {
+    const on = version.studioId === current.studioId;
+    const held = version.studioId === pinned?.studioId;
+    const folded = isFolded(version);
+    const label = `${versionName(version)}, ${LABEL[version.status]}`;
+    return (
+      <ContextMenuContent className='min-w-48'>
+        <ContextMenuGroup>
+          <ContextMenuLabel>{label}</ContextMenuLabel>
+          {!on && <ContextMenuItem onClick={() => onPick(version)}>Open</ContextMenuItem>}
+          {!on && <ContextMenuItem onClick={() => onCompareWith(version)}>Compare with {name}</ContextMenuItem>}
+          {!on && !held && (
+            <ContextMenuItem onClick={() => toggleFold(version)}>{folded ? 'Unfold' : 'Fold'}</ContextMenuItem>
+          )}
+        </ContextMenuGroup>
+        {editable && (
+          <>
+            <ContextMenuSeparator />
+            {FLAGS.map(flag => (
+              <ContextMenuCheckboxItem
+                key={flag.status}
+                checked={version.status === flag.status}
+                onCheckedChange={checked => onSetStatus(version, checked ? flag.status : 'exploring')}
+              >
+                {flag.label}
+                {on && <ContextMenuShortcut>{flag.key}</ContextMenuShortcut>}
+              </ContextMenuCheckboxItem>
             ))}
-          </ol>
+            <ContextMenuSeparator />
+            <ContextMenuItem onClick={() => onDirecting(version.studioId)}>
+              {version.note ? 'Edit direction' : 'Add direction'}
+              {on && <ContextMenuShortcut>D</ContextMenuShortcut>}
+            </ContextMenuItem>
+          </>
+        )}
+        <ContextMenuSeparator />
+        <ContextMenuItem
+          onClick={() =>
+            copy(new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + versionHref(visual, version), window.location.origin).href, 'Link copied')
+          }
+        >
+          Copy link
+        </ContextMenuItem>
+        <ContextMenuItem onClick={() => copy(`src/visuals/${project.id}/${version.path}`, 'File path copied')}>
+          Copy file path
+        </ContextMenuItem>
+      </ContextMenuContent>
+    );
+  };
+
+  return (
+    // Both states stay mounted: the panel's height eases between them while each fades, so opening and closing it
+    // doesn't jump. The hidden one is inert.
+    <section
+      aria-label='Versions'
+      className={cn('relative shrink-0 border-t border-border', !dragging && 'transition-[height] duration-200 ease-out motion-reduce:transition-none')}
+      style={{ height: (open ? shownHeight : 32) + 1 }}
+    >
+      {open && (
+        <div
+          role='separator'
+          aria-orientation='horizontal'
+          aria-label='Resize versions'
+          aria-valuemin={PANEL_MIN}
+          aria-valuemax={PANEL_MAX}
+          aria-valuenow={shownHeight}
+          tabIndex={0}
+          onPointerDown={event => {
+            event.preventDefault();
+            event.currentTarget.setPointerCapture(event.pointerId);
+            const start = { y: event.clientY, height: shownHeight };
+            setDragging(true);
+            const target = event.currentTarget;
+            const move = (e: PointerEvent) => resize(start.height + start.y - e.clientY);
+            const up = (e: PointerEvent) => {
+              rememberHeight(resize(start.height + start.y - e.clientY));
+              setDragging(false);
+              target.removeEventListener('pointermove', move);
+              target.removeEventListener('pointerup', up);
+              target.removeEventListener('pointercancel', up);
+            };
+            target.addEventListener('pointermove', move);
+            target.addEventListener('pointerup', up);
+            target.addEventListener('pointercancel', up);
+          }}
+          onDoubleClick={() => rememberHeight(resize(PANEL_DEFAULT))}
+          onKeyDown={event => {
+            const by = { ArrowUp: 24, ArrowDown: -24 }[event.key];
+            if (!by) return;
+            event.preventDefault();
+            event.stopPropagation();
+            rememberHeight(resize(shownHeight + by));
+          }}
+          className='group/resize absolute inset-x-0 top-0 z-10 flex h-2 cursor-row-resize justify-center outline-none'
+        >
+          <span
+            className={cn(
+              'mt-0.5 h-1 w-10 rounded-full bg-foreground/20 opacity-0 transition-opacity group-hover/resize:opacity-100 group-focus-visible/resize:opacity-100',
+              dragging && 'opacity-100',
+            )}
+          />
         </div>
-      ) : (
-        <div className='flex h-[76px] items-stretch'>
-          <div className='flex w-[232px] shrink-0 flex-col justify-center gap-1 border-r border-border px-2'>
-            <div className='flex items-center gap-1'>
-              <Tip label='Hide versions'>
-                <button type='button' aria-expanded aria-label='Hide versions' onClick={() => setOpen(false)} className={cn(quiet, 'size-6')}>
-                  <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
-                </button>
-              </Tip>
-              <span className='mr-auto text-sm font-semibold text-foreground tabular-nums'>{name}</span>
-              <div className='flex items-center gap-0.5' role='group' aria-label={`Flag ${name}`}>
-                {FLAGS.map(flag => {
-                  const on = current.status === flag.status;
-                  return (
-                    <Tip key={flag.status} label={`${flag.label} (${flag.key})`}>
-                      <button
-                        type='button'
-                        aria-pressed={on}
-                        aria-label={flag.label}
-                        disabled={!editable}
-                        onClick={() => onFlag(on ? 'exploring' : flag.status)}
-                        className={cn(quiet, 'size-6', on && flag.on, on && 'hover:bg-[inherit] hover:text-[inherit]')}
-                      >
-                        <HugeiconsIcon icon={flag.icon} size={14} />
-                      </button>
-                    </Tip>
-                  );
-                })}
-              </div>
+      )}
+      {editingFrom && editable && (
+        <DirectionSheet
+          project={project}
+          visual={visual}
+          from={editingFrom}
+          onClose={() => onDirecting(null)}
+          onSave={note => onNote(editingFrom, note)}
+        />
+      )}
+      <div className='absolute inset-0 overflow-hidden'>
+        {/* Folded: one line that still does the job. The version on stage in a fixed slot (so nothing after it moves when
+            its status changes) with its tools, then a chip per version, newest first: hover one for a preview, click to
+            open it, right-click for its menu. */}
+        <div
+          inert={open}
+          className={cn('absolute inset-x-0 top-0 transition-opacity duration-150 motion-reduce:transition-none', open ? 'opacity-0' : 'opacity-100 delay-75')}
+        >
+          <div className='flex h-8 items-center gap-2 px-2'>
+            <Tip label='Show versions'>
+              <button type='button' aria-expanded={false} aria-label='Show versions' onClick={() => setOpen(true)} className={cn(quiet, 'size-6')}>
+                <HugeiconsIcon icon={ArrowDown01Icon} size={14} className='rotate-180' />
+              </button>
+            </Tip>
+            <span className='flex w-[128px] shrink-0 items-center gap-1.5'>
+              <StatusGlyph status={current.status} size={10} className='shrink-0' />
+              <span className='text-xs font-semibold text-foreground tabular-nums'>{name}</span>
+              <span className='truncate text-xs text-muted-foreground'>{LABEL[current.status]}</span>
+            </span>
+            {tools}
+            <span aria-hidden className='mx-1 h-4 w-px shrink-0 bg-border' />
+            <ol
+              aria-label='Versions'
+              className='-my-1 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-1 py-1 [scrollbar-width:none]'
+              onWheel={e => {
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
+              }}
+            >
+              {/* Previews wait for a pause on a chip and don't chain from one chip to the next, so clicking back and forth
+                  stays quick; resting on a chip still shows it. */}
+              <TooltipProvider delay={PEEK_DELAY} timeout={0}>
+              {ordered.map(v => {
+                const on = v.studioId === current.studioId;
+                const format = FORMATS[v.format];
+                const peek = { width: 176, height: (176 * format.height) / format.width };
+                return (
+                  <li key={v.studioId} className='flex shrink-0'>
+                    <ContextMenu>
+                      <ContextMenuTrigger className='flex'>
+                        <Tooltip>
+                          <TooltipTrigger
+                            closeOnClick
+                            render={
+                              <button
+                                type='button'
+                                aria-current={on ? 'true' : undefined}
+                                aria-label={`${versionName(v)}, ${LABEL[v.status]}`}
+                                onClick={() => !on && onPick(v)}
+                                className={cn(
+                                  'flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                                  on ? 'bg-muted font-medium text-foreground ring-1 ring-foreground/20' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                )}
+                              >
+                                <StatusGlyph status={v.status} size={9} className='shrink-0' />
+                                {versionName(v)}
+                              </button>
+                            }
+                          />
+                          <TooltipContent side='top' className='w-[192px] max-w-none flex-col items-stretch gap-1.5 p-2'>
+                            {!open && (
+                              <Fitted visual={visual} version={v} proto={proto} box={peek} still className='rounded-[6px] ring-0' />
+                            )}
+                            <span className='flex items-center gap-1.5'>
+                              <span className='font-medium tabular-nums'>{versionName(v)}</span>
+                              <span className='opacity-70'>{LABEL[v.status]}</span>
+                            </span>
+                            {v.note && <span className='leading-snug opacity-80'>Next: {v.note}</span>}
+                          </TooltipContent>
+                        </Tooltip>
+                      </ContextMenuTrigger>
+                      {menuFor(v)}
+                    </ContextMenu>
+                  </li>
+                );
+              })}
+              </TooltipProvider>
+            </ol>
+          </div>
+        </div>
+        {/* Open: a toolbar over the chain. */}
+        <div
+          inert={!open}
+          className={cn('absolute inset-x-0 top-0 transition-opacity duration-150 motion-reduce:transition-none', open ? 'opacity-100 delay-75' : 'opacity-0')}
+        >
+          <div className='flex items-center gap-2 px-2' style={{ height: TOOLBAR }}>
+            <Tip label='Hide versions'>
+              <button type='button' aria-expanded aria-label='Hide versions' onClick={() => setOpen(false)} className={cn(quiet, 'size-6')}>
+                <HugeiconsIcon icon={ArrowDown01Icon} size={14} />
+              </button>
+            </Tip>
+            <span className='text-xs font-medium text-foreground'>Versions</span>
+            <span className='text-xs text-muted-foreground tabular-nums'>
+              {shown.length === versions.length ? versions.length : `${shown.length} of ${versions.length}`}
+            </span>
+            <div role='group' aria-label='Filter versions by status' className='ml-auto flex items-center gap-0.5'>
+              {CHIPS.map(chip => {
+                const count = versions.filter(v => v.status === chip.status).length;
+                const active = only === chip.status;
+                return (
+                  <Tip key={chip.status} label={active ? 'Show all versions' : `Show only ${chip.label.toLowerCase()}`}>
+                    <button
+                      type='button'
+                      aria-pressed={active}
+                      disabled={!count && !active}
+                      onClick={() => chooseStatus(chip.status)}
+                      className={cn(
+                        'flex h-6 items-center gap-1.5 rounded-md px-2 text-[11px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40',
+                        active
+                          ? 'bg-muted text-foreground ring-1 ring-foreground/15'
+                          : only
+                            ? 'text-muted-foreground/70 hover:bg-muted hover:text-foreground'
+                            : 'text-foreground hover:bg-muted',
+                      )}
+                    >
+                      <StatusGlyph status={chip.status} size={10} className='shrink-0' />
+                      <span>{chip.label}</span>
+                      <span className='text-muted-foreground tabular-nums'>{count}</span>
+                    </button>
+                  </Tip>
+                );
+              })}
             </div>
-            <Direction
-              project={project}
-              visual={visual}
-              current={current}
-              editable={editable}
-              open={directing}
-              onOpenChange={onDirecting}
-              onSave={onNote}
-            />
           </div>
           <ol
             ref={chain}
-            aria-label='Versions'
+            aria-label='Versions, newest first'
             onWheel={e => {
               if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
             }}
-            className='flex min-w-0 flex-1 items-center overflow-x-auto px-3 [scrollbar-width:thin]'
+            className='flex min-w-0 items-start overflow-x-auto px-3 [scrollbar-width:thin]'
+            style={{ height: shownHeight - TOOLBAR, paddingTop: CHAIN_PAD, gap }}
           >
-            {versions.map((version, i) => {
+            {/* The Next slot: the version still to make, from the newest one's direction. The same card as a version, dashed. */}
+            <li className='flex shrink-0 items-start'>
+              <button
+                type='button'
+                disabled={!editable}
+                data-direction-trigger
+                aria-expanded={directing === latest.studioId}
+                onClick={() => onDirecting(directing === latest.studioId ? null : latest.studioId)}
+                className={cn(
+                  CARD,
+                  'border-dashed text-left hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring disabled:hover:border-border',
+                  directing === latest.studioId && 'border-foreground/40',
+                )}
+                style={{ width: Math.max(CARD_MIN, (H * FORMATS[latest.format].width) / FORMATS[latest.format].height) + 2 }}
+              >
+                <span className={cn(CARD_TITLE, 'border-dashed')} style={{ height: TITLE }}>
+                  <span className='text-xs font-medium text-foreground tabular-nums'>v{String(versions.length + 1).padStart(2, '0')}</span>
+                  <span className='text-xs text-muted-foreground'>Next</span>
+                </span>
+                <span className='flex flex-col justify-between gap-1 p-2.5' style={{ height: H }}>
+                  <span className={cn('line-clamp-4 text-xs leading-snug', latest.note ? 'text-foreground' : 'text-muted-foreground')}>
+                    {latest.note || (editable ? `What should change from ${versionName(latest)}?` : 'No direction yet')}
+                  </span>
+                  {editable && <span className='text-[11px] text-muted-foreground'>{latest.note ? 'Edit, or copy the prompt' : 'Add direction'}</span>}
+                </span>
+              </button>
+            </li>
+            {shown.map(version => {
               const format = FORMATS[version.format];
               const on = version.studioId === current.studioId;
               const held = version.studioId === pinned?.studioId;
-              const before = versions[i - 1];
-              const folded = version.status === 'rejected' && !showRejected && !on && !held;
+              const folded = isFolded(version);
               const label = `${versionName(version)}, ${LABEL[version.status]}`;
+              const thumbWidth = (H * format.width) / format.height;
               return (
-                <li key={version.studioId} className='flex shrink-0 items-center'>
-                  {before &&
-                    (before.note ? (
-                      <Tip label={`${versionName(before)} → ${versionName(version)}: ${before.note}`}>
-                        <span tabIndex={0} aria-label={`Direction from ${versionName(before)}: ${before.note}`} className='flex h-4 w-5 items-center outline-none focus-visible:ring-2 focus-visible:ring-ring'>
-                          <span className='h-px flex-1 bg-border' />
-                          <span className='size-1.5 rounded-full bg-foreground/60' />
-                          <span className='h-px flex-1 bg-border' />
-                        </span>
-                      </Tip>
-                    ) : (
-                      <span aria-hidden className='h-px w-5 bg-border' />
-                    ))}
-                  {folded ? (
-                    <Tip label={label}>
-                      <button
-                        type='button'
-                        aria-label={label}
-                        onClick={() => onPick(version)}
-                        className='group mb-4 flex h-10 w-4 justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
-                      >
-                        <span className='h-full w-1.5 rounded-sm bg-muted-foreground/20 group-hover:bg-muted-foreground/40' />
-                      </button>
-                    </Tip>
-                  ) : (
-                    <button
-                      type='button'
-                      aria-current={on ? 'true' : undefined}
-                      aria-label={label}
-                      onClick={() => !on && onPick(version)}
-                      className='group flex flex-col items-center gap-1 rounded-md outline-none'
-                    >
-                      <Fitted
-                        visual={visual}
-                        version={version}
-                        proto={proto}
-                        box={{ width: (H * format.width) / format.height, height: H }}
-                        still
-                        className={cn(
-                          'rounded-[5px] transition-shadow',
-                          on || held ? 'ring-2 ring-foreground' : 'group-hover:ring-foreground/30 group-focus-visible:ring-2 group-focus-visible:ring-ring',
-                          version.status === 'rejected' && 'opacity-50',
-                        )}
-                      />
-                      <span className='flex items-center gap-1 text-[10px] leading-3 text-muted-foreground tabular-nums'>
-                        <StatusGlyph status={version.status} size={9} />
-                        <span className={cn(on && 'font-medium text-foreground')}>{versionName(version)}</span>
-                      </span>
-                    </button>
-                  )}
+                <li key={version.studioId} className='flex shrink-0 items-start'>
+                  <ContextMenu>
+                    <ContextMenuTrigger className='flex'>
+                      {folded ? (
+                        // A folded version: the same card, narrow, with its name on its side. Its title bar's arrow points
+                        // the way it opens; clicking anywhere on it unfolds it.
+                        <Tip label={`Unfold ${versionName(version)} (${LABEL[version.status].toLowerCase()})`}>
+                          <button
+                            type='button'
+                            aria-label={`${label}, folded. Unfold`}
+                            aria-expanded={false}
+                            onClick={() => toggleFold(version)}
+                            className={cn(CARD, 'group items-center text-muted-foreground hover:border-foreground/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring')}
+                            style={{ width: FOLDED }}
+                          >
+                            <span className={cn(CARD_TITLE, 'w-full justify-center px-0')} style={{ height: TITLE }}>
+                              <HugeiconsIcon icon={ArrowDown01Icon} size={12} className='-rotate-90' />
+                            </span>
+                            <span className='flex w-full flex-col items-center gap-1.5 bg-muted/40 pt-2' style={{ height: H }}>
+                              <StatusGlyph status={version.status} size={10} className='shrink-0' />
+                              <span className='text-[11px] tabular-nums [writing-mode:vertical-rl]'>{versionName(version)}</span>
+                            </span>
+                          </button>
+                        </Tip>
+                      ) : (
+                        // A version: one card, a title bar over its thumbnail. The one on stage is outlined and carries its
+                        // tools; every card keeps the same shape, so nothing appears or disappears around it.
+                        <div
+                          aria-current={on ? 'true' : undefined}
+                          className={cn(
+                            CARD,
+                            on || held ? 'border-foreground ring-1 ring-foreground' : 'hover:border-foreground/30',
+                          )}
+                          style={{ width: Math.max(thumbWidth, CARD_MIN) + 2 }}
+                        >
+                          <div className={CARD_TITLE} style={{ height: TITLE }}>
+                            {canFold(version) && (
+                              <Tip label={`Fold ${versionName(version)}`}>
+                                <button
+                                  type='button'
+                                  aria-label={`Fold ${versionName(version)}`}
+                                  aria-expanded
+                                  onClick={() => toggleFold(version)}
+                                  className={cn(quiet, '-ml-1 size-5')}
+                                >
+                                  <HugeiconsIcon icon={ArrowDown01Icon} size={12} />
+                                </button>
+                              </Tip>
+                            )}
+                            <StatusGlyph status={version.status} size={10} className='shrink-0' />
+                            <span className={cn('text-xs tabular-nums', on ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
+                              {versionName(version)}
+                            </span>
+                            {held && <span className='text-[10px] text-muted-foreground'>pinned</span>}
+                            {version.note && (
+                              // Its direction for the next version: read it on hover, edit it on click.
+                              <Tooltip>
+                                <TooltipTrigger
+                                  render={
+                                    <button
+                                      type='button'
+                                      data-direction-trigger
+                                      disabled={!editable}
+                                      onClick={() => onDirecting(directing === version.studioId ? null : version.studioId)}
+                                      aria-label={`Direction from ${versionName(version)}: ${version.note}`}
+                                      className={cn(quiet, 'size-5', directing === version.studioId && 'bg-muted text-foreground')}
+                                    >
+                                      <HugeiconsIcon icon={Note01Icon} size={12} />
+                                    </button>
+                                  }
+                                />
+                                <TooltipContent side='top' className='flex-col items-start gap-0.5'>
+                                  <span className='opacity-70'>Direction from {versionName(version)}</span>
+                                  <span className='leading-snug'>{version.note}</span>
+                                </TooltipContent>
+                              </Tooltip>
+                            )}
+                            {on && <div className='-mr-1 ml-auto'>{tools}</div>}
+                          </div>
+                          <button
+                            type='button'
+                            aria-label={label}
+                            onClick={() => !on && onPick(version)}
+                            className='flex justify-center bg-muted/40 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
+                            style={{ height: H }}
+                          >
+                            <Fitted
+                              visual={visual}
+                              version={version}
+                              proto={proto}
+                              box={{ width: thumbWidth, height: H }}
+                              still
+                              className={cn('rounded-none bg-transparent ring-0', version.status === 'rejected' && 'opacity-50 grayscale')}
+                            />
+                          </button>
+                        </div>
+                      )}
+                    </ContextMenuTrigger>
+                    {menuFor(version)}
+                  </ContextMenu>
                 </li>
               );
             })}
-            {rejected > 0 && (
-              <li className='ml-auto shrink-0 pl-4'>
-                <button
-                  type='button'
-                  onClick={() => onShowRejected(!showRejected)}
-                  className='rounded-md px-1.5 py-1 text-[11px] whitespace-nowrap text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
-                >
-                  {showRejected ? 'Fold rejected' : `${rejected} rejected`}
-                </button>
-              </li>
-            )}
           </ol>
         </div>
-      )}
+      </div>
     </section>
   );
 }
 
-function PiecePage({
+function VisualDetail({
   project,
   visual,
   item,
   proto,
 }: {
   project: VisualProject;
-  visual: VisualEntry;
+  visual: Visual;
   item: Artifact;
   proto: Prototype;
 }) {
@@ -541,11 +946,11 @@ function PiecePage({
   const save = (studioId: string, change: { status?: Status; note?: string }) => {
     setPending(was => {
       const next = { ...was, [studioId]: { ...was[studioId], ...change } };
-      // Picking a version moves the piece's previous pick to the shortlist, as the route does.
+      // Picking a version puts the visual's previous pick back in the running, as the route does.
       if (change.status === 'selected')
         for (const v of visual.versions)
           if (v.studioId !== studioId && (was[v.studioId]?.status ?? v.status) === 'selected')
-            next[v.studioId] = { ...next[v.studioId], status: 'shortlisted' };
+            next[v.studioId] = { ...next[v.studioId], status: 'exploring' };
       return next;
     });
     // A change that couldn't be written goes back to what's on disk.
@@ -557,14 +962,14 @@ function PiecePage({
   const shownVisual = { ...visual, versions, selected: versions.find(v => v.status === 'selected') ?? null };
   const current = versions.find(v => v.path === item.path)!;
   const [pinnedId, setPinnedId] = useState<string | null>(null);
-  const [directing, setDirecting] = useState(false);
-  const [showRejected, setShowRejected] = useRemembered('visuals:rejected', false);
+  const [directing, setDirecting] = useState<string | null>(null);
   const [stage, size] = useSize<HTMLDivElement>();
   const pinned = versions.find(v => v.studioId === pinnedId);
   const editable = import.meta.env.DEV && canChangePrototype(proto, me);
   const open = (version: VisualVersion) => void navigate({ to: versionHref(visual, version) as never });
-  // Stepping skips folded (rejected) versions, as the chain does.
-  const stops = versions.filter(v => showRejected || v.status !== 'rejected' || v === current);
+  // Stepping follows the chain, newest first, so → goes to an older version and ← to a newer one. It skips rejected
+  // versions; picking one in the chain still opens it.
+  const stops = [...versions].reverse().filter(v => v.status !== 'rejected' || v === current);
   const step = (by: number) => {
     const at = stops.indexOf(current);
     if (stops.length > 1) open(stops[(at + by + stops.length) % stops.length]!);
@@ -585,10 +990,10 @@ function PiecePage({
       else if (flagged) flag(current.status === flagged.status ? 'exploring' : flagged.status);
       else if (key === 'u') flag('exploring');
       else if (key === 'c' && versions.length > 1) compare();
-      else if (key === 'd' && editable) setDirecting(true);
+      else if (key === 'd' && editable) setDirecting(current.studioId);
       else if (key === 'escape') {
         setPinnedId(null);
-        setDirecting(false);
+        setDirecting(null);
       } else return;
       event.preventDefault();
     };
@@ -614,9 +1019,13 @@ function PiecePage({
     <main className='flex min-h-0 min-w-0 flex-1 flex-col'>
       <header className='flex shrink-0 items-center gap-3 px-5 pt-3'>
         <div className='min-w-0'>
-          <h1 className='truncate text-base font-semibold tracking-tight text-foreground'>{visual.title}</h1>
+          {/* Its name, then what kind of visual it is and its size. The sentence on what it says shows on hover and on its
+              tile; here the visual itself is on screen. */}
+          <h1 className='truncate text-base font-semibold tracking-tight text-foreground' title={visual.title}>
+            {visual.name}
+          </h1>
           <p className='truncate text-xs text-muted-foreground tabular-nums'>
-            {[family?.label, `${format.label} ${format.width}×${format.height}`].filter(Boolean).join(' · ')}
+            {[family?.label, `${format.width}×${format.height}`].filter(Boolean).join(' · ')}
           </p>
         </div>
         <div className='ml-auto flex shrink-0 items-center gap-1'>
@@ -630,13 +1039,6 @@ function PiecePage({
               >
                 <HugeiconsIcon icon={SlidersHorizontalIcon} size={16} />
               </button>
-            </Tip>
-          )}
-          {versions.length > 1 && (
-            <Tip label={pinned ? 'Stop comparing (Esc)' : 'Compare (C)'}>
-              <Button variant={pinned ? 'secondary' : 'ghost'} size='sm' aria-pressed={Boolean(pinned)} onClick={compare}>
-                {pinned ? 'Done comparing' : 'Compare'}
-              </Button>
             </Tip>
           )}
         </div>
@@ -664,7 +1066,7 @@ function PiecePage({
           <>
             <button
               type='button'
-              aria-label='Previous version'
+              aria-label='Newer version'
               onClick={() => step(-1)}
               className='absolute top-1/2 left-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
             >
@@ -672,7 +1074,7 @@ function PiecePage({
             </button>
             <button
               type='button'
-              aria-label='Next version'
+              aria-label='Older version'
               onClick={() => step(1)}
               className='absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
             >
@@ -688,12 +1090,15 @@ function PiecePage({
         current={current}
         pinned={pinned}
         editable={editable}
-        showRejected={showRejected}
-        onShowRejected={setShowRejected}
+        onCompare={compare}
+        onCompareWith={version => setPinnedId(version.studioId)}
+        onSetStatus={(version, status) => {
+          if (editable && status !== version.status) void save(version.studioId, { status });
+        }}
         directing={directing}
         onDirecting={setDirecting}
         onFlag={flag}
-        onNote={note => save(current.studioId, { note })}
+        onNote={(version, note) => save(version.studioId, { note })}
         onPick={open}
       />
     </main>

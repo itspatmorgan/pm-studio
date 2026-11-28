@@ -2,7 +2,7 @@
 import { Frame, defineVisual } from '@module/visuals';
 import { QueryCard } from '@/systems/website/components/query-builder';
 
-// The case study's Work card visual, its snapshot on the board.
+// The case study's Work card visual, featured on the board.
 export const visual = defineVisual({ format: 'board-card' });
 
 export default function Card() {

@@ -3,8 +3,8 @@
 // record: changes one version's status or note in a project's _iterations.json. The record is a helper file (its name
 // starts with an underscore), which Studio's ordinary save doesn't open, so the module writes it here. It reads the file,
 // changes only that version's entry, and writes it back in one step, so a status or note an agent wrote to another
-// version a moment earlier is kept. Selecting a version moves its piece's previous selection to shortlisted, since a piece
-// has at most one. Only the project's maintainers (meta.json "maintainers") may change it.
+// version a moment earlier is kept. Selecting a version puts its visual's previous selection back in the running, since a
+// visual has at most one. Only the project's maintainers (meta.json "maintainers") may change it.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +32,7 @@ function changeRecord(me: string | null, body: unknown) {
   if (status !== undefined && !STATUSES.includes(status as Status)) throw new RouteError('Unknown status.');
   if (note !== undefined && (typeof note !== 'string' || note.length > MAX_NOTE)) throw new RouteError('Invalid note.');
   const dir = path.join(root, 'src', 'visuals', project);
-  let meta: { maintainers?: unknown; pieces?: unknown };
+  let meta: { maintainers?: unknown; visuals?: unknown };
   try {
     meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
   } catch {
@@ -40,18 +40,18 @@ function changeRecord(me: string | null, body: unknown) {
   }
   if (!me || !Array.isArray(meta.maintainers) || !meta.maintainers.includes(me))
     throw new RouteError('Only this project’s maintainers can change it.', 403);
-  // The version must be one of the project's pieces' files, found by the permanent id at the top of each. Its piece's
+  // The version must be one of the project's visuals' files, found by the permanent id at the top of each. Its visual's
   // other versions are the ones a selection takes over from.
-  const pieces = (Array.isArray(meta.pieces) ? meta.pieces : []).map((p: { id?: unknown }) => String(p?.id ?? ''));
-  const idsIn = (piece: string) => {
-    const folder = path.join(dir, piece);
-    if (!ID.test(piece) || !fs.existsSync(folder)) return [];
+  const slugs = (Array.isArray(meta.visuals) ? meta.visuals : []).map((p: { id?: unknown }) => String(p?.id ?? ''));
+  const idsIn = (slug: string) => {
+    const folder = path.join(dir, slug);
+    if (!ID.test(slug) || !fs.existsSync(folder)) return [];
     return fs
       .readdirSync(folder)
       .filter(f => f.endsWith('.tsx'))
       .map(f => /@studio-id ([a-z0-9]+)/.exec(fs.readFileSync(path.join(folder, f), 'utf8').slice(0, 200))?.[1]);
   };
-  const siblings = pieces.map(idsIn).find(ids => ids.includes(version));
+  const siblings = slugs.map(idsIn).find(ids => ids.includes(version));
   if (!siblings) throw new RouteError('This version no longer exists.', 404);
   const file = path.join(dir, '_iterations.json');
   const record: IterationsRecord = fs.existsSync(file)
@@ -59,7 +59,7 @@ function changeRecord(me: string | null, body: unknown) {
     : { formatVersion: 1, versions: {} };
   if (status === 'selected')
     for (const [id, entry] of Object.entries(record.versions))
-      if (siblings.includes(id) && entry.status === 'selected') entry.status = 'shortlisted';
+      if (siblings.includes(id) && entry.status === 'selected') entry.status = 'exploring';
   const entry: { status: Status; note?: string } = record.versions[version] ?? { status: 'exploring' };
   if (status !== undefined) entry.status = status as Status;
   if (note !== undefined) {

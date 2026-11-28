@@ -4,7 +4,7 @@ import { Frame, defineVisual } from '@module/visuals';
 import { LiveEditorialVisual } from '@/systems/website/components/generative-art';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 
-// Pattern Engine's snapshot: the real feature art of five Unknown Arts articles, one after another, each drawing itself in.
+// Pattern Engine, featured: the real feature art of five Unknown Arts articles, one after another, each drawing itself in.
 // The settings are the articles' own (their `visual` frontmatter on itspatmorgan.com).
 export const visual = defineVisual({ format: 'board-wide', loop: { seconds: 35 }, still: 6 });
 

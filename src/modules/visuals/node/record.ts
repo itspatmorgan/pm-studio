@@ -1,23 +1,23 @@
-// Records each piece's snapshot clip: a short muted loop of the piece being used, with a pointer, and its first
-// frame as a poster, written to public/snapshots/<id>.mp4 and .jpg. Run it against a running studio:
+// Records each featured visual's clip: a short muted loop of the visual being used, with a pointer, and its first
+// frame as a poster, written to public/featured/<id>.mp4 and .jpg. Run it against a running studio:
 //
 //   pnpm build && pnpm preview          (in one terminal)
 //   node src/modules/visuals/node/record.ts [--url http://localhost:4173] [--only <id>]
 //
-// It needs ffmpeg on the PATH. Each scene below drives one piece; add one when you feature a new piece.
+// It needs ffmpeg on the PATH. Each scene below drives one visual; add one when you feature a new visual.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium, type Locator, type Page } from 'playwright';
-import { SNAPSHOTS } from '../snapshots.ts';
+import { FEATURED } from '../featured.ts';
 
 type Scene = {
   /** The Studio page the scene is played on. */
   href: string;
   /** The element the clip is cropped to. */
   target: (page: Page) => Locator;
-  /** Waits until the piece is settled, before the clip starts. */
+  /** Waits until the visual is settled, before the clip starts. */
   ready?: (page: Page) => Promise<void>;
   /** What the pointer does. The clip starts when this starts. */
   play: (page: Page, pointer: Pointer) => Promise<void>;
@@ -56,7 +56,7 @@ class Pointer {
     this.y = y;
     // A script string, since this file runs in Node: the page has a document, this module doesn't.
     await this.page.evaluate(`{
-      const dot = Object.assign(window.document.createElement('div'), { id: 'snapshots-pointer' });
+      const dot = Object.assign(window.document.createElement('div'), { id: 'featured-pointer' });
       dot.innerHTML = ${JSON.stringify(POINTER_SVG)};
       Object.assign(dot.style, { position: 'fixed', left: '0', top: '0', zIndex: '2147483647', pointerEvents: 'none' });
       window.document.body.append(dot);
@@ -66,7 +66,7 @@ class Pointer {
   }
   place() {
     return this.page.evaluate(
-      `window.document.getElementById('snapshots-pointer').style.transform = 'translate(${this.x - 3}px, ${this.y - 2}px)'`,
+      `window.document.getElementById('featured-pointer').style.transform = 'translate(${this.x - 3}px, ${this.y - 2}px)'`,
     );
   }
   async to({ x, y }: { x: number; y: number }, ms = 700) {
@@ -163,8 +163,8 @@ async function launch() {
   }
 }
 
-async function record(id: string, snapshot: { video: string; poster: string }, scene: Scene) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snapshots-'));
+async function record(id: string, files: { video: string; poster: string }, scene: Scene) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'featured-'));
   const browser = await launch();
   const context = await browser.newContext({
     viewport: VIEWPORT,
@@ -192,8 +192,8 @@ async function record(id: string, snapshot: { video: string; poster: string }, s
 
   const even = (n: number) => Math.floor(n / 2) * 2;
   const crop = `crop=${even(box.width)}:${even(box.height)}:${Math.round(box.x)}:${Math.round(box.y)},scale=${CLIP_WIDTH}:-2`;
-  const clip = path.resolve('public', `.${snapshot.video}`);
-  const poster = path.resolve('public', `.${snapshot.poster}`);
+  const clip = path.resolve('public', `.${files.video}`);
+  const poster = path.resolve('public', `.${files.poster}`);
   fs.mkdirSync(path.dirname(clip), { recursive: true });
   const ffmpeg = (...a: string[]) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
   ffmpeg('-ss', start.toFixed(2), '-t', length.toFixed(2), '-i', raw, '-vf', crop, '-an', '-c:v', 'libx264', '-crf', '30',
@@ -204,14 +204,14 @@ async function record(id: string, snapshot: { video: string; poster: string }, s
   console.log(`${id}: ${length.toFixed(1)}s, ${kb(clip)} KB clip, ${kb(poster)} KB poster`);
 }
 
-for (const entry of SNAPSHOTS) {
+for (const entry of FEATURED) {
   if (!entry.clip) continue; // shown live from its view; nothing to record
-  // A clip is named for the piece it records (public/snapshots/<name>.mp4), and so is its scene.
+  // A clip is named for the visual it records (public/featured/<name>.mp4), and so is its scene.
   const id = path.basename(entry.clip.video, '.mp4');
   if (ONLY && id !== ONLY) continue;
   const scene = SCENES[id];
   if (!scene) {
-    console.warn(`${id}: no scene in node/record.ts, so its snapshot wasn't recorded.`);
+    console.warn(`${id}: no scene in node/record.ts, so its clip wasn't recorded.`);
     continue;
   }
   await record(id, entry.clip, scene);

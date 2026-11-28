@@ -2,7 +2,7 @@
 import { Frame, defineVisual } from '@module/visuals';
 import { StudioCard } from '@/systems/website/components/design-studio';
 
-// Design Studio's Work card visual, the snapshot on the board.
+// Design Studio's Work card visual, featured on the board.
 export const visual = defineVisual({ format: 'board-card' });
 
 export default function DesignStudioCard() {

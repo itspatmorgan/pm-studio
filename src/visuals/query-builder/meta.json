@@ -6,9 +6,10 @@
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": "v4576ka1mbpbqdp1",
   "maintainers": ["patrick"],
-  "pieces": [
+  "visuals": [
     {
       "id": "card",
+      "name": "Visual query",
       "title": "A query, built visually",
       "family": "project-card"
     }

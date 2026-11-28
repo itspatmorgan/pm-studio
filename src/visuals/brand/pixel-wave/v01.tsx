@@ -10,7 +10,7 @@ import {
 } from '@/systems/website/components/pixel-wave-text';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 
-// Pixel Wave's snapshot: the split-flap reveal on a loop. Between plays the words pixelate under the pointer.
+// Pixel Wave, featured: the split-flap reveal on a loop. Between plays the words pixelate under the pointer.
 export const visual = defineVisual({ format: 'board-companion', loop: { seconds: 11 }, still: 6 });
 
 export default function Wave() {
