@@ -274,8 +274,13 @@ export type FileTreePolicy = {
   noun: 'artifacts' | 'files';
   // The list's heading, when it names what a section's items hold better than "Artifacts", such as a project's visuals.
   heading?: string;
-  // Rows of the section's own at the top of the list, before its files, such as a visual project's overview row.
+  // Rows of the section's own at the top of the list, before its files.
   Leading?: ComponentType<FileTreeContext>;
+  // The item's own pages, above the list and its heading: fixed rows that aren't its contents, so they're never renamed,
+  // moved or deleted, such as a visual project's Overview and Context. The list below holds what you make and change.
+  Above?: ComponentType<FileTreeContext>;
+  // Files those pages show (a visual project's context.md), left out of the list so each thing is in one place.
+  pinned?(node: FileNode, context: FileTreeContext): boolean;
   reorder: boolean;
   canChange(proto: Prototype, actor: string | null): boolean;
   newOptions(folder: string, context: { live: boolean; editable: boolean }): NewFileOption[];
@@ -391,7 +396,8 @@ export default function FileTree({
   // Switched in the header's "…" menu, and remembered for every prototype.
   const [showAll] = useShowAllFiles();
   const listed = !files ? itemsAsNodes(proto) : showAll ? files : visibleNodes(files, items);
-  const nodes = policy.arrange ? policy.arrange(listed, { proto, manifest }) : listed;
+  const arranged = policy.arrange ? policy.arrange(listed, { proto, manifest }) : listed;
+  const nodes = policy.pinned && !showAll ? arranged.filter(node => !policy.pinned!(node, { proto, manifest })) : arranged;
   const [filterOpen, setFilterOpen] = useState(false);
   const [filter, setFilter] = useState('');
   const savedFolders = navigation ? folderState.get(proto.id) : undefined;
@@ -978,6 +984,11 @@ export default function FileTree({
         !embedded && 'flex-1 overflow-y-auto',
       )}
     >
+      {!branch && policy.Above && (
+        <div className='flex shrink-0 flex-col gap-0.5 pb-2'>
+          <policy.Above proto={proto} manifest={manifest} />
+        </div>
+      )}
       <div
         className={cn(
           'flex h-7 shrink-0 items-center justify-between gap-1 pr-0.5',

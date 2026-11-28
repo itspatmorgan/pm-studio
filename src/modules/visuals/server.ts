@@ -8,7 +8,8 @@
 //
 // create: starts a project. It takes a name, a line and a system, makes the person asking its owner and maintainer, and
 // writes src/visuals/<project>/ with meta.json (every field written out, its visuals an empty list) and an empty
-// _iterations.json. The folder is named from the name, and a taken name gets a number. Visuals come after, one by one.
+// _iterations.json and context.md. The folder is named from the name, and a taken name gets a number. Visuals come
+// after, one by one.
 //
 // create-visual: adds a visual to a project, for its maintainers. It takes a name, a sentence, a family and a format that
 // family uses, adds the visual to meta.json's "visuals" in the last place, and writes <visual>/v01.tsx: an empty frame at
@@ -35,6 +36,31 @@ class RouteError extends Error {
     this.status = status;
   }
 }
+
+// A project's context document (context.md): what every visual in it draws from, read by an agent before it makes or
+// changes one. New project writes it with its identity; its sections are headings to fill, with nothing assumed.
+export const contextDocument = (studioId: string, title: string) => `---
+studioId: ${studioId}
+title: Context
+---
+
+What every visual in ${title} draws from. An agent reads this before it makes or changes a visual, so write here what
+you'd otherwise explain in each session.
+
+## What it's for
+
+## Who sees it
+
+## The message
+
+## Product and sources
+
+The real screens, components and words to use, and where they are.
+
+## Voice and style
+
+## Avoid
+`;
 
 const MAX_TITLE = 80;
 const MAX_LINE = 120;
@@ -80,6 +106,7 @@ function createProject(me: string | null, meId: string | null | undefined, body:
   fs.mkdirSync(dir);
   fs.writeFileSync(path.join(dir, 'meta.json'), `${JSON.stringify(meta, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, '_iterations.json'), `${JSON.stringify({ formatVersion: 1, versions: {} }, null, 2)}\n`);
+  fs.writeFileSync(path.join(dir, 'context.md'), contextDocument(createResourceId(), title));
   return { project: id, studioId: meta.studioId };
 }
 

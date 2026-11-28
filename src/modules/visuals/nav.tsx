@@ -5,7 +5,7 @@
 // be renamed or moved from the tree. This is the prototype file tree with Visuals' policy (ModuleApp.sectionItem).
 import { Link } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { GridViewIcon, Image02Icon } from '@hugeicons/core-free-icons';
+import { File01Icon, GridViewIcon, Image02Icon } from '@hugeicons/core-free-icons';
 import { artifactLabel, type Artifact, type FileNode } from '#studio/data';
 import { navLinkClass, navLinkStyle, type FileTreeContext, type FileTreePolicy } from '#studio/ui';
 import { data, projectHref } from './shared.tsx';
@@ -41,8 +41,8 @@ export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
   ...base,
   // The visuals' order is the project's, not a hand-made one.
   reorder: false,
-  heading: 'Visuals',
-  Leading: AllVisuals,
+  Above: ProjectPages,
+  pinned: node => node.path === CONTEXT,
   fixed: node => standard(node) || (base.fixed?.(node) ?? false),
   movable: node => !standard(node) && (base.movable?.(node) ?? true),
   arrange,
@@ -66,20 +66,30 @@ export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
   },
 });
 
-// The list's first row, All visuals (FileTreePolicy.Leading): the project's own page, a contact sheet of every visual at
-// its pick. A project of one visual has no such page, so no row.
-function AllVisuals(context: FileTreeContext) {
-  const visuals = visualsOf(context).filter(p => p.versions.length);
-  if (visuals.length < 2) return null;
+// The project's own pages, above its Artifacts (FileTreePolicy.Above): Overview, its contact sheet of every visual at its
+// pick, and Context, the one document every visual is made from (CONTEXT, context.md). They're always there and aren't
+// contents, so they're never renamed, moved or deleted; the list below holds what you make.
+export const CONTEXT = 'context.md';
+
+function ProjectPages(context: FileTreeContext) {
+  const project = { studioId: context.proto.studioId ?? '' };
+  const doc = context.proto.artifacts.find(a => a.path === CONTEXT && a.studioId);
   return (
-    <Link
-      to={projectHref({ studioId: context.proto.studioId ?? context.proto.id }) as never}
-      activeOptions={{ exact: true }}
-      className={navLinkClass}
-      style={navLinkStyle}
-    >
-      <HugeiconsIcon icon={GridViewIcon} size={14} className='shrink-0 text-muted-foreground' />
-      <span className='min-w-0 flex-1 truncate'>All visuals</span>
-    </Link>
+    <>
+      <Link to={projectHref(project) as never} activeOptions={{ exact: true }} className={navLinkClass} style={navLinkStyle}>
+        <HugeiconsIcon icon={GridViewIcon} size={14} className='shrink-0 text-muted-foreground' />
+        <span className='min-w-0 flex-1 truncate'>Overview</span>
+      </Link>
+      {doc && (
+        <Link
+          to={`/visuals/${project.studioId}/artifacts/${doc.studioId}` as never}
+          className={navLinkClass}
+          style={navLinkStyle}
+        >
+          <HugeiconsIcon icon={File01Icon} size={14} className='shrink-0 text-muted-foreground' />
+          <span className='min-w-0 flex-1 truncate'>Context</span>
+        </Link>
+      )}
+    </>
   );
 }

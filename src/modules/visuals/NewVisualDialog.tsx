@@ -72,7 +72,7 @@ export function NewVisualDialog({
         error?: string;
       };
       if (!result?.visual || !result.studioId) throw new Error(result?.error ?? 'Couldn’t add this visual.');
-      const prompt = `Draw v01 of the visual "${name}" (${title || name}) in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill. It should show: `;
+      const prompt = `Draw v01 of the visual "${name}" (${title || name}) in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill. Read the project's context first: src/visuals/${proto.id}/context.md. It should show: `;
       await navigator.clipboard.writeText(prompt).then(
         () => toast.add({ title: 'Visual added. Its prompt is copied for your agent.' }),
         () => toast.add({ title: 'Visual added' }),

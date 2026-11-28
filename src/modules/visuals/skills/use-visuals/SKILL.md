@@ -9,12 +9,15 @@ Read [the module README](../../README.md) first.
 
 A visual lives in a project (the work it is for, such as a case study) as a visual with versions. See the README's model.
 
+Before making or changing a visual, read its project's `context.md`: what every visual in it draws from (who it's for,
+the message, the real product and words to use). Add to it what you learn in a session that the next visual will need.
+
 To make a visual:
 
 1. Find its project in `src/visuals/`, or start one. With the dev server running, New project on `/visuals` does it (a
    name, a line, a system). By hand: `src/visuals/<project>/` with `meta.json` (`formatVersion`,
    `title`, `line`, `created`, `ownerContributorId`, `systemId`, `maintainers`, `visuals: []`) and `_iterations.json`
-   (`{ "formatVersion": 1, "versions": {} }`). The dev server (or `pnpm studio identify src/visuals/<project> --yes`)
+   (`{ "formatVersion": 1, "versions": {} }`) and `context.md` (New project writes it with headings to fill). The dev server (or `pnpm studio identify src/visuals/<project> --yes`)
    adds its permanent `studioId`; never write or change one by hand.
 2. Pick the visual's family in `families.ts` (it sets the formats it may take) and add the visual to `visuals` in
    `meta.json`, in the project's order: `{ "studioId", "id", "name", "title", "family" }`. Prefer New visual, which

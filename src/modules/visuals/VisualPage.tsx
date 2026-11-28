@@ -121,16 +121,10 @@ function Fitted({
 export function VisualPage({ proto, item }: { proto: Prototype; item?: Artifact }) {
   const manifest = useManifest();
   const index = data(manifest);
-  const navigate = useNavigate();
   const project = index?.projects.find(p => p.id === proto.id);
   const visuals = index && project ? visualsOf(index, project).filter(p => p.versions.length) : [];
   const opened = item && visuals.find(p => p.versions.some(v => v.path === item.path));
-  // A project of one visual is that visual, so its address opens the visual.
-  const only = !item && visuals.length === 1 ? visuals[0] : undefined;
-  useEffect(() => {
-    if (only) void navigate({ to: versionHref(only) as never, replace: true });
-  }, [only, navigate]);
-  if (!index || !project || only) return null;
+  if (!index || !project) return null;
   if (opened) return <VisualDetail key={opened.id} project={project} visual={opened} item={item!} proto={proto} />;
   return <ProjectPage project={project} visuals={visuals} proto={proto} />;
 }
@@ -203,7 +197,7 @@ function ProjectPage({ project, visuals, proto }: { project: VisualProject; visu
     <main className='min-w-0 flex-1 overflow-y-auto'>
       <div className='mx-auto w-full max-w-[1152px] px-6 pt-8 pb-16'>
         <header className='mb-6'>
-          <h1 className='text-lg font-semibold tracking-tight text-foreground'>All visuals</h1>
+          <h1 className='text-lg font-semibold tracking-tight text-foreground'>Overview</h1>
           <p className='mt-0.5 text-sm text-muted-foreground'>
             {visuals.length
               ? [project.title, `${visuals.length} ${visuals.length === 1 ? 'visual' : 'visuals'}`, open ? `${open} without a pick` : 'every visual picked'].join(' · ')
@@ -229,7 +223,7 @@ function ProjectPage({ project, visuals, proto }: { project: VisualProject; visu
               onClick={() =>
                 void navigator.clipboard
                   .writeText(
-                    `Start the first visual in the Visuals project "${project.title}" (src/visuals/${project.id}/), following the use-visuals skill. It should show: `,
+                    `Start the first visual in the Visuals project "${project.title}" (src/visuals/${project.id}/), following the use-visuals skill. Read the project's context first: src/visuals/${project.id}/context.md. It should show: `,
                   )
                   .then(() => toast.add({ title: 'Prompt copied' }))
               }
@@ -336,7 +330,7 @@ function DirectionSheet({
   const prompt = (text: string) =>
     `Make ${next} of "${visual.title}", a visual in the project ${project.title} (src/visuals/${visual.id}/), from ${name}${
       text ? `: ${text}` : '.'
-    }`;
+    } Read the project's context first: src/visuals/${project.id}/context.md.`;
   const save = async (copy: boolean) => {
     const text = note.trim();
     if (text !== (from.note ?? '')) await onSave(text);

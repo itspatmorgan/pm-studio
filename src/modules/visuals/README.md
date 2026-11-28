@@ -21,6 +21,12 @@ entry in `visuals` (written by New visual, required by the build, unique); a ver
 `/visuals/<project>/artifacts/<version>` for one version. Folder names (`ade`, `card`) still name things in
 `meta.json` and `featured.ts`, but never an address: only IDs resolve.
 
+
+A project's sidebar has its own pages above its contents: **Overview**, the contact sheet of every visual at its pick,
+and **Context**, `context.md`, the one document every visual draws from (who it's for, the message, the real product
+and words, voice, what to avoid). Both are always there and can't be renamed, moved or deleted. Below them, the
+**Artifacts** list holds what you make and change: visuals, and any other documents or canvases. New project writes
+`context.md` with empty headings, and every prompt the app copies tells the agent to read it first.
 - A **project** is the work a set of visuals is for: a case study, a product, a series. It is the folder, the thing the
   index lists, and the place for what its visuals share (a brief, sources, exports). It opens at `/visuals/<project>`.
 - A **visual** is one image in the project, drawn at one format, such as a case study's card or one of its scenes. It
