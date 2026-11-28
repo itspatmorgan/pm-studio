@@ -21,8 +21,8 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from '#studio/components';
-import { ArchivedHeading, Collection, CollectionCard, ContributorAvatar, ItemMenu, ItemRow, ViewToggle } from '#studio/ui';
-import { Cover, data, visualsOf, projectHref, useOrigins, useStable, visualName } from './shared.tsx';
+import { ArchivedHeading, Collection, CollectionCard, ItemMenu, ItemRow, ViewToggle } from '#studio/ui';
+import { Byline, Cover, data, visualsOf, projectHref, ownerOf, useOrigins, useStable, visualName } from './shared.tsx';
 import { NewProjectButton } from './NewProjectDialog.tsx';
 import type { Visual, VisualProject } from './visuals.ts';
 
@@ -76,10 +76,6 @@ function SearchBox({ value }: { value: string }) {
   );
 }
 
-const formatDate = (date: string) => {
-  const d = new Date(`${date}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? date : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-};
 
 export function VisualsIndex() {
   const manifest = useManifest();
@@ -98,13 +94,9 @@ export function VisualsIndex() {
   const origins = useOrigins(manifest, covers);
   if (!index) return null;
   // A project is a manifest entry of the section, which carries what the platform's menu and archive need (status,
-  // maintainers). Its owner's name and photo come from an entry of their own with the same permanent owner id, since a
-  // maintained section's entry names its maintainers but carries no photo.
+  // maintainers), and its owner (ownerOf).
   const all = allPrototypes(manifest);
   const entries = new Map(all.filter(p => p.contributorKey === 'visuals').map(p => [p.id, p]));
-  const people = new Map(
-    all.filter(p => p.contributorKey !== 'visuals' && p.ownerContributorId).map(p => [p.ownerContributorId!, p]),
-  );
   const q = (search.q ?? '').trim().toLowerCase();
   const items: Item[] = projects
     .filter(
@@ -114,26 +106,19 @@ export function VisualsIndex() {
     )
     .map(({ project, visuals, lead }) => {
       const entry = entries.get(project.id);
-      const person = entry?.ownerContributorId ? people.get(entry.ownerContributorId) : undefined;
       return {
         project,
         lead,
         count: visuals.length,
         entry,
-        owner: { name: person?.contributor || entry?.contributor || '', github: person?.contributorGithub, avatar: person?.contributorAvatar },
+        owner: ownerOf(manifest, entry),
         archived: entry?.status === 'archived',
       };
     });
   const active = items.filter(i => !i.archived);
   const archived = items.filter(i => i.archived);
   const none = !projects.length;
-  const byline = (item: Item, date = true) => (
-    <>
-      {item.owner.name && <ContributorAvatar name={item.owner.name} github={item.owner.github} avatar={item.owner.avatar} />}
-      <span className='truncate'>{item.owner.name.split(' ')[0]}</span>
-      {date && item.entry?.created && <span className='shrink-0'>· {formatDate(item.entry.created)}</span>}
-    </>
-  );
+  const byline = (item: Item, date = true) => <Byline owner={item.owner} created={date ? item.entry?.created : undefined} />;
   const card = (item: Item) => (
     <CollectionCard
       link={{ to: projectHref(item.project) }}

@@ -1,18 +1,20 @@
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import { Item, ItemContent, ItemMedia, ItemTitle } from '@/platform/systems/studio/components/item';
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/platform/systems/studio/components/item';
 import { cn } from '#studio/runtime';
 
 // The row for anything in a section: on the front page (HomeSection.tsx) and in a collection's list view (Collection.tsx). It is
 // the design system's Item, rendered as a link, with a neutral tile holding the module's rail icon, so all of a section's
 // rows look alike. `link` is a link from manifest.ts (prototypeLink, artifactLink). `menu` is drawn beside the link
-// (PrototypeCardMenu, inline), so the row sits in a "card-wrap" group.
+// (PrototypeCardMenu, inline), so the row sits in a "card-wrap" group. `description` is a line under the title, for a row
+// that says what to do next about its item (a visual's direction for its next version).
 export function ItemRow({
   link,
   icon,
   title,
   meta,
+  description,
   archived,
   menu,
 }: {
@@ -20,6 +22,7 @@ export function ItemRow({
   icon: IconSvgElement;
   title: string;
   meta?: ReactNode;
+  description?: ReactNode;
   archived?: boolean;
   menu?: ReactNode;
 }) {
@@ -34,6 +37,7 @@ export function ItemRow({
             <span className='truncate'>{title}</span>
             {meta && <span className='shrink-0 text-xs font-normal text-muted-foreground'>{meta}</span>}
           </ItemTitle>
+          {description && <ItemDescription>{description}</ItemDescription>}
         </ItemContent>
       </Item>
       {/* Centred on the row's height, and as far from the row's edge as the tile is on the other side. The tile's left edge is

@@ -1,9 +1,9 @@
 // What the Visuals pages share: the manifest's index, each visual's live origin, and the live preview itself.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArtifactHost } from '#studio/ui';
+import { ArtifactHost, ContributorAvatar } from '#studio/ui';
 import { cn } from '#studio/runtime';
-import { allPrototypes, artifactLabel, contribution, withItems, type ArtifactContext, type Manifest } from '#studio/data';
+import { allPrototypes, artifactLabel, contribution, type PrototypeInfo, withItems, type ArtifactContext, type Manifest } from '#studio/data';
 import { FORMATS } from './lib/formats.ts';
 import type { Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
 
@@ -21,6 +21,45 @@ export const versionHref = (visual: Visual, version: VisualVersion = leadOf(visu
 export const visualName = (visual: Pick<Visual, 'folder'>) => artifactLabel(visual.folder);
 // A version's name: v01 for missed-threats/v01.tsx.
 export const versionName = (version: VisualVersion) => version.path.split('/').at(-1)!.replace(/\.tsx$/, '');
+// The prompt that asks an agent for a visual's next version, made from `from` with its direction. The Overview's Next up
+// and the versions panel's direction sheet copy the same words.
+export function nextPrompt(project: VisualProject, visual: Visual, from: VisualVersion, direction = from.direction ?? '') {
+  const next = nextName(visual);
+  const text = direction.trim();
+  return `Make ${next} of "${visualName(visual)}", a visual in the project ${project.title} (src/visuals/${visual.id}/), from ${versionName(from)}${
+    text ? `: ${text}` : '.'
+  } Read the project's documents first, if it has any.`;
+}
+// The next version's name: v09 after eight.
+export const nextName = (visual: Visual) => `v${String(visual.versions.length + 1).padStart(2, '0')}`;
+
+export type Owner = { name: string; github?: string; avatar?: string };
+
+// A project's owner, for its byline. A maintained section's entry names its maintainers but carries no photo, so the
+// name and photo come from an entry of the same permanent owner elsewhere in the studio.
+export function ownerOf(manifest: Manifest, entry: PrototypeInfo | undefined): Owner {
+  const person = entry?.ownerContributorId
+    ? allPrototypes(manifest).find(p => p.contributorKey !== 'visuals' && p.ownerContributorId === entry.ownerContributorId)
+    : undefined;
+  return { name: person?.contributor || entry?.contributor || '', github: person?.contributorGithub, avatar: person?.contributorAvatar };
+}
+
+const formatDate = (date: string) => {
+  const d = new Date(`${date}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? date : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
+
+// A project's byline: its owner's photo and first name, then the day it started, as its card on the index shows.
+export function Byline({ owner, created }: { owner: Owner; created?: string | null }) {
+  return (
+    <>
+      {owner.name && <ContributorAvatar name={owner.name} github={owner.github} avatar={owner.avatar} />}
+      <span className='truncate'>{owner.name.split(' ')[0]}</span>
+      {created && <span className='shrink-0'>· {formatDate(created)}</span>}
+    </>
+  );
+}
+
 // A project's visuals, in its order.
 export const visualsOf = (index: VisualsContribution, project: VisualProject) =>
   project.visuals.flatMap(id => index.visuals.filter(v => v.id === id));

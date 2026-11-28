@@ -11,8 +11,8 @@
 //   D direction. Flags and directions show at once and save to the version's own defineVisual through the module's route (server.ts).
 //
 // Performance: only the stage plays; thumbnails are still; contact sheet cells play while pointed at.
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactElement } from 'react';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   ArrowDown01Icon,
@@ -20,7 +20,6 @@ import {
   ArrowRight01Icon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
-  Image02Icon,
   LayoutTwoColumnIcon,
   Note01Icon,
   SlidersHorizontalIcon,
@@ -39,11 +38,6 @@ import {
   ContextMenuSeparator,
   ContextMenuShortcut,
   ContextMenuTrigger,
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
   Textarea,
   Tooltip,
   TooltipContent,
@@ -52,7 +46,8 @@ import {
   toast,
 } from '#studio/components';
 import { FORMATS } from './lib/formats.ts';
-import { Live, StatusGlyph, data, leadOf, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
+import { Live, StatusGlyph, data, nextName, nextPrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
+import { ProjectOverview } from './ProjectOverview.tsx';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
@@ -125,136 +120,7 @@ export function VisualPage({ proto, item }: { proto: Prototype; item?: Artifact 
   const opened = item && visuals.find(p => p.versions.some(v => v.path === item.path));
   if (!index || !project) return null;
   if (opened) return <VisualDetail key={opened.id} project={project} visual={opened} item={item!} proto={proto} />;
-  return <ProjectPage project={project} visuals={visuals} proto={proto} />;
-}
-
-// ─── All visuals ──────────────────────────────────────────────────────────────────────────────────────────────────────
-
-// Cells are all one size, so the eye compares the visuals, not their tiles. Each visual fits inside its cell at its true
-// shape, on a quiet ground.
-const CELL_MIN = 260;
-const CELL_GAP = 20;
-const CELL_RATIO = 3 / 4;
-
-function Cell({ visual, proto, width }: { visual: Visual; proto: Prototype; width: number }) {
-  const [playing, setPlaying] = useState(false);
-  const version = leadOf(visual);
-  const height = width * CELL_RATIO;
-  return (
-    <Link
-      to={versionHref(visual) as never}
-      onPointerEnter={() => setPlaying(true)}
-      onPointerLeave={() => setPlaying(false)}
-      onFocus={() => setPlaying(true)}
-      onBlur={() => setPlaying(false)}
-      className='group block min-w-0 rounded-xl outline-none'
-      data-cell
-    >
-      <div
-        className='grid place-items-center rounded-xl bg-muted/40 ring-1 ring-foreground/[0.04] transition-[box-shadow] group-hover:ring-foreground/15 group-focus-visible:ring-2 group-focus-visible:ring-ring'
-        style={{ height }}
-      >
-        <Fitted
-          visual={visual}
-          version={version}
-          proto={proto}
-          box={{ width: width - 40, height: height - 40 }}
-          still={!playing}
-          className='rounded-md shadow-sm'
-        />
-      </div>
-      <div className='mt-2 flex items-baseline gap-2 px-0.5'>
-        <span className='min-w-0 flex-1 truncate text-[13px] leading-5 font-medium text-foreground'>{visualName(visual)}</span>
-        <span className='shrink-0 text-xs text-muted-foreground tabular-nums'>
-          {visual.selected ? versionName(version) : 'No pick yet'}
-        </span>
-      </div>
-    </Link>
-  );
-}
-
-const NOTE =
-  'inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
-
-function ProjectPage({ project, visuals, proto }: { project: VisualProject; visuals: Visual[]; proto: Prototype }) {
-  const [area, { width }] = useSize<HTMLDivElement>();
-  const columns = Math.max(1, Math.floor((width + CELL_GAP) / (CELL_MIN + CELL_GAP)));
-  const cell = (width - CELL_GAP * (columns - 1)) / columns;
-  const undecided = visuals.filter(v => !v.selected);
-  // Arrow keys move across the sheet as they would in a grid of photos.
-  const move = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const step = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns } as Record<string, number>)[event.key];
-    if (!step) return;
-    const cells = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-cell]')];
-    const at = cells.indexOf(document.activeElement as HTMLElement);
-    const next = cells[at < 0 ? 0 : at + step];
-    if (!next) return;
-    event.preventDefault();
-    next.focus();
-  };
-  return (
-    <main className='min-w-0 flex-1 overflow-y-auto'>
-      <div className='mx-auto w-full max-w-[1152px] px-6 pt-8 pb-16'>
-        {/* What the project is, then only what asks for action: the visuals still to decide. With nothing to do, just the
-            heading and the line. */}
-        <header className='mb-6'>
-          <h1 className='text-lg font-semibold tracking-tight text-foreground'>Overview</h1>
-          {project.line && <p className='mt-0.5 text-sm text-muted-foreground'>{project.line}</p>}
-          {undecided.length > 0 && (
-            <ul className='mt-3 flex flex-col gap-1'>
-              {undecided.length > 0 && (
-                <li>
-                  <Link to={versionHref(undecided[0]!) as never} className={NOTE}>
-                    <StatusGlyph status='exploring' size={11} className='shrink-0' />
-                    {undecided.length === 1
-                      ? `${visualName(undecided[0]!)} has no pick yet`
-                      : `${undecided.length} visuals have no pick yet, starting with ${visualName(undecided[0]!)}`}
-                    <span aria-hidden>→</span>
-                  </Link>
-                </li>
-              )}
-            </ul>
-          )}
-        </header>
-        {!visuals.length && (
-          // A new project: what a visual is, and the step that makes the first one. Visuals are drawn by an agent with real
-          // content (the Visuals skill), so the step is a prompt to hand it.
-          <Empty className='border border-dashed'>
-            <EmptyHeader>
-              <EmptyMedia variant='icon'>
-                <HugeiconsIcon icon={Image02Icon} />
-              </EmptyMedia>
-              <EmptyTitle>No visuals yet</EmptyTitle>
-              <EmptyDescription>
-                A visual is one image at one format, such as a case study’s card or one of its scenes, made better version
-                by version. Add the first with New visual, the + beside Visuals, or ask your agent for it.
-              </EmptyDescription>
-            </EmptyHeader>
-            <Button
-              variant='outline'
-              onClick={() =>
-                void navigator.clipboard
-                  .writeText(
-                    `Start the first visual in the Visuals project "${project.title}" (src/visuals/${project.id}/), following the use-visuals skill. Read the project's documents first, if it has any. It should show: `,
-                  )
-                  .then(() => toast.add({ title: 'Prompt copied' }))
-              }
-            >
-              Copy prompt for the first visual
-            </Button>
-          </Empty>
-        )}
-        <div
-          ref={area}
-          onKeyDown={move}
-          className='grid'
-          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, columnGap: CELL_GAP, rowGap: CELL_GAP + 8 }}
-        >
-          {width > 0 && visuals.map(p => <Cell key={p.id} visual={p} proto={proto} width={cell} />)}
-        </div>
-      </div>
-    </main>
-  );
+  return <ProjectOverview project={project} visuals={visuals} proto={proto} />;
 }
 
 // ─── A visual ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -337,12 +203,9 @@ function DirectionSheet({
     document.addEventListener('pointerdown', away);
     return () => document.removeEventListener('pointerdown', away);
   }, [onClose]);
-  const next = `v${String(visual.versions.length + 1).padStart(2, '0')}`;
+  const next = nextName(visual);
   const name = versionName(from);
-  const prompt = (text: string) =>
-    `Make ${next} of "${visualName(visual)}", a visual in the project ${project.title} (src/visuals/${visual.id}/), from ${name}${
-      text ? `: ${text}` : '.'
-    } Read the project's documents first, if it has any.`;
+  const prompt = (text: string) => nextPrompt(project, visual, from, text);
   const save = async (copy: boolean) => {
     const text = note.trim();
     if (text !== (from.direction ?? '')) await onSave(text);
