@@ -1,18 +1,15 @@
-// A project's Overview (/visuals/<project>), the page above its Artifacts (nav.tsx). Built from the platform's collection
-// pieces, as the Visuals index is, so a visual reads the same here and there:
+// A project's Overview (/visuals/<project>), the page above its Artifacts (nav.tsx): its visuals as cards and nothing
+// else, so it presumes no way of working. Built from the platform's collection pieces, as the Visuals index is:
 //
 // - The header: the project's title and its byline (owner, started).
-// - Next up, only when something asks for action: a visual whose newest version has a direction (its next version is
-//   still to make, with the prompt to copy for it), or one with no pick yet.
 // - The visuals as cards (the platform's ItemGrid of CollectionCards): each with its pick (or newest version) as its cover, what kind it is and its
 //   size, and where it stands. Visuals in a folder are grouped under the folder's name, in the project's order.
-// - Documents: the project's documents and canvases, when it has any.
 import { Fragment } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { CanvasIcon, Copy01Icon, FileEditIcon, Folder01Icon, Image02Icon, Link01Icon, MoreHorizontalIcon, Note01Icon } from '@hugeicons/core-free-icons';
+import { Copy01Icon, FileEditIcon, Folder01Icon, Image02Icon, Link01Icon, MoreHorizontalIcon } from '@hugeicons/core-free-icons';
 import { useRouter } from '@tanstack/react-router';
-import { artifactLabel, artifactLink, openInEditor, revealInFinder, useManifest, type Prototype } from '#studio/data';
-import { CollectionCard, ItemGrid, ItemRow, menuGroups } from '#studio/ui';
+import { artifactLabel, openInEditor, revealInFinder, useManifest, type Prototype } from '#studio/data';
+import { CollectionCard, ItemGrid, menuGroups } from '#studio/ui';
 import { cn } from '#studio/runtime';
 import {
   Button,
@@ -26,9 +23,6 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
   toast,
 } from '#studio/components';
 import { FORMATS } from './lib/formats.ts';
@@ -37,8 +31,6 @@ import {
   Cover,
   data,
   leadOf,
-  nextName,
-  nextPrompt,
   ownerOf,
   useOrigins,
   useStable,
@@ -49,12 +41,14 @@ import {
 import type { Visual, VisualProject } from './visuals.ts';
 
 const HEADING = 'mb-3 text-sm font-semibold text-foreground';
-const COPY = 'inline-flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
 
-// Where a visual stands, in a few words: "Picked v03 · 8 versions", or "No pick yet".
+// Where a visual's versions stand, in a few words: "Picked v03 · 8 versions · 2 rejected", or "No pick yet · 3 versions".
 const standing = (visual: Visual) => {
   const count = `${visual.versions.length} ${visual.versions.length === 1 ? 'version' : 'versions'}`;
-  return visual.selected ? `Picked ${versionName(visual.selected)} · ${count}` : `No pick yet · ${count}`;
+  const rejected = visual.versions.filter(v => v.status === 'rejected').length;
+  return [visual.selected ? `Picked ${versionName(visual.selected)}` : 'No pick yet', count, rejected && `${rejected} rejected`]
+    .filter(Boolean)
+    .join(' · ');
 };
 
 export function ProjectOverview({ project, visuals, proto }: { project: VisualProject; visuals: Visual[]; proto: Prototype }) {
@@ -73,9 +67,6 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
     group.visuals.push(visual);
     return all;
   }, []);
-  // What asks for action: a direction waiting on its next version, or a visual with nothing picked.
-  const next = visuals.filter(v => v.versions.at(-1)?.direction || !v.selected);
-  const documents = proto.artifacts.filter(a => a.fileType === 'document' || a.fileType === 'canvas');
 
   const card = (visual: Visual) => (
     <CollectionCard
@@ -127,57 +118,9 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
           </Empty>
         )}
 
-        {next.length > 0 && (
-          <section className='mb-10' aria-labelledby='visuals-next'>
-            <h2 id='visuals-next' className={HEADING}>
-              Next up
-            </h2>
-            <ul className='rounded-xl border border-border p-2'>
-              {next.map(visual => {
-                const latest = visual.versions.at(-1)!;
-                return (
-                  <ItemRow
-                    key={visual.id}
-                    link={{ to: versionHref(visual, latest) }}
-                    icon={Image02Icon}
-                    title={visualName(visual)}
-                    meta={latest.direction ? `${nextName(visual)} from ${versionName(latest)}` : 'No pick yet'}
-                    description={latest.direction ?? `Pick one of its ${visual.versions.length} versions, or ask for another.`}
-                    menu={
-                      latest.direction && (
-                        <Tooltip>
-                          <TooltipTrigger
-                            render={
-                              <button
-                                type='button'
-                                aria-label={`Copy the prompt for ${nextName(visual)}`}
-                                className={COPY}
-                                onClick={() =>
-                                  void navigator.clipboard
-                                    .writeText(nextPrompt(project, visual, latest))
-                                    .then(() => toast.add({ title: `Prompt for ${nextName(visual)} copied` }))
-                                }
-                              />
-                            }
-                          >
-                            <HugeiconsIcon icon={Copy01Icon} size={15} />
-                          </TooltipTrigger>
-                          <TooltipContent>Copy prompt for {nextName(visual)}</TooltipContent>
-                        </Tooltip>
-                      )
-                    }
-                  />
-                );
-              })}
-            </ul>
-          </section>
-        )}
-
         {groups.map(group => (
           <section key={group.folder} className='mb-10' aria-label={group.folder ? artifactLabel(group.folder) : 'Visuals'}>
-            {(group.folder || next.length > 0 || documents.length > 0) && (
-              <h2 className={HEADING}>{group.folder ? artifactLabel(group.folder) : 'Visuals'}</h2>
-            )}
+            {group.folder && <h2 className={HEADING}>{artifactLabel(group.folder)}</h2>}
             <ItemGrid>
               {group.visuals.map(visual => (
                 <li key={visual.id}>{card(visual)}</li>
@@ -186,23 +129,6 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
           </section>
         ))}
 
-        {documents.length > 0 && (
-          <section aria-labelledby='visuals-documents'>
-            <h2 id='visuals-documents' className={HEADING}>
-              Documents
-            </h2>
-            <ul className='rounded-xl border border-border p-2'>
-              {documents.map(item => (
-                <ItemRow
-                  key={item.path}
-                  link={artifactLink(proto, item)}
-                  icon={item.fileType === 'canvas' ? CanvasIcon : Note01Icon}
-                  title={artifactLabel(item.path, proto)}
-                />
-              ))}
-            </ul>
-          </section>
-        )}
       </div>
     </main>
   );

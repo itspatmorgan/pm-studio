@@ -96,14 +96,12 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   writes `<visual>/v01.tsx` in a folder named from the name: an empty frame at that format and family with its
   permanent identity (`createResourceId`), in the running. The visual opens, and the prompt asking an agent to draw v01 is copied. Visual rows carry an image mark
   (`bundleIcon`).
-- `ProjectOverview.tsx` is a project's Overview (`/visuals/<project>`), built from the platform's collection pieces as
-  the index is. The header carries the project's title and byline (`Byline`, shared with the index). **Next up** shows only when something asks for action: a visual whose newest version has a direction
-  (its next version is still to make, with a button that copies the prompt for it, `nextPrompt` in `shared.tsx`, the
-  same words the direction sheet copies), or one with no pick yet. The visuals follow as cards only (the platform's
-  `ItemGrid` of `CollectionCard`s), each with its lead version as its cover, its family and size, and where it stands ("Picked v03 · 8
-  versions"); visuals in a folder are grouped under the folder's name, in the project's order. A card's "…" reaches the
-  visual (open its folder in the editor or Finder, copy a link to its pick or its path); renaming, moving and deleting
-  are its folder's, in the navigation. **Documents** lists the project's documents and canvases, when it has any.
+- `ProjectOverview.tsx` is a project's Overview (`/visuals/<project>`): the project's title and byline (`Byline`,
+  shared with the index), then its visuals as cards, nothing else, so the page doesn't presume a way of working. Cards
+  are the platform's `ItemGrid` of `CollectionCard`s, each with its lead version as its cover, its family and size, and
+  where its versions stand ("Picked v03 · 8 versions · 2 rejected"). Visuals in a folder are grouped under the folder's
+  name, in the project's order. A card's "…" reaches the visual (open its folder in the editor or Finder, copy a link to
+  its pick or its path); renaming, moving and deleting are its folder's, in the navigation.
 - `VisualPage.tsx` is a project's page: Overview at the project's address, and at a version's address (`/visuals/<project>/artifacts/<version>`) it shows that visual in three layers: the header names the visual and holds the
   stage's Tune (which opens the ordinary viewer, `?mode=viewer`, with its DialKit dials, when it has any); the stage
   plays the version; the versions panel is the review's control plane, built like an effect chain. A toolbar names
@@ -162,8 +160,7 @@ These platform changes were made in this studio for Visuals and Featured, and ar
   deleted section item returns to its own index). Prototypes could adopt covers too. Next: a section could declare its item
   noun (a Visuals "project") so the shared dialogs name it, and declare its creation (fields and route) so the platform
   draws New for any section; today each module draws its own, and section items get plain verbs ("Rename", "Delete").
-  `ItemRow` takes an optional `description`, a line under its title, for a row that says what to do next (Next up on a
-  project's Overview), and `ItemGrid` is exported, for a page that shows only cards.
+  `ItemGrid` is exported, for a page that shows only cards.
 
 - **A board surface for views.** `src/platform/modules/view/type.ts` lists `visuals/board` in the view type's `embeds`, so a view can be hosted on the board this module declares.
 - **Bare hosting.** `ArtifactHost` takes `chrome: 'frame' | 'bare'`. `bare` draws the artifact without the embed frame, for places where the visual is the whole tile.
