@@ -29,6 +29,7 @@ import { useRenamePrototype } from '@/platform/modules/prototypes/viewer/useRena
 import { usePrototypeActions, type Action } from '@/platform/modules/prototypes/viewer/usePrototypeActions';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { NavHeader } from '@/platform/app/shell/nav';
+import { isSectionKey } from '@/platform/core/roots';
 import { menuGroups } from '@/platform/app/shell/menuGroups';
 import { Link } from '@tanstack/react-router';
 import PrototypeRebuildNotice from './PrototypeRebuildNotice';
@@ -76,6 +77,8 @@ export default function PrototypeHeader({ proto }: { proto: Prototype }) {
   const [renaming, setRenaming] = useState(false);
   const [showAll, toggleShowAll] = useShowAllFiles();
   const system = proto.system === null ? undefined : PROTOTYPE_SYSTEMS[proto.system];
+  // A module section's item (a Visuals project) isn't a prototype, so its menu is named plainly.
+  const actionsLabel = isSectionKey(proto.contributorKey) ? 'Actions' : 'Prototype actions';
 
   async function rename(title: string | null) {
     setRenaming(false);
@@ -165,14 +168,14 @@ export default function PrototypeHeader({ proto }: { proto: Prototype }) {
                   <TooltipTrigger
                     render={
                       <DropdownMenuTrigger
-                        aria-label='Prototype actions'
+                        aria-label={actionsLabel}
                         className='inline-flex size-7 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/70 transition-colors hover:bg-sidebar-foreground/5 hover:text-sidebar-accent-foreground'
                       />
                     }
                   >
                     <HugeiconsIcon icon={MoreHorizontalIcon} size={14} />
                   </TooltipTrigger>
-                  <TooltipContent side='bottom'>Prototype actions</TooltipContent>
+                  <TooltipContent side='bottom'>{actionsLabel}</TooltipContent>
                 </Tooltip>
                 <DropdownMenuContent align='end' className='min-w-44'>
                   {menuItems(DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut)}
