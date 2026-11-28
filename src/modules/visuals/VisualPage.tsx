@@ -53,7 +53,7 @@ import {
   toast,
 } from '#studio/components';
 import { FORMATS } from './lib/formats.ts';
-import { Live, StatusGlyph, data, leadOf, visualsOf, useSize, versionHref, versionName } from './shared.tsx';
+import { Live, StatusGlyph, data, leadOf, visualsOf, useSize, versionHref, versionName, visualHref } from './shared.tsx';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
@@ -177,11 +177,14 @@ function Cell({ visual, proto, width }: { visual: Visual; proto: Prototype; widt
   );
 }
 
+const NOTE =
+  'inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
+
 function ProjectPage({ project, visuals, proto }: { project: VisualProject; visuals: Visual[]; proto: Prototype }) {
   const [area, { width }] = useSize<HTMLDivElement>();
   const columns = Math.max(1, Math.floor((width + CELL_GAP) / (CELL_MIN + CELL_GAP)));
   const cell = (width - CELL_GAP * (columns - 1)) / columns;
-  const open = visuals.filter(p => !p.selected).length;
+  const undecided = visuals.filter(v => !v.selected);
   // Arrow keys move across the sheet as they would in a grid of photos.
   const move = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const step = ({ ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns } as Record<string, number>)[event.key];
@@ -196,13 +199,26 @@ function ProjectPage({ project, visuals, proto }: { project: VisualProject; visu
   return (
     <main className='min-w-0 flex-1 overflow-y-auto'>
       <div className='mx-auto w-full max-w-[1152px] px-6 pt-8 pb-16'>
+        {/* What the project is, then only what asks for action: the visuals still to decide. With nothing to do, just the
+            heading and the line. */}
         <header className='mb-6'>
           <h1 className='text-lg font-semibold tracking-tight text-foreground'>Overview</h1>
-          <p className='mt-0.5 text-sm text-muted-foreground'>
-            {visuals.length
-              ? [project.title, `${visuals.length} ${visuals.length === 1 ? 'visual' : 'visuals'}`, open ? `${open} without a pick` : 'every visual picked'].join(' · ')
-              : project.title}
-          </p>
+          {project.line && <p className='mt-0.5 text-sm text-muted-foreground'>{project.line}</p>}
+          {undecided.length > 0 && (
+            <ul className='mt-3 flex flex-col gap-1'>
+              {undecided.length > 0 && (
+                <li>
+                  <Link to={visualHref(undecided[0]!) as never} className={NOTE}>
+                    <StatusGlyph status='exploring' size={11} className='shrink-0' />
+                    {undecided.length === 1
+                      ? `${undecided[0]!.name} has no pick yet`
+                      : `${undecided.length} visuals have no pick yet, starting with ${undecided[0]!.name}`}
+                    <span aria-hidden>→</span>
+                  </Link>
+                </li>
+              )}
+            </ul>
+          )}
         </header>
         {!visuals.length && (
           // A new project: what a visual is, and the step that makes the first one. Visuals are drawn by an agent with real
@@ -223,7 +239,7 @@ function ProjectPage({ project, visuals, proto }: { project: VisualProject; visu
               onClick={() =>
                 void navigator.clipboard
                   .writeText(
-                    `Start the first visual in the Visuals project "${project.title}" (src/visuals/${project.id}/), following the use-visuals skill. Read the project's context first: src/visuals/${project.id}/context.md. It should show: `,
+                    `Start the first visual in the Visuals project "${project.title}" (src/visuals/${project.id}/), following the use-visuals skill. Read the project's documents first, if it has any. It should show: `,
                   )
                   .then(() => toast.add({ title: 'Prompt copied' }))
               }
@@ -330,7 +346,7 @@ function DirectionSheet({
   const prompt = (text: string) =>
     `Make ${next} of "${visual.title}", a visual in the project ${project.title} (src/visuals/${visual.id}/), from ${name}${
       text ? `: ${text}` : '.'
-    } Read the project's context first: src/visuals/${project.id}/context.md.`;
+    } Read the project's documents first, if it has any.`;
   const save = async (copy: boolean) => {
     const text = note.trim();
     if (text !== (from.note ?? '')) await onSave(text);
