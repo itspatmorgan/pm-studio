@@ -19,7 +19,7 @@ its `meta.json` `studioId` (assigned by the platform, as for any section item); 
 entry in `visuals` (written by New visual, required by the build, unique); a version's is its view's. Addresses:
 `/visuals/<project>` for a project, `/visuals/<project>/artifacts/<visual>` for a visual (its current pick), and
 `/visuals/<project>/artifacts/<version>` for one version. Folder names (`ade`, `card`) still name things in
-`meta.json` and `featured.ts`, and older folder-name addresses redirect.
+`meta.json` and `featured.ts`, but never an address: only IDs resolve.
 
 - A **project** is the work a set of visuals is for: a case study, a product, a series. It is the folder, the thing the
   index lists, and the place for what its visuals share (a brief, sources, exports). It opens at `/visuals/<project>`.
@@ -161,8 +161,9 @@ These platform changes were made in this studio for Visuals and Featured, and ar
 - **Identity and routes for section items.** The identity audit and assignment cover module sections
   (`resource-identity-audit.js`, `prototype-identification.js`, `pnpm studio identify src/<section>/<item>`), so an
   item's `meta.json` and its files have permanent IDs, assigned by the dev server as they appear. Section items route by
-  them, as prototypes do: `/<section>/<item>` and `/<section>/<item>/artifacts/<artifact>`, with older folder-name
-  addresses replaced on opening (`router.tsx`, `findPrototype`, `prototypeLink`, `artifactLink`, `artifactLinks.ts`).
+  them only, as prototypes do: `/<section>/<item>` and `/<section>/<item>/artifacts/<artifact>`; a folder's name or a
+  file's path names nothing (`router.tsx`, `findPrototype`, `prototypeLink`, `artifactLink`, `artifactLinks.ts`,
+  `isModuleSection` in `src/platform/core/roots.ts`).
   `sectionItem.resolve` answers an ID that names no file (a visual, which opens its pick).
 - **A module's own item page and tree policy.** A module app can declare `sectionItem: { policy, landing, shows }`
   (`src/platform/app/modules.ts`). `PrototypeNav` uses `policy(base)` for that section's items, and the section item

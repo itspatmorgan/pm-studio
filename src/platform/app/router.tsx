@@ -21,7 +21,7 @@ import App from '@/platform/app/shell/App';
 import { NotFound } from '@/platform/app/shell/NotFound';
 import Home from '@/platform/app/pages/home/Home';
 import PrototypeLayout from '@/platform/modules/prototypes/viewer/PrototypeLayout';
-import { isSectionKey, rootOf, SYSTEM_CONTENT_KEY } from '@/platform/core/roots';
+import { isModuleSection, isSectionKey, rootOf, SYSTEM_CONTENT_KEY } from '@/platform/core/roots';
 import { resourceId } from '@/platform/core/resourceIdentity';
 import {
   findArtifact,
@@ -475,27 +475,14 @@ const itemRoute = createRoute({
   notFoundComponent: NotFound,
 });
 
-// Only registered module sections use these routes. Old contributor routes fail. A module section's item is addressed
-// by its permanent identity, as a prototype is (/visuals/<studioId>), and its files by theirs
-// (/visuals/<studioId>/artifacts/<studioId>). An older address by folder name (/visuals/ade, /visuals/ade/card/v01)
-// still opens: it's replaced by the permanent one, so links shared before keep working.
+// Only registered sections use these routes. Old contributor routes fail. A module section's item is addressed by its
+// permanent identity, as a prototype is (/visuals/<studioId>), and its files by theirs (/visuals/<studioId>/artifacts/
+// <studioId>); a folder's name or a file's path names nothing there. The system content keeps its addresses by path.
 const sectionItemRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$contributor/$prototype',
-  beforeLoad: async ({ params, location }) => {
+  beforeLoad: ({ params }) => {
     if (!isSectionKey(params.contributor)) throw notFound();
-    if (params.contributor === SYSTEM_CONTENT_KEY) return;
-    const proto = await loadPrototype(params.contributor, params.prototype);
-    if (!proto?.studioId || proto.studioId === params.prototype) return;
-    const rest = location.pathname.split('/').filter(Boolean).slice(2);
-    const item = rest.length && rest[0] !== 'artifacts' ? findArtifact(proto, rest.map(decodeURIComponent).join('/')) : undefined;
-    const tail = item?.studioId ? `/artifacts/${item.studioId}` : rest.length ? `/${rest.join('/')}` : '';
-    throw redirect({
-      to: `/${params.contributor}/${proto.studioId}${tail}` as never,
-      search: location.search as never,
-      hash: location.hash,
-      replace: true,
-    });
   },
   validateSearch: searchOf,
   loader: ({ params }) => loadProto(params),
@@ -532,6 +519,8 @@ const sectionItemSplatRoute = createRoute({
   path: '$',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
   loader: async ({ params, deps }): Promise<ItemData | LandingData> => {
+    // A module section's files are addressed by identity only (artifacts/<id>, above).
+    if (isModuleSection(params.contributor)) throw notFound();
     const section = sectionApp(params.contributor)?.sectionItem;
     if (section?.landing && section.shows && !deps.mode) {
       const { proto } = await loadProto(params);

@@ -67,7 +67,7 @@ An item of a module's section of prototype-shaped folders (such as a Visuals pro
 /<section>/<item-id>/artifacts/<artifact-id>
 ```
 
-An older address by folder name (`/<section>/<folder>`, `/<section>/<folder>/<file path>`) is replaced by the permanent one when it opens. An ID in an item's address that names no file of it is offered to the section's module (`ModuleApp.sectionItem.resolve`), for a thing of the module's own, such as a visual, which opens its current pick.
+A folder's name or a file's path names nothing there, as for prototypes: only identities resolve. An ID in an item's address that names no file of it is offered to the section's module (`ModuleApp.sectionItem.resolve`), for a thing of the module's own, such as a visual, which opens its current pick.
 
 The prototype address redirects to its first available artifact’s nested permanent address, replacing the entry in browser history. The address bar therefore identifies the displayed artifact when copied. An empty prototype stays at its prototype address. Source editing retains `?mode=source`, and the redirect preserves that mode and any fragment. Names and hierarchy remain visible in navigation, rather than duplicated in the canonical URL.
 

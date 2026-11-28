@@ -104,6 +104,9 @@ export const setSections = (keys: Iterable<string>) => {
 };
 // The registered sections' keys, for the code that walks their folders (src/<key>/<item>/), such as the identity audit.
 export const prototypeSectionKeys = (): string[] => [...sectionKeys];
+// Whether a key is a module's section of prototype-shaped folders (not Systems or the system content), whose items, like
+// prototypes, are addressed only by their permanent identities.
+export const isModuleSection = (key: string) => sectionKeys.has(key);
 
 // The system content's sections: the folders in each system, in the order they're shown. The shape of
 // each is checked by src/platform/modules/systems/content/node/content-check.js.
