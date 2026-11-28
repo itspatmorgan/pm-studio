@@ -2,7 +2,34 @@
   "formatVersion": 1,
   "versions": {
     "rg0wej5qt0abax6e": {
-      "status": "selected"
+      "status": "selected",
+      "note": "Try it without the texture."
+    },
+    "kj9ymktam1p58j9p": {
+      "status": "rejected",
+      "note": "Too flat. Show the query a different way."
+    },
+    "570gr9bmdk05kgrr": {
+      "status": "exploring",
+      "note": "Start from what a person types instead."
+    },
+    "996qzxjargqh1abh": {
+      "status": "exploring",
+      "note": "Go back a step: the empty search."
+    },
+    "3p6xg646pcxphn2w": {
+      "status": "rejected",
+      "note": "Return to the card, closer in."
+    },
+    "pjky1wa3rdg8qt2t": {
+      "status": "exploring",
+      "note": "Same crop with the plain-words version."
+    },
+    "37n3fmg8h7dj58mt": {
+      "status": "exploring"
+    },
+    "9y87mknahhxqccbz": {
+      "status": "exploring"
     }
   }
 }
