@@ -83,9 +83,9 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   (`server.ts`) writes `meta.json` with every field (you as owner and maintainer, `visuals: []`) and an empty
   `_iterations.json`, then the project opens. A project with no visuals yet is valid; its page says what a visual is and
   copies a prompt for the agent to make the first one.
-- **New visual** is the first choice under the "+" beside a project's Visuals heading (the file tree's `newOptions`,
-  `creationTarget` and `CreationDialog`, in `nav.tsx` and `NewVisualDialog.tsx`), followed by the files any project
-  folder can hold. It asks for a short name, a sentence, a kind (family) and a format that family uses. The module's
+- **New visual** is the first choice under the "+" beside a project's Artifacts heading (the file tree's `newOptions`,
+  `creationTarget` and `CreationDialog`, in `nav.tsx` and `NewVisualDialog.tsx`), followed by New document and New
+  canvas, the other artifacts a project holds (views, diagrams and folders aren't offered). It asks for a short name, a sentence, a kind (family) and a format that family uses. The module's
   `create-visual` route (maintainers only) adds the visual to the end of `meta.json`'s `visuals`, written into the file as
   it is, and writes `<visual>/v01.tsx`: an empty frame at that format with its permanent identity (`createResourceId`),
   in the running. The visual opens, and the prompt asking an agent to draw v01 is copied. Visual rows carry an image mark

@@ -36,6 +36,8 @@ function bundleItem(node: FileNode, items: Map<string, Artifact>, context: FileT
 const standard = (node: FileNode) =>
   node.path === EXPORTS || (!node.path.includes('/') && Boolean(node.children?.some(c => VERSION.test(c.name))));
 const VERSION = /^v\d{2,}\.tsx$/;
+// The file types a project offers besides visuals.
+const PROJECT_TYPES = new Set(['document', 'canvas']);
 
 export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
   ...base,
@@ -48,10 +50,11 @@ export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
   bundleItem,
   // A visual's row is marked as an image, not as the view its version is.
   bundleIcon: node => (!node.path.includes('/') && node.children?.some(c => VERSION.test(c.name)) ? Image02Icon : undefined),
-  // The "+" makes a visual first (NewVisualDialog.tsx), then what any project folder can hold, such as a brief.
+  // The "+" makes what belongs in a project: a visual first (NewVisualDialog.tsx), then a document (a brief, notes) or a
+  // canvas (a storyboard). Plain views and diagrams have no place here, and folders wait until visuals can live in them.
   newOptions: (folder, context) => [
     ...(folder === '' ? [{ target: 'visual', label: 'New visual', icon: Image02Icon }] : []),
-    ...base.newOptions(folder, context),
+    ...base.newOptions(folder, context).filter(option => PROJECT_TYPES.has(option.target)),
   ],
   creationTarget: 'visual',
   CreationDialog: NewVisualDialog,
