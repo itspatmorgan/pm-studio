@@ -5,11 +5,12 @@
 // be renamed or moved from the tree. This is the prototype file tree with Visuals' policy (ModuleApp.sectionItem).
 import { Link } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { GridViewIcon } from '@hugeicons/core-free-icons';
+import { GridViewIcon, Image02Icon } from '@hugeicons/core-free-icons';
 import { artifactLabel, type Artifact, type FileNode } from '#studio/data';
 import { navLinkClass, navLinkStyle, type FileTreeContext, type FileTreePolicy } from '#studio/ui';
 import { data, projectHref } from './shared.tsx';
 import type { Visual } from './visuals.ts';
+import { NewVisualDialog } from './NewVisualDialog.tsx';
 
 const EXPORTS = 'exports';
 
@@ -46,6 +47,15 @@ export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
   movable: node => !standard(node) && (base.movable?.(node) ?? true),
   arrange,
   bundleItem,
+  // A visual's row is marked as an image, not as the view its version is.
+  bundleIcon: node => (!node.path.includes('/') && node.children?.some(c => VERSION.test(c.name)) ? Image02Icon : undefined),
+  // The "+" makes a visual first (NewVisualDialog.tsx), then what any project folder can hold, such as a brief.
+  newOptions: (folder, context) => [
+    ...(folder === '' ? [{ target: 'visual', label: 'New visual', icon: Image02Icon }] : []),
+    ...base.newOptions(folder, context),
+  ],
+  creationTarget: 'visual',
+  CreationDialog: NewVisualDialog,
   // A visual's row says what kind of visual it is, then its name: "Scene · Missed threats", as its heading and tile do.
   bundleLabel: (node, context) => {
     if (node.path.includes('/')) return undefined;

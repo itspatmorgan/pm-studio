@@ -18,7 +18,8 @@ To make a visual:
 2. Pick the visual's family in `families.ts` (it sets the formats it may take) and add the visual to `visuals` in
    `meta.json`, in the project's order: `{ "id", "name", "title", "family" }`. Its id is its folder's name; its name is a
    few words to remember it by (up to 24 characters, such as "Missed threats"); its title is a sentence on what it says.
-3. Create `<visual>/v01.tsx`. With the dev server running, the view gets its `@studio-id`; then mark it `selected` in
+3. Create `<visual>/v01.tsx` (New visual, the + beside a project's Visuals heading, adds the visual and an empty v01 with
+   its identity; then draw it). With the dev server running, the view gets its `@studio-id`; then mark it `selected` in
    `_iterations.json`, keyed on that id.
 4. In the view, export `visual = defineVisual({ format })` beside the default export, and draw it in
    `<Frame format={visual.format}>` (or `<Stage>` for a scene made for a page). Compose at the format's pixel size.

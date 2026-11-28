@@ -9,10 +9,18 @@
 // create: starts a project. It takes a name, a line and a system, makes the person asking its owner and maintainer, and
 // writes src/visuals/<project>/ with meta.json (every field written out, its visuals an empty list) and an empty
 // _iterations.json. The folder is named from the name, and a taken name gets a number. Visuals come after, one by one.
+//
+// create-visual: adds a visual to a project, for its maintainers. It takes a name, a sentence, a family and a format that
+// family uses, adds the visual to meta.json's "visuals" in the last place, and writes <visual>/v01.tsx: an empty frame at
+// that format with its permanent identity, for an agent to draw (the use-visuals skill). The frame is a starting point,
+// not content, so v01 stays in the running until it's drawn and picked.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ModuleServer } from '#studio/module';
+import { createResourceId } from '#studio/files';
+import { FAMILIES } from './families.ts';
+import { FORMATS, type FormatId } from './lib/formats.ts';
 import { STATUSES, type IterationsRecord, type Status } from './visuals.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -72,6 +80,83 @@ function createProject(me: string | null, meId: string | null | undefined, body:
   fs.writeFileSync(path.join(dir, 'meta.json'), `${JSON.stringify(meta, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, '_iterations.json'), `${JSON.stringify({ formatVersion: 1, versions: {} }, null, 2)}\n`);
   return { project: id };
+}
+
+const NAME_MAX = 24;
+const MAX_SENTENCE = 160;
+
+// meta.json with one more visual at the end of its "visuals", written into the file as it is, so the rest of its
+// formatting (an agent's or a formatter's) stays as it was.
+function withVisual(source: string, entry: { id: string; name: string; title: string; family: string }) {
+  const at = source.indexOf('"visuals"');
+  const open = at < 0 ? -1 : source.indexOf('[', at);
+  if (open < 0) throw new RouteError('This project’s meta.json has no "visuals" list.');
+  let depth = 0;
+  let close = -1;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === '[') depth++;
+    else if (source[i] === ']' && --depth === 0) {
+      close = i;
+      break;
+    }
+  }
+  if (close < 0) throw new RouteError('This project’s meta.json can’t be read.');
+  const lineStart = source.lastIndexOf('\n', at) + 1;
+  const indent = source.slice(lineStart, at).match(/^\s*/)?.[0] ?? '  ';
+  const inner = indent + '  ';
+  const item = JSON.stringify(entry, null, 2).split('\n').map(line => inner + line).join('\n');
+  const empty = source.slice(open + 1, close).trim() === '';
+  const next = empty
+    ? `${source.slice(0, open + 1)}\n${item}\n${indent}]${source.slice(close + 1)}`
+    : `${source.slice(0, close).trimEnd()},\n${item}\n${indent}]${source.slice(close + 1)}`;
+  JSON.parse(next);
+  return next;
+}
+
+function createVisual(me: string | null, body: unknown) {
+  if (!me) throw new RouteError('Set yourself up as a contributor first.', 403);
+  const request = (body ?? {}) as { project?: unknown; name?: unknown; title?: unknown; family?: unknown; format?: unknown };
+  const project = typeof request.project === 'string' ? request.project : '';
+  const name = typeof request.name === 'string' ? request.name.trim() : '';
+  const title = typeof request.title === 'string' ? request.title.trim() : '';
+  if (!ID.test(project)) throw new RouteError('Unknown project.');
+  if (!name || name.length > NAME_MAX) throw new RouteError(`Give it a short name, up to ${NAME_MAX} characters.`);
+  if (title.length > MAX_SENTENCE) throw new RouteError(`Keep its sentence to ${MAX_SENTENCE} characters.`);
+  const family = FAMILIES.find(f => f.id === request.family);
+  if (!family) throw new RouteError('Choose what kind of visual it is.');
+  const format = request.format as FormatId;
+  if (!(format in FORMATS) || !family.formats.includes(format)) throw new RouteError(`Choose a format the ${family.label.toLowerCase()} family uses.`);
+  const dir = path.join(root, 'src', 'visuals', project);
+  const metaFile = path.join(dir, 'meta.json');
+  let meta: { maintainers?: unknown; visuals?: unknown };
+  try {
+    meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+  } catch {
+    throw new RouteError('This project no longer exists.', 404);
+  }
+  if (!Array.isArray(meta.maintainers) || !meta.maintainers.includes(me))
+    throw new RouteError('Only this project’s maintainers can add visuals.', 403);
+  const visuals = Array.isArray(meta.visuals) ? (meta.visuals as { id?: unknown }[]) : [];
+  const base = slugOf(name).replace(/^project-/, 'visual-');
+  let id = base;
+  for (let n = 2; visuals.some(v => v.id === id) || fs.existsSync(path.join(dir, id)); n++) id = `${base}-${n}`;
+  const studioId = createResourceId();
+  const view = `/** @studio-id ${studioId} */
+import { Frame, defineVisual } from '@module/visuals';
+
+// ${title || name}. A new visual, still to draw: compose it at its format with the system's components and the
+// product's real screens and words (the use-visuals skill).
+export const visual = defineVisual({ format: '${format}' });
+
+export default function Visual() {
+  return <Frame format={visual.format}>{null}</Frame>;
+}
+`;
+  fs.mkdirSync(path.join(dir, id));
+  fs.writeFileSync(path.join(dir, id, 'v01.tsx'), view);
+  const entry = { id, name, title: title || name, family: family.id };
+  fs.writeFileSync(metaFile, withVisual(fs.readFileSync(metaFile, 'utf8'), entry));
+  return { visual: `${project}/${id}`, path: `${id}/v01.tsx` };
 }
 
 function changeRecord(me: string | null, body: unknown) {
@@ -135,6 +220,7 @@ const answer = (run: () => object, fallback: string) => {
 
 export default {
   create: ({ me, meId, body }) => answer(() => createProject(me, meId, body), 'Couldn’t start this project.'),
+  'create-visual': ({ me, body }) => answer(() => createVisual(me, body), 'Couldn’t add this visual.'),
   record: ({ me, body }) => {
     try {
       return { body: changeRecord(me, body) };

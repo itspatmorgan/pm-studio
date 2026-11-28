@@ -15,7 +15,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode,
 import { Link, useNavigate } from '@tanstack/react-router';
 import { dropTargetForElements, monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
 import { extractInstruction } from '@atlaskit/pragmatic-drag-and-drop-hitbox/list-item';
-import { HugeiconsIcon } from '@hugeicons/react';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   Add01Icon,
   ArrowDown01Icon,
@@ -288,6 +288,9 @@ export type FileTreePolicy = {
   // The name a bundled folder's row shows, when it should be the folder's rather than its item's: a project's visual
   // shows the visual's name, not the name of the version it opens.
   bundleLabel?(node: FileNode, context: FileTreeContext): string | undefined;
+  // The icon a bundled folder's row shows, when the folder is a kind of thing of the section's own rather than its item's
+  // file type: a project's visual shows an image mark, not the code mark of the view its version is.
+  bundleIcon?(node: FileNode, context: FileTreeContext): IconSvgElement | undefined;
   creationTarget?: string;
   // The order of the rows, on top of the prototype's order: a section can put some first, such as a visual's selected
   // version. It gets every level of the tree and returns it rearranged, never with rows added or removed.
@@ -823,7 +826,7 @@ export default function FileTree({
                 >
                   {contentIcon ?? (
                     <HugeiconsIcon
-                      icon={fileTypeModules[bundled.fileType]?.icon ?? CodeIcon}
+                      icon={policy.bundleIcon?.(node, { proto, manifest }) ?? fileTypeModules[bundled.fileType]?.icon ?? CodeIcon}
                       size={14}
                       className='shrink-0 text-muted-foreground'
                     />

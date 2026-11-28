@@ -23,6 +23,8 @@ export { artifactSlug } from '../core/fileTypes.ts';
 export { artifactSystemAvailability } from '../core/fileTypes.ts';
 /** Validates a permanent resource ID, without resolving it to a source path. */
 export { resourceId } from '../core/resourceIdentity.ts';
+/** A new permanent identity (sixteen base32 characters), for a module that creates a view in its own section. */
+export { createResourceId } from '../core/resourceIdentity.ts';
 /** A prototype's permanent public address. */
 export { prototypeAddress } from '../core/resourceIdentity.ts';
 /** A parent-scoped artifact's permanent public address. */

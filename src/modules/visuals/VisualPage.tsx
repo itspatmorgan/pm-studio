@@ -221,7 +221,7 @@ function ProjectPage({ project, visuals, proto }: { project: VisualProject; visu
               <EmptyTitle>No visuals yet</EmptyTitle>
               <EmptyDescription>
                 A visual is one image at one format, such as a case study’s card or one of its scenes, made better version
-                by version. Ask your agent for the first one.
+                by version. Add the first with New visual, the + beside Visuals, or ask your agent for it.
               </EmptyDescription>
             </EmptyHeader>
             <Button
