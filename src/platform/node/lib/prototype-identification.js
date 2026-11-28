@@ -12,6 +12,7 @@ import { readDeclaration } from '../../core/declarations.ts';
 import { auditResourceIdentities } from './resource-identity-audit.js';
 import { applySetupChanges } from './studio-setup.js';
 import { systemDirOf } from './system-folders.js';
+import { prototypeSectionKeys } from '../../core/roots.ts';
 
 export function planPrototypeIdentification(
   root,
@@ -23,25 +24,30 @@ export function planPrototypeIdentification(
   const absolute = path.resolve(root, folder),
     relative = path.relative(root, absolute).split(path.sep).join('/');
   const match = /^src\/prototypes\/([a-z0-9][a-z0-9-]*)\/([a-z0-9][a-z0-9._-]*)$/i.exec(relative);
-  if (!match || !canonicalDirectory(absolute, root))
-    throw new Error('Identify an existing contributor-owned prototype folder without symbolic links.');
+  // An item of a module's section (src/<section>/<item>), such as a Visuals project, is identified the same way. Its
+  // section names no person, so its owner is the one its meta.json declares, and its maintainers may identify it.
+  const section = /^src\/([a-z][a-z0-9-]*)\/([a-z0-9][a-z0-9._-]*)$/i.exec(relative);
+  const inSection = !match && section !== null && prototypeSectionKeys().includes(section[1]);
+  if ((!match && !inSection) || !canonicalDirectory(absolute, root))
+    throw new Error('Identify an existing contributor-owned prototype folder, or a section item folder, without symbolic links.');
   const current = readPersistedStudioConfig(root);
-  const ownerContributorId = resourceId(current.directory.contributorIds[match[1]]);
-  if (
-    !canPerform(
-      current.config,
-      actor,
-      Object.keys(current.directory.contributorIds),
-      { kind: 'prototype', owner: match[1] },
-      'edit',
-    )
-  )
-    throw new Error('Only the prototype owner or an Admin can assign its missing identities.');
   const metadataFile = path.join(absolute, 'meta.json');
   const before = fs.readFileSync(metadataFile, 'utf8');
   jsonIdentity(before);
   const metadata = JSON.parse(before);
-  if (metadata.ownerContributorId !== undefined && metadata.ownerContributorId !== ownerContributorId)
+  const contributors = Object.keys(current.directory.contributorIds);
+  const maintainers = Array.isArray(metadata.maintainers) ? metadata.maintainers : [];
+  const ownerKey = match ? match[1] : actor !== null && maintainers.includes(actor) ? actor : section[1];
+  if (!canPerform(current.config, actor, contributors, { kind: 'prototype', owner: ownerKey }, 'edit'))
+    throw new Error(
+      match
+        ? 'Only the prototype owner or an Admin can assign its missing identities.'
+        : 'Only the item’s maintainers or an Admin can assign its missing identities.',
+    );
+  const ownerContributorId = match
+    ? resourceId(current.directory.contributorIds[match[1]])
+    : resourceId(metadata.ownerContributorId ?? current.directory.contributorIds[actor]);
+  if (match && metadata.ownerContributorId !== undefined && metadata.ownerContributorId !== ownerContributorId)
     throw new Error('Prototype owner identity does not match its contributor folder.');
   const systems = Object.fromEntries(
     current.config.systems
@@ -119,7 +125,13 @@ export function applyPrototypeIdentification(root, types, plan, actor) {
 }
 
 // The prototype folder (src/prototypes/<contributor>/<prototype>) a repository path is in, or null.
-export const prototypeFolderOf = file => /^src\/prototypes\/[^/]+\/[^/]+(?=\/)/.exec(file)?.[0] ?? null;
+export const prototypeFolderOf = file => {
+  const prototype = /^src\/prototypes\/[^/]+\/[^/]+(?=\/)/.exec(file)?.[0];
+  if (prototype) return prototype;
+  // An item of a module's section: src/<section>/<item>.
+  const section = /^src\/([a-z][a-z0-9-]*)\/[^/]+(?=\/)/.exec(file);
+  return section && prototypeSectionKeys().includes(section[1]) ? section[0] : null;
+};
 
 // Files written outside the app (by an agent or an editor) arrive without a permanent identity. Authoring tools give
 // them one here, as the app does for the files it creates, so links and tools see them with no separate step. Only the

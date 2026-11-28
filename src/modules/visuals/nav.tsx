@@ -73,7 +73,7 @@ function AllVisuals(context: FileTreeContext) {
   if (visuals.length < 2) return null;
   return (
     <Link
-      to={projectHref(context.proto.id) as never}
+      to={projectHref({ studioId: context.proto.studioId ?? context.proto.id }) as never}
       activeOptions={{ exact: true }}
       className={navLinkClass}
       style={navLinkStyle}

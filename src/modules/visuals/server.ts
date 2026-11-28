@@ -68,6 +68,7 @@ function createProject(me: string | null, meId: string | null | undefined, body:
   const dir = path.join(sectionDir, id);
   const meta = {
     formatVersion: 1,
+    studioId: createResourceId(),
     title,
     line,
     created: new Date().toISOString().slice(0, 10),
@@ -79,7 +80,7 @@ function createProject(me: string | null, meId: string | null | undefined, body:
   fs.mkdirSync(dir);
   fs.writeFileSync(path.join(dir, 'meta.json'), `${JSON.stringify(meta, null, 2)}\n`);
   fs.writeFileSync(path.join(dir, '_iterations.json'), `${JSON.stringify({ formatVersion: 1, versions: {} }, null, 2)}\n`);
-  return { project: id };
+  return { project: id, studioId: meta.studioId };
 }
 
 const NAME_MAX = 24;
@@ -87,7 +88,7 @@ const MAX_SENTENCE = 160;
 
 // meta.json with one more visual at the end of its "visuals", written into the file as it is, so the rest of its
 // formatting (an agent's or a formatter's) stays as it was.
-function withVisual(source: string, entry: { id: string; name: string; title: string; family: string }) {
+function withVisual(source: string, entry: { studioId: string; id: string; name: string; title: string; family: string }) {
   const at = source.indexOf('"visuals"');
   const open = at < 0 ? -1 : source.indexOf('[', at);
   if (open < 0) throw new RouteError('This project’s meta.json has no "visuals" list.');
@@ -154,9 +155,10 @@ export default function Visual() {
 `;
   fs.mkdirSync(path.join(dir, id));
   fs.writeFileSync(path.join(dir, id, 'v01.tsx'), view);
-  const entry = { id, name, title: title || name, family: family.id };
+  const visualId = createResourceId();
+  const entry = { studioId: visualId, id, name, title: title || name, family: family.id };
   fs.writeFileSync(metaFile, withVisual(fs.readFileSync(metaFile, 'utf8'), entry));
-  return { visual: `${project}/${id}`, path: `${id}/v01.tsx` };
+  return { visual: `${project}/${id}`, studioId: visualId, version: studioId, path: `${id}/v01.tsx` };
 }
 
 function changeRecord(me: string | null, body: unknown) {

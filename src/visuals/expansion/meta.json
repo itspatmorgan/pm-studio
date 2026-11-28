@@ -5,13 +5,17 @@
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": "v4576ka1mbpbqdp1",
-  "maintainers": ["patrick"],
+  "maintainers": [
+    "patrick"
+  ],
   "visuals": [
     {
+      "studioId": "5r092dx15rqddq7h",
       "id": "card",
       "name": "Bot signals",
       "title": "Bot signals at a glance",
       "family": "project-card"
     }
-  ]
+  ],
+  "studioId": "5b8zmvct95rmw2mj"
 }

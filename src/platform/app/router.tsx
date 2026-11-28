@@ -475,12 +475,27 @@ const itemRoute = createRoute({
   notFoundComponent: NotFound,
 });
 
-// Only registered module sections use these routes. Old contributor routes fail.
+// Only registered module sections use these routes. Old contributor routes fail. A module section's item is addressed
+// by its permanent identity, as a prototype is (/visuals/<studioId>), and its files by theirs
+// (/visuals/<studioId>/artifacts/<studioId>). An older address by folder name (/visuals/ade, /visuals/ade/card/v01)
+// still opens: it's replaced by the permanent one, so links shared before keep working.
 const sectionItemRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$contributor/$prototype',
-  beforeLoad: ({ params }) => {
+  beforeLoad: async ({ params, location }) => {
     if (!isSectionKey(params.contributor)) throw notFound();
+    if (params.contributor === SYSTEM_CONTENT_KEY) return;
+    const proto = await loadPrototype(params.contributor, params.prototype);
+    if (!proto?.studioId || proto.studioId === params.prototype) return;
+    const rest = location.pathname.split('/').filter(Boolean).slice(2);
+    const item = rest.length && rest[0] !== 'artifacts' ? findArtifact(proto, rest.map(decodeURIComponent).join('/')) : undefined;
+    const tail = item?.studioId ? `/artifacts/${item.studioId}` : rest.length ? `/${rest.join('/')}` : '';
+    throw redirect({
+      to: `/${params.contributor}/${proto.studioId}${tail}` as never,
+      search: location.search as never,
+      hash: location.hash,
+      replace: true,
+    });
   },
   validateSearch: searchOf,
   loader: ({ params }) => loadProto(params),
@@ -544,6 +559,40 @@ const sectionItemSplatRoute = createRoute({
   notFoundComponent: NotFound,
 });
 
+// A section item's file by its permanent identity, as a prototype's is. A file the section's landing shows opens in the
+// landing, as above. An identity that names no file is offered to the section (ModuleApp.sectionItem.resolve), for a
+// thing of its own, such as a visual, which opens its current pick.
+const sectionItemArtifactRoute = createRoute({
+  getParentRoute: () => sectionItemRoute,
+  path: 'artifacts/$artifact',
+  loaderDeps: ({ search }) => ({ mode: search.mode }),
+  loader: async ({ params, deps }): Promise<ItemData | LandingData> => {
+    const section = sectionApp(params.contributor)?.sectionItem;
+    const { proto } = await loadProto(params);
+    const item = findArtifactByIdentity(proto, params.artifact) ?? section?.resolve?.(proto, params.artifact, await loadManifest());
+    if (!item) throw notFound();
+    if (section?.landing && section.shows?.(item) && !deps.mode)
+      return {
+        landing: true,
+        title: [proto.title, artifactLabel(item.path, proto), APP_NAME].join(' — '),
+        path: item.path,
+      };
+    return item.studioId ? itemLoader({ ...params, artifact: item.studioId }, deps.mode) : itemLoader({ ...params, _splat: item.path }, deps.mode);
+  },
+  head: titleOf,
+  component: function SectionItemArtifact(): ReactNode {
+    const data = sectionItemArtifactRoute.useLoaderData();
+    const { proto } = sectionItemRoute.useLoaderData();
+    const Landing = sectionApp(proto.contributorKey)?.sectionItem?.landing;
+    if ('landing' in data)
+      return Landing ? (
+        <Landing proto={proto} item={proto.artifacts.find((a: Artifact) => a.path === data.path)} />
+      ) : null;
+    return <ItemPage data={data} />;
+  },
+  notFoundComponent: NotFound,
+});
+
 // The app's own routes are typed, so links to them are checked. The modules' routes (Systems, the
 // system content, the Manual, in <module folder>/app.tsx) are added at run time, and the types leave
 // them out: a link to one is written loosely.
@@ -552,7 +601,7 @@ const coreRoutes = [
   documentationRoute,
   contextRoute.addChildren([contextIndexRoute, ownerRoute, ownerReferenceRoute, contextPageRoute, contextItemRoute]),
   prototypeRoute.addChildren([prototypeIndexRoute, itemRoute]),
-  sectionItemRoute.addChildren([sectionItemIndexRoute, sectionItemSplatRoute]),
+  sectionItemRoute.addChildren([sectionItemIndexRoute, sectionItemArtifactRoute, sectionItemSplatRoute]),
 ] as const;
 const routeTree = rootRoute.addChildren([
   ...coreRoutes,

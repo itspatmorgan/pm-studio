@@ -23,7 +23,7 @@ import {
 } from '#studio/components';
 import { FAMILIES } from './families.ts';
 import { FORMATS } from './lib/formats.ts';
-import { data } from './shared.tsx';
+import { data, versionHref } from './shared.tsx';
 
 export function NewVisualDialog({
   proto,
@@ -50,12 +50,12 @@ export function NewVisualDialog({
   }, [formats, format]);
   // Open v01 once the manifest, rebuilt as its files appear, lists the visual with its version.
   useEffect(() => {
-    const visual = created && data(manifest)?.visuals.find(v => v.id === created);
+    const visual = created && data(manifest)?.visuals.find(v => v.studioId === created);
     if (visual && visual.versions.length) {
       setCreated(null);
       setSaving(false);
       onCreated({ manifest });
-      void navigate({ to: `/visuals/${created}/v01` as never });
+      void navigate({ to: versionHref(visual) as never });
     }
   }, [created, manifest, navigate, onCreated]);
   const project = data(manifest)?.projects.find(p => p.id === proto.id);
@@ -68,15 +68,16 @@ export function NewVisualDialog({
     try {
       const result = (await callModule('visuals', 'create-visual', { project: proto.id, name, title, family, format })) as {
         visual?: string;
+        studioId?: string;
         error?: string;
       };
-      if (!result?.visual) throw new Error(result?.error ?? 'Couldn’t add this visual.');
+      if (!result?.visual || !result.studioId) throw new Error(result?.error ?? 'Couldn’t add this visual.');
       const prompt = `Draw v01 of the visual "${name}" (${title || name}) in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill. It should show: `;
       await navigator.clipboard.writeText(prompt).then(
         () => toast.add({ title: 'Visual added. Its prompt is copied for your agent.' }),
         () => toast.add({ title: 'Visual added' }),
       );
-      setCreated(result.visual);
+      setCreated(result.studioId);
     } catch (e) {
       setError((e as Error).message);
       setSaving(false);

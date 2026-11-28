@@ -14,6 +14,13 @@ would open its first view.
 A project holds visuals; each visual has versions. These are the names everywhere: in the interface, in `meta.json`
 (`visuals`, not the old `pieces`, which the build refuses), and in code (`VisualProject`, `Visual`, `VisualVersion`).
 
+Every project and visual has a permanent ID, so links survive renames and moves, as a prototype's do. A project's is
+its `meta.json` `studioId` (assigned by the platform, as for any section item); a visual's is the `studioId` on its
+entry in `visuals` (written by New visual, required by the build, unique); a version's is its view's. Addresses:
+`/visuals/<project>` for a project, `/visuals/<project>/artifacts/<visual>` for a visual (its current pick), and
+`/visuals/<project>/artifacts/<version>` for one version. Folder names (`ade`, `card`) still name things in
+`meta.json` and `featured.ts`, and older folder-name addresses redirect.
+
 - A **project** is the work a set of visuals is for: a case study, a product, a series. It is the folder, the thing the
   index lists, and the place for what its visuals share (a brief, sources, exports). It opens at `/visuals/<project>`.
 - A **visual** is one image in the project, drawn at one format, such as a case study's card or one of its scenes. It
@@ -151,7 +158,12 @@ These platform changes were made in this studio for Visuals and Featured, and ar
 - **Bare hosting.** `ArtifactHost` takes `chrome: 'frame' | 'bare'`. `bare` draws the artifact without the embed frame, for places where the visual is the whole tile.
 - **A front page board slot.** A module app can declare `homeBoard`, which takes over the front page (`src/platform/app/modules.ts`, `src/platform/app/pages/home/Home.tsx`): the greeting and search become one row above the board, and the panel's lists stay in the ⌘K palette.
 - **Section items are prototypes when hosted.** `src/platform/app/artifacts/resolveArtifact.ts` decided a hosted artifact's scope with `isSectionKey`, so a view in a module's own section of prototype-shaped folders counted as system content and could not be embedded. It now uses `SYSTEM_CONTENT_KEY`, as the item page and the source editor do.
-- **Not yet: `pnpm studio identify` for section items.** It accepts only `src/prototypes/<person>/<id>`, so visual folders have no folder-level `studioId` yet; they are addressed by folder name.
+- **Identity and routes for section items.** The identity audit and assignment cover module sections
+  (`resource-identity-audit.js`, `prototype-identification.js`, `pnpm studio identify src/<section>/<item>`), so an
+  item's `meta.json` and its files have permanent IDs, assigned by the dev server as they appear. Section items route by
+  them, as prototypes do: `/<section>/<item>` and `/<section>/<item>/artifacts/<artifact>`, with older folder-name
+  addresses replaced on opening (`router.tsx`, `findPrototype`, `prototypeLink`, `artifactLink`, `artifactLinks.ts`).
+  `sectionItem.resolve` answers an ID that names no file (a visual, which opens its pick).
 - **A module's own item page and tree policy.** A module app can declare `sectionItem: { policy, landing, shows }`
   (`src/platform/app/modules.ts`). `PrototypeNav` uses `policy(base)` for that section's items, and the section item
   route shows `landing` at the item's own address instead of its first item (`src/platform/app/router.tsx`,

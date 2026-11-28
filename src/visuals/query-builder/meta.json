@@ -5,13 +5,17 @@
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": "v4576ka1mbpbqdp1",
-  "maintainers": ["patrick"],
+  "maintainers": [
+    "patrick"
+  ],
   "visuals": [
     {
+      "studioId": "92txv6bz4aq99vqx",
       "id": "card",
       "name": "Visual query",
       "title": "A query, built visually",
       "family": "project-card"
     }
-  ]
+  ],
+  "studioId": "xtrc3vfmg5c5d94x"
 }

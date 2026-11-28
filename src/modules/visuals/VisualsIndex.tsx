@@ -136,7 +136,7 @@ export function VisualsIndex() {
   );
   const card = (item: Item) => (
     <CollectionCard
-      link={{ to: projectHref(item.project.id) }}
+      link={{ to: projectHref(item.project) }}
       icon={Image02Icon}
       title={item.project.title}
       archived={item.archived}
@@ -148,7 +148,7 @@ export function VisualsIndex() {
   const row = (item: Item) => (
     <ItemRow
       key={item.project.id}
-      link={{ to: projectHref(item.project.id) }}
+      link={{ to: projectHref(item.project) }}
       icon={Image02Icon}
       title={item.project.title}
       archived={item.archived}

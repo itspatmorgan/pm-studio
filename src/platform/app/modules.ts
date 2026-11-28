@@ -10,6 +10,7 @@ import type { Artifact, Manifest, Prototype, PrototypeInfo } from '@/platform/ap
 import type { ArtifactAction, ArtifactActionContext } from '@/platform/app/data/fileTypeModule';
 import type { FileTreePolicy } from '@/platform/app/files/FileTree';
 import { MODULES } from '@/platform/app/data/modules';
+import { setContributedActions } from '@/platform/app/items/contributedActions';
 import { isEnabled } from '@/platform/app/data/config';
 
 // What the palette gives a module to draw its entries: the manifest, the open prototype and item (so an
@@ -78,6 +79,9 @@ export type ModuleApp = {
     policy?: (base: FileTreePolicy) => FileTreePolicy;
     landing?: ComponentType<{ proto: Prototype; item?: Artifact }>;
     shows?: (item: Artifact) => boolean;
+    /** An identity in the item's address (/<section>/<item>/artifacts/<id>) that names no file of it: the section's
+     * own kind of thing, such as a visual, answered with the file to open (its current pick). */
+    resolve?: (proto: Prototype, id: string, manifest: Manifest) => Artifact | undefined;
   };
   /** @stable Where the shared Documentation address (/documentation) opens, instead of the Context & Skills browser. Receives the manifest; return undefined to leave the default. */
   landing?: (manifest: Manifest) => string | undefined;
@@ -97,6 +101,9 @@ export const moduleApps: InstalledModule[] = Object.entries(apps)
       : [];
   })
   .sort((a, b) => a.app.order - b.app.order);
+
+// The actions they add to an item's menu, handed to the menu (items/contributedActions.ts) so it needn't import this.
+setContributedActions(moduleApps.flatMap(({ app }) => (app.useActions ? [app.useActions] : [])));
 
 // The modules that have something for the front page, in the order they show there.
 export const homeApps = (local: boolean, slot: 'overview' | 'homeBoard' = 'overview'): InstalledModule[] =>

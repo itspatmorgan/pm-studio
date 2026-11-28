@@ -14,10 +14,14 @@ To make a visual:
 1. Find its project in `src/visuals/`, or start one. With the dev server running, New project on `/visuals` does it (a
    name, a line, a system). By hand: `src/visuals/<project>/` with `meta.json` (`formatVersion`,
    `title`, `line`, `created`, `ownerContributorId`, `systemId`, `maintainers`, `visuals: []`) and `_iterations.json`
-   (`{ "formatVersion": 1, "versions": {} }`).
+   (`{ "formatVersion": 1, "versions": {} }`). The dev server (or `pnpm studio identify src/visuals/<project> --yes`)
+   adds its permanent `studioId`; never write or change one by hand.
 2. Pick the visual's family in `families.ts` (it sets the formats it may take) and add the visual to `visuals` in
-   `meta.json`, in the project's order: `{ "id", "name", "title", "family" }`. Its id is its folder's name; its name is a
-   few words to remember it by (up to 24 characters, such as "Missed threats"); its title is a sentence on what it says.
+   `meta.json`, in the project's order: `{ "studioId", "id", "name", "title", "family" }`. Prefer New visual, which
+   writes all of it. By hand, its `studioId` is a new permanent identity (sixteen lowercase letters and digits, unique,
+   never reused or changed). Its id is its folder's name; its name is a few words to remember it by (up to 24
+   characters, such as "Missed threats"); its title is a sentence on what it says. Link to things by ID:
+   `/visuals/<project studioId>/artifacts/<visual or version studioId>`, never by folder name.
 3. Create `<visual>/v01.tsx` (New visual, the + beside a project's Visuals heading, adds the visual and an empty v01 with
    its identity; then draw it). With the dev server running, the view gets its `@studio-id`; then mark it `selected` in
    `_iterations.json`, keyed on that id.

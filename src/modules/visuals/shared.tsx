@@ -13,10 +13,13 @@ export const leadOf = (visual: Visual): VisualVersion => visual.selected ?? visu
 export const sizeOf = (visual: Visual, version: VisualVersion = leadOf(visual)) => FORMATS[version.format];
 // A project's page (/visuals/<project>), and one version's address in it (/visuals/<project>/<visual>/v01). A visual's
 // address is its lead version's.
-export const projectHref = (project: string) => `/visuals/${project}`;
+// Addresses by permanent identity, as a prototype's are: a project at /visuals/<project>, any file of it, a version
+// among them, at /visuals/<project>/artifacts/<file>, and a visual at /visuals/<project>/artifacts/<visual>, which opens
+// its current pick (app.tsx, sectionItem.resolve). Renaming or moving any of them never breaks a link.
+export const projectHref = (project: Pick<VisualProject, 'studioId'>) => `/visuals/${project.studioId}`;
 export const versionHref = (visual: Visual, version: VisualVersion = leadOf(visual)) =>
-  `/visuals/${visual.project}/${version.path.replace(/\.tsx$/, '')}`;
-export const visualHref = (visual: Visual) => versionHref(visual);
+  `/visuals/${visual.projectStudioId}/artifacts/${version.studioId}`;
+export const visualHref = (visual: Visual) => `/visuals/${visual.projectStudioId}/artifacts/${visual.studioId}`;
 // A version's name: v01 for card/v01.tsx.
 export const versionName = (version: VisualVersion) => version.path.split('/').at(-1)!.replace(/\.tsx$/, '');
 // A project's visuals, in its order.

@@ -5,49 +5,59 @@
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": "v4576ka1mbpbqdp1",
-  "maintainers": ["patrick"],
+  "maintainers": [
+    "patrick"
+  ],
   "visuals": [
     {
+      "studioId": "230rkhs744cxktg5",
       "id": "card",
       "name": "At a glance",
       "title": "Design Studio at a glance",
       "family": "project-card"
     },
     {
+      "studioId": "ghbppn5mcjzh17mh",
       "id": "ask",
       "name": "Product hero",
       "title": "The product page hero",
       "family": "case-study-scene"
     },
     {
+      "studioId": "p5jysmh2zp799v6g",
       "id": "workspace",
       "name": "Shared workspace",
       "title": "One workspace for you and your agent",
       "family": "case-study-scene"
     },
     {
+      "studioId": "6t4s7psdx1wx3fw5",
       "id": "range",
       "name": "One-off to production",
       "title": "The flexibility of a one-off, the truth of production",
       "family": "case-study-scene"
     },
     {
+      "studioId": "7w5m2ce5xmm47329",
       "id": "systems",
       "name": "Systems",
       "title": "Define a system, then build with it",
       "family": "case-study-scene"
     },
     {
+      "studioId": "kmckhsqyn7pcz0gs",
       "id": "context",
       "name": "Thinking with work",
       "title": "Keep the thinking with the work",
       "family": "case-study-scene"
     },
     {
+      "studioId": "88bwhwz5bebg80ev",
       "id": "share",
       "name": "Lasting links",
       "title": "Share a lasting link with your team",
       "family": "case-study-scene"
     }
-  ]
+  ],
+  "studioId": "4bee45t1pwve1sn0"
 }

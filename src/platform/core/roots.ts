@@ -102,6 +102,8 @@ let sectionKeys: ReadonlySet<string> = new Set();
 export const setSections = (keys: Iterable<string>) => {
   sectionKeys = new Set(keys);
 };
+// The registered sections' keys, for the code that walks their folders (src/<key>/<item>/), such as the identity audit.
+export const prototypeSectionKeys = (): string[] => [...sectionKeys];
 
 // The system content's sections: the folders in each system, in the order they're shown. The shape of
 // each is checked by src/platform/modules/systems/content/node/content-check.js.

@@ -6,7 +6,7 @@ import { resourceId, jsonIdentity } from '../../core/resourceIdentity.ts';
 import { isHelper } from '../../core/fileTypes.ts';
 import { readDeclaration } from '../../core/declarations.ts';
 import { canonicalDirectory } from './safe-paths.js';
-import { SYSTEM_ROOTS } from '../../core/roots.ts';
+import { SYSTEM_ROOTS, prototypeSectionKeys } from '../../core/roots.ts';
 
 export function auditResourceIdentities(root, types) {
   const resources = [],
@@ -143,6 +143,38 @@ export function auditResourceIdentities(root, types) {
       }
       record('prototype', metadataFile, jsonIdentity, { key: prototype.name, ownerKey: owner.name });
       walkArtifacts(directory, parent, owner.name);
+    }
+  }
+
+  // A module's section of prototype-shaped folders (src/<section>/<item>/, such as src/visuals/ade/) holds items with
+  // the same identities as prototypes: the item's meta.json and every artifact in it, under the same rules. An item's
+  // owner is a registered contributor, but not the folder's (a section's folder is its key, not a person).
+  for (const key of prototypeSectionKeys()) {
+    const sectionDir = path.join(root, 'src', key);
+    for (const item of entries(sectionDir)) {
+      if (item.name.startsWith('.')) continue;
+      if (item.isSymbolicLink()) {
+        problems.push(`${relative(path.join(sectionDir, item.name))}: section item directories cannot be symbolic links.`);
+        continue;
+      }
+      if (!item.isDirectory()) continue;
+      const directory = path.join(sectionDir, item.name);
+      const metadataFile = path.join(directory, 'meta.json');
+      // An item without meta.json isn't one yet; the manifest reports it.
+      if (!fs.existsSync(metadataFile)) continue;
+      const parent = relative(directory);
+      try {
+        const metadata = JSON.parse(source(metadataFile));
+        if (metadata.ownerContributorId !== undefined) {
+          resourceId(metadata.ownerContributorId);
+          if (!resources.some(resource => resource.kind === 'contributor' && resource.studioId === metadata.ownerContributorId))
+            problems.push(`${relative(metadataFile)}: ownerContributorId must be a registered contributor's identity.`);
+        }
+      } catch (error) {
+        problems.push(`${relative(metadataFile)}: ${error.message}`);
+      }
+      record('prototype', metadataFile, jsonIdentity, { key: item.name, ownerKey: key, section: key });
+      walkArtifacts(directory, parent, key);
     }
   }
   return { resources, missing, problems };

@@ -24,10 +24,14 @@ export type VisualVersion = {
 // A visual: one visual in a project, drawn at one format and made better version by version. Its versions are the files
 // in its folder (src/visuals/<project>/<visual>/v01.tsx…), and at most one is selected.
 export type Visual = {
-  /** Its address in the section: <project>/<visual>, such as ade/card. */
+  /** Its permanent identity (meta.json "visuals"[].studioId): its address, /visuals/<project>/artifacts/<this>, opens its pick. */
+  studioId: string;
+  /** Its name in the section: <project>/<visual>, such as ade/card, as featured.ts and meta.json refer to it. */
   id: string;
   /** The project's folder name in src/visuals/. */
   project: string;
+  /** The project's permanent identity, for the visual's addresses (/visuals/<this>/artifacts/<id>). */
+  projectStudioId: string;
   /** The visual's folder name in the project. */
   folder: string;
   /** A short name to remember it by, shown in the navigation after its family and as its heading ("Missed threats"). */
@@ -45,6 +49,9 @@ export type Visual = {
 // (src/visuals/<project>/), opened at /visuals/<project> like a prototype, and holds what the visuals share: its brief,
 // sources and exports, beside the visuals themselves.
 export type VisualProject = {
+  /** Its permanent identity (meta.json studioId), as a prototype's: its address is /visuals/<this>. */
+  studioId: string;
+  /** Its folder's name in src/visuals/. */
   id: string;
   title: string;
   /** The line that introduces it: the company for a case study, or what kind of work it is. */

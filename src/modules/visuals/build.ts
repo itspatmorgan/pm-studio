@@ -14,6 +14,7 @@ const WEB_LINK = /^https:\/\/[^\s]+$/;
 const BOARD = ['board-wide', 'board-companion', 'board-card'];
 // A visual's name fits a navigation row after its family's word.
 const NAME_MAX = 24;
+const STUDIO_ID = /^[a-z0-9]{16}$/;
 
 // Reads src/visuals/: one folder per project, with meta.json (its title, line, and its visuals in order, each with a title
 // and a family), a folder per visual holding its versions (v01.tsx, v02.tsx… each a view that declares its format with
@@ -32,6 +33,8 @@ export default {
     const base = path.join(root, 'src', 'visuals');
     const projects: VisualProject[] = [];
     const visuals: Visual[] = [];
+    // Every visual's permanent identity, so no two share one.
+    const identities = new Map<string, string>();
     const folders = fs.existsSync(base)
       ? fs.readdirSync(base, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('_'))
       : [];
@@ -116,9 +119,17 @@ export default {
         const selected = versions.filter(v => v.status === 'selected');
         if (selected.length > 1) fail(at, 'has more than one selected version; select one.');
         if (!versions.length) fail(at, `has no versions: add ${slug}/v01.tsx.`);
+        // A visual's permanent identity, its address: declared on its entry, as an item's is in its meta.json.
+        const studioId = typeof item.studioId === 'string' ? item.studioId : '';
+        if (!STUDIO_ID.test(studioId))
+          fail(`${where}/meta.json`, `gives "${slug}" no permanent identity: add "studioId", sixteen letters and digits (New visual writes it).`);
+        else if (identities.has(studioId)) fail(`${where}/meta.json`, `gives "${slug}" the identity ${studioId}, which ${identities.get(studioId)} already has.`);
+        else identities.set(studioId, `${project}/${slug}`);
         projectVisuals.push({
+          studioId,
           id: `${project}/${slug}`,
           project,
+          projectStudioId: String(meta.studioId ?? ''),
           folder: slug,
           name: name || slug,
           title: String(item.title ?? slug),
@@ -130,7 +141,9 @@ export default {
       for (const key of Object.keys(record.versions))
         if (!projectVisuals.some(p => p.versions.some(v => v.studioId === key)))
           fail(`${where}/_iterations.json`, `has a record for ${key}, which no visual's version is.`);
+      if (typeof meta.studioId !== 'string') fail(`${where}/meta.json`, 'has no permanent identity yet: the dev server or pnpm studio identify assigns it.');
       projects.push({
+        studioId: String(meta.studioId ?? ''),
         id: project,
         title: String(meta.title ?? project),
         line: String(meta.line ?? ''),

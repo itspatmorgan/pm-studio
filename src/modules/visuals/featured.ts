@@ -17,7 +17,8 @@ export type FeaturedVisual = {
   title: string;
   /** Two or three sentences for the peek: what the work is and why it matters, in the site's own words. */
   summary: string;
-  /** Where the work goes deeper, first link first: a Studio address or a website URL. */
+  /** Where the work goes deeper, first link first: a Studio address (by permanent identity, as /visuals/<project>) or a
+   * website URL. */
   links: { label: string; href: string }[];
   /** A rendered loop and poster under public/, for places that can't draw the view live yet. Null when none is needed. */
   clip: { video: string; poster: string } | null;
@@ -57,7 +58,7 @@ export const FEATURED: FeaturedVisual[] = [
     summary:
       'At Sublime Security, I lead design for ADÉ, an AI agent that writes detection rules, and gives security teams control over its autonomy.',
     links: [
-      { label: 'See the visuals', href: '/visuals/ade' },
+      { label: 'See the visuals', href: '/visuals/qfyt3y16jwwywj5x' },
       { label: 'Read the case study', href: `${SITE}/work/sublime-agents` },
     ],
     clip: null,
@@ -70,7 +71,7 @@ export const FEATURED: FeaturedVisual[] = [
     summary:
       "I designed and built Design Studio on my own: the environment where Sublime's product team and their agents prototype together, and an open-source version for any team.",
     links: [
-      { label: 'See the visuals', href: '/visuals/design-studio' },
+      { label: 'See the visuals', href: '/visuals/4bee45t1pwve1sn0' },
       { label: 'Read the case study', href: `${SITE}/work/design-studio` },
     ],
     clip: null,

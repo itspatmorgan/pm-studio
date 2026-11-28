@@ -5,19 +5,24 @@
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": "v4576ka1mbpbqdp1",
-  "maintainers": ["patrick"],
+  "maintainers": [
+    "patrick"
+  ],
   "visuals": [
     {
+      "studioId": "nbeqa5gyvdj6m9mj",
       "id": "pixel-wave",
       "name": "Pixel wave",
       "title": "Designer who builds",
       "family": "identity"
     },
     {
+      "studioId": "qyrzazvjefyw6qb0",
       "id": "pixel-mark",
       "name": "Mark sizes",
       "title": "The mark at three sizes",
       "family": "identity"
     }
-  ]
+  ],
+  "studioId": "46jyvagv7n71f46d"
 }

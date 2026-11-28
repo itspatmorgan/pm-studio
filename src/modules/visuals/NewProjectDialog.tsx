@@ -49,10 +49,11 @@ function NewProject({ variant }: { variant: 'default' | 'outline' }) {
   const [system, setSystem] = useState(initial);
   // Open the new project once the manifest, rebuilt as its files appear, lists it.
   useEffect(() => {
-    if (created && data(manifest)?.projects.some(p => p.id === created)) {
+    const project = created && data(manifest)?.projects.find(p => p.studioId === created);
+    if (project) {
       setCreated(null);
       setOpen(false);
-      void navigate({ to: projectHref(created) as never });
+      void navigate({ to: projectHref(project) as never });
     }
   }, [created, manifest, navigate]);
   if (!me) return null;
@@ -66,9 +67,9 @@ function NewProject({ variant }: { variant: 'default' | 'outline' }) {
         title: String(form.get('title') ?? ''),
         line: String(form.get('line') ?? ''),
         systemId,
-      })) as { project?: string; error?: string };
-      if (!result?.project) throw new Error(result?.error ?? 'Couldn’t start this project.');
-      setCreated(result.project);
+      })) as { project?: string; studioId?: string; error?: string };
+      if (!result?.studioId) throw new Error(result?.error ?? 'Couldn’t start this project.');
+      setCreated(result.studioId);
     } catch (e) {
       setError((e as Error).message);
       setSaving(false);

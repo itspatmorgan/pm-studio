@@ -23,7 +23,10 @@ const base = () => import.meta.env.BASE_URL.replace(/\/$/, '');
 export const artifactPath = (p: Prototype, item: Artifact) =>
   !isSectionKey(p.contributorKey)
     ? artifactAddress(resourceId(p.studioId), resourceId(item.studioId))
-    : `${contentAddress(p.contributorKey, p.id)}/${artifactSlug(item.path).split('/').map(encodeURIComponent).join('/')}`;
+    : p.contributorKey !== SYSTEM_CONTENT_KEY && p.studioId && item.studioId
+      ? // A module section's item by identities, as a prototype's: /visuals/<item>/artifacts/<artifact>.
+        `/${p.contributorKey}/${resourceId(p.studioId)}/artifacts/${resourceId(item.studioId)}`
+      : `${contentAddress(p.contributorKey, p.id)}/${artifactSlug(item.path).split('/').map(encodeURIComponent).join('/')}`;
 
 // An item's full URL on this origin.
 export const artifactUrl = (p: Prototype, item: Artifact) =>
@@ -51,7 +54,12 @@ export const isInPrototype = (path: string, p: { contributorKey: string; id: str
     return Boolean(address?.artifactId && address.prototypeId === p.studioId);
   }
   const address = parseAddress(path);
-  return Boolean(address && address.rest.length && address.contributor === p.contributorKey && address.id === p.id);
+  return Boolean(
+    address &&
+      address.rest.length &&
+      address.contributor === p.contributorKey &&
+      (address.id === p.id || (p.studioId !== undefined && address.id === p.studioId)),
+  );
 };
 
 // The app path a link points at ("/prototypes/samples/hello-world/lofi/main"), or null if it isn't a link
@@ -99,8 +107,14 @@ export function resolveArtifactPath(manifest: Manifest, path: string): { proto: 
     if (!key) return null;
     address = { ...address, id: contentId(key, parts.section) };
   }
-  const proto = allPrototypes(manifest).find(p => p.contributorKey === address.contributor && p.id === address.id);
-  // A prototype whose items aren't loaded yet (manifest.ts) has no items to find.
-  const item = proto?.artifacts?.find(i => artifactSlug(i.path) === address.rest.join('/'));
+  const proto = allPrototypes(manifest).find(
+    p => p.contributorKey === address.contributor && (p.id === address.id || (p.studioId !== undefined && p.studioId === address.id)),
+  );
+  // A prototype whose items aren't loaded yet (manifest.ts) has no items to find. A section item's file is named by its
+  // identity (artifacts/<id>), or, in an older link, by its path.
+  const item =
+    address.rest[0] === 'artifacts' && address.rest[1]
+      ? proto?.artifacts?.find(i => i.studioId === address.rest[1])
+      : proto?.artifacts?.find(i => artifactSlug(i.path) === address.rest.join('/'));
   return proto && item ? { proto: proto as Prototype, item } : null;
 }
