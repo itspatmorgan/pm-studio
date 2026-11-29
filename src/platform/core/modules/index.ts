@@ -83,6 +83,9 @@ export type ServerRoute = (request: {
   me: string | null;
   /** Optional so routes and tests written before it still fit; the dev server always passes it. */
   meId?: string | null;
+  /** The asker's role in this studio (an Admin, or a contributor), for a route that changes what the whole studio shows,
+   * such as its front page. Optional like meId; the dev server always passes it. */
+  role?: 'admin' | 'contributor' | null;
   body: unknown;
 }) =>
   | { status?: number; body: object; manifest?: unknown }
@@ -112,6 +115,9 @@ export type ModuleBuild<Data = unknown> = {
     out: { log(...args: unknown[]): void; warn(...args: unknown[]): void; error(...args: unknown[]): void };
   }): { data: Data; errors: number };
   watch?: string[];
+  // File names it reads inside a module's section of prototype-shaped folders (Visuals' featured.json). An edit to one
+  // rebuilds the manifest in the dev server, as an edit to meta.json does; other edits there are left to hot reload.
+  records?: string[];
   sourceFiles?(data: Data | undefined, context: { root: string }): string[];
 };
 

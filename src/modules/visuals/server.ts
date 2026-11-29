@@ -9,6 +9,10 @@
 // writes src/visuals/<project>/meta.json with every field written out. The folder is named from the name, and a taken
 // name gets a number. Visuals come after, one by one.
 //
+// featured: changes the front page board (src/visuals/featured.json), for the studio's Admins: adds a visual to the end
+// ({ op: 'add', version }), takes it off ({ op: 'remove', version }), or moves it one place earlier or later
+// ({ op: 'move', version, by: -1 | 1 }). A visual is named by any of its versions, and appears at most once.
+//
 // create-visual: adds a visual to a project. It takes a name, a family and a format that family uses, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
 // agent to draw (the use-visuals skill). The frame is a starting point, not content, so v01 stays in the running.
@@ -20,6 +24,7 @@ import { createResourceId } from '#studio/files';
 import { FAMILIES } from './families.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
+import { FEATURED_FILE, type FeaturedFile } from './featured.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const ID = /^[a-z][a-z0-9-]*$/;
@@ -172,6 +177,47 @@ function changeRecord(me: string | null, body: unknown) {
   return { ok: true };
 }
 
+// Which visual a version is in, across every project: <project>/<folder>, or null for no version.
+function visualOf(version: string) {
+  const sectionDir = path.join(root, 'src', 'visuals');
+  for (const entry of fs.readdirSync(sectionDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !ID.test(entry.name)) continue;
+    const found = versionsIn(path.join(sectionDir, entry.name)).find(v => v.id === version);
+    if (found) return `${entry.name}/${found.folder}`;
+  }
+  return null;
+}
+
+function changeFeatured(role: string | null | undefined, body: unknown) {
+  if (role !== 'admin') throw new RouteError('Only this studio’s Admins choose what its front page features.', 403);
+  const request = (body ?? {}) as { op?: unknown; version?: unknown; by?: unknown };
+  const { op, version, by } = request;
+  if (typeof version !== 'string' || !STUDIO_ID.test(version)) throw new RouteError('Unknown version.');
+  if (op !== 'add' && op !== 'remove' && op !== 'move') throw new RouteError('Unknown change.');
+  const visual = visualOf(version);
+  if (!visual) throw new RouteError('This version no longer exists.', 404);
+  const file = path.join(root, 'src', 'visuals', FEATURED_FILE);
+  const list: FeaturedFile = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { formatVersion: 1, featured: [] };
+  if (list.formatVersion !== 1 || !Array.isArray(list.featured)) throw new RouteError(`${FEATURED_FILE} can’t be read.`);
+  const at = list.featured.findIndex(entry => visualOf(entry.visual) === visual);
+  if (op === 'add') {
+    if (at >= 0) return { ok: true };
+    list.featured.push({ visual: version });
+  } else if (op === 'remove') {
+    if (at < 0) return { ok: true };
+    list.featured.splice(at, 1);
+  } else {
+    if (at < 0) throw new RouteError('This visual isn’t featured.', 404);
+    if (by !== -1 && by !== 1) throw new RouteError('Move it by one place.');
+    const to = at + by;
+    if (to < 0 || to >= list.featured.length) return { ok: true };
+    const [moved] = list.featured.splice(at, 1);
+    list.featured.splice(to, 0, moved!);
+  }
+  fs.writeFileSync(file, `${JSON.stringify(list, null, 2)}\n`);
+  return { ok: true };
+}
+
 const answer = (run: () => object, fallback: string) => {
   try {
     return { body: run() };
@@ -187,4 +233,5 @@ export default {
   create: ({ me, meId, body }) => answer(() => createProject(me, meId, body), 'Couldn’t start this project.'),
   'create-visual': ({ me, body }) => answer(() => createVisual(me, body), 'Couldn’t add this visual.'),
   record: ({ me, body }) => answer(() => changeRecord(me, body), 'Couldn’t change this version.'),
+  featured: ({ role, body }) => answer(() => changeFeatured(role, body), 'Couldn’t change the front page.'),
 } satisfies ModuleServer;

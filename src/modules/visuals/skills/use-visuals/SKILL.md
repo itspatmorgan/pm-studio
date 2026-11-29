@@ -37,8 +37,10 @@ To make a visual:
 7. Link to things by ID: `/visuals/<project studioId>/artifacts/<version studioId>`, never by folder name. Check it on
    `/visuals/<project studioId>` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
 
-To feature a visual on the front page board, add it to `featured.ts` by the permanent ID of its pick (the board follows the visual's pick, whichever version that is) with its tile width, peek line,
-title, summary and links. Featuring is curation, not a family: don't make a second copy of a visual to feature it. Only a
-visual whose selected version is drawn at a board format can be featured, and it has to be compelling on its own.
+To feature a visual on the front page board, the person uses Feature on front page on its card in the project's Overview
+(an Admin, once it has a pick). By hand, add `{ "visual": "<its pick's studioId>" }` to the end of
+`src/visuals/featured.json`. Only add `line`, `title`, `summary` or `links` to an entry when the person wants the peek to
+say more than the project's own title and line. Featuring is curation, not a family: don't make a second copy of a visual
+to feature it, and a featured visual has to be compelling on its own.
 
 Add a format to `lib/formats.ts` only for a new channel or board shape, with its real pixel size.

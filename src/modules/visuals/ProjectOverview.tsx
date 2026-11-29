@@ -6,9 +6,9 @@
 //   size, and where it stands. Visuals in a folder are grouped under the folder's name, in the project's order.
 import { Fragment } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Folder01Icon, Image02Icon, Link01Icon, MoreHorizontalIcon } from '@hugeicons/core-free-icons';
+import { Folder01Icon, StarIcon, Image02Icon, Link01Icon, MoreHorizontalIcon } from '@hugeicons/core-free-icons';
 import { useRouter } from '@tanstack/react-router';
-import { artifactLabel, revealInFinder, useManifest, type Prototype } from '#studio/data';
+import { artifactLabel, revealInFinder, useManifest, useMe, type Prototype } from '#studio/data';
 import { CollectionCard, ItemGrid, menuGroups } from '#studio/ui';
 import { cn } from '#studio/runtime';
 import {
@@ -39,6 +39,7 @@ import {
   visualName,
 } from './shared.tsx';
 import type { Visual, VisualProject } from './visuals.ts';
+import { canFeature, changeFeatured, isFeatured } from './feature.ts';
 
 const HEADING = 'mb-3 text-sm font-semibold text-foreground';
 
@@ -140,6 +141,9 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
 function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
   const router = useRouter();
   const local = import.meta.env.DEV;
+  const me = useMe();
+  const manifest = useManifest();
+  const featured = isFeatured(manifest, visual);
   const copy = (text: string, title: string) => void navigator.clipboard.writeText(text).then(() => toast.add({ title }));
   const groups = menuGroups([
     [
@@ -149,6 +153,15 @@ function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
         icon: Link01Icon,
         onSelect: () => copy(new URL(router.buildLocation({ to: versionHref(visual) as never }).href, location.origin).href, 'Link copied'),
       },
+    ],
+    // The front page board shows a visual's pick, so only a picked visual can be featured (feature.ts).
+    [
+      canFeature(me) &&
+        (featured || visual.selected) && {
+          label: featured ? 'Remove from front page' : 'Feature on front page',
+          icon: StarIcon,
+          onSelect: () => void changeFeatured({ op: featured ? 'remove' : 'add' }, visual),
+        },
     ],
   ]);
   return (

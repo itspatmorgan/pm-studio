@@ -43,6 +43,7 @@ import { documentationSources, sourceFile } from './files/source.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readPersistedStudioConfig } from '../lib/persisted-studio-config.js';
+import { studioRole } from '../../core/config.ts';
 import { ROOT } from './files/paths.js';
 import { pathToFileURL } from 'node:url';
 import { buildManifest } from './build-manifest.js';
@@ -338,8 +339,10 @@ export default function filesPlugin() {
             try {
               const key = me();
               // The asker's permanent ID, for a route that records an owner (ServerRoute in core/modules/index.ts).
-              const meId = key ? (readPersistedStudioConfig(ROOT).directory.contributorIds?.[key] ?? null) : null;
-              const result = await moduleServers[added[1]][added[2]]({ me: key, meId, body });
+              const persisted = readPersistedStudioConfig(ROOT);
+              const meId = key ? (persisted.directory.contributorIds?.[key] ?? null) : null;
+              const role = studioRole(persisted.config, key, Object.keys(loadContributors()));
+              const result = await moduleServers[added[1]][added[2]]({ me: key, meId, role, body });
               if (result.manifest) publishManifest(server, result.manifest, req.headers['x-studio-tab']);
               return send(res, result.status ?? 200, result.body);
             } catch (e) {

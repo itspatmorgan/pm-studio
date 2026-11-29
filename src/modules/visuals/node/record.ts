@@ -10,7 +10,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium, type Locator, type Page } from 'playwright';
-import { FEATURED } from '../featured.ts';
+import { fileURLToPath } from 'node:url';
+import { FEATURED_FILE, type FeaturedFile } from '../featured.ts';
+
+// The board's list, the content file the app writes (featured.ts).
+const FEATURED = (
+  JSON.parse(
+    fs.readFileSync(fileURLToPath(new URL(`../../../visuals/${FEATURED_FILE}`, import.meta.url)), 'utf8'),
+  ) as FeaturedFile
+).featured;
 
 type Scene = {
   /** The Studio page the scene is played on. */

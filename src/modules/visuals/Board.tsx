@@ -4,14 +4,17 @@
 // lets the rest step back slightly, and opening it grows the peek out of the tile.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import type { ArtifactContext, Manifest } from '#studio/data';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowLeft01Icon, ArrowRight01Icon, Remove01Icon } from '@hugeicons/core-free-icons';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '#studio/components';
+import { useMe, type ArtifactContext, type Manifest } from '#studio/data';
 import { cn } from '#studio/runtime';
 import { Go, Live, data, sizeOf, useNear, useOrigins, useSize, useStable } from './shared.tsx';
 import type { FeaturedVisual } from './featured.ts';
 import type { Visual } from './visuals.ts';
+import { canFeature, changeFeatured } from './feature.ts';
 
 type Tile = { feature: FeaturedVisual; visual: Visual };
-const SPAN = { wide: 8, third: 4, half: 6 } as const;
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // How long a peek waits for its live view to draw before showing it anyway.
@@ -39,21 +42,40 @@ function whenDrawn(el: () => HTMLElement | null, signal: { cancelled: boolean })
   });
 }
 
-// The board's rows: featured tiles in order, a row closing when its tiles fill the twelve columns.
+// The board's rows: the featured tiles in order, split where the rows come out most even. A row's width is the sum of
+// its tiles' shapes (width over height), so a row near ROW_SHAPE holds a wide tile and a narrow one, or two or three
+// cards, at a comfortable height. The number of rows follows from the tiles, and the split that keeps every row closest
+// to the same shape wins (a small linear partition), so no tile is left alone on a last row and nothing is set by hand.
+const ROW_SHAPE = 3.6;
+const shapeOf = (tile: Tile) => {
+  const { width, height } = sizeOf(tile.visual);
+  return width / height;
+};
 function rowsOf(tiles: Tile[]) {
+  const items = tiles.map((tile, index) => ({ tile, index }));
+  if (items.length < 2) return items.length ? [items] : [];
+  const shapes = tiles.map(shapeOf);
+  const total = shapes.reduce((a, b) => a + b, 0);
+  const count = Math.min(items.length, Math.max(1, Math.round(total / ROW_SHAPE)));
+  const target = total / count;
+  const sum = (from: number, to: number) => shapes.slice(from, to).reduce((a, b) => a + b, 0);
+  // best[k][i]: the least cost of the first i tiles in k rows, and where its last row starts.
+  const best: { cost: number; from: number }[][] = Array.from({ length: count + 1 }, () =>
+    Array.from({ length: items.length + 1 }, () => ({ cost: Infinity, from: 0 })),
+  );
+  best[0]![0] = { cost: 0, from: 0 };
+  for (let k = 1; k <= count; k++)
+    for (let i = 1; i <= items.length; i++)
+      for (let j = k - 1; j < i; j++) {
+        const cost = best[k - 1]![j]!.cost + (sum(j, i) - target) ** 2;
+        if (cost < best[k]![i]!.cost) best[k]![i] = { cost, from: j };
+      }
   const rows: { tile: Tile; index: number }[][] = [];
-  let row: { tile: Tile; index: number }[] = [];
-  let used = 0;
-  tiles.forEach((tile, index) => {
-    row.push({ tile, index });
-    used += SPAN[tile.feature.tile];
-    if (used >= 12) {
-      rows.push(row);
-      row = [];
-      used = 0;
-    }
-  });
-  if (row.length) rows.push(row);
+  for (let k = count, i = items.length; k > 0; k--) {
+    const from = best[k]![i]!.from;
+    rows.unshift(items.slice(from, i));
+    i = from;
+  }
   return rows;
 }
 
@@ -66,6 +88,7 @@ function Tile({
   onHover,
   onOpen,
   tileRef,
+  menu,
 }: {
   tile: Tile;
   origin?: ArtifactContext;
@@ -76,13 +99,18 @@ function Tile({
   onHover: (on: boolean) => void;
   onOpen: (from: DOMRect) => void;
   tileRef: (el: HTMLButtonElement | null) => void;
+  /** Its right-click menu, for an Admin arranging the board (feature.ts). */
+  menu?: React.ReactNode;
 }) {
   const [box, { width }] = useSize<HTMLDivElement>();
   // The board is the showcase, so its tiles play, but only while on screen, and not while a peek covers them.
   const visible = useNear(box, { release: true });
   const { width: w, height: h } = sizeOf(tile.visual);
   const { feature } = tile;
-  return (
+  // The tile's place on the board (its share of the row, by its shape); the button fills it.
+  const frame = 'relative block w-full min-w-0 lg:[flex:var(--grow)_1_0%]';
+  const place = { '--grow': w / h, aspectRatio: `${w} / ${h}` } as React.CSSProperties;
+  const button = (
     <button
       ref={tileRef}
       type='button'
@@ -92,9 +120,8 @@ function Tile({
       onFocus={() => onHover(true)}
       onBlur={() => onHover(false)}
       aria-label={`${feature.title}. ${feature.line}`}
-      style={{ '--grow': w / h, aspectRatio: `${w} / ${h}` } as React.CSSProperties}
       className={cn(
-        'group relative block w-full min-w-0 lg:[flex:var(--grow)_1_0%] overflow-hidden rounded-[18px] bg-card text-left outline-none ring-1 ring-border transition-[opacity,box-shadow] duration-500 ease-out hover:shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+        'group absolute inset-0 block h-full w-full overflow-hidden rounded-[18px] bg-card text-left outline-none ring-1 ring-border transition-[opacity,box-shadow] duration-500 ease-out hover:shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
         // The rest of the board steps back only a little, and slowly, so moving across it doesn't flicker.
         dimmed && 'opacity-[0.86]',
         lifted && 'invisible',
@@ -112,6 +139,18 @@ function Tile({
         </span>
       </span>
     </button>
+  );
+  return menu ? (
+    <ContextMenu>
+      <ContextMenuTrigger className={frame} style={place}>
+        {button}
+      </ContextMenuTrigger>
+      {menu}
+    </ContextMenu>
+  ) : (
+    <div className={frame} style={place}>
+      {button}
+    </div>
   );
 }
 
@@ -258,7 +297,7 @@ function Peek({
         >
           <div className='text-sm text-muted-foreground'>{feature.line}</div>
           <h2 className='mt-1.5 text-[26px] leading-[1.15] font-semibold tracking-tight text-balance text-foreground'>{feature.title}</h2>
-          <p className='mt-4 text-[15px] leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>
+          {feature.summary && <p className='mt-4 text-[15px] leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>}
           <div className='mt-7 flex flex-col gap-2'>
             {feature.links.map((link, i) => (
               <Go
@@ -308,6 +347,8 @@ export function Board({ manifest }: { manifest: Manifest }) {
     if (visual?.selected) tiles.push({ feature, visual });
   }
   const visuals = useStable(tiles.map(p => p.visual));
+  // An Admin arranges the board from it: each tile's right-click menu moves it or takes it off (feature.ts).
+  const arranging = canFeature(useMe());
   const origins = useOrigins(manifest, visuals);
   const [open, setOpen] = useState<{ index: number; from: DOMRect } | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -368,6 +409,25 @@ export function Board({ manifest }: { manifest: Manifest }) {
                 tileRef={el => {
                   tileEls.current[i] = el;
                 }}
+                menu={
+                  arranging && (
+                    <ContextMenuContent className='min-w-44'>
+                      <ContextMenuItem disabled={i === 0} onClick={() => void changeFeatured({ op: 'move', by: -1 }, tile.visual)}>
+                        <HugeiconsIcon icon={ArrowLeft01Icon} /> Move earlier
+                      </ContextMenuItem>
+                      <ContextMenuItem
+                        disabled={i === tiles.length - 1}
+                        onClick={() => void changeFeatured({ op: 'move', by: 1 }, tile.visual)}
+                      >
+                        <HugeiconsIcon icon={ArrowRight01Icon} /> Move later
+                      </ContextMenuItem>
+                      <ContextMenuSeparator />
+                      <ContextMenuItem variant='destructive' onClick={() => void changeFeatured({ op: 'remove' }, tile.visual)}>
+                        <HugeiconsIcon icon={Remove01Icon} /> Remove from front page
+                      </ContextMenuItem>
+                    </ContextMenuContent>
+                  )
+                }
               />
             ))}
           </div>

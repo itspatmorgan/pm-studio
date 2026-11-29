@@ -124,3 +124,5 @@ export { loadModuleAsset, subscribeModuleAsset } from '../app/data/buildAssets.t
 export { isEnabled } from '../app/data/config.ts';
 /** Puts an artifact into another file of the same prototype whose type can take it, such as a version onto a canvas. */
 export { placeArtifact } from '../app/data/placeArtifact.ts';
+/** Whether someone is one of this studio's Admins, who decide what the whole studio shows, such as its front page. */
+export { isAdmin } from '../app/data/files.ts';

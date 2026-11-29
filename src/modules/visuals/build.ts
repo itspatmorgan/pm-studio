@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ModuleBuild } from '#studio/module';
-import { FEATURED } from './featured.ts';
+import { FEATURED_FILE, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, parseOrder } from '#studio/files';
 import { FAMILIES, type Family } from './families.ts';
@@ -13,7 +13,6 @@ const VERSION = /^v(\d{2,})\.tsx$/;
 const STUDIO_LINK =
   /^\/(prototypes\/[a-z0-9]+\/artifacts\/[a-z0-9]+|systems\/[a-z0-9]+\/components\/[a-z0-9-]+|visuals|visuals\/[a-z0-9-]+(\/[a-z0-9-]+\/v\d{2,})?)$/;
 const WEB_LINK = /^https:\/\/[^\s]+$/;
-const BOARD = ['board-wide', 'board-companion', 'board-card'];
 const EXPORTS = 'exports';
 
 // Reads src/visuals/: one folder per project, with meta.json (its title, line, and order, like a prototype's), and its
@@ -22,6 +21,8 @@ const EXPORTS = 'exports';
 // brief, sources, exports/) is its own. Puts the index in the manifest and counts each problem, so a visual whose family,
 // format or pick is wrong fails the build instead of drawing wrongly on a board.
 export default {
+  // The featured list, changed by the app or by hand, shows at once.
+  records: [FEATURED_FILE],
   manifest({ root, out }) {
     let errors = 0;
     const fail = (where: string, message: string) => {
@@ -123,28 +124,53 @@ export default {
       });
       visuals.push(...projectVisuals);
     }
-    // The board: each featured entry names a visual whose selected version is drawn at a board format.
+    // The board (src/visuals/featured.json): each entry names a visual by one of its versions, and the board draws its
+    // pick. What an entry leaves out comes from the visual's project, so featuring a visual needs nothing more.
+    const featured: FeaturedVisual[] = [];
+    const featuredFile = path.join(base, FEATURED_FILE);
+    let entries: FeaturedEntry[] = [];
+    if (fs.existsSync(featuredFile))
+      try {
+        const file = JSON.parse(fs.readFileSync(featuredFile, 'utf8')) as FeaturedFile;
+        if (file.formatVersion !== 1 || !Array.isArray(file.featured)) throw new Error('shape');
+        entries = file.featured;
+      } catch {
+        fail(`src/visuals/${FEATURED_FILE}`, 'should be { "formatVersion": 1, "featured": [{ "visual": "<version id>", … }] }.');
+      }
     const seen = new Set<string>();
-    for (const feature of FEATURED) {
-      const where = `featured.ts: "${feature.visual}"`;
-      const visual = visuals.find(v => v.versions.some(version => version.studioId === feature.visual));
+    for (const feature of entries) {
+      const where = `${FEATURED_FILE}: "${feature?.visual}"`;
+      const visual = visuals.find(v => v.versions.some(version => version.studioId === feature?.visual));
+      if (!visual) {
+        fail(where, "is not the permanent ID of any visual's version in src/visuals/.");
+        continue;
+      }
       // Two entries naming versions of one visual feature it twice.
-      if (visual && seen.has(visual.id)) fail(where, `features ${visual.id}, which another entry already does.`);
-      if (visual) seen.add(visual.id);
-      if (!visual) fail(where, 'is not the permanent ID of any visual\'s version in src/visuals/.');
-      else if (!visual.selected) fail(where, 'has no selected version to show.');
-      else if (!BOARD.includes(visual.selected.format))
-        fail(where, `is drawn at ${visual.selected.format}; a featured visual needs a board format (${BOARD.join(', ')}).`);
-      if (!feature.summary.trim()) fail(where, 'needs a summary for its peek.');
-      if (!feature.links.length) fail(where, 'needs at least one link to where the work goes deeper.');
-      for (const link of feature.links)
-        if (!STUDIO_LINK.test(link.href) && !WEB_LINK.test(link.href))
+      if (seen.has(visual.id)) fail(where, `features ${visual.id}, which another entry already does.`);
+      seen.add(visual.id);
+      if (!visual.selected) fail(where, 'has no selected version to show: pick one first.');
+      const project = projects.find(p => p.id === visual.project)!;
+      for (const key of ['line', 'title', 'summary'] as const)
+        if (feature[key] !== undefined && typeof feature[key] !== 'string') fail(where, `gives "${key}" as something other than text.`);
+      const links = feature.links ?? [{ label: 'See the visuals', href: `/visuals/${project.studioId}` }];
+      if (!Array.isArray(links) || !links.length) fail(where, 'needs at least one link, or none written so it links to its project.');
+      for (const link of Array.isArray(links) ? links : [])
+        if (typeof link?.label !== 'string' || !link.label.trim()) fail(where, 'has a link without a label.');
+        else if (!STUDIO_LINK.test(link.href) && !WEB_LINK.test(link.href))
           fail(where, `links to "${link.href}": use a permanent Studio address or an https URL.`);
       for (const file of feature.clip ? [feature.clip.video, feature.clip.poster] : [])
         if (!fs.existsSync(path.join(root, 'public', file))) fail(where, `is missing public${file}.`);
+      featured.push({
+        visual: feature.visual,
+        line: feature.line ?? project.line,
+        title: feature.title ?? project.title,
+        summary: feature.summary ?? '',
+        links: Array.isArray(links) ? links : [],
+        clip: feature.clip ?? null,
+      });
     }
     return {
-      data: { projects, visuals, families: FAMILIES, featured: FEATURED } satisfies VisualsContribution,
+      data: { projects, visuals, families: FAMILIES, featured } satisfies VisualsContribution,
       errors,
     };
   },

@@ -25,7 +25,7 @@ and no separate record to keep in step with the files.
 Every project and version has a permanent ID, so links survive renames and moves, as a prototype's do. A project's is
 its `meta.json` `studioId`, and a version's is its view's, both assigned by the platform. Addresses: `/visuals/<project>`
 for a project and `/visuals/<project>/artifacts/<version>` for a version. A link to a visual is a link to its current
-pick (its lead version), as its row in the navigation opens. `featured.ts` names a visual the same way, by one of its
+pick (its lead version), as its row in the navigation opens. The featured list names a visual the same way, by one of its
 versions' IDs, so renaming or moving a featured visual's folder keeps it featured. A folder's name is never an address:
 only IDs resolve.
 
@@ -141,15 +141,21 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   plays to that moment before its first hold, so a held preview shows the finished frame, not one partway through.
 - **Loading.** Until a preview has drawn, `Live` shows a quiet placeholder at the visual's shape, then fades the preview in once it reports ready or an error, the signal Canvas waits on. Every preview goes
   through `Live`, so the index, Overview, the versions panel and the board load the same way.
-- `Board.tsx` is Featured on the front page: justified rows
-  where each tile grows by its format's aspect ratio, its name in the corner (shown on hover or focus where there's a pointer, always on touch), a soft spotlight once the pointer rests on a tile (the rest step back to 86%), and a
+- `Board.tsx` is Featured on the front page: justified rows, split where they come out most even by the tiles' shapes
+  (no tile widths are set by hand), where each tile grows by its format's aspect ratio, its name in the corner (shown on hover or focus where there's a pointer, always on touch), a soft spotlight once the pointer rests on a tile (the rest step back to 86%), and a
   peek that grows out of its tile once the live view has drawn (waiting at most 0.8s), with the words arriving just
   behind it. The tile's slot stays empty while its peek is open, the corners keep the tile's radius as it grows and
   shrinks, and closing lifts the scrim on the same curve as the visual's return. Stepping between peeks cross-fades the
   words and fades the next visual in only once it has drawn. `shared.tsx` holds the live preview and origins.
-- `featured.ts` is the board: which visuals lead, in order, with each one's tile width and peek (line, title, summary,
-  links). Each entry names its visual by one of its versions' IDs and the board draws the visual's current pick, so a
-  rename or move keeps it featured. Featuring is curation, not a kind of visual: a visual of any family can be featured.
+- **Featuring** is curation, not a kind of visual, and an action rather than code. An Admin features a picked visual with
+  **Feature on front page** on its card's menu in Overview, and arranges the board from it: each tile's right-click menu
+  moves it earlier or later or removes it (`feature.ts`, through the module's `featured` route in `server.ts`, which
+  checks the asker's role). The list is content, `src/visuals/featured.json`, in board order: each entry names its
+  visual by one of its versions' IDs (the board draws the visual's current pick, so a rename or move keeps it featured),
+  and everything else is optional. Without words of its own, the peek shows the project's line and title and links to
+  the project; add `line`, `title`, `summary`, `links` or a `clip` to the entry to say more. The build fills in the
+  defaults and publishes every entry in one shape (`FeaturedVisual` in `featured.ts`), which the board and a website
+  read. Removing a visual drops its entry, words included.
 - `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service.
 
 ## Library
