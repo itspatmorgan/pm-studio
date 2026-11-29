@@ -11,7 +11,9 @@
 //
 // featured: changes the front page board (src/visuals/featured.json), for the studio's Admins: adds a visual to the end
 // ({ op: 'add', version }), takes it off ({ op: 'remove', version }), or moves it one place earlier or later
-// ({ op: 'move', version, by: -1 | 1 }). A visual is named by any of its versions, and appears at most once.
+// ({ op: 'move', version, by: -1 | 1 }), or changes what its peek says ({ op: 'edit', version, words }), where each of
+// line, title, summary and links is new words, or null to follow the project again (featuredDefaults). A visual is named
+// by any of its versions, and appears at most once.
 //
 // create-visual: adds a visual to a project. It takes a name, a family and a format that family uses, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
@@ -24,7 +26,7 @@ import { createResourceId } from '#studio/files';
 import { FAMILIES } from './families.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
-import { FEATURED_FILE, type FeaturedFile } from './featured.ts';
+import { FEATURED_FILE, FEATURED_LIMITS, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const ID = /^[a-z][a-z0-9-]*$/;
@@ -188,12 +190,52 @@ function visualOf(version: string) {
   return null;
 }
 
+// The entry with its peek's words changed: each field given is set, or taken out when null (it follows its project again).
+// The fields are written in one order, so the file reads the same however it was edited.
+function withWords(entry: FeaturedEntry, words: unknown): FeaturedEntry {
+  if (!words || typeof words !== 'object') throw new RouteError('Say what the peek should say.');
+  const given = words as Record<string, unknown>;
+  const next: FeaturedEntry = { ...entry };
+  for (const key of ['line', 'title', 'summary'] as const) {
+    if (!(key in given)) continue;
+    const value = given[key];
+    if (value === null) delete next[key];
+    else if (typeof value !== 'string' || value.trim().length > FEATURED_LIMITS[key])
+      throw new RouteError(`Keep the ${key} to ${FEATURED_LIMITS[key]} characters.`);
+    else next[key] = value.trim();
+  }
+  if ('links' in given) {
+    const links = given.links;
+    if (links === null) delete next.links;
+    else {
+      if (!Array.isArray(links) || !links.length || links.length > FEATURED_LIMITS.links)
+        throw new RouteError(`Give it one to ${FEATURED_LIMITS.links} links.`);
+      next.links = links.map(link => {
+        const label = typeof link?.label === 'string' ? link.label.trim() : '';
+        const href = typeof link?.href === 'string' ? link.href.trim() : '';
+        if (!label || label.length > FEATURED_LIMITS.label) throw new RouteError(`Give each link a label, up to ${FEATURED_LIMITS.label} characters.`);
+        if (!isFeaturedLink(href)) throw new RouteError(`“${href}” isn’t a link a peek can hold: use a Studio address or an https URL.`);
+        return { label, href };
+      });
+    }
+  }
+  const { visual, line, title, summary, links, clip } = next;
+  return {
+    visual,
+    ...(line !== undefined && { line }),
+    ...(title !== undefined && { title }),
+    ...(summary !== undefined && { summary }),
+    ...(links !== undefined && { links }),
+    ...(clip !== undefined && { clip }),
+  };
+}
+
 function changeFeatured(role: string | null | undefined, body: unknown) {
   if (role !== 'admin') throw new RouteError('Only this studio’s Admins choose what its front page features.', 403);
-  const request = (body ?? {}) as { op?: unknown; version?: unknown; by?: unknown };
+  const request = (body ?? {}) as { op?: unknown; version?: unknown; by?: unknown; words?: unknown };
   const { op, version, by } = request;
   if (typeof version !== 'string' || !STUDIO_ID.test(version)) throw new RouteError('Unknown version.');
-  if (op !== 'add' && op !== 'remove' && op !== 'move') throw new RouteError('Unknown change.');
+  if (op !== 'add' && op !== 'remove' && op !== 'move' && op !== 'edit') throw new RouteError('Unknown change.');
   const visual = visualOf(version);
   if (!visual) throw new RouteError('This version no longer exists.', 404);
   const file = path.join(root, 'src', 'visuals', FEATURED_FILE);
@@ -206,6 +248,9 @@ function changeFeatured(role: string | null | undefined, body: unknown) {
   } else if (op === 'remove') {
     if (at < 0) return { ok: true };
     list.featured.splice(at, 1);
+  } else if (op === 'edit') {
+    if (at < 0) throw new RouteError('This visual isn’t featured.', 404);
+    list.featured[at] = withWords(list.featured[at]!, request.words);
   } else {
     if (at < 0) throw new RouteError('This visual isn’t featured.', 404);
     if (by !== -1 && by !== 1) throw new RouteError('Move it by one place.');

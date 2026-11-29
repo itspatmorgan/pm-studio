@@ -13,14 +13,29 @@ export const canFeature = (me: string | null) => import.meta.env.DEV && isAdmin(
 export const isFeatured = (manifest: Manifest, visual: Visual) =>
   Boolean(data(manifest)?.featured.some(entry => visual.versions.some(version => version.studioId === entry.visual)));
 
-export async function changeFeatured(change: { op: 'add' | 'remove' } | { op: 'move'; by: -1 | 1 }, visual: Visual) {
+// What the peek says, for featured.json: each field as new words, or null to follow the project again.
+export type FeaturedWords = {
+  line: string | null;
+  title: string | null;
+  summary: string | null;
+  links: { label: string; href: string }[] | null;
+};
+
+// Resolves whether the change was saved.
+export async function changeFeatured(
+  change: { op: 'add' | 'remove' } | { op: 'move'; by: -1 | 1 } | { op: 'edit'; words: FeaturedWords },
+  visual: Visual,
+) {
   const version = (visual.selected ?? visual.versions.at(-1))!.studioId;
   try {
     const result = (await callModule('visuals', 'featured', { ...change, version })) as { ok?: boolean; error?: string };
     if (!result?.ok) throw new Error(result?.error ?? 'Couldn’t change the front page.');
     if (change.op === 'add') toast.add({ title: 'Featured on the front page' });
     if (change.op === 'remove') toast.add({ title: 'Removed from the front page' });
+    if (change.op === 'edit') toast.add({ title: 'Saved' });
+    return true;
   } catch (error) {
     toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Couldn’t change the front page.' });
+    return false;
   }
 }

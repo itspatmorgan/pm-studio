@@ -5,14 +5,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowLeft01Icon, ArrowRight01Icon, Remove01Icon } from '@hugeicons/core-free-icons';
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '#studio/components';
-import { useMe, type ArtifactContext, type Manifest } from '#studio/data';
+import { ArrowLeft01Icon, ArrowRight01Icon, PencilEdit02Icon, Remove01Icon } from '@hugeicons/core-free-icons';
+import { Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '#studio/components';
+import { useManifest, useMe, type ArtifactContext, type Manifest } from '#studio/data';
 import { cn } from '#studio/runtime';
 import { Go, Live, data, sizeOf, useNear, useOrigins, useSize, useStable } from './shared.tsx';
 import type { FeaturedVisual } from './featured.ts';
 import type { Visual } from './visuals.ts';
 import { canFeature, changeFeatured } from './feature.ts';
+import { PeekEditor } from './PeekEditor.tsx';
 
 type Tile = { feature: FeaturedVisual; visual: Visual };
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
@@ -181,6 +182,12 @@ function Peek({
   const opened = useRef(false);
   const [ready, setReady] = useState(false);
   const closing = useRef(false);
+  // An Admin can change what the peek says, in place (PeekEditor.tsx). Moving to another visual leaves editing.
+  const me = useMe();
+  const manifest = useManifest();
+  const project = data(manifest)?.projects.find(p => p.id === visual.project);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => setEditing(false), [index]);
   const scale = size.width && size.height ? Math.min(size.width / w, size.height / h) : 0;
 
   // The transform that puts the visual where a tile is.
@@ -262,13 +269,14 @@ function Peek({
   const step = useCallback((by: number) => onIndex((index + by + tiles.length) % tiles.length), [index, onIndex, tiles.length]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
+      if (editing) return; // the editor has the keys while it's open
       if (event.key === 'Escape') close();
       else if (event.key === 'ArrowRight') step(1);
       else if (event.key === 'ArrowLeft') step(-1);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [close, step]);
+  }, [close, step, editing]);
   useEffect(() => dialog.current?.focus(), []);
 
   const arrow =
@@ -295,23 +303,36 @@ function Peek({
           // The words wait for the visual, and arrive with it.
           style={{ opacity: ready ? undefined : 0 }}
         >
-          <div className='text-sm text-muted-foreground'>{feature.line}</div>
-          <h2 className='mt-1.5 text-[26px] leading-[1.15] font-semibold tracking-tight text-balance text-foreground'>{feature.title}</h2>
-          {feature.summary && <p className='mt-4 text-[15px] leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>}
-          <div className='mt-7 flex flex-col gap-2'>
-            {feature.links.map((link, i) => (
-              <Go
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  'inline-flex h-11 items-center justify-between gap-3 rounded-full px-5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  i === 0 ? 'bg-foreground text-background hover:bg-foreground/90' : 'text-foreground ring-1 ring-border hover:bg-muted',
+          {editing && project ? (
+            <PeekEditor feature={feature} visual={visual} project={project} onDone={() => setEditing(false)} />
+          ) : (
+            <>
+              <div className='flex items-center justify-between gap-3'>
+                <div className='text-sm text-muted-foreground'>{feature.line}</div>
+                {canFeature(me) && project && (
+                  <Button variant='ghost' size='sm' className='-my-1 -mr-2 text-muted-foreground' onClick={() => setEditing(true)}>
+                    <HugeiconsIcon icon={PencilEdit02Icon} data-icon='inline-start' /> Edit
+                  </Button>
                 )}
-              >
-                {link.label}
-              </Go>
-            ))}
-          </div>
+              </div>
+              <h2 className='mt-1.5 text-[26px] leading-[1.15] font-semibold tracking-tight text-balance text-foreground'>{feature.title}</h2>
+              {feature.summary && <p className='mt-4 text-[15px] leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>}
+              <div className='mt-7 flex flex-col gap-2'>
+                {feature.links.map((link, i) => (
+                  <Go
+                    key={link.href}
+                    href={link.href}
+                    className={cn(
+                      'inline-flex h-11 items-center justify-between gap-3 rounded-full px-5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      i === 0 ? 'bg-foreground text-background hover:bg-foreground/90' : 'text-foreground ring-1 ring-border hover:bg-muted',
+                    )}
+                  >
+                    {link.label}
+                  </Go>
+                ))}
+              </div>
+            </>
+          )}
           <div className='mt-8 flex items-center gap-1.5' aria-hidden>
             {tiles.map((p, i) => (
               <span key={p.visual.id} className={cn('h-1 rounded-full transition-all duration-500', i === index ? 'w-6 bg-foreground' : 'w-1.5 bg-foreground/20')} />

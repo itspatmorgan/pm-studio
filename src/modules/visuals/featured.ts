@@ -31,3 +31,23 @@ export type FeaturedFile = { formatVersion: 1; featured: FeaturedEntry[] };
 export type FeaturedVisual = Required<Omit<FeaturedEntry, 'clip'>> & { clip: { video: string; poster: string } | null };
 
 export const FEATURED_FILE = 'featured.json';
+
+// What an entry says where it doesn't say its own: its project's line and title, no summary, and a link to the project.
+// The build fills these in, and the peek's editor shows them, so leaving a field as its default keeps it following the
+// project.
+export const featuredDefaults = (project: { studioId: string; title: string; line: string }) => ({
+  line: project.line,
+  title: project.title,
+  summary: '',
+  links: [{ label: 'See the visuals', href: `/visuals/${project.studioId}` }],
+});
+
+// A link a peek may hold: a permanent Studio address (a prototype's view, a system's component, Visuals or a project or
+// file in it) or an https URL.
+const STUDIO_LINK =
+  /^\/(prototypes\/[a-z0-9]{16}\/artifacts\/[a-z0-9]{16}|systems\/[a-z0-9]+\/components\/[a-z0-9-]+|visuals|visuals\/[a-z0-9]{16}(\/artifacts\/[a-z0-9]{16})?)$/;
+const WEB_LINK = /^https:\/\/[^\s]+$/;
+export const isFeaturedLink = (href: string) => STUDIO_LINK.test(href) || WEB_LINK.test(href);
+
+// The longest each field may be, so a peek stays a peek.
+export const FEATURED_LIMITS = { line: 60, title: 120, summary: 480, label: 40, links: 4 } as const;

@@ -39,8 +39,8 @@ To make a visual:
 
 To feature a visual on the front page board, the person uses Feature on front page on its card in the project's Overview
 (an Admin, once it has a pick). By hand, add `{ "visual": "<its pick's studioId>" }` to the end of
-`src/visuals/featured.json`. Only add `line`, `title`, `summary` or `links` to an entry when the person wants the peek to
-say more than the project's own title and line. Featuring is curation, not a family: don't make a second copy of a visual
+`src/visuals/featured.json`. The person edits what its peek says with Edit in the peek; by hand, only add `line`, `title`,
+`summary` or `links` to an entry when the peek should say more than the project's own title and line. Featuring is curation, not a family: don't make a second copy of a visual
 to feature it, and a featured visual has to be compelling on its own.
 
 Add a format to `lib/formats.ts` only for a new channel or board shape, with its real pixel size.

@@ -155,7 +155,10 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   and everything else is optional. Without words of its own, the peek shows the project's line and title and links to
   the project; add `line`, `title`, `summary`, `links` or a `clip` to the entry to say more. The build fills in the
   defaults and publishes every entry in one shape (`FeaturedVisual` in `featured.ts`), which the board and a website
-  read. Removing a visual drops its entry, words included.
+  read. Removing a visual drops its entry, words included. An Admin edits the words in the peek itself: **Edit** turns
+  them into a form (`PeekEditor.tsx`) for the line, title, summary and up to four links, checked as you type and saved
+  with the route's `edit` (⌘↵ saves, Escape leaves editing). A field left as its project's default, or cleared, is saved
+  as no words, so it keeps following the project.
 - `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service.
 
 ## Library

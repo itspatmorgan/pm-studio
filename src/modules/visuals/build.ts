@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ModuleBuild } from '#studio/module';
-import { FEATURED_FILE, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
+import { FEATURED_FILE, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, parseOrder } from '#studio/files';
 import { FAMILIES, type Family } from './families.ts';
@@ -10,9 +10,6 @@ import { STATUSES, type Status, type Visual, type VisualProject, type VisualVers
 
 const ID = /^[a-z][a-z0-9-]*$/;
 const VERSION = /^v(\d{2,})\.tsx$/;
-const STUDIO_LINK =
-  /^\/(prototypes\/[a-z0-9]+\/artifacts\/[a-z0-9]+|systems\/[a-z0-9]+\/components\/[a-z0-9-]+|visuals|visuals\/[a-z0-9-]+(\/[a-z0-9-]+\/v\d{2,})?)$/;
-const WEB_LINK = /^https:\/\/[^\s]+$/;
 const EXPORTS = 'exports';
 
 // Reads src/visuals/: one folder per project, with meta.json (its title, line, and order, like a prototype's), and its
@@ -152,19 +149,20 @@ export default {
       const project = projects.find(p => p.id === visual.project)!;
       for (const key of ['line', 'title', 'summary'] as const)
         if (feature[key] !== undefined && typeof feature[key] !== 'string') fail(where, `gives "${key}" as something other than text.`);
-      const links = feature.links ?? [{ label: 'See the visuals', href: `/visuals/${project.studioId}` }];
+      const defaults = featuredDefaults(project);
+      const links = feature.links ?? defaults.links;
       if (!Array.isArray(links) || !links.length) fail(where, 'needs at least one link, or none written so it links to its project.');
       for (const link of Array.isArray(links) ? links : [])
         if (typeof link?.label !== 'string' || !link.label.trim()) fail(where, 'has a link without a label.');
-        else if (!STUDIO_LINK.test(link.href) && !WEB_LINK.test(link.href))
+        else if (!isFeaturedLink(link.href))
           fail(where, `links to "${link.href}": use a permanent Studio address or an https URL.`);
       for (const file of feature.clip ? [feature.clip.video, feature.clip.poster] : [])
         if (!fs.existsSync(path.join(root, 'public', file))) fail(where, `is missing public${file}.`);
       featured.push({
         visual: feature.visual,
-        line: feature.line ?? project.line,
-        title: feature.title ?? project.title,
-        summary: feature.summary ?? '',
+        line: feature.line ?? defaults.line,
+        title: feature.title ?? defaults.title,
+        summary: feature.summary ?? defaults.summary,
         links: Array.isArray(links) ? links : [],
         clip: feature.clip ?? null,
       });
