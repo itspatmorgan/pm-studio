@@ -16,8 +16,7 @@ import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import { artifactLabel } from '@/platform/app/data/manifest';
 import { repoPath } from '@/platform/app/data/files';
 import type { Artifact, Manifest, Prototype } from '@/platform/app/data/types';
-import { appPathOf, artifactPath } from '@/platform/app/artifacts/artifactLinks';
-import { prototypeAddress, resourceId } from '#studio/files';
+import { appPathOf, artifactPath, itemAddress } from '@/platform/app/artifacts/artifactLinks';
 import { boundsOf } from './elements';
 import { help, run, ToolError, type Ctx, type El, type ArtifactInfo } from './tools';
 
@@ -56,7 +55,7 @@ export function createCanvasAgent({ api, proto, item, manifest, editable, persis
   const file = repoPath(proto, item.path);
 
   const ctx: Ctx = {
-    base: prototypeAddress(resourceId(proto.studioId)),
+    base: itemAddress(proto),
     artifact(path) {
       const resolution = inspectArtifact({ reference: path, origin: { proto, item }, surface: 'canvas' }, manifest());
       if (resolution.state !== 'resolved') return null;

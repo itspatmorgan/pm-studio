@@ -115,7 +115,9 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   the toolbar's count says how many of the versions show. Any version but the one on stage (or a pinned one) folds to a strip with its name on its
   side: the arrow in its title bar points down to fold and right to unfold, clicking a folded strip unfolds it, and rejected
   ones start folded. Right-clicking a version opens it, compares it with the one on stage, folds it, flags it, edits its direction,
-  or copies its link or file path. Editing a direction opens a sheet above the panel, where ⌘↵ saves it and copies a
+  adds it to a canvas, or copies its link or file path. **Add to canvas** (`canvas.ts`, while Canvas is on) lists the
+  project's canvases and New canvas, which makes "Review" at the project's top level; each version lands to the right of
+  the last thing added, at its format, so a few added in a row line up to compare. Editing a direction opens a sheet above the panel, where ⌘↵ saves it and copies a
   prompt for the next version, made from that one. The panel opens at 200px and can be dragged from its top edge between
   160px and 360px, kept under 45% of the window. The edge works like the sidebar's (SectionNav): a thin strip that lights
   the border, arrows to step (Shift for more), Home and End for the limits, and Enter or a double-click back to 200px; and it folds to a 32px line that still does the job: the version on stage in a fixed slot
@@ -175,6 +177,11 @@ These platform changes were made in this studio for Visuals and Featured, and ar
   them only, as prototypes do: `/<section>/<item>` and `/<section>/<item>/artifacts/<artifact>`; a folder's name or a
   file's path names nothing (`router.tsx`, `findPrototype`, `prototypeLink`, `artifactLink`, `artifactLinks.ts`,
   `isModuleSection` in `src/platform/core/roots.ts`).
+- **Adding to a canvas from outside it.** A file type's `open.tsx` can declare `place`, putting another artifact of the
+  same item into one of its files, and `placeArtifact` in `#studio/data` (with `isEnabled`) calls it, so a module never
+  imports an optional one. The canvas places it with its own `create` tool (`src/platform/modules/canvas/addToCanvas.ts`),
+  to the right of the last artifact there; an open canvas takes the change in. Prototypes could offer the same Add to
+  canvas on any view's menu.
 - **Describing a section's files.** `sectionItem.describe(proto, item, manifest)` names one of a section item's files and
   gives it a fixed size (`src/platform/app/artifacts/contributedDescriptions.ts`). Artifact resolution returns them, so an
   embed's title bar and a canvas say "Bot Signals · v01" rather than "V01", and a canvas lays a version out at its

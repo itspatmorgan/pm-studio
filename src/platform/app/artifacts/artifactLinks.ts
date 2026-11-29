@@ -28,6 +28,11 @@ export const artifactPath = (p: Prototype, item: Artifact) =>
         `/${p.contributorKey}/${resourceId(p.studioId)}/artifacts/${resourceId(item.studioId)}`
       : `${contentAddress(p.contributorKey, p.id)}/${artifactSlug(item.path).split('/').map(encodeURIComponent).join('/')}`;
 
+// A prototype's or a module section item's own permanent address, which its artifacts' paths start with:
+// "/prototypes/<id>", or "/visuals/<id>" for an item of a module's section.
+export const itemAddress = (p: Pick<Prototype, 'contributorKey' | 'studioId'>) =>
+  isModuleSection(p.contributorKey) ? `/${p.contributorKey}/${resourceId(p.studioId)}` : `/prototypes/${resourceId(p.studioId)}`;
+
 // An item's full URL on this origin.
 export const artifactUrl = (p: Prototype, item: Artifact) =>
   `${window.location.origin}${base()}${artifactPath(p, item)}`;

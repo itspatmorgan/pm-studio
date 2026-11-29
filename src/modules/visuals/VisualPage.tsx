@@ -25,7 +25,7 @@ import {
   SlidersHorizontalIcon,
 } from '@hugeicons/core-free-icons';
 import type { Artifact, Prototype } from '#studio/data';
-import { callModule, canChangePrototype, contribution, useManifest, useMe } from '#studio/data';
+import { artifactLabel, callModule, canChangePrototype, contribution, useManifest, useMe } from '#studio/data';
 import { cn } from '#studio/runtime';
 import {
   Button,
@@ -37,6 +37,9 @@ import {
   ContextMenuLabel,
   ContextMenuSeparator,
   ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
   Textarea,
   Tooltip,
@@ -48,6 +51,7 @@ import {
 import { FORMATS } from './lib/formats.ts';
 import { Live, StatusGlyph, data, nextName, nextPrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
 import { ProjectOverview } from './ProjectOverview.tsx';
+import { addVersionToCanvas, canvasesOf } from './canvas.ts';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
@@ -345,6 +349,8 @@ function Versions({
   onPick: (version: VisualVersion) => void;
 }) {
   const [open, setOpen] = useRemembered('visuals:versions', true);
+  const manifest = useManifest();
+  const canvases = canvasesOf(proto);
   const versions = visual.versions;
   const latest = versions.at(-1)!;
   const [only, chooseStatus] = useStatusFilter();
@@ -464,6 +470,24 @@ function Versions({
               {version.direction ? 'Edit direction' : 'Add direction'}
               {on && <ContextMenuShortcut>D</ContextMenuShortcut>}
             </ContextMenuItem>
+          </>
+        )}
+        {editable && canvases && (
+          <>
+            <ContextMenuSeparator />
+            {/* Puts the version on a canvas to review it beside others (canvas.ts). */}
+            <ContextMenuSub>
+              <ContextMenuSubTrigger>Add to canvas</ContextMenuSubTrigger>
+              <ContextMenuSubContent className='min-w-40'>
+                {canvases.map(canvas => (
+                  <ContextMenuItem key={canvas.path} onClick={() => void addVersionToCanvas(manifest, proto, visual, version, canvas)}>
+                    {artifactLabel(canvas.path)}
+                  </ContextMenuItem>
+                ))}
+                {canvases.length > 0 && <ContextMenuSeparator />}
+                <ContextMenuItem onClick={() => void addVersionToCanvas(manifest, proto, visual, version)}>New canvas</ContextMenuItem>
+              </ContextMenuSubContent>
+            </ContextMenuSub>
           </>
         )}
         <ContextMenuSeparator />
