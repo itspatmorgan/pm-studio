@@ -142,7 +142,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 - **Loading.** Until a preview has drawn, `Live` shows a quiet placeholder at the visual's shape, then fades the preview in once it reports ready or an error, the signal Canvas waits on. Every preview goes
   through `Live`, so the index, Overview, the versions panel and the board load the same way.
 - `Board.tsx` is Featured on the front page: justified rows
-  where each tile grows by its format's aspect ratio, its name in the corner (shown on hover or focus where there's a pointer, always on touch), a soft spotlight on hover, and a
+  where each tile grows by its format's aspect ratio, its name in the corner (shown on hover or focus where there's a pointer, always on touch), a soft spotlight once the pointer rests on a tile (the rest step back to 86%), and a
   peek that grows out of its tile once the live view has drawn (waiting at most 0.8s), with the words arriving just
   behind it. The tile's slot stays empty while its peek is open, the corners keep the tile's radius as it grows and
   shrinks, and closing lifts the scrim on the same curve as the visual's return. Stepping between peeks cross-fades the

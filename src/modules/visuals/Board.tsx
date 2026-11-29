@@ -1,7 +1,7 @@
 // Featured: the board of the visual tiles the studio leads with, across the front page. Every tile is the visual's selected
 // version, live. The board is laid out in justified rows: each tile grows by its format's aspect ratio, so a row's tiles
-// share one height exactly, whatever their shapes. Each tile's name sits in its corner; hovering a tile lights it and
-// softly dims the rest, and opening it grows the peek out of the tile.
+// share one height exactly, whatever their shapes. Each tile's name sits in its corner; resting on a tile lights it and
+// lets the rest step back slightly, and opening it grows the peek out of the tile.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { ArtifactContext, Manifest } from '#studio/data';
@@ -94,8 +94,9 @@ function Tile({
       aria-label={`${feature.title}. ${feature.line}`}
       style={{ '--grow': w / h, aspectRatio: `${w} / ${h}` } as React.CSSProperties}
       className={cn(
-        'group relative block w-full min-w-0 lg:[flex:var(--grow)_1_0%] overflow-hidden rounded-[18px] bg-card text-left outline-none ring-1 ring-border transition-[opacity,box-shadow] duration-300 ease-out hover:shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
-        dimmed && 'opacity-70',
+        'group relative block w-full min-w-0 lg:[flex:var(--grow)_1_0%] overflow-hidden rounded-[18px] bg-card text-left outline-none ring-1 ring-border transition-[opacity,box-shadow] duration-500 ease-out hover:shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+        // The rest of the board steps back only a little, and slowly, so moving across it doesn't flicker.
+        dimmed && 'opacity-[0.86]',
         lifted && 'invisible',
       )}
     >
@@ -310,11 +311,13 @@ export function Board({ manifest }: { manifest: Manifest }) {
   const origins = useOrigins(manifest, visuals);
   const [open, setOpen] = useState<{ index: number; from: DOMRect } | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
-  // Leaving a tile clears the spotlight a moment later, so crossing the gap to the next tile doesn't flash the board.
+  // The spotlight starts only once the pointer rests on a tile, so passing over the board on the way elsewhere leaves it
+  // alone; moving from one tile to the next follows at once. Leaving clears it a moment later, so crossing the gap to the
+  // next tile doesn't flash the board.
   const leave = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hover = (i: number, on: boolean) => {
     clearTimeout(leave.current);
-    if (on) setHovered(i);
+    if (on) leave.current = setTimeout(() => setHovered(i), hovered === null ? 180 : 0);
     else leave.current = setTimeout(() => setHovered(current => (current === i ? null : current)), 160);
   };
   useEffect(() => () => clearTimeout(leave.current), []);
