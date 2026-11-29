@@ -102,8 +102,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   shared with the index), then its visuals as cards, nothing else, so the page doesn't presume a way of working. Cards
   are the platform's `ItemGrid` of `CollectionCard`s, each with its lead version as its cover, its family and size, and
   where its versions stand ("Picked v03 · 8 versions · 2 rejected"). Visuals in a folder are grouped under the folder's
-  name, in the project's order. A card's "…" reaches the visual (open its folder in the editor or Finder, copy a link to
-  its pick or its path); renaming, moving and deleting are its folder's, in the navigation.
+  name, in the project's order. A card's "…" reaches the visual (reveal its folder in Finder, copy a link to its pick); renaming, moving and deleting are its folder's, in the navigation.
 - `VisualPage.tsx` is a project's page: Overview at the project's address, and at a version's address (`/visuals/<project>/artifacts/<version>`) it shows that visual in three layers: the header names the visual and holds the
   stage's Tune (which opens the ordinary viewer, `?mode=viewer`, with its DialKit dials, when it has any); the stage
   plays the version; the versions panel is the review's control plane, built like an effect chain. A toolbar names
@@ -115,7 +114,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   the toolbar's count says how many of the versions show. Any version but the one on stage (or a pinned one) folds to a strip with its name on its
   side: the arrow in its title bar points down to fold and right to unfold, clicking a folded strip unfolds it, and rejected
   ones start folded. Right-clicking a version opens it, compares it with the one on stage, folds it, flags it, edits its direction,
-  adds it to a canvas, or copies its link or file path. **Add to canvas** (`canvas.ts`, while Canvas is on) lists the
+  adds it to a canvas, or copies its link. **Add to canvas** (`canvas.ts`, while Canvas is on) lists the
   project's canvases and New canvas, which makes "Review" at the project's top level; each version lands to the right of
   the last thing added, at its format, so a few added in a row line up to compare. Editing a direction opens a sheet above the panel, where ⌘↵ saves it and copies a
   prompt for the next version, made from that one. The panel opens at 200px and can be dragged from its top edge between
@@ -182,6 +181,10 @@ These platform changes were made in this studio for Visuals and Featured, and ar
   imports an optional one. The canvas places it with its own `create` tool (`src/platform/modules/canvas/addToCanvas.ts`),
   to the right of the last artifact there; an open canvas takes the change in. Prototypes could offer the same Add to
   canvas on any view's menu.
+- **Choosing the item actions that fit.** `sectionItem.omitActions` leaves platform actions out of a section's menus
+  (`offersAction` in `src/platform/app/items/contributedActions.ts`, read by the item menu, its navigation header and the
+  file tree). Visuals leaves out Show all files, Open in editor and Copy path, and keeps Reveal in Finder, so the files
+  are always a click away. A bundled folder's row copies the link of the item it opens.
 - **Describing a section's files.** `sectionItem.describe(proto, item, manifest)` names one of a section item's files and
   gives it a fixed size (`src/platform/app/artifacts/contributedDescriptions.ts`). Artifact resolution returns them, so an
   embed's title bar and a canvas say "Bot Signals · v01" rather than "V01", and a canvas lays a version out at its

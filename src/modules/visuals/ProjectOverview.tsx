@@ -6,9 +6,9 @@
 //   size, and where it stands. Visuals in a folder are grouped under the folder's name, in the project's order.
 import { Fragment } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Copy01Icon, FileEditIcon, Folder01Icon, Image02Icon, Link01Icon, MoreHorizontalIcon } from '@hugeicons/core-free-icons';
+import { Folder01Icon, Image02Icon, Link01Icon, MoreHorizontalIcon } from '@hugeicons/core-free-icons';
 import { useRouter } from '@tanstack/react-router';
-import { artifactLabel, openInEditor, revealInFinder, useManifest, type Prototype } from '#studio/data';
+import { artifactLabel, revealInFinder, useManifest, type Prototype } from '#studio/data';
 import { CollectionCard, ItemGrid, menuGroups } from '#studio/ui';
 import { cn } from '#studio/runtime';
 import {
@@ -134,8 +134,8 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
   );
 }
 
-// The "…" on a visual's card: reaching it, as the platform's item menu does (open its folder in the editor or Finder, copy
-// a link to its current pick or its folder's path). Renaming, moving and deleting a visual are its folder's, in the
+// The "…" on a visual's card: reaching it, as the project's menu does (reveal its folder in Finder, copy a link to its
+// current pick). Renaming, moving and deleting a visual are its folder's, in the
 // navigation.
 function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
   const router = useRouter();
@@ -143,14 +143,12 @@ function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
   const copy = (text: string, title: string) => void navigator.clipboard.writeText(text).then(() => toast.add({ title }));
   const groups = menuGroups([
     [
-      local && { label: 'Open in editor', icon: FileEditIcon, onSelect: () => openInEditor(proto, visual.folder) },
       local && { label: 'Reveal in Finder', icon: Folder01Icon, onSelect: () => revealInFinder(proto, visual.folder) },
       {
         label: 'Copy link',
         icon: Link01Icon,
         onSelect: () => copy(new URL(router.buildLocation({ to: versionHref(visual) as never }).href, location.origin).href, 'Link copied'),
       },
-      local && { label: 'Copy path', icon: Copy01Icon, onSelect: () => copy(`src/visuals/${visual.id}`, 'Path copied') },
     ],
   ]);
   return (

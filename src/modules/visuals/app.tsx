@@ -33,6 +33,9 @@ export default {
     policy: visualPolicy,
     landing: VisualPage,
     shows: item => /\/v\d{2,}\.tsx$/.test(item.path),
+    // A project's files are reached in Finder, which its menu keeps; Show all files, Open in editor and Copy path are for
+    // working on code, which a visual project isn't.
+    omitActions: ['showAllFiles', 'openInEditor', 'copyPath'],
     // A version shown elsewhere (on a canvas, in a document) is named by its visual and drawn whole at its format, as on
     // the visual's own page.
     describe: (proto, item, manifest) => {

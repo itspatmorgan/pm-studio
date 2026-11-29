@@ -14,3 +14,16 @@ export const setContributedActions = (next: readonly ActionsHook[]) => {
 
 // In the registry's order, which never changes while the app runs, so calling them as hooks is stable.
 export const contributedActions = (): readonly ActionsHook[] => hooks;
+
+// The platform's own item actions a module's section leaves out of its items' menus (ModuleApp.sectionItem.omitActions),
+// such as Show all files for a section whose items hide nothing. Keyed by the section's key.
+export type ItemActionId = 'showAllFiles' | 'openInEditor' | 'copyPath';
+
+let omitted: Readonly<Record<string, readonly ItemActionId[]>> = {};
+
+export const setOmittedActions = (next: Readonly<Record<string, readonly ItemActionId[]>>) => {
+  omitted = next;
+};
+
+// Whether an item's menu offers one of the platform's actions: every one, except those its section leaves out.
+export const offersAction = (contributorKey: string, id: ItemActionId) => !omitted[contributorKey]?.includes(id);

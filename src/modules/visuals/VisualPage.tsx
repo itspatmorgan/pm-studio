@@ -517,9 +517,6 @@ function Versions({
         >
           Copy link
         </ContextMenuItem>
-        <ContextMenuItem onClick={() => copy(`src/visuals/${project.id}/${version.path}`, 'File path copied')}>
-          Copy file path
-        </ContextMenuItem>
       </ContextMenuContent>
     );
   };

@@ -54,6 +54,7 @@ import {
 import { navIndent, navRow, navRowState } from '@/platform/app/shell/nav';
 import { artifactUrl } from '@/platform/app/artifacts/artifactLinks';
 import { place } from '@/platform/core/order';
+import { offersAction } from '@/platform/app/items/contributedActions';
 import { DRAG_KIND, DragRow, type Dropped, type Operations } from './DragRow';
 import { FILE_TYPES, fileTypeModules } from '@/platform/app/data/fileTypes';
 import { useShowAllFiles } from '@/platform/app/shell/appPrefs';
@@ -647,8 +648,9 @@ export default function FileTree({
     const local = import.meta.env.DEV && live;
     const changeable = local && editable && node.path !== 'meta.json' && !fixed(node);
     const menuItem = policy.itemForNode ? policy.itemForNode(node, items) : items.get(node.path);
-    // A bundled folder shows as one item, so nothing is made inside it: it would be hidden under that one row.
-    const bundled = node.dir && Boolean(policy.bundleItem?.(node, items, { proto, manifest }));
+    // A bundled folder shows as one item, so nothing is made inside it: it would be hidden under that one row. Its link
+    // is the item its row opens.
+    const bundled = node.dir ? policy.bundleItem?.(node, items, { proto, manifest }) : undefined;
     const environment = {
       local,
       editable,
@@ -688,8 +690,8 @@ export default function FileTree({
             [
               <FileActionItems
                 key='file-actions'
-                path={repoPath(proto, node.path)}
-                href={menuItem ? artifactUrl(proto, menuItem) : undefined}
+                path={offersAction(proto.contributorKey, 'copyPath') ? repoPath(proto, node.path) : undefined}
+                href={menuItem ? artifactUrl(proto, menuItem) : bundled ? artifactUrl(proto, bundled) : undefined}
                 edit={
                   menuItem && available.source.available
                     ? () => {
@@ -699,7 +701,11 @@ export default function FileTree({
                 }
                 sourceShortcut
                 sourceLabel={available.editSource.available ? 'Edit source' : 'View source'}
-                open={local && !node.dir ? () => openInEditor(proto, node.path) : undefined}
+                open={
+                  local && !node.dir && offersAction(proto.contributorKey, 'openInEditor')
+                    ? () => openInEditor(proto, node.path)
+                    : undefined
+                }
                 reveal={local ? () => revealInFinder(proto, node.path) : undefined}
               />,
             ],

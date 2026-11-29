@@ -10,7 +10,7 @@ import type { Artifact, Manifest, Prototype, PrototypeInfo } from '@/platform/ap
 import type { ArtifactAction, ArtifactActionContext } from '@/platform/app/data/fileTypeModule';
 import type { FileTreePolicy } from '@/platform/app/files/FileTree';
 import { MODULES } from '@/platform/app/data/modules';
-import { setContributedActions } from '@/platform/app/items/contributedActions';
+import { setContributedActions, setOmittedActions, type ItemActionId } from '@/platform/app/items/contributedActions';
 import { setContributedDescriptions, type DescribeArtifact } from '@/platform/app/artifacts/contributedDescriptions';
 import { isEnabled } from '@/platform/app/data/config';
 
@@ -83,6 +83,8 @@ export type ModuleApp = {
     /** What one of the item's files is, where it's shown elsewhere (an embed, a canvas): its name, and for a file drawn
      * at one fixed size, that size (artifacts/contributedDescriptions.ts). */
     describe?: DescribeArtifact;
+    /** The platform's item actions this section's menus leave out, for items they don't fit (contributedActions.ts). */
+    omitActions?: readonly ItemActionId[];
   };
   /** @stable Where the shared Documentation address (/documentation) opens, instead of the Context & Skills browser. Receives the manifest; return undefined to leave the default. */
   landing?: (manifest: Manifest) => string | undefined;
@@ -105,6 +107,13 @@ export const moduleApps: InstalledModule[] = Object.entries(apps)
 
 // The actions they add to an item's menu, handed to the menu (items/contributedActions.ts) so it needn't import this.
 setContributedActions(moduleApps.flatMap(({ app }) => (app.useActions ? [app.useActions] : [])));
+setOmittedActions(
+  Object.fromEntries(
+    moduleApps.flatMap(({ spec, app }) =>
+      spec.section && app.sectionItem?.omitActions ? [[spec.section.key, app.sectionItem.omitActions]] : [],
+    ),
+  ),
+);
 
 // What each section says about its items' files, handed to artifact resolution (artifacts/contributedDescriptions.ts).
 setContributedDescriptions(

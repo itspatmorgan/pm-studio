@@ -30,7 +30,7 @@ import { downloaded } from '@/platform/app/data/downloaded';
 import { isSectionKey } from '@/platform/core/roots';
 import { prototypeLink } from '@/platform/app/data/manifest';
 import type { PrototypeInfo } from '@/platform/app/data/types';
-import { contributedActions } from '@/platform/app/items/contributedActions';
+import { contributedActions, offersAction } from '@/platform/app/items/contributedActions';
 import { toast } from '@/platform/systems/studio/components/toast';
 import RenamePrototypeDialog from '@/platform/modules/prototypes/viewer/RenamePrototypeDialog';
 import DuplicatePrototypeDialog from '@/platform/modules/prototypes/viewer/DuplicatePrototypeDialog';
@@ -92,11 +92,17 @@ export function usePrototypeActions(proto: PrototypeInfo) {
       ]
     : [
         [
-          local && { label: 'Open in editor', icon: FileEditIcon, onSelect: () => openInEditor(proto, '') },
+          local &&
+            offersAction(proto.contributorKey, 'openInEditor') && {
+              label: 'Open in editor',
+              icon: FileEditIcon,
+              onSelect: () => openInEditor(proto, ''),
+            },
           local && { label: 'Reveal in Finder', icon: Folder01Icon, onSelect: () => revealInFinder(proto, '') },
           // A downloaded prototype has no address to share.
           !downloaded && { label: 'Copy link', icon: Link01Icon, onSelect: copyLink },
-          local && {
+          local &&
+            offersAction(proto.contributorKey, 'copyPath') && {
             label: 'Copy path',
             icon: Copy01Icon,
             onSelect: () => {

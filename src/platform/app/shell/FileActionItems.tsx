@@ -14,7 +14,8 @@ export function FileActionItems({
   open,
   reveal,
 }: {
-  path: string;
+  /** The file's repository path, for Copy path; absent where its section leaves Copy path out. */
+  path?: string;
   href?: string;
   edit?: () => void;
   sourceLabel?: string;
@@ -57,9 +58,11 @@ export function FileActionItems({
           <HugeiconsIcon icon={Link01Icon} /> Copy link
         </ContextMenuItem>
       )}
-      <ContextMenuItem onClick={() => run(() => copy(path, 'Path copied'))}>
-        <HugeiconsIcon icon={Copy01Icon} /> Copy path
-      </ContextMenuItem>
+      {path && (
+        <ContextMenuItem onClick={() => run(() => copy(path, 'Path copied'))}>
+          <HugeiconsIcon icon={Copy01Icon} /> Copy path
+        </ContextMenuItem>
+      )}
     </>
   );
 }

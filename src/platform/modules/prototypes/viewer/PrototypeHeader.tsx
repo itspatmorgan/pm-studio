@@ -30,6 +30,7 @@ import { usePrototypeActions, type Action } from '@/platform/modules/prototypes/
 import { downloaded } from '@/platform/app/data/downloaded';
 import { NavHeader } from '@/platform/app/shell/nav';
 import { isSectionKey } from '@/platform/core/roots';
+import { offersAction } from '@/platform/app/items/contributedActions';
 import { menuGroups } from '@/platform/app/shell/menuGroups';
 import { Link } from '@tanstack/react-router';
 import PrototypeRebuildNotice from './PrototypeRebuildNotice';
@@ -98,7 +99,8 @@ export default function PrototypeHeader({ proto }: { proto: Prototype }) {
   const groups = menuGroups<Action>([
     [
       local &&
-        proto.status !== 'archived' && {
+        proto.status !== 'archived' &&
+        offersAction(proto.contributorKey, 'showAllFiles') && {
           label: showAll ? 'Hide other files' : 'Show all files',
           icon: showAll ? ViewOffSlashIcon : ViewIcon,
           onSelect: toggleShowAll,
