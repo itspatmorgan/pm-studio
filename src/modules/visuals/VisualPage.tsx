@@ -55,11 +55,26 @@ import { addVersionToCanvas, canvasesOf } from './canvas.ts';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
-const FLAGS: { status: Exclude<Status, 'exploring'>; label: string; key: string; icon: IconSvgElement; on: string }[] = [
-  // A set flag reads quietly at title-bar size: a light ground and the icon at full strength (Pick in its blue).
-  { status: 'selected', label: 'Pick', key: 'P', icon: CheckmarkCircle02Icon, on: 'bg-info text-info-foreground' },
-  { status: 'rejected', label: 'Reject', key: 'X', icon: Cancel01Icon, on: 'bg-muted text-foreground' },
+// Unset, a flag is its outline icon; set, it becomes the status's own filled glyph (StatusGlyph's ● and ⊘, drawn solid),
+// so a decision reads as made rather than as a lit button, and matches the status the cards and chips show.
+const FLAGS: { status: Exclude<Status, 'exploring'>; label: string; key: string; icon: IconSvgElement }[] = [
+  { status: 'selected', label: 'Pick', key: 'P', icon: CheckmarkCircle02Icon },
+  { status: 'rejected', label: 'Reject', key: 'X', icon: Cancel01Icon },
 ];
+
+// A set flag, solid: picked in the info blue with a check, rejected in the muted ink with a slash.
+function SetFlag({ status }: { status: Exclude<Status, 'exploring'> }) {
+  return (
+    <svg width={14} height={14} viewBox='0 0 12 12' aria-hidden>
+      <circle cx='6' cy='6' r='6' className={status === 'selected' ? 'fill-info-foreground' : 'fill-muted-foreground'} />
+      {status === 'selected' ? (
+        <path d='M3.6 6.2 5.2 7.8 8.4 4.4' fill='none' strokeWidth='1.4' strokeLinecap='round' strokeLinejoin='round' className='stroke-background' />
+      ) : (
+        <path d='M4 8 8 4' strokeWidth='1.4' strokeLinecap='round' className='stroke-background' />
+      )}
+    </svg>
+  );
+}
 const LABEL: Record<Status, string> = {
   exploring: 'In the running',
   selected: 'Picked',
@@ -410,13 +425,17 @@ function Versions({
                 event.stopPropagation();
                 onFlag(on ? 'exploring' : flag.status);
               }}
-              className={cn(quiet, 'size-[22px]', on && flag.on, on && 'hover:bg-[inherit] hover:text-[inherit]')}
+              className={cn(quiet, 'size-[22px]')}
             >
-              <HugeiconsIcon icon={flag.icon} size={13} strokeWidth={on ? 2 : 1.5} />
+              {on ? <SetFlag status={flag.status} /> : <HugeiconsIcon icon={flag.icon} size={13} strokeWidth={1.5} />}
             </button>
           </Tip>
         );
       })}
+      {versions.length > 1 && (
+        // Compare changes the view, not the version, so it sits apart from the flags.
+        <span aria-hidden className='mx-1 h-3.5 w-px shrink-0 bg-border' />
+      )}
       {versions.length > 1 && (
         <Tip label={pinned ? `Stop comparing with ${versionName(pinned)} (Esc)` : 'Compare (C)'}>
           <button
@@ -427,7 +446,7 @@ function Versions({
               event.stopPropagation();
               onCompare();
             }}
-            className={cn(quiet, 'ml-0.5 size-[22px]', pinned && 'bg-muted text-foreground')}
+            className={cn(quiet, 'size-[22px]', pinned && 'bg-muted text-foreground')}
           >
             <HugeiconsIcon icon={LayoutTwoColumnIcon} size={13} strokeWidth={pinned ? 2 : 1.5} />
           </button>
@@ -594,7 +613,6 @@ function Versions({
               </button>
             </Tip>
             <span className='flex w-[128px] shrink-0 items-center gap-1.5'>
-              <StatusGlyph status={current.status} size={10} className='shrink-0' />
               <span className='text-xs font-semibold text-foreground tabular-nums'>{name}</span>
               <span className='truncate text-xs text-muted-foreground'>{LABEL[current.status]}</span>
             </span>
@@ -777,11 +795,12 @@ function Versions({
                           aria-current={on ? 'true' : undefined}
                           className={cn(
                             CARD,
-                            on || held ? 'border-foreground ring-1 ring-foreground' : 'hover:border-foreground/30',
+                            on || held ? 'border-foreground/45 shadow-sm' : 'hover:border-foreground/30',
                           )}
                           style={{ width: Math.max(thumbWidth, CARD_MIN) + 2 }}
                         >
-                          <div className={CARD_TITLE} style={{ height: TITLE }}>
+                          {/* The one on stage reads as selected the way a row in the navigation does: a tinted title bar. */}
+                          <div className={cn(CARD_TITLE, (on || held) && 'bg-muted')} style={{ height: TITLE }}>
                             {canFold(version) && (
                               <Tip label={`Fold ${versionName(version)}`}>
                                 <button
@@ -795,7 +814,8 @@ function Versions({
                                 </button>
                               </Tip>
                             )}
-                            <StatusGlyph status={version.status} size={10} className='shrink-0' />
+                            {/* The one on stage shows its status in its flags instead. */}
+                            {!on && <StatusGlyph status={version.status} size={10} className='shrink-0' />}
                             <span className={cn('text-xs tabular-nums', on ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
                               {versionName(version)}
                             </span>
