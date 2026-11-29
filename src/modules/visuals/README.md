@@ -143,7 +143,10 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   through `Live`, so the index, Overview, the versions panel and the board load the same way.
 - `Board.tsx` is Featured on the front page: justified rows
   where each tile grows by its format's aspect ratio, its name in the corner (shown on hover or focus where there's a pointer, always on touch), a soft spotlight on hover, and a
-  peek that grows out of its tile once the live view has drawn; `shared.tsx` holds the live preview and origins.
+  peek that grows out of its tile once the live view has drawn (waiting at most 0.8s), with the words arriving just
+  behind it. The tile's slot stays empty while its peek is open, the corners keep the tile's radius as it grows and
+  shrinks, and closing lifts the scrim on the same curve as the visual's return. Stepping between peeks cross-fades the
+  words and fades the next visual in only once it has drawn. `shared.tsx` holds the live preview and origins.
 - `featured.ts` is the board: which visuals lead, in order, with each one's tile width and peek (line, title, summary,
   links). Each entry names its visual by one of its versions' IDs and the board draws the visual's current pick, so a
   rename or move keeps it featured. Featuring is curation, not a kind of visual: a visual of any family can be featured.

@@ -14,6 +14,30 @@ type Tile = { feature: FeaturedVisual; visual: Visual };
 const SPAN = { wide: 8, third: 4, half: 6 } as const;
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// How long a peek waits for its live view to draw before showing it anyway.
+const DRAW_WAIT = 800;
+const TILE_RADIUS = 18;
+
+// Resolves once the live view inside `el` has drawn (its frame shows the visual), or after DRAW_WAIT, so a peek never
+// moves or fades in a blank frame, and never waits long.
+function whenDrawn(el: () => HTMLElement | null, signal: { cancelled: boolean }) {
+  return new Promise<void>(resolve => {
+    const started = Date.now();
+    const check = () => {
+      if (signal.cancelled) return;
+      const frame = el()?.querySelector('iframe');
+      let drawn = false;
+      try {
+        drawn = Boolean(frame?.contentDocument?.querySelector('[data-visual-format]'));
+      } catch {
+        drawn = true; // a preview served from elsewhere can't be looked into; show it
+      }
+      if (drawn || Date.now() - started > DRAW_WAIT) requestAnimationFrame(() => resolve());
+      else setTimeout(check, 30);
+    };
+    check();
+  });
+}
 
 // The board's rows: featured tiles in order, a row closing when its tiles fill the twelve columns.
 function rowsOf(tiles: Tile[]) {
@@ -38,6 +62,7 @@ function Tile({
   origin,
   dimmed,
   paused,
+  lifted,
   onHover,
   onOpen,
   tileRef,
@@ -46,6 +71,8 @@ function Tile({
   origin?: ArtifactContext;
   dimmed: boolean;
   paused: boolean;
+  /** Its peek is open: the picture is out of its slot, so the slot is empty until it lands back. */
+  lifted: boolean;
   onHover: (on: boolean) => void;
   onOpen: (from: DOMRect) => void;
   tileRef: (el: HTMLButtonElement | null) => void;
@@ -69,6 +96,7 @@ function Tile({
       className={cn(
         'group relative block w-full min-w-0 lg:[flex:var(--grow)_1_0%] overflow-hidden rounded-[18px] bg-card text-left outline-none ring-1 ring-border transition-[opacity,box-shadow] duration-300 ease-out hover:shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
         dimmed && 'opacity-70',
+        lifted && 'invisible',
       )}
     >
       <div ref={box} className='absolute inset-0'>
@@ -120,55 +148,53 @@ function Peek({
     const target = art.current!.getBoundingClientRect();
     return `translate(${rect.left - target.left}px, ${rect.top - target.top}px) scale(${rect.width / target.width}, ${rect.height / target.height})`;
   };
-  // Opening: the scrim and the words fade in at once; the visual waits until its live view has drawn (so a blank frame
-  // never grows), then grows out of the tile. A view that takes too long simply appears.
+  // Opening: the scrim acknowledges the click at once, then, once the live view has drawn (so a blank frame never grows,
+  // and never for long), the visual grows out of its tile and the words arrive with it. Its corners keep the tile's
+  // radius as it grows, since the scale would otherwise shrink them.
   useEffect(() => {
-    if (reducedMotion()) {
-      setReady(true);
-      return;
-    }
-    scrim.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
-    aside.current?.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
-      duration: 420,
-      delay: 120,
-      easing: EASE,
-      fill: 'backwards',
-    });
+    if (reducedMotion()) return;
+    scrim.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
   }, []);
   useEffect(() => {
     if (ready || !scale) return;
-    const started = Date.now();
-    const timer = setInterval(() => {
-      const frame = art.current?.querySelector('iframe');
-      let drawn = false;
-      try {
-        drawn = Boolean(frame?.contentDocument?.querySelector('[data-visual-format]'));
-      } catch {
-        drawn = true; // a preview served from elsewhere can't be looked into; show it
-      }
-      if (drawn || Date.now() - started > 2500) {
-        clearInterval(timer);
-        // One more frame, so the view has painted before it moves.
-        setTimeout(() => setReady(true), 80);
-      }
-    }, 50);
-    return () => clearInterval(timer);
+    const signal = { cancelled: false };
+    void whenDrawn(() => art.current, signal).then(() => setReady(true));
+    return () => {
+      signal.cancelled = true;
+    };
   }, [scale, ready]);
   useLayoutEffect(() => {
     if (!ready || opened.current || !art.current) return;
     opened.current = true;
     if (reducedMotion()) return;
-    art.current.animate([{ transform: toward(from), borderRadius: '18px' }, { transform: 'none' }], { duration: 560, easing: EASE });
+    const target = art.current.getBoundingClientRect();
+    const start = TILE_RADIUS * (target.width / from.width);
+    art.current.animate([{ transform: toward(from), borderRadius: `${start}px` }, { transform: 'none' }], { duration: 480, easing: EASE });
+    aside.current?.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
+      duration: 360,
+      delay: 140,
+      easing: EASE,
+      fill: 'backwards',
+    });
   }, [ready]);
-  // Moving between featured tiles: the next one settles in place.
-  const first = useRef(true);
+  // Moving between featured tiles: the words cross-fade, and the next visual stays hidden until it has drawn, then settles
+  // in, so an empty frame never fades up.
+  const shown = useRef(index);
+  const [settled, setSettled] = useState(true);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (!reducedMotion())
-      art.current?.animate([{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: EASE });
+    if (shown.current === index) return;
+    shown.current = index;
+    const motion = !reducedMotion();
+    if (motion) aside.current?.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EASE });
+    setSettled(false);
+    const signal = { cancelled: false };
+    void whenDrawn(() => art.current, signal).then(() => {
+      setSettled(true);
+      if (motion) art.current?.animate([{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: EASE });
+    });
+    return () => {
+      signal.cancelled = true;
+    };
   }, [index]);
 
   // Closing: back into its tile, when the tile is on screen; otherwise a fade.
@@ -179,9 +205,16 @@ function Peek({
     if (reducedMotion() || !art.current) return onClosed();
     const visible = rect && rect.bottom > 0 && rect.top < window.innerHeight;
     const done = visible
-      ? art.current.animate([{ transform: 'none' }, { transform: toward(rect) }], { duration: 420, easing: EASE, fill: 'forwards' })
+      ? art.current.animate(
+          [
+            { transform: 'none' },
+            { transform: toward(rect), borderRadius: `${TILE_RADIUS * (art.current.getBoundingClientRect().width / rect.width)}px` },
+          ],
+          { duration: 420, easing: EASE, fill: 'forwards' },
+        )
       : art.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
-    scrim.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+    // The scrim lifts on the same curve as the visual's return, so the board shows as the visual lands.
+    scrim.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: visible ? 420 : 200, easing: visible ? EASE : 'ease-out', fill: 'forwards' });
     aside.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
     done.finished.then(onClosed, onClosed);
   }, [index, tileRect, onClosed]);
@@ -210,13 +243,18 @@ function Peek({
               ref={art}
               key={visual.id}
               className='pointer-events-auto origin-top-left overflow-hidden rounded-[22px] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45)] ring-1 ring-border'
-              style={{ width: w * scale, height: h * scale, opacity: ready ? 1 : 0 }}
+              style={{ width: w * scale, height: h * scale, opacity: ready && settled ? 1 : 0 }}
             >
               <Live visual={visual} origin={origins[visual.id]} width={w * scale} height={h * scale} interactive />
             </div>
           )}
         </div>
-        <aside ref={aside} className='pointer-events-auto flex flex-col justify-center pb-2 lg:pb-0'>
+        <aside
+          ref={aside}
+          className='pointer-events-auto flex flex-col justify-center pb-2 lg:pb-0'
+          // The words wait for the visual, and arrive with it.
+          style={{ opacity: ready ? undefined : 0 }}
+        >
           <div className='text-sm text-muted-foreground'>{feature.line}</div>
           <h2 className='mt-1.5 text-[26px] leading-[1.15] font-semibold tracking-tight text-balance text-foreground'>{feature.title}</h2>
           <p className='mt-4 text-[15px] leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>
@@ -321,6 +359,7 @@ export function Board({ manifest }: { manifest: Manifest }) {
                 origin={origins[tile.visual.id]}
                 dimmed={hovered !== null && hovered !== i}
                 paused={open !== null}
+                lifted={open?.index === i}
                 onHover={on => hover(i, on)}
                 onOpen={from => setOpen({ index: i, from })}
                 tileRef={el => {
