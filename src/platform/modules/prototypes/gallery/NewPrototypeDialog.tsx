@@ -6,6 +6,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon } from '@hugeicons/core-free-icons';
 import { createPrototype, useMe } from '#studio/data';
 import { findPrototype, prototypeLink } from '@/platform/app/data/manifest';
+import { isScene } from '#studio/ui';
 import { defaultSystemKey, getSystems } from '#studio/systems';
 const DEFAULT_SYSTEM = defaultSystemKey();
 const ACTIVE_PROTOTYPE_SYSTEMS = getSystems({ role: 'prototype', status: 'active' });
@@ -36,7 +37,7 @@ export default function NewPrototypeButton() {
 function NewPrototype() {
   const me = useMe();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => isScene('new-prototype'));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [system, setSystem] = useState(DEFAULT_SYSTEM);

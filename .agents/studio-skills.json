@@ -121,6 +121,14 @@
       "kind": "link",
       "hash": "1a72f6a36656836f44f22f4a536dddbc642d4654d1a7dae3b506b27518a0a4ee"
     },
+    ".agents/skills/studio-module-screens-use-screens/SKILL.md": {
+      "kind": "file",
+      "hash": "8f4341b46a93d0872cbd308e45b7775977c3db53693b9963cb93876effb58dce"
+    },
+    ".claude/skills/studio-module-screens-use-screens": {
+      "kind": "link",
+      "hash": "d7bb966ab41d1f0e9d26d3ebc3437fcd39f89938ee4d675f7c1671eb14ad55d6"
+    },
     ".agents/skills/studio-module-systems-document-component/SKILL.md": {
       "kind": "file",
       "hash": "8f6a7adefe4c804776c40cf6585c8f4119b6ec90b118354f3bee579e3ff9917f"
