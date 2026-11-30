@@ -24,6 +24,12 @@ changes.
   `?studio-scene=<id>`, and the component starts in that state, such as `useState(() => isScene('new-prototype'))`.
   `theme` adds `?studio-theme=light|dark`, which sets the mode for that page load and saves nothing. A state none of
   these reach gets a scene before it is drawn.
+- **Still on a canvas.** As with views, the canvas asks every item but the selected one to hold still. A screen holds
+  once its page has settled: at least 6 seconds after it loads, nothing marked busy (`aria-busy`, a preview not
+  ready), and no new frames, requests or animation frames for two checks a second apart, or 20 seconds at most.
+  Holding finishes animations on their way somewhere (a canvas fading in), pauses loops, and holds timers and
+  animation frames in the page and every frame inside it, with `installStillness` from `#studio/runtime`. Selecting
+  the screen, or opening it, releases it. Documents keep screens live.
 - **Scaled with zoom.** The frame is scaled with CSS `zoom`, not a transform: in a transformed frame, a dialog's
   backdrop blur draws as mirrored tiles.
 - **Addresses stay in this studio.** `address` starts with `/` and is resolved under the studio's base path. It can't
@@ -39,6 +45,9 @@ changes.
 ## Cost
 
 Each frame boots the whole app, and a page with live previews (a visuals project, a prototype) frames those too.
+Held, a settled screen costs almost nothing at rest (the Prototypes map, 14 screens and 35 frames, went from a fully
+busy main thread to under a tenth of a second per ten), but loading and panning still cost more than views, since
+every frame is a full page to lay out and composite.
 Keep a canvas to a handful of screens: one map per area or journey, about 10 seconds to fill on the dev server for four
 screens, rather than one canvas of every journey (about a minute for 25). An overview canvas should hold cards of the
 maps, not their screens. Use plain shapes for steps that happen outside Studio.

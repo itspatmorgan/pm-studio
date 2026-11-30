@@ -4,7 +4,7 @@ import { loadScreen, type LoadedScreen } from './load';
 import { ScreenFrame } from './ScreenFrame';
 
 // A screen on a canvas or in a document: the page, inert, scaled to the box and cropped at its height.
-export default function ScreenEmbed({ proto, item, width, height }: EmbedProps) {
+export default function ScreenEmbed({ proto, item, width, height, still }: EmbedProps) {
   const [loaded, setLoaded] = useState<LoadedScreen | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -20,7 +20,9 @@ export default function ScreenEmbed({ proto, item, width, height }: EmbedProps) 
     };
   }, [proto, item]);
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return null;
-  if (loaded?.screen) return <ScreenFrame screen={loaded.screen} width={width} height={height} title={item.path} />;
+  if (loaded?.screen) return (
+      <ScreenFrame screen={loaded.screen} width={width} height={height} still={still} title={item.path} />
+    );
   return (
     <div style={{ width, height }} className='overflow-hidden'>
       <p role={error ? 'alert' : 'status'} className='p-4 text-xs text-muted-foreground'>
