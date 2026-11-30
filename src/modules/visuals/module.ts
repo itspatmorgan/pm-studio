@@ -10,8 +10,9 @@ export default {
   version: '0.1.0',
   requires: '0.5.0',
   description: 'Brand and creative visuals in projects: each visual a view drawn at a named format, with its versions and family.',
-  // One folder per project (src/visuals/<project>/), opened at /visuals/<project> like a prototype. Patrick maintains them.
-  section: { key: 'visuals', folder: 'src/visuals', items: 'prototypes', policy: 'maintainers' },
+  // One folder per project (src/visuals/<project>/), opened at /visuals/<project> like a prototype, changed by its
+  // maintainers. featured.json, the front page's board, is the studio's: its Admins change it.
+  section: { key: 'visuals', folder: 'src/visuals', items: 'prototypes', policy: 'maintainers', owns: ['featured.json'] },
   optional: true,
   // A board: a page of visuals shown live, each one its own origin, such as Featured on the front page.
   hosts: [{ id: 'visuals/board', scopes: ['prototype'], references: 'same-prototype' }],

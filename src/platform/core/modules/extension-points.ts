@@ -151,11 +151,6 @@ const build = {
     status: 'experimental',
     summary: 'Folders whose Markdown changes rebuild the manifest.',
   },
-  records: {
-    runs: 'dev server',
-    status: 'experimental',
-    summary: "File names it reads inside its section's items; an edit to one rebuilds the manifest.",
-  },
   sourceFiles: {
     runs: 'node',
     status: 'experimental',
@@ -178,7 +173,7 @@ const files = {
     runs: 'dev server',
     status: '0.x',
     summary:
-      'Local routes at `POST /__studio/<module>/<route>`, given who is asking. The published site has no server.',
+      "Local routes at `POST /__studio/<module>/<route>` (`defineRoutes`): who may call each, its input check, and its work with the asker, its item and the section's files. Reloads on edit; the published site has no server.",
   },
   'check.ts': { runs: 'node', status: '0.x', summary: 'Its own problems, added to `pnpm check` while it is on.' },
   'references.ts': {

@@ -20,6 +20,7 @@ export const API_POLICY = {
   components: ['application'],
   references: ['node'],
   preferences: ['node'],
+  server: ['node'],
   lifecycle: ['application', 'node'],
   runtime: ['application', 'runtime'],
 } as const satisfies Record<string, readonly ApiEnvironment[]>;

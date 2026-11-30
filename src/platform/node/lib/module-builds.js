@@ -28,9 +28,3 @@ export function contributedSourceFiles(root, manifest) {
 export function contributedWatchDirs() {
   return moduleBuilds().flatMap(([, build]) => (build.watch ?? []).map(dir => path.join(ROOT, dir)));
 }
-
-// File names the enabled modules' hooks read inside a section of prototype-shaped folders, such as Visuals' featured.json,
-// so an edit to one rebuilds the manifest like an edit to meta.json does.
-export function contributedRecords() {
-  return new Set(moduleBuilds().flatMap(([, build]) => build.records ?? []));
-}

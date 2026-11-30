@@ -18,8 +18,6 @@ const EXPORTS = 'exports';
 // brief, sources, exports/) is its own. Puts the index in the manifest and counts each problem, so a visual whose family,
 // format or pick is wrong fails the build instead of drawing wrongly on a board.
 export default {
-  // The featured list, changed by the app or by hand, shows at once.
-  records: [FEATURED_FILE],
   manifest({ root, out }) {
     let errors = 0;
     const fail = (where: string, message: string) => {

@@ -38,3 +38,8 @@ Report completed choices, verified local links, and unresolved input. Leave the 
 ## Update to a newer release
 
 Follow [manual upgrade guidance](../../context/ownership.md#updating-a-studio). Preserve current work, use a separate branch, review the complete merge including cleanly merged content and settings, install and sync, then verify the affected workflows and production build. The release notes and Git history are the source of truth. Do not push or publish without a request.
+
+When a release changes a module contract, update the studio's own modules (`src/modules/`) in the same change; there are no compatibility layers. Current changes:
+
+- **Module routes use `defineRoutes`.** `ServerRoute` and `ModuleServer` are gone. Rewrite each team module's `server.ts` as `export default defineRoutes({ <route>: { allow, input, run } })` from `#studio/module` ([module routes](../../context/modules.md#module-routes)). Annotate each `input` check's parameter as `(body: unknown)`. Use `asker.key`, `asker.id` and `asker.role` where a route read `me`, `meId` and `role`. Write the section's files through `content` instead of `fs`. Throw `RouteError` with the sentence to act on instead of building `{ status, body }`. Name an item by its permanent ID, with `item`, for routes its maintainers use. Test routes with `callRoute` from `#studio/server`.
+- **`ModuleBuild.records` is `section.owns`.** Move each file name from `build.ts` `records` to `section.owns` in `module.ts`. Only Admins change those files.

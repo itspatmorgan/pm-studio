@@ -126,9 +126,12 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   Flags and directions show at once (applied on the page while they're written) and keyboard actions don't animate.
   Statuses read without color, as glyphs (`StatusGlyph` in `shared.tsx`): in the running ○, picked ● with a
   check, rejected ⊘.
-- `server.ts` is the route the panel saves through (`POST /__studio/visuals/record`): it changes one version's status or
-  direction in that version's own `defineVisual`, for the project's maintainers only, leaving the rest of the file as
-  written, and puts the visual's previous pick back in the running when another is picked. An edit to a view rebuilds
+- `server.ts` holds the module's routes, on the platform's route contract (`defineRoutes`, see the platform's module
+  routes): `create` (any contributor), `create-visual` and `record` (the project's maintainers, naming the project by
+  its permanent ID), and `featured` (Admins). Each writes through `content`, so the platform checks who may change what.
+  `record` is the route the panel saves through: it changes one version's status or direction in that version's own
+  `defineVisual`, leaving the rest of the file as written, and puts the visual's previous pick back in the running when
+  another is picked. `server.test.ts` runs them as the dev server does (`callRoute` from `#studio/server`). An edit to a view rebuilds
   the manifest, as the lofi marker does, so the change shows at once.
 - `nav.tsx` is the project's navigation: Overview above (`Above`), then the prototype file tree with Visuals' policy.
   A visual's folder bundles its versions into one row named by its family's word and its folder's name ("Scene · Missed
@@ -149,8 +152,9 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   words and fades the next visual in only once it has drawn. `shared.tsx` holds the live preview and origins.
 - **Featuring** is curation, not a kind of visual, and an action rather than code. An Admin features a picked visual with
   **Add to Featured** on its card's menu in Overview, and arranges the board from it: each tile's right-click menu
-  moves it earlier or later or removes it (`feature.ts`, through the module's `featured` route in `server.ts`, which
-  checks the asker's role). The list is content, `src/visuals/featured.json`, in board order: each entry names its
+  moves it earlier or later or removes it (`feature.ts`, through the module's `featured` route in `server.ts`, for
+  Admins). The list is content, `src/visuals/featured.json`, which the module declares it owns (`section.owns`), so only
+  Admins change it, in the app and in CI, in board order: each entry names its
   visual by one of its versions' IDs (the board draws the visual's current pick, so a rename or move keeps it featured),
   and everything else is optional. Without words of its own, the peek shows the project's line and title and links to
   the project; add `line`, `title`, `summary`, `links` or a `clip` to the entry to say more. The build fills in the

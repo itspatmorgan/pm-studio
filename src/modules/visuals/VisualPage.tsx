@@ -85,13 +85,13 @@ const LABEL: Record<Status, string> = {
 
 // Changes one version's status or direction through the module's own route (server.ts), which edits that version's own
 // defineVisual, as the lofi switch edits a view's marker.
-const saveRecord = (project: string, version: string, change: { status?: Status; direction?: string }) =>
-  callModule('visuals', 'record', { project, version, ...change });
+const saveRecord = (item: string, version: string, change: { status?: Status; direction?: string }) =>
+  callModule('visuals', 'record', { item, version, ...change });
 
 function useSave(proto: Prototype) {
   return async (studioId: string, change: { status?: Status; direction?: string }) => {
     try {
-      await saveRecord(proto.id, studioId, change);
+      await saveRecord(proto.studioId!, studioId, change);
       return true;
     } catch (error) {
       toast.add({ title: `Couldn't save: ${(error as Error).message}` });

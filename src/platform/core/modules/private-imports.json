@@ -73,8 +73,7 @@
     },
     "dialkit": {
       "app.tsx": ["src/platform/app/data/files.ts"],
-      "build.ts": ["src/platform/core/modules/index.ts", "src/platform/node/lib/modules.js"],
-      "server.ts": ["src/platform/core/modules/index.ts"]
+      "build.ts": ["src/platform/core/modules/index.ts", "src/platform/node/lib/modules.js"]
     },
     "document": {
       "loader.ts": ["src/platform/app/data/createLoader.ts", "src/platform/app/docs/markdownFileModule.tsx"]
@@ -110,8 +109,7 @@
         "src/platform/app/data/useManifest.ts",
         "src/platform/systems/studio/components/button/index.ts",
         "src/platform/systems/studio/components/dialog/index.ts"
-      ],
-      "server.ts": ["src/platform/core/modules/index.ts"]
+      ]
     },
     "prototypes": {
       "app.tsx": [
@@ -427,7 +425,7 @@
       ],
       "pages/systemSource.ts": ["src/platform/core/roots.ts"],
       "scaffold.ts": ["src/platform/core/roots.ts"],
-      "server.ts": ["src/platform/core/modules/index.ts", "src/platform/node/lib/system-actions.js"],
+      "server.ts": ["src/platform/node/lib/system-actions.js"],
       "spec.ts": ["src/platform/core/roots.ts"]
     },
     "text": {

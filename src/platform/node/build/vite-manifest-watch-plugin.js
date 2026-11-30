@@ -18,15 +18,19 @@ import { identifyAuthored, prototypeFolderOf } from '../lib/prototype-identifica
 import { resolveContributor } from '../cli/resolve-contributor.js';
 import { ENABLED_MODULES, PROTOTYPE_DIRS } from '../lib/modules.js';
 import { CONTRIBUTORS_DIR } from '../lib/contributors.js';
-import { contributedRecords, contributedWatchDirs } from '../lib/module-builds.js';
+import { contributedWatchDirs } from '../lib/module-builds.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const PROTOS = path.join(ROOT, 'src', 'prototypes');
 const SYSTEM_CONTENT = path.join(ROOT, 'src', 'platform');
 // Folders the enabled modules' build.ts hooks ask to watch, such as the Manual's pages.
 const HOOK_DIRS = contributedWatchDirs();
-// Files the enabled modules' build.ts hooks read inside a section's folders (ModuleBuild.records).
-const RECORDS = contributedRecords();
+// Files the enabled modules keep at the top of their sections (section.owns), such as Visuals' featured.json.
+const OWNED = new Set(
+  ENABLED_MODULES.flatMap(m =>
+    m.section?.folder ? (m.section.owns ?? []).map(name => path.join(ROOT, m.section.folder, name)) : [],
+  ),
+);
 // Where systems live: the supplied root (inside src/platform) and the team's.
 const SYSTEMS = SYSTEM_ROOTS.map(systemsRoot => path.join(ROOT, systemsRoot));
 // Where modules live: the supplied root (inside src/platform) and the team's.
@@ -66,7 +70,7 @@ function relevant(file, kind) {
   return (
     kind !== 'change' ||
     path.basename(file) === 'meta.json' ||
-    RECORDS.has(path.basename(file)) ||
+    OWNED.has(file) ||
     hasFidelity(file) ||
     lacksIdentity(file)
   );

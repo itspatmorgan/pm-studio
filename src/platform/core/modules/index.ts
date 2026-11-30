@@ -55,6 +55,9 @@ export type ModuleSpec = {
   // window with no rail or navigation, on the deployed site (a standalone section item is an app).
   // `byPerson` is for the one section whose folders are grouped by the person who owns them
   // (src/prototypes/<person>/<id>/, opening at /prototypes/<person>/<id>), where the others have one folder per id.
+  // `owns` names files at the top of the section folder that the module keeps (Visuals' featured.json): studio-wide
+  // files only the studio's Admins change, in the app, in its routes (content, routes.ts) and in CI (check-scope.js).
+  // An edit to one rebuilds the manifest in the dev server, as an edit to an item's meta.json does.
   section?: {
     key: string;
     folder?: string;
@@ -62,6 +65,7 @@ export type ModuleSpec = {
     policy?: 'maintainers' | 'open';
     standalone?: boolean;
     byPerson?: boolean;
+    owns?: readonly string[];
   };
   // Prototypes may import the module's lib/index.ts as `@module/<id>`, the one way a prototype can reach into a
   // module when lib is true (the import guard allows exactly that). Removing an imported module is refused.
@@ -73,24 +77,8 @@ export type ModuleSpec = {
   dependencies?: Record<string, string>;
 };
 
-// A module can add routes to the dev server (<module folder>/server.ts, served by
-// src/platform/node/build/vite-files-plugin.js at POST /__studio/<id>/<route>). A handler gets who is asking (their
-// contributor key and their permanent contributor ID, each null when nobody is set up) and the request's JSON, and
-// returns what to send back; a manifest it returns is sent to the open app. The ID is what a module writes as an
-// owner (ownerContributorId), so a route that creates something owned needs no access to the studio's directory. It
-// throws an Error to answer with that message. Dev only: the deployed site has no server.
-export type ServerRoute = (request: {
-  me: string | null;
-  /** Optional so routes and tests written before it still fit; the dev server always passes it. */
-  meId?: string | null;
-  /** The asker's role in this studio (an Admin, or a contributor), for a route that changes what the whole studio shows,
-   * such as its front page. Optional like meId; the dev server always passes it. */
-  role?: 'admin' | 'contributor' | null;
-  body: unknown;
-}) =>
-  | { status?: number; body: object; manifest?: unknown }
-  | Promise<{ status?: number; body: object; manifest?: unknown }>;
-export type ModuleServer = Record<string, ServerRoute>;
+// A module's dev-server routes (<module folder>/server.ts) follow the route contract in routes.ts.
+export type { ModuleRoutes } from './routes.ts';
 
 // A module can add its own check to `pnpm check` (<module folder>/check.ts, default export): it gets the repo's
 // root folder and returns a sentence for each problem it finds, or an empty list. It runs only while the module is on.
@@ -115,9 +103,6 @@ export type ModuleBuild<Data = unknown> = {
     out: { log(...args: unknown[]): void; warn(...args: unknown[]): void; error(...args: unknown[]): void };
   }): { data: Data; errors: number };
   watch?: string[];
-  // File names it reads inside a module's section of prototype-shaped folders (Visuals' featured.json). An edit to one
-  // rebuilds the manifest in the dev server, as an edit to meta.json does; other edits there are left to hot reload.
-  records?: string[];
   sourceFiles?(data: Data | undefined, context: { root: string }): string[];
 };
 
@@ -244,6 +229,20 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
     else if (items === 'prototypes' && dir !== `src/${(m.section as { key?: string }).key}`)
       problems.push(
         `${where}: a section of prototype-shaped folders keeps them in src/ under its own key, like src/examples for "examples".`,
+      );
+    const owns = (m.section as { owns?: unknown }).owns;
+    if (
+      owns !== undefined &&
+      (dir === undefined ||
+        !Array.isArray(owns) ||
+        !owns.length ||
+        owns.some(
+          name => typeof name !== 'string' || !/^[a-z0-9][a-z0-9.-]*\.[a-z]+$/.test(name) || name === 'meta.json',
+        ) ||
+        new Set(owns).size !== owns.length)
+    )
+      problems.push(
+        `${where}: section.owns lists file names at the top of the section folder, like ["featured.json"], once each.`,
       );
     const byPerson = (m.section as { byPerson?: unknown }).byPerson;
     if (byPerson !== undefined && (byPerson !== true || items !== 'prototypes'))

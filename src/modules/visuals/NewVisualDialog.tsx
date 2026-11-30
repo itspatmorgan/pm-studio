@@ -65,7 +65,7 @@ export function NewVisualDialog({
     setError(null);
     const name = String(form.get('name') ?? '');
     try {
-      const result = (await callModule('visuals', 'create-visual', { project: proto.id, name, family, format })) as {
+      const result = (await callModule('visuals', 'create-visual', { item: proto.studioId, name, family, format })) as {
         visual?: string;
         version?: string;
         error?: string;
