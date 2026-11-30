@@ -122,7 +122,8 @@ export default function CommandPaletteDialog({
 
 // The same search in place, for a page that puts a search field in front of you (the front page): you type in the
 // field itself, and what matches opens in a panel under it, over the page rather than in a dialog. Arrow keys move,
-// Enter opens, Esc clears. The field's look is the page's; the panel is the palette's list.
+// Enter opens, Esc clears. The field's look is the page's; the panel is the palette's list. Like the palette, the panel
+// opens with the field, before anything is typed, so you see what there is to search for.
 export function InlineSearch({ className, placeholder }: { className: string; placeholder: string }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -142,7 +143,6 @@ export function InlineSearch({ className, placeholder }: { className: string; pl
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);
   }, [open]);
-  const shown = open && query.trim().length > 0;
   return (
     <div ref={box} className='relative'>
       <CommandPrimitive label='Search the studio' className='relative'>
@@ -157,7 +157,7 @@ export function InlineSearch({ className, placeholder }: { className: string; pl
             onFocus={() => setOpen(true)}
             onKeyDown={e => {
               if (e.key !== 'Escape') return;
-              if (shown) setOpen(false);
+              if (open) setOpen(false);
               else setQuery('');
             }}
             placeholder={placeholder}
@@ -167,7 +167,7 @@ export function InlineSearch({ className, placeholder }: { className: string; pl
         <div
           className={cn(
             'absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl bg-popover p-1 text-left text-popover-foreground shadow-lg ring-1 ring-foreground/10',
-            !shown && 'hidden',
+            !open && 'hidden',
           )}
         >
           <CommandList className='max-h-[320px]'>
