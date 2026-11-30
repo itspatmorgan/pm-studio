@@ -28,6 +28,7 @@ import {
 } from '@/platform/app/data/files';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { isSectionKey } from '@/platform/core/roots';
+import type { MenuAction } from '#studio/ui';
 import { prototypeLink } from '@/platform/app/data/manifest';
 import type { PrototypeInfo } from '@/platform/app/data/types';
 import { contributedActions, offersAction } from '@/platform/app/items/contributedActions';
@@ -35,9 +36,9 @@ import { toast } from '@/platform/systems/studio/components/toast';
 import RenamePrototypeDialog from '@/platform/modules/prototypes/viewer/RenamePrototypeDialog';
 import DuplicatePrototypeDialog from '@/platform/modules/prototypes/viewer/DuplicatePrototypeDialog';
 import DeletePrototypeDialog from '@/platform/modules/prototypes/viewer/DeletePrototypeDialog';
-type Icon = typeof Link01Icon;
 
-export type Action = { label: string; icon: Icon; onSelect: () => void; destructive?: boolean; shortcut?: string };
+/** An ActionMenu entry, with the key that runs it from the header. */
+export type Action = MenuAction & { shortcut?: string };
 
 export function usePrototypeActions(proto: PrototypeInfo) {
   const router = useRouter();
@@ -47,7 +48,9 @@ export function usePrototypeActions(proto: PrototypeInfo) {
   const editable = local && ownsPrototype(proto, me);
   const archived = proto.status === 'archived';
   // What the modules add. Their hooks run in a fixed order, because the modules that are on never change while the app runs.
-  const contributed = contributedActions().flatMap(useActions => useActions(proto, { editable: editable && !archived }));
+  const contributed = contributedActions().flatMap(useActions =>
+    useActions(proto, { editable: editable && !archived }),
+  );
   // How the open prototype shows: only its navigation's menu offers these (PrototypeHeader.tsx).
   const display = archived ? [] : contributed.filter(action => action.display);
   const [renaming, setRenaming] = useState(false);
@@ -103,13 +106,13 @@ export function usePrototypeActions(proto: PrototypeInfo) {
           !downloaded && { label: 'Copy link', icon: Link01Icon, onSelect: copyLink },
           local &&
             offersAction(proto.contributorKey, 'copyPath') && {
-            label: 'Copy path',
-            icon: Copy01Icon,
-            onSelect: () => {
-              navigator.clipboard.writeText(repoPath(proto, ''));
-              toast.add({ title: 'Path copied' });
+              label: 'Copy path',
+              icon: Copy01Icon,
+              onSelect: () => {
+                navigator.clipboard.writeText(repoPath(proto, ''));
+                toast.add({ title: 'Path copied' });
+              },
             },
-          },
           // Anyone running Studio can download any prototype; it needs the dev server, not ownership.
           import.meta.env.DEV &&
             !isSectionKey(proto.contributorKey) && { label: 'Download', icon: Download01Icon, onSelect: download },

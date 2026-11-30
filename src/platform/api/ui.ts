@@ -34,6 +34,10 @@ export { CollectionCard } from '../app/items/CollectionCard.tsx';
 export { ItemGrid } from '../app/items/ItemGrid.tsx';
 /** One item in a Collection's list view, or in a home block. */
 export { ItemRow } from '../app/items/ItemRow.tsx';
+/** The "…" menu on any item's card, row or page header, given its actions in groups (only those that apply). */
+export { ActionMenu } from '../app/items/ActionMenu.tsx';
+/** One entry in an ActionMenu. */
+export type { MenuAction } from '../app/items/ActionMenu.tsx';
 /** An item's "…" menu on its card or row: the same actions as its navigation's menu (reach it; for its owner or a section
  * item's maintainers, rename, archive or restore, and delete). Place it in the card's "card-wrap" group. */
 export { default as ItemMenu } from '../modules/prototypes/gallery/PrototypeCardMenu.tsx';

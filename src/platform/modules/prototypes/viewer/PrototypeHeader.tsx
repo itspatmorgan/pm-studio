@@ -179,7 +179,7 @@ export default function PrototypeHeader({ proto }: { proto: Prototype }) {
                   </TooltipTrigger>
                   <TooltipContent side='bottom'>{actionsLabel}</TooltipContent>
                 </Tooltip>
-                <DropdownMenuContent align='end' className='min-w-44'>
+                <DropdownMenuContent align='end' className='w-auto min-w-44'>
                   {menuItems(DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut)}
                 </DropdownMenuContent>
               </DropdownMenu>

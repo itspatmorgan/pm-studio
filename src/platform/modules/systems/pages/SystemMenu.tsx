@@ -1,6 +1,5 @@
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Delete02Icon,
   FileEditIcon,
@@ -9,11 +8,10 @@ import {
   Archive02Icon,
   ArchiveRestoreIcon,
   Copy01Icon,
-  MoreHorizontalIcon,
   PencilEdit02Icon,
   StarIcon,
 } from '@hugeicons/core-free-icons';
-import { menuGroups } from '@/platform/app/shell/menuGroups';
+import { ActionMenu, type MenuAction } from '#studio/ui';
 import { callModule, useMe } from '@/platform/app/data/files';
 import { CONFIG } from '@/platform/app/data/config';
 import { useManifest } from '@/platform/app/data/useManifest';
@@ -29,13 +27,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/platform/systems/studio/components/dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/platform/systems/studio/components/dropdown-menu';
 import { beginSystemDeletion, finishSystemCreation } from './creationTransition';
 import { canPerform } from '@/platform/core/permissions';
 import { defaultSystemKey, getSystems, systemPath } from '#studio/systems';
@@ -45,13 +36,6 @@ import { systemFolder } from '@/platform/core/roots';
 
 export const systemRequest = <T,>(action: string, system?: string, extra: object = {}) =>
   callModule<T>('systems', 'action', { action, system, ...extra });
-type Action = {
-  label: string;
-  icon: typeof Link01Icon;
-  onSelect: () => void;
-  disabled?: boolean;
-  destructive?: boolean;
-};
 
 export default function SystemMenu({
   system,
@@ -180,7 +164,7 @@ export default function SystemMenu({
     }
   }
   // Match prototype menus: reach it; change it; delete it, last and alone.
-  const groups = menuGroups<Action>(
+  const groups: (MenuAction | false | undefined)[][] =
     spec.status === 'archived'
       ? [
           [editable && { label: 'Restore', icon: ArchiveRestoreIcon, onSelect: () => void openAction('restore') }],
@@ -225,37 +209,10 @@ export default function SystemMenu({
               destructive: true,
             },
           ],
-        ],
-  );
+        ];
   if (spec.status === 'archived' && !editable) return null;
   return (
-    <div className={variant === 'card' ? 'absolute top-2 right-2' : undefined}>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={`Actions for ${spec.label}`}
-          className={`inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring ${variant !== 'header' ? 'opacity-0 transition-opacity focus-visible:opacity-100 group-hover/card-wrap:opacity-100 group-focus-within/card-wrap:opacity-100 data-[popup-open]:opacity-100 [@media(hover:none)]:opacity-100' : ''}`}
-        >
-          <HugeiconsIcon icon={MoreHorizontalIcon} size={16} />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className='min-w-44'>
-          {groups.map((group, index) => (
-            <Fragment key={index}>
-              {index > 0 && <DropdownMenuSeparator />}
-              {group.map(action => (
-                <DropdownMenuItem
-                  key={action.label}
-                  disabled={action.disabled}
-                  variant={action.destructive ? 'destructive' : undefined}
-                  onClick={() => setTimeout(action.onSelect)}
-                >
-                  <HugeiconsIcon icon={action.icon} />
-                  {action.label}
-                </DropdownMenuItem>
-              ))}
-            </Fragment>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+    <ActionMenu label={`Actions for ${spec.label}`} groups={groups} placement={variant}>
       <Dialog
         open={dialog !== null}
         onOpenChange={value => {
@@ -428,6 +385,6 @@ export default function SystemMenu({
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </ActionMenu>
   );
 }

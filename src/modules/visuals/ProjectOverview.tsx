@@ -4,20 +4,13 @@
 // - The header: the project's title and its byline (owner, started).
 // - The visuals as cards (the platform's ItemGrid of CollectionCards): each with its pick (or newest version) as its cover, what kind it is and its
 //   size, and where it stands. Visuals in a folder are grouped under the folder's name, in the project's order.
-import { Fragment } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Folder01Icon, StarIcon, StarOffIcon, Image02Icon, Link01Icon, MoreHorizontalIcon } from '@hugeicons/core-free-icons';
+import { Folder01Icon, StarIcon, StarOffIcon, Image02Icon, Link01Icon } from '@hugeicons/core-free-icons';
 import { useRouter } from '@tanstack/react-router';
 import { artifactLabel, revealInFinder, useManifest, useMe, type Prototype } from '#studio/data';
-import { CollectionCard, ItemGrid, menuGroups } from '#studio/ui';
-import { cn } from '#studio/runtime';
+import { ActionMenu, CollectionCard, ItemGrid } from '#studio/ui';
 import {
   Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -145,7 +138,7 @@ function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
   const manifest = useManifest();
   const featured = isFeatured(manifest, visual);
   const copy = (text: string, title: string) => void navigator.clipboard.writeText(text).then(() => toast.add({ title }));
-  const groups = menuGroups([
+  const groups = [
     [
       local && { label: 'Reveal in Finder', icon: Folder01Icon, onSelect: () => revealInFinder(proto, visual.folder) },
       {
@@ -163,32 +156,13 @@ function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
           onSelect: () => void changeFeatured({ op: featured ? 'remove' : 'add' }, visual),
         },
     ],
-  ]);
+  ];
   return (
-    <div className='absolute top-2 right-2'>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={`Actions for ${visualName(visual)}`}
-          className={cn(
-            'inline-flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity outline-none hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/card-wrap:opacity-100 group-focus-within/card-wrap:opacity-100 data-[popup-open]:opacity-100 [@media(hover:none)]:opacity-100',
-            'bg-background/85 backdrop-blur-[6px]',
-          )}
-        >
-          <HugeiconsIcon icon={MoreHorizontalIcon} size={16} />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className='w-auto min-w-44'>
-          {groups.map((group, g) => (
-            <Fragment key={g}>
-              {g > 0 && <DropdownMenuSeparator />}
-              {group.map(a => (
-                <DropdownMenuItem key={a.label} onClick={() => setTimeout(a.onSelect)}>
-                  <HugeiconsIcon icon={a.icon} /> {a.label}
-                </DropdownMenuItem>
-              ))}
-            </Fragment>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <ActionMenu
+      label={`Actions for ${visualName(visual)}`}
+      groups={groups}
+      placement='card'
+      triggerClassName='bg-background/85 backdrop-blur-[6px]'
+    />
   );
 }
