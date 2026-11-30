@@ -126,3 +126,5 @@ export { isEnabled } from '../app/data/config.ts';
 export { placeArtifact } from '../app/data/placeArtifact.ts';
 /** Whether someone is one of this studio's Admins, who decide what the whole studio shows, such as its front page. */
 export { isAdmin } from '../app/data/files.ts';
+/** An item's type (its section's ItemType, by the key it's under), and whether its menus offer one of the platform's item actions. */
+export { itemTypeOf, offersAction } from '../app/data/modules.ts';

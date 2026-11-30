@@ -114,11 +114,6 @@ const sectionItem = {
     status: 'experimental',
     summary: "A file's name and fixed size where it's shown elsewhere: an embed, a canvas.",
   },
-  omitActions: {
-    runs: 'app',
-    status: 'experimental',
-    summary: "The platform's item actions its items' menus leave out, for items they don't fit.",
-  },
 } satisfies { [K in keyof Required<SectionItem>]: ExtensionPoint };
 
 const fileType = {

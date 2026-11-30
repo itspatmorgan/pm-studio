@@ -34,9 +34,6 @@ export type PrototypeAction = {
   shortcut?: string;
 };
 
-// The platform's own item actions a section may leave out of its items' menus (ModuleApp.sectionItem.omitActions).
-export type ItemActionId = 'showAllFiles' | 'openInEditor' | 'copyPath';
-
 // What a module's section says about one of its items' files, for the places that show it elsewhere: its name in an
 // embed's title bar or on a canvas, and, for a file drawn at a fixed size (a visual at its format), that size, so an
 // embed lays it out at that width and shows all of its height.
@@ -100,8 +97,6 @@ export type ModuleApp = {
     /** What one of the item's files is, where it's shown elsewhere (an embed, a canvas): its name, and for a file drawn
      * at one fixed size, that size (extensions.ts, describeArtifact). */
     describe?: DescribeArtifact;
-    /** The platform's item actions this section's menus leave out, for items they don't fit (extensions.ts, offersAction). */
-    omitActions?: readonly ItemActionId[];
   };
   /** @stable Where the shared Documentation address (/documentation) opens, instead of the Context & Skills browser. Receives the manifest; return undefined to leave the default. */
   landing?: (manifest: Manifest) => string | undefined;

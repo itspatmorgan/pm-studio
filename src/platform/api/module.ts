@@ -15,6 +15,9 @@ export type {
   RouteContext,
   RouteItem,
 } from '../core/modules/routes.ts';
+/** A section's kind of item, as module.ts declares it, and the platform's item actions an item type can list. */
+export { ITEM_ACTIONS } from '../core/modules/index.ts';
+export type { ItemAction, ItemType } from '../core/modules/index.ts';
 /** The default export of a module's check.ts, run by pnpm check while the module is enabled. */
 export type { ModuleCheck } from '../core/modules/index.ts';
 /** The default export of a module's build.ts: the data it adds to the manifest, folders the dev server watches, and the source files it exposes. */

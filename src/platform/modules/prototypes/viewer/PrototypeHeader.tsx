@@ -30,7 +30,7 @@ import { usePrototypeActions, type Action } from '@/platform/modules/prototypes/
 import { downloaded } from '@/platform/app/data/downloaded';
 import { NavHeader } from '@/platform/app/shell/nav';
 import { isSectionKey } from '@/platform/core/roots';
-import { offersAction } from '@/platform/app/extensions';
+import { offersAction } from '#studio/data';
 import { menuGroups } from '@/platform/app/shell/menuGroups';
 import { Link } from '@tanstack/react-router';
 import PrototypeRebuildNotice from './PrototypeRebuildNotice';

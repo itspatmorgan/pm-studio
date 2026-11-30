@@ -6,7 +6,7 @@
 import type { ModuleSpec } from '@/platform/core/modules';
 import type { Artifact, Manifest, Prototype } from '@/platform/app/data/types';
 import type { ArtifactActionContext } from '@/platform/app/data/fileTypeModule';
-import type { InstalledModule, ItemActionId, ModuleApp } from '@/platform/app/modules';
+import type { InstalledModule, ModuleApp } from '@/platform/app/modules';
 
 let installed: readonly InstalledModule[] = [];
 
@@ -28,10 +28,6 @@ export const installedModules = (): readonly InstalledModule[] => installed;
 /** How the items of a module's section open (ModuleApp.sectionItem), by the section's key, if it says. */
 export const sectionExtension = (key: string) =>
   extensions('sectionItem').find(({ spec }) => spec.section?.key === key)?.value;
-
-/** Whether an item's menu offers one of the platform's actions: every one, except those its section leaves out. */
-export const offersAction = (sectionKey: string, id: ItemActionId) =>
-  !sectionExtension(sectionKey)?.omitActions?.includes(id);
 
 /** What an item's section says about one of its files, for the places that show it elsewhere, or nothing. */
 export const describeArtifact = (proto: Prototype, item: Artifact, manifest: Manifest) =>

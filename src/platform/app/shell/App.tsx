@@ -30,7 +30,7 @@ export default function App() {
     select: s =>
       downloaded ||
       (!import.meta.env.DEV &&
-        MODULES.some(m => m.section?.standalone && s.location.pathname.startsWith(`/${m.section.key}/`))),
+        MODULES.some(m => m.section?.items?.standalone && s.location.pathname.startsWith(`/${m.section.key}/`))),
   });
 
   return (

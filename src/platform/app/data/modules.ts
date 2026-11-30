@@ -2,7 +2,7 @@
 // folder each, found with a glob, so the app runs with any of them removed. The roots are listed once in
 // src/platform/core/roots.ts; Vite needs the glob patterns literal, so this spells both out.
 // (src/platform/node/lib/modules.js finds the same folders for the build.)
-import { moduleRootProblems, type ModuleSpec } from '@/platform/core/modules';
+import { moduleRootProblems, type ItemAction, type ItemType, type ModuleSpec } from '@/platform/core/modules';
 import { setModuleFolders, setSections } from '@/platform/core/roots';
 
 const specs = import.meta.glob<ModuleSpec>(['/platform/modules/*/module.ts', '/modules/*/module.ts'], {
@@ -25,6 +25,17 @@ export const moduleById = (id: string) => MODULES.find(m => m.id === id);
 
 // rootOf (src/platform/core/roots.ts) needs the sections of prototype-shaped folders; this runs before anything asks. (The systems' folders are registered by
 // src/platform/app/data/systemServices.ts, which the app's file and manifest data import.)
-setSections(MODULES.filter(m => m.section?.items === 'prototypes' && !m.section.byPerson).map(m => m.section!.key));
+setSections(MODULES.filter(m => m.section?.items?.grouping === 'none').map(m => m.section!.key));
 // Whether a section's items open on their own, filling the window, on the deployed site.
-export const isStandalone = (key: string) => MODULES.some(m => m.section?.key === key && m.section.standalone);
+export const isStandalone = (key: string) => MODULES.some(m => m.section?.key === key && m.section.items?.standalone);
+
+// The item type an item has, by the key it's under: its section's, or, for a person's key, the type of the section
+// grouped by person. Undefined for a section without items (system content).
+const byPerson = MODULES.find(m => m.section?.items?.grouping === 'by-person')?.section?.items;
+export function itemTypeOf(key: string): ItemType | undefined {
+  const section = MODULES.find(m => m.section?.key === key)?.section;
+  return section ? section.items : byPerson;
+}
+// Whether an item's menus offer one of the platform's item actions: the ones its type lists. Files outside an item
+// type (system content) keep every one.
+export const offersAction = (key: string, action: ItemAction) => itemTypeOf(key)?.actions.includes(action) ?? true;

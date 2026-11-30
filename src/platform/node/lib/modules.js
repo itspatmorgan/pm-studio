@@ -29,7 +29,7 @@ export const LIBRARY_MODULES = Object.values(MODULES).flatMap(m =>
 
 // Absolute folders of the modules that hold prototype-shaped folders, one per id (src/examples/), and the
 // system content's. src/prototypes/, where the folders are grouped by person, is the Prototypes module's own and isn't listed.
-const oneFolderPerId = m => m.section?.items === 'prototypes' && !m.section.byPerson;
+const oneFolderPerId = m => m.section?.items?.grouping === 'none';
 export const PROTOTYPE_DIRS = ENABLED_MODULES.filter(oneFolderPerId).map(m => path.join(ROOT, m.section.folder));
 
 // Sections of prototype-shaped folders (custom sections), registered so rootOf can find their folders. Installed ones
@@ -43,8 +43,8 @@ setSections(
 export const PROTOTYPE_SECTIONS = ENABLED_MODULES.filter(oneFolderPerId).map(m => ({
   key: m.section.key,
   dir: path.join(ROOT, m.section.folder),
-  policy: m.section.policy,
-  standalone: m.section.standalone === true,
+  policy: m.section.items.authority,
+  standalone: m.section.items.standalone === true,
 }));
 
 // The server.ts files of the enabled modules (routes they add to the dev server), as [id, file]. The dev

@@ -177,7 +177,6 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `landing` | app | experimental | The module's own page for an item, at the item's address, in place of its first file. |
 | `shows` | app | experimental | The files that page shows in place of the viewer, so opening one from the navigation opens it there. |
 | `describe` | app | experimental | A file's name and fixed size where it's shown elsewhere: an embed, a canvas. |
-| `omitActions` | app | experimental | The platform's item actions its items' menus leave out, for items they don't fit. |
 
 ### open.tsx (FileTypeModule)
 

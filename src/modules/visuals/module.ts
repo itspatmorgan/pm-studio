@@ -12,7 +12,23 @@ export default {
   description: 'Brand and creative visuals in projects: each visual a view drawn at a named format, with its versions and family.',
   // One folder per project (src/visuals/<project>/), opened at /visuals/<project> like a prototype, changed by its
   // maintainers. featured.json, the front page's board, is the studio's: its Admins change it.
-  section: { key: 'visuals', folder: 'src/visuals', items: 'prototypes', policy: 'maintainers', owns: ['featured.json'] },
+  section: {
+    key: 'visuals',
+    folder: 'src/visuals',
+    items: {
+      noun: { one: 'project', many: 'projects' },
+      authority: 'maintainers',
+      grouping: 'none',
+      standalone: false,
+      // Reveal in Finder stays, so a project's files are always a click away; its items hide nothing (no Show all files),
+      // and a project isn't downloaded or duplicated as one file.
+      actions: ['reveal', 'copyLink', 'rename', 'archive', 'delete'],
+      // A visual is made with its own dialog (app.tsx); the "+" also offers a document, a canvas or a folder.
+      // exports/ stays last.
+      files: { offer: ['document', 'canvas', 'folder'], last: ['exports'], heading: 'Artifacts' },
+    },
+    owns: ['featured.json'],
+  },
   optional: true,
   // A board: a page of visuals shown live, each one its own origin, such as Featured on the front page.
   hosts: [{ id: 'visuals/board', scopes: ['prototype'], references: 'same-prototype' }],

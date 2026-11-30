@@ -54,7 +54,7 @@ import {
 import { navIndent, navRow, navRowState } from '@/platform/app/shell/nav';
 import { artifactUrl } from '@/platform/app/artifacts/artifactLinks';
 import { place } from '@/platform/core/order';
-import { offersAction } from '@/platform/app/extensions';
+import { offersAction } from '@/platform/app/data/modules';
 import { DRAG_KIND, DragRow, type Dropped, type Operations } from './DragRow';
 import { FILE_TYPES, fileTypeModules } from '@/platform/app/data/fileTypes';
 import { useShowAllFiles } from '@/platform/app/shell/appPrefs';

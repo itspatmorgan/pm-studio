@@ -197,10 +197,10 @@ These platform changes were made in this studio for Visuals and Featured, and ar
   imports an optional one. The canvas places it with its own `create` tool (`src/platform/modules/canvas/addToCanvas.ts`),
   to the right of the last artifact there; an open canvas takes the change in. Prototypes could offer the same Add to
   canvas on any view's menu.
-- **Choosing the item actions that fit.** `sectionItem.omitActions` leaves platform actions out of a section's menus
-  (`offersAction` in `src/platform/app/extensions.ts`, read by the item menu, its navigation header and the
-  file tree). Visuals leaves out Show all files, Open in editor and Copy path, and keeps Reveal in Finder, so the files
-  are always a click away. A bundled folder's row copies the link of the item it opens.
+- **Choosing the item actions that fit.** A section's item type lists the platform actions its menus offer
+  (`section.items.actions` in `module.ts`; `offersAction` in `src/platform/app/data/modules.ts`, read by the item menu,
+  its navigation header and the file tree). Visuals lists Reveal in Finder, Copy link, Rename, Archive and Delete, so the
+  files are always a click away, and leaves out what's for working on code. A bundled folder's row copies the link of the item it opens.
 - **Describing a section's files.** `sectionItem.describe(proto, item, manifest)` names one of a section item's files and
   gives it a fixed size (`describeArtifact` in `src/platform/app/extensions.ts`). Artifact resolution returns them, so an
   embed's title bar and a canvas say "Bot Signals · v01" rather than "V01", and a canvas lays a version out at its

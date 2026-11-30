@@ -26,6 +26,42 @@ export function preferenceProblems(value: unknown, schema: PreferenceSpec): stri
   );
 }
 
+// The platform's actions on an item, as its menus offer them (the item menu and its navigation's header). An item type
+// lists the ones it offers, so a platform action added later never appears on an item type that didn't ask for it.
+export const ITEM_ACTIONS = [
+  'openInEditor',
+  'reveal',
+  'copyLink',
+  'copyPath',
+  'download',
+  'rename',
+  'duplicate',
+  'archive',
+  'delete',
+  'showAllFiles',
+] as const;
+export type ItemAction = (typeof ITEM_ACTIONS)[number];
+
+// A section's kind of item, declared in module.ts as literal data, so Node and CI read it as the app does.
+export type ItemType = {
+  // What one item is called, and many: "project", "projects".
+  noun: { one: string; many: string };
+  // Who may change an item: its "owner" (the person whose folder holds it, for a section grouped by person), or its
+  // "maintainers" (the people its meta.json lists, as it was before the change).
+  authority: 'owner' | 'maintainers';
+  // "by-person" groups items in their owners' folders (src/prototypes/<person>/<id>/, opening at
+  // /prototypes/<person>/<id>); "none" keeps one folder per item (src/examples/<id>/, opening by its permanent ID).
+  grouping: 'by-person' | 'none';
+  // Whether an item opens on its own on the deployed site, filling the window with no rail or navigation (an app).
+  standalone: boolean;
+  // The platform's item actions its menus offer (ITEM_ACTIONS), in any order; the menus keep their own.
+  actions: readonly ItemAction[];
+  // What an item's navigation offers to make and how it arranges files: "all" the file types that can be made, or the
+  // ones listed (file type IDs, and "folder"); folders kept last and fixed in place, like exports/; and the heading
+  // over its files.
+  files: { offer: 'all' | readonly string[]; last: readonly string[]; heading: string };
+};
+
 export type ModuleSpec = {
   id: string; // the folder's name
   label: string; // "Examples"
@@ -45,26 +81,21 @@ export type ModuleSpec = {
   settings?: { group: 'prototyping' | 'systems' | 'team'; order: number };
   // The top-level area the module adds: its address in the app (/examples) and, if it keeps content, the folder
   // that content lives in, relative to the repo root. The key can't also be a contributor's folder, since both are addresses.
-  // `items` says the folder holds files the app opens as items, so each file type lists them (globs.ts):
-  // "prototypes" for a folder of prototype-shaped folders, one per id (src/examples/<id>/).
-  // Leave it out when the module reads its own files.
-  // `policy` says who may change the section's files from the app (src/platform/core/permissions.ts): "maintainers"
-  // (the people listed in an item's meta.json) or "open" (anyone running the app; a pull request reviews
-  // it). Without one, nobody can: the module's files are changed in the repo.
-  // `standalone` is for a section of prototype-shaped folders whose items open on their own, filling the
-  // window with no rail or navigation, on the deployed site (a standalone section item is an app).
-  // `byPerson` is for the one section whose folders are grouped by the person who owns them
-  // (src/prototypes/<person>/<id>/, opening at /prototypes/<person>/<id>), where the others have one folder per id.
+  // `items` declares the section's item type, for a folder of prototype-shaped folders (src/examples/<id>/), each one an
+  // item the app opens: what an item is called, who may change one, how they're grouped, which of the platform's item
+  // actions its menus offer, and which files it offers to make (ItemType). Every field is written out. Leave `items` out
+  // when the module reads its own files.
+  // `policy` is for a section without items: "open" lets anyone running the app change its files (a pull request reviews
+  // it). Without one, nobody can: the module's files are changed in the repo. An item section's authority is its
+  // item type's.
   // `owns` names files at the top of the section folder that the module keeps (Visuals' featured.json): studio-wide
   // files only the studio's Admins change, in the app, in its routes (content, routes.ts) and in CI (check-scope.js).
   // An edit to one rebuilds the manifest in the dev server, as an edit to an item's meta.json does.
   section?: {
     key: string;
     folder?: string;
-    items?: 'prototypes';
-    policy?: 'maintainers' | 'open';
-    standalone?: boolean;
-    byPerson?: boolean;
+    items?: ItemType;
+    policy?: 'open';
     owns?: readonly string[];
   };
   // Prototypes may import the module's lib/index.ts as `@module/<id>`, the one way a prototype can reach into a
@@ -218,18 +249,22 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
     if (dir !== undefined && (typeof dir !== 'string' || !dir || dir.startsWith('/') || dir.split('/').includes('..')))
       problems.push(`${where}: section.folder should be a folder inside the repo, like src/examples.`);
     const policy = (m.section as { policy?: unknown }).policy;
-    if (policy !== undefined && policy !== 'maintainers' && policy !== 'open')
-      problems.push(`${where}: section.policy should be "maintainers" or "open", or left out.`);
     const items = (m.section as { items?: unknown }).items;
-    if (items !== undefined && items !== 'prototypes') problems.push(`${where}: section.items should be "prototypes".`);
-    else if (items !== undefined && dir === undefined)
-      problems.push(`${where}: a section with items needs a folder to keep them in, like src/examples.`);
-    else if (items !== undefined && !(typeof dir === 'string' && /^src\/[a-z0-9][a-z0-9-]*$/.test(dir)))
-      problems.push(`${where}: a section with items keeps them in a folder directly under src/, like src/examples.`);
-    else if (items === 'prototypes' && dir !== `src/${(m.section as { key?: string }).key}`)
+    if (policy !== undefined && (policy !== 'open' || items !== undefined))
       problems.push(
-        `${where}: a section of prototype-shaped folders keeps them in src/ under its own key, like src/examples for "examples".`,
+        `${where}: section.policy is "open", and only for a section without items; an item section declares items.authority.`,
       );
+    for (const old of ['byPerson', 'standalone'])
+      if (old in m.section) problems.push(`${where}: section.${old} is now declared in section.items (ItemType).`);
+    if (items !== undefined) {
+      problems.push(...itemTypeProblems(items, `${where}: section.items`));
+      if (dir === undefined)
+        problems.push(`${where}: a section with items needs a folder to keep them in, like src/examples.`);
+      else if (dir !== `src/${(m.section as { key?: string }).key}`)
+        problems.push(
+          `${where}: a section of prototype-shaped folders keeps them in src/ under its own key, like src/examples for "examples".`,
+        );
+    }
     const owns = (m.section as { owns?: unknown }).owns;
     if (
       owns !== undefined &&
@@ -244,13 +279,58 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
       problems.push(
         `${where}: section.owns lists file names at the top of the section folder, like ["featured.json"], once each.`,
       );
-    const byPerson = (m.section as { byPerson?: unknown }).byPerson;
-    if (byPerson !== undefined && (byPerson !== true || items !== 'prototypes'))
-      problems.push(`${where}: section.byPerson is true, and only for a section with items: "prototypes".`);
-    const standalone = (m.section as { standalone?: unknown }).standalone;
-    if (standalone !== undefined && (standalone !== true || items !== 'prototypes'))
-      problems.push(`${where}: section.standalone is true, and only for a section with items: "prototypes".`);
   }
+  return problems;
+}
+
+const NOUN = /^[a-z][a-z -]{0,30}$/;
+const TYPE_ID = /^[a-z][a-z0-9-]*$/;
+
+// What is wrong with an item type (ItemType), each as a sentence that says what to fix. Every field is required.
+export function itemTypeProblems(value: unknown, where: string): string[] {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    return [`${where} declares the item type: { noun, authority, grouping, standalone, actions, files }.`];
+  const t = value as Record<string, unknown>;
+  const problems: string[] = [];
+  const noun = t.noun as { one?: unknown; many?: unknown } | undefined;
+  if (
+    !noun ||
+    typeof noun.one !== 'string' ||
+    !NOUN.test(noun.one) ||
+    typeof noun.many !== 'string' ||
+    !NOUN.test(noun.many)
+  )
+    problems.push(
+      `${where}.noun names one item and many in lowercase words, like { one: 'project', many: 'projects' }.`,
+    );
+  if (t.authority !== 'owner' && t.authority !== 'maintainers')
+    problems.push(`${where}.authority is "owner" or "maintainers".`);
+  if (t.grouping !== 'by-person' && t.grouping !== 'none') problems.push(`${where}.grouping is "by-person" or "none".`);
+  if (t.authority === 'owner' && t.grouping !== 'by-person')
+    problems.push(
+      `${where}: an item's owner is the person whose folder holds it, so "owner" needs grouping "by-person".`,
+    );
+  if (typeof t.standalone !== 'boolean') problems.push(`${where}.standalone is true or false.`);
+  if (
+    !Array.isArray(t.actions) ||
+    t.actions.some(a => !(ITEM_ACTIONS as readonly unknown[]).includes(a)) ||
+    new Set(t.actions).size !== t.actions.length
+  )
+    problems.push(
+      `${where}.actions lists the platform's item actions it offers, once each: ${ITEM_ACTIONS.join(', ')}.`,
+    );
+  const files = t.files as { offer?: unknown; last?: unknown; heading?: unknown } | undefined;
+  const names = (v: unknown) => Array.isArray(v) && v.every(x => typeof x === 'string' && TYPE_ID.test(x));
+  if (
+    !files ||
+    !(files.offer === 'all' || names(files.offer)) ||
+    !names(files.last) ||
+    typeof files.heading !== 'string' ||
+    !files.heading.trim()
+  )
+    problems.push(
+      `${where}.files says what an item offers to make ("all", or file type IDs and "folder"), the folders kept last ([] for none), and the heading over its files.`,
+    );
   return problems;
 }
 
@@ -306,9 +386,9 @@ export function listProblems(specs: readonly ModuleSpec[]): string[] {
 export const sectionKeys = (specs: readonly ModuleSpec[]): string[] =>
   specs.flatMap(m => (m.section ? [m.section.key] : []));
 
-// The folders (relative to the repo) of the modules whose sections hold items of this kind.
-export const itemFolders = (specs: readonly ModuleSpec[], items: 'prototypes'): string[] =>
-  specs.flatMap(m => (m.section?.items === items && m.section.folder ? [m.section.folder] : []));
+// The folders (relative to the repo) of the modules whose sections hold items.
+export const itemFolders = (specs: readonly ModuleSpec[]): string[] =>
+  specs.flatMap(m => (m.section?.items && m.section.folder ? [m.section.folder] : []));
 
 const parts = (v: string) => v.split('.').map(Number);
 // Whether a module works with this platform: it asks for no newer a version than the platform's.

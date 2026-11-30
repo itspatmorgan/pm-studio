@@ -80,58 +80,49 @@ test('modules cannot replace the core settings page', () => {
   assert.match(listProblems([{ ...examples, section: { key: 'settings' } }]).join(' '), /reserved core page key/);
 });
 
-test('a policy must be one a section can have', () => {
+test('a policy is "open", for a section without items', () => {
   assert.deepEqual(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', policy: 'maintainers' } },
-      'examples',
-    ),
+    moduleProblems({ ...examples, section: { key: 'examples', folder: 'src/examples', policy: 'open' } }, 'examples'),
     [],
   );
   assert.match(
     moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', policy: 'owner' as 'open' } },
+      { ...examples, section: { key: 'examples', folder: 'src/examples', policy: 'maintainers' as 'open' } },
       'examples',
     )[0],
     /section\.policy/,
   );
+  assert.match(
+    moduleProblems(
+      { ...examples, section: { key: 'examples', folder: 'src/examples', items: items(), policy: 'open' } },
+      'examples',
+    )[0],
+    /items\.authority/,
+  );
 });
 
-test('items must be a known kind, in a folder directly under src', () => {
+test('an item type writes out every field, in a folder under src named for its key', () => {
+  const section = (over: object) => ({ ...examples, section: { key: 'examples', folder: 'src/examples', ...over } });
+  assert.deepEqual(moduleProblems(section({ items: items() }), 'examples'), []);
   assert.deepEqual(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', items: 'prototypes' } },
-      'examples',
-    ),
+    moduleProblems(section({ items: items({ authority: 'owner', grouping: 'by-person' }) }), 'examples'),
     [],
   );
+  assert.match(moduleProblems(section({ items: 'prototypes' }), 'examples')[0], /section\.items declares/);
+  assert.match(moduleProblems(section({ items: items({ authority: 'owner' }) }), 'examples').join(' '), /by-person/);
+  assert.match(
+    moduleProblems(section({ items: items({ actions: ['reveal', 'publish'] as never }) }), 'examples').join(' '),
+    /actions lists/,
+  );
+  const { files: _files, ...missing } = items();
+  assert.match(moduleProblems(section({ items: missing }), 'examples').join(' '), /files says/);
+  assert.match(moduleProblems(section({ byPerson: true }), 'examples').join(' '), /byPerson is now declared/);
   assert.match(
     moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', items: 'files' as 'prototypes' } },
+      { ...examples, section: { key: 'examples', folder: 'src/platform/examples', items: items() } },
       'examples',
     )[0],
-    /section\.items/,
-  );
-  assert.deepEqual(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', items: 'prototypes', byPerson: true } },
-      'examples',
-    ),
-    [],
-  );
-  assert.match(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/examples', byPerson: true } },
-      'examples',
-    )[0],
-    /byPerson/,
-  );
-  assert.match(
-    moduleProblems(
-      { ...examples, section: { key: 'examples', folder: 'src/platform/examples', items: 'prototypes' } },
-      'examples',
-    )[0],
-    /directly under src/,
+    /under its own key/,
   );
 });
 
@@ -203,6 +194,18 @@ test('host declarations require ownership, explicit scopes, and one claim per su
 });
 
 import { optimizedDependencies } from './index.ts';
+import type { ItemType } from './index.ts';
+
+// An item type with every field written out, as module.ts declares one.
+const items = (over: Partial<ItemType> = {}): ItemType => ({
+  noun: { one: 'example', many: 'examples' },
+  authority: 'maintainers',
+  grouping: 'none',
+  standalone: false,
+  actions: ['reveal', 'copyLink', 'rename', 'archive', 'delete'],
+  files: { offer: 'all', last: [], heading: 'Artifacts' },
+  ...over,
+});
 test('module dependency optimization uses enabled compatible declarations and validates roots', () => {
   const spec = {
     id: 'probe',

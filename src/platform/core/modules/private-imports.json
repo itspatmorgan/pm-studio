@@ -189,7 +189,6 @@
       "viewer/PrototypeHeader.tsx": [
         "src/platform/app/data/downloaded.ts",
         "src/platform/app/data/types.ts",
-        "src/platform/app/extensions.ts",
         "src/platform/app/shell/appPrefs.ts",
         "src/platform/app/shell/menuGroups.ts",
         "src/platform/app/shell/nav/index.ts",
@@ -239,7 +238,6 @@
         "src/platform/app/data/manifest.ts",
         "src/platform/app/data/types.ts",
         "src/platform/app/extensions.ts",
-        "src/platform/core/roots.ts",
         "src/platform/systems/studio/components/toast/index.ts"
       ],
       "viewer/useRenamePrototype.ts": ["src/platform/app/data/types.ts"]

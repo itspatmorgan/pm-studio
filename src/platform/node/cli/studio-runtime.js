@@ -363,7 +363,7 @@ async function remove() {
       }
     }
     for (const module of Object.values(MODULES)) {
-      if (module?.section?.items !== 'prototypes' || module.section.byPerson || !module.section.folder) continue;
+      if (module?.section?.items?.grouping !== 'none' || !module.section.folder) continue;
       const folder = rel(module.section.folder);
       for (const item of fs.existsSync(folder)
         ? fs.readdirSync(folder, { withFileTypes: true }).filter(entry => entry.isDirectory())
