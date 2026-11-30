@@ -43,6 +43,7 @@ Platform maintainers' contracts live in `context/maintainers/`. Read them when c
 - [Configure studio](skills/configure-studio/SKILL.md): configure a running studio.
 - [Setup contributor](skills/setup-contributor/SKILL.md): join an existing studio.
 - [Manage modules](skills/manage-modules/SKILL.md): install or change capability availability.
+- [Build module](skills/build-module/SKILL.md): build a new capability as a team module, with items, routes and tests.
 - [Maintain documentation](skills/maintain-documentation/SKILL.md): author or audit READMEs, context, and skills; coordinate Manual updates.
 - [Check design system](skills/check-design-system/SKILL.md): review a surface against its applicable design system using source checks and rendered evidence.
 
