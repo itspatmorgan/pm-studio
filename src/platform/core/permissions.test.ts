@@ -11,8 +11,9 @@ const items = (over: Partial<ItemType> = {}): ItemType => ({
   authority: 'maintainers',
   grouping: 'none',
   standalone: false,
+  system: 'assigned',
   actions: ['reveal', 'copyLink', 'rename', 'archive', 'delete'],
-  files: { offer: 'all', last: [], heading: 'Artifacts' },
+  files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
   ...over,
 });
 

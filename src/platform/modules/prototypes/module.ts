@@ -28,6 +28,7 @@ export default {
       authority: 'owner',
       grouping: 'by-person',
       standalone: false,
+      system: 'assigned',
       actions: [
         'openInEditor',
         'reveal',
@@ -40,7 +41,7 @@ export default {
         'delete',
         'showAllFiles',
       ],
-      files: { offer: 'all', last: [], heading: 'Artifacts' },
+      files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
     },
   },
 } satisfies ModuleSpec;

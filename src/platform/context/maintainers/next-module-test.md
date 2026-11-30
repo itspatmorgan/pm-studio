@@ -32,7 +32,7 @@ A fresh agent followed the build-module skill alone. The module worked in the ap
 Gaps found:
 
 - **Renaming a section item showed an error.** The reply named the item by its folder, which `prototypeResult` looked up as a permanent ID. This was a platform bug, also in Visuals; fixed.
-- **An item's own data file (`references.json`) has no up-to-date path into the app.** The manifest rebuilds when `meta.json` changes, not other files. The module read the files with its own Vite glob instead, which puts them in the main bundle. Open.
-- **The item navigation shows "System · None"** for an item type with no system. Open, cosmetic.
+- **An item's own data file (`references.json`) has no up-to-date path into the app.** The manifest rebuilds when `meta.json` changes, not other files. The module read the files with its own Vite glob instead, which puts them in the main bundle. Closed since: an item type lists them in `files.data`, and the manifest rebuilds when one changes.
+- **The item navigation shows "System · None"** for an item type with no system. Closed since: an item type declares `system: 'none'`, and the row isn't shown.
 - **Docs.** The scaffold pointed to an "Item types" section that didn't exist, and the skill didn't name the capability file names a module can't use for its own code. It also didn't say that `pnpm check` doesn't typecheck, that an item with its own page needs no first file, or that `module.ts` edits need a dev server restart. All of these are now covered.
 

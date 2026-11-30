@@ -114,6 +114,17 @@ test('an item type writes out every field, in a folder under src named for its k
     moduleProblems(section({ items: items({ actions: ['reveal', 'publish'] as never }) }), 'examples').join(' '),
     /actions lists/,
   );
+  assert.match(
+    moduleProblems(section({ items: items({ system: 'some' as 'none' }) }), 'examples').join(' '),
+    /system is/,
+  );
+  assert.match(
+    moduleProblems(
+      section({ items: items({ files: { offer: 'all', last: [], heading: 'Files', data: ['meta.json'] } }) }),
+      'examples',
+    ).join(' '),
+    /data files its build reads/,
+  );
   const { files: _files, ...missing } = items();
   assert.match(moduleProblems(section({ items: missing }), 'examples').join(' '), /files says/);
   assert.match(moduleProblems(section({ byPerson: true }), 'examples').join(' '), /byPerson is now declared/);
@@ -202,8 +213,9 @@ const items = (over: Partial<ItemType> = {}): ItemType => ({
   authority: 'maintainers',
   grouping: 'none',
   standalone: false,
+  system: 'assigned',
   actions: ['reveal', 'copyLink', 'rename', 'archive', 'delete'],
-  files: { offer: 'all', last: [], heading: 'Artifacts' },
+  files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
   ...over,
 });
 test('module dependency optimization uses enabled compatible declarations and validates roots', () => {

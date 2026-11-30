@@ -50,8 +50,8 @@ test('CI lets an item’s maintainers change it, and only Admins change the file
   section: {
     key: 'notes', folder: 'src/notes',
     items: {
-      noun: { one: 'note', many: 'notes' }, authority: 'maintainers', grouping: 'none', standalone: false,
-      actions: ['copyLink'], files: { offer: 'all', last: [], heading: 'Pages' },
+      noun: { one: 'note', many: 'notes' }, authority: 'maintainers', grouping: 'none', standalone: false, system: 'none',
+      actions: ['copyLink'], files: { offer: 'all', last: [], heading: 'Pages', data: [] },
     },
     owns: ['pinned.json'],
   },

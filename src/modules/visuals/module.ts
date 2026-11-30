@@ -20,12 +20,13 @@ export default {
       authority: 'maintainers',
       grouping: 'none',
       standalone: false,
+      system: 'assigned',
       // Reveal in Finder stays, so a project's files are always a click away; its items hide nothing (no Show all files),
       // and a project isn't downloaded or duplicated as one file.
       actions: ['reveal', 'copyLink', 'rename', 'archive', 'delete'],
       // A visual is made with its own dialog (app.tsx); the "+" also offers a document, a canvas or a folder.
       // exports/ stays last.
-      files: { offer: ['document', 'canvas', 'folder'], last: ['exports'], heading: 'Artifacts' },
+      files: { offer: ['document', 'canvas', 'folder'], last: ['exports'], heading: 'Artifacts', data: [] },
     },
     // The front page's board, and the kinds of visual the studio makes: the Admins'.
     owns: ['featured.json', 'families.json'],

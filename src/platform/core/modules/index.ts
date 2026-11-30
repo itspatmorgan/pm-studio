@@ -54,12 +54,16 @@ export type ItemType = {
   grouping: 'by-person' | 'none';
   // Whether an item opens on its own on the deployed site, filling the window with no rail or navigation (an app).
   standalone: boolean;
+  // Whether an item is drawn with a design system it's assigned ("assigned", shown and chosen like a prototype's), or
+  // uses none ("none": no system to show or choose).
+  system: 'assigned' | 'none';
   // The platform's item actions its menus offer (ITEM_ACTIONS), in any order; the menus keep their own.
   actions: readonly ItemAction[];
   // What an item's navigation offers to make and how it arranges files: "all" the file types that can be made, or the
-  // ones listed (file type IDs, and "folder"); folders kept last and fixed in place, like exports/; and the heading
-  // over its files.
-  files: { offer: 'all' | readonly string[]; last: readonly string[]; heading: string };
+  // ones listed (file type IDs, and "folder"); folders kept last and fixed in place, like exports/; the heading over its
+  // files; and `data`, the files beside its meta.json that the module's build reads (a board's references.json), so an
+  // edit to one rebuilds the manifest as an edit to meta.json does.
+  files: { offer: 'all' | readonly string[]; last: readonly string[]; heading: string; data: readonly string[] };
 };
 
 export type ModuleSpec = {
@@ -289,7 +293,7 @@ const TYPE_ID = /^[a-z][a-z0-9-]*$/;
 // What is wrong with an item type (ItemType), each as a sentence that says what to fix. Every field is required.
 export function itemTypeProblems(value: unknown, where: string): string[] {
   if (!value || typeof value !== 'object' || Array.isArray(value))
-    return [`${where} declares the item type: { noun, authority, grouping, standalone, actions, files }.`];
+    return [`${where} declares the item type: { noun, authority, grouping, standalone, system, actions, files }.`];
   const t = value as Record<string, unknown>;
   const problems: string[] = [];
   const noun = t.noun as { one?: unknown; many?: unknown } | undefined;
@@ -311,6 +315,7 @@ export function itemTypeProblems(value: unknown, where: string): string[] {
       `${where}: an item's owner is the person whose folder holds it, so "owner" needs grouping "by-person".`,
     );
   if (typeof t.standalone !== 'boolean') problems.push(`${where}.standalone is true or false.`);
+  if (t.system !== 'assigned' && t.system !== 'none') problems.push(`${where}.system is "assigned" or "none".`);
   if (
     !Array.isArray(t.actions) ||
     t.actions.some(a => !(ITEM_ACTIONS as readonly unknown[]).includes(a)) ||
@@ -319,17 +324,22 @@ export function itemTypeProblems(value: unknown, where: string): string[] {
     problems.push(
       `${where}.actions lists the platform's item actions it offers, once each: ${ITEM_ACTIONS.join(', ')}.`,
     );
-  const files = t.files as { offer?: unknown; last?: unknown; heading?: unknown } | undefined;
+  const files = t.files as { offer?: unknown; last?: unknown; heading?: unknown; data?: unknown } | undefined;
+  const fileNames = (v: unknown) =>
+    Array.isArray(v) &&
+    v.every(x => typeof x === 'string' && /^[a-z0-9][a-z0-9.-]*\.[a-z]+$/.test(x) && x !== 'meta.json') &&
+    new Set(v).size === v.length;
   const names = (v: unknown) => Array.isArray(v) && v.every(x => typeof x === 'string' && TYPE_ID.test(x));
   if (
     !files ||
     !(files.offer === 'all' || names(files.offer)) ||
     !names(files.last) ||
+    !fileNames(files.data) ||
     typeof files.heading !== 'string' ||
     !files.heading.trim()
   )
     problems.push(
-      `${where}.files says what an item offers to make ("all", or file type IDs and "folder"), the folders kept last ([] for none), and the heading over its files.`,
+      `${where}.files says what an item offers to make ("all", or file type IDs and "folder"), the folders kept last ([] for none), the heading over its files, and the data files its build reads in each item, like ["references.json"] ([] for none).`,
     );
   return problems;
 }

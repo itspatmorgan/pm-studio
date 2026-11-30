@@ -34,7 +34,7 @@ Read the [module contract](../../context/modules.md): its public API, item types
   - check input with `(body: unknown) =>` and return it typed;
   - name items by permanent ID;
   - write through `content`, never `fs` directly.
-- An item's own data file (a JSON beside its `meta.json`) has no up-to-date path into the app yet: the manifest rebuilds when `meta.json` changes, not other files. Record it as a gap and say how the module reads the file instead. Use `build.ts` for data the app needs across items.
+- An item's own data (a JSON beside its `meta.json`) reaches the app through the manifest: read it in `build.ts`, and list its file name in the item type's `files.data`, so an edit to it shows at once. Don't import content files into the module's code.
 - When the public API lacks something the module needs, record the gap in the module's README and say so. Don't import a private platform file, and don't change `src/platform/` for one module.
 
 ## Prove it

@@ -21,10 +21,13 @@ export default {
       authority: 'maintainers',
       grouping: 'none',
       standalone: false,
+      // Whether its items are drawn with a design system each is assigned, like a prototype; "none" shows no system.
+      system: 'none',
       // The platform's actions its menus offer, listed so a new one never appears unasked.
       actions: ['reveal', 'copyLink', 'rename', 'archive', 'delete'],
-      // What an item's "+" offers, folders kept last, and the heading over its files.
-      files: { offer: 'all', last: [], heading: 'Files' },
+      // What an item's "+" offers, folders kept last, the heading over its files, and the data files beside each item's
+      // meta.json that build.ts reads, so an edit to one shows at once (like ['references.json']).
+      files: { offer: 'all', last: [], heading: 'Files', data: [] },
     },
   },
   instructions: [{ path: 'skills/use-__ID__/', when: 'asks about __LABEL__' }],

@@ -30,7 +30,7 @@ import { usePrototypeActions, type Action } from '@/platform/modules/prototypes/
 import { downloaded } from '@/platform/app/data/downloaded';
 import { NavHeader } from '@/platform/app/shell/nav';
 import { isSectionKey } from '@/platform/core/roots';
-import { offersAction } from '#studio/data';
+import { itemTypeOf, offersAction } from '#studio/data';
 import { menuGroups } from '@/platform/app/shell/menuGroups';
 import { Link } from '@tanstack/react-router';
 import PrototypeRebuildNotice from './PrototypeRebuildNotice';
@@ -185,24 +185,27 @@ export default function PrototypeHeader({ proto }: { proto: Prototype }) {
               </DropdownMenu>
             )}
           </div>
-          <div className='mt-1 mb-2 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground'>
-            <span>System ·</span>
-            {system && downloaded ? (
-              <span>{system.label}</span>
-            ) : system ? (
-              <Link
-                to={systemPath(proto.system!) as never}
-                className='min-w-0 truncate rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring'
-                aria-label={`Open ${system.label} system`}
-              >
-                {system.label} ↗
-              </Link>
-            ) : proto.system === null ? (
-              <span title='This prototype uses its own components and CSS'>None</span>
-            ) : (
-              <span title={`Assigned system: ${proto.system}`}>System unavailable</span>
-            )}
-          </div>
+          {/* An item type that uses no design system (ItemType.system) shows none. */}
+          {itemTypeOf(proto.contributorKey)?.system !== 'none' && (
+            <div className='mt-1 mb-2 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground'>
+              <span>System ·</span>
+              {system && downloaded ? (
+                <span>{system.label}</span>
+              ) : system ? (
+                <Link
+                  to={systemPath(proto.system!) as never}
+                  className='min-w-0 truncate rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring'
+                  aria-label={`Open ${system.label} system`}
+                >
+                  {system.label} ↗
+                </Link>
+              ) : proto.system === null ? (
+                <span title='This prototype uses its own components and CSS'>None</span>
+              ) : (
+                <span title={`Assigned system: ${proto.system}`}>System unavailable</span>
+              )}
+            </div>
+          )}
           <PrototypeRebuildNotice proto={proto} />
           {proto.status === 'archived' && (
             <p

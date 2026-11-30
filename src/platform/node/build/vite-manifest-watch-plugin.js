@@ -32,6 +32,15 @@ const OWNED = new Set(
     m.section?.folder ? (m.section.owns ?? []).map(name => path.join(ROOT, m.section.folder, name)) : [],
   ),
 );
+// The files inside each item that a section's build reads (ItemType.files.data), by the section's folder: an edit to
+// one rebuilds the manifest, as an edit to an item's meta.json does.
+const ITEM_DATA = ENABLED_MODULES.flatMap(m =>
+  m.section?.folder && m.section.items?.files.data.length
+    ? [{ dir: path.join(ROOT, m.section.folder), names: new Set(m.section.items.files.data) }]
+    : [],
+);
+const isItemData = file =>
+  ITEM_DATA.some(({ dir, names }) => path.dirname(path.dirname(file)) === dir && names.has(path.basename(file)));
 // Where systems live: the supplied root (inside src/platform) and the team's.
 const SYSTEMS = SYSTEM_ROOTS.map(systemsRoot => path.join(ROOT, systemsRoot));
 // Where modules live: the supplied root (inside src/platform) and the team's.
@@ -72,6 +81,7 @@ function relevant(file, kind) {
     kind !== 'change' ||
     path.basename(file) === 'meta.json' ||
     OWNED.has(file) ||
+    isItemData(file) ||
     hasFidelity(file) ||
     lacksIdentity(file)
   );
