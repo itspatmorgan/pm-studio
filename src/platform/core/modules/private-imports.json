@@ -1,0 +1,486 @@
+{
+  "formatVersion": 1,
+  "note": "Private platform imports supplied modules still have, file by file. The module check holds this list as a ratchet: new imports fail, and stale entries must be removed, so it only shrinks. Target: empty (src/platform/context/modules.md#public-api).",
+  "modules": {
+    "canvas": {
+      "Canvas.tsx": [
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/data/useManifest.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts"
+      ],
+      "CanvasEmbed.tsx": [
+        "src/platform/app/data/fileTypeModule.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/useManifest.ts",
+        "src/platform/core/roots.ts"
+      ],
+      "addToCanvas.ts": [
+        "src/platform/app/artifacts/artifactLinks.ts",
+        "src/platform/app/artifacts/resolveArtifact.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts"
+      ],
+      "agent.ts": [
+        "src/platform/app/artifacts/artifactLinks.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts"
+      ],
+      "cli.ts": ["src/platform/core/fileTypes.ts"],
+      "embeds.tsx": [
+        "src/platform/app/artifacts/ArtifactCard.tsx",
+        "src/platform/app/artifacts/EmbedFrame.tsx",
+        "src/platform/app/artifacts/artifactLinks.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts"
+      ],
+      "format.ts": ["src/platform/app/artifacts/artifactLinks.ts", "src/platform/core/fileTypes.ts"],
+      "open.tsx": [
+        "src/platform/app/data/fileTypeModule.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/core/roots.ts"
+      ],
+      "shortcuts.ts": ["src/platform/app/shell/artifactShortcuts.ts"],
+      "tools.ts": ["src/platform/core/fileTypes.ts"],
+      "useCanvasFile.ts": [
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/core/source/access.ts",
+        "src/platform/systems/studio/components/toast/index.ts"
+      ]
+    },
+    "contributors": {
+      "Contributors.tsx": [
+        "src/platform/systems/studio/components/alert/index.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/checkbox/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts"
+      ],
+      "app.tsx": ["src/platform/systems/studio/components/command/index.ts"]
+    },
+    "diagrams": {
+      "DiagramEmbed.tsx": ["src/platform/app/data/fileTypeModule.ts"],
+      "load.ts": [
+        "src/platform/app/data/fileTypeModule.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/core/roots.ts"
+      ],
+      "open.tsx": ["src/platform/app/data/fileTypeModule.ts"]
+    },
+    "dialkit": {
+      "app.tsx": ["src/platform/app/data/files.ts"],
+      "build.ts": ["src/platform/core/modules/index.ts", "src/platform/node/lib/modules.js"],
+      "server.ts": ["src/platform/core/modules/index.ts"]
+    },
+    "document": {
+      "loader.ts": ["src/platform/app/data/createLoader.ts", "src/platform/app/docs/markdownFileModule.tsx"]
+    },
+    "documentation": {
+      "ManualLayout.tsx": [
+        "src/platform/app/docs/DocumentationHeader.tsx",
+        "src/platform/app/docs/DocumentationNavItem.tsx",
+        "src/platform/app/shell/nav/index.ts"
+      ],
+      "ManualPage.tsx": [
+        "src/platform/app/docs/DocBase.ts",
+        "src/platform/app/docs/DocLayout.tsx",
+        "src/platform/app/docs/DocumentationEditor.tsx",
+        "src/platform/core/source/useSourceView.ts"
+      ],
+      "app.tsx": [
+        "src/platform/app/data/config.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/systems/studio/components/command/index.ts"
+      ],
+      "build.ts": ["src/platform/core/modules/index.ts", "src/platform/node/lib/frontmatter.js"],
+      "loadManual.ts": ["src/platform/app/docs/createMarkdownLoader.ts", "src/platform/app/docs/types.ts"],
+      "manualPages.ts": ["src/platform/app/data/manifest.ts", "src/platform/app/data/types.ts"]
+    },
+    "onboarding": {
+      "ConceptPreview.tsx": [
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts"
+      ],
+      "Welcome.tsx": [
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/useManifest.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts"
+      ],
+      "server.ts": ["src/platform/core/modules/index.ts"]
+    },
+    "prototypes": {
+      "app.tsx": [
+        "src/platform/app/data/config.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/items/HomeSection.tsx",
+        "src/platform/systems/studio/components/command/index.ts"
+      ],
+      "gallery/Gallery.tsx": [
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/items/Collection.tsx",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/empty/index.ts",
+        "src/platform/systems/studio/components/input-group/index.ts",
+        "src/platform/systems/studio/components/select/index.ts"
+      ],
+      "gallery/NewPrototypeDialog.tsx": [
+        "src/platform/app/data/manifest.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts",
+        "src/platform/systems/studio/components/input/index.ts",
+        "src/platform/systems/studio/components/select/index.ts"
+      ],
+      "gallery/PrototypeCard.tsx": [
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/items/CollectionCard.tsx",
+        "src/platform/app/items/ItemRow.tsx",
+        "src/platform/app/shell/ContributorAvatar.tsx"
+      ],
+      "gallery/PrototypeCardMenu.tsx": [
+        "src/platform/app/data/types.ts",
+        "src/platform/app/shell/menuGroups.ts",
+        "src/platform/systems/studio/components/dropdown-menu/index.ts"
+      ],
+      "node/create.js": [
+        "src/platform/core/fileTypes.ts",
+        "src/platform/core/formats.ts",
+        "src/platform/core/roots.ts",
+        "src/platform/modules/systems/node/systems.js",
+        "src/platform/node/build/build-manifest.js",
+        "src/platform/node/cli/resolve-contributor.js",
+        "src/platform/node/lib/contributors.js",
+        "src/platform/node/lib/file-types.js",
+        "src/platform/node/lib/modules.js",
+        "src/platform/node/lib/prototype-links.js",
+        "src/platform/node/lib/resource-identity-lifecycle.js"
+      ],
+      "node/download.js": ["src/platform/node/build/build-manifest.js"],
+      "node/duplicate.js": [
+        "src/platform/core/fileTypes.ts",
+        "src/platform/modules/systems/node/systems.js",
+        "src/platform/node/build/build-manifest.js",
+        "src/platform/node/lib/contributors.js",
+        "src/platform/node/lib/file-types.js",
+        "src/platform/node/lib/prototype-assignment.js",
+        "src/platform/node/lib/prototype-links.js",
+        "src/platform/node/lib/resource-identity-lifecycle.js",
+        "src/platform/node/lib/safe-paths.js"
+      ],
+      "viewer/DeletePrototypeDialog.tsx": [
+        "src/platform/app/data/types.ts",
+        "src/platform/core/roots.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts",
+        "src/platform/systems/studio/components/toast/index.ts"
+      ],
+      "viewer/DuplicatePrototypeDialog.tsx": [
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts",
+        "src/platform/systems/studio/components/input/index.ts",
+        "src/platform/systems/studio/components/select/index.ts"
+      ],
+      "viewer/MissingSystem.tsx": ["src/platform/systems/studio/components/empty/index.ts"],
+      "viewer/PrototypeHeader.tsx": [
+        "src/platform/app/data/downloaded.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/items/contributedActions.ts",
+        "src/platform/app/shell/appPrefs.ts",
+        "src/platform/app/shell/menuGroups.ts",
+        "src/platform/app/shell/nav/index.ts",
+        "src/platform/core/roots.ts",
+        "src/platform/systems/studio/components/context-menu/index.ts",
+        "src/platform/systems/studio/components/dropdown-menu/index.ts",
+        "src/platform/systems/studio/components/input/index.ts",
+        "src/platform/systems/studio/components/toast/index.ts",
+        "src/platform/systems/studio/components/tooltip/index.ts"
+      ],
+      "viewer/PrototypeLayout.tsx": [
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/modules.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/modules.ts"
+      ],
+      "viewer/PrototypeNav.tsx": [
+        "src/platform/app/data/types.ts",
+        "src/platform/app/modules.ts",
+        "src/platform/app/shell/nav/index.ts"
+      ],
+      "viewer/PrototypeRebuildNotice.tsx": [
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/core/roots.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/toast/index.ts"
+      ],
+      "viewer/RenamePrototypeDialog.tsx": [
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/modules.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/core/permissions.ts",
+        "src/platform/core/roots.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts",
+        "src/platform/systems/studio/components/input/index.ts"
+      ],
+      "viewer/fileTreePolicy.ts": [
+        "src/platform/app/data/fileTypes.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/core/fileTypes.ts"
+      ],
+      "viewer/usePrototypeActions.tsx": [
+        "src/platform/app/data/downloaded.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/items/contributedActions.ts",
+        "src/platform/core/roots.ts",
+        "src/platform/systems/studio/components/toast/index.ts"
+      ],
+      "viewer/useRenamePrototype.ts": ["src/platform/app/data/types.ts"]
+    },
+    "systems": {
+      "app.tsx": [
+        "src/platform/app/data/config.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/items/HomeSection.tsx",
+        "src/platform/app/items/ItemRow.tsx",
+        "src/platform/core/roots.ts",
+        "src/platform/systems/studio/components/command/index.ts"
+      ],
+      "content/SkillSource.tsx": [
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/source/ArtifactSource.tsx",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts",
+        "src/platform/systems/studio/components/select/index.ts"
+      ],
+      "content/SystemContentPage.tsx": [
+        "src/platform/app/data/fileTypeModule.ts",
+        "src/platform/app/data/fileTypes.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/shell/NotFound.tsx",
+        "src/platform/app/source/ArtifactSource.tsx",
+        "src/platform/core/fileTypes.ts",
+        "src/platform/core/roots.ts",
+        "src/platform/core/source/useSourceView.ts",
+        "src/platform/systems/studio/components/button/index.ts"
+      ],
+      "content/fileTreePolicy.tsx": [
+        "src/platform/app/data/fileTypes.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/core/fileTypes.ts",
+        "src/platform/core/roots.ts"
+      ],
+      "content/node/content-check.js": ["src/platform/core/roots.ts", "src/platform/node/lib/frontmatter.js"],
+      "content/node/instructions.js": ["src/platform/core/roots.ts"],
+      "content/pages/NewSkillDialog.tsx": [
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts",
+        "src/platform/systems/studio/components/input/index.ts",
+        "src/platform/systems/studio/components/textarea/index.ts"
+      ],
+      "data/assets.ts": ["src/platform/core/roots.ts"],
+      "loader.ts": ["src/platform/app/data/createLoader.ts", "src/platform/app/docs/markdownFileModule.tsx"],
+      "node/create-system.js": [
+        "src/platform/core/declarations.ts",
+        "src/platform/core/fileTypes.ts",
+        "src/platform/core/permissions.ts",
+        "src/platform/node/lib/contributors.js",
+        "src/platform/node/lib/studio-settings.js",
+        "src/platform/node/lib/system-folders.js"
+      ],
+      "node/docs.js": ["src/platform/node/lib/frontmatter.js"],
+      "node/routes.js": [
+        "src/platform/node/build/build-manifest.js",
+        "src/platform/node/build/files/ops.js",
+        "src/platform/node/build/files/policy.js",
+        "src/platform/node/build/files/source.js",
+        "src/platform/node/lib/agent-skills.js",
+        "src/platform/node/lib/modules.js",
+        "src/platform/node/lib/safe-paths.js"
+      ],
+      "node/scaffold-docs.js": ["src/platform/node/lib/safe-paths.js"],
+      "node/systems.js": [
+        "src/platform/core/declarations.ts",
+        "src/platform/core/roots.ts",
+        "src/platform/node/lib/modules.js",
+        "src/platform/node/lib/persisted-studio-config.js",
+        "src/platform/node/lib/system-dependencies.js",
+        "src/platform/node/lib/system-folders.js"
+      ],
+      "open.tsx": ["src/platform/app/docs/markdownFileModule.tsx"],
+      "pages/ComponentDocPage.tsx": [
+        "src/platform/app/data/types.ts",
+        "src/platform/app/data/useManifest.ts",
+        "src/platform/app/docs/Prose.tsx",
+        "src/platform/app/files/FileError.tsx",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/collapsible/index.ts",
+        "src/platform/systems/studio/components/table/index.ts",
+        "src/platform/systems/studio/components/tooltip/index.ts"
+      ],
+      "pages/ComponentEditor.tsx": [
+        "src/platform/app/data/files.ts",
+        "src/platform/app/shell/artifactShortcuts.ts",
+        "src/platform/core/source/SourceEditor.tsx",
+        "src/platform/core/source/access.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts",
+        "src/platform/systems/studio/components/tabs/index.ts",
+        "src/platform/systems/studio/components/toast/index.ts"
+      ],
+      "pages/NewSystemDialog.tsx": [
+        "src/platform/app/data/config.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts",
+        "src/platform/systems/studio/components/input/index.ts"
+      ],
+      "pages/SystemActionToast.tsx": ["src/platform/systems/studio/components/toast/index.ts"],
+      "pages/SystemAssets.tsx": [
+        "src/platform/app/data/types.ts",
+        "src/platform/app/data/useManifest.ts",
+        "src/platform/app/shell/NotFound.tsx",
+        "src/platform/core/roots.ts",
+        "src/platform/systems/studio/components/empty/index.ts"
+      ],
+      "pages/SystemLibraries.tsx": ["src/platform/app/data/useManifest.ts"],
+      "pages/SystemMenu.tsx": [
+        "src/platform/app/data/config.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/useManifest.ts",
+        "src/platform/app/shell/menuGroups.ts",
+        "src/platform/core/permissions.ts",
+        "src/platform/core/roots.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/dialog/index.ts",
+        "src/platform/systems/studio/components/dropdown-menu/index.ts",
+        "src/platform/systems/studio/components/input/index.ts",
+        "src/platform/systems/studio/components/toast/index.ts"
+      ],
+      "pages/SystemOverview.tsx": [
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/data/useManifest.ts",
+        "src/platform/core/roots.ts",
+        "src/platform/systems/studio/components/alert/index.ts"
+      ],
+      "pages/SystemReferenceNotice.tsx": [
+        "src/platform/core/roots.ts",
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/toast/index.ts"
+      ],
+      "pages/SystemSetup.tsx": [
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/input/index.ts",
+        "src/platform/systems/studio/components/tabs/index.ts",
+        "src/platform/systems/studio/components/textarea/index.ts",
+        "src/platform/systems/studio/components/tooltip/index.ts"
+      ],
+      "pages/SystemSourceEditor.tsx": [
+        "src/platform/app/data/files.ts",
+        "src/platform/app/shell/artifactShortcuts.ts",
+        "src/platform/core/source/SourceEditor.tsx",
+        "src/platform/core/source/access.ts",
+        "src/platform/systems/studio/components/button/index.ts"
+      ],
+      "pages/SystemStarterNotice.tsx": ["src/platform/systems/studio/components/alert/index.ts"],
+      "pages/SystemsIndex.tsx": [
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/data/useManifest.ts",
+        "src/platform/app/items/Collection.tsx",
+        "src/platform/app/items/CollectionCard.tsx",
+        "src/platform/app/items/ItemRow.tsx",
+        "src/platform/core/roots.ts",
+        "src/platform/systems/studio/components/badge/index.ts",
+        "src/platform/systems/studio/components/empty/index.ts",
+        "src/platform/systems/studio/components/input-group/index.ts",
+        "src/platform/systems/studio/components/tooltip/index.ts"
+      ],
+      "pages/SystemsPage.tsx": [
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/data/useManifest.ts",
+        "src/platform/app/shell/FileNavItem.tsx",
+        "src/platform/app/shell/NotFound.tsx",
+        "src/platform/app/shell/nav/index.ts",
+        "src/platform/core/roots.ts",
+        "src/platform/core/source/useSourceView.ts",
+        "src/platform/systems/studio/components/collapsible/index.ts",
+        "src/platform/systems/studio/components/input/index.ts",
+        "src/platform/systems/studio/components/tooltip/index.ts"
+      ],
+      "pages/foundations.tsx": [
+        "src/platform/app/data/types.ts",
+        "src/platform/systems/studio/components/tooltip/index.ts"
+      ],
+      "pages/systemSource.ts": ["src/platform/core/roots.ts"],
+      "scaffold.ts": ["src/platform/core/roots.ts"],
+      "server.ts": ["src/platform/core/modules/index.ts", "src/platform/node/lib/system-actions.js"],
+      "spec.ts": ["src/platform/core/roots.ts"]
+    },
+    "text": {
+      "open.tsx": [
+        "src/platform/app/data/fileTypeModule.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/source/ArtifactSource.tsx",
+        "src/platform/core/roots.ts"
+      ]
+    },
+    "view": {
+      "EmptyView.tsx": [
+        "src/platform/systems/studio/components/button/index.ts",
+        "src/platform/systems/studio/components/empty/index.ts"
+      ],
+      "ViewEmbed.tsx": ["src/platform/app/data/fileTypeModule.ts"],
+      "load.ts": [
+        "src/platform/app/data/fileTypeModule.ts",
+        "src/platform/app/data/files.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/core/fileTypes.ts"
+      ],
+      "loader.ts": ["src/platform/app/data/createLoader.ts"],
+      "open.tsx": ["src/platform/app/data/fileTypeModule.ts"],
+      "preview/PreviewHost.tsx": [
+        "src/platform/app/data/downloaded.ts",
+        "src/platform/core/artifact-lifecycle/index.ts"
+      ],
+      "preview/PreviewSurface.tsx": [
+        "src/platform/app/files/FileError.tsx",
+        "src/platform/modules/prototypes/lib/index.ts",
+        "src/platform/modules/prototypes/viewer/MissingSystem.tsx"
+      ],
+      "preview/main.tsx": [
+        "src/platform/app/data/downloaded.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/app/data/types.ts",
+        "src/platform/app/shell/artifactShortcuts.ts",
+        "src/platform/core/roots.ts"
+      ],
+      "preview/protocol.ts": ["src/platform/core/artifact-lifecycle/index.ts"],
+      "preview/target.ts": [
+        "src/platform/app/data/fileTypeModule.ts",
+        "src/platform/app/data/manifest.ts",
+        "src/platform/core/fileTypes.ts",
+        "src/platform/core/roots.ts"
+      ]
+    }
+  }
+}

@@ -52,6 +52,7 @@ import {
   systemDeclarationProblems,
 } from '../../modules/systems/node/systems.js';
 import { readContributors } from '../lib/contributors.js';
+import { isPrivatePlatformImport, privateImportProblems, suppliedModuleOf } from '../../core/modules/boundaries.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const problems = declarationProblems();
@@ -175,6 +176,11 @@ const moduleOf = file => {
   return id !== undefined && ids.includes(id) && file.startsWith(moduleDir(id) + path.sep) ? id : null;
 };
 
+// Private platform imports in supplied modules, held to the allowlist below as a ratchet (core/modules/boundaries.ts).
+const privateImports = {};
+const repoPath = file => path.relative(ROOT, file).split(path.sep).join('/');
+const isTest = file => /\.(?:test|integration\.test)\.[cm]?[jt]sx?$/.test(file);
+
 for (const file of [...sourceFiles(path.join(ROOT, 'src')), path.join(ROOT, 'vite.config.ts')]) {
   const inside = moduleOf(file);
   const rel = path.relative(ROOT, file);
@@ -193,6 +199,11 @@ for (const file of [...sourceFiles(path.join(ROOT, 'src')), path.join(ROOT, 'vit
     }
     const resolved = resolveDependency(specifier, file);
     if (!resolved) continue;
+    if (!isTest(file) && isPrivatePlatformImport(repoPath(file), repoPath(resolved), specifier)) {
+      const { id, within } = suppliedModuleOf(repoPath(file));
+      const targets = ((privateImports[id] ??= {})[within] ??= []);
+      if (!targets.includes(repoPath(resolved))) targets.push(repoPath(resolved));
+    }
     const problem = runtimePolicy.problem(specifier, file, resolved, { typeOnly });
     if (problem) problems.push(problem);
     const targetId = moduleOf(resolved);
@@ -213,6 +224,21 @@ for (const file of [...sourceFiles(path.join(ROOT, 'src')), path.join(ROOT, 'vit
       );
   }
 }
+
+// The ratchet: supplied modules' private imports must match the declared allowlist exactly, so it only shrinks.
+const ALLOWLIST = 'src/platform/core/modules/private-imports.json';
+for (const files of Object.values(privateImports)) for (const targets of Object.values(files)) targets.sort();
+problems.push(
+  ...privateImportProblems(
+    privateImports,
+    JSON.parse(fs.readFileSync(path.join(ROOT, ALLOWLIST), 'utf8')).modules,
+    ALLOWLIST,
+  ),
+);
+const privateCount = Object.entries(privateImports).map(([id, files]) => [
+  id,
+  Object.values(files).reduce((n, targets) => n + targets.length, 0),
+]);
 
 // File types: modules with a type.ts.
 const typeIds = ids.filter(id => fs.existsSync(path.join(moduleDir(id), 'type.ts')));
@@ -254,6 +280,12 @@ if (problems.length) {
   console.error(problems.map(p => `[modules] ${p}`).join('\n'));
   process.exit(1);
 }
+console.log(
+  `[modules] Supplied modules' private platform imports: ${privateCount.reduce((n, [, c]) => n + c, 0)} (${privateCount
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, c]) => `${id} ${c}`)
+    .join(', ')}), held by ${ALLOWLIST}; the target is none.`,
+);
 console.log(
   `[modules] ${specs.length} module(s) (${Object.keys(MODULES).join(', ')}), ${typeIds.length} of them file types, and ${SYSTEM_IDS.length} design system(s) (${SYSTEM_IDS.join(', ')}), all well formed`,
 );

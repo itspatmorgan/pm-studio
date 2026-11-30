@@ -17,7 +17,7 @@ A module can be added, turned off, and removed without breaking the studio. Each
 7. **Published sites get only what viewers need.** Editing tools stay local (`localOnly`, local-preview-only panels); libraries still return plain values. *Module contracts.*
 8. **Everything is declared.** Modules declare `optional`, `lib`, `requires`, and dependencies; a studio declares every installed module `true` or `false`. A missing declaration is an error. *Configuration and declaration validation.*
 
-Modules are found in two roots, listed once (supplied first) in `src/platform/core/roots.ts`: `src/platform/modules/<id>/` holds the modules the starter ships, and `<module folder>/` holds the team's own. A module's ID is its folder name in either root, so an ID can exist in only one: a team module must not reuse a supplied module's ID, and `pnpm check` and the build reject it. Creating a module (`pnpm studio create-module`) and adding one from a source write only to `src/modules/`. Enable, disable, removal, and the rules between modules work the same in either root. Supplied modules ship in the same release as the platform, so they may import platform internals; team modules use the [public API](#public-api).
+Modules are found in two roots, listed once (supplied first) in `src/platform/core/roots.ts`: `src/platform/modules/<id>/` holds the modules the starter ships, and `<module folder>/` holds the team's own. A module's ID is its folder name in either root, so an ID can exist in only one: a team module must not reuse a supplied module's ID, and `pnpm check` and the build reject it. Creating a module (`pnpm studio create-module`) and adding one from a source write only to `src/modules/`. Enable, disable, removal, and the rules between modules work the same in either root. Team modules use the [public API](#public-api), and supplied modules are moving onto it: the private platform imports each still has are declared in `src/platform/core/modules/private-imports.json`, which `pnpm check` holds as a ratchet (see [Supplied modules and the public API](#supplied-modules-and-the-public-api)).
 
 Modules are copied into the repository. They are not downloaded or loaded as plugins at runtime.
 
@@ -79,11 +79,15 @@ Artifact hosts and Systems examples provide `PortalContext` with their themed co
 
 `src/platform/api/*.ts` defines the public exports. The project is pre-release; review changes against current consumers rather than maintaining a compatibility snapshot.
 
-Importing anything under `src/platform/` from team code by another path, including `src/platform/node/` and Studio's system files, is an error in `pnpm check` and in the development and build import guard. Imports between modules use `@module/<id>` as before. Supplied modules may import platform internals, since they ship with the platform; their imports are not examples of the public API.
+Importing anything under `src/platform/` from team code by another path, including `src/platform/node/` and Studio's system files, is an error in `pnpm check` and in the development and build import guard. Imports between modules use `@module/<id>` as before. Supplied modules' remaining private imports are not examples of the public API; they are a declared, shrinking list.
 
 Use literal import paths in module code and public libraries so checks can resolve dependencies, including type-only imports. Node discovery tooling may load declared files by their discovered paths. Public module libraries remain subject to the stricter prototype runtime boundary. Like prototypes, they style with CSS Modules, except that a library may import a package's own stylesheet (such as `dialkit/styles.css`), which the package scopes.
 
 If a capability needs a platform service the API does not offer, propose an addition to the public API rather than importing a private file.
+
+### Supplied modules and the public API
+
+Supplied modules build on the same public API as team modules, so a gap in it shows up when the platform changes rather than when a team builds a feature. While they move over, every private platform import a supplied module still has (anything under `src/platform/` outside its own folder, other than `#studio/*` and `@module/*`, type-only imports included, tests excluded) is listed file by file in `src/platform/core/modules/private-imports.json`. `pnpm check` holds that list as a ratchet: a new private import fails, and so does an entry its file no longer imports, so the list only shrinks. It prints the remaining count per module; the target is none.
 
 `ModuleApp.rail: 'none'` lets a module contribute to Home without adding a navigation destination. It can omit routes and a section when it owns no browsable content.
 
