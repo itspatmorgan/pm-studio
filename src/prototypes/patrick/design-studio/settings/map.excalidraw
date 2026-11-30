@@ -1,0 +1,187 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "studioVersion": 1,
+  "studioId": "xgc26gbes7bjfmw3",
+  "elements": [
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mx39v6vb5u5p2i",
+      "lineHeight": 1.25,
+      "originalText": "Settings",
+      "seed": 1447456704,
+      "text": "Settings",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 589041092,
+      "verticalAlign": "top",
+      "width": 109.2,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 18,
+      "height": 22.5,
+      "id": "mx39v6vck18tq2",
+      "lineHeight": 1.25,
+      "originalText": "Studio settings: its name, use, modules and default system. Local only. Solid frames are live pages; dashed boxes are states that need a scene.",
+      "seed": 1729869936,
+      "text": "Studio settings: its name, use, modules and default system. Local only. Solid frames are live pages; dashed boxes are states that need a scene.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 388723218,
+      "verticalAlign": "top",
+      "width": 1600,
+      "x": 0,
+      "y": 52
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx39v6vcczh5tp",
+      "lineHeight": 1.25,
+      "originalText": "Settings",
+      "seed": 1672371521,
+      "text": "Settings",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1840342088,
+      "verticalAlign": "top",
+      "width": 78,
+      "x": 0,
+      "y": 114
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx39v6vecguts5",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/d14dv1xmm1t56b5d",
+      "seed": 1472629283,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1787865931,
+      "width": 480,
+      "x": 0,
+      "y": 150
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx39v6vejb8iy9",
+      "lineHeight": 1.25,
+      "originalText": "States",
+      "seed": 1670279618,
+      "text": "States",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1199067818,
+      "verticalAlign": "top",
+      "width": 59.9,
+      "x": 0,
+      "y": 542
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx39v6vetb4tiq",
+          "type": "text"
+        }
+      ],
+      "height": 200,
+      "id": "mx39v6ve46bwbb",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 353935807,
+      "strokeStyle": "dashed",
+      "type": "rectangle",
+      "version": 1,
+      "versionNonce": 1171525714,
+      "width": 480,
+      "x": 0,
+      "y": 578
+    },
+    {
+      "autoResize": true,
+      "containerId": "mx39v6ve46bwbb",
+      "fontFamily": 6,
+      "fontSize": 22,
+      "height": 55,
+      "id": "mx39v6vetb4tiq",
+      "lineHeight": 1.25,
+      "originalText": "Contributors\nteam studios only",
+      "seed": 2077256737,
+      "text": "Contributors\nteam studios only",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 44794876,
+      "verticalAlign": "middle",
+      "width": 183.73,
+      "x": 148.14,
+      "y": 650.5
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx39v6ves4vti8",
+          "type": "text"
+        }
+      ],
+      "height": 200,
+      "id": "mx39v6vey5cflw",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 1578230300,
+      "strokeStyle": "dashed",
+      "type": "rectangle",
+      "version": 1,
+      "versionNonce": 727082583,
+      "width": 480,
+      "x": 560,
+      "y": 578
+    },
+    {
+      "autoResize": true,
+      "containerId": "mx39v6vey5cflw",
+      "fontFamily": 6,
+      "fontSize": 22,
+      "height": 55,
+      "id": "mx39v6ves4vti8",
+      "lineHeight": 1.25,
+      "originalText": "Turning a module off\nwhat changes",
+      "seed": 1366019052,
+      "text": "Turning a module off\nwhat changes",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1111281394,
+      "verticalAlign": "middle",
+      "width": 216.9,
+      "x": 691.55,
+      "y": 650.5
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}
