@@ -37,6 +37,8 @@ export function ScreenFrame({
         className='absolute left-0 top-0 origin-top-left border-0'
         style={{ width: screen.width, height: height / scale, transform: `scale(${scale})` }}
       />
+      {/* A white page on a white canvas needs an edge of its own. */}
+      {!interactive && <div className='pointer-events-none absolute inset-0 ring-1 ring-inset ring-foreground/10' />}
     </div>
   );
 }

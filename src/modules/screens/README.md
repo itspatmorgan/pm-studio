@@ -14,8 +14,8 @@ changes.
 
 ## Contract
 
-- **One file per page, reused.** A screen names a page, not a step. Several journeys place the same screen; changing
-  its address changes it everywhere.
+- **A screen names a page, not a step.** A step that stays on the page (a state, a key press) reuses the screen
+  before it or is drawn as a state. Keep a map's screens beside it, such as in a journey's `screens/` folder.
 - **Addresses stay in this studio.** `address` starts with `/` and is resolved under the studio's base path. It can't
   name another site (`check` in `type.ts`, from `screen.ts`). A query or hash is kept, for pages that read one
   (`?mode=viewer`).
@@ -28,8 +28,10 @@ changes.
 
 ## Cost
 
-Each frame boots the whole app. On the dev server a canvas of 25 screens takes about a minute to fill; the published
-build is faster. Place one screen per step that has a page, and use plain shapes for steps that happen outside Studio.
+Each frame boots the whole app, and a page with live previews (a visuals project, a prototype) frames those too.
+Keep a canvas to a handful of screens: one map per journey, about 10 seconds to fill on the dev server for four
+screens, rather than one canvas of every journey (about a minute for 25). An overview canvas should hold cards of the
+maps, not their screens. Use plain shapes for steps that happen outside Studio.
 
 ## Files
 

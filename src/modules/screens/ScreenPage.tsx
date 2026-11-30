@@ -21,10 +21,10 @@ export default function ScreenPage({ item, screen }: LoadedScreen) {
         This screen needs an address and a width. Open its source to fix it.
       </p>
     );
-  const width = box ? Math.min(box.width - 32, screen.width) : 0;
+  const width = box ? Math.min(box.width - 48, screen.width) : 0;
   return (
-    <div className='flex h-full min-h-0 w-full min-w-0 flex-col'>
-      <p className='flex shrink-0 items-center gap-2 px-4 py-2 font-mono text-xs text-muted-foreground'>
+    <div className='flex h-full min-h-0 w-full min-w-0 flex-col bg-muted/50'>
+      <p className='flex shrink-0 items-center gap-2 px-6 pt-3 pb-2.5 font-mono text-xs text-muted-foreground'>
         <a className='truncate hover:text-foreground' href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}${screen.address}`}>
           {screen.address}
         </a>
@@ -33,8 +33,8 @@ export default function ScreenPage({ item, screen }: LoadedScreen) {
       </p>
       <div ref={ref} className='relative min-h-0 w-full flex-1 overflow-hidden'>
         {box && width > 0 && (
-          <div className='absolute top-0 overflow-hidden rounded-md ring-1 ring-border' style={{ left: (box.width - width) / 2 }}>
-            <ScreenFrame screen={screen} width={width} height={box.height - 16} interactive title={item.path} />
+          <div className='absolute top-0 overflow-hidden rounded-lg bg-background shadow-lg ring-1 ring-foreground/10' style={{ left: (box.width - width) / 2 }}>
+            <ScreenFrame screen={screen} width={width} height={box.height - 24} interactive title={item.path} />
           </div>
         )}
       </div>
