@@ -1,0 +1,40 @@
+%% @studio-id 9xsy17g37vgaf5db
+flowchart LR
+  accTitle: Design Studio's information architecture
+  accDescr: Home leads to each section in the rail. Each section's pages are inside it. The rail, the ⌘K palette and settings are available everywhere.
+
+  Everywhere["Everywhere: the rail, ⌘K palette,<br/>settings, color mode"]
+
+  Home["Home /<br/>greeting, search, section chips,<br/>Snapshots board"]
+
+  subgraph Prototypes["Prototypes /prototypes"]
+    direction LR
+    Gallery["Gallery"] --> Proto["A prototype<br/>navigation + viewer"]
+    Proto --> View["View + DialKit"]
+    Proto --> Canvas["Canvas"]
+    Proto --> Doc["Document"]
+    Proto --> Diagram["Diagram"]
+  end
+
+  subgraph Visuals["Visuals /visuals"]
+    direction LR
+    VIndex["Projects"] --> AllPieces["A project:<br/>All pieces"] --> Piece["A piece:<br/>stage + versions"] --> Tune["Tune<br/>DialKit viewer"]
+  end
+
+  subgraph Systems["Systems /systems"]
+    direction LR
+    SIndex["Systems"] --> System["A system: components,<br/>tokens, context, skills"]
+  end
+
+  subgraph Docs["Documentation /documentation"]
+    direction LR
+    Manual["Manual"]
+    Context["Context & Skills"]
+  end
+
+  Home --> Gallery
+  Home --> VIndex
+  Home --> SIndex
+  Home --> Manual
+  Home -. "board tile" .-> Piece
+  View -. "uses its system" .-> System
