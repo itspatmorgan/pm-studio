@@ -29,5 +29,5 @@ Manual chapter fast.
 
 ## Open questions
 
-- Should search reach inside documents and visuals' pieces, or only names?
+- Should search reach inside documents, or only names?
 - Should recent items lead the palette before anything is typed?

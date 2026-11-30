@@ -26,7 +26,6 @@ at full size and usable). Every Studio page has one screen, in the area that own
 | [Home](./home/map.excalidraw) | Home, and what's available from any page: the rail, the ⌘K palette, color mode | App shell, Onboarding |
 | [Prototypes](./prototypes/map.excalidraw) | The gallery, and a prototype's views, canvases, documents and diagrams | Prototypes, with its file types |
 | [Systems](./systems/map.excalidraw) | Design systems: overview, libraries, theme, assets, components | Systems |
-| [Visuals](./visuals/map.excalidraw) | Projects, pieces and versions | Visuals (lab module) |
 | [Documentation](./documentation/map.excalidraw) | The Manual, and context and skills for agents | Documentation |
 | [Settings](./settings/map.excalidraw) | The studio's name, use, modules and default system | App settings, Contributors |
 
@@ -37,7 +36,6 @@ The [information architecture](./information-architecture.mermaid) shows how the
 Each journey follows one kind of person through one piece of work, across areas. Its **Map** places the areas' screens
 in step order, and its **Journey** document holds the steps, principles, friction and open questions.
 
-- [Run a round of a visual](./journeys/run-a-round-of-a-visual/map.excalidraw): a brand creative director.
 - [Make and refine a prototype](./journeys/make-and-refine-a-prototype/map.excalidraw): a designer or PM.
 - [Set up a studio](./journeys/set-up-a-studio/map.excalidraw): a studio owner.
 - [Join a team's studio](./journeys/join-a-teams-studio/map.excalidraw): a contributor.
