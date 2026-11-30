@@ -5,134 +5,117 @@
   "studioId": "gazy7pxajxsme1ph",
   "elements": [
     {
-      "autoResize": false,
+      "autoResize": true,
       "fontFamily": 6,
       "fontSize": 28,
       "height": 35,
-      "id": "mx38kecevnptwd",
+      "id": "mx39d61cp3zqd2",
       "lineHeight": 1.25,
       "originalText": "Hand off a prototype",
-      "seed": 1411535207,
+      "seed": 418250272,
       "text": "Hand off a prototype",
       "textAlign": "left",
       "type": "text",
-      "version": 4,
-      "versionNonce": 406112089,
+      "version": 1,
+      "versionNonce": 1383732537,
       "verticalAlign": "top",
-      "width": 1200,
+      "width": 274.89,
       "x": 0,
       "y": 0
     },
     {
-      "customData": {
-        "frame": true,
-        "hideLinkIcon": true
-      },
-      "height": 88,
-      "id": "mx38kecgzbru65",
-      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/261rppvgrs313xkp",
-      "seed": 227931057,
-      "strokeColor": "transparent",
-      "type": "embeddable",
-      "version": 1,
-      "versionNonce": 711289602,
-      "width": 480,
-      "x": 0,
-      "y": 56
-    },
-    {
       "autoResize": false,
       "fontFamily": 6,
-      "fontSize": 16,
-      "height": 20,
-      "id": "mx38kecgi5ohcd",
+      "fontSize": 18,
+      "height": 22.5,
+      "id": "mx39d61d3jel58",
       "lineHeight": 1.25,
       "originalText": "For an engineer receiving it. Solid frames are live Studio pages. Dashed: a state of the page before, which needs a scene. Gray: outside Studio. Dotted: not in this studio.",
-      "seed": 1970005491,
+      "seed": 1246417865,
       "text": "For an engineer receiving it. Solid frames are live Studio pages. Dashed: a state of the page before, which needs a scene. Gray: outside Studio. Dotted: not in this studio.",
       "textAlign": "left",
       "type": "text",
-      "version": 5,
-      "versionNonce": 1061658219,
+      "version": 1,
+      "versionNonce": 577733740,
       "verticalAlign": "top",
-      "width": 1400,
-      "x": 540,
-      "y": 90
+      "width": 1600,
+      "x": 0,
+      "y": 52
     },
     {
       "backgroundColor": "#dee2e6",
       "boundElements": [
         {
-          "id": "mx38kecgpeap78",
+          "id": "mx39d61d8117q",
           "type": "text"
         },
         {
-          "id": "mx38kecibf6ae",
+          "id": "mx39d61fhl7915",
           "type": "arrow"
         }
       ],
       "height": 338,
-      "id": "mx38kecgjekq9m",
+      "id": "mx39d61dxv944k",
       "roundness": {
         "type": 3
       },
-      "seed": 624596008,
+      "seed": 1597811091,
       "strokeColor": "#495057",
       "type": "rectangle",
       "version": 2,
-      "versionNonce": 1851710626,
+      "versionNonce": 1782964639,
       "width": 480,
       "x": 0,
-      "y": 250
+      "y": 150
     },
     {
       "autoResize": true,
-      "containerId": "mx38kecgjekq9m",
+      "containerId": "mx39d61dxv944k",
       "fontFamily": 6,
       "fontSize": 22,
       "height": 55,
-      "id": "mx38kecgpeap78",
+      "id": "mx39d61d8117q",
       "lineHeight": 1.25,
       "originalText": "1. Open the link\nA link",
-      "seed": 2091059842,
+      "seed": 1424509956,
       "strokeColor": "#495057",
       "text": "1. Open the link\nA link",
       "textAlign": "center",
       "type": "text",
       "version": 1,
-      "versionNonce": 1712951857,
+      "versionNonce": 1451167507,
       "verticalAlign": "middle",
       "width": 163.59,
       "x": 158.2,
-      "y": 391.5
+      "y": 291.5
     },
     {
       "autoResize": true,
       "fontFamily": 6,
       "fontSize": 20,
       "height": 25,
-      "id": "mx38kecgxzamkh",
+      "id": "mx39d61emm5bqe",
       "lineHeight": 1.25,
       "originalText": "2. Get oriented",
-      "seed": 1016982726,
+      "seed": 550302892,
       "text": "2. Get oriented",
       "textAlign": "left",
       "type": "text",
       "version": 1,
-      "versionNonce": 637391174,
+      "versionNonce": 662566724,
       "verticalAlign": "top",
       "width": 139.78,
       "x": 560,
-      "y": 214
+      "y": 114
     },
     {
       "boundElements": [
         {
-          "id": "mx38kecibf6ae",
+          "id": "mx39d61fhl7915",
           "type": "arrow"
         },
         {
-          "id": "mx38keci8ub609",
+          "id": "mx39d61gc9i251",
           "type": "arrow"
         }
       ],
@@ -141,27 +124,27 @@
         "hideLinkIcon": true
       },
       "height": 338,
-      "id": "mx38kechpo4423",
+      "id": "mx39d61fvisgrw",
       "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/7njy9es8fm85kr5d",
-      "seed": 1087246381,
+      "seed": 836204772,
       "strokeColor": "transparent",
       "type": "embeddable",
       "version": 3,
-      "versionNonce": 2029850674,
+      "versionNonce": 380753627,
       "width": 480,
       "x": 560,
-      "y": 250
+      "y": 150
     },
     {
       "elbowed": false,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "mx38kechpo4423",
+        "elementId": "mx39d61fvisgrw",
         "focus": 0,
         "gap": 8
       },
       "height": 0,
-      "id": "mx38kecibf6ae",
+      "id": "mx39d61fhl7915",
       "points": [
         [
           0,
@@ -172,47 +155,47 @@
           0
         ]
       ],
-      "seed": 203274108,
+      "seed": 1207234357,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "mx38kecgjekq9m",
+        "elementId": "mx39d61dxv944k",
         "focus": 0,
         "gap": 8
       },
       "type": "arrow",
       "version": 1,
-      "versionNonce": 861402085,
+      "versionNonce": 1649743065,
       "width": 80,
       "x": 480,
-      "y": 419
+      "y": 319
     },
     {
       "autoResize": true,
       "fontFamily": 6,
       "fontSize": 20,
       "height": 25,
-      "id": "mx38keci2ic3qm",
+      "id": "mx39d61fnyzw08",
       "lineHeight": 1.25,
       "originalText": "3. Read the reasoning",
-      "seed": 1489277737,
+      "seed": 347108420,
       "text": "3. Read the reasoning",
       "textAlign": "left",
       "type": "text",
       "version": 1,
-      "versionNonce": 1164283832,
+      "versionNonce": 1627214045,
       "verticalAlign": "top",
       "width": 204.46,
       "x": 1120,
-      "y": 214
+      "y": 114
     },
     {
       "boundElements": [
         {
-          "id": "mx38keci8ub609",
+          "id": "mx39d61gc9i251",
           "type": "arrow"
         },
         {
-          "id": "mx38kecj4m9snh",
+          "id": "mx39d61hwfg8sx",
           "type": "arrow"
         }
       ],
@@ -221,27 +204,27 @@
         "hideLinkIcon": true
       },
       "height": 338,
-      "id": "mx38kecingmcuq",
+      "id": "mx39d61gp92iji",
       "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/fjbdz25s9gdt0g6s",
-      "seed": 47770047,
+      "seed": 91460795,
       "strokeColor": "transparent",
       "type": "embeddable",
       "version": 3,
-      "versionNonce": 1196622494,
+      "versionNonce": 1661704254,
       "width": 480,
       "x": 1120,
-      "y": 250
+      "y": 150
     },
     {
       "elbowed": false,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "mx38kecingmcuq",
+        "elementId": "mx39d61gp92iji",
         "focus": 0,
         "gap": 8
       },
       "height": 0,
-      "id": "mx38keci8ub609",
+      "id": "mx39d61gc9i251",
       "points": [
         [
           0,
@@ -252,47 +235,47 @@
           0
         ]
       ],
-      "seed": 1442198524,
+      "seed": 171706542,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "mx38kechpo4423",
+        "elementId": "mx39d61fvisgrw",
         "focus": 0,
         "gap": 8
       },
       "type": "arrow",
       "version": 1,
-      "versionNonce": 874578002,
+      "versionNonce": 1902096304,
       "width": 80,
       "x": 1040,
-      "y": 419
+      "y": 319
     },
     {
       "autoResize": true,
       "fontFamily": 6,
       "fontSize": 20,
       "height": 25,
-      "id": "mx38kecj6lkcl4",
+      "id": "mx39d61gnd6bti",
       "lineHeight": 1.25,
       "originalText": "4. Step through views",
-      "seed": 524483167,
+      "seed": 2034614774,
       "text": "4. Step through views",
       "textAlign": "left",
       "type": "text",
       "version": 1,
-      "versionNonce": 659853575,
+      "versionNonce": 1450937815,
       "verticalAlign": "top",
       "width": 206.13,
       "x": 1680,
-      "y": 214
+      "y": 114
     },
     {
       "boundElements": [
         {
-          "id": "mx38kecj4m9snh",
+          "id": "mx39d61hwfg8sx",
           "type": "arrow"
         },
         {
-          "id": "mx38kecku6huja",
+          "id": "mx39d61hrdgfn6",
           "type": "arrow"
         }
       ],
@@ -301,27 +284,27 @@
         "hideLinkIcon": true
       },
       "height": 338,
-      "id": "mx38kecj6wnmtd",
+      "id": "mx39d61g406ybm",
       "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/cxr9xwtwk7wvd09g",
-      "seed": 1444201053,
+      "seed": 2147315044,
       "strokeColor": "transparent",
       "type": "embeddable",
       "version": 3,
-      "versionNonce": 2151146,
+      "versionNonce": 1444631212,
       "width": 480,
       "x": 1680,
-      "y": 250
+      "y": 150
     },
     {
       "elbowed": false,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "mx38kecj6wnmtd",
+        "elementId": "mx39d61g406ybm",
         "focus": 0,
         "gap": 8
       },
       "height": 0,
-      "id": "mx38kecj4m9snh",
+      "id": "mx39d61hwfg8sx",
       "points": [
         [
           0,
@@ -332,47 +315,47 @@
           0
         ]
       ],
-      "seed": 771941169,
+      "seed": 1644936209,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "mx38kecingmcuq",
+        "elementId": "mx39d61gp92iji",
         "focus": 0,
         "gap": 8
       },
       "type": "arrow",
       "version": 1,
-      "versionNonce": 643757505,
+      "versionNonce": 503645482,
       "width": 80,
       "x": 1600,
-      "y": 419
+      "y": 319
     },
     {
       "autoResize": true,
       "fontFamily": 6,
       "fontSize": 20,
       "height": 25,
-      "id": "mx38keckk1yda7",
+      "id": "mx39d61h33lq3q",
       "lineHeight": 1.25,
       "originalText": "5. Find the system",
-      "seed": 356341855,
+      "seed": 1017155299,
       "text": "5. Find the system",
       "textAlign": "left",
       "type": "text",
       "version": 1,
-      "versionNonce": 1924292308,
+      "versionNonce": 1176809004,
       "verticalAlign": "top",
       "width": 171.6,
       "x": 2240,
-      "y": 214
+      "y": 114
     },
     {
       "boundElements": [
         {
-          "id": "mx38kecku6huja",
+          "id": "mx39d61hrdgfn6",
           "type": "arrow"
         },
         {
-          "id": "mx38keck7k0zy1",
+          "id": "mx39d61h94otgf",
           "type": "arrow"
         }
       ],
@@ -381,27 +364,27 @@
         "hideLinkIcon": true
       },
       "height": 338,
-      "id": "mx38keckuoq782",
+      "id": "mx39d61hvqgiz5",
       "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/81zd5k0qbmg3dhz9",
-      "seed": 1374428626,
+      "seed": 805996563,
       "strokeColor": "transparent",
       "type": "embeddable",
       "version": 3,
-      "versionNonce": 1979780348,
+      "versionNonce": 836994294,
       "width": 480,
       "x": 2240,
-      "y": 250
+      "y": 150
     },
     {
       "elbowed": false,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "mx38keckuoq782",
+        "elementId": "mx39d61hvqgiz5",
         "focus": 0,
         "gap": 8
       },
       "height": 0,
-      "id": "mx38kecku6huja",
+      "id": "mx39d61hrdgfn6",
       "points": [
         [
           0,
@@ -412,75 +395,75 @@
           0
         ]
       ],
-      "seed": 1968503603,
+      "seed": 778880197,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "mx38kecj6wnmtd",
+        "elementId": "mx39d61g406ybm",
         "focus": 0,
         "gap": 8
       },
       "type": "arrow",
       "version": 1,
-      "versionNonce": 1539962,
+      "versionNonce": 776324601,
       "width": 80,
       "x": 2160,
-      "y": 419
+      "y": 319
     },
     {
       "boundElements": [
         {
-          "id": "mx38keckoz8ajs",
+          "id": "mx39d61h8oq3za",
           "type": "text"
         },
         {
-          "id": "mx38keck7k0zy1",
+          "id": "mx39d61h94otgf",
           "type": "arrow"
         }
       ],
       "height": 338,
-      "id": "mx38keckqr718v",
+      "id": "mx39d61hs92hf8",
       "roundness": {
         "type": 3
       },
-      "seed": 1181350940,
+      "seed": 1922042195,
       "strokeStyle": "dashed",
       "type": "rectangle",
       "version": 2,
-      "versionNonce": 568804494,
+      "versionNonce": 909017446,
       "width": 480,
       "x": 2800,
-      "y": 250
+      "y": 150
     },
     {
       "autoResize": true,
-      "containerId": "mx38keckqr718v",
+      "containerId": "mx39d61hs92hf8",
       "fontFamily": 6,
       "fontSize": 22,
       "height": 55,
-      "id": "mx38keckoz8ajs",
+      "id": "mx39d61h8oq3za",
       "lineHeight": 1.25,
       "originalText": "6. Find the source\n… menu: Copy path",
-      "seed": 601860030,
+      "seed": 1146905952,
       "text": "6. Find the source\n… menu: Copy path",
       "textAlign": "center",
       "type": "text",
       "version": 1,
-      "versionNonce": 508999684,
+      "versionNonce": 1802589965,
       "verticalAlign": "middle",
       "width": 195.4,
       "x": 2942.3,
-      "y": 391.5
+      "y": 291.5
     },
     {
       "elbowed": false,
       "endArrowhead": "arrow",
       "endBinding": {
-        "elementId": "mx38keckqr718v",
+        "elementId": "mx39d61hs92hf8",
         "focus": 0,
         "gap": 8
       },
       "height": 0,
-      "id": "mx38keck7k0zy1",
+      "id": "mx39d61h94otgf",
       "points": [
         [
           0,
@@ -491,19 +474,19 @@
           0
         ]
       ],
-      "seed": 280277286,
+      "seed": 882343411,
       "startArrowhead": null,
       "startBinding": {
-        "elementId": "mx38keckuoq782",
+        "elementId": "mx39d61hvqgiz5",
         "focus": 0,
         "gap": 8
       },
       "type": "arrow",
       "version": 1,
-      "versionNonce": 411958080,
+      "versionNonce": 182993116,
       "width": 80,
       "x": 2720,
-      "y": 419
+      "y": 319
     }
   ],
   "appState": {
