@@ -16,7 +16,8 @@
     "onboarding": true,
     "contributors": true,
     "dialkit": true,
-    "visuals": true
+    "visuals": true,
+    "screens": true
   },
   "systems": [
     "website"

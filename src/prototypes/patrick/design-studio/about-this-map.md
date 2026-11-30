@@ -36,21 +36,17 @@ Friction marked "to fill from use" waits for a real run of that journey.
 
 ## Three layers
 
-1. **The map: what Studio is.** Each step of a journey will be a live frame of the real Studio page at its address and
-   screen width, so the map always shows the current product.
+1. **The map: what Studio is.** Each step that has a Studio page shows it live, as a [screen](./screens/home.screen):
+   the real page at its address and screen width, so the map always shows the current product. Steps outside Studio
+   (the terminal, the agent, Git) are plain shapes that say where they happen.
 2. **Proposals: what Studio could be.** Views drawn with Studio's own components, placed on a journey next to the
    live frame they change.
 3. **Decisions: why it is.** The journey documents.
 
 ## What's coming
 
-Three platform pieces make the first two layers possible. They're built in this studio first, then proposed upstream.
-
-- **Live frames:** a canvas embed for a Studio address at a screen width. It's read-only, culled offscreen, capped
-  like live views, and never nests a canvas inside itself.
-- **Scenes:** named states the app can open into on demo content, such as an open menu, a dialog or an empty studio,
-  for states an address can't reach on its own.
-- **A Studio kit for prototypes:** a prototype system kept in step with Studio's own components. Prototypes can't
-  import the app's toolkit, by design, so this keeps that boundary.
-
-Until live frames exist, journey steps are written as addresses you can open.
+- **Scenes:** named states a page can open into on demo content, such as the palette, a dialog or the Compare state,
+  for the dashed steps an address can't reach.
+- **A Studio kit for prototypes:** a prototype system kept in step with Studio's own components, so proposals can be
+  drawn next to the screens they change. Prototypes can't import the app's toolkit, by design, so this keeps that
+  boundary.
