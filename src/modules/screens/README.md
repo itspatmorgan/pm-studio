@@ -14,8 +14,8 @@ changes.
 
 ## Contract
 
-- **A screen names a page, not a step.** A step that stays on the page (a state, a key press) reuses the screen
-  before it or is drawn as a state. Keep a map's screens beside it, such as in a journey's `screens/` folder.
+- **One screen per page, kept with the area that owns it.** A screen names a page, not a step. Other canvases, such
+  as a journey's map, place that same screen rather than a copy. A state an address can't reach is drawn, not framed.
 - **Addresses stay in this studio.** `address` starts with `/` and is resolved under the studio's base path. It can't
   name another site (`check` in `type.ts`, from `screen.ts`). A query or hash is kept, for pages that read one
   (`?mode=viewer`).
@@ -29,7 +29,7 @@ changes.
 ## Cost
 
 Each frame boots the whole app, and a page with live previews (a visuals project, a prototype) frames those too.
-Keep a canvas to a handful of screens: one map per journey, about 10 seconds to fill on the dev server for four
+Keep a canvas to a handful of screens: one map per area or journey, about 10 seconds to fill on the dev server for four
 screens, rather than one canvas of every journey (about a minute for 25). An overview canvas should hold cards of the
 maps, not their screens. Use plain shapes for steps that happen outside Studio.
 
