@@ -11,6 +11,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { flushSync } from 'react-dom';
+import { addressTheme } from '@/platform/app/shell/scenes';
 
 const COLOR_MODE_KEY = 'design-studio:color-mode'; // "light" | "dark"; unset = follow the system
 const SECTION_NAV_KEY = 'design-studio:section-nav'; // "open" | "closed"
@@ -20,9 +21,12 @@ const SHOW_ALL_FILES_KEY = 'design-studio:show-all-files'; // "shown" | "hidden"
 const systemMode = () => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 // Studio follows the global mode. Rendered systems resolve it within their ThemeScope.
-// Follows the system until you pick a mode with the toggle.
+// Follows the system until you pick a mode with the toggle. An address can ask for a mode (?studio-theme=dark,
+// scenes.ts) without saving it.
 export function useColorMode() {
-  const [colorMode, setColorMode] = useState(() => localStorage.getItem(COLOR_MODE_KEY) ?? systemMode());
+  const [colorMode, setColorMode] = useState(
+    () => addressTheme() ?? localStorage.getItem(COLOR_MODE_KEY) ?? systemMode(),
+  );
 
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', colorMode === 'dark');
@@ -31,7 +35,7 @@ export function useColorMode() {
   useEffect(() => {
     const query = matchMedia('(prefers-color-scheme: dark)');
     const onChange = () => {
-      if (!localStorage.getItem(COLOR_MODE_KEY)) setColorMode(systemMode());
+      if (!addressTheme() && !localStorage.getItem(COLOR_MODE_KEY)) setColorMode(systemMode());
     };
     query.addEventListener('change', onChange);
     return () => query.removeEventListener('change', onChange);

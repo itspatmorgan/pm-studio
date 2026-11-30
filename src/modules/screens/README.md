@@ -4,8 +4,10 @@ A screen is a live frame of a page in this studio, at a screen width. It's a sma
 `<name>.screen`, that names an address:
 
 ```json
-{ "address": "/visuals/ade", "width": 1440, "studioId": "…" }
+{ "address": "/prototypes", "width": 1440, "scene": "new-prototype", "theme": "dark", "studioId": "…" }
 ```
+
+`scene` and `theme` are optional. Without them, the page opens as it loads, in the viewer's own mode.
 
 On a canvas (or in a document) a screen shows that page as it is now, inert, scaled to the box and cropped at its
 height, like a view. Opened, it is the page itself, usable, framed at its width. It exists so Studio's own journeys
@@ -14,8 +16,16 @@ changes.
 
 ## Contract
 
-- **One screen per page, kept with the area that owns it.** A screen names a page, not a step. Other canvases, such
-  as a journey's map, place that same screen rather than a copy. A state an address can't reach is drawn, not framed.
+- **One screen per page or state, kept with the area that owns it.** A screen names a page, or a page in one of its
+  states, not a step. Other canvases, such as a journey's map, place that same screen rather than a copy.
+- **States are live.** A state is reached by its address where the page reads one (`?mode=source`), by content (a lofi
+  view, a view that uses DialKit), by `width` (a phone at 390), by `theme`, or by `scene`. A scene is a state a
+  component declares with `isScene('<id>')` (`src/platform/app/shell/scenes.ts`, a lab change): the frame opens with
+  `?studio-scene=<id>`, and the component starts in that state, such as `useState(() => isScene('new-prototype'))`.
+  `theme` adds `?studio-theme=light|dark`, which sets the mode for that page load and saves nothing. A state none of
+  these reach gets a scene before it is drawn.
+- **Scaled with zoom.** The frame is scaled with CSS `zoom`, not a transform: in a transformed frame, a dialog's
+  backdrop blur draws as mirrored tiles.
 - **Addresses stay in this studio.** `address` starts with `/` and is resolved under the studio's base path. It can't
   name another site (`check` in `type.ts`, from `screen.ts`). A query or hash is kept, for pages that read one
   (`?mode=viewer`).
@@ -43,8 +53,11 @@ maps, not their screens. Use plain shapes for steps that happen outside Studio.
 | `load.ts` | Reads the file (dev server, or the bundle), and where a frame may load its page |
 | `ScreenFrame.tsx` | The scaled, cropped iframe |
 | `ScreenEmbed.tsx`, `ScreenPage.tsx` | On a canvas, and opened |
+| `coverage.ts` | `node src/modules/screens/coverage.ts <prototype folder>`: each page's states, dark and phone coverage, and the declared scenes no screen opens (exits 1 if any) |
 
 ## Upstream candidate
 
-Team-owned, with no platform changes. It generalizes as is: any studio can map its own journeys. Scenes (named
-states a page opens into, such as an open palette or dialog) are the next piece, for steps an address can't reach.
+Team-owned. It generalizes as is: any studio can map its own pages and journeys. Scenes and the address theme are
+platform changes (`src/platform/app/shell/scenes.ts`, its use in `appPrefs.ts`, `vite-preview-theme-plugin.js`, the
+New prototype dialog, the prototype actions menu and the command palette), listed in this studio's `AGENTS.md` under
+Lab changes to the platform. Upstream, more components would declare scenes as maps need them.

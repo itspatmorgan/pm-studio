@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
+import { screenAddress } from './screen.ts';
 import type { LoadedScreen } from './load';
 import { ScreenFrame } from './ScreenFrame';
 
@@ -27,9 +28,18 @@ export default function ScreenPage({ item, screen }: LoadedScreen) {
   return (
     <div className='flex h-full min-h-0 w-full min-w-0 flex-col bg-muted/50'>
       <p className='flex shrink-0 items-center gap-2 px-6 pt-3 pb-2.5 font-mono text-xs text-muted-foreground'>
-        <a className='truncate hover:text-foreground' href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}${screen.address}`}>
+        <a
+          className='truncate hover:text-foreground'
+          href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}${screenAddress(screen)}`}
+        >
           {screen.address}
         </a>
+        {[screen.scene, screen.theme].filter(Boolean).map(label => (
+          <Fragment key={label}>
+            <span>·</span>
+            <span>{label}</span>
+          </Fragment>
+        ))}
         <span>·</span>
         <span className='tabular-nums'>{screen.width}px</span>
       </p>

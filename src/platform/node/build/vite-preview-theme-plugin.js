@@ -10,6 +10,9 @@ export function installPreviewTheme(win) {
       const config = JSON.parse(params.get('config') ?? 'null');
       if (!config || typeof config.dark !== 'boolean') return;
       dark = config.dark;
+    } else if (params.get('studio-theme') === 'light' || params.get('studio-theme') === 'dark') {
+      // Match useColorMode: a mode in the address wins, and isn't saved (app/shell/scenes.ts).
+      dark = params.get('studio-theme') === 'dark';
     } else {
       // Match useColorMode: a saved preference wins; otherwise follow the system.
       let saved;

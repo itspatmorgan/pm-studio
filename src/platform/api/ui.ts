@@ -18,6 +18,8 @@ export {
   navLinkClass,
   navLinkStyle,
 } from '../app/shell/nav/index.ts';
+/** Scenes: whether the page was opened in a state (?studio-scene=<id>), so screens can show it live. */
+export { isScene } from '../app/shell/scenes.ts';
 /** Arranges menu items into groups with dividers, dropping the ones that don't apply. */
 export { menuGroups } from '../app/shell/menuGroups.ts';
 /** A contributor's photo or initials. */

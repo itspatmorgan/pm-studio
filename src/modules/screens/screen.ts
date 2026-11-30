@@ -1,10 +1,12 @@
 // The screen file format, shared by the build's check and the app. Plain functions, no imports, so Node loads them.
 //
-// { "studioId": "…", "address": "/visuals/brand", "width": 1440 }
+// { "studioId": "…", "address": "/prototypes", "width": 1440, "scene": "new-prototype", "theme": "dark" }
 //
 // `address` is a page of this studio: a path from its root, with a query or hash if the page reads one. It never
-// names another site. `width` is the screen width the page is laid out at, in CSS pixels.
-export type Screen = { address: string; width: number };
+// names another site. `width` is the screen width the page is laid out at, in CSS pixels. Optional: `scene` opens
+// the page in a state its component declares with isScene (src/platform/app/shell/scenes.ts), and `theme` shows it
+// light or dark. Without them, the page opens as it loads, in the viewer's own mode.
+export type Screen = { address: string; width: number; scene?: string; theme?: 'light' | 'dark' };
 
 export const MIN_WIDTH = 320;
 export const MAX_WIDTH = 3840;
@@ -21,11 +23,23 @@ export function problemsOf(source: string): string[] {
     return ['A screen is JSON: { "address": "/a/page", "width": 1440 }. Fix the syntax.'];
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return ['A screen is a JSON object with address and width.'];
-  const { address, width } = data as Record<string, unknown>;
+  const { address, width, scene, theme } = data as Record<string, unknown>;
   const problems: string[] = [];
   if (typeof address !== 'string' || !address.startsWith('/') || address.startsWith('//') || /[\s\\]/.test(address))
     problems.push('Set address to a page of this studio, starting with "/", such as "/visuals".');
   if (typeof width !== 'number' || !Number.isInteger(width) || width < MIN_WIDTH || width > MAX_WIDTH)
     problems.push(`Set width to the screen width in pixels, a whole number from ${MIN_WIDTH} to ${MAX_WIDTH}.`);
+  if (scene !== undefined && (typeof scene !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(scene)))
+    problems.push('Set scene to the id a page declares, in lowercase words with dashes, such as "new-prototype".');
+  if (theme !== undefined && theme !== 'light' && theme !== 'dark') problems.push('Set theme to "light" or "dark".');
   return problems;
+}
+
+// The address the frame opens: the page, with its scene and theme as query parameters.
+export function screenAddress({ address, scene, theme }: Screen): string {
+  const extra = [scene && `studio-scene=${scene}`, theme && `studio-theme=${theme}`].filter(Boolean).join('&');
+  if (!extra) return address;
+  const hash = address.indexOf('#');
+  const [path, fragment] = hash < 0 ? [address, ''] : [address.slice(0, hash), address.slice(hash)];
+  return `${path}${path.includes('?') ? '&' : '?'}${extra}${fragment}`;
 }

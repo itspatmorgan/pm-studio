@@ -16,14 +16,23 @@ The gallery of prototypes, and a prototype with its artifacts: views, canvases, 
 | [Document](./screens/document.screen) | `/prototypes/wdq1dvkwc87m4g9e/artifacts/yvp7h7pv7azdanpx` | Markdown with embeds. |
 | [Diagram](./screens/diagram.screen) | `/prototypes/wdq1dvkwc87m4g9e/artifacts/9xsy17g37vgaf5db` | Mermaid, zoomable. |
 
-## States to capture
+## States
 
-Shown dashed on the map until scenes can open them.
+Each is a live screen on the map, in the row of its page.
 
-- New prototype: dialog.
-- … menu: rename, duplicate, download, archive.
-- DialKit panel: on a view.
-- Lofi: rough, grayscale.
+| State | Page | How you get there | How the screen reaches it |
+| --- | --- | --- | --- |
+| [New prototype](./screens/gallery-new-prototype.screen) | Gallery | New prototype button | Scene `new-prototype` |
+| [Dark](./screens/gallery-dark.screen) | Gallery | Mode toggle in the rail | Theme |
+| [Phone](./screens/gallery-phone.screen) | Gallery | A 390-wide screen | Width |
+| [Prototype actions](./screens/canvas-actions.screen) | Canvas | … beside the title, or right-click | Scene `prototype-actions` |
+| [Source](./screens/view-source.screen) | View | Source in the view header | Address, `?mode=source` |
+| [Lofi](./screens/view-lofi.screen) | View | `/** @lofi */` at the top of a view | The [lofi fixture](./fixtures/lofi-view.tsx) |
+| [DialKit](./screens/view-dialkit.screen) | View | A view that uses `useDialKit` | The [DialKit fixture](./fixtures/dialkit-view.tsx) |
+| [Dark](./screens/document-dark.screen) | Document | Mode toggle in the rail | Theme |
+| [Phone](./screens/document-phone.screen) | Document | A 390-wide screen | Width |
+
+The fixtures are small views kept here so the map can show lofi and DialKit live. Not yet mapped: renaming in place, a prototype card's own menu, an empty gallery and a search with no results.
 
 ## Owner
 
@@ -36,6 +45,8 @@ The Prototypes module (`src/platform/modules/prototypes/README.md`), with the fi
 - [Join a team's studio](../journeys/join-a-teams-studio/journey.md)
 
 ## Known issues
+
+- On a phone, a prototype's section navigation fills the screen, so a document or view is hidden behind it until the navigation is closed (see the Phone screen in the Document row).
 
 - A prototype opens on its first artifact, so its address lands on a canvas or view rather than a page about the prototype.
 - A downloaded prototype leaves out the rail, Copy link and the system link, so the system behind a screen isn't reachable.

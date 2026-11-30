@@ -3,13 +3,14 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { PaletteContext } from './paletteContext';
 import { isTyping } from '@/platform/app/shell/appPrefs';
+import { isScene } from '@/platform/app/shell/scenes';
 
 // The dialog and its list live in their own file, loaded a moment after the app starts.
 const loadDialog = () => import('@/platform/app/shell/CommandPaletteDialog');
 const CommandPaletteDialog = lazy(loadDialog);
 
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => isScene('command-palette'));
   const returnFocus = useRef<HTMLElement | null>(null);
   const openPalette = useCallback(() => {
     const active = document.activeElement;

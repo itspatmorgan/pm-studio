@@ -30,6 +30,7 @@ import { usePrototypeActions, type Action } from '@/platform/modules/prototypes/
 import { downloaded } from '@/platform/app/data/downloaded';
 import { NavHeader } from '@/platform/app/shell/nav';
 import { menuGroups } from '@/platform/app/shell/menuGroups';
+import { isScene } from '@/platform/app/shell/scenes';
 import { Link } from '@tanstack/react-router';
 import PrototypeRebuildNotice from './PrototypeRebuildNotice';
 import { getSystems, systemPath } from '#studio/systems';
@@ -160,7 +161,7 @@ export default function PrototypeHeader({ proto }: { proto: Prototype }) {
               </h2>
             )}
             {groups.length > 0 && (
-              <DropdownMenu>
+              <DropdownMenu defaultOpen={isScene('prototype-actions')}>
                 <Tooltip>
                   <TooltipTrigger
                     render={

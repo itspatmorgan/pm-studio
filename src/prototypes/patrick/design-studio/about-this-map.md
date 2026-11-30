@@ -52,6 +52,6 @@ in step order, and its **Journey** document holds the steps, principles, frictio
 
 ## What's next
 
-- **Scenes:** named states a page can open into, so the dashed boxes show their real UI.
+- **States everywhere:** the Prototypes map shows each page's states as live screens, using scenes (a state a page opens into from its address) and a dark or phone screen where they matter. Home, Systems, Documentation and Settings follow once that reads well. `node src/modules/screens/coverage.ts src/prototypes/patrick/design-studio` lists the states each page shows and the scenes no screen opens yet.
 - **Proposals:** a Studio kit for prototypes, kept in step with Studio's own components, so a proposed change can be
   drawn on an area's map next to the live page it changes.
