@@ -12,6 +12,9 @@ test('strings, templates and patterns that name Prototypes count; comments and o
     const d = /^\\/prototypes\\//;
     const e = 'prototype-links';
     const f = 'Prototypes are fun';
+    import x from '@/platform/modules/prototypes/lib';
+    export { y } from '../modules/prototypes/y.ts';
+    const z = await import('../modules/prototypes/z.ts');
   `;
   assert.equal(prototypeLiterals(source, 'file.js'), 4);
 });

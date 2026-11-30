@@ -234,7 +234,12 @@ for (const files of Object.values(privateImports)) for (const targets of Object.
 problems.push(
   ...privateImportProblems(
     privateImports,
-    JSON.parse(fs.readFileSync(path.join(ROOT, ALLOWLIST), 'utf8')).modules,
+    // A module that isn't installed (removed, with its folder) has nothing to hold: its entries wait for it.
+    Object.fromEntries(
+      Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, ALLOWLIST), 'utf8')).modules).filter(([id]) =>
+        Object.hasOwn(MODULES, id),
+      ),
+    ),
     ALLOWLIST,
   ),
 );
@@ -243,7 +248,12 @@ const prototypeLiteralsFound = findPrototypeLiterals(ROOT);
 problems.push(
   ...prototypeLiteralProblems(
     prototypeLiteralsFound,
-    JSON.parse(fs.readFileSync(path.join(ROOT, LITERALS_FILE), 'utf8')).files,
+    // Likewise a listed file inside a module that isn't installed.
+    Object.fromEntries(
+      Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, LITERALS_FILE), 'utf8')).files).filter(
+        ([file]) => !/^src\/platform\/modules\/[^/]+\//.test(file) || Object.hasOwn(MODULES, file.split('/')[3]),
+      ),
+    ),
   ),
 );
 const privateCount = Object.entries(privateImports).map(([id, files]) => [

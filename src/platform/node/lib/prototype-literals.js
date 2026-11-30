@@ -19,10 +19,25 @@ const ALLOWED = [
 ];
 const SKIPPED = [/\.(?:test|integration\.test)\.[cm]?[jt]sx?$/, /\/fixtures\//, /\/templates\//];
 
+// Whether a string is a module specifier (an import, an export's source, a dynamic import or require): those name the
+// Prototypes module's files, not its section, and the boundary checks govern them.
+const specifier = node => {
+  const parent = node.parent;
+  if (!parent) return false;
+  if ((ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent)) && parent.moduleSpecifier === node)
+    return true;
+  if (ts.isLiteralTypeNode(parent) && ts.isImportTypeNode(parent.parent)) return true;
+  return (
+    ts.isCallExpression(parent) &&
+    (parent.expression.kind === ts.SyntaxKind.ImportKeyword ||
+      (ts.isIdentifier(parent.expression) && parent.expression.text === 'require'))
+  );
+};
+
 // How many literals in a file's source name Prototypes.
 export function prototypeLiterals(source, file = 'file.ts') {
   const kind = /\.[cm]?jsx?$/.test(file) ? ts.ScriptKind.JSX : ts.ScriptKind.TSX;
-  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, kind);
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, kind);
   let count = 0;
   const visit = node => {
     const text =
@@ -31,7 +46,7 @@ export function prototypeLiterals(source, file = 'file.ts') {
         : ts.isRegularExpressionLiteral(node)
           ? node.text
           : null;
-    if (text !== null && (text === 'prototypes' || PART.test(text))) count++;
+    if (text !== null && !specifier(node) && (text === 'prototypes' || PART.test(text))) count++;
     ts.forEachChild(node, visit);
   };
   visit(tree);

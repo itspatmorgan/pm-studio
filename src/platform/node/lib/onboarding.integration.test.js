@@ -9,6 +9,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readDeclaration } from '../../core/declarations.ts';
 import { moduleIdsIn } from './module-folders.js';
+import { emptySectionContent } from './fixtures/section-content.js';
 
 test('local personal setup resumes, then a second clone joins a team without changing configuration', () => {
   const root = path.resolve('.');
@@ -43,6 +44,7 @@ test('local personal setup resumes, then a second clone joins a team without cha
     writeProfiles(dir, {
       samples: { studioId: '0123456789abcdef', name: 'Sam Rivera', email: '', github: '', welcomeDismissed: false },
     });
+    emptySectionContent(dir);
     for (const folder of ['src/prototypes', 'src/systems']) {
       fs.rmSync(path.join(dir, folder), { recursive: true, force: true });
       fs.mkdirSync(path.join(dir, folder), { recursive: true });

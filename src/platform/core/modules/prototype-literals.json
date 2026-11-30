@@ -2,13 +2,9 @@
   "formatVersion": 1,
   "note": "Shared platform code that still names Prototypes in a string, file by file (src/platform/node/lib/prototype-literals.js). pnpm check holds this as a ratchet: a file may not name Prototypes more often than listed, and a count that came down must be lowered here, so the list only shrinks. Target: empty; item types carry what an item section needs.",
   "files": {
-    "src/platform/api/ui.ts": 1,
-    "src/platform/app/router.tsx": 3,
+    "src/platform/app/router.tsx": 2,
     "src/platform/modules/systems/pages/SystemMenu.tsx": 1,
     "src/platform/modules/systems/pages/SystemsIndex.tsx": 1,
-    "src/platform/modules/view/preview/PreviewSurface.tsx": 2,
-    "src/platform/node/build/vite-files-plugin.js": 3,
-    "src/platform/node/cli/studio-runtime.js": 3,
     "src/platform/node/lib/prototype-context.js": 1,
     "src/platform/node/lib/scope.js": 1
   }
