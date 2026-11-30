@@ -10,8 +10,7 @@ import type { Artifact, Manifest, Prototype, PrototypeInfo } from '@/platform/ap
 import type { ArtifactAction, ArtifactActionContext } from '@/platform/app/data/fileTypeModule';
 import type { FileTreePolicy } from '@/platform/app/files/FileTree';
 import { MODULES } from '@/platform/app/data/modules';
-import { setContributedActions, setOmittedActions, type ItemActionId } from '@/platform/app/items/contributedActions';
-import { setContributedDescriptions, type DescribeArtifact } from '@/platform/app/artifacts/contributedDescriptions';
+import { installModuleApps } from '@/platform/app/extensions';
 import { isEnabled } from '@/platform/app/data/config';
 
 // What the palette gives a module to draw its entries: the manifest, the open prototype and item (so an
@@ -34,6 +33,24 @@ export type PrototypeAction = {
   display?: boolean;
   shortcut?: string;
 };
+
+// The platform's own item actions a section may leave out of its items' menus (ModuleApp.sectionItem.omitActions).
+export type ItemActionId = 'showAllFiles' | 'openInEditor' | 'copyPath';
+
+// What a module's section says about one of its items' files, for the places that show it elsewhere: its name in an
+// embed's title bar or on a canvas, and, for a file drawn at a fixed size (a visual at its format), that size, so an
+// embed lays it out at that width and shows all of its height.
+export type ArtifactDescription = {
+  /** The file's name where it's shown on its own, such as "Bot Signals · v01" for a visual's version. */
+  label?: string;
+  /** The fixed canvas it's drawn on, in CSS pixels, for a file that is drawn at one size. */
+  size?: { name: string; width: number; height: number };
+};
+export type DescribeArtifact = (
+  proto: Prototype,
+  item: Artifact,
+  manifest: Manifest,
+) => ArtifactDescription | undefined;
 
 export type ModuleApp = {
   // Local creation workflows do not appear on published viewing sites.
@@ -81,9 +98,9 @@ export type ModuleApp = {
     landing?: ComponentType<{ proto: Prototype; item?: Artifact }>;
     shows?: (item: Artifact) => boolean;
     /** What one of the item's files is, where it's shown elsewhere (an embed, a canvas): its name, and for a file drawn
-     * at one fixed size, that size (artifacts/contributedDescriptions.ts). */
+     * at one fixed size, that size (extensions.ts, describeArtifact). */
     describe?: DescribeArtifact;
-    /** The platform's item actions this section's menus leave out, for items they don't fit (contributedActions.ts). */
+    /** The platform's item actions this section's menus leave out, for items they don't fit (extensions.ts, offersAction). */
     omitActions?: readonly ItemActionId[];
   };
   /** @stable Where the shared Documentation address (/documentation) opens, instead of the Context & Skills browser. Receives the manifest; return undefined to leave the default. */
@@ -96,7 +113,7 @@ const idOf = (path: string) => path.split('/').at(-2)!;
 export type InstalledModule = { spec: ModuleSpec; app: ModuleApp };
 
 // The modules that are installed, on, work with this platform, and have an app, in order.
-export const moduleApps: InstalledModule[] = Object.entries(apps)
+const moduleApps: InstalledModule[] = Object.entries(apps)
   .flatMap(([path, app]) => {
     const spec = MODULES.find(m => m.id === idOf(path));
     return spec && isEnabled(spec.id) && compatible(spec) && (!app.localOnly || import.meta.env.DEV)
@@ -105,47 +122,5 @@ export const moduleApps: InstalledModule[] = Object.entries(apps)
   })
   .sort((a, b) => a.app.order - b.app.order);
 
-// The actions they add to an item's menu, handed to the menu (items/contributedActions.ts) so it needn't import this.
-setContributedActions(moduleApps.flatMap(({ app }) => (app.useActions ? [app.useActions] : [])));
-setOmittedActions(
-  Object.fromEntries(
-    moduleApps.flatMap(({ spec, app }) =>
-      spec.section && app.sectionItem?.omitActions ? [[spec.section.key, app.sectionItem.omitActions]] : [],
-    ),
-  ),
-);
-
-// What each section says about its items' files, handed to artifact resolution (artifacts/contributedDescriptions.ts).
-setContributedDescriptions(
-  Object.fromEntries(
-    moduleApps.flatMap(({ spec, app }) =>
-      spec.section && app.sectionItem?.describe ? [[spec.section.key, app.sectionItem.describe]] : [],
-    ),
-  ),
-);
-
-// The modules that have something for the front page, in the order they show there.
-export const homeApps = (local: boolean, slot: 'overview' | 'homeBoard' = 'overview'): InstalledModule[] =>
-  moduleApps
-    .filter(({ app }) => app[slot])
-    .sort(
-      (a, b) =>
-        (a.app.homeOrder?.[local ? 'local' : 'deployed'] ?? a.app.order) -
-        (b.app.homeOrder?.[local ? 'local' : 'deployed'] ?? b.app.order),
-    );
-
-// The app of the module that owns a section, by its key (the first part of an item's address), if it has one.
-export const sectionApp = (key: string): ModuleApp | undefined =>
-  moduleApps.find(({ spec }) => spec.section?.key === key)?.app;
-
-// The address a module's section opens at, like "/examples".
-export const sectionPath = (spec: ModuleSpec) => `/${spec.section!.key}`;
-// Whether a pathname is inside the module's section: /examples and /examples/sample.
-export const inSection = (spec: ModuleSpec, pathname: string) =>
-  Boolean(spec.section) && (pathname === sectionPath(spec) || pathname.startsWith(`${sectionPath(spec)}/`));
-
-// What the enabled modules add to an item's menu (ModuleApp.artifactActions), keeping each to its own IDs.
-export const contributedArtifactActions = (context: ArtifactActionContext, manifest: Manifest) =>
-  moduleApps.flatMap(({ spec, app }) =>
-    (app.artifactActions?.({ ...context, manifest }) ?? []).filter(action => action.id.startsWith(`${spec.id}.`)),
-  );
+// Readers get them through extensions.ts, so nothing else imports this file and every module's app with it.
+installModuleApps(moduleApps);

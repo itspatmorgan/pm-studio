@@ -6,7 +6,7 @@ import { SectionNav } from '@/platform/app/shell/nav';
 import PrototypeHeader from '@/platform/modules/prototypes/viewer/PrototypeHeader';
 import { FileTree } from '#studio/ui';
 import type { FileTreePolicy } from '#studio/ui';
-import { contributedArtifactActions, sectionApp } from '@/platform/app/modules';
+import { contributedArtifactActions, sectionExtension } from '@/platform/app/extensions';
 import { prototypeFileTreePolicy } from './fileTreePolicy';
 
 // Its files' menus also carry what other modules add to them (ModuleApp.artifactActions).
@@ -14,7 +14,7 @@ const base = { ...prototypeFileTreePolicy, artifactActions: contributedArtifactA
 // A section's items can use their module's policy instead (ModuleApp.sectionItem), made once per section.
 const policies = new Map<string, FileTreePolicy>();
 const policyFor = (key: string) => {
-  if (!policies.has(key)) policies.set(key, sectionApp(key)?.sectionItem?.policy?.(base) ?? base);
+  if (!policies.has(key)) policies.set(key, sectionExtension(key)?.policy?.(base) ?? base);
   return policies.get(key)!;
 };
 

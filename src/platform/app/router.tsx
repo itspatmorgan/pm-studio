@@ -40,7 +40,9 @@ import type { Artifact, Manifest, Prototype } from '@/platform/app/data/types';
 import { createRefreshQueue } from '@/platform/app/data/refreshQueue';
 import { TAB_ID } from '@/platform/app/data/files';
 import { onMutation } from '@/platform/app/data/mutations';
-import { moduleApps, sectionApp } from '@/platform/app/modules';
+// Installs the enabled modules' apps, before this file reads their routes through extensions.ts.
+import '@/platform/app/modules';
+import { extensions, sectionExtension } from '@/platform/app/extensions';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { APP_NAME } from '@/platform/app/data/config';
 import { loadReference } from '@/platform/app/docs/loadReference';
@@ -112,7 +114,9 @@ const documentationRoute = createRoute({
   path: 'documentation',
   beforeLoad: async () => {
     const manifest = await loadManifest();
-    const landing = moduleApps.map(({ app }) => app.landing?.(manifest)).find(Boolean);
+    const landing = extensions('landing')
+      .map(({ value }) => value(manifest))
+      .find(Boolean);
     throw redirect({
       to: (landing ?? '/documentation/context/platform.core') as never,
       replace: true,
@@ -496,7 +500,7 @@ const sectionItemIndexRoute = createRoute({
   path: '/',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
   loader: async ({ params, deps, cause }): Promise<ItemData | LandingData> => {
-    if (sectionApp(params.contributor)?.sectionItem?.landing) {
+    if (sectionExtension(params.contributor)?.landing) {
       const { proto } = await loadProto(params);
       return { landing: true, title: [proto.title, APP_NAME].join(' — ') };
     }
@@ -506,7 +510,7 @@ const sectionItemIndexRoute = createRoute({
   component: function SectionItemIndex() {
     const data = sectionItemIndexRoute.useLoaderData();
     const { proto } = sectionItemRoute.useLoaderData();
-    const Landing = sectionApp(proto.contributorKey)?.sectionItem?.landing;
+    const Landing = sectionExtension(proto.contributorKey)?.landing;
     if ('landing' in data) return Landing ? <Landing proto={proto} /> : null;
     return <ItemPage data={data} />;
   },
@@ -521,7 +525,7 @@ const sectionItemSplatRoute = createRoute({
   loader: async ({ params, deps }): Promise<ItemData | LandingData> => {
     // A module section's files are addressed by identity only (artifacts/<id>, above).
     if (isModuleSection(params.contributor)) throw notFound();
-    const section = sectionApp(params.contributor)?.sectionItem;
+    const section = sectionExtension(params.contributor);
     if (section?.landing && section.shows && !deps.mode) {
       const { proto } = await loadProto(params);
       const item = findArtifact(proto, params._splat ?? '');
@@ -538,7 +542,7 @@ const sectionItemSplatRoute = createRoute({
   component: function SectionItemFile(): ReactNode {
     const data = sectionItemSplatRoute.useLoaderData();
     const { proto } = sectionItemRoute.useLoaderData();
-    const Landing = sectionApp(proto.contributorKey)?.sectionItem?.landing;
+    const Landing = sectionExtension(proto.contributorKey)?.landing;
     if ('landing' in data)
       return Landing ? (
         <Landing proto={proto} item={proto.artifacts.find((a: Artifact) => a.path === data.path)} />
@@ -555,7 +559,7 @@ const sectionItemArtifactRoute = createRoute({
   path: 'artifacts/$artifact',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
   loader: async ({ params, deps }): Promise<ItemData | LandingData> => {
-    const section = sectionApp(params.contributor)?.sectionItem;
+    const section = sectionExtension(params.contributor);
     const { proto } = await loadProto(params);
     const item = findArtifactByIdentity(proto, params.artifact);
     if (!item) throw notFound();
@@ -565,13 +569,15 @@ const sectionItemArtifactRoute = createRoute({
         title: [proto.title, artifactLabel(item.path, proto), APP_NAME].join(' — '),
         path: item.path,
       };
-    return item.studioId ? itemLoader({ ...params, artifact: item.studioId }, deps.mode) : itemLoader({ ...params, _splat: item.path }, deps.mode);
+    return item.studioId
+      ? itemLoader({ ...params, artifact: item.studioId }, deps.mode)
+      : itemLoader({ ...params, _splat: item.path }, deps.mode);
   },
   head: titleOf,
   component: function SectionItemArtifact(): ReactNode {
     const data = sectionItemArtifactRoute.useLoaderData();
     const { proto } = sectionItemRoute.useLoaderData();
-    const Landing = sectionApp(proto.contributorKey)?.sectionItem?.landing;
+    const Landing = sectionExtension(proto.contributorKey)?.landing;
     if ('landing' in data)
       return Landing ? (
         <Landing proto={proto} item={proto.artifacts.find((a: Artifact) => a.path === data.path)} />
@@ -594,7 +600,7 @@ const coreRoutes = [
 const routeTree = rootRoute.addChildren([
   ...coreRoutes,
   ...(import.meta.env.DEV ? [settingsRoute] : []),
-  ...moduleApps.flatMap(({ app }) => app.routes?.(rootRoute) ?? []),
+  ...extensions('routes').flatMap(({ value }) => value(rootRoute)),
 ] as unknown as typeof coreRoutes);
 
 export const router = createRouter({

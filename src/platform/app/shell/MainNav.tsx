@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
 import { Link, useRouterState, type LinkProps } from '@tanstack/react-router';
 import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 import { Logo } from '@/platform/app/shell/Logo';
-import { inSection, moduleApps, sectionPath } from '@/platform/app/modules';
+import { inSection, installedModules, sectionPath } from '@/platform/app/extensions';
 import { APP_NAME } from '@/platform/app/data/config';
 
 const railShape =
@@ -80,7 +80,7 @@ export default function MainNav({ colorMode, onToggleColorMode, sectionNav }: Ma
   const openPalette = useOpenPalette();
   const pathname = useRouterState({ select: s => s.location.pathname });
   const moduleLinks = (place: 'top' | 'bottom') =>
-    moduleApps
+    installedModules()
       .filter(({ app }) => app.rail === place)
       .map(({ spec, app }) => (
         <RailLink

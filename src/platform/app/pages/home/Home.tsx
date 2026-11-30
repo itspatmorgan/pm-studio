@@ -14,7 +14,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon } from '@hugeicons/core-free-icons';
 import { Card } from '@/platform/systems/studio/components/card';
 import { APP_NAME, TAGLINE } from '@/platform/app/data/config';
-import { homeApps, moduleApps, sectionPath } from '@/platform/app/modules';
+import { homeExtensions, installedModules, sectionPath } from '@/platform/app/extensions';
 import { useMyName } from '@/platform/app/data/files';
 import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 
@@ -31,7 +31,7 @@ export default function Home() {
   const name = useMyName();
   const first = name?.split(' ')[0];
   const heading = name === undefined ? '\u00a0' : first ? `Welcome back, ${first}` : APP_NAME;
-  const boards = homeApps(local, 'homeBoard');
+  const boards = homeExtensions(local, 'homeBoard');
   // Whether the page is scrolled to its top, which a marker at the top of the page tells, whatever element scrolls.
   const top = useRef<HTMLSpanElement>(null);
   const [atTop, setAtTop] = useState(true);
@@ -70,7 +70,7 @@ export default function Home() {
   if (boards.length) {
     const field =
       'h-14 rounded-2xl bg-background px-5 text-[15px] ring-1 ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] transition-shadow focus-within:ring-2 focus-within:ring-ring hover:ring-foreground/20';
-    const places = moduleApps.filter(({ app }) => app.rail === 'top');
+    const places = installedModules().filter(({ app }) => app.rail === 'top');
     return (
       <div className='relative w-full'>
         <section className='relative isolate z-10 flex min-h-[56svh] flex-col items-center justify-center px-5 pt-12 pb-10'>
@@ -131,7 +131,7 @@ export default function Home() {
         {search('border-b border-border')}
         {/* A little more space under the search than between sections, so the top of the list is as far from the line as the bottom is from the edge. */}
         <div className='pt-1.5'>
-          {homeApps(local, 'overview').map(
+          {homeExtensions(local, 'overview').map(
             ({ spec, app }) => app.overview && <app.overview key={spec.id} manifest={manifest} />,
           )}
         </div>

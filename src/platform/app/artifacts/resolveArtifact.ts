@@ -11,7 +11,7 @@ import type { ArtifactContext } from '../data/fileTypeModule';
 import type { Manifest, Prototype, PrototypeRef } from '../data/types';
 import { artifactReference } from './artifactReference';
 import { appPathOf, artifactPath, resolveArtifactPath } from './artifactLinks';
-import { describeArtifact } from './contributedDescriptions';
+import { describeArtifact } from '@/platform/app/extensions';
 
 export type AvailabilityCode =
   | 'invalid_reference'
@@ -35,7 +35,7 @@ export type ArtifactResolution =
       // The screens a live preview of it can be laid out at: its system's, for a type that uses one, or the one fixed size
       // its section declares for it (a visual at its format, with its height). The first is the default.
       screens?: Readonly<{ name: string; width: number; height?: number }[]>;
-      // Its name where it's shown on its own, when its section gives one (contributedDescriptions.ts).
+      // Its name where it's shown on its own, when its section gives one (extensions.ts).
       label?: string;
     };
 const hosts: HostSurfaceSpec[] = [

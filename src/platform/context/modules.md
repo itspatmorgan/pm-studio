@@ -85,25 +85,15 @@ Use literal import paths in module code and public libraries so checks can resol
 
 If a capability needs a platform service the API does not offer, propose an addition to the public API rather than importing a private file.
 
-### Supplied modules and the public API
-
-Supplied modules build on the same public API as team modules, so a gap in it shows up when the platform changes rather than when a team builds a feature. While they move over, every private platform import a supplied module still has (anything under `src/platform/` outside its own folder, other than `#studio/*` and `@module/*`, type-only imports included, tests excluded) is listed file by file in `src/platform/core/modules/private-imports.json`. `pnpm check` holds that list as a ratchet: a new private import fails, and so does an entry its file no longer imports, so the list only shrinks. It prints the remaining count per module; the target is none.
-
-`ModuleApp.rail: 'none'` lets a module contribute to Home without adding a navigation destination. It can omit routes and a section when it owns no browsable content.
-
-`ModuleApp.palette` draws a module's groups in the ⌘K palette; `ModuleApp.paletteOrder` sets their place among the other modules' groups (default `order`). The shell hardcodes no module's palette entries.
-
-`ModuleApp.landing(manifest)` (stable) returns where the shared `/documentation` address opens, or `undefined` for the default Context & Skills browser. The Documentation module uses it to open the Manual.
-
 `ModuleSpec.settings` (`{ group, order }`) names the group Studio settings lists the module under (`prototyping`, `systems`, or `team`) and its place in it. A module without one is listed under Other modules.
 
 A module reads its own `build.ts` data with `contribution<Data>(manifest, id)` from `#studio/data`; the manifest has no module-specific fields.
 
-`ModuleApp.navLabel` supplies a shorter navigation label while the declaration retains the full capability name.
-
-`ModuleApp.localOnly: true` restricts a module’s app contributions (rail, routes, home, and search) to local development. Published viewing sites omit them; the module’s source and configuration remain available.
-
 These source contracts are 0.x. Review release guidance when updating them.
+
+### Supplied modules and the public API
+
+Supplied modules build on the same public API as team modules, so a gap in it shows up when the platform changes rather than when a team builds a feature. While they move over, every private platform import a supplied module still has (anything under `src/platform/` outside its own folder, other than `#studio/*` and `@module/*`, type-only imports included, tests excluded) is listed file by file in `src/platform/core/modules/private-imports.json`. `pnpm check` holds that list as a ratchet: a new private import fails, and so does an entry its file no longer imports, so the list only shrinks. It prints the remaining count per module; the target is none.
 
 ## Capability files
 
@@ -131,6 +121,81 @@ The core page key `settings` is reserved. Modules and contributors cannot use it
 Use the TypeScript declaration for exact fields. See the [file-type contract](file-types.md) for artifact capability declarations, browser implementations, availability, and module-owned file actions.
 
 Design systems are content in `src/systems/` (and Studio's own interface system in `src/platform/systems/`), not platform modules. Their [contract](../modules/systems/README.md) defines system structure.
+
+## Extension points
+
+Every point where a module adds to Design Studio, with where it runs and how settled its contract is. The list is code, `EXTENSION_POINTS` in `src/platform/core/modules/extension-points.ts`, typed so a member added to `ModuleApp`, `FileTypeModule` or `ModuleBuild` without an entry fails typecheck; this reference is written from it by `pnpm studio sync`. Use the TypeScript declarations for exact signatures.
+
+Platform code reads what modules contribute one way, `extensions(point)` in `src/platform/app/extensions.ts`. Only `src/platform/app/modules.ts` loads the modules' `app.tsx` files, and the router loads it first, so code the public API exports never imports every module's app. The shell hardcodes no module's entries. A point is added when a second real consumer needs it, and stays experimental until one exists.
+
+<!-- extension-points:start (written by pnpm studio sync from core/modules/extension-points.ts) -->
+
+### app.tsx (ModuleApp)
+
+| Point | Runs in | Status | What it does |
+| --- | --- | --- | --- |
+| `icon` | app | 0.x | The rail button's icon. |
+| `navLabel` | app | 0.x | A shorter navigation label, when the declared name describes a broader capability. |
+| `rail` | app | 0.x | Where its rail button sits: `top`, `bottom`, or `none` for a module that adds to Home without a destination. |
+| `order` | app | 0.x | Its place among the modules, low first: the rail, the palette and the routes follow it. |
+| `localOnly` | app | 0.x | Keeps all of its app contributions (rail, routes, Home, search) to local development; published sites omit them. |
+| `routes` | app | 0.x | Routes it adds under the root, at addresses that start with its section key. |
+| `useActions` | app | 0.x | Entries it adds to an item's "…" menu, on its card and in its navigation. A hook, called for every item menu. |
+| `artifactActions` | app | 0.x | Entries it adds to a file's menu in the navigation, for file types it doesn't own, with IDs that start with its own. |
+| `overview` | app | 0.x | A block of its own on the front page, usually a few of its items. |
+| `homeOrder` | app | 0.x | Where its front page block sits, locally and on the published site, when that differs from `order`. |
+| `homeBoard` | app | experimental | A full-width area under the front page's panel, for a contribution that is visual rather than a list. |
+| `places` | app | 0.x | Entries it adds to the ⌘K palette's Places group. |
+| `palette` | app | 0.x | Groups of its own in the ⌘K palette. |
+| `paletteOrder` | app | 0.x | Where its palette groups sit among the other modules', when that differs from `order`. |
+| `sectionItem` | app | experimental | How the items of its section open, for items that need more than the prototype viewer (members below). |
+| `landing` | app | stable | Where the shared `/documentation` address opens, or undefined to leave the default. |
+
+### app.tsx (ModuleApp.sectionItem)
+
+| Point | Runs in | Status | What it does |
+| --- | --- | --- | --- |
+| `policy` | app | experimental | Adjusts the item's navigation, given the prototype policy: badges, an order, fixed folders. |
+| `landing` | app | experimental | The module's own page for an item, at the item's address, in place of its first file. |
+| `shows` | app | experimental | The files that page shows in place of the viewer, so opening one from the navigation opens it there. |
+| `describe` | app | experimental | A file's name and fixed size where it's shown elsewhere: an embed, a canvas. |
+| `omitActions` | app | experimental | The platform's item actions its items' menus leave out, for items they don't fit. |
+
+### open.tsx (FileTypeModule)
+
+| Point | Runs in | Status | What it does |
+| --- | --- | --- | --- |
+| `icon` | app | 0.x | The type's icon in the navigation. |
+| `load` | app | 0.x | Loads a file before its page renders; undefined when it isn't there. |
+| `Page` | app | 0.x | The file's own page. |
+| `Embed` | app | 0.x | The file shown inside another (a document, a canvas), as its capabilities declare. |
+| `EmbedPending` | app | 0.x | What an embed shows while its Embed loads. |
+| `actions` | app | 0.x | Entries its files' menus offer, each with its own availability. |
+| `place` | app | experimental | Puts another file of the same item into a file of this type (a canvas places it on itself). Called through `placeArtifact`. |
+
+### build.ts (ModuleBuild)
+
+| Point | Runs in | Status | What it does |
+| --- | --- | --- | --- |
+| `manifest` | node | experimental | Returns the module's data for the manifest, read in the app with `contribution<Data>`. |
+| `watch` | dev server | experimental | Folders whose Markdown changes rebuild the manifest. |
+| `records` | dev server | experimental | File names it reads inside its section's items; an edit to one rebuilds the manifest. |
+| `sourceFiles` | node | experimental | Files of its data the Documentation surface may open for editing. |
+| `assets` | node | experimental | Named JSON assets built apart from the manifest and loaded lazily in the app (`loadModuleAsset`). |
+
+### Files the platform runs whole
+
+| Point | Runs in | Status | What it does |
+| --- | --- | --- | --- |
+| `type.ts` | node | 0.x | A file type it owns: its extensions, capabilities, checks and template (`defineFileType`). |
+| `server.ts` | dev server | 0.x | Local routes at `POST /__studio/<module>/<route>`, given who is asking. The published site has no server. |
+| `check.ts` | node | 0.x | Its own problems, added to `pnpm check` while it is on. |
+| `references.ts` | node | 0.x | How moving or copying a file rewrites references in the source formats it adds. |
+| `detach.ts` | node | 0.x | Rewrites one file's use of its library into plain code, run by removal. |
+| `lib/index.ts` | app | 0.x | Its public library, as `@module/<id>`, when it declares `lib: true`. |
+| `lib/off.ts` | app | 0.x | The same library while the module is off: the same exports, no Studio behavior. |
+
+<!-- extension-points:end -->
 
 ## Configuration and commands
 

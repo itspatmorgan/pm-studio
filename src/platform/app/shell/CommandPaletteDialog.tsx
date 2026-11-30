@@ -15,7 +15,8 @@ import {
   CommandItem,
   CommandList,
 } from '@/platform/systems/studio/components/command';
-import { moduleApps, type PaletteContext } from '@/platform/app/modules';
+import type { PaletteContext } from '@/platform/app/modules';
+import { extensions, installedModules } from '@/platform/app/extensions';
 import type { Artifact, Prototype } from '@/platform/app/data/types';
 
 const rootApi = getRouteApi('__root__');
@@ -59,19 +60,17 @@ function PaletteGroups({ onHome, ...context }: PaletteContext & { onHome: boolea
             Studio settings
           </CommandItem>
         )}
-        {moduleApps.map(({ spec, app }) => app.places && <app.places key={spec.id} {...context} />)}
+        {extensions('places').map(({ spec, value: Places }) => (
+          <Places key={spec.id} {...context} />
+        ))}
       </CommandGroup>
 
-      {[...moduleApps]
+      {installedModules()
+        .filter(({ app }) => app.palette)
         .sort((a, b) => (a.app.paletteOrder ?? a.app.order) - (b.app.paletteOrder ?? b.app.order))
-        .map(
-          ({ spec, app }) =>
-            app.palette && (
-              <Fragment key={spec.id}>
-                <app.palette {...context} />
-              </Fragment>
-            ),
-        )}
+        .map(({ spec, app: { palette: Palette } }) => (
+          <Fragment key={spec.id}>{Palette && <Palette {...context} />}</Fragment>
+        ))}
     </>
   );
 }

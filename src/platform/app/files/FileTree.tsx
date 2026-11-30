@@ -54,7 +54,7 @@ import {
 import { navIndent, navRow, navRowState } from '@/platform/app/shell/nav';
 import { artifactUrl } from '@/platform/app/artifacts/artifactLinks';
 import { place } from '@/platform/core/order';
-import { offersAction } from '@/platform/app/items/contributedActions';
+import { offersAction } from '@/platform/app/extensions';
 import { DRAG_KIND, DragRow, type Dropped, type Operations } from './DragRow';
 import { FILE_TYPES, fileTypeModules } from '@/platform/app/data/fileTypes';
 import { useShowAllFiles } from '@/platform/app/shell/appPrefs';
@@ -837,7 +837,11 @@ export default function FileTree({
                 >
                   {contentIcon ?? (
                     <HugeiconsIcon
-                      icon={policy.bundleIcon?.(node, { proto, manifest }) ?? fileTypeModules[bundled.fileType]?.icon ?? CodeIcon}
+                      icon={
+                        policy.bundleIcon?.(node, { proto, manifest }) ??
+                        fileTypeModules[bundled.fileType]?.icon ??
+                        CodeIcon
+                      }
                       size={14}
                       className='shrink-0 text-muted-foreground'
                     />

@@ -29,9 +29,7 @@
         "src/platform/app/data/manifest.ts",
         "src/platform/app/data/types.ts"
       ],
-      "cli.ts": [
-        "src/platform/core/fileTypes.ts"
-      ],
+      "cli.ts": ["src/platform/core/fileTypes.ts"],
       "embeds.tsx": [
         "src/platform/app/artifacts/ArtifactCard.tsx",
         "src/platform/app/artifacts/EmbedFrame.tsx",
@@ -39,22 +37,15 @@
         "src/platform/app/data/manifest.ts",
         "src/platform/app/data/types.ts"
       ],
-      "format.ts": [
-        "src/platform/app/artifacts/artifactLinks.ts",
-        "src/platform/core/fileTypes.ts"
-      ],
+      "format.ts": ["src/platform/app/artifacts/artifactLinks.ts", "src/platform/core/fileTypes.ts"],
       "open.tsx": [
         "src/platform/app/data/fileTypeModule.ts",
         "src/platform/app/data/files.ts",
         "src/platform/app/data/types.ts",
         "src/platform/core/roots.ts"
       ],
-      "shortcuts.ts": [
-        "src/platform/app/shell/artifactShortcuts.ts"
-      ],
-      "tools.ts": [
-        "src/platform/core/fileTypes.ts"
-      ],
+      "shortcuts.ts": ["src/platform/app/shell/artifactShortcuts.ts"],
+      "tools.ts": ["src/platform/core/fileTypes.ts"],
       "useCanvasFile.ts": [
         "src/platform/app/data/files.ts",
         "src/platform/app/data/types.ts",
@@ -69,40 +60,24 @@
         "src/platform/systems/studio/components/checkbox/index.ts",
         "src/platform/systems/studio/components/dialog/index.ts"
       ],
-      "app.tsx": [
-        "src/platform/systems/studio/components/command/index.ts"
-      ]
+      "app.tsx": ["src/platform/systems/studio/components/command/index.ts"]
     },
     "diagrams": {
-      "DiagramEmbed.tsx": [
-        "src/platform/app/data/fileTypeModule.ts"
-      ],
+      "DiagramEmbed.tsx": ["src/platform/app/data/fileTypeModule.ts"],
       "load.ts": [
         "src/platform/app/data/fileTypeModule.ts",
         "src/platform/app/data/files.ts",
         "src/platform/core/roots.ts"
       ],
-      "open.tsx": [
-        "src/platform/app/data/fileTypeModule.ts"
-      ]
+      "open.tsx": ["src/platform/app/data/fileTypeModule.ts"]
     },
     "dialkit": {
-      "app.tsx": [
-        "src/platform/app/data/files.ts"
-      ],
-      "build.ts": [
-        "src/platform/core/modules/index.ts",
-        "src/platform/node/lib/modules.js"
-      ],
-      "server.ts": [
-        "src/platform/core/modules/index.ts"
-      ]
+      "app.tsx": ["src/platform/app/data/files.ts"],
+      "build.ts": ["src/platform/core/modules/index.ts", "src/platform/node/lib/modules.js"],
+      "server.ts": ["src/platform/core/modules/index.ts"]
     },
     "document": {
-      "loader.ts": [
-        "src/platform/app/data/createLoader.ts",
-        "src/platform/app/docs/markdownFileModule.tsx"
-      ]
+      "loader.ts": ["src/platform/app/data/createLoader.ts", "src/platform/app/docs/markdownFileModule.tsx"]
     },
     "documentation": {
       "ManualLayout.tsx": [
@@ -121,18 +96,9 @@
         "src/platform/app/data/manifest.ts",
         "src/platform/systems/studio/components/command/index.ts"
       ],
-      "build.ts": [
-        "src/platform/core/modules/index.ts",
-        "src/platform/node/lib/frontmatter.js"
-      ],
-      "loadManual.ts": [
-        "src/platform/app/docs/createMarkdownLoader.ts",
-        "src/platform/app/docs/types.ts"
-      ],
-      "manualPages.ts": [
-        "src/platform/app/data/manifest.ts",
-        "src/platform/app/data/types.ts"
-      ]
+      "build.ts": ["src/platform/core/modules/index.ts", "src/platform/node/lib/frontmatter.js"],
+      "loadManual.ts": ["src/platform/app/docs/createMarkdownLoader.ts", "src/platform/app/docs/types.ts"],
+      "manualPages.ts": ["src/platform/app/data/manifest.ts", "src/platform/app/data/types.ts"]
     },
     "onboarding": {
       "ConceptPreview.tsx": [
@@ -145,9 +111,7 @@
         "src/platform/systems/studio/components/button/index.ts",
         "src/platform/systems/studio/components/dialog/index.ts"
       ],
-      "server.ts": [
-        "src/platform/core/modules/index.ts"
-      ]
+      "server.ts": ["src/platform/core/modules/index.ts"]
     },
     "prototypes": {
       "app.tsx": [
@@ -182,9 +146,7 @@
         "src/platform/app/items/ItemRow.tsx",
         "src/platform/app/shell/ContributorAvatar.tsx"
       ],
-      "gallery/PrototypeCardMenu.tsx": [
-        "src/platform/app/data/types.ts"
-      ],
+      "gallery/PrototypeCardMenu.tsx": ["src/platform/app/data/types.ts"],
       "node/create.js": [
         "src/platform/core/fileTypes.ts",
         "src/platform/core/formats.ts",
@@ -198,9 +160,7 @@
         "src/platform/node/lib/prototype-links.js",
         "src/platform/node/lib/resource-identity-lifecycle.js"
       ],
-      "node/download.js": [
-        "src/platform/node/build/build-manifest.js"
-      ],
+      "node/download.js": ["src/platform/node/build/build-manifest.js"],
       "node/duplicate.js": [
         "src/platform/core/fileTypes.ts",
         "src/platform/modules/systems/node/systems.js",
@@ -227,13 +187,11 @@
         "src/platform/systems/studio/components/input/index.ts",
         "src/platform/systems/studio/components/select/index.ts"
       ],
-      "viewer/MissingSystem.tsx": [
-        "src/platform/systems/studio/components/empty/index.ts"
-      ],
+      "viewer/MissingSystem.tsx": ["src/platform/systems/studio/components/empty/index.ts"],
       "viewer/PrototypeHeader.tsx": [
         "src/platform/app/data/downloaded.ts",
         "src/platform/app/data/types.ts",
-        "src/platform/app/items/contributedActions.ts",
+        "src/platform/app/extensions.ts",
         "src/platform/app/shell/appPrefs.ts",
         "src/platform/app/shell/menuGroups.ts",
         "src/platform/app/shell/nav/index.ts",
@@ -248,11 +206,11 @@
         "src/platform/app/data/manifest.ts",
         "src/platform/app/data/modules.ts",
         "src/platform/app/data/types.ts",
-        "src/platform/app/modules.ts"
+        "src/platform/app/extensions.ts"
       ],
       "viewer/PrototypeNav.tsx": [
         "src/platform/app/data/types.ts",
-        "src/platform/app/modules.ts",
+        "src/platform/app/extensions.ts",
         "src/platform/app/shell/nav/index.ts"
       ],
       "viewer/PrototypeRebuildNotice.tsx": [
@@ -282,13 +240,11 @@
         "src/platform/app/data/files.ts",
         "src/platform/app/data/manifest.ts",
         "src/platform/app/data/types.ts",
-        "src/platform/app/items/contributedActions.ts",
+        "src/platform/app/extensions.ts",
         "src/platform/core/roots.ts",
         "src/platform/systems/studio/components/toast/index.ts"
       ],
-      "viewer/useRenamePrototype.ts": [
-        "src/platform/app/data/types.ts"
-      ]
+      "viewer/useRenamePrototype.ts": ["src/platform/app/data/types.ts"]
     },
     "systems": {
       "app.tsx": [
@@ -326,26 +282,16 @@
         "src/platform/core/fileTypes.ts",
         "src/platform/core/roots.ts"
       ],
-      "content/node/content-check.js": [
-        "src/platform/core/roots.ts",
-        "src/platform/node/lib/frontmatter.js"
-      ],
-      "content/node/instructions.js": [
-        "src/platform/core/roots.ts"
-      ],
+      "content/node/content-check.js": ["src/platform/core/roots.ts", "src/platform/node/lib/frontmatter.js"],
+      "content/node/instructions.js": ["src/platform/core/roots.ts"],
       "content/pages/NewSkillDialog.tsx": [
         "src/platform/systems/studio/components/button/index.ts",
         "src/platform/systems/studio/components/dialog/index.ts",
         "src/platform/systems/studio/components/input/index.ts",
         "src/platform/systems/studio/components/textarea/index.ts"
       ],
-      "data/assets.ts": [
-        "src/platform/core/roots.ts"
-      ],
-      "loader.ts": [
-        "src/platform/app/data/createLoader.ts",
-        "src/platform/app/docs/markdownFileModule.tsx"
-      ],
+      "data/assets.ts": ["src/platform/core/roots.ts"],
+      "loader.ts": ["src/platform/app/data/createLoader.ts", "src/platform/app/docs/markdownFileModule.tsx"],
       "node/create-system.js": [
         "src/platform/core/declarations.ts",
         "src/platform/core/fileTypes.ts",
@@ -354,9 +300,7 @@
         "src/platform/node/lib/studio-settings.js",
         "src/platform/node/lib/system-folders.js"
       ],
-      "node/docs.js": [
-        "src/platform/node/lib/frontmatter.js"
-      ],
+      "node/docs.js": ["src/platform/node/lib/frontmatter.js"],
       "node/routes.js": [
         "src/platform/node/build/build-manifest.js",
         "src/platform/node/build/files/ops.js",
@@ -366,9 +310,7 @@
         "src/platform/node/lib/modules.js",
         "src/platform/node/lib/safe-paths.js"
       ],
-      "node/scaffold-docs.js": [
-        "src/platform/node/lib/safe-paths.js"
-      ],
+      "node/scaffold-docs.js": ["src/platform/node/lib/safe-paths.js"],
       "node/systems.js": [
         "src/platform/core/declarations.ts",
         "src/platform/core/roots.ts",
@@ -377,9 +319,7 @@
         "src/platform/node/lib/system-dependencies.js",
         "src/platform/node/lib/system-folders.js"
       ],
-      "open.tsx": [
-        "src/platform/app/docs/markdownFileModule.tsx"
-      ],
+      "open.tsx": ["src/platform/app/docs/markdownFileModule.tsx"],
       "pages/ComponentDocPage.tsx": [
         "src/platform/app/data/types.ts",
         "src/platform/app/data/useManifest.ts",
@@ -407,9 +347,7 @@
         "src/platform/systems/studio/components/dialog/index.ts",
         "src/platform/systems/studio/components/input/index.ts"
       ],
-      "pages/SystemActionToast.tsx": [
-        "src/platform/systems/studio/components/toast/index.ts"
-      ],
+      "pages/SystemActionToast.tsx": ["src/platform/systems/studio/components/toast/index.ts"],
       "pages/SystemAssets.tsx": [
         "src/platform/app/data/types.ts",
         "src/platform/app/data/useManifest.ts",
@@ -417,9 +355,7 @@
         "src/platform/core/roots.ts",
         "src/platform/systems/studio/components/empty/index.ts"
       ],
-      "pages/SystemLibraries.tsx": [
-        "src/platform/app/data/useManifest.ts"
-      ],
+      "pages/SystemLibraries.tsx": ["src/platform/app/data/useManifest.ts"],
       "pages/SystemMenu.tsx": [
         "src/platform/app/data/config.ts",
         "src/platform/app/data/files.ts",
@@ -458,9 +394,7 @@
         "src/platform/core/source/access.ts",
         "src/platform/systems/studio/components/button/index.ts"
       ],
-      "pages/SystemStarterNotice.tsx": [
-        "src/platform/systems/studio/components/alert/index.ts"
-      ],
+      "pages/SystemStarterNotice.tsx": ["src/platform/systems/studio/components/alert/index.ts"],
       "pages/SystemsIndex.tsx": [
         "src/platform/app/data/manifest.ts",
         "src/platform/app/data/types.ts",
@@ -491,19 +425,10 @@
         "src/platform/app/data/types.ts",
         "src/platform/systems/studio/components/tooltip/index.ts"
       ],
-      "pages/systemSource.ts": [
-        "src/platform/core/roots.ts"
-      ],
-      "scaffold.ts": [
-        "src/platform/core/roots.ts"
-      ],
-      "server.ts": [
-        "src/platform/core/modules/index.ts",
-        "src/platform/node/lib/system-actions.js"
-      ],
-      "spec.ts": [
-        "src/platform/core/roots.ts"
-      ]
+      "pages/systemSource.ts": ["src/platform/core/roots.ts"],
+      "scaffold.ts": ["src/platform/core/roots.ts"],
+      "server.ts": ["src/platform/core/modules/index.ts", "src/platform/node/lib/system-actions.js"],
+      "spec.ts": ["src/platform/core/roots.ts"]
     },
     "text": {
       "open.tsx": [
@@ -518,21 +443,15 @@
         "src/platform/systems/studio/components/button/index.ts",
         "src/platform/systems/studio/components/empty/index.ts"
       ],
-      "ViewEmbed.tsx": [
-        "src/platform/app/data/fileTypeModule.ts"
-      ],
+      "ViewEmbed.tsx": ["src/platform/app/data/fileTypeModule.ts"],
       "load.ts": [
         "src/platform/app/data/fileTypeModule.ts",
         "src/platform/app/data/files.ts",
         "src/platform/app/data/manifest.ts",
         "src/platform/core/fileTypes.ts"
       ],
-      "loader.ts": [
-        "src/platform/app/data/createLoader.ts"
-      ],
-      "open.tsx": [
-        "src/platform/app/data/fileTypeModule.ts"
-      ],
+      "loader.ts": ["src/platform/app/data/createLoader.ts"],
+      "open.tsx": ["src/platform/app/data/fileTypeModule.ts"],
       "preview/PreviewHost.tsx": [
         "src/platform/app/data/downloaded.ts",
         "src/platform/core/artifact-lifecycle/index.ts"
@@ -549,9 +468,7 @@
         "src/platform/app/shell/artifactShortcuts.ts",
         "src/platform/core/roots.ts"
       ],
-      "preview/protocol.ts": [
-        "src/platform/core/artifact-lifecycle/index.ts"
-      ],
+      "preview/protocol.ts": ["src/platform/core/artifact-lifecycle/index.ts"],
       "preview/target.ts": [
         "src/platform/app/data/fileTypeModule.ts",
         "src/platform/app/data/manifest.ts",

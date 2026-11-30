@@ -31,7 +31,7 @@ import { isSectionKey } from '@/platform/core/roots';
 import type { MenuAction } from '#studio/ui';
 import { prototypeLink } from '@/platform/app/data/manifest';
 import type { PrototypeInfo } from '@/platform/app/data/types';
-import { contributedActions, offersAction } from '@/platform/app/items/contributedActions';
+import { extensions, offersAction } from '@/platform/app/extensions';
 import { toast } from '@/platform/systems/studio/components/toast';
 import RenamePrototypeDialog from '@/platform/modules/prototypes/viewer/RenamePrototypeDialog';
 import DuplicatePrototypeDialog from '@/platform/modules/prototypes/viewer/DuplicatePrototypeDialog';
@@ -48,7 +48,7 @@ export function usePrototypeActions(proto: PrototypeInfo) {
   const editable = local && ownsPrototype(proto, me);
   const archived = proto.status === 'archived';
   // What the modules add. Their hooks run in a fixed order, because the modules that are on never change while the app runs.
-  const contributed = contributedActions().flatMap(useActions =>
+  const contributed = extensions('useActions').flatMap(({ value: useActions }) =>
     useActions(proto, { editable: editable && !archived }),
   );
   // How the open prototype shows: only its navigation's menu offers these (PrototypeHeader.tsx).

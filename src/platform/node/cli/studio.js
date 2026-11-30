@@ -9,7 +9,7 @@ const HELP = `Usage: pnpm studio <command> [options]
   status                              studio name, usage, default system, and contributor
   list                                what is installed, and what is on
   check                               validate the local studio
-  sync [--check]                      synchronize routing and project skills; --check never writes
+  sync [--check]                      synchronize routing, project skills and the extension-point reference; --check never writes
   context <prototype-folder> [--json] inspect assignment, rebuild target, scope, and guidance paths
   download <prototype-folder> [--out <file>]
                                       save the prototype as one HTML file that opens without Studio

@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import { knowledgeOwners, skillCatalog, syncSkillAdapters } from '../lib/agent-skills.js';
+import { REFERENCE_FILE, syncExtensionReference } from '../lib/extension-reference.js';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compatible, PLATFORM_VERSION } from '../../core/modules/index.ts';
@@ -701,6 +702,11 @@ const commands = {
   sync: () => {
     say(syncAgents() ? 'Updated AGENTS.md.' : 'AGENTS.md is up to date.');
     syncSkills();
+    say(
+      syncExtensionReference(ROOT, { check: Boolean(flags.check) })
+        ? `Updated the extension-point reference in ${REFERENCE_FILE}.`
+        : 'The extension-point reference is up to date.',
+    );
   },
   enable: () => setEnabled(positional[0], true),
   disable: () => setEnabled(positional[0], false),
