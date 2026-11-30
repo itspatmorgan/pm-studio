@@ -41,7 +41,9 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   ContextMenuTrigger,
+  Kbd,
   Textarea,
+  Toggle,
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -184,11 +186,15 @@ function useRememberedSize(key: string, initial: number) {
 const quiet =
   'grid shrink-0 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none';
 
-function Tip({ label, children }: { label: string; children: ReactElement }) {
+// A control's tooltip: what it does, and its key when it has one.
+function Tip({ label, keys, children }: { label: string; keys?: string; children: ReactElement }) {
   return (
     <Tooltip>
       <TooltipTrigger render={children} />
-      <TooltipContent side='top'>{label}</TooltipContent>
+      <TooltipContent side='top'>
+        {label}
+        {keys && <Kbd>{keys}</Kbd>}
+      </TooltipContent>
     </Tooltip>
   );
 }
@@ -242,7 +248,7 @@ function DirectionSheet({
         <p className='min-w-0 flex-1 text-xs text-muted-foreground'>
           Direction from {name}. Copying the prompt asks the agent for {next}, made from {name}.
         </p>
-        <Tip label='Close (Esc)'>
+        <Tip label='Close' keys='Esc'>
           <button type='button' aria-label='Close' onClick={onClose} className={cn(quiet, '-mt-1 -mr-1 size-6')}>
             <HugeiconsIcon icon={Cancel01Icon} size={14} />
           </button>
@@ -415,7 +421,7 @@ function Versions({
       {FLAGS.map(flag => {
         const on = current.status === flag.status;
         return (
-          <Tip key={flag.status} label={`${flag.label} (${flag.key})`}>
+          <Tip key={flag.status} label={flag.label} keys={flag.key}>
             <button
               type='button'
               aria-pressed={on}
@@ -437,7 +443,7 @@ function Versions({
         <span aria-hidden className='mx-1 h-3.5 w-px shrink-0 bg-border' />
       )}
       {versions.length > 1 && (
-        <Tip label={pinned ? `Stop comparing with ${versionName(pinned)} (Esc)` : 'Compare (C)'}>
+        <Tip label={pinned ? `Stop comparing with ${versionName(pinned)}` : 'Compare'} keys={pinned ? 'Esc' : 'C'}>
           <button
             type='button'
             aria-pressed={Boolean(pinned)}
@@ -694,24 +700,21 @@ function Versions({
                 const active = only === chip.status;
                 return (
                   <Tip key={chip.status} label={active ? 'Show all versions' : `Show only ${chip.label.toLowerCase()}`}>
-                    <button
-                      type='button'
-                      aria-pressed={active}
+                    {/* The platform's Toggle, at the panel's dense size until the system has one (Grow the platform, W6). */}
+                    <Toggle
+                      size='sm'
+                      pressed={active}
                       disabled={!count && !active}
-                      onClick={() => chooseStatus(chip.status)}
+                      onPressedChange={() => chooseStatus(chip.status)}
                       className={cn(
-                        'flex h-6 items-center gap-1.5 rounded-md px-2 text-[11px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40',
-                        active
-                          ? 'bg-muted text-foreground ring-1 ring-foreground/15'
-                          : only
-                            ? 'text-muted-foreground/70 hover:bg-muted hover:text-foreground'
-                            : 'text-foreground hover:bg-muted',
+                        'h-6 min-w-0 gap-1.5 rounded-md px-2 text-[11px] font-normal',
+                        active ? 'text-foreground ring-1 ring-foreground/15' : only ? 'text-muted-foreground/70' : 'text-foreground',
                       )}
                     >
                       <StatusGlyph status={chip.status} size={10} className='shrink-0' />
                       <span>{chip.label}</span>
                       <span className='text-muted-foreground tabular-nums'>{count}</span>
-                    </button>
+                    </Toggle>
                   </Tip>
                 );
               })}

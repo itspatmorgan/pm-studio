@@ -13,6 +13,7 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
+  Kbd,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -296,7 +297,8 @@ function Peek({
     <Tooltip>
       <TooltipTrigger render={button} />
       <TooltipContent side='bottom'>
-        {label} <span className='opacity-60'>{key}</span>
+        {label}
+        <Kbd>{key}</Kbd>
       </TooltipContent>
     </Tooltip>
   );
