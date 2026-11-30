@@ -71,6 +71,7 @@ for (let i = 0; i < rest.length; i++) {
       '--restore-prototypes',
       '--recovery',
       '--no-system',
+      '--items',
     ].includes(a)
   )
     flags[a.slice(2)] = true;
@@ -450,21 +451,28 @@ function create(kind) {
     fail(`Usage: pnpm studio create-${kind} <id> [--label <name>]. The id is lowercase letters, numbers, and dashes.`);
   const label = flags.label ?? titleOf(id);
   if (/[\n\r<>`$\\]/.test(label)) fail('The label should be plain text.');
-  const template = rel('src', 'platform', 'node', 'templates', kind);
+  if (flags.items && kind !== 'module') fail('--items is for create-module.');
+  // A module with --items also gets an item type (templates/module-items, laid over templates/module): a section of
+  // items, a page listing them, a route that starts one and its test.
+  const templates = [rel('src', 'platform', 'node', 'templates', kind)];
+  if (flags.items) templates.push(rel('src', 'platform', 'node', 'templates', 'module-items'));
   // A new module requires the platform it was made with, so a release never edits the template.
   const fill = text =>
     text.replaceAll('__ID__', id).replaceAll('__LABEL__', label).replaceAll('__REQUIRES__', PLATFORM_VERSION);
-  const moves = fs
-    .readdirSync(template, { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile())
-    .map(entry => {
+  const byTarget = new Map();
+  for (const template of templates)
+    for (const entry of fs.readdirSync(template, { recursive: true, withFileTypes: true }).filter(e => e.isFile())) {
       const from = path.relative(template, path.join(entry.parentPath, entry.name));
       const file = fill(from)
         .split(path.sep)
         .join('/')
         .replace(/^instructions\//, '');
-      return { from, to: `${kind === 'module' ? newModuleDir(id) : newSystemDir(id)}/${file}` };
-    });
+      const to = `${kind === 'module' ? newModuleDir(id) : newSystemDir(id)}/${file}`;
+      byTarget.set(to, { from, to, template });
+    }
+  const moves = [...byTarget.values()];
+  // An item section's content folder, kept in Git while it has no items yet.
+  if (flags.items) moves.push({ from: null, to: `src/${id}/.gitkeep`, template: null });
   if (kind === 'module' ? moduleFolderTaken(ROOT, id) : systemFolderTaken(ROOT, id))
     fail(
       kind === 'module' && fs.existsSync(rel(SUPPLIED_MODULES_ROOT, id))
@@ -492,7 +500,7 @@ function create(kind) {
       const to = rel(m.to);
       if (fs.existsSync(to)) throw new Error(`${m.to} already exists.`);
       fs.mkdirSync(path.dirname(to), { recursive: true });
-      const content = fill(fs.readFileSync(path.join(template, m.from), 'utf8'));
+      const content = m.from === null ? '' : fill(fs.readFileSync(path.join(m.template, m.from), 'utf8'));
       let source = content;
       if (kind === 'system' && m.from === 'system.ts') source = editDeclaration(content, { studioId: installationId });
       if (kind === 'system' && m.from === 'package.json') {

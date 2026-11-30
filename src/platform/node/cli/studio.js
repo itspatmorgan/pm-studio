@@ -23,7 +23,7 @@ const HELP = `Usage: pnpm studio <command> [options]
   enable <module> / disable <module>  turn an optional module on or off (its files stay)
   remove <module|system> [--content] [--yes] [--force]
                                       delete a module (its prototypes' content is kept unless --content) or a system
-  create-module <id> [--label <name>] / create-system <id> [--label <name>]
+  create-module <id> [--label <name>] [--items] / create-system <id> [--label <name>]
                                       scaffold one in the local team root
   rename-system <id> --label <name> [--yes]
   archive-system <id> [--yes] / restore-system <id> [--restore-prototypes] [--yes] / delete-system <id> [--yes]

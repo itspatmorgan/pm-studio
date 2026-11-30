@@ -224,13 +224,15 @@ pnpm studio list
 pnpm studio disable <id>
 pnpm studio enable <id>
 pnpm studio remove <module-or-system>
-pnpm studio create-module <id>
+pnpm studio create-module <id> [--items]
 pnpm studio create-system <id>
 pnpm studio sync
 pnpm check
 ```
 
 Remove and create commands preview changes. Applying them requires `--yes`. Use CLI help for current arguments.
+
+`create-module <id> --items` makes a module with a section of items: its item type written out in `module.ts`, a page listing the items with a way to start one, a `create` route (`defineRoutes`) that writes the new item's `meta.json` and a first document, and that route's test (`callRoute`). It also makes the section's content folder, `src/<id>/`. Without `--items`, a module gets a page and a rail button.
 
 Studio commands register and unregister capabilities, manage config module flags and module-owned routing in the generated `AGENTS.md`. The [manage-modules skill](../skills/manage-modules/SKILL.md) governs agent execution.
 
