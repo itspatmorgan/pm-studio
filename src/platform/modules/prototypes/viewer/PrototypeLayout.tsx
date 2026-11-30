@@ -5,7 +5,7 @@ import { findArtifact, firstArtifact } from '@/platform/app/data/manifest';
 import type { Prototype } from '@/platform/app/data/types';
 import PrototypeNav from '@/platform/modules/prototypes/viewer/PrototypeNav';
 import { isStandalone } from '@/platform/app/data/modules';
-import { sectionExtension } from '@/platform/app/extensions';
+import { itemTypeExtension } from '@/platform/app/extensions';
 
 export default function PrototypeLayout({ proto }: { proto: Prototype }) {
   const params = useParams({ strict: false });
@@ -13,8 +13,8 @@ export default function PrototypeLayout({ proto }: { proto: Prototype }) {
     select: state => (state.matches.at(-1)?.loaderData as { artifactPath?: string } | undefined)?.artifactPath,
   });
   // The index keeps the currently displayed artifact during an order update.
-  // A section with a landing (ModuleApp.sectionItem) shows it at the item's own address, with nothing in it open yet.
-  const landing = Boolean(sectionExtension(proto.contributorKey)?.landing);
+  // A section with a landing (ModuleApp.itemType) shows it at the item's own address, with nothing in it open yet.
+  const landing = Boolean(itemTypeExtension(proto.contributorKey)?.landing);
   const current = params.artifact
     ? proto.artifacts.find(item => item.studioId === params.artifact)
     : params._splat

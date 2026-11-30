@@ -1,5 +1,5 @@
 // A project's navigation: Overview, the project's own page (VisualPage.tsx), above its Artifacts, which are the prototype
-// file tree with Visuals' policy (ModuleApp.sectionItem). A visual is a folder of versions, shown as one row named by its
+// file tree with Visuals' policy (ModuleApp.itemType.tree). A visual is a folder of versions, shown as one row named by its
 // family's word and its folder's name ("Scene · Missed Threats"); its row opens its lead version (the pick, or the newest)
 // and stays lit on any of them, while the page's versions panel shows the versions themselves. Everything else is as in
 // a prototype: rows are renamed, moved, grouped into folders and dragged into the project's order (meta.json "order"),

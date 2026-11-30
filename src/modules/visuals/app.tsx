@@ -29,8 +29,8 @@ export default {
   homeBoard: Board,
   // A project opens on Overview, a contact sheet of its visuals at their picks, above its navigation's list; the visuals
   // follow, one row each. A version opens on the same page, on its visual's stage.
-  sectionItem: {
-    policy: visualPolicy,
+  itemType: {
+    tree: visualPolicy,
     landing: VisualPage,
     shows: item => /\/v\d{2,}\.tsx$/.test(item.path),
     // A version shown elsewhere (on a canvas, in a document) is named by its visual and drawn whole at its format, as on

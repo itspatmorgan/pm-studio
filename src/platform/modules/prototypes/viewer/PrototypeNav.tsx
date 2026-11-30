@@ -6,7 +6,7 @@ import { SectionNav } from '@/platform/app/shell/nav';
 import PrototypeHeader from '@/platform/modules/prototypes/viewer/PrototypeHeader';
 import { FileTree } from '#studio/ui';
 import type { FileTreePolicy } from '#studio/ui';
-import { contributedArtifactActions, sectionExtension } from '@/platform/app/extensions';
+import { contributedArtifactActions, itemTypeExtension } from '@/platform/app/extensions';
 import { itemTypeOf } from '#studio/data';
 import type { ItemType } from '#studio/module';
 import { prototypeFileTreePolicy } from './fileTreePolicy';
@@ -22,13 +22,13 @@ const declared = (policy: FileTreePolicy, { files }: ItemType): FileTreePolicy =
   newOptions: (folder, context) =>
     policy.newOptions(folder, context).filter(option => files.offer === 'all' || files.offer.includes(option.target)),
 });
-// An item's navigation: its type's declaration, then what its module adds (ModuleApp.sectionItem), made once per key.
+// An item's navigation: its type's declaration, then what its module adds (ModuleApp.itemType), made once per key.
 const policies = new Map<string, FileTreePolicy>();
 const policyFor = (key: string) => {
   if (!policies.has(key)) {
     const type = itemTypeOf(key);
     const policy = type ? declared(base, type) : base;
-    policies.set(key, sectionExtension(key)?.policy?.(policy) ?? policy);
+    policies.set(key, itemTypeExtension(key)?.tree?.(policy) ?? policy);
   }
   return policies.get(key)!;
 };

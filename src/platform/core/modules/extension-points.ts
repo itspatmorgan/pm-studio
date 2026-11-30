@@ -16,7 +16,7 @@ export type PointRuns = 'app' | 'local app' | 'dev server' | 'node';
 export type PointStatus = 'stable' | '0.x' | 'experimental';
 export type ExtensionPoint = { runs: PointRuns; status: PointStatus; summary: string };
 
-type SectionItem = NonNullable<ModuleApp['sectionItem']>;
+type ItemTypeSlots = NonNullable<ModuleApp['itemType']>;
 
 const app = {
   icon: { runs: 'app', status: '0.x', summary: "The rail button's icon." },
@@ -81,10 +81,11 @@ const app = {
     status: '0.x',
     summary: "Where its palette groups sit among the other modules', when that differs from `order`.",
   },
-  sectionItem: {
+  itemType: {
     runs: 'app',
     status: 'experimental',
-    summary: 'How the items of its section open, for items that need more than the prototype viewer (members below).',
+    summary:
+      "The browser half of its section's item type, for items that need more than the prototype viewer (members below).",
   },
   landing: {
     runs: 'app',
@@ -93,11 +94,12 @@ const app = {
   },
 } satisfies { [K in keyof Required<ModuleApp>]: ExtensionPoint };
 
-const sectionItem = {
-  policy: {
+const itemType = {
+  tree: {
     runs: 'app',
     status: 'experimental',
-    summary: "Adjusts the item's navigation, given the prototype policy: badges, an order, fixed folders.",
+    summary:
+      "Adjusts the item's file tree, given the policy its type's declaration makes: badges, bundles, its own pages, a creation dialog.",
   },
   landing: {
     runs: 'app',
@@ -114,7 +116,7 @@ const sectionItem = {
     status: 'experimental',
     summary: "A file's name and fixed size where it's shown elsewhere: an embed, a canvas.",
   },
-} satisfies { [K in keyof Required<SectionItem>]: ExtensionPoint };
+} satisfies { [K in keyof Required<ItemTypeSlots>]: ExtensionPoint };
 
 const fileType = {
   icon: { runs: 'app', status: '0.x', summary: "The type's icon in the navigation." },
@@ -196,7 +198,7 @@ const files = {
 /** The inventory, grouped by where a module writes each point. */
 export const EXTENSION_POINTS = {
   'app.tsx (ModuleApp)': app,
-  'app.tsx (ModuleApp.sectionItem)': sectionItem,
+  'app.tsx (ModuleApp.itemType)': itemType,
   'open.tsx (FileTypeModule)': fileType,
   'build.ts (ModuleBuild)': build,
   'Files the platform runs whole': files,

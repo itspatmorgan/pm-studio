@@ -25,13 +25,13 @@ export function extensions<P extends keyof ModuleApp>(
 /** The enabled modules with an app, in `order`: for the rail and the places that list modules themselves. */
 export const installedModules = (): readonly InstalledModule[] => installed;
 
-/** How the items of a module's section open (ModuleApp.sectionItem), by the section's key, if it says. */
-export const sectionExtension = (key: string) =>
-  extensions('sectionItem').find(({ spec }) => spec.section?.key === key)?.value;
+/** The browser half of a section's item type (ModuleApp.itemType), by the section's key, if its module has one. */
+export const itemTypeExtension = (key: string) =>
+  extensions('itemType').find(({ spec }) => spec.section?.key === key)?.value;
 
 /** What an item's section says about one of its files, for the places that show it elsewhere, or nothing. */
 export const describeArtifact = (proto: Prototype, item: Artifact, manifest: Manifest) =>
-  sectionExtension(proto.contributorKey)?.describe?.(proto, item, manifest);
+  itemTypeExtension(proto.contributorKey)?.describe?.(proto, item, manifest);
 
 /** What the enabled modules add to an item's menu in the file tree (ModuleApp.artifactActions), each kept to its IDs. */
 export const contributedArtifactActions = (context: ArtifactActionContext, manifest: Manifest) =>

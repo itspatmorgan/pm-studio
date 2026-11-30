@@ -201,12 +201,12 @@ These platform changes were made in this studio for Visuals and Featured, and ar
   (`section.items.actions` in `module.ts`; `offersAction` in `src/platform/app/data/modules.ts`, read by the item menu,
   its navigation header and the file tree). Visuals lists Reveal in Finder, Copy link, Rename, Archive and Delete, so the
   files are always a click away, and leaves out what's for working on code. A bundled folder's row copies the link of the item it opens.
-- **Describing a section's files.** `sectionItem.describe(proto, item, manifest)` names one of a section item's files and
+- **Describing a section's files.** `itemType.describe(proto, item, manifest)` names one of a section item's files and
   gives it a fixed size (`describeArtifact` in `src/platform/app/extensions.ts`). Artifact resolution returns them, so an
   embed's title bar and a canvas say "Bot Signals · v01" rather than "V01", and a canvas lays a version out at its
   format's width and shows all of its height (a screen with a height, `screenBox` in the canvas tools). Visuals answers
   for every version. A bundled folder's row offers no New items, since anything made inside it would be hidden.
-- **A module's own item page and tree policy.** A module app can declare `sectionItem: { policy, landing, shows }`
+- **A module's own item page and tree policy.** A module app can declare `itemType: { tree, landing, shows }`
   (`src/platform/app/modules.ts`). `PrototypeNav` uses `policy(base)` for that section's items, and the section item
   route shows `landing` at the item's own address instead of its first item (`src/platform/app/router.tsx`,
   `PrototypeLayout.tsx`). `shows(item)` names files whose address opens the landing too (Visuals: every version), and

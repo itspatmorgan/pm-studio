@@ -168,14 +168,14 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `places` | app | 0.x | Entries it adds to the ⌘K palette's Places group. |
 | `palette` | app | 0.x | Groups of its own in the ⌘K palette. |
 | `paletteOrder` | app | 0.x | Where its palette groups sit among the other modules', when that differs from `order`. |
-| `sectionItem` | app | experimental | How the items of its section open, for items that need more than the prototype viewer (members below). |
+| `itemType` | app | experimental | The browser half of its section's item type, for items that need more than the prototype viewer (members below). |
 | `landing` | app | stable | Where the shared `/documentation` address opens, or undefined to leave the default. |
 
-### app.tsx (ModuleApp.sectionItem)
+### app.tsx (ModuleApp.itemType)
 
 | Point | Runs in | Status | What it does |
 | --- | --- | --- | --- |
-| `policy` | app | experimental | Adjusts the item's navigation, given the prototype policy: badges, an order, fixed folders. |
+| `tree` | app | experimental | Adjusts the item's file tree, given the policy its type's declaration makes: badges, bundles, its own pages, a creation dialog. |
 | `landing` | app | experimental | The module's own page for an item, at the item's address, in place of its first file. |
 | `shows` | app | experimental | The files that page shows in place of the viewer, so opening one from the navigation opens it there. |
 | `describe` | app | experimental | A file's name and fixed size where it's shown elsewhere: an embed, a canvas. |
