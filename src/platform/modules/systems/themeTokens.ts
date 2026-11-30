@@ -149,7 +149,7 @@ function groupOf(name: string, value: string, values: Map<string, string>): Toke
   if (/^radius(-|$)/.test(n)) return 'radius';
   if (/^(shadow|text-shadow|drop-shadow|inset-shadow|elevation)(-|$)/.test(n)) return 'shadows';
   if (/^(spacing|space|gap|container|size)(-|$)/.test(n)) return 'spacing';
-  if (/^(animate|ease|default-transition)(-|$)/.test(n)) return 'motion';
+  if (/^(animate|ease|default-transition|transition-duration)(-|$)/.test(n)) return 'motion';
   if (/^(blur|perspective|aspect)(-|$)/.test(n)) return 'effects';
   if (/^(font|text|leading|tracking|line-height|letter-spacing)(-|$)/.test(n)) return 'typography';
   return 'other';

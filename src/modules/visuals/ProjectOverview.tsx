@@ -162,7 +162,7 @@ function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
       label={`Actions for ${visualName(visual)}`}
       groups={groups}
       placement='card'
-      triggerClassName='bg-background/85 backdrop-blur-[6px]'
+      triggerClassName='bg-background/85 backdrop-blur-sm'
     />
   );
 }

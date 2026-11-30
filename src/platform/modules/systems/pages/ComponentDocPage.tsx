@@ -102,7 +102,7 @@ function Truncated({ children }: { children: string }) {
 function PropsTable({ props }: { props: PropDoc[] }) {
   return (
     <div className='rounded-lg border border-border'>
-      <Table className='table-fixed text-[13px]'>
+      <Table className='table-fixed text-compact'>
         <TableHeader>
           <TableRow className='bg-muted/50 hover:bg-muted/50'>
             <TableHead className='w-[28%] px-3 text-xs text-muted-foreground'>Prop</TableHead>

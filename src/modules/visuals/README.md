@@ -173,17 +173,15 @@ Visuals uses Studio's interface system everywhere except one place.
 
 The index, Overview, the New dialogs, the peek editor, the navigation and the stage all use Studio's components and tokens: `Button`, `Toggle`, `Kbd`, `Tooltip`, `Dialog` and the shared item pieces. The Featured peek is a `Dialog` (an unstyled `DialogPopup`, so it keeps its own scrim and its grow-from-tile motion), so the page behind it is inert and focus stays inside and returns to its tile.
 
-**The versions panel is the deliberate exception** (`Versions` and the direction sheet it opens, in `VisualPage.tsx`). Reviewing versions is a workflow of its own, dense and keyboard-driven, so the panel keeps its own controls:
+**The versions panel is the deliberate exception** (`Versions` and the direction sheet it opens, in `VisualPage.tsx`). Reviewing versions is a workflow of its own, dense and keyboard-driven, so the panel keeps its own look, drawn with Studio's dense sizes and tokens:
 
-- small icon buttons (20 to 22px) in each version's title bar;
-- 10 and 11px type;
+- quiet 20px icon buttons in each version's title bar (the `icon-2xs` size), and the `xs` Toggle for its filter chips;
+- `text-2xs` labels;
 - hand-drawn dividers;
 - the direction sheet as its own popover, since Studio has none;
 - its own picked mark, and context menus without icons.
 
-They use Studio's tokens for colour, radius and focus. When Studio declares a dense control size and type step (W6 in the platform plan), the panel moves onto them.
-
-The Featured board's own depth and motion (its tile shadows, blur, dimming and easing) has no Studio tokens yet either. The values stay as tuned until Studio declares motion and elevation tokens.
+The Featured board's depth and motion use Studio's tokens too: `shadow-xl` and `shadow-2xl`, `rounded-3xl`, the backdrop blurs, `ease-emphasized` and the named durations, which its script animations read from the theme.
 
 ## Library
 

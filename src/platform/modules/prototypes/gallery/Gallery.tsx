@@ -48,7 +48,7 @@ function SearchBox({ value, system }: { value: string; system?: string }) {
       role='search'
       onSubmit={e => e.preventDefault()}
       className={cn(
-        'shrink-0 transition-[width] duration-200 ease-out motion-reduce:transition-none',
+        'shrink-0 transition-[width] duration-quick ease-out motion-reduce:transition-none',
         value ? 'w-64' : 'w-36 focus-within:w-64',
       )}
     >

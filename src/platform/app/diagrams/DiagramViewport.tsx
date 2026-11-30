@@ -229,7 +229,7 @@ export function DiagramViewport({ svg, resetKey }: { svg: string; resetKey: stri
       </div>
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 justify-center transition-opacity duration-300 ${hint ? 'opacity-100' : 'opacity-0'}`}
+        className={`pointer-events-none absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 justify-center transition-opacity duration-moderate ${hint ? 'opacity-100' : 'opacity-0'}`}
       >
         <span className='rounded-full bg-foreground/85 px-3.5 py-2 text-sm text-background shadow-sm'>{ZOOM_HINT}</span>
       </div>

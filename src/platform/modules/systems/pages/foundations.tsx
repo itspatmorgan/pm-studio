@@ -38,7 +38,7 @@ export function useComputed<T extends HTMLElement = HTMLDivElement>(
 export function PageHeader({ title, description }: { title: string; description?: ReactNode }) {
   return (
     <header className='mb-8'>
-      <h1 className='mb-2 text-[26px] font-semibold leading-9 tracking-[-0.01em] text-foreground'>{title}</h1>
+      <h1 className='mb-2 text-2xl font-semibold tracking-tight text-foreground'>{title}</h1>
       {description && <p className='text-sm text-muted-foreground'>{description}</p>}
     </header>
   );
@@ -61,12 +61,12 @@ export function ColorModeSupport({ modes }: { modes: readonly ColorMode[] }) {
 type Children = { children: ReactNode };
 
 export function Code({ children }: Children) {
-  return <code className='rounded bg-muted px-1.5 py-0.5 font-mono text-[13px] text-foreground'>{children}</code>;
+  return <code className='rounded bg-muted px-1.5 py-0.5 font-mono text-compact text-foreground'>{children}</code>;
 }
 
 export function CodeBlock({ children }: Children) {
   return (
-    <pre className='overflow-x-auto rounded-lg border border-border bg-muted/50 p-4 font-mono text-[13px] leading-6 text-foreground'>
+    <pre className='overflow-x-auto rounded-lg border border-border bg-muted/50 p-4 font-mono text-compact leading-6 text-foreground'>
       {children}
     </pre>
   );
@@ -92,7 +92,7 @@ export function TokenRow({ name, utility, role }: { name: string; utility?: stri
             render={
               <code
                 tabIndex={0}
-                className='cursor-help truncate text-[13px] text-foreground underline decoration-muted-foreground/50 decoration-dotted underline-offset-4 outline-none focus-visible:decoration-foreground'
+                className='cursor-help truncate text-compact text-foreground underline decoration-muted-foreground/50 decoration-dotted underline-offset-4 outline-none focus-visible:decoration-foreground'
               />
             }
           >
@@ -103,11 +103,11 @@ export function TokenRow({ name, utility, role }: { name: string; utility?: stri
           </TooltipContent>
         </Tooltip>
       ) : (
-        <code className='truncate text-[13px] text-foreground'>--{name}</code>
+        <code className='truncate text-compact text-foreground'>--{name}</code>
       )}
-      <span className='truncate text-[13px] text-muted-foreground'>{role}</span>
+      <span className='truncate text-compact text-muted-foreground'>{role}</span>
       <code
-        className='truncate text-right text-[12px] text-muted-foreground'
+        className='truncate text-right text-xs text-muted-foreground'
         data-token={name}
         data-value={value ?? ''}
         title={value ?? ''}
@@ -166,7 +166,7 @@ export function IconGrid({ icons }: { icons: { name: string; node: ReactNode }[]
           className='flex flex-col items-center gap-2 rounded-lg border border-border p-3 text-foreground'
         >
           {node}
-          <span className='w-full truncate text-center font-mono text-[11px] text-muted-foreground'>{name}</span>
+          <span className='w-full truncate text-center font-mono text-2xs text-muted-foreground'>{name}</span>
         </div>
       ))}
     </div>

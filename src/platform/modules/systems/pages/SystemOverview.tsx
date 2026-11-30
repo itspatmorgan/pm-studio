@@ -76,7 +76,7 @@ export default function SystemOverview({
           </AlertDescription>
         </Alert>
       )}
-      {platform && <p className='mb-6 text-[13px] text-muted-foreground'>Required application system</p>}
+      {platform && <p className='mb-6 text-compact text-muted-foreground'>Required application system</p>}
       {sys.overview?.starter && <SystemStarterNotice label={sys.label} />}
       {!platform &&
         spec.status === 'active' &&
@@ -149,7 +149,7 @@ export default function SystemOverview({
                       className='flex items-center gap-3 rounded-lg border border-border bg-transparent px-4 py-3 text-sm hover:bg-muted'
                     >
                       <span className='min-w-0 flex-1 truncate'>{proto.title}</span>
-                      <span className='max-w-36 truncate text-[12px] text-muted-foreground'>{proto.contributor}</span>
+                      <span className='max-w-36 truncate text-xs text-muted-foreground'>{proto.contributor}</span>
                       <HugeiconsIcon icon={ArrowUpRight01Icon} aria-hidden className='size-3.5 shrink-0' />
                     </Link>
                   </li>

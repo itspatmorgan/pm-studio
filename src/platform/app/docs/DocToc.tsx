@@ -42,7 +42,7 @@ export function DocToc({ contentRef, watch }: { contentRef: RefObject<HTMLElemen
                 history.replaceState(history.state, '', `#${h.id}`);
               }}
               className={cn(
-                '-ml-px block truncate border-l py-1 pr-2 text-[13px] transition-colors',
+                '-ml-px block truncate border-l py-1 pr-2 text-compact transition-colors',
                 h.level === 3 ? 'pl-6' : 'pl-3',
                 active === h.id
                   ? 'border-foreground font-medium text-foreground'

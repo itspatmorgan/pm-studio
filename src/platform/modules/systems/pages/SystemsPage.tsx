@@ -174,7 +174,7 @@ function SystemBranch({
     <Collapsible open={open} onOpenChange={onOpenChange}>
       <CollapsibleTrigger
         title={path}
-        className='mx-1 flex h-7 w-[calc(100%-8px)] items-center gap-1.5 rounded-md px-2 text-left text-[12px] font-medium leading-tight hover:bg-sidebar-foreground/5'
+        className='mx-1 flex h-7 w-[calc(100%-8px)] items-center gap-1.5 rounded-md px-2 text-left text-xs font-medium leading-tight hover:bg-sidebar-foreground/5'
       >
         <HugeiconsIcon
           icon={ArrowDown01Icon}
@@ -336,7 +336,7 @@ function SystemNav({
       </NavHeader>
       <div className='shrink-0 px-3 pt-3'>
         <div className='flex h-7 items-center justify-between pl-2'>
-          <p className='text-[12px] font-semibold'>Resources</p>
+          <p className='text-xs font-semibold'>Resources</p>
           <div className='flex items-center gap-0.5'>
             <TreeAction
               label='Search'
@@ -367,7 +367,7 @@ function SystemNav({
                   else setSearchOpen(false);
                 }
               }}
-              className='h-8 pr-8 text-[13px] shadow-none'
+              className='h-8 pr-8 text-compact shadow-none'
             />
             {query && (
               <button
@@ -425,7 +425,7 @@ function SystemNav({
             onOpenChange={open => changeGroup('theme', open)}
           >
             {matchingFoundations.map(p => file(p.id, p.label))}
-            {!foundations.length && !q && <p className='px-3 py-1 text-[12px] text-muted-foreground'>No tokens yet</p>}
+            {!foundations.length && !q && <p className='px-3 py-1 text-xs text-muted-foreground'>No tokens yet</p>}
           </SystemBranch>
         )}
         {assetPages.length > 0 && (
@@ -461,11 +461,11 @@ function SystemNav({
             onOpenChange={open => changeGroup('components', open)}
           >
             {matchingComponents.map(c => file(c.slug, c.title, true))}
-            {!components.length && <p className='px-3 py-1 text-[12px] text-muted-foreground'>Empty folder</p>}
+            {!components.length && <p className='px-3 py-1 text-xs text-muted-foreground'>Empty folder</p>}
           </SystemBranch>
         )}
         {q && !anyMatch && (
-          <p role='status' className='px-3 py-1 text-[12px] text-muted-foreground'>
+          <p role='status' className='px-3 py-1 text-xs text-muted-foreground'>
             No matching items.
           </p>
         )}

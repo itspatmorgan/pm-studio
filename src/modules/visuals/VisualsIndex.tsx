@@ -48,7 +48,7 @@ function SearchBox({ value }: { value: string }) {
       role='search'
       onSubmit={e => e.preventDefault()}
       className={cn(
-        'shrink-0 transition-[width] duration-200 ease-out motion-reduce:transition-none',
+        'shrink-0 transition-[width] duration-quick ease-out motion-reduce:transition-none',
         value ? 'w-64' : 'w-36 focus-within:w-64',
       )}
     >
@@ -127,7 +127,7 @@ export function VisualsIndex() {
       archived={item.archived}
       cover={<Cover visual={item.lead} origin={item.lead && origins[item.lead.id]} />}
       meta={byline(item)}
-      menu={item.entry && <ItemMenu proto={item.entry} triggerClassName='bg-background/85 backdrop-blur-[6px]' />}
+      menu={item.entry && <ItemMenu proto={item.entry} triggerClassName='bg-background/85 backdrop-blur-sm' />}
     />
   );
   const row = (item: Item) => (

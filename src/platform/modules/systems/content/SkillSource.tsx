@@ -68,7 +68,7 @@ export default function SkillSource({ proto, item, onDone }: { proto: Prototype;
         <ArtifactSource key={path} proto={proto} item={artifact} label={picker} actions={done} onDirty={setDirty} />
       ) : (
         <>
-          <div className='flex h-[57px] shrink-0 items-center gap-3 border-b border-border px-4 text-[12px]'>
+          <div className='flex h-[57px] shrink-0 items-center gap-3 border-b border-border px-4 text-xs'>
             {picker}
             <span className='ml-auto' />
             {done}
@@ -76,7 +76,7 @@ export default function SkillSource({ proto, item, onDone }: { proto: Prototype;
           <div className='grid flex-1 place-items-center p-8'>
             <div className='max-w-sm text-center'>
               <p className='text-sm text-muted-foreground'>This supporting file cannot be edited as text in Studio.</p>
-              <p className='my-3 break-all font-mono text-[12px]'>{repoPath(proto, path)}</p>
+              <p className='my-3 break-all font-mono text-xs'>{repoPath(proto, path)}</p>
               <Button variant='outline' onClick={() => openInEditor(proto, path)}>
                 Open in editor
               </Button>

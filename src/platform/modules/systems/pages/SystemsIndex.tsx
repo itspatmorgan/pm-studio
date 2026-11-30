@@ -141,7 +141,7 @@ export default function SystemsIndex() {
               role='search'
               onSubmit={event => event.preventDefault()}
               className={
-                q ? 'w-64' : 'w-36 focus-within:w-64 transition-[width] duration-200 motion-reduce:transition-none'
+                q ? 'w-64' : 'w-36 focus-within:w-64 transition-[width] duration-quick motion-reduce:transition-none'
               }
             >
               <InputGroup>

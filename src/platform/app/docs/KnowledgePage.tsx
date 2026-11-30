@@ -29,7 +29,7 @@ const guidanceExpansion = new Map<string, boolean>();
 function GuidanceSection({ label, children }: { label: string; children: ReactNode }) {
   return (
     <section aria-label={label} className='space-y-0.5 [&+section]:mt-4'>
-      <h2 className='flex h-7 items-center px-3 text-[12px] font-semibold text-muted-foreground'>{label}</h2>
+      <h2 className='flex h-7 items-center px-3 text-xs font-semibold text-muted-foreground'>{label}</h2>
       {children}
     </section>
   );
@@ -61,7 +61,7 @@ function GuidanceBranch({
     <Collapsible open={searching || open} onOpenChange={setOpen}>
       <CollapsibleTrigger
         title={path}
-        className='mx-1 flex h-7 w-[calc(100%-8px)] items-center gap-1.5 rounded-md px-2 text-left text-[12px] font-medium hover:bg-sidebar-foreground/5'
+        className='mx-1 flex h-7 w-[calc(100%-8px)] items-center gap-1.5 rounded-md px-2 text-left text-xs font-medium hover:bg-sidebar-foreground/5'
       >
         <HugeiconsIcon
           icon={ArrowDown01Icon}
@@ -184,7 +184,7 @@ export default function KnowledgePage() {
         <DocumentationHeader reference />
         <div className='shrink-0 px-3 pt-3'>
           <div className='flex h-7 items-center justify-between pl-2'>
-            <p className='text-[12px] font-semibold'>Resources</p>
+            <p className='text-xs font-semibold'>Resources</p>
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -220,7 +220,7 @@ export default function KnowledgePage() {
                     else setSearchOpen(false);
                   }
                 }}
-                className='h-8 pr-8 text-[13px] shadow-none'
+                className='h-8 pr-8 text-compact shadow-none'
               />
               {query && (
                 <button
@@ -242,7 +242,7 @@ export default function KnowledgePage() {
           {platformBranches}
           {moduleBranches.length > 0 && <GuidanceSection label='Modules'>{moduleBranches}</GuidanceSection>}
           {!platformBranches.length && !moduleBranches.length && (
-            <p className='px-3 py-2 text-[13px] text-muted-foreground'>No matching resources</p>
+            <p className='px-3 py-2 text-compact text-muted-foreground'>No matching resources</p>
           )}
         </NavList>
       </SectionNav>

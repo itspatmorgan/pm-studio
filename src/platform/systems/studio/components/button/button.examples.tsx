@@ -24,4 +24,17 @@ export const Sizes = () => (
   </>
 );
 
+// The dense sizes, for panels of many small controls.
+export const Dense = () => (
+  <>
+    <Button size='xs'>Extra small</Button>
+    <Button size='icon-xs' variant='ghost' aria-label='Add'>
+      <HugeiconsIcon icon={Add01Icon} />
+    </Button>
+    <Button size='icon-2xs' variant='ghost' aria-label='Add'>
+      <HugeiconsIcon icon={Add01Icon} />
+    </Button>
+  </>
+);
+
 export const Disabled = () => <Button disabled>Disabled</Button>;
