@@ -6,7 +6,7 @@
 //   size, and where it stands. Visuals in a folder are grouped under the folder's name, in the project's order.
 import { Fragment } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Folder01Icon, StarIcon, Image02Icon, Link01Icon, MoreHorizontalIcon } from '@hugeicons/core-free-icons';
+import { Folder01Icon, StarIcon, StarOffIcon, Image02Icon, Link01Icon, MoreHorizontalIcon } from '@hugeicons/core-free-icons';
 import { useRouter } from '@tanstack/react-router';
 import { artifactLabel, revealInFinder, useManifest, useMe, type Prototype } from '#studio/data';
 import { CollectionCard, ItemGrid, menuGroups } from '#studio/ui';
@@ -158,8 +158,8 @@ function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
     [
       canFeature(me) &&
         (featured || visual.selected) && {
-          label: featured ? 'Remove from front page' : 'Feature on front page',
-          icon: StarIcon,
+          label: featured ? 'Remove from Featured' : 'Add to Featured',
+          icon: featured ? StarOffIcon : StarIcon,
           onSelect: () => void changeFeatured({ op: featured ? 'remove' : 'add' }, visual),
         },
     ],
@@ -176,7 +176,7 @@ function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
         >
           <HugeiconsIcon icon={MoreHorizontalIcon} size={16} />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className='min-w-44'>
+        <DropdownMenuContent align='end' className='w-auto min-w-44'>
           {groups.map((group, g) => (
             <Fragment key={g}>
               {g > 0 && <DropdownMenuSeparator />}

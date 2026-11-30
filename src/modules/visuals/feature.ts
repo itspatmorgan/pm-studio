@@ -1,4 +1,4 @@
-// Featuring on the front page board, from the app: Feature on front page and Remove from front page on a visual's card
+// Featuring on the front page board, from the app: Add to Featured and Remove from Featured on a visual's card
 // menu (ProjectOverview.tsx), and Move earlier, Move later and Remove on a tile's menu on the board (Board.tsx). Each
 // writes src/visuals/featured.json through the module's route (server.ts, featured), for the studio's Admins.
 import { callModule, isAdmin, type Manifest } from '#studio/data';
@@ -30,8 +30,8 @@ export async function changeFeatured(
   try {
     const result = (await callModule('visuals', 'featured', { ...change, version })) as { ok?: boolean; error?: string };
     if (!result?.ok) throw new Error(result?.error ?? 'Couldn’t change the front page.');
-    if (change.op === 'add') toast.add({ title: 'Featured on the front page' });
-    if (change.op === 'remove') toast.add({ title: 'Removed from the front page' });
+    if (change.op === 'add') toast.add({ title: 'Added to Featured' });
+    if (change.op === 'remove') toast.add({ title: 'Removed from Featured' });
     if (change.op === 'edit') toast.add({ title: 'Saved' });
     return true;
   } catch (error) {

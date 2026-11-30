@@ -1,5 +1,5 @@
 // Featured: the visuals this studio leads with, on the front page board. Featuring is curation, not a kind of visual: any
-// visual can be featured, by an Admin, with Feature on front page on its menu (server.ts, feature), and stays one visual.
+// visual can be featured, by an Admin, with Add to Featured on its menu (server.ts, feature), and stays one visual.
 // The list is content, not code: src/visuals/featured.json, in board order, which the app writes and anyone may edit.
 // Studio's front page shows the board live below the search, and a website can mirror it through the published manifest
 // (contributions.visuals.featured).

@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowLeft01Icon, ArrowLeft02Icon, ArrowRight01Icon, ArrowRight02Icon, Cancel01Icon, PencilEdit02Icon, Remove01Icon } from '@hugeicons/core-free-icons';
+import { ArrowLeft01Icon, ArrowLeft02Icon, ArrowRight01Icon, ArrowRight02Icon, Cancel01Icon, PencilEdit02Icon, StarOffIcon } from '@hugeicons/core-free-icons';
 import {
   Button,
   ContextMenu,
@@ -473,7 +473,7 @@ export function Board({ manifest }: { manifest: Manifest }) {
                       </ContextMenuItem>
                       <ContextMenuSeparator />
                       <ContextMenuItem variant='destructive' onClick={() => void changeFeatured({ op: 'remove' }, tile.visual)}>
-                        <HugeiconsIcon icon={Remove01Icon} /> Remove from front page
+                        <HugeiconsIcon icon={StarOffIcon} /> Remove from Featured
                       </ContextMenuItem>
                     </ContextMenuContent>
                   )

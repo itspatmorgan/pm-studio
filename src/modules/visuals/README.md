@@ -148,7 +148,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   shrinks, and closing lifts the scrim on the same curve as the visual's return. Stepping between peeks cross-fades the
   words and fades the next visual in only once it has drawn. `shared.tsx` holds the live preview and origins.
 - **Featuring** is curation, not a kind of visual, and an action rather than code. An Admin features a picked visual with
-  **Feature on front page** on its card's menu in Overview, and arranges the board from it: each tile's right-click menu
+  **Add to Featured** on its card's menu in Overview, and arranges the board from it: each tile's right-click menu
   moves it earlier or later or removes it (`feature.ts`, through the module's `featured` route in `server.ts`, which
   checks the asker's role). The list is content, `src/visuals/featured.json`, in board order: each entry names its
   visual by one of its versions' IDs (the board draws the visual's current pick, so a rename or move keeps it featured),

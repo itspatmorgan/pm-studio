@@ -37,7 +37,7 @@ To make a visual:
 7. Link to things by ID: `/visuals/<project studioId>/artifacts/<version studioId>`, never by folder name. Check it on
    `/visuals/<project studioId>` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
 
-To feature a visual on the front page board, the person uses Feature on front page on its card in the project's Overview
+To feature a visual on the front page board, the person uses Add to Featured on its card in the project's Overview
 (an Admin, once it has a pick). By hand, add `{ "visual": "<its pick's studioId>" }` to the end of
 `src/visuals/featured.json`. The person edits what its peek says with Edit in the peek; by hand, only add `line`, `title`,
 `summary` or `links` to an entry when the peek should say more than the project's own title and line. Featuring is curation, not a family: don't make a second copy of a visual
