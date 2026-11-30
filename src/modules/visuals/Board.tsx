@@ -291,7 +291,7 @@ function Peek({
 
   // The peek's own controls: the platform's outline button (its hover, press and focus states) made round and floating,
   // each with its key in a tooltip.
-  const control = 'size-11 rounded-full shadow-sm [&_svg]:size-[18px]';
+  const control = 'rounded-full';
   const tip = (label: string, key: string, button: React.ReactElement) => (
     <Tooltip>
       <TooltipTrigger render={button} />
@@ -303,7 +303,7 @@ function Peek({
   return (
     <div ref={dialog} role='dialog' aria-modal='true' aria-label={feature.title} tabIndex={-1} className='fixed inset-0 z-50 outline-none'>
       <div ref={scrim} className='absolute inset-0 bg-background/92 backdrop-blur-[16px]' onClick={close} />
-      <div className='pointer-events-none relative grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-6 p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-1 lg:gap-12 lg:p-12 lg:pl-20'>
+      <div className='pointer-events-none relative grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-6 p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-1 lg:gap-12 lg:p-12'>
         <div ref={stage} className='flex min-h-0 items-center justify-center'>
           {scale > 0 && (
             <div
@@ -318,8 +318,7 @@ function Peek({
         </div>
         <aside
           ref={aside}
-          // Below the large layout the arrows sit along the bottom, so the words leave room above them.
-          className='pointer-events-auto flex flex-col justify-center pb-16 lg:pb-0'
+          className='pointer-events-auto flex flex-col justify-center pb-2 lg:pb-0'
           // The words wait for the visual, and arrive with it.
           style={{ opacity: ready ? undefined : 0 }}
         >
@@ -327,14 +326,7 @@ function Peek({
             <PeekEditor feature={feature} visual={visual} project={project} onDone={() => setEditing(false)} />
           ) : (
             <>
-              <div className='flex items-center justify-between gap-3'>
-                <div className='text-sm text-muted-foreground'>{feature.line}</div>
-                {canFeature(me) && project && (
-                  <Button variant='ghost' size='sm' className='-my-1 -mr-2 text-muted-foreground' onClick={() => setEditing(true)}>
-                    <HugeiconsIcon icon={PencilEdit02Icon} data-icon='inline-start' /> Edit
-                  </Button>
-                )}
-              </div>
+              <div className='text-sm text-muted-foreground'>{feature.line}</div>
               <h2 className='mt-1.5 text-[26px] leading-[1.15] font-semibold tracking-tight text-balance text-foreground'>{feature.title}</h2>
               {feature.summary && <p className='mt-4 text-[15px] leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>}
               <div className='mt-7 flex flex-col gap-2'>
@@ -353,39 +345,60 @@ function Peek({
               </div>
             </>
           )}
-          <div className='mt-8 flex items-center gap-1.5' aria-hidden>
-            {tiles.map((p, i) => (
-              <span key={p.visual.id} className={cn('h-1 rounded-full transition-all duration-500', i === index ? 'w-6 bg-foreground' : 'w-1.5 bg-foreground/20')} />
-            ))}
-            <span className='ml-2 text-xs text-muted-foreground tabular-nums'>
-              {index + 1} of {tiles.length}
-            </span>
-          </div>
+          {/* The peek's controls, together under its words: step through the board beside where you are in it, and edit
+              this one's words at the end. Closing is the corner's, as in any overlay. */}
+          {!editing && (
+            <div className='mt-8 flex items-center gap-2'>
+              {tip(
+                'Previous',
+                '←',
+                <Button variant='outline' size='icon' onClick={() => step(-1)} aria-label='Previous' className={control}>
+                  <HugeiconsIcon icon={ArrowLeft02Icon} />
+                </Button>,
+              )}
+              {tip(
+                'Next',
+                '→',
+                <Button variant='outline' size='icon' onClick={() => step(1)} aria-label='Next' className={control}>
+                  <HugeiconsIcon icon={ArrowRight02Icon} />
+                </Button>,
+              )}
+              <div className='ml-2 flex items-center gap-1.5' aria-hidden>
+                {tiles.map((p, i) => (
+                  <span
+                    key={p.visual.id}
+                    className={cn(
+                      'h-1 rounded-full transition-all duration-500 motion-reduce:transition-none',
+                      i === index ? 'w-6 bg-foreground' : 'w-1.5 bg-foreground/20',
+                    )}
+                  />
+                ))}
+              </div>
+              <span className='ml-1 text-xs text-muted-foreground tabular-nums'>
+                {index + 1} of {tiles.length}
+              </span>
+              {canFeature(me) && project && (
+                <Button variant='ghost' size='sm' className='ml-auto text-muted-foreground' onClick={() => setEditing(true)}>
+                  <HugeiconsIcon icon={PencilEdit02Icon} data-icon='inline-start' /> Edit
+                </Button>
+              )}
+            </div>
+          )}
         </aside>
       </div>
       {tip(
         'Close',
         'Esc',
-        <Button variant='outline' size='icon-lg' onClick={close} aria-label='Close' className={cn(control, 'absolute top-4 right-4 sm:top-6 sm:right-6')}>
+        <Button
+          variant='outline'
+          size='icon-lg'
+          onClick={close}
+          aria-label='Close'
+          className={cn(control, 'absolute top-4 right-4 shadow-sm sm:top-6 sm:right-6')}
+        >
           <HugeiconsIcon icon={Cancel01Icon} />
         </Button>,
       )}
-      <div className='absolute inset-x-4 bottom-4 flex justify-between sm:inset-x-6 lg:inset-x-auto lg:top-1/2 lg:bottom-auto lg:left-6 lg:-translate-y-1/2 lg:flex-col lg:gap-3'>
-        {tip(
-          'Previous',
-          '←',
-          <Button variant='outline' size='icon-lg' onClick={() => step(-1)} aria-label='Previous' className={control}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} />
-          </Button>,
-        )}
-        {tip(
-          'Next',
-          '→',
-          <Button variant='outline' size='icon-lg' onClick={() => step(1)} aria-label='Next' className={control}>
-            <HugeiconsIcon icon={ArrowRight02Icon} />
-          </Button>,
-        )}
-      </div>
     </div>
   );
 }
