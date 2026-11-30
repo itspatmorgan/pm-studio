@@ -7,6 +7,16 @@ This prototype is where Design Studio's own experience is designed, in Design St
 Studio, one journey for each kind of work Studio exists to support, and it holds proposals for changing that experience
 next to the screens they would change. Over time it becomes the record of how the product was designed.
 
+## What it's for
+
+A clear foundation for designing Studio with confidence:
+
+- **Adding features:** place a new feature in the journeys it touches before drawing it, and see what it changes.
+- **Reviewing and refining:** walk a journey end to end, and record friction where it happens.
+- **Testing:** each journey is a path to walk after a change, step by step at its addresses.
+
+It maps the key states of each journey, not every state the app can be in.
+
 ## How it's organized
 
 - **[Information architecture](./information-architecture.mermaid):** the sections, the pages in each, and what's
@@ -16,9 +26,13 @@ next to the screens they would change. Over time it becomes the record of how th
   friction we know about, and open questions.
   - [Run a round of a visual](./journeys/run-a-round-of-a-visual.md)
   - [Make and refine a prototype](./journeys/make-and-refine-a-prototype.md)
+  - [Set up a studio](./journeys/set-up-a-studio.md)
+  - [Join a team's studio](./journeys/join-a-teams-studio.md)
+  - [Bring in a design system](./journeys/bring-in-a-design-system.md)
+  - [Hand off a prototype](./journeys/hand-off-a-prototype.md)
+  - [Find anything](./journeys/find-anything.md)
 
-The other journeys come next: set up a studio, join a team's studio, bring in a design system, hand off a prototype,
-and find anything.
+Friction marked "to fill from use" waits for a real run of that journey.
 
 ## Three layers
 
