@@ -123,7 +123,7 @@ function Fitted({
   const height = Math.max(0, format.height * scale);
   return (
     <div
-      className={cn('shrink-0 overflow-hidden rounded-[10px] bg-muted/50 ring-1 ring-foreground/[0.07]', className)}
+      className={cn('shrink-0 overflow-hidden rounded-lg bg-muted/50 ring-1 ring-foreground/[0.07]', className)}
       style={{ width, height }}
     >
       {item && width > 0 && (
@@ -275,7 +275,7 @@ function DirectionSheet({
           Save
         </Button>
         <Button size='sm' onClick={() => void save(true)}>
-          Save and copy prompt <span className='opacity-60'>⌘↵</span>
+          Save and copy prompt <Kbd>⌘↵</Kbd>
         </Button>
       </div>
     </div>
@@ -302,7 +302,7 @@ const CARD_MIN = 156;
 const PEEK_DELAY = 700;
 // Every card in the chain (a version, a folded version, the Next slot) has the same frame and title bar, so the chain
 // reads as one row of equal parts.
-const CARD = 'flex shrink-0 flex-col overflow-hidden rounded-[10px] border border-border bg-card outline-none transition-colors';
+const CARD = 'flex shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-card outline-none transition-colors';
 const CARD_TITLE = 'flex shrink-0 items-center gap-1.5 border-b border-border px-2';
 
 // The toolbar's status chips, one per status with its count. They filter: clicking one shows only the versions with that
@@ -660,7 +660,7 @@ function Versions({
                           />
                           <TooltipContent side='top' className='w-[192px] max-w-none flex-col items-stretch gap-1.5 p-2'>
                             {!open && (
-                              <Fitted visual={visual} version={v} proto={proto} box={peek} still className='rounded-[6px] ring-0' />
+                              <Fitted visual={visual} version={v} proto={proto} box={peek} still className='rounded-sm ring-0' />
                             )}
                             <span className='flex items-center gap-1.5'>
                               <span className='font-medium tabular-nums'>{versionName(v)}</span>
@@ -991,14 +991,14 @@ function VisualDetail({
         <div className='ml-auto flex shrink-0 items-center gap-1'>
           {tunable && (
             <Tip label={`Tune ${versionName(current)} with DialKit`}>
-              <button
-                type='button'
+              <Button
+                variant='ghost'
+                size='icon-sm'
                 aria-label={`Tune ${versionName(current)} with DialKit`}
                 onClick={() => void navigate({ to: versionHref(visual, current) as never, search: { mode: 'viewer' } as never })}
-                className={cn(quiet, 'size-7')}
               >
-                <HugeiconsIcon icon={SlidersHorizontalIcon} size={16} />
-              </button>
+                <HugeiconsIcon icon={SlidersHorizontalIcon} />
+              </Button>
             </Tip>
           )}
         </div>
@@ -1024,22 +1024,28 @@ function VisualDetail({
           ))}
         {stops.length > 1 && !comparing && (
           <>
-            <button
-              type='button'
-              aria-label='Newer version'
-              onClick={() => step(-1)}
-              className='absolute top-1/2 left-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
-            >
-              <HugeiconsIcon icon={ArrowLeft01Icon} size={16} />
-            </button>
-            <button
-              type='button'
-              aria-label='Older version'
-              onClick={() => step(1)}
-              className='absolute top-1/2 right-2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
-            >
-              <HugeiconsIcon icon={ArrowRight01Icon} size={16} />
-            </button>
+            <Tip label='Newer version' keys='←'>
+              <Button
+                variant='ghost'
+                size='icon'
+                aria-label='Newer version'
+                onClick={() => step(-1)}
+                className='absolute top-1/2 left-2 -translate-y-1/2 rounded-full text-muted-foreground'
+              >
+                <HugeiconsIcon icon={ArrowLeft01Icon} />
+              </Button>
+            </Tip>
+            <Tip label='Older version' keys='→'>
+              <Button
+                variant='ghost'
+                size='icon'
+                aria-label='Older version'
+                onClick={() => step(1)}
+                className='absolute top-1/2 right-2 -translate-y-1/2 rounded-full text-muted-foreground'
+              >
+                <HugeiconsIcon icon={ArrowRight01Icon} />
+              </Button>
+            </Tip>
           </>
         )}
       </div>

@@ -167,6 +167,24 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   as no words, so it keeps following the project.
 - `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service.
 
+## The design system, and where Visuals leaves it
+
+Visuals uses Studio's interface system everywhere except one place.
+
+The index, Overview, the New dialogs, the peek editor, the navigation and the stage all use Studio's components and tokens: `Button`, `Toggle`, `Kbd`, `Tooltip`, `Dialog` and the shared item pieces. The Featured peek is a `Dialog` (an unstyled `DialogPopup`, so it keeps its own scrim and its grow-from-tile motion), so the page behind it is inert and focus stays inside and returns to its tile.
+
+**The versions panel is the deliberate exception** (`Versions` and the direction sheet it opens, in `VisualPage.tsx`). Reviewing versions is a workflow of its own, dense and keyboard-driven, so the panel keeps its own controls:
+
+- small icon buttons (20 to 22px) in each version's title bar;
+- 10 and 11px type;
+- hand-drawn dividers;
+- the direction sheet as its own popover, since Studio has none;
+- its own picked mark, and context menus without icons.
+
+They use Studio's tokens for colour, radius and focus. When Studio declares a dense control size and type step (W6 in the platform plan), the panel moves onto them.
+
+The Featured board's own depth and motion (its tile shadows, blur, dimming and easing) has no Studio tokens yet either. The values stay as tuned until Studio declares motion and elevation tokens.
+
 ## Library
 
 `@module/visuals` exports `FORMATS`, `formatOf`, `aspectOf`, `Frame`, `Stage` and `defineVisual`. While the module is

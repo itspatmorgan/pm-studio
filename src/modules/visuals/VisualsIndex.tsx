@@ -49,7 +49,7 @@ function SearchBox({ value }: { value: string }) {
       onSubmit={e => e.preventDefault()}
       className={cn(
         'shrink-0 transition-[width] duration-200 ease-out motion-reduce:transition-none',
-        value ? 'w-56' : 'w-36 focus-within:w-56',
+        value ? 'w-64' : 'w-36 focus-within:w-64',
       )}
     >
       <InputGroup>

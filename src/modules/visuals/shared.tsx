@@ -1,4 +1,6 @@
 // What the Visuals pages share: the manifest's index, each visual's live origin, and the live preview itself.
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowRight01Icon, ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArtifactHost, ContributorAvatar } from '#studio/ui';
@@ -211,14 +213,14 @@ export function Go({ href, className, children }: { href: string; className: str
     return (
       <a href={href} target='_blank' rel='noreferrer' className={className}>
         {children}
-        <span aria-hidden>↗</span>
+        <HugeiconsIcon icon={ArrowUpRight01Icon} size={16} aria-hidden />
       </a>
     );
   const [to, query] = href.split('?');
   return (
     <Link to={to as never} search={(query ? Object.fromEntries(new URLSearchParams(query)) : undefined) as never} className={className}>
       {children}
-      <span aria-hidden>→</span>
+      <HugeiconsIcon icon={ArrowRight01Icon} size={16} aria-hidden />
     </Link>
   );
 }
@@ -256,7 +258,7 @@ export function Cover({ visual, origin, aspect = 16 / 10 }: { visual?: Visual; o
     >
       {visual && width > 0 && (
         <div
-          className={cn('shrink-0 overflow-hidden bg-muted', !fits && 'rounded-[6px] shadow-sm ring-1 ring-foreground/[0.06]')}
+          className={cn('shrink-0 overflow-hidden bg-muted', !fits && 'rounded-sm shadow-sm ring-1 ring-foreground/[0.06]')}
           style={{ width: w, height: h }}
         >
           {near && <Live visual={visual} origin={origin} width={w} height={h} still={!playing} />}

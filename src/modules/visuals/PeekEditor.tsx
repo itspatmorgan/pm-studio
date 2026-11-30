@@ -12,7 +12,7 @@ import type { Visual, VisualProject } from './visuals.ts';
 type Link = { label: string; href: string };
 const same = (a: Link[], b: Link[]) =>
   a.length === b.length && a.every((link, i) => link.label === b[i]!.label && link.href === b[i]!.href);
-const LABEL = 'grid gap-1.5 text-xs font-medium text-muted-foreground';
+const LABEL = 'grid gap-1.5 text-sm font-medium';
 
 export function PeekEditor({
   feature,
@@ -97,7 +97,7 @@ export function PeekEditor({
         />
       </label>
       <fieldset className='grid gap-2'>
-        <legend className='mb-1.5 text-xs font-medium text-muted-foreground'>Links, first one first</legend>
+        <legend className='mb-1.5 text-sm font-medium'>Links, first one first</legend>
         {links.map((link, i) => (
           <div key={i} className='flex items-center gap-2'>
             <Input

@@ -8,11 +8,15 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, ArrowLeft02Icon, ArrowRight01Icon, ArrowRight02Icon, Cancel01Icon, PencilEdit02Icon, StarOffIcon } from '@hugeicons/core-free-icons';
 import {
   Button,
+  buttonVariants,
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
+  Dialog,
+  DialogPopup,
+  DialogPortal,
   Kbd,
   Tooltip,
   TooltipContent,
@@ -133,7 +137,7 @@ function Tile({
       onBlur={() => onHover(false)}
       aria-label={`${feature.title}. ${feature.line}`}
       className={cn(
-        'group absolute inset-0 block h-full w-full overflow-hidden rounded-[18px] bg-card text-left outline-none ring-1 ring-border transition-[opacity,box-shadow] duration-500 ease-out hover:shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+        'group absolute inset-0 block h-full w-full overflow-hidden rounded-2xl bg-card text-left outline-none ring-1 ring-border transition-[opacity,box-shadow] duration-500 ease-out hover:shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
         // The rest of the board steps back only a little, and slowly, so moving across it doesn't flicker.
         dimmed && 'opacity-[0.86]',
         lifted && 'invisible',
@@ -146,9 +150,12 @@ function Tile({
           first; on touch screens, with no hover, it always shows. It only fades, so nothing moves under the pointer. */}
       <span className='pointer-events-none absolute bottom-3 left-3 flex max-w-[calc(100%-24px)] items-center gap-1.5 rounded-full bg-background/85 py-1.5 pr-2.5 pl-3 text-xs font-medium text-foreground ring-1 ring-border backdrop-blur-[8px] transition-opacity duration-200 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0'>
         <span className='truncate'>{feature.line}</span>
-        <span aria-hidden className='text-muted-foreground transition-[opacity,color] duration-300 group-hover:text-foreground group-focus-visible:text-foreground'>
-          →
-        </span>
+        <HugeiconsIcon
+          icon={ArrowRight01Icon}
+          size={12}
+          aria-hidden
+          className='text-muted-foreground transition-[opacity,color] duration-300 group-hover:text-foreground group-focus-visible:text-foreground'
+        />
       </span>
     </button>
   );
@@ -281,14 +288,12 @@ function Peek({
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (editing) return; // the editor has the keys while it's open
-      if (event.key === 'Escape') close();
-      else if (event.key === 'ArrowRight') step(1);
+      if (event.key === 'ArrowRight') step(1);
       else if (event.key === 'ArrowLeft') step(-1);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [close, step, editing]);
-  useEffect(() => dialog.current?.focus(), []);
 
   // The peek's own controls: the platform's outline button (its hover, press and focus states) made round and floating,
   // each with its key in a tooltip.
@@ -303,7 +308,13 @@ function Peek({
     </Tooltip>
   );
   return (
-    <div ref={dialog} role='dialog' aria-modal='true' aria-label={feature.title} tabIndex={-1} className='fixed inset-0 z-50 outline-none'>
+    // The system's dialog, for what a modal owes: the page behind it inert, focus kept inside and returned, Escape. Its
+    // popup is unstyled, so the peek keeps its own scrim and grows from its tile and back (open and close, above). The
+    // dialog stays open until the closing motion ends; asking to close (Escape) starts it, except while editing.
+    <Dialog open onOpenChange={next => !next && !editing && close()}>
+      <DialogPortal>
+        {/* Focus goes back to the tile it came from, which the board does as the visual lands (closed, below). */}
+        <DialogPopup ref={dialog} aria-label={feature.title} finalFocus={false} className='fixed inset-0 z-50 outline-none'>
       <div ref={scrim} className='absolute inset-0 bg-background/92 backdrop-blur-[16px]' onClick={close} />
       <div className='pointer-events-none relative grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-6 p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-1 lg:gap-12 lg:p-12'>
         <div ref={stage} className='flex min-h-0 items-center justify-center'>
@@ -329,13 +340,13 @@ function Peek({
           ) : (
             <>
               <div className='text-sm text-muted-foreground'>{feature.line}</div>
-              <h2 className='mt-1.5 text-[26px] leading-[1.15] font-semibold tracking-tight text-balance text-foreground'>{feature.title}</h2>
-              {feature.summary && <p className='mt-4 text-[15px] leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>}
+              <h2 className='mt-1.5 text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground'>{feature.title}</h2>
+              {feature.summary && <p className='mt-4 text-base leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>}
               {/* One action, the entry's first link, so the peek leads somewhere rather than offering a menu. */}
               {feature.links[0] && (
                 <Go
                   href={feature.links[0].href}
-                  className='mt-7 inline-flex h-11 items-center justify-between gap-3 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors outline-none hover:bg-foreground/90 focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px'
+                  className={cn(buttonVariants({ size: 'lg' }), 'mt-7 h-11 justify-between gap-3 rounded-full px-5')}
                 >
                   {feature.links[0].label}
                 </Go>
@@ -385,7 +396,9 @@ function Peek({
           <HugeiconsIcon icon={Cancel01Icon} />
         </Button>,
       )}
-    </div>
+        </DialogPopup>
+      </DialogPortal>
+    </Dialog>
   );
 }
 
@@ -414,9 +427,13 @@ export function Board({ manifest }: { manifest: Manifest }) {
   useEffect(() => () => clearTimeout(leave.current), []);
   const tileEls = useRef<(HTMLButtonElement | null)[]>([]);
   const tileRect = useCallback((i: number) => tileEls.current[i]?.getBoundingClientRect(), []);
+  // Back to the tile it came from, once the dialog has gone and the board can take focus again.
   const closed = useCallback(() => {
     setOpen(current => {
-      if (current) tileEls.current[current.index]?.focus({ preventScroll: true });
+      if (current) {
+        const tile = tileEls.current[current.index];
+        requestAnimationFrame(() => tile?.focus({ preventScroll: true }));
+      }
       return null;
     });
   }, []);
@@ -439,8 +456,16 @@ export function Board({ manifest }: { manifest: Manifest }) {
     <section aria-label='Featured' className='mx-auto w-full max-w-[1600px] px-4 pb-20 sm:px-6'>
       <div className='mb-4 flex items-baseline justify-between px-1'>
         <h2 className='text-sm font-medium text-foreground'>Featured</h2>
-        <Link to={'/visuals' as never} className='text-sm text-muted-foreground transition-colors hover:text-foreground'>
-          All visuals →
+        <Link
+          to={'/visuals' as never}
+          className='group/all -mx-1 inline-flex items-center gap-0.5 rounded px-1 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
+        >
+          All visuals
+          <HugeiconsIcon
+            icon={ArrowRight01Icon}
+            size={14}
+            className='transition-transform group-hover/all:translate-x-0.5 motion-reduce:transition-none'
+          />
         </Link>
       </div>
       <div className='flex flex-col gap-3 sm:gap-4'>
