@@ -14,12 +14,18 @@ import { run, type Ctx, type El } from './tools';
 
 export async function addToCanvas(manifest: Manifest, proto: Prototype, canvas: Artifact, item: Artifact) {
   const { content, version } = await readSource(proto, canvas.path);
-  const scene = JSON.parse(content) as { elements?: El[]; appState?: { viewBackgroundColor?: string; gridSize?: number | null } };
+  const scene = JSON.parse(content) as {
+    elements?: El[];
+    appState?: { viewBackgroundColor?: string; gridSize?: number | null };
+  };
   if (!Array.isArray(scene.elements)) throw new Error(`${artifactLabel(canvas.path)} isn't a canvas Studio can read.`);
   const ctx: Ctx = {
     base: itemAddress(proto),
     artifact(path) {
-      const resolution = inspectArtifact({ reference: path, origin: { proto, item: canvas }, surface: 'canvas' }, manifest);
+      const resolution = inspectArtifact(
+        { reference: path, origin: { proto, item: canvas }, surface: 'canvas' },
+        manifest,
+      );
       if (resolution.state !== 'resolved') return null;
       return {
         path,

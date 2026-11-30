@@ -182,7 +182,11 @@ function CanvasItemInner({ element, manifest, current, item, offscreen, overview
       >
         {overview && !offscreen && (
           <div className='canvas-overview'>
-            <span>{resolution.state === 'resolved' ? (resolution.label ?? artifactLabel(resolution.target.item.path)) : 'File'}</span>
+            <span>
+              {resolution.state === 'resolved'
+                ? (resolution.label ?? artifactLabel(resolution.target.item.path))
+                : 'File'}
+            </span>
           </div>
         )}
       </ArtifactHost>

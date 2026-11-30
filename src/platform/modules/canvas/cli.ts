@@ -154,7 +154,11 @@ const ctx: Ctx = {
     if (!appPath.startsWith(`${base}/`)) return null;
     const identityAddress = inSection ? sectionAddress(appPath) : parsePrototypeAddress(appPath);
     const proto = identityAddress
-      ? everything.find(x => x.contributorKey === (inSection ? contributor : x.contributorKey) && x.studioId === identityAddress.prototypeId)
+      ? everything.find(
+          x =>
+            x.contributorKey === (inSection ? contributor : x.contributorKey) &&
+            x.studioId === identityAddress.prototypeId,
+        )
       : undefined;
     const artifact = proto && identityAddress && itemsOf(proto).find(i => i.studioId === identityAddress.artifactId);
     if (!artifact) return null;

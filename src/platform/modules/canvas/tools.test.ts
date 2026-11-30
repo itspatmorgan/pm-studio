@@ -552,14 +552,33 @@ test("the canvas check reads a module section item's own address, and still refu
     artifacts: [{ studioId: 'abcdefghjkmnpqrs', systemUsage: 'assigned' as const }],
   };
   const source = (link: string, viewport?: number) =>
-    JSON.stringify({ type: 'excalidraw', elements: [{ type: 'embeddable', link, customData: { viewport } }], files: {} });
-  assert.deepEqual(canvasType.check!({ source: source('/visuals/3456789abcdefghj/artifacts/abcdefghjkmnpqrs', 800), frontmatter: null, prototype }), []);
+    JSON.stringify({
+      type: 'excalidraw',
+      elements: [{ type: 'embeddable', link, customData: { viewport } }],
+      files: {},
+    });
+  assert.deepEqual(
+    canvasType.check!({
+      source: source('/visuals/3456789abcdefghj/artifacts/abcdefghjkmnpqrs', 800),
+      frontmatter: null,
+      prototype,
+    }),
+    [],
+  );
   assert.match(
-    canvasType.check!({ source: source('/visuals/3456789abcdefghj/artifacts/abcdefghjkmnpqrs'), frontmatter: null, prototype }).join(' '),
+    canvasType.check!({
+      source: source('/visuals/3456789abcdefghj/artifacts/abcdefghjkmnpqrs'),
+      frontmatter: null,
+      prototype,
+    }).join(' '),
     /1 view doesn't say/,
   );
   assert.match(
-    canvasType.check!({ source: source('/visuals/bcdefghjkmnpqrst/artifacts/abcdefghjkmnpqrs', 800), frontmatter: null, prototype }).join(' '),
+    canvasType.check!({
+      source: source('/visuals/bcdefghjkmnpqrst/artifacts/abcdefghjkmnpqrs', 800),
+      frontmatter: null,
+      prototype,
+    }).join(' '),
     /links to another prototype/,
   );
 });

@@ -67,7 +67,10 @@ const PREVIEW_HEIGHT = 338;
 const PREVIEW_CHROME = 38; // the title bar and border
 export const screenBox = (screen: Screen) =>
   screen.height
-    ? { width: ARTIFACT_WIDTH, height: PREVIEW_CHROME + Math.round(((ARTIFACT_WIDTH - 2) * screen.height) / screen.width) }
+    ? {
+        width: ARTIFACT_WIDTH,
+        height: PREVIEW_CHROME + Math.round(((ARTIFACT_WIDTH - 2) * screen.height) / screen.width),
+      }
     : { width: Math.round(screen.width / 3), height: PREVIEW_CHROME + 300 };
 const CARD_HEIGHT = 88;
 const GAP = 80;

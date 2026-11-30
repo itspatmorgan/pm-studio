@@ -37,7 +37,13 @@ export function CollectionCard({
         {...(link as { to: never })}
         className='block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
       >
-        <Card className={cn('h-full transition-colors hover:bg-muted/40', cover !== undefined && 'pt-0', archived && 'opacity-60')}>
+        <Card
+          className={cn(
+            'h-full transition-colors hover:bg-muted/40',
+            cover !== undefined && 'pt-0',
+            archived && 'opacity-60',
+          )}
+        >
           {cover !== undefined && <div className='border-b border-foreground/[0.06] bg-muted/50'>{cover}</div>}
           <CardContent className='flex flex-1 flex-col gap-3'>
             {cover === undefined && (

@@ -154,7 +154,9 @@ export function auditResourceIdentities(root, types) {
     for (const item of entries(sectionDir)) {
       if (item.name.startsWith('.')) continue;
       if (item.isSymbolicLink()) {
-        problems.push(`${relative(path.join(sectionDir, item.name))}: section item directories cannot be symbolic links.`);
+        problems.push(
+          `${relative(path.join(sectionDir, item.name))}: section item directories cannot be symbolic links.`,
+        );
         continue;
       }
       if (!item.isDirectory()) continue;
@@ -167,7 +169,11 @@ export function auditResourceIdentities(root, types) {
         const metadata = JSON.parse(source(metadataFile));
         if (metadata.ownerContributorId !== undefined) {
           resourceId(metadata.ownerContributorId);
-          if (!resources.some(resource => resource.kind === 'contributor' && resource.studioId === metadata.ownerContributorId))
+          if (
+            !resources.some(
+              resource => resource.kind === 'contributor' && resource.studioId === metadata.ownerContributorId,
+            )
+          )
             problems.push(`${relative(metadataFile)}: ownerContributorId must be a registered contributor's identity.`);
         }
       } catch (error) {

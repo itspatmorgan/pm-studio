@@ -29,7 +29,9 @@ export function planPrototypeIdentification(
   const section = /^src\/([a-z][a-z0-9-]*)\/([a-z0-9][a-z0-9._-]*)$/i.exec(relative);
   const inSection = !match && section !== null && prototypeSectionKeys().includes(section[1]);
   if ((!match && !inSection) || !canonicalDirectory(absolute, root))
-    throw new Error('Identify an existing contributor-owned prototype folder, or a section item folder, without symbolic links.');
+    throw new Error(
+      'Identify an existing contributor-owned prototype folder, or a section item folder, without symbolic links.',
+    );
   const current = readPersistedStudioConfig(root);
   const metadataFile = path.join(absolute, 'meta.json');
   const before = fs.readFileSync(metadataFile, 'utf8');
