@@ -96,6 +96,8 @@ These source contracts are 0.x. Review release guidance when updating them.
 
 Supplied modules build on the same public API as team modules, so a gap in it shows up when the platform changes rather than when a team builds a feature. While they move over, every private platform import a supplied module still has (anything under `src/platform/` outside its own folder, other than `#studio/*` and `@module/*`, type-only imports included, tests excluded) is listed file by file in `src/platform/core/modules/private-imports.json`. `pnpm check` holds that list as a ratchet: a new private import fails, and so does an entry its file no longer imports, so the list only shrinks. It prints the remaining count per module; the target is none.
 
+Shared platform code reads an item section's facts from its item type (`itemTypeOf`, `itemSectionKey`) rather than naming Prototypes. `pnpm check` counts the strings that still do (outside the Prototypes module and `src/platform/core/roots.ts`; comments, tests and fixtures excepted), file by file in `src/platform/core/modules/prototype-literals.json`, and holds that list as a ratchet too.
+
 ## Capability files
 
 | Path | Purpose |

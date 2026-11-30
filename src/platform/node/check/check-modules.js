@@ -53,6 +53,7 @@ import {
 } from '../../modules/systems/node/systems.js';
 import { readContributors } from '../lib/contributors.js';
 import { isPrivatePlatformImport, privateImportProblems, suppliedModuleOf } from '../../core/modules/boundaries.ts';
+import { findPrototypeLiterals, LITERALS_FILE, prototypeLiteralProblems } from '../lib/prototype-literals.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const problems = declarationProblems();
@@ -235,6 +236,14 @@ problems.push(
     ALLOWLIST,
   ),
 );
+// The second ratchet: shared code naming Prototypes (lib/prototype-literals.js), which only shrinks.
+const prototypeLiteralsFound = findPrototypeLiterals(ROOT);
+problems.push(
+  ...prototypeLiteralProblems(
+    prototypeLiteralsFound,
+    JSON.parse(fs.readFileSync(path.join(ROOT, LITERALS_FILE), 'utf8')).files,
+  ),
+);
 const privateCount = Object.entries(privateImports).map(([id, files]) => [
   id,
   Object.values(files).reduce((n, targets) => n + targets.length, 0),
@@ -285,6 +294,9 @@ console.log(
     .sort((a, b) => b[1] - a[1])
     .map(([id, c]) => `${id} ${c}`)
     .join(', ')}), held by ${ALLOWLIST}; the target is none.`,
+);
+console.log(
+  `[modules] Shared code naming Prototypes: ${Object.values(prototypeLiteralsFound).reduce((n, c) => n + c, 0)} string(s) in ${Object.keys(prototypeLiteralsFound).length} file(s), held by ${LITERALS_FILE}; the target is none.`,
 );
 console.log(
   `[modules] ${specs.length} module(s) (${Object.keys(MODULES).join(', ')}), ${typeIds.length} of them file types, and ${SYSTEM_IDS.length} design system(s) (${SYSTEM_IDS.join(', ')}), all well formed`,
