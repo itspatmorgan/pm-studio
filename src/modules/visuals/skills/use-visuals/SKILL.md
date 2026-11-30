@@ -25,7 +25,7 @@ To make a visual:
    gives the view its `@studio-id`. Group visuals in plain folders when a project needs it, and arrange them in
    `meta.json` `order` (or by dragging in the tree). A visual's folder holds only its versions.
 3. In the view, export `visual = defineVisual({ format, family })` beside the default export: a format from
-   `lib/formats.ts` and the visual's family from `families.ts` (which sets the formats it may take; every version of a
+   `lib/formats.ts` and the visual's family from `src/visuals/families.json` (which sets the formats it may take; every version of a
    visual names the same one). Draw it in `<Frame format={visual.format}>` (or `<Stage>` for a scene made for a page),
    composed at the format's pixel size.
 4. Use the system's components for everything drawn. Show real product and real words; never stand-ins.

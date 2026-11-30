@@ -1,5 +1,5 @@
 // What the Visuals build puts in the manifest (contributions.visuals), read by the Visuals pages, the Featured board, and
-// itspatmorgan.com through the published manifest. Plain data, so Node and the browser share it.
+// a website through the published manifest. Plain data, so Node and the browser share it.
 import type { FormatId } from './lib/formats.ts';
 import type { Family } from './families.ts';
 import type { FeaturedVisual } from './featured.ts';

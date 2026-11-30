@@ -21,8 +21,7 @@ import {
   SelectValue,
   toast,
 } from '#studio/components';
-import { FAMILIES } from './families.ts';
-import { FORMATS } from './lib/formats.ts';
+import { FORMATS, type FormatId } from './lib/formats.ts';
 import { data, versionHref } from './shared.tsx';
 
 export function NewVisualDialog({
@@ -38,15 +37,21 @@ export function NewVisualDialog({
 }) {
   const manifest = useManifest();
   const navigate = useNavigate();
-  const [family, setFamily] = useState(FAMILIES[0]!.id);
-  const formats = FAMILIES.find(f => f.id === family)!.formats;
-  const [format, setFormat] = useState<string>(formats[0]!);
+  // The studio's kinds of visual (src/visuals/families.json), as the manifest carries them.
+  const families = data(manifest)?.families ?? [];
+  const [family, setFamily] = useState(families[0]?.id ?? '');
+  const formats: readonly FormatId[] = families.find(f => f.id === family)?.formats ?? [];
+  const [format, setFormat] = useState<string>(formats[0] ?? '');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [created, setCreated] = useState<string | null>(null);
+  // A family the studio has, once the manifest lists them.
+  useEffect(() => {
+    if (families.length && !families.some(f => f.id === family)) setFamily(families[0]!.id);
+  }, [families, family]);
   // The format follows the family: a family uses only its own formats.
   useEffect(() => {
-    if (!formats.includes(format as never)) setFormat(formats[0]!);
+    if (!formats.includes(format as never)) setFormat(formats[0] ?? '');
   }, [formats, format]);
   // Open v01 once the manifest, rebuilt as its files appear, lists the visual with its version.
   useEffect(() => {
@@ -108,7 +113,7 @@ export function NewVisualDialog({
                 Kind
               </label>
               <Select
-                items={FAMILIES.map(f => ({ value: f.id, label: f.label }))}
+                items={families.map(f => ({ value: f.id, label: f.label }))}
                 value={family}
                 onValueChange={value => {
                   if (value) setFamily(value);
@@ -118,7 +123,7 @@ export function NewVisualDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {FAMILIES.map(f => (
+                  {families.map(f => (
                     <SelectItem key={f.id} value={f.id}>
                       {f.label}
                     </SelectItem>
@@ -150,7 +155,10 @@ export function NewVisualDialog({
               </Select>
             </div>
           </div>
-          <p className='-mt-2 text-xs text-muted-foreground'>{FAMILIES.find(f => f.id === family)!.description}</p>
+          <p className='-mt-2 text-xs text-muted-foreground'>
+            {families.find(f => f.id === family)?.description ??
+              'This studio has no kinds of visual yet. An Admin adds them to src/visuals/families.json.'}
+          </p>
           {error && (
             <p role='alert' className='text-sm text-destructive'>
               {error}
@@ -160,7 +168,7 @@ export function NewVisualDialog({
             <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type='submit' disabled={saving}>
+            <Button type='submit' disabled={saving || !families.length}>
               {saving ? 'Adding' : 'Add visual'}
             </Button>
           </DialogFooter>

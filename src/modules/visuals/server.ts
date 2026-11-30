@@ -25,7 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineRoutes, objectInput, RouteError, type RouteContent } from '#studio/module';
 import { createResourceId } from '#studio/files';
-import { FAMILIES } from './families.ts';
+import { FAMILIES_FILE, readFamilies } from './families.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
 import { FEATURED_FILE, FEATURED_LIMITS, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
@@ -164,14 +164,17 @@ export default defineRoutes({
       const input = objectInput(body);
       const name = text(input.name);
       if (!name || name.length > NAME_MAX) throw new RouteError(`Give it a short name, up to ${NAME_MAX} characters.`);
-      const family = FAMILIES.find(f => f.id === input.family);
-      if (!family) throw new RouteError('Choose what kind of visual it is.');
+      if (typeof input.family !== 'string') throw new RouteError('Choose what kind of visual it is.');
       const format = input.format as FormatId;
-      if (!(format in FORMATS) || !family.formats.includes(format))
-        throw new RouteError(`Choose a format the ${family.label.toLowerCase()} family uses.`);
-      return { item: itemOf(input), name, family, format };
+      if (!(format in FORMATS)) throw new RouteError('Choose a format.');
+      return { item: itemOf(input), name, familyId: input.family, format };
     },
-    run: ({ input: { name, family, format }, item, content }) => {
+    run: ({ input: { name, familyId, format }, item, content }) => {
+      // The studio's families (src/visuals/families.json); a visual takes one, at a format it uses.
+      const family = readFamilies(content!.read(FAMILIES_FILE)).families.find(f => f.id === familyId);
+      if (!family) throw new RouteError('Choose what kind of visual it is.');
+      if (!family.formats.includes(format))
+        throw new RouteError(`Choose a format the ${family.label.toLowerCase()} family uses.`);
       const dir = path.join(content!.dir, item!.folder);
       const base = slugOf(name).replace(/^project-/, 'visual-');
       let folder = base;

@@ -1,7 +1,7 @@
 // The shared formats library. A format is a named canvas size, independent of any brand: a visual is composed at its
 // format's pixel size and scaled to wherever it is shown, so its layout never reflows between a tile, a peek, and an
-// export. Channel formats come from itspatmorgan.com's formats (src/visuals/formats.ts) and its share cards; board
-// formats are the tile shapes the Featured board composes for. Add a format here, never in a view.
+// export. Channel formats are the common sizes a visual is published at (a share card, a slide, a social post, a page's
+// scene); board formats are the tile shapes the Featured board composes for. Add a format here, never in a view.
 
 export type Format = {
   label: string;
@@ -19,7 +19,7 @@ export const FORMATS = {
   'social-portrait': { label: 'Social post', width: 1080, height: 1350, note: '4:5 post for X and LinkedIn', kind: 'channel' },
   scene: { label: 'Scene', width: 1120, height: 720, note: 'A case study scene at the size its stage is drawn, with room for its caption', kind: 'channel' },
   'board-wide': { label: 'Wide tile', width: 1200, height: 630, note: 'The board’s lead tile, and the article art’s own shape', kind: 'board' },
-  'board-card': { label: 'Card tile', width: 800, height: 450, note: 'A 16:9 tile, the shape of a Work card visual', kind: 'board' },
+  'board-card': { label: 'Card tile', width: 800, height: 450, note: 'A 16:9 tile, the shape of a card in a grid of work', kind: 'board' },
   'board-companion': { label: 'Companion tile', width: 600, height: 630, note: 'Beside the wide tile, a third of the board at the same height', kind: 'board' },
   'board-portrait': { label: 'Portrait tile', width: 640, height: 800, note: 'A 4:5 tile', kind: 'board' },
   'board-square': { label: 'Square tile', width: 720, height: 720, note: 'A square tile for marks and details', kind: 'board' },

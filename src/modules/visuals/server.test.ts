@@ -7,16 +7,18 @@ import path from 'node:path';
 import { callRoute } from '#studio/server';
 import routes from './server.ts';
 
-const PATRICK = { key: 'patrick', id: 'p'.repeat(16), role: 'admin' as const };
+const ADA = { key: 'ada', id: 'a'.repeat(16), role: 'admin' as const };
 const SAM = { key: 'sam', id: 's'.repeat(16), role: 'contributor' as const };
-const section = { folder: 'src/visuals', owns: ['featured.json'] };
+const section = { folder: 'src/visuals', owns: ['featured.json', 'families.json'] };
 
 function studio() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'visuals-routes-'));
   fs.mkdirSync(path.join(root, section.folder), { recursive: true });
+  const family = { id: 'project-card', short: 'Card', label: 'Project card', formats: ['board-card'], description: 'A card.' };
+  fs.writeFileSync(path.join(root, section.folder, 'families.json'), JSON.stringify({ formatVersion: 1, families: [family] }));
   return root;
 }
-const call = (root: string, asker: typeof PATRICK | typeof SAM, name: string, body: object) =>
+const call = (root: string, asker: typeof ADA | typeof SAM, name: string, body: object) =>
   callRoute(routes, name, { root, section, asker, body });
 const read = (root: string, file: string) => fs.readFileSync(path.join(root, section.folder, file), 'utf8');
 
@@ -38,7 +40,7 @@ test('a contributor starts a project they maintain, and adds a visual to it', as
   assert.match(read(root, `${project}/hero/v01.tsx`), /defineVisual\(\{ format: 'board-card', family: 'project-card' \}\)/);
 
   // Someone who doesn't maintain it can't add to it.
-  const refused = await call(root, PATRICK, 'create-visual', {
+  const refused = await call(root, ADA, 'create-visual', {
     item: studioId,
     name: 'Other',
     family: 'project-card',
@@ -74,10 +76,10 @@ test('only Admins change what the front page features', async () => {
   fs.writeFileSync(path.join(root, section.folder, project, 'hero', 'v01.tsx'), `/** @studio-id ${version} */\n`);
 
   assert.equal((await call(root, SAM, 'featured', { op: 'add', version })).status, 403);
-  assert.equal((await call(root, PATRICK, 'featured', { op: 'add', version })).status, 200);
+  assert.equal((await call(root, ADA, 'featured', { op: 'add', version })).status, 200);
   assert.deepEqual(JSON.parse(read(root, 'featured.json')), { formatVersion: 1, featured: [{ visual: version }] });
-  const edited = await call(root, PATRICK, 'featured', { op: 'edit', version, words: { title: 'Hello', links: null } });
+  const edited = await call(root, ADA, 'featured', { op: 'edit', version, words: { title: 'Hello', links: null } });
   assert.equal(edited.status, 200);
   assert.equal(JSON.parse(read(root, 'featured.json')).featured[0].title, 'Hello');
-  assert.equal((await call(root, PATRICK, 'featured', { op: 'move', version, by: 2 })).status, 400);
+  assert.equal((await call(root, ADA, 'featured', { op: 'move', version, by: 2 })).status, 400);
 });

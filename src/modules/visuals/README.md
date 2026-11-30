@@ -65,8 +65,10 @@ export default function AdeCard() {
 - **Status** in `defineVisual`: `status: 'selected'` (picked; at most one per visual) or `status: 'rejected'`, and absent
   while the version is in the running. `direction` is a sentence or two on what the next version should change.
   `declaration.ts` reads and changes these fields in place, for the build and the module's route.
-- **Families** (`families.ts`) say what kind of visual it is and which formats it may take: project card, case study
-  scene, feature art, identity. Every version names one, the same as its visual's other versions.
+- **Families** say what kind of visual it is and which formats it may take. They're the studio's own, in
+  `src/visuals/families.json` (each with an id, a label, a short word for the navigation, its formats and a description),
+  which the section owns, so Admins change it; `families.ts` reads and checks the file. Every version names one, the same
+  as its visual's other versions.
 - **Formats** (`lib/formats.ts`) are one shared library of named canvas sizes. A view never invents a size.
 - **Frame** lays its children out on the format's exact pixel canvas and scales it to the space it is given; **Stage**
   is a frame with the composition centred and a margin, for a scene made for a page.
@@ -79,7 +81,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   and validates each version's declaration (its format, a family its visual's other versions share, its status), one
   pick per visual, nothing but versions inside a visual's folder (any other file there would be hidden in the
   navigation), and the Featured list, and puts the index in the manifest as `contributions.visuals`. The published manifest
-  carries it, so itspatmorgan.com reads the same list. The list is `featured`, and its clips are under `public/featured/`;
+  carries it, so a website reads the same list. The list is `featured`, and its clips are under `public/featured/`;
   the site reads both from the Studio's address.
 - `app.tsx` adds Visuals to the rail, the `/visuals` route, a project's page and navigation, and the front page board.
 - `VisualsIndex.tsx` is the index, an entity index like Prototypes' and Systems': title, a line, search and the shared
