@@ -126,6 +126,24 @@ export const isSystemContentSection = (id: string): id is keyof typeof SYSTEM_CO
 
 // The key of the section that holds everyone's prototypes (the Prototypes module): /prototypes.
 export const PROTOTYPES_KEY = 'prototypes';
+// The section grouped by person, named once: its folder (src/prototypes/<person>/<id>/), where its manifest is
+// published, and helpers for a person's folders. The Prototypes module declares
+// the same key and folder (its module.ts), and pnpm check holds the two together, so shared code reads these instead
+// of spelling the section out.
+export const PROTOTYPES_ROOT = `src/${PROTOTYPES_KEY}`;
+export const PUBLISHED_ROOT = `public/${PROTOTYPES_KEY}`;
+/** A person's folder, or one of their prototypes' folders, relative to the repo: src/prototypes/<person>[/<id>]. */
+export const personalFolder = (person: string, id?: string) =>
+  id === undefined ? `${PROTOTYPES_ROOT}/${person}` : `${PROTOTYPES_ROOT}/${person}/${id}`;
+/** A repository path inside a person's prototype, split: its person, its prototype's folder, and the path inside it
+ * (empty for the folder itself). Null for anything else. */
+export function personalPathOf(file: string): { person: string; id: string; rest: string } | null {
+  const parts = file.split('/');
+  const root = PROTOTYPES_ROOT.split('/');
+  if (parts.length < root.length + 2 || root.some((part, i) => parts[i] !== part)) return null;
+  const [person, id, ...rest] = parts.slice(root.length);
+  return person && id ? { person, id, rest: rest.join('/') } : null;
+}
 
 // Whether a key names a section (systemContent, systems, or a module section) rather than a person. The first part of an item's
 // address is a section's key, or, for a prototype, "prototypes" and then the person's.

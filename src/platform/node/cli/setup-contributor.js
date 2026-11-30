@@ -14,6 +14,7 @@ import { CONFIG, ENABLED_MODULES } from '../lib/modules.js';
 import { preferenceDefaults } from '../../core/modules/preferences.ts';
 import { FORMAT_VERSIONS } from '../../core/formats.ts';
 import { contributorFile } from '../lib/contributors.js';
+import { personalFolder } from '../../core/roots.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 // Keys that are app page URLs, so they can't be contributor folders (/systems, /documentation, /examples): the modules' sections.
@@ -45,7 +46,7 @@ const explicit = ['key', 'name', 'email', 'github'].some(key => flag(key) !== nu
 const existing = explicit ? null : resolveContributor();
 if (existing) {
   if (yes) ensureFolder(existing);
-  console.log(`You're already a contributor: "${existing}". Your folder is src/prototypes/${existing}/.`);
+  console.log(`You're already a contributor: "${existing}". Your folder is ${personalFolder(existing)}/.`);
   const entryName = loadContributors()[existing]?.name;
   const gitName = run('git', ['config', 'user.name']);
   if (entryName && gitName && entryName !== gitName)
@@ -86,7 +87,7 @@ else if (contributors[key]) {
     (prior.github ?? '').toLowerCase() === github.toLowerCase()
   ) {
     if (yes) ensureFolder(key);
-    console.log(`You're already a contributor: "${key}". Your folder is src/prototypes/${key}/.`);
+    console.log(`You're already a contributor: "${key}". Your folder is ${personalFolder(key)}/.`);
     process.exit(0);
   }
   problems.push(`Key "${key}" is already taken. Pass a different --key.`);
@@ -117,7 +118,7 @@ if (!yes)
   console.log(
     'Name and email come from your Git config, and the GitHub username from the GitHub CLI, unless passed as flags.',
   );
-console.log(`Your folder will be src/prototypes/${key}/.`);
+console.log(`Your folder will be ${personalFolder(key)}/.`);
 if (!github && CONFIG.usage !== 'personal')
   console.log(
     'Warning: no GitHub username (is the GitHub CLI installed and signed in?). Pass --github, or CI will not recognize your pushes.',
@@ -132,13 +133,13 @@ if (!yes) {
 
 fs.mkdirSync(path.dirname(contributorFile(key)), { recursive: true });
 fs.writeFileSync(contributorFile(key), JSON.stringify(entry, null, 2) + '\n', { flag: 'wx' });
-const folder = path.join(ROOT, 'src', 'prototypes', key);
+const folder = path.join(ROOT, personalFolder(key));
 fs.mkdirSync(folder, { recursive: true });
 fs.writeFileSync(path.join(folder, '.gitkeep'), '');
-console.log(`Added contributors/${key}.json and created src/prototypes/${key}/.`);
+console.log(`Added contributors/${key}.json and created ${personalFolder(key)}/.`);
 
 function ensureFolder(key) {
-  const folder = path.join(ROOT, 'src', 'prototypes', key);
+  const folder = path.join(ROOT, personalFolder(key));
   fs.mkdirSync(folder, { recursive: true });
   const keep = path.join(folder, '.gitkeep');
   if (!fs.existsSync(keep)) fs.writeFileSync(keep, '', { flag: 'wx' });

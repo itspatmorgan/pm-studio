@@ -10,6 +10,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from '@/platform/systems/studio/components/empty';
+import { PROTOTYPES_ROOT } from '#studio/files';
 
 // `path` is the view's path in the repo, like "src/prototypes/samples/checkout/review.tsx". Only known in dev: the
 // deployed site has no source to point at.
@@ -32,7 +33,7 @@ export default function EmptyView({ path }: { path: string | null }) {
               In{' '}
               {path
                 .split('/')
-                .slice(path.startsWith('src/prototypes/') ? 3 : 2)
+                .slice(path.startsWith(`${PROTOTYPES_ROOT}/`) ? 3 : 2)
                 .join('/')}
               , build
             </code>

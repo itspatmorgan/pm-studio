@@ -15,6 +15,7 @@ import { jsonIdentity, resourceId } from '../../../core/resourceIdentity.ts';
 import { canonicalDirectory } from '../../lib/safe-paths.js';
 import { SYSTEM_CONTENT_KEY, systemIdOfPath } from '../../../core/roots.ts';
 import { systemDirOf } from '../../lib/system-folders.js';
+import { personalFolder, personalPathOf } from '../../../core/roots.ts';
 
 // Artifact ownership composes with current resource grants. Shared system content
 // requires an assigned maintainer; Admin authority also covers other contributors' prototypes.
@@ -33,9 +34,9 @@ export const subjectOf = (contributor, me, dir) => ({
 });
 export function prototypeOwnershipMatches(contributor, dir, root = ROOT) {
   const relative = path.relative(root, dir).split(path.sep).join('/');
-  const prototype = /^src\/prototypes\/([^/]+)\/[^/]+$/.exec(relative);
-  if (!prototype) return true; // Shared resources use their independent grant policy.
-  if (prototype[1] !== contributor) return false;
+  const prototype = personalPathOf(relative);
+  if (!prototype || prototype.rest) return true; // Shared resources use their independent grant policy.
+  if (prototype.person !== contributor) return false;
   if (!fs.existsSync(dir)) return true; // Creation is authorized before the folder exists.
   if (!canonicalDirectory(dir, root)) return false;
   try {
@@ -89,17 +90,23 @@ export function canWriteSource(me, file, root = ROOT, content) {
   const { contributors, problems } = readContributors(root);
   if (problems.length) return false;
   const { config } = readSettings(root, contributors);
-  const prototype = /^src\/prototypes\/([^/]+)\/([^/]+)(?:\/|$)/.exec(file);
+  const prototype = personalPathOf(file);
   if (prototype) {
-    if (!prototypeOwnershipMatches(prototype[1], path.join(root, 'src/prototypes', prototype[1], prototype[2]), root))
+    if (
+      !prototypeOwnershipMatches(
+        prototype.person,
+        path.join(root, personalFolder(prototype.person, prototype.id)),
+        root,
+      )
+    )
       return false;
     try {
-      const metadataPath = path.join(root, 'src/prototypes', prototype[1], prototype[2], 'meta.json');
+      const metadataPath = path.join(root, personalFolder(prototype.person, prototype.id), 'meta.json');
       if (fs.existsSync(metadataPath)) {
         const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
         if (
           metadata.ownerContributorId !== undefined &&
-          metadata.ownerContributorId !== contributors[prototype[1]]?.studioId
+          metadata.ownerContributorId !== contributors[prototype.person]?.studioId
         )
           return false;
         if (file.endsWith('/meta.json') && typeof content === 'string') {

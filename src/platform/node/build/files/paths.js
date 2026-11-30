@@ -12,9 +12,10 @@ import { SYSTEM_CONTENT_KEY, SYSTEMS_KEY, isSystemContentSection, contentParts, 
 import { knowledgeOwners } from '../../lib/agent-skills.js';
 import { ENABLED_MODULES, PROTOTYPE_SECTIONS } from '../../lib/modules.js';
 import { SYSTEM_SOURCES } from '../../../modules/systems/node/systems.js';
+import { PROTOTYPES_ROOT } from '../../../core/roots.ts';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../..');
-export const PROTOS = path.join(ROOT, 'src', 'prototypes');
+export const PROTOS = path.join(ROOT, PROTOTYPES_ROOT);
 export const SYSTEM_CONTENT = path.join(ROOT, 'src', 'platform');
 // Each system's components folder, to tell which system a file belongs to.
 export const COMPONENT_DIRS = Object.entries(SYSTEM_SOURCES).map(([id, s]) => [

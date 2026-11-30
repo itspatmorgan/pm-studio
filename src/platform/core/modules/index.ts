@@ -4,7 +4,7 @@
 // A file type is a module that has a type.ts and an open.tsx (src/platform/context/file-types.md).
 // Declarations depend only on Node-neutral roots, identities, and host policy types.
 import { validHostSurface, type HostSurfaceSpec } from '../fileTypes.ts';
-import { MODULE_ROOTS, TEAM_MODULES_ROOT } from '../roots.ts';
+import { MODULE_ROOTS, PROTOTYPES_KEY, PROTOTYPES_ROOT, TEAM_MODULES_ROOT } from '../roots.ts';
 
 // This copy's API version. A module's `requires` declares the oldest platform it works with.
 // Current declarations and #studio/* entries are authoritative; see context/modules.md.
@@ -357,6 +357,16 @@ export function listProblems(specs: readonly ModuleSpec[]): string[] {
       if (hosts.has(host.id)) problems.push(`Host surface ${host.id} is declared more than once.`);
       hosts.add(host.id);
     }
+  // The section grouped by person is named once in core/roots.ts, which shared code reads: there is at most one, and
+  // it's declared with the same key and folder.
+  const byPerson = specs.filter(m => m.section?.items?.grouping === 'by-person');
+  if (byPerson.length > 1)
+    problems.push(`Only one section is grouped by person; ${byPerson.map(m => m.id).join(' and ')} both are.`);
+  for (const m of byPerson)
+    if (m.section!.key !== PROTOTYPES_KEY || m.section!.folder !== PROTOTYPES_ROOT)
+      problems.push(
+        `${m.id}: the section grouped by person has key "${PROTOTYPES_KEY}" and folder ${PROTOTYPES_ROOT}, as src/platform/core/roots.ts names it.`,
+      );
   const keys = new Map<string, string>();
   const dirs = new Map<string, string>();
   for (const m of specs) {

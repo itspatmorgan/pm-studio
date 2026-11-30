@@ -2,9 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { repairText } from './artifact-moves.js';
 import { installedReferenceAdapters, referenceAdapterFor } from './reference-adapters.js';
+import { PROTOTYPES_KEY } from '../../core/roots.ts';
 
 export const escapeAddress = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-export const personAddress = (key, id) => `(?:/prototypes)?${escapeAddress(`/${key}/${id}`)}`;
+export const personAddress = (key, id) => `(?:/${PROTOTYPES_KEY})?${escapeAddress(`/${key}/${id}`)}`;
 export const addressPattern = address => new RegExp(`(?<![A-Za-z0-9:/.])${address}(?![A-Za-z0-9_%-])`, 'g');
 
 // Never follow symlinks or edit another prototype.
@@ -53,4 +54,4 @@ export function moveWithLinks(from, to, meta, address, nextAddress, sourceAddres
 }
 
 // The legacy address expression remains accepted by the existing rename API.
-const fromAddress = address => address.replace('(?:/prototypes)?', '/prototypes').replace(/\\(.)/g, '$1');
+const fromAddress = address => address.replace(`(?:/${PROTOTYPES_KEY})?`, `/${PROTOTYPES_KEY}`).replace(/\\(.)/g, '$1');

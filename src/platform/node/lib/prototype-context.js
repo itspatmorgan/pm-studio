@@ -7,15 +7,21 @@ import { parseStatus } from '../../core/archive.ts';
 import { jsonIdentity, resourceId } from '../../core/resourceIdentity.ts';
 import { prototypeSourceForIdentity } from './resource-directory.js';
 import { systemDirOf } from './system-folders.js';
+import { personalFolder, personalPathOf } from '../../core/roots.ts';
 
 // Report facts and entry paths without reading a transitive instruction bundle,
 // writing a manifest, or deciding which task the person wants performed.
 export function prototypeContext({ root, folder, config, systems, modules, contributor, contributors }) {
   const absolute = path.resolve(root, folder);
   const relative = path.relative(root, absolute).split(path.sep).join('/');
-  const match = relative.match(/^src\/prototypes\/([a-z0-9][a-z0-9._-]*)\/([a-z0-9][a-z0-9._-]*)$/i);
+  const found = personalPathOf(relative);
+  const name = /^[a-z0-9][a-z0-9._-]*$/i;
+  const match =
+    found && !found.rest && name.test(found.person) && name.test(found.id) ? [relative, found.person, found.id] : null;
   if (!match || !canonicalDirectory(absolute, root))
-    throw new Error('Provide an existing src/prototypes/<contributor>/<prototype> folder without symbolic links.');
+    throw new Error(
+      `Provide an existing ${personalFolder('<contributor>', '<prototype>')} folder without symbolic links.`,
+    );
   const metaFile = path.join(absolute, 'meta.json');
   if (fs.lstatSync(metaFile).isSymbolicLink() || !fs.lstatSync(metaFile).isFile())
     throw new Error('meta.json must be an ordinary file.');

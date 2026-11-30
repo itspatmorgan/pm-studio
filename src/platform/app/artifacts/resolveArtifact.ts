@@ -12,6 +12,7 @@ import type { Manifest, Prototype, PrototypeRef } from '../data/types';
 import { artifactReference } from './artifactReference';
 import { appPathOf, artifactPath, resolveArtifactPath } from './artifactLinks';
 import { describeArtifact } from '@/platform/app/extensions';
+import { PROTOTYPES_KEY } from '@/platform/core/roots';
 
 export type AvailabilityCode =
   | 'invalid_reference'
@@ -76,7 +77,7 @@ function locate(request: ArtifactRequest, manifest: Manifest) {
     return { target, origin, scope };
   }
   const folder = originItem.path.includes('/') ? originItem.path.slice(0, originItem.path.lastIndexOf('/')) : '';
-  const base = `/prototypes/${origin.contributorKey}/${origin.id}${folder ? '/' + folder : ''}`;
+  const base = `/${PROTOTYPES_KEY}/${origin.contributorKey}/${origin.id}${folder ? '/' + folder : ''}`;
   const reference = artifactReference(request.reference, base);
   if (!reference) return { error: unavailable('invalid_reference', 'Choose a file inside this prototype.') };
   const item = origin.artifacts.find(i => i.path === reference.path);

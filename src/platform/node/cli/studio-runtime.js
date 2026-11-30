@@ -42,6 +42,7 @@ import {
 } from '../../core/roots.ts';
 import { detachOf, moduleDirOf, moduleFolderTaken, newModuleDir } from '../lib/module-folders.js';
 import { newSystemDir, systemDirOf, systemFolderTaken } from '../lib/system-folders.js';
+import { PROTOTYPES_ROOT, personalFolder, personalPathOf } from '../../core/roots.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const rel = (...parts) => path.join(ROOT, ...parts);
@@ -104,7 +105,7 @@ const PROTECTED = new Set([
   'src/platform',
   SUPPLIED_MODULES_ROOT,
   TEAM_MODULES_ROOT,
-  'src/prototypes',
+  PROTOTYPES_ROOT,
   'src/lib',
   SUPPLIED_SYSTEMS_ROOT,
   systemDirOf(ROOT, PLATFORM_ID),
@@ -346,7 +347,7 @@ async function remove() {
     if (id === DEFAULT_SYSTEM)
       fail(`${id} is the default design system. Set defaultSystem in studio.config.json to another one first.`);
     const users = [];
-    const protoRoot = rel('src', 'prototypes');
+    const protoRoot = rel(PROTOTYPES_ROOT);
     for (const who of fs.existsSync(protoRoot)
       ? fs.readdirSync(protoRoot, { withFileTypes: true }).filter(entry => entry.isDirectory())
       : []) {
@@ -530,7 +531,7 @@ function create(kind) {
 function SECTION_TAKEN(id) {
   const keys = new Set(Object.values(MODULES).flatMap(m => (m?.section ? [m.section.key] : [])));
   const contributors = Object.keys(loadContributors());
-  const folders = fs.existsSync(rel('src', 'prototypes')) ? fs.readdirSync(rel('src', 'prototypes')) : [];
+  const folders = fs.existsSync(rel(PROTOTYPES_ROOT)) ? fs.readdirSync(rel(PROTOTYPES_ROOT)) : [];
   return keys.has(id) || contributors.includes(id) || folders.includes(id);
 }
 
@@ -613,7 +614,8 @@ function status() {
 }
 
 function context() {
-  if (positional.length !== 1) fail('Usage: pnpm studio context src/prototypes/<contributor>/<prototype> [--json]');
+  if (positional.length !== 1)
+    fail(`Usage: pnpm studio context ${personalFolder('<contributor>', '<prototype>')} [--json]`);
   try {
     const problems = configProblems(
       CONFIG,
@@ -640,10 +642,10 @@ function context() {
 
 // The prototype folder a command names, as its contributor key and folder name.
 function prototypeArg(usage) {
-  const match = /^src\/prototypes\/([^/]+)\/([^/]+)\/?$/.exec(positional[0] ?? '');
-  if (positional.length !== 1 || !match)
-    fail(`Usage: pnpm studio ${command} src/prototypes/<contributor>/<prototype>${usage}`);
-  return { key: match[1], id: match[2], folder: `src/prototypes/${match[1]}/${match[2]}` };
+  const match = personalPathOf((positional[0] ?? '').replace(/\/$/, ''));
+  if (positional.length !== 1 || !match || match.rest)
+    fail(`Usage: pnpm studio ${command} ${personalFolder('<contributor>', '<prototype>')}${usage}`);
+  return { key: match.person, id: match.id, folder: personalFolder(match.person, match.id) };
 }
 
 // The prototype menu's Rename and Duplicate, with the same checks as the dev server's routes
@@ -661,14 +663,14 @@ function organize(action) {
       say(
         next === id
           ? `Renamed ${folder}.`
-          : `Renamed ${folder} to src/prototypes/${key}/${next}. Its links were updated.`,
+          : `Renamed ${folder} to ${personalFolder(key, next)}. Its links were updated.`,
       );
     } else {
       if (flags['no-system'] && flags.system !== undefined) fail('Use --system or --no-system, not both.');
       const { title } = JSON.parse(fs.readFileSync(path.join(owned.dir, 'meta.json'), 'utf8'));
       const system = flags['no-system'] ? null : flags.system;
       const { id: copy } = duplicatePrototype({ key, id, title: flags.title ?? `${title} copy`, system });
-      say(`Duplicated ${folder} to src/prototypes/${key}/${copy}.`);
+      say(`Duplicated ${folder} to ${personalFolder(key, copy)}.`);
     }
   } catch (error) {
     fail(error.message);

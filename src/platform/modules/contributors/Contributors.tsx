@@ -12,6 +12,7 @@ import {
 } from '@/platform/systems/studio/components/dialog';
 import { adminProblems } from '#studio/module';
 import { useStudioSettings } from '#studio/ui';
+import { PROTOTYPES_KEY } from '#studio/files';
 
 const fields = ['admins', 'systemMaintainers'] as const;
 
@@ -92,7 +93,7 @@ export default function Contributors() {
                     >
                       <div>
                         <Link
-                          to={'/prototypes' as never}
+                          to={`/${PROTOTYPES_KEY}` as never}
                           search={{ q: person.key } as never}
                           className='text-sm font-medium hover:underline'
                         >

@@ -4,6 +4,7 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { auditResourceIdentities } from './resource-identity-audit.js';
 import { SYSTEM_ROOTS } from '../../core/roots.ts';
+import { PROTOTYPES_ROOT, personalPathOf } from '../../core/roots.ts';
 
 // Build the same retained identity inventory from Git, never from the checkout.
 // Staged checks inspect index blobs; CI inspects the explicitly requested tree.
@@ -37,17 +38,16 @@ export function gitResourceIdentities(ref, types, { cwd = process.cwd(), staged 
         systemsRoot =>
           file.startsWith(systemsRoot + '/') && /^[^/]+\/system\.ts$/.test(file.slice(systemsRoot.length + 1)),
       );
-      const prototype =
-        /^src\/prototypes\/[^/]+\/[^/]+\//.test(file) && !parts.slice(4).some(part => part.startsWith('_'));
+      const prototype = Boolean(personalPathOf(file)?.rest) && !parts.slice(4).some(part => part.startsWith('_'));
       const artifact =
         prototype &&
         Object.values(types).some(
           type => type.inPrototype && type.extensions.some(extension => file.endsWith(extension)),
         );
-      const metadata = /^src\/prototypes\/[^/]+\/[^/]+\/meta\.json$/.test(file);
+      const metadata = personalPathOf(file)?.rest === 'meta.json';
       const symbolic =
         mode === '120000' &&
-        (/^(?:contributors|src\/prototypes)(?:\/|$)/.test(file) ||
+        (['contributors', PROTOTYPES_ROOT].some(root => file === root || file.startsWith(`${root}/`)) ||
           SYSTEM_ROOTS.some(systemsRoot => file === systemsRoot || file.startsWith(systemsRoot + '/')));
       if (!(profile || system || artifact || metadata || symbolic)) continue;
       const target = path.join(root, file);

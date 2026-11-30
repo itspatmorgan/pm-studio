@@ -54,6 +54,7 @@ import {
 import { readContributors } from '../lib/contributors.js';
 import { isPrivatePlatformImport, privateImportProblems, suppliedModuleOf } from '../../core/modules/boundaries.ts';
 import { findPrototypeLiterals, LITERALS_FILE, prototypeLiteralProblems } from '../lib/prototype-literals.js';
+import { PROTOTYPES_ROOT, personalFolder } from '../../core/roots.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const problems = declarationProblems();
@@ -103,7 +104,8 @@ const themePrototypePolicy = scopePolicy({
   modules: LIBRARY_MODULES,
   prototypeDirs: PROTOTYPE_DIRS,
 });
-const prototypeThemeFiles = [path.join(ROOT, 'src/prototypes'), ...PROTOTYPE_DIRS.map(dir => path.join(ROOT, dir))]
+const prototypeThemeFiles = [PROTOTYPES_ROOT, ...PROTOTYPE_DIRS]
+  .map(dir => path.join(ROOT, dir))
   .flatMap(dir => [...sourceFiles(dir)])
   .filter(file => /\.[cm]?[jt]sx?$/.test(file));
 const customPrototypeTheme = {
@@ -145,7 +147,7 @@ problems.push(...contributorPreferenceProblems(contributorMap, ENABLED_MODULES))
 const contributors = Object.keys(contributorMap);
 problems.push(...adminProblems(CONFIG, contributors).filter(problem => !problems.includes(problem)));
 problems.push(...contributorProblems);
-const protoDir = path.join(ROOT, 'src', 'prototypes');
+const protoDir = path.join(ROOT, PROTOTYPES_ROOT);
 const folders = fs.existsSync(protoDir)
   ? fs
       .readdirSync(protoDir, { withFileTypes: true })
@@ -156,7 +158,7 @@ for (const key of SECTION_KEYS) {
   if (contributors.includes(key))
     problems.push(`"${key}" is a contributor and also the address of a module. Give the contributor another key.`);
   if (folders.includes(key))
-    problems.push(`src/prototypes/${key}/ uses "${key}", which is the address of a module. Rename the folder.`);
+    problems.push(`${personalFolder(key)}/ uses "${key}", which is the address of a module. Rename the folder.`);
 }
 
 // Imports, as written: from '...', import('...'), import '...'.

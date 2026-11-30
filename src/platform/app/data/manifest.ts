@@ -7,6 +7,7 @@ import { resourceId } from '@/platform/core/resourceIdentity';
 import { SYSTEM_CONTENT_KEY, isModuleSection, isSectionKey, contentSection, addressOf } from '@/platform/core/roots';
 import type { Artifact, Manifest, Prototype, PrototypeInfo, PrototypeRef } from '@/platform/app/data/types';
 import { embeddedManifest } from '@/platform/app/data/downloaded';
+import { PROTOTYPES_KEY } from '@/platform/core/roots';
 
 // Fetched once, then shared by every route loader. In dev, replaced whenever it changes.
 let manifest: Promise<Manifest> | undefined;
@@ -16,7 +17,7 @@ export const setManifest = (m: Manifest) => {
 export function loadManifest(): Promise<Manifest> {
   // A downloaded prototype carries its manifest, with its artifacts.
   if (embeddedManifest) manifest ??= Promise.resolve(JSON.parse(embeddedManifest.textContent ?? '') as Manifest);
-  manifest ??= fetch(`${import.meta.env.BASE_URL}prototypes/manifest.json`, { cache: 'no-cache' })
+  manifest ??= fetch(`${import.meta.env.BASE_URL}${PROTOTYPES_KEY}/manifest.json`, { cache: 'no-cache' })
     .then(r => {
       if (!r.ok) throw new Error(`Couldn't load the studio (${r.status}). Check the connection and try again.`);
       return r.json() as Promise<Manifest>;
@@ -57,7 +58,7 @@ export function withItems(ref: PrototypeRef): Promise<Prototype> {
   const key = `${ref.contributorKey}/${ref.id}/${ref.artifactsHash ?? ''}`;
   let pending = fetching.get(key);
   if (!pending) {
-    const url = `${import.meta.env.BASE_URL}prototypes/artifacts/${encodeURIComponent(ref.contributorKey)}/${encodeURIComponent(ref.id)}.json${ref.artifactsHash ? `?v=${ref.artifactsHash}` : ''}`;
+    const url = `${import.meta.env.BASE_URL}${PROTOTYPES_KEY}/artifacts/${encodeURIComponent(ref.contributorKey)}/${encodeURIComponent(ref.id)}.json${ref.artifactsHash ? `?v=${ref.artifactsHash}` : ''}`;
     pending = fetch(url)
       .then(r => {
         if (!r.ok) throw new Error(`Couldn't load ${ref.title}'s files (${r.status}).`);

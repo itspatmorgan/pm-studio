@@ -6,7 +6,7 @@ import { resourceId, jsonIdentity } from '../../core/resourceIdentity.ts';
 import { isHelper } from '../../core/fileTypes.ts';
 import { readDeclaration } from '../../core/declarations.ts';
 import { canonicalDirectory } from './safe-paths.js';
-import { SYSTEM_ROOTS, prototypeSectionKeys } from '../../core/roots.ts';
+import { PROTOTYPES_ROOT, SYSTEM_ROOTS, prototypeSectionKeys } from '../../core/roots.ts';
 
 export function auditResourceIdentities(root, types) {
   const resources = [],
@@ -104,7 +104,7 @@ export function auditResourceIdentities(root, types) {
       record('artifact', file, text => spec.identity.read(text), { parent, ownerKey, fileType });
     }
   };
-  const prototypes = path.join(root, 'src/prototypes');
+  const prototypes = path.join(root, PROTOTYPES_ROOT);
   for (const owner of entries(prototypes)) {
     if (owner.name.startsWith('.')) continue;
     if (owner.isSymbolicLink()) {

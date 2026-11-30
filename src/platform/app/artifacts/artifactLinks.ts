@@ -3,7 +3,7 @@
 // base path, and one that points at nothing (the file was renamed or deleted) is reported as
 // missing rather than breaking the page.
 import { artifactSlug } from '@/platform/core/fileTypes';
-import { artifactAddress, parsePrototypeAddress, resourceId } from '@/platform/core/resourceIdentity';
+import { artifactAddress, parsePrototypeAddress, prototypeAddress, resourceId } from '@/platform/core/resourceIdentity';
 import { canonicalPath, parseAddress, isModuleSection, isSectionKey } from '@/platform/core/roots';
 import type { Artifact, Manifest, Prototype } from '@/platform/app/data/types';
 import { systemKeyFromIdentity } from '#studio/systems';
@@ -11,6 +11,7 @@ import { systemKeyFromIdentity } from '#studio/systems';
 import { SYSTEM_CONTENT_KEY, contentParts, contentId } from '@/platform/core/roots';
 import { contentAddress, allPrototypes } from '@/platform/app/data/manifest';
 import { MODULES } from '@/platform/app/data/modules';
+import { PROTOTYPES_KEY } from '@/platform/core/roots';
 
 // The router's first path segments that are pages of a module (/systems/…, /documentation/…) and not items: the sections
 // with no items of their own. The system content's and the module sections' addresses are item paths (/examples/<id>/<item>).
@@ -33,7 +34,7 @@ export const artifactPath = (p: Prototype, item: Artifact) =>
 export const itemAddress = (p: Pick<Prototype, 'contributorKey' | 'studioId'>) =>
   isModuleSection(p.contributorKey)
     ? `/${p.contributorKey}/${resourceId(p.studioId)}`
-    : `/prototypes/${resourceId(p.studioId)}`;
+    : prototypeAddress(resourceId(p.studioId));
 
 // An item's full URL on this origin.
 export const artifactUrl = (p: Prototype, item: Artifact) =>
@@ -85,7 +86,8 @@ export function appPathOf(link: string): string | null {
   const prefix = base();
   if (prefix && url.pathname !== prefix && !url.pathname.startsWith(`${prefix}/`)) return null;
   const path = url.pathname.slice(prefix.length);
-  if (path.startsWith('/prototypes/')) return parsePrototypeAddress(path)?.artifactId ? path.replace(/\/$/, '') : null;
+  if (path.startsWith(`/${PROTOTYPES_KEY}/`))
+    return parsePrototypeAddress(path)?.artifactId ? path.replace(/\/$/, '') : null;
   const address = parseAddress(path);
   return address &&
     isSectionKey(address.contributor) &&
@@ -97,7 +99,7 @@ export function appPathOf(link: string): string | null {
 
 // The prototype and item an app path opens, or null.
 export function resolveArtifactPath(manifest: Manifest, path: string): { proto: Prototype; item: Artifact } | null {
-  if (path.startsWith('/prototypes/')) {
+  if (path.startsWith(`/${PROTOTYPES_KEY}/`)) {
     const address = parsePrototypeAddress(path);
     const proto = address && manifest.prototypes.find(proto => proto.studioId === address.prototypeId);
     const item = address?.artifactId && proto?.artifacts?.find(item => item.studioId === address.artifactId);
