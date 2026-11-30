@@ -172,7 +172,6 @@
       ],
       "viewer/DeletePrototypeDialog.tsx": [
         "src/platform/app/data/types.ts",
-        "src/platform/core/roots.ts",
         "src/platform/systems/studio/components/button/index.ts",
         "src/platform/systems/studio/components/dialog/index.ts",
         "src/platform/systems/studio/components/toast/index.ts"
@@ -219,10 +218,7 @@
       ],
       "viewer/RenamePrototypeDialog.tsx": [
         "src/platform/app/data/manifest.ts",
-        "src/platform/app/data/modules.ts",
         "src/platform/app/data/types.ts",
-        "src/platform/core/permissions.ts",
-        "src/platform/core/roots.ts",
         "src/platform/systems/studio/components/button/index.ts",
         "src/platform/systems/studio/components/dialog/index.ts",
         "src/platform/systems/studio/components/input/index.ts"

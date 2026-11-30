@@ -29,12 +29,15 @@ setSections(MODULES.filter(m => m.section?.items?.grouping === 'none').map(m => 
 // Whether a section's items open on their own, filling the window, on the deployed site.
 export const isStandalone = (key: string) => MODULES.some(m => m.section?.key === key && m.section.items?.standalone);
 
-// The item type an item has, by the key it's under: its section's, or, for a person's key, the type of the section
-// grouped by person. Undefined for a section without items (system content).
-const byPerson = MODULES.find(m => m.section?.items?.grouping === 'by-person')?.section?.items;
+// The section an item is in, by the key it's under: the section with that key, or, for a person's key, the section
+// grouped by person (src/prototypes/<person>/).
+const byPerson = MODULES.find(m => m.section?.items?.grouping === 'by-person')?.section;
+export const itemSectionKey = (key: string): string | undefined =>
+  MODULES.some(m => m.section?.key === key) ? key : byPerson?.key;
+// The item type an item has, by the key it's under. Undefined for a section without items (system content).
 export function itemTypeOf(key: string): ItemType | undefined {
   const section = MODULES.find(m => m.section?.key === key)?.section;
-  return section ? section.items : byPerson;
+  return section ? section.items : byPerson?.items;
 }
 // Whether an item's menus offer one of the platform's item actions: the ones its type lists. Files outside an item
 // type (system content) keep every one.

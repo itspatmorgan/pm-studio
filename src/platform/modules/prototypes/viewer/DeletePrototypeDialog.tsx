@@ -1,13 +1,12 @@
 // Confirms deleting a prototype you own (or a section item you maintain), in dev. The whole folder goes to the Trash
-// (src/platform/node/build/vite-files-plugin.js), and the app goes back to the item's index. A section names its items
-// itself (a Visuals project), so its item gets the plain verb rather than "prototype".
+// (src/platform/node/build/vite-files-plugin.js), and the app goes back to its section's index. It names the item as its
+// type does ("Delete project").
 import { useState } from 'react';
 import { useNavigate, useRouter } from '@tanstack/react-router';
-import { deletePrototype } from '#studio/data';
+import { deletePrototype, itemSectionKey, itemTypeOf } from '#studio/data';
 import type { PrototypeInfo } from '@/platform/app/data/types';
 import { toast } from '@/platform/systems/studio/components/toast';
 import { Button } from '@/platform/systems/studio/components/button';
-import { isSectionKey } from '@/platform/core/roots';
 import {
   Dialog,
   DialogContent,
@@ -31,9 +30,9 @@ export default function DeletePrototypeDialog({ proto, open, onOpenChange }: Pro
     try {
       await deletePrototype(proto);
       onOpenChange(false);
-      // Back to the item's own index: a module section's (/visuals) for its items, otherwise /prototypes. Keep that index's
-      // filters in place if it's already open. Leave an open prototype before invalidating it.
-      const index = isSectionKey(proto.contributorKey) ? `/${proto.contributorKey}` : '/prototypes';
+      // Back to its section's index (/prototypes, /visuals), keeping that index's filters in place if it's already open.
+      // Leave an open item before invalidating it.
+      const index = `/${itemSectionKey(proto.contributorKey) ?? 'prototypes'}`;
       if (router.state.location.pathname !== index) await navigate({ to: index as never });
       toast.add({ title: `Moved “${proto.title}” to the Trash` });
     } catch (e) {
@@ -68,7 +67,7 @@ export default function DeletePrototypeDialog({ proto, open, onOpenChange }: Pro
             Cancel
           </Button>
           <Button variant='destructive' disabled={deleting} onClick={remove}>
-            {deleting ? 'Deleting' : isSectionKey(proto.contributorKey) ? 'Delete' : 'Delete prototype'}
+            {deleting ? 'Deleting' : `Delete ${itemTypeOf(proto.contributorKey)?.noun.one ?? 'prototype'}`}
           </Button>
         </DialogFooter>
       </DialogContent>
