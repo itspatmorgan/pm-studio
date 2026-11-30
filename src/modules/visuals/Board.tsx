@@ -5,8 +5,18 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowLeft01Icon, ArrowRight01Icon, PencilEdit02Icon, Remove01Icon } from '@hugeicons/core-free-icons';
-import { Button, ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '#studio/components';
+import { ArrowLeft01Icon, ArrowLeft02Icon, ArrowRight01Icon, ArrowRight02Icon, Cancel01Icon, PencilEdit02Icon, Remove01Icon } from '@hugeicons/core-free-icons';
+import {
+  Button,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '#studio/components';
 import { useManifest, useMe, type ArtifactContext, type Manifest } from '#studio/data';
 import { cn } from '#studio/runtime';
 import { Go, Live, data, sizeOf, useNear, useOrigins, useSize, useStable } from './shared.tsx';
@@ -279,8 +289,17 @@ function Peek({
   }, [close, step, editing]);
   useEffect(() => dialog.current?.focus(), []);
 
-  const arrow =
-    'flex size-11 items-center justify-center rounded-full bg-background/70 text-foreground ring-1 ring-border backdrop-blur-[8px] transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-ring outline-none';
+  // The peek's own controls: the platform's outline button (its hover, press and focus states) made round and floating,
+  // each with its key in a tooltip.
+  const control = 'size-11 rounded-full shadow-sm [&_svg]:size-[18px]';
+  const tip = (label: string, key: string, button: React.ReactElement) => (
+    <Tooltip>
+      <TooltipTrigger render={button} />
+      <TooltipContent side='bottom'>
+        {label} <span className='opacity-60'>{key}</span>
+      </TooltipContent>
+    </Tooltip>
+  );
   return (
     <div ref={dialog} role='dialog' aria-modal='true' aria-label={feature.title} tabIndex={-1} className='fixed inset-0 z-50 outline-none'>
       <div ref={scrim} className='absolute inset-0 bg-background/92 backdrop-blur-[16px]' onClick={close} />
@@ -299,7 +318,8 @@ function Peek({
         </div>
         <aside
           ref={aside}
-          className='pointer-events-auto flex flex-col justify-center pb-2 lg:pb-0'
+          // Below the large layout the arrows sit along the bottom, so the words leave room above them.
+          className='pointer-events-auto flex flex-col justify-center pb-16 lg:pb-0'
           // The words wait for the visual, and arrive with it.
           style={{ opacity: ready ? undefined : 0 }}
         >
@@ -343,18 +363,28 @@ function Peek({
           </div>
         </aside>
       </div>
-      <button type='button' onClick={close} aria-label='Close' className={cn(arrow, 'absolute top-4 right-4 sm:top-6 sm:right-6')}>
-        <span aria-hidden className='text-lg leading-none'>
-          ×
-        </span>
-      </button>
+      {tip(
+        'Close',
+        'Esc',
+        <Button variant='outline' size='icon-lg' onClick={close} aria-label='Close' className={cn(control, 'absolute top-4 right-4 sm:top-6 sm:right-6')}>
+          <HugeiconsIcon icon={Cancel01Icon} />
+        </Button>,
+      )}
       <div className='absolute inset-x-4 bottom-4 flex justify-between sm:inset-x-6 lg:inset-x-auto lg:top-1/2 lg:bottom-auto lg:left-6 lg:-translate-y-1/2 lg:flex-col lg:gap-3'>
-        <button type='button' onClick={() => step(-1)} aria-label='Previous' className={arrow}>
-          <span aria-hidden>←</span>
-        </button>
-        <button type='button' onClick={() => step(1)} aria-label='Next' className={arrow}>
-          <span aria-hidden>→</span>
-        </button>
+        {tip(
+          'Previous',
+          '←',
+          <Button variant='outline' size='icon-lg' onClick={() => step(-1)} aria-label='Previous' className={control}>
+            <HugeiconsIcon icon={ArrowLeft02Icon} />
+          </Button>,
+        )}
+        {tip(
+          'Next',
+          '→',
+          <Button variant='outline' size='icon-lg' onClick={() => step(1)} aria-label='Next' className={control}>
+            <HugeiconsIcon icon={ArrowRight02Icon} />
+          </Button>,
+        )}
       </div>
     </div>
   );
