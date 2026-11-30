@@ -329,56 +329,40 @@ function Peek({
               <div className='text-sm text-muted-foreground'>{feature.line}</div>
               <h2 className='mt-1.5 text-[26px] leading-[1.15] font-semibold tracking-tight text-balance text-foreground'>{feature.title}</h2>
               {feature.summary && <p className='mt-4 text-[15px] leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>}
-              <div className='mt-7 flex flex-col gap-2'>
-                {feature.links.map((link, i) => (
-                  <Go
-                    key={link.href}
-                    href={link.href}
-                    className={cn(
-                      'inline-flex h-11 items-center justify-between gap-3 rounded-full px-5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      i === 0 ? 'bg-foreground text-background hover:bg-foreground/90' : 'text-foreground ring-1 ring-border hover:bg-muted',
-                    )}
-                  >
-                    {link.label}
-                  </Go>
-                ))}
-              </div>
+              {/* One action, the entry's first link, so the peek leads somewhere rather than offering a menu. */}
+              {feature.links[0] && (
+                <Go
+                  href={feature.links[0].href}
+                  className='mt-7 inline-flex h-11 items-center justify-between gap-3 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors outline-none hover:bg-foreground/90 focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px'
+                >
+                  {feature.links[0].label}
+                </Go>
+              )}
             </>
           )}
-          {/* The peek's controls, together under its words: step through the board beside where you are in it, and edit
-              this one's words at the end. Closing is the corner's, as in any overlay. */}
+          {/* Quiet controls under the action: step through the board around where you are in it, and, for an Admin, edit
+              these words. Closing is the corner's, as in any overlay. */}
           {!editing && (
-            <div className='mt-8 flex items-center gap-2'>
+            <div className='mt-6 flex items-center gap-1 text-muted-foreground'>
               {tip(
                 'Previous',
                 '←',
-                <Button variant='outline' size='icon' onClick={() => step(-1)} aria-label='Previous' className={control}>
+                <Button variant='ghost' size='icon-sm' onClick={() => step(-1)} aria-label='Previous'>
                   <HugeiconsIcon icon={ArrowLeft02Icon} />
                 </Button>,
               )}
+              <span className='min-w-12 text-center text-xs tabular-nums'>
+                {index + 1} of {tiles.length}
+              </span>
               {tip(
                 'Next',
                 '→',
-                <Button variant='outline' size='icon' onClick={() => step(1)} aria-label='Next' className={control}>
+                <Button variant='ghost' size='icon-sm' onClick={() => step(1)} aria-label='Next'>
                   <HugeiconsIcon icon={ArrowRight02Icon} />
                 </Button>,
               )}
-              <div className='ml-2 flex items-center gap-1.5' aria-hidden>
-                {tiles.map((p, i) => (
-                  <span
-                    key={p.visual.id}
-                    className={cn(
-                      'h-1 rounded-full transition-all duration-500 motion-reduce:transition-none',
-                      i === index ? 'w-6 bg-foreground' : 'w-1.5 bg-foreground/20',
-                    )}
-                  />
-                ))}
-              </div>
-              <span className='ml-1 text-xs text-muted-foreground tabular-nums'>
-                {index + 1} of {tiles.length}
-              </span>
               {canFeature(me) && project && (
-                <Button variant='ghost' size='sm' className='ml-auto text-muted-foreground' onClick={() => setEditing(true)}>
+                <Button variant='ghost' size='sm' className='ml-auto' onClick={() => setEditing(true)}>
                   <HugeiconsIcon icon={PencilEdit02Icon} data-icon='inline-start' /> Edit
                 </Button>
               )}
