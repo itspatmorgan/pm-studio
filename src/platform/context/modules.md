@@ -125,6 +125,23 @@ Use the TypeScript declaration for exact fields. See the [file-type contract](fi
 
 Design systems are content in `src/systems/` (and Studio's own interface system in `src/platform/systems/`), not platform modules. Their [contract](../modules/systems/README.md) defines system structure.
 
+## Item types
+
+A section of items declares its item type in `module.ts` (`section.items`, `ItemType` in `src/platform/core/modules/index.ts`), as literal data that Node and CI read as the app does. Every field is written out:
+
+- `noun`: what one item is called and many, which menus and dialogs say ("Rename board").
+- `authority`: who changes an item. `maintainers` are the people its `meta.json` lists, as it was before the change. `owner` is the person whose folder holds it, only for the section grouped by person. Admins aren't an item's maintainers: in the app and in routes an item is its maintainers', though CI lets Admins change any file.
+- `grouping`: `none` keeps one folder per item, opening by its permanent ID; `by-person` is the Prototypes section's.
+- `standalone`: whether an item opens on its own on the published site.
+- `actions`: the platform's item actions its menus offer, listed in full so a new one never appears unasked.
+- `files`: what an item's "+" offers (`"all"`, or file type IDs and `"folder"`), the folders kept last and fixed, and the heading over its files.
+
+`section.owns` lists files at the section's top that the module keeps, which only Admins change.
+
+The browser half is `itemType` in `app.tsx`: `landing`, the module's own page for an item at its address (with one, an item needs no first file); `shows`, the files that page shows in place of the viewer; `tree`, changes to its file tree; and `describe`, how its files are named and sized elsewhere. `itemTypeOf`, `itemSectionKey` and `offersAction` on `#studio/data` read an item's type.
+
+The dev server reads declarations once, as it starts: after editing a `module.ts`, restart it.
+
 ## Module routes
 
 A module's `server.ts` exports `defineRoutes({ … })` from `#studio/module`. The dev server serves each route at `POST /__studio/<module>/<route>` while the app runs locally; the published site has no server, so anything a route changes reaches it only through the files it writes. Each route declares:

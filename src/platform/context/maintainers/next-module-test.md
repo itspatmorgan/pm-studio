@@ -24,3 +24,15 @@ Build **Moodboards** as a team module with the ID `moodboards`.
 ## Runs
 
 Record each run: the date, the agent, whether it passed, and the gaps it found.
+
+### 2026-11-30: passed
+
+A fresh agent followed the build-module skill alone. The module worked in the app: starting, opening, adding and removing references, live file edits, the listed menus, archive, delete. Typecheck, check, tests (with six route tests) and the build passed, and nothing under `src/platform/` changed.
+
+Gaps found:
+
+- **Renaming a section item showed an error.** The reply named the item by its folder, which `prototypeResult` looked up as a permanent ID. This was a platform bug, also in Visuals; fixed.
+- **An item's own data file (`references.json`) has no up-to-date path into the app.** The manifest rebuilds when `meta.json` changes, not other files. The module read the files with its own Vite glob instead, which puts them in the main bundle. Open.
+- **The item navigation shows "System · None"** for an item type with no system. Open, cosmetic.
+- **Docs.** The scaffold pointed to an "Item types" section that didn't exist, and the skill didn't name the capability file names a module can't use for its own code. It also didn't say that `pnpm check` doesn't typecheck, that an item with its own page needs no first file, or that `module.ts` edits need a dev server restart. All of these are now covered.
+

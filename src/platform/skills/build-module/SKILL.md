@@ -21,9 +21,12 @@ Read the [module contract](../../context/modules.md): its public API, item types
    - the platform actions its menus offer, listed in full;
    - what an item offers to make, the folders kept last, and the heading over its files.
 3. Declare studio-wide files the section keeps at its top in `section.owns`; only Admins change them.
+4. With an item page of its own (`itemType.landing`), an item needs no first file: drop `notes.md` from `create`.
+5. The dev server reads `module.ts` once, as it starts. After editing it, restart the dev server.
 
 ## Build it
 
+- Don't name your own files after a capability file (`type.ts`, `open.tsx`, `loader.ts`, `references.ts`, `server.ts`, `check.ts`, `build.ts`, `detach.ts`, `cli.ts`, `lib/`): the platform runs them by name.
 - Import the platform only through `#studio/*`. Use Studio's components and the shared item pieces (`ItemGrid`, `CollectionCard`, `ItemMenu`, `ActionMenu`) before drawing your own.
 - Add to the app through the extension points in the module contract's reference; `itemType` in `app.tsx` holds an item's own page, file-tree changes, and how its files are described elsewhere.
 - Write routes with `defineRoutes`:
@@ -31,12 +34,12 @@ Read the [module contract](../../context/modules.md): its public API, item types
   - check input with `(body: unknown) =>` and return it typed;
   - name items by permanent ID;
   - write through `content`, never `fs` directly.
-- Put data the app reads into the manifest with `build.ts` only when the app can't read it from the items.
+- An item's own data file (a JSON beside its `meta.json`) has no up-to-date path into the app yet: the manifest rebuilds when `meta.json` changes, not other files. Record it as a gap and say how the module reads the file instead. Use `build.ts` for data the app needs across items.
 - When the public API lacks something the module needs, record the gap in the module's README and say so. Don't import a private platform file, and don't change `src/platform/` for one module.
 
 ## Prove it
 
 - Test routes with `callRoute` from `#studio/server`, and other logic with `node:test`, beside the code.
-- Run `pnpm check`, `pnpm test`, and `pnpm build`.
+- Run `pnpm typecheck`, `pnpm check`, `pnpm test`, and `pnpm build`. `pnpm check` doesn't typecheck.
 - Open the module in the app and use each flow the way a person would: start an item, open it, rename it, use its menu. Fix what doesn't work before reporting.
 - Write the README as the module's contract, and its `use-<id>` skill as the procedure for using it. Run `pnpm studio sync`.
