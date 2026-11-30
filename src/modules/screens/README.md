@@ -7,7 +7,9 @@ A screen is a live frame of a page in this studio, at a screen width. It's a sma
 { "address": "/prototypes", "width": 1440, "scene": "new-prototype", "theme": "dark", "studioId": "…" }
 ```
 
-`scene` and `theme` are optional. Without them, the page opens as it loads, in the viewer's own mode.
+`scene` and `theme` are optional. Without them, the page opens as it loads, in the viewer's own mode. `"local": true`
+marks a state only a local studio has, such as the New prototype dialog, source editing or the DialKit panel. A
+published studio shows "Only in a local studio" in its place, since its page would load without the state.
 
 On a canvas (or in a document) a screen shows that page as it is now, inert, scaled to the box and cropped at its
 height, like a view. Opened, it is the page itself, usable, framed at its width. It exists so Studio's own journeys

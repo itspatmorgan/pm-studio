@@ -109,7 +109,9 @@ export function ScreenFrame({
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(0);
-  const src = frameSource(screenAddress(screen));
+  // A published studio doesn't have a local-only state, so it says so instead of showing a page without it.
+  const published = Boolean(screen.local) && !import.meta.env.DEV;
+  const src = published ? null : frameSource(screenAddress(screen));
   useEffect(() => {
     const win = frame.current?.contentWindow;
     if (!loaded || !win) return undefined;
@@ -121,8 +123,12 @@ export function ScreenFrame({
   }, [loaded, still, interactive]);
   if (!src)
     return (
-      <div style={{ width, height }} className='flex items-center justify-center bg-muted/40 p-4'>
-        <p className='truncate font-mono text-xs text-muted-foreground'>{screen.address}</p>
+      <div style={{ width, height }} className='flex flex-col items-center justify-center gap-1 bg-muted/40 p-4'>
+        {published && <p className='text-sm text-muted-foreground'>Only in a local studio</p>}
+        <p className='max-w-full truncate font-mono text-xs text-muted-foreground'>
+          {screen.address}
+          {screen.scene && ` · ${screen.scene}`}
+        </p>
       </div>
     );
   const scale = width / screen.width;

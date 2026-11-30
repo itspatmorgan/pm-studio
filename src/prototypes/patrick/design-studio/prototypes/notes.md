@@ -32,7 +32,7 @@ Each is a live screen on the map, in the row of its page.
 | [Dark](./screens/document-dark.screen) | Document | Mode toggle in the rail | Theme |
 | [Phone](./screens/document-phone.screen) | Document | A 390-wide screen | Width |
 
-The fixtures are small views kept here so the map can show lofi and DialKit live. Not yet mapped: renaming in place, a prototype card's own menu, an empty gallery and a search with no results.
+New prototype, Prototype actions (its full menu), Source and DialKit exist only in a local studio, so their screens are marked `local` and a published studio shows a note in their place. The fixtures are small views kept here so the map can show lofi and DialKit live. Not yet mapped: renaming in place, a prototype card's own menu, an empty gallery and a search with no results.
 
 ## Owner
 

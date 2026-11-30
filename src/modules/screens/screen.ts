@@ -5,8 +5,10 @@
 // `address` is a page of this studio: a path from its root, with a query or hash if the page reads one. It never
 // names another site. `width` is the screen width the page is laid out at, in CSS pixels. Optional: `scene` opens
 // the page in a state its component declares with isScene (src/platform/app/shell/scenes.ts), and `theme` shows it
-// light or dark. Without them, the page opens as it loads, in the viewer's own mode.
-export type Screen = { address: string; width: number; scene?: string; theme?: 'light' | 'dark' };
+// light or dark. Without them, the page opens as it loads, in the viewer's own mode. `local: true` marks a state that
+// exists only in a local studio (the New prototype dialog, source editing, DialKit): a published studio shows a note
+// in its place rather than a page that doesn't show the state.
+export type Screen = { address: string; width: number; scene?: string; theme?: 'light' | 'dark'; local?: boolean };
 
 export const MIN_WIDTH = 320;
 export const MAX_WIDTH = 3840;
@@ -23,7 +25,7 @@ export function problemsOf(source: string): string[] {
     return ['A screen is JSON: { "address": "/a/page", "width": 1440 }. Fix the syntax.'];
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return ['A screen is a JSON object with address and width.'];
-  const { address, width, scene, theme } = data as Record<string, unknown>;
+  const { address, width, scene, theme, local } = data as Record<string, unknown>;
   const problems: string[] = [];
   if (typeof address !== 'string' || !address.startsWith('/') || address.startsWith('//') || /[\s\\]/.test(address))
     problems.push('Set address to a page of this studio, starting with "/", such as "/visuals".');
@@ -32,6 +34,8 @@ export function problemsOf(source: string): string[] {
   if (scene !== undefined && (typeof scene !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(scene)))
     problems.push('Set scene to the id a page declares, in lowercase words with dashes, such as "new-prototype".');
   if (theme !== undefined && theme !== 'light' && theme !== 'dark') problems.push('Set theme to "light" or "dark".');
+  if (local !== undefined && typeof local !== 'boolean')
+    problems.push('Set local to true for a state only a local studio has, or leave it out.');
   return problems;
 }
 
