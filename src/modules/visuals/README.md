@@ -216,10 +216,10 @@ These platform changes were made in this studio for Visuals and Featured, and ar
   `#studio/files`, so a module's build reads an item's folders in the order its navigation shows them.
 - **The front page with a board.** `Home.tsx` gives the first screen to the greeting and a large search over a faint dot
   field, and the board starts below it under a fade that lifts when you scroll.
-- **Tree badges, order and bundled folders.** `FileTreePolicy` takes `arrange(nodes, context)` and `badge(item, context)`,
+- **Tree badges, order and bundled folders.** `FileTreePolicy` takes `last` (folders kept last and fixed, filled from the item type's `files.last`, such as exports/) and `badge(item, context)`,
   which also marks a bundled folder's row for the item it opens;
   `bundleItem` also gets the context, `bundleLabel(node)` names a bundled folder's row for the folder, `bundleIcon` marks
-  a bundled folder's row as the section's own kind of thing, `heading` replaces "Artifacts" over the list, `Leading` puts
+  a bundled folder's row as the section's own kind of thing, `heading` (from the item type's `files.heading`) names the list, `Leading` puts
   rows of the section's own first in the list, and `Above` puts its own fixed pages above it (Overview) (`src/platform/app/files/FileTree.tsx`, `FileTreeContext` in `#studio/ui`), the brief's "item badges" and "policy
   ordering" hooks.
 - **`withItems` in `#studio/data`.** Exported so a module can build an artifact origin for a view it finds through `allPrototypes`.

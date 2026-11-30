@@ -7,14 +7,29 @@ import PrototypeHeader from '@/platform/modules/prototypes/viewer/PrototypeHeade
 import { FileTree } from '#studio/ui';
 import type { FileTreePolicy } from '#studio/ui';
 import { contributedArtifactActions, sectionExtension } from '@/platform/app/extensions';
+import { itemTypeOf } from '#studio/data';
+import type { ItemType } from '#studio/module';
 import { prototypeFileTreePolicy } from './fileTreePolicy';
 
 // Its files' menus also carry what other modules add to them (ModuleApp.artifactActions).
 const base = { ...prototypeFileTreePolicy, artifactActions: contributedArtifactActions };
-// A section's items can use their module's policy instead (ModuleApp.sectionItem), made once per section.
+// What an item's type declares about its files (ItemType.files): what its "+" offers, the folders kept last, and the
+// heading over its files.
+const declared = (policy: FileTreePolicy, { files }: ItemType): FileTreePolicy => ({
+  ...policy,
+  heading: files.heading,
+  last: files.last,
+  newOptions: (folder, context) =>
+    policy.newOptions(folder, context).filter(option => files.offer === 'all' || files.offer.includes(option.target)),
+});
+// An item's navigation: its type's declaration, then what its module adds (ModuleApp.sectionItem), made once per key.
 const policies = new Map<string, FileTreePolicy>();
 const policyFor = (key: string) => {
-  if (!policies.has(key)) policies.set(key, sectionExtension(key)?.policy?.(base) ?? base);
+  if (!policies.has(key)) {
+    const type = itemTypeOf(key);
+    const policy = type ? declared(base, type) : base;
+    policies.set(key, sectionExtension(key)?.policy?.(policy) ?? policy);
+  }
   return policies.get(key)!;
 };
 

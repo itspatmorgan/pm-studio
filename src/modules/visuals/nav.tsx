@@ -3,7 +3,7 @@
 // family's word and its folder's name ("Scene · Missed Threats"); its row opens its lead version (the pick, or the newest)
 // and stays lit on any of them, while the page's versions panel shows the versions themselves. Everything else is as in
 // a prototype: rows are renamed, moved, grouped into folders and dragged into the project's order (meta.json "order"),
-// with exports/ kept last.
+// with exports/ kept last (files.last in module.ts).
 import { Link } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { GridViewIcon, Image02Icon } from '@hugeicons/core-free-icons';
@@ -12,20 +12,13 @@ import { navLinkClass, navLinkStyle, type FileTreeContext, type FileTreePolicy }
 import { data, projectHref, visualName } from './shared.tsx';
 import { NewVisualDialog } from './NewVisualDialog.tsx';
 
-const EXPORTS = 'exports';
 const VERSION = /^v\d{2,}\.tsx$/;
-// The file types a project offers besides visuals: documents (a brief, notes), canvases (a storyboard), and folders to
-// group visuals in.
-const PROJECT_TYPES = new Set(['document', 'canvas', 'folder']);
 
 const isVisual = (node: FileNode) => Boolean(node.children?.some(c => !c.children && VERSION.test(c.name)));
 const visualAt = (node: FileNode, context: FileTreeContext) =>
   isVisual(node)
     ? data(context.manifest)?.visuals.find(v => v.project === context.proto.id && v.folder === node.path)
     : undefined;
-
-// exports/ stays last, after everything you arrange.
-const arrange = (nodes: FileNode[]) => [...nodes.filter(n => n.path !== EXPORTS), ...nodes.filter(n => n.path === EXPORTS)];
 
 // A visual's row opens its lead version.
 function bundleItem(node: FileNode, items: Map<string, Artifact>, context: FileTreeContext) {
@@ -37,17 +30,13 @@ function bundleItem(node: FileNode, items: Map<string, Artifact>, context: FileT
 export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
   ...base,
   Above: ProjectPages,
-  fixed: node => node.path === EXPORTS || (base.fixed?.(node) ?? false),
-  movable: node => node.path !== EXPORTS && (base.movable?.(node) ?? true),
-  arrange,
   bundleItem,
   // A visual's row is marked as an image, not as the view its version is.
   bundleIcon: node => (isVisual(node) ? Image02Icon : undefined),
-  // The "+" makes what belongs in a project: a visual first (NewVisualDialog.tsx), then a document, a canvas or a folder.
-  // Plain views and diagrams have no place here.
+  // The "+" makes a visual first (NewVisualDialog.tsx), then what the project's type offers (module.ts files.offer).
   newOptions: (folder, context) => [
     ...(folder === '' ? [{ target: 'visual', label: 'New visual', icon: Image02Icon }] : []),
-    ...base.newOptions(folder, context).filter(option => PROJECT_TYPES.has(option.target)),
+    ...base.newOptions(folder, context),
   ],
   creationTarget: 'visual',
   CreationDialog: NewVisualDialog,

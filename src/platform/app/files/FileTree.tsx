@@ -268,7 +268,7 @@ type TreeNavigation = {
   onFoldersExpanded: (open: boolean) => void;
 };
 export type NewFileOption = { target: string; label: string; icon: typeof File01Icon };
-// What a policy's arrange and badge see: the open prototype and the manifest, which holds what modules contribute.
+// What a policy's render slots and badge see: the open prototype and the manifest, which holds what modules contribute.
 export type FileTreeContext = { proto: Prototype; manifest: Manifest };
 export type FileTreePolicy = {
   scope: 'prototype' | 'systemContent';
@@ -296,9 +296,9 @@ export type FileTreePolicy = {
   // file type: a project's visual shows an image mark, not the code mark of the view its version is.
   bundleIcon?(node: FileNode, context: FileTreeContext): IconSvgElement | undefined;
   creationTarget?: string;
-  // The order of the rows, on top of the prototype's order: a section can put some first, such as a visual's selected
-  // version. It gets every level of the tree and returns it rearranged, never with rows added or removed.
-  arrange?(nodes: FileNode[], context: FileTreeContext): FileNode[];
+  // Folders at the top of the item kept after everything else and fixed in place, such as a project's exports/
+  // (ItemType.files.last).
+  last?: readonly string[];
   // A short mark after an item's name, such as a version's status, also on a bundled folder's row (for the item it
   // opens). Return nothing for an item without one.
   badge?(item: Artifact, context: FileTreeContext): ReactNode;
@@ -360,7 +360,7 @@ export default function FileTree({
   const live = import.meta.env.DEV && files !== null;
   const editable = live && policy.canChange(proto, me);
   const [creationOpen, setCreationOpen] = useState(false);
-  const fixed = (node: FileNode) => policy.fixed?.(node) ?? false;
+  const fixed = (node: FileNode) => Boolean(policy.last?.includes(node.path)) || (policy.fixed?.(node) ?? false);
   const newOptions = (folder: string) => policy.newOptions(folder, { live, editable });
   const items = new Map(proto.artifacts.map(i => [i.path, i]));
   const manifest = useManifest();
@@ -395,7 +395,8 @@ export default function FileTree({
   // Switched in the header's "…" menu, and remembered for every prototype.
   const [showAll] = useShowAllFiles();
   const listed = !files ? itemsAsNodes(proto) : showAll ? files : visibleNodes(files, items);
-  const nodes = policy.arrange ? policy.arrange(listed, { proto, manifest }) : listed;
+  const kept = (node: FileNode) => Boolean(policy.last?.includes(node.path));
+  const nodes = policy.last?.length ? [...listed.filter(n => !kept(n)), ...listed.filter(kept)] : listed;
   const [filterOpen, setFilterOpen] = useState(false);
   const [filter, setFilter] = useState('');
   const savedFolders = navigation ? folderState.get(proto.id) : undefined;
