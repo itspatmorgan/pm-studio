@@ -33,15 +33,16 @@ The [information architecture](./information-architecture.mermaid) shows how the
 
 ## Journeys
 
-Each journey follows one kind of person through one piece of work, across areas. Its **Map** places the areas' screens
-in step order, and its **Journey** document holds the steps, principles, friction and open questions.
+Each journey follows one kind of person through one piece of work, across areas, on one canvas: the persona and goal,
+then the steps in order (each an area's screen, or a box where the step happens outside Studio, with what the person
+does under it), then the principles it leans on, its known friction and its open questions.
 
-- [Make and refine a prototype](./journeys/make-and-refine-a-prototype/map.excalidraw): a designer or PM.
-- [Set up a studio](./journeys/set-up-a-studio/map.excalidraw): a studio owner.
-- [Join a team's studio](./journeys/join-a-teams-studio/map.excalidraw): a contributor.
-- [Bring in a design system](./journeys/bring-in-a-design-system/map.excalidraw): a design engineer.
-- [Hand off a prototype](./journeys/hand-off-a-prototype/map.excalidraw): an engineer receiving it.
-- [Find anything](./journeys/find-anything/map.excalidraw): everyone.
+- [Make and refine a prototype](./journeys/make-and-refine-a-prototype.excalidraw): a designer or PM.
+- [Set up a studio](./journeys/set-up-a-studio.excalidraw): a studio owner.
+- [Join a team's studio](./journeys/join-a-teams-studio.excalidraw): a contributor.
+- [Bring in a design system](./journeys/bring-in-a-design-system.excalidraw): a design engineer.
+- [Hand off a prototype](./journeys/hand-off-a-prototype.excalidraw): an engineer receiving it.
+- [Find anything](./journeys/find-anything.excalidraw): everyone.
 
 ## Reading a map
 

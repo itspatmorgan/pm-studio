@@ -1,0 +1,1247 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "studioVersion": 1,
+  "studioId": "jagxf22nfvn9207m",
+  "elements": [
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 32,
+      "height": 40,
+      "id": "mx3fsphxgy0q5v",
+      "lineHeight": 1.25,
+      "originalText": "Bring in a design system",
+      "seed": 1267213507,
+      "text": "Bring in a design system",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 389704312,
+      "verticalAlign": "top",
+      "width": 368.08,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fsphyu1ra01",
+      "lineHeight": 1.25,
+      "originalText": "For a design engineer. Solid frames are live Studio pages. Dashed: a step no screen shows yet. Gray: outside Studio. Dotted: not in this studio.",
+      "seed": 363841990,
+      "strokeColor": "#868e96",
+      "text": "For a design engineer. Solid frames are live Studio pages. Dashed: a step no screen shows yet. Gray: outside Studio. Dotted: not in this studio.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 447468666,
+      "verticalAlign": "top",
+      "width": 2200,
+      "x": 0,
+      "y": 50
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsphyd2ebls",
+      "lineHeight": 1.25,
+      "originalText": "Persona",
+      "seed": 1756264623,
+      "text": "Persona",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 276447573,
+      "verticalAlign": "top",
+      "width": 76.54,
+      "x": 0,
+      "y": 100
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsphyek6ra1",
+      "lineHeight": 1.25,
+      "originalText": "A design engineer or system maintainer. They own a product's React components and theme, and want prototypes to be built from the real thing.",
+      "seed": 1806434127,
+      "text": "A design engineer or system maintainer. They own a product's React components and theme, and want prototypes to be built from the\nreal thing.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2013815369,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 0,
+      "y": 132
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsphywdgdzi",
+      "lineHeight": 1.25,
+      "originalText": "Goal",
+      "seed": 2034605197,
+      "text": "Goal",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1265215912,
+      "verticalAlign": "top",
+      "width": 44.1,
+      "x": 1120,
+      "y": 100
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsphy2mde9i",
+      "lineHeight": 1.25,
+      "originalText": "Get the team's system into the studio, with its components, theme, assets and guidance documented, and make it the default for new prototypes.",
+      "seed": 1304434109,
+      "text": "Get the team's system into the studio, with its components, theme, assets and guidance documented, and make it the default for new\nprototypes.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 438155732,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 1120,
+      "y": 132
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsphy81vqfp",
+      "lineHeight": 1.25,
+      "originalText": "1. Start from Overview",
+      "seed": 931280195,
+      "text": "1. Start from Overview",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 188801207,
+      "verticalAlign": "top",
+      "width": 214.24,
+      "x": 0,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsphyxnfvkb",
+      "lineHeight": 1.25,
+      "originalText": "/systems, then a system's Overview",
+      "seed": 789440204,
+      "strokeColor": "#868e96",
+      "text": "/systems, then a system's Overview",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 809988093,
+      "verticalAlign": "top",
+      "width": 251,
+      "x": 0,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fspi1gzrmti",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fspi0v35ivy",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/8y890668pdb2my10",
+      "seed": 299261558,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 2,
+      "versionNonce": 1477336089,
+      "width": 480,
+      "x": 0,
+      "y": 358
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fspi0egfq4e",
+      "lineHeight": 1.25,
+      "originalText": "Use the prompt builder to tell the agent the source and the goal.",
+      "seed": 304192064,
+      "text": "Use the prompt builder to tell the agent the source and the\ngoal.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 105557575,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 0,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fspi03yjuic",
+      "lineHeight": 1.25,
+      "originalText": "2. Assess",
+      "seed": 2097568507,
+      "text": "2. Assess",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 249315877,
+      "verticalAlign": "top",
+      "width": 88.82,
+      "x": 560,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fspi0bzxjg1",
+      "lineHeight": 1.25,
+      "originalText": "The agent, with the curation record",
+      "seed": 1859100872,
+      "strokeColor": "#868e96",
+      "text": "The agent, with the curation record",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 562744815,
+      "verticalAlign": "top",
+      "width": 247.26,
+      "x": 560,
+      "y": 328
+    },
+    {
+      "backgroundColor": "#dee2e6",
+      "boundElements": [
+        {
+          "id": "mx3fspi1bs9elj",
+          "type": "text"
+        },
+        {
+          "id": "mx3fspi1gzrmti",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fspi11rl0sc",
+          "type": "arrow"
+        }
+      ],
+      "height": 338,
+      "id": "mx3fspi0sryfdd",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 2105084860,
+      "strokeColor": "#495057",
+      "type": "rectangle",
+      "version": 3,
+      "versionNonce": 1951681444,
+      "width": 480,
+      "x": 560,
+      "y": 358
+    },
+    {
+      "autoResize": true,
+      "containerId": "mx3fspi0sryfdd",
+      "fontFamily": 6,
+      "fontSize": 22,
+      "height": 27.5,
+      "id": "mx3fspi1bs9elj",
+      "lineHeight": 1.25,
+      "originalText": "Agent",
+      "seed": 1273563496,
+      "strokeColor": "#495057",
+      "text": "Agent",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1436159749,
+      "verticalAlign": "middle",
+      "width": 63.61,
+      "x": 768.2,
+      "y": 513.25
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fspi0sryfdd",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fspi1gzrmti",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1638710483,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fspi0v35ivy",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 892860295,
+      "width": 80,
+      "x": 480,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fspi19pputr",
+      "lineHeight": 1.25,
+      "originalText": "Inventory the source, its dependencies and gaps, and agree an import plan.",
+      "seed": 1316664322,
+      "text": "Inventory the source, its dependencies and gaps, and agree an\nimport plan.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1814721575,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 560,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fspi1tfu7ps",
+      "lineHeight": 1.25,
+      "originalText": "3. Create or adapt the system",
+      "seed": 189593282,
+      "text": "3. Create or adapt the system",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2755400,
+      "verticalAlign": "top",
+      "width": 277.68,
+      "x": 1120,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fspi1yaoqg1",
+      "lineHeight": 1.25,
+      "originalText": "The agent (pnpm studio create-system)",
+      "seed": 1807439974,
+      "strokeColor": "#868e96",
+      "text": "The agent (pnpm studio create-system)",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 587692967,
+      "verticalAlign": "top",
+      "width": 278.46,
+      "x": 1120,
+      "y": 328
+    },
+    {
+      "backgroundColor": "#dee2e6",
+      "boundElements": [
+        {
+          "id": "mx3fspi1a7y6w3",
+          "type": "text"
+        },
+        {
+          "id": "mx3fspi11rl0sc",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fspi2c39xc3",
+          "type": "arrow"
+        }
+      ],
+      "height": 338,
+      "id": "mx3fspi1ss615q",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 532734181,
+      "strokeColor": "#495057",
+      "type": "rectangle",
+      "version": 3,
+      "versionNonce": 1813790285,
+      "width": 480,
+      "x": 1120,
+      "y": 358
+    },
+    {
+      "autoResize": true,
+      "containerId": "mx3fspi1ss615q",
+      "fontFamily": 6,
+      "fontSize": 22,
+      "height": 27.5,
+      "id": "mx3fspi1a7y6w3",
+      "lineHeight": 1.25,
+      "originalText": "Agent",
+      "seed": 1442579577,
+      "strokeColor": "#495057",
+      "text": "Agent",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1308316653,
+      "verticalAlign": "middle",
+      "width": 63.61,
+      "x": 1328.2,
+      "y": 513.25
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fspi1ss615q",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fspi11rl0sc",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1377994147,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fspi0sryfdd",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 397337736,
+      "width": 80,
+      "x": 1040,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fspi2vdr60m",
+      "lineHeight": 1.25,
+      "originalText": "Make a new system, or adapt a starter in place.",
+      "seed": 1491848028,
+      "text": "Make a new system, or adapt a starter in place.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 131647441,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 1120,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fspi2ks0qwb",
+      "lineHeight": 1.25,
+      "originalText": "4. Import",
+      "seed": 1439729528,
+      "text": "4. Import",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 587681890,
+      "verticalAlign": "top",
+      "width": 85.07,
+      "x": 1680,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fspi2kgj2pq",
+      "lineHeight": 1.25,
+      "originalText": "The agent",
+      "seed": 676242732,
+      "strokeColor": "#868e96",
+      "text": "The agent",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2008691927,
+      "verticalAlign": "top",
+      "width": 70.98,
+      "x": 1680,
+      "y": 328
+    },
+    {
+      "backgroundColor": "#dee2e6",
+      "boundElements": [
+        {
+          "id": "mx3fspi27i77ss",
+          "type": "text"
+        },
+        {
+          "id": "mx3fspi2c39xc3",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fspi45htk0w",
+          "type": "arrow"
+        }
+      ],
+      "height": 338,
+      "id": "mx3fspi2mmfp5o",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 297460649,
+      "strokeColor": "#495057",
+      "type": "rectangle",
+      "version": 3,
+      "versionNonce": 1196575715,
+      "width": 480,
+      "x": 1680,
+      "y": 358
+    },
+    {
+      "autoResize": true,
+      "containerId": "mx3fspi2mmfp5o",
+      "fontFamily": 6,
+      "fontSize": 22,
+      "height": 27.5,
+      "id": "mx3fspi27i77ss",
+      "lineHeight": 1.25,
+      "originalText": "Agent",
+      "seed": 1399431010,
+      "strokeColor": "#495057",
+      "text": "Agent",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2037207527,
+      "verticalAlign": "middle",
+      "width": 63.61,
+      "x": 1888.2,
+      "y": 513.25
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fspi2mmfp5o",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fspi2c39xc3",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 562593986,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fspi1ss615q",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1797793575,
+      "width": 80,
+      "x": 1600,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fspi2y5ii92",
+      "lineHeight": 1.25,
+      "originalText": "Bring in components, theme tokens, fonts, logos and images.",
+      "seed": 991890162,
+      "text": "Bring in components, theme tokens, fonts, logos and images.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 958102092,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 1680,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fspi2e0f1wg",
+      "lineHeight": 1.25,
+      "originalText": "5. Document components",
+      "seed": 1080255537,
+      "text": "5. Document components",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1791691207,
+      "verticalAlign": "top",
+      "width": 240.66,
+      "x": 2240,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fspi2wbwxx8",
+      "lineHeight": 1.25,
+      "originalText": "/systems/<id>/<component>",
+      "seed": 1265446939,
+      "strokeColor": "#868e96",
+      "text": "/systems/<id>/<component>",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 845990669,
+      "verticalAlign": "top",
+      "width": 200.93,
+      "x": 2240,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fspi45htk0w",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fspi5j7s12o",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fspi38y8o1e",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/dc4j7rp16g0cp3hq",
+      "seed": 1408091079,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 1967750891,
+      "width": 480,
+      "x": 2240,
+      "y": 358
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fspi38y8o1e",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fspi45htk0w",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 580322122,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fspi2mmfp5o",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 342963880,
+      "width": 80,
+      "x": 2160,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fspi4yskc1b",
+      "lineHeight": 1.25,
+      "originalText": "Each component gets a page with live examples.",
+      "seed": 1088072925,
+      "text": "Each component gets a page with live examples.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1399715783,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 2240,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fspi4ttsels",
+      "lineHeight": 1.25,
+      "originalText": "6. Verify in a prototype",
+      "seed": 1700870071,
+      "text": "6. Verify in a prototype",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1432075772,
+      "verticalAlign": "top",
+      "width": 215.07,
+      "x": 2800,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fspi4mynop1",
+      "lineHeight": 1.25,
+      "originalText": "A representative prototype",
+      "seed": 1512903866,
+      "strokeColor": "#868e96",
+      "text": "A representative prototype",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1435600324,
+      "verticalAlign": "top",
+      "width": 190.32,
+      "x": 2800,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fspi5j7s12o",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fspi6ug370v",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fspi5ukw98j",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/pkkxx9ynf1kw2deh",
+      "seed": 464006438,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 1075074930,
+      "width": 480,
+      "x": 2800,
+      "y": 358
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fspi5ukw98j",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fspi5j7s12o",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1856927371,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fspi38y8o1e",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1849837153,
+      "width": 80,
+      "x": 2720,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fspi5jgk8gu",
+      "lineHeight": 1.25,
+      "originalText": "Build one screen with the system, in every color mode it supports.",
+      "seed": 2115555851,
+      "text": "Build one screen with the system, in every color mode it\nsupports.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1036618831,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 2800,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fspi5rzy24u",
+      "lineHeight": 1.25,
+      "originalText": "7. Make it the default",
+      "seed": 318114696,
+      "text": "7. Make it the default",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 845535313,
+      "verticalAlign": "top",
+      "width": 199.26,
+      "x": 3360,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fspi568ggod",
+      "lineHeight": 1.25,
+      "originalText": "/settings, or the agent (pnpm studio configure --system)",
+      "seed": 2010454863,
+      "strokeColor": "#868e96",
+      "text": "/settings, or the agent (pnpm studio configure --system)",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 607363755,
+      "verticalAlign": "top",
+      "width": 394.99,
+      "x": 3360,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fspi6ug370v",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fspi6j29ry8",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fspi6kqdf76",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/d14dv1xmm1t56b5d",
+      "seed": 274672129,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 1086491139,
+      "width": 480,
+      "x": 3360,
+      "y": 358
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fspi6kqdf76",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fspi6ug370v",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1500716585,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fspi5ukw98j",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 543676859,
+      "width": 80,
+      "x": 3280,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fspi6247umq",
+      "lineHeight": 1.25,
+      "originalText": "New prototypes use it from now on.",
+      "seed": 352682011,
+      "text": "New prototypes use it from now on.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 522528364,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 3360,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fspi6blztjb",
+      "lineHeight": 1.25,
+      "originalText": "8. Retire the starters",
+      "seed": 1826577452,
+      "text": "8. Retire the starters",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1397384159,
+      "verticalAlign": "top",
+      "width": 192.4,
+      "x": 3920,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fspi6biewx9",
+      "lineHeight": 1.25,
+      "originalText": "The agent",
+      "seed": 1286296652,
+      "strokeColor": "#868e96",
+      "text": "The agent",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1138021388,
+      "verticalAlign": "top",
+      "width": 70.98,
+      "x": 3920,
+      "y": 328
+    },
+    {
+      "backgroundColor": "#dee2e6",
+      "boundElements": [
+        {
+          "id": "mx3fspi65dq36",
+          "type": "text"
+        },
+        {
+          "id": "mx3fspi6j29ry8",
+          "type": "arrow"
+        }
+      ],
+      "height": 338,
+      "id": "mx3fspi6if0syi",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 691436759,
+      "strokeColor": "#495057",
+      "type": "rectangle",
+      "version": 2,
+      "versionNonce": 1590750192,
+      "width": 480,
+      "x": 3920,
+      "y": 358
+    },
+    {
+      "autoResize": true,
+      "containerId": "mx3fspi6if0syi",
+      "fontFamily": 6,
+      "fontSize": 22,
+      "height": 27.5,
+      "id": "mx3fspi65dq36",
+      "lineHeight": 1.25,
+      "originalText": "Agent",
+      "seed": 2006759240,
+      "strokeColor": "#495057",
+      "text": "Agent",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1394049013,
+      "verticalAlign": "middle",
+      "width": 63.61,
+      "x": 4128.2,
+      "y": 513.25
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fspi6if0syi",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fspi6j29ry8",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1712400139,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fspi6kqdf76",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 661524520,
+      "width": 80,
+      "x": 3840,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fspi6ttx3hn",
+      "lineHeight": 1.25,
+      "originalText": "Archive or remove example systems once nothing depends on them.",
+      "seed": 1646402120,
+      "text": "Archive or remove example systems once nothing depends on\nthem.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 765234225,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 3920,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fspi6wl23xx",
+      "lineHeight": 1.25,
+      "originalText": "Principles it leans on",
+      "seed": 1928623665,
+      "text": "Principles it leans on",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 523579664,
+      "verticalAlign": "top",
+      "width": 194.48,
+      "x": 0,
+      "y": 886
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 60,
+      "id": "mx3fspi6977gk9",
+      "lineHeight": 1.25,
+      "originalText": "• Declare what the system provides: screen widths, color modes and theme are declared in system.ts and validated.\n• Build with parts that compose and grow: a system is components, tokens, assets, context and skills that prototypes and modules draw on.",
+      "seed": 398880344,
+      "text": "• Declare what the system provides: screen widths, color modes and theme are declared in system.ts and validated.\n• Build with parts that compose and grow: a system is components, tokens, assets, context and skills that prototypes and modules draw\non.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 448705938,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 0,
+      "y": 918
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fspi648wpac",
+      "lineHeight": 1.25,
+      "originalText": "Known friction",
+      "seed": 719438687,
+      "text": "Known friction",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 174364965,
+      "verticalAlign": "top",
+      "width": 136.86,
+      "x": 1120,
+      "y": 886
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fspi6cn57oa",
+      "lineHeight": 1.25,
+      "originalText": "• Assessment and import are long agent sessions; the Overview shows where curation stands, but not what's in progress.\n• A system's context and skills shape what the agent builds, but they aren't visible next to the prototypes they affect.",
+      "seed": 416666213,
+      "text": "• Assessment and import are long agent sessions; the Overview shows where curation stands, but not what's in progress.\n• A system's context and skills shape what the agent builds, but they aren't visible next to the prototypes they affect.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 131462145,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 1120,
+      "y": 918
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fspi7nend7a",
+      "lineHeight": 1.25,
+      "originalText": "Open questions",
+      "seed": 928166366,
+      "text": "Open questions",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 208567937,
+      "verticalAlign": "top",
+      "width": 147.68,
+      "x": 2240,
+      "y": 886
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fspi7d12iaz",
+      "lineHeight": 1.25,
+      "originalText": "• Should a system's Overview show which prototypes use it and which would break on a change?\n• How should a team see the gap between the imported system and production?",
+      "seed": 341885121,
+      "text": "• Should a system's Overview show which prototypes use it and which would break on a change?\n• How should a team see the gap between the imported system and production?",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1510464647,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 2240,
+      "y": 918
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

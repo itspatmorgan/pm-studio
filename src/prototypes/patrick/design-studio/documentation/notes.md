@@ -25,7 +25,7 @@ The Documentation module (`src/platform/modules/documentation/README.md`). Manua
 
 ## Journeys through it
 
-- [Set up a studio](../journeys/set-up-a-studio/journey.md)
+- [Set up a studio](../journeys/set-up-a-studio.excalidraw)
 
 ## Known issues
 

@@ -40,9 +40,9 @@ The Prototypes module (`src/platform/modules/prototypes/README.md`), with the fi
 
 ## Journeys through it
 
-- [Make and refine a prototype](../journeys/make-and-refine-a-prototype/journey.md)
-- [Hand off a prototype](../journeys/hand-off-a-prototype/journey.md)
-- [Join a team's studio](../journeys/join-a-teams-studio/journey.md)
+- [Make and refine a prototype](../journeys/make-and-refine-a-prototype.excalidraw)
+- [Hand off a prototype](../journeys/hand-off-a-prototype.excalidraw)
+- [Join a team's studio](../journeys/join-a-teams-studio.excalidraw)
 
 ## Known issues
 

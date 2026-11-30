@@ -1,0 +1,1056 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "studioVersion": 1,
+  "studioId": "t6j8edvwzrstsq81",
+  "elements": [
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 32,
+      "height": 40,
+      "id": "mx3fsjmvaktgib",
+      "lineHeight": 1.25,
+      "originalText": "Make and refine a prototype",
+      "seed": 1231966965,
+      "text": "Make and refine a prototype",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 363029572,
+      "verticalAlign": "top",
+      "width": 422.99,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fsjmwcjj8bn",
+      "lineHeight": 1.25,
+      "originalText": "For a designer or PM. Solid frames are live Studio pages. Dashed: a step no screen shows yet. Gray: outside Studio. Dotted: not in this studio.",
+      "seed": 1273614294,
+      "strokeColor": "#868e96",
+      "text": "For a designer or PM. Solid frames are live Studio pages. Dashed: a step no screen shows yet. Gray: outside Studio. Dotted: not in this studio.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 232007123,
+      "verticalAlign": "top",
+      "width": 2200,
+      "x": 0,
+      "y": 50
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjmwaqpvi9",
+      "lineHeight": 1.25,
+      "originalText": "Persona",
+      "seed": 1165372729,
+      "text": "Persona",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2136076324,
+      "verticalAlign": "top",
+      "width": 76.54,
+      "x": 0,
+      "y": 100
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsjmwj13xtp",
+      "lineHeight": 1.25,
+      "originalText": "A designer or product manager who builds. They have design and product judgment, and are taking on more implementation through agents. Writing software shouldn't be a prerequisite.",
+      "seed": 1364622799,
+      "text": "A designer or product manager who builds. They have design and product judgment, and are taking on more implementation through\nagents. Writing software shouldn't be a prerequisite.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1916546023,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 0,
+      "y": 132
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjmwe4izoj",
+      "lineHeight": 1.25,
+      "originalText": "Goal",
+      "seed": 1712148923,
+      "text": "Goal",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 157635541,
+      "verticalAlign": "top",
+      "width": 44.1,
+      "x": 1120,
+      "y": 100
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsjmwi5uwyk",
+      "lineHeight": 1.25,
+      "originalText": "Go from an idea to something people can use and discuss, built with the team's real components, and refine it through direct edits and agent direction.",
+      "seed": 728433384,
+      "text": "Go from an idea to something people can use and discuss, built with the team's real components, and refine it through direct edits and\nagent direction.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 503811698,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 1120,
+      "y": 132
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjmwrnohbh",
+      "lineHeight": 1.25,
+      "originalText": "1. Start",
+      "seed": 967559945,
+      "text": "1. Start",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1591407916,
+      "verticalAlign": "top",
+      "width": 69.26,
+      "x": 0,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsjmwt4oahr",
+      "lineHeight": 1.25,
+      "originalText": "/prototypes",
+      "seed": 2049454908,
+      "strokeColor": "#868e96",
+      "text": "/prototypes",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 212433851,
+      "verticalAlign": "top",
+      "width": 81.28,
+      "x": 0,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fsjmy7zu3",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fsjmyox778e",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/62tarpkec9bp88eq",
+      "seed": 2119978202,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 2,
+      "versionNonce": 1591219242,
+      "width": 480,
+      "x": 0,
+      "y": 358
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsjmyxzcyhp",
+      "lineHeight": 1.25,
+      "originalText": "Make a new prototype, or ask the agent to (pnpm new). It's assigned the default system, written explicitly.",
+      "seed": 713342767,
+      "text": "Make a new prototype, or ask the agent to (pnpm new). It's\nassigned the default system, written explicitly.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1198768774,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 0,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjmy5anx8d",
+      "lineHeight": 1.25,
+      "originalText": "2. Describe it",
+      "seed": 801517421,
+      "text": "2. Describe it",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 172956775,
+      "verticalAlign": "top",
+      "width": 122.93,
+      "x": 560,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsjmy8b6dm8",
+      "lineHeight": 1.25,
+      "originalText": "The coding agent, beside Studio",
+      "seed": 739167580,
+      "strokeColor": "#868e96",
+      "text": "The coding agent, beside Studio",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 534855515,
+      "verticalAlign": "top",
+      "width": 225.89,
+      "x": 560,
+      "y": 328
+    },
+    {
+      "backgroundColor": "#dee2e6",
+      "boundElements": [
+        {
+          "id": "mx3fsjmyqblk7c",
+          "type": "text"
+        },
+        {
+          "id": "mx3fsjmy7zu3",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fsjn0yvjamb",
+          "type": "arrow"
+        }
+      ],
+      "height": 338,
+      "id": "mx3fsjmysf1j8r",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 1280063993,
+      "strokeColor": "#495057",
+      "type": "rectangle",
+      "version": 3,
+      "versionNonce": 320277500,
+      "width": 480,
+      "x": 560,
+      "y": 358
+    },
+    {
+      "autoResize": true,
+      "containerId": "mx3fsjmysf1j8r",
+      "fontFamily": 6,
+      "fontSize": 22,
+      "height": 27.5,
+      "id": "mx3fsjmyqblk7c",
+      "lineHeight": 1.25,
+      "originalText": "Agent",
+      "seed": 90679958,
+      "strokeColor": "#495057",
+      "text": "Agent",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 279028996,
+      "verticalAlign": "middle",
+      "width": 63.61,
+      "x": 768.2,
+      "y": 513.25
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsjmysf1j8r",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsjmy7zu3",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1885247895,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsjmyox778e",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1005165693,
+      "width": 80,
+      "x": 480,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsjmz5ecvr8",
+      "lineHeight": 1.25,
+      "originalText": "The agent builds a first view with the assigned system's components.",
+      "seed": 1859158697,
+      "text": "The agent builds a first view with the assigned system's\ncomponents.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 690265899,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 560,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjmzji37r7",
+      "lineHeight": 1.25,
+      "originalText": "3. See it",
+      "seed": 2059323402,
+      "text": "3. See it",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 965550370,
+      "verticalAlign": "top",
+      "width": 75.5,
+      "x": 1120,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsjmzv0yes9",
+      "lineHeight": 1.25,
+      "originalText": "/prototypes/<owner>/<id>",
+      "seed": 433408449,
+      "strokeColor": "#868e96",
+      "text": "/prototypes/<owner>/<id>",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 379904007,
+      "verticalAlign": "top",
+      "width": 185.48,
+      "x": 1120,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fsjn0yvjamb",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fsjn1sh5fxz",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fsjn0liqwsl",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/pkkxx9ynf1kw2deh",
+      "seed": 11885539,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 1422677790,
+      "width": 480,
+      "x": 1120,
+      "y": 358
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsjn0liqwsl",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsjn0yvjamb",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 150235169,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsjmysf1j8r",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1703498289,
+      "width": 80,
+      "x": 1040,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsjn09vobqw",
+      "lineHeight": 1.25,
+      "originalText": "The view renders live at the system's screens, and the file tree lists its artifacts.",
+      "seed": 441381756,
+      "text": "The view renders live at the system's screens, and the file tree\nlists its artifacts.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 126899670,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 1120,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjn0b8o1gq",
+      "lineHeight": 1.25,
+      "originalText": "4. Explore",
+      "seed": 156197425,
+      "text": "4. Explore",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 961673751,
+      "verticalAlign": "top",
+      "width": 94.85,
+      "x": 1680,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsjn0253trj",
+      "lineHeight": 1.25,
+      "originalText": "A canvas in the prototype",
+      "seed": 703933001,
+      "strokeColor": "#868e96",
+      "text": "A canvas in the prototype",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 180734216,
+      "verticalAlign": "top",
+      "width": 180.65,
+      "x": 1680,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fsjn1sh5fxz",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fsjn2peb03a",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fsjn1qe6320",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/szhmcwdtdv2mfxar",
+      "seed": 231043460,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 1853325673,
+      "width": 480,
+      "x": 1680,
+      "y": 358
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsjn1qe6320",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsjn1sh5fxz",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 2006368634,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsjn0liqwsl",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 743735694,
+      "width": 80,
+      "x": 1600,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsjn1f0a2nm",
+      "lineHeight": 1.25,
+      "originalText": "Arrange views, diagrams and notes to compare options and sketch flows.",
+      "seed": 1566838317,
+      "text": "Arrange views, diagrams and notes to compare options and\nsketch flows.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2111440032,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 1680,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjn19lvkec",
+      "lineHeight": 1.25,
+      "originalText": "5. Refine",
+      "seed": 1398765089,
+      "text": "5. Refine",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1632230717,
+      "verticalAlign": "top",
+      "width": 82.58,
+      "x": 2240,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsjn1c6szsj",
+      "lineHeight": 1.25,
+      "originalText": "The view, with DialKit",
+      "seed": 1579980011,
+      "strokeColor": "#868e96",
+      "text": "The view, with DialKit",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 6427633,
+      "verticalAlign": "top",
+      "width": 154.6,
+      "x": 2240,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fsjn2peb03a",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fsjn4ooe0yp",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fsjn2ugj2hz",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/th2epge8dtr83xvz",
+      "seed": 1682600794,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 1031700869,
+      "width": 480,
+      "x": 2240,
+      "y": 358
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsjn2ugj2hz",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsjn2peb03a",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 2064217346,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsjn1qe6320",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 567910716,
+      "width": 80,
+      "x": 2160,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fsjn2frftez",
+      "lineHeight": 1.25,
+      "originalText": "Tune values with dials, then save them to code.",
+      "seed": 1145903497,
+      "text": "Tune values with dials, then save them to code.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 946713863,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 2240,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjn2my1rvh",
+      "lineHeight": 1.25,
+      "originalText": "6. Explain",
+      "seed": 330260211,
+      "text": "6. Explain",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 949390684,
+      "verticalAlign": "top",
+      "width": 92.35,
+      "x": 2800,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsjn291z85z",
+      "lineHeight": 1.25,
+      "originalText": "Documents and diagrams in the prototype",
+      "seed": 335312675,
+      "strokeColor": "#868e96",
+      "text": "Documents and diagrams in the prototype",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 585584419,
+      "verticalAlign": "top",
+      "width": 297.02,
+      "x": 2800,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fsjn4ooe0yp",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fsjn54vbope",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fsjn319un3f",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/1g18kjhbmkvrrws0",
+      "seed": 670110169,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 117724793,
+      "width": 480,
+      "x": 2800,
+      "y": 358
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsjn319un3f",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsjn4ooe0yp",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1269438542,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsjn2ugj2hz",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 875145110,
+      "width": 80,
+      "x": 2720,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsjn4ywlnog",
+      "lineHeight": 1.25,
+      "originalText": "Write intent, states, decisions and open questions next to the work.",
+      "seed": 1378008415,
+      "text": "Write intent, states, decisions and open questions next to the\nwork.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 571994,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 2800,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjn4gb0ij5",
+      "lineHeight": 1.25,
+      "originalText": "7. Share",
+      "seed": 885465054,
+      "text": "7. Share",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1629388819,
+      "verticalAlign": "top",
+      "width": 77.17,
+      "x": 3360,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsjn4hdt39y",
+      "lineHeight": 1.25,
+      "originalText": "Share or publish",
+      "seed": 2076219008,
+      "strokeColor": "#868e96",
+      "text": "Share or publish",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 90587166,
+      "verticalAlign": "top",
+      "width": 115.6,
+      "x": 3360,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fsjn54vbope",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fsjn5lorhpd",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/2gsgq8emxtzedhzq",
+      "seed": 1582529645,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 2,
+      "versionNonce": 1228201808,
+      "width": 480,
+      "x": 3360,
+      "y": 358
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsjn5lorhpd",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsjn54vbope",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1712332340,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsjn319un3f",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1571993542,
+      "width": 80,
+      "x": 3280,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fsjn59lwb15",
+      "lineHeight": 1.25,
+      "originalText": "Send a link for discussion, or publish for others.",
+      "seed": 154583884,
+      "text": "Send a link for discussion, or publish for others.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 226971340,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 3360,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjn5c5defy",
+      "lineHeight": 1.25,
+      "originalText": "Principles it leans on",
+      "seed": 150641211,
+      "text": "Principles it leans on",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1055288632,
+      "verticalAlign": "top",
+      "width": 194.48,
+      "x": 0,
+      "y": 886
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 60,
+      "id": "mx3fsjn5a9u9t2",
+      "lineHeight": 1.25,
+      "originalText": "• Curate a strong starting point: the default system and the first view make a result reviewable early.\n• Make context part of the working environment: the system's context and skills guide the agent.\n• Let the human direct and the agent execute, with direct edits where they're quicker.",
+      "seed": 1056352795,
+      "text": "• Curate a strong starting point: the default system and the first view make a result reviewable early.\n• Make context part of the working environment: the system's context and skills guide the agent.\n• Let the human direct and the agent execute, with direct edits where they're quicker.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 374246263,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 0,
+      "y": 918
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjn5p1cpgl",
+      "lineHeight": 1.25,
+      "originalText": "Known friction",
+      "seed": 135035574,
+      "text": "Known friction",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 151994075,
+      "verticalAlign": "top",
+      "width": 136.86,
+      "x": 1120,
+      "y": 886
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsjn5esr97s",
+      "lineHeight": 1.25,
+      "originalText": "• To be filled from use. The places to look first, from the personas: starting from an empty page, knowing what context to give the agent, and a prototype that looks finished while its behavior is still unclear.",
+      "seed": 501314174,
+      "text": "• To be filled from use. The places to look first, from the personas: starting from an empty page, knowing what context to give the agent,\nand a prototype that looks finished while its behavior is still unclear.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 398286165,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 1120,
+      "y": 918
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsjn5wsgdfc",
+      "lineHeight": 1.25,
+      "originalText": "Open questions",
+      "seed": 512075394,
+      "text": "Open questions",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 699879300,
+      "verticalAlign": "top",
+      "width": 147.68,
+      "x": 2240,
+      "y": 886
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsjn6vfbs7g",
+      "lineHeight": 1.25,
+      "originalText": "• How the agent's work shows in Studio while it happens, beyond the files changing.\n• How a canvas exploration turns into the prototype's main view.",
+      "seed": 1539263939,
+      "text": "• How the agent's work shows in Studio while it happens, beyond the files changing.\n• How a canvas exploration turns into the prototype's main view.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1263423305,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 2240,
+      "y": 918
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

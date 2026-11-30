@@ -25,9 +25,9 @@ The app shell (`src/platform/app/shell/`, `src/platform/app/pages/home/`), with 
 
 ## Journeys through it
 
-- [Set up a studio](../journeys/set-up-a-studio/journey.md)
-- [Join a team's studio](../journeys/join-a-teams-studio/journey.md)
-- [Find anything](../journeys/find-anything/journey.md)
+- [Set up a studio](../journeys/set-up-a-studio.excalidraw)
+- [Join a team's studio](../journeys/join-a-teams-studio.excalidraw)
+- [Find anything](../journeys/find-anything.excalidraw)
 
 ## Known issues
 

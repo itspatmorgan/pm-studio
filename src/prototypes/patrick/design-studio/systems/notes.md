@@ -30,8 +30,8 @@ The Systems module (`src/platform/modules/systems/README.md`), and each system's
 
 ## Journeys through it
 
-- [Bring in a design system](../journeys/bring-in-a-design-system/journey.md)
-- [Set up a studio](../journeys/set-up-a-studio/journey.md)
+- [Bring in a design system](../journeys/bring-in-a-design-system.excalidraw)
+- [Set up a studio](../journeys/set-up-a-studio.excalidraw)
 
 ## Known issues
 

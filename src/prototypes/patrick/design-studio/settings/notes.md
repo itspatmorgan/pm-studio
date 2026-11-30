@@ -24,8 +24,8 @@ The app's settings page (`src/platform/app/pages/settings/`), writing `studio.co
 
 ## Journeys through it
 
-- [Set up a studio](../journeys/set-up-a-studio/journey.md)
-- [Bring in a design system](../journeys/bring-in-a-design-system/journey.md)
+- [Set up a studio](../journeys/set-up-a-studio.excalidraw)
+- [Bring in a design system](../journeys/bring-in-a-design-system.excalidraw)
 
 ## Known issues
 

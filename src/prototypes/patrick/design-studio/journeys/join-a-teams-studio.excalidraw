@@ -1,0 +1,1128 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "studioVersion": 1,
+  "studioId": "xmfkvjdrbnmhr11z",
+  "elements": [
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 32,
+      "height": 40,
+      "id": "mx3fsni6sjilda",
+      "lineHeight": 1.25,
+      "originalText": "Join a team's studio",
+      "seed": 141595814,
+      "text": "Join a team's studio",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1040055970,
+      "verticalAlign": "top",
+      "width": 292.86,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fsni7z9p4et",
+      "lineHeight": 1.25,
+      "originalText": "For a contributor. Solid frames are live Studio pages. Dashed: a step no screen shows yet. Gray: outside Studio. Dotted: not in this studio.",
+      "seed": 1904528481,
+      "strokeColor": "#868e96",
+      "text": "For a contributor. Solid frames are live Studio pages. Dashed: a step no screen shows yet. Gray: outside Studio. Dotted: not in this studio.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1047945106,
+      "verticalAlign": "top",
+      "width": 2200,
+      "x": 0,
+      "y": 50
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsni7e3qygq",
+      "lineHeight": 1.25,
+      "originalText": "Persona",
+      "seed": 913476874,
+      "text": "Persona",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 32371589,
+      "verticalAlign": "top",
+      "width": 76.54,
+      "x": 0,
+      "y": 100
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fsni7m7jnwv",
+      "lineHeight": 1.25,
+      "originalText": "A contributor joining an existing studio. A designer or PM on a team whose studio already has systems, prototypes and an Admin.",
+      "seed": 1565007838,
+      "text": "A contributor joining an existing studio. A designer or PM on a team whose studio already has systems, prototypes and an Admin.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1649271560,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 0,
+      "y": 132
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsni7xuyg7e",
+      "lineHeight": 1.25,
+      "originalText": "Goal",
+      "seed": 1264129165,
+      "text": "Goal",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2010390433,
+      "verticalAlign": "top",
+      "width": 44.1,
+      "x": 1120,
+      "y": 100
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsni8k4sn3c",
+      "lineHeight": 1.25,
+      "originalText": "Get the team's studio running locally, be registered under their own name, and start a prototype in the team's default system without disturbing anyone's work.",
+      "seed": 1556338580,
+      "text": "Get the team's studio running locally, be registered under their own name, and start a prototype in the team's default system without\ndisturbing anyone's work.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1577735355,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 1120,
+      "y": 132
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsni86kfy22",
+      "lineHeight": 1.25,
+      "originalText": "1. Get the studio",
+      "seed": 1631305915,
+      "text": "1. Get the studio",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 725292224,
+      "verticalAlign": "top",
+      "width": 155.79,
+      "x": 0,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsni8sj58ih",
+      "lineHeight": 1.25,
+      "originalText": "Git and the agent",
+      "seed": 298451798,
+      "strokeColor": "#868e96",
+      "text": "Git and the agent",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1549979319,
+      "verticalAlign": "top",
+      "width": 122.3,
+      "x": 0,
+      "y": 328
+    },
+    {
+      "backgroundColor": "#dee2e6",
+      "boundElements": [
+        {
+          "id": "mx3fsni8moxrg4",
+          "type": "text"
+        },
+        {
+          "id": "mx3fsni8vvsf5h",
+          "type": "arrow"
+        }
+      ],
+      "height": 338,
+      "id": "mx3fsni8y8jq0d",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 861260897,
+      "strokeColor": "#495057",
+      "type": "rectangle",
+      "version": 2,
+      "versionNonce": 289806900,
+      "width": 480,
+      "x": 0,
+      "y": 358
+    },
+    {
+      "autoResize": true,
+      "containerId": "mx3fsni8y8jq0d",
+      "fontFamily": 6,
+      "fontSize": 22,
+      "height": 27.5,
+      "id": "mx3fsni8moxrg4",
+      "lineHeight": 1.25,
+      "originalText": "Terminal",
+      "seed": 1440561509,
+      "strokeColor": "#495057",
+      "text": "Terminal",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 915335080,
+      "verticalAlign": "middle",
+      "width": 91.75,
+      "x": 194.13,
+      "y": 513.25
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsni82387nt",
+      "lineHeight": 1.25,
+      "originalText": "Clone the team's repository and install, from the team's instructions.",
+      "seed": 994338614,
+      "text": "Clone the team's repository and install, from the team's\ninstructions.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 667634411,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 0,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsni8zoabi",
+      "lineHeight": 1.25,
+      "originalText": "2. Register",
+      "seed": 182139587,
+      "text": "2. Register",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1761195936,
+      "verticalAlign": "top",
+      "width": 101.09,
+      "x": 560,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsni8w7nf3g",
+      "lineHeight": 1.25,
+      "originalText": "The agent (pnpm join)",
+      "seed": 970929096,
+      "strokeColor": "#868e96",
+      "text": "The agent (pnpm join)",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 701266606,
+      "verticalAlign": "top",
+      "width": 155.22,
+      "x": 560,
+      "y": 328
+    },
+    {
+      "backgroundColor": "#dee2e6",
+      "boundElements": [
+        {
+          "id": "mx3fsni8groyts",
+          "type": "text"
+        },
+        {
+          "id": "mx3fsni8vvsf5h",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fsnib625ntd",
+          "type": "arrow"
+        }
+      ],
+      "height": 338,
+      "id": "mx3fsni8u1cjqw",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 1283383792,
+      "strokeColor": "#495057",
+      "type": "rectangle",
+      "version": 3,
+      "versionNonce": 1650593167,
+      "width": 480,
+      "x": 560,
+      "y": 358
+    },
+    {
+      "autoResize": true,
+      "containerId": "mx3fsni8u1cjqw",
+      "fontFamily": 6,
+      "fontSize": 22,
+      "height": 27.5,
+      "id": "mx3fsni8groyts",
+      "lineHeight": 1.25,
+      "originalText": "Terminal",
+      "seed": 1111270440,
+      "strokeColor": "#495057",
+      "text": "Terminal",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1780622388,
+      "verticalAlign": "middle",
+      "width": 91.75,
+      "x": 754.13,
+      "y": 513.25
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsni8u1cjqw",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsni8vvsf5h",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 845085427,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsni8y8jq0d",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 958245395,
+      "width": 80,
+      "x": 480,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsni9svicoo",
+      "lineHeight": 1.25,
+      "originalText": "Add themselves as a contributor, with a GitHub username if the team shares there.",
+      "seed": 1978164669,
+      "text": "Add themselves as a contributor, with a GitHub username if the\nteam shares there.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1130450972,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 560,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsni9n40ki3",
+      "lineHeight": 1.25,
+      "originalText": "3. First look",
+      "seed": 759660058,
+      "text": "3. First look",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1933803435,
+      "verticalAlign": "top",
+      "width": 109.82,
+      "x": 1120,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsni9887gjr",
+      "lineHeight": 1.25,
+      "originalText": "/, with Welcome open",
+      "seed": 1523078150,
+      "strokeColor": "#868e96",
+      "text": "/, with Welcome open",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1145973481,
+      "verticalAlign": "top",
+      "width": 154.6,
+      "x": 1120,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fsnib625ntd",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fsnicuzc08x",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fsnib664zkh",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/gj90vj96c0zrn2vf",
+      "seed": 628624598,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 927801053,
+      "width": 480,
+      "x": 1120,
+      "y": 358
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsnib664zkh",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsnib625ntd",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1048733577,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsni8u1cjqw",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 515528540,
+      "width": 80,
+      "x": 1040,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsnib80c0hv",
+      "lineHeight": 1.25,
+      "originalText": "Welcome opens once for each contributor. Behind it, Home shows the team's work.",
+      "seed": 894262094,
+      "text": "Welcome opens once for each contributor. Behind it, Home\nshows the team's work.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 249157978,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 1120,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsnibasbi9m",
+      "lineHeight": 1.25,
+      "originalText": "4. Find their work area",
+      "seed": 1315417945,
+      "text": "4. Find their work area",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1142736815,
+      "verticalAlign": "top",
+      "width": 210.7,
+      "x": 1680,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsnibm0xy16",
+      "lineHeight": 1.25,
+      "originalText": "/prototypes, searching their name",
+      "seed": 1158982014,
+      "strokeColor": "#868e96",
+      "text": "/prototypes, searching their name",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 892089960,
+      "verticalAlign": "top",
+      "width": 236.03,
+      "x": 1680,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fsnicuzc08x",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fsnidma2fof",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fsnicp2555g",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/3tdpz21aqvr2z2x2",
+      "seed": 1281085226,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 347827155,
+      "width": 480,
+      "x": 1680,
+      "y": 358
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsnicp2555g",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsnicuzc08x",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 2043555180,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsnib664zkh",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 542138375,
+      "width": 80,
+      "x": 1600,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsnicbuq5p9",
+      "lineHeight": 1.25,
+      "originalText": "Gallery search matches contributors, so they see their own prototypes among everyone else's.",
+      "seed": 1485021064,
+      "text": "Gallery search matches contributors, so they see their own\nprototypes among everyone else's.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 910089567,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 1680,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsnicqmbt5u",
+      "lineHeight": 1.25,
+      "originalText": "5. Check permissions",
+      "seed": 380092185,
+      "text": "5. Check permissions",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1171399045,
+      "verticalAlign": "top",
+      "width": 197.81,
+      "x": 2240,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsnickyy69d",
+      "lineHeight": 1.25,
+      "originalText": "/contributors, when Contributors is on",
+      "seed": 141385565,
+      "strokeColor": "#868e96",
+      "text": "/contributors, when Contributors is on",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1831750496,
+      "verticalAlign": "top",
+      "width": 267.23,
+      "x": 2240,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fsnidnr0qwn",
+          "type": "text"
+        },
+        {
+          "id": "mx3fsnidma2fof",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fsnieqk3tdk",
+          "type": "arrow"
+        }
+      ],
+      "height": 338,
+      "id": "mx3fsnidonb2bf",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 38307117,
+      "strokeColor": "#868e96",
+      "strokeStyle": "dotted",
+      "type": "rectangle",
+      "version": 3,
+      "versionNonce": 250548100,
+      "width": 480,
+      "x": 2240,
+      "y": 358
+    },
+    {
+      "autoResize": true,
+      "containerId": "mx3fsnidonb2bf",
+      "fontFamily": 6,
+      "fontSize": 22,
+      "height": 55,
+      "id": "mx3fsnidnr0qwn",
+      "lineHeight": 1.25,
+      "originalText": "/contributors\nteam studios only",
+      "seed": 116154324,
+      "strokeColor": "#868e96",
+      "text": "/contributors\nteam studios only",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 958483165,
+      "verticalAlign": "middle",
+      "width": 183.73,
+      "x": 2388.14,
+      "y": 499.5
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsnidonb2bf",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsnidma2fof",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 247988314,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsnicp2555g",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1945973322,
+      "width": 80,
+      "x": 2160,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsnidhdlr4y",
+      "lineHeight": 1.25,
+      "originalText": "See who the Admins and system maintainers are, and what they can change.",
+      "seed": 637363801,
+      "text": "See who the Admins and system maintainers are, and what\nthey can change.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 933568228,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 2240,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsnidkhvz5j",
+      "lineHeight": 1.25,
+      "originalText": "6. Make a first prototype",
+      "seed": 1877303856,
+      "text": "6. Make a first prototype",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1044399012,
+      "verticalAlign": "top",
+      "width": 230.05,
+      "x": 2800,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsnid911crm",
+      "lineHeight": 1.25,
+      "originalText": "/prototypes, or the agent (pnpm new)",
+      "seed": 2102081577,
+      "strokeColor": "#868e96",
+      "text": "/prototypes, or the agent (pnpm new)",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1227850252,
+      "verticalAlign": "top",
+      "width": 263.95,
+      "x": 2800,
+      "y": 328
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx3fsnieqk3tdk",
+          "type": "arrow"
+        },
+        {
+          "id": "mx3fsniesh9m4x",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3fsnie2ryags",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/pkkxx9ynf1kw2deh",
+      "seed": 1271149011,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 851686793,
+      "width": 480,
+      "x": 2800,
+      "y": 358
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsnie2ryags",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsnieqk3tdk",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 2118408742,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsnidonb2bf",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 848398413,
+      "width": 80,
+      "x": 2720,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fsnie6gvca7",
+      "lineHeight": 1.25,
+      "originalText": "Start one in the team's default system.",
+      "seed": 1712856856,
+      "text": "Start one in the team's default system.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2104698376,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 2800,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsnievqwamq",
+      "lineHeight": 1.25,
+      "originalText": "7. Share it",
+      "seed": 999994222,
+      "text": "7. Share it",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2124859349,
+      "verticalAlign": "top",
+      "width": 95.06,
+      "x": 3360,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 15,
+      "height": 18.75,
+      "id": "mx3fsnie2w53tq",
+      "lineHeight": 1.25,
+      "originalText": "Git, and the published site",
+      "seed": 2043778039,
+      "strokeColor": "#868e96",
+      "text": "Git, and the published site",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 375108713,
+      "verticalAlign": "top",
+      "width": 184.39,
+      "x": 3360,
+      "y": 328
+    },
+    {
+      "backgroundColor": "#dee2e6",
+      "boundElements": [
+        {
+          "id": "mx3fsniemg35mo",
+          "type": "text"
+        },
+        {
+          "id": "mx3fsniesh9m4x",
+          "type": "arrow"
+        }
+      ],
+      "height": 338,
+      "id": "mx3fsniemrkg3f",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 240036933,
+      "strokeColor": "#495057",
+      "type": "rectangle",
+      "version": 2,
+      "versionNonce": 1348113968,
+      "width": 480,
+      "x": 3360,
+      "y": 358
+    },
+    {
+      "autoResize": true,
+      "containerId": "mx3fsniemrkg3f",
+      "fontFamily": 6,
+      "fontSize": 22,
+      "height": 27.5,
+      "id": "mx3fsniemg35mo",
+      "lineHeight": 1.25,
+      "originalText": "Git",
+      "seed": 1990984765,
+      "strokeColor": "#495057",
+      "text": "Git",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 951431628,
+      "verticalAlign": "middle",
+      "width": 30.43,
+      "x": 3584.78,
+      "y": 513.25
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx3fsniemrkg3f",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx3fsniesh9m4x",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 2056646689,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx3fsnie2ryags",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 210561849,
+      "width": 80,
+      "x": 3280,
+      "y": 527
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fsniekb4k7r",
+      "lineHeight": 1.25,
+      "originalText": "Push for review, and send a viewing link once it's published.",
+      "seed": 643637314,
+      "text": "Push for review, and send a viewing link once it's published.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1314533550,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 3360,
+      "y": 716
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsniesqhogv",
+      "lineHeight": 1.25,
+      "originalText": "Principles it leans on",
+      "seed": 733005259,
+      "text": "Principles it leans on",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 701954512,
+      "verticalAlign": "top",
+      "width": 194.48,
+      "x": 0,
+      "y": 886
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsnieaatb2m",
+      "lineHeight": 1.25,
+      "originalText": "• Give people ownership: each contributor's prototypes live in their own folder, and others' work is read-only.\n• Declare what the system provides: the default system and permissions are written down, not inferred.",
+      "seed": 1213153355,
+      "text": "• Give people ownership: each contributor's prototypes live in their own folder, and others' work is read-only.\n• Declare what the system provides: the default system and permissions are written down, not inferred.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1223582604,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 0,
+      "y": 918
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsniew00cfb",
+      "lineHeight": 1.25,
+      "originalText": "Known friction",
+      "seed": 60238363,
+      "text": "Known friction",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2102238348,
+      "verticalAlign": "top",
+      "width": 136.86,
+      "x": 1120,
+      "y": 886
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mx3fsnie2iymzz",
+      "lineHeight": 1.25,
+      "originalText": "• To fill from use. The first real run will be a second person joining this studio.",
+      "seed": 698782708,
+      "text": "• To fill from use. The first real run will be a second person joining this studio.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1526181280,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 1120,
+      "y": 918
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx3fsnieiu1cv5",
+      "lineHeight": 1.25,
+      "originalText": "Open questions",
+      "seed": 566243690,
+      "text": "Open questions",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1467070074,
+      "verticalAlign": "top",
+      "width": 147.68,
+      "x": 2240,
+      "y": 886
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 40,
+      "id": "mx3fsnifefoo79",
+      "lineHeight": 1.25,
+      "originalText": "• What does a new contributor see first: the team's newest work, their empty area, or Welcome?\n• Should joining show who to ask for access when a permission is missing?",
+      "seed": 1256493220,
+      "text": "• What does a new contributor see first: the team's newest work, their empty area, or Welcome?\n• Should joining show who to ask for access when a permission is missing?",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 752044402,
+      "verticalAlign": "top",
+      "width": 1040,
+      "x": 2240,
+      "y": 918
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}
