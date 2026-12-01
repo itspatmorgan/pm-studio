@@ -9,7 +9,14 @@
     "patrick"
   ],
   "order": [
-    "visual-query"
+    "visual-query",
+    "hero",
+    "a-blank-box",
+    "worth-teaching",
+    "what-to-ask",
+    "how-to-ask",
+    "full-parity",
+    "natural-language"
   ],
   "studioId": "xtrc3vfmg5c5d94x"
 }

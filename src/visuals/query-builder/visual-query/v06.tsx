@@ -2,13 +2,13 @@
 import { Frame, defineVisual } from '@module/visuals';
 import { QueryCard } from '@/systems/website/components/query-builder';
 
-// The card closer in, cropped at the left so the query fills the frame.
-export const visual = defineVisual({ format: 'board-card', family: 'project-card', direction: 'Same crop with the plain-words version.' });
+// The query card a little closer, still on the flat background.
+export const visual = defineVisual({ format: 'board-card', family: 'project-card', direction: 'Almost. Put the texture back so it sits with the other Work cards.' });
 
 export default function Card() {
   return (
-    <Frame format={visual.format} className='texture-bg'>
-      <div className='absolute inset-0' style={{ transform: 'scale(1.25)', transformOrigin: 'left center' }}>
+    <Frame format={visual.format} className='bg-muted'>
+      <div className='absolute inset-0' style={{ transform: 'scale(1.1)', transformOrigin: 'center' }}>
         <QueryCard />
       </div>
     </Frame>

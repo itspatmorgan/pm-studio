@@ -2,12 +2,12 @@
 import { Frame, defineVisual } from '@module/visuals';
 import { QueryCard } from '@/systems/website/components/query-builder';
 
-// The case study's Work card visual, featured on the board.
-export const visual = defineVisual({ format: 'board-card', family: 'project-card', direction: 'Try it without the texture.', status: 'selected' });
+// The query card on a flat background: a first pass at the Work card.
+export const visual = defineVisual({ format: 'board-card', family: 'project-card', direction: 'Reads like a screenshot. Show what a person does with it.' });
 
 export default function Card() {
   return (
-    <Frame format={visual.format} className='texture-bg'>
+    <Frame format={visual.format} className='bg-muted'>
       <QueryCard />
     </Frame>
   );

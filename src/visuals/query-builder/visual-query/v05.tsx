@@ -1,14 +1,16 @@
 /** @studio-id 3p6xg646pcxphn2w */
 import { Frame, defineVisual } from '@module/visuals';
-import { QuerySearchBlank } from '@/systems/website/components/query-builder';
+import { QueryCard } from '@/systems/website/components/query-builder';
 
-// The empty search a person starts from.
-export const visual = defineVisual({ format: 'board-card', family: 'project-card', status: 'rejected', direction: 'Return to the card, closer in.' });
+// The query card, cropped in from the left.
+export const visual = defineVisual({ format: 'board-card', family: 'project-card', status: 'rejected', direction: 'Too tight: the filter row is cut off. Pull back.' });
 
 export default function Card() {
   return (
     <Frame format={visual.format} className='texture-bg'>
-      <QuerySearchBlank />
+      <div className='absolute inset-0' style={{ transform: 'scale(1.3)', transformOrigin: 'left center' }}>
+        <QueryCard />
+      </div>
     </Frame>
   );
 }

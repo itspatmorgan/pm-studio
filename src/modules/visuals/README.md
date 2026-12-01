@@ -71,7 +71,8 @@ export default function AdeCard() {
   as its visual's other versions.
 - **Formats** (`lib/formats.ts`) are one shared library of named canvas sizes. A view never invents a size.
 - **Frame** lays its children out on the format's exact pixel canvas and scales it to the space it is given; **Stage**
-  is a frame with the composition centred and a margin, for a scene made for a page.
+  is a frame with the composition centred and a margin, for a scene made for a page. A scene has its own natural size,
+  so one larger than the canvas inside the margin is scaled down, whole, to fit; it's never cropped.
 
 No new file types: every version is a view (`.tsx`), as the brief decides.
 

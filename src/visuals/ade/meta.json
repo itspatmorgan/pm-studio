@@ -10,6 +10,7 @@
   ],
   "order": [
     "auto-accepted",
+    "hero",
     "missed-threats",
     "readable-rules",
     "starts-at-the-threat",

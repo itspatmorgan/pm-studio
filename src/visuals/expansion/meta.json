@@ -9,7 +9,14 @@
     "patrick"
   ],
   "order": [
-    "bot-signals"
+    "bot-signals",
+    "hero",
+    "bending-the-firewall",
+    "bet-on-the-platform",
+    "where-signals-act",
+    "detection-and-response",
+    "defense-working",
+    "extending-the-platform"
   ],
   "studioId": "5b8zmvct95rmw2mj"
 }

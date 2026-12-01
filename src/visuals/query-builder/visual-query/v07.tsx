@@ -1,15 +1,15 @@
 /** @studio-id 37n3fmg8h7dj58mt */
 import { Frame, defineVisual } from '@module/visuals';
-import { QueryNaturalLanguage } from '@/systems/website/components/query-builder';
+import { QueryCard } from '@/systems/website/components/query-builder';
 
-// Plain words, closer in.
-export const visual = defineVisual({ format: 'board-card', family: 'project-card' });
+// The query card on the texture, pulled back.
+export const visual = defineVisual({ format: 'board-card', family: 'project-card', direction: 'Too much empty space around it. Back to its natural size.' });
 
 export default function Card() {
   return (
     <Frame format={visual.format} className='texture-bg'>
-      <div className='absolute inset-0' style={{ transform: 'scale(1.15)', transformOrigin: 'center' }}>
-        <QueryNaturalLanguage />
+      <div className='absolute inset-0' style={{ transform: 'scale(0.8)', transformOrigin: 'center' }}>
+        <QueryCard />
       </div>
     </Frame>
   );
