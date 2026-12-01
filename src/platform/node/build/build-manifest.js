@@ -40,13 +40,11 @@ import { FORMAT_VERSIONS } from '../../core/formats.ts';
 import { platformReferences } from '../lib/platform-references.js';
 import { systemInstructions } from '../../modules/systems/content/node/instructions.js';
 import { systemContentMap } from '../../modules/systems/content/map.ts';
-import { PROTOTYPES_KEY, PROTOTYPES_ROOT, PUBLISHED_ROOT, personalFolder } from '../../core/roots.ts';
-import { prototypeAddress } from '../../core/resourceIdentity.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
-const PROTOS = path.join(ROOT, PROTOTYPES_ROOT);
+const PROTOS = path.join(ROOT, 'src', 'prototypes');
 
-const OUT_DIR = path.join(ROOT, PUBLISHED_ROOT);
+const OUT_DIR = path.join(ROOT, 'public', 'prototypes');
 const OUT = path.join(OUT_DIR, 'manifest.json');
 // Each prototype's artifacts, one file each: artifacts/<contributor>/<prototype>.json. The app fetches a
 // prototype's when it opens it, so the manifest every visitor downloads stays small however many
@@ -129,7 +127,12 @@ function checkArtifacts(dir, artifacts, out = console, prototype) {
 // Returns a sentence for each such file.
 function archivedLinkWarnings(kept, archived) {
   const prototypes = archived.map(g =>
-    g.replace(`/${PROTOTYPES_KEY}`, '').slice(0, -3).split('/').map(encodeURIComponent).join('/'),
+    g
+      .replace(/^\/prototypes/, '')
+      .slice(0, -3)
+      .split('/')
+      .map(encodeURIComponent)
+      .join('/'),
   );
   const warnings = [];
   for (const proto of kept) {
@@ -221,7 +224,7 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
     ...(studioId && { studioId }),
     // Its permanent address, which its files' links start with: a module section's item is under the section's own.
     ...(studioId && {
-      address: isModuleSection(contributorKey) ? `/${contributorKey}/${studioId}` : prototypeAddress(studioId),
+      address: isModuleSection(contributorKey) ? `/${contributorKey}/${studioId}` : `/prototypes/${studioId}`,
     }),
     artifacts: artifacts.map(item => ({ studioId: item.studioId, systemUsage: FILE_TYPES[item.fileType].systemUsage })),
   });
@@ -421,7 +424,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   for (const contributorKey of dirs(PROTOS)) {
     if (SECTION_KEYS.has(contributorKey)) {
       out.error(
-        `[manifest] Skipped ${personalFolder(contributorKey)}/: "${contributorKey}" is an app page URL, so it can't be a contributor folder`,
+        `[manifest] Skipped src/prototypes/${contributorKey}/: "${contributorKey}" is an app page URL, so it can't be a contributor folder`,
       );
       errors++;
       continue;

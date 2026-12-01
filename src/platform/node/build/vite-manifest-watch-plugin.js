@@ -19,10 +19,9 @@ import { resolveContributor } from '../cli/resolve-contributor.js';
 import { ENABLED_MODULES, PROTOTYPE_DIRS } from '../lib/modules.js';
 import { CONTRIBUTORS_DIR } from '../lib/contributors.js';
 import { contributedWatchDirs } from '../lib/module-builds.js';
-import { PROTOTYPES_ROOT } from '../../core/roots.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
-const PROTOS = path.join(ROOT, PROTOTYPES_ROOT);
+const PROTOS = path.join(ROOT, 'src', 'prototypes');
 const SYSTEM_CONTENT = path.join(ROOT, 'src', 'platform');
 // Folders the enabled modules' build.ts hooks ask to watch, such as the Manual's pages.
 const HOOK_DIRS = contributedWatchDirs();

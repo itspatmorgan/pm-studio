@@ -13,7 +13,6 @@ import { gitResourceIdentities } from '../lib/git-resource-identities.js';
 import { resourceIdentityChangeProblems } from '../lib/resource-identity-changes.js';
 import { resourceDirectory, resolveStudioReferences } from '../../core/resourceReferences.ts';
 import { MODULE_ROOTS, SYSTEM_ROOTS } from '../../core/roots.ts';
-import { PROTOTYPES_ROOT, personalFolder } from '../../core/roots.ts';
 
 const [mode, before, after, policy] = process.argv.slice(2);
 const review = mode === '--ci' && policy === '--review';
@@ -85,7 +84,7 @@ if (/^[0-9abcdefghjkmnpqrstvwxyz]{16}$/.test(baseConfig.defaultSystem ?? '')) {
   }
 }
 const key = mode === '--ci' ? keyForGithub(actor, baseProfiles) : resolveContributor();
-const prefix = key ? `${personalFolder(key)}/` : null;
+const prefix = key ? `src/prototypes/${key}/` : null;
 
 // An item in a section whose policy is "maintainers" (a section item, src/examples/<id>/) is changed by the people
 // listed in its meta.json. The list that counts is the one before the change, so a change can't make its
@@ -192,7 +191,7 @@ console.log(`Scope check (${who}): ${inScope.length} in scope, ${platform.length
 if (!key) console.log('  Not registered in contributors/, so every file counts as out of scope.');
 for (const f of platform)
   console.log(
-    `  ${OWNED.has(f) ? 'studio file (Admins)' : SYSTEM_ROOTS.some(systemsRoot => f.startsWith(systemsRoot + '/')) ? 'system' : MODULE_ROOTS.some(modulesRoot => f.startsWith(modulesRoot + '/')) ? 'module' : f.startsWith(`${PROTOTYPES_ROOT}/`) ? 'prototype' : 'platform'}: ${f}`,
+    `  ${OWNED.has(f) ? 'studio file (Admins)' : SYSTEM_ROOTS.some(systemsRoot => f.startsWith(systemsRoot + '/')) ? 'system' : MODULE_ROOTS.some(modulesRoot => f.startsWith(modulesRoot + '/')) ? 'module' : f.startsWith('src/prototypes/') ? 'prototype' : 'platform'}: ${f}`,
   );
 
 if (platform.length && review)

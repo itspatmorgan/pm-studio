@@ -9,7 +9,7 @@ const HELP = `Usage: pnpm studio <command> [options]
   status                              studio name, usage, default system, and contributor
   list                                what is installed, and what is on
   check                               validate the local studio
-  sync [--check]                      synchronize routing, project skills and the extension-point reference; --check never writes
+  sync [--check]                      synchronize routing and project skills; --check never writes
   context <prototype-folder> [--json] inspect assignment, rebuild target, scope, and guidance paths
   download <prototype-folder> [--out <file>]
                                       save the prototype as one HTML file that opens without Studio
@@ -23,7 +23,7 @@ const HELP = `Usage: pnpm studio <command> [options]
   enable <module> / disable <module>  turn an optional module on or off (its files stay)
   remove <module|system> [--content] [--yes] [--force]
                                       delete a module (its prototypes' content is kept unless --content) or a system
-  create-module <id> [--label <name>] [--items] / create-system <id> [--label <name>]
+  create-module <id> [--label <name>] / create-system <id> [--label <name>]
                                       scaffold one in the local team root
   rename-system <id> --label <name> [--yes]
   archive-system <id> [--yes] / restore-system <id> [--restore-prototypes] [--yes] / delete-system <id> [--yes]

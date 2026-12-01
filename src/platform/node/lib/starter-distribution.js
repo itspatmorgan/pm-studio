@@ -2,7 +2,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { PROTOTYPES_ROOT } from '../../core/roots.ts';
 
 export function starterDistributionProblems(root) {
   const files = args =>
@@ -12,7 +11,7 @@ export function starterDistributionProblems(root) {
   const tracked = new Set(files([]));
   const problems = [];
   // Deliberately omit --exclude-standard: ignored local profiles/work must also block release builds.
-  const local = files(['--others', '--', 'contributors/', `${PROTOTYPES_ROOT}/`]);
+  const local = files(['--others', '--', 'contributors/', 'src/prototypes/']);
   if (local.length)
     problems.push(
       `Local contributor or prototype files are present. Build releases from a clean checkout:\n${local.join('\n')}`,

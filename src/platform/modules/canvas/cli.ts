@@ -14,11 +14,10 @@ import { artifactSlug, type FileTypeSpec } from '../../core/fileTypes.ts';
 import { prototypeAddress, artifactAddress, parsePrototypeAddress, resourceId } from '#studio/files';
 import { FORMAT_VERSION, stringifyScene } from './slim.ts';
 import { help, run, ToolError, type Ctx, type El, type ArtifactInfo } from './tools.ts';
-import { PROTOTYPES_ROOT, PUBLISHED_ROOT, personalFolder } from '#studio/files';
 import type { ArtifactDescription } from '#studio/module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
-const PROTOS = path.join(ROOT, PROTOTYPES_ROOT);
+const PROTOS = path.join(ROOT, 'src', 'prototypes');
 
 const fail = (message: string): never => {
   console.error(message);
@@ -53,7 +52,7 @@ const inSection = PROTOTYPE_SECTIONS.map(s => ({
 const inProtos = path.relative(fs.realpathSync(PROTOS), real).split(path.sep);
 if (!inSection && (inProtos[0] === '..' || path.isAbsolute(path.relative(PROTOS, real)) || inProtos.length < 3))
   fail(
-    `${first} isn't in a prototype. A canvas is at ${personalFolder('<contributor>', '<prototype>')}/….excalidraw or inside an installed module's prototype section.`,
+    `${first} isn't in a prototype. A canvas is at src/prototypes/<contributor>/<prototype>/….excalidraw or inside an installed module's prototype section.`,
   );
 const [contributor, prototype] = inSection ? [inSection.key, inSection.rel[0]] : inProtos;
 
@@ -110,12 +109,12 @@ const [{ identifyAuthored }, { INSTALLED_FILE_TYPES }, { resolveContributor }, {
   },
 ];
 if (!inSection)
-  identifyAuthored(ROOT, INSTALLED_FILE_TYPES, [personalFolder(contributor, prototype)], resolveContributor);
+  identifyAuthored(ROOT, INSTALLED_FILE_TYPES, [`src/prototypes/${contributor}/${prototype}`], resolveContributor);
 const { manifest } = buildManifest({ quiet: true });
 const everything = [...manifest.prototypes, ...Object.values(manifest.sections ?? {}).flat()];
 // A prototype's artifacts are in a file of their own (src/platform/node/build/build-manifest.js).
 const itemsOf = (x: PrototypeRef): { path: string; fileType: string; studioId?: string }[] => {
-  const file = path.join(ROOT, PUBLISHED_ROOT, 'artifacts', x.contributorKey, `${x.id}.json`);
+  const file = path.join(ROOT, 'public', 'prototypes', 'artifacts', x.contributorKey, `${x.id}.json`);
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
 };
 const { FILE_TYPES } = (await import(

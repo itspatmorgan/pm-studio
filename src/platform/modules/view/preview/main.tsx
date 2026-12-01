@@ -38,7 +38,6 @@ import type { Manifest } from '@/platform/app/data/types';
 import { addressOf } from '@/platform/core/roots';
 import { previewShortcut } from '@/platform/app/shell/artifactShortcuts';
 import { appPage, messageOrigin, postTarget } from '@/platform/app/data/downloaded';
-import { parsePrototypeAddress } from '#studio/files';
 
 let lifecycleSequence = 0; // Monotonic for this child document, including renderer remounts.
 // A still embed holds its motion this long after it renders, so entrance animations finish first.
@@ -176,8 +175,7 @@ async function targetFromHref(href: string): Promise<Config['target'] | null> {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const pathname = url.pathname.slice(base.length);
   const refs = allPrototypes(await loadManifest());
-  const parsed = parsePrototypeAddress(pathname);
-  const permanent = parsed?.artifactId ? [pathname, parsed.prototypeId, parsed.artifactId] : null;
+  const permanent = /^\/prototypes\/([^/]+)\/artifacts\/([^/]+)$/.exec(pathname);
   if (permanent) {
     const ref = refs.find(proto => proto.studioId === permanent[1]);
     if (!ref) return null;

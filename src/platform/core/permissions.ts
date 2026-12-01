@@ -50,7 +50,6 @@ export function whyNot(policy: Policy, me: string | null): string {
 }
 
 import { studioRole as roleOf, type StudioConfig } from './config.ts';
-import { PROTOTYPES_KEY } from './roots.ts';
 
 export type Resource =
   | { kind: 'prototype'; owner: string }
@@ -84,7 +83,7 @@ export function pathResource(
   systems: Record<string, { role: 'platform' | 'prototype'; status: 'active' | 'archived' }>,
 ): Resource {
   const parts = file.replace(/^\/?src\//, '').split('/');
-  if (parts[0] === PROTOTYPES_KEY && parts[1]) return { kind: 'prototype', owner: parts[1] };
+  if (parts[0] === 'prototypes' && parts[1]) return { kind: 'prototype', owner: parts[1] };
   const system = systemIdOfPath(file);
   if (system && systems[system]) return { kind: 'system', id: system, ...systems[system] };
   // Module code is a module's, in the supplied root (src/platform/modules) as in the team's, though the supplied one is under src/platform.

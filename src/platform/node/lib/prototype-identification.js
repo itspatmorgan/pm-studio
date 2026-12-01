@@ -13,7 +13,6 @@ import { auditResourceIdentities } from './resource-identity-audit.js';
 import { applySetupChanges } from './studio-setup.js';
 import { systemDirOf } from './system-folders.js';
 import { prototypeSectionKeys } from '../../core/roots.ts';
-import { personalFolder, personalPathOf } from '../../core/roots.ts';
 
 export function planPrototypeIdentification(
   root,
@@ -24,11 +23,7 @@ export function planPrototypeIdentification(
 ) {
   const absolute = path.resolve(root, folder),
     relative = path.relative(root, absolute).split(path.sep).join('/');
-  const found = personalPathOf(relative);
-  const match =
-    found && !found.rest && /^[a-z0-9][a-z0-9-]*$/i.test(found.person) && /^[a-z0-9][a-z0-9._-]*$/i.test(found.id)
-      ? [relative, found.person, found.id]
-      : null;
+  const match = /^src\/prototypes\/([a-z0-9][a-z0-9-]*)\/([a-z0-9][a-z0-9._-]*)$/i.exec(relative);
   // An item of a module's section (src/<section>/<item>), such as a Visuals project, is identified the same way. Its
   // section names no person, so its owner is the one its meta.json declares, and its maintainers may identify it.
   const section = /^src\/([a-z][a-z0-9-]*)\/([a-z0-9][a-z0-9._-]*)$/i.exec(relative);
@@ -133,8 +128,8 @@ export function applyPrototypeIdentification(root, types, plan, actor) {
 
 // The prototype folder (src/prototypes/<contributor>/<prototype>) a repository path is in, or null.
 export const prototypeFolderOf = file => {
-  const prototype = personalPathOf(file);
-  if (prototype?.rest) return personalFolder(prototype.person, prototype.id);
+  const prototype = /^src\/prototypes\/[^/]+\/[^/]+(?=\/)/.exec(file)?.[0];
+  if (prototype) return prototype;
   // An item of a module's section: src/<section>/<item>.
   const section = /^src\/([a-z][a-z0-9-]*)\/[^/]+(?=\/)/.exec(file);
   return section && prototypeSectionKeys().includes(section[1]) ? section[0] : null;

@@ -31,7 +31,6 @@ Skills are owned by the platform, enabled modules, and registered systems. Inspe
 - For configuring a running studio, or updating it to a newer Design Studio release, use [configure-studio](src/platform/skills/configure-studio/SKILL.md). Missing dependencies alone do not mean initialization is needed.
 - For contributor registration, use [setup-contributor](src/platform/skills/setup-contributor/SKILL.md).
 - For module or system installation, creation, availability, or removal, use [manage-modules](src/platform/skills/manage-modules/SKILL.md).
-- For building a new capability as a module (a section of items, pages, routes and tests), use [build-module](src/platform/skills/build-module/SKILL.md).
 - For READMEs, shared context, skills, Manual coordination, or guidance audits, use [maintain-documentation](src/platform/skills/maintain-documentation/SKILL.md).
 - For an explicit design-system review, use [check-design-system](src/platform/skills/check-design-system/SKILL.md).
 

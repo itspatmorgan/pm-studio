@@ -52,9 +52,6 @@ import {
   systemDeclarationProblems,
 } from '../../modules/systems/node/systems.js';
 import { readContributors } from '../lib/contributors.js';
-import { isPrivatePlatformImport, privateImportProblems, suppliedModuleOf } from '../../core/modules/boundaries.ts';
-import { findPrototypeLiterals, LITERALS_FILE, prototypeLiteralProblems } from '../lib/prototype-literals.js';
-import { PROTOTYPES_ROOT, personalFolder } from '../../core/roots.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const problems = declarationProblems();
@@ -104,8 +101,7 @@ const themePrototypePolicy = scopePolicy({
   modules: LIBRARY_MODULES,
   prototypeDirs: PROTOTYPE_DIRS,
 });
-const prototypeThemeFiles = [PROTOTYPES_ROOT, ...PROTOTYPE_DIRS]
-  .map(dir => path.join(ROOT, dir))
+const prototypeThemeFiles = [path.join(ROOT, 'src/prototypes'), ...PROTOTYPE_DIRS.map(dir => path.join(ROOT, dir))]
   .flatMap(dir => [...sourceFiles(dir)])
   .filter(file => /\.[cm]?[jt]sx?$/.test(file));
 const customPrototypeTheme = {
@@ -147,7 +143,7 @@ problems.push(...contributorPreferenceProblems(contributorMap, ENABLED_MODULES))
 const contributors = Object.keys(contributorMap);
 problems.push(...adminProblems(CONFIG, contributors).filter(problem => !problems.includes(problem)));
 problems.push(...contributorProblems);
-const protoDir = path.join(ROOT, PROTOTYPES_ROOT);
+const protoDir = path.join(ROOT, 'src', 'prototypes');
 const folders = fs.existsSync(protoDir)
   ? fs
       .readdirSync(protoDir, { withFileTypes: true })
@@ -158,7 +154,7 @@ for (const key of SECTION_KEYS) {
   if (contributors.includes(key))
     problems.push(`"${key}" is a contributor and also the address of a module. Give the contributor another key.`);
   if (folders.includes(key))
-    problems.push(`${personalFolder(key)}/ uses "${key}", which is the address of a module. Rename the folder.`);
+    problems.push(`src/prototypes/${key}/ uses "${key}", which is the address of a module. Rename the folder.`);
 }
 
 // Imports, as written: from '...', import('...'), import '...'.
@@ -179,11 +175,6 @@ const moduleOf = file => {
   return id !== undefined && ids.includes(id) && file.startsWith(moduleDir(id) + path.sep) ? id : null;
 };
 
-// Private platform imports in supplied modules, held to the allowlist below as a ratchet (core/modules/boundaries.ts).
-const privateImports = {};
-const repoPath = file => path.relative(ROOT, file).split(path.sep).join('/');
-const isTest = file => /\.(?:test|integration\.test)\.[cm]?[jt]sx?$/.test(file);
-
 for (const file of [...sourceFiles(path.join(ROOT, 'src')), path.join(ROOT, 'vite.config.ts')]) {
   const inside = moduleOf(file);
   const rel = path.relative(ROOT, file);
@@ -202,11 +193,6 @@ for (const file of [...sourceFiles(path.join(ROOT, 'src')), path.join(ROOT, 'vit
     }
     const resolved = resolveDependency(specifier, file);
     if (!resolved) continue;
-    if (!isTest(file) && isPrivatePlatformImport(repoPath(file), repoPath(resolved), specifier)) {
-      const { id, within } = suppliedModuleOf(repoPath(file));
-      const targets = ((privateImports[id] ??= {})[within] ??= []);
-      if (!targets.includes(repoPath(resolved))) targets.push(repoPath(resolved));
-    }
     const problem = runtimePolicy.problem(specifier, file, resolved, { typeOnly });
     if (problem) problems.push(problem);
     const targetId = moduleOf(resolved);
@@ -227,39 +213,6 @@ for (const file of [...sourceFiles(path.join(ROOT, 'src')), path.join(ROOT, 'vit
       );
   }
 }
-
-// The ratchet: supplied modules' private imports must match the declared allowlist exactly, so it only shrinks.
-const ALLOWLIST = 'src/platform/core/modules/private-imports.json';
-for (const files of Object.values(privateImports)) for (const targets of Object.values(files)) targets.sort();
-problems.push(
-  ...privateImportProblems(
-    privateImports,
-    // A module that isn't installed (removed, with its folder) has nothing to hold: its entries wait for it.
-    Object.fromEntries(
-      Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, ALLOWLIST), 'utf8')).modules).filter(([id]) =>
-        Object.hasOwn(MODULES, id),
-      ),
-    ),
-    ALLOWLIST,
-  ),
-);
-// The second ratchet: shared code naming Prototypes (lib/prototype-literals.js), which only shrinks.
-const prototypeLiteralsFound = findPrototypeLiterals(ROOT);
-problems.push(
-  ...prototypeLiteralProblems(
-    prototypeLiteralsFound,
-    // Likewise a listed file inside a module that isn't installed.
-    Object.fromEntries(
-      Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, LITERALS_FILE), 'utf8')).files).filter(
-        ([file]) => !/^src\/platform\/modules\/[^/]+\//.test(file) || Object.hasOwn(MODULES, file.split('/')[3]),
-      ),
-    ),
-  ),
-);
-const privateCount = Object.entries(privateImports).map(([id, files]) => [
-  id,
-  Object.values(files).reduce((n, targets) => n + targets.length, 0),
-]);
 
 // File types: modules with a type.ts.
 const typeIds = ids.filter(id => fs.existsSync(path.join(moduleDir(id), 'type.ts')));
@@ -301,15 +254,6 @@ if (problems.length) {
   console.error(problems.map(p => `[modules] ${p}`).join('\n'));
   process.exit(1);
 }
-console.log(
-  `[modules] Supplied modules' private platform imports: ${privateCount.reduce((n, [, c]) => n + c, 0)} (${privateCount
-    .sort((a, b) => b[1] - a[1])
-    .map(([id, c]) => `${id} ${c}`)
-    .join(', ')}), held by ${ALLOWLIST}; the target is none.`,
-);
-console.log(
-  `[modules] Shared code naming Prototypes: ${Object.values(prototypeLiteralsFound).reduce((n, c) => n + c, 0)} string(s) in ${Object.keys(prototypeLiteralsFound).length} file(s), held by ${LITERALS_FILE}; the target is none.`,
-);
 console.log(
   `[modules] ${specs.length} module(s) (${Object.keys(MODULES).join(', ')}), ${typeIds.length} of them file types, and ${SYSTEM_IDS.length} design system(s) (${SYSTEM_IDS.join(', ')}), all well formed`,
 );

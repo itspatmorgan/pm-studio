@@ -81,7 +81,6 @@ import {
 import { readJson, sameOrigin, send } from './files/http.js';
 import { canChange, canWriteSource, ownedPrototype, ownerError, owns } from './files/policy.js';
 import { reveal, runOp, trash } from './files/ops.js';
-import { addressOf } from '../../core/roots.ts';
 
 export default function filesPlugin() {
   let moves;
@@ -185,7 +184,7 @@ export default function filesPlugin() {
               folders(person).map(dir => ({
                 dir,
                 contributor: path.basename(person),
-                address: addressOf(path.basename(person), path.basename(dir)),
+                address: `/prototypes/${path.basename(person)}/${path.basename(dir)}`,
               })),
             ),
             ...PROTOTYPE_SECTIONS.flatMap(section =>
@@ -292,7 +291,11 @@ export default function filesPlugin() {
               publishManifest(server, manifest, req.headers['x-studio-tab']);
               if (result.movedPaths?.length) {
                 const address =
-                  body.contributor === SYSTEM_CONTENT_KEY ? null : addressOf(body.contributor, body.prototype);
+                  body.contributor === SYSTEM_CONTENT_KEY
+                    ? null
+                    : PROTOTYPE_SECTIONS.some(section => section.key === body.contributor)
+                      ? `/${body.contributor}/${body.prototype}`
+                      : `/prototypes/${body.contributor}/${body.prototype}`;
                 if (address)
                   server.ws.send({
                     type: 'custom',

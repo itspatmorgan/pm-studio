@@ -3,7 +3,6 @@ import { artifactSlug } from '@/platform/core/fileTypes';
 import { addressOf } from '@/platform/core/roots';
 import { allPrototypes, loadManifest, withItems, findArtifactByIdentity } from '@/platform/app/data/manifest';
 import type { Target } from './protocol';
-import { artifactAddress, resourceId } from '#studio/files';
 
 export function previewTarget({ proto, item }: ArtifactContext): Target {
   return {
@@ -16,7 +15,7 @@ export function previewTarget({ proto, item }: ArtifactContext): Target {
 }
 export function artifactHref({ proto, item }: ArtifactContext) {
   return proto.studioId && item.studioId
-    ? artifactAddress(resourceId(proto.studioId), resourceId(item.studioId))
+    ? '/prototypes/' + proto.studioId + '/artifacts/' + item.studioId
     : addressOf(proto.contributorKey, proto.id) + '/' + artifactSlug(item.path);
 }
 export function loadPreview(context: ArtifactContext) {

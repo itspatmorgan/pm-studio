@@ -17,7 +17,7 @@ A module can be added, turned off, and removed without breaking the studio. Each
 7. **Published sites get only what viewers need.** Editing tools stay local (`localOnly`, local-preview-only panels); libraries still return plain values. *Module contracts.*
 8. **Everything is declared.** Modules declare `optional`, `lib`, `requires`, and dependencies; a studio declares every installed module `true` or `false`. A missing declaration is an error. *Configuration and declaration validation.*
 
-Modules are found in two roots, listed once (supplied first) in `src/platform/core/roots.ts`: `src/platform/modules/<id>/` holds the modules the starter ships, and `<module folder>/` holds the team's own. A module's ID is its folder name in either root, so an ID can exist in only one: a team module must not reuse a supplied module's ID, and `pnpm check` and the build reject it. Creating a module (`pnpm studio create-module`) and adding one from a source write only to `src/modules/`. Enable, disable, removal, and the rules between modules work the same in either root. Team modules use the [public API](#public-api), and supplied modules are moving onto it: the private platform imports each still has are declared in `src/platform/core/modules/private-imports.json`, which `pnpm check` holds as a ratchet (see [Supplied modules and the public API](#supplied-modules-and-the-public-api)).
+Modules are found in two roots, listed once (supplied first) in `src/platform/core/roots.ts`: `src/platform/modules/<id>/` holds the modules the starter ships, and `<module folder>/` holds the team's own. A module's ID is its folder name in either root, so an ID can exist in only one: a team module must not reuse a supplied module's ID, and `pnpm check` and the build reject it. Creating a module (`pnpm studio create-module`) and adding one from a source write only to `src/modules/`. Enable, disable, removal, and the rules between modules work the same in either root. Supplied modules ship in the same release as the platform, so they may import platform internals; team modules use the [public API](#public-api).
 
 Modules are copied into the repository. They are not downloaded or loaded as plugins at runtime.
 
@@ -46,7 +46,7 @@ Team modules (`src/modules/<id>/`) and team systems (`src/systems/<id>/`) import
 | `#studio/module` | Module declarations, the route contract (`defineRoutes`, `RouteError`), check/build contracts, `PLATFORM_VERSION`, resolved `StudioConfig`, and the shared `adminProblems` validator. | Application and Node. |
 | `#studio/systems` | Registered system queries, source paths, permanent system navigation, and shared theme scope. | Application. |
 | `#studio/system` | `SystemSpec`, `SystemLibrary`, `SystemIntro`, and the types inside them. | Types anywhere. |
-| `#studio/files` | File-type declarations, capabilities, generic identity, Markdown declarations, permanent resource IDs and prototype/artifact/system addresses, and the names of the section grouped by person (`PROTOTYPES_KEY`, `PROTOTYPES_ROOT`, `personalFolder`, `personalPathOf`, `addressOf`). | Application and Node. |
+| `#studio/files` | File-type declarations, capabilities, generic identity, Markdown declarations, and permanent resource IDs and prototype/artifact/system addresses. | Application and Node. |
 | `#studio/data` | Reading content in the app: the manifest, `contribution<Data>`, the studio identity (`APP_NAME`, `TAGLINE`, read-only `CONFIG`), a prototype's files, the current contributor and edit permissions, `callModule`, structured `ClientError` failures, lazy build assets, and what a file type's `loader.ts` and `open.tsx` implement. | Application. |
 | `#studio/ui` | Browser app contributions, section navigation, home blocks, collections, any item's action menu (`ActionMenu`), documents, source editing, shared Mermaid rendering, artifact hosting, file navigation with owner policies, copyable file errors, and the authorized `useStudioSettings` client. | Application. |
 | `#studio/components` | Studio's interface components, such as `Button`, `Dialog`, `Input`, `Tooltip`, menus, and `toast`. | Application. |
@@ -80,7 +80,7 @@ Artifact hosts and Systems examples provide `PortalContext` with their themed co
 
 `src/platform/api/*.ts` defines the public exports. The project is pre-release; review changes against current consumers rather than maintaining a compatibility snapshot.
 
-Importing anything under `src/platform/` from team code by another path, including `src/platform/node/` and Studio's system files, is an error in `pnpm check` and in the development and build import guard. Imports between modules use `@module/<id>` as before. Supplied modules' remaining private imports are not examples of the public API; they are a declared, shrinking list.
+Importing anything under `src/platform/` from team code by another path, including `src/platform/node/` and Studio's system files, is an error in `pnpm check` and in the development and build import guard. Imports between modules use `@module/<id>` as before. Supplied modules may import platform internals, since they ship with the platform; their imports are not examples of the public API.
 
 Use literal import paths in module code and public libraries so checks can resolve dependencies, including type-only imports. Node discovery tooling may load declared files by their discovered paths. Public module libraries remain subject to the stricter prototype runtime boundary. Like prototypes, they style with CSS Modules, except that a library may import a package's own stylesheet (such as `dialkit/styles.css`), which the package scopes.
 
@@ -95,8 +95,6 @@ These source contracts are 0.x. Review release guidance when updating them.
 ### Supplied modules and the public API
 
 Supplied modules build on the same public API as team modules, so a gap in it shows up when the platform changes rather than when a team builds a feature. While they move over, every private platform import a supplied module still has (anything under `src/platform/` outside its own folder, other than `#studio/*` and `@module/*`, type-only imports included, tests excluded) is listed file by file in `src/platform/core/modules/private-imports.json`. `pnpm check` holds that list as a ratchet: a new private import fails, and so does an entry its file no longer imports, so the list only shrinks. It prints the remaining count per module; the target is none.
-
-Shared platform code reads an item section's facts from its item type (`itemTypeOf`, `itemSectionKey`) rather than naming Prototypes. `pnpm check` counts the strings that still do (outside the Prototypes module and `src/platform/core/roots.ts`; comments, tests and fixtures excepted), file by file in `src/platform/core/modules/prototype-literals.json`, and holds that list as a ratchet too.
 
 ## Capability files
 
@@ -162,11 +160,9 @@ Editing `server.ts`, or code it imports, takes effect on the next request; decla
 
 ## Extension points
 
-Every point where a module adds to Design Studio, with where it runs and how settled its contract is. The list is code, `EXTENSION_POINTS` in `src/platform/core/modules/extension-points.ts`, typed so a member added to `ModuleApp`, `FileTypeModule` or `ModuleBuild` without an entry fails typecheck; this reference is written from it by `pnpm studio sync`. Use the TypeScript declarations for exact signatures.
+Every point where a module adds to Design Studio, with where it runs and how settled its contract is. Use the TypeScript declarations for exact signatures; update this list when one changes.
 
 Platform code reads what modules contribute one way, `extensions(point)` in `src/platform/app/extensions.ts`. Only `src/platform/app/modules.ts` loads the modules' `app.tsx` files, and the router loads it first, so code the public API exports never imports every module's app. The shell hardcodes no module's entries. A point is added when a second real consumer needs it, and stays experimental until one exists.
-
-<!-- extension-points:start (written by pnpm studio sync from core/modules/extension-points.ts) -->
 
 ### app.tsx (ModuleApp)
 
@@ -230,7 +226,6 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `lib/index.ts` | app | 0.x | Its public library, as `@module/<id>`, when it declares `lib: true`. |
 | `lib/off.ts` | app | 0.x | The same library while the module is off: the same exports, no Studio behavior. |
 
-<!-- extension-points:end -->
 
 ## Configuration and commands
 
@@ -241,15 +236,13 @@ pnpm studio list
 pnpm studio disable <id>
 pnpm studio enable <id>
 pnpm studio remove <module-or-system>
-pnpm studio create-module <id> [--items]
+pnpm studio create-module <id>
 pnpm studio create-system <id>
 pnpm studio sync
 pnpm check
 ```
 
 Remove and create commands preview changes. Applying them requires `--yes`. Use CLI help for current arguments.
-
-`create-module <id> --items` makes a module with a section of items: its item type written out in `module.ts`, a page listing the items with a way to start one, a `create` route (`defineRoutes`) that writes the new item's `meta.json` and a first document, and that route's test (`callRoute`). It also makes the section's content folder, `src/<id>/`. Without `--items`, a module gets a page and a rail button.
 
 Studio commands register and unregister capabilities, manage config module flags and module-owned routing in the generated `AGENTS.md`. The [manage-modules skill](../skills/manage-modules/SKILL.md) governs agent execution.
 

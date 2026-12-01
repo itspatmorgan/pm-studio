@@ -4,7 +4,7 @@ import { readContributors } from './contributors.js';
 import { canonicalDirectory } from './safe-paths.js';
 import { readDeclaration } from '../../core/declarations.ts';
 import { resourceDirectory } from '../../core/resourceReferences.ts';
-import { PROTOTYPES_ROOT, SYSTEM_ROOTS, personalFolder } from '../../core/roots.ts';
+import { SYSTEM_ROOTS } from '../../core/roots.ts';
 import { jsonIdentity } from '../../core/resourceIdentity.ts';
 import { resourceId } from '../../core/resourceIdentity.ts';
 
@@ -49,7 +49,7 @@ export function readResourceDirectory(root, options = {}) {
 export function prototypeSourceForIdentity(root, identity) {
   const id = resourceId(identity),
     matches = [];
-  const prototypes = path.join(root, PROTOTYPES_ROOT);
+  const prototypes = path.join(root, 'src/prototypes');
   if (!fs.existsSync(prototypes)) throw new Error(`Prototype identity ${id} is unavailable.`);
   if (!canonicalDirectory(prototypes, root))
     throw new Error('Prototype references require ordinary source directories.');
@@ -67,7 +67,8 @@ export function prototypeSourceForIdentity(root, identity) {
       const file = path.join(ownerDir, entry.name, 'meta.json');
       if (!fs.existsSync(file) || fs.lstatSync(file).isSymbolicLink() || !fs.lstatSync(file).isFile())
         throw new Error(`${file}: prototype metadata must be an ordinary file.`);
-      if (jsonIdentity(fs.readFileSync(file, 'utf8')) === id) matches.push(personalFolder(owner.name, entry.name));
+      if (jsonIdentity(fs.readFileSync(file, 'utf8')) === id)
+        matches.push(`src/prototypes/${owner.name}/${entry.name}`);
     }
   }
   if (matches.length !== 1)

@@ -4,14 +4,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { markdownPath } from '../../app/docs/referenceLinks.ts';
-import { PROTOTYPES_ROOT } from '../../core/roots.ts';
 
 // Guidance, not content: prototypes and contributor files are the team's own work.
 // Templates link from where they are copied to, so they resolve only after scaffolding.
 const IGNORED = [
   'node_modules/**',
   'dist/**',
-  `${PROTOTYPES_ROOT}/**`,
+  'src/prototypes/**',
   'contributors/**',
   'src/platform/node/templates/**',
   'CHANGELOG.md',

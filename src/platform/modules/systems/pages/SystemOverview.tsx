@@ -20,7 +20,6 @@ import type { DesignSystem } from '@/platform/app/data/types';
 import type { SystemComponentDoc } from '../docs';
 import type { ThemeToken } from '../themeTokens';
 import { ColorModeSupport, PageHeader } from './foundations';
-import { PROTOTYPES_KEY } from '#studio/files';
 
 export default function SystemOverview({
   system,
@@ -156,7 +155,7 @@ export default function SystemOverview({
                 ))}
               </ul>
               <Link
-                to={`/${PROTOTYPES_KEY}` as never}
+                to={'/prototypes' as never}
                 search={{ system } as never}
                 className='mt-3 inline-flex items-center gap-1 text-sm hover:underline'
               >

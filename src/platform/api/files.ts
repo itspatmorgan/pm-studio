@@ -44,14 +44,3 @@ export { identityFromDeclarations } from '../core/resourceIdentity.ts';
 export type { HostSurfaceSpec } from '../core/fileTypes.ts';
 /** A prototype's order (meta.json "order"): parse it, and sort one folder's entries by it, as its navigation does. */
 export { byOrder, parseOrder } from '../core/order.ts';
-/** The section grouped by person, named once: its key and folder, where its manifest is published, a person's folders
- * (personalFolder), a repository path split into person, prototype and the rest (personalPathOf), and an item's
- * address in the app by the key it's under (addressOf). */
-export {
-  PROTOTYPES_KEY,
-  PROTOTYPES_ROOT,
-  PUBLISHED_ROOT,
-  addressOf,
-  personalFolder,
-  personalPathOf,
-} from '../core/roots.ts';

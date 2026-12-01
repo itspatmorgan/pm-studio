@@ -4,7 +4,6 @@ import type { ModuleBuild } from '../../core/modules/index.ts';
 import { PROTOTYPE_DIRS } from '../../node/lib/modules.js';
 import { LIBRARY } from './node/source.ts';
 import type { DialKitContribution } from './contribution.ts';
-import { PROTOTYPES_ROOT } from '#studio/files';
 
 // Which views use DialKit, as repo-relative paths, so their menus offer Remove instead of Add. The manifest
 // rebuilds when a view changes (it can be lofi), so this stays current as you or an agent edit.
@@ -22,7 +21,7 @@ export default {
           views.push(path.relative(root, file).split(path.sep).join('/'));
       }
     };
-    for (const dir of [path.join(root, PROTOTYPES_ROOT), ...PROTOTYPE_DIRS]) if (fs.existsSync(dir)) walk(dir);
+    for (const dir of [path.join(root, 'src', 'prototypes'), ...PROTOTYPE_DIRS]) if (fs.existsSync(dir)) walk(dir);
     return { data: { views } satisfies DialKitContribution, errors: 0 };
   },
 } satisfies ModuleBuild;

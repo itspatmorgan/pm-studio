@@ -537,33 +537,3 @@ test('the API entries match the files in src/platform/api', async () => {
   const declarations = await import('#studio/files');
   assert.equal(typeof declarations.defineFileType, 'function');
 });
-
-test("a supplied module's private platform imports are found, and its public ones are not", async () => {
-  const { isPrivatePlatformImport } = await import('../../core/modules/boundaries.ts');
-  const file = 'src/platform/modules/canvas/open.tsx';
-  assert.equal(isPrivatePlatformImport(file, 'src/platform/app/data/types.ts', '@/platform/app/data/types'), true);
-  assert.equal(
-    isPrivatePlatformImport(file, 'src/platform/modules/prototypes/viewer/x.tsx', '../prototypes/viewer/x'),
-    true,
-  );
-  assert.equal(isPrivatePlatformImport(file, 'src/platform/modules/canvas/tools.ts', './tools'), false);
-  assert.equal(isPrivatePlatformImport(file, 'src/platform/api/data.ts', '#studio/data'), false);
-  assert.equal(isPrivatePlatformImport(file, 'src/platform/modules/view/lib/index.ts', '@module/view'), false);
-  assert.equal(isPrivatePlatformImport('src/modules/visuals/app.tsx', 'src/platform/app/data/types.ts', '@/x'), false);
-});
-
-test('the private-import allowlist is a ratchet: new imports and stale entries both fail', async () => {
-  const { privateImportProblems } = await import('../../core/modules/boundaries.ts');
-  const allowed = { canvas: { 'open.tsx': ['src/platform/a.ts', 'src/platform/b.ts'] } };
-  assert.deepEqual(privateImportProblems(allowed, allowed, 'list.json'), []);
-  const added = privateImportProblems(
-    { canvas: { 'open.tsx': ['src/platform/a.ts', 'src/platform/b.ts', 'src/platform/c.ts'] } },
-    allowed,
-    'list.json',
-  );
-  assert.equal(added.length, 1);
-  assert.match(added[0], /newly imports private platform code \(src\/platform\/c\.ts\)/);
-  const shrunk = privateImportProblems({ canvas: { 'open.tsx': ['src/platform/a.ts'] } }, allowed, 'list.json');
-  assert.equal(shrunk.length, 1);
-  assert.match(shrunk[0], /no longer imports src\/platform\/b\.ts/);
-});

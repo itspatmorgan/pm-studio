@@ -6,7 +6,6 @@ import { apiEntryOf, apiSpecifier, isTeamCode } from '../../core/modules/boundar
 import { apiEnvironmentPolicy } from './api-environments.js';
 import { prototypeAssignment } from './prototype-assignment.js';
 import { packageName, systemPackage, SHARED_RUNTIME_PACKAGES, SYSTEM_RUNTIME_PACKAGES } from './system-dependencies.js';
-import { PROTOTYPES_ROOT } from '../../core/roots.ts';
 
 export const systemDocumentation = (file, dir) =>
   file === path.join(dir, 'system.ts') ||
@@ -26,7 +25,7 @@ const prototypeImportAdvice = (name, system) =>
 export function scopePolicy({ root, systems, modules, prototypeDirs = [] }) {
   root = realFile(root);
   const src = path.join(root, 'src');
-  const protos = path.join(root, PROTOTYPES_ROOT);
+  const protos = path.join(src, 'prototypes');
   const shared = path.join(src, 'lib');
   const entries = Object.entries(systems).map(([id, spec]) => ({ id, dir: path.resolve(root, spec.dir) }));
   const libraries = modules

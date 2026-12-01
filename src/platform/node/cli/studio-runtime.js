@@ -9,7 +9,6 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import { knowledgeOwners, skillCatalog, syncSkillAdapters } from '../lib/agent-skills.js';
-import { REFERENCE_FILE, syncExtensionReference } from '../lib/extension-reference.js';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compatible, PLATFORM_VERSION } from '../../core/modules/index.ts';
@@ -42,7 +41,6 @@ import {
 } from '../../core/roots.ts';
 import { detachOf, moduleDirOf, moduleFolderTaken, newModuleDir } from '../lib/module-folders.js';
 import { newSystemDir, systemDirOf, systemFolderTaken } from '../lib/system-folders.js';
-import { PROTOTYPES_ROOT, personalFolder, personalPathOf } from '../../core/roots.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const rel = (...parts) => path.join(ROOT, ...parts);
@@ -71,7 +69,6 @@ for (let i = 0; i < rest.length; i++) {
       '--restore-prototypes',
       '--recovery',
       '--no-system',
-      '--items',
     ].includes(a)
   )
     flags[a.slice(2)] = true;
@@ -106,7 +103,7 @@ const PROTECTED = new Set([
   'src/platform',
   SUPPLIED_MODULES_ROOT,
   TEAM_MODULES_ROOT,
-  PROTOTYPES_ROOT,
+  'src/prototypes',
   'src/lib',
   SUPPLIED_SYSTEMS_ROOT,
   systemDirOf(ROOT, PLATFORM_ID),
@@ -348,7 +345,7 @@ async function remove() {
     if (id === DEFAULT_SYSTEM)
       fail(`${id} is the default design system. Set defaultSystem in studio.config.json to another one first.`);
     const users = [];
-    const protoRoot = rel(PROTOTYPES_ROOT);
+    const protoRoot = rel('src', 'prototypes');
     for (const who of fs.existsSync(protoRoot)
       ? fs.readdirSync(protoRoot, { withFileTypes: true }).filter(entry => entry.isDirectory())
       : []) {
@@ -451,28 +448,21 @@ function create(kind) {
     fail(`Usage: pnpm studio create-${kind} <id> [--label <name>]. The id is lowercase letters, numbers, and dashes.`);
   const label = flags.label ?? titleOf(id);
   if (/[\n\r<>`$\\]/.test(label)) fail('The label should be plain text.');
-  if (flags.items && kind !== 'module') fail('--items is for create-module.');
-  // A module with --items also gets an item type (templates/module-items, laid over templates/module): a section of
-  // items, a page listing them, a route that starts one and its test.
-  const templates = [rel('src', 'platform', 'node', 'templates', kind)];
-  if (flags.items) templates.push(rel('src', 'platform', 'node', 'templates', 'module-items'));
+  const template = rel('src', 'platform', 'node', 'templates', kind);
   // A new module requires the platform it was made with, so a release never edits the template.
   const fill = text =>
     text.replaceAll('__ID__', id).replaceAll('__LABEL__', label).replaceAll('__REQUIRES__', PLATFORM_VERSION);
-  const byTarget = new Map();
-  for (const template of templates)
-    for (const entry of fs.readdirSync(template, { recursive: true, withFileTypes: true }).filter(e => e.isFile())) {
+  const moves = fs
+    .readdirSync(template, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => {
       const from = path.relative(template, path.join(entry.parentPath, entry.name));
       const file = fill(from)
         .split(path.sep)
         .join('/')
         .replace(/^instructions\//, '');
-      const to = `${kind === 'module' ? newModuleDir(id) : newSystemDir(id)}/${file}`;
-      byTarget.set(to, { from, to, template });
-    }
-  const moves = [...byTarget.values()];
-  // An item section's content folder, kept in Git while it has no items yet.
-  if (flags.items) moves.push({ from: null, to: `src/${id}/.gitkeep`, template: null });
+      return { from, to: `${kind === 'module' ? newModuleDir(id) : newSystemDir(id)}/${file}` };
+    });
   if (kind === 'module' ? moduleFolderTaken(ROOT, id) : systemFolderTaken(ROOT, id))
     fail(
       kind === 'module' && fs.existsSync(rel(SUPPLIED_MODULES_ROOT, id))
@@ -500,7 +490,7 @@ function create(kind) {
       const to = rel(m.to);
       if (fs.existsSync(to)) throw new Error(`${m.to} already exists.`);
       fs.mkdirSync(path.dirname(to), { recursive: true });
-      const content = m.from === null ? '' : fill(fs.readFileSync(path.join(m.template, m.from), 'utf8'));
+      const content = fill(fs.readFileSync(path.join(template, m.from), 'utf8'));
       let source = content;
       if (kind === 'system' && m.from === 'system.ts') source = editDeclaration(content, { studioId: installationId });
       if (kind === 'system' && m.from === 'package.json') {
@@ -539,7 +529,7 @@ function create(kind) {
 function SECTION_TAKEN(id) {
   const keys = new Set(Object.values(MODULES).flatMap(m => (m?.section ? [m.section.key] : [])));
   const contributors = Object.keys(loadContributors());
-  const folders = fs.existsSync(rel(PROTOTYPES_ROOT)) ? fs.readdirSync(rel(PROTOTYPES_ROOT)) : [];
+  const folders = fs.existsSync(rel('src', 'prototypes')) ? fs.readdirSync(rel('src', 'prototypes')) : [];
   return keys.has(id) || contributors.includes(id) || folders.includes(id);
 }
 
@@ -622,8 +612,7 @@ function status() {
 }
 
 function context() {
-  if (positional.length !== 1)
-    fail(`Usage: pnpm studio context ${personalFolder('<contributor>', '<prototype>')} [--json]`);
+  if (positional.length !== 1) fail('Usage: pnpm studio context src/prototypes/<contributor>/<prototype> [--json]');
   try {
     const problems = configProblems(
       CONFIG,
@@ -650,10 +639,10 @@ function context() {
 
 // The prototype folder a command names, as its contributor key and folder name.
 function prototypeArg(usage) {
-  const match = personalPathOf((positional[0] ?? '').replace(/\/$/, ''));
-  if (positional.length !== 1 || !match || match.rest)
-    fail(`Usage: pnpm studio ${command} ${personalFolder('<contributor>', '<prototype>')}${usage}`);
-  return { key: match.person, id: match.id, folder: personalFolder(match.person, match.id) };
+  const match = /^src\/prototypes\/([^/]+)\/([^/]+)\/?$/.exec(positional[0] ?? '');
+  if (positional.length !== 1 || !match)
+    fail(`Usage: pnpm studio ${command} src/prototypes/<contributor>/<prototype>${usage}`);
+  return { key: match[1], id: match[2], folder: `src/prototypes/${match[1]}/${match[2]}` };
 }
 
 // The prototype menu's Rename and Duplicate, with the same checks as the dev server's routes
@@ -671,14 +660,14 @@ function organize(action) {
       say(
         next === id
           ? `Renamed ${folder}.`
-          : `Renamed ${folder} to ${personalFolder(key, next)}. Its links were updated.`,
+          : `Renamed ${folder} to src/prototypes/${key}/${next}. Its links were updated.`,
       );
     } else {
       if (flags['no-system'] && flags.system !== undefined) fail('Use --system or --no-system, not both.');
       const { title } = JSON.parse(fs.readFileSync(path.join(owned.dir, 'meta.json'), 'utf8'));
       const system = flags['no-system'] ? null : flags.system;
       const { id: copy } = duplicatePrototype({ key, id, title: flags.title ?? `${title} copy`, system });
-      say(`Duplicated ${folder} to ${personalFolder(key, copy)}.`);
+      say(`Duplicated ${folder} to src/prototypes/${key}/${copy}.`);
     }
   } catch (error) {
     fail(error.message);
@@ -712,11 +701,6 @@ const commands = {
   sync: () => {
     say(syncAgents() ? 'Updated AGENTS.md.' : 'AGENTS.md is up to date.');
     syncSkills();
-    say(
-      syncExtensionReference(ROOT, { check: Boolean(flags.check) })
-        ? `Updated the extension-point reference in ${REFERENCE_FILE}.`
-        : 'The extension-point reference is up to date.',
-    );
   },
   enable: () => setEnabled(positional[0], true),
   disable: () => setEnabled(positional[0], false),

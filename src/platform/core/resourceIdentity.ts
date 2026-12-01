@@ -1,4 +1,3 @@
-import { PROTOTYPES_KEY } from './roots.ts';
 // Source identity is independent of names, locations, owners, and browser routes.
 // Keep this entry browser/Node compatible; creation is the only random operation.
 export const RESOURCE_ID_ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz';
@@ -34,7 +33,7 @@ export function createResourceId(): ResourceId {
 // Public addresses use IDs, but filesystem access must resolve through an inventory.
 // Never use an untrusted route parameter as a repository path.
 export function prototypeAddress(id: ResourceId): string {
-  return `/${PROTOTYPES_KEY}/${resourceId(id)}`;
+  return `/prototypes/${resourceId(id)}`;
 }
 
 export function artifactAddress(prototype: ResourceId, artifact: ResourceId): string {
@@ -46,10 +45,11 @@ export function systemAddress(id: ResourceId): string {
 }
 
 // This pre-release cutover recognizes permanent addresses exclusively.
-const ID = '[0-9abcdefghjkmnpqrstvwxyz]{16}';
-const PERMANENT_ADDRESS = new RegExp(`^/${PROTOTYPES_KEY}/(${ID})(?:/artifacts/(${ID}))?/?$`);
 export function parsePrototypeAddress(path: string): { prototypeId: ResourceId; artifactId?: ResourceId } | null {
-  const match = PERMANENT_ADDRESS.exec(path);
+  const match =
+    /^\/prototypes\/([0-9abcdefghjkmnpqrstvwxyz]{16})(?:\/artifacts\/([0-9abcdefghjkmnpqrstvwxyz]{16}))?\/?$/.exec(
+      path,
+    );
   return match ? { prototypeId: resourceId(match[1]), ...(match[2] && { artifactId: resourceId(match[2]) }) } : null;
 }
 

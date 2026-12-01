@@ -1,14 +1,6 @@
 {
   "schema": 1,
   "files": {
-    ".agents/skills/studio-platform-build-module/SKILL.md": {
-      "kind": "file",
-      "hash": "49e4389923b9b9d1eac1496deb0eb03f67298375c094ab251c493d3e6762fb1a"
-    },
-    ".claude/skills/studio-platform-build-module": {
-      "kind": "link",
-      "hash": "e64771e28d66d3bd5a58ef2082026bd9a9f3236a68b37088c8b8d9e253b9abb4"
-    },
     ".agents/skills/studio-platform-check-design-system/SKILL.md": {
       "kind": "file",
       "hash": "8bce93957e37e415e610bdc5b1989d05f95989325f7da18be35996595c071ff5"

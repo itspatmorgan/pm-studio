@@ -1,8 +1,7 @@
 // What the enabled modules contribute to the app, read one way: extensions(point). The module registry (modules.ts)
 // loads every module's app.tsx and hands the list over here once, as the app starts (StudioRoot.tsx loads it before
 // the router), so code that reads contributions, including code the public API exports to modules (the item menu,
-// artifact resolution), never imports the registry and every module's app with it. The points and their contracts are
-// listed in core/modules/extension-points.ts.
+// artifact resolution), never imports the registry and every module's app with it. The points are listed in context/modules.md.
 import type { ModuleSpec } from '@/platform/core/modules';
 import type { Manifest } from '@/platform/app/data/types';
 import type { ArtifactActionContext } from '@/platform/app/data/fileTypeModule';

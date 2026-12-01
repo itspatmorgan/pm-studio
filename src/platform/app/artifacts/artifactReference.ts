@@ -1,7 +1,6 @@
-import { PROTOTYPES_KEY } from '../../core/roots.ts';
 // Resolve a document's file reference without allowing it outside its prototype.
 export function artifactReference(source: string, base: string | null) {
-  if (!base || !base.startsWith(`/${PROTOTYPES_KEY}/`) || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(source)) return null;
+  if (!base || !base.startsWith('/prototypes/') || /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(source)) return null;
   try {
     const document = base.split('/').filter(Boolean).slice(0, 3);
     const url = new URL(source, `http://document${base}/`);

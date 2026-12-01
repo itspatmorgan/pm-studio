@@ -236,17 +236,3 @@ test('module dependency optimization uses enabled compatible declarations and va
   for (const include of [['cn', 'cn'], ['undeclared'], ['cn/unsafe'], ['../escape']])
     assert.match(moduleProblems({ ...spec, optimizeDependencies: include }, 'probe').join(' '), /unique package roots/);
 });
-
-test('the section grouped by person is the one core/roots.ts names', () => {
-  const prototypes = (key: string, folder: string) => ({
-    ...examples,
-    id: key,
-    section: { key, folder, items: items({ authority: 'owner', grouping: 'by-person' }) },
-  });
-  assert.deepEqual(listProblems([prototypes('prototypes', 'src/prototypes')]), []);
-  assert.match(listProblems([prototypes('people', 'src/people')]).join(' '), /grouped by person has key "prototypes"/);
-  assert.match(
-    listProblems([prototypes('prototypes', 'src/prototypes'), prototypes('people', 'src/people')]).join(' '),
-    /Only one section is grouped by person/,
-  );
-});

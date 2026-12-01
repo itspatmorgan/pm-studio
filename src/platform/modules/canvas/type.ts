@@ -4,7 +4,6 @@ import { canvasIdentity } from './identity.ts';
 // format (an .excalidraw file is JSON), so its name, without the extension, is the canvas's name
 // in the navigation.
 import { defineFileType } from '#studio/files';
-import { addressOf } from '#studio/files';
 
 // Version 1 of the canvas file (see format.ts). A newer one is opened but never saved over.
 const KNOWN_VERSION = 1;
@@ -63,7 +62,7 @@ export default defineFileType({
       const isHere = (link: string) => {
         if (prototype.address) return Boolean(artifactIdOf(link));
         return (
-          link.startsWith(`${addressOf(prototype.contributor, prototype.id)}/`) ||
+          link.startsWith(`/prototypes/${prototype.contributor}/${prototype.id}/`) ||
           link.startsWith(`/${prototype.contributor}/${prototype.id}/`)
         );
       };

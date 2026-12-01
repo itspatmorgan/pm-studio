@@ -16,7 +16,6 @@ import { fileURLToPath } from 'node:url';
 import { CONFIG, PROTOTYPE_DIRS } from '../lib/modules.js';
 import { PROTOTYPE_SYSTEMS } from '../../modules/systems/node/systems.js';
 import { systemRegistered } from '../../core/config.ts';
-import { PROTOTYPES_ROOT } from '../../core/roots.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const STYLESHEET = path.join(ROOT, 'src', 'platform', 'app', 'styles.css');
@@ -114,8 +113,8 @@ export default function css() {
         .filter(id => !deploy || PROTOTYPE_SYSTEMS[id].status !== 'archived')
         .map(id => `@import "${rel(themeOf(PROTOTYPE_SYSTEMS[id]).file)}";`)
         .join('\n');
-      const sources = [PROTOTYPES_ROOT, ...PROTOTYPE_DIRS]
-        .map(dir => `@source not "${rel(path.join(ROOT, dir))}/**/meta.json";`)
+      const sources = ['prototypes', ...PROTOTYPE_DIRS.map(dir => path.basename(dir))]
+        .map(name => `@source not "${rel(path.join(ROOT, 'src', name))}/**/meta.json";`)
         .join('\n');
       return {
         code: code

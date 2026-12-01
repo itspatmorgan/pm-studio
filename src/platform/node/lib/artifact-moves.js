@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { installedReferenceAdapters, referenceAdapterFor, rewriteWithAdapter } from './reference-adapters.js';
 import { canonicalDirectory } from './safe-paths.js';
-import { PROTOTYPES_KEY } from '../../core/roots.ts';
 
 const MAX_TEXT = 750 * 1024;
 const extensions = [
@@ -118,7 +117,7 @@ export function repairText(
     }
     const aliases = [
       oldAddress,
-      oldAddress.startsWith(`/${PROTOTYPES_KEY}/`) ? oldAddress.slice(PROTOTYPES_KEY.length + 1) : oldAddress,
+      oldAddress.startsWith('/prototypes/') ? oldAddress.slice('/prototypes'.length) : oldAddress,
     ];
     const prefix = aliases.find(prefix => decoded.startsWith(prefix + '/') || decoded === prefix);
     if (!prefix) return value;
@@ -200,6 +199,6 @@ export function repairReferences(
 
 export const prototypeAddress = dir => {
   const parts = slash(dir).split('/');
-  const index = parts.lastIndexOf(PROTOTYPES_KEY);
-  return index >= 0 ? `/${PROTOTYPES_KEY}/` + parts.slice(index + 1).join('/') : '/' + parts.slice(-2).join('/');
+  const index = parts.lastIndexOf('prototypes');
+  return index >= 0 ? '/prototypes/' + parts.slice(index + 1).join('/') : '/' + parts.slice(-2).join('/');
 };
