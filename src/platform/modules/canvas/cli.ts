@@ -15,6 +15,7 @@ import { prototypeAddress, artifactAddress, parsePrototypeAddress, resourceId } 
 import { FORMAT_VERSION, stringifyScene } from './slim.ts';
 import { help, run, ToolError, type Ctx, type El, type ArtifactInfo } from './tools.ts';
 import { PROTOTYPES_ROOT, PUBLISHED_ROOT, personalFolder } from '#studio/files';
+import type { ArtifactDescription } from '#studio/module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const PROTOS = path.join(ROOT, PROTOTYPES_ROOT);
@@ -100,7 +101,11 @@ const [{ identifyAuthored }, { INSTALLED_FILE_TYPES }, { resolveContributor }, {
   { resolveContributor: () => string | null },
   {
     buildManifest: (options: { quiet: boolean }) => {
-      manifest: { prototypes: PrototypeRef[]; sections?: Record<string, PrototypeRef[]> };
+      manifest: {
+        prototypes: PrototypeRef[];
+        sections?: Record<string, PrototypeRef[]>;
+        artifactDescriptions: Record<string, ArtifactDescription>;
+      };
     };
   },
 ];
@@ -165,15 +170,20 @@ const ctx: Ctx = {
     if (!artifact) return null;
     const type = FILE_TYPES[artifact.fileType];
     const preview = Boolean(type?.capabilities.embeds.includes('canvas'));
+    // The same rules as the app's resolveArtifact.ts: what its module says about the file (manifest.artifactDescriptions)
+    // names it and, for a file drawn at one fixed size, gives that as its one screen; otherwise a live preview of a type
+    // that uses a system shows its system's screens.
+    const described = artifact.studioId ? manifest.artifactDescriptions[artifact.studioId] : undefined;
     return {
       path: appPath,
       sourcePath: artifact.path,
-      title: title(artifact.path),
+      title: described?.label ?? title(artifact.path),
       type: artifact.fileType,
       typeLabel: type?.label ?? 'File',
       preview,
-      // The same rule as the app's resolveArtifact.ts: a live preview of a type that uses a system shows its screens.
-      ...(preview && type?.systemUsage === 'assigned' && { screens: proto.screens }),
+      ...(preview && described?.size
+        ? { screens: [described.size] }
+        : preview && type?.systemUsage === 'assigned' && { screens: proto.screens }),
     };
   },
   artifacts: () =>

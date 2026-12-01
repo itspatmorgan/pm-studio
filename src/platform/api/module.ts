@@ -21,7 +21,7 @@ export type { ItemAction, ItemType } from '../core/modules/index.ts';
 /** The default export of a module's check.ts, run by pnpm check while the module is enabled. */
 export type { ModuleCheck } from '../core/modules/index.ts';
 /** The default export of a module's build.ts: the data it adds to the manifest, folders the dev server watches, and the source files it exposes. */
-export type { ModuleBuild } from '../core/modules/index.ts';
+export type { ArtifactDescription, ModuleBuild } from '../core/modules/index.ts';
 /** The platform contract version this copy offers; a module's `requires` names the oldest it works with. */
 export { PLATFORM_VERSION } from '../core/modules/index.ts';
 /** The resolved studio configuration used by settings clients and validators. */

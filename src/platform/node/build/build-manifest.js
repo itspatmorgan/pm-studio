@@ -592,10 +592,12 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   // What the enabled modules contribute through their build.ts (src/platform/core/modules/index.ts, ModuleBuild),
   // such as the Documentation module's Manual.
   const contributions = {};
+  const artifactDescriptions = {};
   for (const [id, build] of moduleBuilds()) {
     if (!build.manifest) continue;
     const result = build.manifest({ root: ROOT, enabled: ENABLED_MODULES.map(m => m.id), out });
     contributions[id] = result.data;
+    Object.assign(artifactDescriptions, result.describes);
     errors += result.errors;
   }
 
@@ -623,6 +625,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     prototypes: deploy ? keptPrototypes : prototypes,
     sections: deploy ? keptSections : sections,
     contributions,
+    artifactDescriptions,
     systemContent,
     systemContentMaps: maps,
     platformReferences: platformReferences({

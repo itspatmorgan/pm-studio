@@ -37,18 +37,6 @@ export type PrototypeAction = {
 // What a module's section says about one of its items' files, for the places that show it elsewhere: its name in an
 // embed's title bar or on a canvas, and, for a file drawn at a fixed size (a visual at its format), that size, so an
 // embed lays it out at that width and shows all of its height.
-export type ArtifactDescription = {
-  /** The file's name where it's shown on its own, such as "Bot Signals · v01" for a visual's version. */
-  label?: string;
-  /** The fixed canvas it's drawn on, in CSS pixels, for a file that is drawn at one size. */
-  size?: { name: string; width: number; height: number };
-};
-export type DescribeArtifact = (
-  proto: Prototype,
-  item: Artifact,
-  manifest: Manifest,
-) => ArtifactDescription | undefined;
-
 export type ModuleApp = {
   // Local creation workflows do not appear on published viewing sites.
   localOnly?: boolean;
@@ -94,9 +82,6 @@ export type ModuleApp = {
     tree?: (base: FileTreePolicy) => FileTreePolicy;
     landing?: ComponentType<{ proto: Prototype; item?: Artifact }>;
     shows?: (item: Artifact) => boolean;
-    /** What one of the item's files is, where it's shown elsewhere (an embed, a canvas): its name, and for a file drawn
-     * at one fixed size, that size (extensions.ts, describeArtifact). */
-    describe?: DescribeArtifact;
   };
   /** @stable Where the shared Documentation address (/documentation) opens, instead of the Context & Skills browser. Receives the manifest; return undefined to leave the default. */
   landing?: (manifest: Manifest) => string | undefined;

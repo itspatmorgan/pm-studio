@@ -33,6 +33,11 @@ export function loadManifest(): Promise<Manifest> {
 // or adds nothing. The caller names the shape its own build.ts produces.
 export const contribution = <T>(m: Manifest, id: string): T | undefined => m.contributions?.[id] as T | undefined;
 
+// What a module's build says about one of its section items' files, for the places that show it elsewhere (its name, and
+// a fixed size for a file drawn at one), or nothing. The canvas command line reads the same entries from the manifest it builds.
+export const describedArtifact = (m: Manifest, item: { studioId?: string }) =>
+  item.studioId ? m.artifactDescriptions[item.studioId] : undefined;
+
 // Everything that opens like a prototype: prototypes, the artifacts of the modules' sections, the system content's sections.
 export const allPrototypes = (m: Manifest): PrototypeRef[] => [
   ...m.prototypes,

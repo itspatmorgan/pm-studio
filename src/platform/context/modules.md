@@ -139,7 +139,7 @@ A section of items declares its item type in `module.ts` (`section.items`, `Item
 
 `section.owns` lists files at the section's top that the module keeps, which only Admins change.
 
-The browser half is `itemType` in `app.tsx`: `landing`, the module's own page for an item at its address (with one, an item needs no first file); `shows`, the files that page shows in place of the viewer; `tree`, changes to its file tree; and `describe`, how its files are named and sized elsewhere. `itemTypeOf`, `itemSectionKey` and `offersAction` on `#studio/data` read an item's type.
+The browser half is `itemType` in `app.tsx`: `landing`, the module's own page for an item at its address (with one, an item needs no first file); `shows`, the files that page shows in place of the viewer; and `tree`, changes to its file tree. `itemTypeOf`, `itemSectionKey` and `offersAction` on `#studio/data` read an item's type. Where an item's files are shown elsewhere (an embed, a canvas), its module's build names them and gives a fixed size for a file drawn at one: `describes`, returned beside its data by `ModuleBuild.manifest`, keyed by file ID. The app and the canvas command line both read it, so a file is sized the same everywhere.
 
 The dev server reads declarations once, as it starts: after editing a `module.ts`, restart it.
 
@@ -196,7 +196,6 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `tree` | app | experimental | Adjusts the item's file tree, given the policy its type's declaration makes: badges, bundles, its own pages, a creation dialog. |
 | `landing` | app | experimental | The module's own page for an item, at the item's address, in place of its first file. |
 | `shows` | app | experimental | The files that page shows in place of the viewer, so opening one from the navigation opens it there. |
-| `describe` | app | experimental | A file's name and fixed size where it's shown elsewhere: an embed, a canvas. |
 
 ### open.tsx (FileTypeModule)
 
@@ -214,7 +213,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 
 | Point | Runs in | Status | What it does |
 | --- | --- | --- | --- |
-| `manifest` | node | experimental | Returns the module's data for the manifest, read in the app with `contribution<Data>`. |
+| `manifest` | node | experimental | Returns the module's data for the manifest, read in the app with `contribution<Data>`, and `describes`: its section items' files' names and fixed sizes, for embeds and canvases. |
 | `watch` | dev server | experimental | Folders whose Markdown changes rebuild the manifest. |
 | `sourceFiles` | node | experimental | Files of its data the Documentation surface may open for editing. |
 | `assets` | node | experimental | Named JSON assets built apart from the manifest and loaded lazily in the app (`loadModuleAsset`). |

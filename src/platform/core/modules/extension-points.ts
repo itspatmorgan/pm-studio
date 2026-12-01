@@ -111,11 +111,6 @@ const itemType = {
     status: 'experimental',
     summary: 'The files that page shows in place of the viewer, so opening one from the navigation opens it there.',
   },
-  describe: {
-    runs: 'app',
-    status: 'experimental',
-    summary: "A file's name and fixed size where it's shown elsewhere: an embed, a canvas.",
-  },
 } satisfies { [K in keyof Required<ItemTypeSlots>]: ExtensionPoint };
 
 const fileType = {
@@ -141,7 +136,8 @@ const build = {
   manifest: {
     runs: 'node',
     status: 'experimental',
-    summary: "Returns the module's data for the manifest, read in the app with `contribution<Data>`.",
+    summary:
+      "Returns the module's data for the manifest, read in the app with `contribution<Data>`, and `describes`: its section items' files' names and fixed sizes, for embeds and canvases.",
   },
   watch: {
     runs: 'dev server',

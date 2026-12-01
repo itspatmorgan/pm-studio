@@ -130,13 +130,22 @@ export type BuildAsset = {
   watch: readonly string[];
   load(context: { root: string; enabled: string[] }): unknown | Promise<unknown>;
 };
+/** What one of a section item's files is where it's shown elsewhere (an embed, a canvas): its name, and for a file
+ *  drawn at one fixed size, that size. A module's build gives them by the file's permanent ID (ModuleBuild.manifest). */
+export type ArtifactDescription = {
+  /** The file's name where it's shown on its own, such as "Bot Signals · v01" for a visual's version. */
+  label?: string;
+  /** The fixed canvas it's drawn on, in CSS pixels, for a file that is drawn at one size. */
+  size?: { name: string; width: number; height: number };
+};
+
 export type ModuleBuild<Data = unknown> = {
   assets?: Record<string, BuildAsset>;
   manifest?(context: {
     root: string;
     enabled: string[];
     out: { log(...args: unknown[]): void; warn(...args: unknown[]): void; error(...args: unknown[]): void };
-  }): { data: Data; errors: number };
+  }): { data: Data; errors: number; describes?: Record<string, ArtifactDescription> };
   watch?: string[];
   sourceFiles?(data: Data | undefined, context: { root: string }): string[];
 };

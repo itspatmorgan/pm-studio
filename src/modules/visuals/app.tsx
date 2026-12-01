@@ -10,8 +10,6 @@ import { Board } from './Board.tsx';
 import { VisualsIndex, validateIndexSearch } from './VisualsIndex.tsx';
 import { VisualPage } from './VisualPage.tsx';
 import { visualPolicy } from './nav.tsx';
-import { FORMATS } from './lib/formats.ts';
-import { data, versionName, visualName } from './shared.tsx';
 
 export default {
   icon: Image02Icon,
@@ -33,17 +31,5 @@ export default {
     tree: visualPolicy,
     landing: VisualPage,
     shows: item => /\/v\d{2,}\.tsx$/.test(item.path),
-    // A version shown elsewhere (on a canvas, in a document) is named by its visual and drawn whole at its format, as on
-    // the visual's own page.
-    describe: (proto, item, manifest) => {
-      const visual = data(manifest)?.visuals.find(v => v.project === proto.id && v.versions.some(x => x.studioId === item.studioId));
-      const version = visual?.versions.find(x => x.studioId === item.studioId);
-      if (!visual || !version) return undefined;
-      const format = FORMATS[version.format];
-      return {
-        label: `${visualName(visual)} · ${versionName(version)}`,
-        size: { name: format.label, width: format.width, height: format.height },
-      };
-    },
   },
 } satisfies ModuleApp;

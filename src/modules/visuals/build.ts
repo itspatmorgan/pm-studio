@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ModuleBuild } from '#studio/module';
+import type { ArtifactDescription, ModuleBuild } from '#studio/module';
 import { FEATURED_FILE, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, parseOrder } from '#studio/files';
@@ -171,9 +171,29 @@ export default {
         clip: feature.clip ?? null,
       });
     }
+    // Each version, where it's shown elsewhere (an embed, a canvas, the canvas command line): named by its visual and
+    // drawn whole at its format, as on the visual's own page. The name is the navigation's for the visual's folder
+    // (artifactLabel), "Missed Threats · v01".
+    const nameOf = (folder: string) =>
+      folder
+        .split('/')
+        .at(-1)!
+        .split(/[-_]/)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+    const describes: Record<string, ArtifactDescription> = {};
+    for (const visual of visuals)
+      for (const version of visual.versions) {
+        const format = FORMATS[version.format];
+        describes[version.studioId] = {
+          label: `${nameOf(visual.folder)} · ${version.path.split('/').at(-1)!.replace(/\.tsx$/, '')}`,
+          size: { name: format.label, width: format.width, height: format.height },
+        };
+      }
     return {
       data: { projects, visuals, families: FAMILIES, featured } satisfies VisualsContribution,
       errors,
+      describes,
     };
   },
 } satisfies ModuleBuild<VisualsContribution>;

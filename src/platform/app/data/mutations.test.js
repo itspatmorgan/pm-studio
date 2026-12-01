@@ -26,6 +26,7 @@ const manifest = () => ({
   sections: {},
   systemContent: [],
   contributions: {},
+  artifactDescriptions: {},
   systemContentMaps: {},
 });
 

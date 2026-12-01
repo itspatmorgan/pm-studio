@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { callRoute } from '#studio/server';
 import routes from './server.ts';
+import build from './build.ts';
 
 const ADA = { key: 'ada', id: 'a'.repeat(16), role: 'admin' as const };
 const SAM = { key: 'sam', id: 's'.repeat(16), role: 'contributor' as const };
@@ -82,4 +83,18 @@ test('only Admins change what the front page features', async () => {
   assert.equal(edited.status, 200);
   assert.equal(JSON.parse(read(root, 'featured.json')).featured[0].title, 'Hello');
   assert.equal((await call(root, ADA, 'featured', { op: 'move', version, by: 2 })).status, 400);
+});
+
+test('the build names each version and gives its format, for embeds and canvases', async () => {
+  const root = studio();
+  const made = await call(root, SAM, 'create', { title: 'Launch', line: 'The launch', systemId: null });
+  const { project, studioId } = made.body as { project: string; studioId: string };
+  await call(root, SAM, 'create-visual', { item: studioId, name: 'Missed threats', family: 'project-card', format: 'board-card' });
+  const version = /@studio-id (\w+)/.exec(read(root, `${project}/missed-threats/v01.tsx`))![1]!;
+  const quiet = { log() {}, warn() {}, error() {} };
+  const result = build.manifest!({ root, enabled: ['visuals'], out: quiet });
+  assert.deepEqual(result.describes?.[version], {
+    label: 'Missed Threats · v01',
+    size: { name: 'Card tile', width: 800, height: 450 },
+  });
 });

@@ -6,12 +6,11 @@ import { FILE_TYPES } from '../data/fileTypeSpecs';
 import { artifactAvailability, type EmbedSurface, type HostSurfaceSpec } from '../../core/fileTypes';
 import { parsePrototypeAddress } from '../../core/resourceIdentity';
 import { SYSTEM_CONTENT_KEY } from '../../core/roots';
-import { allPrototypes, loadManifest, withItems } from '../data/manifest';
+import { allPrototypes, describedArtifact, loadManifest, withItems } from '../data/manifest';
 import type { ArtifactContext } from '../data/fileTypeModule';
 import type { Manifest, Prototype, PrototypeRef } from '../data/types';
 import { artifactReference } from './artifactReference';
 import { appPathOf, artifactPath, resolveArtifactPath } from './artifactLinks';
-import { describeArtifact } from '@/platform/app/extensions';
 import { PROTOTYPES_KEY } from '@/platform/core/roots';
 
 export type AvailabilityCode =
@@ -104,7 +103,7 @@ export function inspectArtifact(request: ArtifactRequest, manifest: Manifest): A
     ...target.proto,
   }).embeds[request.surface];
   const available = state?.available === true;
-  const described = describeArtifact(target.proto, target.item, manifest);
+  const described = describedArtifact(manifest, target.item);
   const code: AvailabilityCode =
     target.proto.systemMissing && spec.systemUsage === 'assigned' ? 'missing_system' : 'unsupported_preview';
   return {
