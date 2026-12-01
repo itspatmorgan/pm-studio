@@ -1,14 +1,32 @@
 /** @studio-id txcgzk5n4kcghqpv */
+import type { ReactNode } from 'react';
 import { Frame, defineVisual } from '@module/visuals';
-import { SublimeCard } from '@/systems/website/components/sublime';
+import { ProjectCardStage, useDemoLoop } from '@/systems/website/components/case-study';
+import { RuleCode, ruleName } from '@/systems/website/components/sublime';
 
-// ADÉ's Work card visual, featured on the board: the agent's detection rule auto-accepted after a 14-day hunt.
-export const visual = defineVisual({ format: 'board-card', family: 'project-card', status: 'selected' });
+// The rule ADÉ wrote, as its name and code in one panel: a first pass at the Work card. Built from the card's own parts (ProjectCardStage, ADÉ's hub card, the rule's status) at the card's size.
+export const visual = defineVisual({ format: 'board-card', family: 'project-card', direction: 'Shows the output, not the agent. Who wrote this?' });
 
-export default function AdeCard() {
+function Card({ children }: { children: ReactNode }) {
+  const loop = useDemoLoop([1000], 0, false, true);
+  return (
+    <ProjectCardStage loop={loop} className='sb sb-pc' label='The rule ADÉ wrote, as its name and code in one panel: a first pass at the Work card'>
+      {children}
+    </ProjectCardStage>
+  );
+}
+
+export default function View() {
   return (
     <Frame format={visual.format} className='texture-bg'>
-      <SublimeCard />
+      <div className='absolute inset-0'>
+        <Card>
+          <div className='pc-bg' style={{ top: 16, padding: '16px 18px' }}>
+            <p className='pc-title' style={{ marginBottom: 10 }}>{ruleName}</p>
+            <RuleCode lines={7} />
+          </div>
+        </Card>
+      </div>
     </Frame>
   );
 }

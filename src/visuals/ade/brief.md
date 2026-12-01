@@ -1,0 +1,50 @@
+---
+studioId: be2zh8kmh2zdjypv
+title: Brief
+---
+
+# Brief
+
+The visuals for the ADÉ case study on itspatmorgan.com: the Work card, the hero, and one scene for each slide.
+
+![The Work card, as picked](./auto-accepted/v07.tsx)
+
+## Who it's for
+
+Design leaders and hiring managers scanning the Work page, and people reading the case study end to end. They know product design; most don't know email security.
+
+## The message
+
+ADÉ is a teammate that finishes its own work, within the bar the team set. Every visual should leave that impression. Show ADÉ doing the job and the team staying in control, never a chatbot or a black box.
+
+## Words and product to use
+
+Use the real product and its words, from Sublime's prototypes. Never stand-ins.
+
+- **ADÉ**, the Autonomous Detection Engineer. Always with the accent.
+- **ASA**, Sublime's analyst agent, which flags the missed threat.
+- A **detection rule**, which ADÉ writes in MQL, and a **job**, one run of ADÉ.
+- **Auto-Accepted**: a rule that met the team's bar and went live without a reviewer.
+- **99% match** in a **14-day hunt**: the evidence a rule shows before it goes live.
+- The outcome: a new rule in **under 2 hours**, not days.
+
+## The visuals
+
+| Visual | Where it plays | What it says |
+| --- | --- | --- |
+| [Work card](./auto-accepted/v07.tsx) | Work page, home page, Featured board | ADÉ, and a rule it finished on its own |
+| [Hero](./hero/v01.tsx) | Under the case study's title | ADÉ writing a rule |
+| [Missed threats](./missed-threats/v01.tsx) | Problem slide | Each missed threat needed a new rule |
+| [Readable rules](./readable-rules/v01.tsx) | Bet slide | Rules people can read and change |
+| [Starts at the threat](./starts-at-the-threat/v01.tsx) | Handoff slide | One click beside the verdict starts a job |
+| [Preview before live](./preview-before-live/v01.tsx) | Evidence slide | What a rule would catch before it goes live |
+| [Team control](./team-control/v01.tsx) | Limits slide | Each team sets how much ADÉ does alone |
+| [Under 2 hours](./under-2-hours/v01.tsx) | Outcome slide | A fix in under 2 hours, not days |
+
+## Decided
+
+- The card shows the agent and the result together: ADÉ's card from the Agents hub behind, the rule in front. The rule's code alone said what was made, not who made it; ADÉ alone said nothing about the work.
+- The rule lands **Auto-Accepted**, not Accepted. A reviewer accepting it would undersell the point.
+- The card plays once on hover, from In Progress to Auto-Accepted, and rests on the result.
+
+The card's versions, and why each one led to the next, are on its [review canvas](./review.excalidraw).

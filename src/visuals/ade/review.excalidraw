@@ -1,0 +1,553 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "studioVersion": 1,
+  "studioId": "b5d2sgag2kxf9tgc",
+  "elements": [
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mx4kmhhnou1fts",
+      "lineHeight": 1.25,
+      "originalText": "ADÉ's Work card: how it got here",
+      "seed": 1022898967,
+      "text": "ADÉ's Work card: how it got here",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 443837232,
+      "verticalAlign": "top",
+      "width": 441.46,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mx4kmhhn6zg1sa",
+      "lineHeight": 1.25,
+      "originalText": "Each version's direction says what the next one changed. Two were dead ends; v07 is the pick, the card the site ships.",
+      "seed": 1041189588,
+      "text": "Each version's direction says what the next one changed. Two were dead ends; v07 is the pick,\nthe card the site ships.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1707701971,
+      "verticalAlign": "top",
+      "width": 900,
+      "x": 0,
+      "y": 59
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx4kmhhq7h07fw",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mx4kmhhozbwo8e",
+      "link": "/visuals/qfyt3y16jwwywj5x/artifacts/txcgzk5n4kcghqpv",
+      "seed": 979834714,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 2,
+      "versionNonce": 833832664,
+      "width": 480,
+      "x": 0,
+      "y": 133
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx4kmhhq7h07fw",
+          "type": "arrow"
+        },
+        {
+          "id": "mx4kmhhqw3rl4y",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mx4kmhhpz3q53s",
+      "link": "/visuals/qfyt3y16jwwywj5x/artifacts/q20jf2x775hjywz1",
+      "seed": 839231993,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 8155509,
+      "width": 480,
+      "x": 560,
+      "y": 133
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx4kmhhqw3rl4y",
+          "type": "arrow"
+        },
+        {
+          "id": "mx4kmhhqaqvyk9",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mx4kmhhpgt8uip",
+      "link": "/visuals/qfyt3y16jwwywj5x/artifacts/b95ywtp7ag81pb0z",
+      "seed": 1450684314,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 1576438362,
+      "width": 480,
+      "x": 1120,
+      "y": 133
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx4kmhhqaqvyk9",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mx4kmhhqf32u4g",
+      "link": "/visuals/qfyt3y16jwwywj5x/artifacts/x2s5h16y4w7rqtes",
+      "seed": 1084141135,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 2,
+      "versionNonce": 1836975814,
+      "width": 480,
+      "x": 1680,
+      "y": 133
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 75,
+      "id": "mx4kmhhq8iux2g",
+      "lineHeight": 1.25,
+      "originalText": "v01 · The rule's code alone.\nShows the output, not the agent. Who wrote this?",
+      "seed": 1177208823,
+      "text": "v01 · The rule's code alone.\nShows the output, not the agent. Who\nwrote this?",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1625538817,
+      "verticalAlign": "top",
+      "width": 420,
+      "x": 0,
+      "y": 495
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mx4kmhhqjscp4z",
+      "lineHeight": 1.25,
+      "originalText": "v02 · Rejected. ADÉ alone.\nNow it's a mascot. Show what it did.",
+      "seed": 1401934473,
+      "strokeColor": "#e03131",
+      "text": "v02 · Rejected. ADÉ alone.\nNow it's a mascot. Show what it did.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1583223362,
+      "verticalAlign": "top",
+      "width": 420,
+      "x": 560,
+      "y": 495
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mx4kmhhqkhr8ol",
+      "lineHeight": 1.25,
+      "originalText": "v03 · The rule In Progress.\nReads as unfinished. Show the rule landing.",
+      "seed": 141533262,
+      "text": "v03 · The rule In Progress.\nReads as unfinished. Show the rule landing.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1999178245,
+      "verticalAlign": "top",
+      "width": 420,
+      "x": 1120,
+      "y": 495
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mx4kmhhq1t1n92",
+      "lineHeight": 1.25,
+      "originalText": "v04 · Rejected. Accepted by a reviewer.\nUndersells it: ADÉ finished on its own.",
+      "seed": 1627156835,
+      "strokeColor": "#e03131",
+      "text": "v04 · Rejected. Accepted by a reviewer.\nUndersells it: ADÉ finished on its own.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 498081730,
+      "verticalAlign": "top",
+      "width": 420,
+      "x": 1680,
+      "y": 495
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx4kmhhpz3q53s",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx4kmhhq7h07fw",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1654177775,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx4kmhhozbwo8e",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 107673558,
+      "width": 80,
+      "x": 480,
+      "y": 302
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx4kmhhpgt8uip",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx4kmhhqw3rl4y",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1399987792,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx4kmhhpz3q53s",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1870117128,
+      "width": 80,
+      "x": 1040,
+      "y": 302
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx4kmhhqf32u4g",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx4kmhhqaqvyk9",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 1364888413,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx4kmhhpgt8uip",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 690447882,
+      "width": 80,
+      "x": 1600,
+      "y": 302
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx4kmhhs6fss72",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mx4kmhhrmjk1vo",
+      "link": "/visuals/qfyt3y16jwwywj5x/artifacts/wgw4r268q20mex8a",
+      "seed": 853814715,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 2,
+      "versionNonce": 944639286,
+      "width": 480,
+      "x": 0,
+      "y": 594
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx4kmhhs6fss72",
+          "type": "arrow"
+        },
+        {
+          "id": "mx4kmhhsm43k9s",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mx4kmhhr7gzr3g",
+      "link": "/visuals/qfyt3y16jwwywj5x/artifacts/k8kaz6mjcwxzj4s5",
+      "seed": 1342645578,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 509628918,
+      "width": 480,
+      "x": 560,
+      "y": 594
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mx4kmhhsm43k9s",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mx4kmhhs97wtmm",
+      "link": "/visuals/qfyt3y16jwwywj5x/artifacts/0xe0rw54502h08dn",
+      "seed": 1861669787,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 2,
+      "versionNonce": 483046419,
+      "width": 480,
+      "x": 1120,
+      "y": 594
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mx4kmhhsabvdn6",
+      "lineHeight": 1.25,
+      "originalText": "v05 · Auto-Accepted, over the art.\nMove it over the bottom edge, inset.",
+      "seed": 1725997569,
+      "text": "v05 · Auto-Accepted, over the art.\nMove it over the bottom edge, inset.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 248553905,
+      "verticalAlign": "top",
+      "width": 420,
+      "x": 0,
+      "y": 956
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mx4kmhhs1ryof6",
+      "lineHeight": 1.25,
+      "originalText": "v06 · As wide as the card.\nInset it, and let it play from In Progress.",
+      "seed": 1921290008,
+      "text": "v06 · As wide as the card.\nInset it, and let it play from In Progress.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1819072093,
+      "verticalAlign": "top",
+      "width": 420,
+      "x": 560,
+      "y": 956
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 25,
+      "id": "mx4kmhhsdjxfx0",
+      "lineHeight": 1.25,
+      "originalText": "v07 · Picked. The card the site ships.",
+      "seed": 1982580406,
+      "strokeColor": "#2f9e44",
+      "text": "v07 · Picked. The card the site ships.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2145725119,
+      "verticalAlign": "top",
+      "width": 420,
+      "x": 1120,
+      "y": 956
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx4kmhhr7gzr3g",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx4kmhhs6fss72",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 943463444,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx4kmhhrmjk1vo",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1419015684,
+      "width": 80,
+      "x": 480,
+      "y": 763
+    },
+    {
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mx4kmhhs97wtmm",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mx4kmhhsm43k9s",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          80,
+          0
+        ]
+      ],
+      "seed": 2010606163,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mx4kmhhr7gzr3g",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1852760788,
+      "width": 80,
+      "x": 1040,
+      "y": 763
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 88,
+      "id": "mx4kmhht93telx",
+      "link": "/visuals/qfyt3y16jwwywj5x/artifacts/be2zh8kmh2zdjypv",
+      "seed": 1780524025,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 131331047,
+      "width": 480,
+      "x": 2240,
+      "y": 258
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}
