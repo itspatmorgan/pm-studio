@@ -40,19 +40,16 @@ function useSetSearch() {
     });
 }
 
-// The search box, as on the Prototypes gallery: short until used, wider while focused or holding a search.
+// The search box, as on the Prototypes gallery: short until used, then widening leftward into its reserved slot.
 function SearchBox({ value }: { value: string }) {
   const set = useSetSearch();
   return (
     <form
       role='search'
       onSubmit={e => e.preventDefault()}
-      className={cn(
-        'shrink-0 transition-[width] duration-quick ease-out motion-reduce:transition-none',
-        value ? 'w-64' : 'w-36 focus-within:w-64',
-      )}
+      className='group/search flex w-64 shrink-0 justify-end'
     >
-      <InputGroup>
+      <InputGroup className={cn('transition-[width] duration-quick ease-out motion-reduce:transition-none', value ? 'w-full' : 'w-36 group-focus-within/search:w-full')}>
         <InputGroupAddon>
           <HugeiconsIcon icon={Search01Icon} />
         </InputGroupAddon>
@@ -147,7 +144,7 @@ export function VisualsIndex() {
         <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Visuals</h1>
         <div className='mt-0.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3'>
           <p className='min-w-0 truncate text-sm leading-8 text-muted-foreground'>
-            Brand and marketing images, like case study cards, social posts, and website art.
+            Case studies, social posts, and website art.
           </p>
           <div className='flex flex-wrap items-center gap-2'>
             {!none && <SearchBox value={search.q ?? ''} />}
