@@ -69,7 +69,7 @@ export default function Home() {
   // fade so the page asks to be scrolled. The fade lifts once you do.
   if (boards.length) {
     const field =
-      'h-14 rounded-2xl bg-background px-5 text-[15px] ring-1 ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] transition-shadow focus-within:ring-2 focus-within:ring-ring hover:ring-foreground/20';
+      'h-14 rounded-2xl bg-background px-5 text-base ring-1 ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] transition-shadow focus-within:ring-2 focus-within:ring-ring hover:ring-foreground/20';
     const places = installedModules().filter(({ app }) => app.rail === 'top');
     return (
       <div className='relative w-full'>
@@ -82,7 +82,7 @@ export default function Home() {
           <h1 className='text-center text-[30px] leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-[38px]'>
             {heading}
           </h1>
-          {!local && TAGLINE && <p className='mt-2 text-center text-[15px] text-muted-foreground'>{TAGLINE}</p>}
+          {!local && TAGLINE && <p className='mt-2 text-center text-base text-muted-foreground'>{TAGLINE}</p>}
           <div className='mt-8 w-full max-w-[600px]'>
             <Suspense
               fallback={
