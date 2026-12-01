@@ -184,7 +184,7 @@ export function Live({
     <div ref={frame} className='relative h-full w-full'>
       {!drawn && <div aria-hidden className='absolute inset-0 bg-muted' />}
       {live && (
-        <div className={cn('relative h-full w-full transition-opacity duration-quick ease-out motion-reduce:transition-none', drawn ? 'opacity-100' : 'opacity-0')}>
+        <div className={cn('relative h-full w-full transition-opacity duration-150 ease-out motion-reduce:transition-none', drawn ? 'opacity-100' : 'opacity-0')}>
           <ArtifactHost
             request={{ reference: version.path.split('/').at(-1)!, origin: origin!, surface: 'visuals/board' }}
             width={width}

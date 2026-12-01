@@ -143,7 +143,7 @@ export default function SystemsIndex() {
             >
               <InputGroup
                 className={cn(
-                  'transition-[width] duration-quick ease-out motion-reduce:transition-none',
+                  'transition-[width] duration-200 ease-out motion-reduce:transition-none',
                   q ? 'w-full' : 'w-36 group-focus-within/search:w-full',
                 )}
               >

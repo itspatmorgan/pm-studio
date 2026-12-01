@@ -31,15 +31,11 @@ import { canFeature, changeFeatured } from './feature.ts';
 import { PeekEditor } from './PeekEditor.tsx';
 
 type Tile = { feature: FeaturedVisual; visual: Visual };
-// The Studio system's motion tokens, read where they apply, for the animations run in script.
-type Pace = 'quick' | 'moderate' | 'slow' | 'slower';
-function motionOf(el: Element = document.documentElement) {
-  const style = getComputedStyle(el);
-  return {
-    ease: style.getPropertyValue('--ease-emphasized').trim() || 'ease-out',
-    ms: (pace: Pace) => Number.parseFloat(style.getPropertyValue(`--transition-duration-${pace}`)) || 0,
-  };
-}
+// The board's motion, for the animations run in script: an emphasized curve, and durations by what moves
+// (quick for feedback, moderate for fades, slow for an element travelling, slower for entrances), matching the duration classes on its tiles.
+const MOTION = { ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)', quick: 150, moderate: 250, slow: 450, slower: 700 } as const;
+type Pace = Exclude<keyof typeof MOTION, 'ease'>;
+const motionOf = () => ({ ease: MOTION.ease, ms: (pace: Pace) => MOTION[pace] });
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // How long a peek waits for its live view to draw before showing it anyway.
 const DRAW_WAIT = 800;
@@ -146,7 +142,7 @@ function Tile({
       onBlur={() => onHover(false)}
       aria-label={`${feature.title}. ${feature.line}`}
       className={cn(
-        'group absolute inset-0 block h-full w-full overflow-hidden rounded-2xl bg-card text-left outline-none ring-1 ring-border transition-[opacity,box-shadow] duration-slow ease-out hover:shadow-xl hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+        'group absolute inset-0 block h-full w-full overflow-hidden rounded-2xl bg-card text-left outline-none ring-1 ring-border transition-[opacity,box-shadow] duration-450 ease-out hover:shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)] hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
         // The rest of the board steps back only a little, and slowly, so moving across it doesn't flicker.
         dimmed && 'opacity-85',
         lifted && 'invisible',
@@ -157,13 +153,13 @@ function Tile({
       </div>
       {/* The name sits in the corner. Where there's a pointer it fades in on hover or focus, so the board reads as pictures
           first; on touch screens, with no hover, it always shows. It only fades, so nothing moves under the pointer. */}
-      <span className='pointer-events-none absolute bottom-3 left-3 flex max-w-[calc(100%-24px)] items-center gap-1.5 rounded-full bg-background/85 py-1.5 pr-2.5 pl-3 text-xs font-medium text-foreground ring-1 ring-border backdrop-blur-sm transition-opacity duration-quick ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0'>
+      <span className='pointer-events-none absolute bottom-3 left-3 flex max-w-[calc(100%-24px)] items-center gap-1.5 rounded-full bg-background/85 py-1.5 pr-2.5 pl-3 text-xs font-medium text-foreground ring-1 ring-border backdrop-blur-[8px] transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0'>
         <span className='truncate'>{feature.line}</span>
         <HugeiconsIcon
           icon={ArrowRight01Icon}
           size={12}
           aria-hidden
-          className='text-muted-foreground transition-[opacity,color] duration-moderate group-hover:text-foreground group-focus-visible:text-foreground'
+          className='text-muted-foreground transition-[opacity,color] duration-250 group-hover:text-foreground group-focus-visible:text-foreground'
         />
       </span>
     </button>
@@ -228,7 +224,7 @@ function Peek({
   useEffect(() => {
     if (reducedMotion()) return;
     if (!scrim.current) return;
-    scrim.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionOf(scrim.current).ms('moderate'), easing: 'ease-out' });
+    scrim.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionOf().ms('moderate'), easing: 'ease-out' });
   }, []);
   useEffect(() => {
     if (ready || !scale) return;
@@ -244,7 +240,7 @@ function Peek({
     if (reducedMotion()) return;
     const target = art.current.getBoundingClientRect();
     const start = TILE_RADIUS * (target.width / from.width);
-    const { ease, ms } = motionOf(art.current);
+    const { ease, ms } = motionOf();
     art.current.animate([{ transform: toward(from), borderRadius: `${start}px` }, { transform: 'none' }], { duration: ms('slow'), easing: ease });
     aside.current?.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
       duration: ms('slow'),
@@ -261,7 +257,7 @@ function Peek({
     if (shown.current === index) return;
     shown.current = index;
     const motion = !reducedMotion();
-    const { ease, ms } = motionOf(aside.current ?? undefined);
+    const { ease, ms } = motionOf();
     if (motion) aside.current?.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: ms('moderate'), easing: ease });
     setSettled(false);
     const signal = { cancelled: false };
@@ -281,7 +277,7 @@ function Peek({
     const rect = tileRect(index);
     if (reducedMotion() || !art.current) return onClosed();
     const visible = rect && rect.bottom > 0 && rect.top < window.innerHeight;
-    const { ease, ms } = motionOf(art.current);
+    const { ease, ms } = motionOf();
     const done = visible
       ? art.current.animate(
           [
@@ -332,14 +328,14 @@ function Peek({
       <DialogPortal>
         {/* Focus goes back to the tile it came from, which the board does as the visual lands (closed, below). */}
         <DialogPopup ref={dialog} aria-label={feature.title} finalFocus={false} className='fixed inset-0 z-50 outline-none'>
-      <div ref={scrim} className='absolute inset-0 bg-background/92 backdrop-blur-lg' onClick={close} />
+      <div ref={scrim} className='absolute inset-0 bg-background/92 backdrop-blur-[16px]' onClick={close} />
       <div className='pointer-events-none relative grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-6 p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-1 lg:gap-12 lg:p-12'>
         <div ref={stage} className='flex min-h-0 items-center justify-center'>
           {scale > 0 && (
             <div
               ref={art}
               key={visual.id}
-              className='pointer-events-auto origin-top-left overflow-hidden rounded-3xl shadow-2xl ring-1 ring-border'
+              className='pointer-events-auto origin-top-left overflow-hidden rounded-[calc(var(--radius)*2.2)] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45)] ring-1 ring-border'
               style={{ width: w * scale, height: h * scale, opacity: ready && settled ? 1 : 0 }}
             >
               <Live visual={visual} origin={origins[visual.id]} width={w * scale} height={h * scale} interactive />
@@ -459,7 +455,7 @@ export function Board({ manifest }: { manifest: Manifest }) {
   useEffect(() => {
     if (entered.current || !tiles.length || reducedMotion()) return;
     entered.current = true;
-    const { ease, ms } = motionOf(tileEls.current.find(Boolean) ?? undefined);
+    const { ease, ms } = motionOf();
     tileEls.current.forEach((el, i) =>
       el?.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], {
         duration: ms('slower'),

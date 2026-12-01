@@ -60,7 +60,7 @@ export default function Home() {
     >
       <HugeiconsIcon icon={Search01Icon} size={16} />
       <span className='flex-1'>Search the studio</span>
-      <kbd className='rounded border border-border px-1.5 py-0.5 font-sans text-2xs leading-none'>⌘K</kbd>
+      <kbd className='rounded border border-border px-1.5 py-0.5 font-sans text-[11px] leading-none'>⌘K</kbd>
     </button>
   );
   // With a board, the front page is a welcome first and a gallery second, like an assistant's home. The first screen is
@@ -69,7 +69,7 @@ export default function Home() {
   // fade so the page asks to be scrolled. The fade lifts once you do.
   if (boards.length) {
     const field =
-      'h-14 rounded-2xl bg-background px-5 text-base ring-1 ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] transition-shadow focus-within:ring-2 focus-within:ring-ring hover:ring-foreground/20';
+      'h-14 rounded-2xl bg-background px-5 text-[15px] ring-1 ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] transition-shadow focus-within:ring-2 focus-within:ring-ring hover:ring-foreground/20';
     const places = installedModules().filter(({ app }) => app.rail === 'top');
     return (
       <div className='relative w-full'>
@@ -79,10 +79,10 @@ export default function Home() {
             className='pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(var(--border)_1px,transparent_1.5px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_50%_58%_at_50%_46%,black_15%,transparent_72%)]'
           />
           <span ref={top} aria-hidden className='absolute top-0 h-20 w-px' />
-          <h1 className='text-center text-3xl leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-4xl'>
+          <h1 className='text-center text-[30px] leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-[38px]'>
             {heading}
           </h1>
-          {!local && TAGLINE && <p className='mt-2 text-center text-base text-muted-foreground'>{TAGLINE}</p>}
+          {!local && TAGLINE && <p className='mt-2 text-center text-[15px] text-muted-foreground'>{TAGLINE}</p>}
           <div className='mt-8 w-full max-w-[600px]'>
             <Suspense
               fallback={
@@ -100,7 +100,7 @@ export default function Home() {
               <Link
                 key={spec.id}
                 to={sectionPath(spec) as never}
-                className='flex h-8 items-center gap-1.5 rounded-full bg-background px-3 text-compact text-muted-foreground ring-1 ring-border transition-colors outline-none hover:text-foreground hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring'
+                className='flex h-8 items-center gap-1.5 rounded-full bg-background px-3 text-[13px] text-muted-foreground ring-1 ring-border transition-colors outline-none hover:text-foreground hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring'
               >
                 <HugeiconsIcon icon={app.icon} size={14} />
                 {app.navLabel ?? spec.label}
@@ -112,7 +112,7 @@ export default function Home() {
         <div
           aria-hidden
           className={cn(
-            'pointer-events-none sticky bottom-0 -mt-40 h-40 bg-[linear-gradient(to_top,var(--background),transparent)] transition-opacity duration-slow',
+            'pointer-events-none sticky bottom-0 -mt-40 h-40 bg-[linear-gradient(to_top,var(--background),transparent)] transition-opacity duration-500',
             atTop ? 'opacity-100' : 'opacity-0',
           )}
         />

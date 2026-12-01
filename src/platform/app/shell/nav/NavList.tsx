@@ -22,7 +22,7 @@ export function NavGroup({ heading, children }: { heading?: string; children: Re
       {heading && (
         <p
           style={navIndent(0)}
-          className='mx-1 pt-1 pb-1.5 pr-1.5 text-xs font-semibold leading-none text-sidebar-foreground'
+          className='mx-1 pt-1 pb-1.5 pr-1.5 text-[12px] font-semibold leading-none text-sidebar-foreground'
         >
           {heading}
         </p>

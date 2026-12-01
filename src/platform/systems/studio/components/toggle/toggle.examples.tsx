@@ -12,9 +12,3 @@ export const Outline = () => (
     <i>I</i>
   </Toggle>
 );
-
-export const Dense = () => (
-  <Toggle size='xs' aria-label='Show only picks'>
-    Picked <span className='text-muted-foreground tabular-nums'>3</span>
-  </Toggle>
-);

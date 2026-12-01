@@ -4,7 +4,7 @@ import selectorParser from 'postcss-selector-parser';
 const semantic =
   /^(?:background|foreground|card(?:-foreground)?|popover(?:-foreground)?|primary(?:-foreground)?|secondary(?:-foreground)?|muted(?:-foreground)?|accent(?:-foreground)?|destructive|border|input|ring|chart-\d+|sidebar(?:-[\w-]+)?)$/;
 const themeName =
-  /^--(?:color|font|text|tracking|leading|radius|shadow|inset-shadow|drop-shadow|spacing|container|breakpoint|animate|ease|transition-duration|blur|perspective|aspect|default|percentage|animation|max-width)(?:-|$)/;
+  /^--(?:color|font|text|tracking|leading|radius|shadow|inset-shadow|drop-shadow|spacing|container|breakpoint|animate|ease|blur|perspective|aspect|default|percentage|animation|max-width)(?:-|$)/;
 export function themeInventory(code, themeClass) {
   const base = new Map();
   const modes = new Map();

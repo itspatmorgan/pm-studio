@@ -253,7 +253,7 @@ function DirectionSheet({
       ref={sheet}
       role='dialog'
       aria-label={`Direction from ${name}`}
-      className='absolute bottom-full left-2 z-20 mb-2 w-[min(420px,calc(100%-16px))] origin-bottom-left rounded-xl border border-border bg-popover p-3 shadow-lg animate-in fade-in-0 zoom-in-95 duration-quick ease-out motion-reduce:animate-none'
+      className='absolute bottom-full left-2 z-20 mb-2 w-[min(420px,calc(100%-16px))] origin-bottom-left rounded-xl border border-border bg-popover p-3 shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
     >
       <div className='mb-2 flex items-start gap-2'>
         <p className='min-w-0 flex-1 text-xs text-muted-foreground'>
@@ -543,7 +543,7 @@ function Versions({
     // doesn't jump. The hidden one is inert.
     <section
       aria-label='Versions'
-      className={cn('relative shrink-0 border-t border-border', !dragging && 'transition-[height] duration-quick ease-out motion-reduce:transition-none')}
+      className={cn('relative shrink-0 border-t border-border', !dragging && 'transition-[height] duration-150 ease-out motion-reduce:transition-none')}
       style={{ height: (open ? shownHeight : 32) + 1 }}
     >
       {/* The resize handle, the same as the sidebar's (SectionNav): a thin strip over the top border that lights the border
@@ -618,7 +618,7 @@ function Versions({
             open it, right-click for its menu. */}
         <div
           inert={open}
-          className={cn('absolute inset-x-0 top-0 transition-opacity duration-quick motion-reduce:transition-none', open ? 'opacity-0' : 'opacity-100 delay-75')}
+          className={cn('absolute inset-x-0 top-0 transition-opacity duration-150 motion-reduce:transition-none', open ? 'opacity-0' : 'opacity-100 delay-75')}
         >
           <div className='flex h-8 items-center gap-2 px-2'>
             <Tip label='Show versions'>
@@ -660,7 +660,7 @@ function Versions({
                                 aria-label={`${versionName(v)}, ${LABEL[v.status]}`}
                                 onClick={() => !on && onPick(v)}
                                 className={cn(
-                                  'flex h-6 items-center gap-1 rounded-md px-1.5 text-2xs tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                                  'flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] leading-[16px] tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
                                   on ? 'bg-muted font-medium text-foreground ring-1 ring-foreground/20' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                                 )}
                               >
@@ -693,7 +693,7 @@ function Versions({
         {/* Open: a toolbar over the chain. */}
         <div
           inert={!open}
-          className={cn('absolute inset-x-0 top-0 transition-opacity duration-quick motion-reduce:transition-none', open ? 'opacity-100 delay-75' : 'opacity-0')}
+          className={cn('absolute inset-x-0 top-0 transition-opacity duration-150 motion-reduce:transition-none', open ? 'opacity-100 delay-75' : 'opacity-0')}
         >
           <div className='flex items-center gap-2 px-2' style={{ height: TOOLBAR }}>
             <Tip label='Hide versions'>
@@ -712,12 +712,12 @@ function Versions({
                 return (
                   <Tip key={chip.status} label={active ? 'Show all versions' : `Show only ${chip.label.toLowerCase()}`}>
                     <Toggle
-                      size='xs'
+                      size='sm'
                       pressed={active}
                       disabled={!count && !active}
                       onPressedChange={() => chooseStatus(chip.status)}
                       className={cn(
-                        'font-normal',
+                        "h-6 min-w-6 gap-1.5 rounded-md px-2 text-[11px] leading-[16px] font-normal [&_svg:not([class*='size-'])]:size-3",
                         active ? 'text-foreground ring-1 ring-foreground/15' : only ? 'text-muted-foreground/70' : 'text-foreground',
                       )}
                     >
@@ -762,7 +762,7 @@ function Versions({
                   <span className={cn('line-clamp-4 text-xs leading-snug', latest.direction ? 'text-foreground' : 'text-muted-foreground')}>
                     {latest.direction || (editable ? `What should change from ${versionName(latest)}?` : 'No direction yet')}
                   </span>
-                  {editable && <span className='text-2xs text-muted-foreground'>{latest.direction ? 'Edit, or copy the prompt' : 'Add direction'}</span>}
+                  {editable && <span className='text-[11px] leading-[16px] text-muted-foreground'>{latest.direction ? 'Edit, or copy the prompt' : 'Add direction'}</span>}
                 </span>
               </button>
             </li>
@@ -794,7 +794,7 @@ function Versions({
                             </span>
                             <span className='flex w-full flex-col items-center gap-1.5 bg-muted/40 pt-2' style={{ height: H }}>
                               <StatusGlyph status={version.status} size={10} className='shrink-0' />
-                              <span className='text-2xs tabular-nums [writing-mode:vertical-rl]'>{versionName(version)}</span>
+                              <span className='text-[11px] leading-[16px] tabular-nums [writing-mode:vertical-rl]'>{versionName(version)}</span>
                             </span>
                           </button>
                         </Tip>
@@ -829,7 +829,7 @@ function Versions({
                             <span className={cn('text-xs tabular-nums', on ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
                               {versionName(version)}
                             </span>
-                            {held && <span className='text-2xs text-muted-foreground'>pinned</span>}
+                            {held && <span className='text-[11px] leading-[16px] text-muted-foreground'>pinned</span>}
                             {version.direction && (
                               // Its direction for the next version: read it on hover, edit it on click.
                               <Tooltip>

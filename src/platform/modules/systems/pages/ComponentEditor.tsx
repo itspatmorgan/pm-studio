@@ -30,7 +30,7 @@ const TABS: { kind: Kind; label: string; missing: string }[] = [
   { kind: 'source', label: 'Component', missing: 'This component has no file yet.' },
 ];
 
-const headerClass = 'flex h-[57px] shrink-0 items-center gap-3 border-b border-border px-4 text-xs';
+const headerClass = 'flex h-[57px] shrink-0 items-center gap-3 border-b border-border px-4 text-[12px]';
 
 export function ComponentEditor({
   system,

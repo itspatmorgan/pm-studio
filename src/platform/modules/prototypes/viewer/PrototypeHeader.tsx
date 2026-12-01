@@ -210,7 +210,7 @@ export default function PrototypeHeader({ proto }: { proto: Prototype }) {
           <PrototypeRebuildNotice proto={proto} />
           {proto.status === 'archived' && (
             <p
-              className='mt-1 flex items-center gap-1.5 text-xs text-muted-foreground'
+              className='mt-1 flex items-center gap-1.5 text-[12px] text-muted-foreground'
               title='The deployed site leaves this prototype out'
             >
               <HugeiconsIcon icon={Archive02Icon} size={12} /> Archived

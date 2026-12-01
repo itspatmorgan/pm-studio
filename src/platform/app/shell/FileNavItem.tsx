@@ -41,7 +41,7 @@ export default function FileNavItem({
           {detail ? (
             <>
               <span className='min-w-0 flex-1 truncate'>{label}</span>
-              <span className='shrink-0 text-2xs text-muted-foreground opacity-0 transition-opacity group-hover/file-nav:opacity-100 group-focus-visible/file-nav:opacity-100'>
+              <span className='shrink-0 text-[10px] text-muted-foreground opacity-0 transition-opacity group-hover/file-nav:opacity-100 group-focus-visible/file-nav:opacity-100'>
                 {detail}
               </span>
             </>

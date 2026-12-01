@@ -373,7 +373,7 @@ function Editor({
         )}
       </div>
       {empty && revealed && hintReady && (
-        <div className='pointer-events-none absolute inset-0 flex items-center justify-center p-8 duration-moderate animate-in fade-in'>
+        <div className='pointer-events-none absolute inset-0 flex items-center justify-center p-8 duration-300 animate-in fade-in'>
           <div className='max-w-sm rounded-xl border border-dashed border-border bg-background/80 px-8 py-8 text-center'>
             <p className='text-sm font-medium text-foreground'>This canvas is empty</p>
             <p className='mt-1.5 text-sm text-muted-foreground'>

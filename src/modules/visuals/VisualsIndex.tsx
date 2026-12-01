@@ -49,7 +49,7 @@ function SearchBox({ value }: { value: string }) {
       onSubmit={e => e.preventDefault()}
       className='group/search flex w-64 shrink-0 justify-end'
     >
-      <InputGroup className={cn('transition-[width] duration-quick ease-out motion-reduce:transition-none', value ? 'w-full' : 'w-36 group-focus-within/search:w-full')}>
+      <InputGroup className={cn('transition-[width] duration-150 ease-out motion-reduce:transition-none', value ? 'w-full' : 'w-36 group-focus-within/search:w-full')}>
         <InputGroupAddon>
           <HugeiconsIcon icon={Search01Icon} />
         </InputGroupAddon>
@@ -124,7 +124,7 @@ export function VisualsIndex() {
       archived={item.archived}
       cover={<Cover visual={item.lead} origin={item.lead && origins[item.lead.id]} />}
       meta={byline(item)}
-      menu={item.entry && <ItemMenu proto={item.entry} triggerClassName='bg-background/85 backdrop-blur-sm' />}
+      menu={item.entry && <ItemMenu proto={item.entry} triggerClassName='bg-background/85 backdrop-blur-[8px]' />}
     />
   );
   const row = (item: Item) => (

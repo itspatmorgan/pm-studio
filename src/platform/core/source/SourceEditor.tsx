@@ -238,7 +238,7 @@ export default function SourceEditor({ label, actions, onDirty, source, language
     <div className='flex min-h-0 min-w-0 flex-1 flex-col bg-background text-foreground'>
       {/* 56px of content plus the 1px border puts the text and Save at the same height as the
           navigation's title row and its buttons */}
-      <div className='flex h-[57px] shrink-0 items-center gap-3 border-b border-border px-4 text-xs'>
+      <div className='flex h-[57px] shrink-0 items-center gap-3 border-b border-border px-4 text-[12px]'>
         {label ?? (
           <span className='min-w-0 truncate font-mono text-muted-foreground' title={path}>
             {path}
@@ -265,7 +265,7 @@ export default function SourceEditor({ label, actions, onDirty, source, language
       {conflict && (
         <div
           role='alert'
-          className='flex shrink-0 items-center gap-3 border-b border-border bg-muted px-4 py-2 text-xs'
+          className='flex shrink-0 items-center gap-3 border-b border-border bg-muted px-4 py-2 text-[12px]'
         >
           <span className='min-w-0 flex-1'>This file changed on disk while you were editing it.</span>
           <Button size='sm' variant='outline' onClick={() => takeDisk(conflict)}>
@@ -284,7 +284,7 @@ export default function SourceEditor({ label, actions, onDirty, source, language
         </div>
       )}
       {error && (
-        <p role='alert' className='shrink-0 border-b border-border px-4 py-2 text-xs text-destructive'>
+        <p role='alert' className='shrink-0 border-b border-border px-4 py-2 text-[12px] text-destructive'>
           {error}
         </p>
       )}

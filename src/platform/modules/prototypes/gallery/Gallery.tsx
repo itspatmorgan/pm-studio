@@ -47,7 +47,7 @@ function SearchBox({ value, system }: { value: string; system?: string }) {
     <form role='search' onSubmit={e => e.preventDefault()} className='group/search flex w-64 shrink-0 justify-end'>
       <InputGroup
         className={cn(
-          'transition-[width] duration-quick ease-out motion-reduce:transition-none',
+          'transition-[width] duration-200 ease-out motion-reduce:transition-none',
           value ? 'w-full' : 'w-36 group-focus-within/search:w-full',
         )}
       >
