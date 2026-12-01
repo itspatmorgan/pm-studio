@@ -7,6 +7,8 @@ title: Brief
 
 The visuals for the ADÉ case study on itspatmorgan.com: the Work card, the hero, and one scene for each slide.
 
+To read them in place, with the case study's words, see the [case study](./case-study.md).
+
 ## Who it's for
 
 Design leaders and hiring managers scanning the Work page, and people reading the case study end to end. They know product design; most don't know email security.
