@@ -31,8 +31,6 @@ export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
   ...base,
   Above: ProjectPages,
   bundleItem,
-  // A visual's row is marked as an image, not as the view its version is.
-  bundleIcon: node => (isVisual(node) ? Image02Icon : undefined),
   // The "+" makes a visual first (NewVisualDialog.tsx), then what the project's type offers (module.ts files.offer).
   newOptions: (folder, context) => [
     ...(folder === '' ? [{ target: 'visual', label: 'New visual', icon: Image02Icon }] : []),
@@ -40,12 +38,13 @@ export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
   ],
   creationTarget: 'visual',
   CreationDialog: NewVisualDialog,
-  // A visual's row says what kind of visual it is, then its name: "Scene · Missed Threats", as its heading does.
-  bundleLabel: (node, context) => {
+  // A visual's row is marked as an image, not as the view its version is, and says what kind of visual it is, then its
+  // name: "Scene · Missed Threats", as its heading does.
+  bundleRow: (node, context) => {
     const visual = visualAt(node, context);
-    if (!visual) return undefined;
+    if (!visual) return isVisual(node) ? { icon: Image02Icon } : undefined;
     const family = data(context.manifest)?.families.find(f => f.id === visual.family);
-    return family ? `${family.short} · ${visualName(visual)}` : visualName(visual);
+    return { icon: Image02Icon, label: family ? `${family.short} · ${visualName(visual)}` : visualName(visual) };
   },
 });
 

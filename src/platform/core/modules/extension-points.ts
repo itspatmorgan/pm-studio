@@ -99,7 +99,7 @@ const itemType = {
     runs: 'app',
     status: 'experimental',
     summary:
-      "Adjusts the item's file tree, given the policy its type's declaration makes: badges, bundles, its own pages, a creation dialog.",
+      "Adjusts the item's file tree, given the policy its type's declaration makes: bundles, its own pages, a creation dialog.",
   },
   landing: {
     runs: 'app',

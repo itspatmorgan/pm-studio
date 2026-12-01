@@ -75,7 +75,7 @@ export type ModuleApp = {
   paletteOrder?: number;
   // The browser half of its section's item type (module.ts declares the rest, ItemType), for items that need more than a
   // prototype's viewer. All optional: `tree` adjusts the item's file tree (it gets the policy its type's declaration
-  // makes and returns its own, to add badges, bundles, its own pages or a creation dialog); `landing` is the module's own page for an item, shown at the item's own address
+  // makes and returns its own, to add bundles, its own pages or a creation dialog); `landing` is the module's own page for an item, shown at the item's own address
   // (/<section>/<id>) in place of its first file; and `shows` names the files the landing shows in place of the viewer,
   // so opening one of them from the navigation opens it in the landing (`item`). The navigation stays beside it.
   itemType?: {

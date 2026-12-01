@@ -268,15 +268,13 @@ type TreeNavigation = {
   onFoldersExpanded: (open: boolean) => void;
 };
 export type NewFileOption = { target: string; label: string; icon: typeof File01Icon };
-// What a policy's render slots and badge see: the open prototype and the manifest, which holds what modules contribute.
+// What a policy's render slots see: the open prototype and the manifest, which holds what modules contribute.
 export type FileTreeContext = { proto: Prototype; manifest: Manifest };
 export type FileTreePolicy = {
   scope: 'prototype' | 'systemContent';
   noun: 'artifacts' | 'files';
   // The list's heading, when it names what a section's items hold better than "Artifacts", such as a project's visuals.
   heading?: string;
-  // Rows of the section's own at the top of the list, before its files.
-  Leading?: ComponentType<FileTreeContext>;
   // The item's own pages, above the list and its heading: fixed rows that aren't its contents, so they're never renamed,
   // moved or deleted, such as a visual project's Overview. The list below holds what you make and change.
   Above?: ComponentType<FileTreeContext>;
@@ -289,19 +287,13 @@ export type FileTreePolicy = {
   hideFolderControls?: boolean;
   itemForNode?(node: FileNode, items: Map<string, Artifact>): Artifact | undefined;
   bundleItem?(node: FileNode, items: Map<string, Artifact>, context: FileTreeContext): Artifact | undefined;
-  // The name a bundled folder's row shows, when it should be the folder's rather than its item's: a project's visual
-  // shows the visual's name, not the name of the version it opens.
-  bundleLabel?(node: FileNode, context: FileTreeContext): string | undefined;
-  // The icon a bundled folder's row shows, when the folder is a kind of thing of the section's own rather than its item's
-  // file type: a project's visual shows an image mark, not the code mark of the view its version is.
-  bundleIcon?(node: FileNode, context: FileTreeContext): IconSvgElement | undefined;
+  // How a bundled folder's row reads, when it's a thing of the section's own rather than the item it opens: a project's
+  // visual shows its name and an image mark, not the name and code mark of the version's view. Either may be left out.
+  bundleRow?(node: FileNode, context: FileTreeContext): { label?: string; icon?: IconSvgElement } | undefined;
   creationTarget?: string;
   // Folders at the top of the item kept after everything else and fixed in place, such as a project's exports/
   // (ItemType.files.last).
   last?: readonly string[];
-  // A short mark after an item's name, such as a version's status, also on a bundled folder's row (for the item it
-  // opens). Return nothing for an item without one.
-  badge?(item: Artifact, context: FileTreeContext): ReactNode;
   // Actions other modules add to an item's menu; the prototype navigation passes ModuleApp.artifactActions.
   artifactActions?(context: ArtifactActionContext, manifest: Manifest): readonly ArtifactAction[];
   CreationDialog?: ComponentType<{
@@ -824,6 +816,7 @@ export default function FileTree({
       if (node.dir) {
         const bundled = policy.bundleItem?.(node, items, { proto, manifest });
         if (bundled) {
+          const shows = policy.bundleRow?.(node, { proto, manifest });
           return (
             <Fragment key={node.path}>
               {rowMenu(
@@ -839,7 +832,7 @@ export default function FileTree({
                   {contentIcon ?? (
                     <HugeiconsIcon
                       icon={
-                        policy.bundleIcon?.(node, { proto, manifest }) ??
+                        shows?.icon ??
                         fileTypeModules[bundled.fileType]?.icon ??
                         CodeIcon
                       }
@@ -848,9 +841,8 @@ export default function FileTree({
                     />
                   )}
                   <span className='min-w-0 flex-1 truncate' title={repoPath(proto, bundled.path)}>
-                    {policy.bundleLabel?.(node, { proto, manifest }) ?? artifactLabel(bundled.path, proto)}
+                    {shows?.label ?? artifactLabel(bundled.path, proto)}
                   </span>
-                  {policy.badge?.(bundled, { proto, manifest })}
                 </Link>,
               )}
               {createField(node.path, depth)}
@@ -944,7 +936,6 @@ export default function FileTree({
                   />
                 )}
                 {label}
-                {policy.badge?.(item, { proto, manifest })}
               </Link>,
             )}
           </DragRow>
@@ -1127,7 +1118,6 @@ export default function FileTree({
           {q && shown.length === 0 && (
             <p className='px-2.5 py-1 text-[12px] text-muted-foreground'>No matching {noun}.</p>
           )}
-          {!branch && !q && policy.Leading && <policy.Leading proto={proto} manifest={manifest} />}
           {createField('', 0)}
           {rows(shown, 0)}
         </div>
