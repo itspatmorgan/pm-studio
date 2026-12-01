@@ -11,7 +11,8 @@ export type Target = {
 };
 export type Surface = 'page' | 'embed';
 // `still`: an embed holds its motion once rendered (README.md#still-embeds). A page is never still.
-export type Config = { target: Target; href: string; dark: boolean; surface: Surface; still: boolean };
+// `inert`: an embed ignores the pointer and focus, unless its host asked for one that takes them. A page is never inert.
+export type Config = { target: Target; href: string; dark: boolean; surface: Surface; still: boolean; inert: boolean };
 export type Envelope = {
   channel: typeof CHANNEL;
   version: typeof VERSION;
@@ -58,7 +59,9 @@ export function validConfig(value: unknown): value is Config {
     typeof value.dark === 'boolean' &&
     (value.surface === 'page' || value.surface === 'embed') &&
     typeof value.still === 'boolean' &&
-    !(value.surface === 'page' && value.still)
+    !(value.surface === 'page' && value.still) &&
+    typeof value.inert === 'boolean' &&
+    !(value.surface === 'page' && value.inert)
   );
 }
 function envelope(value: unknown): value is Record<string, unknown> & Envelope {

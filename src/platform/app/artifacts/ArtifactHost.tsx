@@ -150,6 +150,7 @@ export function ArtifactHost({
               height={height}
               viewport={viewport}
               still={still}
+              interactive={interaction === 'interactive'}
               loadingStartedAt={started}
             />
           </Suspense>

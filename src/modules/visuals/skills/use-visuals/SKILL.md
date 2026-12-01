@@ -44,3 +44,24 @@ To feature a visual on the front page board, the person uses Add to Featured on 
 to feature it, and a featured visual has to be compelling on its own.
 
 Add a format to `lib/formats.ts` only for a new channel or board shape, with its real pixel size.
+
+## Change this version, or start the next
+
+Feedback arrives two ways. **Pointed** feedback is about part of the version on stage: an element the person selected
+or annotated there, or "make this smaller". **Directional** feedback is about the next attempt: a version's `direction`,
+the prompt the direction sheet copies, or "try…".
+
+- **Change the version in place** for pointed feedback on a version in the running, when the change refines what it
+  already is: size, spacing, crop, words, color, a broken part. It stays the same idea, done better.
+- **Start the next version** (step 6) when the feedback is directional; when the change is a different idea, such as
+  another composition, component or crop, or a different thing to show, worth comparing with this one; or when the
+  version is settled. Never change a pick or a rejected version in place: the pick is what's featured and shipped, and
+  a rejection records a dead end. Feedback on the pick starts a version that takes over once the person picks it. A fix
+  that leaves the design as it was (a typo, a broken layout) may go in place, even on the pick.
+- When in-place changes add up to a different idea, stop and offer the next version instead.
+- Say which you did, naming the version (v03, or v04 from v03).
+
+A selected element names the component it came from, which is usually the system's (the case study's real product).
+Change the version's own file: the version on stage is the one in the page's address
+(`/visuals/<project>/artifacts/<version studioId>`), the file whose `@studio-id` is that ID. Change the system's
+component only when the person asks for the component itself, since every visual and the site use it.

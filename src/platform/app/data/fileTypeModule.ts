@@ -20,6 +20,9 @@ export type EmbedProps = {
   // the prototype's default screen, the first of its system's (Prototype.screens).
   viewport?: number;
   still: boolean;
+  // The host's interaction mode. An embed is inert unless its host asks for it to take the pointer, as a visual on the
+  // Visuals stage does so it can be hovered and its parts selected.
+  interactive?: boolean;
   loadingStartedAt?: number;
 };
 

@@ -100,13 +100,15 @@ function useSave(proto: Prototype) {
   };
 }
 
-// One version drawn to fit a box at its true shape.
+// One version drawn to fit a box at its true shape. Thumbnails stay inert; the stage is `interactive`, so the visual can
+// be hovered, played and picked apart with an element selector to point an agent at one part of it.
 function Fitted({
   visual,
   version,
   proto,
   box,
   still,
+  interactive = false,
   className,
 }: {
   visual: Visual;
@@ -114,6 +116,7 @@ function Fitted({
   proto: Prototype;
   box: { width: number; height: number };
   still: boolean;
+  interactive?: boolean;
   className?: string;
 }) {
   const format = FORMATS[version.format];
@@ -127,7 +130,15 @@ function Fitted({
       style={{ width, height }}
     >
       {item && width > 0 && (
-        <Live visual={visual} version={version} origin={{ proto, item }} width={width} height={height} still={still} />
+        <Live
+          visual={visual}
+          version={version}
+          origin={{ proto, item }}
+          width={width}
+          height={height}
+          still={still}
+          interactive={interactive}
+        />
       )}
     </div>
   );
@@ -1018,7 +1029,7 @@ function VisualDetail({
                   {version === pinned ? ' · pinned' : ''}
                 </figcaption>
               )}
-              <Fitted visual={visual} version={version} proto={proto} box={cell} still={false} />
+              <Fitted visual={visual} version={version} proto={proto} box={cell} still={false} interactive />
             </figure>
           ))}
         {stops.length > 1 && !comparing && (

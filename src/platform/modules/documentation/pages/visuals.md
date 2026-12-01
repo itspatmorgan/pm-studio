@@ -10,7 +10,7 @@ toc: true
 
 Visuals keeps a studio's brand and marketing images: project cards, case study scenes, article art, identity work. Each **project** is a folder of visuals at its own address under **Visuals** in the rail, made by its maintainers. A **visual** is a view drawn at a named format, such as a share card or a board tile, so it looks the same on a board, in a peek, on a website and in an export.
 
-A visual is a folder of **versions**. Ask your agent for a new version rather than editing the last one, so the earlier ones stay for comparison.
+A visual is a folder of **versions**. Point at part of the version on stage, with your agent's element selector or annotations, and your agent refines that version. Write a direction or ask for another idea, and your agent starts the next version, so the earlier ones stay for comparison. A pick or a rejected version is settled: changes to it start a new version.
 
 To start a project, choose **New project** on the Visuals page and give it a name, a line and a system. To add a visual, choose **New visual** from the "+" in a project's navigation. Give it a name, its kind and a format that kind uses, then ask your agent to draw it.
 
