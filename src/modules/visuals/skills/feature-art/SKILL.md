@@ -1,11 +1,15 @@
 ---
-label: Feature art
-short: Art
-formats: [board-wide, share-card, social-portrait]
-description: Art for an article or a launch, made to stop a scroll and set its tone.
+name: feature-art
+description: Art for an article or a launch, made to stop a scroll and set its tone. Use it to make feature art in Visuals.
+metadata:
+  label: Feature art
+  short: Art
+  formats: board-wide, share-card, social-portrait
 ---
 
 # Feature art
+
+How to make one. The [use-visuals skill](../use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and export. A design system that has a skill with this one's name overrides it for its projects.
 
 Feature art opens an article or announces a launch. It sets a tone and makes someone stop, and it's the image that
 travels when the link is shared, so it has to work small, in a feed, without the headline beside it.

@@ -16,11 +16,11 @@ To start a project, choose **New project** on the Visuals page and give it a nam
 
 ## Kinds of visual
 
-Every visual is one kind, such as a project card or feature art. A kind sets the formats a visual can be drawn at and carries its **instructions**: what it's for, how to compose it, and how to check it. Your agent follows them whenever it makes a visual of that kind.
+Every visual is one kind, such as a project card or feature art. A kind sets the formats a visual can be drawn at, and each kind is a **skill**: what it's for, how to compose it, and how to check it. Your agent finds the skill and follows it whenever it makes a visual of that kind.
 
-Visuals comes with a set of kinds. Choose **Kinds of visual** on the Visuals page to see each one, the formats it uses, and its instructions. Each kind is one file in `src/modules/visuals/families/`. To change a kind, edit its file. To make a new one, add a file. An Admin can choose **Edit** or **New kind** to copy a prompt for their agent.
+Visuals comes with a set of kinds. Choose **Kinds of visual** on the Visuals page to see each one, the formats it uses, and its skill. Each kind is a skill in `src/modules/visuals/skills/`. To change a kind, edit its skill. To make a new one, add a skill. An Admin can choose **Edit** or **New kind** to copy a prompt for their agent.
 
-A design system can make a kind its own way. Add a document named for the kind to the system's context, such as `context/visuals/project-card.md`, and projects that use that system follow it instead. Kinds of visual shows which systems do this, with a link to each one's document.
+A design system can make a kind its own way. Give the system a skill with the kind's name, such as `skills/project-card/SKILL.md`, and projects that use that system follow it instead. Kinds of visual shows which systems do this, with a link to each one's skill.
 
 ## Review versions
 

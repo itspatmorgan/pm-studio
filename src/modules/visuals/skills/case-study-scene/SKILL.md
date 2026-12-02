@@ -1,11 +1,15 @@
 ---
-label: Case study scene
-short: Scene
-formats: [scene, board-square]
-description: One point of a case study told with the real product, as it plays on the page.
+name: case-study-scene
+description: One point of a case study told with the real product, as it plays on the page. Use it to make a case study scene in Visuals.
+metadata:
+  label: Case study scene
+  short: Scene
+  formats: scene, board-square
 ---
 
 # Case study scene
+
+How to make one. The [use-visuals skill](../use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and export. A design system that has a skill with this one's name overrides it for its projects.
 
 A scene makes one point of a case study by showing the product doing it: a decision, a before and after, the moment a
 feature earns its place. It sits beside the words that make the same point, so it shows rather than repeats.

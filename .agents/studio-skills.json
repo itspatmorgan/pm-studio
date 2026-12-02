@@ -137,6 +137,38 @@
       "kind": "link",
       "hash": "bd6ea023e7ec6524fa7dbacaebaa986fba3493ecce4d0e1083ff4cc275a36a4a"
     },
+    ".agents/skills/studio-module-visuals-case-study-scene/SKILL.md": {
+      "kind": "file",
+      "hash": "51d82b8bbe26210ef5080c23d6148e5f5453789e01d7a3800fec80bf05095276"
+    },
+    ".claude/skills/studio-module-visuals-case-study-scene": {
+      "kind": "link",
+      "hash": "cf0393fef92c081cf3ccedaae4847bb8bc332262d4d337ea4d4a75ca789638c6"
+    },
+    ".agents/skills/studio-module-visuals-feature-art/SKILL.md": {
+      "kind": "file",
+      "hash": "2bb1135db984e0c7c439c9e913b1b72ee0215feb027d88cec4766f655988a0c8"
+    },
+    ".claude/skills/studio-module-visuals-feature-art": {
+      "kind": "link",
+      "hash": "af8d19ad618c121fc7f5e8dc6f24e6804213afd74e89d57ea28bdb1282b6434a"
+    },
+    ".agents/skills/studio-module-visuals-identity/SKILL.md": {
+      "kind": "file",
+      "hash": "9a3b9c0733c39392cf472949606830f2c04c30dbc35ba79e1e6361dbcb80230c"
+    },
+    ".claude/skills/studio-module-visuals-identity": {
+      "kind": "link",
+      "hash": "0c9c4b55c11e8cfc66b1cb93c0a87c13bb4b4245ccd6a4160a980a1b844b834c"
+    },
+    ".agents/skills/studio-module-visuals-project-card/SKILL.md": {
+      "kind": "file",
+      "hash": "ff64f9e10df151a1beebe821c3d7849b52a20d811cdc5c37818dc8eedd223a54"
+    },
+    ".claude/skills/studio-module-visuals-project-card": {
+      "kind": "link",
+      "hash": "d867bfb202c6f3a7ae378a99281e083078d418f3d8a6ef36ddd68d821f462f14"
+    },
     ".agents/skills/studio-module-visuals-use-visuals/SKILL.md": {
       "kind": "file",
       "hash": "85dff0121582dd540d58083dd73dc9861a9b8332b36e8a4949646a2d1c0c7f2c"

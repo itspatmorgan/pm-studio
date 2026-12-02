@@ -1,11 +1,15 @@
 ---
-label: Identity
-short: Identity
-formats: [board-card, board-companion]
-description: The mark, the type and the other parts of the brand, shown in use.
+name: identity
+description: The mark, the type and the other parts of the brand, shown in use. Use it to make an identity visual in Visuals.
+metadata:
+  label: Identity
+  short: Identity
+  formats: board-card, board-companion
 ---
 
 # Identity
+
+How to make one. The [use-visuals skill](../use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and export. A design system that has a skill with this one's name overrides it for its projects.
 
 Identity visuals show the parts of the brand (the mark, the type, the colour, the voice) as they're meant to be used, so
 anyone making something new can see the rules at work rather than read them.

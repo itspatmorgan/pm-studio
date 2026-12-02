@@ -65,17 +65,17 @@ export default function AdeCard() {
 - **Status** in `defineVisual`: `status: 'selected'` (picked; at most one per visual) or `status: 'rejected'`, and absent
   while the version is in the running. `direction` is a sentence or two on what the next version should change.
   `declaration.ts` reads and changes these fields in place, for the build and the module's route.
-- **Families** (kinds of visual) say what kind of visual it is, which formats it may take, and how to make one: each
-  carries its **instructions**, what it's for, how to compose it and how to check it, which an agent reads before
-  drawing one. They're one Markdown file each in `families/` (its fields in frontmatter: `label`, `short`, its word in
-  the navigation, `formats` and `description`; then the instructions), read by `families.ts`. To change a kind, edit its
-  file; to add one, add a file. A design system can override a kind's instructions for the projects that use it with a
-  context document named for the kind, `context/visuals/<kind>.md` in the system's folder; its formats stay the
-  module's. The system's document is ordinary system context, so it shows on the system's page, and the module reads
-  it from the manifest's system content (`overridesOf` and `instructionsFor` in `shared.tsx`), so Visuals needs nothing
-  from the platform for it. **Kinds of visual** (`/visuals/kinds`, `KindsPage.tsx`, linked from the index) shows every
-  kind, its formats, how many visuals use it, its file, the systems that override it, and its instructions; Edit and New
-  kind copy a prompt for an agent. Every version names one family, the same as its visual's other versions.
+- **Families** (kinds of visual) say what kind of visual it is, which formats it may take, and how to make one. Each
+  kind is a skill in `skills/`, in the Agent Skills format, so an agent finds it by its description and follows it:
+  what it's for, how to compose it and how to check it. A kind's skill carries `label`, `short` (its word in the
+  navigation) and `formats` in its `metadata`; that metadata is what makes a skill a kind (`families.ts`), so
+  `use-visuals` isn't one. To change a kind, edit its skill; to add one, add a skill. A design system overrides a kind
+  for the projects that use it with a skill of its own of the same name, as any system skill applies to its own
+  projects; the formats stay the module's. Visuals finds those in the manifest's system content (`overridesOf` and
+  `instructionsFor` in `shared.tsx`), so it needs nothing from the platform for it. **Kinds of visual**
+  (`/visuals/kinds`, `KindsPage.tsx`, linked from the index) shows every kind, its formats, how many visuals use it, its
+  skill, the systems that override it, and the skill itself; Edit and New kind copy a prompt for an agent. Every
+  version names one family, the same as its visual's other versions.
 - **Formats** (`lib/formats.ts`) are one shared library of named canvas sizes. A view never invents a size. A version
   can be drawn at more than one: `alsoAt` in its `defineVisual` names its other formats (each one its family uses), and
   the view reads the one it's asked for with `useFormat(visual)`, which reads `?format=` from the view's own address and

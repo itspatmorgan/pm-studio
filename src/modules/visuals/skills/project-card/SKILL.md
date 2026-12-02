@@ -1,11 +1,15 @@
 ---
-label: Project card
-short: Card
-formats: [board-card]
-description: A project's headline visual: its product at a glance, for a grid of work and the board.
+name: project-card
+description: "A project's headline visual: its product at a glance, for a grid of work and the board. Use it to make a project card in Visuals."
+metadata:
+  label: Project card
+  short: Card
+  formats: board-card
 ---
 
 # Project card
+
+How to make one. The [use-visuals skill](../use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and export. A design system that has a skill with this one's name overrides it for its projects.
 
 A project card is the one image that stands for a piece of work wherever it's listed: a grid of work, a board, a link
 preview. Someone glances at it among others and should know what the product is and why it's worth opening.

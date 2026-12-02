@@ -1,7 +1,7 @@
-// Kinds of visual, at /visuals/kinds: every kind Visuals makes (families.ts), the formats it's drawn at, and its
-// instructions, what an agent follows to make one. It says where those instructions are, which design systems override
-// them (context/visuals/<kind>.md in a system), and how to change them: Edit and New kind copy a prompt for an agent,
-// since a kind is a file in the module.
+// Kinds of visual, at /visuals/kinds: every kind Visuals makes (families.ts), the formats it's drawn at, and its skill,
+// what an agent follows to make one. It says where each skill is, which design systems override it (a system skill of
+// the same name), and how to change them: Edit and New kind copy a prompt for an agent, since a kind is a skill in the
+// module.
 import { Fragment, useState, type ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, ArrowLeft01Icon } from '@hugeicons/core-free-icons';
@@ -13,7 +13,7 @@ import { canFeature as canChangeStudio } from './feature.ts';
 import { data, overridesOf } from './shared.tsx';
 import type { Family } from './visuals.ts';
 
-const FOLDER = 'src/modules/visuals/families/';
+const FOLDER = 'src/modules/visuals/skills/';
 const code = (text: string) => <code className='font-mono text-[0.85em]'>{text}</code>;
 
 // The instructions' Markdown, drawn simply: headings, lists, paragraphs, `code` and **bold**. They're plain prose.
@@ -98,8 +98,8 @@ function KindRow({ manifest, family, uses, admin }: { manifest: Manifest | null 
             className='shrink-0'
             onClick={() =>
               copyPrompt(
-                `Change the "${family.label}" kind of visual in ${family.file}, following the README beside it: `,
-                `Its instructions are in ${family.file}.`,
+                `Change the "${family.label}" kind of visual, the skill in ${family.file}: `,
+                `Its skill is ${family.file}.`,
               )
             }
           >
@@ -114,13 +114,13 @@ function KindRow({ manifest, family, uses, admin }: { manifest: Manifest | null 
         </dd>
         <dt className='text-muted-foreground'>In use</dt>
         <dd className='text-foreground'>{uses === 1 ? '1 visual' : `${uses} visuals`}</dd>
-        <dt className='text-muted-foreground'>Instructions</dt>
+        <dt className='text-muted-foreground'>Skill</dt>
         <dd className='min-w-0 truncate font-mono text-[11px] text-muted-foreground'>{family.file}</dd>
         {overrides.map(o => (
           <Fragment key={o.key}>
             <dt className='text-muted-foreground'>{o.system}</dt>
             <dd className='min-w-0 truncate text-foreground'>
-              Overrides them for its projects with{' '}
+              Overrides it for its projects with{' '}
               <Link {...o.link!} className='font-mono text-[11px] text-primary hover:underline'>
                 {o.file}
               </Link>
@@ -135,7 +135,7 @@ function KindRow({ manifest, family, uses, admin }: { manifest: Manifest | null 
         className='mt-3 flex items-center gap-1 text-xs font-medium text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring'
       >
         <HugeiconsIcon icon={ArrowDown01Icon} size={14} className={open ? '' : '-rotate-90'} />
-        {open ? 'Hide the instructions' : 'Read the instructions'}
+        {open ? 'Hide the skill' : 'Read the skill'}
       </button>
       {open && (
         <div className='mt-3 rounded-lg bg-muted/50 px-4 py-3'>
@@ -163,8 +163,8 @@ export function KindsPage() {
         <div className='min-w-0'>
           <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Kinds of visual</h1>
           <p className='mt-1 text-sm leading-6 text-muted-foreground'>
-            Each kind sets the formats a visual is drawn at and carries its instructions: what it’s for, how to compose it, and how
-            to check it. Your agent follows them whenever it makes one.
+            Each kind sets the formats a visual is drawn at and is a skill: what it’s for, how to compose it, and how to check it.
+            Your agent uses it whenever it makes one.
           </p>
         </div>
         {admin && (
@@ -173,8 +173,8 @@ export function KindsPage() {
             className='mt-1 shrink-0'
             onClick={() =>
               copyPrompt(
-                `Add a kind of visual to ${FOLDER}, following the README there and the kinds already in it. It's for: `,
-                `Kinds are files in ${FOLDER}.`,
+                `Add a kind of visual: a skill in ${FOLDER}<kind>/SKILL.md with a label, a short word and formats in its metadata, like the kinds already there (src/modules/visuals/families.ts). It's for: `,
+                `Kinds are skills in ${FOLDER}.`,
               )
             }
           >
@@ -190,9 +190,9 @@ export function KindsPage() {
       <section className='mt-8 rounded-lg border border-border px-5 py-4 text-sm leading-6 text-muted-foreground'>
         <h2 className='mb-1 text-sm font-medium text-foreground'>Changing them</h2>
         <p>
-          Each kind is one file in {code(FOLDER)}: its formats, then its instructions. Edit a file to change a kind, or add one to make
-          a new kind. To give one design system its own way of making a kind, add {code('context/visuals/<kind>.md')} to that
-          system’s context; projects that use the system follow it instead.
+          Each kind is a skill in {code(FOLDER)}, with its label and formats in the skill’s metadata. Edit a skill to change a kind,
+          or add one to make a new kind. To give one design system its own way of making a kind, add a skill with the same name to
+          that system’s {code('skills/')}; projects that use the system follow it instead.
         </p>
       </section>
     </main>

@@ -301,20 +301,20 @@ export function StatusGlyph({ status, size = 12, className }: { status: VisualVe
   );
 }
 
-/** Where a kind's instructions come from for a project: the module's file, or the document its system overrides it
- * with (context/visuals/<kind>.md in the system's folder; families.ts). `system` is the overriding system's label, and
- * `link` its page in the system's context. */
+/** Where a kind's instructions come from for a project: the module's skill, or the system's skill of the same name,
+ * which overrides it for the system's projects (families.ts). `system` is the overriding system's label, and `link` its
+ * page among the system's skills. */
 export type Instructions = { file: string; system?: string; link?: ReturnType<typeof artifactLink> };
 
-/** The systems that override a kind's instructions, each with its document. */
+/** The systems that override a kind, each with its skill. */
 export function overridesOf(manifest: Manifest | null | undefined, family: Family): (Instructions & { key: string })[] {
   if (!manifest) return [];
   return allPrototypes(manifest).flatMap(entry => {
-    const key = entry.contributorKey === 'system-content' && /^(.+):context$/.exec(entry.id)?.[1];
+    const key = entry.contributorKey === 'system-content' && /^(.+):skills$/.exec(entry.id)?.[1];
     const system = key ? getSystem(key) : undefined;
-    const item = system && entry.artifacts?.find(a => a.path === `visuals/${family.id}.md`);
+    const item = system && entry.artifacts?.find(a => a.path === `${family.id}/SKILL.md`);
     return key && system && item
-      ? [{ key, file: `${system.dir}context/${item.path}`, system: system.label, link: artifactLink(entry, item) }]
+      ? [{ key, file: `${system.dir}skills/${item.path}`, system: system.label, link: artifactLink(entry, item) }]
       : [];
   });
 }

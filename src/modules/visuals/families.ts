@@ -1,22 +1,21 @@
-// The kinds of visual Visuals makes ("families"), each with its instructions: what it's for, how to compose it, and how
-// to check it. A family also sets which formats a visual may take; every version of a visual names exactly one in its
-// defineVisual ("family").
-//
-// They're one Markdown file each in families/ beside this file. To change a kind, edit its file; to add one, add a
-// file. Each file is the family's fields in its frontmatter, then its instructions:
+// The kinds of visual Visuals makes ("families"). Each kind is a skill in this module's skills/ folder, in the Agent
+// Skills format, so an agent finds it by its description and follows it to make one. What makes a skill a kind is its
+// metadata, which the app reads too:
 //
 //   ---
-//   label: Project card
-//   short: Card                     (its word in a project's navigation, "Card · Missed threats")
-//   formats: [board-card]           (from lib/formats.ts)
-//   description: One sentence on what it's for.
+//   name: project-card              (the kind's id, and its folder's name)
+//   description: What it's for, in a sentence, then when to use it.
+//   metadata:
+//     label: Project card
+//     short: Card                   (its word in a project's navigation, "Card · Missed threats")
+//     formats: board-card           (from lib/formats.ts, separated by commas)
 //   ---
 //   # Project card
-//   …the instructions, which an agent reads before drawing one…
+//   …how to make one: compose it, check it…
 //
-// A design system can override a kind's instructions for the projects that use it, with a document of its own context
-// named for the kind: context/visuals/<kind>.md in the system's folder (shared.tsx, instructionsFor). The fields stay
-// the module's. README.md is a note for people, not a family.
+// To change a kind, edit its skill; to add one, add a skill with this metadata. A design system overrides a kind for
+// the projects that use it with a skill of its own of the same name (shared.tsx, instructionsFor). Every version of a
+// visual names exactly one kind in its defineVisual ("family"). Other skills here (use-visuals) aren't kinds.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,63 +24,62 @@ import type { Family } from './visuals.ts';
 
 export type { Family };
 
-const DIR = fileURLToPath(new URL('./families/', import.meta.url));
-const MODULE_PATH = 'src/modules/visuals/families';
+const DIR = fileURLToPath(new URL('./skills/', import.meta.url));
+const MODULE_PATH = 'src/modules/visuals/skills';
 const ID = /^[a-z][a-z0-9-]*$/;
-const NOTE = 'README.md';
+const unquote = (value: string) => value.trim().replace(/^['"]|['"]$/g, '');
 
-type Parsed = { fields: Record<string, string | string[]>; text: string };
+type Parsed = { fields: Record<string, string>; metadata: Record<string, string>; text: string };
 
-/** A family file's frontmatter (plain `key: value` lines, a list as `[a, b]`) and its instructions. */
-export function parseFamilyFile(source: string): Parsed | null {
+/** A skill's frontmatter (`key: value` lines, and the indented lines of its `metadata` map) and its body. */
+export function parseSkill(source: string): Parsed | null {
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(source);
   if (!match) return null;
   const fields: Parsed['fields'] = {};
+  const metadata: Parsed['metadata'] = {};
+  let inMetadata = false;
   for (const line of match[1]!.split(/\r?\n/)) {
-    const pair = /^([a-zA-Z]+):\s*(.*?)\s*$/.exec(line);
-    if (!pair) continue;
-    const value = pair[2]!;
-    fields[pair[1]!] = /^\[.*\]$/.test(value)
-      ? value
-          .slice(1, -1)
-          .split(',')
-          .map(item => item.trim().replace(/^['"]|['"]$/g, ''))
-          .filter(Boolean)
-      : value.replace(/^['"]|['"]$/g, '');
+    const nested = /^\s+([a-zA-Z]+):\s*(.*)$/.exec(line);
+    const top = /^([a-zA-Z-]+):\s*(.*)$/.exec(line);
+    if (inMetadata && nested) metadata[nested[1]!] = unquote(nested[2]!);
+    else if (top) {
+      inMetadata = top[1] === 'metadata' && !top[2]!.trim();
+      if (!inMetadata) fields[top[1]!] = unquote(top[2]!);
+    }
   }
-  return { fields, text: match[2]!.trim() };
+  return { fields, metadata, text: match[2]!.trim() };
 }
 
-/** One family file read into a family, or the sentence that says what's wrong with it. */
-function readFamily(id: string, source: string, file: string): Family | string {
-  if (!ID.test(id)) return 'should be named in lowercase words and dashes, like project-card.md.';
-  const parsed = parseFamilyFile(source);
-  if (!parsed) return 'should start with its fields between --- lines (label, short, formats, description).';
-  const { fields, text } = parsed;
-  const field = (key: string) => (typeof fields[key] === 'string' && (fields[key] as string).trim()) || undefined;
-  const [label, short, description] = [field('label'), field('short'), field('description')];
-  const formats = Array.isArray(fields.formats) ? fields.formats : undefined;
-  if (!label || !short || !description) return 'needs a label, a short word for the navigation, and a description.';
-  if (!formats?.length || formats.some(f => !(f in FORMATS)))
+/** One skill read as a kind; null when it isn't one (it has no formats), or the sentence that says what's wrong. */
+function readFamily(id: string, source: string, file: string): Family | string | null {
+  const parsed = parseSkill(source);
+  if (!parsed || parsed.metadata.formats === undefined) return null;
+  const { fields, metadata, text } = parsed;
+  if (!ID.test(id)) return 'should be named in lowercase words and dashes, like project-card.';
+  const formats = metadata.formats.split(',').map(f => f.trim()).filter(Boolean);
+  const [label, short, description] = [metadata.label, metadata.short, fields.description];
+  if (!label || !short || !description)
+    return 'needs a description, and a label and a short word for the navigation in its metadata.';
+  if (!formats.length || formats.some(f => !(f in FORMATS)))
     return `needs formats from lib/formats.ts (${Object.keys(FORMATS).join(', ')}).`;
-  if (!text) return 'needs its instructions after the fields: what it’s for, how to compose it, and how to check it.';
+  if (!text) return 'needs its instructions after the frontmatter: how to compose one, and how to check it.';
   return { id, label, short, description, formats: formats as FormatId[], file, text };
 }
 
-/** Every kind of visual, in file order. `problems` names each file that can't be read, with the reason. */
+/** Every kind of visual, in folder order. `problems` names each kind's skill that can't be read, with the reason. */
 export function loadFamilies(dir = DIR): { families: Family[]; problems: string[] } {
   const problems: string[] = [];
   const families: Family[] = [];
-  const names = fs
+  const folders = fs
     .readdirSync(dir, { withFileTypes: true })
-    .filter(e => e.isFile() && e.name.endsWith('.md') && e.name !== NOTE)
+    .filter(e => e.isDirectory() && fs.existsSync(path.join(dir, e.name, 'SKILL.md')))
     .map(e => e.name)
     .sort();
-  for (const name of names) {
-    const file = `${MODULE_PATH}/${name}`;
-    const read = readFamily(name.replace(/\.md$/, ''), fs.readFileSync(path.join(dir, name), 'utf8'), file);
+  for (const folder of folders) {
+    const file = `${MODULE_PATH}/${folder}/SKILL.md`;
+    const read = readFamily(folder, fs.readFileSync(path.join(dir, folder, 'SKILL.md'), 'utf8'), file);
     if (typeof read === 'string') problems.push(`${file} ${read}`);
-    else families.push(read);
+    else if (read) families.push(read);
   }
   return { families, problems };
 }
