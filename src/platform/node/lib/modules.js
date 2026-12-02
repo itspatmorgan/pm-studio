@@ -45,6 +45,8 @@ export const PROTOTYPE_SECTIONS = ENABLED_MODULES.filter(oneFolderPerId).map(m =
   dir: path.join(ROOT, m.section.folder),
   policy: m.section.items.authority,
   standalone: m.section.items.standalone === true,
+  // Folders the module owns at the section's top (section.owns, like Visuals' families/): studio files, not items.
+  ownedFolders: (m.section.owns ?? []).filter(name => name.endsWith('/')).map(name => name.slice(0, -1)),
 }));
 
 // The server.ts files of the enabled modules (routes they add to the dev server), as [id, file]. The dev

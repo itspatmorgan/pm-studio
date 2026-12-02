@@ -9,6 +9,7 @@ import { APP_NAME } from '#studio/data';
 import { Board } from './Board.tsx';
 import { VisualsIndex, validateIndexSearch } from './VisualsIndex.tsx';
 import { VisualPage } from './VisualPage.tsx';
+import { KindsPage } from './KindsPage.tsx';
 import { visualPolicy } from './nav.tsx';
 
 export default {
@@ -22,6 +23,13 @@ export default {
       validateSearch: validateIndexSearch,
       head: () => ({ meta: [{ title: `Visuals — ${APP_NAME}` }] }),
       component: VisualsIndex,
+    }),
+    // Kinds of visual: the families, where each comes from, and its recipe (KindsPage.tsx).
+    createRoute({
+      getParentRoute: () => root,
+      path: 'visuals/kinds',
+      head: () => ({ meta: [{ title: `Kinds of visual — ${APP_NAME}` }] }),
+      component: KindsPage,
     }),
   ],
   homeBoard: Board,

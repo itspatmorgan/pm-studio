@@ -191,7 +191,7 @@ console.log(`Scope check (${who}): ${inScope.length} in scope, ${platform.length
 if (!key) console.log('  Not registered in contributors/, so every file counts as out of scope.');
 for (const f of platform)
   console.log(
-    `  ${OWNED.has(f) ? 'studio file (Admins)' : SYSTEM_ROOTS.some(systemsRoot => f.startsWith(systemsRoot + '/')) ? 'system' : MODULE_ROOTS.some(modulesRoot => f.startsWith(modulesRoot + '/')) ? 'module' : f.startsWith('src/prototypes/') ? 'prototype' : 'platform'}: ${f}`,
+    `  ${OWNED.has(f) || OWNED.has(f.slice(0, f.lastIndexOf('/') + 1)) ? 'studio file (Admins)' : SYSTEM_ROOTS.some(systemsRoot => f.startsWith(systemsRoot + '/')) ? 'system' : MODULE_ROOTS.some(modulesRoot => f.startsWith(modulesRoot + '/')) ? 'module' : f.startsWith('src/prototypes/') ? 'prototype' : 'platform'}: ${f}`,
   );
 
 if (platform.length && review)

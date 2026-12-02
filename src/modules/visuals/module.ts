@@ -28,8 +28,9 @@ export default {
       // exports/ stays last.
       files: { offer: ['document', 'canvas', 'folder'], last: ['exports'], heading: 'Artifacts', data: [] },
     },
-    // The front page's board, and the kinds of visual the studio makes: the Admins'.
-    owns: ['featured.json', 'families.json'],
+    // The front page's board, and the studio's own kinds of visual (its edits and additions to the module's
+    // families/, one recipe each; families.ts): the Admins'.
+    owns: ['featured.json', 'families/'],
   },
   optional: true,
   // A board: a page of visuals shown live, each one its own origin, such as Featured on the front page.

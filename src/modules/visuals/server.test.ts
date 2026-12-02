@@ -10,13 +10,11 @@ import build from './build.ts';
 
 const ADA = { key: 'ada', id: 'a'.repeat(16), role: 'admin' as const };
 const SAM = { key: 'sam', id: 's'.repeat(16), role: 'contributor' as const };
-const section = { folder: 'src/visuals', owns: ['featured.json', 'families.json'] };
+const section = { folder: 'src/visuals', owns: ['featured.json', 'families/'] };
 
 function studio() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'visuals-routes-'));
   fs.mkdirSync(path.join(root, section.folder), { recursive: true });
-  const family = { id: 'project-card', short: 'Card', label: 'Project card', formats: ['board-card'], description: 'A card.' };
-  fs.writeFileSync(path.join(root, section.folder, 'families.json'), JSON.stringify({ formatVersion: 1, families: [family] }));
   return root;
 }
 const call = (root: string, asker: typeof ADA | typeof SAM, name: string, body: object) =>
@@ -108,8 +106,9 @@ test('a version drawn at several formats lists them, and the build refuses one i
       path.join(root, section.folder, project, 'art', `${name}.tsx`),
       `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-card', alsoAt: [${also}], family: 'project-card' });\n`,
     );
-  const families = { formatVersion: 1, families: [{ id: 'project-card', short: 'Card', label: 'Project card', formats: ['board-card', 'board-square'], description: 'A card.' }] };
-  fs.writeFileSync(path.join(root, section.folder, 'families.json'), JSON.stringify(families));
+  // This studio's edit of the built-in project card: another format, the built-in recipe kept.
+  fs.mkdirSync(path.join(root, section.folder, 'families'));
+  fs.writeFileSync(path.join(root, section.folder, 'families', 'project-card.md'), '---\nformats: [board-card, board-square]\n---\n');
   fs.mkdirSync(path.join(root, section.folder, project, 'art'));
   write('v01', 'c'.repeat(16), "'board-square'");
   const problems: string[] = [];
@@ -137,4 +136,29 @@ test('export draws only from a studio on this computer, and needs something to d
   assert.match(String((gif.body as { error?: string }).error), /WebP, JPEG or PNG/);
   const huge = await call(root, SAM, 'export', { what: ['ade'], type: 'png', scale: 3, dark: false, base: 'http://localhost:5173/' });
   assert.equal(huge.status, 400);
+});
+
+test('Admins edit a built-in kind by copying it into the studio, and add their own', async () => {
+  const root = studio();
+  const refused = await call(root, SAM, 'family', { op: 'edit', id: 'feature-art' });
+  assert.equal(refused.status, 403);
+  const edited = await call(root, ADA, 'family', { op: 'edit', id: 'feature-art' });
+  assert.deepEqual(edited.body, { file: 'src/visuals/families/feature-art.md' });
+  assert.match(read(root, 'families/feature-art.md'), /^---\nlabel: Feature art/);
+  // Editing again leaves the studio's file as it is.
+  fs.writeFileSync(path.join(root, section.folder, 'families', 'feature-art.md'), '---\ndescription: Ours.\n---\n');
+  await call(root, ADA, 'family', { op: 'edit', id: 'feature-art' });
+  assert.match(read(root, 'families/feature-art.md'), /Ours/);
+  const added = await call(root, ADA, 'family', { op: 'add', label: 'Launch graphic', short: 'Launch', formats: ['share-card'] });
+  assert.deepEqual(added.body, { file: 'src/visuals/families/launch-graphic.md' });
+  const again = await call(root, ADA, 'family', { op: 'add', label: 'Feature art', short: 'Art', formats: ['share-card'] });
+  assert.equal(again.status, 400);
+  const quiet = { log() {}, warn() {}, error() {} };
+  const families = build.manifest!({ root, enabled: ['visuals'], out: quiet }).data!.families;
+  const art = families.find(f => f.id === 'feature-art')!;
+  assert.equal(art.source, 'edited');
+  assert.equal(art.description, 'Ours.');
+  assert.equal(art.recipe, 'src/modules/visuals/families/feature-art.md');
+  assert.match(art.text, /Compose it/);
+  assert.equal(families.find(f => f.id === 'launch-graphic')!.source, 'added');
 });

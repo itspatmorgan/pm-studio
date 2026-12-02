@@ -4,7 +4,7 @@ import type { ArtifactDescription, ModuleBuild } from '#studio/module';
 import { FEATURED_FILE, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, parseOrder } from '#studio/files';
-import { FAMILIES_FILE, readFamilies, type Family } from './families.ts';
+import { loadFamilies, STUDIO_FAMILIES, type Family } from './families.ts';
 import { readDeclaration } from './declaration.ts';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion, type VisualsContribution } from './visuals.ts';
 
@@ -25,15 +25,12 @@ export default {
       errors++;
     };
     const base = path.join(root, 'src', 'visuals');
-    const familiesFile = path.join(base, FAMILIES_FILE);
-    const { families: FAMILIES, problems: familyProblems } = readFamilies(
-      fs.existsSync(familiesFile) ? fs.readFileSync(familiesFile, 'utf8') : undefined,
-    );
-    for (const problem of familyProblems) fail(`src/visuals/${FAMILIES_FILE}`, problem);
+    const { families: FAMILIES, problems: familyProblems } = loadFamilies(root);
+    for (const problem of familyProblems) fail('family', problem);
     const projects: VisualProject[] = [];
     const visuals: Visual[] = [];
     const folders = fs.existsSync(base)
-      ? fs.readdirSync(base, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('_'))
+      ? fs.readdirSync(base, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('_') && d.name !== STUDIO_FAMILIES)
       : [];
     for (const { name: project } of folders.sort((a, b) => a.name.localeCompare(b.name))) {
       const dir = path.join(base, project);
@@ -67,7 +64,7 @@ export default {
           }
           const own = FAMILIES.find(f => f.id === declared?.family);
           if (!own)
-            fail(where, `declares no known family: use one from src/visuals/${FAMILIES_FILE} (${FAMILIES.map(f => f.id).join(', ') || 'none yet'}).`);
+            fail(where, `declares no known family: use one this studio has (${FAMILIES.map(f => f.id).join(', ') || 'none yet'}).`);
           else if (family && own !== family) fail(where, `declares the family ${own.id}, but ${folder}'s other versions are ${family.id}.`);
           else family = own;
           // Its other formats: each one its family uses, none twice and none its own `format`.

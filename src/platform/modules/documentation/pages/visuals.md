@@ -14,7 +14,11 @@ A visual is a folder of **versions**. Point at part of the version on stage, wit
 
 To start a project, choose **New project** on the Visuals page and give it a name, a line and a system. To add a visual, choose **New visual** from the "+" in a project's navigation. Give it a name, its kind and a format that kind uses, then ask your agent to draw it.
 
-The kinds of visual a studio makes are its own. They're listed in `src/visuals/families.json`, which a studio's Admins change.
+## Kinds of visual
+
+Every visual is one kind, such as a project card or feature art. A kind sets the formats a visual can be drawn at and carries its **recipe**: what it's for, how to compose it, and how to check it. Your agent follows the recipe whenever it makes a visual of that kind.
+
+Visuals comes with a set of kinds. Choose **Kinds of visual** on the Visuals page to see each one, whether it's built in or your studio's, the formats it uses, and its recipe. Your studio can change them to fit what it makes. An Admin chooses **Edit** on a kind to make the studio's own copy of it, or **New kind** to add one, and asks their agent to write the recipe. Your studio's kinds live in `src/visuals/families/`, so an update to Visuals never overwrites them; delete a file there to go back to the built-in kind.
 
 ## Review versions
 

@@ -37,7 +37,7 @@ export function NewVisualDialog({
 }) {
   const manifest = useManifest();
   const navigate = useNavigate();
-  // The studio's kinds of visual (src/visuals/families.json), as the manifest carries them.
+  // The studio's kinds of visual (families.ts), as the manifest carries them.
   const families = data(manifest)?.families ?? [];
   const [family, setFamily] = useState(families[0]?.id ?? '');
   const formats: readonly FormatId[] = families.find(f => f.id === family)?.formats ?? [];
@@ -76,7 +76,8 @@ export function NewVisualDialog({
         error?: string;
       };
       if (!result?.visual || !result.version) throw new Error(result?.error ?? 'Couldn’t add this visual.');
-      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill. Read the project's documents first, if it has any. It should show: `;
+      const chosen = families.find(f => f.id === family);
+      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill and the ${chosen?.label ?? family} recipe (${chosen?.recipe ?? 'its family'}). Read the project's documents first, if it has any. It should show: `;
       await navigator.clipboard.writeText(prompt).then(
         () => toast.add({ title: 'Visual added. Its prompt is copied for your agent.' }),
         () => toast.add({ title: 'Visual added' }),
@@ -157,7 +158,7 @@ export function NewVisualDialog({
           </div>
           <p className='-mt-2 text-xs text-muted-foreground'>
             {families.find(f => f.id === family)?.description ??
-              'This studio has no kinds of visual yet. An Admin adds them to src/visuals/families.json.'}
+              'This studio has no kinds of visual yet. An Admin adds them on Kinds of visual.'}
           </p>
           {error && (
             <p role='alert' className='text-sm text-destructive'>

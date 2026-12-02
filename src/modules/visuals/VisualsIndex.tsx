@@ -11,6 +11,7 @@ import { Cancel01Icon, Image02Icon, Search01Icon } from '@hugeicons/core-free-ic
 import { allPrototypes, useManifest, useMe, type PrototypeInfo } from '#studio/data';
 import { cn } from '#studio/runtime';
 import {
+  buttonVariants,
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -149,6 +150,9 @@ export function VisualsIndex() {
           <div className='flex flex-wrap items-center gap-2'>
             {!none && <SearchBox value={search.q ?? ''} />}
             {!none && <ViewToggle />}
+            <Link to={'/visuals/kinds' as never} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+              Kinds of visual
+            </Link>
             <NewProjectButton />
           </div>
         </div>

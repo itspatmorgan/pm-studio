@@ -1,0 +1,28 @@
+---
+label: Feature art
+short: Art
+formats: [board-wide, share-card, social-portrait]
+description: Art for an article or a launch, made to stop a scroll and set its tone.
+---
+
+# Feature art
+
+Feature art opens an article or announces a launch. It sets a tone and makes someone stop, and it's the image that
+travels when the link is shared, so it has to work small, in a feed, without the headline beside it.
+
+## Compose it
+
+- One idea with a strong silhouette: a shape, a pattern or a scene that reads at a thumbnail's size.
+- Use the brand's palette, type and texture from the project's design system. Generative or drawn art follows the
+  brand's rules for it.
+- Keep text out of the art unless the piece is about the words; the page and the share preview carry the headline.
+- Draw it once and let it fill each format: `alsoAt` lists the other formats it ships at, and `<Frame
+  format={useFormat(visual)}>` lays it out at each. Compose for the widest, then check the tallest (a social post) and
+  move what crowds.
+- Keep important shapes away from the edges and corners, where apps crop and round.
+
+## Check it
+
+- At every format on the visual's page, and as a thumbnail about 300px wide.
+- In light and dark.
+- Export as JPEG for social posts and share cards, which every app accepts; WebP for the website.

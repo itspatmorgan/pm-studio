@@ -437,7 +437,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   // A module's section of prototype-shaped folders (src/examples/<id>/, artifacts provided by a module): shaped
   // the same, one folder per id, with maintainers where the section's policy says so.
   for (const section of PROTOTYPE_SECTIONS) {
-    for (const id of dirs(section.dir)) {
+    for (const id of dirs(section.dir).filter(id => !section.ownedFolders.includes(id))) {
       const entry = read(path.join(section.dir, id), section.key, id, section.policy);
       if (entry) sections[section.key].push(entry);
     }
