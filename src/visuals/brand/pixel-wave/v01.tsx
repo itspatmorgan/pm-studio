@@ -11,7 +11,7 @@ import {
 import { useReduced } from '@/systems/website/components/theme-hooks';
 
 // Pixel Wave, featured: the split-flap reveal on a loop. Between plays the words pixelate under the pointer.
-export const visual = defineVisual({ format: 'board-companion', family: 'identity', loop: { seconds: 11 }, still: 6, status: 'selected' });
+export const visual = defineVisual({ format: 'board-companion', type: 'identity', loop: { seconds: 11 }, still: 6, status: 'selected' });
 
 export default function Wave() {
   const ref = useRef<HTMLElement>(null);

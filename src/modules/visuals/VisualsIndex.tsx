@@ -150,8 +150,8 @@ export function VisualsIndex() {
           <div className='flex flex-wrap items-center gap-2'>
             {!none && <SearchBox value={search.q ?? ''} />}
             {!none && <ViewToggle />}
-            <Link to={'/visuals/kinds' as never} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-              Kinds of visual
+            <Link to={'/visuals/types' as never} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+              Visual types
             </Link>
             <NewProjectButton />
           </div>

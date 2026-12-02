@@ -5,7 +5,7 @@ import { ProjectCardStage, useDemoLoop } from '@/systems/website/components/case
 import { EntityPill, SourceIcon } from '@/systems/website/components/query-builder';
 
 // The code above the builder, as two separate panels. Built from the card's own parts (ProjectCardStage, the builder's controls, the J1QL code) at the card's size.
-export const visual = defineVisual({ format: 'board-card', family: 'project-card', direction: 'Two panels side by side read as a diagram. Layer them, so the code sits over the builder it came from.' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', direction: 'Two panels side by side read as a diagram. Layer them, so the code sits over the builder it came from.' });
 
 function Card({ children }: { children: ReactNode }) {
   const loop = useDemoLoop([1000], 0, false, true);

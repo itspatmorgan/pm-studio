@@ -30,5 +30,5 @@ preview. Someone glances at it among others and should know what the product is 
 ## Check it
 
 - At the size it's listed, in light and dark: the product reads at a glance.
-- Beside the project's other cards: one family, not one template.
+- Beside the project's other cards: related, not one template.
 - With reduced motion: it shows its still moment.

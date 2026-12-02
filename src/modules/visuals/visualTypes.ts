@@ -1,9 +1,9 @@
-// The kinds of visual Visuals makes ("families"). Each kind is a skill in this module's skills/ folder, in the Agent
-// Skills format, so an agent finds it by its description and follows it to make one. What makes a skill a kind is its
+// The visual types Visuals makes. Each visual type is a skill in this module's skills/ folder, in the Agent Skills
+// format: how to make it, which an agent finds by its description and follows. What makes a skill a visual type is its
 // metadata, which the app reads too:
 //
 //   ---
-//   name: project-card              (the kind's id, and its folder's name)
+//   name: project-card              (the visual type's id, and its folder's name)
 //   description: What it's for, in a sentence, then when to use it.
 //   metadata:
 //     label: Project card
@@ -13,16 +13,17 @@
 //   # Project card
 //   …how to make one: compose it, check it…
 //
-// To change a kind, edit its skill; to add one, add a skill with this metadata. A design system overrides a kind for
-// the projects that use it with a skill of its own of the same name (shared.tsx, instructionsFor). Every version of a
-// visual names exactly one kind in its defineVisual ("family"). Other skills here (use-visuals) aren't kinds.
+// To change a visual type, edit its skill; to add one, add a skill with this metadata. A design system overrides a
+// visual type for the projects that use it with a skill of its own of the same name (shared.tsx, instructionsFor).
+// Every version of a visual names exactly one in its defineVisual (`type`). Other skills here (use-visuals) aren't
+// visual types.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import type { Family } from './visuals.ts';
+import type { VisualType } from './visuals.ts';
 
-export type { Family };
+export type { VisualType };
 
 const DIR = fileURLToPath(new URL('./skills/', import.meta.url));
 const MODULE_PATH = 'src/modules/visuals/skills';
@@ -50,8 +51,8 @@ export function parseSkill(source: string): Parsed | null {
   return { fields, metadata, text: match[2]!.trim() };
 }
 
-/** One skill read as a kind; null when it isn't one (it has no formats), or the sentence that says what's wrong. */
-function readFamily(id: string, source: string, file: string): Family | string | null {
+/** One skill read as a visual type; null when it isn't one (it has no formats), or the sentence that says what's wrong. */
+function readVisualType(id: string, source: string, file: string): VisualType | string | null {
   const parsed = parseSkill(source);
   if (!parsed || parsed.metadata.formats === undefined) return null;
   const { fields, metadata, text } = parsed;
@@ -66,10 +67,10 @@ function readFamily(id: string, source: string, file: string): Family | string |
   return { id, label, short, description, formats: formats as FormatId[], file, text };
 }
 
-/** Every kind of visual, in folder order. `problems` names each kind's skill that can't be read, with the reason. */
-export function loadFamilies(dir = DIR): { families: Family[]; problems: string[] } {
+/** Every visual type, in folder order. `problems` names each visual type's skill that can't be read, with the reason. */
+export function loadVisualTypes(dir = DIR): { types: VisualType[]; problems: string[] } {
   const problems: string[] = [];
-  const families: Family[] = [];
+  const types: VisualType[] = [];
   const folders = fs
     .readdirSync(dir, { withFileTypes: true })
     .filter(e => e.isDirectory() && fs.existsSync(path.join(dir, e.name, 'SKILL.md')))
@@ -77,9 +78,9 @@ export function loadFamilies(dir = DIR): { families: Family[]; problems: string[
     .sort();
   for (const folder of folders) {
     const file = `${MODULE_PATH}/${folder}/SKILL.md`;
-    const read = readFamily(folder, fs.readFileSync(path.join(dir, folder, 'SKILL.md'), 'utf8'), file);
+    const read = readVisualType(folder, fs.readFileSync(path.join(dir, folder, 'SKILL.md'), 'utf8'), file);
     if (typeof read === 'string') problems.push(`${file} ${read}`);
-    else if (read) families.push(read);
+    else if (read) types.push(read);
   }
-  return { families, problems };
+  return { types, problems };
 }

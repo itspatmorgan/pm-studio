@@ -19,7 +19,7 @@ const card: Visual = {
   project: 'ade',
   projectStudioId: 'p'.repeat(16),
   folder: 'card',
-  family: 'project-card',
+  type: 'project-card',
   versions: [version('a', 1), picked],
   selected: picked,
 };
@@ -27,7 +27,7 @@ const scene: Visual = { ...card, id: 'ade/scenes/hero', folder: 'scenes/hero', v
 const index: VisualsContribution = {
   projects: [{ studioId: 'p'.repeat(16), id: 'ade', title: 'ADÉ', line: '', visuals: [card.id, scene.id] }],
   visuals: [card, scene],
-  families: [],
+  types: [],
   featured: [],
 };
 const webp: ExportSettings = { type: 'webp', scale: 1, dark: false };
@@ -65,7 +65,7 @@ test('a version drawn at several formats plans a file for each, at its size', ()
 });
 
 test('each type is encoded as itself, without metadata, and WebP is smaller than PNG', async () => {
-  // A soft gradient with text-like edges, the kind of image a visual is.
+  // A soft gradient with text-like edges, the visual type of image a visual is.
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><defs><linearGradient id="g"><stop offset="0" stop-color="#f4efe8"/><stop offset="1" stop-color="#c98a5a"/></linearGradient></defs><rect width="400" height="240" fill="url(#g)"/><rect x="40" y="40" width="200" height="16" fill="#1a1a1a"/></svg>`;
   const capture = await sharp(Buffer.from(svg)).withMetadata({ exif: { IFD0: { Copyright: 'x' } } }).png().toBuffer();
   const sizes: Record<string, number> = {};

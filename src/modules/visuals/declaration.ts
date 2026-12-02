@@ -1,7 +1,7 @@
 // Reading and changing what a version declares in its own file: the object passed to defineVisual (lib/visual.ts).
 // The build reads it (build.ts) and the module's route changes it (server.ts), as the view type reads and sets a view's
 // /** @lofi */ marker. Only the plain fields are read here, written as literals: a format, the formats it's also drawn
-// at, a family, a status, a direction and a still moment. A change rewrites one field in place and leaves the rest of the file as its author wrote it.
+// at, a visual type, a status, a direction and a still moment. A change rewrites one field in place and leaves the rest of the file as its author wrote it.
 // Plain code with no imports, so Node and the browser share it.
 
 const STRING = String.raw`'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"`;
@@ -11,7 +11,7 @@ export type Declaration = {
   format?: string;
   /** `alsoAt`, when the version declares it: a list of format literals. */
   alsoAt?: string[];
-  family?: string;
+  type?: string;
   status?: string;
   direction?: string;
   still?: number;
@@ -59,7 +59,7 @@ export function readDeclaration(source: string): Declaration | null {
   return {
     format: text('format'),
     ...(list !== undefined && { alsoAt: [...list.matchAll(new RegExp(STRING, 'g'))].map(m => unquote(m[0])) }),
-    family: text('family'),
+    type: text('type'),
     status: text('status'),
     direction: text('direction'),
     ...(still && { still: Number(still) }),

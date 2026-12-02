@@ -5,7 +5,7 @@ import { ProjectCardStage, useDemoLoop } from '@/systems/website/components/case
 import { EntityPill, SourceIcon } from '@/systems/website/components/query-builder';
 
 // The code lined up over the controls, with every pair lit at once. Built from the card's own parts (ProjectCardStage, the builder's controls, the J1QL code) at the card's size.
-export const visual = defineVisual({ format: 'board-card', family: 'project-card', direction: 'All lit at once is noise. Light one pair at a time, then rest clean.' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', direction: 'All lit at once is noise. Light one pair at a time, then rest clean.' });
 
 function Card({ children }: { children: ReactNode }) {
   const loop = useDemoLoop([1000], 0, false, true);

@@ -9,7 +9,7 @@ export default {
   label: 'Visuals',
   version: '0.1.0',
   requires: '0.5.0',
-  description: 'Brand and creative visuals in projects: each visual a view drawn at a named format, with its versions and family.',
+  description: 'Brand and creative visuals in projects: each visual a view drawn at a named format, with its versions and visual type.',
   // One folder per project (src/visuals/<project>/), opened at /visuals/<project> like a prototype, changed by its
   // maintainers. featured.json, the front page's board, is the studio's: its Admins change it.
   section: {

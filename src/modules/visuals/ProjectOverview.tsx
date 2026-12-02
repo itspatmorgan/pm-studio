@@ -2,7 +2,7 @@
 // else, so it presumes no way of working. Built from the platform's collection pieces, as the Visuals index is:
 //
 // - The header: the project's title and its byline (owner, started), and Export picks in a running studio.
-// - The visuals as cards (the platform's ItemGrid of CollectionCards): each with its pick (or newest version) as its cover, what kind it is and its
+// - The visuals as cards (the platform's ItemGrid of CollectionCards): each with its pick (or newest version) as its cover, what visual type it is and its
 //   size, and where it stands. Visuals in a folder are grouped under the folder's name, in the project's order.
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Download01Icon, Folder01Icon, StarIcon, StarOffIcon, Image02Icon, Link01Icon } from '@hugeicons/core-free-icons';
@@ -51,10 +51,10 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
   const manifest = useManifest();
   const index = data(manifest)!;
   const origins = useOrigins(manifest, useStable(visuals));
-  const kind = (visual: Visual) => {
-    const family = index.families.find(f => f.id === visual.family);
+  const typeAndSize = (visual: Visual) => {
+    const visualType = index.types.find(f => f.id === visual.type);
     const format = FORMATS[leadOf(visual).format];
-    return [family?.label, `${format.width}×${format.height}`].filter(Boolean).join(' · ');
+    return [visualType?.label, `${format.width}×${format.height}`].filter(Boolean).join(' · ');
   };
   // The visuals by the folder they're in ('' for none), in the project's order, which the build already follows.
   const groups = visuals.reduce<{ folder: string; visuals: Visual[] }[]>((all, visual) => {
@@ -69,7 +69,7 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
       link={{ to: versionHref(visual) }}
       icon={Image02Icon}
       title={visualName(visual)}
-      description={kind(visual)}
+      description={typeAndSize(visual)}
       cover={<Cover visual={visual} origin={origins[visual.id]} />}
       meta={standing(visual)}
       menu={<VisualMenu visual={visual} proto={proto} />}

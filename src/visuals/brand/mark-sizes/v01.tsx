@@ -3,7 +3,7 @@ import { Frame, defineVisual } from '@module/visuals';
 import { Logo } from '@/systems/website/components/logo';
 
 // Pixel Mark, featured: the four-pixel braille P at three sizes. Its pixels cycle under the pointer.
-export const visual = defineVisual({ format: 'board-card', family: 'identity', status: 'selected' });
+export const visual = defineVisual({ format: 'board-card', type: 'identity', status: 'selected' });
 
 export default function Mark() {
   return (

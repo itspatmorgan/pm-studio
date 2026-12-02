@@ -17,7 +17,7 @@
 // ({ op: 'edit', version, words }), where each of line, title, summary and links is new words, or null to follow the
 // project again (featuredDefaults). A visual is named by any of its versions, and appears at most once.
 //
-// create-visual: adds a visual to a project. It takes a name, a family and a format that family uses, and writes
+// create-visual: adds a visual to a project. It takes a name, a visual type and a format that visual type uses, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
 // agent to draw (the use-visuals skill). The frame is a starting point, not content, so v01 stays in the running. For the
 // project's maintainers.
@@ -31,7 +31,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineRoutes, objectInput, RouteError, type RouteContent } from '#studio/module';
 import { createResourceId } from '#studio/files';
-import { loadFamilies } from './families.ts';
+import { loadVisualTypes } from './visualTypes.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
 import { isFileType } from './exportPlan.ts';
@@ -72,7 +72,7 @@ type Input = Record<string, unknown>;
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 const itemOf = (input: Input) => (typeof input.item === 'string' ? input.item : '');
 
-// A visual's name is its folder's, so it fits a navigation row after its family's word.
+// A visual's name is its folder's, so it fits a navigation row after its type's word.
 const NAME_MAX = 40;
 
 // Every version file in a project, by the permanent id at the top of each, with the folder (its visual) it's in.
@@ -182,17 +182,17 @@ export default defineRoutes({
       const input = objectInput(body);
       const name = text(input.name);
       if (!name || name.length > NAME_MAX) throw new RouteError(`Give it a short name, up to ${NAME_MAX} characters.`);
-      if (typeof input.family !== 'string') throw new RouteError('Choose what kind of visual it is.');
+      if (typeof input.type !== 'string') throw new RouteError('Choose its visual type.');
       const format = input.format as FormatId;
       if (!(format in FORMATS)) throw new RouteError('Choose a format.');
-      return { item: itemOf(input), name, familyId: input.family, format };
+      return { item: itemOf(input), name, typeId: input.type, format };
     },
-    run: ({ input: { name, familyId, format }, item, content }) => {
-      // The kinds of visual (families.ts); a visual takes one, at a format it uses.
-      const family = loadFamilies().families.find(f => f.id === familyId);
-      if (!family) throw new RouteError('Choose what kind of visual it is.');
-      if (!family.formats.includes(format))
-        throw new RouteError(`Choose a format the ${family.label.toLowerCase()} family uses.`);
+    run: ({ input: { name, typeId, format }, item, content }) => {
+      // The visual types (visualTypes.ts); a visual takes one, at a format it uses.
+      const visualType = loadVisualTypes().types.find(f => f.id === typeId);
+      if (!visualType) throw new RouteError('Choose its visual type.');
+      if (!visualType.formats.includes(format))
+        throw new RouteError(`Choose a format the ${visualType.label.toLowerCase()} type uses.`);
       const dir = path.join(content!.dir, item!.folder);
       const base = slugOf(name).replace(/^project-/, 'visual-');
       let folder = base;
@@ -203,7 +203,7 @@ import { Frame, defineVisual } from '@module/visuals';
 
 // ${name}. A new visual, still to draw: compose it at its format with the system's components and the product's real
 // screens and words (the use-visuals skill).
-export const visual = defineVisual({ format: '${format}', family: '${family.id}' });
+export const visual = defineVisual({ format: '${format}', type: '${visualType.id}' });
 
 export default function Visual() {
   return <Frame format={visual.format}>{null}</Frame>;

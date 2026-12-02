@@ -997,7 +997,7 @@ function VisualDetail({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
-  const family = index.families.find(f => f.id === visual.family);
+  const visualType = index.types.find(f => f.id === visual.type);
   // DialKit's build lists the views that use it; Tune shows only for a version that has dials.
   const dials = contribution<{ views: string[] }>(manifest, 'dialkit');
   const tunable = Boolean(editable && dials?.views.includes(`src/visuals/${project.id}/${current.path}`));
@@ -1016,7 +1016,7 @@ function VisualDetail({
       {canExport() && <ExportDialog />}
       <header className='flex shrink-0 items-center gap-3 px-5 pt-3'>
         <div className='min-w-0'>
-          {/* Its name, then what kind of visual it is and its size. */}
+          {/* Its name, then what visual type it is and its size. */}
           <h1 className='truncate text-base font-semibold tracking-tight text-foreground'>
             {visualName(visual)}
           </h1>
@@ -1028,7 +1028,7 @@ function VisualDetail({
                 aria-hidden={id !== atFor(current) || undefined}
                 className={`col-start-1 row-start-1 truncate ${id === atFor(current) ? '' : 'invisible'}`}
               >
-                {[family?.label, `${FORMATS[id].width}×${FORMATS[id].height}`].filter(Boolean).join(' · ')}
+                {[visualType?.label, `${FORMATS[id].width}×${FORMATS[id].height}`].filter(Boolean).join(' · ')}
               </p>
             ))}
           </div>

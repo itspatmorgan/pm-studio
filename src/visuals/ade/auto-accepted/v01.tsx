@@ -5,7 +5,7 @@ import { ProjectCardStage, useDemoLoop } from '@/systems/website/components/case
 import { RuleCode, ruleName } from '@/systems/website/components/sublime';
 
 // The rule ADÉ wrote, as its name and code in one panel: a first pass at the Work card. Built from the card's own parts (ProjectCardStage, ADÉ's hub card, the rule's status) at the card's size.
-export const visual = defineVisual({ format: 'board-card', family: 'project-card', direction: 'Shows the output, not the agent. Who wrote this?' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', direction: 'Shows the output, not the agent. Who wrote this?' });
 
 function Card({ children }: { children: ReactNode }) {
   const loop = useDemoLoop([1000], 0, false, true);

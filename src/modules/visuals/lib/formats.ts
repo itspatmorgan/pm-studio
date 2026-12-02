@@ -10,19 +10,20 @@ export type Format = {
   height: number;
   /** What it is for. */
   note: string;
-  kind: 'channel' | 'board';
+  /** Whether it's a size a visual is published at, or a tile shape the board composes. */
+  group: 'channel' | 'board';
 };
 
 export const FORMATS = {
-  'share-card': { label: 'Share card', width: 1200, height: 630, note: 'The image shown when a link is shared', kind: 'channel' },
-  slide: { label: 'Slide', width: 1920, height: 1080, note: '16:9 presentation slide', kind: 'channel' },
-  'social-portrait': { label: 'Social post', width: 1080, height: 1350, note: '4:5 post for X and LinkedIn', kind: 'channel' },
-  scene: { label: 'Scene', width: 1120, height: 720, note: 'A case study scene at the size its stage is drawn, with room for its caption', kind: 'channel' },
-  'board-wide': { label: 'Wide tile', width: 1200, height: 630, note: 'The board’s lead tile, and the article art’s own shape', kind: 'board' },
-  'board-card': { label: 'Card tile', width: 800, height: 450, note: 'A 16:9 tile, the shape of a card in a grid of work', kind: 'board' },
-  'board-companion': { label: 'Companion tile', width: 600, height: 630, note: 'Beside the wide tile, a third of the board at the same height', kind: 'board' },
-  'board-portrait': { label: 'Portrait tile', width: 640, height: 800, note: 'A 4:5 tile', kind: 'board' },
-  'board-square': { label: 'Square tile', width: 720, height: 720, note: 'A square tile for marks and details', kind: 'board' },
+  'share-card': { label: 'Share card', width: 1200, height: 630, note: 'The image shown when a link is shared', group: 'channel' },
+  slide: { label: 'Slide', width: 1920, height: 1080, note: '16:9 presentation slide', group: 'channel' },
+  'social-portrait': { label: 'Social post', width: 1080, height: 1350, note: '4:5 post for X and LinkedIn', group: 'channel' },
+  scene: { label: 'Scene', width: 1120, height: 720, note: 'A case study scene at the size its stage is drawn, with room for its caption', group: 'channel' },
+  'board-wide': { label: 'Wide tile', width: 1200, height: 630, note: 'The board’s lead tile, and the article art’s own shape', group: 'board' },
+  'board-card': { label: 'Card tile', width: 800, height: 450, note: 'A 16:9 tile, the shape of a card in a grid of work', group: 'board' },
+  'board-companion': { label: 'Companion tile', width: 600, height: 630, note: 'Beside the wide tile, a third of the board at the same height', group: 'board' },
+  'board-portrait': { label: 'Portrait tile', width: 640, height: 800, note: 'A 4:5 tile', group: 'board' },
+  'board-square': { label: 'Square tile', width: 720, height: 720, note: 'A square tile for marks and details', group: 'board' },
 } as const satisfies Record<string, Format>;
 
 export type FormatId = keyof typeof FORMATS;
