@@ -24,7 +24,7 @@ export default {
       head: () => ({ meta: [{ title: `Visuals — ${APP_NAME}` }] }),
       component: VisualsIndex,
     }),
-    // Kinds of visual: the families, where each comes from, and its recipe (KindsPage.tsx).
+    // Kinds of visual: each kind, its formats, and the instructions in use (KindsPage.tsx).
     createRoute({
       getParentRoute: () => root,
       path: 'visuals/kinds',

@@ -110,12 +110,6 @@ function sectionContent(root: string, section: RouteSection, asker: RouteAsker):
       return;
     }
     const folder = parts[0]!;
-    // A folder the module owns (section.owns, like "families/"): its files are the Admins', one level deep.
-    if (owns.has(`${folder}/`)) {
-      if (parts.length !== 2) throw new RouteError(`Keep ${folder}/ to one level of files.`);
-      if (asker.role !== 'admin') throw new RouteError(`Only this studio’s Admins can change ${folder}/.`, 403);
-      return;
-    }
     if (!ITEM_FOLDER.test(folder)) throw new RouteError(`“${folder}” isn’t an item’s folder.`);
     if (started.has(folder)) return;
     const maintainers = maintainersBefore(folder);

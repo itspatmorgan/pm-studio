@@ -26,9 +26,9 @@ To make a visual:
    `meta.json` `order` (or by dragging in the tree). A visual's folder holds only its versions.
 3. In the view, export `visual = defineVisual({ format, family })` beside the default export: a format from
    `lib/formats.ts` and the visual's family (its kind), which sets the formats it may take; every version of a visual
-   names the same one. Before drawing, read the family's recipe and follow it: `src/visuals/families/<family>.md` if the
-   studio has one, otherwise `src/modules/visuals/families/<family>.md` (the studio's file may keep the built-in recipe
-   by leaving its own empty). Kinds of visual (`/visuals/kinds`) lists them. Draw it in `<Frame format={visual.format}>` (or `<Stage>` for a scene made for a page),
+   names the same one. Before drawing, read the kind's instructions and follow them: the project's system's
+   `context/visuals/<family>.md` if it has one (the system named by the project's `meta.json` `systemId`), otherwise
+   `src/modules/visuals/families/<family>.md`. Kinds of visual (`/visuals/kinds`) lists them. Draw it in `<Frame format={visual.format}>` (or `<Stage>` for a scene made for a page),
    composed at the format's pixel size.
    When the same piece is needed at other sizes (a social post of an article's art), add `alsoAt: ['social-portrait']`
    with formats its family uses, and draw `<Frame format={useFormat(visual)}>` so each format lays out at its own size.
@@ -51,9 +51,10 @@ to feature it, and a featured visual has to be compelling on its own.
 
 Add a format to `lib/formats.ts` only for a new channel or board shape, with its real pixel size.
 
-To change a kind of visual for this studio, edit or add its file in `src/visuals/families/` (an Admin's change; its
-README says how), never the module's built-in files in `src/modules/visuals/families/`. A recipe says what the kind is
-for, then `## Compose it` and `## Check it` as short, concrete bullets, like the built-in ones.
+To change a kind of visual, edit its file in `src/modules/visuals/families/`; to add one, add a file there (its README
+says how). To change how one design system makes a kind, write `context/visuals/<kind>.md` in that system's folder
+instead. Instructions say what the kind is for, then `## Compose it` and `## Check it` as short, concrete bullets, like
+the ones Visuals ships.
 
 To hand the person files, export them: `node src/modules/visuals/node/export.ts <what>` against the running studio
 (`--url` if it isn't on port 5173), where `<what>` is a project (its folder), a visual (`ade/hero`) or a version's

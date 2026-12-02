@@ -90,17 +90,6 @@ test('files the module owns at the top of its section are the Admins’', async 
   assert.equal(owned.status, 403);
 });
 
-test('a folder the module owns holds the Admins’ files, one level deep', async () => {
-  const { root } = repo();
-  const section = { folder: 'src/things', owns: ['list.json', 'kinds/'] };
-  const write = (asker: typeof ADMIN | typeof MEMBER, file: string) =>
-    callRoute(routes, 'write', { root, section, asker, body: { file, text: 'x' } });
-  assert.equal((await write(ADMIN, 'kinds/one.md')).status, 200);
-  assert.equal(fs.readFileSync(path.join(root, 'src/things/kinds/one.md'), 'utf8'), 'x');
-  assert.equal((await write(MEMBER, 'kinds/one.md')).status, 403);
-  assert.equal((await write(ADMIN, 'kinds/deep/one.md')).status, 400);
-});
-
 test('an item’s files are its maintainers’, and a new item starts with its meta.json naming its maintainer', async () => {
   const { root, section } = repo();
   const write = (asker: typeof ADMIN | typeof MEMBER, file: string, text = '') =>

@@ -10,7 +10,7 @@ import build from './build.ts';
 
 const ADA = { key: 'ada', id: 'a'.repeat(16), role: 'admin' as const };
 const SAM = { key: 'sam', id: 's'.repeat(16), role: 'contributor' as const };
-const section = { folder: 'src/visuals', owns: ['featured.json', 'families/'] };
+const section = { folder: 'src/visuals', owns: ['featured.json'] };
 
 function studio() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'visuals-routes-'));
@@ -104,23 +104,20 @@ test('a version drawn at several formats lists them, and the build refuses one i
   const write = (name: string, id: string, also: string) =>
     fs.writeFileSync(
       path.join(root, section.folder, project, 'art', `${name}.tsx`),
-      `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-card', alsoAt: [${also}], family: 'project-card' });\n`,
+      `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-wide', alsoAt: [${also}], family: 'feature-art' });\n`,
     );
-  // This studio's edit of the built-in project card: another format, the built-in recipe kept.
-  fs.mkdirSync(path.join(root, section.folder, 'families'));
-  fs.writeFileSync(path.join(root, section.folder, 'families', 'project-card.md'), '---\nformats: [board-card, board-square]\n---\n');
   fs.mkdirSync(path.join(root, section.folder, project, 'art'));
-  write('v01', 'c'.repeat(16), "'board-square'");
+  write('v01', 'c'.repeat(16), "'share-card'");
   const problems: string[] = [];
   const out = { log() {}, warn() {}, error: (m: string) => problems.push(m) };
   const good = build.manifest!({ root, enabled: ['visuals'], out });
   assert.equal(good.errors, 0, problems.join('\n'));
-  assert.deepEqual(good.data!.visuals[0]!.versions[0]!.formats, ['board-card', 'board-square']);
-  write('v02', 'd'.repeat(16), "'slide', 'board-card'");
+  assert.deepEqual(good.data!.visuals[0]!.versions[0]!.formats, ['board-wide', 'share-card']);
+  write('v02', 'd'.repeat(16), "'slide', 'board-wide'");
   const bad = build.manifest!({ root, enabled: ['visuals'], out });
   assert.equal(bad.errors, 2);
-  assert.match(problems.join('\n'), /slide, which the project-card family doesn/);
-  assert.match(problems.join('\n'), /names board-card twice/);
+  assert.match(problems.join('\n'), /slide, which the feature-art family doesn/);
+  assert.match(problems.join('\n'), /names board-wide twice/);
 });
 
 test('export draws only from a studio on this computer, and needs something to draw in a file type it writes', async () => {
@@ -136,29 +133,4 @@ test('export draws only from a studio on this computer, and needs something to d
   assert.match(String((gif.body as { error?: string }).error), /WebP, JPEG or PNG/);
   const huge = await call(root, SAM, 'export', { what: ['ade'], type: 'png', scale: 3, dark: false, base: 'http://localhost:5173/' });
   assert.equal(huge.status, 400);
-});
-
-test('Admins edit a built-in kind by copying it into the studio, and add their own', async () => {
-  const root = studio();
-  const refused = await call(root, SAM, 'family', { op: 'edit', id: 'feature-art' });
-  assert.equal(refused.status, 403);
-  const edited = await call(root, ADA, 'family', { op: 'edit', id: 'feature-art' });
-  assert.deepEqual(edited.body, { file: 'src/visuals/families/feature-art.md' });
-  assert.match(read(root, 'families/feature-art.md'), /^---\nlabel: Feature art/);
-  // Editing again leaves the studio's file as it is.
-  fs.writeFileSync(path.join(root, section.folder, 'families', 'feature-art.md'), '---\ndescription: Ours.\n---\n');
-  await call(root, ADA, 'family', { op: 'edit', id: 'feature-art' });
-  assert.match(read(root, 'families/feature-art.md'), /Ours/);
-  const added = await call(root, ADA, 'family', { op: 'add', label: 'Launch graphic', short: 'Launch', formats: ['share-card'] });
-  assert.deepEqual(added.body, { file: 'src/visuals/families/launch-graphic.md' });
-  const again = await call(root, ADA, 'family', { op: 'add', label: 'Feature art', short: 'Art', formats: ['share-card'] });
-  assert.equal(again.status, 400);
-  const quiet = { log() {}, warn() {}, error() {} };
-  const families = build.manifest!({ root, enabled: ['visuals'], out: quiet }).data!.families;
-  const art = families.find(f => f.id === 'feature-art')!;
-  assert.equal(art.source, 'edited');
-  assert.equal(art.description, 'Ours.');
-  assert.equal(art.recipe, 'src/modules/visuals/families/feature-art.md');
-  assert.match(art.text, /Compose it/);
-  assert.equal(families.find(f => f.id === 'launch-graphic')!.source, 'added');
 });

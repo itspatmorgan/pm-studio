@@ -16,9 +16,11 @@ To start a project, choose **New project** on the Visuals page and give it a nam
 
 ## Kinds of visual
 
-Every visual is one kind, such as a project card or feature art. A kind sets the formats a visual can be drawn at and carries its **recipe**: what it's for, how to compose it, and how to check it. Your agent follows the recipe whenever it makes a visual of that kind.
+Every visual is one kind, such as a project card or feature art. A kind sets the formats a visual can be drawn at and carries its **instructions**: what it's for, how to compose it, and how to check it. Your agent follows them whenever it makes a visual of that kind.
 
-Visuals comes with a set of kinds. Choose **Kinds of visual** on the Visuals page to see each one, whether it's built in or your studio's, the formats it uses, and its recipe. Your studio can change them to fit what it makes. An Admin chooses **Edit** on a kind to make the studio's own copy of it, or **New kind** to add one, and asks their agent to write the recipe. Your studio's kinds live in `src/visuals/families/`, so an update to Visuals never overwrites them; delete a file there to go back to the built-in kind.
+Visuals comes with a set of kinds. Choose **Kinds of visual** on the Visuals page to see each one, the formats it uses, and its instructions. Each kind is one file in `src/modules/visuals/families/`. To change a kind, edit its file. To make a new one, add a file. An Admin can choose **Edit** or **New kind** to copy a prompt for their agent.
+
+A design system can make a kind its own way. Add a document named for the kind to the system's context, such as `context/visuals/project-card.md`, and projects that use that system follow it instead. Kinds of visual shows which systems do this, with a link to each one's document.
 
 ## Review versions
 

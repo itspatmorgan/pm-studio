@@ -31,8 +31,6 @@ const OWNED = new Set(
     m.section?.folder ? (m.section.owns ?? []).map(name => path.join(ROOT, m.section.folder, name)) : [],
   ),
 );
-// A file in a folder a module owns (an owns entry ending in /, like Visuals' families/) counts as owned too.
-const isOwned = file => OWNED.has(file) || OWNED.has(path.dirname(file) + path.sep);
 // The files inside each item that a section's build reads (ItemType.files.data), by the section's folder: an edit to
 // one rebuilds the manifest, as an edit to an item's meta.json does.
 const ITEM_DATA = ENABLED_MODULES.flatMap(m =>
@@ -81,7 +79,7 @@ function relevant(file, kind) {
   return (
     kind !== 'change' ||
     path.basename(file) === 'meta.json' ||
-    isOwned(file) ||
+    OWNED.has(file) ||
     isItemData(file) ||
     hasFidelity(file) ||
     lacksIdentity(file)

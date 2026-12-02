@@ -5,9 +5,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { Link } from '@tanstack/react-router';
 import { ArtifactHost, ContributorAvatar } from '#studio/ui';
 import { cn } from '#studio/runtime';
-import { allPrototypes, artifactLabel, contribution, type PrototypeInfo, withItems, type ArtifactContext, type Manifest } from '#studio/data';
+import { allPrototypes, artifactLabel, artifactLink, contribution, type PrototypeInfo, withItems, type ArtifactContext, type Manifest } from '#studio/data';
+import { getSystem } from '#studio/systems';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import type { Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
+import type { Family, Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
 
 export const data = (manifest: Manifest) => contribution<VisualsContribution>(manifest, 'visuals');
 // The version that stands for a visual: its selected one, or while none is, its newest.
@@ -298,4 +299,27 @@ export function StatusGlyph({ status, size = 12, className }: { status: VisualVe
       )}
     </svg>
   );
+}
+
+/** Where a kind's instructions come from for a project: the module's file, or the document its system overrides it
+ * with (context/visuals/<kind>.md in the system's folder; families.ts). `system` is the overriding system's label, and
+ * `link` its page in the system's context. */
+export type Instructions = { file: string; system?: string; link?: ReturnType<typeof artifactLink> };
+
+/** The systems that override a kind's instructions, each with its document. */
+export function overridesOf(manifest: Manifest | null | undefined, family: Family): (Instructions & { key: string })[] {
+  if (!manifest) return [];
+  return allPrototypes(manifest).flatMap(entry => {
+    const key = entry.contributorKey === 'system-content' && /^(.+):context$/.exec(entry.id)?.[1];
+    const system = key ? getSystem(key) : undefined;
+    const item = system && entry.artifacts?.find(a => a.path === `visuals/${family.id}.md`);
+    return key && system && item
+      ? [{ key, file: `${system.dir}context/${item.path}`, system: system.label, link: artifactLink(entry, item) }]
+      : [];
+  });
+}
+
+/** The instructions an agent follows for a kind in a project that uses the system `systemKey` (null for none). */
+export function instructionsFor(manifest: Manifest | null | undefined, family: Family, systemKey: string | null | undefined): Instructions {
+  return overridesOf(manifest, family).find(o => o.key === systemKey) ?? { file: family.file };
 }

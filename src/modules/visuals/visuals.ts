@@ -57,23 +57,18 @@ export type VisualProject = {
   visuals: string[];
 };
 
-/** Where a family comes from: the module (built-in), the studio's own file replacing a built-in one (edited), or the
- * studio's own family (added). See families.ts. */
-export type FamilySource = 'built-in' | 'edited' | 'added';
-
-/** A kind of visual, with its recipe. `short` is its word in a project's navigation ("Scene · Missed threats"); `recipe`
- * is the file an agent reads before drawing one, and `builtIn` the module's own file for an edited family. */
+/** A kind of visual, with its instructions. `short` is its word in a project's navigation ("Scene · Missed threats");
+ * `file` is the module's file that holds it, which an agent reads before drawing one (unless the project's system
+ * overrides it: families.ts). */
 export type Family = {
   id: string;
   label: string;
   short: string;
   formats: readonly FormatId[];
   description: string;
-  source: FamilySource;
-  recipe: string;
-  /** The recipe itself, in Markdown, for the Kinds of visual page. */
+  file: string;
+  /** The instructions themselves, in Markdown, for the Kinds of visual page. */
   text: string;
-  builtIn?: string;
 };
 
 export type VisualsContribution = {

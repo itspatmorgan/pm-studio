@@ -4,7 +4,7 @@ import type { ArtifactDescription, ModuleBuild } from '#studio/module';
 import { FEATURED_FILE, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, parseOrder } from '#studio/files';
-import { loadFamilies, STUDIO_FAMILIES, type Family } from './families.ts';
+import { loadFamilies, type Family } from './families.ts';
 import { readDeclaration } from './declaration.ts';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion, type VisualsContribution } from './visuals.ts';
 
@@ -25,12 +25,12 @@ export default {
       errors++;
     };
     const base = path.join(root, 'src', 'visuals');
-    const { families: FAMILIES, problems: familyProblems } = loadFamilies(root);
+    const { families: FAMILIES, problems: familyProblems } = loadFamilies();
     for (const problem of familyProblems) fail('family', problem);
     const projects: VisualProject[] = [];
     const visuals: Visual[] = [];
     const folders = fs.existsSync(base)
-      ? fs.readdirSync(base, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('_') && d.name !== STUDIO_FAMILIES)
+      ? fs.readdirSync(base, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('_'))
       : [];
     for (const { name: project } of folders.sort((a, b) => a.name.localeCompare(b.name))) {
       const dir = path.join(base, project);

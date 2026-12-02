@@ -94,8 +94,7 @@ export type ModuleSpec = {
   // item type's.
   // `owns` names files at the top of the section folder that the module keeps (Visuals' featured.json): studio-wide
   // files only the studio's Admins change, in the app, in its routes (content, routes.ts) and in CI (check-scope.js).
-  // An edit to one rebuilds the manifest in the dev server, as an edit to an item's meta.json does. A name ending in /
-  // is a folder of such files (Visuals' families/, one file each), which is then not an item.
+  // An edit to one rebuilds the manifest in the dev server, as an edit to an item's meta.json does.
   section?: {
     key: string;
     folder?: string;
@@ -286,12 +285,12 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
         !Array.isArray(owns) ||
         !owns.length ||
         owns.some(
-          name => typeof name !== 'string' || !/^[a-z0-9][a-z0-9.-]*(\.[a-z]+|\/)$/.test(name) || name === 'meta.json',
+          name => typeof name !== 'string' || !/^[a-z0-9][a-z0-9.-]*\.[a-z]+$/.test(name) || name === 'meta.json',
         ) ||
         new Set(owns).size !== owns.length)
     )
       problems.push(
-        `${where}: section.owns lists file or folder names at the top of the section folder, like ["featured.json", "families/"], once each.`,
+        `${where}: section.owns lists file names at the top of the section folder, like ["featured.json"], once each.`,
       );
   }
   return problems;

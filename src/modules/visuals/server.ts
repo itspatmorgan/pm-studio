@@ -26,15 +26,12 @@
 // exports/ folder, which git ignores. It takes what to export (a project's ID, a visual or a version's ID; a project or
 // visual gives its pick), the file type (exportPlan.ts FILE_TYPES), the scale, the theme, and the studio's own address, which must be this computer's (the browser's origin and base). For any
 // contributor: exports are made from the views, not changes to them, so they aren't the section's files to guard.
-//
-// family: an Admin's change to the studio's kinds of visual (families.ts), as files in src/visuals/families/. `edit`
-// copies a built-in family's file there, unchanged, to edit (a file already there is left as it is); `add` starts a new
-// family from a name, a short word and its formats, with an empty recipe to write. Either answers with the file's path.
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineRoutes, objectInput, RouteError, type RouteContent } from '#studio/module';
 import { createResourceId } from '#studio/files';
-import { builtInFamily, loadFamilies, STUDIO_FAMILIES } from './families.ts';
+import { loadFamilies } from './families.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
 import { isFileType } from './exportPlan.ts';
@@ -190,9 +187,9 @@ export default defineRoutes({
       if (!(format in FORMATS)) throw new RouteError('Choose a format.');
       return { item: itemOf(input), name, familyId: input.family, format };
     },
-    run: ({ input: { name, familyId, format }, item, content, root }) => {
-      // The studio's families (the module's, as the studio edits and adds to them); a visual takes one, at a format it uses.
-      const family = loadFamilies(root).families.find(f => f.id === familyId);
+    run: ({ input: { name, familyId, format }, item, content }) => {
+      // The kinds of visual (families.ts); a visual takes one, at a format it uses.
+      const family = loadFamilies().families.find(f => f.id === familyId);
       if (!family) throw new RouteError('Choose what kind of visual it is.');
       if (!family.formats.includes(format))
         throw new RouteError(`Choose a format the ${family.label.toLowerCase()} family uses.`);
@@ -276,44 +273,6 @@ export default function Visual() {
         exported: result.exported.map(e => ({ ...e, file: path.relative(root, e.file) })),
         skipped: result.skipped,
       };
-    },
-  },
-  family: {
-    allow: 'admin',
-    input: (body: unknown) => {
-      const input = objectInput(body);
-      const { op, id } = input;
-      if (op === 'edit') {
-        if (typeof id !== 'string' || !ID.test(id)) throw new RouteError('Choose a family to edit.');
-        return { op, id } as const;
-      }
-      if (op !== 'add') throw new RouteError('Unknown change.');
-      const label = typeof input.label === 'string' ? input.label.trim() : '';
-      const short = typeof input.short === 'string' ? input.short.trim() : '';
-      const formats = input.formats;
-      if (!label || label.length > 40) throw new RouteError('Name the kind of visual, in up to 40 characters.');
-      if (!short || short.length > 16) throw new RouteError('Give it a short word for the navigation, up to 16 characters.');
-      if (!Array.isArray(formats) || !formats.length || formats.some(f => typeof f !== 'string' || !(f in FORMATS)))
-        throw new RouteError('Choose the formats it’s drawn at.');
-      const slug = label.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-      if (!ID.test(slug)) throw new RouteError('Start its name with a letter.');
-      return { op, id: slug, label, short, formats: [...new Set(formats as FormatId[])] } as const;
-    },
-    run: ({ input, content, root }) => {
-      const file = `${STUDIO_FAMILIES}/${input.id}.md`;
-      if (input.op === 'edit') {
-        const builtIn = builtInFamily(input.id);
-        if (!builtIn) throw new RouteError(`${input.id} isn’t a built-in family.`);
-        if (content!.read(file) === undefined) content!.write(file, builtIn);
-      } else {
-        if (loadFamilies(root).families.some(f => f.id === input.id) || content!.read(file) !== undefined)
-          throw new RouteError(`This studio already has a kind called ${input.id}.`);
-        content!.write(
-          file,
-          `---\nlabel: ${input.label}\nshort: ${input.short}\nformats: [${input.formats.join(', ')}]\ndescription: What it's for, in one sentence.\n---\n\n# ${input.label}\n\nWhat it's for, who sees it, and where.\n\n## Compose it\n\n- \n\n## Check it\n\n- \n`,
-        );
-      }
-      return { file: `src/visuals/${file}` };
     },
   },
   featured: {

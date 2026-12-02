@@ -66,17 +66,16 @@ export default function AdeCard() {
   while the version is in the running. `direction` is a sentence or two on what the next version should change.
   `declaration.ts` reads and changes these fields in place, for the build and the module's route.
 - **Families** (kinds of visual) say what kind of visual it is, which formats it may take, and how to make one: each
-  carries a **recipe**, what it's for, how to compose it and how to check it, which an agent reads before drawing one.
-  The module ships a set in `families/`, one Markdown file each (its fields in frontmatter: `label`, `short`, its word
-  in the navigation, `formats` and `description`; then the recipe). A studio edits or adds to them in its own
-  `src/visuals/families/`, which the section owns (`section.owns`, a folder), so Admins change it and an update to the
-  module never overwrites it: a file named like a built-in family replaces it (fields it leaves out, and an empty recipe,
-  keep the built-in's), `off: true` turns one off, and any other name adds a family. `families.ts` reads both and says
-  where each came from (built-in, edited or added); the manifest carries each with its recipe. **Kinds of visual**
-  (`/visuals/kinds`, `KindsPage.tsx`, linked from the index) shows them all, where each comes from, the formats, how many
-  visuals use it and the recipe, and lets an Admin Edit one (the module's `family` route copies the built-in file into
-  the studio's folder and copies a prompt for their agent) or add a New kind. Every version names one family, the same
-  as its visual's other versions.
+  carries its **instructions**, what it's for, how to compose it and how to check it, which an agent reads before
+  drawing one. They're one Markdown file each in `families/` (its fields in frontmatter: `label`, `short`, its word in
+  the navigation, `formats` and `description`; then the instructions), read by `families.ts`. To change a kind, edit its
+  file; to add one, add a file. A design system can override a kind's instructions for the projects that use it with a
+  context document named for the kind, `context/visuals/<kind>.md` in the system's folder; its formats stay the
+  module's. The system's document is ordinary system context, so it shows on the system's page, and the module reads
+  it from the manifest's system content (`overridesOf` and `instructionsFor` in `shared.tsx`), so Visuals needs nothing
+  from the platform for it. **Kinds of visual** (`/visuals/kinds`, `KindsPage.tsx`, linked from the index) shows every
+  kind, its formats, how many visuals use it, its file, the systems that override it, and its instructions; Edit and New
+  kind copy a prompt for an agent. Every version names one family, the same as its visual's other versions.
 - **Formats** (`lib/formats.ts`) are one shared library of named canvas sizes. A view never invents a size. A version
   can be drawn at more than one: `alsoAt` in its `defineVisual` names its other formats (each one its family uses), and
   the view reads the one it's asked for with `useFormat(visual)`, which reads `?format=` from the view's own address and

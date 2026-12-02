@@ -22,7 +22,7 @@ import {
   toast,
 } from '#studio/components';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import { data, versionHref } from './shared.tsx';
+import { data, instructionsFor, versionHref } from './shared.tsx';
 
 export function NewVisualDialog({
   proto,
@@ -77,7 +77,8 @@ export function NewVisualDialog({
       };
       if (!result?.visual || !result.version) throw new Error(result?.error ?? 'Couldn’t add this visual.');
       const chosen = families.find(f => f.id === family);
-      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill and the ${chosen?.label ?? family} recipe (${chosen?.recipe ?? 'its family'}). Read the project's documents first, if it has any. It should show: `;
+      const instructions = chosen ? instructionsFor(manifest, chosen, proto.system).file : 'its kind';
+      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill and the ${chosen?.label ?? family} instructions (${instructions}). Read the project's documents first, if it has any. It should show: `;
       await navigator.clipboard.writeText(prompt).then(
         () => toast.add({ title: 'Visual added. Its prompt is copied for your agent.' }),
         () => toast.add({ title: 'Visual added' }),
