@@ -304,8 +304,9 @@ function Peek({
       if (event.key === 'ArrowRight') step(1);
       else if (event.key === 'ArrowLeft') step(-1);
     };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    // Captured, since the dialog's popup stops arrow keys on their way up (Base UI); the editor has them while it's open.
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
   }, [close, step, editing]);
 
   // The peek's own controls: the platform's outline button (its hover, press and focus states) made round and floating,
@@ -326,8 +327,17 @@ function Peek({
     // dialog stays open until the closing motion ends; asking to close (Escape) starts it, except while editing.
     <Dialog open onOpenChange={next => !next && !editing && close()}>
       <DialogPortal>
-        {/* Focus goes back to the tile it came from, which the board does as the visual lands (closed, below). */}
-        <DialogPopup ref={dialog} aria-label={feature.title} finalFocus={false} className='fixed inset-0 z-50 outline-none'>
+        {/* Focus starts on the peek itself, not on the first thing that takes it: the live visual is an interactive frame,
+            and keys pressed inside a frame stay there, so the arrows and Escape would do nothing. Clicking into the visual
+            gives it the keys; clicking beside it gives them back. Focus goes back to the tile it came from, which the board
+            does as the visual lands (closed, below). */}
+        <DialogPopup
+          ref={dialog}
+          aria-label={feature.title}
+          initialFocus={dialog}
+          finalFocus={false}
+          className='fixed inset-0 z-50 outline-none'
+        >
       <div ref={scrim} className='absolute inset-0 bg-background/92 backdrop-blur-[16px]' onClick={close} />
       <div className='pointer-events-none relative grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-6 p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-1 lg:gap-12 lg:p-12'>
         <div ref={stage} className='flex min-h-0 items-center justify-center'>
