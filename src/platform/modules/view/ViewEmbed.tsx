@@ -5,11 +5,22 @@ import PreviewHost from './preview/PreviewHost';
 import { prototypeScopeOf } from './preview/protocol';
 import { loadPreview } from './preview/target';
 
-export default function ViewEmbed({ proto, item, width, height, viewport, still, interactive = false }: EmbedProps) {
+export default function ViewEmbed({
+  proto,
+  item,
+  width,
+  height,
+  viewport,
+  still,
+  interactive = false,
+  search,
+}: EmbedProps) {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return null;
   const screen = viewport ?? proto.screens[0].width;
   const scale = width / screen;
   const preview = loadPreview({ proto, item });
+  // The view opens at its own address plus the host's query, as a shared link with settings would open it.
+  const href = search ? preview.href + (search.startsWith('?') ? search : `?${search}`) : preview.href;
   return (
     <div
       aria-hidden={!interactive || undefined}
@@ -24,6 +35,7 @@ export default function ViewEmbed({ proto, item, width, height, viewport, still,
         <PreviewHost
           key={prototypeScopeOf(preview.target)}
           {...preview}
+          href={href}
           surface='embed'
           still={still}
           interactive={interactive}

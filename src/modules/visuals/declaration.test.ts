@@ -25,3 +25,9 @@ test('sets and clears a field in place, and leaves the rest as written', () => {
 test('refuses a file that declares no visual', () => {
   assert.throws(() => withDeclared('export default 1;', 'status', 'selected'));
 });
+
+test('a version names the other formats it is drawn at', () => {
+  const source = `export const visual = defineVisual({ format: 'share-card', alsoAt: ['social-portrait', "board-wide"], family: 'feature-art' });`;
+  assert.deepEqual(readDeclaration(source)?.alsoAt, ['social-portrait', 'board-wide']);
+  assert.equal(readDeclaration(`defineVisual({ format: 'share-card', family: 'feature-art' })`)?.alsoAt, undefined);
+});

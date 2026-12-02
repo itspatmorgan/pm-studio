@@ -6,7 +6,11 @@ import type { FormatId } from './formats';
 // them here. A view without `visual` is an ordinary view, not a visual. The visual itself is the folder its versions are
 // in (src/visuals/<project>/<visual>/v01.tsx…), named by the folder's name, like any folder in a prototype.
 export type VisualMeta = {
+  /** The format it's composed at first: where boards, thumbnails and a link to it draw it. */
   format: FormatId;
+  /** Other formats the same idea ships at, such as a share card's social post: each one its family uses. The view draws
+   *  whichever useFormat(visual) returns, so one version covers every size and the versions stay one story. */
+  alsoAt?: FormatId[];
   /** The kind of visual (families.ts), which sets the formats it may take. Every version of a visual names the same one. */
   family: string;
   /** Where this version stands: picked ('selected') or 'rejected'. Absent while it's in the running. A visual has one pick. */

@@ -21,6 +21,8 @@ export type ArtifactHostProps = {
   mounted?: boolean;
   hidden?: boolean;
   still?: boolean;
+  // The query an embedded view opens with (EmbedProps.search).
+  search?: string;
   loadingStartedAt?: number;
   className?: string;
   children?: ReactNode;
@@ -38,6 +40,7 @@ export function ArtifactHost({
   mounted = true,
   hidden = false,
   still = false,
+  search,
   loadingStartedAt,
   className,
   children,
@@ -151,6 +154,7 @@ export function ArtifactHost({
               viewport={viewport}
               still={still}
               interactive={interaction === 'interactive'}
+              search={search}
               loadingStartedAt={started}
             />
           </Suspense>

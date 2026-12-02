@@ -15,6 +15,8 @@ export type VisualVersion = {
   /** Its path in the project's folder, such as missed-threats/v01.tsx. */
   path: string;
   format: FormatId;
+  /** Every format it's drawn at: its `format` first, then its `alsoAt` (useFormat). */
+  formats: FormatId[];
   /** A moving visual's still moment, in seconds (its defineVisual `still`), where a held preview stops. Absent for a still. */
   still?: number;
   status: Status;

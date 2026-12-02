@@ -69,7 +69,12 @@ export default function AdeCard() {
   `src/visuals/families.json` (each with an id, a label, a short word for the navigation, its formats and a description),
   which the section owns, so Admins change it; `families.ts` reads and checks the file. Every version names one, the same
   as its visual's other versions.
-- **Formats** (`lib/formats.ts`) are one shared library of named canvas sizes. A view never invents a size.
+- **Formats** (`lib/formats.ts`) are one shared library of named canvas sizes. A view never invents a size. A version
+  can be drawn at more than one: `alsoAt` in its `defineVisual` names its other formats (each one its family uses), and
+  the view reads the one it's asked for with `useFormat(visual)`, which reads `?format=` from the view's own address and
+  falls back to `format`. The build lists them as the version's `formats` (its `format` first). The visual's page shows
+  them as chips beside its size (F steps through them), and export writes a file for each. One view, so a change to
+  the composition reaches every format; a format that needs its own composition is a separate visual.
 - **Frame** lays its children out on the format's exact pixel canvas and scales it to the space it is given; **Stage**
   is a frame with the composition centred and a margin, for a scene made for a page. A scene has its own natural size,
   so one larger than the canvas inside the margin is scaled down, whole, to fit; it's never cropped.
@@ -172,7 +177,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   visuals. It reads the running studio's published manifest and draws each version on the view's own page, the one the
   app embeds (`previewUrl` from `#studio/server`), in a browser window exactly the format's size, so `Frame` draws at
   scale 1; a moving visual is drawn at its declared still moment. A project or visual exports its pick, and a version's
-  ID that version. From the command line, `node src/modules/visuals/node/export.ts [what…] [--url] [--scale 2] [--dark]
+  ID that version; a version with several formats gives a file for each, named with the format (`article-art-social-portrait-1080x1350.png`). From the command line, `node src/modules/visuals/node/export.ts [what…] [--url] [--scale 2] [--dark]
   [--out]`; in the app, **Export picks** on the Overview, **Export pick** on a card's menu and **Export PNG** on a
   version's menu (`exporting.ts`), through the module's `export` route, which takes the studio's own address and only
   draws from this computer. `CHROME_PATH` names a browser of your own; otherwise Playwright's (`pnpm exec playwright
@@ -196,7 +201,7 @@ The Featured board's depth and motion are its own, since Studio's theme has no t
 
 ## Library
 
-`@module/visuals` exports `FORMATS`, `formatOf`, `aspectOf`, `Frame`, `Stage` and `defineVisual`. While the module is
+`@module/visuals` exports `FORMATS`, `formatOf`, `aspectOf`, `Frame`, `Stage`, `defineVisual` and `useFormat`. While the module is
 off, `lib/off.ts` serves the same exports, since nothing in them depends on Studio. There is no `detach.ts` yet, so
 removing the module is refused while views import it.
 
@@ -212,6 +217,9 @@ These platform changes were made in this studio for Visuals and Featured, and ar
   `ItemGrid` is exported, for a page that shows only cards.
 
 - **A view's page address from Node.** `previewUrl` and the preview `Config` live in `src/platform/modules/view/preview/address.ts`, free of browser types, and `#studio/server` exports them, so Export draws a view on the same page the app embeds.
+- **An embed's address search.** `ArtifactHost` takes `search`, which `ViewEmbed` adds to the preview page's `href`
+  (`EmbedProps.search`), so a host opens a view with settings in its own address, as a shared link can. Visuals draws a
+  version at each of its formats with `?format=`. Prototypes could use it for a view's states.
 - **A board surface for views.** `src/platform/modules/view/type.ts` lists `visuals/board` in the view type's `embeds`, so a view can be hosted on the board this module declares.
 - **Bare hosting.** `ArtifactHost` takes `chrome: 'frame' | 'bare'`. `bare` draws the artifact without the embed frame, for places where the visual is the whole tile.
 - **A front page board slot.** A module app can declare `homeBoard`, which takes over the front page (`src/platform/app/modules.ts`, `src/platform/app/pages/home/Home.tsx`): the greeting and search become one row above the board, and the panel's lists stay in the ⌘K palette.

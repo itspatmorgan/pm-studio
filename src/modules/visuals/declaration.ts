@@ -1,13 +1,21 @@
 // Reading and changing what a version declares in its own file: the object passed to defineVisual (lib/visual.ts).
 // The build reads it (build.ts) and the module's route changes it (server.ts), as the view type reads and sets a view's
-// /** @lofi */ marker. Only the plain fields are read here, written as literals: a format, a family, a status, a direction
-// and a still moment. A change rewrites one field in place and leaves the rest of the file as its author wrote it.
+// /** @lofi */ marker. Only the plain fields are read here, written as literals: a format, the formats it's also drawn
+// at, a family, a status, a direction and a still moment. A change rewrites one field in place and leaves the rest of the file as its author wrote it.
 // Plain code with no imports, so Node and the browser share it.
 
 const STRING = String.raw`'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"`;
 const NUMBER = String.raw`\d+(?:\.\d+)?`;
 
-export type Declaration = { format?: string; family?: string; status?: string; direction?: string; still?: number };
+export type Declaration = {
+  format?: string;
+  /** `alsoAt`, when the version declares it: a list of format literals. */
+  alsoAt?: string[];
+  family?: string;
+  status?: string;
+  direction?: string;
+  still?: number;
+};
 
 // Where the object passed to defineVisual( starts and ends ({ to }), or null when the file has none.
 function span(source: string): { open: number; close: number } | null {
@@ -47,8 +55,10 @@ export function readDeclaration(source: string): Declaration | null {
     return match ? unquote(match[2]!) : undefined;
   };
   const still = field('still', NUMBER).exec(body)?.[2];
+  const list = field('alsoAt', String.raw`\[[^\]]*\]`).exec(body)?.[2];
   return {
     format: text('format'),
+    ...(list !== undefined && { alsoAt: [...list.matchAll(new RegExp(STRING, 'g'))].map(m => unquote(m[0])) }),
     family: text('family'),
     status: text('status'),
     direction: text('direction'),

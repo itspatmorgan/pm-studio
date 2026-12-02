@@ -36,7 +36,9 @@ Right-click a version and choose **Add to canvas** to place it on one of the pro
 
 ## Export
 
-Choose **Export picks** at the top of a project's Overview to save every visual's pick as a PNG at its format's exact size, such as 1200 × 630 for a share card. **Export pick** on a visual's menu saves one, and **Export PNG** on a version's right-click menu saves that version, picked or not. Files go to the project's `exports` folder, named by the visual and its size, in the light or dark theme you're looking at. Choose **Show in Finder** on the message that follows to find them.
+A visual can be drawn at more than one format, such as an article's art as a wide tile and as a social post. Its page then shows each format beside its size; choose one, or press F, to see the visual at that size. Ask your agent for another format of a visual, and it adds one its kind uses.
+
+Choose **Export picks** at the top of a project's Overview to save every visual's pick as a PNG at its format's exact size, such as 1200 × 630 for a share card. **Export pick** on a visual's menu saves one, and **Export PNG** on a version's right-click menu saves that version, picked or not. Files go to the project's `exports` folder, named by the visual and its size (one file for each of its formats), in the light or dark theme you're looking at. Choose **Show in Finder** on the message that follows to find them.
 
 Exports are made again from the visuals whenever you need them, so they stay on your computer and out of the studio's history. Export works in the studio on your computer, not on the published site.
 

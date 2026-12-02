@@ -28,6 +28,10 @@ To make a visual:
    `lib/formats.ts` and the visual's family from `src/visuals/families.json` (which sets the formats it may take; every version of a
    visual names the same one). Draw it in `<Frame format={visual.format}>` (or `<Stage>` for a scene made for a page),
    composed at the format's pixel size.
+   When the same piece is needed at other sizes (a social post of an article's art), add `alsoAt: ['social-portrait']`
+   with formats its family uses, and draw `<Frame format={useFormat(visual)}>` so each format lays out at its own size.
+   Check every format on the visual's page (the chips beside its size). When a format needs a different composition,
+   not just a different shape, make it a separate visual instead.
 4. Use the system's components for everything drawn. Show real product and real words; never stand-ins.
 5. A version declares where it stands in its own `defineVisual`: `status: 'selected'` for the pick (one per visual),
    `status: 'rejected'`, or no status while it's in the running, and `direction`, what the next version should change.
