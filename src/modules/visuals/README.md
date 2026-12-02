@@ -3,7 +3,7 @@
 Brand and creative visuals in this studio, built here first and shaped to move upstream into Design Studio. The full
 direction is the Visuals brief (Notion TASK-18). This build has the section, projects, visuals and their versions,
 families, the index, a project's page, a visual's page of versions, the navigation, and Featured (the front page board).
-The media store, export and posters come later.
+Export draws picks as PNG files; the media store, video renders and posters come later.
 
 The interface grows out of Prototypes' rather than standing apart: the index is built like the Prototypes gallery, and a
 project opens in the prototype viewer, with Visuals' own file tree policy and a page of its visuals where a prototype
@@ -167,6 +167,16 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   with the route's `edit` (⌘↵ saves, Escape leaves editing). A field left as its project's default, or cleared, is saved
   as no words, so it keeps following the project.
 - `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service.
+- **Export** (`node/export.ts`) draws visuals as PNG files at their format's exact size into the project's `exports/`
+  folder, which git ignores (exports are made again from the views) and the build and navigation keep apart from its
+  visuals. It reads the running studio's published manifest and draws each version on the view's own page, the one the
+  app embeds (`previewUrl` from `#studio/server`), in a browser window exactly the format's size, so `Frame` draws at
+  scale 1; a moving visual is drawn at its declared still moment. A project or visual exports its pick, and a version's
+  ID that version. From the command line, `node src/modules/visuals/node/export.ts [what…] [--url] [--scale 2] [--dark]
+  [--out]`; in the app, **Export picks** on the Overview, **Export pick** on a card's menu and **Export PNG** on a
+  version's menu (`exporting.ts`), through the module's `export` route, which takes the studio's own address and only
+  draws from this computer. `CHROME_PATH` names a browser of your own; otherwise Playwright's (`pnpm exec playwright
+  install chromium` once). Video renders come next, from `record.ts`.
 
 ## The design system, and where Visuals leaves it
 
@@ -201,6 +211,7 @@ These platform changes were made in this studio for Visuals and Featured, and ar
   draws New for any section; today each module draws its own, and section items get plain verbs ("Rename", "Delete").
   `ItemGrid` is exported, for a page that shows only cards.
 
+- **A view's page address from Node.** `previewUrl` and the preview `Config` live in `src/platform/modules/view/preview/address.ts`, free of browser types, and `#studio/server` exports them, so Export draws a view on the same page the app embeds.
 - **A board surface for views.** `src/platform/modules/view/type.ts` lists `visuals/board` in the view type's `embeds`, so a view can be hosted on the board this module declares.
 - **Bare hosting.** `ArtifactHost` takes `chrome: 'frame' | 'bare'`. `bare` draws the artifact without the embed frame, for places where the visual is the whole tile.
 - **A front page board slot.** A module app can declare `homeBoard`, which takes over the front page (`src/platform/app/modules.ts`, `src/platform/app/pages/home/Home.tsx`): the greeting and search become one row above the board, and the panel's lists stay in the ⌘K palette.

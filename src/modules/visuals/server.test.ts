@@ -98,3 +98,14 @@ test('the build names each version and gives its format, for embeds and canvases
     size: { name: 'Card tile', width: 800, height: 450 },
   });
 });
+
+test('export draws only from a studio on this computer, and needs something to draw', async () => {
+  const root = studio();
+  const elsewhere = await call(root, SAM, 'export', { what: ['ade'], dark: false, base: 'https://studio.example.com/' });
+  assert.equal(elsewhere.status, 400);
+  assert.match(String((elsewhere.body as { error?: string }).error), /on your computer/);
+  const nothing = await call(root, SAM, 'export', { what: [], dark: false, base: 'http://localhost:5173/' });
+  assert.equal(nothing.status, 400);
+  const odd = await call(root, SAM, 'export', { what: ['../../etc'], dark: false, base: 'http://localhost:5173/' });
+  assert.equal(odd.status, 400);
+});

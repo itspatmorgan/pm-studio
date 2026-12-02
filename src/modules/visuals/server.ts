@@ -21,6 +21,11 @@
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
 // agent to draw (the use-visuals skill). The frame is a starting point, not content, so v01 stays in the running. For the
 // project's maintainers.
+//
+// export: draws visuals as PNG files at their format's exact size (node/export.ts), into each project's exports/ folder,
+// which git ignores. It takes what to export (a project's ID, a visual or a version's ID; a project or visual gives its
+// pick), the theme, and the studio's own address, which must be this computer's (the browser's origin and base). For any
+// contributor: exports are made from the views, not changes to them, so they aren't the section's files to guard.
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineRoutes, objectInput, RouteError, type RouteContent } from '#studio/module';
@@ -34,6 +39,17 @@ const ID = /^[a-z][a-z0-9-]*$/;
 const STUDIO_ID = /^[a-z0-9]{16}$/;
 const MAX_DIRECTION = 2000;
 const VERSION = /^v\d{2,}\.tsx$/;
+// What an export names: a project's or version's ID, or a visual (<project>/<folder>).
+const EXPORTABLE = /^[a-z0-9][a-z0-9/-]{0,255}$/;
+// The studio's address on this computer: a browser elsewhere (a Codespace's forwarded address) can't be drawn from here.
+const isLocalStudio = (base: string) => {
+  try {
+    const url = new URL(base);
+    return /^https?:$/.test(url.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  } catch {
+    return false;
+  }
+};
 
 const MAX_TITLE = 80;
 const MAX_LINE = 120;
@@ -229,6 +245,30 @@ export default function Visual() {
         return next;
       });
       return { ok: true };
+    },
+  },
+  export: {
+    allow: 'contributor',
+    input: (body: unknown) => {
+      const input = objectInput(body);
+      const { what, dark, base } = input;
+      if (!Array.isArray(what) || !what.length || what.length > 50 || !what.every(w => typeof w === 'string' && EXPORTABLE.test(w)))
+        throw new RouteError('Choose what to export.');
+      if (typeof dark !== 'boolean') throw new RouteError('Say which theme to export in.');
+      if (typeof base !== 'string' || !isLocalStudio(base))
+        throw new RouteError('Export from the studio on your computer, or run node src/modules/visuals/node/export.ts.');
+      return { what: what as string[], dark, base };
+    },
+    run: async ({ input: { what, dark, base }, root }) => {
+      // Loaded when asked, so the dev server only starts a browser for an export.
+      const { exportVisuals } = await import('./node/export.ts');
+      const result = await exportVisuals({ base, what, scale: 1, dark }).catch(error => {
+        throw new RouteError((error as Error).message, 500);
+      });
+      return {
+        exported: result.exported.map(e => ({ ...e, file: path.relative(root, e.file) })),
+        skipped: result.skipped,
+      };
     },
   },
   featured: {

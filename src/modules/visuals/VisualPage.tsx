@@ -54,6 +54,7 @@ import { FORMATS } from './lib/formats.ts';
 import { Live, StatusGlyph, data, nextName, nextPrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
 import { ProjectOverview } from './ProjectOverview.tsx';
 import { addVersionToCanvas, canvasesOf } from './canvas.ts';
+import { canExport, exportVisuals } from './exporting.ts';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
@@ -527,6 +528,12 @@ function Versions({
           </>
         )}
         <ContextMenuSeparator />
+        {canExport() && (
+          // This version as a PNG at its format's size, picked or not (exporting.ts).
+          <ContextMenuItem onClick={() => exportVisuals(proto, [version.studioId], `${visualName(visual)} ${versionName(version)}`)}>
+            Export PNG
+          </ContextMenuItem>
+        )}
         <ContextMenuItem
           onClick={() =>
             copy(new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + versionHref(visual, version), window.location.origin).href, 'Link copied')

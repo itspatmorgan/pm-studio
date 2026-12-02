@@ -3,6 +3,8 @@ dist/
 public/prototypes/manifest.json
 public/prototypes/artifacts/
 .trash/
+# Visuals' PNG exports (src/modules/visuals/node/export.ts), made again from their views whenever needed.
+/src/visuals/*/exports/
 .DS_Store
 .env
 .env.*

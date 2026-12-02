@@ -5,3 +5,5 @@
 export { callRoute } from '../node/lib/module-routes.ts';
 /** What callRoute takes and answers. */
 export type { RouteAnswer, RouteCall, RouteSection } from '../node/lib/module-routes.ts';
+/** A view's own page, as the app embeds it: for drawing one view outside the app, such as a module's exports. */
+export { previewUrl, type Config as PreviewConfig } from '../modules/view/preview/address.ts';

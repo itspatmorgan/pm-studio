@@ -34,6 +34,12 @@ The project's **Overview** shows every visual at its pick, side by side, so you 
 
 Right-click a version and choose **Add to canvas** to place it on one of the project's canvases, drawn whole at its format, for a review with others.
 
+## Export
+
+Choose **Export picks** at the top of a project's Overview to save every visual's pick as a PNG at its format's exact size, such as 1200 × 630 for a share card. **Export pick** on a visual's menu saves one, and **Export PNG** on a version's right-click menu saves that version, picked or not. Files go to the project's `exports` folder, named by the visual and its size, in the light or dark theme you're looking at. Choose **Show in Finder** on the message that follows to find them.
+
+Exports are made again from the visuals whenever you need them, so they stay on your computer and out of the studio's history. Export works in the studio on your computer, not on the published site.
+
 ## Feature on the front page
 
 An Admin chooses what the front page features. Choose **Add to Featured** from a visual's menu in its project's Overview, and its pick joins the board under the search. On the board, right-click a tile to move it earlier or later, or to remove it. Select a tile to open its peek, and choose **Edit** to change what the peek says.

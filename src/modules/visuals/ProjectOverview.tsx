@@ -1,11 +1,11 @@
 // A project's Overview (/visuals/<project>), the page above its Artifacts (nav.tsx): its visuals as cards and nothing
 // else, so it presumes no way of working. Built from the platform's collection pieces, as the Visuals index is:
 //
-// - The header: the project's title and its byline (owner, started).
+// - The header: the project's title and its byline (owner, started), and Export picks in a running studio.
 // - The visuals as cards (the platform's ItemGrid of CollectionCards): each with its pick (or newest version) as its cover, what kind it is and its
 //   size, and where it stands. Visuals in a folder are grouped under the folder's name, in the project's order.
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Folder01Icon, StarIcon, StarOffIcon, Image02Icon, Link01Icon } from '@hugeicons/core-free-icons';
+import { Download01Icon, Folder01Icon, StarIcon, StarOffIcon, Image02Icon, Link01Icon } from '@hugeicons/core-free-icons';
 import { useRouter } from '@tanstack/react-router';
 import { artifactLabel, revealInFinder, useManifest, useMe, type Prototype } from '#studio/data';
 import { ActionMenu, CollectionCard, ItemGrid } from '#studio/ui';
@@ -33,6 +33,7 @@ import {
 } from './shared.tsx';
 import type { Visual, VisualProject } from './visuals.ts';
 import { canFeature, changeFeatured, isFeatured } from './feature.ts';
+import { canExport, exportVisuals } from './exporting.ts';
 
 const HEADING = 'mb-3 text-sm font-semibold text-foreground';
 
@@ -76,11 +77,20 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
   return (
     <main className='min-w-0 flex-1 overflow-y-auto'>
       <div className='mx-auto w-full max-w-5xl px-6 pt-12 pb-16'>
-        <header className='mb-8'>
-          <h1 className='text-2xl font-semibold tracking-tight text-foreground'>{project.title}</h1>
-          <p className='mt-0.5 flex min-w-0 items-center gap-1.5 text-sm leading-8 text-muted-foreground'>
-            <Byline owner={ownerOf(manifest, proto)} created={proto.created} />
-          </p>
+        <header className='mb-8 flex items-start justify-between gap-4'>
+          <div className='min-w-0'>
+            <h1 className='text-2xl font-semibold tracking-tight text-foreground'>{project.title}</h1>
+            <p className='mt-0.5 flex min-w-0 items-center gap-1.5 text-sm leading-8 text-muted-foreground'>
+              <Byline owner={ownerOf(manifest, proto)} created={proto.created} />
+            </p>
+          </div>
+          {canExport() && visuals.some(visual => visual.selected) && (
+            // Every visual's pick as a PNG at its format's size (exporting.ts). Visuals with no pick yet are left out.
+            <Button variant='outline' size='sm' className='mt-1 shrink-0' onClick={() => exportVisuals(proto, [project.studioId], 'picks')}>
+              <HugeiconsIcon icon={Download01Icon} data-icon='inline-start' />
+              Export picks
+            </Button>
+          )}
         </header>
 
         {!visuals.length && (
@@ -128,8 +138,8 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
   );
 }
 
-// The "…" on a visual's card: reaching it, as the project's menu does (reveal its folder in Finder, copy a link to its
-// current pick). Renaming, moving and deleting a visual are its folder's, in the
+// The "…" on a visual's card: reaching it, as the project's menu does (reveal its folder in Finder, export its pick, copy
+// a link to it). Renaming, moving and deleting a visual are its folder's, in the
 // navigation.
 function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
   const router = useRouter();
@@ -141,6 +151,8 @@ function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
   const groups = [
     [
       local && { label: 'Reveal in Finder', icon: Folder01Icon, onSelect: () => revealInFinder(proto, visual.folder) },
+      canExport() &&
+        visual.selected && { label: 'Export pick', icon: Download01Icon, onSelect: () => exportVisuals(proto, [visual.id], visualName(visual)) },
       {
         label: 'Copy link',
         icon: Link01Icon,
