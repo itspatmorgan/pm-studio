@@ -92,10 +92,6 @@ A module reads its own `build.ts` data with `contribution<Data>(manifest, id)` f
 
 These source contracts are 0.x. Review release guidance when updating them.
 
-### Supplied modules and the public API
-
-Supplied modules build on the same public API as team modules, so a gap in it shows up when the platform changes rather than when a team builds a feature. While they move over, every private platform import a supplied module still has (anything under `src/platform/` outside its own folder, other than `#studio/*` and `@module/*`, type-only imports included, tests excluded) is listed file by file in `src/platform/core/modules/private-imports.json`. `pnpm check` holds that list as a ratchet: a new private import fails, and so does an entry its file no longer imports, so the list only shrinks. It prints the remaining count per module; the target is none.
-
 ## Capability files
 
 | Path | Purpose |
@@ -189,7 +185,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 
 | Point | Runs in | Status | What it does |
 | --- | --- | --- | --- |
-| `tree` | app | experimental | Adjusts the item's file tree, given the policy its type's declaration makes: badges, bundles, its own pages, a creation dialog. |
+| `tree` | app | experimental | Adjusts the item's file tree, given the policy its type's declaration makes: bundles, its own pages, a creation dialog. |
 | `landing` | app | experimental | The module's own page for an item, at the item's address, in place of its first file. |
 | `shows` | app | experimental | The files that page shows in place of the viewer, so opening one from the navigation opens it there. |
 

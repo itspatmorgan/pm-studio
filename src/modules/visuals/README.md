@@ -100,7 +100,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   short name, a kind (family) and a format that family uses. The module's `create-visual` route (maintainers only)
   writes `<visual>/v01.tsx` in a folder named from the name: an empty frame at that format and family with its
   permanent identity (`createResourceId`), in the running. The visual opens, and the prompt asking an agent to draw v01 is copied. Visual rows carry an image mark
-  (`bundleIcon`).
+  (`bundleRow`).
 - `ProjectOverview.tsx` is a project's Overview (`/visuals/<project>`): the project's title and byline (`Byline`,
   shared with the index), then its visuals as cards, nothing else, so the page doesn't presume a way of working. Cards
   are the platform's `ItemGrid` of `CollectionCard`s, each with its lead version as its cover, its family and size, and
@@ -138,7 +138,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   the manifest, as the lofi marker does, so the change shows at once.
 - `nav.tsx` is the project's navigation: Overview above (`Above`), then the prototype file tree with Visuals' policy.
   A visual's folder bundles its versions into one row named by its family's word and its folder's name ("Scene · Missed
-  Threats", `bundleLabel`), with an image mark (`bundleIcon`); the row opens the lead version and stays lit on any of
+  Threats") with an image mark (`bundleRow`); the row opens the lead version and stays lit on any of
   them. Rows are renamed, moved and dragged like a prototype's, and `exports/` stays last and fixed. The visual page's
   versions panel lists the versions.
 - **Performance.** Every live preview is mounted only near the screen and held still (the view module's still embeds)
@@ -174,15 +174,15 @@ Visuals uses Studio's interface system everywhere except one place.
 
 The index, Overview, the New dialogs, the peek editor, the navigation and the stage all use Studio's components and tokens: `Button`, `Toggle`, `Kbd`, `Tooltip`, `Dialog` and the shared item pieces. The Featured peek is a `Dialog` (an unstyled `DialogPopup`, so it keeps its own scrim and its grow-from-tile motion), so the page behind it is inert and focus stays inside and returns to its tile.
 
-**The versions panel is the deliberate exception** (`Versions` and the direction sheet it opens, in `VisualPage.tsx`). Reviewing versions is a workflow of its own, dense and keyboard-driven, so the panel keeps its own look, drawn with Studio's dense sizes and tokens:
+**The versions panel is the deliberate exception** (`Versions` and the direction sheet it opens, in `VisualPage.tsx`). Reviewing versions is a workflow of its own, dense and keyboard-driven, so the panel keeps its own look, with sizes of its own:
 
-- quiet 20px icon buttons in each version's title bar (the `icon-2xs` size), and the `xs` Toggle for its filter chips;
-- `text-2xs` labels;
+- quiet 20px icon buttons in each version's title bar, and 24px filter chips (Studio's `sm` Toggle, made smaller);
+- 11px labels;
 - hand-drawn dividers;
 - the direction sheet as its own popover, since Studio has none;
 - its own picked mark, and context menus without icons.
 
-The Featured board's depth and motion use Studio's tokens too: `shadow-xl` and `shadow-2xl`, `rounded-3xl`, the backdrop blurs, `ease-emphasized` and the named durations, which its script animations read from the theme.
+The Featured board's depth and motion are its own, since Studio's theme has no tokens for them: its lifted and floating shadows, corner radius and backdrop blurs are explicit classes, and its curve and durations (quick 150ms, moderate 250ms, slow 450ms, slower 700ms) are constants beside the script animations in `Board.tsx`, matching the duration classes on its tiles.
 
 ## Library
 
@@ -236,10 +236,8 @@ These platform changes were made in this studio for Visuals and Featured, and ar
   `#studio/files`, so a module's build reads an item's folders in the order its navigation shows them.
 - **The front page with a board.** `Home.tsx` gives the first screen to the greeting and a large search over a faint dot
   field, and the board starts below it under a fade that lifts when you scroll.
-- **Tree badges, order and bundled folders.** `FileTreePolicy` takes `last` (folders kept last and fixed, filled from the item type's `files.last`, such as exports/) and `badge(item, context)`,
-  which also marks a bundled folder's row for the item it opens;
-  `bundleItem` also gets the context, `bundleLabel(node)` names a bundled folder's row for the folder, `bundleIcon` marks
-  a bundled folder's row as the section's own kind of thing, `heading` (from the item type's `files.heading`) names the list, `Leading` puts
-  rows of the section's own first in the list, and `Above` puts its own fixed pages above it (Overview) (`src/platform/app/files/FileTree.tsx`, `FileTreeContext` in `#studio/ui`), the brief's "item badges" and "policy
-  ordering" hooks.
+- **Tree order and bundled folders.** `FileTreePolicy` takes `last` (folders kept last and fixed, filled from the item type's `files.last`, such as exports/);
+  `bundleItem` also gets the context, `bundleRow(node, context)` gives a bundled folder's row its own name and icon, as the section's own kind of thing,
+  `heading` (from the item type's `files.heading`) names the list, and `Above` puts its own fixed pages above it (Overview)
+  (`src/platform/app/files/FileTree.tsx`, `FileTreeContext` in `#studio/ui`), the brief's "policy ordering" hooks.
 - **`withItems` in `#studio/data`.** Exported so a module can build an artifact origin for a view it finds through `allPrototypes`.

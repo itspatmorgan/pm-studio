@@ -831,11 +831,7 @@ export default function FileTree({
                 >
                   {contentIcon ?? (
                     <HugeiconsIcon
-                      icon={
-                        shows?.icon ??
-                        fileTypeModules[bundled.fileType]?.icon ??
-                        CodeIcon
-                      }
+                      icon={shows?.icon ?? fileTypeModules[bundled.fileType]?.icon ?? CodeIcon}
                       size={14}
                       className='shrink-0 text-muted-foreground'
                     />
