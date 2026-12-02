@@ -22,9 +22,9 @@
 // agent to draw (the use-visuals skill). The frame is a starting point, not content, so v01 stays in the running. For the
 // project's maintainers.
 //
-// export: draws visuals as PNG files at their format's exact size (node/export.ts), into each project's exports/ folder,
-// which git ignores. It takes what to export (a project's ID, a visual or a version's ID; a project or visual gives its
-// pick), the theme, and the studio's own address, which must be this computer's (the browser's origin and base). For any
+// export: draws visuals at their format's exact size and encodes them for the web (node/export.ts), into each project's
+// exports/ folder, which git ignores. It takes what to export (a project's ID, a visual or a version's ID; a project or
+// visual gives its pick), the file type (exportPlan.ts FILE_TYPES), the scale, the theme, and the studio's own address, which must be this computer's (the browser's origin and base). For any
 // contributor: exports are made from the views, not changes to them, so they aren't the section's files to guard.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,6 +33,7 @@ import { createResourceId } from '#studio/files';
 import { FAMILIES_FILE, readFamilies } from './families.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
+import { isFileType } from './exportPlan.ts';
 import { FEATURED_FILE, FEATURED_LIMITS, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
 
 const ID = /^[a-z][a-z0-9-]*$/;
@@ -251,18 +252,20 @@ export default function Visual() {
     allow: 'contributor',
     input: (body: unknown) => {
       const input = objectInput(body);
-      const { what, dark, base } = input;
+      const { what, type, scale, dark, base } = input;
       if (!Array.isArray(what) || !what.length || what.length > 50 || !what.every(w => typeof w === 'string' && EXPORTABLE.test(w)))
         throw new RouteError('Choose what to export.');
+      if (!isFileType(type)) throw new RouteError('Choose WebP, JPEG or PNG.');
+      if (scale !== 1 && scale !== 2) throw new RouteError('Export at 1x or 2x.');
       if (typeof dark !== 'boolean') throw new RouteError('Say which theme to export in.');
       if (typeof base !== 'string' || !isLocalStudio(base))
         throw new RouteError('Export from the studio on your computer, or run node src/modules/visuals/node/export.ts.');
-      return { what: what as string[], dark, base };
+      return { what: what as string[], type, scale: scale as 1 | 2, dark, base };
     },
-    run: async ({ input: { what, dark, base }, root }) => {
+    run: async ({ input: { what, type, scale, dark, base }, root }) => {
       // Loaded when asked, so the dev server only starts a browser for an export.
       const { exportVisuals } = await import('./node/export.ts');
-      const result = await exportVisuals({ base, what, scale: 1, dark }).catch(error => {
+      const result = await exportVisuals({ base, what, type, scale, dark }).catch(error => {
         throw new RouteError((error as Error).message, 500);
       });
       return {

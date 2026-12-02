@@ -33,7 +33,8 @@ import {
 } from './shared.tsx';
 import type { Visual, VisualProject } from './visuals.ts';
 import { canFeature, changeFeatured, isFeatured } from './feature.ts';
-import { canExport, exportVisuals } from './exporting.ts';
+import { canExport } from './exporting.ts';
+import { ExportDialog, requestExport } from './ExportDialog.tsx';
 
 const HEADING = 'mb-3 text-sm font-semibold text-foreground';
 
@@ -85,13 +86,14 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
             </p>
           </div>
           {canExport() && visuals.some(visual => visual.selected) && (
-            // Every visual's pick as a PNG at its format's size (exporting.ts). Visuals with no pick yet are left out.
-            <Button variant='outline' size='sm' className='mt-1 shrink-0' onClick={() => exportVisuals(proto, [project.studioId], 'picks')}>
+            // Every visual's pick at each of its formats (ExportDialog.tsx). Visuals with no pick yet are left out.
+            <Button variant='outline' size='sm' className='mt-1 shrink-0' onClick={() => requestExport(proto, [project.studioId], 'picks')}>
               <HugeiconsIcon icon={Download01Icon} data-icon='inline-start' />
-              Export picks
+              Export
             </Button>
           )}
         </header>
+        {canExport() && <ExportDialog />}
 
         {!visuals.length && (
           // A new project: what a visual is, and the step that makes the first one. Visuals are drawn by an agent with real
@@ -152,7 +154,7 @@ function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
     [
       local && { label: 'Reveal in Finder', icon: Folder01Icon, onSelect: () => revealInFinder(proto, visual.folder) },
       canExport() &&
-        visual.selected && { label: 'Export pick', icon: Download01Icon, onSelect: () => exportVisuals(proto, [visual.id], visualName(visual)) },
+        visual.selected && { label: 'Export pick', icon: Download01Icon, onSelect: () => requestExport(proto, [visual.id], visualName(visual)) },
       {
         label: 'Copy link',
         icon: Link01Icon,

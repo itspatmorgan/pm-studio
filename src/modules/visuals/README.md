@@ -3,7 +3,7 @@
 Brand and creative visuals in this studio, built here first and shaped to move upstream into Design Studio. The full
 direction is the Visuals brief (Notion TASK-18). This build has the section, projects, visuals and their versions,
 families, the index, a project's page, a visual's page of versions, the navigation, and Featured (the front page board).
-Export draws picks as PNG files; the media store, video renders and posters come later.
+Export draws picks as web-ready WebP, JPEG or PNG files; the media store, video renders and posters come later.
 
 The interface grows out of Prototypes' rather than standing apart: the index is built like the Prototypes gallery, and a
 project opens in the prototype viewer, with Visuals' own file tree policy and a page of its visuals where a prototype
@@ -172,16 +172,24 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   with the route's `edit` (⌘↵ saves, Escape leaves editing). A field left as its project's default, or cleared, is saved
   as no words, so it keeps following the project.
 - `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service.
-- **Export** (`node/export.ts`) draws visuals as PNG files at their format's exact size into the project's `exports/`
-  folder, which git ignores (exports are made again from the views) and the build and navigation keep apart from its
-  visuals. It reads the running studio's published manifest and draws each version on the view's own page, the one the
-  app embeds (`previewUrl` from `#studio/server`), in a browser window exactly the format's size, so `Frame` draws at
-  scale 1; a moving visual is drawn at its declared still moment. A project or visual exports its pick, and a version's
-  ID that version; a version with several formats gives a file for each, named with the format (`article-art-social-portrait-1080x1350.png`). From the command line, `node src/modules/visuals/node/export.ts [what…] [--url] [--scale 2] [--dark]
-  [--out]`; in the app, **Export picks** on the Overview, **Export pick** on a card's menu and **Export PNG** on a
-  version's menu (`exporting.ts`), through the module's `export` route, which takes the studio's own address and only
-  draws from this computer. `CHROME_PATH` names a browser of your own; otherwise Playwright's (`pnpm exec playwright
-  install chromium` once). Video renders come next, from `record.ts`.
+- **Export** (`node/export.ts`) draws visuals at their format's exact size into the project's `exports/` folder, which
+  git ignores (exports are made again from the views) and the build and navigation keep apart from its visuals.
+  `exportPlan.ts` decides the files without a browser: each requested visual's pick (or the version asked for), at each
+  of its formats, named by visual, version unless it's the pick, format when there are several, size, theme and scale
+  (`article-art-social-portrait-1080x1350.webp`). The **Export dialog** (`ExportDialog.tsx`, opened with `requestExport`)
+  lists that plan, every file with its format and pixel size, before anything is drawn, and offers the file type, the
+  scale (exact or 2x) and the theme; the type and scale are remembered on the computer. The drawing reads the running
+  studio's published manifest and draws each version on the view's own page, the one the app embeds (`previewUrl` from
+  `#studio/server`), in a browser window exactly the format's size, so `Frame` draws at scale 1; a moving visual is
+  drawn at its declared still moment. The browser's lossless capture is then encoded with sharp (`encode`), the way the
+  site prepares its images: **WebP** at quality 82 (the default, the smallest file, for websites), **JPEG** through
+  mozjpeg at 85 with full colour detail (for social posts and share cards, which some apps need), or **PNG** lossless at
+  the strongest compression (for slides and editing), with no metadata. In the app: **Export** on the Overview (every
+  pick), **Export pick** on a card's menu, and **Export** in a visual's header or on a version's menu (that version),
+  through the module's `export` route (`exporting.ts`), which takes the studio's own address and only draws from this
+  computer, and reports each file's size. From the command line, `node src/modules/visuals/node/export.ts [what…]
+  [--type webp|jpeg|png] [--url] [--scale 2] [--dark] [--out]`. `CHROME_PATH` names a browser of your own; otherwise
+  Playwright's (`pnpm exec playwright install chromium` once). Video renders come next, from `record.ts`.
 
 ## The design system, and where Visuals leaves it
 

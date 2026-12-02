@@ -124,13 +124,17 @@ test('a version drawn at several formats lists them, and the build refuses one i
   assert.match(problems.join('\n'), /names board-card twice/);
 });
 
-test('export draws only from a studio on this computer, and needs something to draw', async () => {
+test('export draws only from a studio on this computer, and needs something to draw in a file type it writes', async () => {
   const root = studio();
-  const elsewhere = await call(root, SAM, 'export', { what: ['ade'], dark: false, base: 'https://studio.example.com/' });
+  const elsewhere = await call(root, SAM, 'export', { what: ['ade'], type: 'webp', scale: 1, dark: false, base: 'https://studio.example.com/' });
   assert.equal(elsewhere.status, 400);
   assert.match(String((elsewhere.body as { error?: string }).error), /on your computer/);
-  const nothing = await call(root, SAM, 'export', { what: [], dark: false, base: 'http://localhost:5173/' });
+  const nothing = await call(root, SAM, 'export', { what: [], type: 'webp', scale: 1, dark: false, base: 'http://localhost:5173/' });
   assert.equal(nothing.status, 400);
   const odd = await call(root, SAM, 'export', { what: ['../../etc'], dark: false, base: 'http://localhost:5173/' });
   assert.equal(odd.status, 400);
+  const gif = await call(root, SAM, 'export', { what: ['ade'], type: 'gif', scale: 1, dark: false, base: 'http://localhost:5173/' });
+  assert.match(String((gif.body as { error?: string }).error), /WebP, JPEG or PNG/);
+  const huge = await call(root, SAM, 'export', { what: ['ade'], type: 'png', scale: 3, dark: false, base: 'http://localhost:5173/' });
+  assert.equal(huge.status, 400);
 });

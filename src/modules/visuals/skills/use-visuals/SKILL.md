@@ -51,9 +51,10 @@ Add a format to `lib/formats.ts` only for a new channel or board shape, with its
 
 To hand the person files, export them: `node src/modules/visuals/node/export.ts <what>` against the running studio
 (`--url` if it isn't on port 5173), where `<what>` is a project (its folder), a visual (`ade/hero`) or a version's
-studioId. A project or visual exports its pick, at its format's exact size, into the project's `exports/` folder (git
-ignores it); `--scale 2` doubles the pixels and `--dark` draws the dark theme. In the app it's Export picks on the
-Overview. Export only what's picked unless the person names a version.
+studioId. A project or visual exports its pick, at each of its formats' exact size, into the project's `exports/`
+folder (git ignores it), encoded for the web. `--type` is `webp` (the default, for websites), `jpeg` (social posts and
+share cards) or `png` (slides, editing); `--scale 2` doubles the pixels and `--dark` draws the dark theme. In the app
+it's Export on the Overview, which lists every file first. Export only what's picked unless the person names a version.
 
 ## Change this version, or start the next
 

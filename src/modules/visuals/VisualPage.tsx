@@ -20,6 +20,7 @@ import {
   ArrowRight01Icon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
+  Download01Icon,
   LayoutTwoColumnIcon,
   Note01Icon,
   SlidersHorizontalIcon,
@@ -54,7 +55,8 @@ import { FORMATS, type FormatId } from './lib/formats.ts';
 import { Live, StatusGlyph, data, nextName, nextPrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
 import { ProjectOverview } from './ProjectOverview.tsx';
 import { addVersionToCanvas, canvasesOf } from './canvas.ts';
-import { canExport, exportVisuals } from './exporting.ts';
+import { canExport } from './exporting.ts';
+import { ExportDialog, requestExport } from './ExportDialog.tsx';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
@@ -533,9 +535,9 @@ function Versions({
         )}
         <ContextMenuSeparator />
         {canExport() && (
-          // This version as a PNG at its format's size, picked or not (exporting.ts).
-          <ContextMenuItem onClick={() => exportVisuals(proto, [version.studioId], `${visualName(visual)} ${versionName(version)}`)}>
-            Export PNG
+          // This version at each of its formats, picked or not (ExportDialog.tsx).
+          <ContextMenuItem onClick={() => requestExport(proto, [version.studioId], `${visualName(visual)} ${versionName(version)}`)}>
+            Export…
           </ContextMenuItem>
         )}
         <ContextMenuItem
@@ -1011,6 +1013,7 @@ function VisualDetail({
   };
   return (
     <main className='flex min-h-0 min-w-0 flex-1 flex-col'>
+      {canExport() && <ExportDialog />}
       <header className='flex shrink-0 items-center gap-3 px-5 pt-3'>
         <div className='min-w-0'>
           {/* Its name, then what kind of visual it is and its size. */}
@@ -1054,6 +1057,19 @@ function VisualDetail({
           </div>
         )}
         <div className='ml-auto flex shrink-0 items-center gap-1'>
+          {canExport() && (
+            // The version on the stage at each of its formats (ExportDialog.tsx).
+            <Tip label={`Export ${versionName(current)}`}>
+              <Button
+                variant='ghost'
+                size='icon-sm'
+                aria-label={`Export ${versionName(current)}`}
+                onClick={() => requestExport(proto, [current.studioId], `${visualName(visual)} ${versionName(current)}`)}
+              >
+                <HugeiconsIcon icon={Download01Icon} />
+              </Button>
+            </Tip>
+          )}
           {tunable && (
             <Tip label={`Tune ${versionName(current)} with DialKit`}>
               <Button
