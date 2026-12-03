@@ -22,7 +22,7 @@ const proto = {
     { studioId: 'cdefghjkmnpqrst0', path: 'board.excalidraw', fileType: 'canvas' },
   ],
 };
-const manifest = { prototypes: [proto], sections: {}, systemContent: [] };
+const manifest = { prototypes: [proto], sections: {}, systemContent: [], artifactDescriptions: {} };
 const request = (reference, surface = 'document') => ({
   reference,
   surface,

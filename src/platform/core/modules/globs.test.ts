@@ -6,6 +6,19 @@ import { assertUniqueExtensions, systemContentType, matchFileType } from '../fil
 import { globsFor } from './globs.ts';
 import { setModuleFolders } from '../roots.ts';
 import type { ModuleSpec } from './index.ts';
+import type { ItemType } from './index.ts';
+
+// An item type with every field written out, as module.ts declares one.
+const items = (over: Partial<ItemType> = {}): ItemType => ({
+  noun: { one: 'example', many: 'examples' },
+  authority: 'maintainers',
+  grouping: 'none',
+  standalone: false,
+  system: 'assigned',
+  actions: ['reveal', 'copyLink', 'rename', 'archive', 'delete'],
+  files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
+  ...over,
+});
 
 const types = FILE_TYPES;
 // A file type is removable, so a test about one is skipped when it isn't installed.
@@ -27,9 +40,13 @@ setModuleFolders([
   ['documentation', 'src/platform/modules/documentation'],
   ['systems', 'src/platform/modules/systems'],
 ]);
-const examples = module('examples', { key: 'examples', folder: 'src/examples', items: 'prototypes' });
+const examples = module('examples', { key: 'examples', folder: 'src/examples', items: items() });
 const modules = [
-  module('prototypes', { key: 'prototypes', folder: 'src/prototypes', items: 'prototypes', byPerson: true }),
+  module('prototypes', {
+    key: 'prototypes',
+    folder: 'src/prototypes',
+    items: items({ authority: 'owner', grouping: 'by-person' }),
+  }),
   module('documentation', { key: 'documentation', folder: 'src/platform/modules/documentation/pages' }),
   module('systems', { key: 'systems', folder: 'src/systems' }),
   examples,
@@ -117,7 +134,7 @@ test(
       label: 'Playbooks',
       version: '0.1.0',
       requires: '0.2.0',
-      section: { key: 'playbooks', folder: 'src/playbooks', items: 'prototypes' },
+      section: { key: 'playbooks', folder: 'src/playbooks', items: items() },
     };
     assert.ok(globsFor('view', types, [...modules, playbooks]).includes('/playbooks/**/*.{tsx,jsx}'));
     assert.ok(globsFor('document', types, [...modules, playbooks]).includes('!/playbooks/**/_*'));

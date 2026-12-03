@@ -9,7 +9,7 @@ Where every visit starts, and what is available from any page: the rail, the ⌘
 
 | Page | Address | What it is for |
 | --- | --- | --- |
-| [Home](./screens/home.screen) | `/` | The front page: search, and the way into each section. |
+| [Home](./screens/home.screen) | `/` | Search, section chips, the Snapshots board. |
 
 ## States to capture
 

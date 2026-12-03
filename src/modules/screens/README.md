@@ -46,7 +46,7 @@ changes.
 
 ## Cost
 
-Each frame boots the whole app, and a page with live previews (a prototype, a canvas) frames those too.
+Each frame boots the whole app, and a page with live previews (a visuals project, a prototype) frames those too.
 Held, a settled screen costs almost nothing at rest (the Prototypes map, 14 screens and 35 frames, went from a fully
 busy main thread to under a tenth of a second per ten), but loading and panning still cost more than views, since
 every frame is a full page to lay out and composite.

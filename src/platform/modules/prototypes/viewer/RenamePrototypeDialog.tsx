@@ -3,8 +3,7 @@ import { useState } from 'react';
 import { useRenamePrototype } from '@/platform/modules/prototypes/viewer/useRenamePrototype';
 import { formatDate } from '@/platform/app/data/manifest';
 import type { PrototypeInfo } from '@/platform/app/data/types';
-import { MODULES } from '@/platform/app/data/modules';
-import { policyFor } from '@/platform/core/permissions';
+import { itemTypeOf } from '#studio/data';
 import { Button } from '@/platform/systems/studio/components/button';
 import { Input } from '@/platform/systems/studio/components/input';
 import {
@@ -48,11 +47,11 @@ export default function RenamePrototypeDialog({ proto, open, onOpenChange }: Pro
         {/* key: reset the fields to the saved values each time it opens */}
         <form key={String(open)} action={save} className='grid gap-4'>
           <DialogHeader>
-            <DialogTitle>Rename prototype</DialogTitle>
+            <DialogTitle>Rename {itemTypeOf(proto.contributorKey)?.noun.one ?? 'prototype'}</DialogTitle>
             <DialogDescription>
-              {policyFor(proto.contributorKey, MODULES) !== 'owner'
-                ? 'Its link stays the same when its title changes.'
-                : 'A new title renames the folder, so the link changes.'}
+              {itemTypeOf(proto.contributorKey)?.grouping === 'by-person'
+                ? 'A new title renames the folder, so the link changes.'
+                : 'Its link stays the same when its title changes.'}
             </DialogDescription>
           </DialogHeader>
           <label className='grid gap-1.5 text-sm font-medium'>

@@ -16,7 +16,14 @@ import { PROTOTYPE_SYSTEMS, SYSTEM_SOURCES, SYSTEM_SPECS, refreshSystems } from 
 import { PLATFORM_ID } from '../../modules/systems/node/systems.js';
 import { isHelper, artifactSlug } from '../../core/fileTypes.ts';
 import { jsonIdentity } from '../../core/resourceIdentity.ts';
-import { SYSTEM_CONTENT_KEY, SYSTEM_CONTENT_SECTIONS, TEAM_SYSTEMS_ROOT, rootOf, contentId } from '../../core/roots.ts';
+import {
+  SYSTEM_CONTENT_KEY,
+  SYSTEM_CONTENT_SECTIONS,
+  TEAM_SYSTEMS_ROOT,
+  rootOf,
+  contentId,
+  isModuleSection,
+} from '../../core/roots.ts';
 import { STATUSES, forDeploy, linksToArchived, parseStatus } from '../../core/archive.ts';
 import { byOrder, parseOrder } from '../../core/order.ts';
 import { parseMaintainers } from '../../core/permissions.ts';
@@ -215,6 +222,10 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
     contributor: contributorKey,
     id,
     ...(studioId && { studioId }),
+    // Its permanent address, which its files' links start with: a module section's item is under the section's own.
+    ...(studioId && {
+      address: isModuleSection(contributorKey) ? `/${contributorKey}/${studioId}` : `/prototypes/${studioId}`,
+    }),
     artifacts: artifacts.map(item => ({ studioId: item.studioId, systemUsage: FILE_TYPES[item.fileType].systemUsage })),
   });
   // systemId is an explicit permanent assignment; source keys are derived for runtime imports.
@@ -584,10 +595,12 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   // What the enabled modules contribute through their build.ts (src/platform/core/modules/index.ts, ModuleBuild),
   // such as the Documentation module's Manual.
   const contributions = {};
+  const artifactDescriptions = {};
   for (const [id, build] of moduleBuilds()) {
     if (!build.manifest) continue;
     const result = build.manifest({ root: ROOT, enabled: ENABLED_MODULES.map(m => m.id), out });
     contributions[id] = result.data;
+    Object.assign(artifactDescriptions, result.describes);
     errors += result.errors;
   }
 
@@ -615,6 +628,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     prototypes: deploy ? keptPrototypes : prototypes,
     sections: deploy ? keptSections : sections,
     contributions,
+    artifactDescriptions,
     systemContent,
     systemContentMaps: maps,
     platformReferences: platformReferences({

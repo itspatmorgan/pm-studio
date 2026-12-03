@@ -60,6 +60,15 @@ Prototype routes are:
 /prototypes/<prototype-id>/artifacts/<artifact-id>
 ```
 
+An item of a module's section of prototype-shaped folders (such as a Visuals project) has the same routes under its section's key:
+
+```text
+/<section>/<item-id>
+/<section>/<item-id>/artifacts/<artifact-id>
+```
+
+A folder's name or a file's path names nothing there, as for prototypes: only identities resolve.
+
 The prototype address redirects to its first available artifact’s nested permanent address, replacing the entry in browser history. The address bar therefore identifies the displayed artifact when copied. An empty prototype stays at its prototype address. Source editing retains `?mode=source`, and the redirect preserves that mode and any fragment. Names and hierarchy remain visible in navigation, rather than duplicated in the canonical URL.
 
 System routes use `/systems/<system-id>` followed by existing surface names or system-relative resource identifiers, such as `/colors`, `/components/button`, `/context/principles`, and `/skills/build-flow/SKILL`. Exposed system names and paths remain deliberate dependency contracts. Structural changes identify affected imports, browser links, documentation, and skills; supported repairs and checks remain required.
@@ -100,7 +109,7 @@ Identity is not web authentication or filesystem isolation. Runtime dependency b
 
 Run `pnpm studio identity-audit --json` to inspect current identity declarations, missing metadata, and malformed or duplicate identities. The audit includes archived prototypes and file types retained in installed modules even when disabled. It excludes prototype helpers and does not assign identities, generate a manifest, repair references, or change authority.
 
-The audit scope is contributor profiles, system declarations, and contributor-owned prototype trees. Custom module-owned prototype-shaped sections retain their own identity and ownership contracts.
+The audit scope is contributor profiles, system declarations, contributor-owned prototype trees, and the items of modules' sections of prototype-shaped folders (`src/<section>/<item>/`): each item's `meta.json` and its artifacts, under the same rules as a prototype's. A section item's `ownerContributorId` must be a registered contributor's identity, since its folder names a section, not a person.
 
 The public foundation uses the current permanent identity and relationship declarations exclusively. There is no bulk pre-release conversion command or historical format reader. Preserve an older pilot's original files and perform any one-time conversion separately in an isolated copy using reviewed historical tooling before transferring its work into the current foundation.
 
@@ -108,7 +117,7 @@ Installed systems require a valid `studioId` for runtime resolution. Uninstalled
 
 ## Direct authoring and verification
 
-Authoring tools assign missing identities to prototype artifact files created directly: the running dev server does it as files appear or lose their identity in a rewrite, and `pnpm canvas` does it for its own prototype. Reads, builds, and checks never assign IDs. Without an authoring tool, run `pnpm studio identify src/prototypes/<contributor>/<prototype> --json` for a preview, then `--yes`. All three share one assignment. Existing IDs and declared ownership remain unchanged. The prototype must already declare its `systemId`; assignment never infers it. Only the owner or an existing Admin can assign, so the dev server leaves other contributors' prototypes alone. Assignment covers the prototype's missing ID/owner when needed and the missing IDs of retained installed file types, including disabled types. It does not assign system children, helpers, or identities outside the chosen prototype.
+Authoring tools assign missing identities to prototype artifact files created directly: the running dev server does it as files appear or lose their identity in a rewrite, and `pnpm canvas` does it for its own prototype. Reads, builds, and checks never assign IDs. Without an authoring tool, run `pnpm studio identify src/prototypes/<contributor>/<prototype> --json` (or `src/<section>/<item>` for a section item) for a preview, then `--yes`. A section item's maintainers (its `meta.json` `maintainers`) or an Admin may assign its identities. All three share one assignment. Existing IDs and declared ownership remain unchanged. The prototype must already declare its `systemId`; assignment never infers it. Only the owner or an existing Admin can assign, so the dev server leaves other contributors' prototypes alone. Assignment covers the prototype's missing ID/owner when needed and the missing IDs of retained installed file types, including disabled types. It does not assign system children, helpers, or identities outside the chosen prototype.
 
 An ordinary rename or move needs no new identity assignment. Preserve the leading identity comment, Markdown frontmatter field, or canvas metadata when editing. A copied file with a retained ID fails validation; use managed duplication or explicitly create a new artifact. Arbitrary cross-prototype transfer is rejected until an explicit transfer policy exists.
 

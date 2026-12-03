@@ -1,0 +1,32 @@
+{
+  "formatVersion": 1,
+  "title": "Design Studio",
+  "line": "Open-source prototyping environment",
+  "created": "2026-11-25",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "v4576ka1mbpbqdp1",
+  "maintainers": [
+    "patrick"
+  ],
+  "order": [
+    "at-a-glance",
+    "case-study",
+    "case-study/workspace",
+    "case-study/one-off-to-production",
+    "case-study/one-place",
+    "case-study/context-and-skills",
+    "case-study/no-one-breaks-work",
+    "case-study/team-quote",
+    "case-study/builds-from-the-prototype",
+    "case-study/designers-wanted-one",
+    "case-study/open-source",
+    "case-study/whole-team-and-beyond",
+    "product-page",
+    "product-page/product-hero",
+    "product-page/shared-workspace",
+    "product-page/systems",
+    "product-page/thinking-with-work",
+    "product-page/lasting-links"
+  ],
+  "studioId": "4bee45t1pwve1sn0"
+}

@@ -3,7 +3,7 @@ import { artifactAvailability } from '@/platform/core/fileTypes';
 // contributed by Systems; their named surfaces remain relative to the system ID.
 // Module-owned sections retain their own declared routing contract.
 // https://tanstack.com/router/latest/docs/framework/react/routing/code-based-routing
-import { Suspense, useRef } from 'react';
+import { Suspense, useRef, type ReactNode } from 'react';
 import {
   createHashHistory,
   createRootRoute,
@@ -21,7 +21,7 @@ import App from '@/platform/app/shell/App';
 import { NotFound } from '@/platform/app/shell/NotFound';
 import Home from '@/platform/app/pages/home/Home';
 import PrototypeLayout from '@/platform/modules/prototypes/viewer/PrototypeLayout';
-import { isSectionKey, rootOf, SYSTEM_CONTENT_KEY } from '@/platform/core/roots';
+import { isModuleSection, isSectionKey, rootOf, SYSTEM_CONTENT_KEY } from '@/platform/core/roots';
 import { resourceId } from '@/platform/core/resourceIdentity';
 import {
   findArtifact,
@@ -40,7 +40,9 @@ import type { Artifact, Manifest, Prototype } from '@/platform/app/data/types';
 import { createRefreshQueue } from '@/platform/app/data/refreshQueue';
 import { TAB_ID } from '@/platform/app/data/files';
 import { onMutation } from '@/platform/app/data/mutations';
-import { moduleApps } from '@/platform/app/modules';
+// Installs the enabled modules' apps, before this file reads their routes through extensions.ts.
+import '@/platform/app/modules';
+import { extensions, itemTypeExtension } from '@/platform/app/extensions';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { APP_NAME } from '@/platform/app/data/config';
 import { loadReference } from '@/platform/app/docs/loadReference';
@@ -112,7 +114,9 @@ const documentationRoute = createRoute({
   path: 'documentation',
   beforeLoad: async () => {
     const manifest = await loadManifest();
-    const landing = moduleApps.map(({ app }) => app.landing?.(manifest)).find(Boolean);
+    const landing = extensions('landing')
+      .map(({ value }) => value(manifest))
+      .find(Boolean);
     throw redirect({
       to: (landing ?? '/documentation/context/platform.core') as never,
       replace: true,
@@ -249,7 +253,8 @@ const contextItemRoute = createRoute({
 });
 
 // ?mode=source shows an item's text instead of the item (dev only): "Edit source" in its file menu.
-type ItemSearch = { mode?: 'source' };
+// source: the file's text. viewer: the ordinary viewer, for a file a section's landing would otherwise show (ModuleApp.itemType).
+type ItemSearch = { mode?: 'source' | 'viewer' };
 
 // Loads an item before the route renders, so the current one stays on screen until the next
 // one is ready. Its file type (<module folder>/) loads the file. An unknown address, or a type
@@ -425,9 +430,11 @@ const loadProto = async ({ contributor, prototype }: { contributor?: string; pro
   return { proto };
 };
 const searchOf = (search: Record<string, unknown>): ItemSearch => ({
-  mode: search.mode === 'source' ? 'source' : undefined,
+  mode: search.mode === 'source' || search.mode === 'viewer' ? search.mode : undefined,
 });
-const titleOf = ({ loaderData }: { loaderData?: ItemData }) => ({ meta: [{ title: loaderData?.title ?? APP_NAME }] });
+const titleOf = ({ loaderData }: { loaderData?: { title: string } }) => ({
+  meta: [{ title: loaderData?.title ?? APP_NAME }],
+});
 
 // A prototype's, with its navigation around whichever item is open.
 const prototypeRoute = createRoute({
@@ -472,7 +479,9 @@ const itemRoute = createRoute({
   notFoundComponent: NotFound,
 });
 
-// Only registered module sections use these routes. Old contributor routes fail.
+// Only registered sections use these routes. Old contributor routes fail. A module section's item is addressed by its
+// permanent identity, as a prototype is (/visuals/<studioId>), and its files by theirs (/visuals/<studioId>/artifacts/
+// <studioId>); a folder's name or a file's path names nothing there. The system content keeps its addresses by path.
 const sectionItemRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$contributor/$prototype',
@@ -484,23 +493,97 @@ const sectionItemRoute = createRoute({
   component: () => <PrototypeLayout proto={sectionItemRoute.useLoaderData().proto} />,
   notFoundComponent: NotFound,
 });
+// A section whose module has a landing for its items (ModuleApp.itemType) shows that here instead of the first item.
+type LandingData = { landing: true; title: string; path?: string };
 const sectionItemIndexRoute = createRoute({
   getParentRoute: () => sectionItemRoute,
   path: '/',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps, cause }): Promise<ItemData> =>
-    itemLoader(params, deps.mode, retainedIndexPath(sectionItemIndexRoute.id, cause)),
+  loader: async ({ params, deps, cause }): Promise<ItemData | LandingData> => {
+    if (itemTypeExtension(params.contributor)?.landing) {
+      const { proto } = await loadProto(params);
+      return { landing: true, title: [proto.title, APP_NAME].join(' — ') };
+    }
+    return itemLoader(params, deps.mode, retainedIndexPath(sectionItemIndexRoute.id, cause));
+  },
   head: titleOf,
-  component: () => <ItemPage data={sectionItemIndexRoute.useLoaderData()} />,
+  component: function SectionItemIndex() {
+    const data = sectionItemIndexRoute.useLoaderData();
+    const { proto } = sectionItemRoute.useLoaderData();
+    const Landing = itemTypeExtension(proto.contributorKey)?.landing;
+    if ('landing' in data) return Landing ? <Landing proto={proto} /> : null;
+    return <ItemPage data={data} />;
+  },
   notFoundComponent: NotFound,
 });
+// A file the section's landing shows (ModuleApp.itemType.shows) opens in the landing, unless asked for its source or
+// for the ordinary viewer (?mode=viewer), where the tools of a view's own page, such as DialKit's panel, are.
 const sectionItemSplatRoute = createRoute({
   getParentRoute: () => sectionItemRoute,
   path: '$',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps }) => itemLoader(params, deps.mode),
+  loader: async ({ params, deps }): Promise<ItemData | LandingData> => {
+    // A module section's files are addressed by identity only (artifacts/<id>, above).
+    if (isModuleSection(params.contributor)) throw notFound();
+    const section = itemTypeExtension(params.contributor);
+    if (section?.landing && section.shows && !deps.mode) {
+      const { proto } = await loadProto(params);
+      const item = findArtifact(proto, params._splat ?? '');
+      if (item && section.shows(item))
+        return {
+          landing: true,
+          title: [proto.title, artifactLabel(item.path, proto), APP_NAME].join(' — '),
+          path: item.path,
+        };
+    }
+    return itemLoader(params, deps.mode);
+  },
   head: titleOf,
-  component: () => <ItemPage data={sectionItemSplatRoute.useLoaderData()} />,
+  component: function SectionItemFile(): ReactNode {
+    const data = sectionItemSplatRoute.useLoaderData();
+    const { proto } = sectionItemRoute.useLoaderData();
+    const Landing = itemTypeExtension(proto.contributorKey)?.landing;
+    if ('landing' in data)
+      return Landing ? (
+        <Landing proto={proto} item={proto.artifacts.find((a: Artifact) => a.path === data.path)} />
+      ) : null;
+    return <ItemPage data={data} />;
+  },
+  notFoundComponent: NotFound,
+});
+
+// A section item's file by its permanent identity, as a prototype's is. A file the section's landing shows opens in the
+// landing, as above.
+const sectionItemArtifactRoute = createRoute({
+  getParentRoute: () => sectionItemRoute,
+  path: 'artifacts/$artifact',
+  loaderDeps: ({ search }) => ({ mode: search.mode }),
+  loader: async ({ params, deps }): Promise<ItemData | LandingData> => {
+    const section = itemTypeExtension(params.contributor);
+    const { proto } = await loadProto(params);
+    const item = findArtifactByIdentity(proto, params.artifact);
+    if (!item) throw notFound();
+    if (section?.landing && section.shows?.(item) && !deps.mode)
+      return {
+        landing: true,
+        title: [proto.title, artifactLabel(item.path, proto), APP_NAME].join(' — '),
+        path: item.path,
+      };
+    return item.studioId
+      ? itemLoader({ ...params, artifact: item.studioId }, deps.mode)
+      : itemLoader({ ...params, _splat: item.path }, deps.mode);
+  },
+  head: titleOf,
+  component: function SectionItemArtifact(): ReactNode {
+    const data = sectionItemArtifactRoute.useLoaderData();
+    const { proto } = sectionItemRoute.useLoaderData();
+    const Landing = itemTypeExtension(proto.contributorKey)?.landing;
+    if ('landing' in data)
+      return Landing ? (
+        <Landing proto={proto} item={proto.artifacts.find((a: Artifact) => a.path === data.path)} />
+      ) : null;
+    return <ItemPage data={data} />;
+  },
   notFoundComponent: NotFound,
 });
 
@@ -512,12 +595,12 @@ const coreRoutes = [
   documentationRoute,
   contextRoute.addChildren([contextIndexRoute, ownerRoute, ownerReferenceRoute, contextPageRoute, contextItemRoute]),
   prototypeRoute.addChildren([prototypeIndexRoute, itemRoute]),
-  sectionItemRoute.addChildren([sectionItemIndexRoute, sectionItemSplatRoute]),
+  sectionItemRoute.addChildren([sectionItemIndexRoute, sectionItemArtifactRoute, sectionItemSplatRoute]),
 ] as const;
 const routeTree = rootRoute.addChildren([
   ...coreRoutes,
   ...(import.meta.env.DEV ? [settingsRoute] : []),
-  ...moduleApps.flatMap(({ app }) => app.routes?.(rootRoute) ?? []),
+  ...extensions('routes').flatMap(({ value }) => value(rootRoute)),
 ] as unknown as typeof coreRoutes);
 
 export const router = createRouter({

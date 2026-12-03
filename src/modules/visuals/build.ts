@@ -1,0 +1,199 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import type { ArtifactDescription, ModuleBuild } from '#studio/module';
+import { FEATURED_FILE, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
+import { FORMATS, type FormatId } from './lib/formats.ts';
+import { byOrder, parseOrder } from '#studio/files';
+import { FAMILIES_FILE, readFamilies, type Family } from './families.ts';
+import { readDeclaration } from './declaration.ts';
+import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion, type VisualsContribution } from './visuals.ts';
+
+const ID = /^[a-z][a-z0-9-]*$/;
+const VERSION = /^v(\d{2,})\.tsx$/;
+const EXPORTS = 'exports';
+
+// Reads src/visuals/: one folder per project, with meta.json (its title, line, and order, like a prototype's), and its
+// visuals as folders: a folder holding versions (v01.tsx, v02.tsx… each a view whose defineVisual declares its format,
+// family, and status) is a visual, named by its folder; a folder holding none groups visuals. Anything else in a project (a
+// brief, sources, exports/) is its own. Puts the index in the manifest and counts each problem, so a visual whose family,
+// format or pick is wrong fails the build instead of drawing wrongly on a board.
+export default {
+  manifest({ root, out }) {
+    let errors = 0;
+    const fail = (where: string, message: string) => {
+      out.error(`visuals: ${where} ${message}`);
+      errors++;
+    };
+    const base = path.join(root, 'src', 'visuals');
+    const familiesFile = path.join(base, FAMILIES_FILE);
+    const { families: FAMILIES, problems: familyProblems } = readFamilies(
+      fs.existsSync(familiesFile) ? fs.readFileSync(familiesFile, 'utf8') : undefined,
+    );
+    for (const problem of familyProblems) fail(`src/visuals/${FAMILIES_FILE}`, problem);
+    const projects: VisualProject[] = [];
+    const visuals: Visual[] = [];
+    const folders = fs.existsSync(base)
+      ? fs.readdirSync(base, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('_'))
+      : [];
+    for (const { name: project } of folders.sort((a, b) => a.name.localeCompare(b.name))) {
+      const dir = path.join(base, project);
+      const where = `src/visuals/${project}`;
+      if (!ID.test(project)) fail(where, 'needs a name of lowercase words and dashes.');
+      let meta: Record<string, unknown>;
+      try {
+        meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
+      } catch {
+        continue; // the manifest reports a missing or broken meta.json for every item of a section
+      }
+      if (typeof meta.line !== 'string') fail(`${where}/meta.json`, 'needs "line": a few words that introduce the project.');
+      const order = parseOrder(meta.order) ?? [];
+      const projectVisuals: Visual[] = [];
+
+      // One visual: a folder's versions, each declaring its facts in its own file.
+      const readVisual = (folder: string, files: string[]) => {
+        const at = `${where}/${folder}`;
+        const versions: VisualVersion[] = [];
+        let family: Family | undefined;
+        for (const file of files.sort()) {
+          const where = `${at}/${file}`;
+          const source = fs.readFileSync(path.join(dir, folder, file), 'utf8');
+          const studioId = /@studio-id ([a-z0-9]+)/.exec(source.slice(0, 200))?.[1];
+          if (!studioId) continue; // waiting for its identity, which the dev server or `pnpm studio identify` writes
+          const declared = readDeclaration(source);
+          const format = declared?.format as FormatId | undefined;
+          if (!format || !(format in FORMATS)) {
+            fail(where, 'needs `export const visual = defineVisual({ format: …, family: … })` with a format from lib/formats.ts.');
+            continue;
+          }
+          const own = FAMILIES.find(f => f.id === declared?.family);
+          if (!own)
+            fail(where, `declares no known family: use one from src/visuals/${FAMILIES_FILE} (${FAMILIES.map(f => f.id).join(', ') || 'none yet'}).`);
+          else if (family && own !== family) fail(where, `declares the family ${own.id}, but ${folder}'s other versions are ${family.id}.`);
+          else family = own;
+          if (own && !own.formats.includes(format))
+            fail(where, `is drawn at ${format}, which the ${own.id} family doesn't use (${own.formats.join(', ')}).`);
+          const status = declared?.status ?? 'exploring';
+          if (!STATUSES.includes(status as Status) || status === 'exploring' && declared?.status)
+            fail(where, `declares the status "${status}": use 'selected' or 'rejected', or leave it out while it's in the running.`);
+          versions.push({
+            studioId,
+            path: `${folder}/${file}`,
+            format,
+            ...(declared?.still !== undefined && { still: declared.still }),
+            status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
+            ...(declared?.direction && { direction: declared.direction }),
+          });
+        }
+        const selected = versions.filter(v => v.status === 'selected');
+        if (selected.length > 1) fail(at, 'has more than one selected version; select one.');
+        if (!versions.length) return;
+        projectVisuals.push({
+          id: `${project}/${folder}`,
+          project,
+          projectStudioId: String(meta.studioId ?? ''),
+          folder,
+          family: family?.id ?? '',
+          versions,
+          selected: selected[0] ?? null,
+        });
+      };
+
+      // The project's folders in its order: a folder with versions is a visual, and one without groups the visuals in it.
+      const walk = (folder: string) => {
+        const entries = fs.readdirSync(path.join(dir, folder), { withFileTypes: true }).filter(e => !e.name.startsWith('.'));
+        const files = entries.filter(e => e.isFile() && VERSION.test(e.name)).map(e => e.name);
+        if (folder && files.length) {
+          // The navigation shows a visual's folder as one row, so anything else in it would be hidden there.
+          const strays = entries.filter(e => e.isDirectory() || (e.isFile() && !VERSION.test(e.name)));
+          for (const stray of strays)
+            fail(`${where}/${folder}/${stray.name}`, 'is inside a visual: a visual\'s folder holds only its versions (v01.tsx, v02.tsx…). Move it beside the visual.');
+          return readVisual(folder, files);
+        }
+        const dirs = entries
+          .filter(e => e.isDirectory() && e.name !== EXPORTS)
+          .map(e => ({ path: folder ? `${folder}/${e.name}` : e.name, name: e.name, dir: true }));
+        for (const entry of byOrder(dirs, order)) walk(entry.path);
+      };
+      walk('');
+      if (typeof meta.studioId !== 'string') fail(`${where}/meta.json`, 'has no permanent identity yet: the dev server or pnpm studio identify assigns it.');
+      projects.push({
+        studioId: String(meta.studioId ?? ''),
+        id: project,
+        title: String(meta.title ?? project),
+        line: String(meta.line ?? ''),
+        visuals: projectVisuals.map(p => p.id),
+      });
+      visuals.push(...projectVisuals);
+    }
+    // The board (src/visuals/featured.json): each entry names a visual by one of its versions, and the board draws its
+    // pick. What an entry leaves out comes from the visual's project, so featuring a visual needs nothing more.
+    const featured: FeaturedVisual[] = [];
+    const featuredFile = path.join(base, FEATURED_FILE);
+    let entries: FeaturedEntry[] = [];
+    if (fs.existsSync(featuredFile))
+      try {
+        const file = JSON.parse(fs.readFileSync(featuredFile, 'utf8')) as FeaturedFile;
+        if (file.formatVersion !== 1 || !Array.isArray(file.featured)) throw new Error('shape');
+        entries = file.featured;
+      } catch {
+        fail(`src/visuals/${FEATURED_FILE}`, 'should be { "formatVersion": 1, "featured": [{ "visual": "<version id>", … }] }.');
+      }
+    const seen = new Set<string>();
+    for (const feature of entries) {
+      const where = `${FEATURED_FILE}: "${feature?.visual}"`;
+      const visual = visuals.find(v => v.versions.some(version => version.studioId === feature?.visual));
+      if (!visual) {
+        fail(where, "is not the permanent ID of any visual's version in src/visuals/.");
+        continue;
+      }
+      // Two entries naming versions of one visual feature it twice.
+      if (seen.has(visual.id)) fail(where, `features ${visual.id}, which another entry already does.`);
+      seen.add(visual.id);
+      if (!visual.selected) fail(where, 'has no selected version to show: pick one first.');
+      const project = projects.find(p => p.id === visual.project)!;
+      for (const key of ['line', 'title', 'summary'] as const)
+        if (feature[key] !== undefined && typeof feature[key] !== 'string') fail(where, `gives "${key}" as something other than text.`);
+      const defaults = featuredDefaults(project);
+      const links = feature.links ?? defaults.links;
+      if (!Array.isArray(links) || !links.length) fail(where, 'needs at least one link, or none written so it links to its project.');
+      for (const link of Array.isArray(links) ? links : [])
+        if (typeof link?.label !== 'string' || !link.label.trim()) fail(where, 'has a link without a label.');
+        else if (!isFeaturedLink(link.href))
+          fail(where, `links to "${link.href}": use a permanent Studio address or an https URL.`);
+      for (const file of feature.clip ? [feature.clip.video, feature.clip.poster] : [])
+        if (!fs.existsSync(path.join(root, 'public', file))) fail(where, `is missing public${file}.`);
+      featured.push({
+        visual: feature.visual,
+        line: feature.line ?? defaults.line,
+        title: feature.title ?? defaults.title,
+        summary: feature.summary ?? defaults.summary,
+        links: Array.isArray(links) ? links : [],
+        clip: feature.clip ?? null,
+      });
+    }
+    // Each version, where it's shown elsewhere (an embed, a canvas, the canvas command line): named by its visual and
+    // drawn whole at its format, as on the visual's own page. The name is the navigation's for the visual's folder
+    // (artifactLabel), "Missed Threats · v01".
+    const nameOf = (folder: string) =>
+      folder
+        .split('/')
+        .at(-1)!
+        .split(/[-_]/)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+    const describes: Record<string, ArtifactDescription> = {};
+    for (const visual of visuals)
+      for (const version of visual.versions) {
+        const format = FORMATS[version.format];
+        describes[version.studioId] = {
+          label: `${nameOf(visual.folder)} · ${version.path.split('/').at(-1)!.replace(/\.tsx$/, '')}`,
+          size: { name: format.label, width: format.width, height: format.height },
+        };
+      }
+    return {
+      data: { projects, visuals, families: FAMILIES, featured } satisfies VisualsContribution,
+      errors,
+      describes,
+    };
+  },
+} satisfies ModuleBuild<VisualsContribution>;

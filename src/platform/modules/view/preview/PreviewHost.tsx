@@ -26,6 +26,7 @@ export default function PreviewHost({
   title,
   surface,
   still,
+  interactive: takesPointer = false,
   width,
   height,
 }: {
@@ -35,6 +36,8 @@ export default function PreviewHost({
   surface: Surface;
   // An embed that holds its motion once rendered. A page is never still.
   still: boolean;
+  // An embed that takes the pointer (its host asked for it). Otherwise an embed is inert.
+  interactive?: boolean;
   width?: number;
   height?: number;
 }) {
@@ -66,7 +69,14 @@ export default function PreviewHost({
     surface === 'page'
       ? pageUrl.pathname + pageUrl.search + pageUrl.hash
       : import.meta.env.BASE_URL.replace(/\/$/, '') + href;
-  const config: Config = { target, href: currentHref, dark, surface, still: surface === 'embed' && still };
+  const config: Config = {
+    target,
+    href: currentHref,
+    dark,
+    surface,
+    still: surface === 'embed' && still,
+    inert: surface === 'embed' && !takesPointer,
+  };
   const current = useRef(config);
   current.current = config;
   // Stable URL: artifact, theme and search changes travel through configure, never a remount.
@@ -216,13 +226,13 @@ export default function PreviewHost({
         src={src}
         title={title + ' preview'}
         onLoad={send}
-        tabIndex={surface === 'embed' ? -1 : undefined}
-        aria-hidden={surface === 'embed' || undefined}
+        tabIndex={surface === 'embed' && !takesPointer ? -1 : undefined}
+        aria-hidden={(surface === 'embed' && !takesPointer) || undefined}
         className='min-h-0 w-full flex-1 border-0 bg-background'
         style={{
           ...(width !== undefined && { width }),
           ...(height !== undefined && { height }),
-          ...(surface === 'embed' && { pointerEvents: 'none' }),
+          ...(surface === 'embed' && !takesPointer && { pointerEvents: 'none' }),
         }}
       />
       {surface === 'page' &&

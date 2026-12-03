@@ -467,7 +467,7 @@ function start() {
   describe(current);
   const mount = document.getElementById('root')!;
   mount.style.cssText = 'height:100vh;display:flex;flex-direction:column;overflow:hidden';
-  if (current.surface === 'embed') mount.inert = true;
+  if (current.inert) mount.inert = true;
   const root = createRoot(mount);
   root.render(<Runtime />);
   import.meta.hot?.dispose(() => {

@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "families": [
+    {
+      "id": "project-card",
+      "short": "Card",
+      "label": "Project card",
+      "formats": [
+        "board-card"
+      ],
+      "description": "A project's headline visual: its product at a glance, for the Work grid and the board."
+    },
+    {
+      "id": "case-study-scene",
+      "short": "Scene",
+      "label": "Case study scene",
+      "formats": [
+        "scene",
+        "board-square"
+      ],
+      "description": "One point of a case study told with the real product, as it plays on the page."
+    },
+    {
+      "id": "feature-art",
+      "short": "Art",
+      "label": "Feature art",
+      "formats": [
+        "board-wide",
+        "share-card"
+      ],
+      "description": "Generative art for an article or a launch."
+    },
+    {
+      "id": "identity",
+      "short": "Identity",
+      "label": "Identity",
+      "formats": [
+        "board-card",
+        "board-companion"
+      ],
+      "description": "The mark, the type and the other parts of the brand, shown in use."
+    }
+  ]
+}

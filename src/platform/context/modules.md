@@ -43,14 +43,15 @@ Team modules (`src/modules/<id>/`) and team systems (`src/systems/<id>/`) import
 
 | Entry | Use it for | Executable environment |
 | --- | --- | --- |
-| `#studio/module` | Module declarations, server/check/build contracts, `PLATFORM_VERSION`, resolved `StudioConfig`, and the shared `adminProblems` validator. | Application and Node. |
+| `#studio/module` | Module declarations, the route contract (`defineRoutes`, `RouteError`), check/build contracts, `PLATFORM_VERSION`, resolved `StudioConfig`, and the shared `adminProblems` validator. | Application and Node. |
 | `#studio/systems` | Registered system queries, source paths, permanent system navigation, and shared theme scope. | Application. |
 | `#studio/system` | `SystemSpec`, `SystemLibrary`, `SystemIntro`, and the types inside them. | Types anywhere. |
 | `#studio/files` | File-type declarations, capabilities, generic identity, Markdown declarations, and permanent resource IDs and prototype/artifact/system addresses. | Application and Node. |
 | `#studio/data` | Reading content in the app: the manifest, `contribution<Data>`, the studio identity (`APP_NAME`, `TAGLINE`, read-only `CONFIG`), a prototype's files, the current contributor and edit permissions, `callModule`, structured `ClientError` failures, lazy build assets, and what a file type's `loader.ts` and `open.tsx` implement. | Application. |
-| `#studio/ui` | Browser app contributions, section navigation, home blocks, collections, documents, source editing, shared Mermaid rendering, artifact hosting, file navigation with owner policies, copyable file errors, and the authorized `useStudioSettings` client. | Application. |
+| `#studio/ui` | Browser app contributions, section navigation, home blocks, collections, any item's action menu (`ActionMenu`), documents, source editing, shared Mermaid rendering, artifact hosting, file navigation with owner policies, copyable file errors, and the authorized `useStudioSettings` client. | Application. |
 | `#studio/components` | Studio's interface components, such as `Button`, `Dialog`, `Input`, `Tooltip`, menus, and `toast`. | Application. |
 | `#studio/preferences` | Authorized, versioned reads and writes of declared contributor module namespaces. | Node only. |
+| `#studio/server` | `callRoute`: runs a module's route with a made-up asker and repository folder, as the dev server does, for the module's tests. | Node only. |
 | `#studio/references` | Node source adapters, resolution context types and shared code, Markdown and CSS source grammars. | Node only. |
 | `#studio/lifecycle` | Renderer-neutral source, preparation and displayed revision state, input digests and DOM evidence. | Application and Node. |
 | `#studio/runtime` | `cn`, `PortalContext`, `usePortalContainer`, and `useColorMode` for shared class names, themed overlays, and the current color mode. | Application and runtime. |
@@ -85,19 +86,9 @@ Use literal import paths in module code and public libraries so checks can resol
 
 If a capability needs a platform service the API does not offer, propose an addition to the public API rather than importing a private file.
 
-`ModuleApp.rail: 'none'` lets a module contribute to Home without adding a navigation destination. It can omit routes and a section when it owns no browsable content.
-
-`ModuleApp.palette` draws a module's groups in the ⌘K palette; `ModuleApp.paletteOrder` sets their place among the other modules' groups (default `order`). The shell hardcodes no module's palette entries.
-
-`ModuleApp.landing(manifest)` (stable) returns where the shared `/documentation` address opens, or `undefined` for the default Context & Skills browser. The Documentation module uses it to open the Manual.
-
 `ModuleSpec.settings` (`{ group, order }`) names the group Studio settings lists the module under (`prototyping`, `systems`, or `team`) and its place in it. A module without one is listed under Other modules.
 
 A module reads its own `build.ts` data with `contribution<Data>(manifest, id)` from `#studio/data`; the manifest has no module-specific fields.
-
-`ModuleApp.navLabel` supplies a shorter navigation label while the declaration retains the full capability name.
-
-`ModuleApp.localOnly: true` restricts a module’s app contributions (rail, routes, home, and search) to local development. Published viewing sites omit them; the module’s source and configuration remain available.
 
 These source contracts are 0.x. Review release guidance when updating them.
 
@@ -109,7 +100,7 @@ These source contracts are 0.x. Review release guidance when updating them.
 | `app.tsx` | Navigation, routes, overview blocks, palette entries, and prototype actions. |
 | `type.ts`, `open.tsx`, `loader.ts` | File-type declaration, rendering, and production loading. |
 | `references.ts` | Optional retained source-maintenance adapters. See [File types](file-types.md#source-reference-adapters). |
-| `server.ts` | Local routes at `POST /__studio/<module>/<route>`. |
+| `server.ts` | Local routes at `POST /__studio/<module>/<route>`, declared with `defineRoutes`. See [Module routes](#module-routes). |
 | `check.ts` | Module validation while enabled. |
 | `build.ts` | Optional manifest contribution while enabled: `manifest({ root, enabled, out })` returns `{ data, errors }`, stored as `manifest.contributions[<id>]` (its printed problems count as manifest errors); `watch` lists folders whose Markdown changes rebuild the manifest in development; `sourceFiles(data, { root })` lists repo-relative files the Documentation surface may edit. Experimental. |
 | `lib/index.ts(x)` | Public entry exposed when `lib: true`. |
@@ -120,13 +111,117 @@ These source contracts are 0.x. Review release guidance when updating them.
 
 Every module declares `optional` and `lib` as booleans. Omission cannot silently determine removability or expose a public library.
 
-A section can declare a content folder, prototype-shaped items, contributor grouping, editing policy, and standalone published views.
+A section can declare a content folder, prototype-shaped items, contributor grouping, editing policy, standalone published views, and the studio-wide files it keeps at its top (`owns`, changed only by Admins).
 
 The core page key `settings` is reserved. Modules and contributors cannot use it as a section or contributor key.
 
 Use the TypeScript declaration for exact fields. See the [file-type contract](file-types.md) for artifact capability declarations, browser implementations, availability, and module-owned file actions.
 
 Design systems are content in `src/systems/` (and Studio's own interface system in `src/platform/systems/`), not platform modules. Their [contract](../modules/systems/README.md) defines system structure.
+
+## Item types
+
+A section of items declares its item type in `module.ts` (`section.items`, `ItemType` in `src/platform/core/modules/index.ts`), as literal data that Node and CI read as the app does. Every field is written out:
+
+- `noun`: what one item is called and many, which menus and dialogs say ("Rename board").
+- `authority`: who changes an item. `maintainers` are the people its `meta.json` lists, as it was before the change. `owner` is the person whose folder holds it, only for the section grouped by person. Admins aren't an item's maintainers: in the app and in routes an item is its maintainers', though CI lets Admins change any file.
+- `grouping`: `none` keeps one folder per item, opening by its permanent ID; `by-person` is the Prototypes section's.
+- `standalone`: whether an item opens on its own on the published site.
+- `system`: `assigned` when each item is drawn with a design system it's assigned, shown and chosen like a prototype's; `none` when items use no system, so none is shown.
+- `actions`: the platform's item actions its menus offer, listed in full so a new one never appears unasked.
+- `files`: what an item's "+" offers (`"all"`, or file type IDs and `"folder"`), the folders kept last and fixed, the heading over its files, and `data`: the files beside each item's `meta.json` that the module's `build.ts` reads (a board's `references.json`). An edit to one rebuilds the manifest in the dev server, as an edit to `meta.json` does, so the app shows it at once.
+
+`section.owns` lists files at the section's top that the module keeps, which only Admins change.
+
+The browser half is `itemType` in `app.tsx`: `landing`, the module's own page for an item at its address (with one, an item needs no first file); `shows`, the files that page shows in place of the viewer; and `tree`, changes to its file tree. `itemTypeOf`, `itemSectionKey` and `offersAction` on `#studio/data` read an item's type. Where an item's files are shown elsewhere (an embed, a canvas), its module's build names them and gives a fixed size for a file drawn at one: `describes`, returned beside its data by `ModuleBuild.manifest`, keyed by file ID. The app and the canvas command line both read it, so a file is sized the same everywhere.
+
+The dev server reads declarations once, as it starts: after editing a `module.ts`, restart it.
+
+## Module routes
+
+A module's `server.ts` exports `defineRoutes({ … })` from `#studio/module`. The dev server serves each route at `POST /__studio/<module>/<route>` while the app runs locally; the published site has no server, so anything a route changes reaches it only through the files it writes. Each route declares:
+
+- `allow`: who may call it. `anyone`, `contributor` (a registered contributor), `item-maintainer` (a maintainer of the item it names, as the item's `meta.json` says before the change), or `admin`.
+- `input(body: unknown)`: a plain check that returns the request typed or throws a `RouteError`. Annotate the parameter so the input's type reaches `run`.
+- `item(input)`: optionally, the permanent ID of the section item it is about. The platform finds the item and hands it to `run`.
+- `run({ input, asker, item, content, root })`: its work. It returns the JSON to answer with, or throws `RouteError(sentence, status, fields)`.
+
+`content` holds the module's section files. Reading is open. Writes are atomic, stay inside the section folder, and follow the section's authority, the same rules CI checks (`check-scope.js`):
+
+- a file the module owns at the section's top (`section.owns`) is the Admins';
+- a file inside an item belongs to its maintainers;
+- any contributor may start a new item by writing its `meta.json` with themself as a maintainer.
+
+Editing `server.ts`, or code it imports, takes effect on the next request; declarations still restart the dev server. A module tests its routes with `callRoute` from `#studio/server`, with a made-up asker and a temporary repository folder.
+
+## Extension points
+
+Every point where a module adds to Design Studio, with where it runs and how settled its contract is. Use the TypeScript declarations for exact signatures; update this list when one changes.
+
+Platform code reads what modules contribute one way, `extensions(point)` in `src/platform/app/extensions.ts`. Only `src/platform/app/modules.ts` loads the modules' `app.tsx` files, and the router loads it first, so code the public API exports never imports every module's app. The shell hardcodes no module's entries. A point is added when a second real consumer needs it, and stays experimental until one exists.
+
+### app.tsx (ModuleApp)
+
+| Point | Runs in | Status | What it does |
+| --- | --- | --- | --- |
+| `icon` | app | 0.x | The rail button's icon. |
+| `navLabel` | app | 0.x | A shorter navigation label, when the declared name describes a broader capability. |
+| `rail` | app | 0.x | Where its rail button sits: `top`, `bottom`, or `none` for a module that adds to Home without a destination. |
+| `order` | app | 0.x | Its place among the modules, low first: the rail, the palette and the routes follow it. |
+| `localOnly` | app | 0.x | Keeps all of its app contributions (rail, routes, Home, search) to local development; published sites omit them. |
+| `routes` | app | 0.x | Routes it adds under the root, at addresses that start with its section key. |
+| `useActions` | app | 0.x | Entries it adds to an item's "…" menu, on its card and in its navigation. A hook, called for every item menu. |
+| `artifactActions` | app | 0.x | Entries it adds to a file's menu in the navigation, for file types it doesn't own, with IDs that start with its own. |
+| `overview` | app | 0.x | A block of its own on the front page, usually a few of its items. |
+| `homeOrder` | app | 0.x | Where its front page block sits, locally and on the published site, when that differs from `order`. |
+| `homeBoard` | app | experimental | A full-width area under the front page's panel, for a contribution that is visual rather than a list. |
+| `places` | app | 0.x | Entries it adds to the ⌘K palette's Places group. |
+| `palette` | app | 0.x | Groups of its own in the ⌘K palette. |
+| `paletteOrder` | app | 0.x | Where its palette groups sit among the other modules', when that differs from `order`. |
+| `itemType` | app | experimental | The browser half of its section's item type, for items that need more than the prototype viewer (members below). |
+| `landing` | app | stable | Where the shared `/documentation` address opens, or undefined to leave the default. |
+
+### app.tsx (ModuleApp.itemType)
+
+| Point | Runs in | Status | What it does |
+| --- | --- | --- | --- |
+| `tree` | app | experimental | Adjusts the item's file tree, given the policy its type's declaration makes: bundles, its own pages, a creation dialog. |
+| `landing` | app | experimental | The module's own page for an item, at the item's address, in place of its first file. |
+| `shows` | app | experimental | The files that page shows in place of the viewer, so opening one from the navigation opens it there. |
+
+### open.tsx (FileTypeModule)
+
+| Point | Runs in | Status | What it does |
+| --- | --- | --- | --- |
+| `icon` | app | 0.x | The type's icon in the navigation. |
+| `load` | app | 0.x | Loads a file before its page renders; undefined when it isn't there. |
+| `Page` | app | 0.x | The file's own page. |
+| `Embed` | app | 0.x | The file shown inside another (a document, a canvas), as its capabilities declare. |
+| `EmbedPending` | app | 0.x | What an embed shows while its Embed loads. |
+| `actions` | app | 0.x | Entries its files' menus offer, each with its own availability. |
+| `place` | app | experimental | Puts another file of the same item into a file of this type (a canvas places it on itself). Called through `placeArtifact`. |
+
+### build.ts (ModuleBuild)
+
+| Point | Runs in | Status | What it does |
+| --- | --- | --- | --- |
+| `manifest` | node | experimental | Returns the module's data for the manifest, read in the app with `contribution<Data>`, and `describes`: its section items' files' names and fixed sizes, for embeds and canvases. |
+| `watch` | dev server | experimental | Folders whose Markdown changes rebuild the manifest. |
+| `sourceFiles` | node | experimental | Files of its data the Documentation surface may open for editing. |
+| `assets` | node | experimental | Named JSON assets built apart from the manifest and loaded lazily in the app (`loadModuleAsset`). |
+
+### Files the platform runs whole
+
+| Point | Runs in | Status | What it does |
+| --- | --- | --- | --- |
+| `type.ts` | node | 0.x | A file type it owns: its extensions, capabilities, checks and template (`defineFileType`). |
+| `server.ts` | dev server | 0.x | Local routes at `POST /__studio/<module>/<route>` (`defineRoutes`): who may call each, its input check, and its work with the asker, its item and the section's files. Reloads on edit; the published site has no server. |
+| `check.ts` | node | 0.x | Its own problems, added to `pnpm check` while it is on. |
+| `references.ts` | node | 0.x | How moving or copying a file rewrites references in the source formats it adds. |
+| `detach.ts` | node | 0.x | Rewrites one file's use of its library into plain code, run by removal. |
+| `lib/index.ts` | app | 0.x | Its public library, as `@module/<id>`, when it declares `lib: true`. |
+| `lib/off.ts` | app | 0.x | The same library while the module is off: the same exports, no Studio behavior. |
+
 
 ## Configuration and commands
 

@@ -4,7 +4,7 @@ import { contentParts } from '@/platform/core/roots';
 import { linkOptions } from '@tanstack/react-router';
 import { artifactSlug } from '@/platform/core/fileTypes';
 import { resourceId } from '@/platform/core/resourceIdentity';
-import { SYSTEM_CONTENT_KEY, isSectionKey, contentSection, addressOf } from '@/platform/core/roots';
+import { SYSTEM_CONTENT_KEY, isModuleSection, isSectionKey, contentSection, addressOf } from '@/platform/core/roots';
 import type { Artifact, Manifest, Prototype, PrototypeInfo, PrototypeRef } from '@/platform/app/data/types';
 import { embeddedManifest } from '@/platform/app/data/downloaded';
 
@@ -32,6 +32,11 @@ export function loadManifest(): Promise<Manifest> {
 // or adds nothing. The caller names the shape its own build.ts produces.
 export const contribution = <T>(m: Manifest, id: string): T | undefined => m.contributions?.[id] as T | undefined;
 
+// What a module's build says about one of its section items' files, for the places that show it elsewhere (its name, and
+// a fixed size for a file drawn at one), or nothing. The canvas command line reads the same entries from the manifest it builds.
+export const describedArtifact = (m: Manifest, item: { studioId?: string }) =>
+  item.studioId ? m.artifactDescriptions[item.studioId] : undefined;
+
 // Everything that opens like a prototype: prototypes, the artifacts of the modules' sections, the system content's sections.
 export const allPrototypes = (m: Manifest): PrototypeRef[] => [
   ...m.prototypes,
@@ -39,8 +44,14 @@ export const allPrototypes = (m: Manifest): PrototypeRef[] => [
   ...m.systemContent,
 ];
 
+// An item of a module's section is found by its permanent identity, as its address names it (/visuals/<studioId>);
+// anything else by its folder's name.
 export const findPrototype = (m: Manifest, contributor: string, prototype: string): PrototypeRef | undefined =>
-  allPrototypes(m).find(p => p.contributorKey === contributor && p.id === prototype);
+  allPrototypes(m).find(
+    p =>
+      p.contributorKey === contributor &&
+      (isModuleSection(contributor) ? p.studioId === prototype : p.id === prototype),
+  );
 
 // A prototype's artifacts, fetched the first time they're needed (the deployed manifest leaves them out:
 // src/platform/node/build/build-manifest.js) and then kept on the manifest's entry for it. One fetch per prototype,
@@ -138,23 +149,38 @@ export const newestFirst = (a: PrototypeInfo, b: PrototypeInfo) => (b.created ??
 export const prototypeLink = (p: Pick<PrototypeInfo, 'contributorKey' | 'id' | 'studioId'>) =>
   p.contributorKey === SYSTEM_CONTENT_KEY
     ? ({ to: contentAddress(p.contributorKey, p.id) } as never)
-    : isSectionKey(p.contributorKey)
-      ? linkOptions({ to: '/$contributor/$prototype', params: { contributor: p.contributorKey, prototype: p.id } })
-      : linkOptions({ to: '/prototypes/$prototype', params: { prototype: resourceId(p.studioId) } });
+    : isModuleSection(p.contributorKey)
+      ? // A module section's item is addressed by its permanent identity, as a prototype is.
+        linkOptions({
+          to: '/$contributor/$prototype',
+          params: { contributor: p.contributorKey, prototype: resourceId(p.studioId) },
+        })
+      : isSectionKey(p.contributorKey)
+        ? linkOptions({ to: '/$contributor/$prototype', params: { contributor: p.contributorKey, prototype: p.id } })
+        : linkOptions({ to: '/prototypes/$prototype', params: { prototype: resourceId(p.studioId) } });
 
 // An artifact's URL: the prototype's, plus the artifact's path without its extension.
 export const artifactLink = (p: PrototypeInfo, item: Artifact) =>
   p.contributorKey === SYSTEM_CONTENT_KEY
     ? ({ to: contentAddress(p.contributorKey, p.id) + '/' + artifactSlug(item.path) } as never)
-    : isSectionKey(p.contributorKey)
+    : isModuleSection(p.contributorKey)
       ? linkOptions({
-          to: '/$contributor/$prototype/$',
-          params: { contributor: p.contributorKey, prototype: p.id, _splat: artifactSlug(item.path) },
+          to: '/$contributor/$prototype/artifacts/$artifact',
+          params: {
+            contributor: p.contributorKey,
+            prototype: resourceId(p.studioId),
+            artifact: resourceId(item.studioId),
+          },
         })
-      : linkOptions({
-          to: '/prototypes/$prototype/artifacts/$artifact',
-          params: { prototype: resourceId(p.studioId), artifact: resourceId(item.studioId) },
-        });
+      : isSectionKey(p.contributorKey)
+        ? linkOptions({
+            to: '/$contributor/$prototype/$',
+            params: { contributor: p.contributorKey, prototype: p.id, _splat: artifactSlug(item.path) },
+          })
+        : linkOptions({
+            to: '/prototypes/$prototype/artifacts/$artifact',
+            params: { prototype: resourceId(p.studioId), artifact: resourceId(item.studioId) },
+          });
 
 export { matchesSystem, systemUsage } from './prototypeUsage';
 

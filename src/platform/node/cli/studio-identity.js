@@ -1,5 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+// Registers the enabled modules' sections, so their items (src/<section>/<item>) can be identified like prototypes.
+import '../lib/modules.js';
 import { auditResourceIdentities } from '../lib/resource-identity-audit.js';
 import { INSTALLED_FILE_TYPES } from '../lib/installed-file-types.js';
 import { planPrototypeIdentification, applyPrototypeIdentification } from '../lib/prototype-identification.js';

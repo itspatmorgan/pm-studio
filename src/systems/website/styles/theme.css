@@ -5,6 +5,7 @@
 /* Kit stylesheets the system's own components and the prototype's pages use directly, the same ones the site's pages
    import. Kit components import their own stylesheets as well. */
 @import "@itspatmorgan/kit/case-study/case-study.css";
+@import "@itspatmorgan/kit/case-study/project-card.css";
 @import "@itspatmorgan/kit/sublime/sublime.css";
 @import "@itspatmorgan/kit/query-builder/query-builder.css";
 @import "@itspatmorgan/kit/expansion/expansion.css";

@@ -6,7 +6,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon } from '@hugeicons/core-free-icons';
 import { createPrototype, useMe } from '#studio/data';
 import { findPrototype, prototypeLink } from '@/platform/app/data/manifest';
-import { isScene } from '@/platform/app/shell/scenes';
+import { isScene } from '#studio/ui';
 import { defaultSystemKey, getSystems } from '#studio/systems';
 const DEFAULT_SYSTEM = defaultSystemKey();
 const ACTIVE_PROTOTYPE_SYSTEMS = getSystems({ role: 'prototype', status: 'active' });

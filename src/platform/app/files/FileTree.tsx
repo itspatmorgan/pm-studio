@@ -15,7 +15,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode,
 import { Link, useNavigate } from '@tanstack/react-router';
 import { dropTargetForElements, monitorForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
 import { extractInstruction } from '@atlaskit/pragmatic-drag-and-drop-hitbox/list-item';
-import { HugeiconsIcon } from '@hugeicons/react';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   Add01Icon,
   ArrowDown01Icon,
@@ -54,6 +54,7 @@ import {
 import { navIndent, navRow, navRowState } from '@/platform/app/shell/nav';
 import { artifactUrl } from '@/platform/app/artifacts/artifactLinks';
 import { place } from '@/platform/core/order';
+import { offersAction } from '@/platform/app/data/modules';
 import { DRAG_KIND, DragRow, type Dropped, type Operations } from './DragRow';
 import { FILE_TYPES, fileTypeModules } from '@/platform/app/data/fileTypes';
 import { useShowAllFiles } from '@/platform/app/shell/appPrefs';
@@ -267,9 +268,16 @@ type TreeNavigation = {
   onFoldersExpanded: (open: boolean) => void;
 };
 export type NewFileOption = { target: string; label: string; icon: typeof File01Icon };
+// What a policy's render slots see: the open prototype and the manifest, which holds what modules contribute.
+export type FileTreeContext = { proto: Prototype; manifest: Manifest };
 export type FileTreePolicy = {
   scope: 'prototype' | 'systemContent';
   noun: 'artifacts' | 'files';
+  // The list's heading, when it names what a section's items hold better than "Artifacts", such as a project's visuals.
+  heading?: string;
+  // The item's own pages, above the list and its heading: fixed rows that aren't its contents, so they're never renamed,
+  // moved or deleted, such as a visual project's Overview. The list below holds what you make and change.
+  Above?: ComponentType<FileTreeContext>;
   reorder: boolean;
   canChange(proto: Prototype, actor: string | null): boolean;
   newOptions(folder: string, context: { live: boolean; editable: boolean }): NewFileOption[];
@@ -278,8 +286,14 @@ export type FileTreePolicy = {
   canMoveTo?(source: { path: string; dir: boolean }, folder: string): boolean;
   hideFolderControls?: boolean;
   itemForNode?(node: FileNode, items: Map<string, Artifact>): Artifact | undefined;
-  bundleItem?(node: FileNode, items: Map<string, Artifact>): Artifact | undefined;
+  bundleItem?(node: FileNode, items: Map<string, Artifact>, context: FileTreeContext): Artifact | undefined;
+  // How a bundled folder's row reads, when it's a thing of the section's own rather than the item it opens: a project's
+  // visual shows its name and an image mark, not the name and code mark of the version's view. Either may be left out.
+  bundleRow?(node: FileNode, context: FileTreeContext): { label?: string; icon?: IconSvgElement } | undefined;
   creationTarget?: string;
+  // Folders at the top of the item kept after everything else and fixed in place, such as a project's exports/
+  // (ItemType.files.last).
+  last?: readonly string[];
   // Actions other modules add to an item's menu; the prototype navigation passes ModuleApp.artifactActions.
   artifactActions?(context: ArtifactActionContext, manifest: Manifest): readonly ArtifactAction[];
   CreationDialog?: ComponentType<{
@@ -338,7 +352,7 @@ export default function FileTree({
   const live = import.meta.env.DEV && files !== null;
   const editable = live && policy.canChange(proto, me);
   const [creationOpen, setCreationOpen] = useState(false);
-  const fixed = (node: FileNode) => policy.fixed?.(node) ?? false;
+  const fixed = (node: FileNode) => Boolean(policy.last?.includes(node.path)) || (policy.fixed?.(node) ?? false);
   const newOptions = (folder: string) => policy.newOptions(folder, { live, editable });
   const items = new Map(proto.artifacts.map(i => [i.path, i]));
   const manifest = useManifest();
@@ -372,7 +386,9 @@ export default function FileTree({
   });
   // Switched in the header's "…" menu, and remembered for every prototype.
   const [showAll] = useShowAllFiles();
-  const nodes = !files ? itemsAsNodes(proto) : showAll ? files : visibleNodes(files, items);
+  const listed = !files ? itemsAsNodes(proto) : showAll ? files : visibleNodes(files, items);
+  const kept = (node: FileNode) => Boolean(policy.last?.includes(node.path));
+  const nodes = policy.last?.length ? [...listed.filter(n => !kept(n)), ...listed.filter(kept)] : listed;
   const [filterOpen, setFilterOpen] = useState(false);
   const [filter, setFilter] = useState('');
   const savedFolders = navigation ? folderState.get(proto.id) : undefined;
@@ -625,6 +641,9 @@ export default function FileTree({
     const local = import.meta.env.DEV && live;
     const changeable = local && editable && node.path !== 'meta.json' && !fixed(node);
     const menuItem = policy.itemForNode ? policy.itemForNode(node, items) : items.get(node.path);
+    // A bundled folder shows as one item, so nothing is made inside it: it would be hidden under that one row. Its link
+    // is the item its row opens.
+    const bundled = node.dir ? policy.bundleItem?.(node, items, { proto, manifest }) : undefined;
     const environment = {
       local,
       editable,
@@ -654,7 +673,7 @@ export default function FileTree({
               PrototypeHeader.tsx): make something here; reach it (open it elsewhere, then copy where it is);
               change it; delete it, last and alone. A group with nothing in it leaves no line. */}
           {menuGroups<ReactNode>([
-            node.dir && editable
+            node.dir && editable && !bundled
               ? newOptions(node.path).map(o => (
                   <ContextMenuItem key={o.target} onClick={() => setTimeout(() => startCreate(node.path, o.target))}>
                     <HugeiconsIcon icon={o.icon} /> {o.label}
@@ -664,8 +683,8 @@ export default function FileTree({
             [
               <FileActionItems
                 key='file-actions'
-                path={repoPath(proto, node.path)}
-                href={menuItem ? artifactUrl(proto, menuItem) : undefined}
+                path={offersAction(proto.contributorKey, 'copyPath') ? repoPath(proto, node.path) : undefined}
+                href={menuItem ? artifactUrl(proto, menuItem) : bundled ? artifactUrl(proto, bundled) : undefined}
                 edit={
                   menuItem && available.source.available
                     ? () => {
@@ -675,7 +694,11 @@ export default function FileTree({
                 }
                 sourceShortcut
                 sourceLabel={available.editSource.available ? 'Edit source' : 'View source'}
-                open={local && !node.dir ? () => openInEditor(proto, node.path) : undefined}
+                open={
+                  local && !node.dir && offersAction(proto.contributorKey, 'openInEditor')
+                    ? () => openInEditor(proto, node.path)
+                    : undefined
+                }
                 reveal={local ? () => revealInFinder(proto, node.path) : undefined}
               />,
             ],
@@ -791,8 +814,9 @@ export default function FileTree({
         );
       }
       if (node.dir) {
-        const bundled = policy.bundleItem?.(node, items);
+        const bundled = policy.bundleItem?.(node, items, { proto, manifest });
         if (bundled) {
+          const shows = policy.bundleRow?.(node, { proto, manifest });
           return (
             <Fragment key={node.path}>
               {rowMenu(
@@ -807,13 +831,13 @@ export default function FileTree({
                 >
                   {contentIcon ?? (
                     <HugeiconsIcon
-                      icon={fileTypeModules[bundled.fileType]?.icon ?? CodeIcon}
+                      icon={shows?.icon ?? fileTypeModules[bundled.fileType]?.icon ?? CodeIcon}
                       size={14}
                       className='shrink-0 text-muted-foreground'
                     />
                   )}
                   <span className='min-w-0 flex-1 truncate' title={repoPath(proto, bundled.path)}>
-                    {artifactLabel(bundled.path, proto)}
+                    {shows?.label ?? artifactLabel(bundled.path, proto)}
                   </span>
                 </Link>,
               )}
@@ -957,6 +981,11 @@ export default function FileTree({
         !embedded && 'flex-1 overflow-y-auto',
       )}
     >
+      {!branch && policy.Above && (
+        <div className='flex shrink-0 flex-col gap-0.5 pb-2'>
+          <policy.Above proto={proto} manifest={manifest} />
+        </div>
+      )}
       <div
         className={cn(
           'flex h-7 shrink-0 items-center justify-between gap-1 pr-0.5',
@@ -980,7 +1009,7 @@ export default function FileTree({
           </button>
         ) : (
           <p className='min-w-0 flex-1 truncate text-[12px] font-semibold leading-none'>
-            {showAll || policy.noun === 'files' ? 'Files' : 'Artifacts'}
+            {showAll || policy.noun === 'files' ? 'Files' : (policy.heading ?? 'Artifacts')}
           </p>
         )}
         {/* Shown while the pointer is over the list or focus is in it, so the heading stays quiet. */}

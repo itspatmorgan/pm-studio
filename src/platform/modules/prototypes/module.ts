@@ -19,5 +19,29 @@ export default {
   version: '0.1.0',
   requires: '0.1.0',
   description: 'What your team is designing, one folder each: screens, notes and canvases.',
-  section: { key: 'prototypes', folder: 'src/prototypes', items: 'prototypes', byPerson: true },
+  section: {
+    key: 'prototypes',
+    folder: 'src/prototypes',
+    // Each person's prototypes, in their own folder (src/prototypes/<person>/<id>/), changed by that person.
+    items: {
+      noun: { one: 'prototype', many: 'prototypes' },
+      authority: 'owner',
+      grouping: 'by-person',
+      standalone: false,
+      system: 'assigned',
+      actions: [
+        'openInEditor',
+        'reveal',
+        'copyLink',
+        'copyPath',
+        'download',
+        'rename',
+        'duplicate',
+        'archive',
+        'delete',
+        'showAllFiles',
+      ],
+      files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
+    },
+  },
 } satisfies ModuleSpec;

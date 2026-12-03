@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "title": "ADÉ at Sublime",
+  "line": "Sublime Security",
+  "created": "2026-11-25",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "v4576ka1mbpbqdp1",
+  "maintainers": [
+    "patrick"
+  ],
+  "order": [
+    "auto-accepted",
+    "hero",
+    "missed-threats",
+    "readable-rules",
+    "starts-at-the-threat",
+    "preview-before-live",
+    "team-control",
+    "under-2-hours"
+  ],
+  "studioId": "qfyt3y16jwwywj5x"
+}

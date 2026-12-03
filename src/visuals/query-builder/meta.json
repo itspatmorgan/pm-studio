@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "title": "Query builder at JupiterOne",
+  "line": "JupiterOne",
+  "created": "2026-11-25",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "v4576ka1mbpbqdp1",
+  "maintainers": [
+    "patrick"
+  ],
+  "order": [
+    "visual-query",
+    "hero",
+    "a-blank-box",
+    "worth-teaching",
+    "what-to-ask",
+    "how-to-ask",
+    "full-parity",
+    "natural-language"
+  ],
+  "studioId": "xtrc3vfmg5c5d94x"
+}

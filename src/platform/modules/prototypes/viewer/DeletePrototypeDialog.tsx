@@ -1,8 +1,9 @@
-// Confirms deleting a prototype you own, in dev. The whole folder goes to the Trash
-// (src/platform/node/build/vite-files-plugin.js), and the app goes back to the Prototypes page.
+// Confirms deleting a prototype you own (or a section item you maintain), in dev. The whole folder goes to the Trash
+// (src/platform/node/build/vite-files-plugin.js), and the app goes back to its section's index. It names the item as its
+// type does ("Delete project").
 import { useState } from 'react';
 import { useNavigate, useRouter } from '@tanstack/react-router';
-import { deletePrototype } from '#studio/data';
+import { deletePrototype, itemSectionKey, itemTypeOf } from '#studio/data';
 import type { PrototypeInfo } from '@/platform/app/data/types';
 import { toast } from '@/platform/systems/studio/components/toast';
 import { Button } from '@/platform/systems/studio/components/button';
@@ -29,8 +30,10 @@ export default function DeletePrototypeDialog({ proto, open, onOpenChange }: Pro
     try {
       await deletePrototype(proto);
       onOpenChange(false);
-      // Keep index filters in place. Leave an open prototype before invalidating it.
-      if (router.state.location.pathname !== '/prototypes') await navigate({ to: '/prototypes' as never });
+      // Back to its section's index (/prototypes, /visuals), keeping that index's filters in place if it's already open.
+      // Leave an open item before invalidating it.
+      const index = `/${itemSectionKey(proto.contributorKey) ?? 'prototypes'}`;
+      if (router.state.location.pathname !== index) await navigate({ to: index as never });
       toast.add({ title: `Moved “${proto.title}” to the Trash` });
     } catch (e) {
       setError((e as Error).message);
@@ -64,7 +67,7 @@ export default function DeletePrototypeDialog({ proto, open, onOpenChange }: Pro
             Cancel
           </Button>
           <Button variant='destructive' disabled={deleting} onClick={remove}>
-            {deleting ? 'Deleting' : 'Delete prototype'}
+            {deleting ? 'Deleting' : `Delete ${itemTypeOf(proto.contributorKey)?.noun.one ?? 'prototype'}`}
           </Button>
         </DialogFooter>
       </DialogContent>

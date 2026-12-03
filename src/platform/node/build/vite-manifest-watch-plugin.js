@@ -1,6 +1,6 @@
 // Keeps the manifest live during `pnpm dev`, without reloading the page.
 //
-// Vite already watches every file. When something under src/prototypes/, a module's content folder, src/platform/, the system roots (src/platform/systems/ and src/systems/), the module roots (src/platform/modules/ and src/modules/, Markdown only), the folders a module's build.ts watches (the Manual's pages, src/platform/modules/documentation/pages/), or a module contract
+// Vite already watches every file. When something under src/prototypes/, a module's content folder, src/platform/, the system roots (src/platform/systems/ and src/systems/), the module roots (src/platform/modules/ and src/modules/, Markdown only), the folders a module's build.ts watches (the Manual's pages, src/platform/modules/documentation/pages/), the files a module keeps at the top of its section (section.owns, like Visuals' featured.json), or a module contract
 // changes (from the app, an agent, or your editor), this rebuilds the manifest in-process
 // and pushes it to the app over Vite's dev connection. The app swaps it in and refreshes
 // only the routes that use it (see router.tsx), so the open view and scroll position stay.
@@ -25,6 +25,21 @@ const PROTOS = path.join(ROOT, 'src', 'prototypes');
 const SYSTEM_CONTENT = path.join(ROOT, 'src', 'platform');
 // Folders the enabled modules' build.ts hooks ask to watch, such as the Manual's pages.
 const HOOK_DIRS = contributedWatchDirs();
+// Files the enabled modules keep at the top of their sections (section.owns), such as Visuals' featured.json.
+const OWNED = new Set(
+  ENABLED_MODULES.flatMap(m =>
+    m.section?.folder ? (m.section.owns ?? []).map(name => path.join(ROOT, m.section.folder, name)) : [],
+  ),
+);
+// The files inside each item that a section's build reads (ItemType.files.data), by the section's folder: an edit to
+// one rebuilds the manifest, as an edit to an item's meta.json does.
+const ITEM_DATA = ENABLED_MODULES.flatMap(m =>
+  m.section?.folder && m.section.items?.files.data.length
+    ? [{ dir: path.join(ROOT, m.section.folder), names: new Set(m.section.items.files.data) }]
+    : [],
+);
+const isItemData = file =>
+  ITEM_DATA.some(({ dir, names }) => path.dirname(path.dirname(file)) === dir && names.has(path.basename(file)));
 // Where systems live: the supplied root (inside src/platform) and the team's.
 const SYSTEMS = SYSTEM_ROOTS.map(systemsRoot => path.join(ROOT, systemsRoot));
 // Where modules live: the supplied root (inside src/platform) and the team's.
@@ -61,7 +76,14 @@ function relevant(file, kind) {
   if (inside(SYSTEM_CONTENT, file)) return kind !== 'change' || file.endsWith('.md');
   if (file.endsWith('.md') && /src[\\/]platform[\\/]core[\\/]/.test(file)) return true;
   if (![PROTOS, ...PROTOTYPE_DIRS].some(dir => inside(dir, file))) return false;
-  return kind !== 'change' || path.basename(file) === 'meta.json' || hasFidelity(file) || lacksIdentity(file);
+  return (
+    kind !== 'change' ||
+    path.basename(file) === 'meta.json' ||
+    OWNED.has(file) ||
+    isItemData(file) ||
+    hasFidelity(file) ||
+    lacksIdentity(file)
+  );
 }
 
 const hasFidelity = file => {

@@ -12,9 +12,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { artifactSlug, type FileTypeSpec } from '../../core/fileTypes.ts';
 import { prototypeAddress, artifactAddress, parsePrototypeAddress, resourceId } from '#studio/files';
-import { addressOf, canonicalPath, parseAddress } from '../../core/roots.ts';
 import { FORMAT_VERSION, stringifyScene } from './slim.ts';
 import { help, run, ToolError, type Ctx, type El, type ArtifactInfo } from './tools.ts';
+import type { ArtifactDescription } from '#studio/module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const PROTOS = path.join(ROOT, 'src', 'prototypes');
@@ -100,7 +100,11 @@ const [{ identifyAuthored }, { INSTALLED_FILE_TYPES }, { resolveContributor }, {
   { resolveContributor: () => string | null },
   {
     buildManifest: (options: { quiet: boolean }) => {
-      manifest: { prototypes: PrototypeRef[]; sections?: Record<string, PrototypeRef[]> };
+      manifest: {
+        prototypes: PrototypeRef[];
+        sections?: Record<string, PrototypeRef[]>;
+        artifactDescriptions: Record<string, ArtifactDescription>;
+      };
     };
   },
 ];
@@ -134,44 +138,51 @@ const identified = (id: string | undefined, what: string) =>
   id
     ? resourceId(id)
     : fail(`${what} has no identity yet. Its owner or an Admin can assign it with pnpm studio identify.`);
+// Addresses are permanent, as in the app: a prototype's /prototypes/<id>/artifacts/<id>, and a module section item's under
+// its section, /<section>/<id>/artifacts/<id> (artifactLinks.ts).
 const base = inSection
-  ? addressOf(contributor, prototype)
+  ? `/${contributor}/${identified(current.studioId, 'This canvas item')}`
   : prototypeAddress(identified(current.studioId, 'This canvas prototype'));
 const linkOf = (x: PrototypeRef, item: { path: string; studioId?: string }) =>
   inSection
-    ? `${addressOf(x.contributorKey, x.id)}/${artifactSlug(item.path)}`
+    ? `/${x.contributorKey}/${identified(x.studioId, `Item ${x.id}`)}/artifacts/${identified(item.studioId, item.path)}`
     : artifactAddress(identified(x.studioId, `Prototype ${x.id}`), identified(item.studioId, item.path));
+// The item and artifact a section item's address names, read back.
+const sectionAddress = (link: string) => {
+  const match = new RegExp(`^/${contributor}/([0-9a-z]{16})/artifacts/([0-9a-z]{16})$`).exec(link.split(/[?#]/)[0]!);
+  return match ? { prototypeId: match[1]!, artifactId: match[2]! } : null;
+};
 const ctx: Ctx = {
   base,
   artifact(appPath) {
     // A canvas shows only its own prototype's artifacts.
     if (!appPath.startsWith(`${base}/`)) return null;
-    const identityAddress = !inSection && parsePrototypeAddress(appPath);
-    const address = inSection && parseAddress(appPath.split('/').map(decodeURIComponent).join('/'));
+    const identityAddress = inSection ? sectionAddress(appPath) : parsePrototypeAddress(appPath);
     const proto = identityAddress
-      ? everything.find(x => x.studioId === identityAddress.prototypeId)
-      : address
-        ? everything.find(x => x.contributorKey === address.contributor && x.id === address.id)
-        : undefined;
-    const artifact =
-      proto &&
-      itemsOf(proto).find(i =>
-        identityAddress
-          ? i.studioId === identityAddress.artifactId
-          : address && artifactSlug(i.path) === address.rest.join('/'),
-      );
+      ? everything.find(
+          x =>
+            x.contributorKey === (inSection ? contributor : x.contributorKey) &&
+            x.studioId === identityAddress.prototypeId,
+        )
+      : undefined;
+    const artifact = proto && identityAddress && itemsOf(proto).find(i => i.studioId === identityAddress.artifactId);
     if (!artifact) return null;
     const type = FILE_TYPES[artifact.fileType];
     const preview = Boolean(type?.capabilities.embeds.includes('canvas'));
+    // The same rules as the app's resolveArtifact.ts: what its module says about the file (manifest.artifactDescriptions)
+    // names it and, for a file drawn at one fixed size, gives that as its one screen; otherwise a live preview of a type
+    // that uses a system shows its system's screens.
+    const described = artifact.studioId ? manifest.artifactDescriptions[artifact.studioId] : undefined;
     return {
       path: appPath,
       sourcePath: artifact.path,
-      title: title(artifact.path),
+      title: described?.label ?? title(artifact.path),
       type: artifact.fileType,
       typeLabel: type?.label ?? 'File',
       preview,
-      // The same rule as the app's resolveArtifact.ts: a live preview of a type that uses a system shows its screens.
-      ...(preview && type?.systemUsage === 'assigned' && { screens: proto.screens }),
+      ...(preview && described?.size
+        ? { screens: [described.size] }
+        : preview && type?.systemUsage === 'assigned' && { screens: proto.screens }),
     };
   },
   artifacts: () =>
@@ -180,14 +191,7 @@ const ctx: Ctx = {
       .flatMap(x => itemsOf(x).map(i => linkOf(x, i)))
       .map(p => ctx.artifact(p))
       .filter((i): i is ArtifactInfo => i !== null),
-  linkPath: link =>
-    inSection
-      ? link.startsWith('/') && !link.startsWith('//')
-        ? canonicalPath(link)
-        : null
-      : parsePrototypeAddress(link)?.artifactId
-        ? link
-        : null,
+  linkPath: link => ((inSection ? sectionAddress(link) : parsePrototypeAddress(link)?.artifactId) ? link : null),
 };
 
 try {

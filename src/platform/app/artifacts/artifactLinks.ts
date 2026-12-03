@@ -4,7 +4,7 @@
 // missing rather than breaking the page.
 import { artifactSlug } from '@/platform/core/fileTypes';
 import { artifactAddress, parsePrototypeAddress, resourceId } from '@/platform/core/resourceIdentity';
-import { canonicalPath, parseAddress, isSectionKey } from '@/platform/core/roots';
+import { canonicalPath, parseAddress, isModuleSection, isSectionKey } from '@/platform/core/roots';
 import type { Artifact, Manifest, Prototype } from '@/platform/app/data/types';
 import { systemKeyFromIdentity } from '#studio/systems';
 
@@ -23,7 +23,17 @@ const base = () => import.meta.env.BASE_URL.replace(/\/$/, '');
 export const artifactPath = (p: Prototype, item: Artifact) =>
   !isSectionKey(p.contributorKey)
     ? artifactAddress(resourceId(p.studioId), resourceId(item.studioId))
-    : `${contentAddress(p.contributorKey, p.id)}/${artifactSlug(item.path).split('/').map(encodeURIComponent).join('/')}`;
+    : isModuleSection(p.contributorKey)
+      ? // A module section's item by identities, as a prototype's: /visuals/<item>/artifacts/<artifact>.
+        `/${p.contributorKey}/${resourceId(p.studioId)}/artifacts/${resourceId(item.studioId)}`
+      : `${contentAddress(p.contributorKey, p.id)}/${artifactSlug(item.path).split('/').map(encodeURIComponent).join('/')}`;
+
+// A prototype's or a module section item's own permanent address, which its artifacts' paths start with:
+// "/prototypes/<id>", or "/visuals/<id>" for an item of a module's section.
+export const itemAddress = (p: Pick<Prototype, 'contributorKey' | 'studioId'>) =>
+  isModuleSection(p.contributorKey)
+    ? `/${p.contributorKey}/${resourceId(p.studioId)}`
+    : `/prototypes/${resourceId(p.studioId)}`;
 
 // An item's full URL on this origin.
 export const artifactUrl = (p: Prototype, item: Artifact) =>
@@ -51,7 +61,14 @@ export const isInPrototype = (path: string, p: { contributorKey: string; id: str
     return Boolean(address?.artifactId && address.prototypeId === p.studioId);
   }
   const address = parseAddress(path);
-  return Boolean(address && address.rest.length && address.contributor === p.contributorKey && address.id === p.id);
+  return Boolean(
+    address &&
+      address.rest.length &&
+      address.contributor === p.contributorKey &&
+      (isModuleSection(p.contributorKey)
+        ? address.id === p.studioId && address.rest[0] === 'artifacts'
+        : address.id === p.id),
+  );
 };
 
 // The app path a link points at ("/prototypes/samples/hello-world/lofi/main"), or null if it isn't a link
@@ -99,8 +116,16 @@ export function resolveArtifactPath(manifest: Manifest, path: string): { proto: 
     if (!key) return null;
     address = { ...address, id: contentId(key, parts.section) };
   }
-  const proto = allPrototypes(manifest).find(p => p.contributorKey === address.contributor && p.id === address.id);
-  // A prototype whose items aren't loaded yet (manifest.ts) has no items to find.
-  const item = proto?.artifacts?.find(i => artifactSlug(i.path) === address.rest.join('/'));
+  // A module section's item and its files are named by their identities (/visuals/<item>/artifacts/<artifact>); the
+  // system content's by path. A prototype whose items aren't loaded yet (manifest.ts) has no items to find.
+  const byIdentity = isModuleSection(address.contributor);
+  const proto = allPrototypes(manifest).find(
+    p => p.contributorKey === address.contributor && (byIdentity ? p.studioId === address.id : p.id === address.id),
+  );
+  const item = byIdentity
+    ? address.rest[0] === 'artifacts'
+      ? proto?.artifacts?.find(i => i.studioId === address.rest[1])
+      : undefined
+    : proto?.artifacts?.find(i => artifactSlug(i.path) === address.rest.join('/'));
   return proto && item ? { proto: proto as Prototype, item } : null;
 }

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { stringifyScene } from './slim.ts';
 import { resourceId } from '../../core/fileTypes.ts';
 import { lineWidth, wrapText } from './elements.ts';
-import { run, ToolError, type Ctx, type El } from './tools.ts';
+import { run, screenBox, ToolError, type Ctx, type El } from './tools.ts';
 
 const artifacts: Record<
   string,
@@ -515,6 +515,7 @@ test('the canvas check asks every view to say which screen it is shown at', asyn
     contributor: 'pat',
     id: 'demo',
     studioId: '3456789abcdefghj',
+    address: '/prototypes/3456789abcdefghj',
     artifacts: [
       { studioId: 'abcdefghjkmnpqrs', systemUsage: 'assigned' as const },
       { studioId: 'bcdefghjkmnpqrst', systemUsage: 'independent' as const },
@@ -539,4 +540,50 @@ test('the canvas check asks every view to say which screen it is shown at', asyn
     /1 view doesn't say/,
   );
   assert.deepEqual(canvasType.check!({ source: source(390), frontmatter: null, prototype }), []);
+});
+
+test("the canvas check reads a module section item's own address, and still refuses another item's", async () => {
+  const { default: canvasType } = await import('./type.ts');
+  const prototype = {
+    contributor: 'visuals',
+    id: 'launch',
+    studioId: '3456789abcdefghj',
+    address: '/visuals/3456789abcdefghj',
+    artifacts: [{ studioId: 'abcdefghjkmnpqrs', systemUsage: 'assigned' as const }],
+  };
+  const source = (link: string, viewport?: number) =>
+    JSON.stringify({
+      type: 'excalidraw',
+      elements: [{ type: 'embeddable', link, customData: { viewport } }],
+      files: {},
+    });
+  assert.deepEqual(
+    canvasType.check!({
+      source: source('/visuals/3456789abcdefghj/artifacts/abcdefghjkmnpqrs', 800),
+      frontmatter: null,
+      prototype,
+    }),
+    [],
+  );
+  assert.match(
+    canvasType.check!({
+      source: source('/visuals/3456789abcdefghj/artifacts/abcdefghjkmnpqrs'),
+      frontmatter: null,
+      prototype,
+    }).join(' '),
+    /1 view doesn't say/,
+  );
+  assert.match(
+    canvasType.check!({
+      source: source('/visuals/bcdefghjkmnpqrst/artifacts/abcdefghjkmnpqrs', 800),
+      frontmatter: null,
+      prototype,
+    }).join(' '),
+    /links to another prototype/,
+  );
+});
+
+test('a fixed size (a screen with a height) is shown whole at the default width; a system screen keeps its window', () => {
+  assert.deepEqual(screenBox({ name: 'Card tile', width: 800, height: 450 }), { width: 480, height: 38 + 269 });
+  assert.deepEqual(screenBox({ name: 'Desktop', width: 1440 }), { width: 480, height: 338 });
 });

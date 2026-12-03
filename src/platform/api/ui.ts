@@ -32,8 +32,17 @@ export { HomeHint } from '../app/items/HomeSection.tsx';
 export { Collection, ViewToggle, ArchivedHeading } from '../app/items/Collection.tsx';
 /** One item in a Collection's card view. */
 export { CollectionCard } from '../app/items/CollectionCard.tsx';
+/** The grid of cards a collection's index draws, for a page that shows only cards. Its children are <li>s, one card each. */
+export { ItemGrid } from '../app/items/ItemGrid.tsx';
 /** One item in a Collection's list view, or in a home block. */
 export { ItemRow } from '../app/items/ItemRow.tsx';
+/** The "…" menu on any item's card, row or page header, given its actions in groups (only those that apply). */
+export { ActionMenu } from '../app/items/ActionMenu.tsx';
+/** One entry in an ActionMenu. */
+export type { MenuAction } from '../app/items/ActionMenu.tsx';
+/** An item's "…" menu on its card or row: the same actions as its navigation's menu (reach it; for its owner or a section
+ * item's maintainers, rename, archive or restore, and delete). Place it in the card's "card-wrap" group. */
+export { default as ItemMenu } from '../modules/prototypes/gallery/PrototypeCardMenu.tsx';
 /** A compiled Markdown page with its title, description and table of contents. */
 export { DocLayout } from '../app/docs/DocLayout.tsx';
 /** The app path relative links in a shown document resolve from. */
@@ -63,6 +72,6 @@ export type { ArtifactHostProps } from '../app/artifacts/ArtifactHost.tsx';
 /** Shared file navigation with explicit owner creation, bundle and permission policies. */
 export { default as FileTree } from '../app/files/FileTree.tsx';
 /** Owner policies and props for shared file navigation. */
-export type { FileTreePolicy, FileTreeProps, NewFileOption } from '../app/files/FileTree.tsx';
+export type { FileTreeContext, FileTreePolicy, FileTreeProps, NewFileOption } from '../app/files/FileTree.tsx';
 /** Copyable error presentation for file-backed surfaces. */
 export { default as FileError } from '../app/files/FileError.tsx';

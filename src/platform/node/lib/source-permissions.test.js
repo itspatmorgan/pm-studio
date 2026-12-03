@@ -113,6 +113,7 @@ test('source catalogs preserve repair access and refuse stale, oversized, linked
   fs.writeFileSync(file, '---\ntitle: broken');
   const manifest = {
     contributions: {},
+    artifactDescriptions: {},
     platformReferences: [{ references: [{ source: '/platform/README.md' }, { source: '/platform/README.md' }] }],
   };
   const allowed = documentationSources(root, manifest);

@@ -28,7 +28,7 @@ export function problemsOf(source: string): string[] {
   const { address, width, scene, theme, local } = data as Record<string, unknown>;
   const problems: string[] = [];
   if (typeof address !== 'string' || !address.startsWith('/') || address.startsWith('//') || /[\s\\]/.test(address))
-    problems.push('Set address to a page of this studio, starting with "/", such as "/prototypes".');
+    problems.push('Set address to a page of this studio, starting with "/", such as "/visuals".');
   if (typeof width !== 'number' || !Number.isInteger(width) || width < MIN_WIDTH || width > MAX_WIDTH)
     problems.push(`Set width to the screen width in pixels, a whole number from ${MIN_WIDTH} to ${MAX_WIDTH}.`);
   if (scene !== undefined && (typeof scene !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(scene)))

@@ -23,6 +23,8 @@ export { artifactSlug } from '../core/fileTypes.ts';
 export { artifactSystemAvailability } from '../core/fileTypes.ts';
 /** Validates a permanent resource ID, without resolving it to a source path. */
 export { resourceId } from '../core/resourceIdentity.ts';
+/** A new permanent identity (sixteen base32 characters), for a module that creates a view in its own section. */
+export { createResourceId } from '../core/resourceIdentity.ts';
 /** A prototype's permanent public address. */
 export { prototypeAddress } from '../core/resourceIdentity.ts';
 /** A parent-scoped artifact's permanent public address. */
@@ -40,3 +42,5 @@ export { identityFromDeclarations } from '../core/resourceIdentity.ts';
 
 /** An owner-declared artifact host policy. */
 export type { HostSurfaceSpec } from '../core/fileTypes.ts';
+/** A prototype's order (meta.json "order"): parse it, and sort one folder's entries by it, as its navigation does. */
+export { byOrder, parseOrder } from '../core/order.ts';

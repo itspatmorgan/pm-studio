@@ -27,7 +27,7 @@ export const canMaintain = (maintainers: readonly string[] | undefined, key: str
 export function policyFor(key: string, modules: readonly ModuleSpec[]): Policy {
   if (key === SYSTEM_CONTENT_KEY) return 'open';
   const section = modules.find(m => m.section?.key === key)?.section;
-  return section ? (section.policy ?? 'none') : 'owner';
+  return section ? (section.items?.authority ?? section.policy ?? 'none') : 'owner';
 }
 
 // Whether you own it: its contributor, or one of its maintainers. Owning is what lets you archive,

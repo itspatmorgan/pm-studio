@@ -3,6 +3,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { canChange, canMaintain, canOwn, parseMaintainers, pathResource, policyFor, whyNot } from './permissions.ts';
 import type { ModuleSpec } from './modules/index.ts';
+import type { ItemType } from './modules/index.ts';
+
+// An item type with every field written out, as module.ts declares one.
+const items = (over: Partial<ItemType> = {}): ItemType => ({
+  noun: { one: 'example', many: 'examples' },
+  authority: 'maintainers',
+  grouping: 'none',
+  standalone: false,
+  system: 'assigned',
+  actions: ['reveal', 'copyLink', 'rename', 'archive', 'delete'],
+  files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
+  ...over,
+});
 
 const modules: ModuleSpec[] = [
   {
@@ -12,7 +25,7 @@ const modules: ModuleSpec[] = [
     label: 'Examples',
     version: '0.1.0',
     requires: '0.2.0',
-    section: { key: 'examples', folder: 'src/examples', items: 'prototypes', policy: 'maintainers' },
+    section: { key: 'examples', folder: 'src/examples', items: items() },
   },
   {
     optional: false,

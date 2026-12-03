@@ -27,17 +27,19 @@ import {
   useMe,
 } from '@/platform/app/data/files';
 import { downloaded } from '@/platform/app/data/downloaded';
-import { isSectionKey } from '@/platform/core/roots';
+import type { MenuAction } from '#studio/ui';
+import type { ItemAction } from '#studio/module';
 import { prototypeLink } from '@/platform/app/data/manifest';
 import type { PrototypeInfo } from '@/platform/app/data/types';
-import { moduleApps } from '@/platform/app/modules';
+import { extensions } from '@/platform/app/extensions';
+import { offersAction } from '#studio/data';
 import { toast } from '@/platform/systems/studio/components/toast';
 import RenamePrototypeDialog from '@/platform/modules/prototypes/viewer/RenamePrototypeDialog';
 import DuplicatePrototypeDialog from '@/platform/modules/prototypes/viewer/DuplicatePrototypeDialog';
 import DeletePrototypeDialog from '@/platform/modules/prototypes/viewer/DeletePrototypeDialog';
-type Icon = typeof Link01Icon;
 
-export type Action = { label: string; icon: Icon; onSelect: () => void; destructive?: boolean; shortcut?: string };
+/** An ActionMenu entry, with the key that runs it from the header. */
+export type Action = MenuAction & { shortcut?: string };
 
 export function usePrototypeActions(proto: PrototypeInfo) {
   const router = useRouter();
@@ -47,8 +49,8 @@ export function usePrototypeActions(proto: PrototypeInfo) {
   const editable = local && ownsPrototype(proto, me);
   const archived = proto.status === 'archived';
   // What the modules add. Their hooks run in a fixed order, because the modules that are on never change while the app runs.
-  const contributed = moduleApps.flatMap(
-    ({ app }) => app.useActions?.(proto, { editable: editable && !archived }) ?? [],
+  const contributed = extensions('useActions').flatMap(({ value: useActions }) =>
+    useActions(proto, { editable: editable && !archived }),
   );
   // How the open prototype shows: only its navigation's menu offers these (PrototypeHeader.tsx).
   const display = archived ? [] : contributed.filter(action => action.display);
@@ -86,42 +88,76 @@ export function usePrototypeActions(proto: PrototypeInfo) {
   };
 
   // The groups of a menu, in the order they appear (see menuGroups.ts): reach it; change it; delete it, last and alone.
+  // Each platform action shows when the item's type lists it (ItemType.actions) and you may do it.
+  const offers = (action: ItemAction) => offersAction(proto.contributorKey, action);
   const groups: (Action | false)[][] = archived
     ? [
         [],
-        [editable && { label: 'Restore', icon: ArchiveRestoreIcon, onSelect: () => setArchived(false) }],
-        [editable && { label: 'Delete', icon: Delete02Icon, onSelect: () => setDeleting(true), destructive: true }],
+        [
+          editable &&
+            offers('archive') && { label: 'Restore', icon: ArchiveRestoreIcon, onSelect: () => setArchived(false) },
+        ],
+        [
+          editable &&
+            offers('delete') && {
+              label: 'Delete',
+              icon: Delete02Icon,
+              onSelect: () => setDeleting(true),
+              destructive: true,
+            },
+        ],
       ]
     : [
         [
-          local && { label: 'Open in editor', icon: FileEditIcon, onSelect: () => openInEditor(proto, '') },
-          local && { label: 'Reveal in Finder', icon: Folder01Icon, onSelect: () => revealInFinder(proto, '') },
-          // A downloaded prototype has no address to share.
-          !downloaded && { label: 'Copy link', icon: Link01Icon, onSelect: copyLink },
-          local && {
-            label: 'Copy path',
-            icon: Copy01Icon,
-            onSelect: () => {
-              navigator.clipboard.writeText(repoPath(proto, ''));
-              toast.add({ title: 'Path copied' });
+          local &&
+            offers('openInEditor') && {
+              label: 'Open in editor',
+              icon: FileEditIcon,
+              onSelect: () => openInEditor(proto, ''),
             },
-          },
+          local &&
+            offers('reveal') && {
+              label: 'Reveal in Finder',
+              icon: Folder01Icon,
+              onSelect: () => revealInFinder(proto, ''),
+            },
+          // A downloaded prototype has no address to share.
+          !downloaded && offers('copyLink') && { label: 'Copy link', icon: Link01Icon, onSelect: copyLink },
+          local &&
+            offers('copyPath') && {
+              label: 'Copy path',
+              icon: Copy01Icon,
+              onSelect: () => {
+                navigator.clipboard.writeText(repoPath(proto, ''));
+                toast.add({ title: 'Path copied' });
+              },
+            },
           // Anyone running Studio can download any prototype; it needs the dev server, not ownership.
-          import.meta.env.DEV &&
-            !isSectionKey(proto.contributorKey) && { label: 'Download', icon: Download01Icon, onSelect: download },
+          import.meta.env.DEV && offers('download') && { label: 'Download', icon: Download01Icon, onSelect: download },
         ],
         [
-          editable && { label: 'Rename', icon: PencilEdit02Icon, onSelect: () => setRenaming(true) },
           editable &&
+            offers('rename') && { label: 'Rename', icon: PencilEdit02Icon, onSelect: () => setRenaming(true) },
+          // A duplicate goes into your own folder, so you duplicate what's yours.
+          editable &&
+            offers('duplicate') &&
             proto.contributorKey === me && {
               label: 'Duplicate',
               icon: Copy01Icon,
               onSelect: () => setDuplicating(true),
             },
-          editable && { label: 'Archive', icon: Archive02Icon, onSelect: () => setArchived(true) },
+          editable && offers('archive') && { label: 'Archive', icon: Archive02Icon, onSelect: () => setArchived(true) },
           ...contributed.filter(action => !action.display),
         ],
-        [editable && { label: 'Delete', icon: Delete02Icon, onSelect: () => setDeleting(true), destructive: true }],
+        [
+          editable &&
+            offers('delete') && {
+              label: 'Delete',
+              icon: Delete02Icon,
+              onSelect: () => setDeleting(true),
+              destructive: true,
+            },
+        ],
       ];
 
   // The dialogs those actions open. Render them anywhere under the menu.

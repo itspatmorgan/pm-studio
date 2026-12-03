@@ -9,6 +9,7 @@ import { entryPaths } from '../build/vite-module-entries-plugin.js';
 import { moduleDirOf } from './module-folders.js';
 import { writeProfiles } from './fixtures/contributors.js';
 import { linkSystemDependencies } from './fixtures/workspace-dependencies.js';
+import { emptySectionContent } from './fixtures/section-content.js';
 
 // The ordinary build covers enabled modules; these fixtures cover the two unavailable states.
 for (const mode of ['disabled', 'removed'])
@@ -22,6 +23,8 @@ for (const mode of ['disabled', 'removed'])
     });
     fs.symlinkSync(path.join(root, 'node_modules'), path.join(dir, 'node_modules'));
     linkSystemDependencies(root, dir);
+    // A team's own items can rightly hold a module in place; this probes the modules themselves.
+    emptySectionContent(dir);
     writeProfiles(dir, { availability: { name: 'Availability Fixture', email: 'availability@example.test' } });
     const env = {
       ...process.env,

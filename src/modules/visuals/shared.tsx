@@ -1,0 +1,297 @@
+// What the Visuals pages share: the manifest's index, each visual's live origin, and the live preview itself.
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowRight01Icon, ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from '@tanstack/react-router';
+import { ArtifactHost, ContributorAvatar } from '#studio/ui';
+import { cn } from '#studio/runtime';
+import { allPrototypes, artifactLabel, contribution, type PrototypeInfo, withItems, type ArtifactContext, type Manifest } from '#studio/data';
+import { FORMATS } from './lib/formats.ts';
+import type { Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
+
+export const data = (manifest: Manifest) => contribution<VisualsContribution>(manifest, 'visuals');
+// The version that stands for a visual: its selected one, or while none is, its newest.
+export const leadOf = (visual: Visual): VisualVersion => visual.selected ?? visual.versions.at(-1)!;
+export const sizeOf = (visual: Visual, version: VisualVersion = leadOf(visual)) => FORMATS[version.format];
+// Addresses by permanent identity, as a prototype's are: a project at /visuals/<project>, and any file of it, a version
+// among them, at /visuals/<project>/artifacts/<file>. A link to a visual is a link to its current pick (its lead version),
+// as its navigation row opens. Renaming or moving any of them never breaks a link.
+export const projectHref = (project: Pick<VisualProject, 'studioId'>) => `/visuals/${project.studioId}`;
+export const versionHref = (visual: Visual, version: VisualVersion = leadOf(visual)) =>
+  `/visuals/${visual.projectStudioId}/artifacts/${version.studioId}`;
+// A visual's name: its folder's, as the navigation names any folder ("missed-threats" is "Missed Threats").
+export const visualName = (visual: Pick<Visual, 'folder'>) => artifactLabel(visual.folder);
+// A version's name: v01 for missed-threats/v01.tsx.
+export const versionName = (version: VisualVersion) => version.path.split('/').at(-1)!.replace(/\.tsx$/, '');
+// The prompt that asks an agent for a visual's next version, made from `from` with its direction. The Overview's Next up
+// and the versions panel's direction sheet copy the same words.
+export function nextPrompt(project: VisualProject, visual: Visual, from: VisualVersion, direction = from.direction ?? '') {
+  const next = nextName(visual);
+  const text = direction.trim();
+  return `Make ${next} of "${visualName(visual)}", a visual in the project ${project.title} (src/visuals/${visual.id}/), from ${versionName(from)}${
+    text ? `: ${text}` : '.'
+  } Read the project's documents first, if it has any.`;
+}
+// The next version's name: v09 after eight.
+export const nextName = (visual: Visual) => `v${String(visual.versions.length + 1).padStart(2, '0')}`;
+
+export type Owner = { name: string; github?: string; avatar?: string };
+
+// A project's owner, for its byline. A maintained section's entry names its maintainers but carries no photo, so the
+// name and photo come from an entry of the same permanent owner elsewhere in the studio.
+export function ownerOf(manifest: Manifest, entry: PrototypeInfo | undefined): Owner {
+  const person = entry?.ownerContributorId
+    ? allPrototypes(manifest).find(p => p.contributorKey !== 'visuals' && p.ownerContributorId === entry.ownerContributorId)
+    : undefined;
+  return { name: person?.contributor || entry?.contributor || '', github: person?.contributorGithub, avatar: person?.contributorAvatar };
+}
+
+const formatDate = (date: string) => {
+  const d = new Date(`${date}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? date : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
+
+// A project's byline: its owner's photo and first name, then the day it started, as its card on the index shows.
+export function Byline({ owner, created }: { owner: Owner; created?: string | null }) {
+  return (
+    <>
+      {owner.name && <ContributorAvatar name={owner.name} github={owner.github} avatar={owner.avatar} />}
+      <span className='truncate'>{owner.name.split(' ')[0]}</span>
+      {created && <span className='shrink-0'>· {formatDate(created)}</span>}
+    </>
+  );
+}
+
+// A project's visuals, in its order.
+export const visualsOf = (index: VisualsContribution, project: VisualProject) =>
+  project.visuals.flatMap(id => index.visuals.filter(v => v.id === id));
+
+// Each visual's selected version, as the origin its preview resolves from.
+export function useOrigins(manifest: Manifest, visuals: Visual[]) {
+  const [origins, setOrigins] = useState<Record<string, ArtifactContext>>({});
+  useEffect(() => {
+    let live = true;
+    const items = allPrototypes(manifest).filter(p => p.contributorKey === 'visuals');
+    for (const visual of visuals) {
+      const proto = items.find(p => p.id === visual.project);
+      if (!proto || !visual.versions.length) continue;
+      void withItems(proto).then(loaded => {
+        const item = loaded.artifacts.find(a => a.studioId === leadOf(visual).studioId);
+        if (live && item) setOrigins(current => ({ ...current, [visual.id]: { proto: loaded, item } }));
+      });
+    }
+    return () => {
+      live = false;
+    };
+  }, [manifest, visuals]);
+  return origins;
+}
+
+// A ref that also re-renders when its element attaches, so what measures or watches it starts whenever that happens:
+// at mount, or later, inside a wrapper that draws its children after its first pass (a menu's trigger). Pass it as `ref`.
+export type ElementRef<T> = ((el: T | null) => void) & { current: T | null };
+function useElementRef<T extends HTMLElement>() {
+  const [node, setNode] = useState<T | null>(null);
+  const [ref] = useState(() => {
+    const attach = ((el: T | null) => {
+      attach.current = el;
+      setNode(el);
+    }) as ElementRef<T>;
+    attach.current = null;
+    return attach;
+  });
+  return [ref, node] as const;
+}
+
+export function useSize<T extends HTMLElement>() {
+  const [ref, node] = useElementRef<T>();
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    const el = node;
+    if (!el) return;
+    const measure = () => setSize({ width: el.clientWidth, height: el.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [node]);
+  return [ref, size] as const;
+}
+
+// Whether an element is near the screen, so a long page mounts only the live previews someone can see. With `release`,
+// it lets go again once the element is well off screen, so a long index keeps only a screenful or two alive at once.
+export function useNear<T extends HTMLElement>(ref: { current: T | null }, { release = false } = {}) {
+  const [near, setNear] = useState(false);
+  // The element itself, read as the component renders, so the watch starts once it has attached (useSize's ref
+  // re-renders when it does).
+  const node = ref.current;
+  useEffect(() => {
+    const el = node;
+    if (!el || (near && !release)) return;
+    const observer = new IntersectionObserver(([entry]) => entry && setNear(near => (release ? entry.isIntersecting : near || entry.isIntersecting)), {
+      rootMargin: release ? '200px' : '400px',
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [node, near, release]);
+  return near;
+}
+
+// A visual drawn live: one version (its lead by default) laid out at its format's width and scaled to the box.
+export function Live({
+  visual,
+  version = leadOf(visual),
+  origin,
+  width,
+  height,
+  interactive,
+  still = false,
+}: {
+  visual: Visual;
+  version?: VisualVersion;
+  origin?: ArtifactContext;
+  width: number;
+  height: number;
+  interactive?: boolean;
+  // Holds the view's motion a moment after it draws, so it costs nothing while nobody is looking at it (the view
+  // module's still embeds). Turning it off plays it again from where it stopped.
+  still?: boolean;
+}) {
+  // A moving visual plays to its declared still moment before it is held, so it stops on the frame that tells its story
+  // rather than partway through its entrance. One without a still moment is held as soon as it settles.
+  const settle = origin && width ? (version.still ?? 0) : 0;
+  const [reached, setReached] = useState(false);
+  useEffect(() => {
+    if (!settle || reached) return;
+    const timer = setTimeout(() => setReached(true), settle * 1000);
+    return () => clearTimeout(timer);
+  }, [settle, reached]);
+  // Until the preview has drawn, a quiet placeholder at the visual's shape shows instead of a blank page, and the preview
+  // fades in over it once it reports it's ready (or failed, so an error shows).
+  const frame = useRef<HTMLDivElement>(null);
+  const [drawn, setDrawn] = useState(false);
+  const live = Boolean(origin && width);
+  useEffect(() => {
+    const el = frame.current;
+    if (!live || drawn || !el) return;
+    const settled = () => Boolean(el.querySelector(SETTLED));
+    if (settled()) return setDrawn(true);
+    const watch = new MutationObserver(() => settled() && setDrawn(true));
+    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: SETTLED_ATTRIBUTES });
+    return () => watch.disconnect();
+  }, [live, drawn]);
+  return (
+    <div ref={frame} className='relative h-full w-full'>
+      {!drawn && <div aria-hidden className='absolute inset-0 bg-muted' />}
+      {live && (
+        <div className={cn('relative h-full w-full transition-opacity duration-150 ease-out motion-reduce:transition-none', drawn ? 'opacity-100' : 'opacity-0')}>
+          <ArtifactHost
+            request={{ reference: version.path.split('/').at(-1)!, origin: origin!, surface: 'visuals/board' }}
+            width={width}
+            height={height}
+            viewport={sizeOf(visual, version).width}
+            chrome='bare'
+            interaction={interactive ? 'interactive' : 'inert'}
+            still={still && (!settle || reached)}
+            label={`${visualName(visual)}, ${versionName(version)}`}
+            className='h-full w-full'
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// A preview has drawn once it reports ready, or an error to show (the same signal Canvas waits on).
+const SETTLED =
+  '[data-preview-state="ready"], [data-preview-state="error"], [data-artifact-phase="ready"], [data-artifact-phase="error"], [role="alert"]';
+const SETTLED_ATTRIBUTES = ['data-preview-state', 'data-artifact-phase', 'role'];
+
+// A link to a Studio address (written loosely, since module routes aren't in the router's types) or a website URL.
+export function Go({ href, className, children }: { href: string; className: string; children: ReactNode }) {
+  if (href.startsWith('https://'))
+    return (
+      <a href={href} target='_blank' rel='noreferrer' className={className}>
+        {children}
+        <HugeiconsIcon icon={ArrowUpRight01Icon} size={16} aria-hidden />
+      </a>
+    );
+  const [to, query] = href.split('?');
+  return (
+    <Link to={to as never} search={(query ? Object.fromEntries(new URLSearchParams(query)) : undefined) as never} className={className}>
+      {children}
+      <HugeiconsIcon icon={ArrowRight01Icon} size={16} aria-hidden />
+    </Link>
+  );
+}
+
+// The same list while its ids are the same, so effects keyed on it don't rerun on every render.
+export function useStable(visuals: Visual[]) {
+  const key = visuals.map(v => `${v.id}:${leadOf(v).studioId}`).join(',');
+  const ref = useRef({ key, visuals });
+  if (ref.current.key !== key) ref.current = { key, visuals };
+  return ref.current.visuals;
+}
+
+// A project's cover on its collection card (CollectionCard's `cover`): its lead visual, live, fitted into a frame of one
+// shape for every project, with a mat around it when its shape differs, so a grid of projects lines up whatever the
+// visuals' shapes. It measures its own width, draws only near the screen, and plays while the pointer is on its card.
+// A project with no visual yet shows the frame empty.
+export function Cover({ visual, origin, aspect = 16 / 10 }: { visual?: Visual; origin?: ArtifactContext; aspect?: number }) {
+  const [box, { width }] = useSize<HTMLDivElement>();
+  const near = useNear(box, { release: true });
+  const [playing, setPlaying] = useState(false);
+  const height = width / aspect;
+  const size = visual ? sizeOf(visual) : null;
+  const mat = Math.round(width * 0.06);
+  const scale = size ? Math.min((width - mat * 2) / size.width, (height - mat * 2) / size.height) : 0;
+  const fits = size ? Math.abs(size.width / size.height - aspect) < 0.08 : false;
+  const w = !size ? 0 : fits ? width : size.width * scale;
+  const h = !size ? 0 : fits ? height : size.height * scale;
+  return (
+    <div
+      ref={box}
+      onPointerEnter={() => setPlaying(true)}
+      onPointerLeave={() => setPlaying(false)}
+      className='flex items-center justify-center overflow-hidden'
+      style={{ aspectRatio: aspect }}
+    >
+      {visual && width > 0 && (
+        <div
+          className={cn('shrink-0 overflow-hidden bg-muted', !fits && 'rounded-sm shadow-sm ring-1 ring-foreground/[0.06]')}
+          style={{ width: w, height: h }}
+        >
+          {near && <Live visual={visual} origin={origin} width={w} height={h} still={!playing} />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// A version's status as a glyph that reads without color: in the running ○, picked ● with a check, rejected ⊘.
+// The same marks wherever versions are listed: the versions panel and the film strip.
+export function StatusGlyph({ status, size = 12, className }: { status: VisualVersion['status']; size?: number; className?: string }) {
+  const r = 5.25;
+  return (
+    <svg width={size} height={size} viewBox='0 0 12 12' aria-hidden className={className}>
+      {status === 'selected' ? (
+        <>
+          <circle cx='6' cy='6' r='6' className='fill-info-foreground' />
+          <path d='M3.6 6.2 5.2 7.8 8.4 4.4' fill='none' strokeWidth='1.4' strokeLinecap='round' strokeLinejoin='round' className='stroke-background' />
+        </>
+      ) : (
+        <>
+          <circle
+            cx='6'
+            cy='6'
+            r={r}
+            fill='none'
+            strokeWidth='1.5'
+            className='stroke-muted-foreground/60'
+          />
+          {status === 'rejected' && <path d='M2.6 9.4 9.4 2.6' strokeWidth='1.5' className='stroke-muted-foreground/60' />}
+        </>
+      )}
+    </svg>
+  );
+}

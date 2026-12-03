@@ -42,8 +42,10 @@ import { documentationSources, sourceFile } from './files/source.js';
 // may change what), ops.js (the changes), and http.js (reading and answering requests).
 import fs from 'node:fs';
 import path from 'node:path';
+import { readPersistedStudioConfig } from '../lib/persisted-studio-config.js';
+import { studioRole } from '../../core/config.ts';
+import { callRoute } from '../lib/module-routes.ts';
 import { ROOT } from './files/paths.js';
-import { pathToFileURL } from 'node:url';
 import { buildManifest } from './build-manifest.js';
 import { createPrototype, renamePrototype } from '../../modules/prototypes/node/create.js';
 import { downloadPrototype } from '../../modules/prototypes/node/download.js';
@@ -144,12 +146,16 @@ export default function filesPlugin() {
       },
     },
     async configureServer(server) {
-      // The routes the modules add (a server.ts in a module's folder), by module id.
-      const moduleServers = Object.fromEntries(
-        await Promise.all(
-          SERVER_FILES.map(async ([id, file]) => [id, (await import(pathToFileURL(file).href)).default]),
-        ),
+      // The routes the modules add (a server.ts in a module's folder), by module id, loaded through Vite on each request
+      // so an edit to a route, or to code it imports, takes effect without a restart. Declarations still restart.
+      const serverFiles = Object.fromEntries(SERVER_FILES);
+      const routeSections = Object.fromEntries(
+        ENABLED_MODULES.filter(m => m.section?.folder).map(m => [
+          m.id,
+          { folder: m.section.folder, owns: m.section.owns ?? [] },
+        ]),
       );
+      const moduleRoutes = async id => (await server.ssrLoadModule(serverFiles[id])).default;
       // Who you are, worked out once (it can call the GitHub CLI), and again if a contributor profile changes.
       let key;
       const me = () => (key === undefined ? (key = resolveContributor()) : key);
@@ -330,16 +336,28 @@ export default function filesPlugin() {
               return send(res, 400, { error: e.message });
             }
           }
-          // A route a module adds (its server.ts): POST /__studio/<module>/<route>, for modules that are on.
+          // A route a module adds (its server.ts): POST /__studio/<module>/<route>, for modules that are on, run through
+          // the route contract (node/lib/module-routes.ts) with who is asking.
           const added = req.method === 'POST' ? /^\/([a-z][a-z0-9-]*)\/([a-z][a-z0-9-]*)$/.exec(url.pathname) : null;
-          if (added && Object.hasOwn(moduleServers, added[1]) && Object.hasOwn(moduleServers[added[1]], added[2])) {
+          if (added && Object.hasOwn(serverFiles, added[1])) {
             const body = await readJson(req);
+            const key = me();
+            const persisted = readPersistedStudioConfig(ROOT);
+            const asker = {
+              key,
+              id: key ? (persisted.directory.contributorIds?.[key] ?? null) : null,
+              role: studioRole(persisted.config, key, Object.keys(loadContributors())),
+            };
             try {
-              const result = await moduleServers[added[1]][added[2]]({ me: me(), body });
-              if (result.manifest) publishManifest(server, result.manifest, req.headers['x-studio-tab']);
-              return send(res, result.status ?? 200, result.body);
+              const answer = await callRoute(await moduleRoutes(added[1]), added[2], {
+                root: ROOT,
+                asker,
+                body,
+                section: routeSections[added[1]] ?? null,
+              });
+              return send(res, answer.status, answer.body);
             } catch (e) {
-              return send(res, 400, { error: e.message });
+              return send(res, 500, { error: e.message });
             }
           }
           if (req.method === 'POST' && url.pathname === '/prototype-rename') {
