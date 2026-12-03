@@ -12,9 +12,15 @@ Visuals keeps a studio's brand and marketing images: project cards, case study s
 
 A visual is a folder of **versions**. Point at part of the version on stage, with your agent's element selector or annotations, and your agent refines that version. Write a direction or ask for another idea, and your agent starts the next version, so the earlier ones stay for comparison. A pick or a rejected version is settled: changes to it start a new version.
 
-To start a project, choose **New project** on the Visuals page and give it a name, a line and a system. To add a visual, choose **New visual** from the "+" in a project's navigation. Give it a name, its kind and a format that kind uses, then ask your agent to draw it.
+To start a project, choose **New project** on the Visuals page and give it a name, a line and a system. To add a visual, choose **New visual** from the "+" in a project's navigation. Give it a name, its visual type and a format that type uses, then ask your agent to draw it.
 
-The kinds of visual a studio makes are its own. They're listed in `src/visuals/families.json`, which a studio's Admins change.
+## Visual types
+
+Every visual has a **visual type**, such as a project card or feature art. A visual type sets the formats a visual can be drawn at and says how to make it: what it's for, how to compose it, and how to check it. That's a skill, which your agent finds and follows whenever it makes a visual of that type.
+
+Visuals comes with a set of visual types. Choose **Visual types** on the Visuals page to see each one, the formats it uses, and how to make it. Each visual type is a skill in `src/modules/visuals/skills/`. To change one, edit its skill. To make a new one, add a skill. An Admin can choose **Edit** or **New visual type** to copy a prompt for their agent.
+
+A design system can make a visual type its own way. Give the system a skill with the type's name, such as `skills/project-card/SKILL.md`, and projects that use that system follow it instead. Visual types shows which systems do this, with a link to each one's skill.
 
 ## Review versions
 
@@ -36,9 +42,9 @@ Right-click a version and choose **Add to canvas** to place it on one of the pro
 
 ## Export
 
-A visual can be drawn at more than one format, such as an article's art as a wide tile and as a social post. Its page then shows each format beside its size; choose one, or press F, to see the visual at that size. Ask your agent for another format of a visual, and it adds one its kind uses.
+A visual can be drawn at more than one format, such as an article's art as a wide tile and as a social post. Its page then shows each format beside its size; choose one, or press F, to see the visual at that size. Ask your agent for another format of a visual, and it adds one its visual type uses.
 
-Choose **Export picks** at the top of a project's Overview to save every visual's pick as a PNG at its format's exact size, such as 1200 × 630 for a share card. **Export pick** on a visual's menu saves one, and **Export PNG** on a version's right-click menu saves that version, picked or not. Files go to the project's `exports` folder, named by the visual and its size (one file for each of its formats), in the light or dark theme you're looking at. Choose **Show in Finder** on the message that follows to find them.
+Choose **Export** at the top of a project's Overview to save every visual's pick. **Export pick** on a visual's menu saves one, and **Export** in a visual's header, or on a version's right-click menu, saves that version, picked or not. The Export dialog lists every file it will write, one for each format a visual is drawn at, with its exact size in pixels and its name, before anything is saved. Choose the file type there: **WebP** for websites (the smallest file), **JPEG** for social posts and share cards, which every app accepts, or **PNG** for slides and further editing. Each is compressed for the web without losing what matters: text and edges stay sharp, and no hidden metadata is kept. Choose **2x** for twice the pixels, for sharp screens, and the light or dark theme. Files go to the project's `exports` folder; choose **Show in Finder** on the message that follows to find them.
 
 Exports are made again from the visuals whenever you need them, so they stay on your computer and out of the studio's history. Export works in the studio on your computer, not on the published site.
 

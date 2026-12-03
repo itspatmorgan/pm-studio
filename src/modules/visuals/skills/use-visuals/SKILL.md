@@ -21,15 +21,17 @@ To make a visual:
    adds its permanent `studioId`; never write or change one by hand.
 2. A visual is a folder of versions in the project, named by its folder: a few words in lowercase and dashes, such as
    `missed-threats`. Prefer New visual (the first choice under the + beside a project's Artifacts heading), which asks for
-   the name, family and format and writes the folder with an empty v01. By hand, create `<visual>/v01.tsx`; the dev server
+   the name, visual type and format and writes the folder with an empty v01. By hand, create `<visual>/v01.tsx`; the dev server
    gives the view its `@studio-id`. Group visuals in plain folders when a project needs it, and arrange them in
    `meta.json` `order` (or by dragging in the tree). A visual's folder holds only its versions.
-3. In the view, export `visual = defineVisual({ format, family })` beside the default export: a format from
-   `lib/formats.ts` and the visual's family from `src/visuals/families.json` (which sets the formats it may take; every version of a
-   visual names the same one). Draw it in `<Frame format={visual.format}>` (or `<Stage>` for a scene made for a page),
+3. In the view, export `visual = defineVisual({ format, type })` beside the default export: a format from
+   `lib/formats.ts` and the visual's type, which sets the formats it may take; every version of a visual names the same
+   one. Each visual type has a skill that says how to make it: follow it before drawing. That's the project's system's
+   `skills/<type>/SKILL.md` if it has one (the system named by the project's `meta.json` `systemId`), otherwise the
+   module's `src/modules/visuals/skills/<type>/SKILL.md`. Visual types (`/visuals/types`) lists them. Draw it in `<Frame format={visual.format}>` (or `<Stage>` for a scene made for a page),
    composed at the format's pixel size.
    When the same piece is needed at other sizes (a social post of an article's art), add `alsoAt: ['social-portrait']`
-   with formats its family uses, and draw `<Frame format={useFormat(visual)}>` so each format lays out at its own size.
+   with formats its visual type uses, and draw `<Frame format={useFormat(visual)}>` so each format lays out at its own size.
    Check every format on the visual's page (the chips beside its size). When a format needs a different composition,
    not just a different shape, make it a separate visual instead.
 4. Use the system's components for everything drawn. Show real product and real words; never stand-ins.
@@ -44,16 +46,22 @@ To make a visual:
 To feature a visual on the front page board, the person uses Add to Featured on its card in the project's Overview
 (an Admin, once it has a pick). By hand, add `{ "visual": "<its pick's studioId>" }` to the end of
 `src/visuals/featured.json`. The person edits what its peek says with Edit in the peek; by hand, only add `line`, `title`,
-`summary` or `links` to an entry when the peek should say more than the project's own title and line. Featuring is curation, not a family: don't make a second copy of a visual
+`summary` or `links` to an entry when the peek should say more than the project's own title and line. Featuring is curation, not a visual type: don't make a second copy of a visual
 to feature it, and a featured visual has to be compelling on its own.
 
 Add a format to `lib/formats.ts` only for a new channel or board shape, with its real pixel size.
 
+To change a visual type, edit its skill in `src/modules/visuals/skills/`; to add one, add a skill there with
+`label`, `short` and `formats` in its `metadata`, like the others (`visualTypes.ts`). To change how one design system
+makes a visual type, give that system a skill with the type's name instead. A visual type's skill says what it's for, then
+`## Compose it` and `## Check it` as short, concrete bullets.
+
 To hand the person files, export them: `node src/modules/visuals/node/export.ts <what>` against the running studio
 (`--url` if it isn't on port 5173), where `<what>` is a project (its folder), a visual (`ade/hero`) or a version's
-studioId. A project or visual exports its pick, at its format's exact size, into the project's `exports/` folder (git
-ignores it); `--scale 2` doubles the pixels and `--dark` draws the dark theme. In the app it's Export picks on the
-Overview. Export only what's picked unless the person names a version.
+studioId. A project or visual exports its pick, at each of its formats' exact size, into the project's `exports/`
+folder (git ignores it), encoded for the web. `--type` is `webp` (the default, for websites), `jpeg` (social posts and
+share cards) or `png` (slides, editing); `--scale 2` doubles the pixels and `--dark` draws the dark theme. In the app
+it's Export on the Overview, which lists every file first. Export only what's picked unless the person names a version.
 
 ## Change this version, or start the next
 

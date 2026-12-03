@@ -2,8 +2,8 @@
 
 Brand and creative visuals in this studio, built here first and shaped to move upstream into Design Studio. The full
 direction is the Visuals brief (Notion TASK-18). This build has the section, projects, visuals and their versions,
-families, the index, a project's page, a visual's page of versions, the navigation, and Featured (the front page board).
-Export draws picks as PNG files; the media store, video renders and posters come later.
+visual types, the index, a project's page, a visual's page of versions, the navigation, and Featured (the front page board).
+Export draws picks as web-ready WebP, JPEG or PNG files; the media store, video renders and posters come later.
 
 The interface grows out of Prototypes' rather than standing apart: the index is built like the Prototypes gallery, and a
 project opens in the prototype viewer, with Visuals' own file tree policy and a page of its visuals where a prototype
@@ -19,7 +19,7 @@ with its `meta.json`. A **visual is a folder** of versions in it, named by its f
 prototype ("missed-threats" shows as "Missed Threats"), so it's renamed, moved, deleted and dragged into the project's
 order (`meta.json` `order`) in the tree, with its links repaired. A folder that holds no versions groups visuals. A
 **version** is a view, and **each version declares its own facts** in its `defineVisual`, as a view declares
-`/** @lofi */`: its format, its family, its status and the direction for the next version. There is no list of visuals
+`/** @lofi */`: its format, its visual type, its status and the direction for the next version. There is no list of visuals
 and no separate record to keep in step with the files.
 
 Every project and version has a permanent ID, so links survive renames and moves, as a prototype's do. A project's is
@@ -51,7 +51,7 @@ src/visuals/ade/
 import { Frame, defineVisual } from '@module/visuals';
 import { SublimeCard } from '@/systems/website/components/sublime';
 
-export const visual = defineVisual({ format: 'board-card', family: 'project-card', status: 'selected' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected' });
 
 export default function AdeCard() {
   return (
@@ -65,12 +65,20 @@ export default function AdeCard() {
 - **Status** in `defineVisual`: `status: 'selected'` (picked; at most one per visual) or `status: 'rejected'`, and absent
   while the version is in the running. `direction` is a sentence or two on what the next version should change.
   `declaration.ts` reads and changes these fields in place, for the build and the module's route.
-- **Families** say what kind of visual it is and which formats it may take. They're the studio's own, in
-  `src/visuals/families.json` (each with an id, a label, a short word for the navigation, its formats and a description),
-  which the section owns, so Admins change it; `families.ts` reads and checks the file. Every version names one, the same
-  as its visual's other versions.
+- **Visual types** say what a visual is, which formats it may take, and how to make it. Each visual type is a skill in
+  `skills/`, in the Agent Skills format, so an agent finds it by its description and follows it: what it's for, how to
+  compose it and how to check it. A visual type's skill carries `label`, `short` (its word in the navigation) and
+  `formats` in its `metadata`; that metadata is what makes a skill a visual type (`visualTypes.ts`), so `use-visuals`
+  isn't one. To change a visual type, edit its skill; to add one, add a skill. A design system overrides a visual type
+  for the projects that use it with a skill of its own of the same name, as any system skill applies to its own
+  projects; the formats stay the module's. Visuals finds those in the manifest's system content (`overridesOf` and
+  `instructionsFor` in `shared.tsx`), so it needs nothing from the platform for it. **Visual types** (`/visuals/types`,
+  `VisualTypesPage.tsx`, linked from the index) shows every visual type, its formats, how many visuals use it, how to
+  make it (its skill), and the systems that override it; Edit and New visual type copy a prompt for an agent. Every
+  version names one visual type in `defineVisual` (`type`), the same as its visual's other versions. "Visual type" is
+  the one name for this everywhere: in the interface, the docs, the code (`VisualType`) and the declaration.
 - **Formats** (`lib/formats.ts`) are one shared library of named canvas sizes. A view never invents a size. A version
-  can be drawn at more than one: `alsoAt` in its `defineVisual` names its other formats (each one its family uses), and
+  can be drawn at more than one: `alsoAt` in its `defineVisual` names its other formats (each one its visual type uses), and
   the view reads the one it's asked for with `useFormat(visual)`, which reads `?format=` from the view's own address and
   falls back to `format`. The build lists them as the version's `formats` (its `format` first). The visual's page shows
   them as chips beside its size (F steps through them), and export writes a file for each. One view, so a change to
@@ -84,7 +92,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 ## Files
 
 - `build.ts` reads every project's folders in its order (a folder with versions is a visual; one without groups visuals)
-  and validates each version's declaration (its format, a family its visual's other versions share, its status), one
+  and validates each version's declaration (its format, a visual type its visual's other versions share, its status), one
   pick per visual, nothing but versions inside a visual's folder (any other file there would be hidden in the
   navigation), and the Featured list, and puts the index in the manifest as `contributions.visuals`. The published manifest
   carries it, so a website reads the same list. The list is `featured`, and its clips are under `public/featured/`;
@@ -102,13 +110,13 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 - **New visual** is the first choice under the "+" beside a project's Artifacts heading (the file tree's `newOptions`,
   `creationTarget` and `CreationDialog`, in `nav.tsx` and `NewVisualDialog.tsx`), followed by New document and New
   canvas and New folder, the other artifacts a project holds (plain views and diagrams aren't offered). It asks for a
-  short name, a kind (family) and a format that family uses. The module's `create-visual` route (maintainers only)
-  writes `<visual>/v01.tsx` in a folder named from the name: an empty frame at that format and family with its
+  short name, a visual type and a format that type uses. The module's `create-visual` route (maintainers only)
+  writes `<visual>/v01.tsx` in a folder named from the name: an empty frame at that format and visual type with its
   permanent identity (`createResourceId`), in the running. The visual opens, and the prompt asking an agent to draw v01 is copied. Visual rows carry an image mark
   (`bundleRow`).
 - `ProjectOverview.tsx` is a project's Overview (`/visuals/<project>`): the project's title and byline (`Byline`,
   shared with the index), then its visuals as cards, nothing else, so the page doesn't presume a way of working. Cards
-  are the platform's `ItemGrid` of `CollectionCard`s, each with its lead version as its cover, its family and size, and
+  are the platform's `ItemGrid` of `CollectionCard`s, each with its lead version as its cover, its visual type and size, and
   where its versions stand ("Picked v03 · 8 versions · 2 rejected"). Visuals in a folder are grouped under the folder's
   name, in the project's order. A card's "…" reaches the visual (reveal its folder in Finder, copy a link to its pick); renaming, moving and deleting are its folder's, in the navigation.
 - `VisualPage.tsx` is a project's page: Overview at the project's address, and at a version's address (`/visuals/<project>/artifacts/<version>`) it shows that visual in three layers: the header names the visual and holds the
@@ -142,7 +150,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   another is picked. `server.test.ts` runs them as the dev server does (`callRoute` from `#studio/server`). An edit to a view rebuilds
   the manifest, as the lofi marker does, so the change shows at once.
 - `nav.tsx` is the project's navigation: Overview above (`Above`), then the prototype file tree with Visuals' policy.
-  A visual's folder bundles its versions into one row named by its family's word and its folder's name ("Scene · Missed
+  A visual's folder bundles its versions into one row named by its visual type's word and its folder's name ("Scene · Missed
   Threats") with an image mark (`bundleRow`); the row opens the lead version and stays lit on any of
   them. Rows are renamed, moved and dragged like a prototype's, and `exports/` stays last and fixed. The visual page's
   versions panel lists the versions.
@@ -158,7 +166,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   behind it. The tile's slot stays empty while its peek is open, the corners keep the tile's radius as it grows and
   shrinks, and closing lifts the scrim on the same curve as the visual's return. Stepping between peeks cross-fades the
   words and fades the next visual in only once it has drawn. `shared.tsx` holds the live preview and origins.
-- **Featuring** is curation, not a kind of visual, and an action rather than code. An Admin features a picked visual with
+- **Featuring** is curation, not a visual type, and an action rather than code. An Admin features a picked visual with
   **Add to Featured** on its card's menu in Overview, and arranges the board from it: each tile's right-click menu
   moves it earlier or later or removes it (`feature.ts`, through the module's `featured` route in `server.ts`, for
   Admins). The list is content, `src/visuals/featured.json`, which the module declares it owns (`section.owns`), so only
@@ -172,16 +180,24 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   with the route's `edit` (⌘↵ saves, Escape leaves editing). A field left as its project's default, or cleared, is saved
   as no words, so it keeps following the project.
 - `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service.
-- **Export** (`node/export.ts`) draws visuals as PNG files at their format's exact size into the project's `exports/`
-  folder, which git ignores (exports are made again from the views) and the build and navigation keep apart from its
-  visuals. It reads the running studio's published manifest and draws each version on the view's own page, the one the
-  app embeds (`previewUrl` from `#studio/server`), in a browser window exactly the format's size, so `Frame` draws at
-  scale 1; a moving visual is drawn at its declared still moment. A project or visual exports its pick, and a version's
-  ID that version; a version with several formats gives a file for each, named with the format (`article-art-social-portrait-1080x1350.png`). From the command line, `node src/modules/visuals/node/export.ts [what…] [--url] [--scale 2] [--dark]
-  [--out]`; in the app, **Export picks** on the Overview, **Export pick** on a card's menu and **Export PNG** on a
-  version's menu (`exporting.ts`), through the module's `export` route, which takes the studio's own address and only
-  draws from this computer. `CHROME_PATH` names a browser of your own; otherwise Playwright's (`pnpm exec playwright
-  install chromium` once). Video renders come next, from `record.ts`.
+- **Export** (`node/export.ts`) draws visuals at their format's exact size into the project's `exports/` folder, which
+  git ignores (exports are made again from the views) and the build and navigation keep apart from its visuals.
+  `exportPlan.ts` decides the files without a browser: each requested visual's pick (or the version asked for), at each
+  of its formats, named by visual, version unless it's the pick, format when there are several, size, theme and scale
+  (`article-art-social-portrait-1080x1350.webp`). The **Export dialog** (`ExportDialog.tsx`, opened with `requestExport`)
+  lists that plan, every file with its format and pixel size, before anything is drawn, and offers the file type, the
+  scale (exact or 2x) and the theme; the type and scale are remembered on the computer. The drawing reads the running
+  studio's published manifest and draws each version on the view's own page, the one the app embeds (`previewUrl` from
+  `#studio/server`), in a browser window exactly the format's size, so `Frame` draws at scale 1; a moving visual is
+  drawn at its declared still moment. The browser's lossless capture is then encoded with sharp (`encode`), the way the
+  site prepares its images: **WebP** at quality 82 (the default, the smallest file, for websites), **JPEG** through
+  mozjpeg at 85 with full colour detail (for social posts and share cards, which some apps need), or **PNG** lossless at
+  the strongest compression (for slides and editing), with no metadata. In the app: **Export** on the Overview (every
+  pick), **Export pick** on a card's menu, and **Export** in a visual's header or on a version's menu (that version),
+  through the module's `export` route (`exporting.ts`), which takes the studio's own address and only draws from this
+  computer, and reports each file's size. From the command line, `node src/modules/visuals/node/export.ts [what…]
+  [--type webp|jpeg|png] [--url] [--scale 2] [--dark] [--out]`. `CHROME_PATH` names a browser of your own; otherwise
+  Playwright's (`pnpm exec playwright install chromium` once). Video renders come next, from `record.ts`.
 
 ## The design system, and where Visuals leaves it
 

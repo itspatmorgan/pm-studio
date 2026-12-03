@@ -1,6 +1,6 @@
 // A project's navigation: Overview, the project's own page (VisualPage.tsx), above its Artifacts, which are the prototype
 // file tree with Visuals' policy (ModuleApp.itemType.tree). A visual is a folder of versions, shown as one row named by its
-// family's word and its folder's name ("Scene · Missed Threats"); its row opens its lead version (the pick, or the newest)
+// type's word and its folder's name ("Scene · Missed Threats"); its row opens its lead version (the pick, or the newest)
 // and stays lit on any of them, while the page's versions panel shows the versions themselves. Everything else is as in
 // a prototype: rows are renamed, moved, grouped into folders and dragged into the project's order (meta.json "order"),
 // with exports/ kept last (files.last in module.ts).
@@ -38,13 +38,13 @@ export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
   ],
   creationTarget: 'visual',
   CreationDialog: NewVisualDialog,
-  // A visual's row is marked as an image, not as the view its version is, and says what kind of visual it is, then its
+  // A visual's row is marked as an image, not as the view its version is, and says what visual type it is, then its
   // name: "Scene · Missed Threats", as its heading does.
   bundleRow: (node, context) => {
     const visual = visualAt(node, context);
     if (!visual) return isVisual(node) ? { icon: Image02Icon } : undefined;
-    const family = data(context.manifest)?.families.find(f => f.id === visual.family);
-    return { icon: Image02Icon, label: family ? `${family.short} · ${visualName(visual)}` : visualName(visual) };
+    const visualType = data(context.manifest)?.types.find(f => f.id === visual.type);
+    return { icon: Image02Icon, label: visualType ? `${visualType.short} · ${visualName(visual)}` : visualName(visual) };
   },
 });
 

@@ -6,7 +6,7 @@ import { useReduced } from '@/systems/website/components/theme-hooks';
 
 // Pattern Engine, featured: the real feature art of five Unknown Arts articles, one after another, each drawing itself in.
 // The settings are the articles' own (their `visual` frontmatter on itspatmorgan.com).
-export const visual = defineVisual({ format: 'board-wide', alsoAt: ['social-portrait'], family: 'feature-art', loop: { seconds: 35 }, still: 6, status: 'selected' });
+export const visual = defineVisual({ format: 'board-wide', alsoAt: ['social-portrait'], type: 'feature-art', loop: { seconds: 35 }, still: 6, status: 'selected' });
 
 type Visual = Parameters<typeof LiveEditorialVisual>[0]['visual'];
 export const ARTICLES: { title: string; slug: string; visual: Visual }[] = [

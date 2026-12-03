@@ -5,7 +5,7 @@ import { ProjectCardStage, useDemoLoop } from '@/systems/website/components/case
 import { ART } from '@/systems/website/components/sublime';
 
 // ADÉ's card from the Agents hub, alone. Built from the card's own parts (ProjectCardStage, ADÉ's hub card, the rule's status) at the card's size.
-export const visual = defineVisual({ format: 'board-card', family: 'project-card', status: 'rejected', direction: 'Now it’s a mascot. Show what it did.' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'rejected', direction: 'Now it’s a mascot. Show what it did.' });
 
 function Card({ children }: { children: ReactNode }) {
   const loop = useDemoLoop([1000], 0, false, true);

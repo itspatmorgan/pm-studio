@@ -5,7 +5,7 @@ import { ProjectCardStage, useDemoLoop } from '@/systems/website/components/case
 import { ART, StatusPill } from '@/systems/website/components/sublime';
 
 // ADÉ with the rule accepted by a reviewer. Built from the card's own parts (ProjectCardStage, ADÉ's hub card, the rule's status) at the card's size.
-export const visual = defineVisual({ format: 'board-card', family: 'project-card', status: 'rejected', direction: 'A reviewer accepting it undersells the point: ADÉ finished on its own, within the bar the team set.' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'rejected', direction: 'A reviewer accepting it undersells the point: ADÉ finished on its own, within the bar the team set.' });
 
 function Card({ children }: { children: ReactNode }) {
   const loop = useDemoLoop([1000], 0, false, true);

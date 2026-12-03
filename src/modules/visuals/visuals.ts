@@ -1,7 +1,6 @@
 // What the Visuals build puts in the manifest (contributions.visuals), read by the Visuals pages, the Featured board, and
 // a website through the published manifest. Plain data, so Node and the browser share it.
 import type { FormatId } from './lib/formats.ts';
-import type { Family } from './families.ts';
 import type { FeaturedVisual } from './featured.ts';
 
 // Where a version stands: in the running (exploring, when its defineVisual declares no status), picked (selected) or
@@ -26,7 +25,7 @@ export type VisualVersion = {
 
 // A visual: one image in a project, drawn at one format and made better version by version. It is a folder of versions
 // (src/visuals/<project>/<visual>/v01.tsx…), named by the folder's name (visualName in shared.tsx, as the navigation names any folder), moved and renamed like any folder. Folders that
-// hold no versions group visuals. Its versions declare its family, and at most one is picked.
+// hold no versions group visuals. Its versions declare its visual type, and at most one is picked.
 export type Visual = {
   /** Its name in the section: <project>/<folder path>, such as ade/missed-threats, as the Featured board keys it. */
   id: string;
@@ -36,7 +35,7 @@ export type Visual = {
   projectStudioId: string;
   /** The visual's folder in the project, such as missed-threats or scenes/missed-threats. */
   folder: string;
-  family: string;
+  type: string;
   /** Versions in order, v01 first. */
   versions: VisualVersion[];
   /** The selected version's view, or null while none is. */
@@ -58,11 +57,25 @@ export type VisualProject = {
   visuals: string[];
 };
 
+/** A visual type, with how to make it. `short` is its word in a project's navigation ("Scene · Missed threats"); `file`
+ * is its skill in the module, which an agent follows to make one (unless the project's system overrides it:
+ * visualTypes.ts). */
+export type VisualType = {
+  id: string;
+  label: string;
+  short: string;
+  formats: readonly FormatId[];
+  description: string;
+  file: string;
+  /** How to make it (the skill's body), in Markdown, for the Visual types page. */
+  text: string;
+};
+
 export type VisualsContribution = {
   projects: VisualProject[];
   /** Every visual of every project, in project order. */
   visuals: Visual[];
-  families: readonly Family[];
+  types: readonly VisualType[];
   /** The featured visuals on the front page board, in order (featured.ts). */
   featured: FeaturedVisual[];
 };

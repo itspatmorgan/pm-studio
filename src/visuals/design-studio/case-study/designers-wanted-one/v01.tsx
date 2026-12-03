@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { StudioPress } from '@/systems/website/components/studio-case';
 
 // The case study's press slide, whole: its headline and line above the press, since the press alone is a thin strip.
-export const visual = defineVisual({ format: 'scene', family: 'case-study-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected' });
 
 export default function View() {
   return (

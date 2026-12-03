@@ -17,22 +17,24 @@
 // ({ op: 'edit', version, words }), where each of line, title, summary and links is new words, or null to follow the
 // project again (featuredDefaults). A visual is named by any of its versions, and appears at most once.
 //
-// create-visual: adds a visual to a project. It takes a name, a family and a format that family uses, and writes
+// create-visual: adds a visual to a project. It takes a name, a visual type and a format that visual type uses, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
 // agent to draw (the use-visuals skill). The frame is a starting point, not content, so v01 stays in the running. For the
 // project's maintainers.
 //
-// export: draws visuals as PNG files at their format's exact size (node/export.ts), into each project's exports/ folder,
-// which git ignores. It takes what to export (a project's ID, a visual or a version's ID; a project or visual gives its
-// pick), the theme, and the studio's own address, which must be this computer's (the browser's origin and base). For any
+// export: draws visuals at their format's exact size and encodes them for the web (node/export.ts), into each project's
+// exports/ folder, which git ignores. It takes what to export (a project's ID, a visual or a version's ID; a project or
+// visual gives its pick), the file type (exportPlan.ts FILE_TYPES), the scale, the theme, and the studio's own address, which must be this computer's (the browser's origin and base). For any
 // contributor: exports are made from the views, not changes to them, so they aren't the section's files to guard.
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineRoutes, objectInput, RouteError, type RouteContent } from '#studio/module';
 import { createResourceId } from '#studio/files';
-import { FAMILIES_FILE, readFamilies } from './families.ts';
+import { loadVisualTypes } from './visualTypes.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
+import { isFileType } from './exportPlan.ts';
 import { FEATURED_FILE, FEATURED_LIMITS, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
 
 const ID = /^[a-z][a-z0-9-]*$/;
@@ -70,7 +72,7 @@ type Input = Record<string, unknown>;
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 const itemOf = (input: Input) => (typeof input.item === 'string' ? input.item : '');
 
-// A visual's name is its folder's, so it fits a navigation row after its family's word.
+// A visual's name is its folder's, so it fits a navigation row after its type's word.
 const NAME_MAX = 40;
 
 // Every version file in a project, by the permanent id at the top of each, with the folder (its visual) it's in.
@@ -180,17 +182,17 @@ export default defineRoutes({
       const input = objectInput(body);
       const name = text(input.name);
       if (!name || name.length > NAME_MAX) throw new RouteError(`Give it a short name, up to ${NAME_MAX} characters.`);
-      if (typeof input.family !== 'string') throw new RouteError('Choose what kind of visual it is.');
+      if (typeof input.type !== 'string') throw new RouteError('Choose its visual type.');
       const format = input.format as FormatId;
       if (!(format in FORMATS)) throw new RouteError('Choose a format.');
-      return { item: itemOf(input), name, familyId: input.family, format };
+      return { item: itemOf(input), name, typeId: input.type, format };
     },
-    run: ({ input: { name, familyId, format }, item, content }) => {
-      // The studio's families (src/visuals/families.json); a visual takes one, at a format it uses.
-      const family = readFamilies(content!.read(FAMILIES_FILE)).families.find(f => f.id === familyId);
-      if (!family) throw new RouteError('Choose what kind of visual it is.');
-      if (!family.formats.includes(format))
-        throw new RouteError(`Choose a format the ${family.label.toLowerCase()} family uses.`);
+    run: ({ input: { name, typeId, format }, item, content }) => {
+      // The visual types (visualTypes.ts); a visual takes one, at a format it uses.
+      const visualType = loadVisualTypes().types.find(f => f.id === typeId);
+      if (!visualType) throw new RouteError('Choose its visual type.');
+      if (!visualType.formats.includes(format))
+        throw new RouteError(`Choose a format the ${visualType.label.toLowerCase()} type uses.`);
       const dir = path.join(content!.dir, item!.folder);
       const base = slugOf(name).replace(/^project-/, 'visual-');
       let folder = base;
@@ -201,7 +203,7 @@ import { Frame, defineVisual } from '@module/visuals';
 
 // ${name}. A new visual, still to draw: compose it at its format with the system's components and the product's real
 // screens and words (the use-visuals skill).
-export const visual = defineVisual({ format: '${format}', family: '${family.id}' });
+export const visual = defineVisual({ format: '${format}', type: '${visualType.id}' });
 
 export default function Visual() {
   return <Frame format={visual.format}>{null}</Frame>;
@@ -251,18 +253,20 @@ export default function Visual() {
     allow: 'contributor',
     input: (body: unknown) => {
       const input = objectInput(body);
-      const { what, dark, base } = input;
+      const { what, type, scale, dark, base } = input;
       if (!Array.isArray(what) || !what.length || what.length > 50 || !what.every(w => typeof w === 'string' && EXPORTABLE.test(w)))
         throw new RouteError('Choose what to export.');
+      if (!isFileType(type)) throw new RouteError('Choose WebP, JPEG or PNG.');
+      if (scale !== 1 && scale !== 2) throw new RouteError('Export at 1x or 2x.');
       if (typeof dark !== 'boolean') throw new RouteError('Say which theme to export in.');
       if (typeof base !== 'string' || !isLocalStudio(base))
         throw new RouteError('Export from the studio on your computer, or run node src/modules/visuals/node/export.ts.');
-      return { what: what as string[], dark, base };
+      return { what: what as string[], type, scale: scale as 1 | 2, dark, base };
     },
-    run: async ({ input: { what, dark, base }, root }) => {
+    run: async ({ input: { what, type, scale, dark, base }, root }) => {
       // Loaded when asked, so the dev server only starts a browser for an export.
       const { exportVisuals } = await import('./node/export.ts');
-      const result = await exportVisuals({ base, what, scale: 1, dark }).catch(error => {
+      const result = await exportVisuals({ base, what, type, scale, dark }).catch(error => {
         throw new RouteError((error as Error).message, 500);
       });
       return {
