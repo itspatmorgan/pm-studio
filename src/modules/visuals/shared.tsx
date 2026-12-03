@@ -6,7 +6,7 @@ import { Link } from '@tanstack/react-router';
 import { ArtifactHost, ContributorAvatar } from '#studio/ui';
 import { cn } from '#studio/runtime';
 import { allPrototypes, artifactLabel, contribution, type PrototypeInfo, withItems, type ArtifactContext, type Manifest } from '#studio/data';
-import { FORMATS } from './lib/formats.ts';
+import { FORMATS, type FormatId } from './lib/formats.ts';
 import type { Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
 
 export const data = (manifest: Manifest) => contribution<VisualsContribution>(manifest, 'visuals');
@@ -146,6 +146,7 @@ export function Live({
   height,
   interactive,
   still = false,
+  at = version.format,
 }: {
   visual: Visual;
   version?: VisualVersion;
@@ -156,6 +157,8 @@ export function Live({
   // Holds the view's motion a moment after it draws, so it costs nothing while nobody is looking at it (the view
   // module's still embeds). Turning it off plays it again from where it stopped.
   still?: boolean;
+  /** The format to draw it at: its first, or one of its others, which the view reads from `?format=` (useFormat). */
+  at?: FormatId;
 }) {
   // A moving visual plays to its declared still moment before it is held, so it stops on the frame that tells its story
   // rather than partway through its entrance. One without a still moment is held as soon as it settles.
@@ -189,7 +192,8 @@ export function Live({
             request={{ reference: version.path.split('/').at(-1)!, origin: origin!, surface: 'visuals/board' }}
             width={width}
             height={height}
-            viewport={sizeOf(visual, version).width}
+            viewport={FORMATS[at].width}
+            search={at === version.format ? undefined : `?format=${at}`}
             chrome='bare'
             interaction={interactive ? 'interactive' : 'inert'}
             still={still && (!settle || reached)}

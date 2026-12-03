@@ -26,7 +26,8 @@
       "label": "Feature art",
       "formats": [
         "board-wide",
-        "share-card"
+        "share-card",
+        "social-portrait"
       ],
       "description": "Generative art for an article or a launch."
     },

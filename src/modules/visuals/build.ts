@@ -70,8 +70,17 @@ export default {
             fail(where, `declares no known family: use one from src/visuals/${FAMILIES_FILE} (${FAMILIES.map(f => f.id).join(', ') || 'none yet'}).`);
           else if (family && own !== family) fail(where, `declares the family ${own.id}, but ${folder}'s other versions are ${family.id}.`);
           else family = own;
-          if (own && !own.formats.includes(format))
-            fail(where, `is drawn at ${format}, which the ${own.id} family doesn't use (${own.formats.join(', ')}).`);
+          // Its other formats: each one its family uses, none twice and none its own `format`.
+          const alsoAt = (declared?.alsoAt ?? []) as FormatId[];
+          for (const [i, other] of alsoAt.entries()) {
+            if (!(other in FORMATS)) fail(where, `is also drawn at "${other}", which isn't a format in lib/formats.ts.`);
+            else if (other === format || alsoAt.indexOf(other) !== i) fail(where, `names ${other} twice among its formats.`);
+          }
+          const formats = [format, ...alsoAt.filter((f, i) => f in FORMATS && f !== format && alsoAt.indexOf(f) === i)];
+          if (own)
+            for (const each of formats)
+              if (!own.formats.includes(each))
+                fail(where, `is drawn at ${each}, which the ${own.id} family doesn't use (${own.formats.join(', ')}).`);
           const status = declared?.status ?? 'exploring';
           if (!STATUSES.includes(status as Status) || status === 'exploring' && declared?.status)
             fail(where, `declares the status "${status}": use 'selected' or 'rejected', or leave it out while it's in the running.`);
@@ -79,6 +88,7 @@ export default {
             studioId,
             path: `${folder}/${file}`,
             format,
+            formats,
             ...(declared?.still !== undefined && { still: declared.still }),
             status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
             ...(declared?.direction && { direction: declared.direction }),

@@ -9,14 +9,15 @@
 //
 // `what` is a project (its folder or ID), a visual (ade/auto-accepted) or a version's ID. Without one, every project.
 // A project or visual exports its pick; a visual with no pick yet is skipped and named. A version's ID exports that
-// version, picked or not. Run it against a running studio: `pnpm dev`, or `pnpm build && pnpm preview` (port 4173). The
+// version, picked or not. A version drawn at several formats (defineVisual `alsoAt`) gives a file for each, drawn with
+// `?format=` in its address, which useFormat reads. Run it against a running studio: `pnpm dev`, or `pnpm build && pnpm preview` (port 4173). The
 // module's `export` route runs the same function from the app.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { previewUrl, type PreviewConfig } from '#studio/server';
-import { FORMATS } from '../lib/formats.ts';
+import { FORMATS, type FormatId } from '../lib/formats.ts';
 import type { Visual, VisualVersion, VisualsContribution } from '../visuals.ts';
 
 export type ExportOptions = {
@@ -31,7 +32,7 @@ export type ExportOptions = {
   out?: string;
 };
 
-export type Exported = { visual: string; version: string; file: string };
+export type Exported = { visual: string; version: string; format: FormatId; file: string };
 export type ExportResult = { exported: Exported[]; skipped: { visual: string; reason: string }[] };
 
 /** The section's folder, where each project keeps its exports/. */
@@ -39,15 +40,17 @@ const SECTION_DIR = fileURLToPath(new URL('../../../visuals/', import.meta.url))
 
 const versionName = (version: VisualVersion) => version.path.split('/').at(-1)!.replace(/\.tsx$/, '');
 
-/** A file's name: the visual's folder (its slashes as dashes), the version unless it's the pick, the format's size, and
- * the scale and theme when they aren't the default. ade/scenes/team-control's pick at 1120 × 720 is
- * scenes-team-control-1120x720.png. */
-export function fileName(visual: Visual, version: VisualVersion, scale: 1 | 2, dark: boolean) {
-  const { width, height } = FORMATS[version.format];
+/** A file's name: the visual's folder (its slashes as dashes), the version unless it's the pick, the format when the
+ * version has more than one, the format's size, and the scale and theme when they aren't the default.
+ * ade/scenes/team-control's pick at 1120 × 720 is scenes-team-control-1120x720.png; brand/article-art's pick as a social
+ * post is article-art-social-portrait-1080x1350.png. */
+export function fileName(visual: Visual, version: VisualVersion, scale: 1 | 2, dark: boolean, format: FormatId = version.format) {
+  const { width, height } = FORMATS[format];
   const pick = visual.selected?.studioId === version.studioId;
   return [
     visual.folder.replaceAll('/', '-'),
     pick ? '' : `-${versionName(version)}`,
+    (version.formats ?? [version.format]).length > 1 ? `-${format}` : '',
     `-${width}x${height}`,
     dark ? '-dark' : '',
     scale === 2 ? '@2x' : '',
@@ -94,38 +97,39 @@ export async function exportVisuals({ base, what, scale, dark, out }: ExportOpti
     throw new Error(`No browser to draw with (${(error as Error).message.split('\n')[0]}). Run pnpm exec playwright install chromium.`);
   });
   try {
-    for (const { visual, version } of chosen) {
-      const { width, height } = FORMATS[version.format];
-      const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: dark ? 'dark' : 'light' });
-      try {
-        // The view's own page as the app embeds it, moving (not held) so a moving visual reaches its still moment, and
-        // inert, so nothing on it reacts to the pointer.
-        const config: PreviewConfig = {
-          target: { contributor: 'visuals', prototype: visual.project, prototypeId: visual.projectStudioId, artifact: version.path, artifactId: version.studioId },
-          href: `/prototypes/${visual.projectStudioId}/artifacts/${version.studioId}`,
-          dark,
-          surface: 'embed',
-          still: false,
-          inert: true,
-        };
-        await page.goto(previewUrl(config, `export-${version.studioId}`, new URL('index.html', root).href), { waitUntil: 'networkidle' });
-        const frame = page.locator(`[data-visual-format="${version.format}"]`).first();
-        await frame.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => {
-          throw new Error(`${visual.id} ${versionName(version)} didn’t draw. Open it in the studio to see why.`);
-        });
-        // A script string, since this file runs in Node: the page has a document, this module doesn't.
-        await page.evaluate('document.fonts.ready');
-        await page.waitForTimeout(Math.max(SETTLE_MS, (version.still ?? 0) * 1000));
-        const file = out
-          ? path.join(out, visual.project, fileName(visual, version, scale, dark))
-          : path.join(SECTION_DIR, visual.project, 'exports', fileName(visual, version, scale, dark));
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        await frame.screenshot({ path: file });
-        exported.push({ visual: visual.id, version: version.studioId, file });
-      } finally {
-        await page.close();
+    for (const { visual, version } of chosen)
+      for (const format of version.formats ?? [version.format]) {
+        const { width, height } = FORMATS[format];
+        const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: dark ? 'dark' : 'light' });
+        try {
+          // The view's own page as the app embeds it, moving (not held) so a moving visual reaches its still moment, and
+          // inert, so nothing on it reacts to the pointer. A format besides its first is asked for in the address.
+          const search = format === version.format ? '' : `?format=${format}`;
+          const config: PreviewConfig = {
+            target: { contributor: 'visuals', prototype: visual.project, prototypeId: visual.projectStudioId, artifact: version.path, artifactId: version.studioId },
+            href: `/prototypes/${visual.projectStudioId}/artifacts/${version.studioId}${search}`,
+            dark,
+            surface: 'embed',
+            still: false,
+            inert: true,
+          };
+          await page.goto(previewUrl(config, `export-${version.studioId}`, new URL('index.html', root).href), { waitUntil: 'networkidle' });
+          const frame = page.locator(`[data-visual-format="${format}"]`).first();
+          await frame.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => {
+            throw new Error(`${visual.id} ${versionName(version)} didn’t draw at ${format}. Open it in the studio to see why.`);
+          });
+          // A script string, since this file runs in Node: the page has a document, this module doesn't.
+          await page.evaluate('document.fonts.ready');
+          await page.waitForTimeout(Math.max(SETTLE_MS, (version.still ?? 0) * 1000));
+          const name = fileName(visual, version, scale, dark, format);
+          const file = out ? path.join(out, visual.project, name) : path.join(SECTION_DIR, visual.project, 'exports', name);
+          fs.mkdirSync(path.dirname(file), { recursive: true });
+          await frame.screenshot({ path: file });
+          exported.push({ visual: visual.id, version: version.studioId, format, file });
+        } finally {
+          await page.close();
+        }
       }
-    }
   } finally {
     await browser.close();
   }

@@ -8,6 +8,7 @@ const version = (id: string, n: number, status: VisualVersion['status'] = 'explo
   studioId: id.repeat(16),
   path: `card/v0${n}.tsx`,
   format: 'board-card',
+  formats: ['board-card'],
   status,
 });
 const picked = version('b', 2, 'selected');
@@ -45,4 +46,11 @@ test('a file is named by its visual, its version unless it is the pick, its size
   assert.equal(fileName(card, picked, 1, false), 'card-800x450.png');
   assert.equal(fileName(card, card.versions[0]!, 2, true), 'card-v01-800x450-dark@2x.png');
   assert.equal(fileName(scene, scene.versions[0]!, 1, false), 'scenes-hero-v01-800x450.png');
+});
+
+test('a version drawn at several formats names each file by its format', () => {
+  const art = { ...picked, format: 'share-card' as const, formats: ['share-card' as const, 'social-portrait' as const] };
+  const visual: Visual = { ...card, id: 'brand/art', folder: 'art', versions: [art], selected: art };
+  assert.equal(fileName(visual, art, 1, false), 'art-share-card-1200x630.png');
+  assert.equal(fileName(visual, art, 1, false, 'social-portrait'), 'art-social-portrait-1080x1350.png');
 });

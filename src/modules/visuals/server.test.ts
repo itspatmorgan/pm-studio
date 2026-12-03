@@ -99,6 +99,31 @@ test('the build names each version and gives its format, for embeds and canvases
   });
 });
 
+test('a version drawn at several formats lists them, and the build refuses one its family does not use', async () => {
+  const root = studio();
+  const { body } = await call(root, SAM, 'create', { title: 'Formats', line: '', systemId: null });
+  const { project } = body as { project: string };
+  const write = (name: string, id: string, also: string) =>
+    fs.writeFileSync(
+      path.join(root, section.folder, project, 'art', `${name}.tsx`),
+      `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-card', alsoAt: [${also}], family: 'project-card' });\n`,
+    );
+  const families = { formatVersion: 1, families: [{ id: 'project-card', short: 'Card', label: 'Project card', formats: ['board-card', 'board-square'], description: 'A card.' }] };
+  fs.writeFileSync(path.join(root, section.folder, 'families.json'), JSON.stringify(families));
+  fs.mkdirSync(path.join(root, section.folder, project, 'art'));
+  write('v01', 'c'.repeat(16), "'board-square'");
+  const problems: string[] = [];
+  const out = { log() {}, warn() {}, error: (m: string) => problems.push(m) };
+  const good = build.manifest!({ root, enabled: ['visuals'], out });
+  assert.equal(good.errors, 0, problems.join('\n'));
+  assert.deepEqual(good.data!.visuals[0]!.versions[0]!.formats, ['board-card', 'board-square']);
+  write('v02', 'd'.repeat(16), "'slide', 'board-card'");
+  const bad = build.manifest!({ root, enabled: ['visuals'], out });
+  assert.equal(bad.errors, 2);
+  assert.match(problems.join('\n'), /slide, which the project-card family doesn/);
+  assert.match(problems.join('\n'), /names board-card twice/);
+});
+
 test('export draws only from a studio on this computer, and needs something to draw', async () => {
   const root = studio();
   const elsewhere = await call(root, SAM, 'export', { what: ['ade'], dark: false, base: 'https://studio.example.com/' });
