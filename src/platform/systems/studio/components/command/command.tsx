@@ -84,7 +84,10 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
   return (
     <CommandPrimitive.List
       data-slot='command-list'
-      className={cn('no-scrollbar max-h-64 scroll-py-1 overflow-x-hidden overflow-y-auto overscroll-contain outline-none', className)}
+      className={cn(
+        'no-scrollbar max-h-64 scroll-py-1 overflow-x-hidden overflow-y-auto overscroll-contain outline-none',
+        className,
+      )}
       {...props}
     />
   );
