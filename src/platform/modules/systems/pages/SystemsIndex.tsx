@@ -1,5 +1,4 @@
 import { systemPath } from '#studio/systems';
-import { cn } from '#studio/runtime';
 
 import { useEffect } from 'react';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
@@ -135,18 +134,13 @@ export default function SystemsIndex() {
         <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Systems</h1>
         <div className='mt-0.5 flex flex-wrap items-center justify-between gap-4'>
           <p className='min-w-0 text-sm leading-8 text-muted-foreground'>What your prototypes are built from.</p>
-          <div className='flex flex-wrap items-center gap-2'>
+          <div className='flex flex-wrap items-center gap-2 max-sm:w-full max-sm:flex-nowrap'>
             <form
               role='search'
               onSubmit={event => event.preventDefault()}
-              className='group/search flex w-64 shrink-0 justify-end'
+              className='w-56 shrink-0 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1'
             >
-              <InputGroup
-                className={cn(
-                  'transition-[width] duration-200 ease-out motion-reduce:transition-none',
-                  q ? 'w-full' : 'w-36 group-focus-within/search:w-full',
-                )}
-              >
+              <InputGroup>
                 <InputGroupAddon>
                   <HugeiconsIcon icon={Search01Icon} />
                 </InputGroupAddon>
