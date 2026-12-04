@@ -1,5 +1,21 @@
 import type { SystemIntro } from '#studio/system';
 export default {
+  // The system's card on the Systems index: the mark and the voice, in the site's own type and palette.
+  cover: (
+    <div className='flex h-full flex-col justify-between p-6'>
+      <svg viewBox='0 0 28 28' width='28' height='28' aria-hidden className='logo-root'>
+        <rect className='logo-bg' width='28' height='28' rx='6.2' />
+        <rect className='logo-pixel' x='8' y='4.5' width='5' height='5' rx='0.6' />
+        <rect className='logo-pixel' x='15' y='4.5' width='5' height='5' rx='0.6' />
+        <rect className='logo-pixel' x='8' y='11.5' width='5' height='5' rx='0.6' />
+        <rect className='logo-pixel' x='8' y='18.5' width='5' height='5' rx='0.6' />
+      </svg>
+      <div className='grid gap-2'>
+        <p className='font-sans text-3xl leading-tight font-semibold tracking-tight'>Designer<br />who builds.</p>
+        <p className='font-mono text-[11px] text-muted-foreground'>Geist · Geist Mono · warm OKLCH</p>
+      </div>
+    </div>
+  ),
   summary: "itspatmorgan.com's tokens, type, icons, and motion, for prototyping the site and its Lab experiments.",
   overview: {
     starter: false,

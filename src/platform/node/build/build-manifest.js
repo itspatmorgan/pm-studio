@@ -265,6 +265,8 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
           contributorGithub: contributors[contributorKey].github.trim(),
         }),
       created: meta.created ?? null,
+      // The file its card shows, by permanent ID (meta.json "cover"); null or absent shows the module's icon.
+      ...(typeof meta.cover === 'string' && artifacts.some(a => a.studioId === meta.cover) && { cover: meta.cover }),
       system,
       systemId,
       // The screens its views are laid out at: its system's, or the app's own without one (spec.ts).

@@ -29,6 +29,7 @@ export type PrototypeInfo = {
   contributorGithub?: string; // registered GitHub account, for optional profile photos
   contributorAvatar?: string; // relative image path in public/, preferred over a GitHub photo
   created: string | null;
+  cover?: string; // meta.json "cover": the permanent ID of the file its card shows
   system: string | null; // resolved source key; null means custom styling
   systemId?: string | null; // permanent assignment identity; system is its resolved source selector
   screens: SystemScreen[]; // its system's screens (the app's own without one); the first is the default
@@ -110,6 +111,7 @@ export type SystemIntro = {
   summary?: string;
   overview?: SystemOverviewSummary;
   intro?: ReactNode;
+  cover?: ReactNode; // drawn on the system's card, in its theme; without one the card shows a specimen of its tokens
   icons?: DesignSystem['icons'];
 };
 
