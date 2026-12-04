@@ -1,6 +1,8 @@
-// App UI command menu (shadcn's Command, on cmdk + Base UI Dialog). Renders into document.body, in the app UI look.
+// App UI command menu (shadcn's Command, on cmdk + Base UI Dialog, and Base UI Drawer for phones). Renders into
+// document.body, in the app UI look.
 import * as React from 'react';
 import { Command as CommandPrimitive } from 'cmdk';
+import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
 import { cn } from '#studio/runtime';
 
 import {
@@ -34,13 +36,11 @@ function CommandDialog({
   className,
   showCloseButton = false,
   finalFocus,
-  style,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, 'children'> & {
   title?: string;
   description?: string;
   className?: string;
-  style?: React.CSSProperties;
   showCloseButton?: boolean;
   finalFocus?: React.ComponentProps<typeof DialogContent>['finalFocus'];
   children: React.ReactNode;
@@ -53,13 +53,64 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn('top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0', className)}
-        style={style}
         showCloseButton={showCloseButton}
         finalFocus={finalFocus}
       >
         {children}
       </DialogContent>
     </Dialog>
+  );
+}
+
+// The command menu for phones: a bottom sheet instead of a dialog. A centred dialog doesn't know about the on-screen
+// keyboard, which covers its list, and iOS moves the page around to show the focused field. Base UI's Drawer with its
+// VirtualKeyboardProvider handles both: the sheet stays put, and the list (CommandList, which renders inside
+// Drawer.Content here) scrolls clear of the keyboard. Swipe down or tap outside to close.
+const DrawerListContext = React.createContext(false);
+
+function CommandDrawer({
+  title = 'Command Palette',
+  description = 'Search for a command to run...',
+  children,
+  className,
+  finalFocus,
+  ...props
+}: Omit<DrawerPrimitive.Root.Props, 'children'> & {
+  title?: string;
+  description?: string;
+  className?: string;
+  finalFocus?: DrawerPrimitive.Popup.Props['finalFocus'];
+  children: React.ReactNode;
+}) {
+  const popup = React.useRef<HTMLDivElement>(null);
+  return (
+    <DrawerPrimitive.Root {...props}>
+      <DrawerPrimitive.VirtualKeyboardProvider>
+        <DrawerPrimitive.Portal>
+          <DrawerPrimitive.Backdrop className='fixed inset-0 z-50 bg-black/10 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-xs' />
+          <DrawerPrimitive.Viewport className='fixed inset-0 z-50 flex touch-none items-end justify-center'>
+            <DrawerPrimitive.Popup
+              data-slot='command-drawer'
+              // On a touch screen the sheet opens without focusing the field: iOS won't raise the keyboard for a focus it
+              // didn't see you ask for, so the keyboard comes up when you tap the field to type. With a mouse or keyboard
+              // (a narrow desktop window), the field is focused as in the dialog.
+              ref={popup}
+              initialFocus={() => (matchMedia('(pointer: coarse)').matches ? popup.current : true)}
+              finalFocus={finalFocus}
+              className={cn(
+                'flex h-[calc(100%-3rem)] w-full touch-none flex-col overflow-hidden rounded-t-xl bg-popover pt-2 text-popover-foreground ring-1 ring-foreground/10 outline-none [transform:translateY(var(--drawer-swipe-movement-y))] transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] data-ending-style:[transform:translateY(100%)] data-starting-style:[transform:translateY(100%)] data-swiping:select-none motion-reduce:transition-none',
+                className,
+              )}
+            >
+              <div aria-hidden className='mx-auto mb-1 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/30' />
+              <DrawerPrimitive.Title className='sr-only'>{title}</DrawerPrimitive.Title>
+              <DrawerPrimitive.Description className='sr-only'>{description}</DrawerPrimitive.Description>
+              <DrawerListContext.Provider value>{children}</DrawerListContext.Provider>
+            </DrawerPrimitive.Popup>
+          </DrawerPrimitive.Viewport>
+        </DrawerPrimitive.Portal>
+      </DrawerPrimitive.VirtualKeyboardProvider>
+    </DrawerPrimitive.Root>
   );
 }
 
@@ -86,6 +137,19 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
 }
 
 function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
+  // In the phone sheet the list fills it and scrolls inside Drawer.Content, padded clear of the keyboard and the home
+  // indicator.
+  if (React.useContext(DrawerListContext)) {
+    return (
+      <DrawerPrimitive.Content className='min-h-0 flex-1 touch-auto overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom,0px)+var(--drawer-keyboard-inset,0px))]'>
+        <CommandPrimitive.List
+          data-slot='command-list'
+          className={cn('scroll-py-1 outline-none', className)}
+          {...props}
+        />
+      </DrawerPrimitive.Content>
+    );
+  }
   return (
     <CommandPrimitive.List
       data-slot='command-list'
@@ -166,6 +230,7 @@ function CommandShortcut({ className, ...props }: React.ComponentProps<'span'>) 
 export {
   Command,
   CommandDialog,
+  CommandDrawer,
   CommandInput,
   CommandList,
   CommandEmpty,
