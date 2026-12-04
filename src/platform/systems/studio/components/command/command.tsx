@@ -69,7 +69,12 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
       <InputGroup className='h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!'>
         <CommandPrimitive.Input
           data-slot='command-input'
-          className={cn('w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50', className)}
+          className={cn(
+            // 16px on phones, where iOS Safari zooms into any smaller text field it focuses; 14px from md up, as
+            // the Input component does.
+            'w-full text-base outline-hidden disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+            className,
+          )}
           {...props}
         />
         <InputGroupAddon>
