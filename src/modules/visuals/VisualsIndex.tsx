@@ -9,7 +9,6 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, Image02Icon, Search01Icon } from '@hugeicons/core-free-icons';
 import { allPrototypes, useManifest, useMe, type PrototypeInfo } from '#studio/data';
-import { cn } from '#studio/runtime';
 import {
   buttonVariants,
   Empty,
@@ -41,16 +40,17 @@ function useSetSearch() {
     });
 }
 
-// The search box, as on the Prototypes gallery: short until used, then widening leftward into its reserved slot.
+// The search box, as on the Prototypes gallery: one fixed width, so focusing or typing never moves the header; on a
+// phone, where the controls take their own line, it fills that line.
 function SearchBox({ value }: { value: string }) {
   const set = useSetSearch();
   return (
     <form
       role='search'
       onSubmit={e => e.preventDefault()}
-      className='group/search flex w-64 shrink-0 justify-end'
+      className='w-56 shrink-0 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1'
     >
-      <InputGroup className={cn('transition-[width] duration-150 ease-out motion-reduce:transition-none', value ? 'w-full' : 'w-36 group-focus-within/search:w-full')}>
+      <InputGroup>
         <InputGroupAddon>
           <HugeiconsIcon icon={Search01Icon} />
         </InputGroupAddon>
@@ -147,7 +147,7 @@ export function VisualsIndex() {
           <p className='min-w-0 truncate text-sm leading-8 text-muted-foreground'>
             Case studies, social posts, and website art.
           </p>
-          <div className='flex flex-wrap items-center gap-2'>
+          <div className='flex flex-wrap items-center gap-2 max-sm:w-full max-sm:flex-nowrap'>
             {!none && <SearchBox value={search.q ?? ''} />}
             {!none && <ViewToggle />}
             <Link to={'/visuals/types' as never} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
