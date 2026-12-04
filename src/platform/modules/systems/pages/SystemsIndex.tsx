@@ -32,7 +32,7 @@ const SYSTEM_SPECS = getSystems();
 import { finishSystemDeletion } from './creationTransition';
 import SystemActionToast from './SystemActionToast';
 import SystemMenu from './SystemMenu';
-import { SystemCover } from './SystemCover';
+import { SystemCover, systemHasCover } from './SystemCover';
 import NewSystemButton from './NewSystemDialog';
 
 const intros = import.meta.glob<{ default: SystemIntro }>(['/platform/systems/*/intro.tsx', '/systems/*/intro.tsx'], {
@@ -53,7 +53,6 @@ export default function SystemsIndex() {
       return {
         id,
         spec,
-        cover: intro?.cover,
         description:
           intro?.summary ??
           (spec.role === 'platform'
@@ -101,12 +100,15 @@ export default function SystemsIndex() {
           link={{ to: systemPath(item.id) }}
           icon={Shapes01Icon}
           cover={
-            <SystemCover
-              themeClass={item.spec.themeClass}
-              label={item.spec.label}
-              tokens={manifest.systems[item.id]?.tokens ?? []}
-              cover={item.cover}
-            />
+            systemHasCover(manifest.systems[item.id]?.tokens ?? []) ? (
+              <SystemCover
+                system={item.id}
+                themeClass={item.spec.themeClass}
+                label={item.spec.label}
+                tokens={manifest.systems[item.id]?.tokens ?? []}
+                components={manifest.systems[item.id]?.components ?? []}
+              />
+            ) : undefined
           }
           archived={item.spec.status === 'archived'}
           title={

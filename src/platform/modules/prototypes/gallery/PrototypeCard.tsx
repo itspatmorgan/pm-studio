@@ -1,7 +1,7 @@
 import { CursorInWindowIcon } from '@hugeicons/core-free-icons';
 import { ContributorAvatar } from '@/platform/app/shell/ContributorAvatar';
 import { CollectionCard } from '@/platform/app/items/CollectionCard';
-import { ItemCover } from '@/platform/app/items/ItemCover';
+import { ItemCover, drawsCovers } from '@/platform/app/items/ItemCover';
 import { ItemRow } from '@/platform/app/items/ItemRow';
 import { formatDate, prototypeLink } from '@/platform/app/data/manifest';
 import type { PrototypeInfo } from '@/platform/app/data/types';
@@ -16,7 +16,7 @@ export default function PrototypeCard({ prototype: p }: { prototype: PrototypeIn
       link={prototypeLink(p)}
       icon={CursorInWindowIcon}
       title={p.title}
-      cover={p.cover ? <ItemCover item={p} /> : undefined}
+      cover={p.cover && drawsCovers ? <ItemCover key={p.cover} item={p} /> : undefined}
       archived={p.status === 'archived'}
       meta={
         <>

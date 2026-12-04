@@ -111,7 +111,6 @@ export type SystemIntro = {
   summary?: string;
   overview?: SystemOverviewSummary;
   intro?: ReactNode;
-  cover?: ReactNode; // drawn on the system's card, in its theme; without one the card shows a specimen of its tokens
   icons?: DesignSystem['icons'];
 };
 
