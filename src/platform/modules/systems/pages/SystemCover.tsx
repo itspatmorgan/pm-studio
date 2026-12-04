@@ -16,7 +16,8 @@ import type { ThemeToken } from '../themeTokens';
 const SHOWN = ['button', 'badge', 'input', 'switch', 'checkbox', 'tabs', 'toggle'];
 const SWATCHES = ['--primary', '--accent', '--secondary', '--muted', '--foreground'];
 
-export const systemHasCover = (tokens: ThemeToken[]) => tokens.some(t => t.group === 'colors' || t.group === 'typography');
+export const systemHasCover = (tokens: ThemeToken[]) =>
+  tokens.some(t => t.group === 'colors' || t.group === 'typography');
 
 function useFirstExamples(system: string, components: SystemComponentDoc[], slugs: string[]) {
   const [found, setFound] = useState<{ slug: string; Component: ComponentType }[]>([]);
@@ -81,7 +82,12 @@ export function SystemCover({
               <span
                 key={name}
                 className='border border-border'
-                style={{ width: 20, height: 20, background: `var(${name})`, borderRadius: 'calc(var(--radius, 0.5rem) * 0.75)' }}
+                style={{
+                  width: 20,
+                  height: 20,
+                  background: `var(${name})`,
+                  borderRadius: 'calc(var(--radius, 0.5rem) * 0.75)',
+                }}
               />
             ))}
           </div>

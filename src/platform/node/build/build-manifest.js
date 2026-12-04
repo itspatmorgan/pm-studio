@@ -247,9 +247,17 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
   }
   // "cover" (optional) is "auto", a file's permanent ID, or null (src/platform/core/cover.ts).
   if (meta.cover !== undefined && !isCoverSetting(meta.cover))
-    out.warn(`[manifest] ${metaFile}: "cover" should be "auto", a file's permanent ID, or null; the card shows no cover.`);
-  else if (typeof meta.cover === 'string' && meta.cover !== 'auto' && resolveCover(meta.cover, artifacts) !== meta.cover)
-    out.warn(`[manifest] ${metaFile}: "cover" names a file that isn't a view or screen here, so the card shows its first one.`);
+    out.warn(
+      `[manifest] ${metaFile}: "cover" should be "auto", a file's permanent ID, or null; the card shows no cover.`,
+    );
+  else if (
+    typeof meta.cover === 'string' &&
+    meta.cover !== 'auto' &&
+    resolveCover(meta.cover, artifacts) !== meta.cover
+  )
+    out.warn(
+      `[manifest] ${metaFile}: "cover" names a file that isn't a view or screen here, so the card shows its first one.`,
+    );
   const cover = resolveCover(meta.cover, artifacts);
   return {
     errors,

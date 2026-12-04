@@ -746,17 +746,26 @@ export default function FileTree({
                 </ContextMenuItem>
               )),
               // A prototype's cover, the file its card shows on the gallery (src/platform/core/cover.ts).
-              changeable && menuItem?.studioId && COVER_FILE_TYPES.includes(menuItem.fileType) && !isModuleSection(proto.contributorKey) && (
-                <ContextMenuItem
-                  key='cover'
-                  onClick={() =>
-                    setTimeout(() => void run({ op: 'meta', cover: proto.cover === menuItem.studioId ? null : menuItem.studioId! }))
-                  }
-                >
-                  <HugeiconsIcon icon={proto.cover === menuItem.studioId ? ImageRemove01Icon : Image01Icon} />{' '}
-                  {proto.cover === menuItem.studioId ? 'Remove cover' : 'Use as cover'}
-                </ContextMenuItem>
-              ),
+              changeable &&
+                menuItem?.studioId &&
+                COVER_FILE_TYPES.includes(menuItem.fileType) &&
+                !isModuleSection(proto.contributorKey) && (
+                  <ContextMenuItem
+                    key='cover'
+                    onClick={() =>
+                      setTimeout(
+                        () =>
+                          void run({
+                            op: 'meta',
+                            cover: proto.cover === menuItem.studioId ? null : menuItem.studioId!,
+                          }),
+                      )
+                    }
+                  >
+                    <HugeiconsIcon icon={proto.cover === menuItem.studioId ? ImageRemove01Icon : Image01Icon} />{' '}
+                    {proto.cover === menuItem.studioId ? 'Remove cover' : 'Use as cover'}
+                  </ContextMenuItem>
+                ),
               changeable && (
                 <ContextMenuItem
                   key='rename'
