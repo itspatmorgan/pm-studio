@@ -1,6 +1,6 @@
 // The ⌘K palette's dialog, and the same search in place for the front page (InlineSearch). It loads shortly after the app
 // starts (CommandPalette.tsx), so cmdk isn't in the main bundle.
-import { Fragment, useContext, useEffect, useRef, useState, type RefObject } from 'react';
+import { Fragment, useContext, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { Command as CommandPrimitive } from 'cmdk';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon } from '@hugeicons/core-free-icons';
@@ -18,7 +18,7 @@ import {
 import type { PaletteContext } from '@/platform/app/modules';
 import { extensions, installedModules } from '@/platform/app/extensions';
 import type { Artifact, Prototype } from '@/platform/app/data/types';
-import { ColorModeContext, type ColorPreference } from '@/platform/app/shell/appPrefs';
+import { ColorModeContext, usePhone, type ColorPreference } from '@/platform/app/shell/appPrefs';
 
 // Appearance: Studio follows the device unless you pick light or dark here.
 const APPEARANCE: { preference: ColorPreference; label: string; keywords: string }[] = [
@@ -107,6 +107,27 @@ function PaletteGroups({ onHome, close, ...context }: PaletteContext & { onHome:
   );
 }
 
+// The part of the screen you can see. On a phone the on-screen keyboard covers the bottom of the page, which a fixed
+// dialog doesn't know about, so a palette a third of the way down left most of its list under the keyboard, where it
+// couldn't be scrolled into view. On a phone the palette sits at the top of what's visible and its list ends above the
+// keyboard, following it as it opens and closes (visualViewport).
+function useVisibleArea(active: boolean): CSSProperties | undefined {
+  const [area, setArea] = useState<{ top: number; height: number }>();
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!active || !viewport) return;
+    const update = () => setArea({ top: viewport.offsetTop, height: viewport.height });
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+    };
+  }, [active]);
+  return area && ({ '--visible-top': `${area.top}px`, '--visible-height': `${area.height}px` } as CSSProperties);
+}
+
 export default function CommandPaletteDialog({
   open,
   setOpen,
@@ -117,6 +138,7 @@ export default function CommandPaletteDialog({
   returnFocus: RefObject<HTMLElement | null>;
 }) {
   const navigate = useNavigate();
+  const phone = usePhone();
   const context = usePaletteContext(
     to => {
       returnFocus.current = null;
@@ -126,10 +148,14 @@ export default function CommandPaletteDialog({
     () => setOpen(false),
   );
 
+  const visible = useVisibleArea(open && phone);
+
   return (
     <CommandDialog
       open={open}
       onOpenChange={setOpen}
+      style={visible}
+      className='max-sm:top-[calc(var(--visible-top,0px)+0.5rem)]'
       finalFocus={() => {
         const target = returnFocus.current;
         // Restore this opening's origin after the modal releases focus containment.
@@ -146,7 +172,7 @@ export default function CommandPaletteDialog({
     >
       <Command>
         <CommandInput placeholder='Search the studio' />
-        <CommandList>
+        <CommandList className='max-sm:max-h-[calc(var(--visible-height,100dvh)-4.5rem)]'>
           <PaletteGroups {...context} />
         </CommandList>
       </Command>

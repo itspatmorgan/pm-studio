@@ -34,11 +34,13 @@ function CommandDialog({
   className,
   showCloseButton = false,
   finalFocus,
+  style,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, 'children'> & {
   title?: string;
   description?: string;
   className?: string;
+  style?: React.CSSProperties;
   showCloseButton?: boolean;
   finalFocus?: React.ComponentProps<typeof DialogContent>['finalFocus'];
   children: React.ReactNode;
@@ -51,6 +53,7 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn('top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0', className)}
+        style={style}
         showCloseButton={showCloseButton}
         finalFocus={finalFocus}
       >
@@ -81,7 +84,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
   return (
     <CommandPrimitive.List
       data-slot='command-list'
-      className={cn('no-scrollbar max-h-64 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none', className)}
+      className={cn('no-scrollbar max-h-64 scroll-py-1 overflow-x-hidden overflow-y-auto overscroll-contain outline-none', className)}
       {...props}
     />
   );
