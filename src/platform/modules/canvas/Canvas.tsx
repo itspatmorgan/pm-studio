@@ -25,7 +25,15 @@ import {
 } from './embeds';
 import { parseCanvas } from './format';
 import { useHelpDialogPruning } from './helpDialog';
-import { MOUNT_INTERVAL_MS, SWEEP_INTERVAL_MS, createMountGate, fits, liveBudget, pickEvictions } from './liveViews';
+import {
+  MOUNT_INTERVAL_MS,
+  SWEEP_INTERVAL_MS,
+  createMountGate,
+  fits,
+  inFocus,
+  liveBudget,
+  pickEvictions,
+} from './liveViews';
 import { useCanvasOpening, CanvasOpeningSurface } from './CanvasOpening';
 import { CanvasMenu, UI_OPTIONS } from './menu';
 import { useCanvasShortcuts } from './shortcuts';
@@ -270,10 +278,14 @@ function Editor({
   // Each live preview's page area, for the budget.
   const liveArea = useRef(new Map<string, number>());
   const admitTimer = useRef(0);
+  // On a phone, only a view zoomed into goes live (MOBILE_BUDGET.focus); everywhere else, anything on screen.
+  const focusedOn = (element: ExcalidrawElement, appState: AppState) =>
+    inFocus(element.width * (appState.zoom.value || 1), appState.width, budget.current);
   const renderEmbeddable = useCallback(
     (element: ExcalidrawElement, appState: AppState) => {
       const { offscreen, overview } = renderFlags(element, appState);
-      if (!overview && !renderFlags(element, appState, liveMargin.current).offscreen) {
+      const focused = focusedOn(element, appState);
+      if (!overview && focused && !renderFlags(element, appState, liveMargin.current).offscreen) {
         const now = Date.now();
         const area = pageArea(element);
         const room = fits(liveArea.current, area, budget.current);
@@ -298,6 +310,7 @@ function Editor({
           offscreen={offscreen}
           overview={overview}
           mounted={lastSeen.current.has(element.id)}
+          waiting={!focused}
           playing={playingId(appState) === element.id}
         />
       );
@@ -317,7 +330,7 @@ function Editor({
       const now = Date.now();
       for (const el of embeds) {
         const { offscreen, overview } = renderFlags(el, state, liveMargin.current);
-        if (!offscreen && !overview) {
+        if (!offscreen && !overview && focusedOn(el, state)) {
           visible.add(el.id);
           areas.set(el.id, pageArea(el));
           if (seen.has(el.id)) seen.set(el.id, now);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMountGate, fits, MAX_LIVE, pickEvictions } from './liveViews.ts';
+import { createMountGate, DESKTOP_BUDGET, fits, inFocus, MAX_LIVE, MOBILE_BUDGET, pickEvictions } from './liveViews.ts';
 test('canvas admission spreads mounting without changing retained previews', () => {
   const admit = createMountGate();
   assert.equal(admit(0), true);
@@ -33,7 +33,7 @@ test('a visible preview waiting past the budget makes room by unmounting an offs
       visible: new Set(['a', 'd']),
       onCanvas,
       now: 10000,
-      budget: { count: 3, area: Infinity },
+      budget: { count: 3, area: Infinity, focus: 0 },
     }),
     ['b'],
   );
@@ -43,13 +43,13 @@ test('a visible preview waiting past the budget makes room by unmounting an offs
       visible: new Set(['a', 'b', 'c', 'd']),
       onCanvas,
       now: 10000,
-      budget: { count: 3, area: Infinity },
+      budget: { count: 3, area: Infinity, focus: 0 },
     }),
     [],
   );
 });
 test('a small device counts page area: one tall page can fill the budget', () => {
-  const budget = { count: 6, area: 1000 };
+  const budget = { count: 6, area: 1000, focus: 0 };
   assert.equal(fits(new Map(), 5000, budget), true);
   assert.equal(fits(new Map([['a', 600]]), 300, budget), true);
   assert.equal(fits(new Map([['a', 600]]), 500, budget), false);
@@ -66,4 +66,10 @@ test('a small device counts page area: one tall page can fill the budget', () =>
   assert.deepEqual(pickEvictions({ lastSeen, visible: new Set(['b', 'c']), onCanvas, now: 10000, budget, areas }), [
     'a',
   ]);
+});
+
+test('a phone loads only what it is zoomed into; a desktop loads anything on screen', () => {
+  assert.equal(inFocus(120, 390, MOBILE_BUDGET), false);
+  assert.equal(inFocus(240, 390, MOBILE_BUDGET), true);
+  assert.equal(inFocus(10, 1440, DESKTOP_BUDGET), true);
 });
