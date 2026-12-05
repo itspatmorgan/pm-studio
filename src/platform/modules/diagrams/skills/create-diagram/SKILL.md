@@ -5,7 +5,7 @@ description: "Create or edit standalone Mermaid diagrams in a Design Studio prot
 
 # Create Diagram
 
-This skill applies to standalone prototype diagrams when Diagrams is enabled. Read the [module README](../../README.md) for file and rendering behavior.
+This skill applies to standalone prototype diagrams when Diagrams is enabled. Read the module README ([src/platform/modules/diagrams/README.md](../../README.md)) for file and rendering behavior.
 
 - Use a `.mermaid` file by default. Existing `.mmd` files work too.
 - Write plain Mermaid source without Markdown fences. One file holds one diagram.
@@ -19,8 +19,6 @@ This skill applies to standalone prototype diagrams when Diagrams is enabled. Re
 - To transfer a diagram to Excalidraw, use its existing Mermaid import. The imported canvas is a separate artifact; later source edits do not synchronize it.
 
 Write the source directly. The local app discovers new files and reflects edits. Invalid syntax is shown as a render error. Inspect and repair it through the file menu’s Edit source action.
-
-For new directly authored artifacts, preview and apply [identity assignment](../../../../context/maintainers/resource-identity.md#direct-authoring-and-verification). Preserve existing identity metadata when editing.
 
 ## Verify
 
