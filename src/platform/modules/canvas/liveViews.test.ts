@@ -20,3 +20,16 @@ test('budget eviction protects visible and recently seen embeds; eligible oldest
   assert.deepEqual(pickEvictions({ lastSeen, visible: new Set(['0']), onCanvas, now: 1000 }), []);
   assert.deepEqual(pickEvictions({ lastSeen, visible: new Set(['0']), onCanvas, now: 10000 }), ['1', '2']);
 });
+test('a visible preview waiting past the budget makes room by unmounting an offscreen one', () => {
+  const lastSeen = new Map([
+    ['a', 0],
+    ['b', 0],
+    ['c', 0],
+  ]);
+  const onCanvas = new Set(['a', 'b', 'c', 'd']);
+  assert.deepEqual(pickEvictions({ lastSeen, visible: new Set(['a', 'd']), onCanvas, now: 10000, budget: 3 }), ['b']);
+  assert.deepEqual(
+    pickEvictions({ lastSeen, visible: new Set(['a', 'b', 'c', 'd']), onCanvas, now: 10000, budget: 3 }),
+    [],
+  );
+});

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { installStillness, type Stillness } from '#studio/runtime';
+import { cn, installStillness, type Stillness } from '#studio/runtime';
 import { screenAddress, type Screen } from './screen.ts';
 import { frameSource } from './load';
 
@@ -89,6 +89,26 @@ const release = (win: Window) =>
     stillness.get(w)?.release();
   });
 
+// Whether CSS zoom on a frame scales the page inside it. Chromium's does; Safari's sizes the frame but lays its page
+// out at the shrunken size, so a desktop screen draws as a phone layout. Measured once, on a blank frame.
+let zoomScalesFrames: boolean | undefined;
+function zoomReachesFrames() {
+  if (zoomScalesFrames !== undefined) return zoomScalesFrames;
+  const probe = document.createElement('iframe');
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.cssText = 'position:fixed;left:-9999px;top:0;width:200px;height:20px;border:0;zoom:0.5;visibility:hidden';
+  document.body.append(probe);
+  try {
+    zoomScalesFrames =
+      Math.round(probe.getBoundingClientRect().width) === 100 && probe.contentWindow?.innerWidth === 200;
+  } catch {
+    zoomScalesFrames = false;
+  } finally {
+    probe.remove();
+  }
+  return zoomScalesFrames;
+}
+
 // A studio page laid out at the screen's width and scaled to `width`, cropped at `height`. Inert unless `interactive`.
 // A `still` screen holds its page once it settles, as a still view does, so a canvas of screens costs little while
 // you pan; the canvas passes still for all but the selected item.
@@ -132,6 +152,11 @@ export function ScreenFrame({
       </div>
     );
   const scale = width / screen.width;
+  // Zoom where it reaches the page, else a transform: a transformed frame draws a dialog's backdrop blur as mirrored
+  // tiles in Chromium, which zooms correctly, so only browsers without it pay that.
+  const scaled = zoomReachesFrames()
+    ? { zoom: scale }
+    : { transform: `scale(${scale})`, transformOrigin: '0 0' };
   return (
     <div
       aria-hidden={!interactive || undefined}
@@ -145,9 +170,12 @@ export function ScreenFrame({
         src={src}
         loading='lazy'
         onLoad={() => setLoaded(n => n + 1)}
-        className='absolute left-0 top-0 border-0'
-        // Zoom, not a transform: a transformed frame draws a dialog's backdrop blur as mirrored tiles.
-        style={{ width: screen.width, height: height / scale, zoom: scale }}
+        // Hidden until its page has loaded, so a blank frame never flashes white over a dark studio.
+        className={cn(
+          'absolute left-0 top-0 border-0 transition-opacity duration-150 ease-out motion-reduce:transition-none',
+          loaded ? 'opacity-100' : 'opacity-0',
+        )}
+        style={{ width: screen.width, height: height / scale, ...scaled }}
       />
       {/* A white page on a white canvas needs an edge of its own. */}
       {!interactive && <div className='pointer-events-none absolute inset-0 ring-1 ring-inset ring-foreground/10' />}

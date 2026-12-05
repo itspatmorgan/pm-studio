@@ -25,7 +25,14 @@ import {
 } from './embeds';
 import { parseCanvas } from './format';
 import { useHelpDialogPruning } from './helpDialog';
-import { MOUNT_INTERVAL_MS, SWEEP_INTERVAL_MS, createMountGate, pickEvictions } from './liveViews';
+import {
+  MOUNT_INTERVAL_MS,
+  SWEEP_INTERVAL_MS,
+  createMountGate,
+  liveBudget,
+  MAX_LIVE,
+  pickEvictions,
+} from './liveViews';
 import { useCanvasOpening, CanvasOpeningSurface } from './CanvasOpening';
 import { CanvasMenu, UI_OPTIONS } from './menu';
 import { useCanvasShortcuts } from './shortcuts';
@@ -248,19 +255,26 @@ function Editor({
   );
 
   // Previews mount when they come near the viewport, one at a time, and stay live until the canvas
-  // holds more than MAX_LIVE; then the ones seen longest ago unmount (keeping their sized frame).
+  // holds more than this device's budget (liveBudget); then the ones seen longest ago unmount (keeping their sized frame).
+  // A visible preview past the budget waits as its placeholder until one makes room.
   // `lastSeen` maps live previews to when each was last visible.
   const lastSeen = useRef(new Map<string, number>());
   const [epoch, setEpoch] = useState(0);
   const gate = useRef(createMountGate());
+  const budget = useRef(liveBudget());
+  // With a small budget, only what's on screen goes live, not the margin around it, so the views someone is looking
+  // at get the room.
+  const liveMargin = useRef(budget.current < MAX_LIVE ? 0 : undefined);
   const admitTimer = useRef(0);
   const renderEmbeddable = useCallback(
     (element: ExcalidrawElement, appState: AppState) => {
       const { offscreen, overview } = renderFlags(element, appState);
-      if (!offscreen && !overview) {
+      if (!overview && !renderFlags(element, appState, liveMargin.current).offscreen) {
         const now = Date.now();
-        if (lastSeen.current.has(element.id) || gate.current(now)) lastSeen.current.set(element.id, now);
-        else if (!admitTimer.current) {
+        const room = lastSeen.current.size < budget.current;
+        if (lastSeen.current.has(element.id) || (room && gate.current(now))) lastSeen.current.set(element.id, now);
+        // Waiting on the gate retries shortly; waiting on the budget waits for the sweep to make room.
+        else if (room && !admitTimer.current) {
           admitTimer.current = window.setTimeout(() => {
             admitTimer.current = 0;
             setEpoch(n => n + 1);
@@ -293,14 +307,24 @@ function Editor({
       const visible = new Set<string>();
       const now = Date.now();
       for (const el of embeds) {
-        const { offscreen, overview } = renderFlags(el, state);
+        const { offscreen, overview } = renderFlags(el, state, liveMargin.current);
         if (!offscreen && !overview) {
           visible.add(el.id);
           if (seen.has(el.id)) seen.set(el.id, now);
         }
       }
-      const evict = pickEvictions({ lastSeen: seen, visible, onCanvas: new Set(embeds.map(el => el.id)), now });
-      if (!evict.length) return;
+      const evict = pickEvictions({
+        lastSeen: seen,
+        visible,
+        onCanvas: new Set(embeds.map(el => el.id)),
+        now,
+        budget: budget.current,
+      });
+      // Room made, or room already free for a visible preview still waiting: let it in.
+      if (!evict.length) {
+        if (seen.size < budget.current && [...visible].some(id => !seen.has(id))) setEpoch(n => n + 1);
+        return;
+      }
       evict.forEach(id => seen.delete(id));
       setEpoch(n => n + 1);
     }, SWEEP_INTERVAL_MS);
