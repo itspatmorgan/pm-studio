@@ -138,10 +138,11 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
 
 function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
   // In the phone sheet the list fills it and scrolls inside Drawer.Content, padded clear of the keyboard and the home
-  // indicator.
+  // indicator. It scrolls up and down only: CommandSeparator's -mx-1 reaches past the list's edges, which the dialog
+  // hides the same way.
   if (React.useContext(DrawerListContext)) {
     return (
-      <DrawerPrimitive.Content className='min-h-0 flex-1 touch-auto overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom,0px)+var(--drawer-keyboard-inset,0px))]'>
+      <DrawerPrimitive.Content className='min-h-0 flex-1 touch-auto overflow-x-hidden overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom,0px)+var(--drawer-keyboard-inset,0px))]'>
         <CommandPrimitive.List
           data-slot='command-list'
           className={cn('scroll-py-1 outline-none', className)}
