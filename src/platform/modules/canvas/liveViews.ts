@@ -4,18 +4,17 @@
 
 export const MAX_LIVE = 30;
 // What a device keeps live: a number of views, their total page area (laid-out width × height, in CSS pixels), and
-// how much of the screen's width a view must fill before it goes live (0: anything on screen).
-export type LiveBudget = { count: number; area: number; focus: number };
-export const DESKTOP_BUDGET: LiveBudget = { count: MAX_LIVE, area: Infinity, focus: 0 };
+// whether a view waits for a tap before it goes live (otherwise anything on screen does).
+export type LiveBudget = { count: number; area: number; tap: boolean };
+export const DESKTOP_BUDGET: LiveBudget = { count: MAX_LIVE, area: Infinity, tap: false };
 // A phone or tablet keeps far less. Each live view is a whole page in a frame, and a mobile browser that runs out of
 // memory kills the tab ("A problem repeatedly occurred"). Area counts as well as number: one full-length page drawn
 // at desktop width can be ten screens tall. About four desktop screens' worth; one view always fits, however large.
-// And only what someone has zoomed into goes live: a view that fills half the screen's width or more. The rest show
-// their name until then (live on focus), so opening a canvas of full-length pages costs nothing.
-export const MOBILE_BUDGET: LiveBudget = { count: 2, area: 4 * 1440 * 1000, focus: 0.5 };
-/** Whether a view drawn `onScreenWidth` CSS pixels wide on a screen `screenWidth` wide is close enough to go live. */
-export const inFocus = (onScreenWidth: number, screenWidth: number, budget: LiveBudget) =>
-  onScreenWidth >= screenWidth * budget.focus;
+// And only what someone taps goes live (selects, on the canvas). The rest show their name and "Tap to load", so
+// opening a canvas of full-length pages costs nothing.
+export const MOBILE_BUDGET: LiveBudget = { count: 2, area: 4 * 1440 * 1000, tap: true };
+/** Whether a view goes live on this device: anything on screen, or on a phone, the one tapped. */
+export const inFocus = (selected: boolean, budget: LiveBudget) => !budget.tap || selected;
 const MOBILE = '(pointer: coarse), (max-width: 767px)';
 /** What this device keeps live at once. */
 export const liveBudget = (): LiveBudget =>

@@ -33,7 +33,7 @@ test('a visible preview waiting past the budget makes room by unmounting an offs
       visible: new Set(['a', 'd']),
       onCanvas,
       now: 10000,
-      budget: { count: 3, area: Infinity, focus: 0 },
+      budget: { count: 3, area: Infinity, tap: false },
     }),
     ['b'],
   );
@@ -43,13 +43,13 @@ test('a visible preview waiting past the budget makes room by unmounting an offs
       visible: new Set(['a', 'b', 'c', 'd']),
       onCanvas,
       now: 10000,
-      budget: { count: 3, area: Infinity, focus: 0 },
+      budget: { count: 3, area: Infinity, tap: false },
     }),
     [],
   );
 });
 test('a small device counts page area: one tall page can fill the budget', () => {
-  const budget = { count: 6, area: 1000, focus: 0 };
+  const budget = { count: 6, area: 1000, tap: false };
   assert.equal(fits(new Map(), 5000, budget), true);
   assert.equal(fits(new Map([['a', 600]]), 300, budget), true);
   assert.equal(fits(new Map([['a', 600]]), 500, budget), false);
@@ -68,8 +68,8 @@ test('a small device counts page area: one tall page can fill the budget', () =>
   ]);
 });
 
-test('a phone loads only what it is zoomed into; a desktop loads anything on screen', () => {
-  assert.equal(inFocus(120, 390, MOBILE_BUDGET), false);
-  assert.equal(inFocus(240, 390, MOBILE_BUDGET), true);
-  assert.equal(inFocus(10, 1440, DESKTOP_BUDGET), true);
+test('a phone loads only the view tapped; a desktop loads anything on screen', () => {
+  assert.equal(inFocus(false, MOBILE_BUDGET), false);
+  assert.equal(inFocus(true, MOBILE_BUDGET), true);
+  assert.equal(inFocus(false, DESKTOP_BUDGET), true);
 });

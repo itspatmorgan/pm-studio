@@ -159,7 +159,7 @@ type ItemProps = {
   overview: boolean;
   // Has been near the viewport, so its preview is live. Before that it's a sized placeholder.
   mounted: boolean;
-  // Not zoomed into closely enough to go live on this device (a phone): its placeholder names it and says so.
+  // Not tapped yet, on a device where only a tapped view goes live (a phone): its placeholder names it and says so.
   waiting: boolean;
   // The one selected item plays its motion; every other preview holds still once rendered.
   playing: boolean;
@@ -198,7 +198,7 @@ function CanvasItemInner({
               {resolution.state === 'resolved'
                 ? (resolution.label ?? artifactLabel(resolution.target.item.path))
                 : 'File'}
-              {!overview && <small>Zoom in to load</small>}
+              {waiting && !mounted && <small>Tap to load</small>}
             </span>
           </div>
         )}
