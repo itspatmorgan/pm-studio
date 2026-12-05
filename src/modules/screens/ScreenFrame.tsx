@@ -89,25 +89,11 @@ const release = (win: Window) =>
     stillness.get(w)?.release();
   });
 
-// Whether CSS zoom on a frame scales the page inside it. Chromium's does; Safari's sizes the frame but lays its page
-// out at the shrunken size, so a desktop screen draws as a phone layout. Measured once, on a blank frame.
-let zoomScalesFrames: boolean | undefined;
-function zoomReachesFrames() {
-  if (zoomScalesFrames !== undefined) return zoomScalesFrames;
-  const probe = document.createElement('iframe');
-  probe.setAttribute('aria-hidden', 'true');
-  probe.style.cssText = 'position:fixed;left:-9999px;top:0;width:200px;height:20px;border:0;zoom:0.5;visibility:hidden';
-  document.body.append(probe);
-  try {
-    zoomScalesFrames =
-      Math.round(probe.getBoundingClientRect().width) === 100 && probe.contentWindow?.innerWidth === 200;
-  } catch {
-    zoomScalesFrames = false;
-  } finally {
-    probe.remove();
-  }
-  return zoomScalesFrames;
-}
+// Whether CSS zoom on a frame lays its page out at the screen's width. Chromium's does. Safari's doesn't: it lays the
+// page out at the shrunken width and shrinks it again, so a desktop screen draws as a small phone layout in a corner.
+// Learned from the first screen that loads (a probe on a blank frame reads right in Safari but draws wrong), and kept
+// for the session; until then a screen stays hidden.
+let zoomLaysOut: boolean | undefined;
 
 // A studio page laid out at the screen's width and scaled to `width`, cropped at `height`. Inert unless `interactive`.
 // A `still` screen holds its page once it settles, as a still view does, so a canvas of screens costs little while
@@ -129,6 +115,9 @@ export function ScreenFrame({
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(0);
+  const [zoom, setZoom] = useState(zoomLaysOut !== false);
+  // Shown once its page has loaded and is laid out at the screen's width.
+  const [shown, setShown] = useState(false);
   // A published studio doesn't have a local-only state, so it says so instead of showing a page without it.
   const published = Boolean(screen.local) && !import.meta.env.DEV;
   const src = published ? null : frameSource(screenAddress(screen));
@@ -152,11 +141,9 @@ export function ScreenFrame({
       </div>
     );
   const scale = width / screen.width;
-  // Zoom where it reaches the page, else a transform: a transformed frame draws a dialog's backdrop blur as mirrored
-  // tiles in Chromium, which zooms correctly, so only browsers without it pay that.
-  const scaled = zoomReachesFrames()
-    ? { zoom: scale }
-    : { transform: `scale(${scale})`, transformOrigin: '0 0' };
+  // Zoom where it lays the page out right, else a transform: a transformed frame draws a dialog's backdrop blur as
+  // mirrored tiles in Chromium, so only browsers whose zoom doesn't work pay that.
+  const scaled = zoom ? { zoom: scale } : { transform: `scale(${scale})`, transformOrigin: '0 0' };
   return (
     <div
       aria-hidden={!interactive || undefined}
@@ -169,11 +156,23 @@ export function ScreenFrame({
         title={title}
         src={src}
         loading='lazy'
-        onLoad={() => setLoaded(n => n + 1)}
+        onLoad={() => {
+          setLoaded(n => n + 1);
+          let laidOut = true;
+          try {
+            const inner = frame.current?.contentWindow?.innerWidth ?? screen.width;
+            laidOut = Math.abs(inner - screen.width) <= 2;
+          } catch {
+            // A frame from another origin can't be measured; trust what's set.
+          }
+          if (zoom) zoomLaysOut = laidOut;
+          if (zoom && !laidOut) setZoom(false);
+          setShown(true);
+        }}
         // Hidden until its page has loaded, so a blank frame never flashes white over a dark studio.
         className={cn(
           'absolute left-0 top-0 border-0 transition-opacity duration-150 ease-out motion-reduce:transition-none',
-          loaded ? 'opacity-100' : 'opacity-0',
+          shown ? 'opacity-100' : 'opacity-0',
         )}
         style={{ width: screen.width, height: height / scale, ...scaled }}
       />
