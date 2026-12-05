@@ -25,14 +25,7 @@ import {
 } from './embeds';
 import { parseCanvas } from './format';
 import { useHelpDialogPruning } from './helpDialog';
-import {
-  MOUNT_INTERVAL_MS,
-  SWEEP_INTERVAL_MS,
-  createMountGate,
-  liveBudget,
-  MAX_LIVE,
-  pickEvictions,
-} from './liveViews';
+import { MOUNT_INTERVAL_MS, SWEEP_INTERVAL_MS, createMountGate, fits, liveBudget, pickEvictions } from './liveViews';
 import { useCanvasOpening, CanvasOpeningSurface } from './CanvasOpening';
 import { CanvasMenu, UI_OPTIONS } from './menu';
 import { useCanvasShortcuts } from './shortcuts';
@@ -51,6 +44,15 @@ import {
 type Props = { proto: Prototype; item: Artifact; text: string; version: string };
 
 // The page is keyed by its file, so opening another canvas starts fresh.
+
+// A preview's page area in CSS pixels: the page is laid out at its viewport width and as tall as its frame, scaled
+// down to the frame, so a tall, narrow frame is a full-length page.
+function pageArea(element: ExcalidrawElement) {
+  const viewport = typeof element.customData?.viewport === 'number' ? element.customData.viewport : 1440;
+  const scale = element.width > 0 ? viewport / element.width : 1;
+  return viewport * element.height * scale;
+}
+
 export default function Canvas(props: Props) {
   return <OpenCanvas key={`${props.proto.contributorKey}/${props.proto.id}/${props.item.path}`} {...props} />;
 }
@@ -264,15 +266,21 @@ function Editor({
   const budget = useRef(liveBudget());
   // With a small budget, only what's on screen goes live, not the margin around it, so the views someone is looking
   // at get the room.
-  const liveMargin = useRef(budget.current < MAX_LIVE ? 0 : undefined);
+  const liveMargin = useRef(budget.current.area < Infinity ? 0 : undefined);
+  // Each live preview's page area, for the budget.
+  const liveArea = useRef(new Map<string, number>());
   const admitTimer = useRef(0);
   const renderEmbeddable = useCallback(
     (element: ExcalidrawElement, appState: AppState) => {
       const { offscreen, overview } = renderFlags(element, appState);
       if (!overview && !renderFlags(element, appState, liveMargin.current).offscreen) {
         const now = Date.now();
-        const room = lastSeen.current.size < budget.current;
-        if (lastSeen.current.has(element.id) || (room && gate.current(now))) lastSeen.current.set(element.id, now);
+        const area = pageArea(element);
+        const room = fits(liveArea.current, area, budget.current);
+        if (lastSeen.current.has(element.id) || (room && gate.current(now))) {
+          lastSeen.current.set(element.id, now);
+          liveArea.current.set(element.id, area);
+        }
         // Waiting on the gate retries shortly; waiting on the budget waits for the sweep to make room.
         else if (room && !admitTimer.current) {
           admitTimer.current = window.setTimeout(() => {
@@ -305,11 +313,13 @@ function Editor({
       const state = api.getAppState();
       const embeds = api.getSceneElements().filter(el => el.type === 'embeddable');
       const visible = new Set<string>();
+      const areas = new Map(liveArea.current);
       const now = Date.now();
       for (const el of embeds) {
         const { offscreen, overview } = renderFlags(el, state, liveMargin.current);
         if (!offscreen && !overview) {
           visible.add(el.id);
+          areas.set(el.id, pageArea(el));
           if (seen.has(el.id)) seen.set(el.id, now);
         }
       }
@@ -319,13 +329,15 @@ function Editor({
         onCanvas: new Set(embeds.map(el => el.id)),
         now,
         budget: budget.current,
+        areas,
       });
       // Room made, or room already free for a visible preview still waiting: let it in.
       if (!evict.length) {
-        if (seen.size < budget.current && [...visible].some(id => !seen.has(id))) setEpoch(n => n + 1);
+        const next = [...visible].find(id => !seen.has(id));
+        if (next && fits(liveArea.current, areas.get(next) ?? 0, budget.current)) setEpoch(n => n + 1);
         return;
       }
-      evict.forEach(id => seen.delete(id));
+      evict.forEach(id => (seen.delete(id), liveArea.current.delete(id)));
       setEpoch(n => n + 1);
     }, SWEEP_INTERVAL_MS);
     return () => {
