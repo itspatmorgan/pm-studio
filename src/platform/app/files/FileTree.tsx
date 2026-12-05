@@ -23,6 +23,8 @@ import {
   CodeIcon,
   Delete02Icon,
   File01Icon,
+  Image01Icon,
+  ImageRemove01Icon,
   PencilEdit02Icon,
   PaintBoardIcon,
   Search01Icon,
@@ -44,6 +46,8 @@ import {
 } from '@/platform/app/data/files';
 import type { Artifact, Manifest, Prototype } from '@/platform/app/data/types';
 import { artifactAvailability, isHelper } from '@/platform/core/fileTypes';
+import { COVER_FILE_TYPES } from '@/platform/core/cover';
+import { isModuleSection } from '@/platform/core/roots';
 import {
   artifactActions,
   runArtifactAction,
@@ -741,6 +745,27 @@ export default function FileTree({
                   {action.icon && <HugeiconsIcon icon={action.icon} />} {action.label}
                 </ContextMenuItem>
               )),
+              // A prototype's cover, the file its card shows on the gallery (src/platform/core/cover.ts).
+              changeable &&
+                menuItem?.studioId &&
+                COVER_FILE_TYPES.includes(menuItem.fileType) &&
+                !isModuleSection(proto.contributorKey) && (
+                  <ContextMenuItem
+                    key='cover'
+                    onClick={() =>
+                      setTimeout(
+                        () =>
+                          void run({
+                            op: 'meta',
+                            cover: proto.cover === menuItem.studioId ? null : menuItem.studioId!,
+                          }),
+                      )
+                    }
+                  >
+                    <HugeiconsIcon icon={proto.cover === menuItem.studioId ? ImageRemove01Icon : Image01Icon} />{' '}
+                    {proto.cover === menuItem.studioId ? 'Remove cover' : 'Use as cover'}
+                  </ContextMenuItem>
+                ),
               changeable && (
                 <ContextMenuItem
                   key='rename'

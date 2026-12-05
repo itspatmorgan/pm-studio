@@ -38,6 +38,7 @@ For agent inspection, run `pnpm studio context src/prototypes/<contributor>/<pro
 | `archivedBySystemId` | System ID that archived this prototype; used to offer restoration only for work archived together. |
 | `systemMissing` | `{ systemId, label }` for a deleted assigned system. Preserve source and assignment. System-consuming views and publication wait for a rebuild; independent artifacts remain readable locally. Remove this field after migrating code and assignment together. |
 | `status` | `active` or `archived`. Omission means active. |
+| `cover` | The file its gallery card shows: `"auto"` (the first view or screen in navigation order; creation writes it), a view's or screen's permanent ID (picked with **Use as cover** on the file's menu), or `null` for no cover. See [Covers](#covers). |
 
 Remaining artifacts sort alphabetically, files before folders. Use `order` to reorder, rather than renaming files.
 
@@ -58,6 +59,14 @@ Contributor details come from `contributors/<key>.json`.
 Gallery cards prefer the contributor's optional `avatar`, a relative image path inside `public/`, and otherwise use their registered `github` username to load a profile photo. Public avatar paths respect the site's base path and work offline. Initials appear while an image loads or if no image is available. GitHub photo loading is optional and requires no authentication. [Studio configuration](../../context/config.md#local-roles-and-contributors) owns profile validation.
 
 Deleting a prototype moves its folder to the Trash and shows a confirmation toast. From the Prototypes index, deletion preserves the current page and filters. From an open prototype, it returns to the Prototypes index.
+
+## Covers
+
+A gallery card shows its prototype's cover, the file `cover` resolves to ([`src/platform/core/cover.ts`](../../core/cover.ts)), drawn live by `ItemCover` ([`src/platform/app/items/ItemCover.tsx`](../../app/items/ItemCover.tsx)): laid out at the prototype's first screen width and scaled into the card, showing the top of the page. A person picks or removes it from a file's menu; an agent edits `cover` in `meta.json`. Only views and screens can be covers (`COVER_FILE_TYPES`). A picked file that's gone falls back to `"auto"`, and the build warns. Without a `cover` field, a card shows its icon tile, as before.
+
+A cover mounts only near the screen and lets go well off it, plays its entrance for a moment, then holds still until the pointer is on it. Cards inside an embedded page (a screen of the gallery) draw no covers, so a gallery never shows itself inside itself.
+
+Live covers suit a small studio: at about 120 prototypes they cost seconds of CPU on every visit to the gallery. A larger studio needs captured pictures instead, which wait on hosted media; pm-studio's `AGENTS.team.md` has the plan.
 
 ## Links and renaming
 
