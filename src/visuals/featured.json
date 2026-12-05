@@ -5,7 +5,7 @@
       "visual": "z29gs4rdpkeb3kc2",
       "line": "Tool for Unknown Arts",
       "title": "Pattern Engine",
-      "summary": "A generative art tool that draws the feature art for every Unknown Arts article I publish. Each article keeps its settings, so its art can be opened, tuned and redrawn.",
+      "summary": "Draws the feature art for each Unknown Arts article from settings it keeps.",
       "links": [
         {
           "label": "Open Pattern Engine",
@@ -25,7 +25,7 @@
       "visual": "kr6jxa701c70653w",
       "line": "Type study",
       "title": "Pixel Wave",
-      "summary": "A split-flap text reveal for crafted interfaces. Letters flip through Geist Pixel and settle into Geist Sans, then pixelate again under the pointer.",
+      "summary": "A split-flap reveal: letters flip through Geist Pixel and settle into Geist Sans.",
       "links": [
         {
           "label": "Open its component page",
@@ -75,7 +75,7 @@
       "visual": "egxhnxp9k7qpmsts",
       "line": "Identity",
       "title": "Pixel Mark",
-      "summary": "My mark: four pixels that spell P in braille. Its pixels cycle on hover, and it doubles as my site’s sidebar toggle.",
+      "summary": "My mark: four pixels that spell P in braille and double as my sidebar toggle.",
       "links": [
         {
           "label": "Open its component page",
