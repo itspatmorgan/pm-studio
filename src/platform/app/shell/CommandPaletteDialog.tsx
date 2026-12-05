@@ -9,6 +9,7 @@ import { getRouteApi, useMatches, useMatchRoute, useNavigate, type NavigateOptio
 import {
   Command,
   CommandDialog,
+  CommandDrawer,
   CommandEmpty,
   CommandGroup,
   CommandInput,
@@ -18,7 +19,7 @@ import {
 import type { PaletteContext } from '@/platform/app/modules';
 import { extensions, installedModules } from '@/platform/app/extensions';
 import type { Artifact, Prototype } from '@/platform/app/data/types';
-import { ColorModeContext, type ColorPreference } from '@/platform/app/shell/appPrefs';
+import { ColorModeContext, usePhone, type ColorPreference } from '@/platform/app/shell/appPrefs';
 
 // Appearance: Studio follows the device unless you pick light or dark here.
 const APPEARANCE: { preference: ColorPreference; label: string; keywords: string }[] = [
@@ -117,6 +118,7 @@ export default function CommandPaletteDialog({
   returnFocus: RefObject<HTMLElement | null>;
 }) {
   const navigate = useNavigate();
+  const phone = usePhone();
   const context = usePaletteContext(
     to => {
       returnFocus.current = null;
@@ -126,30 +128,39 @@ export default function CommandPaletteDialog({
     () => setOpen(false),
   );
 
-  return (
-    <CommandDialog
-      open={open}
-      onOpenChange={setOpen}
-      finalFocus={() => {
-        const target = returnFocus.current;
-        // Restore this opening's origin after the modal releases focus containment.
-        // Never fall back to the dialog library's older focus history.
-        queueMicrotask(() => {
-          const active = document.activeElement;
-          // A pointer dismissal that already focused another control keeps that focus.
-          if (target?.isConnected && (active === document.body || active?.closest('[data-slot="dialog-content"]'))) {
-            target.focus({ preventScroll: true });
-          }
-        });
-        return false;
-      }}
-    >
-      <Command>
-        <CommandInput placeholder='Search the studio' />
-        <CommandList>
-          <PaletteGroups {...context} />
-        </CommandList>
-      </Command>
+  const finalFocus = () => {
+    const target = returnFocus.current;
+    // Restore this opening's origin after the modal releases focus containment.
+    // Never fall back to the dialog library's older focus history.
+    queueMicrotask(() => {
+      const active = document.activeElement;
+      // A pointer dismissal that already focused another control keeps that focus.
+      if (
+        target?.isConnected &&
+        (active === document.body || active?.closest('[data-slot="dialog-content"], [data-slot="command-drawer"]'))
+      ) {
+        target.focus({ preventScroll: true });
+      }
+    });
+    return false;
+  };
+  const palette = (
+    <Command className={phone ? 'min-h-0 flex-1 rounded-none!' : undefined}>
+      <CommandInput placeholder='Search the studio' />
+      <CommandList>
+        <PaletteGroups {...context} />
+      </CommandList>
+    </Command>
+  );
+
+  // On a phone the palette is a bottom sheet that knows about the on-screen keyboard (CommandDrawer).
+  return phone ? (
+    <CommandDrawer open={open} onOpenChange={setOpen} finalFocus={finalFocus}>
+      {palette}
+    </CommandDrawer>
+  ) : (
+    <CommandDialog open={open} onOpenChange={setOpen} finalFocus={finalFocus}>
+      {palette}
     </CommandDialog>
   );
 }
