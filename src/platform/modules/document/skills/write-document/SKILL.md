@@ -5,7 +5,7 @@ description: "Create or edit Markdown documents inside a Design Studio prototype
 
 # Write Document
 
-This skill applies to prototype Markdown when Documents is enabled. Format and rendering are described in the [module README](../../README.md).
+This skill applies to prototype Markdown when Documents is enabled. Format and rendering are described in the module README ([src/platform/modules/document/README.md](../../README.md)).
 
 - Write prototype-specific context in a `.md` file outside underscore helpers. No registration is required.
 - Use plain Markdown. Do not add JSX or embedded components.
@@ -19,8 +19,6 @@ This skill applies to prototype Markdown when Documents is enabled. Format and r
 - Put shared product context in the system context instead.
 
 Write the file directly for the person. The local app discovers it and reflects edits.
-
-For new directly authored artifacts, preview and apply [identity assignment](../../../../context/maintainers/resource-identity.md#direct-authoring-and-verification). Preserve existing identity metadata when editing.
 
 ## Verify
 
