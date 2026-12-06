@@ -5,6 +5,11 @@ public/prototypes/artifacts/
 .trash/
 # Visuals' PNG exports (src/modules/visuals/node/export.ts), made again from their views whenever needed.
 /src/visuals/*/exports/
+# Hosted media (src/modules/media): files in any hosted/ folder live in the bucket; Git keeps only the folder's manifest.
+**/hosted/*
+!**/hosted/media.json
+# Wrangler's local state and bundles (wrangler dev, deploy).
+.wrangler/
 .DS_Store
 .env
 .env.*

@@ -2,7 +2,7 @@ import artifactRevisions from './src/platform/node/build/vite-artifact-revisions
 import moduleEntries from './src/platform/node/build/vite-module-entries-plugin.js';
 import resourceDirectoryPlugin from './src/platform/node/build/vite-resource-directory-plugin.js';
 import { defineConfig } from 'vite';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import mdx from '@mdx-js/rollup';
@@ -69,6 +69,17 @@ const moduleLibs = LIBRARY_MODULES.map((m: { id: string; off?: boolean }) => ({
   replacement: fileURLToPath(new URL(`./${MODULE_DIRS[m.id]}lib/${m.off ? 'off' : 'index'}`, import.meta.url)),
 }));
 
+// An enabled module can add Vite plugins with a vite.ts beside its module.ts (default export: a function returning them),
+// such as Media pulling hosted files before the build. A module that is off adds none.
+const modulePlugins = (
+  await Promise.all(
+    ENABLED_MODULES.map(async (m: { id: string }) => {
+      const file = fileURLToPath(new URL(`./${MODULE_DIRS[m.id]}vite.ts`, import.meta.url));
+      return existsSync(file) ? (await import(pathToFileURL(file).href)).default() : [];
+    }),
+  )
+).flat();
+
 export default defineConfig({
   root: 'src',
   // Pages supplies a path without a trailing slash; data URLs append relative paths.
@@ -132,6 +143,7 @@ export default defineConfig({
     alias: [{ find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) }],
   },
   plugins: [
+    ...modulePlugins,
     ...artifactRevisions(),
     // Markdown pages (Manual pages in src/platform/modules/documentation/pages/, and prototype documents), as plain
     // Markdown (no JSX or expressions, so any .md file compiles; raw HTML shows as text): frontmatter (a first heading is the title when there's no `title`), GitHub-style Markdown, heading ids, and code highlighting with Shiki in both color modes.

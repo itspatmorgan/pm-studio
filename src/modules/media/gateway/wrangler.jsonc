@@ -1,0 +1,16 @@
+// The media gateway's deployment on Cloudflare. Deploy with:
+//   pnpm exec wrangler deploy --config src/modules/media/gateway/wrangler.jsonc
+// Then put the URL it prints in src/modules/media/config.json.
+{
+  "name": "pm-studio-media",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "pm-studio-media" }],
+  "vars": {
+    // Access to this repository is access to its media.
+    "REPO": "itspatmorgan/pm-studio",
+    // "private": only the repository's people read. "public": anyone with a file's address reads.
+    "VISIBILITY": "private",
+  },
+}
