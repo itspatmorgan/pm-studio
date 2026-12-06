@@ -10,7 +10,11 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { configProblems, forget, hostedFolderOf, pull, push, readManifest, status } from './media.ts';
 
+// The stand-in gateway's credential. A GitHub Actions job that may ask for an OIDC token (the build job, to pull hosted
+// files) would otherwise send that first, which the stand-in doesn't know.
 process.env.GITHUB_TOKEN = 'test-token';
+delete process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
+delete process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
 
 async function gateway(corrupt = false) {
   const store = new Map<string, Buffer>();
