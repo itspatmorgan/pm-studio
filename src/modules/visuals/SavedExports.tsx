@@ -7,9 +7,10 @@
 // says through the platform's useFileStatus (In the cloud, Uploading, Not on this computer). The header sums them.
 // Filters narrow the table to one visual (?visual=, which a card's "Show saved files" on Overview opens) or to what's
 // changed since. Rows are selected as cards are on Overview (a checkbox, shift-click for a range, ⌘A, Escape), and a bar
-// downloads the selection (one file as itself, several as a zip), saves it again from its versions as they are now, or
-// removes it. Each row's menu does the same for one. Only in a running studio: saved exports aren't part of the
-// published site.
+// downloads the selection (one file as itself, several as a zip) or removes it. Each row's menu does the same for one, and
+// opens its version. Saving happens where the visual is (Overview, its version's page), not from its files, so a file
+// that's changed since points back to its version rather than redrawing from here. Only in a running studio: saved
+// exports aren't part of the published site.
 import { useEffect, useState } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
@@ -22,7 +23,7 @@ import {
   Delete02Icon,
   Download01Icon,
   Folder01Icon,
-  RefreshIcon,
+  Image02Icon,
   Tick02Icon,
 } from '@hugeicons/core-free-icons';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
@@ -45,7 +46,7 @@ import {
 import { cn } from '#studio/runtime';
 import { FORMATS } from './lib/formats.ts';
 import { FILE_TYPES, fileSize } from './exportPlan.ts';
-import { canSave, downloadSaved, removeSaved, saveVisuals } from './exporting.ts';
+import { canSave, downloadSaved, removeSaved } from './exporting.ts';
 import { SAVED_DIR } from './saved.ts';
 import { projectHref, versionHref, versionName, visualName } from './shared.tsx';
 import type { SavedExport, Visual, VisualProject, VisualVersion } from './visuals.ts';
@@ -98,26 +99,6 @@ function StandingMark({ standing, iconOnly }: { standing: Standing; iconOnly?: b
 
 type Row = { entry: SavedExport; visual: Visual | null; version: VisualVersion | null; order: number };
 type SortKey = 'visual' | 'bytes' | 'saved';
-
-/** Draws these files again from their versions as they are now: one save for each version, file type and theme, at the
- * sizes each was saved at. */
-function saveAgain(project: VisualProject, rows: Row[]) {
-  const runs = new Map<string, Row[]>();
-  for (const row of rows) {
-    if (!row.visual || !row.version) continue;
-    const key = `${row.version.studioId} ${row.entry.type} ${row.entry.theme}`;
-    runs.set(key, [...(runs.get(key) ?? []), row]);
-  }
-  for (const run of runs.values()) {
-    const { visual, version, entry } = run[0]!;
-    saveVisuals(
-      project,
-      [version!.studioId],
-      { type: entry.type, themes: [entry.theme], scales: [...new Set(run.map(row => row.entry.scale))] },
-      `${visualName(visual!)} ${versionName(version!)}`,
-    );
-  }
-}
 
 function Thumb({ entry }: { entry: SavedExport }) {
   const format = FORMATS[entry.format];
@@ -413,12 +394,11 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
                           groups={[
                             [
                               { label: 'Download', icon: Download01Icon, onSelect: () => download([row]) },
-                              editable &&
-                                canSave() &&
+                              visual &&
                                 version && {
-                                  label: entry.changed ? `Save again from ${name} as it is now` : 'Save again',
-                                  icon: RefreshIcon,
-                                  onSelect: () => saveAgain(project, [row]),
+                                  label: `Open ${name}`,
+                                  icon: Image02Icon,
+                                  onSelect: () => void navigate({ to: versionHref(visual, version) as never }),
                                 },
                               import.meta.env.DEV && {
                                 label: 'Reveal in Finder',
@@ -457,12 +437,6 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
               <Button variant='ghost' size='sm' onClick={() => remove(chosen)}>
                 <HugeiconsIcon icon={Delete02Icon} data-icon='inline-start' />
                 Remove
-              </Button>
-            )}
-            {editable && canSave() && chosen.some(row => row.version) && (
-              <Button variant='outline' size='sm' onClick={() => saveAgain(project, chosen)}>
-                <HugeiconsIcon icon={RefreshIcon} data-icon='inline-start' />
-                Save again
               </Button>
             )}
             <Button size='sm' onClick={() => download(chosen)}>
