@@ -10,13 +10,11 @@ import build from './build.ts';
 
 const ADA = { key: 'ada', id: 'a'.repeat(16), role: 'admin' as const };
 const SAM = { key: 'sam', id: 's'.repeat(16), role: 'contributor' as const };
-const section = { folder: 'src/visuals', owns: ['featured.json', 'families.json'] };
+const section = { folder: 'src/visuals', owns: ['featured.json'] };
 
 function studio() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'visuals-routes-'));
   fs.mkdirSync(path.join(root, section.folder), { recursive: true });
-  const family = { id: 'project-card', short: 'Card', label: 'Project card', formats: ['board-card'], description: 'A card.' };
-  fs.writeFileSync(path.join(root, section.folder, 'families.json'), JSON.stringify({ formatVersion: 1, families: [family] }));
   return root;
 }
 const call = (root: string, asker: typeof ADA | typeof SAM, name: string, body: object) =>
@@ -34,17 +32,17 @@ test('a contributor starts a project they maintain, and adds a visual to it', as
   const visual = await call(root, SAM, 'create-visual', {
     item: studioId,
     name: 'Hero',
-    family: 'project-card',
+    type: 'project-card',
     format: 'board-card',
   });
   assert.equal(visual.status, 200);
-  assert.match(read(root, `${project}/hero/v01.tsx`), /defineVisual\(\{ format: 'board-card', family: 'project-card' \}\)/);
+  assert.match(read(root, `${project}/hero/v01.tsx`), /defineVisual\(\{ format: 'board-card', type: 'project-card' \}\)/);
 
   // Someone who doesn't maintain it can't add to it.
   const refused = await call(root, ADA, 'create-visual', {
     item: studioId,
     name: 'Other',
-    family: 'project-card',
+    type: 'project-card',
     format: 'board-card',
   });
   assert.equal(refused.status, 403);
@@ -59,7 +57,7 @@ test('picking a version puts the visual’s previous pick back in the running', 
   ids.forEach((id, i) =>
     fs.writeFileSync(
       path.join(root, section.folder, project, 'hero', `v0${i + 1}.tsx`),
-      `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-card', family: 'project-card'${i === 0 ? ", status: 'selected'" : ''} });\n`,
+      `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-card', type: 'project-card'${i === 0 ? ", status: 'selected'" : ''} });\n`,
     ),
   );
   const picked = await call(root, SAM, 'record', { item: studioId, version: ids[1], status: 'selected' });
@@ -89,7 +87,7 @@ test('the build names each version and gives its format, for embeds and canvases
   const root = studio();
   const made = await call(root, SAM, 'create', { title: 'Launch', line: 'The launch', systemId: null });
   const { project, studioId } = made.body as { project: string; studioId: string };
-  await call(root, SAM, 'create-visual', { item: studioId, name: 'Missed threats', family: 'project-card', format: 'board-card' });
+  await call(root, SAM, 'create-visual', { item: studioId, name: 'Missed threats', type: 'project-card', format: 'board-card' });
   const version = /@studio-id (\w+)/.exec(read(root, `${project}/missed-threats/v01.tsx`))![1]!;
   const quiet = { log() {}, warn() {}, error() {} };
   const result = build.manifest!({ root, enabled: ['visuals'], out: quiet });
@@ -99,14 +97,37 @@ test('the build names each version and gives its format, for embeds and canvases
   });
 });
 
+test('a version drawn at several formats lists them, and the build refuses one its visual type does not use', async () => {
+  const root = studio();
+  const { body } = await call(root, SAM, 'create', { title: 'Formats', line: '', systemId: null });
+  const { project } = body as { project: string };
+  const write = (name: string, id: string, also: string) =>
+    fs.writeFileSync(
+      path.join(root, section.folder, project, 'art', `${name}.tsx`),
+      `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-wide', alsoAt: [${also}], type: 'feature-art' });\n`,
+    );
+  fs.mkdirSync(path.join(root, section.folder, project, 'art'));
+  write('v01', 'c'.repeat(16), "'share-card'");
+  const problems: string[] = [];
+  const out = { log() {}, warn() {}, error: (m: string) => problems.push(m) };
+  const good = build.manifest!({ root, enabled: ['visuals'], out });
+  assert.equal(good.errors, 0, problems.join('\n'));
+  assert.deepEqual(good.data!.visuals[0]!.versions[0]!.formats, ['board-wide', 'share-card']);
+  write('v02', 'd'.repeat(16), "'slide', 'board-wide'");
+  const bad = build.manifest!({ root, enabled: ['visuals'], out });
+  assert.equal(bad.errors, 2);
+  assert.match(problems.join('\n'), /slide, which the feature-art type doesn/);
+  assert.match(problems.join('\n'), /names board-wide twice/);
+});
+
 test('exports draw only from a studio on this computer, and need something to draw', async () => {
   const root = studio();
   const version = 'v'.repeat(16);
-  const valid = { versions: [version], scales: [1], themes: ['light'], base: 'http://localhost:5173/' };
+  const valid = { versions: [version], type: 'webp', scales: [1], themes: ['light'], base: 'http://localhost:5173/' };
   const elsewhere = await call(root, SAM, 'download', { ...valid, base: 'https://studio.example.com/' });
   assert.equal(elsewhere.status, 400);
   assert.match(String((elsewhere.body as { error?: string }).error), /on your computer/);
-  for (const odd of [{ versions: [] }, { versions: ['../../etc'] }, { scales: [3] }, { scales: [] }, { themes: ['sepia'] }]) {
+  for (const odd of [{ versions: [] }, { versions: ['../../etc'] }, { type: 'gif' }, { scales: [3] }, { scales: [] }, { themes: ['sepia'] }]) {
     const answer = await call(root, SAM, 'download', { ...valid, ...odd });
     assert.equal(answer.status, 400, JSON.stringify(odd));
   }
@@ -116,7 +137,7 @@ test('only a project’s maintainers save exports to it or remove them', async (
   const root = studio();
   const { body } = await call(root, SAM, 'create', { title: 'Saved', line: '', systemId: null });
   const { project, studioId } = body as { project: string; studioId: string };
-  const request = { item: studioId, versions: ['v'.repeat(16)], scales: [1], themes: ['light'], base: 'http://localhost:5173/' };
+  const request = { item: studioId, versions: ['v'.repeat(16)], type: 'png', scales: [1], themes: ['light'], base: 'http://localhost:5173/' };
   assert.equal((await call(root, ADA, 'save', request)).status, 403);
 
   // A saved file and its record, as `save` leaves them.
@@ -124,7 +145,7 @@ test('only a project’s maintainers save exports to it or remove them', async (
   fs.mkdirSync(dir, { recursive: true });
   for (const file of ['hero-v01-800x450.png', 'hero-v01-800x450@2x.png']) fs.writeFileSync(path.join(dir, file), 'png');
   const entry = (file: string, scale: 1 | 2) => ({
-    file, version: 'v'.repeat(16), scale, theme: 'light', drawing: '0'.repeat(64), saved: '2026-12-06T12:00:00.000Z', by: SAM.id,
+    file, version: 'v'.repeat(16), format: 'board-card', type: 'png', scale, theme: 'light', bytes: 3, drawing: '0'.repeat(64), saved: '2026-12-06T12:00:00.000Z', by: SAM.id,
   });
   fs.writeFileSync(
     path.join(root, section.folder, project, 'exports.json'),

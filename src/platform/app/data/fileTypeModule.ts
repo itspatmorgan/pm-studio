@@ -23,6 +23,9 @@ export type EmbedProps = {
   // The host's interaction mode. An embed is inert unless its host asks for it to take the pointer, as a visual on the
   // Visuals stage does so it can be hovered and its parts selected.
   interactive?: boolean;
+  // The query an embedded view opens with, such as "?format=story", as a shared link to it can carry (the view reads it
+  // with useSearchParams). A view with settings in its address shows them embedded too.
+  search?: string;
   loadingStartedAt?: number;
 };
 

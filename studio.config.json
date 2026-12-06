@@ -1,7 +1,7 @@
 {
   "$schema": "./src/platform/core/studio.config.schema.json",
   "formatVersion": 1,
-  "name": "PM Prototypes",
+  "name": "PM Studio",
   "usage": "personal",
   "tagline": "Patrick's personal prototype sandbox",
   "modules": {

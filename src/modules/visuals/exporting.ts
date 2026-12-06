@@ -1,43 +1,47 @@
 // Exporting from the app, in a running studio on your computer (the published site draws no files). Whatever is selected
 // is exported: visuals on a project's Overview (each stands for the version its card shows), a visual's card, or a
-// version in its visual's panel. Each export goes one of two places, chosen by the action:
-// - Download: drawn and handed to the browser (the module's `download` route), one PNG or a zip, kept nowhere in the studio.
+// version on its visual's page. Each export goes one of two places, chosen by the action:
+// - Download: drawn and handed to the browser (the module's `download` route), one file or a zip, kept nowhere in the
+//   studio.
 // - Save to project: drawn into the project's saved exports, which Media keeps in the cloud for everyone with access to
 //   the repository, and listed on its Exports page (the `save` route). Only while Media is on, for the project's maintainers.
-// Both draw at the sizes and themes chosen in Export options, remembered in this browser (useExportOptions).
+// Either action opens the Export dialog (ExportDialog.tsx), which lists the files and sets the file type, sizes and
+// themes, remembered in this browser (useExportSettings).
 import { useSyncExternalStore } from 'react';
 import { callModule, isEnabled } from '#studio/data';
 import { toast } from '#studio/components';
-import type { Scale, Theme } from './saved.ts';
+import { FILE_TYPES, fileSize, isFileType, type ExportSettings, type Scale, type Theme } from './exportPlan.ts';
 import type { VisualProject } from './visuals.ts';
 
 export const canExport = () => import.meta.env.DEV;
 /** Saving keeps exports with the project in the cloud, which is Media's. */
 export const canSave = () => canExport() && isEnabled('media');
 
-export type ExportOptions = { scales: Scale[]; themes: Theme[] };
-
-const KEY = 'visuals:export-options';
-const DEFAULT: ExportOptions = { scales: [1], themes: ['light'] };
+const KEY = 'visuals:export-settings';
+const DEFAULT: ExportSettings = { type: 'webp', scales: [1], themes: ['light'] };
 const listeners = new Set<() => void>();
-let current: ExportOptions | undefined;
+let current: ExportSettings | undefined;
 
-function read(): ExportOptions {
+function read(): ExportSettings {
   if (current) return current;
   try {
-    const stored = JSON.parse(localStorage.getItem(KEY) ?? 'null') as ExportOptions | null;
+    const stored = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<ExportSettings> | null;
     const scales = stored?.scales?.filter(s => s === 1 || s === 2) ?? [];
     const themes = stored?.themes?.filter(t => t === 'light' || t === 'dark') ?? [];
-    current = scales.length && themes.length ? { scales, themes } : DEFAULT;
+    current = {
+      type: isFileType(stored?.type) ? stored.type : DEFAULT.type,
+      scales: scales.length ? scales : DEFAULT.scales,
+      themes: themes.length ? themes : DEFAULT.themes,
+    };
   } catch {
     current = DEFAULT;
   }
   return current;
 }
 
-/** The sizes and themes exports are drawn at, shared by every export control and remembered in this browser. */
-export function useExportOptions() {
-  const options = useSyncExternalStore(
+/** The file type, sizes and themes exports are drawn at, remembered in this browser. */
+export function useExportSettings() {
+  const settings = useSyncExternalStore(
     listen => {
       listeners.add(listen);
       return () => void listeners.delete(listen);
@@ -45,59 +49,64 @@ export function useExportOptions() {
     read,
     () => DEFAULT,
   );
-  const change = (next: ExportOptions) => {
-    current = { scales: [...next.scales].sort() as Scale[], themes: (['light', 'dark'] as const).filter(t => next.themes.includes(t)) };
+  const change = (next: ExportSettings) => {
+    current = {
+      type: next.type,
+      scales: [...next.scales].sort() as Scale[],
+      themes: (['light', 'dark'] as Theme[]).filter(t => next.themes.includes(t)),
+    };
     try {
       localStorage.setItem(KEY, JSON.stringify(current));
-    } catch {}
+    } catch {
+      // Not remembered, then.
+    }
     listeners.forEach(listen => listen());
   };
-  return [options, change] as const;
+  return [settings, change] as const;
 }
 
-/** The options in a few words: "1× · Light", "1× and 2× · Light and dark". */
-export const optionsLabel = ({ scales, themes }: ExportOptions) =>
-  `${scales.map(s => `${s}×`).join(' and ')} · ${themes.length === 2 ? 'Light and dark' : themes[0] === 'dark' ? 'Dark' : 'Light'}`;
-
-const request = (versions: string[], options: ExportOptions) => ({
+const request = (versions: string[], settings: ExportSettings) => ({
   versions,
-  scales: options.scales,
-  themes: options.themes,
+  type: settings.type,
+  scales: settings.scales,
+  themes: settings.themes,
   base: new URL(import.meta.env.BASE_URL, window.location.origin).href,
 });
 
-const files = (count: number) => `${count} ${count === 1 ? 'PNG' : 'PNGs'}`;
+// "1 WebP", "3 PNGs", "2 files".
+const files = (count: number, type?: ExportSettings['type']) => `${count} ${type ? FILE_TYPES[type].label : 'file'}${count === 1 ? '' : 's'}`;
 const failed = (error: unknown) => ({ title: error instanceof Error ? error.message : 'Couldn’t export.', type: 'error' as const });
 
-/** Draws these versions and downloads them: one PNG, or a zip. `label` names what's exported while it runs. */
-export function downloadVisuals(versions: string[], options: ExportOptions, label: string) {
-  const done = callModule<{ name: string; type: string; data: string; count: number }>('visuals', 'download', request(versions, options)).then(
-    answer => {
-      const bytes = Uint8Array.from(atob(answer.data), c => c.charCodeAt(0));
-      const url = URL.createObjectURL(new Blob([bytes], { type: answer.type }));
-      const link = Object.assign(document.createElement('a'), { href: url, download: answer.name });
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      return answer;
-    },
-  );
+type Downloaded = { name: string; type: string; data: string; count: number; bytes: number };
+
+/** Draws these versions and downloads them: one file, or a zip. `label` names what's exported while it runs. */
+export function downloadVisuals(versions: string[], settings: ExportSettings, label: string) {
+  const done = callModule<Downloaded>('visuals', 'download', request(versions, settings)).then(answer => {
+    const bytes = Uint8Array.from(atob(answer.data), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: answer.type }));
+    Object.assign(document.createElement('a'), { href: url, download: answer.name }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    return answer;
+  });
   void toast
     .promise(done, {
       loading: { title: `Drawing ${label} to download`, type: 'loading' },
-      success: ({ name, count }) => ({ title: count === 1 ? `Downloaded ${name}` : `Downloaded ${files(count)} in ${name}` }),
+      success: ({ name, count, bytes }: Downloaded) => ({
+        title: count === 1 ? `Downloaded ${name} · ${fileSize(bytes)}` : `Downloaded ${files(count, settings.type)} in ${name} · ${fileSize(bytes)}`,
+      }),
       error: failed,
     })
     .catch(() => {});
 }
 
 /** Draws these versions into the project's saved exports. `onView` opens its Exports page from the toast. */
-export function saveVisuals(project: VisualProject, versions: string[], options: ExportOptions, label: string, onView?: () => void) {
-  const done = callModule<{ saved: string[] }>('visuals', 'save', { ...request(versions, options), item: project.studioId });
+export function saveVisuals(project: VisualProject, versions: string[], settings: ExportSettings, label: string, onView?: () => void) {
+  const done = callModule<{ saved: string[]; bytes: number }>('visuals', 'save', { ...request(versions, settings), item: project.studioId });
   void toast
     .promise(done, {
       loading: { title: `Saving ${label} to ${project.title}`, type: 'loading' },
-      success: ({ saved }) => ({
-        title: `Saved ${files(saved.length)} to ${project.title}`,
+      success: ({ saved, bytes }: { saved: string[]; bytes: number }) => ({
+        title: `Saved ${files(saved.length, settings.type)} to ${project.title} · ${fileSize(bytes)}`,
         ...(onView && { actionProps: { children: 'View exports', onClick: onView } }),
       }),
       error: failed,
@@ -111,7 +120,7 @@ export function removeSaved(project: VisualProject, names: string[]) {
   void toast
     .promise(done, {
       loading: { title: `Removing ${files(names.length)}`, type: 'loading' },
-      success: ({ removed }) => ({ title: `Removed ${files(removed.length)} from ${project.title}` }),
+      success: ({ removed }: { removed: string[] }) => ({ title: `Removed ${files(removed.length)} from ${project.title}` }),
       error: failed,
     })
     .catch(() => {});

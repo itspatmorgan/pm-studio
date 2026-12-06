@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+## 0.6.1 (2026-12-05)
+
+A patch for phones, following 0.6.0, and tighter agent guidance. Nothing breaking.
+
+- On a phone, search (⌘K) is a sheet from the bottom of the screen that knows about the keyboard: its list scrolls clear of it, the page no longer moves or zooms when you type, and you swipe it down to close. Before, it opened as a small dialog the keyboard covered. Module and system authors: `CommandDrawer` is the Command component's phone form.
+- Canvases open on phones without crashing the browser. On a touch or narrow screen, each preview shows its name and **Tap to load**; tapping one makes it live, and at most two stay live at once (fewer when they are tall pages). Before, a canvas of full-length pages could run Safari on iPhone out of memory and reload. Desktop is unchanged.
+- Views in documents and on canvases stay transparent until they first draw, so they no longer flash white over a dark studio.
+- `pnpm build` now catches a permanent identity that was replaced, moved between prototypes, or given a new owner before you commit, with the same rule CI already applies. In a team studio, `pnpm check` and `pnpm build` warn (never fail) about edits outside your contributor scope.
+- Agent guidance is shorter: restated rules that checks now enforce were cut, `studio.config.json` settings are described in its schema (editors show them as you type), and links in platform skills show their repository paths. `pnpm check:links` keeps those skill links that way.
+
+### Updating from 0.6.0
+
+Follow the [manual upgrade guidance](src/platform/context/ownership.md#updating-a-studio) and preserve local content and settings. Nothing else is required.
+
+## 0.6.0 (2026-12-03)
+
+- The published site is designed for phones. On a phone, the rail becomes a top bar and navigation opens as a full-screen sheet from its menu button. Picking something closes the sheet, and its rows are sized for a finger. A view whose system has no screen as narrow as the phone shows its layout at the system's narrowest screen, scaled to fit, rather than squeezed; views of systems with a phone screen stay live. A downloaded prototype gets the same menu on a phone. Desktop and tablet widths are unchanged.
+- The search box on Prototypes and Systems has one fixed width instead of widening when you use it, so focusing or typing never moves the page's controls; on a phone it fills its line. Both pages have shorter descriptions.
+- Studio follows your device's light or dark mode, and the toggle has left the navigation. To choose a mode, search (⌘K) for **Light mode**, **Dark mode**, or **Match device appearance**. A mode you picked before stays picked.
+
+### Updating from 0.5.0
+
+Follow the [manual upgrade guidance](src/platform/context/ownership.md#updating-a-studio) and preserve local content and settings. Nothing else is required.
+
 ## 0.5.0 (2026-11-24)
 
 - Views on canvases and in documents are laid out at the screen your design system is made for, instead of always at 1440 px desktop width. Each system declares its screen widths in `system.ts` (`screens`, the main one first), and each view on a canvas records the width it shows. Ask your agent to show a view at another screen, or the same view at Phone, Tablet and Desktop side by side, to review responsive layouts; it only adds them when you ask. **Breaking:** add `screens` to each system and a screen width to each view on your canvases (below).

@@ -2,7 +2,7 @@
 // else, so it presumes no way of working. Built from the platform's collection pieces, as the Visuals index is:
 //
 // - The header: the project's title and its byline (owner, started).
-// - The visuals as cards (the platform's ItemGrid of CollectionCards): each with its pick (or newest version) as its cover, what kind it is and its
+// - The visuals as cards (the platform's ItemGrid of CollectionCards): each with its pick (or newest version) as its cover, what visual type it is and its
 //   size, where it stands, and whether that version is saved to the project. Visuals in a folder are grouped under the
 //   folder's name, in the project's order.
 // - In a running studio, each card can be selected (its checkbox, ⌘- or shift-click; ⌘A all, Esc none), and a bar
@@ -49,8 +49,8 @@ import {
 } from './shared.tsx';
 import type { Visual, VisualProject } from './visuals.ts';
 import { canFeature, changeFeatured, isFeatured } from './feature.ts';
-import { canExport, canSave, downloadVisuals, saveVisuals, useExportOptions } from './exporting.ts';
-import { ExportButtons, ExportOptionsMenu } from './ExportControls.tsx';
+import { canExport, canSave } from './exporting.ts';
+import { ExportDialog, requestExport } from './ExportDialog.tsx';
 import { exportsLink } from './SavedExports.tsx';
 
 const HEADING = 'mb-3 text-sm font-semibold text-foreground';
@@ -83,10 +83,10 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
   const manifest = useManifest();
   const index = data(manifest)!;
   const origins = useOrigins(manifest, useStable(visuals));
-  const kind = (visual: Visual) => {
-    const family = index.families.find(f => f.id === visual.family);
+  const typeAndSize = (visual: Visual) => {
+    const visualType = index.types.find(f => f.id === visual.type);
     const format = FORMATS[leadOf(visual).format];
-    return [family?.label, `${format.width}×${format.height}`].filter(Boolean).join(' · ');
+    return [visualType?.label, `${format.width}×${format.height}`].filter(Boolean).join(' · ');
   };
   // The visuals by the folder they're in ('' for none), in the project's order, which the build already follows.
   const groups = visuals.reduce<{ folder: string; visuals: Visual[] }[]>((all, visual) => {
@@ -99,7 +99,6 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
   // The selection, in a running studio: visuals by ID, and the last one clicked, where a shift-click's range starts.
   const me = useMe();
   const navigate = useNavigate();
-  const [options] = useExportOptions();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [anchor, setAnchor] = useState<string | null>(null);
   const selecting = canExport();
@@ -132,6 +131,8 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
   const editable = canChangePrototype(proto, me);
   const label = chosen.length === 1 ? visualName(chosen[0]!) : `${chosen.length} visuals`;
   const viewExports = () => void navigate(exportsLink(project) as never);
+  const exportChosen = (destination: 'download' | 'save') =>
+    requestExport({ destination, project, versions: chosen.map(v => leadOf(v).studioId), label, onView: viewExports });
 
   const card = (visual: Visual) => {
     const on = selected.has(visual.id);
@@ -147,7 +148,7 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
           link={{ to: versionHref(visual) }}
           icon={Image02Icon}
           title={visualName(visual)}
-          description={kind(visual)}
+          description={typeAndSize(visual)}
           cover={<Cover visual={visual} origin={origins[visual.id]} />}
           meta={
             <span className='flex flex-wrap items-center gap-x-1.5'>
@@ -187,6 +188,7 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
             </p>
           </div>
         </header>
+        {canExport() && <ExportDialog />}
 
         {!visuals.length && (
           // A new project: what a visual is, and the step that makes the first one. Visuals are drawn by an agent with real
@@ -229,8 +231,8 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
         ))}
       </div>
       {selecting && chosen.length > 0 && (
-        // What's selected, and what to do with it: where the files go is the action, and what they're drawn at is the
-        // options menu beside it. Centered under the cards.
+        // What's selected, and what to do with it: where the files go is the action, and the Export dialog it opens lists
+        // the files and what they're drawn at. Centered under the cards.
         <div className='pointer-events-none sticky bottom-4 z-10 flex justify-center px-6'>
           <div
             role='toolbar'
@@ -242,15 +244,16 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
               Clear
             </Button>
             <span className='mx-1 h-5 w-px bg-border' aria-hidden />
-            <ExportOptionsMenu />
-            <ExportButtons
-              onDownload={() => downloadVisuals(chosen.map(v => leadOf(v).studioId), options, label)}
-              onSave={
-                canSave() && editable
-                  ? () => saveVisuals(project, chosen.map(v => leadOf(v).studioId), options, label, viewExports)
-                  : undefined
-              }
-            />
+            <Button variant='outline' size='sm' onClick={() => exportChosen('download')}>
+              <HugeiconsIcon icon={Download01Icon} data-icon='inline-start' />
+              Download…
+            </Button>
+            {canSave() && editable && (
+              <Button size='sm' onClick={() => exportChosen('save')}>
+                <HugeiconsIcon icon={CloudUploadIcon} data-icon='inline-start' />
+                Save to project…
+              </Button>
+            )}
           </div>
         </div>
       )}
@@ -264,7 +267,6 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
 function VisualMenu({ visual, proto, project }: { visual: Visual; proto: Prototype; project: VisualProject }) {
   const router = useRouter();
   const navigate = useNavigate();
-  const [options] = useExportOptions();
   const lead = leadOf(visual);
   const label = `${visualName(visual)} ${versionName(lead)}`;
   const local = import.meta.env.DEV;
@@ -272,17 +274,14 @@ function VisualMenu({ visual, proto, project }: { visual: Visual; proto: Prototy
   const manifest = useManifest();
   const featured = isFeatured(manifest, visual);
   const copy = (text: string, title: string) => void navigator.clipboard.writeText(text).then(() => toast.add({ title }));
-  // Exporting first, in two plain verbs: the card shows which version they export, and Export options (in the selection
-  // bar) what size and theme they draw at.
+  // Exporting first, in two plain verbs: the card shows which version they export, and the Export dialog each opens what
+  // it's drawn at.
+  const exportLead = (destination: 'download' | 'save') =>
+    requestExport({ destination, project, versions: [lead.studioId], label, onView: () => void navigate(exportsLink(project) as never) });
   const groups = [
     [
-      canExport() && { label: 'Download', icon: Download01Icon, onSelect: () => downloadVisuals([lead.studioId], options, label) },
-      canSave() &&
-        canChangePrototype(proto, me) && {
-          label: 'Save to project',
-          icon: CloudUploadIcon,
-          onSelect: () => saveVisuals(project, [lead.studioId], options, label, () => void navigate(exportsLink(project) as never)),
-        },
+      canExport() && { label: 'Download…', icon: Download01Icon, onSelect: () => exportLead('download') },
+      canSave() && canChangePrototype(proto, me) && { label: 'Save to project…', icon: CloudUploadIcon, onSelect: () => exportLead('save') },
     ],
     [
       local && { label: 'Reveal in Finder', icon: Folder01Icon, onSelect: () => revealInFinder(proto, visual.folder) },

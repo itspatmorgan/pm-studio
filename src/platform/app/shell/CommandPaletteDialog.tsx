@@ -1,6 +1,6 @@
 // The ⌘K palette's dialog, and the same search in place for the front page (InlineSearch). It loads shortly after the app
 // starts (CommandPalette.tsx), so cmdk isn't in the main bundle.
-import { Fragment, useEffect, useRef, useState, type RefObject } from 'react';
+import { Fragment, useContext, useEffect, useRef, useState, type RefObject } from 'react';
 import { Command as CommandPrimitive } from 'cmdk';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon } from '@hugeicons/core-free-icons';
@@ -9,6 +9,7 @@ import { getRouteApi, useMatches, useMatchRoute, useNavigate, type NavigateOptio
 import {
   Command,
   CommandDialog,
+  CommandDrawer,
   CommandEmpty,
   CommandGroup,
   CommandInput,
@@ -18,11 +19,23 @@ import {
 import type { PaletteContext } from '@/platform/app/modules';
 import { extensions, installedModules } from '@/platform/app/extensions';
 import type { Artifact, Prototype } from '@/platform/app/data/types';
+import { ColorModeContext, usePhone, type ColorPreference } from '@/platform/app/shell/appPrefs';
+
+// Appearance: Studio follows the device unless you pick light or dark here.
+const APPEARANCE: { preference: ColorPreference; label: string; keywords: string }[] = [
+  { preference: 'system', label: 'Match device appearance', keywords: 'system automatic' },
+  { preference: 'light', label: 'Light mode', keywords: 'bright' },
+  { preference: 'dark', label: 'Dark mode', keywords: 'night' },
+];
 
 const rootApi = getRouteApi('__root__');
 
 // What the palette lists, for whichever surface shows it: the places, then each module's groups.
-function usePaletteContext(go: (to: NavigateOptions) => void): PaletteContext & { onHome: boolean } {
+// close shuts that surface without going anywhere (an Appearance choice).
+function usePaletteContext(
+  go: (to: NavigateOptions) => void,
+  close: () => void,
+): PaletteContext & { onHome: boolean; close: () => void } {
   const manifest = rootApi.useLoaderData();
   const matchRoute = useMatchRoute();
   // What's open is what the routes loaded (router.tsx), so the palette never resolves an address itself.
@@ -39,11 +52,12 @@ function usePaletteContext(go: (to: NavigateOptions) => void): PaletteContext & 
   const isOpen = (item: Artifact) =>
     openItem?.artifactId ? item.studioId === openItem.artifactId : item.path === openItem?.artifactPath;
   const onHome = Boolean(matchRoute({ to: '/' }));
-  return { manifest, current, isOpen, go, onHome };
+  return { manifest, current, isOpen, go, onHome, close };
 }
 
-function PaletteGroups({ onHome, ...context }: PaletteContext & { onHome: boolean }) {
+function PaletteGroups({ onHome, close, ...context }: PaletteContext & { onHome: boolean; close: () => void }) {
   const { go } = context;
+  const { preference, setPreference } = useContext(ColorModeContext);
   return (
     <>
       <CommandEmpty>No results found.</CommandEmpty>
@@ -71,6 +85,25 @@ function PaletteGroups({ onHome, ...context }: PaletteContext & { onHome: boolea
         .map(({ spec, app: { palette: Palette } }) => (
           <Fragment key={spec.id}>{Palette && <Palette {...context} />}</Fragment>
         ))}
+
+      <CommandGroup heading='Appearance'>
+        {APPEARANCE.map(option => (
+          <CommandItem
+            key={option.preference}
+            value={'appearance theme color mode ' + option.label + ' ' + option.keywords}
+            disabled={preference === option.preference}
+            onSelect={() => {
+              close();
+              setPreference(option.preference);
+            }}
+          >
+            {option.label}
+            {preference === option.preference && (
+              <span className='ml-auto shrink-0 text-xs text-muted-foreground'>Current</span>
+            )}
+          </CommandItem>
+        ))}
+      </CommandGroup>
     </>
   );
 }
@@ -85,36 +118,49 @@ export default function CommandPaletteDialog({
   returnFocus: RefObject<HTMLElement | null>;
 }) {
   const navigate = useNavigate();
-  const context = usePaletteContext(to => {
-    returnFocus.current = null;
-    setOpen(false);
-    navigate(to);
-  });
+  const phone = usePhone();
+  const context = usePaletteContext(
+    to => {
+      returnFocus.current = null;
+      setOpen(false);
+      navigate(to);
+    },
+    () => setOpen(false),
+  );
 
-  return (
-    <CommandDialog
-      open={open}
-      onOpenChange={setOpen}
-      finalFocus={() => {
-        const target = returnFocus.current;
-        // Restore this opening's origin after the modal releases focus containment.
-        // Never fall back to the dialog library's older focus history.
-        queueMicrotask(() => {
-          const active = document.activeElement;
-          // A pointer dismissal that already focused another control keeps that focus.
-          if (target?.isConnected && (active === document.body || active?.closest('[data-slot="dialog-content"]'))) {
-            target.focus({ preventScroll: true });
-          }
-        });
-        return false;
-      }}
-    >
-      <Command>
-        <CommandInput placeholder='Search the studio' />
-        <CommandList>
-          <PaletteGroups {...context} />
-        </CommandList>
-      </Command>
+  const finalFocus = () => {
+    const target = returnFocus.current;
+    // Restore this opening's origin after the modal releases focus containment.
+    // Never fall back to the dialog library's older focus history.
+    queueMicrotask(() => {
+      const active = document.activeElement;
+      // A pointer dismissal that already focused another control keeps that focus.
+      if (
+        target?.isConnected &&
+        (active === document.body || active?.closest('[data-slot="dialog-content"], [data-slot="command-drawer"]'))
+      ) {
+        target.focus({ preventScroll: true });
+      }
+    });
+    return false;
+  };
+  const palette = (
+    <Command className={phone ? 'min-h-0 flex-1 rounded-none!' : undefined}>
+      <CommandInput placeholder='Search the studio' />
+      <CommandList>
+        <PaletteGroups {...context} />
+      </CommandList>
+    </Command>
+  );
+
+  // On a phone the palette is a bottom sheet that knows about the on-screen keyboard (CommandDrawer).
+  return phone ? (
+    <CommandDrawer open={open} onOpenChange={setOpen} finalFocus={finalFocus}>
+      {palette}
+    </CommandDrawer>
+  ) : (
+    <CommandDialog open={open} onOpenChange={setOpen} finalFocus={finalFocus}>
+      {palette}
     </CommandDialog>
   );
 }
@@ -128,11 +174,17 @@ export function InlineSearch({ className, placeholder }: { className: string; pl
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const context = usePaletteContext(to => {
-    setOpen(false);
-    setQuery('');
-    navigate(to);
-  });
+  const context = usePaletteContext(
+    to => {
+      setOpen(false);
+      setQuery('');
+      navigate(to);
+    },
+    () => {
+      setOpen(false);
+      setQuery('');
+    },
+  );
   // A press anywhere else closes the results; typing again opens them.
   useEffect(() => {
     if (!open) return;

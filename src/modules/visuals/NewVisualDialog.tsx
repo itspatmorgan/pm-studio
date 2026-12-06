@@ -1,5 +1,5 @@
 // New visual, from the "+" beside a project's Artifacts heading (the file tree's CreationDialog, nav.tsx). It asks for a
-// short name (its folder's), its family, and a format that family uses, adds it through the module's route (server.ts,
+// short name (its folder's), its visual type, and a format that visual type uses, adds it through the module's route (server.ts,
 // create-visual), and opens its v01 once the manifest has it. v01 is an empty frame for an
 // agent to draw, so creating it also copies the prompt that asks for it.
 import { useEffect, useState } from 'react';
@@ -22,7 +22,7 @@ import {
   toast,
 } from '#studio/components';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import { data, versionHref } from './shared.tsx';
+import { data, instructionsFor, versionHref } from './shared.tsx';
 
 export function NewVisualDialog({
   proto,
@@ -37,19 +37,19 @@ export function NewVisualDialog({
 }) {
   const manifest = useManifest();
   const navigate = useNavigate();
-  // The studio's kinds of visual (src/visuals/families.json), as the manifest carries them.
-  const families = data(manifest)?.families ?? [];
-  const [family, setFamily] = useState(families[0]?.id ?? '');
-  const formats: readonly FormatId[] = families.find(f => f.id === family)?.formats ?? [];
+  // The studio's visual types (visualTypes.ts), as the manifest carries them.
+  const visualTypes = data(manifest)?.types ?? [];
+  const [visualType, setVisualType] = useState(visualTypes[0]?.id ?? '');
+  const formats: readonly FormatId[] = visualTypes.find(f => f.id === visualType)?.formats ?? [];
   const [format, setFormat] = useState<string>(formats[0] ?? '');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [created, setCreated] = useState<string | null>(null);
-  // A family the studio has, once the manifest lists them.
+  // A visual type the studio has, once the manifest lists them.
   useEffect(() => {
-    if (families.length && !families.some(f => f.id === family)) setFamily(families[0]!.id);
-  }, [families, family]);
-  // The format follows the family: a family uses only its own formats.
+    if (visualTypes.length && !visualTypes.some(f => f.id === visualType)) setVisualType(visualTypes[0]!.id);
+  }, [visualTypes, visualType]);
+  // The format follows the visual type: a visual type uses only its own formats.
   useEffect(() => {
     if (!formats.includes(format as never)) setFormat(formats[0] ?? '');
   }, [formats, format]);
@@ -70,13 +70,15 @@ export function NewVisualDialog({
     setError(null);
     const name = String(form.get('name') ?? '');
     try {
-      const result = (await callModule('visuals', 'create-visual', { item: proto.studioId, name, family, format })) as {
+      const result = (await callModule('visuals', 'create-visual', { item: proto.studioId, name, type: visualType, format })) as {
         visual?: string;
         version?: string;
         error?: string;
       };
       if (!result?.visual || !result.version) throw new Error(result?.error ?? 'Couldn’t add this visual.');
-      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill. Read the project's documents first, if it has any. It should show: `;
+      const chosen = visualTypes.find(f => f.id === visualType);
+      const instructions = chosen ? instructionsFor(manifest, chosen, proto.system).file : 'its visual type';
+      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill and how to make the "${chosen?.label ?? visualType}" visual type (${instructions}). Read the project's documents first, if it has any. It should show: `;
       await navigator.clipboard.writeText(prompt).then(
         () => toast.add({ title: 'Visual added. Its prompt is copied for your agent.' }),
         () => toast.add({ title: 'Visual added' }),
@@ -109,21 +111,21 @@ export function NewVisualDialog({
           </label>
           <div className='grid grid-cols-2 gap-3'>
             <div className='grid gap-1.5'>
-              <label id='visual-family-label' className='text-sm font-medium'>
-                Kind
+              <label id='visual-type-label' className='text-sm font-medium'>
+                Visual type
               </label>
               <Select
-                items={families.map(f => ({ value: f.id, label: f.label }))}
-                value={family}
+                items={visualTypes.map(f => ({ value: f.id, label: f.label }))}
+                value={visualType}
                 onValueChange={value => {
-                  if (value) setFamily(value);
+                  if (value) setVisualType(value);
                 }}
               >
-                <SelectTrigger aria-labelledby='visual-family-label' className='w-full'>
+                <SelectTrigger aria-labelledby='visual-type-label' className='w-full'>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {families.map(f => (
+                  {visualTypes.map(f => (
                     <SelectItem key={f.id} value={f.id}>
                       {f.label}
                     </SelectItem>
@@ -156,8 +158,8 @@ export function NewVisualDialog({
             </div>
           </div>
           <p className='-mt-2 text-xs text-muted-foreground'>
-            {families.find(f => f.id === family)?.description ??
-              'This studio has no kinds of visual yet. An Admin adds them to src/visuals/families.json.'}
+            {visualTypes.find(f => f.id === visualType)?.description ??
+              'This studio has no visual types yet. An Admin adds them on Visual types.'}
           </p>
           {error && (
             <p role='alert' className='text-sm text-destructive'>
@@ -168,7 +170,7 @@ export function NewVisualDialog({
             <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type='submit' disabled={saving || !families.length}>
+            <Button type='submit' disabled={saving || !visualTypes.length}>
               {saving ? 'Adding' : 'Add visual'}
             </Button>
           </DialogFooter>

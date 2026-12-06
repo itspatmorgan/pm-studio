@@ -105,7 +105,7 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
                   label: entry.changed ? `Save again from ${name} as it is now` : 'Save again',
                   icon: RefreshIcon,
                   onSelect: () =>
-                    saveVisuals(project, [version.studioId], { scales: [entry.scale], themes: [entry.theme] }, `${visualName(visual!)} ${name}`),
+                    saveVisuals(project, [version.studioId], { type: entry.type, scales: [entry.scale], themes: [entry.theme] }, `${visualName(visual!)} ${name}`),
                 },
               import.meta.env.DEV && { label: 'Reveal in Finder', icon: Folder01Icon, onSelect: () => void revealInFinder(proto, `${SAVED_DIR}/${entry.file}`) },
             ],

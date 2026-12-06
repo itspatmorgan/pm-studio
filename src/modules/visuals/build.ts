@@ -4,7 +4,7 @@ import type { ArtifactDescription, ModuleBuild } from '#studio/module';
 import { FEATURED_FILE, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, parseOrder } from '#studio/files';
-import { FAMILIES_FILE, readFamilies, type Family } from './families.ts';
+import { loadVisualTypes, type VisualType } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
 import { drawingHash } from './node/drawing.ts';
@@ -16,9 +16,10 @@ const HOSTED = 'hosted-media';
 
 // Reads src/visuals/: one folder per project, with meta.json (its title, line, and order, like a prototype's), and its
 // visuals as folders: a folder holding versions (v01.tsx, v02.tsx… each a view whose defineVisual declares its format,
-// family, and status) is a visual, named by its folder; a folder holding none groups visuals. Anything else in a project (a
-// brief, sources, its saved exports in hosted-media/ with their record, exports.json) is its own. Puts the index in the manifest and counts each problem, so a visual whose family,
-// format or pick is wrong fails the build instead of drawing wrongly on a board.
+// visual type, and status) is a visual, named by its folder; a folder holding none groups visuals. Anything else in a
+// project (a brief, sources, its saved exports in hosted-media/ with their record, exports.json) is its own. Puts the index
+// in the manifest and counts each problem, so a visual whose visual type, format or pick is wrong fails the build instead
+// of drawing wrongly on a board.
 export default {
   manifest({ root, out }) {
     let errors = 0;
@@ -27,11 +28,8 @@ export default {
       errors++;
     };
     const base = path.join(root, 'src', 'visuals');
-    const familiesFile = path.join(base, FAMILIES_FILE);
-    const { families: FAMILIES, problems: familyProblems } = readFamilies(
-      fs.existsSync(familiesFile) ? fs.readFileSync(familiesFile, 'utf8') : undefined,
-    );
-    for (const problem of familyProblems) fail(`src/visuals/${FAMILIES_FILE}`, problem);
+    const { types: TYPES, problems: typeProblems } = loadVisualTypes();
+    for (const problem of typeProblems) fail('type', problem);
     const projects: VisualProject[] = [];
     const visuals: Visual[] = [];
     const folders = fs.existsSync(base)
@@ -57,7 +55,7 @@ export default {
       const readVisual = (folder: string, files: string[]) => {
         const at = `${where}/${folder}`;
         const versions: VisualVersion[] = [];
-        let family: Family | undefined;
+        let visualType: VisualType | undefined;
         for (const file of files.sort()) {
           const where = `${at}/${file}`;
           const source = fs.readFileSync(path.join(dir, folder, file), 'utf8');
@@ -67,16 +65,25 @@ export default {
           const declared = readDeclaration(source);
           const format = declared?.format as FormatId | undefined;
           if (!format || !(format in FORMATS)) {
-            fail(where, 'needs `export const visual = defineVisual({ format: …, family: … })` with a format from lib/formats.ts.');
+            fail(where, 'needs `export const visual = defineVisual({ format: …, type: … })` with a format from lib/formats.ts.');
             continue;
           }
-          const own = FAMILIES.find(f => f.id === declared?.family);
+          const own = TYPES.find(f => f.id === declared?.type);
           if (!own)
-            fail(where, `declares no known family: use one from src/visuals/${FAMILIES_FILE} (${FAMILIES.map(f => f.id).join(', ') || 'none yet'}).`);
-          else if (family && own !== family) fail(where, `declares the family ${own.id}, but ${folder}'s other versions are ${family.id}.`);
-          else family = own;
-          if (own && !own.formats.includes(format))
-            fail(where, `is drawn at ${format}, which the ${own.id} family doesn't use (${own.formats.join(', ')}).`);
+            fail(where, `declares no known visual type: use one this studio has (${TYPES.map(f => f.id).join(', ') || 'none yet'}).`);
+          else if (visualType && own !== visualType) fail(where, `declares the visual type ${own.id}, but ${folder}'s other versions are ${visualType.id}.`);
+          else visualType = own;
+          // Its other formats: each one its visual type uses, none twice and none its own `format`.
+          const alsoAt = (declared?.alsoAt ?? []) as FormatId[];
+          for (const [i, other] of alsoAt.entries()) {
+            if (!(other in FORMATS)) fail(where, `is also drawn at "${other}", which isn't a format in lib/formats.ts.`);
+            else if (other === format || alsoAt.indexOf(other) !== i) fail(where, `names ${other} twice among its formats.`);
+          }
+          const formats = [format, ...alsoAt.filter((f, i) => f in FORMATS && f !== format && alsoAt.indexOf(f) === i)];
+          if (own)
+            for (const each of formats)
+              if (!own.formats.includes(each))
+                fail(where, `is drawn at ${each}, which the ${own.id} type doesn't use (${own.formats.join(', ')}).`);
           const status = declared?.status ?? 'exploring';
           if (!STATUSES.includes(status as Status) || status === 'exploring' && declared?.status)
             fail(where, `declares the status "${status}": use 'selected' or 'rejected', or leave it out while it's in the running.`);
@@ -84,6 +91,7 @@ export default {
             studioId,
             path: `${folder}/${file}`,
             format,
+            formats,
             ...(declared?.still !== undefined && { still: declared.still }),
             status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
             ...(declared?.direction && { direction: declared.direction }),
@@ -97,7 +105,7 @@ export default {
           project,
           projectStudioId: String(meta.studioId ?? ''),
           folder,
-          family: family?.id ?? '',
+          type: visualType?.id ?? '',
           versions,
           selected: selected[0] ?? null,
         });
@@ -224,7 +232,7 @@ export default {
         };
       }
     return {
-      data: { projects, visuals, families: FAMILIES, featured } satisfies VisualsContribution,
+      data: { projects, visuals, types: TYPES, featured } satisfies VisualsContribution,
       errors,
       describes,
     };

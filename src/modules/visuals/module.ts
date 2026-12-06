@@ -9,7 +9,7 @@ export default {
   label: 'Visuals',
   version: '0.1.0',
   requires: '0.5.0',
-  description: 'Brand and creative visuals in projects: each visual a view drawn at a named format, with its versions and family.',
+  description: 'Brand and creative visuals in projects: each visual a view drawn at a named format, with its versions and visual type.',
   // One folder per project (src/visuals/<project>/), opened at /visuals/<project> like a prototype, changed by its
   // maintainers. featured.json, the front page's board, is the studio's: its Admins change it.
   section: {
@@ -28,8 +28,8 @@ export default {
       // hosted-media/ (where saved exports go) stays last; exports.json, their record, is read by the build.
       files: { offer: ['document', 'canvas', 'folder'], last: ['hosted-media'], heading: 'Artifacts', data: ['exports.json'] },
     },
-    // The front page's board, and the kinds of visual the studio makes: the Admins'.
-    owns: ['featured.json', 'families.json'],
+    // The front page's board: the Admins'.
+    owns: ['featured.json'],
   },
   optional: true,
   // A board: a page of visuals shown live, each one its own origin, such as Featured on the front page.

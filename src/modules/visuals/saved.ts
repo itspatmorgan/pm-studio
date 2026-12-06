@@ -1,23 +1,27 @@
-// A project's saved exports: PNG files kept with the project in its hosted-media/exports/ folder (which Media keeps in the
-// cloud), recorded in the project's exports.json so each file says which version it was drawn from, at what size and in
-// which theme, and whether that version's drawing has changed since. Plain data and pure functions, so the build, the
-// routes, the command line and the browser share them.
+// A project's saved exports: image files kept with the project in its hosted-media/exports/ folder (which Media keeps in the
+// cloud), recorded in the project's exports.json so each file says which version it was drawn from, at which format, in which
+// file type, at what size and in which theme, and whether that version's drawing has changed since. Plain data and pure
+// functions, so the build, the routes, the command line and the browser share them.
+import { FORMATS, type FormatId } from './lib/formats.ts';
+import { isFileType, type FileType, type Scale, type Theme } from './exportPlan.ts';
 
 /** The record, at the top of each project that has saved exports: src/visuals/<project>/exports.json. */
 export const EXPORTS_FILE = 'exports.json';
 /** Where saved files go, inside the project. Media keeps any hosted-media/ folder out of Git and in the cloud. */
 export const SAVED_DIR = 'hosted-media/exports';
 
-export type Scale = 1 | 2;
-export type Theme = 'light' | 'dark';
-
 export type SavedEntry = {
-  /** Its file name in SAVED_DIR, such as auto-accepted-v07-800x450@2x.png (fileName in node/export.ts). */
+  /** Its file name in SAVED_DIR, such as auto-accepted-v07-800x450@2x.webp (fileName in exportPlan.ts). */
   file: string;
   /** The version it was drawn from (its permanent ID). */
   version: string;
+  /** The format it was drawn at: the version's own, or one of its others. */
+  format: FormatId;
+  type: FileType;
   scale: Scale;
   theme: Theme;
+  /** Its size in bytes. */
+  bytes: number;
   /** The SHA-256 of the version's drawing when it was saved (drawingHash in node/drawing.ts). */
   drawing: string;
   /** When it was saved, as an ISO date and time. */
@@ -30,19 +34,22 @@ export type SavedFile = { formatVersion: 1; exports: SavedEntry[] };
 
 const SCALES: readonly unknown[] = [1, 2];
 const THEMES: readonly unknown[] = ['light', 'dark'];
-const FILE = /^[a-z0-9][a-z0-9.@-]*\.png$/;
+const FILE = /^[a-z0-9][a-z0-9.@-]*\.(webp|jpg|png)$/;
 
 /** What's wrong with an exports.json's contents, if anything. */
 export function savedProblems(value: unknown): string[] {
   const file = value as SavedFile;
   if (!file || file.formatVersion !== 1 || !Array.isArray(file.exports))
-    return ['should be { "formatVersion": 1, "exports": [{ "file", "version", "scale", "theme", "drawing", "saved", "by" }] }.'];
+    return ['should be { "formatVersion": 1, "exports": [{ "file", "version", "format", "type", "scale", "theme", "bytes", "drawing", "saved", "by" }] }.'];
   return file.exports.flatMap((entry, i) => {
     const where = `exports[${i}]`;
     if (!entry || typeof entry !== 'object') return [`${where} isn't an entry.`];
     const problems: string[] = [];
-    if (typeof entry.file !== 'string' || !FILE.test(entry.file)) problems.push(`${where} needs "file": a .png file name.`);
+    if (typeof entry.file !== 'string' || !FILE.test(entry.file)) problems.push(`${where} needs "file": a .webp, .jpg or .png file name.`);
     if (typeof entry.version !== 'string') problems.push(`${where} needs "version": the permanent ID of the version it shows.`);
+    if (!(entry.format in FORMATS)) problems.push(`${where} needs "format": a format from lib/formats.ts.`);
+    if (!isFileType(entry.type)) problems.push(`${where} needs "type": "webp", "jpeg" or "png".`);
+    if (!Number.isInteger(entry.bytes) || entry.bytes <= 0) problems.push(`${where} needs "bytes": its size.`);
     if (!SCALES.includes(entry.scale)) problems.push(`${where} needs "scale": 1 or 2.`);
     if (!THEMES.includes(entry.theme)) problems.push(`${where} needs "theme": "light" or "dark".`);
     if (typeof entry.drawing !== 'string' || !/^[0-9a-f]{64}$/.test(entry.drawing)) problems.push(`${where} needs "drawing": a SHA-256.`);

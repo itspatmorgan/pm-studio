@@ -5,13 +5,15 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { Link } from '@tanstack/react-router';
 import { ArtifactHost, ContributorAvatar } from '#studio/ui';
 import { cn } from '#studio/runtime';
-import { allPrototypes, artifactLabel, contribution, type PrototypeInfo, withItems, type ArtifactContext, type Manifest } from '#studio/data';
-import { FORMATS } from './lib/formats.ts';
-import type { Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
+import { allPrototypes, artifactLabel, artifactLink, contribution, type PrototypeInfo, withItems, type ArtifactContext, type Manifest } from '#studio/data';
+import { getSystem } from '#studio/systems';
+import { FORMATS, type FormatId } from './lib/formats.ts';
+import { leadOf } from './exportPlan.ts';
+import type { VisualType, Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
 
 export const data = (manifest: Manifest) => contribution<VisualsContribution>(manifest, 'visuals');
-// The version that stands for a visual: its selected one, or while none is, its newest.
-export const leadOf = (visual: Visual): VisualVersion => visual.selected ?? visual.versions.at(-1)!;
+// The version that stands for a visual: its selected one, or while none is, its newest (shared with the export plan).
+export { leadOf };
 export const sizeOf = (visual: Visual, version: VisualVersion = leadOf(visual)) => FORMATS[version.format];
 // Addresses by permanent identity, as a prototype's are: a project at /visuals/<project>, and any file of it, a version
 // among them, at /visuals/<project>/artifacts/<file>. A link to a visual is a link to its current pick (its lead version),
@@ -146,6 +148,7 @@ export function Live({
   height,
   interactive,
   still = false,
+  at = version.format,
 }: {
   visual: Visual;
   version?: VisualVersion;
@@ -156,6 +159,8 @@ export function Live({
   // Holds the view's motion a moment after it draws, so it costs nothing while nobody is looking at it (the view
   // module's still embeds). Turning it off plays it again from where it stopped.
   still?: boolean;
+  /** The format to draw it at: its first, or one of its others, which the view reads from `?format=` (useFormat). */
+  at?: FormatId;
 }) {
   // A moving visual plays to its declared still moment before it is held, so it stops on the frame that tells its story
   // rather than partway through its entrance. One without a still moment is held as soon as it settles.
@@ -189,7 +194,8 @@ export function Live({
             request={{ reference: version.path.split('/').at(-1)!, origin: origin!, surface: 'visuals/board' }}
             width={width}
             height={height}
-            viewport={sizeOf(visual, version).width}
+            viewport={FORMATS[at].width}
+            search={at === version.format ? undefined : `?format=${at}`}
             chrome='bare'
             interaction={interactive ? 'interactive' : 'inert'}
             still={still && (!settle || reached)}
@@ -294,4 +300,27 @@ export function StatusGlyph({ status, size = 12, className }: { status: VisualVe
       )}
     </svg>
   );
+}
+
+/** Where a visual type's instructions come from for a project: the module's skill, or the system's skill of the same name,
+ * which overrides it for the system's projects (visualTypes.ts). `system` is the overriding system's label, and `link` its
+ * page among the system's skills. */
+export type Instructions = { file: string; system?: string; link?: ReturnType<typeof artifactLink> };
+
+/** The systems that override a visual type, each with its skill. */
+export function overridesOf(manifest: Manifest | null | undefined, visualType: VisualType): (Instructions & { key: string })[] {
+  if (!manifest) return [];
+  return allPrototypes(manifest).flatMap(entry => {
+    const key = entry.contributorKey === 'system-content' && /^(.+):skills$/.exec(entry.id)?.[1];
+    const system = key ? getSystem(key) : undefined;
+    const item = system && entry.artifacts?.find(a => a.path === `${visualType.id}/SKILL.md`);
+    return key && system && item
+      ? [{ key, file: `${system.dir}skills/${item.path}`, system: system.label, link: artifactLink(entry, item) }]
+      : [];
+  });
+}
+
+/** The instructions an agent follows for a visual type in a project that uses the system `systemKey` (null for none). */
+export function instructionsFor(manifest: Manifest | null | undefined, visualType: VisualType, systemKey: string | null | undefined): Instructions {
+  return overridesOf(manifest, visualType).find(o => o.key === systemKey) ?? { file: visualType.file };
 }

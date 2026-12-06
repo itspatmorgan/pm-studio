@@ -22,6 +22,7 @@ import {
   Cancel01Icon,
   CheckmarkCircle02Icon,
   CloudIcon,
+  Download01Icon,
   LayoutTwoColumnIcon,
   Note01Icon,
   SlidersHorizontalIcon,
@@ -52,11 +53,12 @@ import {
   TooltipTrigger,
   toast,
 } from '#studio/components';
-import { FORMATS } from './lib/formats.ts';
+import { FORMATS, type FormatId } from './lib/formats.ts';
 import { Live, StatusGlyph, data, nextName, nextPrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
 import { ProjectOverview } from './ProjectOverview.tsx';
 import { addVersionToCanvas, canvasesOf } from './canvas.ts';
-import { canExport, canSave, downloadVisuals, saveVisuals, useExportOptions } from './exporting.ts';
+import { canExport, canSave } from './exporting.ts';
+import { ExportDialog, requestExport } from './ExportDialog.tsx';
 import { exportsLink, SavedExports } from './SavedExports.tsx';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
 
@@ -113,6 +115,7 @@ function Fitted({
   box,
   still,
   interactive = false,
+  at = version.format,
   className,
 }: {
   visual: Visual;
@@ -121,9 +124,11 @@ function Fitted({
   box: { width: number; height: number };
   still: boolean;
   interactive?: boolean;
+  /** The format it's drawn at: its first, or one of its others (useFormat), asked for in the view's address. */
+  at?: FormatId;
   className?: string;
 }) {
-  const format = FORMATS[version.format];
+  const format = FORMATS[at];
   const scale = Math.min(box.width / format.width, box.height / format.height);
   const item = proto.artifacts.find(a => a.studioId === version.studioId);
   const width = Math.max(0, format.width * scale);
@@ -142,6 +147,7 @@ function Fitted({
           height={height}
           still={still}
           interactive={interactive}
+          at={at}
         />
       )}
     </div>
@@ -353,10 +359,6 @@ function useStatusFilter() {
   return [only, choose] as const;
 }
 
-// A choice toggled in or out of the export options, keeping at least one.
-const toggledOption = <T,>(list: T[], value: T) =>
-  list.includes(value) ? (list.length > 1 ? list.filter(v => v !== value) : list) : [...list, value];
-
 // A version saved to the project, on its card's title bar: a cloud, or an alert once it has been redrawn since.
 function SavedGlyph({ project, version }: { project: VisualProject; version: VisualVersion }) {
   const saved = project.saved.filter(entry => entry.version === version.studioId);
@@ -500,7 +502,14 @@ function Versions({
     </div>
   );
 
-  const [exportOptions, setExportOptions] = useExportOptions();
+  const exportVersion = (version: VisualVersion, destination: 'download' | 'save') =>
+    requestExport({
+      destination,
+      project,
+      versions: [version.studioId],
+      label: `${visualName(visual)} ${versionName(version)}`,
+      onView: () => void navigate(exportsLink(project) as never),
+    });
   const navigate = useNavigate();
   // A version's right-click menu, the same on its card and on its chip in the folded line.
   const menuFor = (version: VisualVersion) => {
@@ -558,51 +567,11 @@ function Versions({
         )}
         <ContextMenuSeparator />
         {canExport() && (
-          // This version as PNGs at its format's size, picked or not, at the export options chosen (exporting.ts):
-          // downloaded, or saved to the project.
+          // This version at each of its formats, picked or not, through the Export dialog (ExportDialog.tsx): downloaded,
+          // or saved to the project.
           <>
-            <ContextMenuItem onClick={() => downloadVisuals([version.studioId], exportOptions, `${visualName(visual)} ${versionName(version)}`)}>
-              Download
-            </ContextMenuItem>
-            {canSave() && editable && (
-              <ContextMenuItem
-                onClick={() =>
-                  saveVisuals(project, [version.studioId], exportOptions, `${visualName(visual)} ${versionName(version)}`, () =>
-                    void navigate(exportsLink(project) as never),
-                  )
-                }
-              >
-                Save to project
-              </ContextMenuItem>
-            )}
-            <ContextMenuSub>
-              <ContextMenuSubTrigger>Export options</ContextMenuSubTrigger>
-              <ContextMenuSubContent className='min-w-44'>
-                <ContextMenuLabel>Size</ContextMenuLabel>
-                {([1, 2] as const).map(scale => (
-                  <ContextMenuCheckboxItem
-                    key={scale}
-                    checked={exportOptions.scales.includes(scale)}
-                    closeOnClick={false}
-                    onCheckedChange={() => setExportOptions({ ...exportOptions, scales: toggledOption(exportOptions.scales, scale) })}
-                  >
-                    {scale}×
-                  </ContextMenuCheckboxItem>
-                ))}
-                <ContextMenuSeparator />
-                <ContextMenuLabel>Theme</ContextMenuLabel>
-                {(['light', 'dark'] as const).map(theme => (
-                  <ContextMenuCheckboxItem
-                    key={theme}
-                    checked={exportOptions.themes.includes(theme)}
-                    closeOnClick={false}
-                    onCheckedChange={() => setExportOptions({ ...exportOptions, themes: toggledOption(exportOptions.themes, theme) })}
-                  >
-                    {theme === 'light' ? 'Light' : 'Dark'}
-                  </ContextMenuCheckboxItem>
-                ))}
-              </ContextMenuSubContent>
-            </ContextMenuSub>
+            <ContextMenuItem onClick={() => exportVersion(version, 'download')}>Download…</ContextMenuItem>
+            {canSave() && editable && <ContextMenuItem onClick={() => exportVersion(version, 'save')}>Save to project…</ContextMenuItem>}
           </>
         )}
         <ContextMenuItem
@@ -1016,7 +985,18 @@ function VisualDetail({
   const [stage, size] = useSize<HTMLDivElement>();
   const pinned = versions.find(v => v.studioId === pinnedId);
   const editable = import.meta.env.DEV && canChangePrototype(proto, me);
-  const open = (version: VisualVersion) => void navigate({ to: versionHref(visual, version) as never });
+  // The format the stage draws at, kept in the page's address (?format=) so a link opens on it and stepping between
+  // versions keeps it. A version without that format is drawn at its first.
+  const asked = new URLSearchParams(useRouterState({ select: state => state.location.searchStr })).get('format') as FormatId | null;
+  const atFor = (version: VisualVersion) => (asked && version.formats.includes(asked) ? asked : version.format);
+  const open = (version: VisualVersion) =>
+    void navigate({ to: versionHref(visual, version) as never, search: (asked ? { format: asked } : {}) as never });
+  const showFormat = (format: FormatId) =>
+    void navigate({
+      to: versionHref(visual, current) as never,
+      search: (format === current.format ? {} : { format }) as never,
+      replace: true,
+    });
   // Stepping follows the chain, newest first, so → goes to an older version and ← to a newer one. It skips rejected
   // versions; picking one in the chain still opens it.
   const stops = [...versions].reverse().filter(v => v.status !== 'rejected' || v === current);
@@ -1040,6 +1020,8 @@ function VisualDetail({
       else if (flagged) flag(current.status === flagged.status ? 'exploring' : flagged.status);
       else if (key === 'u') flag('exploring');
       else if (key === 'c' && versions.length > 1) compare();
+      else if (key === 'f' && current.formats.length > 1)
+        showFormat(current.formats[(current.formats.indexOf(atFor(current)) + 1) % current.formats.length]!);
       else if (key === 'd' && editable) setDirecting(current.studioId);
       else if (key === 'escape') {
         setPinnedId(null);
@@ -1050,8 +1032,7 @@ function VisualDetail({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
-  const family = index.families.find(f => f.id === visual.family);
-  const format = FORMATS[current.format];
+  const visualType = index.types.find(f => f.id === visual.type);
   // DialKit's build lists the views that use it; Tune shows only for a version that has dials.
   const dials = contribution<{ views: string[] }>(manifest, 'dialkit');
   const tunable = Boolean(editable && dials?.views.includes(`src/visuals/${project.id}/${current.path}`));
@@ -1067,17 +1048,71 @@ function VisualDetail({
   };
   return (
     <main className='flex min-h-0 min-w-0 flex-1 flex-col'>
+      {canExport() && <ExportDialog />}
       <header className='flex shrink-0 items-center gap-3 px-5 pt-3'>
         <div className='min-w-0'>
-          {/* Its name, then what kind of visual it is and its size. */}
+          {/* Its name, then what visual type it is and its size. */}
           <h1 className='truncate text-base font-semibold tracking-tight text-foreground'>
             {visualName(visual)}
           </h1>
-          <p className='truncate text-xs text-muted-foreground tabular-nums'>
-            {[family?.label, `${format.width}×${format.height}`].filter(Boolean).join(' · ')}
-          </p>
+          {/* Each format's line in the same cell, only the one shown visible, so the formats beside it hold still. */}
+          <div className='grid text-xs text-muted-foreground tabular-nums'>
+            {current.formats.map(id => (
+              <p
+                key={id}
+                aria-hidden={id !== atFor(current) || undefined}
+                className={`col-start-1 row-start-1 truncate ${id === atFor(current) ? '' : 'invisible'}`}
+              >
+                {[visualType?.label, `${FORMATS[id].width}×${FORMATS[id].height}`].filter(Boolean).join(' · ')}
+              </p>
+            ))}
+          </div>
         </div>
+        {current.formats.length > 1 && (
+          // The same version at each format it ships at. The first is where it's composed; F steps through them.
+          <div role='group' aria-label='Formats' className='ml-2 flex shrink-0 items-center gap-1'>
+            {current.formats.map(id => {
+              const on = id === atFor(current);
+              return (
+                <Tip key={id} label={`${FORMATS[id].label}, ${FORMATS[id].width}×${FORMATS[id].height}`} keys='F'>
+                  <button
+                    type='button'
+                    aria-pressed={on}
+                    onClick={() => showFormat(id)}
+                    className={cn(
+                      'h-6 rounded-md px-2 text-[11px] leading-[16px] tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
+                      on ? 'bg-muted font-medium text-foreground ring-1 ring-foreground/20' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    )}
+                  >
+                    {FORMATS[id].label}
+                  </button>
+                </Tip>
+              );
+            })}
+          </div>
+        )}
         <div className='ml-auto flex shrink-0 items-center gap-1'>
+          {canExport() && (
+            // The version on the stage at each of its formats, downloaded (ExportDialog.tsx). Saving it to the project is on
+            // its card's menu in the versions panel, as on Overview.
+            <Tip label={`Download ${versionName(current)}`}>
+              <Button
+                variant='ghost'
+                size='icon-sm'
+                aria-label={`Download ${versionName(current)}`}
+                onClick={() =>
+                  requestExport({
+                    destination: 'download',
+                    project,
+                    versions: [current.studioId],
+                    label: `${visualName(visual)} ${versionName(current)}`,
+                  })
+                }
+              >
+                <HugeiconsIcon icon={Download01Icon} />
+              </Button>
+            </Tip>
+          )}
           {tunable && (
             <Tip label={`Tune ${versionName(current)} with DialKit`}>
               <Button
@@ -1108,7 +1143,7 @@ function VisualDetail({
                   {version === pinned ? ' · pinned' : ''}
                 </figcaption>
               )}
-              <Fitted visual={visual} version={version} proto={proto} box={cell} still={false} interactive />
+              <Fitted visual={visual} version={version} proto={proto} box={cell} still={false} interactive at={atFor(version)} />
             </figure>
           ))}
         {stops.length > 1 && !comparing && (

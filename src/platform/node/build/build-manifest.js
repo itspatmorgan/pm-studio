@@ -26,6 +26,7 @@ import {
 } from '../../core/roots.ts';
 import { STATUSES, forDeploy, linksToArchived, parseStatus } from '../../core/archive.ts';
 import { byOrder, parseOrder } from '../../core/order.ts';
+import { isCoverSetting, resolveCover } from '../../core/cover.ts';
 import { parseMaintainers } from '../../core/permissions.ts';
 import { FILE_TYPES, INSTALLED_FILE_TYPES, fileTypeOf, systemContentTypeOf, isTextFile } from '../lib/file-types.js';
 import { auditResourceIdentities } from '../lib/resource-identity-audit.js';
@@ -244,6 +245,20 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
     status = parseStatus(meta.status);
     if (!status) return skip(`has "status": ${JSON.stringify(meta.status)}, which isn't one of ${STATUSES.join(', ')}`);
   }
+  // "cover" (optional) is "auto", a file's permanent ID, or null (src/platform/core/cover.ts).
+  if (meta.cover !== undefined && !isCoverSetting(meta.cover))
+    out.warn(
+      `[manifest] ${metaFile}: "cover" should be "auto", a file's permanent ID, or null; the card shows no cover.`,
+    );
+  else if (
+    typeof meta.cover === 'string' &&
+    meta.cover !== 'auto' &&
+    resolveCover(meta.cover, artifacts) !== meta.cover
+  )
+    out.warn(
+      `[manifest] ${metaFile}: "cover" names a file that isn't a view or screen here, so the card shows its first one.`,
+    );
+  const cover = resolveCover(meta.cover, artifacts);
   return {
     errors,
     entry: {
@@ -265,6 +280,8 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
           contributorGithub: contributors[contributorKey].github.trim(),
         }),
       created: meta.created ?? null,
+      // The file its card shows, by permanent ID, resolved from meta.json "cover" (src/platform/core/cover.ts).
+      ...(cover && { cover }),
       system,
       systemId,
       // The screens its views are laid out at: its system's, or the app's own without one (spec.ts).
@@ -669,7 +686,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
           `[identity] Assigned ${result.changed} missing identit${result.changed === 1 ? 'y' : 'ies'} in ${result.folder}.`,
         );
   }
-  const { errors } = buildManifest({ deploy: process.argv.includes('--deploy') });
+  let { errors } = buildManifest({ deploy: process.argv.includes('--deploy') });
+  if (process.argv.includes('--strict')) {
+    // CI applies the same policy between commits; checking uncommitted edits here reports it before a commit.
+    const { uncommittedIdentityChangeProblems } = await import('../lib/resource-identity-changes.js');
+    for (const problem of uncommittedIdentityChangeProblems(ROOT, INSTALLED_FILE_TYPES)) {
+      console.error(`[identity] ${problem} (Compared with the last commit; CI applies the same rule.)`);
+      errors++;
+    }
+  }
   // pnpm build passes --strict, so a broken meta.json or Manual page fails the build. In dev it's only a warning.
   if (errors && process.argv.includes('--strict')) process.exit(1);
 }

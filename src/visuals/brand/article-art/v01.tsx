@@ -1,12 +1,12 @@
 /** @studio-id z29gs4rdpkeb3kc2 */
 import { useEffect, useState } from 'react';
-import { Frame, defineVisual } from '@module/visuals';
+import { Frame, defineVisual, useFormat } from '@module/visuals';
 import { LiveEditorialVisual } from '@/systems/website/components/generative-art';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 
 // Pattern Engine, featured: the real feature art of five Unknown Arts articles, one after another, each drawing itself in.
 // The settings are the articles' own (their `visual` frontmatter on itspatmorgan.com).
-export const visual = defineVisual({ format: 'board-wide', family: 'feature-art', loop: { seconds: 35 }, still: 6, status: 'selected' });
+export const visual = defineVisual({ format: 'board-wide', alsoAt: ['social-portrait'], type: 'feature-art', loop: { seconds: 35 }, still: 6, status: 'selected' });
 
 type Visual = Parameters<typeof LiveEditorialVisual>[0]['visual'];
 export const ARTICLES: { title: string; slug: string; visual: Visual }[] = [
@@ -76,6 +76,7 @@ export const ARTICLES: { title: string; slug: string; visual: Visual }[] = [
 ];
 
 export default function ArtReel() {
+  const format = useFormat(visual);
   const reduced = useReduced();
   const [index, setIndex] = useState(0);
   useEffect(() => {
@@ -87,7 +88,7 @@ export default function ArtReel() {
     return () => clearInterval(timer);
   }, [reduced, index]);
   return (
-    <Frame format={visual.format}>
+    <Frame format={format}>
       <LiveEditorialVisual key={index} visual={ARTICLES[index]!.visual} />
       <div className='absolute top-6 right-6 flex gap-2'>
         {ARTICLES.map((article, i) => (

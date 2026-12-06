@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { StudioQuote } from '@/systems/website/components/studio-case';
 
 // The quote between the scope and handoff slides, as a visual.
-export const visual = defineVisual({ format: 'scene', family: 'case-study-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected' });
 
 export default function View() {
   return (

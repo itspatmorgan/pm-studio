@@ -17,19 +17,20 @@
 // ({ op: 'edit', version, words }), where each of line, title, summary and links is new words, or null to follow the
 // project again (featuredDefaults). A visual is named by any of its versions, and appears at most once.
 //
-// create-visual: adds a visual to a project. It takes a name, a family and a format that family uses, and writes
+// create-visual: adds a visual to a project. It takes a name, a visual type and a format that visual type uses, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
 // agent to draw (the use-visuals skill). The frame is a starting point, not content, so v01 stays in the running. For the
 // project's maintainers.
 //
-// download: draws visuals as PNG files at their format's exact size (node/export.ts) and hands them back to download,
-// keeping nothing: one PNG, or a zip of several. It takes what to export (version IDs; a project or visual stands for the
-// version its card shows), the sizes and themes, and the studio's own address, which must be this computer's (the
-// browser's origin and base). For any contributor: drawing a view changes nothing.
+// download: draws visuals at their format's exact size, encoded for the web (node/export.ts), and hands them back to
+// download, keeping nothing: one file, or a zip of several. It takes what to export (version IDs; a project or visual
+// stands for the version its card shows), the file type (exportPlan.ts FILE_TYPES), the sizes and themes, and the studio's
+// own address, which must be this computer's (the browser's origin and base). For any contributor: drawing a view changes
+// nothing.
 //
 // save: draws them the same way into the project's hosted-media/exports/, which Media keeps in the cloud, and records
-// each file in the project's exports.json (saved.ts): its version, size, theme, drawing and who saved it. A file saved
-// again replaces the one before. For the project's maintainers, while Media is on.
+// each file in the project's exports.json (saved.ts): its version, format, type, size, theme, drawing and who saved it. A
+// file saved again replaces the one before. For the project's maintainers, while Media is on.
 //
 // remove-saved: deletes saved exports from the project and from its exports.json. Media keeps the bucket's copy, so an
 // older commit still has it. For the project's maintainers.
@@ -37,23 +38,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineRoutes, objectInput, RouteError, type RouteContent } from '#studio/module';
 import { createResourceId } from '#studio/files';
-import { FAMILIES_FILE, readFamilies } from './families.ts';
+import { loadVisualTypes } from './visualTypes.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
-import { EXPORTS_FILE, SAVED_DIR, withSaved, withoutSaved, type SavedFile, type Scale, type Theme } from './saved.ts';
+import { EXPORTS_FILE, SAVED_DIR, withSaved, withoutSaved, type SavedFile } from './saved.ts';
+import { FILE_TYPES, isFileType, type Scale, type Theme } from './exportPlan.ts';
 import { FEATURED_FILE, FEATURED_LIMITS, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
 
 const ID = /^[a-z][a-z0-9-]*$/;
 const STUDIO_ID = /^[a-z0-9]{16}$/;
 const MAX_DIRECTION = 2000;
 const VERSION = /^v\d{2,}\.tsx$/;
-const SAVED_NAME = /^[a-z0-9][a-z0-9.@-]*\.png$/;
+const SAVED_NAME = /^[a-z0-9][a-z0-9.@-]*\.(webp|jpg|png)$/;
 
-// What to draw, at which sizes and in which themes, from where: the request every export makes.
+// What to draw, in which file type, at which sizes and in which themes, from where: the request every export makes.
 function drawingInput(input: Input) {
-  const { versions, scales, themes, base } = input;
+  const { versions, type, scales, themes, base } = input;
   if (!Array.isArray(versions) || !versions.length || versions.length > 50 || !versions.every(v => typeof v === 'string' && STUDIO_ID.test(v)))
     throw new RouteError('Choose what to export.');
+  if (!isFileType(type)) throw new RouteError('Choose WebP, JPEG or PNG.');
   if (!Array.isArray(scales) || !scales.length || !scales.every(s => s === 1 || s === 2)) throw new RouteError('Choose 1×, 2× or both.');
   if (!Array.isArray(themes) || !themes.length || !themes.every(t => t === 'light' || t === 'dark'))
     throw new RouteError('Choose light, dark or both.');
@@ -61,6 +64,7 @@ function drawingInput(input: Input) {
     throw new RouteError('Export from the studio on your computer, or run node src/modules/visuals/node/export.ts.');
   return {
     versions: versions as string[],
+    type,
     scales: [...new Set(scales as Scale[])].sort(),
     themes: [...new Set(themes as Theme[])],
     base,
@@ -68,9 +72,10 @@ function drawingInput(input: Input) {
 }
 
 // Loaded when asked, so the dev server only starts a browser for an export.
-async function draw({ versions, scales, themes, base }: ReturnType<typeof drawingInput>) {
+async function draw({ versions, type, scales, themes, base }: ReturnType<typeof drawingInput>) {
+  // Loaded when asked, so the dev server only starts a browser for an export.
   const exporting = await import('./node/export.ts');
-  const drawn = await exporting.drawVisuals({ base, what: versions, scales, themes }).catch(error => {
+  const drawn = await exporting.drawVisuals({ base, what: versions, type, scales, themes }).catch(error => {
     throw new RouteError((error as Error).message, 500);
   });
   return { drawn, exporting };
@@ -104,7 +109,7 @@ type Input = Record<string, unknown>;
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 const itemOf = (input: Input) => (typeof input.item === 'string' ? input.item : '');
 
-// A visual's name is its folder's, so it fits a navigation row after its family's word.
+// A visual's name is its folder's, so it fits a navigation row after its type's word.
 const NAME_MAX = 40;
 
 // Every version file in a project, by the permanent id at the top of each, with the folder (its visual) it's in.
@@ -214,17 +219,17 @@ export default defineRoutes({
       const input = objectInput(body);
       const name = text(input.name);
       if (!name || name.length > NAME_MAX) throw new RouteError(`Give it a short name, up to ${NAME_MAX} characters.`);
-      if (typeof input.family !== 'string') throw new RouteError('Choose what kind of visual it is.');
+      if (typeof input.type !== 'string') throw new RouteError('Choose its visual type.');
       const format = input.format as FormatId;
       if (!(format in FORMATS)) throw new RouteError('Choose a format.');
-      return { item: itemOf(input), name, familyId: input.family, format };
+      return { item: itemOf(input), name, typeId: input.type, format };
     },
-    run: ({ input: { name, familyId, format }, item, content }) => {
-      // The studio's families (src/visuals/families.json); a visual takes one, at a format it uses.
-      const family = readFamilies(content!.read(FAMILIES_FILE)).families.find(f => f.id === familyId);
-      if (!family) throw new RouteError('Choose what kind of visual it is.');
-      if (!family.formats.includes(format))
-        throw new RouteError(`Choose a format the ${family.label.toLowerCase()} family uses.`);
+    run: ({ input: { name, typeId, format }, item, content }) => {
+      // The visual types (visualTypes.ts); a visual takes one, at a format it uses.
+      const visualType = loadVisualTypes().types.find(f => f.id === typeId);
+      if (!visualType) throw new RouteError('Choose its visual type.');
+      if (!visualType.formats.includes(format))
+        throw new RouteError(`Choose a format the ${visualType.label.toLowerCase()} type uses.`);
       const dir = path.join(content!.dir, item!.folder);
       const base = slugOf(name).replace(/^project-/, 'visual-');
       let folder = base;
@@ -235,7 +240,7 @@ import { Frame, defineVisual } from '@module/visuals';
 
 // ${name}. A new visual, still to draw: compose it at its format with the system's components and the product's real
 // screens and words (the use-visuals skill).
-export const visual = defineVisual({ format: '${format}', family: '${family.id}' });
+export const visual = defineVisual({ format: '${format}', type: '${visualType.id}' });
 
 export default function Visual() {
   return <Frame format={visual.format}>{null}</Frame>;
@@ -286,11 +291,13 @@ export default function Visual() {
     input: (body: unknown) => drawingInput(objectInput(body)),
     run: async ({ input }) => {
       const { drawn } = await draw(input);
-      if (drawn.length === 1) return { name: drawn[0]!.name, type: 'image/png', data: drawn[0]!.png.toString('base64'), count: 1 };
+      const bytes = drawn.reduce((sum, d) => sum + d.data.length, 0);
+      if (drawn.length === 1)
+        return { name: drawn[0]!.name, type: FILE_TYPES[drawn[0]!.type].mime, data: drawn[0]!.data.toString('base64'), count: 1, bytes };
       const { zip } = await import('./node/zip.ts');
       const projects = [...new Set(drawn.map(d => d.visual.project))];
       const name = `${projects.length === 1 ? projects[0] : 'visuals'}-exports.zip`;
-      return { name, type: 'application/zip', data: zip(drawn.map(d => ({ name: d.name, data: d.png }))).toString('base64'), count: drawn.length };
+      return { name, type: 'application/zip', data: zip(drawn.map(d => ({ name: d.name, data: d.data }))).toString('base64'), count: drawn.length, bytes };
     },
   },
   save: {
@@ -306,7 +313,7 @@ export default function Visual() {
       if (drawn.some(d => d.visual.project !== item!.folder)) throw new RouteError('Save exports to the project they belong to.');
       const entries = exporting.saveDrawn(drawn, asker.id).get(item!.folder) ?? [];
       content!.updateJson<SavedFile>(`${item!.folder}/${EXPORTS_FILE}`, file => withSaved(file, entries));
-      return { saved: entries.map(entry => entry.file) };
+      return { saved: entries.map(entry => entry.file), bytes: entries.reduce((sum, entry) => sum + entry.bytes, 0) };
     },
   },
   'remove-saved': {

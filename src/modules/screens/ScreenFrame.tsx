@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { installStillness, type Stillness } from '#studio/runtime';
+import { cn, installStillness, type Stillness } from '#studio/runtime';
 import { screenAddress, type Screen } from './screen.ts';
 import { frameSource } from './load';
 
@@ -89,6 +89,12 @@ const release = (win: Window) =>
     stillness.get(w)?.release();
   });
 
+// Only Chromium lays a zoomed frame's page out at the screen's width; Safari lays it out at the shrunken width, so a
+// desktop screen draws as a small phone layout in a corner, and measuring the frame doesn't reliably catch it. So zoom
+// only in Chromium (the one engine with navigator.userAgentData), where it avoids a transform's tiled backdrop blur,
+// and a transform, as views use, everywhere else.
+const ZOOM_LAYS_OUT = typeof navigator !== 'undefined' && 'userAgentData' in navigator;
+
 // A studio page laid out at the screen's width and scaled to `width`, cropped at `height`. Inert unless `interactive`.
 // A `still` screen holds its page once it settles, as a still view does, so a canvas of screens costs little while
 // you pan; the canvas passes still for all but the selected item.
@@ -109,6 +115,7 @@ export function ScreenFrame({
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(0);
+  const zoom = ZOOM_LAYS_OUT;
   // A published studio doesn't have a local-only state, so it says so instead of showing a page without it.
   const published = Boolean(screen.local) && !import.meta.env.DEV;
   const src = published ? null : frameSource(screenAddress(screen));
@@ -132,6 +139,7 @@ export function ScreenFrame({
       </div>
     );
   const scale = width / screen.width;
+  const scaled = zoom ? { zoom: scale } : { transform: `scale(${scale})`, transformOrigin: '0 0' };
   return (
     <div
       aria-hidden={!interactive || undefined}
@@ -145,9 +153,12 @@ export function ScreenFrame({
         src={src}
         loading='lazy'
         onLoad={() => setLoaded(n => n + 1)}
-        className='absolute left-0 top-0 border-0'
-        // Zoom, not a transform: a transformed frame draws a dialog's backdrop blur as mirrored tiles.
-        style={{ width: screen.width, height: height / scale, zoom: scale }}
+        // Hidden until its page has loaded, so a blank frame never flashes white over a dark studio.
+        className={cn(
+          'absolute left-0 top-0 border-0 transition-opacity duration-150 ease-out motion-reduce:transition-none',
+          loaded ? 'opacity-100' : 'opacity-0',
+        )}
+        style={{ width: screen.width, height: height / scale, ...scaled }}
       />
       {/* A white page on a white canvas needs an edge of its own. */}
       {!interactive && <div className='pointer-events-none absolute inset-0 ring-1 ring-inset ring-foreground/10' />}

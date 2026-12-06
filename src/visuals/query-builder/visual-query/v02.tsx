@@ -4,7 +4,7 @@ import { Frame, defineVisual } from '@module/visuals';
 import { ProjectCardStage, useDemoLoop } from '@/systems/website/components/case-study';
 
 // The query as J1QL code alone, in one card. Built from the card's own parts (ProjectCardStage, the builder's controls, the J1QL code) at the card's size.
-export const visual = defineVisual({ format: 'board-card', family: 'project-card', status: 'rejected', direction: 'Reads like documentation. The builder is the product; bring it back.' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'rejected', direction: 'Reads like documentation. The builder is the product; bring it back.' });
 
 function Card({ children }: { children: ReactNode }) {
   const loop = useDemoLoop([1000], 0, false, true);
