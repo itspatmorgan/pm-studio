@@ -14,6 +14,7 @@ public/hosted-media/pattern-engine.mp4                              served at /h
 
 - **While `pnpm dev` runs**, a file saved into a `hosted-media/` folder is uploaded and recorded in that folder's `media.json`. Commit `media.json` and the folder's `.gitignore`, which Media writes so Git ignores the files themselves. Deleting a file while the dev server runs drops it from the manifest; its copy stays in the bucket, so older commits still render.
 - **`pnpm dev` and `pnpm build` pull** any hosted file missing here before anything imports it. A fresh clone, a cloud agent or CI needs no step. The build copies hosted files into `dist/` like any other asset, so the published site never contacts the gateway.
+- **Where the published site is built matters.** The build needs a credential the gateway accepts (Access, below). GitHub Actions has one; a host that builds from your repository on its own, such as Cloudflare Workers Builds, Netlify or Vercel, has none, so its build can't pull and fails on whatever uses hosted files. Build and deploy from GitHub Actions instead (with `id-token: write`, and `pnpm media pull` before `pnpm build`, which stops on a refusal where the build only warns).
 - **`pnpm check`** fails while a hosted file isn't uploaded, so a commit can't leave other clones without it.
 - **In the app**, a page that lists files shows how each hosted one stands: In the cloud, Uploading, or Not on this computer (Visuals' Exports page does). Media answers the platform's `useFileStatus` (`app.tsx`) from its `status` route (`server.ts`), and the dev server tells the app when an upload or deletion changes a manifest, so the marks follow. Local only: the published site shows none.
 
@@ -63,6 +64,7 @@ Hosted files live only in the bucket, so with Media off a clone without them cou
 ## In this studio
 
 - **Featured clips** live in `public/hosted-media/featured/`. Visuals' `record.ts` writes them where `featured.json` says, at full size and near-lossless quality, and a re-record changes only `media.json` in Git.
+- **Deploys** run in `.github/workflows/deploy.yml`, not Cloudflare's Workers Builds: main to studio.itspatmorgan.com, and each pull request from this repository to a preview, with the `CLOUDFLARE_API_TOKEN` secret.
 - **Visuals exports** saved to a project (Save to project) go to its `hosted-media/exports/`, so they reach every clone and outlast a cloud job; Visuals' Exports page shows each file's cloud state from Media.
 
 ## Files

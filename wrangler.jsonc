@@ -1,8 +1,11 @@
 // Cloudflare Workers static-assets deployment for this studio.
-// Workers Builds runs `pnpm build`, then `npx wrangler deploy` uploads dist/.
+// .github/workflows/deploy.yml runs `pnpm build`, then `wrangler deploy` (main) or `wrangler preview` (a pull request)
+// uploads dist/. Not Workers Builds: the build pulls hosted media, which Cloudflare's builder has no credential for.
 // See src/platform/context/publishing.md for the hosting requirements this meets.
 {
   "name": "pm-prototypes",
+  // Not a secret: names the Cloudflare account to deploy to, so the deploy needs only CLOUDFLARE_API_TOKEN.
+  "account_id": "d4aa899a45d106bffba8be16b015b614",
   "compatibility_date": "2026-10-01",
   // Cloudflare creates the DNS record and certificate on deploy.
   "routes": [{ "pattern": "studio.itspatmorgan.com", "custom_domain": true }],
@@ -17,6 +20,6 @@
     // links. Missing asset requests still return 404 instead of HTML.
     "not_found_handling": "single-page-application"
   },
-  // Lets Workers Builds give each pull request a preview (`wrangler preview`). Empty: previews reuse the settings above.
+  // Lets each pull request get a preview (`wrangler preview`). Empty: previews reuse the settings above.
   "previews": {}
 }

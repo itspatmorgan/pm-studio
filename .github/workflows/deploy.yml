@@ -1,0 +1,75 @@
+name: Deploy to Cloudflare
+
+# Builds the studio and deploys it to Cloudflare Workers (wrangler.jsonc): main to studio.itspatmorgan.com, and each pull
+# request from this repository to its own preview URL. It runs here rather than in Cloudflare's Workers Builds because the
+# build pulls hosted media (src/modules/media) first, and a GitHub Actions job can show the media gateway a token naming
+# this repository (id-token: write) where Cloudflare's builder has no GitHub credential at all.
+#
+# Needs the CLOUDFLARE_API_TOKEN secret: a Cloudflare API token from the "Edit Cloudflare Workers" template, for this
+# account. A fork's pull request gets neither the secret nor a token for the gateway, so it isn't deployed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: deploy-${{ github.event.pull_request.number || github.ref }}
+      # A newer push replaces a preview mid-deploy; production deploys finish in order.
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    permissions:
+      contents: read
+      # Lets the build show the media gateway a token naming this repository, to pull hosted files.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: jdx/mise-action@v5
+      - name: Locate dependency store
+        id: store
+        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.store.outputs.path }}
+          key: pnpm-12-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', 'patches/**') }}
+      - run: pnpm install --frozen-lockfile
+      - name: Check the deploy credential
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Set the CLOUDFLARE_API_TOKEN secret to a Cloudflare API token from the \"Edit Cloudflare Workers\" template. See the header of .github/workflows/deploy.yml."
+            exit 1
+          fi
+      # The build pulls hosted files too, but carries on with a warning when it can't; a deploy must not, so pull first
+      # and stop on a refusal.
+      - name: Pull hosted media
+        run: pnpm media pull
+      - run: pnpm build
+        env:
+          # Absolute image addresses for social cards (src/platform/context/publishing.md).
+          STUDIO_PUBLIC_URL: https://studio.itspatmorgan.com/
+      - name: Deploy
+        if: github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: pnpm exec wrangler deploy
+      - name: Deploy a preview
+        if: github.event_name == 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BRANCH: ${{ github.head_ref }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          pnpm exec wrangler preview --name "$BRANCH" --message "Pull request #$NUMBER" | tee preview.log
+          echo "### Preview" >> "$GITHUB_STEP_SUMMARY"
+          grep -Eo 'https://[^ ]+\.workers\.dev[^ ]*' preview.log | sort -u >> "$GITHUB_STEP_SUMMARY" || true
