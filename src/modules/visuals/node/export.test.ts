@@ -85,10 +85,11 @@ test('each type is encoded as itself, without metadata, and WebP is smaller than
   assert.ok(sizes.webp! < sizes.png!, `WebP ${sizes.webp} should be smaller than PNG ${sizes.png}`);
 });
 
-test('a drawing’s fingerprint ignores where the version stands and what comes next', () => {
+test('a drawing’s fingerprint ignores where the version stands, what comes next and what it’s for', () => {
   const source = `export const visual = defineVisual({ format: 'board-card', type: 'project-card' });\nexport default () => null;\n`;
   const picked = source.replace("type: 'project-card'", "type: 'project-card', status: 'selected', direction: 'Bigger'");
   assert.equal(drawingHash(picked), drawingHash(source));
+  assert.equal(drawingHash(source.replace('project-card', 'feature-art')), drawingHash(source));
   assert.notEqual(drawingHash(source.replace('null', '<div />')), drawingHash(source));
 });
 

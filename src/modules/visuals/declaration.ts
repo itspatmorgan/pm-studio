@@ -67,8 +67,9 @@ export function readDeclaration(source: string): Declaration | null {
 }
 
 // The file with one of its version's fields set to `value`, or taken out when `value` is undefined (a version back in the
-// running, a direction cleared). Throws when the file declares no defineVisual to change.
-export function withDeclared(source: string, key: 'status' | 'direction', value: string | undefined): string {
+// running, a direction cleared, its type left out of a drawing's fingerprint). Throws when the file declares no
+// defineVisual to change.
+export function withDeclared(source: string, key: 'status' | 'direction' | 'type', value: string | undefined): string {
   const at = span(source);
   if (!at) throw new Error('This version declares no defineVisual({ … }).');
   let body = source.slice(at.open, at.close + 1);

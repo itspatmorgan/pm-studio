@@ -210,9 +210,11 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   version on its stage. Each opens the **Export dialog** (`ExportDialog.tsx`, `requestExport`), which lists the plan,
   every file with its pixel size and name (and, when saving, which replace a saved file), before anything is drawn, and
   sets the file type, the sizes (exact, 2× or both) and the themes (light, dark or both), remembered in this browser. The
-  Exports page lists the saved files grouped by visual, each with its version, format, type, size, theme, and how it
-  stands: Changed since, or Media's state through the platform's `useFileStatus` (In the cloud, Uploading). Its menu
-  downloads a file, saves it again from the version as it is now, reveals it, or removes it. Saved exports stay out of
+  Exports page (`SavedExports.tsx`) is laid out as Overview is: a card for each saved version, in the project's order,
+  with its picture once and its files under it (type, size, theme and weight; any of them downloads). How they stand is
+  said once on the card and summed in the header, not on every file: Changed since, or Media's state through the
+  platform's `useFileStatus` (In the cloud, Uploading, Not on this computer). The card's menu saves them all again from
+  the version as it is now, reveals them, or removes them. Saved exports stay out of
   the published site, which shows none of this. From the command line, `node src/modules/visuals/node/export.ts
   <what…> (--out <folder> | --save) [--type webp|jpeg|png] [--scale 1|2|both] [--theme light|dark|both] [--url]`:
   `--out` is a download to a folder, `--save` saves to the project (with no dev server running, `pnpm media push`

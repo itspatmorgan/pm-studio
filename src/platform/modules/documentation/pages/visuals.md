@@ -53,7 +53,7 @@ A visual's menu and a version's right-click menu offer the same two for that one
 
 Each opens the Export dialog, which lists every file before anything is drawn: one for each format a visual is drawn at, with its exact size in pixels and its name, and, when saving, which ones replace a file already saved. Choose the file type there: **WebP** for websites (the smallest file), **JPEG** for social posts and share cards, which every app accepts, or **PNG** for slides and further editing. Each is compressed for the web without losing what matters: text and edges stay sharp, and no hidden metadata is kept. Choose **Exact**, **2×** or both for the size (2× has twice the pixels, for sharp screens), and the light theme, the dark or both. Your choices are remembered in your browser.
 
-Saved files are listed on the project's **Exports** page, under Overview, with the version each was drawn from, its format, file type, size and theme, and whether it's in the cloud. A file whose version has been redrawn since says **Changed since**; choose **Save again** on its menu to draw it from the version as it is now. A card or version saved to the project shows a cloud beside its name.
+Saved files are on the project's **Exports** page, under Overview: a card for each version you saved, with its picture and its files (each file type, size and theme), and whether they're in the cloud. Click a file to download it. A card whose version has been redrawn since says **Changed since**; choose **Save again** on its menu to draw its files from the version as it is now. A card or version saved to the project shows a cloud beside its name.
 
 Export works in the studio on your computer, not on the published site, and saved exports aren't part of the published site.
 
