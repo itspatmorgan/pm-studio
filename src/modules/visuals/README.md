@@ -217,8 +217,8 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   quiet glyph; Uploading or Not on this computer said), and the header sums them. Filters narrow it to what's changed
   since, or to one visual (`?visual=`, opened by **Show saved files** on that visual's card menu on Overview). Rows are
   selected as Overview's cards are, and a bar downloads them (one file as itself, several as a zip from the
-  `download-saved` route, as they were saved), saves them again from their versions as they are now, or removes them;
-  each row's menu does the same for one. Saved exports stay out of
+  `download-saved` route, as they were saved) or removes them; each row's menu does the same for one, and opens its
+  version. Saving happens where the visual is (Overview, a version's page), not from its files. Saved exports stay out of
   the published site, which shows none of this. From the command line, `node src/modules/visuals/node/export.ts
   <what…> (--out <folder> | --save) [--type webp|jpeg|png] [--scale 1|2|both] [--theme light|dark|both] [--url]`:
   `--out` is a download to a folder, `--save` saves to the project (with no dev server running, `pnpm media push`
