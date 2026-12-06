@@ -25,8 +25,8 @@ export default {
       // and a project isn't downloaded or duplicated as one file.
       actions: ['reveal', 'copyLink', 'rename', 'archive', 'delete'],
       // A visual is made with its own dialog (app.tsx); the "+" also offers a document, a canvas or a folder.
-      // exports/ stays last.
-      files: { offer: ['document', 'canvas', 'folder'], last: ['exports'], heading: 'Artifacts', data: [] },
+      // exports/ and hosted-media/ (where exports go while Media is on) stay last.
+      files: { offer: ['document', 'canvas', 'folder'], last: ['exports', 'hosted-media'], heading: 'Artifacts', data: [] },
     },
     // The front page's board, and the kinds of visual the studio makes: the Admins'.
     owns: ['featured.json', 'families.json'],

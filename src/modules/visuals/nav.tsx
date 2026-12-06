@@ -3,7 +3,7 @@
 // family's word and its folder's name ("Scene · Missed Threats"); its row opens its lead version (the pick, or the newest)
 // and stays lit on any of them, while the page's versions panel shows the versions themselves. Everything else is as in
 // a prototype: rows are renamed, moved, grouped into folders and dragged into the project's order (meta.json "order"),
-// with exports/ kept last (files.last in module.ts).
+// with exports/ and hosted-media/ kept last (files.last in module.ts).
 import { Link } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { GridViewIcon, Image02Icon } from '@hugeicons/core-free-icons';

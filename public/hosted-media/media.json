@@ -2,28 +2,28 @@
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
   "files": {
     "featured/pattern-engine.jpg": {
-      "sha256": "5dc6e62b9de4210d0ff43f1ea1f4a04f32a85a4e520c585d26f94324443eb7cb",
-      "size": 36498
+      "sha256": "e07734b94df843012f785d0951b28c9b09d30796de39c3a3cc04261952717ff1",
+      "size": 110257
     },
     "featured/pattern-engine.mp4": {
-      "sha256": "a005ce3f3e511fe7c1e5b6c7e1c627d607798c4761aba91e879e64185b6ad269",
-      "size": 173134
+      "sha256": "8a35994de76e0289582d7a993312e9a00b63f75d019b91f8fac0bfd75174a985",
+      "size": 710176
     },
     "featured/pixel-mark.jpg": {
-      "sha256": "3dd1ec3ce26e6adfcca230e3bb7fd9d84c561feb88a3945129f75838b8b64ab2",
-      "size": 19130
+      "sha256": "203627ee85ca0f766c5ba797e3300848aece79b001e281cb82fed1d77014b258",
+      "size": 21191
     },
     "featured/pixel-mark.mp4": {
-      "sha256": "b9ee9397d94a012cc98aea8cf5968d92bb9db087551687d1f4da0a36e07c1859",
-      "size": 47320
+      "sha256": "6d7c09b7a5b309c837ea7f658a87afbde92e93a912a616d7eaba6318708aba7b",
+      "size": 61876
     },
     "featured/pixel-wave.jpg": {
-      "sha256": "46cf4871a69c3b71f1c4c277b223356868fd025eca59027fdeaa167c89eef50b",
-      "size": 29571
+      "sha256": "4044053218b6b68eb6ad8c3ba4a6d508a8acf4f08023cbac4795c435d214d218",
+      "size": 30343
     },
     "featured/pixel-wave.mp4": {
-      "sha256": "81f156d900b04ebcbf128aebcf8872fa0c77c48a9265da0a25b493ac9ae7b269",
-      "size": 145170
+      "sha256": "e87097e684ad0520d7fc02000ced971b9d50c7aad9dab5fbe57d2f34de6b1b57",
+      "size": 212041
     }
   }
 }

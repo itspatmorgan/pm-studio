@@ -40,7 +40,6 @@ const option = (name: string) => {
 const BASE = option('url') ?? 'http://localhost:4173';
 const ONLY = option('only');
 const VIEWPORT = { width: 1600, height: 1000 };
-const CLIP_WIDTH = 960; // pixels wide in the encoded clip; keeps each file well under the asset limit
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const center = async (locator: Locator) => {
@@ -200,14 +199,16 @@ async function record(id: string, files: { video: string; poster: string }, scen
   const raw = await video!.path();
 
   const even = (n: number) => Math.floor(n / 2) * 2;
-  const crop = `crop=${even(box.width)}:${even(box.height)}:${Math.round(box.x)}:${Math.round(box.y)},scale=${CLIP_WIDTH}:-2`;
+  // Kept at the size it was recorded and encoded close to lossless: a clip is hosted media, so Git's size limit doesn't
+  // apply to it.
+  const crop = `crop=${even(box.width)}:${even(box.height)}:${Math.round(box.x)}:${Math.round(box.y)}`;
   const clip = path.resolve('public', `.${files.video}`);
   const poster = path.resolve('public', `.${files.poster}`);
   fs.mkdirSync(path.dirname(clip), { recursive: true });
   const ffmpeg = (...a: string[]) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
-  ffmpeg('-ss', start.toFixed(2), '-t', length.toFixed(2), '-i', raw, '-vf', crop, '-an', '-c:v', 'libx264', '-crf', '30',
+  ffmpeg('-ss', start.toFixed(2), '-t', length.toFixed(2), '-i', raw, '-vf', crop, '-an', '-c:v', 'libx264', '-crf', '20',
     '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', clip);
-  ffmpeg('-i', clip, '-frames:v', '1', '-q:v', '4', poster);
+  ffmpeg('-i', clip, '-frames:v', '1', '-q:v', '2', poster);
   fs.rmSync(dir, { recursive: true, force: true });
   const kb = (file: string) => Math.round(fs.statSync(file).size / 1024);
   console.log(`${id}: ${length.toFixed(1)}s, ${kb(clip)} KB clip, ${kb(poster)} KB poster`);

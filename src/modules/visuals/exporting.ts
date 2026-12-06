@@ -24,11 +24,11 @@ export function exportVisuals(proto: Prototype, what: string[], label: string) {
     .promise(request, {
       loading: { title: `Exporting ${label}`, type: 'loading' },
       success: ({ exported, skipped }: Answer) => {
-        // The file's place in the project, such as exports/hero-1120x720.png.
-        const first = exported[0]!.file.split('/').slice(-2).join('/');
+        // The file's place in the project, such as exports/hero-1120x720.png, or hosted-media/exports/… while Media is on.
+        const first = exported[0]!.file.split(/\/src\/visuals\/[^/]+\//).at(-1)!;
         return {
           title: [
-            exported.length === 1 ? `Exported ${first}` : `Exported ${exported.length} PNGs to exports`,
+            exported.length === 1 ? `Exported ${first}` : `Exported ${exported.length} PNGs to ${first.slice(0, first.lastIndexOf('/'))}`,
             skipped.length && `${skipped.length} with no pick yet`,
           ]
             .filter(Boolean)

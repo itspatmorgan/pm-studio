@@ -167,9 +167,10 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   with the route's `edit` (⌘↵ saves, Escape leaves editing). A field left as its project's default, or cleared, is saved
   as no words, so it keeps following the project.
 - `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service.
-- **Export** (`node/export.ts`) draws visuals as PNG files at their format's exact size into the project's `exports/`
-  folder, which git ignores (exports are made again from the views) and the build and navigation keep apart from its
-  visuals. It reads the running studio's published manifest and draws each version on the view's own page, the one the
+- **Export** (`node/export.ts`) draws visuals as PNG files at their format's exact size into the project's
+  `hosted-media/exports/` while Media is on, so exports reach every clone and outlast a cloud job, and otherwise into its
+  `exports/` folder, which git ignores (made again from the views). The build and navigation keep both apart from its
+  visuals; it asks `moduleEnabled('media')` from `#studio/server` rather than importing Media. It reads the running studio's published manifest and draws each version on the view's own page, the one the
   app embeds (`previewUrl` from `#studio/server`), in a browser window exactly the format's size, so `Frame` draws at
   scale 1; a moving visual is drawn at its declared still moment. A project or visual exports its pick, and a version's
   ID that version. From the command line, `node src/modules/visuals/node/export.ts [what…] [--url] [--scale 2] [--dark]

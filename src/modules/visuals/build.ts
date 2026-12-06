@@ -11,6 +11,7 @@ import { STATUSES, type Status, type Visual, type VisualProject, type VisualVers
 const ID = /^[a-z][a-z0-9-]*$/;
 const VERSION = /^v(\d{2,})\.tsx$/;
 const EXPORTS = 'exports';
+const HOSTED = 'hosted-media';
 
 // Reads src/visuals/: one folder per project, with meta.json (its title, line, and order, like a prototype's), and its
 // visuals as folders: a folder holding versions (v01.tsx, v02.tsx… each a view whose defineVisual declares its format,
@@ -110,7 +111,8 @@ export default {
           return readVisual(folder, files);
         }
         const dirs = entries
-          .filter(e => e.isDirectory() && e.name !== EXPORTS)
+          // Exports, and hosted media while Media is on (node/export.ts), are files the project keeps, not visuals.
+          .filter(e => e.isDirectory() && e.name !== EXPORTS && e.name !== HOSTED)
           .map(e => ({ path: folder ? `${folder}/${e.name}` : e.name, name: e.name, dir: true }));
         for (const entry of byOrder(dirs, order)) walk(entry.path);
       };

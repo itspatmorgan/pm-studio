@@ -57,7 +57,12 @@ Done once by whoever turns the module on. Viewers never do this.
 
 ## Turning it off
 
-Hosted files are content: turning Media off keeps every `hosted-media/` folder, its manifest and the bucket. While it's off, nothing pulls, so a clone that doesn't already have a hosted file can't build a view that imports one. Turn Media on again, or run `pnpm media pull` before turning it off on every machine that builds.
+Hosted files live only in the bucket, so with Media off a clone without them couldn't build what uses them. `uses.ts` keeps Media on while any `hosted-media/` manifest lists files: Settings and `pnpm studio disable media` or `remove media` refuse and say what to do (pull them, move them out of their `hosted-media/` folders, and update what links to them).
+
+## In this studio
+
+- **Featured clips** live in `public/hosted-media/featured/`. Visuals' `record.ts` writes them where `featured.json` says, at full size and near-lossless quality, and a re-record changes only `media.json` in Git.
+- **Visuals exports** go to each project's `hosted-media/exports/` while Media is on, so they reach every clone and outlast a cloud job.
 
 ## Files
 
@@ -66,9 +71,10 @@ Hosted files are content: turning Media off keeps every `hosted-media/` folder, 
 - `vite.ts` uploads on save while the dev server runs, and leaves manifests and `.gitignore` files out of `dist/`. Loaded through the module Vite seam in `vite.config.ts`.
 - `node/media.ts` holds settings, manifests, hashing, credentials, push and pull. `node/cli.ts` is `pnpm media`; `node/setup.ts` is its `setup`.
 - `media.test.ts` and `gateway/worker.test.js` cover the round trip and the gateway's access rules.
-- `check.ts` adds unuploaded files to `pnpm check`.
+- `check.ts` adds unuploaded files and incomplete settings to `pnpm check`.
+- `uses.ts` keeps Media from being turned off or removed while files are hosted.
 - `gateway/worker.js` is the Cloudflare Worker. Setup writes its Wrangler configuration from `config.json`, so the module carries no studio's own names.
 
 ## Toward Design Studio
 
-Everything specific to one studio is in `config.json`; the rest is general. To propose it upstream: ship `config.json` with `gateway: ""` and placeholder names that the create flow or `setup` asks for, propose the `vite.ts` and `prepare` extension points, and decide how turning Media off treats a clone without its files (see Turning it off). Not built yet: a hosted mark in the file tree, moving existing media in (`adopt`), and pruning the bucket.
+Everything specific to one studio is in `config.json`; the rest is general. To propose it upstream: ship `config.json` with `gateway: ""` and placeholder names that the create flow or `setup` asks for, propose the `vite.ts`, `prepare` and `uses.ts` extension points and `moduleEnabled` on `#studio/server`. Not built yet: a hosted mark in the file tree, moving existing media in (`adopt`), and pruning the bucket.

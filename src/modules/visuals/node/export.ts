@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { previewUrl, type PreviewConfig } from '#studio/server';
+import { moduleEnabled, previewUrl, type PreviewConfig } from '#studio/server';
 import { FORMATS } from '../lib/formats.ts';
 import type { Visual, VisualVersion, VisualsContribution } from '../visuals.ts';
 
@@ -34,7 +34,11 @@ export type ExportOptions = {
 export type Exported = { visual: string; version: string; file: string };
 export type ExportResult = { exported: Exported[]; skipped: { visual: string; reason: string }[] };
 
-/** The section's folder, where each project keeps its exports/. */
+/** Where a project keeps its exports: in its hosted media while Media is on, so they reach every clone and outlast a cloud
+ * job; otherwise its exports/ folder, which Git ignores and which is made again from the views when needed. */
+export const EXPORTS_DIR = moduleEnabled('media') ? 'hosted-media/exports' : 'exports';
+
+/** The section's folder, where each project keeps its exports. */
 const SECTION_DIR = fileURLToPath(new URL('../../../visuals/', import.meta.url));
 
 const versionName = (version: VisualVersion) => version.path.split('/').at(-1)!.replace(/\.tsx$/, '');
@@ -118,7 +122,7 @@ export async function exportVisuals({ base, what, scale, dark, out }: ExportOpti
         await page.waitForTimeout(Math.max(SETTLE_MS, (version.still ?? 0) * 1000));
         const file = out
           ? path.join(out, visual.project, fileName(visual, version, scale, dark))
-          : path.join(SECTION_DIR, visual.project, 'exports', fileName(visual, version, scale, dark));
+          : path.join(SECTION_DIR, visual.project, EXPORTS_DIR, fileName(visual, version, scale, dark));
         fs.mkdirSync(path.dirname(file), { recursive: true });
         await frame.screenshot({ path: file });
         exported.push({ visual: visual.id, version: version.studioId, file });

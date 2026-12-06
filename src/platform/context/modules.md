@@ -218,6 +218,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `type.ts` | node | 0.x | A file type it owns: its extensions, capabilities, checks and template (`defineFileType`). |
 | `server.ts` | dev server | 0.x | Local routes at `POST /__studio/<module>/<route>` (`defineRoutes`): who may call each, its input check, and its work with the asker, its item and the section's files. Reloads on edit; the published site has no server. |
 | `check.ts` | node | 0.x | Its own problems, added to `pnpm check` while it is on. |
+| `uses.ts` | node | experimental | What still needs it beyond code importing its library, each as a sentence saying how to release it, such as Media's hosted files. Turning it off and removing it are refused while any remain. |
 | `vite.ts` | dev server and build | experimental | A default export returning Vite plugins, added while it is on and read once as Vite starts, such as Media pulling hosted files before the build. |
 | `references.ts` | node | 0.x | How moving or copying a file rewrites references in the source formats it adds. |
 | `detach.ts` | node | 0.x | Rewrites one file's use of its library into plain code, run by removal. |
@@ -244,7 +245,7 @@ Remove and create commands preview changes. Applying them requires `--yes`. Use 
 
 Studio commands register and unregister capabilities, manage config module flags and module-owned routing in the generated `AGENTS.md`. The [manage-modules skill](../skills/manage-modules/SKILL.md) governs agent execution.
 
-Disabling retains files. A module whose library is imported must ship `lib/off.ts(x)` to be turned off, and `detach.ts` to be removed (see [Conventions](#conventions)); otherwise both are refused while code imports it. Removal deletes the module, including its context and skills, and refreshes project exposure. External content remains unless removal includes `--content`.
+Disabling retains files. A module whose library is imported must ship `lib/off.ts(x)` to be turned off, and `detach.ts` to be removed (see [Conventions](#conventions)); otherwise both are refused while code imports it. Both are also refused while the module's `uses.ts` names something that still needs it, such as Media's hosted files. Removal deletes the module, including its context and skills, and refreshes project exposure. External content remains unless removal includes `--content`.
 
 Packages remain installed after removal. Remove them only when no retained code uses them.
 

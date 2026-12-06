@@ -1,0 +1,69 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "exports/auto-accepted-800x450.png": {
+      "sha256": "f19c310a512f9d9be5c082799433a3c8c140d66c934e0781b9b849049082fdb7",
+      "size": 198814
+    },
+    "exports/auto-accepted-800x450@2x.png": {
+      "sha256": "9731f405de8c7d0c5849d4ea0c2ef93d94b601e85b5bf7856e66ba466837d1e5",
+      "size": 530747
+    },
+    "exports/hero-1120x720.png": {
+      "sha256": "072ebef344aa2fecec23853c4405021407265a53264ab6b3f645fd9e140b3892",
+      "size": 210456
+    },
+    "exports/hero-1120x720@2x.png": {
+      "sha256": "34b66cd4fc20c5cabe6971afd7c7848556329c946fe213c6470f70c19ee4fd89",
+      "size": 500939
+    },
+    "exports/missed-threats-1120x720.png": {
+      "sha256": "32fc72a95629fac3e7c64bbfb1d64ba612676244cabdb71b3c4d08fa5783bed8",
+      "size": 211287
+    },
+    "exports/missed-threats-1120x720@2x.png": {
+      "sha256": "00101fdd41f3818cf4b4689ecd4fe3fe8eff1b3c38efe4c06a970480bae56596",
+      "size": 505723
+    },
+    "exports/preview-before-live-1120x720.png": {
+      "sha256": "d5b4f0f94e6bd69e786a6d86ea16c897d53f05137e02d97198fdfe9a13295e71",
+      "size": 232268
+    },
+    "exports/preview-before-live-1120x720@2x.png": {
+      "sha256": "f849ff43d4cce4d8eee345a490d4a04a24f19086c008fc9404e8d5359e3268c2",
+      "size": 547037
+    },
+    "exports/readable-rules-1120x720.png": {
+      "sha256": "94cd008445fc17fbc381948f45a2ad882ae1c2f25d9f82a197c4f472500b4f8a",
+      "size": 235266
+    },
+    "exports/readable-rules-1120x720@2x.png": {
+      "sha256": "43fa89f7df053702ae57bf21d7751be3346951b7d3209d19ec1d7660e00879e5",
+      "size": 560374
+    },
+    "exports/starts-at-the-threat-1120x720.png": {
+      "sha256": "4d7e7aa5e587f8d7f7c5da31d01f5bec33d178ed044f81f61951ced65e47ac5a",
+      "size": 216964
+    },
+    "exports/starts-at-the-threat-1120x720@2x.png": {
+      "sha256": "6368c81844fe87234b0e44eff48195234c6c6b111ceefcdd7d1ac6ddac9be92b",
+      "size": 501034
+    },
+    "exports/team-control-1120x720.png": {
+      "sha256": "5586c9e15a5d9cbbb5229f18d2a4c5f89a1bb803a4a48d7e6435ecb96cc16a71",
+      "size": 150013
+    },
+    "exports/team-control-1120x720@2x.png": {
+      "sha256": "61533622a7413974907840fa5f5acd08e506cbc3af8435ca27a5d6c25bca8d74",
+      "size": 353887
+    },
+    "exports/under-2-hours-1120x720.png": {
+      "sha256": "b792217143a2d9664d3e8b3f1421002d37e943b908991286059fcf80588a70a6",
+      "size": 204077
+    },
+    "exports/under-2-hours-1120x720@2x.png": {
+      "sha256": "b59ab79e75d552ce28f91a918514d165166185a1c7c7a4350f779b361f20dfe2",
+      "size": 493393
+    }
+  }
+}
