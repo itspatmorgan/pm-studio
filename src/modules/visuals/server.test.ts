@@ -99,13 +99,44 @@ test('the build names each version and gives its format, for embeds and canvases
   });
 });
 
-test('export draws only from a studio on this computer, and needs something to draw', async () => {
+test('exports draw only from a studio on this computer, and need something to draw', async () => {
   const root = studio();
-  const elsewhere = await call(root, SAM, 'export', { what: ['ade'], dark: false, base: 'https://studio.example.com/' });
+  const version = 'v'.repeat(16);
+  const valid = { versions: [version], scales: [1], themes: ['light'], base: 'http://localhost:5173/' };
+  const elsewhere = await call(root, SAM, 'download', { ...valid, base: 'https://studio.example.com/' });
   assert.equal(elsewhere.status, 400);
   assert.match(String((elsewhere.body as { error?: string }).error), /on your computer/);
-  const nothing = await call(root, SAM, 'export', { what: [], dark: false, base: 'http://localhost:5173/' });
-  assert.equal(nothing.status, 400);
-  const odd = await call(root, SAM, 'export', { what: ['../../etc'], dark: false, base: 'http://localhost:5173/' });
-  assert.equal(odd.status, 400);
+  for (const odd of [{ versions: [] }, { versions: ['../../etc'] }, { scales: [3] }, { scales: [] }, { themes: ['sepia'] }]) {
+    const answer = await call(root, SAM, 'download', { ...valid, ...odd });
+    assert.equal(answer.status, 400, JSON.stringify(odd));
+  }
+});
+
+test('only a project’s maintainers save exports to it or remove them', async () => {
+  const root = studio();
+  const { body } = await call(root, SAM, 'create', { title: 'Saved', line: '', systemId: null });
+  const { project, studioId } = body as { project: string; studioId: string };
+  const request = { item: studioId, versions: ['v'.repeat(16)], scales: [1], themes: ['light'], base: 'http://localhost:5173/' };
+  assert.equal((await call(root, ADA, 'save', request)).status, 403);
+
+  // A saved file and its record, as `save` leaves them.
+  const dir = path.join(root, section.folder, project, 'hosted-media/exports');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const file of ['hero-v01-800x450.png', 'hero-v01-800x450@2x.png']) fs.writeFileSync(path.join(dir, file), 'png');
+  const entry = (file: string, scale: 1 | 2) => ({
+    file, version: 'v'.repeat(16), scale, theme: 'light', drawing: '0'.repeat(64), saved: '2026-12-06T12:00:00.000Z', by: SAM.id,
+  });
+  fs.writeFileSync(
+    path.join(root, section.folder, project, 'exports.json'),
+    JSON.stringify({ formatVersion: 1, exports: [entry('hero-v01-800x450.png', 1), entry('hero-v01-800x450@2x.png', 2)] }),
+  );
+  const remove = { item: studioId, files: ['hero-v01-800x450.png'] };
+  assert.equal((await call(root, ADA, 'remove-saved', remove)).status, 403);
+  assert.equal((await call(root, SAM, 'remove-saved', { ...remove, files: ['../meta.json'] })).status, 400);
+  assert.equal((await call(root, SAM, 'remove-saved', remove)).status, 200);
+  assert.deepEqual(fs.readdirSync(dir), ['hero-v01-800x450@2x.png']);
+  assert.deepEqual(JSON.parse(read(root, `${project}/exports.json`)).exports.map((e: { file: string }) => e.file), ['hero-v01-800x450@2x.png']);
+  // Removing the last one takes the empty folder with it, which the navigation would otherwise show.
+  await call(root, SAM, 'remove-saved', { item: studioId, files: ['hero-v01-800x450@2x.png'] });
+  assert.equal(fs.existsSync(dir), false);
 });

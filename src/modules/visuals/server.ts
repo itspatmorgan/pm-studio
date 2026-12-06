@@ -22,10 +22,17 @@
 // agent to draw (the use-visuals skill). The frame is a starting point, not content, so v01 stays in the running. For the
 // project's maintainers.
 //
-// export: draws visuals as PNG files at their format's exact size (node/export.ts), into each project's exports/ folder,
-// which git ignores. It takes what to export (a project's ID, a visual or a version's ID; a project or visual gives its
-// pick), the theme, and the studio's own address, which must be this computer's (the browser's origin and base). For any
-// contributor: exports are made from the views, not changes to them, so they aren't the section's files to guard.
+// download: draws visuals as PNG files at their format's exact size (node/export.ts) and hands them back to download,
+// keeping nothing: one PNG, or a zip of several. It takes what to export (version IDs; a project or visual stands for the
+// version its card shows), the sizes and themes, and the studio's own address, which must be this computer's (the
+// browser's origin and base). For any contributor: drawing a view changes nothing.
+//
+// save: draws them the same way into the project's hosted-media/exports/, which Media keeps in the cloud, and records
+// each file in the project's exports.json (saved.ts): its version, size, theme, drawing and who saved it. A file saved
+// again replaces the one before. For the project's maintainers, while Media is on.
+//
+// remove-saved: deletes saved exports from the project and from its exports.json. Media keeps the bucket's copy, so an
+// older commit still has it. For the project's maintainers.
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineRoutes, objectInput, RouteError, type RouteContent } from '#studio/module';
@@ -33,14 +40,41 @@ import { createResourceId } from '#studio/files';
 import { FAMILIES_FILE, readFamilies } from './families.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
+import { EXPORTS_FILE, SAVED_DIR, withSaved, withoutSaved, type SavedFile, type Scale, type Theme } from './saved.ts';
 import { FEATURED_FILE, FEATURED_LIMITS, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
 
 const ID = /^[a-z][a-z0-9-]*$/;
 const STUDIO_ID = /^[a-z0-9]{16}$/;
 const MAX_DIRECTION = 2000;
 const VERSION = /^v\d{2,}\.tsx$/;
-// What an export names: a project's or version's ID, or a visual (<project>/<folder>).
-const EXPORTABLE = /^[a-z0-9][a-z0-9/-]{0,255}$/;
+const SAVED_NAME = /^[a-z0-9][a-z0-9.@-]*\.png$/;
+
+// What to draw, at which sizes and in which themes, from where: the request every export makes.
+function drawingInput(input: Input) {
+  const { versions, scales, themes, base } = input;
+  if (!Array.isArray(versions) || !versions.length || versions.length > 50 || !versions.every(v => typeof v === 'string' && STUDIO_ID.test(v)))
+    throw new RouteError('Choose what to export.');
+  if (!Array.isArray(scales) || !scales.length || !scales.every(s => s === 1 || s === 2)) throw new RouteError('Choose 1×, 2× or both.');
+  if (!Array.isArray(themes) || !themes.length || !themes.every(t => t === 'light' || t === 'dark'))
+    throw new RouteError('Choose light, dark or both.');
+  if (typeof base !== 'string' || !isLocalStudio(base))
+    throw new RouteError('Export from the studio on your computer, or run node src/modules/visuals/node/export.ts.');
+  return {
+    versions: versions as string[],
+    scales: [...new Set(scales as Scale[])].sort(),
+    themes: [...new Set(themes as Theme[])],
+    base,
+  };
+}
+
+// Loaded when asked, so the dev server only starts a browser for an export.
+async function draw({ versions, scales, themes, base }: ReturnType<typeof drawingInput>) {
+  const exporting = await import('./node/export.ts');
+  const drawn = await exporting.drawVisuals({ base, what: versions, scales, themes }).catch(error => {
+    throw new RouteError((error as Error).message, 500);
+  });
+  return { drawn, exporting };
+}
 // The studio's address on this computer: a browser elsewhere (a Codespace's forwarded address) can't be drawn from here.
 const isLocalStudio = (base: string) => {
   try {
@@ -247,28 +281,52 @@ export default function Visual() {
       return { ok: true };
     },
   },
-  export: {
+  download: {
     allow: 'contributor',
+    input: (body: unknown) => drawingInput(objectInput(body)),
+    run: async ({ input }) => {
+      const { drawn } = await draw(input);
+      if (drawn.length === 1) return { name: drawn[0]!.name, type: 'image/png', data: drawn[0]!.png.toString('base64'), count: 1 };
+      const { zip } = await import('./node/zip.ts');
+      const projects = [...new Set(drawn.map(d => d.visual.project))];
+      const name = `${projects.length === 1 ? projects[0] : 'visuals'}-exports.zip`;
+      return { name, type: 'application/zip', data: zip(drawn.map(d => ({ name: d.name, data: d.png }))).toString('base64'), count: drawn.length };
+    },
+  },
+  save: {
+    allow: 'item-maintainer',
     input: (body: unknown) => {
       const input = objectInput(body);
-      const { what, dark, base } = input;
-      if (!Array.isArray(what) || !what.length || what.length > 50 || !what.every(w => typeof w === 'string' && EXPORTABLE.test(w)))
-        throw new RouteError('Choose what to export.');
-      if (typeof dark !== 'boolean') throw new RouteError('Say which theme to export in.');
-      if (typeof base !== 'string' || !isLocalStudio(base))
-        throw new RouteError('Export from the studio on your computer, or run node src/modules/visuals/node/export.ts.');
-      return { what: what as string[], dark, base };
+      if (!itemOf(input)) throw new RouteError('Name the project to save to.');
+      return { ...drawingInput(input), item: itemOf(input) };
     },
-    run: async ({ input: { what, dark, base }, root }) => {
-      // Loaded when asked, so the dev server only starts a browser for an export.
-      const { exportVisuals } = await import('./node/export.ts');
-      const result = await exportVisuals({ base, what, scale: 1, dark }).catch(error => {
-        throw new RouteError((error as Error).message, 500);
-      });
-      return {
-        exported: result.exported.map(e => ({ ...e, file: path.relative(root, e.file) })),
-        skipped: result.skipped,
-      };
+    item: input => input.item,
+    run: async ({ input, item, asker, content }) => {
+      const { drawn, exporting } = await draw(input);
+      if (drawn.some(d => d.visual.project !== item!.folder)) throw new RouteError('Save exports to the project they belong to.');
+      const entries = exporting.saveDrawn(drawn, asker.id).get(item!.folder) ?? [];
+      content!.updateJson<SavedFile>(`${item!.folder}/${EXPORTS_FILE}`, file => withSaved(file, entries));
+      return { saved: entries.map(entry => entry.file) };
+    },
+  },
+  'remove-saved': {
+    allow: 'item-maintainer',
+    input: (body: unknown) => {
+      const input = objectInput(body);
+      const { files } = input;
+      if (!itemOf(input)) throw new RouteError('Name the project.');
+      if (!Array.isArray(files) || !files.length || !files.every(f => typeof f === 'string' && SAVED_NAME.test(f)))
+        throw new RouteError('Choose saved exports to remove.');
+      return { item: itemOf(input), files: files as string[] };
+    },
+    item: input => input.item,
+    run: ({ input: { files }, item, content }) => {
+      const dir = path.join(content!.dir, item!.folder, SAVED_DIR);
+      for (const file of files) fs.rmSync(path.join(dir, file), { force: true });
+      // An empty folder would show in the project's navigation, which keeps empty folders as made to organize.
+      if (fs.existsSync(dir) && !fs.readdirSync(dir).length) fs.rmdirSync(dir);
+      content!.updateJson<SavedFile>(`${item!.folder}/${EXPORTS_FILE}`, file => withoutSaved(file, files));
+      return { removed: files };
     },
   },
   featured: {

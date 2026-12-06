@@ -45,12 +45,15 @@ to feature it, and a featured visual has to be compelling on its own.
 
 Add a format to `lib/formats.ts` only for a new channel or board shape, with its real pixel size.
 
-To hand the person files, export them: `node src/modules/visuals/node/export.ts <what>` against the running studio
-(`--url` if it isn't on port 5173), where `<what>` is a project (its folder), a visual (`ade/hero`) or a version's
-studioId. A project or visual exports its pick, at its format's exact size, into the project's `hosted-media/exports/`
-while Media is on (uploaded, so it reaches every clone; outside the dev server run `pnpm media push` after), otherwise
-`exports/` (git ignores it); `--scale 2` doubles the pixels and `--dark` draws the dark theme. In the app it's Export picks on the
-Overview. Export only what's picked unless the person names a version.
+To hand the person files, export them: `node src/modules/visuals/node/export.ts <what> (--out <folder> | --save)`
+against the running studio (`--url` if it isn't on port 5173), where `<what>` is a project (its folder), a visual
+(`ade/hero`) or a version's studioId. A project or visual stands for the version its card shows: its pick, or its newest
+while it has none. Ask, or follow the request, for where the files go: `--out` writes them to a folder for the person
+to take elsewhere and keeps nothing in the studio; `--save` keeps them with the project (its `hosted-media/exports/`,
+recorded in its `exports.json`) for everyone with access to the repository, needs Media on, and outside the dev server
+needs `pnpm media push` after. `--scale 1|2|both` and `--theme light|dark|both` say what to draw. In the app, the person
+selects visuals on Overview and chooses Download or Save to project; saved files are listed on the project's Exports
+page.
 
 ## Change this version, or start the next
 

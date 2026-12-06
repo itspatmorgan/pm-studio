@@ -1,13 +1,29 @@
 // A project's Overview (/visuals/<project>), the page above its Artifacts (nav.tsx): its visuals as cards and nothing
 // else, so it presumes no way of working. Built from the platform's collection pieces, as the Visuals index is:
 //
-// - The header: the project's title and its byline (owner, started), and Export picks in a running studio.
+// - The header: the project's title and its byline (owner, started).
 // - The visuals as cards (the platform's ItemGrid of CollectionCards): each with its pick (or newest version) as its cover, what kind it is and its
-//   size, and where it stands. Visuals in a folder are grouped under the folder's name, in the project's order.
+//   size, where it stands, and whether that version is saved to the project. Visuals in a folder are grouped under the
+//   folder's name, in the project's order.
+// - In a running studio, each card can be selected (its checkbox, ⌘- or shift-click; ⌘A all, Esc none), and a bar
+//   exports the selection: Download, or Save to project (exporting.ts), each at the version its card shows.
+import { useEffect, useState, type MouseEvent } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Download01Icon, Folder01Icon, StarIcon, StarOffIcon, Image02Icon, Link01Icon } from '@hugeicons/core-free-icons';
-import { useRouter } from '@tanstack/react-router';
-import { artifactLabel, revealInFinder, useManifest, useMe, type Prototype } from '#studio/data';
+import {
+  Alert02Icon,
+  CloudIcon,
+  CloudUploadIcon,
+  Download01Icon,
+  Folder01Icon,
+  StarIcon,
+  StarOffIcon,
+  Image02Icon,
+  Link01Icon,
+  Tick02Icon,
+} from '@hugeicons/core-free-icons';
+import { useNavigate, useRouter } from '@tanstack/react-router';
+import { artifactLabel, canChangePrototype, revealInFinder, useManifest, useMe, type Prototype } from '#studio/data';
+import { cn } from '#studio/runtime';
 import { ActionMenu, CollectionCard, ItemGrid } from '#studio/ui';
 import {
   Button,
@@ -33,7 +49,9 @@ import {
 } from './shared.tsx';
 import type { Visual, VisualProject } from './visuals.ts';
 import { canFeature, changeFeatured, isFeatured } from './feature.ts';
-import { canExport, exportVisuals } from './exporting.ts';
+import { canExport, canSave, downloadVisuals, saveVisuals, useExportOptions } from './exporting.ts';
+import { ExportButtons, ExportOptionsMenu } from './ExportControls.tsx';
+import { exportsLink } from './SavedExports.tsx';
 
 const HEADING = 'mb-3 text-sm font-semibold text-foreground';
 
@@ -45,6 +63,21 @@ const standing = (visual: Visual) => {
     .filter(Boolean)
     .join(' · ');
 };
+
+// Whether the version a card shows is saved to the project, and whether it has changed since: a cloud and a few words.
+function SavedMark({ project, visual }: { project: VisualProject; visual: Visual }) {
+  const lead = leadOf(visual);
+  const saved = project.saved.filter(entry => entry.version === lead.studioId);
+  if (!saved.length) return null;
+  const changed = saved.some(entry => entry.changed);
+  return (
+    // Marked by its glyph rather than a color: a cloud when it matches, an alert once its version has changed.
+    <span className={cn('inline-flex items-center gap-1', changed && 'text-foreground')}>
+      <HugeiconsIcon icon={changed ? Alert02Icon : CloudIcon} size={12} aria-hidden />
+      {changed ? `${versionName(lead)} saved, changed since` : `${versionName(lead)} saved`}
+    </span>
+  );
+}
 
 export function ProjectOverview({ project, visuals, proto }: { project: VisualProject; visuals: Visual[]; proto: Prototype }) {
   const manifest = useManifest();
@@ -63,17 +96,86 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
     return all;
   }, []);
 
-  const card = (visual: Visual) => (
-    <CollectionCard
-      link={{ to: versionHref(visual) }}
-      icon={Image02Icon}
-      title={visualName(visual)}
-      description={kind(visual)}
-      cover={<Cover visual={visual} origin={origins[visual.id]} />}
-      meta={standing(visual)}
-      menu={<VisualMenu visual={visual} proto={proto} />}
-    />
-  );
+  // The selection, in a running studio: visuals by ID, and the last one clicked, where a shift-click's range starts.
+  const me = useMe();
+  const navigate = useNavigate();
+  const [options] = useExportOptions();
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [anchor, setAnchor] = useState<string | null>(null);
+  const selecting = canExport();
+  const toggle = (visual: Visual, range: boolean) => {
+    const next = new Set(selected);
+    if (range && anchor) {
+      const [from, to] = [visuals.findIndex(v => v.id === anchor), visuals.findIndex(v => v.id === visual.id)].sort((a, b) => a - b);
+      for (const v of visuals.slice(from, to + 1)) next.add(v.id);
+    } else if (next.has(visual.id)) next.delete(visual.id);
+    else next.add(visual.id);
+    setSelected(next);
+    setAnchor(visual.id);
+  };
+  useEffect(() => {
+    if (!selecting) return;
+    // Heard before anything else (capture), so an Escape that closes an open menu or dialog leaves the selection alone.
+    const keys = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+      if (document.querySelector('[role="menu"], [role="dialog"]')) return;
+      if (event.key === 'a' && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setSelected(new Set(visuals.map(v => v.id)));
+      } else if (event.key === 'Escape') setSelected(new Set());
+    };
+    window.addEventListener('keydown', keys, true);
+    return () => window.removeEventListener('keydown', keys, true);
+  }, [selecting, visuals]);
+  const chosen = visuals.filter(v => selected.has(v.id));
+  const editable = canChangePrototype(proto, me);
+  const label = chosen.length === 1 ? visualName(chosen[0]!) : `${chosen.length} visuals`;
+  const viewExports = () => void navigate(exportsLink(project) as never);
+
+  const card = (visual: Visual) => {
+    const on = selected.has(visual.id);
+    // ⌘- or shift-clicking a card selects it instead of opening it.
+    const select = (event: MouseEvent) => {
+      if (!selecting || !(event.metaKey || event.ctrlKey || event.shiftKey)) return;
+      event.preventDefault();
+      toggle(visual, event.shiftKey);
+    };
+    return (
+      <div onClickCapture={select} className={cn('group/select relative h-full rounded-xl', on && 'ring-2 ring-primary ring-offset-2 ring-offset-background')}>
+        <CollectionCard
+          link={{ to: versionHref(visual) }}
+          icon={Image02Icon}
+          title={visualName(visual)}
+          description={kind(visual)}
+          cover={<Cover visual={visual} origin={origins[visual.id]} />}
+          meta={
+            <span className='flex flex-wrap items-center gap-x-1.5'>
+              {standing(visual)}
+              <SavedMark project={project} visual={visual} />
+            </span>
+          }
+          menu={<VisualMenu visual={visual} proto={proto} project={project} />}
+        />
+        {selecting && (
+          <button
+            type='button'
+            role='checkbox'
+            aria-checked={on}
+            aria-label={`Select ${visualName(visual)}`}
+            onClick={event => toggle(visual, event.shiftKey)}
+            className={cn(
+              'absolute top-2 left-2 grid size-5 place-items-center rounded-md border bg-background/85 backdrop-blur-[8px] transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              on ? 'border-primary bg-primary text-primary-foreground' : 'border-foreground/25',
+              !on && !selected.size && 'opacity-0 group-hover/select:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100',
+            )}
+          >
+            {on && <HugeiconsIcon icon={Tick02Icon} size={12} strokeWidth={2.5} />}
+          </button>
+        )}
+      </div>
+    );
+  };
   return (
     <main className='min-w-0 flex-1 overflow-y-auto'>
       <div className='mx-auto w-full max-w-5xl px-6 pt-12 pb-16'>
@@ -84,13 +186,6 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
               <Byline owner={ownerOf(manifest, proto)} created={proto.created} />
             </p>
           </div>
-          {canExport() && visuals.some(visual => visual.selected) && (
-            // Every visual's pick as a PNG at its format's size (exporting.ts). Visuals with no pick yet are left out.
-            <Button variant='outline' size='sm' className='mt-1 shrink-0' onClick={() => exportVisuals(proto, [project.studioId], 'picks')}>
-              <HugeiconsIcon icon={Download01Icon} data-icon='inline-start' />
-              Export picks
-            </Button>
-          )}
         </header>
 
         {!visuals.length && (
@@ -132,27 +227,65 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
             </ItemGrid>
           </section>
         ))}
-
       </div>
+      {selecting && chosen.length > 0 && (
+        // What's selected, and what to do with it: where the files go is the action, and what they're drawn at is the
+        // options menu beside it. Centered under the cards.
+        <div className='pointer-events-none sticky bottom-4 z-10 flex justify-center px-6'>
+          <div
+            role='toolbar'
+            aria-label='Selected visuals'
+            className='pointer-events-auto flex items-center gap-1.5 rounded-xl border border-border bg-popover py-1.5 pr-1.5 pl-3 shadow-lg animate-in fade-in-0 slide-in-from-bottom-2 duration-150 motion-reduce:animate-none'
+          >
+            <span className='mr-1 text-sm text-foreground'>{chosen.length} selected</span>
+            <Button variant='ghost' size='sm' onClick={() => setSelected(new Set())}>
+              Clear
+            </Button>
+            <span className='mx-1 h-5 w-px bg-border' aria-hidden />
+            <ExportOptionsMenu />
+            <ExportButtons
+              onDownload={() => downloadVisuals(chosen.map(v => leadOf(v).studioId), options, label)}
+              onSave={
+                canSave() && editable
+                  ? () => saveVisuals(project, chosen.map(v => leadOf(v).studioId), options, label, viewExports)
+                  : undefined
+              }
+            />
+          </div>
+        </div>
+      )}
     </main>
   );
 }
 
-// The "…" on a visual's card: reaching it, as the project's menu does (reveal its folder in Finder, export its pick, copy
-// a link to it). Renaming, moving and deleting a visual are its folder's, in the
-// navigation.
-function VisualMenu({ visual, proto }: { visual: Visual; proto: Prototype }) {
+// The "…" on a visual's card: reaching it, as the project's menu does (reveal its folder in Finder, download it or save it
+// to the project at the version its card shows, copy a link to it). Renaming, moving and deleting a visual are its
+// folder's, in the navigation.
+function VisualMenu({ visual, proto, project }: { visual: Visual; proto: Prototype; project: VisualProject }) {
   const router = useRouter();
+  const navigate = useNavigate();
+  const [options] = useExportOptions();
+  const lead = leadOf(visual);
+  const label = `${visualName(visual)} ${versionName(lead)}`;
   const local = import.meta.env.DEV;
   const me = useMe();
   const manifest = useManifest();
   const featured = isFeatured(manifest, visual);
   const copy = (text: string, title: string) => void navigator.clipboard.writeText(text).then(() => toast.add({ title }));
+  // Exporting first, in two plain verbs: the card shows which version they export, and Export options (in the selection
+  // bar) what size and theme they draw at.
   const groups = [
     [
+      canExport() && { label: 'Download', icon: Download01Icon, onSelect: () => downloadVisuals([lead.studioId], options, label) },
+      canSave() &&
+        canChangePrototype(proto, me) && {
+          label: 'Save to project',
+          icon: CloudUploadIcon,
+          onSelect: () => saveVisuals(project, [lead.studioId], options, label, () => void navigate(exportsLink(project) as never)),
+        },
+    ],
+    [
       local && { label: 'Reveal in Finder', icon: Folder01Icon, onSelect: () => revealInFinder(proto, visual.folder) },
-      canExport() &&
-        visual.selected && { label: 'Export pick', icon: Download01Icon, onSelect: () => exportVisuals(proto, [visual.id], visualName(visual)) },
       {
         label: 'Copy link',
         icon: Link01Icon,

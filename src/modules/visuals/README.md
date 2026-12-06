@@ -139,8 +139,9 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 - `nav.tsx` is the project's navigation: Overview above (`Above`), then the prototype file tree with Visuals' policy.
   A visual's folder bundles its versions into one row named by its family's word and its folder's name ("Scene · Missed
   Threats") with an image mark (`bundleRow`); the row opens the lead version and stays lit on any of
-  them. Rows are renamed, moved and dragged like a prototype's, and `exports/` stays last and fixed. The visual page's
-  versions panel lists the versions.
+  them. Rows are renamed, moved and dragged like a prototype's, and `hosted-media/` stays last and fixed. The visual
+  page's versions panel lists the versions. In a running studio, **Exports** sits under Overview with its count: the
+  project's saved exports (`SavedExports.tsx`, at the project's address with `?show=exports`).
 - **Performance.** Every live preview is mounted only near the screen and held still (the view module's still embeds)
   unless it is the one being looked at: the stage plays; index tiles play while pointed at; board tiles play while on
   screen and pause behind the peek. A moving visual that declares a still moment (`defineVisual({ still: <seconds> })`)
@@ -167,17 +168,37 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   with the route's `edit` (⌘↵ saves, Escape leaves editing). A field left as its project's default, or cleared, is saved
   as no words, so it keeps following the project.
 - `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service.
-- **Export** (`node/export.ts`) draws visuals as PNG files at their format's exact size into the project's
-  `hosted-media/exports/` while Media is on, so exports reach every clone and outlast a cloud job, and otherwise into its
-  `exports/` folder, which git ignores (made again from the views). The build and navigation keep both apart from its
-  visuals; it asks `moduleEnabled('media')` from `#studio/server` rather than importing Media. It reads the running studio's published manifest and draws each version on the view's own page, the one the
-  app embeds (`previewUrl` from `#studio/server`), in a browser window exactly the format's size, so `Frame` draws at
-  scale 1; a moving visual is drawn at its declared still moment. A project or visual exports its pick, and a version's
-  ID that version. From the command line, `node src/modules/visuals/node/export.ts [what…] [--url] [--scale 2] [--dark]
-  [--out]`; in the app, **Export picks** on the Overview, **Export pick** on a card's menu and **Export PNG** on a
-  version's menu (`exporting.ts`), through the module's `export` route, which takes the studio's own address and only
-  draws from this computer. `CHROME_PATH` names a browser of your own; otherwise Playwright's (`pnpm exec playwright
-  install chromium` once). Video renders come next, from `record.ts`.
+- **Export** (`node/export.ts`) draws visuals as PNG files at their format's exact size, at 1×, 2× or both and in the
+  light theme, the dark or both. It reads the running studio's published manifest and draws each version on the view's
+  own page, the one the app embeds (`previewUrl` from `#studio/server`), in a browser window exactly the format's size,
+  so `Frame` draws at scale 1; a moving visual is drawn at its declared still moment. A project or visual stands for the
+  version its card shows (its pick, or its newest while it has none); a version's ID for that version. Files are named
+  by the visual, the version, the size, then the theme and scale when they aren't the default
+  (`scenes-team-control-v03-1120x720-dark@2x.png`), so a file always says which version it shows. What's drawn goes one
+  of two places, and the action says which:
+  - **Download** hands the files to the browser, one PNG or a zip (`node/zip.ts`, stored, since PNGs are already
+    compressed), and keeps nothing in the studio. The `download` route, for any contributor.
+  - **Save to project** writes them into the project's `hosted-media/exports/`, which Media keeps in the cloud for
+    everyone with access to the repository, and records each in the project's `exports.json` (`saved.ts`, read by the
+    build through `files.data`): its version, scale, theme, when, who, and a fingerprint of the version's drawing
+    (`node/drawing.ts`: its source without `status` and `direction`, so picking a version doesn't count as a change). A
+    file whose version has been redrawn since is marked **Changed since**, on the Exports page, on its card and on its
+    version's card. Saving the same file again replaces it. The `save` route, for the project's maintainers, while
+    Media is on (`moduleEnabled('media')` from `#studio/server`; Visuals never imports Media). Without Media there is
+    only Download. `remove-saved` deletes saved files and their entries; Media keeps the bucket's copy.
+
+  In the app (`exporting.ts`, `ExportControls.tsx`), whatever is selected is exported: on Overview, select cards with
+  their checkbox, ⌘- or shift-click, or ⌘A, and the bar that appears offers **Export options** (remembered in this
+  browser), **Download** and **Save to project**; a card's menu and a version's right-click menu offer the same for
+  that one. The Exports page lists the saved files grouped by visual, each with its version, size, theme, and how it
+  stands: Changed since, or Media's state through the platform's `useFileStatus` (In the cloud, Uploading). Its menu
+  downloads a file, saves it again from the version as it is now, reveals it, or removes it. Saved exports stay out of
+  the published site, which shows none of this. From the command line, `node src/modules/visuals/node/export.ts
+  <what…> (--out <folder> | --save) [--scale 1|2|both] [--theme light|dark|both] [--url]`: `--out` is a download to a
+  folder, `--save` saves to the project (with no dev server running, `pnpm media push` uploads them after). Every
+  export draws from this computer: the routes take the studio's own address and refuse any other. `CHROME_PATH` names a
+  browser of your own; otherwise Playwright's (`pnpm exec playwright install chromium` once). Video renders come next,
+  from `record.ts`.
 
 ## The design system, and where Visuals leaves it
 

@@ -1,69 +1,69 @@
 {
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
   "files": {
-    "exports/auto-accepted-800x450.png": {
+    "exports/auto-accepted-v07-800x450.png": {
       "sha256": "f19c310a512f9d9be5c082799433a3c8c140d66c934e0781b9b849049082fdb7",
       "size": 198814
     },
-    "exports/auto-accepted-800x450@2x.png": {
+    "exports/auto-accepted-v07-800x450@2x.png": {
       "sha256": "9731f405de8c7d0c5849d4ea0c2ef93d94b601e85b5bf7856e66ba466837d1e5",
       "size": 530747
     },
-    "exports/hero-1120x720.png": {
-      "sha256": "072ebef344aa2fecec23853c4405021407265a53264ab6b3f645fd9e140b3892",
-      "size": 210456
+    "exports/hero-v01-1120x720.png": {
+      "sha256": "fead01706cb6728c32ac6e4381f579ae50f5d4e7eb4f633d03e7aa4055f86405",
+      "size": 209848
     },
-    "exports/hero-1120x720@2x.png": {
-      "sha256": "34b66cd4fc20c5cabe6971afd7c7848556329c946fe213c6470f70c19ee4fd89",
-      "size": 500939
+    "exports/hero-v01-1120x720@2x.png": {
+      "sha256": "9e4a0a77c2f8e0109b7a5593e0af89e06c2fe38c642496f2b266d3c7fde8bb01",
+      "size": 501365
     },
-    "exports/missed-threats-1120x720.png": {
-      "sha256": "32fc72a95629fac3e7c64bbfb1d64ba612676244cabdb71b3c4d08fa5783bed8",
+    "exports/missed-threats-v01-1120x720.png": {
+      "sha256": "6d089dbebdc4aeedadb6110a9a96275f5cae5b8c410b702f9aa0280a2a7dbd90",
       "size": 211287
     },
-    "exports/missed-threats-1120x720@2x.png": {
+    "exports/missed-threats-v01-1120x720@2x.png": {
       "sha256": "00101fdd41f3818cf4b4689ecd4fe3fe8eff1b3c38efe4c06a970480bae56596",
       "size": 505723
     },
-    "exports/preview-before-live-1120x720.png": {
-      "sha256": "d5b4f0f94e6bd69e786a6d86ea16c897d53f05137e02d97198fdfe9a13295e71",
-      "size": 232268
+    "exports/preview-before-live-v01-1120x720.png": {
+      "sha256": "e5cde2806c46e3fad5e2a0ab6c95b1b63151e290a1a5cc9f84e7970822e2a5b9",
+      "size": 231615
     },
-    "exports/preview-before-live-1120x720@2x.png": {
-      "sha256": "f849ff43d4cce4d8eee345a490d4a04a24f19086c008fc9404e8d5359e3268c2",
-      "size": 547037
+    "exports/preview-before-live-v01-1120x720@2x.png": {
+      "sha256": "f292762b3031e2fbf19be2d662a63c2bac4a875f1b61e062c24daa1cac94f3ee",
+      "size": 548252
     },
-    "exports/readable-rules-1120x720.png": {
-      "sha256": "94cd008445fc17fbc381948f45a2ad882ae1c2f25d9f82a197c4f472500b4f8a",
-      "size": 235266
+    "exports/readable-rules-v01-1120x720.png": {
+      "sha256": "4a2662539dcc26858b6aa029c652d0f378d0666065e9378603d50802177a3ae3",
+      "size": 234900
     },
-    "exports/readable-rules-1120x720@2x.png": {
-      "sha256": "43fa89f7df053702ae57bf21d7751be3346951b7d3209d19ec1d7660e00879e5",
-      "size": 560374
+    "exports/readable-rules-v01-1120x720@2x.png": {
+      "sha256": "a49783af7e3d98c6aed5467ee042b089c86a41171a2a8819082672caaa8c4c5c",
+      "size": 568328
     },
-    "exports/starts-at-the-threat-1120x720.png": {
-      "sha256": "4d7e7aa5e587f8d7f7c5da31d01f5bec33d178ed044f81f61951ced65e47ac5a",
-      "size": 216964
+    "exports/starts-at-the-threat-v01-1120x720.png": {
+      "sha256": "1d8af24e5924408d9ebf31eefeca051ebe5099ed91b112974b63ba4f25159e24",
+      "size": 217155
     },
-    "exports/starts-at-the-threat-1120x720@2x.png": {
-      "sha256": "6368c81844fe87234b0e44eff48195234c6c6b111ceefcdd7d1ac6ddac9be92b",
-      "size": 501034
+    "exports/starts-at-the-threat-v01-1120x720@2x.png": {
+      "sha256": "c700e523c2b51d72357767da23d1806c27588e2ccf4399c91d3959fc8e6037e4",
+      "size": 498112
     },
-    "exports/team-control-1120x720.png": {
-      "sha256": "5586c9e15a5d9cbbb5229f18d2a4c5f89a1bb803a4a48d7e6435ecb96cc16a71",
-      "size": 150013
+    "exports/team-control-v01-1120x720.png": {
+      "sha256": "d2c492a1ff3853bea70de799d6277df34d73eeb7f4a992769accbeda9460f30f",
+      "size": 150039
     },
-    "exports/team-control-1120x720@2x.png": {
-      "sha256": "61533622a7413974907840fa5f5acd08e506cbc3af8435ca27a5d6c25bca8d74",
-      "size": 353887
+    "exports/team-control-v01-1120x720@2x.png": {
+      "sha256": "e808df0fed2b3dc4e98bb259e030c31cd3e5061526601d3531491eef7102d7a2",
+      "size": 353242
     },
-    "exports/under-2-hours-1120x720.png": {
-      "sha256": "b792217143a2d9664d3e8b3f1421002d37e943b908991286059fcf80588a70a6",
-      "size": 204077
+    "exports/under-2-hours-v01-1120x720.png": {
+      "sha256": "39b24cbb42cae5dad55557da80b48b43041abc8a5e140c4a5b8152907f4e5082",
+      "size": 204055
     },
-    "exports/under-2-hours-1120x720@2x.png": {
-      "sha256": "b59ab79e75d552ce28f91a918514d165166185a1c7c7a4350f779b361f20dfe2",
-      "size": 493393
+    "exports/under-2-hours-v01-1120x720@2x.png": {
+      "sha256": "ec6e65f94735feba55142c5fb23f590e071d7969350478cc47ae1f90d8f029fd",
+      "size": 493385
     }
   }
 }

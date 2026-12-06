@@ -12,14 +12,16 @@
 //
 // Performance: only the stage plays; thumbnails are still; contact sheet cells play while pointed at.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
+  Alert02Icon,
   ArrowDown01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
+  CloudIcon,
   LayoutTwoColumnIcon,
   Note01Icon,
   SlidersHorizontalIcon,
@@ -54,7 +56,8 @@ import { FORMATS } from './lib/formats.ts';
 import { Live, StatusGlyph, data, nextName, nextPrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
 import { ProjectOverview } from './ProjectOverview.tsx';
 import { addVersionToCanvas, canvasesOf } from './canvas.ts';
-import { canExport, exportVisuals } from './exporting.ts';
+import { canExport, canSave, downloadVisuals, saveVisuals, useExportOptions } from './exporting.ts';
+import { exportsLink, SavedExports } from './SavedExports.tsx';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
@@ -151,8 +154,11 @@ export function VisualPage({ proto, item }: { proto: Prototype; item?: Artifact 
   const project = index?.projects.find(p => p.id === proto.id);
   const visuals = index && project ? visualsOf(index, project).filter(p => p.versions.length) : [];
   const opened = item && visuals.find(p => p.versions.some(v => v.path === item.path));
+  // The project's own pages: Overview, or its Exports (?show=exports, SavedExports.tsx).
+  const { show } = useRouterState().location.search as { show?: unknown };
   if (!index || !project) return null;
   if (opened) return <VisualDetail key={opened.id} project={project} visual={opened} item={item!} proto={proto} />;
+  if (show === 'exports' && import.meta.env.DEV) return <SavedExports project={project} visuals={visuals} proto={proto} />;
   return <ProjectOverview project={project} visuals={visuals} proto={proto} />;
 }
 
@@ -347,6 +353,27 @@ function useStatusFilter() {
   return [only, choose] as const;
 }
 
+// A choice toggled in or out of the export options, keeping at least one.
+const toggledOption = <T,>(list: T[], value: T) =>
+  list.includes(value) ? (list.length > 1 ? list.filter(v => v !== value) : list) : [...list, value];
+
+// A version saved to the project, on its card's title bar: a cloud, or an alert once it has been redrawn since.
+function SavedGlyph({ project, version }: { project: VisualProject; version: VisualVersion }) {
+  const saved = project.saved.filter(entry => entry.version === version.studioId);
+  if (!saved.length) return null;
+  const changed = saved.some(entry => entry.changed);
+  const label = changed
+    ? `Saved to the project, then redrawn: ${saved.length === 1 ? 'its export no longer matches' : 'some exports no longer match'}`
+    : `Saved to the project (${saved.length} ${saved.length === 1 ? 'file' : 'files'})`;
+  return (
+    <Tip label={label}>
+      <span role='img' aria-label={label} className={cn('grid size-4 shrink-0 place-items-center', changed ? 'text-foreground' : 'text-muted-foreground')}>
+        <HugeiconsIcon icon={changed ? Alert02Icon : CloudIcon} size={11} />
+      </span>
+    </Tip>
+  );
+}
+
 function Versions({
   project,
   visual,
@@ -473,6 +500,8 @@ function Versions({
     </div>
   );
 
+  const [exportOptions, setExportOptions] = useExportOptions();
+  const navigate = useNavigate();
   // A version's right-click menu, the same on its card and on its chip in the folded line.
   const menuFor = (version: VisualVersion) => {
     const on = version.studioId === current.studioId;
@@ -529,10 +558,52 @@ function Versions({
         )}
         <ContextMenuSeparator />
         {canExport() && (
-          // This version as a PNG at its format's size, picked or not (exporting.ts).
-          <ContextMenuItem onClick={() => exportVisuals(proto, [version.studioId], `${visualName(visual)} ${versionName(version)}`)}>
-            Export PNG
-          </ContextMenuItem>
+          // This version as PNGs at its format's size, picked or not, at the export options chosen (exporting.ts):
+          // downloaded, or saved to the project.
+          <>
+            <ContextMenuItem onClick={() => downloadVisuals([version.studioId], exportOptions, `${visualName(visual)} ${versionName(version)}`)}>
+              Download
+            </ContextMenuItem>
+            {canSave() && editable && (
+              <ContextMenuItem
+                onClick={() =>
+                  saveVisuals(project, [version.studioId], exportOptions, `${visualName(visual)} ${versionName(version)}`, () =>
+                    void navigate(exportsLink(project) as never),
+                  )
+                }
+              >
+                Save to project
+              </ContextMenuItem>
+            )}
+            <ContextMenuSub>
+              <ContextMenuSubTrigger>Export options</ContextMenuSubTrigger>
+              <ContextMenuSubContent className='min-w-44'>
+                <ContextMenuLabel>Size</ContextMenuLabel>
+                {([1, 2] as const).map(scale => (
+                  <ContextMenuCheckboxItem
+                    key={scale}
+                    checked={exportOptions.scales.includes(scale)}
+                    closeOnClick={false}
+                    onCheckedChange={() => setExportOptions({ ...exportOptions, scales: toggledOption(exportOptions.scales, scale) })}
+                  >
+                    {scale}×
+                  </ContextMenuCheckboxItem>
+                ))}
+                <ContextMenuSeparator />
+                <ContextMenuLabel>Theme</ContextMenuLabel>
+                {(['light', 'dark'] as const).map(theme => (
+                  <ContextMenuCheckboxItem
+                    key={theme}
+                    checked={exportOptions.themes.includes(theme)}
+                    closeOnClick={false}
+                    onCheckedChange={() => setExportOptions({ ...exportOptions, themes: toggledOption(exportOptions.themes, theme) })}
+                  >
+                    {theme === 'light' ? 'Light' : 'Dark'}
+                  </ContextMenuCheckboxItem>
+                ))}
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+          </>
         )}
         <ContextMenuItem
           onClick={() =>
@@ -837,6 +908,7 @@ function Versions({
                               {versionName(version)}
                             </span>
                             {held && <span className='text-[11px] leading-[16px] text-muted-foreground'>pinned</span>}
+                            <SavedGlyph project={project} version={version} />
                             {version.direction && (
                               // Its direction for the next version: read it on hover, edit it on click.
                               <Tooltip>

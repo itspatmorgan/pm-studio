@@ -36,9 +36,16 @@ Right-click a version and choose **Add to canvas** to place it on one of the pro
 
 ## Export
 
-Choose **Export picks** at the top of a project's Overview to save every visual's pick as a PNG at its format's exact size, such as 1200 × 630 for a share card. **Export pick** on a visual's menu saves one, and **Export PNG** on a version's right-click menu saves that version, picked or not. Files go to the project's `exports` folder, named by the visual and its size, in the light or dark theme you're looking at. Choose **Show in Finder** on the message that follows to find them.
+Select the visuals to export on a project's Overview: the checkbox on a card, ⌘- or shift-click, or ⌘A for all (Escape clears). A bar appears with what to do with them, each visual at the version its card shows:
 
-Exports are made again from the visuals whenever you need them, so they stay on your computer and out of the studio's history. Export works in the studio on your computer, not on the published site.
+- **Download** draws them as PNG files at their format's exact size, such as 1200 × 630 for a share card, and downloads them to your computer: one PNG, or a zip of several. Nothing is kept in the studio.
+- **Save to project** draws them the same way and keeps them with the project, in the cloud for everyone with access to the repository. Needs Media on, and the project's maintainers can save to it.
+
+**Export options**, beside them, sets the size (1×, 2× or both) and theme (light, dark or both); it's remembered in your browser. A visual's menu and a version's right-click menu offer the same two actions for that one.
+
+Saved files are listed on the project's **Exports** page, under Overview, with the version each was drawn from, its size and theme, and whether it's in the cloud. A file whose version has been redrawn since says **Changed since**; choose **Save again** on its menu to draw it from the version as it is now. A card or version saved to the project shows a cloud beside its name.
+
+Export works in the studio on your computer, not on the published site, and saved exports aren't part of the published site.
 
 ## Feature on the front page
 

@@ -3,6 +3,7 @@
 import type { FormatId } from './lib/formats.ts';
 import type { Family } from './families.ts';
 import type { FeaturedVisual } from './featured.ts';
+import type { SavedEntry } from './saved.ts';
 
 // Where a version stands: in the running (exploring, when its defineVisual declares no status), picked (selected) or
 // rejected. A visual has at most one pick: the one a board shows and an export renders. Rejected versions fold away.
@@ -54,6 +55,19 @@ export type VisualProject = {
   line: string;
   /** Its visuals' ids (<project>/<folder>) in the project's order (meta.json "order", as a prototype's files are). */
   visuals: string[];
+  /** Its saved exports (its exports.json, saved.ts), newest first. */
+  saved: SavedExport[];
+};
+
+/** A saved export as the app shows it: its record, where the file is, which visual it's of, and whether its version has
+ * changed since. */
+export type SavedExport = SavedEntry & {
+  /** The file's repository path, such as src/visuals/ade/hosted-media/exports/hero-v01-1120x720.png. */
+  path: string;
+  /** The visual its version belongs to (<project>/<folder>), or null once that version is gone. */
+  visual: string | null;
+  /** Whether the version's drawing differs from the one this file was drawn from. */
+  changed: boolean;
 };
 
 export type VisualsContribution = {

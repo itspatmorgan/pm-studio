@@ -6,17 +6,18 @@ import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, parseOrder } from '#studio/files';
 import { FAMILIES_FILE, readFamilies, type Family } from './families.ts';
 import { readDeclaration } from './declaration.ts';
+import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
+import { drawingHash } from './node/drawing.ts';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion, type VisualsContribution } from './visuals.ts';
 
 const ID = /^[a-z][a-z0-9-]*$/;
 const VERSION = /^v(\d{2,})\.tsx$/;
-const EXPORTS = 'exports';
 const HOSTED = 'hosted-media';
 
 // Reads src/visuals/: one folder per project, with meta.json (its title, line, and order, like a prototype's), and its
 // visuals as folders: a folder holding versions (v01.tsx, v02.tsx… each a view whose defineVisual declares its format,
 // family, and status) is a visual, named by its folder; a folder holding none groups visuals. Anything else in a project (a
-// brief, sources, exports/) is its own. Puts the index in the manifest and counts each problem, so a visual whose family,
+// brief, sources, its saved exports in hosted-media/ with their record, exports.json) is its own. Puts the index in the manifest and counts each problem, so a visual whose family,
 // format or pick is wrong fails the build instead of drawing wrongly on a board.
 export default {
   manifest({ root, out }) {
@@ -49,6 +50,8 @@ export default {
       if (typeof meta.line !== 'string') fail(`${where}/meta.json`, 'needs "line": a few words that introduce the project.');
       const order = parseOrder(meta.order) ?? [];
       const projectVisuals: Visual[] = [];
+      // Each version's drawing fingerprint, by permanent ID, to tell which saved exports were drawn from an older one.
+      const drawings = new Map<string, string>();
 
       // One visual: a folder's versions, each declaring its facts in its own file.
       const readVisual = (folder: string, files: string[]) => {
@@ -60,6 +63,7 @@ export default {
           const source = fs.readFileSync(path.join(dir, folder, file), 'utf8');
           const studioId = /@studio-id ([a-z0-9]+)/.exec(source.slice(0, 200))?.[1];
           if (!studioId) continue; // waiting for its identity, which the dev server or `pnpm studio identify` writes
+          drawings.set(studioId, drawingHash(source));
           const declared = readDeclaration(source);
           const format = declared?.format as FormatId | undefined;
           if (!format || !(format in FORMATS)) {
@@ -111,19 +115,46 @@ export default {
           return readVisual(folder, files);
         }
         const dirs = entries
-          // Exports, and hosted media while Media is on (node/export.ts), are files the project keeps, not visuals.
-          .filter(e => e.isDirectory() && e.name !== EXPORTS && e.name !== HOSTED)
+          // Hosted media (its saved exports, node/export.ts) is files the project keeps, not visuals.
+          .filter(e => e.isDirectory() && e.name !== HOSTED)
           .map(e => ({ path: folder ? `${folder}/${e.name}` : e.name, name: e.name, dir: true }));
         for (const entry of byOrder(dirs, order)) walk(entry.path);
       };
       walk('');
       if (typeof meta.studioId !== 'string') fail(`${where}/meta.json`, 'has no permanent identity yet: the dev server or pnpm studio identify assigns it.');
+      // Its saved exports (saved.ts): each with the visual it's of and whether its version has changed since.
+      let record: SavedFile = { formatVersion: 1, exports: [] };
+      const recordFile = path.join(dir, EXPORTS_FILE);
+      if (fs.existsSync(recordFile)) {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(fs.readFileSync(recordFile, 'utf8'));
+        } catch {
+          parsed = null;
+        }
+        const problems = savedProblems(parsed);
+        for (const problem of problems) fail(`${where}/${EXPORTS_FILE}`, problem);
+        if (!problems.length) record = parsed as SavedFile;
+      }
+      const saved = record.exports
+        .map(entry => {
+          const visual = projectVisuals.find(v => v.versions.some(version => version.studioId === entry.version));
+          const drawing = drawings.get(entry.version);
+          return {
+            ...entry,
+            path: `${where}/${SAVED_DIR}/${entry.file}`,
+            visual: visual?.id ?? null,
+            changed: drawing !== undefined && drawing !== entry.drawing,
+          };
+        })
+        .sort((a, b) => b.saved.localeCompare(a.saved) || a.file.localeCompare(b.file));
       projects.push({
         studioId: String(meta.studioId ?? ''),
         id: project,
         title: String(meta.title ?? project),
         line: String(meta.line ?? ''),
         visuals: projectVisuals.map(p => p.id),
+        saved,
       });
       visuals.push(...projectVisuals);
     }

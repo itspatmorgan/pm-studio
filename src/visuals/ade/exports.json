@@ -1,0 +1,149 @@
+{
+  "formatVersion": 1,
+  "exports": [
+    {
+      "file": "auto-accepted-v07-800x450.png",
+      "version": "0xe0rw54502h08dn",
+      "scale": 1,
+      "theme": "light",
+      "drawing": "707df2b9671d2da770f6e4953d5461c85b4618a9031ffa57476aaa966a031dc9",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "auto-accepted-v07-800x450@2x.png",
+      "version": "0xe0rw54502h08dn",
+      "scale": 2,
+      "theme": "light",
+      "drawing": "707df2b9671d2da770f6e4953d5461c85b4618a9031ffa57476aaa966a031dc9",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "hero-v01-1120x720.png",
+      "version": "q5ae1gxddy4e0yc2",
+      "scale": 1,
+      "theme": "light",
+      "drawing": "5d0e330f9a545d0d641a66817938a5b74ef692a6722430753fda568077707eac",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "hero-v01-1120x720@2x.png",
+      "version": "q5ae1gxddy4e0yc2",
+      "scale": 2,
+      "theme": "light",
+      "drawing": "5d0e330f9a545d0d641a66817938a5b74ef692a6722430753fda568077707eac",
+      "saved": "2026-12-06T13:12:48.530Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "missed-threats-v01-1120x720.png",
+      "version": "pgr4q1fzn0j1d43x",
+      "scale": 1,
+      "theme": "light",
+      "drawing": "0c7e59b4493212e1751e23b537c9e022b12e3dcbf207695158f1e626a262065e",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "missed-threats-v01-1120x720@2x.png",
+      "version": "pgr4q1fzn0j1d43x",
+      "scale": 2,
+      "theme": "light",
+      "drawing": "0c7e59b4493212e1751e23b537c9e022b12e3dcbf207695158f1e626a262065e",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "preview-before-live-v01-1120x720.png",
+      "version": "kqsfhhasrj68d8bx",
+      "scale": 1,
+      "theme": "light",
+      "drawing": "40c814e8b315b373dfe7bd6dda1411b438c9c2c2db1ae32d375cbfa41173f668",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "preview-before-live-v01-1120x720@2x.png",
+      "version": "kqsfhhasrj68d8bx",
+      "scale": 2,
+      "theme": "light",
+      "drawing": "40c814e8b315b373dfe7bd6dda1411b438c9c2c2db1ae32d375cbfa41173f668",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "readable-rules-v01-1120x720.png",
+      "version": "wwp6gvvzdx2rtb41",
+      "scale": 1,
+      "theme": "light",
+      "drawing": "1ad22cc2a1e5ef6f64aced2a14ab699515d5f511bd0ef5a2bf95e29d3df87283",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "readable-rules-v01-1120x720@2x.png",
+      "version": "wwp6gvvzdx2rtb41",
+      "scale": 2,
+      "theme": "light",
+      "drawing": "1ad22cc2a1e5ef6f64aced2a14ab699515d5f511bd0ef5a2bf95e29d3df87283",
+      "saved": "2026-12-06T13:12:40.939Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "starts-at-the-threat-v01-1120x720.png",
+      "version": "58gsfzx4wepf2qqa",
+      "scale": 1,
+      "theme": "light",
+      "drawing": "06e9e4af2e8d2d39b389b55570a569116042757c602a0664d5de453c2a4c9c99",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "starts-at-the-threat-v01-1120x720@2x.png",
+      "version": "58gsfzx4wepf2qqa",
+      "scale": 2,
+      "theme": "light",
+      "drawing": "06e9e4af2e8d2d39b389b55570a569116042757c602a0664d5de453c2a4c9c99",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "team-control-v01-1120x720.png",
+      "version": "wrsm8zqmc2r0xk6m",
+      "scale": 1,
+      "theme": "light",
+      "drawing": "bc6a6dfdbf355fa0022fdba3e19d0e60ee38d9cb422ad2d450846ead00a4a0ba",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "team-control-v01-1120x720@2x.png",
+      "version": "wrsm8zqmc2r0xk6m",
+      "scale": 2,
+      "theme": "light",
+      "drawing": "bc6a6dfdbf355fa0022fdba3e19d0e60ee38d9cb422ad2d450846ead00a4a0ba",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "under-2-hours-v01-1120x720.png",
+      "version": "kke2z7z1nseatfwn",
+      "scale": 1,
+      "theme": "light",
+      "drawing": "99ce3e8ea714a46a74e813d388dc22878d6205d7ddd1ca79bade2bb9064b6241",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    },
+    {
+      "file": "under-2-hours-v01-1120x720@2x.png",
+      "version": "kke2z7z1nseatfwn",
+      "scale": 2,
+      "theme": "light",
+      "drawing": "99ce3e8ea714a46a74e813d388dc22878d6205d7ddd1ca79bade2bb9064b6241",
+      "saved": "2026-12-06T13:10:56.298Z",
+      "by": "g0t182676p1re4fm"
+    }
+  ]
+}

@@ -3,10 +3,12 @@
 // family's word and its folder's name ("Scene · Missed Threats"); its row opens its lead version (the pick, or the newest)
 // and stays lit on any of them, while the page's versions panel shows the versions themselves. Everything else is as in
 // a prototype: rows are renamed, moved, grouped into folders and dragged into the project's order (meta.json "order"),
-// with exports/ and hosted-media/ kept last (files.last in module.ts).
-import { Link } from '@tanstack/react-router';
+// with hosted-media/ kept last (files.last in module.ts).
+import { Link, useRouterState } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { GridViewIcon, Image02Icon } from '@hugeicons/core-free-icons';
+import { CloudIcon, GridViewIcon, Image02Icon } from '@hugeicons/core-free-icons';
+import { canSave } from './exporting.ts';
+import { exportsLink } from './SavedExports.tsx';
 import type { Artifact, FileNode } from '#studio/data';
 import { navLinkClass, navLinkStyle, type FileTreeContext, type FileTreePolicy } from '#studio/ui';
 import { data, projectHref, visualName } from './shared.tsx';
@@ -48,18 +50,34 @@ export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
   },
 });
 
-// The project's own page, above its Artifacts (FileTreePolicy.Above): Overview, its contact sheet of every visual at its
-// pick. It's always there and isn't content, so it's never renamed, moved or deleted; the list below holds what you make.
+// The project's own pages, above its Artifacts (FileTreePolicy.Above): Overview, its contact sheet of every visual at its
+// pick, and, in a running studio, Exports, the files saved to the project (SavedExports.tsx), with how many there are.
+// They're always there and aren't content, so they're never renamed, moved or deleted; the list below holds what you make.
 function ProjectPages(context: FileTreeContext) {
+  const { show } = useRouterState().location.search as { show?: unknown };
+  const project = data(context.manifest)?.projects.find(p => p.id === context.proto.id);
+  const studioId = context.proto.studioId ?? '';
+  const exports = import.meta.env.DEV && project && (project.saved.length > 0 || canSave());
   return (
-    <Link
-      to={projectHref({ studioId: context.proto.studioId ?? '' }) as never}
-      activeOptions={{ exact: true }}
-      className={navLinkClass}
-      style={navLinkStyle}
-    >
-      <HugeiconsIcon icon={GridViewIcon} size={14} className='shrink-0 text-muted-foreground' />
-      <span className='min-w-0 flex-1 truncate'>Overview</span>
-    </Link>
+    <>
+      <Link
+        to={projectHref({ studioId }) as never}
+        activeOptions={{ exact: true }}
+        // Exports shares the project's address, so Overview steps back while it's open.
+        activeProps={show === 'exports' ? ({ 'data-status': 'inactive' } as never) : undefined}
+        className={navLinkClass}
+        style={navLinkStyle}
+      >
+        <HugeiconsIcon icon={GridViewIcon} size={14} className='shrink-0 text-muted-foreground' />
+        <span className='min-w-0 flex-1 truncate'>Overview</span>
+      </Link>
+      {exports && (
+        <Link {...(exportsLink({ studioId }) as unknown as { to: never })} activeOptions={{ exact: true, includeSearch: true }} className={navLinkClass} style={navLinkStyle}>
+          <HugeiconsIcon icon={CloudIcon} size={14} className='shrink-0 text-muted-foreground' />
+          <span className='min-w-0 flex-1 truncate'>Exports</span>
+          {project.saved.length > 0 && <span className='text-xs tabular-nums text-muted-foreground'>{project.saved.length}</span>}
+        </Link>
+      )}
+    </>
   );
 }
