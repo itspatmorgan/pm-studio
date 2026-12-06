@@ -72,7 +72,8 @@ function standingOf(entry: SavedExport, status: FileStatus | undefined, version:
   return { label: status.label, icon: STATUS_ICON[status.tone], strong: status.tone === 'problem' };
 }
 
-/** How the whole set stands, in one line: what's changed since first, then the least settled cloud state. */
+/** What in the whole set needs attention, in one line: what's changed since first, then the least settled cloud state;
+ * nothing when all is settled. */
 function summaryOf(entries: SavedExport[], statuses: Readonly<Record<string, FileStatus>>): Standing | null {
   const changed = entries.filter(entry => entry.changed).length;
   if (changed) return { label: `${plural(changed, 'file')} changed since`, icon: Alert02Icon, strong: true };
@@ -81,7 +82,7 @@ function summaryOf(entries: SavedExport[], statuses: Readonly<Record<string, Fil
   if (problems.length) return { label: `${problems.length} ${problems[0]!.label.toLowerCase()}`, icon: Alert02Icon, strong: true };
   const pending = known.filter(status => status.tone === 'pending');
   if (pending.length) return { label: `${pending.length} ${pending[0]!.label.toLowerCase()}`, icon: CloudUploadIcon, strong: false };
-  if (known.length && known.length === entries.length) return { label: `All ${known[0]!.label.toLowerCase()}`, icon: CloudIcon, strong: false };
+  // All settled says nothing the description and each row's mark don't, so it isn't said.
   return null;
 }
 
