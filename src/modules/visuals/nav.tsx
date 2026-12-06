@@ -75,7 +75,6 @@ function ProjectPages(context: FileTreeContext) {
         <Link {...(exportsLink({ studioId }) as unknown as { to: never })} activeOptions={{ exact: true, includeSearch: true }} className={navLinkClass} style={navLinkStyle}>
           <HugeiconsIcon icon={CloudIcon} size={14} className='shrink-0 text-muted-foreground' />
           <span className='min-w-0 flex-1 truncate'>Exports</span>
-          {project.saved.length > 0 && <span className='text-xs tabular-nums text-muted-foreground'>{project.saved.length}</span>}
         </Link>
       )}
     </>

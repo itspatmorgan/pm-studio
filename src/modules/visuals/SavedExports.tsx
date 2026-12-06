@@ -264,8 +264,10 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
   );
 
   return (
-    <main className='min-w-0 flex-1 overflow-y-auto'>
-      <div className='mx-auto w-full max-w-5xl px-6 pt-12 pb-16'>
+    // A column, so the page's content fills the height and the selection bar (sticky at the bottom) rests at the foot of
+    // the window even when there's little above it.
+    <main className='flex min-w-0 flex-1 flex-col overflow-y-auto'>
+      <div className='mx-auto w-full max-w-5xl grow px-6 pt-12 pb-16'>
         <header className='mb-6 flex items-start justify-between gap-4'>
           <div className='min-w-0'>
             <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Exports</h1>
