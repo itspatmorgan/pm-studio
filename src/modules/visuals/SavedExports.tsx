@@ -147,16 +147,18 @@ function SortHead({
   sort,
   onSort,
   align = 'left',
+  className,
 }: {
   label: string;
   by: SortKey;
   sort: { key: SortKey; up: boolean };
   onSort(key: SortKey): void;
   align?: 'left' | 'right';
+  className?: string;
 }) {
   const on = sort.key === by;
   return (
-    <TableHead className={align === 'right' ? 'text-right' : undefined} aria-sort={on ? (sort.up ? 'ascending' : 'descending') : 'none'}>
+    <TableHead className={cn('text-muted-foreground', align === 'right' && 'text-right', className)} aria-sort={on ? (sort.up ? 'ascending' : 'descending') : 'none'}>
       <button
         type='button'
         onClick={() => onSort(by)}
@@ -316,10 +318,12 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
                 {changedCount > 0 && chip(onlyChanged, `Changed since · ${changedCount}`, () => setOnlyChanged(!onlyChanged))}
               </div>
             )}
-            <Table className='text-xs'>
+            {/* Fixed columns: the visual takes what's left, the rest are sized to what they hold, and the two numbers end
+                on one right edge, so every row reads across at the same stops. */}
+            <Table className='table-fixed text-xs'>
               <TableHeader>
                 <TableRow className='text-muted-foreground hover:bg-transparent'>
-                  <TableHead className='w-8 pr-0'>
+                  <TableHead className='w-9 pr-0'>
                     <Check
                       on={allShown}
                       some={chosen.length > 0 && !allShown}
@@ -328,14 +332,14 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
                     />
                   </TableHead>
                   <SortHead label='Visual' by='visual' sort={sort} onSort={sortBy} />
-                  <TableHead>Format</TableHead>
-                  <TableHead>File</TableHead>
-                  <SortHead label='Weight' by='bytes' sort={sort} onSort={sortBy} align='right' />
-                  <SortHead label='Saved' by='saved' sort={sort} onSort={sortBy} />
-                  <TableHead>
+                  <TableHead className='w-40 text-muted-foreground'>Format</TableHead>
+                  <TableHead className='w-24 text-muted-foreground'>File</TableHead>
+                  <SortHead label='Weight' by='bytes' sort={sort} onSort={sortBy} align='right' className='w-24' />
+                  <SortHead label='Saved' by='saved' sort={sort} onSort={sortBy} align='right' className='w-24' />
+                  <TableHead className='w-12'>
                     <span className='sr-only'>Status</span>
                   </TableHead>
-                  <TableHead className='w-8'>
+                  <TableHead className='w-9'>
                     <span className='sr-only'>Actions</span>
                   </TableHead>
                 </TableRow>
@@ -391,10 +395,16 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
                         <div>{entry.theme === 'dark' ? 'Dark' : 'Light'}</div>
                       </TableCell>
                       <TableCell className='text-right text-muted-foreground tabular-nums'>{fileSize(entry.bytes)}</TableCell>
-                      <TableCell className='whitespace-nowrap text-muted-foreground'>{when(entry.saved)}</TableCell>
+                      <TableCell className='text-right whitespace-nowrap text-muted-foreground'>{when(entry.saved)}</TableCell>
                       <TableCell className='text-muted-foreground'>
-                        {/* In the cloud is the usual state, so it's a quiet glyph; anything else is said. */}
-                        {standing && <StandingMark standing={standing} iconOnly={!entry.changed && statuses[entry.path]?.tone === 'done'} />}
+                        {/* A glyph in a narrow column, named on hover: in the cloud is quiet, anything else is marked in the
+                            foreground, and the header and the Changed since filter say it in words. */}
+                        {standing && (
+                          // A flex box, so the glyph is centered on the row rather than sitting on a text baseline.
+                          <div className='flex justify-center'>
+                            <StandingMark standing={standing} iconOnly />
+                          </div>
+                        )}
                       </TableCell>
                       <TableCell className='pl-0'>
                         <ActionMenu
