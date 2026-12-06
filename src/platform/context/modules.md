@@ -217,6 +217,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `type.ts` | node | 0.x | A file type it owns: its extensions, capabilities, checks and template (`defineFileType`). |
 | `server.ts` | dev server | 0.x | Local routes at `POST /__studio/<module>/<route>` (`defineRoutes`): who may call each, its input check, and its work with the asker, its item and the section's files. Reloads on edit; the published site has no server. |
 | `check.ts` | node | 0.x | Its own problems, added to `pnpm check` while it is on. |
+| `vite.ts` | dev server and build | experimental | A default export returning Vite plugins, added while it is on and read once as Vite starts, such as Media pulling hosted files before the build. |
 | `references.ts` | node | 0.x | How moving or copying a file rewrites references in the source formats it adds. |
 | `detach.ts` | node | 0.x | Rewrites one file's use of its library into plain code, run by removal. |
 | `lib/index.ts` | app | 0.x | Its public library, as `@module/<id>`, when it declares `lib: true`. |

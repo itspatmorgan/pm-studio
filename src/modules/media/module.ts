@@ -11,5 +11,7 @@ export default {
   requires: '0.5.0',
   description: 'Keeps large media in a private bucket instead of Git, at its usual path, with access that follows the repository.',
   optional: true,
+  // Wrangler deploys the gateway (`pnpm media setup`); the studio never runs it otherwise.
+  dependencies: { wrangler: '^4.171.0' },
   instructions: [{ path: 'skills/use-media/', when: 'adds large media (video, recordings, big images, exports) or asks about hosted media' }],
 } satisfies ModuleSpec;

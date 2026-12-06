@@ -1,5 +1,6 @@
 // The media gateway: the only thing that holds the bucket. A plain fetch handler, so it runs on Cloudflare Workers
-// (with the bucket bound as MEDIA) and could run elsewhere with an S3 client in place of the binding.
+// (with the bucket bound as MEDIA) and could run elsewhere with an S3 client in place of the binding. `pnpm media setup`
+// deploys it with REPO and VISIBILITY from the module's config.json.
 //
 //   GET|HEAD /files/<sha256>   the file stored under that hash
 //   PUT      /files/<sha256>   store a file; the bucket refuses bytes that don't match the hash
@@ -31,8 +32,7 @@ export default {
       if (!caller.read) return denied(caller);
       const object = request.method === 'HEAD' ? await env.MEDIA.head(key) : await env.MEDIA.get(key);
       if (!object) return text(404, 'Not in the bucket.');
-      const headers = new Headers();
-      object.writeHttpMetadata(headers);
+      const headers = new Headers({ 'content-type': 'application/octet-stream' });
       headers.set('etag', object.httpEtag);
       headers.set('content-length', String(object.size));
       // A hash names one exact file forever.
@@ -45,10 +45,7 @@ export default {
       if (await env.MEDIA.head(key)) return text(200, 'Already stored.');
       if (!request.headers.get('content-length')) return text(411, 'Send a Content-Length.');
       try {
-        await env.MEDIA.put(key, request.body, {
-          sha256: match[1],
-          httpMetadata: { contentType: request.headers.get('content-type') || 'application/octet-stream' },
-        });
+        await env.MEDIA.put(key, request.body, { sha256: match[1] });
       } catch (e) {
         return text(400, `The bucket refused the file: ${e.message}`);
       }

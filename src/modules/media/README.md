@@ -12,7 +12,7 @@ src/visuals/brand/hosted-media/launch-reel.mp4
 public/hosted-media/pattern-engine.mp4                              served at /hosted-media/pattern-engine.mp4
 ```
 
-- **While `pnpm dev` runs**, a file saved into a `hosted-media/` folder is uploaded and recorded in that folder's `media.json`. Commit `media.json`; Git ignores the files themselves (`.gitignore`). Deleting a file while the dev server runs drops it from the manifest; its copy stays in the bucket, so older commits still render.
+- **While `pnpm dev` runs**, a file saved into a `hosted-media/` folder is uploaded and recorded in that folder's `media.json`. Commit `media.json` and the folder's `.gitignore`, which Media writes so Git ignores the files themselves. Deleting a file while the dev server runs drops it from the manifest; its copy stays in the bucket, so older commits still render.
 - **`pnpm dev` and `pnpm build` pull** any hosted file missing here before anything imports it. A fresh clone, a cloud agent or CI needs no step. The build copies hosted files into `dist/` like any other asset, so the published site never contacts the gateway.
 - **`pnpm check`** fails while a hosted file isn't uploaded, so a commit can't leave other clones without it.
 
@@ -22,6 +22,7 @@ public/hosted-media/pattern-engine.mp4                              served at /h
 | `pnpm media push` | Uploads what the manifests don't have yet (what the dev server does on its own). Use it in cloud jobs without a dev server. |
 | `pnpm media pull` | Downloads what's missing here. |
 | `pnpm media access` | Shows what this machine's GitHub access allows at the gateway. |
+| `pnpm media setup` | Creates the bucket if it's missing and deploys the gateway from `config.json`, then records the gateway's address there. |
 
 Files are stored by SHA-256 hash, so the same file is stored once, and a move or rename changes only the manifest. A gateway request holds up to 100 MB, Cloudflare's request limit, so keep each file under that.
 
@@ -33,25 +34,40 @@ The gateway ([gateway/worker.js](gateway/worker.js)) is the only thing that hold
 - A GitHub Actions OIDC token reads when its `repository` is the studio's and its audience is the gateway. The `scope` job in `.github/workflows/checks.yml` asks for one (`id-token: write`). A fork's pull request gets none, so it can't read the media.
 - Anything else gets 401. With `VISIBILITY` set to `"public"` in `wrangler.jsonc`, anyone may read; uploading still needs push access.
 
+## Settings
+
+Every setting is declared in [config.json](config.json), and `pnpm check` validates it:
+
+| Field | What it is |
+| --- | --- |
+| `gateway` | The gateway's address. `""` until `pnpm media setup` records it. |
+| `repo` | The repository whose access is access to the media, as `owner/name`. |
+| `bucket` | The R2 bucket's name. |
+| `worker` | The gateway Worker's name on Cloudflare. |
+| `visibility` | `"private"`: only the repository's people read. `"public"`: anyone with a file's address reads. Uploading always needs push access. |
+
 ## Setup
 
 Done once by whoever turns the module on. Viewers never do this.
 
-1. `pnpm exec wrangler login`, and enable R2 in the Cloudflare dashboard (it asks for a payment method even on the free tier).
-2. `pnpm exec wrangler r2 bucket create <bucket>`. Leave its public `r2.dev` address off.
-3. Set the bucket, `REPO` and `VISIBILITY` in [gateway/wrangler.jsonc](gateway/wrangler.jsonc), then `pnpm exec wrangler deploy --config src/modules/media/gateway/wrangler.jsonc`.
-4. Put the address it prints in [config.json](config.json) as `gateway`, and check with `pnpm media access`.
+1. Enable R2 in the Cloudflare dashboard (it asks for a payment method even on the free tier).
+2. Fill in `repo`, `bucket`, `worker` and `visibility` in `config.json`.
+3. Run `pnpm media setup`. Wrangler signs you in to Cloudflare the first time, then it creates the bucket (with no public address), deploys the gateway and writes its address into `config.json`. Run it again after changing the gateway or a setting.
+4. Check with `pnpm media access`.
 
-This studio's gateway is `https://pm-studio-media.itspatmorgan.workers.dev`, in front of the R2 bucket `pm-studio-media`.
+## Turning it off
+
+Hosted files are content: turning Media off keeps every `hosted-media/` folder, its manifest and the bucket. While it's off, nothing pulls, so a clone that doesn't already have a hosted file can't build a view that imports one. Turn Media on again, or run `pnpm media pull` before turning it off on every machine that builds.
 
 ## Files
 
 - `module.ts` declares the module. It has no page.
 - `vite.ts` pulls on dev and build start, and uploads on save while the dev server runs. Loaded through the module Vite seam in `vite.config.ts`.
-- `node/media.ts` holds manifests, hashing, credentials, push and pull. `node/cli.ts` is `pnpm media`.
+- `node/media.ts` holds settings, manifests, hashing, credentials, push and pull. `node/cli.ts` is `pnpm media`; `node/setup.ts` is its `setup`.
+- `media.test.ts` and `gateway/worker.test.js` cover the round trip and the gateway's access rules.
 - `check.ts` adds unuploaded files to `pnpm check`.
-- `gateway/` is the Cloudflare Worker and its deployment.
+- `gateway/worker.js` is the Cloudflare Worker. Setup writes its Wrangler configuration from `config.json`, so the module carries no studio's own names.
 
 ## Toward Design Studio
 
-What stays general: the `hosted-media/` folder rule, per-folder manifests, hash keys, the gateway's three routes, and access by repository. What's pm-studio's own: the gateway address, bucket name and `REPO`. To package it upstream, add a `pnpm studio media setup` that runs the setup steps and writes those values, and propose the module Vite seam (`vite.ts`) as an extension point. Not built yet: a "hosted" mark in the file tree, moving existing media in (`adopt`), and pruning the bucket.
+Everything specific to one studio is in `config.json`; the rest is general. To propose it upstream: ship `config.json` with `gateway: ""` and placeholder names that the create flow or `setup` asks for, propose the `vite.ts` extension point, and decide how turning Media off treats a clone without its files (see Turning it off). Not built yet: a hosted mark in the file tree, moving existing media in (`adopt`), and pruning the bucket.
