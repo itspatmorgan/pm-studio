@@ -207,9 +207,10 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   In the app (`exporting.ts`), whatever is selected is exported: on Overview, select cards with their checkbox, ⌘- or
   shift-click, or ⌘A, and the bar that appears offers **Download…** and **Save to project…**; a card's menu and a
   version's right-click menu offer the same for that one, and the download button in a visual's header downloads the
-  version on its stage. Each opens the **Export dialog** (`ExportDialog.tsx`, `requestExport`), which lists the plan,
-  every file with its pixel size and name (and, when saving, which replace a saved file), before anything is drawn, and
-  sets the file type, the sizes (exact, 2× or both) and the themes (light, dark or both), remembered in this browser. The
+  version on its stage. Each opens the **Export dialog** (`ExportDialog.tsx`, `requestExport`), which sets the file
+  type, the sizes (1×, 2× or both, as checkboxes) and the themes (light, dark or both), remembered in this browser, and
+  below them lists the plan, every file by name and pixel size, before anything is drawn; when saving, its footer says
+  how many replace a saved file. The
   Exports page (`SavedExports.tsx`) complements Overview: Overview is for looking at the visuals and choosing what
   to export, the Exports page for the files that came of it, one to a row in a table (visual and version with a small
   picture, format and pixel size, file type and theme, weight, when saved, how it stands), sortable by visual, weight
