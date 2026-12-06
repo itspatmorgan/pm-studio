@@ -4,7 +4,7 @@ import { forget, hostedFolderOf, pull, push } from './node/media.ts';
 
 // The dev server and the build pull hosted files missing here before anything imports them, so a fresh clone, a cloud
 // agent or CI just works, and the build copies them into dist/ like any other file: the published site never asks the
-// gateway. While the dev server runs, a file saved into a hosted/ folder is uploaded and recorded in its manifest.
+// gateway. While the dev server runs, a file saved into a hosted-media/ folder is uploaded and recorded in its manifest.
 export default function media(): Plugin[] {
   const root = process.cwd();
   let pulled = false;

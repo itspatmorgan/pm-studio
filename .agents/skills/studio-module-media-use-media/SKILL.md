@@ -1,6 +1,6 @@
 ---
 name: studio-module-media-use-media
-description: "Keep large media (video, recordings, big images, exports) out of Git by putting it in a hosted/ folder, when Media is enabled."
+description: "Keep large media (video, recordings, big images, exports) out of Git by putting it in a hosted-media/ folder, when Media is enabled."
 ---
 
 <!-- studio:generated-skill -->

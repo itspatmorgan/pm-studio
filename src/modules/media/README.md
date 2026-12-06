@@ -4,15 +4,15 @@ Keeps large media (video, recordings, big images, exports) in a private bucket i
 
 ## Use
 
-Put a file in a folder named `hosted/`, anywhere under `src/` or `public/`:
+Put a file in a folder named `hosted-media/`, anywhere under `src/` or `public/`:
 
 ```
-src/prototypes/patrick/onboarding/hosted/walkthrough.mp4    import clip from './hosted/walkthrough.mp4'
-src/visuals/brand/hosted/launch-reel.mp4
-public/hosted/pattern-engine.mp4                              served at /hosted/pattern-engine.mp4
+src/prototypes/patrick/onboarding/hosted-media/walkthrough.mp4    import clip from './hosted-media/walkthrough.mp4'
+src/visuals/brand/hosted-media/launch-reel.mp4
+public/hosted-media/pattern-engine.mp4                              served at /hosted-media/pattern-engine.mp4
 ```
 
-- **While `pnpm dev` runs**, a file saved into a `hosted/` folder is uploaded and recorded in that folder's `media.json`. Commit `media.json`; Git ignores the files themselves (`.gitignore`). Deleting a file while the dev server runs drops it from the manifest; its copy stays in the bucket, so older commits still render.
+- **While `pnpm dev` runs**, a file saved into a `hosted-media/` folder is uploaded and recorded in that folder's `media.json`. Commit `media.json`; Git ignores the files themselves (`.gitignore`). Deleting a file while the dev server runs drops it from the manifest; its copy stays in the bucket, so older commits still render.
 - **`pnpm dev` and `pnpm build` pull** any hosted file missing here before anything imports it. A fresh clone, a cloud agent or CI needs no step. The build copies hosted files into `dist/` like any other asset, so the published site never contacts the gateway.
 - **`pnpm check`** fails while a hosted file isn't uploaded, so a commit can't leave other clones without it.
 
@@ -54,4 +54,4 @@ This studio's gateway is `https://pm-studio-media.itspatmorgan.workers.dev`, in 
 
 ## Toward Design Studio
 
-What stays general: the `hosted/` folder rule, per-folder manifests, hash keys, the gateway's three routes, and access by repository. What's pm-studio's own: the gateway address, bucket name and `REPO`. To package it upstream, add a `pnpm studio media setup` that runs the setup steps and writes those values, and propose the module Vite seam (`vite.ts`) as an extension point. Not built yet: a "hosted" mark in the file tree, moving existing media in (`adopt`), and pruning the bucket.
+What stays general: the `hosted-media/` folder rule, per-folder manifests, hash keys, the gateway's three routes, and access by repository. What's pm-studio's own: the gateway address, bucket name and `REPO`. To package it upstream, add a `pnpm studio media setup` that runs the setup steps and writes those values, and propose the module Vite seam (`vite.ts`) as an extension point. Not built yet: a "hosted" mark in the file tree, moving existing media in (`adopt`), and pruning the bucket.

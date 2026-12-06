@@ -16,7 +16,7 @@ try {
     console.log(`media: ${gateway}`, await res.json());
   } else if (command === 'list') {
     const rows = await status(root);
-    if (!rows.length) console.log('media: no hosted files. Put files in a folder named hosted/ to host them.');
+    if (!rows.length) console.log('media: no hosted files. Put files in a folder named hosted-media/ to host them.');
     for (const row of rows) console.log(`${row.state.padEnd(13)} ${(row.size / 1024 / 1024).toFixed(1).padStart(7)} MB  ${row.file}`);
   } else {
     console.error('Usage: pnpm media [list|push|pull|access]');

@@ -1,6 +1,6 @@
 import type { ModuleSpec } from '#studio/module';
 
-// Media: files in any hosted/ folder live in object storage behind a gateway instead of in Git, at their usual paths.
+// Media: files in any hosted-media/ folder live in object storage behind a gateway instead of in Git, at their usual paths.
 // No page; it works through the dev server and the build (vite.ts), `pnpm media` (node/cli.ts) and `pnpm check`
 // (check.ts). See README.md.
 export default {

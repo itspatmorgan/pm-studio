@@ -1,6 +1,6 @@
-// Hosted media: any file in a folder named `hosted/` lives in the bucket, not in Git. The file stays at its real path,
-// so code imports it as usual (`import demo from './hosted/demo.mp4'`), but Git ignores it (.gitignore) and keeps only
-// the folder's manifest, hosted/media.json, which names each file by its SHA-256 hash. `push` uploads files the manifest
+// Hosted media: any file in a folder named `hosted-media/` lives in the bucket, not in Git. The file stays at its real path,
+// so code imports it as usual (`import demo from './hosted-media/demo.mp4'`), but Git ignores it (.gitignore) and keeps only
+// the folder's manifest, hosted-media/media.json, which names each file by its SHA-256 hash. `push` uploads files the manifest
 // doesn't have yet; `pull` downloads files missing here. Both go through the media gateway (gateway/worker.js) with the
 // GitHub access this machine already has, so nobody handles bucket keys.
 import fs from 'node:fs';
@@ -10,13 +10,16 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { execFileSync } from 'node:child_process';
 
-export const FOLDER = 'hosted';
+export const FOLDER = 'hosted-media';
 export const MANIFEST = 'media.json';
+// Written into every manifest, so whoever opens the folder (on GitHub, where only this file shows) knows what it is.
+const ABOUT =
+  "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.";
 const ROOTS = ['src', 'public'];
 const SKIP = new Set(['node_modules', '.git', 'dist', '.trash']);
 
 export type Entry = { sha256: string; size: number; type: string };
-export type Manifest = { files: Record<string, Entry> };
+export type Manifest = { about?: string; files: Record<string, Entry> };
 export type State = 'uploaded' | 'not uploaded' | 'missing here' | 'changed here';
 export type Row = { file: string; state: State; size: number };
 
@@ -27,7 +30,7 @@ export function gatewayUrl(root: string): string {
   return gateway.replace(/\/+$/, '');
 }
 
-/** Every hosted/ folder under src/ and public/. */
+/** Every hosted-media/ folder under src/ and public/. */
 export function hostedFolders(root: string): string[] {
   const found: string[] = [];
   const walk = (dir: string) => {
@@ -42,7 +45,7 @@ export function hostedFolders(root: string): string[] {
   return found;
 }
 
-/** The hosted/ folder a file sits in, if it's a hosted file (not a manifest). */
+/** The hosted-media/ folder a file sits in, if it's a hosted file (not a manifest). */
 export function hostedFolderOf(file: string): string | undefined {
   const parts = file.split(path.sep);
   const at = parts.lastIndexOf(FOLDER);
@@ -57,7 +60,7 @@ export function readManifest(folder: string): Manifest {
 
 export function writeManifest(folder: string, manifest: Manifest) {
   const files = Object.fromEntries(Object.entries(manifest.files).sort(([a], [b]) => a.localeCompare(b)));
-  fs.writeFileSync(path.join(folder, MANIFEST), `${JSON.stringify({ files }, null, 2)}\n`);
+  fs.writeFileSync(path.join(folder, MANIFEST), `${JSON.stringify({ about: ABOUT, files }, null, 2)}\n`);
 }
 
 function localFiles(folder: string, dir = folder): string[] {
