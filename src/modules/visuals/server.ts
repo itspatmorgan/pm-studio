@@ -32,6 +32,8 @@
 // each file in the project's exports.json (saved.ts): its version, format, type, size, theme, drawing and who saved it. A
 // file saved again replaces the one before. For the project's maintainers, while Media is on.
 //
+// download-saved: hands back saved exports as one zip, as they were saved. For any contributor.
+//
 // remove-saved: deletes saved exports from the project and from its exports.json. Media keeps the bucket's copy, so an
 // older commit still has it. For the project's maintainers.
 import fs from 'node:fs';
@@ -314,6 +316,27 @@ export default function Visual() {
       const entries = exporting.saveDrawn(drawn, asker.id).get(item!.folder) ?? [];
       content!.updateJson<SavedFile>(`${item!.folder}/${EXPORTS_FILE}`, file => withSaved(file, entries));
       return { saved: entries.map(entry => entry.file), bytes: entries.reduce((sum, entry) => sum + entry.bytes, 0) };
+    },
+  },
+  'download-saved': {
+    allow: 'contributor',
+    input: (body: unknown) => {
+      const input = objectInput(body);
+      const { files } = input;
+      if (!itemOf(input)) throw new RouteError('Name the project.');
+      if (!Array.isArray(files) || !files.length || files.length > 500 || !files.every(f => typeof f === 'string' && SAVED_NAME.test(f)))
+        throw new RouteError('Choose saved exports to download.');
+      return { item: itemOf(input), files: [...new Set(files as string[])] };
+    },
+    item: input => input.item,
+    run: async ({ input: { files }, item, content }) => {
+      const dir = path.join(content!.dir, item!.folder, SAVED_DIR);
+      const missing = files.filter(file => !fs.existsSync(path.join(dir, file)));
+      if (missing.length)
+        throw new RouteError(`${missing.length === 1 ? `${missing[0]} isn’t` : `${missing.length} files aren’t`} on this computer yet. Run pnpm media pull.`, 404);
+      const { zip } = await import('./node/zip.ts');
+      const data = zip(files.map(name => ({ name, data: fs.readFileSync(path.join(dir, name)) })));
+      return { name: `${item!.folder}-exports.zip`, type: 'application/zip', data: data.toString('base64'), count: files.length, bytes: data.length };
     },
   },
   'remove-saved': {

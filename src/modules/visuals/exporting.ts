@@ -79,13 +79,40 @@ const failed = (error: unknown) => ({ title: error instanceof Error ? error.mess
 
 type Downloaded = { name: string; type: string; data: string; count: number; bytes: number };
 
+// A download from data the module answered with, kept nowhere.
+function hand({ name, type, data }: { name: string; type: string; data: string }) {
+  const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Downloads saved exports as they were saved: one file as itself, several as a zip. `paths` are their places in the
+ * studio (SavedExport.path), served by the dev server. */
+export function downloadSaved(project: VisualProject, files: { file: string; path: string }[]) {
+  if (files.length === 1) {
+    // The dev server serves src/ at the studio's base (Vite's root is src/).
+    const href = `${import.meta.env.BASE_URL}${files[0]!.path.replace(/^src\//, '')}`;
+    Object.assign(document.createElement('a'), { href, download: files[0]!.file }).click();
+    return;
+  }
+  const done = callModule<Downloaded>('visuals', 'download-saved', { item: project.studioId, files: files.map(f => f.file) }).then(answer => {
+    hand(answer);
+    return answer;
+  });
+  void toast
+    .promise(done, {
+      loading: { title: `Zipping ${files.length} files`, type: 'loading' },
+      success: ({ name, count, bytes }: Downloaded) => ({ title: `Downloaded ${count} files in ${name} · ${fileSize(bytes)}` }),
+      error: failed,
+    })
+    .catch(() => {});
+}
+
 /** Draws these versions and downloads them: one file, or a zip. `label` names what's exported while it runs. */
 export function downloadVisuals(versions: string[], settings: ExportSettings, label: string) {
   const done = callModule<Downloaded>('visuals', 'download', request(versions, settings)).then(answer => {
-    const bytes = Uint8Array.from(atob(answer.data), c => c.charCodeAt(0));
-    const url = URL.createObjectURL(new Blob([bytes], { type: answer.type }));
-    Object.assign(document.createElement('a'), { href: url, download: answer.name }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    hand(answer);
     return answer;
   });
   void toast

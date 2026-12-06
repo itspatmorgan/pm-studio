@@ -282,6 +282,13 @@ function VisualMenu({ visual, proto, project }: { visual: Visual; proto: Prototy
     [
       canExport() && { label: 'Download…', icon: Download01Icon, onSelect: () => exportLead('download') },
       canSave() && canChangePrototype(proto, me) && { label: 'Save to project…', icon: CloudUploadIcon, onSelect: () => exportLead('save') },
+      // Its saved files, on the Exports page's table, narrowed to this visual.
+      import.meta.env.DEV &&
+        project.saved.some(entry => entry.visual === visual.id) && {
+          label: 'Show saved files',
+          icon: CloudIcon,
+          onSelect: () => void navigate(exportsLink(project, visual) as never),
+        },
     ],
     [
       local && { label: 'Reveal in Finder', icon: Folder01Icon, onSelect: () => revealInFinder(proto, visual.folder) },

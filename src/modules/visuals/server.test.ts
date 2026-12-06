@@ -151,6 +151,14 @@ test('only a project’s maintainers save exports to it or remove them', async (
     path.join(root, section.folder, project, 'exports.json'),
     JSON.stringify({ formatVersion: 1, exports: [entry('hero-v01-800x450.png', 1), entry('hero-v01-800x450@2x.png', 2)] }),
   );
+  // Any contributor downloads saved files, as one zip of them as saved; a name outside the folder, or a file this
+  // computer doesn't have, is refused.
+  const zipped = await call(root, ADA, 'download-saved', { item: studioId, files: ['hero-v01-800x450.png', 'hero-v01-800x450@2x.png'] });
+  assert.equal(zipped.status, 200);
+  assert.equal((zipped.body as { count: number }).count, 2);
+  assert.equal(Buffer.from((zipped.body as { data: string }).data, 'base64').readUInt32LE(0), 0x04034b50);
+  assert.equal((await call(root, ADA, 'download-saved', { item: studioId, files: ['../exports.json'] })).status, 400);
+  assert.equal((await call(root, ADA, 'download-saved', { item: studioId, files: ['gone-v01-800x450.png'] })).status, 404);
   const remove = { item: studioId, files: ['hero-v01-800x450.png'] };
   assert.equal((await call(root, ADA, 'remove-saved', remove)).status, 403);
   assert.equal((await call(root, SAM, 'remove-saved', { ...remove, files: ['../meta.json'] })).status, 400);
