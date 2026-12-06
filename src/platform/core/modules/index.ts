@@ -119,6 +119,11 @@ export type { ModuleRoutes } from './routes.ts';
 // root folder and returns a sentence for each problem it finds, or an empty list. It runs only while the module is on.
 export type ModuleCheck = (context: { root: string }) => string[] | Promise<string[]>;
 
+// What still needs a module (<module folder>/uses.ts, default export), beyond code importing its library: a sentence for
+// each, saying how to release it, or an empty list. While any remain, turning the module off and removing it are refused.
+// Synchronous, since Settings and the CLI run it while planning the change.
+export type ModuleUses = (context: { root: string }) => string[];
+
 /**
  * A module can contribute to the build (<module folder>/build.ts, default export) while it is enabled. `manifest` gets
  * the repo root, the IDs of the enabled modules, and a logger. It runs on every manifest build and returns the module's

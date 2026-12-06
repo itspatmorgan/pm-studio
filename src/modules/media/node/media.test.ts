@@ -103,3 +103,14 @@ test('config is validated, with an empty gateway allowed until setup', () => {
   assert.equal(configProblems({ ...whole, gateway: 'http://insecure.example' }).length, 1);
   assert.equal(configProblems({ gateway: '' }).length, 4);
 });
+
+test('hosted files keep Media from being turned off; an empty studio does not', async t => {
+  const { default: uses } = await import('../uses.ts');
+  const gw = await gateway();
+  t.after(gw.close);
+  const { root } = studio();
+  assert.deepEqual(uses({ root }), [], 'files not uploaded yet are not hosted');
+  await push(root, { gateway: gw.url, log: quiet });
+  const [reason] = uses({ root });
+  assert.match(reason, /hosts 1 file in src\/prototypes\/someone\/demo\/hosted-media/);
+});
