@@ -268,7 +268,8 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
     // the window even when there's little above it.
     <main className='flex min-w-0 flex-1 flex-col overflow-y-auto'>
       <div className='mx-auto w-full max-w-5xl grow px-6 pt-12 pb-16'>
-        <header className='mb-6 flex items-start justify-between gap-4'>
+        {/* The totals sit on the description's line, at the table's right edge, so both sides end on one baseline. */}
+        <header className='mb-6 flex items-end justify-between gap-4'>
           <div className='min-w-0'>
             <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Exports</h1>
             <p className='mt-0.5 text-sm leading-8 text-muted-foreground'>
@@ -277,11 +278,11 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
             </p>
           </div>
           {!!all.length && (
-            <div className='mt-1 flex shrink-0 flex-col items-end gap-0.5 text-xs text-muted-foreground tabular-nums'>
-              <span className='text-sm text-foreground'>
+            <div className='flex shrink-0 items-center gap-3 text-sm leading-8 text-muted-foreground tabular-nums'>
+              {summary && <StandingMark standing={summary} />}
+              <span className='text-foreground'>
                 {plural(all.length, 'file')} · {fileSize(total)}
               </span>
-              {summary && <StandingMark standing={summary} />}
             </div>
           )}
         </header>
