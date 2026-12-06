@@ -656,6 +656,8 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
 
 // Run as a script: node src/platform/node/build/build-manifest.js [--strict] [--deploy] [--identify]
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  // Modules' prepare steps (ModuleBuild.prepare), such as Media downloading hosted files, before anything reads the files.
+  for (const [, build] of moduleBuilds()) await build.prepare?.({ root: ROOT, out: console });
   // pnpm dev passes --identify: like the dev server, it first gives files written while it was stopped their identity.
   if (process.argv.includes('--identify')) {
     const { identifyAuthored, prototypeFolderOf } = await import('../lib/prototype-identification.js');

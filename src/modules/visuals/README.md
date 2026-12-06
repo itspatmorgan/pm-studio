@@ -82,8 +82,8 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   and validates each version's declaration (its format, a family its visual's other versions share, its status), one
   pick per visual, nothing but versions inside a visual's folder (any other file there would be hidden in the
   navigation), and the Featured list, and puts the index in the manifest as `contributions.visuals`. The published manifest
-  carries it, so a website reads the same list. The list is `featured`, and its clips are under `public/featured/`;
-  the site reads both from the Studio's address.
+  carries it, so a website reads the same list. The list is `featured`, and its clips are under `public/hosted-media/featured/`
+  (hosted media, outside Git); the site reads both from the Studio's address.
 - `app.tsx` adds Visuals to the rail, the `/visuals` route, a project's page and navigation, and the front page board.
 - `VisualsIndex.tsx` is the index, an entity index like Prototypes' and Systems': title, a line, search and the shared
   cards/list toggle. It lists projects through the platform's `Collection`, each as a `CollectionCard` whose `cover` is its

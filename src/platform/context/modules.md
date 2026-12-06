@@ -205,6 +205,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 
 | Point | Runs in | Status | What it does |
 | --- | --- | --- | --- |
+| `prepare` | node | experimental | Runs once before the manifest is built for `pnpm dev` or `pnpm build`, before anything reads the working tree, such as Media downloading hosted files that other modules check for. |
 | `manifest` | node | experimental | Returns the module's data for the manifest, read in the app with `contribution<Data>`, and `describes`: its section items' files' names and fixed sizes, for embeds and canvases. |
 | `watch` | dev server | experimental | Folders whose Markdown changes rebuild the manifest. |
 | `sourceFiles` | node | experimental | Files of its data the Documentation surface may open for editing. |

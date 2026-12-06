@@ -140,6 +140,12 @@ export type ArtifactDescription = {
 };
 
 export type ModuleBuild<Data = unknown> = {
+  /** Runs once before the manifest is built for the dev server or the production build, before anything reads the
+   *  working tree, such as Media downloading hosted files that other modules' builds check for. */
+  prepare?(context: {
+    root: string;
+    out: { log(...args: unknown[]): void; warn(...args: unknown[]): void };
+  }): void | Promise<void>;
   assets?: Record<string, BuildAsset>;
   manifest?(context: {
     root: string;

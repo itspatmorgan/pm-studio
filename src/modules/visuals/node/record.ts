@@ -1,5 +1,6 @@
 // Records each featured visual's clip: a short muted loop of the visual being used, with a pointer, and its first
-// frame as a poster, written to public/featured/<id>.mp4 and .jpg. Run it against a running studio:
+// frame as a poster, written where its Featured entry says (public/hosted-media/featured/<id>.mp4 and .jpg: hosted
+// media, kept out of Git, so a re-record adds nothing to its history). Run it against a running studio:
 //
 //   pnpm build && pnpm preview          (in one terminal)
 //   node src/modules/visuals/node/record.ts [--url http://localhost:4173] [--only <id>]
@@ -214,7 +215,7 @@ async function record(id: string, files: { video: string; poster: string }, scen
 
 for (const entry of FEATURED) {
   if (!entry.clip) continue; // shown live from its view; nothing to record
-  // A clip is named for the visual it records (public/featured/<name>.mp4), and so is its scene.
+  // A clip is named for the visual it records (public/hosted-media/featured/<name>.mp4), and so is its scene.
   const id = path.basename(entry.clip.video, '.mp4');
   if (ONLY && id !== ONLY) continue;
   const scene = SCENES[id];

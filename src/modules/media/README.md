@@ -62,7 +62,8 @@ Hosted files are content: turning Media off keeps every `hosted-media/` folder, 
 ## Files
 
 - `module.ts` declares the module. It has no page.
-- `vite.ts` pulls on dev and build start, and uploads on save while the dev server runs. Loaded through the module Vite seam in `vite.config.ts`.
+- `build.ts` pulls hosted files before the manifest is built for `pnpm dev` and `pnpm build` (`prepare`), so other modules' checks, such as Visuals' Featured clips, find them.
+- `vite.ts` uploads on save while the dev server runs, and leaves manifests and `.gitignore` files out of `dist/`. Loaded through the module Vite seam in `vite.config.ts`.
 - `node/media.ts` holds settings, manifests, hashing, credentials, push and pull. `node/cli.ts` is `pnpm media`; `node/setup.ts` is its `setup`.
 - `media.test.ts` and `gateway/worker.test.js` cover the round trip and the gateway's access rules.
 - `check.ts` adds unuploaded files to `pnpm check`.
@@ -70,4 +71,4 @@ Hosted files are content: turning Media off keeps every `hosted-media/` folder, 
 
 ## Toward Design Studio
 
-Everything specific to one studio is in `config.json`; the rest is general. To propose it upstream: ship `config.json` with `gateway: ""` and placeholder names that the create flow or `setup` asks for, propose the `vite.ts` extension point, and decide how turning Media off treats a clone without its files (see Turning it off). Not built yet: a hosted mark in the file tree, moving existing media in (`adopt`), and pruning the bucket.
+Everything specific to one studio is in `config.json`; the rest is general. To propose it upstream: ship `config.json` with `gateway: ""` and placeholder names that the create flow or `setup` asks for, propose the `vite.ts` and `prepare` extension points, and decide how turning Media off treats a clone without its files (see Turning it off). Not built yet: a hosted mark in the file tree, moving existing media in (`adopt`), and pruning the bucket.
