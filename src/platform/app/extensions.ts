@@ -5,7 +5,7 @@
 import type { ModuleSpec } from '@/platform/core/modules';
 import type { Manifest } from '@/platform/app/data/types';
 import type { ArtifactActionContext } from '@/platform/app/data/fileTypeModule';
-import type { InstalledModule, ModuleApp } from '@/platform/app/modules';
+import type { FileStatus, InstalledModule, ModuleApp } from '@/platform/app/modules';
 
 let installed: readonly InstalledModule[] = [];
 
@@ -49,3 +49,13 @@ export const sectionPath = (spec: ModuleSpec) => `/${spec.section!.key}`;
 /** Whether a pathname is inside the module's section: /examples and /examples/sample. */
 export const inSection = (spec: ModuleSpec, pathname: string) =>
   Boolean(spec.section) && (pathname === sectionPath(spec) || pathname.startsWith(`${sectionPath(spec)}/`));
+
+const NO_STATUS: Readonly<Record<string, FileStatus>> = {};
+
+/** How the files at these repository paths stand with the modules that keep them somewhere besides Git
+ * (ModuleApp.useFileStatus), by path: empty when no module keeps any of them. A hook: every contributing module's hook
+ * runs on each render, in `order`, since the modules that are on don't change while the app runs. */
+export function useFileStatus(paths: readonly string[]): Readonly<Record<string, FileStatus>> {
+  const all = extensions('useFileStatus').map(({ value }) => value(paths));
+  return all.length ? Object.assign({}, ...all) : NO_STATUS;
+}

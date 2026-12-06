@@ -130,6 +130,34 @@ export async function status(root: string): Promise<Row[]> {
   return rows;
 }
 
+// Hashes already worked out, by path, kept while a file's size and modification time stay the same, so asking how files
+// stand again (as the app does after every upload) reads only what changed.
+const hashes = new Map<string, { size: number; mtime: number; sha256: string }>();
+async function cachedHash(file: string, size: number, mtime: number) {
+  const known = hashes.get(file);
+  if (known?.size === size && known.mtime === mtime) return known.sha256;
+  const sha256 = await hashFile(file);
+  hashes.set(file, { size, mtime, sha256 });
+  return sha256;
+}
+
+/** How each of these files (repository paths) stands, for the ones in a hosted-media/ folder; the rest are left out. */
+export async function fileStates(root: string, files: readonly string[]): Promise<Record<string, State>> {
+  const states: Record<string, State> = {};
+  for (const file of files) {
+    const full = path.resolve(root, file);
+    const folder = hostedFolderOf(full);
+    if (!folder || !full.startsWith(root + path.sep)) continue;
+    const entry = readManifest(folder).files[path.relative(folder, full).split(path.sep).join('/')];
+    const here = fs.existsSync(full) ? fs.statSync(full) : undefined;
+    if (!entry) states[file] = 'not uploaded';
+    else if (!here) states[file] = 'missing here';
+    else if (here.size !== entry.size || (await cachedHash(full, here.size, here.mtimeMs)) !== entry.sha256) states[file] = 'changed here';
+    else states[file] = 'uploaded';
+  }
+  return states;
+}
+
 type Options = { gateway: string; log?: (message: string) => void };
 
 /** Uploads hosted files the manifests don't match yet, and records them. Only `only` when given (absolute paths). */

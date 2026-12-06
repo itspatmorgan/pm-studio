@@ -34,6 +34,10 @@ export type PrototypeAction = {
   shortcut?: string;
 };
 
+// How one file stands with the module that keeps it: a few words for it ("In the cloud") and its tone, which the places
+// that show it turn into a mark: `done` (nothing to do), `pending` (on its way: an upload) or `problem` (needs a step).
+export type FileStatus = { label: string; tone: 'done' | 'pending' | 'problem' };
+
 // What a module's section says about one of its items' files, for the places that show it elsewhere: its name in an
 // embed's title bar or on a canvas, and, for a file drawn at a fixed size (a visual at its format), that size, so an
 // embed lays it out at that width and shows all of its height.
@@ -83,6 +87,11 @@ export type ModuleApp = {
     landing?: ComponentType<{ proto: Prototype; item?: Artifact }>;
     shows?: (item: Artifact) => boolean;
   };
+  // How files stand with a module that keeps them somewhere besides Git (Media: in the cloud), for the places that list
+  // files (a module's own pages, such as Visuals' Exports). Given repository paths, it returns a status for the ones it
+  // keeps and leaves the rest out. It's a hook: called in the same order every render, as useActions is. Read it with
+  // useFileStatus (extensions.ts).
+  useFileStatus?: (paths: readonly string[]) => Readonly<Record<string, FileStatus>>;
   /** @stable Where the shared Documentation address (/documentation) opens, instead of the Context & Skills browser. Receives the manifest; return undefined to leave the default. */
   landing?: (manifest: Manifest) => string | undefined;
 };

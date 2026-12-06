@@ -172,6 +172,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `routes` | app | 0.x | Routes it adds under the root, at addresses that start with its section key. |
 | `useActions` | app | 0.x | Entries it adds to an item's "…" menu, on its card and in its navigation. A hook, called for every item menu. |
 | `artifactActions` | app | 0.x | Entries it adds to a file's menu in the navigation, for file types it doesn't own, with IDs that start with its own. |
+| `useFileStatus` | app | experimental | How files it keeps somewhere besides Git stand (a label and a tone: `done`, `pending` or `problem`), by repository path, such as Media's "In the cloud". A hook; pages read every module's answer with `useFileStatus` from `#studio/data`. |
 | `overview` | app | 0.x | A block of its own on the front page, usually a few of its items. |
 | `homeOrder` | app | 0.x | Where its front page block sits, locally and on the published site, when that differs from `order`. |
 | `homeBoard` | app | experimental | A full-width area under the front page's panel, for a contribution that is visual rather than a list. |

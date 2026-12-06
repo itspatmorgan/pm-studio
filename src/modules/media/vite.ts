@@ -31,10 +31,15 @@ export default function media(): Plugin[] {
       },
       configureServer(server) {
         const log = (message: string) => server.config.logger.info(message);
+        // Tells the app a manifest changed, so its cloud marks (app.tsx) ask again.
+        const changedManifest = () => server.ws.send({ type: 'custom', event: 'media:changed' });
         const pending = new Map<string, ReturnType<typeof setTimeout>>();
         server.watcher.on('addDir', dir => {
           if (path.basename(dir) === FOLDER) ensureIgnored(dir);
         });
+        // Uploads run one at a time: each reads its folder's manifest and writes it back, so two at once would keep only
+        // the last one's entry.
+        let queue: Promise<unknown> = Promise.resolve();
         const changed = (file: string) => {
           if (!gateway || !hostedFolderOf(file) || path.basename(file).startsWith('.')) return;
           clearTimeout(pending.get(file));
@@ -43,14 +48,19 @@ export default function media(): Plugin[] {
             file,
             setTimeout(() => {
               pending.delete(file);
-              push(root, { gateway, log }, [file]).catch(e => server.config.logger.warn(`media: ${(e as Error).message}`));
+              queue = queue
+                .then(() => push(root, { gateway, log }, [file]))
+                .then(changedManifest)
+                .catch(e => server.config.logger.warn(`media: ${(e as Error).message}`));
             }, 1500),
           );
         };
         server.watcher.on('add', changed);
         server.watcher.on('change', changed);
         server.watcher.on('unlink', file => {
-          if (forget(file)) log(`media: ${path.relative(root, file)} removed from its manifest`);
+          if (!forget(file)) return;
+          log(`media: ${path.relative(root, file)} removed from its manifest`);
+          changedManifest();
         });
       },
     },

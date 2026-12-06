@@ -15,6 +15,7 @@ public/hosted-media/pattern-engine.mp4                              served at /h
 - **While `pnpm dev` runs**, a file saved into a `hosted-media/` folder is uploaded and recorded in that folder's `media.json`. Commit `media.json` and the folder's `.gitignore`, which Media writes so Git ignores the files themselves. Deleting a file while the dev server runs drops it from the manifest; its copy stays in the bucket, so older commits still render.
 - **`pnpm dev` and `pnpm build` pull** any hosted file missing here before anything imports it. A fresh clone, a cloud agent or CI needs no step. The build copies hosted files into `dist/` like any other asset, so the published site never contacts the gateway.
 - **`pnpm check`** fails while a hosted file isn't uploaded, so a commit can't leave other clones without it.
+- **In the app**, a page that lists files shows how each hosted one stands: In the cloud, Uploading, or Not on this computer (Visuals' Exports page does). Media answers the platform's `useFileStatus` (`app.tsx`) from its `status` route (`server.ts`), and the dev server tells the app when an upload or deletion changes a manifest, so the marks follow. Local only: the published site shows none.
 
 | Command | What it does |
 | --- | --- |
@@ -62,13 +63,14 @@ Hosted files live only in the bucket, so with Media off a clone without them cou
 ## In this studio
 
 - **Featured clips** live in `public/hosted-media/featured/`. Visuals' `record.ts` writes them where `featured.json` says, at full size and near-lossless quality, and a re-record changes only `media.json` in Git.
-- **Visuals exports** go to each project's `hosted-media/exports/` while Media is on, so they reach every clone and outlast a cloud job.
+- **Visuals exports** saved to a project (Save to project) go to its `hosted-media/exports/`, so they reach every clone and outlast a cloud job; Visuals' Exports page shows each file's cloud state from Media.
 
 ## Files
 
 - `module.ts` declares the module. It has no page.
 - `build.ts` pulls hosted files before the manifest is built for `pnpm dev` and `pnpm build` (`prepare`), so other modules' checks, such as Visuals' Featured clips, find them.
-- `vite.ts` uploads on save while the dev server runs, and leaves manifests and `.gitignore` files out of `dist/`. Loaded through the module Vite seam in `vite.config.ts`.
+- `vite.ts` uploads on save while the dev server runs, one file at a time (each upload rewrites its folder's manifest, so two at once would drop an entry), tells the app when a manifest changes, and leaves manifests and `.gitignore` files out of `dist/`. Loaded through the module Vite seam in `vite.config.ts`.
+- `app.tsx` and `server.ts` give the app each hosted file's state (`useFileStatus`, the `status` route).
 - `node/media.ts` holds settings, manifests, hashing, credentials, push and pull. `node/cli.ts` is `pnpm media`; `node/setup.ts` is its `setup`.
 - `media.test.ts` and `gateway/worker.test.js` cover the round trip and the gateway's access rules.
 - `check.ts` adds unuploaded files and incomplete settings to `pnpm check`.
@@ -77,4 +79,4 @@ Hosted files live only in the bucket, so with Media off a clone without them cou
 
 ## Toward Design Studio
 
-Everything specific to one studio is in `config.json`; the rest is general. To propose it upstream: ship `config.json` with `gateway: ""` and placeholder names that the create flow or `setup` asks for, propose the `vite.ts`, `prepare` and `uses.ts` extension points and `moduleEnabled` on `#studio/server`. Not built yet: a hosted mark in the file tree, moving existing media in (`adopt`), and pruning the bucket.
+Everything specific to one studio is in `config.json`; the rest is general. To propose it upstream: ship `config.json` with `gateway: ""` and placeholder names that the create flow or `setup` asks for, propose the `vite.ts`, `prepare`, `uses.ts` and `useFileStatus` extension points and `moduleEnabled` on `#studio/server`. Not built yet: a hosted mark in the file tree (the platform's file tree doesn't read `useFileStatus` yet), moving existing media in (`adopt`), and pruning the bucket.
