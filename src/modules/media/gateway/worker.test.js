@@ -1,5 +1,6 @@
-// The gateway's access rules, with GitHub, the bucket and the Workers cache stood in: who may read and write, and that a
-// GitHub Actions OIDC token counts only when GitHub signed it, for this gateway, from this repository.
+// The gateway's access rules, with GitHub, the bucket and the Workers cache stood in: who may read, write, list and delete,
+// and that a GitHub Actions OIDC token counts only when GitHub signed it, for this gateway, from this repository, and
+// deletes only as the cleanup workflow on the default branch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from './worker.js';
@@ -17,6 +18,11 @@ function bucket() {
     head: async key => (objects.has(key) ? { size: objects.get(key).length } : null),
     get: async key => (objects.has(key) ? { size: 3, httpEtag: '"e"', body: objects.get(key) } : null),
     put: async (key, body) => objects.set(key, new Uint8Array(await new Response(body).arrayBuffer())),
+    delete: async key => objects.delete(key),
+    list: async ({ prefix }) => ({
+      objects: [...objects].filter(([key]) => key.startsWith(prefix)).map(([key, body]) => ({ key, size: body.length, uploaded: new Date(0) })),
+      truncated: false,
+    }),
   };
 }
 
@@ -45,9 +51,9 @@ function call(path, { token, method = 'GET', body, env = {} } = {}) {
 
 test('no credential: nothing in private mode, reading only in public mode', async () => {
   assert.equal((await call(`/files/${HASH}`)).status, 401);
-  assert.deepEqual(await (await call('/access')).json(), { read: false, write: false, public: false });
+  assert.deepEqual(await (await call('/access')).json(), { read: false, write: false, remove: false, public: false });
   const open = await (await call('/access', { env: { VISIBILITY: 'public' } })).json();
-  assert.deepEqual(open, { read: true, write: false, public: true });
+  assert.deepEqual(open, { read: true, write: false, remove: false, public: true });
 });
 
 test('a public repository needs push access to read; a private one needs read access', async () => {
@@ -55,14 +61,14 @@ test('a public repository needs push access to read; a private one needs read ac
     owner: { private: false, permissions: { pull: true, push: true } },
     stranger: { private: false, permissions: { pull: true, push: false } },
   };
-  assert.deepEqual(await (await call('/access', { token: 'owner' })).json(), { read: true, write: true, public: false });
-  assert.deepEqual(await (await call('/access', { token: 'stranger' })).json(), { read: false, write: false, public: false });
+  assert.deepEqual(await (await call('/access', { token: 'owner' })).json(), { read: true, write: true, remove: false, public: false });
+  assert.deepEqual(await (await call('/access', { token: 'stranger' })).json(), { read: false, write: false, remove: false, public: false });
   assert.equal((await call(`/files/${HASH}`, { token: 'stranger' })).status, 401);
 
   github = { reader: { private: true, permissions: { pull: true, push: false } } };
-  assert.deepEqual(await (await call('/access', { token: 'reader' })).json(), { read: true, write: false, public: false });
+  assert.deepEqual(await (await call('/access', { token: 'reader' })).json(), { read: true, write: false, remove: false, public: false });
   assert.equal((await call(`/files/${HASH}`, { token: 'reader', method: 'PUT', body: 'abc' })).status, 403);
-  assert.deepEqual(await (await call('/access', { token: 'unknown' })).json(), { read: false, write: false, public: false });
+  assert.deepEqual(await (await call('/access', { token: 'unknown' })).json(), { read: false, write: false, remove: false, public: false });
 });
 
 test('an upload needs push access and is stored under its hash', async () => {
@@ -101,9 +107,45 @@ const claims = {
 
 test('a GitHub Actions token reads only when signed, for this gateway, from this repository', async () => {
   const access = async token => (await call('/access', { token })).json();
-  assert.deepEqual(await access(await actionsToken(claims)), { read: true, write: false, public: false });
+  assert.deepEqual(await access(await actionsToken(claims)), { read: true, write: false, remove: false, public: false });
   assert.equal((await access(await actionsToken({ ...claims, repository: 'someone/fork' }))).read, false);
   assert.equal((await access(await actionsToken({ ...claims, aud: 'https://elsewhere.example' }))).read, false);
   assert.equal((await access(await actionsToken({ ...claims, exp: 1 }))).read, false);
   assert.equal((await access(await actionsToken(claims, { sign: false }))).read, false);
+});
+
+test('only an Admin lists and deletes; pushing to the repository is not enough', async () => {
+  github = {
+    admin: { private: true, permissions: { pull: true, push: true, admin: true } },
+    writer: { private: true, permissions: { pull: true, push: true, admin: false } },
+  };
+  const MEDIA = bucket();
+  MEDIA.objects.set(`sha256/${HASH}`, new Uint8Array([1, 2, 3]));
+  const as = (token, method, path = `/files/${HASH}`) =>
+    worker.fetch(new Request(`${ORIGIN}${path}`, { method, headers: { authorization: `Bearer ${token}` } }), {
+      MEDIA,
+      REPO,
+      VISIBILITY: 'private',
+    });
+  assert.equal((await (await as('admin', 'GET', '/access')).json()).remove, true);
+  assert.equal((await as('writer', 'GET', '/files')).status, 403);
+  assert.equal((await as('writer', 'DELETE')).status, 403);
+  assert.ok(MEDIA.objects.has(`sha256/${HASH}`));
+  const listed = await (await as('admin', 'GET', '/files')).json();
+  assert.deepEqual(listed, { files: [{ sha256: HASH, size: 3, uploaded: new Date(0).toISOString() }], cursor: null });
+  assert.equal((await as('admin', 'DELETE')).status, 204);
+  assert.ok(!MEDIA.objects.has(`sha256/${HASH}`));
+});
+
+test('a GitHub Actions token deletes only as the cleanup workflow, run from the default branch', async () => {
+  const workflow = ref => `${REPO}/.github/workflows/media-cleanup.yml@${ref}`;
+  const remove = async (extra, env) => (await (await call('/access', { token: await actionsToken({ ...claims, ...extra }), env })).json()).remove;
+  assert.equal(await remove({ ref: 'refs/heads/main', workflow_ref: workflow('refs/heads/main') }), true);
+  // The same workflow from a branch, where anyone with push access could change what it deletes.
+  assert.equal(await remove({ ref: 'refs/heads/feature', workflow_ref: workflow('refs/heads/feature') }), false);
+  // Another workflow on the default branch, such as the deploy.
+  assert.equal(await remove({ ref: 'refs/heads/main', workflow_ref: `${REPO}/.github/workflows/deploy.yml@refs/heads/main` }), false);
+  // A studio whose default branch isn't main says so (config.json "branch").
+  assert.equal(await remove({ ref: 'refs/heads/trunk', workflow_ref: workflow('refs/heads/trunk') }, { BRANCH: 'trunk' }), true);
+  assert.equal(await remove({ ref: 'refs/heads/main', workflow_ref: workflow('refs/heads/main') }, { BRANCH: 'trunk' }), false);
 });

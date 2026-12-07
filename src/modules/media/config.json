@@ -3,5 +3,7 @@
   "repo": "itspatmorgan/pm-studio",
   "bucket": "pm-studio-media",
   "worker": "pm-studio-media",
-  "visibility": "private"
+  "visibility": "private",
+  "branch": "main",
+  "keepDays": 30
 }

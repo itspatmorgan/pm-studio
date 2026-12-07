@@ -35,7 +35,7 @@ export async function setup(config: Config) {
       compatibility_date: '2026-12-01',
       workers_dev: true,
       r2_buckets: [{ binding: 'MEDIA', bucket_name: config.bucket }],
-      vars: { REPO: config.repo, VISIBILITY: config.visibility },
+      vars: { REPO: config.repo, VISIBILITY: config.visibility, BRANCH: config.branch },
     }),
   );
   let output: string;

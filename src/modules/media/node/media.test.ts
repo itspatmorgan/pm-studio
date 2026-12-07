@@ -100,12 +100,13 @@ test('deleting a hosted file drops it from the manifest; the manifest and .gitig
 });
 
 test('config is validated, with an empty gateway allowed until setup', () => {
-  const whole = { gateway: '', repo: 'owner/name', bucket: 'b', worker: 'w', visibility: 'private' as const };
+  const whole = { gateway: '', repo: 'owner/name', bucket: 'b', worker: 'w', visibility: 'private' as const, branch: 'main', keepDays: 30 };
   assert.deepEqual(configProblems(whole), []);
   assert.equal(configProblems({ ...whole, visibility: 'open' as never }).length, 1);
   assert.equal(configProblems({ ...whole, repo: 'name' }).length, 1);
   assert.equal(configProblems({ ...whole, gateway: 'http://insecure.example' }).length, 1);
-  assert.equal(configProblems({ gateway: '' }).length, 4);
+  assert.equal(configProblems({ ...whole, keepDays: 0 }).length, 1);
+  assert.equal(configProblems({ gateway: '' }).length, 6);
 });
 
 test('hosted files keep Media from being turned off; an empty studio does not', async t => {

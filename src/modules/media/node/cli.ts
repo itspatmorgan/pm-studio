@@ -2,12 +2,18 @@
 // pnpm media push       uploads hosted files the manifests don't have yet (what the dev server does on its own)
 // pnpm media pull       downloads hosted files missing here (what the dev server and the build do on their own)
 // pnpm media access     what this machine's GitHub access allows at the gateway
+// pnpm media prune      what's in the bucket, what's still used, and what nothing reaches any more; --apply deletes that
+//                       (the weekly cleanup workflow does), Admins only
+// pnpm media purge <file> --yes   deletes one hosted file everywhere now, for something shared by mistake; Admins only
 // pnpm media setup      creates the bucket and deploys the gateway from config.json, then records the gateway's address
 import { authorization, configProblems, gatewayOf, pull, push, readConfig, status } from './media.ts';
 import { setup } from './setup.ts';
+import { count, prune, purge } from './cleanup.ts';
 
 const root = process.cwd();
-const [command = 'list'] = process.argv.slice(2);
+const [command = 'list', ...rest] = process.argv.slice(2);
+const flags = new Set(rest.filter(arg => arg.startsWith('--')));
+const [target] = rest.filter(arg => !arg.startsWith('--'));
 
 try {
   const config = readConfig();
@@ -20,12 +26,28 @@ try {
     const gateway = gatewayOf(config);
     const res = await fetch(`${gateway}/access`, { headers: await authorization(gateway) });
     console.log(`media: ${gateway}`, await res.json());
+  } else if (command === 'prune') {
+    const apply = flags.has('--apply');
+    const report = await prune(root, { gateway: gatewayOf(config), repo: config.repo, keepDays: config.keepDays }, apply);
+    console.log(`media: ${count(report.stored)} in the bucket.`);
+    console.log(`  ${count(report.inUse)} in use by a branch, a commit from the last ${config.keepDays} days, or this copy`);
+    console.log(`  ${count(report.recent)} unused, kept until ${config.keepDays} days old`);
+    console.log(`  ${count(report.removable)} unused: ${apply ? 'deleted' : 'deleted by the next cleanup, or `pnpm media prune --apply`'}`);
+  } else if (command === 'purge') {
+    if (!target) throw new Error('Name the hosted file: pnpm media purge <file> --yes');
+    const options = { gateway: gatewayOf(config), repo: config.repo, keepDays: config.keepDays };
+    const { done } = await purge(root, target, options, flags.has('--yes'));
+    if (done) console.log(`media: ${target} is deleted here, from its manifest and from the bucket. Commit the manifest.`);
+    else {
+      console.log(`media: this deletes ${target} everywhere now: here, from its manifest, and from the bucket. Older commits`);
+      console.log('that list it will show it as missing. To go ahead: pnpm media purge <file> --yes');
+    }
   } else if (command === 'list') {
     const rows = await status(root);
     if (!rows.length) console.log('media: no hosted files. Put files in a folder named hosted-media/ to host them.');
     for (const row of rows) console.log(`${row.state.padEnd(13)} ${(row.size / 1024 / 1024).toFixed(1).padStart(7)} MB  ${row.file}`);
   } else {
-    console.error('Usage: pnpm media [list|push|pull|access|setup]');
+    console.error('Usage: pnpm media [list|push|pull|access|prune [--apply]|purge <file> --yes|setup]');
     process.exitCode = 1;
   }
 } catch (e) {

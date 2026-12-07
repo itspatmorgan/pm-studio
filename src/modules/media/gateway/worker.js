@@ -4,7 +4,9 @@
 //
 //   GET|HEAD /files/<sha256>   the file stored under that hash
 //   PUT      /files/<sha256>   store a file; the bucket refuses bytes that don't match the hash
-//   GET      /access           what the caller may do: { read, write }
+//   DELETE   /files/<sha256>   delete a stored file (cleanup and purge)
+//   GET      /files?cursor=    what's stored, a page at a time: { files: [{ sha256, size, uploaded }], cursor }
+//   GET      /access           what the caller may do: { read, write, remove }
 //
 // Access follows the repository (REPO, such as owner/name), so nobody holds bucket keys:
 // - A GitHub token (from gh, git's credential helper, or GITHUB_TOKEN) is asked of GitHub. Writing needs push access.
@@ -12,10 +14,14 @@
 // - A GitHub Actions OIDC token whose `repository` is REPO may read, so the studio's own CI can build with its media.
 //   A fork's pull request gets no such token.
 // With VISIBILITY "public", anyone may read; writing still needs push access.
+// Deleting and listing are for keeping the bucket clean (`pnpm media prune` and `purge`), so they're narrower: an Admin
+// of the repository, or the studio's cleanup workflow (CLEANUP_WORKFLOW) running from its default branch (BRANCH).
 
 const HASH = /^\/files\/([0-9a-f]{64})$/;
 const ACCESS_TTL = 300; // seconds an answer from GitHub is reused
 const OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
+const CLEANUP_WORKFLOW = '.github/workflows/media-cleanup.yml';
+const PREFIX = 'sha256/';
 
 export default {
   async fetch(request, env) {
@@ -24,9 +30,18 @@ export default {
 
     if (url.pathname === '/access' && request.method === 'GET') return Response.json(caller);
 
+    if (url.pathname === '/files' && request.method === 'GET') {
+      if (!caller.remove) return denied(caller);
+      const page = await env.MEDIA.list({ prefix: PREFIX, cursor: url.searchParams.get('cursor') || undefined, limit: 1000 });
+      return Response.json({
+        files: page.objects.map(o => ({ sha256: o.key.slice(PREFIX.length), size: o.size, uploaded: new Date(o.uploaded).toISOString() })),
+        cursor: page.truncated ? page.cursor : null,
+      });
+    }
+
     const match = url.pathname.match(HASH);
     if (!match) return text(404, 'Not found.');
-    const key = `sha256/${match[1]}`;
+    const key = `${PREFIX}${match[1]}`;
 
     if (request.method === 'GET' || request.method === 'HEAD') {
       if (!caller.read) return denied(caller);
@@ -52,21 +67,31 @@ export default {
       return text(201, 'Stored.');
     }
 
-    return text(405, 'Use GET, HEAD or PUT.');
+    if (request.method === 'DELETE') {
+      if (!caller.remove) return denied(caller);
+      await env.MEDIA.delete(key);
+      return new Response(null, { status: 204 });
+    }
+
+    return text(405, 'Use GET, HEAD, PUT or DELETE.');
   },
 };
 
 async function access(request, env, audience) {
   const isPublic = env.VISIBILITY === 'public';
-  const none = { read: isPublic, write: false, public: isPublic };
+  const none = { read: isPublic, write: false, remove: false, public: isPublic };
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) return none;
   try {
-    if (token.split('.').length === 3) return { ...none, read: await actionsToken(token, env.REPO, audience) };
+    if (token.split('.').length === 3) {
+      const claims = await actionsToken(token, env.REPO, audience);
+      if (!claims) return none;
+      return { ...none, read: true, remove: cleanupRun(claims, env.REPO, env.BRANCH || 'main') };
+    }
     const repo = await githubRepo(token, env.REPO);
     if (!repo) return none;
-    const { pull, push } = repo.permissions || {};
-    return { read: isPublic || (repo.private ? !!pull : !!push), write: !!push, public: isPublic };
+    const { pull, push, admin } = repo.permissions || {};
+    return { read: isPublic || (repo.private ? !!pull : !!push), write: !!push, remove: !!admin, public: isPublic };
   } catch {
     return none;
   }
@@ -92,25 +117,34 @@ async function githubRepo(token, repo) {
   return answer;
 }
 
-// A GitHub Actions OIDC token: signed by GitHub, for this gateway, from a workflow in this repository.
+// The claims of a GitHub Actions OIDC token signed by GitHub, for this gateway, from a workflow in this repository, or
+// null.
 async function actionsToken(token, repo, audience) {
   const [head, body, signature] = token.split('.');
   const header = JSON.parse(decode(head));
   const claims = JSON.parse(decode(body));
-  if (header.alg !== 'RS256' || claims.iss !== OIDC_ISSUER) return false;
-  if (claims.repository !== repo || claims.exp * 1000 < Date.now()) return false;
+  if (header.alg !== 'RS256' || claims.iss !== OIDC_ISSUER) return null;
+  if (claims.repository !== repo || claims.exp * 1000 < Date.now()) return null;
   const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (!audiences.includes(audience)) return false;
+  if (!audiences.includes(audience)) return null;
   const jwks = await (await fetch(`${OIDC_ISSUER}/.well-known/jwks`, { cf: { cacheTtl: 3600 } })).json();
   const jwk = jwks.keys.find(k => k.kid === header.kid);
-  if (!jwk) return false;
+  if (!jwk) return null;
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
-  return crypto.subtle.verify(
+  const valid = await crypto.subtle.verify(
     'RSASSA-PKCS1-v1_5',
     key,
     bytes(decode(signature, true)),
     new TextEncoder().encode(`${head}.${body}`),
   );
+  return valid ? claims : null;
+}
+
+// Whether a token is the cleanup workflow's, run from the default branch (BRANCH, `main` unless set): a branch can't
+// rewrite the workflow to delete what it likes, since only what's merged runs as the default branch's.
+function cleanupRun(claims, repo, branch) {
+  const ref = `refs/heads/${branch}`;
+  return claims.ref === ref && claims.workflow_ref === `${repo}/${CLEANUP_WORKFLOW}@${ref}`;
 }
 
 function decode(part, raw = false) {

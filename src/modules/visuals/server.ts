@@ -34,8 +34,8 @@
 //
 // download-saved: hands back saved exports as one zip, as they were saved. For any contributor.
 //
-// remove-saved: deletes saved exports from the project and from its exports.json. Media keeps the bucket's copy, so an
-// older commit still has it. For the project's maintainers.
+// remove-saved: deletes saved exports from the project and from its exports.json; Media's cleanup deletes the bucket's
+// copy once nothing reaches it. For the project's maintainers.
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineRoutes, objectInput, RouteError, type RouteContent } from '#studio/module';

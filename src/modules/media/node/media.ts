@@ -27,7 +27,17 @@ export type State = 'uploaded' | 'not uploaded' | 'missing here' | 'changed here
 export type Row = { file: string; state: State; size: number };
 
 // The studio's media settings, declared in the module's config.json and written out in full (see README.md).
-export type Config = { gateway: string; repo: string; bucket: string; worker: string; visibility: 'private' | 'public' };
+export type Config = {
+  gateway: string;
+  repo: string;
+  bucket: string;
+  worker: string;
+  visibility: 'private' | 'public';
+  /** The repository's default branch: only the cleanup workflow run from it may delete from the bucket. */
+  branch: string;
+  /** How long a stored file outlives the last commit that uses it, so a revert or an older preview still renders. */
+  keepDays: number;
+};
 export const CONFIG_FILE = fileURLToPath(new URL('../config.json', import.meta.url));
 
 export function readConfig(file = CONFIG_FILE): Config {
@@ -37,8 +47,10 @@ export function readConfig(file = CONFIG_FILE): Config {
 /** What's wrong with the config, as sentences; empty when it's whole. `gateway` is empty until setup runs. */
 export function configProblems(config: Partial<Config>): string[] {
   const problems: string[] = [];
-  for (const key of ['gateway', 'repo', 'bucket', 'worker', 'visibility'] as const)
+  for (const key of ['gateway', 'repo', 'bucket', 'worker', 'visibility', 'branch'] as const)
     if (typeof config[key] !== 'string') problems.push(`config.json needs "${key}" (a string).`);
+  if (!Number.isInteger(config.keepDays) || (config.keepDays as number) < 1)
+    problems.push('config.json needs "keepDays" (a whole number of days, at least 1).');
   if (config.repo && !/^[\w.-]+\/[\w.-]+$/.test(config.repo)) problems.push('config.json "repo" should be owner/name.');
   if (config.visibility && !['private', 'public'].includes(config.visibility))
     problems.push('config.json "visibility" should be "private" or "public".');
@@ -229,7 +241,7 @@ export async function pull(root: string, { gateway, log = console.log }: Options
   return missing.length;
 }
 
-/** Drops a file's manifest entry once it's deleted here. Its copy stays in the bucket, so older commits still render. */
+/** Drops a file's manifest entry once it's deleted here. Its stored copy goes once nothing reaches it (cleanup.ts). */
 export function forget(file: string) {
   const folder = hostedFolderOf(file);
   if (!folder || fs.existsSync(file)) return false;
