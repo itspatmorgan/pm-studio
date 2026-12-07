@@ -3,10 +3,10 @@
 //
 // - The header: the project's title and its byline (owner, started).
 // - The visuals as cards (the platform's ItemGrid of CollectionCards): each with its pick (or newest version) as its cover, what visual type it is and its
-//   size, where it stands, and whether that version is saved to the project. Visuals in a folder are grouped under the
+//   size, where it stands, and whether that version is saved to the cloud. Visuals in a folder are grouped under the
 //   folder's name, in the project's order.
 // - In a running studio, each card can be selected (its checkbox, ⌘- or shift-click; ⌘A all, Esc none), and a bar
-//   exports the selection: Download, or Save to project (exporting.ts), each at the version its card shows.
+//   exports the selection: Download, or Save to cloud (exporting.ts), each at the version its card shows.
 import { useEffect, useState, type MouseEvent } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
@@ -64,7 +64,7 @@ const standing = (visual: Visual) => {
     .join(' · ');
 };
 
-// Whether the version a card shows is saved to the project, and whether it has changed since: a cloud and a few words.
+// Whether the version a card shows is saved to the cloud, and whether it has changed since: a cloud and a few words.
 function SavedMark({ project, visual }: { project: VisualProject; visual: Visual }) {
   const lead = leadOf(visual);
   const saved = project.saved.filter(entry => entry.version === lead.studioId);
@@ -253,7 +253,7 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
             {canSave() && editable && (
               <Button size='sm' onClick={() => exportChosen('save')}>
                 <HugeiconsIcon icon={CloudUploadIcon} data-icon='inline-start' />
-                Save to project…
+                Save to cloud…
               </Button>
             )}
           </div>
@@ -283,7 +283,7 @@ function VisualMenu({ visual, proto, project }: { visual: Visual; proto: Prototy
   const groups = [
     [
       canExport() && { label: 'Download…', icon: Download01Icon, onSelect: () => exportLead('download') },
-      canSave() && canChangePrototype(proto, me) && { label: 'Save to project…', icon: CloudUploadIcon, onSelect: () => exportLead('save') },
+      canSave() && canChangePrototype(proto, me) && { label: 'Save to cloud…', icon: CloudUploadIcon, onSelect: () => exportLead('save') },
       // Its saved files, on the Exports page's table, narrowed to this visual.
       import.meta.env.DEV &&
         project.saved.some(entry => entry.visual === visual.id) && {

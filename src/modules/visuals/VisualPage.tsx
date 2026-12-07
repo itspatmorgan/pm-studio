@@ -20,12 +20,19 @@ import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
   Cancel01Icon,
+  CanvasIcon,
   CheckmarkCircle02Icon,
   CloudIcon,
+  CloudSavingDone01Icon,
+  CloudUploadIcon,
   Download01Icon,
+  ArrowShrink01Icon,
   LayoutTwoColumnIcon,
+  Link01Icon,
   Note01Icon,
   SlidersHorizontalIcon,
+  ArrowExpand01Icon,
+  ViewIcon,
 } from '@hugeicons/core-free-icons';
 import type { Artifact, Prototype } from '#studio/data';
 import { artifactLabel, callModule, canChangePrototype, contribution, useManifest, useMe } from '#studio/data';
@@ -359,14 +366,14 @@ function useStatusFilter() {
   return [only, choose] as const;
 }
 
-// A version saved to the project, on its card's title bar: a cloud, or an alert once it has been redrawn since.
+// A version saved to the cloud, on its card's title bar: a cloud, or an alert once it has been redrawn since.
 function SavedGlyph({ project, version }: { project: VisualProject; version: VisualVersion }) {
   const saved = project.saved.filter(entry => entry.version === version.studioId);
   if (!saved.length) return null;
   const changed = saved.some(entry => entry.changed);
   const label = changed
-    ? `Saved to the project, then redrawn: ${saved.length === 1 ? 'its export no longer matches' : 'some exports no longer match'}`
-    : `Saved to the project (${saved.length} ${saved.length === 1 ? 'file' : 'files'})`;
+    ? `Saved to cloud, then redrawn: ${saved.length === 1 ? 'its export no longer matches' : 'some exports no longer match'}`
+    : `Saved to cloud (${saved.length} ${saved.length === 1 ? 'file' : 'files'})`;
   return (
     <Tip label={label}>
       <span role='img' aria-label={label} className={cn('grid size-4 shrink-0 place-items-center', changed ? 'text-foreground' : 'text-muted-foreground')}>
@@ -516,43 +523,83 @@ function Versions({
     const on = version.studioId === current.studioId;
     const held = version.studioId === pinned?.studioId;
     const folded = isFolded(version);
-    const label = `${versionName(version)}, ${LABEL[version.status]}`;
+    const label = `${versionName(version)} · ${LABEL[version.status]}`;
+    const link = () =>
+      copy(new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + versionHref(visual, version), window.location.origin).href, 'Link copied');
+    // Three groups, each with icons: looking at it (open, compare, fold), deciding about it (pick, reject, direction), and
+    // taking it somewhere (an image to this computer or the cloud, a canvas, a link).
     return (
       <ContextMenuContent className='min-w-48'>
+        {/* A label belongs to a group in Base UI's menus. */}
         <ContextMenuGroup>
           <ContextMenuLabel>{label}</ContextMenuLabel>
-          {!on && <ContextMenuItem onClick={() => onPick(version)}>Open</ContextMenuItem>}
-          {!on && <ContextMenuItem onClick={() => onCompareWith(version)}>Compare with {name}</ContextMenuItem>}
-          {!on && !held && (
-            <ContextMenuItem onClick={() => toggleFold(version)}>{folded ? 'Unfold' : 'Fold'}</ContextMenuItem>
-          )}
         </ContextMenuGroup>
+        {!on && (
+          <ContextMenuGroup>
+            <ContextMenuItem onClick={() => onPick(version)}>
+              <HugeiconsIcon icon={ViewIcon} />
+              Open
+            </ContextMenuItem>
+            <ContextMenuItem onClick={() => onCompareWith(version)}>
+              <HugeiconsIcon icon={LayoutTwoColumnIcon} />
+              Compare with {name}
+            </ContextMenuItem>
+            {!held && (
+              <ContextMenuItem onClick={() => toggleFold(version)}>
+                <HugeiconsIcon icon={folded ? ArrowExpand01Icon : ArrowShrink01Icon} />
+                {folded ? 'Unfold' : 'Fold'}
+              </ContextMenuItem>
+            )}
+          </ContextMenuGroup>
+        )}
         {editable && (
           <>
-            <ContextMenuSeparator />
-            {FLAGS.map(flag => (
-              <ContextMenuCheckboxItem
-                key={flag.status}
-                checked={version.status === flag.status}
-                onCheckedChange={checked => onSetStatus(version, checked ? flag.status : 'exploring')}
-              >
-                {flag.label}
-                {on && <ContextMenuShortcut>{flag.key}</ContextMenuShortcut>}
-              </ContextMenuCheckboxItem>
-            ))}
-            <ContextMenuSeparator />
-            <ContextMenuItem onClick={() => onDirecting(version.studioId)}>
-              {version.direction ? 'Edit direction' : 'Add direction'}
-              {on && <ContextMenuShortcut>D</ContextMenuShortcut>}
-            </ContextMenuItem>
+            {!on && <ContextMenuSeparator />}
+            <ContextMenuGroup>
+              {FLAGS.map(flag => (
+                <ContextMenuCheckboxItem
+                  key={flag.status}
+                  checked={version.status === flag.status}
+                  onCheckedChange={checked => onSetStatus(version, checked ? flag.status : 'exploring')}
+                >
+                  <HugeiconsIcon icon={flag.icon} />
+                  {flag.label}
+                  {on && <ContextMenuShortcut>{flag.key}</ContextMenuShortcut>}
+                </ContextMenuCheckboxItem>
+              ))}
+              <ContextMenuItem onClick={() => onDirecting(version.studioId)}>
+                <HugeiconsIcon icon={Note01Icon} />
+                {version.direction ? 'Edit direction' : 'Add direction'}
+                {on && <ContextMenuShortcut>D</ContextMenuShortcut>}
+              </ContextMenuItem>
+            </ContextMenuGroup>
           </>
         )}
-        {editable && canvases && (
-          <>
-            <ContextMenuSeparator />
-            {/* Puts the version on a canvas to review it beside others (canvas.ts). */}
+        <ContextMenuSeparator />
+        <ContextMenuGroup>
+          {canExport() && (
+            // An image of this version at each of its formats, picked or not, through the Export dialog
+            // (ExportDialog.tsx): to this computer, or to the cloud with the project's exports.
+            <>
+              <ContextMenuItem onClick={() => exportVersion(version, 'download')}>
+                <HugeiconsIcon icon={Download01Icon} />
+                Download…
+              </ContextMenuItem>
+              {canSave() && editable && (
+                <ContextMenuItem onClick={() => exportVersion(version, 'save')}>
+                  <HugeiconsIcon icon={CloudUploadIcon} />
+                  Save to cloud…
+                </ContextMenuItem>
+              )}
+            </>
+          )}
+          {editable && canvases && (
+            // Puts the version on a canvas to review it beside others (canvas.ts).
             <ContextMenuSub>
-              <ContextMenuSubTrigger>Add to canvas</ContextMenuSubTrigger>
+              <ContextMenuSubTrigger>
+                <HugeiconsIcon icon={CanvasIcon} />
+                Add to canvas
+              </ContextMenuSubTrigger>
               <ContextMenuSubContent className='min-w-40'>
                 {canvases.map(canvas => (
                   <ContextMenuItem key={canvas.path} onClick={() => void addVersionToCanvas(manifest, proto, visual, version, canvas)}>
@@ -563,24 +610,12 @@ function Versions({
                 <ContextMenuItem onClick={() => void addVersionToCanvas(manifest, proto, visual, version)}>New canvas</ContextMenuItem>
               </ContextMenuSubContent>
             </ContextMenuSub>
-          </>
-        )}
-        <ContextMenuSeparator />
-        {canExport() && (
-          // This version at each of its formats, picked or not, through the Export dialog (ExportDialog.tsx): downloaded,
-          // or saved to the project.
-          <>
-            <ContextMenuItem onClick={() => exportVersion(version, 'download')}>Download…</ContextMenuItem>
-            {canSave() && editable && <ContextMenuItem onClick={() => exportVersion(version, 'save')}>Save to project…</ContextMenuItem>}
-          </>
-        )}
-        <ContextMenuItem
-          onClick={() =>
-            copy(new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + versionHref(visual, version), window.location.origin).href, 'Link copied')
-          }
-        >
-          Copy link
-        </ContextMenuItem>
+          )}
+          <ContextMenuItem onClick={link}>
+            <HugeiconsIcon icon={Link01Icon} />
+            Copy link
+          </ContextMenuItem>
+        </ContextMenuGroup>
       </ContextMenuContent>
     );
   };
@@ -934,6 +969,45 @@ function Versions({
   );
 }
 
+/** Saves the version on the stage to the cloud, and says where it stands there: not saved (a plain cloud), saved and up
+ * to date (a cloud with a tick), or changed since it was saved (a dot: its drawing differs from the saved images', as
+ * when it was edited in place rather than as a new version, and saving again brings them up to date). The same
+ * fingerprint marks the file "changed since" on the Exports page, so the two always agree. */
+function SaveToCloud({ project, visual, version }: { project: VisualProject; visual: Visual; version: VisualVersion }) {
+  const navigate = useNavigate();
+  const saved = project.saved.filter(entry => entry.version === version.studioId);
+  const changed = saved.some(entry => entry.changed);
+  const last = saved.map(entry => entry.saved).sort().at(-1);
+  const name = versionName(version);
+  const label = !saved.length
+    ? `Save ${name} to cloud`
+    : changed
+      ? `${name} changed since it was saved · Save again`
+      : `Saved to cloud · ${new Date(last!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+  return (
+    <Tip label={label}>
+      <Button
+        variant='ghost'
+        size='icon-sm'
+        aria-label={label}
+        className='relative'
+        onClick={() =>
+          requestExport({
+            destination: 'save',
+            project,
+            versions: [version.studioId],
+            label: `${visualName(visual)} ${name}`,
+            onView: () => void navigate(exportsLink(project, visual) as never),
+          })
+        }
+      >
+        <HugeiconsIcon icon={saved.length && !changed ? CloudSavingDone01Icon : CloudUploadIcon} />
+        {changed && <span aria-hidden className='absolute top-1 right-1 size-1.5 rounded-full bg-foreground' />}
+      </Button>
+    </Tip>
+  );
+}
+
 function VisualDetail({
   project,
   visual,
@@ -1113,6 +1187,7 @@ function VisualDetail({
               </Button>
             </Tip>
           )}
+          {canExport() && canSave() && editable && <SaveToCloud project={project} visual={visual} version={current} />}
           {tunable && (
             <Tip label={`Tune ${versionName(current)} with DialKit`}>
               <Button

@@ -279,7 +279,7 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
               </EmptyMedia>
               <EmptyTitle>No saved exports yet</EmptyTitle>
               <EmptyDescription>
-                Select visuals on Overview and choose Save to project. Saved files stay with the project, so they reach every
+                Select visuals on Overview and choose Save to cloud. Saved files stay with the project, so they reach every
                 copy of the studio; a download goes to your computer only.
               </EmptyDescription>
             </EmptyHeader>

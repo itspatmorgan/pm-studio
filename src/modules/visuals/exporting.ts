@@ -3,7 +3,7 @@
 // version on its visual's page. Each export goes one of two places, chosen by the action:
 // - Download: drawn and handed to the browser (the module's `download` route), one file or a zip, kept nowhere in the
 //   studio.
-// - Save to project: drawn into the project's saved exports, which Media keeps in the cloud for everyone with access to
+// - Save to cloud: drawn into the project's saved exports, which Media keeps in the cloud for everyone with access to
 //   the repository, and listed on its Exports page (the `save` route). Only while Media is on, for the project's maintainers.
 // Either action opens the Export dialog (ExportDialog.tsx), which lists the files and sets the file type, sizes and
 // themes, remembered in this browser (useExportSettings).
@@ -131,9 +131,9 @@ export function saveVisuals(project: VisualProject, versions: string[], settings
   const done = callModule<{ saved: string[]; bytes: number }>('visuals', 'save', { ...request(versions, settings), item: project.studioId });
   void toast
     .promise(done, {
-      loading: { title: `Saving ${label} to ${project.title}`, type: 'loading' },
+      loading: { title: `Saving ${label} to the cloud`, type: 'loading' },
       success: ({ saved, bytes }: { saved: string[]; bytes: number }) => ({
-        title: `Saved ${files(saved.length, settings.type)} to ${project.title} · ${fileSize(bytes)}`,
+        title: `Saved ${files(saved.length, settings.type)} to the cloud · ${fileSize(bytes)}`,
         ...(onView && { actionProps: { children: 'View exports', onClick: onView } }),
       }),
       error: failed,

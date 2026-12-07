@@ -195,7 +195,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   one of two places, and the action says which:
   - **Download** hands the files to the browser, one file or a zip (`node/zip.ts`, stored, since images are already
     compressed), and keeps nothing in the studio. The `download` route, for any contributor.
-  - **Save to project** writes them into the project's `hosted-media/exports/`, which Media keeps in the cloud for
+  - **Save to cloud** writes them into the project's `hosted-media/exports/`, which Media keeps in the cloud for
     everyone with access to the repository, and records each in the project's `exports.json` (`saved.ts`, read by the
     build through `files.data`): its version, format, type, scale, theme, size in bytes, when, who, and a fingerprint of
     the version's drawing (`node/drawing.ts`: its source without `status` and `direction`, so picking a version doesn't
@@ -205,9 +205,10 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
     Media there is only Download. `remove-saved` deletes saved files and their entries; Media keeps the bucket's copy.
 
   In the app (`exporting.ts`), whatever is selected is exported: on Overview, select cards with their checkbox, ⌘- or
-  shift-click, or ⌘A, and the bar that appears offers **Download…** and **Save to project…**; a card's menu and a
-  version's right-click menu offer the same for that one, and the download button in a visual's header downloads the
-  version on its stage. Each opens the **Export dialog** (`ExportDialog.tsx`, `requestExport`), which sets the file
+  shift-click, or ⌘A, and the bar that appears offers **Download…** and **Save to cloud…**; a card's menu and a
+  version's right-click menu offer the same for that one, and a visual's header has Download and Save to cloud for the
+  version on its stage; the cloud button (`SaveToCloud`) marks that version unsaved, saved, or changed since it was
+  saved, by the same fingerprint the Exports page uses. Each opens the **Export dialog** (`ExportDialog.tsx`, `requestExport`), which sets the file
   type, the sizes (1×, 2× or both, as checkboxes) and the themes (light, dark or both), remembered in this browser, and
   below them lists the plan, every file by name and pixel size, before anything is drawn; when saving, its footer says
   how many replace a saved file. The

@@ -51,7 +51,7 @@ export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
 });
 
 // The project's own pages, above its Artifacts (FileTreePolicy.Above): Overview, its contact sheet of every visual at its
-// pick, and, in a running studio, Exports, the files saved to the project (SavedExports.tsx), with how many there are.
+// pick, and, in a running studio, Exports, the images saved to the cloud (SavedExports.tsx), with how many there are.
 // They're always there and aren't content, so they're never renamed, moved or deleted; the list below holds what you make.
 function ProjectPages(context: FileTreeContext) {
   const { show } = useRouterState().location.search as { show?: unknown };

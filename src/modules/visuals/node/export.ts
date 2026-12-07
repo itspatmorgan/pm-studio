@@ -7,7 +7,7 @@
 // What's drawn goes one of two places, which the person chooses each time:
 // - Downloaded: handed over and kept nowhere in the studio (the app's Download, the module's `download` route), or
 //   written to a folder you name (--out).
-// - Saved to the project: written into its hosted-media/exports/ folder, which Media keeps in the cloud for everyone
+// - Saved to the cloud: written into its hosted-media/exports/ folder, which Media keeps in the cloud for everyone
 //   with access to the repository, and recorded in its exports.json (saved.ts), so the app can show each saved file, which
 //   version it came from, and whether that version has changed since (the `save` route, --save). Needs Media on.
 //

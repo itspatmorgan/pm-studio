@@ -119,8 +119,8 @@ export function ExportDialog() {
     <Dialog open={!!current} onOpenChange={open => !open && close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{saving ? `Save ${current?.label}` : `Download ${current?.label}`}</DialogTitle>
-          <DialogDescription>{saving ? `To ${current?.project.title}, listed on its Exports page.` : 'To this computer only.'}</DialogDescription>
+          <DialogTitle>{saving ? `Save ${current?.label} to cloud` : `Download ${current?.label}`}</DialogTitle>
+          <DialogDescription>{saving ? `Kept with ${current?.project.title} for everyone with the repository, on its Exports page.` : 'To this computer only.'}</DialogDescription>
         </DialogHeader>
         {/* Settings first, then the files they make, then the action: read top to bottom in the order of choosing. */}
         <div className='grid gap-2'>
