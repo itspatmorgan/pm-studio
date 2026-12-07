@@ -8,7 +8,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { CloudUploadIcon, Download01Icon } from '@hugeicons/core-free-icons';
 import { useManifest } from '#studio/data';
-import { Button, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '#studio/components';
+import { Button, Checkbox, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#studio/components';
 import { cn } from '#studio/runtime';
 import { FORMATS } from './lib/formats.ts';
 import { FILE_TYPES, planExport, type FileType, type Scale, type Theme } from './exportPlan.ts';
@@ -120,7 +120,6 @@ export function ExportDialog() {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{saving ? `Save ${current?.label} to cloud` : `Download ${current?.label}`}</DialogTitle>
-          <DialogDescription>{saving ? `Kept with ${current?.project.title} for everyone with the repository, on its Exports page.` : 'To this computer only.'}</DialogDescription>
         </DialogHeader>
         {/* Settings first, then the files they make, then the action: read top to bottom in the order of choosing. */}
         <div className='grid gap-2'>

@@ -4,11 +4,12 @@
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import type { Visual, VisualVersion, VisualsContribution } from './visuals.ts';
 
-/** The file types an export writes, each encoded for the web (node/export.ts). */
+/** The file types an export writes, each encoded for the web (node/export.ts). Each note is a few words that hold for
+ * every visual: WebP is a third to a quarter of PNG's weight and about half JPEG's, measured on this studio's visuals. */
 export const FILE_TYPES = {
-  webp: { label: 'WebP', extension: 'webp', mime: 'image/webp', note: 'The smallest file, for websites.' },
-  jpeg: { label: 'JPEG', extension: 'jpg', mime: 'image/jpeg', note: 'For social posts and share cards: every app takes it.' },
-  png: { label: 'PNG', extension: 'png', mime: 'image/png', note: 'Lossless, for slides and further editing.' },
+  webp: { label: 'WebP', extension: 'webp', mime: 'image/webp', note: 'Smallest file' },
+  jpeg: { label: 'JPEG', extension: 'jpg', mime: 'image/jpeg', note: 'Opens anywhere' },
+  png: { label: 'PNG', extension: 'png', mime: 'image/png', note: 'Lossless, larger file' },
 } as const;
 export type FileType = keyof typeof FILE_TYPES;
 export const isFileType = (value: unknown): value is FileType => typeof value === 'string' && value in FILE_TYPES;
