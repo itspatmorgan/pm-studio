@@ -121,10 +121,11 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   name, in the project's order. A card's "…" reaches the visual (reveal its folder in Finder, copy a link to its pick); renaming, moving and deleting are its folder's, in the navigation.
 - `VisualPage.tsx` is a project's page: Overview at the project's address, and at a version's address (`/visuals/<project>/artifacts/<version>`) it shows that visual in three layers: the header names the visual and holds the
   stage's Tune (which opens the ordinary viewer, `?mode=viewer`, with its DialKit dials, when it has any); the stage
-  plays the version; the versions panel is the review's control plane, built like an effect chain. A toolbar names
+  plays the version, with a **New version from v01** pill under it for the version on stage: it opens the direction
+  sheet (D too), which saves the direction on that version and copies the prompt for the next one, and once written the
+  pill shows it. The next version always starts from the one you're looking at, since the agent makes it; the versions panel is the review's control plane, built like an effect chain. A toolbar names
   it and holds a chip per status (In the running, Picked, Rejected) with its count; clicking one shows only those
-  versions and clicking it again shows them all, remembered in the browser. Under it the chain runs newest first: a Next slot for the version still to make, holding the newest
-  version's direction, then each version as a card, a title bar (fold arrow, status, name) over its thumbnail. The
+  versions and clicking it again shows them all, remembered in the browser. Under it the chain runs newest first, each version as a card, a title bar (fold arrow, status, name) over its thumbnail. The
   card on stage carries its tools in its title bar: Pick, Reject and Compare. Cards sit in a row with an even
   gap; a version's direction is a note button in its title bar, read on hover and edited on click, and with a filter on
   the toolbar's count says how many of the versions show. Any version but the one on stage (or a pinned one) folds to a strip with its name on its

@@ -3,8 +3,9 @@
 // - At the project's address (/visuals/<project>) it shows Overview: a contact sheet, every visual in an equal cell at
 //   its pick (or, with none yet, its newest version, marked), in the project's order, to judge the set together.
 // - At a version's address (/visuals/<project>/artifacts/<version>) it shows that visual in three layers, each with one job. The
-//   header names the visual, with Tune in its corner. The stage plays the version at its true shape. The versions panel
-//   is the review's control plane, built like an effect chain: newest first after a Next slot, each version a device
+//   header names the visual, with Tune in its corner. The stage plays the version at its true shape, with a pill under it
+//   that starts the next version from it (a direction for the agent). The versions panel
+//   is the review's control plane, built like an effect chain: newest first, each version a device
 //   (a title bar over its thumbnail) with the one on stage carrying its tools (Pick, Reject, Compare), and
 //   each version's direction a note in its title bar. A filter narrows it, any version folds to a
 //   strip, and it can be dragged taller within bounds. Keys do the routine: ← newer, → older, P S X U flag, C compare,
@@ -16,6 +17,7 @@ import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   Alert02Icon,
+  Add01Icon,
   ArrowDown01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
@@ -273,7 +275,7 @@ function DirectionSheet({
       ref={sheet}
       role='dialog'
       aria-label={`Direction from ${name}`}
-      className='absolute bottom-full left-2 z-20 mb-2 w-[min(420px,calc(100%-16px))] origin-bottom-left rounded-xl border border-border bg-popover p-3 shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
+      className='absolute bottom-full left-1/2 z-20 mb-2 w-[min(420px,calc(100vw-32px))] -translate-x-1/2 origin-bottom rounded-xl border border-border bg-popover p-3 shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
     >
       <div className='mb-2 flex items-start gap-2'>
         <p className='min-w-0 flex-1 text-xs text-muted-foreground'>
@@ -314,7 +316,7 @@ function DirectionSheet({
 }
 
 // The versions panel, built like an effect chain: each version is a card (a title bar over its thumbnail), the one on
-// stage carries its own tools in its title bar, and a version's direction for the next one is a note in its title bar. The newest version leads, right after a Next slot for the version still to make; older ones run to
+// stage carries its own tools in its title bar, and a version's direction for the next one is a note in its title bar. The newest version leads; older ones run to
 // the right. A filter narrows the chain, and any version folds to a strip (rejected ones start folded).
 //
 // The panel's height, in pixels: where it opens, its smallest, and its largest (also kept under 45% of the window).
@@ -331,7 +333,7 @@ const FOLDED = 28;
 const CARD_MIN = 156;
 // How long the pointer rests on a chip in the folded line before its preview shows.
 const PEEK_DELAY = 700;
-// Every card in the chain (a version, a folded version, the Next slot) has the same frame and title bar, so the chain
+// Every card in the chain (a version, or a folded one) has the same frame and title bar, so the chain
 // reads as one row of equal parts.
 const CARD = 'flex shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-card outline-none transition-colors';
 const CARD_TITLE = 'flex shrink-0 items-center gap-1.5 border-b border-border px-2';
@@ -396,7 +398,6 @@ function Versions({
   directing,
   onDirecting,
   onFlag,
-  onNote,
   onPick,
 }: {
   project: VisualProject;
@@ -410,18 +411,16 @@ function Versions({
   /** Pins this version beside the one on stage. */
   onCompareWith: (version: VisualVersion) => void;
   onSetStatus: (version: VisualVersion, status: Status) => void;
-  /** The version whose direction is being written, if any. */
+  /** The version whose direction is being written on the stage, if any. Opening one opens that version on the stage. */
   directing: string | null;
   onDirecting: (studioId: string | null) => void;
   onFlag: (status: Status) => void;
-  onNote: (version: VisualVersion, note: string) => Promise<void>;
   onPick: (version: VisualVersion) => void;
 }) {
   const [open, setOpen] = useRemembered('visuals:versions', true);
   const manifest = useManifest();
   const canvases = canvasesOf(proto);
   const versions = visual.versions;
-  const latest = versions.at(-1)!;
   const [only, chooseStatus] = useStatusFilter();
   // Folding is per version and lasts while you're here: rejected versions start folded, and any can be folded or opened.
   const [foldedIds, setFoldedIds] = useState<Record<string, boolean>>({});
@@ -461,7 +460,6 @@ function Versions({
   // Newest first. A version the filter hides still shows when it's on stage or pinned.
   const ordered = [...versions].reverse();
   const shown = ordered.filter(v => keep(v) || v.studioId === current.studioId || v.studioId === pinned?.studioId);
-  const editingFrom = directing ? versions.find(v => v.studioId === directing) : undefined;
   const name = versionName(current);
 
   const tools = (
@@ -688,15 +686,6 @@ function Versions({
           )}
         />
       )}
-      {editingFrom && editable && (
-        <DirectionSheet
-          project={project}
-          visual={visual}
-          from={editingFrom}
-          onClose={() => onDirecting(null)}
-          onSave={note => onNote(editingFrom, note)}
-        />
-      )}
       <div className='absolute inset-0 overflow-hidden'>
         {/* Folded: one line that still does the job. The version on stage in a fixed slot (so nothing after it moves when
             its status changes) with its tools, then a chip per version, newest first: hover one for a preview, click to
@@ -824,33 +813,6 @@ function Versions({
             className='flex min-w-0 items-start overflow-x-auto px-3 [scrollbar-width:thin]'
             style={{ height: shownHeight - TOOLBAR, paddingTop: CHAIN_PAD, gap }}
           >
-            {/* The Next slot: the version still to make, from the newest one's direction. The same card as a version, dashed. */}
-            <li className='flex shrink-0 items-start'>
-              <button
-                type='button'
-                disabled={!editable}
-                data-direction-trigger
-                aria-expanded={directing === latest.studioId}
-                onClick={() => onDirecting(directing === latest.studioId ? null : latest.studioId)}
-                className={cn(
-                  CARD,
-                  'border-dashed text-left hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring disabled:hover:border-border',
-                  directing === latest.studioId && 'border-foreground/40',
-                )}
-                style={{ width: Math.max(CARD_MIN, (H * FORMATS[latest.format].width) / FORMATS[latest.format].height) + 2 }}
-              >
-                <span className={cn(CARD_TITLE, 'border-dashed')} style={{ height: TITLE }}>
-                  <span className='text-xs font-medium text-foreground tabular-nums'>v{String(versions.length + 1).padStart(2, '0')}</span>
-                  <span className='text-xs text-muted-foreground'>Next</span>
-                </span>
-                <span className='flex flex-col justify-between gap-1 p-2.5' style={{ height: H }}>
-                  <span className={cn('line-clamp-4 text-xs leading-snug', latest.direction ? 'text-foreground' : 'text-muted-foreground')}>
-                    {latest.direction || (editable ? `What should change from ${versionName(latest)}?` : 'No direction yet')}
-                  </span>
-                  {editable && <span className='text-[11px] leading-[16px] text-muted-foreground'>{latest.direction ? 'Edit, or copy the prompt' : 'Add direction'}</span>}
-                </span>
-              </button>
-            </li>
             {shown.map(version => {
               const format = FORMATS[version.format];
               const on = version.studioId === current.studioId;
@@ -1068,6 +1030,12 @@ function VisualDetail({
   const atFor = (version: VisualVersion) => (asked && version.formats.includes(asked) ? asked : version.format);
   const open = (version: VisualVersion) =>
     void navigate({ to: versionHref(visual, version) as never, search: (asked ? { format: asked } : {}) as never });
+  // A direction is written on the stage, from the version it shows: opening another version's brings it to the stage.
+  const direct = (studioId: string | null) => {
+    const version = studioId ? versions.find(v => v.studioId === studioId) : undefined;
+    if (version && version.studioId !== current.studioId) open(version);
+    setDirecting(studioId);
+  };
   const showFormat = (format: FormatId) =>
     void navigate({
       to: versionHref(visual, current) as never,
@@ -1118,10 +1086,12 @@ function VisualDetail({
   // Room for the ← → buttons beside the visual.
   const padX = stops.length > 1 ? 52 : 24;
   const padY = 28;
+  // Room under the visual for the New version pill, so it never covers the visual.
+  const pillRoom = editable && !comparing ? 28 : 0;
   const gap = 24;
   const cell = {
     width: (size.width - padX * 2 - gap * (shown.length - 1)) / shown.length,
-    height: size.height - padY * 2 - (comparing ? 24 : 0),
+    height: size.height - padY * 2 - (comparing ? 24 : 0) - pillRoom,
   };
   return (
     <main className='flex min-h-0 min-w-0 flex-1 flex-col'>
@@ -1205,7 +1175,7 @@ function VisualDetail({
           )}
         </div>
       </header>
-      <div ref={stage} className='relative flex min-h-[280px] flex-1 items-center justify-center' style={{ gap }}>
+      <div ref={stage} className='relative flex min-h-[280px] flex-1 items-center justify-center' style={{ gap, paddingBottom: pillRoom }}>
         {pinned && !comparing && (
           <p className='absolute top-1 left-1/2 -translate-x-1/2 text-xs text-muted-foreground'>
             {versionName(pinned)} is pinned. Pick another version to compare.
@@ -1224,6 +1194,47 @@ function VisualDetail({
               <Fitted visual={visual} version={version} proto={proto} box={cell} still={false} interactive at={atFor(version)} />
             </figure>
           ))}
+        {editable && !comparing && (
+          // The next version starts here, from the one on stage: you never draw it yourself, you tell the agent what to
+          // change from this one. The pill opens the direction sheet (D does too), which saves the direction on this
+          // version and copies the prompt; once written, the pill shows it, so a direction waiting to be built stays
+          // where you're looking.
+          <div className='absolute bottom-3 left-1/2 z-10 -translate-x-1/2'>
+            {directing === current.studioId && (
+              <DirectionSheet
+                project={project}
+                visual={shownVisual}
+                from={current}
+                onClose={() => setDirecting(null)}
+                onSave={note => save(current.studioId, { direction: note })}
+              />
+            )}
+            <Tip label={current.direction ? `Edit direction for ${nextName(visual)}` : `Tell the agent what ${nextName(visual)} should change`} keys='D'>
+              <button
+                type='button'
+                data-direction-trigger
+                aria-expanded={directing === current.studioId}
+                onClick={() => setDirecting(directing === current.studioId ? null : current.studioId)}
+                className={cn(
+                  'flex h-7 max-w-[min(32rem,calc(100vw-4rem))] items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs shadow-sm outline-none transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring',
+                  directing === current.studioId && 'border-foreground/40',
+                )}
+              >
+                <HugeiconsIcon icon={current.direction ? Note01Icon : Add01Icon} size={13} className='shrink-0 text-muted-foreground' />
+                {current.direction ? (
+                  <>
+                    <span className='shrink-0 font-medium text-foreground'>
+                      {nextName(visual)} from {versionName(current)}
+                    </span>
+                    <span className='min-w-0 truncate text-muted-foreground'>{current.direction}</span>
+                  </>
+                ) : (
+                  <span className='text-foreground'>New version from {versionName(current)}</span>
+                )}
+              </button>
+            </Tip>
+          </div>
+        )}
         {stops.length > 1 && !comparing && (
           <>
             <Tip label='Newer version' keys='←'>
@@ -1264,9 +1275,8 @@ function VisualDetail({
           if (editable && status !== version.status) void save(version.studioId, { status });
         }}
         directing={directing}
-        onDirecting={setDirecting}
+        onDirecting={direct}
         onFlag={flag}
-        onNote={(version, note) => save(version.studioId, { direction: note })}
         onPick={open}
       />
     </main>
