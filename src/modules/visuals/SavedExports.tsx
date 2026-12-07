@@ -278,14 +278,8 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
                 <HugeiconsIcon icon={CloudIcon} />
               </EmptyMedia>
               <EmptyTitle>No saved exports yet</EmptyTitle>
-              <EmptyDescription>
-                Select visuals on Overview and choose Save to cloud. Saved files stay with the project, so they reach every
-                copy of the studio; a download goes to your computer only.
-              </EmptyDescription>
+              <EmptyDescription>Visuals you save to the cloud show up here.</EmptyDescription>
             </EmptyHeader>
-            <Button variant='outline' onClick={() => void navigate({ to: projectHref(project) as never })}>
-              Go to Overview
-            </Button>
           </Empty>
         ) : (
           <>

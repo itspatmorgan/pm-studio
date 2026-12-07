@@ -125,7 +125,7 @@ export function VisualsIndex() {
       archived={item.archived}
       cover={<Cover visual={item.lead} origin={item.lead && origins[item.lead.id]} />}
       meta={byline(item)}
-      menu={item.entry && <ItemMenu proto={item.entry} triggerClassName='bg-background/85 backdrop-blur-[8px]' />}
+      menu={item.entry && <ItemMenu proto={item.entry} triggerClassName='border border-foreground/25 bg-background/85 backdrop-blur-[8px]' />}
     />
   );
   const row = (item: Item) => (

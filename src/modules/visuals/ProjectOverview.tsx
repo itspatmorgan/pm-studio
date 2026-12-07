@@ -330,7 +330,7 @@ function VisualMenu({ visual, proto, project }: { visual: Visual; proto: Prototy
       label={`Actions for ${visualName(visual)}`}
       groups={groups}
       placement='card'
-      triggerClassName='bg-background/85 backdrop-blur-[8px]'
+      triggerClassName='border border-foreground/25 bg-background/85 backdrop-blur-[8px]'
     />
   );
 }
