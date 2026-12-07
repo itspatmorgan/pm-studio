@@ -1043,11 +1043,15 @@ function VisualDetail({
       replace: true,
     });
   // Stepping follows the chain, newest first, so → goes to an older version and ← to a newer one. It skips rejected
-  // versions; picking one in the chain still opens it.
+  // versions; picking one in the chain still opens it. It stops at either end rather than wrapping, so reaching the
+  // newest or the oldest says you've been through them all.
   const stops = [...versions].reverse().filter(v => v.status !== 'rejected' || v === current);
+  const at = stops.indexOf(current);
+  const newest = at <= 0;
+  const oldest = at === stops.length - 1;
   const step = (by: number) => {
-    const at = stops.indexOf(current);
-    if (stops.length > 1) open(stops[(at + by + stops.length) % stops.length]!);
+    const next = stops[at + by];
+    if (next) open(next);
   };
   const flag = (status: Status) => {
     if (editable && status !== current.status) void save(current.studioId, { status });
@@ -1195,10 +1199,9 @@ function VisualDetail({
             </figure>
           ))}
         {editable && !comparing && (
-          // The next version starts here, from the one on stage: you never draw it yourself, you tell the agent what to
-          // change from this one. The pill opens the direction sheet (D does too), which saves the direction on this
-          // version and copies the prompt; once written, the pill shows it, so a direction waiting to be built stays
-          // where you're looking.
+          // Feedback on the version on stage: its direction, what the next version should change from it. The pill opens
+          // the direction sheet (D does too), which saves the direction on this version and copies the prompt for the
+          // agent; once written, the pill shows it. It names no version: the next one is the agent's to make.
           <div className='absolute bottom-3 left-1/2 z-10 -translate-x-1/2'>
             {directing === current.studioId && (
               <DirectionSheet
@@ -1209,7 +1212,7 @@ function VisualDetail({
                 onSave={note => save(current.studioId, { direction: note })}
               />
             )}
-            <Tip label={current.direction ? `Edit direction for ${nextName(visual)}` : `Tell the agent what ${nextName(visual)} should change`} keys='D'>
+            <Tip label={`What to change from ${versionName(current)}`} keys='D'>
               <button
                 type='button'
                 data-direction-trigger
@@ -1223,13 +1226,11 @@ function VisualDetail({
                 <HugeiconsIcon icon={current.direction ? Note01Icon : Add01Icon} size={13} className='shrink-0 text-muted-foreground' />
                 {current.direction ? (
                   <>
-                    <span className='shrink-0 font-medium text-foreground'>
-                      {nextName(visual)} from {versionName(current)}
-                    </span>
+                    <span className='shrink-0 font-medium text-foreground'>Direction</span>
                     <span className='min-w-0 truncate text-muted-foreground'>{current.direction}</span>
                   </>
                 ) : (
-                  <span className='text-foreground'>New version from {versionName(current)}</span>
+                  <span className='text-foreground'>Add direction</span>
                 )}
               </button>
             </Tip>
@@ -1242,6 +1243,7 @@ function VisualDetail({
                 variant='ghost'
                 size='icon'
                 aria-label='Newer version'
+                disabled={newest}
                 onClick={() => step(-1)}
                 className='absolute top-1/2 left-2 -translate-y-1/2 rounded-full text-muted-foreground'
               >
@@ -1253,6 +1255,7 @@ function VisualDetail({
                 variant='ghost'
                 size='icon'
                 aria-label='Older version'
+                disabled={oldest}
                 onClick={() => step(1)}
                 className='absolute top-1/2 right-2 -translate-y-1/2 rounded-full text-muted-foreground'
               >

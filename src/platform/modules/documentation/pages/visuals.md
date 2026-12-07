@@ -28,9 +28,9 @@ A version's page shows it on a stage, with the project's versions in a panel bel
 
 - **P** picks the version on stage. A visual has one pick, so picking another puts the old one back in the running.
 - **X** rejects it, and **U** puts it back in the running.
-- **← and →** step to a newer or older version.
+- **← and →** step to a newer or older version, skipping rejected ones, and stop at the newest and the oldest.
 - **C** compares the version on stage with another one, side by side. **Esc** stops comparing.
-- **New version from v01**, under the version on stage, or **D**, writes a direction: a note on what the next version should change from the one you're looking at. Once written, the button shows it. **Save and copy prompt** (⌘↵) saves the note and copies a prompt for your agent to make the next version from it.
+- **Add direction**, under the version on stage, or **D**, writes a direction: a note on what the next version should change from the one you're looking at. Once written, the button shows it. **Save and copy prompt** (⌘↵) saves the note and copies a prompt for your agent to make the next version from it.
 
 The filters above the panel show the versions in the running, the pick, or the rejected ones. Picks, rejections and directions save into each version's own file, so your agent sees them too.
 
