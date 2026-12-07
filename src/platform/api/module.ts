@@ -22,7 +22,9 @@ export type { ModuleCheck } from '../core/modules/index.ts';
 /** The default export of a module's uses.ts: what still needs the module, which keeps it from being turned off or removed. */
 export type { ModuleUses } from '../core/modules/index.ts';
 /** The default export of a module's build.ts: the data it adds to the manifest, folders the dev server watches, and the source files it exposes. */
-export type { ArtifactDescription, ModuleBuild } from '../core/modules/index.ts';
+export type { ArtifactDescription, CoverStore, ModuleBuild } from '../core/modules/index.ts';
+/** A picture of a section item's file that a module's cards show instead of drawing it live (ModuleBuild.manifest). */
+export type { ModuleCoverRequest } from '../core/cover.ts';
 /** The platform contract version this copy offers; a module's `requires` names the oldest it works with. */
 export { PLATFORM_VERSION } from '../core/modules/index.ts';
 /** The resolved studio configuration used by settings clients and validators. */

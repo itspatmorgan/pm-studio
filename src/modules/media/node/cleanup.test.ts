@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { purge, reachable, sortStored } from './cleanup.ts';
+import { purge, reachable, sortCached, sortStored } from './cleanup.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const hash = (letter: string) => letter.repeat(64);
@@ -72,6 +72,21 @@ test('an unused file is deleted only once it is older than keepDays', () => {
   assert.deepEqual(report.removable.map(f => f.sha256), [hash('a')]);
   assert.deepEqual(report.recent.map(f => f.sha256), [hash('b')]);
   assert.deepEqual(report.inUse.map(f => f.sha256), [hash('c')]);
+});
+
+test('a cached picture stays while a card wants its key, or until it is keepDays old', () => {
+  const now = Date.parse('2026-12-07T00:00:00Z');
+  const at = (days: number) => new Date(now - days * DAY).toISOString();
+  const files = [
+    { name: `${hash('a')}-light.webp`, size: 1, uploaded: at(90) },
+    { name: `${hash('a')}-dark.webp`, size: 1, uploaded: at(90) },
+    { name: `${hash('b')}-light.webp`, size: 1, uploaded: at(5) },
+    { name: `${hash('c')}-light.webp`, size: 1, uploaded: at(90) },
+  ];
+  const report = sortCached(files, new Set([hash('a')]), 30, now);
+  assert.deepEqual(report.inUse.map(f => f.name), [`${hash('a')}-light.webp`, `${hash('a')}-dark.webp`]);
+  assert.deepEqual(report.recent.map(f => f.name), [`${hash('b')}-light.webp`]);
+  assert.deepEqual(report.removable.map(f => f.name), [`${hash('c')}-light.webp`]);
 });
 
 test('purge asks first, and refuses while another hosted file is the same file', async () => {

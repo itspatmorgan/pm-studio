@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ArtifactDescription, ModuleBuild } from '#studio/module';
+import { fileURLToPath } from 'node:url';
+import type { ArtifactDescription, ModuleBuild, ModuleCoverRequest } from '#studio/module';
 import { FEATURED_FILE, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, parseOrder } from '#studio/files';
@@ -8,7 +9,22 @@ import { loadVisualTypes, type VisualType } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
 import { drawingHash } from './node/drawing.ts';
+import { leadOf } from './exportPlan.ts';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion, type VisualsContribution } from './visuals.ts';
+
+// The module's drawing kit (Frame, formats, the parts visuals are made of).
+const KIT = fileURLToPath(new URL('./lib/', import.meta.url));
+
+// A project's files besides its visuals' versions, its record and its saved exports: what its visuals may share.
+function projectFiles(dir: string, at = dir): string[] {
+  return fs.readdirSync(at, { withFileTypes: true }).flatMap(entry => {
+    const full = path.join(at, entry.name);
+    if (entry.name.startsWith('.') || entry.name === HOSTED) return [];
+    if (entry.isDirectory()) return projectFiles(dir, full);
+    if (VERSION.test(entry.name) || (at === dir && ['meta.json', EXPORTS_FILE].includes(entry.name))) return [];
+    return [full];
+  });
+}
 
 const ID = /^[a-z][a-z0-9-]*$/;
 const VERSION = /^v(\d{2,})\.tsx$/;
@@ -231,10 +247,33 @@ export default {
           size: { name: format.label, width: format.width, height: format.height },
         };
       }
+    // A picture of each visual's lead version, at its first format, which its card shows instead of drawing it live. It's
+    // drawn from its own source (without its status and direction, which don't change how it looks), the project's files
+    // besides its visuals' versions (components they share), and the module's drawing kit.
+    const shared = new Map<string, string[]>();
+    const sharedFiles = (project: string) => {
+      if (!shared.has(project)) shared.set(project, projectFiles(path.join(base, project)));
+      return shared.get(project)!;
+    };
+    const covers: ModuleCoverRequest[] = visuals.map(visual => {
+      const lead = leadOf(visual);
+      const format = FORMATS[lead.format];
+      const source = fs.readFileSync(path.join(base, visual.project, lead.path), 'utf8');
+      return {
+        item: visual.project,
+        artifact: { path: lead.path, studioId: lead.studioId },
+        width: format.width,
+        height: format.height,
+        ...(lead.still && { still: lead.still }),
+        parts: [drawingHash(source)],
+        inputs: [...sharedFiles(visual.project), KIT],
+      };
+    });
     return {
       data: { projects, visuals, types: TYPES, featured } satisfies VisualsContribution,
       errors,
       describes,
+      covers,
     };
   },
 } satisfies ModuleBuild<VisualsContribution>;

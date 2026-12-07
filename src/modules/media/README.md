@@ -40,6 +40,10 @@ Deleting a hosted file means it's gone: from the project at once, and from the b
 
 A copy younger than `keepDays` is always kept, so nothing uploaded mid-change goes. The weekly workflow `.github/workflows/media-cleanup.yml` deletes the rest (`pnpm media prune --apply`); `pnpm media prune` alone shows what it would. For something that must go now, such as a file shared by mistake, an Admin runs `pnpm media purge <file> --yes`: older commits that list it then show it as missing.
 
+## Cached pictures
+
+Media also keeps pictures the studio can always draw again, such as captured covers (the Prototypes README, Covers), so each is taken once for everyone and the published site shows it ([node/cache.ts](node/cache.ts), `covers` in [build.ts](build.ts)). They sit under `cache/` in the bucket, named by a key the studio works out from what each is drawn from, so they need no manifest in Git. The build fetches the ones the cards want; a picture taken by the dev server or `pnpm studio covers` is saved (with push access). Cleanup keeps one while the default branch's cards want its key (`pnpm studio covers --keys`), or while it's younger than `keepDays`, and `pnpm media prune` reports them on their own lines. A card whose picture went draws its page live until one is taken again.
+
 ## Access
 
 The gateway ([gateway/worker.js](gateway/worker.js)) is the only thing that holds the bucket. Studio sends it a credential this machine already has, in this order: a GitHub Actions OIDC token in CI, `GITHUB_TOKEN` or `GH_TOKEN` (Codespaces, cloud agents), `gh auth token`, then git's credential helper for github.com.
@@ -47,6 +51,7 @@ The gateway ([gateway/worker.js](gateway/worker.js)) is the only thing that hold
 - A GitHub token is checked with GitHub (`GET /repos/<repo>`, reused for 5 minutes by the token's hash). Uploading needs push access. Reading needs read access on a private repository and **push access on a public one**, since everyone can read a public repository.
 - A GitHub Actions OIDC token reads when its `repository` is the studio's and its audience is the gateway. The `scope` job in `.github/workflows/checks.yml` asks for one (`id-token: write`). A fork's pull request gets none, so it can't read the media.
 - Deleting and listing the bucket are narrower: an Admin of the repository (`pnpm media prune`, `purge`), or a GitHub Actions OIDC token from `.github/workflows/media-cleanup.yml` run from the default branch (`branch`), so a branch can't change what it deletes.
+- Cached pictures follow the same rules: reading them needs read access, keeping one needs push access, and listing and deleting them are cleanup's.
 - Anything else gets 401. With `VISIBILITY` set to `"public"` in `wrangler.jsonc`, anyone may read; uploading still needs push access.
 
 ## Settings
@@ -89,6 +94,7 @@ Hosted files live only in the bucket, so with Media off a clone without them cou
 - `vite.ts` uploads on save while the dev server runs, one file at a time (each upload rewrites its folder's manifest, so two at once would drop an entry), tells the app when a manifest changes, and leaves manifests and `.gitignore` files out of `dist/`. Loaded through the module Vite seam in `vite.config.ts`.
 - `app.tsx` and `server.ts` give the app each hosted file's state (`useFileStatus`, the `status` route).
 - `node/media.ts` holds settings, manifests, hashing, credentials, push and pull. `node/cli.ts` is `pnpm media`; `node/setup.ts` is its `setup`.
+- `node/cache.ts` fetches and keeps cached pictures for the platform's covers (`build.ts`, `covers`).
 - `node/cleanup.ts` keeps the bucket clean: what's still reachable, `prune` and `purge`. `cleanup.test.ts` covers what it keeps.
 - `media.test.ts` and `gateway/worker.test.js` cover the round trip and the gateway's access rules.
 - `check.ts` adds unuploaded files and incomplete settings to `pnpm check`.

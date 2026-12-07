@@ -33,6 +33,11 @@ try {
     console.log(`  ${count(report.inUse)} in use by a branch, a commit from the last ${config.keepDays} days, or this copy`);
     console.log(`  ${count(report.recent)} unused, kept until ${config.keepDays} days old`);
     console.log(`  ${count(report.removable)} unused: ${apply ? 'deleted' : 'deleted by the next cleanup, or `pnpm media prune --apply`'}`);
+    const { cached } = report;
+    console.log(`media: ${count(cached.stored)} of cached pictures (captured covers).`);
+    console.log(`  ${count(cached.inUse)} wanted by a card here`);
+    console.log(`  ${count(cached.recent)} not wanted, kept until ${config.keepDays} days old`);
+    console.log(`  ${count(cached.removable)} not wanted: ${apply ? 'deleted' : 'deleted by the next cleanup'}`);
   } else if (command === 'purge') {
     if (!target) throw new Error('Name the hosted file: pnpm media purge <file> --yes');
     const options = { gateway: gatewayOf(config), repo: config.repo, keepDays: config.keepDays };

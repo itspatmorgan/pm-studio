@@ -100,7 +100,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 - `app.tsx` adds Visuals to the rail, the `/visuals` route, a project's page and navigation, and the front page board.
 - `VisualsIndex.tsx` is the index, an entity index like Prototypes' and Systems': title, a line, search and the shared
   cards/list toggle. It lists projects through the platform's `Collection`, each as a `CollectionCard` whose `cover` is its
-  lead visual, live (`Cover` in `shared.tsx`), with its owner and created date; in list view, an `ItemRow` with its count of
+  lead visual (`Cover` in `shared.tsx`), with its owner and created date; in list view, an `ItemRow` with its count of
   visuals. Each project has the platform's `ItemMenu` (open in editor, reveal, copy link or path; for maintainers, rename,
   archive or restore, and delete), and archived projects show under the platform's Archived heading. Search (`?q=`)
   matches projects (their line too) and their visuals. **New project** (`NewProjectDialog.tsx`, dev only, for a contributor)
@@ -119,6 +119,11 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   are the platform's `ItemGrid` of `CollectionCard`s, each with its lead version as its cover, its visual type and size, and
   which version it shows and how many there are ("Picked v03 · 8 versions"), with a cloud at the end once that version is saved (words only once it has changed since). Visuals in a folder are grouped under the folder's
   name, in the project's order. A card's "…" reaches the visual (reveal its folder in Finder, copy a link to its pick); renaming, moving and deleting are its folder's, in the navigation.
+- Cards show a picture of their visual's lead version, at its first format, rather than drawing it live: `build.ts` asks
+  for one per visual (`covers`), keyed by the version's drawing (`drawingHash`, so a pick or a direction changes nothing),
+  the project's other files and the drawing kit (`lib/`), and `Cover` shows it with the platform's `useCoverPicture`. A
+  card without one draws its visual live until it's taken (the Prototypes README, Covers). The board on the front page
+  stays live: its visuals are features, so they move.
 - `VisualPage.tsx` is a project's page: Overview at the project's address, and at a version's address (`/visuals/<project>/artifacts/<version>`) it shows that visual in three layers: the header names the visual and holds the
   stage's Tune (which opens the ordinary viewer, `?mode=viewer`, with its DialKit dials, when it has any); the stage
   plays the version, with an **Add direction** pill under it for the version on stage: it opens the direction

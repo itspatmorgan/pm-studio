@@ -5,6 +5,7 @@
 // Declarations depend only on Node-neutral roots, identities, and host policy types.
 import { validHostSurface, type HostSurfaceSpec } from '../fileTypes.ts';
 import { MODULE_ROOTS, TEAM_MODULES_ROOT } from '../roots.ts';
+import type { ModuleCoverRequest } from '../cover.ts';
 
 // This copy's API version. A module's `requires` declares the oldest platform it works with.
 // Current declarations and #studio/* entries are authoritative; see context/modules.md.
@@ -156,9 +157,33 @@ export type ModuleBuild<Data = unknown> = {
     root: string;
     enabled: string[];
     out: { log(...args: unknown[]): void; warn(...args: unknown[]): void; error(...args: unknown[]): void };
-  }): { data: Data; errors: number; describes?: Record<string, ArtifactDescription> };
+  }): {
+    data: Data;
+    errors: number;
+    describes?: Record<string, ArtifactDescription>;
+    /** Pictures its cards show instead of drawing these files live (src/platform/node/lib/covers.ts), read from the
+     *  manifest's `covers` by the file's permanent ID. */
+    covers?: ModuleCoverRequest[];
+  };
   watch?: string[];
   sourceFiles?(data: Data | undefined, context: { root: string }): string[];
+  /** Keeps captured cover pictures for everyone, somewhere besides Git (src/platform/node/lib/covers.ts), such as Media's
+   *  bucket. `fetch` writes the named pictures it has into `dir` and says how many; `save` keeps the named pictures from
+   *  `dir`. Both may skip what they can't do (no access) and say so through `out`. */
+  covers?: CoverStore;
+};
+
+export type CoverStore = {
+  fetch(context: {
+    names: string[];
+    dir: string;
+    out: { log(message: string): void; warn(message: string): void };
+  }): Promise<number>;
+  save(context: {
+    names: string[];
+    dir: string;
+    out: { log(message: string): void; warn(message: string): void };
+  }): Promise<void>;
 };
 
 const ID = /^[a-z][a-z0-9-]*$/;

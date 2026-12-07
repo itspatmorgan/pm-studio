@@ -27,3 +27,54 @@ export function resolveCover(
   }
   return eligible[0]?.studioId;
 }
+
+// Captured covers: an index card shows a picture of its cover, taken once and kept, instead of drawing the page live
+// (src/platform/node/lib/covers.ts). A picture is a cache, not a file anyone keeps: it's named by a key, a fingerprint of
+// what it's drawn from, so a card shows it only while nothing it was drawn from has changed, and falls back to drawing
+// the page live until a new one is taken. Pictures are taken in both colour modes.
+
+/** How pictures are taken. Changing any of it changes every key, so every cover is taken again. */
+export const COVER_RECIPE = 'cover/1 webp q82 800w settle 2.5s';
+/** Where pictures are served, under the studio's base path: covers/<key>-<theme>.webp. */
+export const COVERS_PATH = 'covers';
+export const COVER_THEMES = ['light', 'dark'] as const;
+export type CoverTheme = (typeof COVER_THEMES)[number];
+/** A picture's file name: its key and colour mode. */
+export const coverPictureName = (key: string, theme: CoverTheme) => `${key}-${theme}.webp`;
+export const COVER_PICTURE = /^([0-9a-f]{64})-(light|dark)\.webp$/;
+
+/** A picture a card wants: what to draw, at what size, under which key. */
+export type CoverRequest = {
+  key: string;
+  /** Who shows it, for messages: "patrick/onboarding" or "visuals/ade". */
+  label: string;
+  /** The view's page, as the app embeds it (address.ts Target and href). */
+  target: {
+    contributor: string;
+    prototype: string;
+    prototypeId: string | null;
+    artifact: string;
+    artifactId: string | null;
+  };
+  href: string;
+  /** The page's size in CSS pixels; the picture is this shape, scaled to the recipe's width. */
+  width: number;
+  height: number;
+  /** Seconds to let it move before it's taken, past the recipe's settle: a view's declared still moment. */
+  still?: number;
+};
+
+/** A picture a module's build asks for, of a file in one of its section's items (ModuleBuild.manifest `covers`). The
+ * platform finishes it: the item's page address, and a key that also follows the item's system and the app's styles. */
+export type ModuleCoverRequest = {
+  /** The item's folder name in the section. */
+  item: string;
+  artifact: { path: string; studioId: string };
+  width: number;
+  height: number;
+  still?: number;
+  /** What else the picture depends on that isn't a file, such as a fingerprint of the drawing alone. */
+  parts?: unknown[];
+  /** The files and folders it's drawn from, beside its system and the app's styles. */
+  inputs: string[];
+};

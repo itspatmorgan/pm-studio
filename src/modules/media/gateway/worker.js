@@ -7,6 +7,13 @@
 //   DELETE   /files/<sha256>   delete a stored file (cleanup and purge)
 //   GET      /files?cursor=    what's stored, a page at a time: { files: [{ sha256, size, uploaded }], cursor }
 //   GET      /access           what the caller may do: { read, write, remove }
+//   GET|HEAD /cache/<name>     a cached picture, such as a captured cover (<key>-<theme>.webp)
+//   PUT      /cache/<name>     keep one; its name is a fingerprint of what it was drawn from, not of its bytes
+//   DELETE   /cache/<name>     delete one (cleanup)
+//   GET      /cache?cursor=    what's cached, a page at a time: { files: [{ name, size, uploaded }], cursor }
+//
+// Files are kept for as long as something in the repository names them (cleanup.ts). Cached pictures are kept the
+// same way, by key, and can always be drawn again: the studio draws a page live until it has one.
 //
 // Access follows the repository (REPO, such as owner/name), so nobody holds bucket keys:
 // - A GitHub token (from gh, git's credential helper, or GITHUB_TOKEN) is asked of GitHub. Writing needs push access.
@@ -22,6 +29,11 @@ const ACCESS_TTL = 300; // seconds an answer from GitHub is reused
 const OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
 const CLEANUP_WORKFLOW = '.github/workflows/media-cleanup.yml';
 const PREFIX = 'sha256/';
+const CACHE = 'cache/';
+// A cached picture's name: a 64-character key, a variant, and an image type.
+const CACHED = /^\/cache\/([0-9a-f]{64}-[a-z0-9]+\.(?:webp|png|jpg))$/;
+const CACHE_LIMIT = 4 * 1024 * 1024;
+const TYPES = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg' };
 
 export default {
   async fetch(request, env) {
@@ -38,6 +50,18 @@ export default {
         cursor: page.truncated ? page.cursor : null,
       });
     }
+
+    if (url.pathname === '/cache' && request.method === 'GET') {
+      if (!caller.remove) return denied(caller);
+      const page = await env.MEDIA.list({ prefix: CACHE, cursor: url.searchParams.get('cursor') || undefined, limit: 1000 });
+      return Response.json({
+        files: page.objects.map(o => ({ name: o.key.slice(CACHE.length), size: o.size, uploaded: new Date(o.uploaded).toISOString() })),
+        cursor: page.truncated ? page.cursor : null,
+      });
+    }
+
+    const cached = url.pathname.match(CACHED);
+    if (cached) return cache(request, env, caller, cached[1]);
 
     const match = url.pathname.match(HASH);
     if (!match) return text(404, 'Not found.');
@@ -76,6 +100,36 @@ export default {
     return text(405, 'Use GET, HEAD, PUT or DELETE.');
   },
 };
+
+// A cached picture. Its name says what it was drawn from, not what its bytes are, so a writer may replace one (a picture
+// taken again of the same drawing); everyone with access reads the same one.
+async function cache(request, env, caller, name) {
+  const key = `${CACHE}${name}`;
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    if (!caller.read) return denied(caller);
+    const object = request.method === 'HEAD' ? await env.MEDIA.head(key) : await env.MEDIA.get(key);
+    if (!object) return text(404, 'Not cached.');
+    const headers = new Headers({ 'content-type': TYPES[name.split('.').pop()] });
+    headers.set('etag', object.httpEtag);
+    headers.set('content-length', String(object.size));
+    headers.set('cache-control', caller.public ? 'public, max-age=86400' : 'private, max-age=86400');
+    return new Response(request.method === 'HEAD' ? null : object.body, { headers });
+  }
+  if (request.method === 'PUT') {
+    if (!caller.write) return denied(caller);
+    const size = Number(request.headers.get('content-length'));
+    if (!size) return text(411, 'Send a Content-Length.');
+    if (size > CACHE_LIMIT) return text(413, 'A cached picture is at most 4 MB.');
+    await env.MEDIA.put(key, request.body, { httpMetadata: { contentType: TYPES[name.split('.').pop()] } });
+    return text(201, 'Cached.');
+  }
+  if (request.method === 'DELETE') {
+    if (!caller.remove) return denied(caller);
+    await env.MEDIA.delete(key);
+    return new Response(null, { status: 204 });
+  }
+  return text(405, 'Use GET, HEAD, PUT or DELETE.');
+}
 
 async function access(request, env, audience) {
   const isPublic = env.VISIBILITY === 'public';

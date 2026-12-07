@@ -27,6 +27,7 @@ import {
 import { STATUSES, forDeploy, linksToArchived, parseStatus } from '../../core/archive.ts';
 import { byOrder, parseOrder } from '../../core/order.ts';
 import { isCoverSetting, resolveCover } from '../../core/cover.ts';
+import { fetchCovers, moduleCoverRequest, prototypeCoverRequest, readyCovers } from '../lib/covers.ts';
 import { parseMaintainers } from '../../core/permissions.ts';
 import { FILE_TYPES, INSTALLED_FILE_TYPES, fileTypeOf, systemContentTypeOf, isTextFile } from '../lib/file-types.js';
 import { auditResourceIdentities } from '../lib/resource-identity-audit.js';
@@ -419,6 +420,8 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     cachedFor = people;
   }
   const seen = new Set();
+  // The pictures cards want (src/platform/node/lib/covers.ts).
+  const coverRequests = [];
   const read = (dir, contributorKey, id, policy) => {
     const key = `${contributorKey}/${id}`;
     seen.add(key);
@@ -436,6 +439,9 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     }
     for (const [level, text] of hit.messages) out[level](text);
     errors += hit.errors;
+    // Its cover's key is worked out every time, not kept with the entry: it reads its system and the app's styles too.
+    const request = hit.entry && prototypeCoverRequest(hit.entry, dir);
+    if (request) coverRequests.push(request);
     return hit.entry;
   };
   for (const contributorKey of dirs(PROTOS)) {
@@ -619,6 +625,13 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     contributions[id] = result.data;
     Object.assign(artifactDescriptions, result.describes);
     errors += result.errors;
+    // Pictures of its section items' files, for its own cards (src/platform/node/lib/covers.ts).
+    const section = ENABLED_MODULES.find(m => m.id === id)?.section?.key;
+    for (const wanted of result.covers ?? []) {
+      const entry = section && sections[section]?.find(e => e.id === wanted.item);
+      const request = entry && moduleCoverRequest(entry, wanted);
+      if (request) coverRequests.push(request);
+    }
   }
 
   // What the deployed site leaves out (src/platform/core/archive.ts). A download build
@@ -657,6 +670,8 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     }),
     systems,
     skillCatalog: skillCatalog(ROOT, knowledgeOwners(ENABLED_MODULES, SYSTEM_SOURCES)),
+    // The cover keys with a picture here, which cards show instead of drawing the page (ItemCover).
+    covers: readyCovers(coverRequests),
   };
   if (write) writeManifest(manifest);
   out.log(
@@ -668,7 +683,16 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   );
   if (deploy && archived.length)
     out.log(`[manifest] Left out of the deployed site: ${archived.length} archived prototype(s)`);
-  return { manifest, errors, archived: deploy ? archived : [] };
+  return { manifest, errors, archived: deploy ? archived : [], coverRequests };
+}
+
+/** Fetches the cover pictures the manifest's cards want from the modules that keep them (ModuleBuild.covers), and
+ * writes the manifest again with the ones that came. */
+export async function fetchManifestCovers({ manifest, coverRequests }, out = console) {
+  if (!(await fetchCovers(coverRequests, out))) return manifest;
+  const next = { ...manifest, covers: readyCovers(coverRequests) };
+  writeManifest(next);
+  return next;
 }
 
 // Run as a script: node src/platform/node/build/build-manifest.js [--strict] [--deploy] [--identify]
@@ -686,7 +710,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
           `[identity] Assigned ${result.changed} missing identit${result.changed === 1 ? 'y' : 'ies'} in ${result.folder}.`,
         );
   }
-  let { errors } = buildManifest({ deploy: process.argv.includes('--deploy') });
+  const built = buildManifest({ deploy: process.argv.includes('--deploy') });
+  let { errors } = built;
+  await fetchManifestCovers(built);
   if (process.argv.includes('--strict')) {
     // CI applies the same policy between commits; checking uncommitted edits here reports it before a commit.
     const { uncommittedIdentityChangeProblems } = await import('../lib/resource-identity-changes.js');

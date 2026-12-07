@@ -149,3 +149,35 @@ test('a GitHub Actions token deletes only as the cleanup workflow, run from the 
   assert.equal(await remove({ ref: 'refs/heads/trunk', workflow_ref: workflow('refs/heads/trunk') }, { BRANCH: 'trunk' }), true);
   assert.equal(await remove({ ref: 'refs/heads/main', workflow_ref: workflow('refs/heads/main') }, { BRANCH: 'trunk' }), false);
 });
+
+test('a cached picture: writers keep and replace it, readers read it, and only an Admin lists and deletes', async () => {
+  github = {
+    admin: { private: true, permissions: { pull: true, push: true, admin: true } },
+    writer: { private: true, permissions: { pull: true, push: true, admin: false } },
+    reader: { private: true, permissions: { pull: true, push: false } },
+  };
+  const MEDIA = bucket();
+  const NAME = `${HASH}-light.webp`;
+  const as = (token, method, path = `/cache/${NAME}`, body) =>
+    worker.fetch(
+      new Request(`${ORIGIN}${path}`, {
+        method,
+        headers: { authorization: `Bearer ${token}`, ...(body && { 'content-length': String(body.length) }) },
+        body,
+      }),
+      { MEDIA, REPO, VISIBILITY: 'private' },
+    );
+  assert.equal((await as('reader', 'PUT', undefined, 'abc')).status, 403);
+  assert.equal((await as('writer', 'PUT', undefined, 'abc')).status, 201);
+  // Its name is a fingerprint of a drawing, not of its bytes: a picture taken again replaces it.
+  assert.equal((await as('writer', 'PUT', undefined, 'abcd')).status, 201);
+  assert.equal(MEDIA.objects.get(`cache/${NAME}`).length, 4);
+  assert.equal((await as('reader', 'GET')).status, 200);
+  assert.equal((await as('reader', 'GET', `/cache/${HASH}.webp`)).status, 404);
+  assert.equal((await as('writer', 'GET', '/cache')).status, 403);
+  assert.equal((await as('writer', 'DELETE')).status, 403);
+  const listed = await (await as('admin', 'GET', '/cache')).json();
+  assert.deepEqual(listed, { files: [{ name: NAME, size: 4, uploaded: new Date(0).toISOString() }], cursor: null });
+  assert.equal((await as('admin', 'DELETE')).status, 204);
+  assert.ok(!MEDIA.objects.has(`cache/${NAME}`));
+});

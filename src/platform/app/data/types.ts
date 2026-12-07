@@ -86,6 +86,9 @@ export type Manifest = {
   systemContent: Prototype[];
   systemContentMaps: Record<string, SystemContentMap>;
   platformReferences: PlatformReferenceGroup[];
+  // The cover pictures there are, as their key by the permanent ID of the file each is of, served at
+  // <base>covers/<key>-<theme>.webp (src/platform/node/lib/covers.ts). Read it with `coverPicture`.
+  covers: Record<string, string>;
   skillCatalog: {
     owner: NonNullable<PrototypeInfo['owner']>;
     folder: string;
