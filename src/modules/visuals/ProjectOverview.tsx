@@ -248,12 +248,12 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
             <span className='mx-1 h-5 w-px bg-border' aria-hidden />
             <Button variant='outline' size='sm' onClick={() => exportChosen('download')}>
               <HugeiconsIcon icon={Download01Icon} data-icon='inline-start' />
-              Download…
+              Download
             </Button>
             {canSave() && editable && (
               <Button size='sm' onClick={() => exportChosen('save')}>
                 <HugeiconsIcon icon={CloudUploadIcon} data-icon='inline-start' />
-                Save to cloud…
+                Save to cloud
               </Button>
             )}
           </div>
@@ -282,8 +282,8 @@ function VisualMenu({ visual, proto, project }: { visual: Visual; proto: Prototy
     requestExport({ destination, project, versions: [lead.studioId], label, onView: () => void navigate(exportsLink(project) as never) });
   const groups = [
     [
-      canExport() && { label: 'Download…', icon: Download01Icon, onSelect: () => exportLead('download') },
-      canSave() && canChangePrototype(proto, me) && { label: 'Save to cloud…', icon: CloudUploadIcon, onSelect: () => exportLead('save') },
+      canExport() && { label: 'Download', icon: Download01Icon, onSelect: () => exportLead('download') },
+      canSave() && canChangePrototype(proto, me) && { label: 'Save to cloud', icon: CloudUploadIcon, onSelect: () => exportLead('save') },
       // Its saved files, on the Exports page's table, narrowed to this visual.
       import.meta.env.DEV &&
         project.saved.some(entry => entry.visual === visual.id) && {

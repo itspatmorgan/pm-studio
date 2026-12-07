@@ -46,8 +46,8 @@ A visual can be drawn at more than one format, such as an article's art as a wid
 
 Select the visuals to export on a project's Overview: the checkbox on a card, ⌘- or shift-click, or ⌘A for all (Escape clears). A bar appears with what to do with them, each visual at the version its card shows:
 
-- **Download…** draws them and downloads them to your computer: one file, or a zip of several. Nothing is kept in the studio.
-- **Save to cloud…** draws them the same way and keeps them with the project, in the cloud for everyone with access to the repository. Needs Media on, and the project's maintainers can save to it.
+- **Download** draws them and downloads them to your computer: one file, or a zip of several. Nothing is kept in the studio.
+- **Save to cloud** draws them the same way and keeps them with the project, in the cloud for everyone with access to the repository. Needs Media on, and the project's maintainers can save to it.
 
 A visual's menu and a version's right-click menu offer the same two for that one, and two buttons in a visual's header do the same for the version you're looking at. The cloud button also says where that version stands: a plain cloud when it isn't saved, a tick when it is, and a dot when it has changed since it was saved, as when you edit a version in place instead of making a new one. Click it to save again.
 

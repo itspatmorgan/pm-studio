@@ -205,7 +205,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
     Media there is only Download. `remove-saved` deletes saved files and their entries; Media keeps the bucket's copy.
 
   In the app (`exporting.ts`), whatever is selected is exported: on Overview, select cards with their checkbox, ⌘- or
-  shift-click, or ⌘A, and the bar that appears offers **Download…** and **Save to cloud…**; a card's menu and a
+  shift-click, or ⌘A, and the bar that appears offers **Download** and **Save to cloud**; a card's menu and a
   version's right-click menu offer the same for that one, and a visual's header has Download and Save to cloud for the
   version on its stage; the cloud button (`SaveToCloud`) marks that version unsaved, saved, or changed since it was
   saved, by the same fingerprint the Exports page uses. Each opens the **Export dialog** (`ExportDialog.tsx`, `requestExport`), which sets the file

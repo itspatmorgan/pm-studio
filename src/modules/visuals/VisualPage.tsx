@@ -557,12 +557,15 @@ function Versions({
             {!on && <ContextMenuSeparator />}
             <ContextMenuGroup>
               {FLAGS.map(flag => (
+                // Checked shows as the flag's own filled glyph, as on the card, not a tick at the end: the tick's room
+                // pushed the shortcut out of line with the other items'.
                 <ContextMenuCheckboxItem
                   key={flag.status}
                   checked={version.status === flag.status}
                   onCheckedChange={checked => onSetStatus(version, checked ? flag.status : 'exploring')}
+                  className='pr-1.5 [&>span:first-child]:hidden'
                 >
-                  <HugeiconsIcon icon={flag.icon} />
+                  {version.status === flag.status ? <SetFlag status={flag.status} /> : <HugeiconsIcon icon={flag.icon} />}
                   {flag.label}
                   {on && <ContextMenuShortcut>{flag.key}</ContextMenuShortcut>}
                 </ContextMenuCheckboxItem>
@@ -583,12 +586,12 @@ function Versions({
             <>
               <ContextMenuItem onClick={() => exportVersion(version, 'download')}>
                 <HugeiconsIcon icon={Download01Icon} />
-                Download…
+                Download
               </ContextMenuItem>
               {canSave() && editable && (
                 <ContextMenuItem onClick={() => exportVersion(version, 'save')}>
                   <HugeiconsIcon icon={CloudUploadIcon} />
-                  Save to cloud…
+                  Save to cloud
                 </ContextMenuItem>
               )}
             </>
