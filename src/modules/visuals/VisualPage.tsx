@@ -273,27 +273,16 @@ function DirectionSheet({
         .then(() => toast.add({ title: `Prompt for ${next} copied`, description: 'Paste it to your agent.' }));
     onClose();
   };
+  // A composer rather than a form: the note is the sheet, and its placeholder says what it's for and which version it's
+  // about, so it needs no title or explanation. Saving is quiet; copying the prompt (which saves too) is the one to reach
+  // for, and ⌘↵ does it. Esc, or a click outside, leaves without saving.
   return (
     <div
       ref={sheet}
       role='dialog'
       aria-label={`Direction for ${name}`}
-      className='absolute bottom-full left-1/2 z-20 mb-2 w-[min(420px,calc(100vw-32px))] -translate-x-1/2 origin-bottom rounded-xl border border-border bg-popover p-3 shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
+      className='absolute bottom-full left-1/2 z-20 mb-3 w-[min(400px,calc(100vw-32px))] -translate-x-1/2 origin-bottom overflow-hidden rounded-xl border border-border bg-popover shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
     >
-      {/* Feedback on this version, said as that: what it's for, and where it's kept, rather than the next version's name. */}
-      <div className='mb-2 flex items-start gap-2'>
-        <div className='grid min-w-0 flex-1 gap-0.5'>
-          <p className='text-sm font-medium text-foreground'>Direction for {name}</p>
-          <p className='text-xs text-muted-foreground'>
-            What the next version should change. It's saved with {name}, where your agent reads it.
-          </p>
-        </div>
-        <Tip label='Close' keys='Esc'>
-          <button type='button' aria-label='Close' onClick={onClose} className={cn(quiet, '-mt-1 -mr-1 size-6')}>
-            <HugeiconsIcon icon={Cancel01Icon} size={14} />
-          </button>
-        </Tip>
-      </div>
       <Textarea
         autoFocus
         aria-label={`Direction for ${name}`}
@@ -306,16 +295,15 @@ function DirectionSheet({
           }
           if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void save(true);
         }}
-        placeholder='What works, and what to change'
-        className='min-h-[72px] resize-none text-sm'
-        rows={3}
+        placeholder={`What should change from ${name}?`}
+        className='max-h-[240px] min-h-[96px] resize-none rounded-none border-0 bg-transparent px-4 pt-3.5 pb-2 text-sm leading-relaxed shadow-none focus-visible:ring-0 md:text-sm dark:bg-transparent'
       />
-      <div className='mt-2 flex items-center justify-end gap-2'>
-        <Button variant='ghost' size='sm' onClick={() => void save(false)}>
+      <div className='flex items-center justify-end gap-1 px-2.5 pb-2.5'>
+        <Button variant='ghost' size='sm' className='text-muted-foreground' onClick={() => void save(false)}>
           Save
         </Button>
-        <Button size='sm' onClick={() => void save(true)}>
-          Save and copy prompt <Kbd>⌘↵</Kbd>
+        <Button variant='secondary' size='sm' onClick={() => void save(true)}>
+          Copy prompt <Kbd>⌘↵</Kbd>
         </Button>
       </div>
     </div>
