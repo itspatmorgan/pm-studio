@@ -117,7 +117,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 - `ProjectOverview.tsx` is a project's Overview (`/visuals/<project>`): the project's title and byline (`Byline`,
   shared with the index), then its visuals as cards, nothing else, so the page doesn't presume a way of working. Cards
   are the platform's `ItemGrid` of `CollectionCard`s, each with its lead version as its cover, its visual type and size, and
-  where its versions stand ("Picked v03 · 8 versions · 2 rejected"). Visuals in a folder are grouped under the folder's
+  which version it shows and how many there are ("Picked v03 · 8 versions"), with a cloud at the end once that version is saved (words only once it has changed since). Visuals in a folder are grouped under the folder's
   name, in the project's order. A card's "…" reaches the visual (reveal its folder in Finder, copy a link to its pick); renaming, moving and deleting are its folder's, in the navigation.
 - `VisualPage.tsx` is a project's page: Overview at the project's address, and at a version's address (`/visuals/<project>/artifacts/<version>`) it shows that visual in three layers: the header names the visual and holds the
   stage's Tune (which opens the ordinary viewer, `?mode=viewer`, with its DialKit dials, when it has any); the stage

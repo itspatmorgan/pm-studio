@@ -33,6 +33,9 @@ import {
   EmptyMedia,
   EmptyTitle,
   toast,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from '#studio/components';
 import { FORMATS } from './lib/formats.ts';
 import {
@@ -55,27 +58,39 @@ import { exportsLink } from './SavedExports.tsx';
 
 const HEADING = 'mb-3 text-sm font-semibold text-foreground';
 
-// Where a visual's versions stand, in a few words: "Picked v03 · 8 versions · 2 rejected", or "No pick yet · 3 versions".
+// Which version a card shows, and how many there are: "Picked v03 · 8 versions", or "No pick yet · 3 versions". The
+// rest of the review (what's rejected, what's in the running) is the visual's own page's to show.
 const standing = (visual: Visual) => {
   const count = `${visual.versions.length} ${visual.versions.length === 1 ? 'version' : 'versions'}`;
-  const rejected = visual.versions.filter(v => v.status === 'rejected').length;
-  return [visual.selected ? `Picked ${versionName(visual.selected)}` : 'No pick yet', count, rejected && `${rejected} rejected`]
-    .filter(Boolean)
-    .join(' · ');
+  return [visual.selected ? `Picked ${versionName(visual.selected)}` : 'No pick yet', count].join(' · ');
 };
 
-// Whether the version a card shows is saved to the cloud, and whether it has changed since: a cloud and a few words.
+// Whether the version a card shows is saved to the cloud: a quiet cloud, named on hover, at the line's end. Words only
+// when it asks for something: once its version has changed since it was saved.
 function SavedMark({ project, visual }: { project: VisualProject; visual: Visual }) {
   const lead = leadOf(visual);
   const saved = project.saved.filter(entry => entry.version === lead.studioId);
   if (!saved.length) return null;
   const changed = saved.some(entry => entry.changed);
+  const label = changed
+    ? `${versionName(lead)} changed since it was saved to the cloud`
+    : `${versionName(lead)} saved to the cloud`;
   return (
-    // Marked by its glyph rather than a color: a cloud when it matches, an alert once its version has changed.
-    <span className={cn('inline-flex items-center gap-1', changed && 'text-foreground')}>
-      <HugeiconsIcon icon={changed ? Alert02Icon : CloudIcon} size={12} aria-hidden />
-      {changed ? `${versionName(lead)} saved, changed since` : `${versionName(lead)} saved`}
-    </span>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            role='img'
+            aria-label={label}
+            className={cn('ml-auto inline-flex shrink-0 items-center gap-1', changed && 'text-foreground')}
+          />
+        }
+      >
+        <HugeiconsIcon icon={changed ? Alert02Icon : CloudIcon} size={12} aria-hidden />
+        {changed && 'Changed since saved'}
+      </TooltipTrigger>
+      <TooltipContent side='top'>{label}</TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -151,8 +166,8 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
           description={typeAndSize(visual)}
           cover={<Cover visual={visual} origin={origins[visual.id]} />}
           meta={
-            <span className='flex flex-wrap items-center gap-x-1.5'>
-              {standing(visual)}
+            <span className='flex min-w-0 flex-1 items-center gap-x-1.5'>
+              <span className='truncate'>{standing(visual)}</span>
               <SavedMark project={project} visual={visual} />
             </span>
           }

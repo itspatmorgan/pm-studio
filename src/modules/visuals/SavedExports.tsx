@@ -396,7 +396,9 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
                               { label: 'Download', icon: Download01Icon, onSelect: () => download([row]) },
                               visual &&
                                 version && {
-                                  label: `Open ${name}`,
+                                  // Goes back to the version the file was drawn from. A fixed label, since the row
+                                  // already names the visual and version, and names can be any length.
+                                  label: 'Open source version',
                                   icon: Image02Icon,
                                   onSelect: () => void navigate({ to: versionHref(visual, version) as never }),
                                 },

@@ -267,20 +267,27 @@ function DirectionSheet({
   const save = async (copy: boolean) => {
     const text = note.trim();
     if (text !== (from.direction ?? '')) await onSave(text);
-    if (copy) await navigator.clipboard.writeText(prompt(text)).then(() => toast.add({ title: `Prompt for ${next} copied` }));
+    if (copy)
+      await navigator.clipboard
+        .writeText(prompt(text))
+        .then(() => toast.add({ title: `Prompt for ${next} copied`, description: 'Paste it to your agent.' }));
     onClose();
   };
   return (
     <div
       ref={sheet}
       role='dialog'
-      aria-label={`Direction from ${name}`}
+      aria-label={`Direction for ${name}`}
       className='absolute bottom-full left-1/2 z-20 mb-2 w-[min(420px,calc(100vw-32px))] -translate-x-1/2 origin-bottom rounded-xl border border-border bg-popover p-3 shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
     >
+      {/* Feedback on this version, said as that: what it's for, and where it's kept, rather than the next version's name. */}
       <div className='mb-2 flex items-start gap-2'>
-        <p className='min-w-0 flex-1 text-xs text-muted-foreground'>
-          Direction from {name}. Copying the prompt asks the agent for {next}, made from {name}.
-        </p>
+        <div className='grid min-w-0 flex-1 gap-0.5'>
+          <p className='text-sm font-medium text-foreground'>Direction for {name}</p>
+          <p className='text-xs text-muted-foreground'>
+            What the next version should change. It's saved with {name}, where your agent reads it.
+          </p>
+        </div>
         <Tip label='Close' keys='Esc'>
           <button type='button' aria-label='Close' onClick={onClose} className={cn(quiet, '-mt-1 -mr-1 size-6')}>
             <HugeiconsIcon icon={Cancel01Icon} size={14} />
@@ -289,7 +296,7 @@ function DirectionSheet({
       </div>
       <Textarea
         autoFocus
-        aria-label={`Direction from ${name}`}
+        aria-label={`Direction for ${name}`}
         value={note}
         onChange={e => setNote(e.target.value)}
         onKeyDown={e => {
@@ -299,7 +306,7 @@ function DirectionSheet({
           }
           if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void save(true);
         }}
-        placeholder='What works, and what to change next'
+        placeholder='What works, and what to change'
         className='min-h-[72px] resize-none text-sm'
         rows={3}
       />
@@ -888,7 +895,7 @@ function Versions({
                                       data-direction-trigger
                                       disabled={!editable}
                                       onClick={() => onDirecting(directing === version.studioId ? null : version.studioId)}
-                                      aria-label={`Direction from ${versionName(version)}: ${version.direction}`}
+                                      aria-label={`Direction for ${versionName(version)}: ${version.direction}`}
                                       className={cn(quiet, 'size-5', directing === version.studioId && 'bg-muted text-foreground')}
                                     >
                                       <HugeiconsIcon icon={Note01Icon} size={12} />
@@ -896,7 +903,7 @@ function Versions({
                                   }
                                 />
                                 <TooltipContent side='top' className='flex-col items-start gap-0.5'>
-                                  <span className='opacity-70'>Direction from {versionName(version)}</span>
+                                  <span className='opacity-70'>Direction for {versionName(version)}</span>
                                   <span className='leading-snug'>{version.direction}</span>
                                 </TooltipContent>
                               </Tooltip>
