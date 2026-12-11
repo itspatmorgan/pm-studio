@@ -1,0 +1,29 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "featured/pattern-engine.jpg": {
+      "sha256": "e07734b94df843012f785d0951b28c9b09d30796de39c3a3cc04261952717ff1",
+      "size": 110257
+    },
+    "featured/pattern-engine.mp4": {
+      "sha256": "8a35994de76e0289582d7a993312e9a00b63f75d019b91f8fac0bfd75174a985",
+      "size": 710176
+    },
+    "featured/pixel-mark.jpg": {
+      "sha256": "203627ee85ca0f766c5ba797e3300848aece79b001e281cb82fed1d77014b258",
+      "size": 21191
+    },
+    "featured/pixel-mark.mp4": {
+      "sha256": "6d7c09b7a5b309c837ea7f658a87afbde92e93a912a616d7eaba6318708aba7b",
+      "size": 61876
+    },
+    "featured/pixel-wave.jpg": {
+      "sha256": "4044053218b6b68eb6ad8c3ba4a6d508a8acf4f08023cbac4795c435d214d218",
+      "size": 30343
+    },
+    "featured/pixel-wave.mp4": {
+      "sha256": "e87097e684ad0520d7fc02000ced971b9d50c7aad9dab5fbe57d2f34de6b1b57",
+      "size": 212041
+    }
+  }
+}

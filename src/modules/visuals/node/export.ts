@@ -1,44 +1,41 @@
-// Exports visuals as image files at their format's exact size, encoded for the web: what the visual's page shows, drawn
-// on its own with nothing around it. It reads the studio's published manifest, plans the files (exportPlan.ts, the plan the
-// Export dialog shows), and draws each version on the view's own page (the preview page the app embeds, #studio/server
-// previewUrl) in a browser window exactly the format's size, so Frame draws the canvas 1:1. The browser's lossless
-// capture is then encoded by sharp as the chosen type (encode, below), without metadata. Files go to the project's own
-// exports/ folder (src/visuals/<project>/exports/, which the build and the navigation keep apart from its visuals), outside
-// the repository's history (.gitignore): a version's source is its view, and an export is made from it again whenever
-// it's needed.
+// Draws visuals at their format's exact size and encodes them for the web: what the visual's page shows, drawn on its own,
+// with nothing around it. It reads the studio's published manifest, plans the files (exportPlan.ts, the plan the Export
+// dialog shows), and draws each version on the view's own page (the preview page the app embeds, #studio/server
+// previewUrl) in a browser window exactly the format's size, so Frame draws the canvas 1:1. The browser's lossless capture
+// is then encoded by sharp as the chosen type (encode, below), without metadata.
 //
-//   node src/modules/visuals/node/export.ts [what…] [--type webp|jpeg|png] [--url http://localhost:5173] [--scale 2]
-//     [--dark] [--out <folder>]
+// What's drawn goes one of two places, which the person chooses each time:
+// - Downloaded: handed over and kept nowhere in the studio (the app's Download, the module's `download` route), or
+//   written to a folder you name (--out).
+// - Saved to the cloud: written into its hosted-media/exports/ folder, which Media keeps in the cloud for everyone
+//   with access to the repository, and recorded in its exports.json (saved.ts), so the app can show each saved file, which
+//   version it came from, and whether that version has changed since (the `save` route, --save). Needs Media on.
 //
-// `what` is a project (its folder or ID), a visual (ade/auto-accepted) or a version's ID. Without one, every project.
-// A project or visual exports its pick; a visual with no pick yet is skipped and named. A version's ID exports that
-// version, picked or not. A version drawn at several formats (defineVisual `alsoAt`) gives a file for each, drawn with
-// `?format=` in its address, which useFormat reads. The type is WebP unless named. Run it against a running studio:
-// `pnpm dev`, or `pnpm build && pnpm preview` (port 4173). The module's `export` route runs the same function from the app.
+//   node src/modules/visuals/node/export.ts <what…> (--out <folder> | --save) [--type webp|jpeg|png]
+//     [--scale 1|2|both] [--theme light|dark|both] [--url http://localhost:5173]
+//
+// `what` is a project (its folder or ID), a visual (ade/auto-accepted) or a version's ID. A project or visual draws the
+// version its card shows: its pick, or its newest version while it has none. A version drawn at several formats
+// (defineVisual `alsoAt`) gives a file for each, drawn with `?format=` in its address, which useFormat reads. The type is
+// WebP unless named. Run it against a running studio: `pnpm dev`, or `pnpm build && pnpm preview` (port 4173).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
-import { previewUrl, type PreviewConfig } from '#studio/server';
-import type { FormatId } from '../lib/formats.ts';
-import { FILE_TYPES, isFileType, planExport, type ExportSettings, type FileType } from '../exportPlan.ts';
+import { moduleEnabled, previewUrl, type PreviewConfig } from '#studio/server';
 import type { VisualsContribution } from '../visuals.ts';
+import { FILE_TYPES, isFileType, planExport, type ExportSettings, type FileType, type PlannedFile, type Scale, type Theme } from '../exportPlan.ts';
+import { EXPORTS_FILE, SAVED_DIR, withSaved, type SavedEntry, type SavedFile } from '../saved.ts';
+import { drawingHash } from './drawing.ts';
 
-export type ExportOptions = ExportSettings & {
-  /** The running studio's address, with its base path, such as http://localhost:5173/. */
-  base: string;
-  /** Projects (folder or ID), visuals (<project>/<folder>) or version IDs. Empty: every project. */
-  what: string[];
-  /** A folder to write to instead, as <out>/<project>/<file>. Without one, each project's exports/ folder. */
-  out?: string;
-};
+/** The section's folder, where each project keeps its saved exports. */
+export const SECTION_DIR = fileURLToPath(new URL('../../../visuals/', import.meta.url));
 
-export type Exported = { visual: string; version: string; format: FormatId; file: string; bytes: number };
-export type ExportResult = { exported: Exported[]; skipped: { visual: string; reason: string }[] };
+/** Saving keeps files with the project in the cloud, which is Media's: without it, there's only downloading. */
+export const canSave = () => moduleEnabled('media');
 
-/** The section's folder, where each project keeps its exports/. */
-const SECTION_DIR = fileURLToPath(new URL('../../../visuals/', import.meta.url));
+export type Drawn = PlannedFile & { data: Buffer };
 
 // How long a visual with no still moment is given to settle (fonts, its entrance) before it's drawn.
 const SETTLE_MS = 1200;
@@ -53,27 +50,33 @@ export function encode(capture: Buffer, type: FileType, dark = false) {
   return image.png({ compressionLevel: 9, effort: 10, adaptiveFiltering: true }).toBuffer();
 }
 
-export async function exportVisuals({ base, what, type, scale, dark, out }: ExportOptions): Promise<ExportResult> {
+export type DrawOptions = ExportSettings & {
+  /** The running studio's address, with its base path, such as http://localhost:5173/. */
+  base: string;
+  /** Projects (folder or ID), visuals (<project>/<folder>) or version IDs. */
+  what: string[];
+};
+
+/** Draws every planned file, in memory. */
+export async function drawVisuals({ base, what, ...settings }: DrawOptions): Promise<Drawn[]> {
+  if (!what.length) throw new Error('Name what to export: a project, a visual or a version’s ID.');
   const root = new URL(base.endsWith('/') ? base : `${base}/`);
   const response = await fetch(new URL('prototypes/manifest.json', root)).catch(() => null);
   if (!response?.ok) throw new Error(`No studio answered at ${root.href}. Start one with pnpm dev, or pass --url.`);
   const manifest = (await response.json()) as { contributions?: { visuals?: VisualsContribution } };
   const index = manifest.contributions?.visuals;
   if (!index) throw new Error('This studio has no Visuals.');
-  const { files, skipped } = planExport(index, what, { type, scale, dark });
-  const exported: Exported[] = [];
-  if (!files.length) return { exported, skipped };
+  const files = planExport(index, what, settings);
+  const drawn: Drawn[] = [];
   // CHROME_PATH, as Lighthouse reads it, names a browser of your own; otherwise Playwright's.
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined }).catch(error => {
     throw new Error(`No browser to draw with (${(error as Error).message.split('\n')[0]}). Run pnpm exec playwright install chromium.`);
   });
   try {
-    for (const { visual, version, format, width, height, name } of files) {
-      const page = await browser.newPage({
-        viewport: { width: width / scale, height: height / scale },
-        deviceScaleFactor: scale,
-        colorScheme: dark ? 'dark' : 'light',
-      });
+    for (const file of files) {
+      const { visual, version, format, scale, theme, width, height } = file;
+      const dark = theme === 'dark';
+      const page = await browser.newPage({ viewport: { width: width / scale, height: height / scale }, deviceScaleFactor: scale, colorScheme: theme });
       try {
         // The view's own page as the app embeds it, moving (not held) so a moving visual reaches its still moment, and
         // inert, so nothing on it reacts to the pointer. A format besides its first is asked for in the address.
@@ -94,11 +97,7 @@ export async function exportVisuals({ base, what, type, scale, dark, out }: Expo
         // A script string, since this file runs in Node: the page has a document, this module doesn't.
         await page.evaluate('document.fonts.ready');
         await page.waitForTimeout(Math.max(SETTLE_MS, (version.still ?? 0) * 1000));
-        const file = out ? path.join(out, visual.project, name) : path.join(SECTION_DIR, visual.project, 'exports', name);
-        const encoded = await encode(await frame.screenshot({ type: 'png' }), type, dark);
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, encoded);
-        exported.push({ visual: visual.id, version: version.studioId, format, file, bytes: encoded.length });
+        drawn.push({ ...file, data: await encode(await frame.screenshot({ type: 'png' }), file.type, dark) });
       } finally {
         await page.close();
       }
@@ -106,7 +105,26 @@ export async function exportVisuals({ base, what, type, scale, dark, out }: Expo
   } finally {
     await browser.close();
   }
-  return { exported, skipped };
+  return drawn;
+}
+
+/** Writes drawn files into their projects' saved exports and returns their record entries, by project. The caller records
+ * them in each project's exports.json (withSaved): the `save` route through the section's authority, the command line
+ * directly. */
+export function saveDrawn(drawn: Drawn[], by: string | null): Map<string, SavedEntry[]> {
+  if (!canSave()) throw new Error('Saving keeps exports with the project in the cloud, which needs Media on. Download them instead.');
+  const saved = new Map<string, SavedEntry[]>();
+  const when = new Date().toISOString();
+  for (const { visual, version, format, type, scale, theme, name, data } of drawn) {
+    const dir = path.join(SECTION_DIR, visual.project);
+    fs.mkdirSync(path.join(dir, SAVED_DIR), { recursive: true });
+    fs.writeFileSync(path.join(dir, SAVED_DIR, name), data);
+    const drawing = drawingHash(fs.readFileSync(path.join(dir, version.path), 'utf8'));
+    const entries = saved.get(visual.project) ?? [];
+    entries.push({ file: name, version: version.studioId, format, type, scale, theme, bytes: data.length, drawing, saved: when, by });
+    saved.set(visual.project, entries);
+  }
+  return saved;
 }
 
 // The command line.
@@ -120,19 +138,37 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const i = args.indexOf(`--${name}`);
     return i >= 0 ? Boolean(args.splice(i, 1)) : false;
   };
+  const both = <T>(value: string | undefined, one: T[], all: T[], parse: (v: string) => T | undefined): T[] | undefined =>
+    value === undefined ? one : value === 'both' ? all : parse(value) === undefined ? undefined : [parse(value)!];
   const base = option('url') ?? 'http://localhost:5173/';
-  const scale = option('scale') === '2' ? 2 : 1;
   const type = option('type') ?? 'webp';
-  const outOption = option('out');
-  const out = outOption ? path.resolve(outOption) : undefined;
-  const dark = flag('dark');
+  const scales = both<Scale>(option('scale'), [1], [1, 2], v => (v === '1' ? 1 : v === '2' ? 2 : undefined));
+  const themes = both<Theme>(option('theme'), ['light'], ['light', 'dark'], v => (v === 'light' || v === 'dark' ? v : undefined));
+  const out = option('out');
+  const save = flag('save');
   const kb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
   try {
     if (!isFileType(type)) throw new Error(`--type is one of ${Object.keys(FILE_TYPES).join(', ')}.`);
-    const { exported, skipped } = await exportVisuals({ base, what: args, type, scale, dark, out });
-    for (const { file, bytes } of exported) console.log(`${path.relative(process.cwd(), file)}  ${kb(bytes)}`);
-    for (const { visual, reason } of skipped) console.log(`${visual}: ${reason}, skipped`);
-    if (!exported.length) process.exitCode = 1;
+    if (!scales) throw new Error('--scale is 1, 2 or both.');
+    if (!themes) throw new Error('--theme is light, dark or both.');
+    if (Boolean(out) === save) throw new Error('Say where the files go: --out <folder> to write them there, or --save to keep them with the project.');
+    if (save && !canSave()) throw new Error('--save keeps exports with the project in the cloud, which needs Media on. Use --out instead.');
+    const drawn = await drawVisuals({ base, what: args, type, scales, themes });
+    if (save) {
+      for (const [project, entries] of saveDrawn(drawn, null)) {
+        const record = path.join(SECTION_DIR, project, EXPORTS_FILE);
+        const current = fs.existsSync(record) ? (JSON.parse(fs.readFileSync(record, 'utf8')) as SavedFile) : undefined;
+        fs.writeFileSync(record, `${JSON.stringify(withSaved(current, entries), null, 2)}\n`);
+        for (const entry of entries)
+          console.log(`${path.relative(process.cwd(), path.join(SECTION_DIR, project, SAVED_DIR, entry.file))}  ${kb(entry.bytes)}`);
+      }
+    } else {
+      fs.mkdirSync(path.resolve(out!), { recursive: true });
+      for (const { name, data } of drawn) {
+        fs.writeFileSync(path.resolve(out!, name), data);
+        console.log(`${path.relative(process.cwd(), path.resolve(out!, name))}  ${kb(data.length)}`);
+      }
+    }
   } catch (error) {
     console.error((error as Error).message);
     process.exitCode = 1;

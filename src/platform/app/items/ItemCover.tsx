@@ -3,14 +3,16 @@ import { ArtifactHost } from '@/platform/app/artifacts/ArtifactHost';
 import { withItems } from '@/platform/app/data/manifest';
 import type { ArtifactContext } from '@/platform/app/data/fileTypeModule';
 import type { PrototypeInfo } from '@/platform/app/data/types';
+import { useManifest } from '@/platform/app/data/useManifest';
+import { COVERS_PATH, COVER_THEMES, coverPictureName } from '@/platform/core/cover';
+import { cn } from '#studio/runtime';
 
 // An item's cover on its collection card (CollectionCard's `cover`): the file its meta.json "cover" resolves to
-// (src/platform/core/cover.ts), drawn live at the item's first screen width and scaled into the card, showing the top of
-// the page. It mounts only near the screen and lets go well off it, so an index keeps a screenful or two alive. It plays
-// its entrance for SETTLE ms, then holds still, and plays again while the pointer is on it.
-//
-// Live covers are a lab choice for a small studio: at 120 prototypes they cost seconds of CPU on every visit. A studio
-// that grows past a few dozen needs captured pictures instead, which wait on hosted media (AGENTS.team.md).
+// (src/platform/core/cover.ts). A picture of it when one has been taken for what it is now (the manifest's `covers` has
+// its key; src/platform/node/lib/covers.ts), in the app's colour mode, which costs an index what an image does.
+// Otherwise it's drawn live at the item's first screen width and scaled into the card, showing the top of the page,
+// until a picture is taken: it mounts only near the screen and lets go well off it, so an index keeps a screenful or two
+// alive, plays its entrance for SETTLE ms, then holds still, and plays again while the pointer is on it.
 const SETTLE = 2500;
 // A cover never draws inside an embedded page (a screen of the gallery on a canvas), which would show the gallery's own
 // covers again, inside themselves.
@@ -18,6 +20,50 @@ const EMBEDDED = typeof window !== 'undefined' && window.self !== window.top;
 /** Whether cards on this page draw covers: not inside an embedded page. */
 export const drawsCovers = !EMBEDDED;
 export function ItemCover({ item, aspect = 16 / 10 }: { item: PrototypeInfo; aspect?: number }) {
+  const picture = useCoverPicture(item.cover);
+  return picture ? <CoverPicture coverKey={picture} aspect={aspect} /> : <LiveCover item={item} aspect={aspect} />;
+}
+
+/** The key of the picture of a file, by its permanent ID, when one has been taken of it as it is now. */
+export function useCoverPicture(studioId: string | undefined): string | undefined {
+  const { covers } = useManifest();
+  return studioId ? covers?.[studioId] : undefined;
+}
+
+/** A cover's picture, in both colour modes; only the one showing loads. */
+export function CoverPicture({
+  coverKey,
+  aspect,
+  className,
+}: {
+  coverKey: string;
+  aspect?: number;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn('relative overflow-hidden bg-muted', className)}
+      style={aspect ? { aspectRatio: aspect } : undefined}
+    >
+      {COVER_THEMES.map(theme => (
+        <img
+          key={theme}
+          src={`${import.meta.env.BASE_URL}${COVERS_PATH}/${coverPictureName(coverKey, theme)}`}
+          alt=''
+          loading='lazy'
+          decoding='async'
+          draggable={false}
+          className={cn(
+            'absolute inset-0 h-full w-full object-cover object-top',
+            theme === 'light' ? 'dark:hidden' : 'hidden dark:block',
+          )}
+        />
+      ))}
+    </div>
+  );
+}
+
+function LiveCover({ item, aspect }: { item: PrototypeInfo; aspect: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [near, setNear] = useState(false);

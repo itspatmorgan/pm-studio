@@ -120,17 +120,52 @@ test('a version drawn at several formats lists them, and the build refuses one i
   assert.match(problems.join('\n'), /names board-wide twice/);
 });
 
-test('export draws only from a studio on this computer, and needs something to draw in a file type it writes', async () => {
+test('exports draw only from a studio on this computer, and need something to draw', async () => {
   const root = studio();
-  const elsewhere = await call(root, SAM, 'export', { what: ['ade'], type: 'webp', scale: 1, dark: false, base: 'https://studio.example.com/' });
+  const version = 'v'.repeat(16);
+  const valid = { versions: [version], type: 'webp', scales: [1], themes: ['light'], base: 'http://localhost:5173/' };
+  const elsewhere = await call(root, SAM, 'download', { ...valid, base: 'https://studio.example.com/' });
   assert.equal(elsewhere.status, 400);
   assert.match(String((elsewhere.body as { error?: string }).error), /on your computer/);
-  const nothing = await call(root, SAM, 'export', { what: [], type: 'webp', scale: 1, dark: false, base: 'http://localhost:5173/' });
-  assert.equal(nothing.status, 400);
-  const odd = await call(root, SAM, 'export', { what: ['../../etc'], dark: false, base: 'http://localhost:5173/' });
-  assert.equal(odd.status, 400);
-  const gif = await call(root, SAM, 'export', { what: ['ade'], type: 'gif', scale: 1, dark: false, base: 'http://localhost:5173/' });
-  assert.match(String((gif.body as { error?: string }).error), /WebP, JPEG or PNG/);
-  const huge = await call(root, SAM, 'export', { what: ['ade'], type: 'png', scale: 3, dark: false, base: 'http://localhost:5173/' });
-  assert.equal(huge.status, 400);
+  for (const odd of [{ versions: [] }, { versions: ['../../etc'] }, { type: 'gif' }, { scales: [3] }, { scales: [] }, { themes: ['sepia'] }]) {
+    const answer = await call(root, SAM, 'download', { ...valid, ...odd });
+    assert.equal(answer.status, 400, JSON.stringify(odd));
+  }
+});
+
+test('only a project’s maintainers save exports to it or remove them', async () => {
+  const root = studio();
+  const { body } = await call(root, SAM, 'create', { title: 'Saved', line: '', systemId: null });
+  const { project, studioId } = body as { project: string; studioId: string };
+  const request = { item: studioId, versions: ['v'.repeat(16)], type: 'png', scales: [1], themes: ['light'], base: 'http://localhost:5173/' };
+  assert.equal((await call(root, ADA, 'save', request)).status, 403);
+
+  // A saved file and its record, as `save` leaves them.
+  const dir = path.join(root, section.folder, project, 'hosted-media/exports');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const file of ['hero-v01-800x450.png', 'hero-v01-800x450@2x.png']) fs.writeFileSync(path.join(dir, file), 'png');
+  const entry = (file: string, scale: 1 | 2) => ({
+    file, version: 'v'.repeat(16), format: 'board-card', type: 'png', scale, theme: 'light', bytes: 3, drawing: '0'.repeat(64), saved: '2026-12-06T12:00:00.000Z', by: SAM.id,
+  });
+  fs.writeFileSync(
+    path.join(root, section.folder, project, 'exports.json'),
+    JSON.stringify({ formatVersion: 1, exports: [entry('hero-v01-800x450.png', 1), entry('hero-v01-800x450@2x.png', 2)] }),
+  );
+  // Any contributor downloads saved files, as one zip of them as saved; a name outside the folder, or a file this
+  // computer doesn't have, is refused.
+  const zipped = await call(root, ADA, 'download-saved', { item: studioId, files: ['hero-v01-800x450.png', 'hero-v01-800x450@2x.png'] });
+  assert.equal(zipped.status, 200);
+  assert.equal((zipped.body as { count: number }).count, 2);
+  assert.equal(Buffer.from((zipped.body as { data: string }).data, 'base64').readUInt32LE(0), 0x04034b50);
+  assert.equal((await call(root, ADA, 'download-saved', { item: studioId, files: ['../exports.json'] })).status, 400);
+  assert.equal((await call(root, ADA, 'download-saved', { item: studioId, files: ['gone-v01-800x450.png'] })).status, 404);
+  const remove = { item: studioId, files: ['hero-v01-800x450.png'] };
+  assert.equal((await call(root, ADA, 'remove-saved', remove)).status, 403);
+  assert.equal((await call(root, SAM, 'remove-saved', { ...remove, files: ['../meta.json'] })).status, 400);
+  assert.equal((await call(root, SAM, 'remove-saved', remove)).status, 200);
+  assert.deepEqual(fs.readdirSync(dir), ['hero-v01-800x450@2x.png']);
+  assert.deepEqual(JSON.parse(read(root, `${project}/exports.json`)).exports.map((e: { file: string }) => e.file), ['hero-v01-800x450@2x.png']);
+  // Removing the last one takes the empty folder with it, which the navigation would otherwise show.
+  await call(root, SAM, 'remove-saved', { item: studioId, files: ['hero-v01-800x450@2x.png'] });
+  assert.equal(fs.existsSync(dir), false);
 });

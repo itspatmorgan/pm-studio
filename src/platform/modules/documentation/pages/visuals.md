@@ -28,9 +28,9 @@ A version's page shows it on a stage, with the project's versions in a panel bel
 
 - **P** picks the version on stage. A visual has one pick, so picking another puts the old one back in the running.
 - **X** rejects it, and **U** puts it back in the running.
-- **← and →** step to a newer or older version.
+- **← and →** step to a newer or older version, skipping rejected ones, and stop at the newest and the oldest.
 - **C** compares the version on stage with another one, side by side. **Esc** stops comparing.
-- **D** writes a direction: a note on what the next version should change. **Save and copy prompt** (⌘↵) saves the note and copies a prompt for your agent to make the next version from it.
+- **Add direction**, under the version on stage, or **D**, writes a direction: a note on what the next version should change from the one you're looking at. Once written, the button shows it. It's saved with that version, where your agent reads it. **Copy prompt** (⌘↵) saves it too and copies a prompt for your agent to make the next version from it.
 
 The filters above the panel show the versions in the running, the pick, or the rejected ones. Picks, rejections and directions save into each version's own file, so your agent sees them too.
 
@@ -44,9 +44,18 @@ Right-click a version and choose **Add to canvas** to place it on one of the pro
 
 A visual can be drawn at more than one format, such as an article's art as a wide tile and as a social post. Its page then shows each format beside its size; choose one, or press F, to see the visual at that size. Ask your agent for another format of a visual, and it adds one its visual type uses.
 
-Choose **Export** at the top of a project's Overview to save every visual's pick. **Export pick** on a visual's menu saves one, and **Export** in a visual's header, or on a version's right-click menu, saves that version, picked or not. The Export dialog lists every file it will write, one for each format a visual is drawn at, with its exact size in pixels and its name, before anything is saved. Choose the file type there: **WebP** for websites (the smallest file), **JPEG** for social posts and share cards, which every app accepts, or **PNG** for slides and further editing. Each is compressed for the web without losing what matters: text and edges stay sharp, and no hidden metadata is kept. Choose **2x** for twice the pixels, for sharp screens, and the light or dark theme. Files go to the project's `exports` folder; choose **Show in Finder** on the message that follows to find them.
+Select the visuals to export on a project's Overview: the checkbox on a card, ⌘- or shift-click, or ⌘A for all (Escape clears). A bar appears with what to do with them, each visual at the version its card shows:
 
-Exports are made again from the visuals whenever you need them, so they stay on your computer and out of the studio's history. Export works in the studio on your computer, not on the published site.
+- **Download** draws them and downloads them to your computer: one file, or a zip of several. Nothing is kept in the studio.
+- **Save to cloud** draws them the same way and keeps them with the project, in the cloud for everyone with access to the repository. Needs Media on, and the project's maintainers can save to it.
+
+A visual's menu and a version's right-click menu offer the same two for that one, and two buttons in a visual's header do the same for the version you're looking at. The cloud button also says where that version stands: a plain cloud when it isn't saved, a tick when it is, and a dot when it has changed since it was saved, as when you edit a version in place instead of making a new one. Click it to save again.
+
+Each opens the Export dialog. Choose the file type, sizes and themes at the top; below them it lists every file they make before anything is drawn, by name and size in pixels (one for each format a visual is drawn at), and, when saving, says how many replace a file already saved. **WebP** is the smallest file, **JPEG** opens anywhere, and **PNG** is lossless but larger. Each is compressed for the web, with no metadata kept. Tick **1×**, **2×** or both for the size (1× is the format's exact size; 2× has twice the pixels, for sharp screens), and the light theme, the dark or both. Your choices are remembered in your browser.
+
+Saved files are listed on the project's **Exports** page, under Overview, one to a row: the visual and version each was drawn from, its format and size in pixels, its file type and theme, its weight, when it was saved, and whether it's in the cloud. Sort by visual, weight or date. A file whose version has been redrawn since says **Changed since**, and **Changed since** above the table shows only those. Select files as you select visuals on Overview (a checkbox, shift-click, ⌘A) to download them (several come as one zip) or remove them. To bring a changed file up to date, choose **Open source version** from the file's menu and save it to the cloud again there. **Show saved files** on a visual's menu on Overview opens the page showing only that visual's files.
+
+Export works in the studio on your computer, not on the published site, and saved exports aren't part of the published site.
 
 ## Feature on the front page
 

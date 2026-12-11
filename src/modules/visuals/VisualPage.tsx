@@ -3,8 +3,9 @@
 // - At the project's address (/visuals/<project>) it shows Overview: a contact sheet, every visual in an equal cell at
 //   its pick (or, with none yet, its newest version, marked), in the project's order, to judge the set together.
 // - At a version's address (/visuals/<project>/artifacts/<version>) it shows that visual in three layers, each with one job. The
-//   header names the visual, with Tune in its corner. The stage plays the version at its true shape. The versions panel
-//   is the review's control plane, built like an effect chain: newest first after a Next slot, each version a device
+//   header names the visual, with Tune in its corner. The stage plays the version at its true shape, with a pill under it
+//   that starts the next version from it (a direction for the agent). The versions panel
+//   is the review's control plane, built like an effect chain: newest first, each version a device
 //   (a title bar over its thumbnail) with the one on stage carrying its tools (Pick, Reject, Compare), and
 //   each version's direction a note in its title bar. A filter narrows it, any version folds to a
 //   strip, and it can be dragged taller within bounds. Keys do the routine: ← newer, → older, P S X U flag, C compare,
@@ -15,15 +16,25 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
+  Alert02Icon,
+  Add01Icon,
   ArrowDown01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
   Cancel01Icon,
+  CanvasIcon,
   CheckmarkCircle02Icon,
+  CloudIcon,
+  CloudSavingDone01Icon,
+  CloudUploadIcon,
   Download01Icon,
+  ArrowShrink01Icon,
   LayoutTwoColumnIcon,
+  Link01Icon,
   Note01Icon,
   SlidersHorizontalIcon,
+  ArrowExpand01Icon,
+  ViewIcon,
 } from '@hugeicons/core-free-icons';
 import type { Artifact, Prototype } from '#studio/data';
 import { artifactLabel, callModule, canChangePrototype, contribution, useManifest, useMe } from '#studio/data';
@@ -55,8 +66,9 @@ import { FORMATS, type FormatId } from './lib/formats.ts';
 import { Live, StatusGlyph, data, nextName, nextPrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
 import { ProjectOverview } from './ProjectOverview.tsx';
 import { addVersionToCanvas, canvasesOf } from './canvas.ts';
-import { canExport } from './exporting.ts';
+import { canExport, canSave } from './exporting.ts';
 import { ExportDialog, requestExport } from './ExportDialog.tsx';
+import { exportsLink, SavedExports } from './SavedExports.tsx';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
@@ -157,8 +169,11 @@ export function VisualPage({ proto, item }: { proto: Prototype; item?: Artifact 
   const project = index?.projects.find(p => p.id === proto.id);
   const visuals = index && project ? visualsOf(index, project).filter(p => p.versions.length) : [];
   const opened = item && visuals.find(p => p.versions.some(v => v.path === item.path));
+  // The project's own pages: Overview, or its Exports (?show=exports, SavedExports.tsx).
+  const { show } = useRouterState().location.search as { show?: unknown };
   if (!index || !project) return null;
   if (opened) return <VisualDetail key={opened.id} project={project} visual={opened} item={item!} proto={proto} />;
+  if (show === 'exports' && import.meta.env.DEV) return <SavedExports project={project} visuals={visuals} proto={proto} />;
   return <ProjectOverview project={project} visuals={visuals} proto={proto} />;
 }
 
@@ -252,29 +267,25 @@ function DirectionSheet({
   const save = async (copy: boolean) => {
     const text = note.trim();
     if (text !== (from.direction ?? '')) await onSave(text);
-    if (copy) await navigator.clipboard.writeText(prompt(text)).then(() => toast.add({ title: `Prompt for ${next} copied` }));
+    if (copy)
+      await navigator.clipboard
+        .writeText(prompt(text))
+        .then(() => toast.add({ title: `Prompt for ${next} copied`, description: 'Paste it to your agent.' }));
     onClose();
   };
+  // A composer rather than a form: the note is the sheet, and its placeholder says what it's for and which version it's
+  // about, so it needs no title or explanation. Saving is quiet; copying the prompt (which saves too) is the one to reach
+  // for, and ⌘↵ does it. Esc, or a click outside, leaves without saving.
   return (
     <div
       ref={sheet}
       role='dialog'
-      aria-label={`Direction from ${name}`}
-      className='absolute bottom-full left-2 z-20 mb-2 w-[min(420px,calc(100%-16px))] origin-bottom-left rounded-xl border border-border bg-popover p-3 shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
+      aria-label={`Direction for ${name}`}
+      className='absolute bottom-full left-1/2 z-20 mb-3 w-[min(400px,calc(100vw-32px))] -translate-x-1/2 origin-bottom overflow-hidden rounded-xl border border-border bg-popover shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
     >
-      <div className='mb-2 flex items-start gap-2'>
-        <p className='min-w-0 flex-1 text-xs text-muted-foreground'>
-          Direction from {name}. Copying the prompt asks the agent for {next}, made from {name}.
-        </p>
-        <Tip label='Close' keys='Esc'>
-          <button type='button' aria-label='Close' onClick={onClose} className={cn(quiet, '-mt-1 -mr-1 size-6')}>
-            <HugeiconsIcon icon={Cancel01Icon} size={14} />
-          </button>
-        </Tip>
-      </div>
       <Textarea
         autoFocus
-        aria-label={`Direction from ${name}`}
+        aria-label={`Direction for ${name}`}
         value={note}
         onChange={e => setNote(e.target.value)}
         onKeyDown={e => {
@@ -284,16 +295,15 @@ function DirectionSheet({
           }
           if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void save(true);
         }}
-        placeholder='What works, and what to change next'
-        className='min-h-[72px] resize-none text-sm'
-        rows={3}
+        placeholder={`What should change from ${name}?`}
+        className='max-h-[240px] min-h-[96px] resize-none rounded-none border-0 bg-transparent px-4 pt-3.5 pb-2 text-sm leading-relaxed shadow-none focus-visible:ring-0 md:text-sm dark:bg-transparent'
       />
-      <div className='mt-2 flex items-center justify-end gap-2'>
-        <Button variant='ghost' size='sm' onClick={() => void save(false)}>
+      <div className='flex items-center justify-end gap-1 px-2.5 pb-2.5'>
+        <Button variant='ghost' size='sm' className='text-muted-foreground' onClick={() => void save(false)}>
           Save
         </Button>
-        <Button size='sm' onClick={() => void save(true)}>
-          Save and copy prompt <Kbd>⌘↵</Kbd>
+        <Button variant='secondary' size='sm' onClick={() => void save(true)}>
+          Copy prompt <Kbd>⌘↵</Kbd>
         </Button>
       </div>
     </div>
@@ -301,7 +311,7 @@ function DirectionSheet({
 }
 
 // The versions panel, built like an effect chain: each version is a card (a title bar over its thumbnail), the one on
-// stage carries its own tools in its title bar, and a version's direction for the next one is a note in its title bar. The newest version leads, right after a Next slot for the version still to make; older ones run to
+// stage carries its own tools in its title bar, and a version's direction for the next one is a note in its title bar. The newest version leads; older ones run to
 // the right. A filter narrows the chain, and any version folds to a strip (rejected ones start folded).
 //
 // The panel's height, in pixels: where it opens, its smallest, and its largest (also kept under 45% of the window).
@@ -318,7 +328,7 @@ const FOLDED = 28;
 const CARD_MIN = 156;
 // How long the pointer rests on a chip in the folded line before its preview shows.
 const PEEK_DELAY = 700;
-// Every card in the chain (a version, a folded version, the Next slot) has the same frame and title bar, so the chain
+// Every card in the chain (a version, or a folded one) has the same frame and title bar, so the chain
 // reads as one row of equal parts.
 const CARD = 'flex shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-card outline-none transition-colors';
 const CARD_TITLE = 'flex shrink-0 items-center gap-1.5 border-b border-border px-2';
@@ -353,6 +363,23 @@ function useStatusFilter() {
   return [only, choose] as const;
 }
 
+// A version saved to the cloud, on its card's title bar: a cloud, or an alert once it has been redrawn since.
+function SavedGlyph({ project, version }: { project: VisualProject; version: VisualVersion }) {
+  const saved = project.saved.filter(entry => entry.version === version.studioId);
+  if (!saved.length) return null;
+  const changed = saved.some(entry => entry.changed);
+  const label = changed
+    ? `Saved to cloud, then redrawn: ${saved.length === 1 ? 'its export no longer matches' : 'some exports no longer match'}`
+    : `Saved to cloud (${saved.length} ${saved.length === 1 ? 'file' : 'files'})`;
+  return (
+    <Tip label={label}>
+      <span role='img' aria-label={label} className={cn('grid size-4 shrink-0 place-items-center', changed ? 'text-foreground' : 'text-muted-foreground')}>
+        <HugeiconsIcon icon={changed ? Alert02Icon : CloudIcon} size={11} />
+      </span>
+    </Tip>
+  );
+}
+
 function Versions({
   project,
   visual,
@@ -366,7 +393,6 @@ function Versions({
   directing,
   onDirecting,
   onFlag,
-  onNote,
   onPick,
 }: {
   project: VisualProject;
@@ -380,18 +406,16 @@ function Versions({
   /** Pins this version beside the one on stage. */
   onCompareWith: (version: VisualVersion) => void;
   onSetStatus: (version: VisualVersion, status: Status) => void;
-  /** The version whose direction is being written, if any. */
+  /** The version whose direction is being written on the stage, if any. Opening one opens that version on the stage. */
   directing: string | null;
   onDirecting: (studioId: string | null) => void;
   onFlag: (status: Status) => void;
-  onNote: (version: VisualVersion, note: string) => Promise<void>;
   onPick: (version: VisualVersion) => void;
 }) {
   const [open, setOpen] = useRemembered('visuals:versions', true);
   const manifest = useManifest();
   const canvases = canvasesOf(proto);
   const versions = visual.versions;
-  const latest = versions.at(-1)!;
   const [only, chooseStatus] = useStatusFilter();
   // Folding is per version and lasts while you're here: rejected versions start folded, and any can be folded or opened.
   const [foldedIds, setFoldedIds] = useState<Record<string, boolean>>({});
@@ -431,7 +455,6 @@ function Versions({
   // Newest first. A version the filter hides still shows when it's on stage or pinned.
   const ordered = [...versions].reverse();
   const shown = ordered.filter(v => keep(v) || v.studioId === current.studioId || v.studioId === pinned?.studioId);
-  const editingFrom = directing ? versions.find(v => v.studioId === directing) : undefined;
   const name = versionName(current);
 
   const tools = (
@@ -479,48 +502,100 @@ function Versions({
     </div>
   );
 
+  const exportVersion = (version: VisualVersion, destination: 'download' | 'save') =>
+    requestExport({
+      destination,
+      project,
+      versions: [version.studioId],
+      label: `${visualName(visual)} ${versionName(version)}`,
+      onView: () => void navigate(exportsLink(project) as never),
+    });
+  const navigate = useNavigate();
   // A version's right-click menu, the same on its card and on its chip in the folded line.
   const menuFor = (version: VisualVersion) => {
     const on = version.studioId === current.studioId;
     const held = version.studioId === pinned?.studioId;
     const folded = isFolded(version);
-    const label = `${versionName(version)}, ${LABEL[version.status]}`;
+    const label = `${versionName(version)} · ${LABEL[version.status]}`;
+    const link = () =>
+      copy(new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + versionHref(visual, version), window.location.origin).href, 'Link copied');
+    // Three groups, each with icons: looking at it (open, compare, fold), deciding about it (pick, reject, direction), and
+    // taking it somewhere (an image to this computer or the cloud, a canvas, a link).
     return (
       <ContextMenuContent className='min-w-48'>
+        {/* A label belongs to a group in Base UI's menus. */}
         <ContextMenuGroup>
           <ContextMenuLabel>{label}</ContextMenuLabel>
-          {!on && <ContextMenuItem onClick={() => onPick(version)}>Open</ContextMenuItem>}
-          {!on && <ContextMenuItem onClick={() => onCompareWith(version)}>Compare with {name}</ContextMenuItem>}
-          {!on && !held && (
-            <ContextMenuItem onClick={() => toggleFold(version)}>{folded ? 'Unfold' : 'Fold'}</ContextMenuItem>
-          )}
         </ContextMenuGroup>
+        {!on && (
+          <ContextMenuGroup>
+            <ContextMenuItem onClick={() => onPick(version)}>
+              <HugeiconsIcon icon={ViewIcon} />
+              Open
+            </ContextMenuItem>
+            <ContextMenuItem onClick={() => onCompareWith(version)}>
+              <HugeiconsIcon icon={LayoutTwoColumnIcon} />
+              Compare with {name}
+            </ContextMenuItem>
+            {!held && (
+              <ContextMenuItem onClick={() => toggleFold(version)}>
+                <HugeiconsIcon icon={folded ? ArrowExpand01Icon : ArrowShrink01Icon} />
+                {folded ? 'Unfold' : 'Fold'}
+              </ContextMenuItem>
+            )}
+          </ContextMenuGroup>
+        )}
         {editable && (
           <>
-            <ContextMenuSeparator />
-            {FLAGS.map(flag => (
-              <ContextMenuCheckboxItem
-                key={flag.status}
-                checked={version.status === flag.status}
-                onCheckedChange={checked => onSetStatus(version, checked ? flag.status : 'exploring')}
-              >
-                {flag.label}
-                {on && <ContextMenuShortcut>{flag.key}</ContextMenuShortcut>}
-              </ContextMenuCheckboxItem>
-            ))}
-            <ContextMenuSeparator />
-            <ContextMenuItem onClick={() => onDirecting(version.studioId)}>
-              {version.direction ? 'Edit direction' : 'Add direction'}
-              {on && <ContextMenuShortcut>D</ContextMenuShortcut>}
-            </ContextMenuItem>
+            {!on && <ContextMenuSeparator />}
+            <ContextMenuGroup>
+              {FLAGS.map(flag => (
+                // Checked shows as the flag's own filled glyph, as on the card, not a tick at the end: the tick's room
+                // pushed the shortcut out of line with the other items'.
+                <ContextMenuCheckboxItem
+                  key={flag.status}
+                  checked={version.status === flag.status}
+                  onCheckedChange={checked => onSetStatus(version, checked ? flag.status : 'exploring')}
+                  className='pr-1.5 [&>span:first-child]:hidden'
+                >
+                  {version.status === flag.status ? <SetFlag status={flag.status} /> : <HugeiconsIcon icon={flag.icon} />}
+                  {flag.label}
+                  {on && <ContextMenuShortcut>{flag.key}</ContextMenuShortcut>}
+                </ContextMenuCheckboxItem>
+              ))}
+              <ContextMenuItem onClick={() => onDirecting(version.studioId)}>
+                <HugeiconsIcon icon={Note01Icon} />
+                {version.direction ? 'Edit direction' : 'Add direction'}
+                {on && <ContextMenuShortcut>D</ContextMenuShortcut>}
+              </ContextMenuItem>
+            </ContextMenuGroup>
           </>
         )}
-        {editable && canvases && (
-          <>
-            <ContextMenuSeparator />
-            {/* Puts the version on a canvas to review it beside others (canvas.ts). */}
+        <ContextMenuSeparator />
+        <ContextMenuGroup>
+          {canExport() && (
+            // An image of this version at each of its formats, picked or not, through the Export dialog
+            // (ExportDialog.tsx): to this computer, or to the cloud with the project's exports.
+            <>
+              <ContextMenuItem onClick={() => exportVersion(version, 'download')}>
+                <HugeiconsIcon icon={Download01Icon} />
+                Download
+              </ContextMenuItem>
+              {canSave() && editable && (
+                <ContextMenuItem onClick={() => exportVersion(version, 'save')}>
+                  <HugeiconsIcon icon={CloudUploadIcon} />
+                  Save to cloud
+                </ContextMenuItem>
+              )}
+            </>
+          )}
+          {editable && canvases && (
+            // Puts the version on a canvas to review it beside others (canvas.ts).
             <ContextMenuSub>
-              <ContextMenuSubTrigger>Add to canvas</ContextMenuSubTrigger>
+              <ContextMenuSubTrigger>
+                <HugeiconsIcon icon={CanvasIcon} />
+                Add to canvas
+              </ContextMenuSubTrigger>
               <ContextMenuSubContent className='min-w-40'>
                 {canvases.map(canvas => (
                   <ContextMenuItem key={canvas.path} onClick={() => void addVersionToCanvas(manifest, proto, visual, version, canvas)}>
@@ -531,22 +606,12 @@ function Versions({
                 <ContextMenuItem onClick={() => void addVersionToCanvas(manifest, proto, visual, version)}>New canvas</ContextMenuItem>
               </ContextMenuSubContent>
             </ContextMenuSub>
-          </>
-        )}
-        <ContextMenuSeparator />
-        {canExport() && (
-          // This version at each of its formats, picked or not (ExportDialog.tsx).
-          <ContextMenuItem onClick={() => requestExport(proto, [version.studioId], `${visualName(visual)} ${versionName(version)}`)}>
-            Export…
+          )}
+          <ContextMenuItem onClick={link}>
+            <HugeiconsIcon icon={Link01Icon} />
+            Copy link
           </ContextMenuItem>
-        )}
-        <ContextMenuItem
-          onClick={() =>
-            copy(new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + versionHref(visual, version), window.location.origin).href, 'Link copied')
-          }
-        >
-          Copy link
-        </ContextMenuItem>
+        </ContextMenuGroup>
       </ContextMenuContent>
     );
   };
@@ -614,15 +679,6 @@ function Versions({
             'hover:after:bg-ring focus-visible:outline-none focus-visible:after:bg-ring',
             dragging && 'after:bg-ring',
           )}
-        />
-      )}
-      {editingFrom && editable && (
-        <DirectionSheet
-          project={project}
-          visual={visual}
-          from={editingFrom}
-          onClose={() => onDirecting(null)}
-          onSave={note => onNote(editingFrom, note)}
         />
       )}
       <div className='absolute inset-0 overflow-hidden'>
@@ -752,33 +808,6 @@ function Versions({
             className='flex min-w-0 items-start overflow-x-auto px-3 [scrollbar-width:thin]'
             style={{ height: shownHeight - TOOLBAR, paddingTop: CHAIN_PAD, gap }}
           >
-            {/* The Next slot: the version still to make, from the newest one's direction. The same card as a version, dashed. */}
-            <li className='flex shrink-0 items-start'>
-              <button
-                type='button'
-                disabled={!editable}
-                data-direction-trigger
-                aria-expanded={directing === latest.studioId}
-                onClick={() => onDirecting(directing === latest.studioId ? null : latest.studioId)}
-                className={cn(
-                  CARD,
-                  'border-dashed text-left hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring disabled:hover:border-border',
-                  directing === latest.studioId && 'border-foreground/40',
-                )}
-                style={{ width: Math.max(CARD_MIN, (H * FORMATS[latest.format].width) / FORMATS[latest.format].height) + 2 }}
-              >
-                <span className={cn(CARD_TITLE, 'border-dashed')} style={{ height: TITLE }}>
-                  <span className='text-xs font-medium text-foreground tabular-nums'>v{String(versions.length + 1).padStart(2, '0')}</span>
-                  <span className='text-xs text-muted-foreground'>Next</span>
-                </span>
-                <span className='flex flex-col justify-between gap-1 p-2.5' style={{ height: H }}>
-                  <span className={cn('line-clamp-4 text-xs leading-snug', latest.direction ? 'text-foreground' : 'text-muted-foreground')}>
-                    {latest.direction || (editable ? `What should change from ${versionName(latest)}?` : 'No direction yet')}
-                  </span>
-                  {editable && <span className='text-[11px] leading-[16px] text-muted-foreground'>{latest.direction ? 'Edit, or copy the prompt' : 'Add direction'}</span>}
-                </span>
-              </button>
-            </li>
             {shown.map(version => {
               const format = FORMATS[version.format];
               const on = version.studioId === current.studioId;
@@ -843,6 +872,7 @@ function Versions({
                               {versionName(version)}
                             </span>
                             {held && <span className='text-[11px] leading-[16px] text-muted-foreground'>pinned</span>}
+                            <SavedGlyph project={project} version={version} />
                             {version.direction && (
                               // Its direction for the next version: read it on hover, edit it on click.
                               <Tooltip>
@@ -853,7 +883,7 @@ function Versions({
                                       data-direction-trigger
                                       disabled={!editable}
                                       onClick={() => onDirecting(directing === version.studioId ? null : version.studioId)}
-                                      aria-label={`Direction from ${versionName(version)}: ${version.direction}`}
+                                      aria-label={`Direction for ${versionName(version)}: ${version.direction}`}
                                       className={cn(quiet, 'size-5', directing === version.studioId && 'bg-muted text-foreground')}
                                     >
                                       <HugeiconsIcon icon={Note01Icon} size={12} />
@@ -861,7 +891,7 @@ function Versions({
                                   }
                                 />
                                 <TooltipContent side='top' className='flex-col items-start gap-0.5'>
-                                  <span className='opacity-70'>Direction from {versionName(version)}</span>
+                                  <span className='opacity-70'>Direction for {versionName(version)}</span>
                                   <span className='leading-snug'>{version.direction}</span>
                                 </TooltipContent>
                               </Tooltip>
@@ -896,6 +926,45 @@ function Versions({
         </div>
       </div>
     </section>
+  );
+}
+
+/** Saves the version on the stage to the cloud, and says where it stands there: not saved (a plain cloud), saved and up
+ * to date (a cloud with a tick), or changed since it was saved (a dot: its drawing differs from the saved images', as
+ * when it was edited in place rather than as a new version, and saving again brings them up to date). The same
+ * fingerprint marks the file "changed since" on the Exports page, so the two always agree. */
+function SaveToCloud({ project, visual, version }: { project: VisualProject; visual: Visual; version: VisualVersion }) {
+  const navigate = useNavigate();
+  const saved = project.saved.filter(entry => entry.version === version.studioId);
+  const changed = saved.some(entry => entry.changed);
+  const last = saved.map(entry => entry.saved).sort().at(-1);
+  const name = versionName(version);
+  const label = !saved.length
+    ? `Save ${name} to cloud`
+    : changed
+      ? `${name} changed since it was saved · Save again`
+      : `Saved to cloud · ${new Date(last!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+  return (
+    <Tip label={label}>
+      <Button
+        variant='ghost'
+        size='icon-sm'
+        aria-label={label}
+        className='relative'
+        onClick={() =>
+          requestExport({
+            destination: 'save',
+            project,
+            versions: [version.studioId],
+            label: `${visualName(visual)} ${name}`,
+            onView: () => void navigate(exportsLink(project, visual) as never),
+          })
+        }
+      >
+        <HugeiconsIcon icon={saved.length && !changed ? CloudSavingDone01Icon : CloudUploadIcon} />
+        {changed && <span aria-hidden className='absolute top-1 right-1 size-1.5 rounded-full bg-foreground' />}
+      </Button>
+    </Tip>
   );
 }
 
@@ -956,6 +1025,12 @@ function VisualDetail({
   const atFor = (version: VisualVersion) => (asked && version.formats.includes(asked) ? asked : version.format);
   const open = (version: VisualVersion) =>
     void navigate({ to: versionHref(visual, version) as never, search: (asked ? { format: asked } : {}) as never });
+  // A direction is written on the stage, from the version it shows: opening another version's brings it to the stage.
+  const direct = (studioId: string | null) => {
+    const version = studioId ? versions.find(v => v.studioId === studioId) : undefined;
+    if (version && version.studioId !== current.studioId) open(version);
+    setDirecting(studioId);
+  };
   const showFormat = (format: FormatId) =>
     void navigate({
       to: versionHref(visual, current) as never,
@@ -963,11 +1038,15 @@ function VisualDetail({
       replace: true,
     });
   // Stepping follows the chain, newest first, so → goes to an older version and ← to a newer one. It skips rejected
-  // versions; picking one in the chain still opens it.
+  // versions; picking one in the chain still opens it. It stops at either end rather than wrapping, so reaching the
+  // newest or the oldest says you've been through them all.
   const stops = [...versions].reverse().filter(v => v.status !== 'rejected' || v === current);
+  const at = stops.indexOf(current);
+  const newest = at <= 0;
+  const oldest = at === stops.length - 1;
   const step = (by: number) => {
-    const at = stops.indexOf(current);
-    if (stops.length > 1) open(stops[(at + by + stops.length) % stops.length]!);
+    const next = stops[at + by];
+    if (next) open(next);
   };
   const flag = (status: Status) => {
     if (editable && status !== current.status) void save(current.studioId, { status });
@@ -1006,10 +1085,12 @@ function VisualDetail({
   // Room for the ← → buttons beside the visual.
   const padX = stops.length > 1 ? 52 : 24;
   const padY = 28;
+  // Room under the visual for the New version pill, so it never covers the visual.
+  const pillRoom = editable && !comparing ? 28 : 0;
   const gap = 24;
   const cell = {
     width: (size.width - padX * 2 - gap * (shown.length - 1)) / shown.length,
-    height: size.height - padY * 2 - (comparing ? 24 : 0),
+    height: size.height - padY * 2 - (comparing ? 24 : 0) - pillRoom,
   };
   return (
     <main className='flex min-h-0 min-w-0 flex-1 flex-col'>
@@ -1058,18 +1139,27 @@ function VisualDetail({
         )}
         <div className='ml-auto flex shrink-0 items-center gap-1'>
           {canExport() && (
-            // The version on the stage at each of its formats (ExportDialog.tsx).
-            <Tip label={`Export ${versionName(current)}`}>
+            // The version on the stage at each of its formats, downloaded (ExportDialog.tsx). Saving it to the project is on
+            // its card's menu in the versions panel, as on Overview.
+            <Tip label={`Download ${versionName(current)}`}>
               <Button
                 variant='ghost'
                 size='icon-sm'
-                aria-label={`Export ${versionName(current)}`}
-                onClick={() => requestExport(proto, [current.studioId], `${visualName(visual)} ${versionName(current)}`)}
+                aria-label={`Download ${versionName(current)}`}
+                onClick={() =>
+                  requestExport({
+                    destination: 'download',
+                    project,
+                    versions: [current.studioId],
+                    label: `${visualName(visual)} ${versionName(current)}`,
+                  })
+                }
               >
                 <HugeiconsIcon icon={Download01Icon} />
               </Button>
             </Tip>
           )}
+          {canExport() && canSave() && editable && <SaveToCloud project={project} visual={visual} version={current} />}
           {tunable && (
             <Tip label={`Tune ${versionName(current)} with DialKit`}>
               <Button
@@ -1084,7 +1174,7 @@ function VisualDetail({
           )}
         </div>
       </header>
-      <div ref={stage} className='relative flex min-h-[280px] flex-1 items-center justify-center' style={{ gap }}>
+      <div ref={stage} className='relative flex min-h-[280px] flex-1 items-center justify-center' style={{ gap, paddingBottom: pillRoom }}>
         {pinned && !comparing && (
           <p className='absolute top-1 left-1/2 -translate-x-1/2 text-xs text-muted-foreground'>
             {versionName(pinned)} is pinned. Pick another version to compare.
@@ -1103,6 +1193,44 @@ function VisualDetail({
               <Fitted visual={visual} version={version} proto={proto} box={cell} still={false} interactive at={atFor(version)} />
             </figure>
           ))}
+        {editable && !comparing && (
+          // Feedback on the version on stage: its direction, what the next version should change from it. The pill opens
+          // the direction sheet (D does too), which saves the direction on this version and copies the prompt for the
+          // agent; once written, the pill shows it. It names no version: the next one is the agent's to make.
+          <div className='absolute bottom-3 left-1/2 z-10 -translate-x-1/2'>
+            {directing === current.studioId && (
+              <DirectionSheet
+                project={project}
+                visual={shownVisual}
+                from={current}
+                onClose={() => setDirecting(null)}
+                onSave={note => save(current.studioId, { direction: note })}
+              />
+            )}
+            <Tip label={`What to change from ${versionName(current)}`} keys='D'>
+              <button
+                type='button'
+                data-direction-trigger
+                aria-expanded={directing === current.studioId}
+                onClick={() => setDirecting(directing === current.studioId ? null : current.studioId)}
+                className={cn(
+                  'flex h-7 max-w-[min(32rem,calc(100vw-4rem))] items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs shadow-sm outline-none transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring',
+                  directing === current.studioId && 'border-foreground/40',
+                )}
+              >
+                <HugeiconsIcon icon={current.direction ? Note01Icon : Add01Icon} size={13} className='shrink-0 text-muted-foreground' />
+                {current.direction ? (
+                  <>
+                    <span className='shrink-0 font-medium text-foreground'>Direction</span>
+                    <span className='min-w-0 truncate text-muted-foreground'>{current.direction}</span>
+                  </>
+                ) : (
+                  <span className='text-foreground'>Add direction</span>
+                )}
+              </button>
+            </Tip>
+          </div>
+        )}
         {stops.length > 1 && !comparing && (
           <>
             <Tip label='Newer version' keys='←'>
@@ -1110,6 +1238,7 @@ function VisualDetail({
                 variant='ghost'
                 size='icon'
                 aria-label='Newer version'
+                disabled={newest}
                 onClick={() => step(-1)}
                 className='absolute top-1/2 left-2 -translate-y-1/2 rounded-full text-muted-foreground'
               >
@@ -1121,6 +1250,7 @@ function VisualDetail({
                 variant='ghost'
                 size='icon'
                 aria-label='Older version'
+                disabled={oldest}
                 onClick={() => step(1)}
                 className='absolute top-1/2 right-2 -translate-y-1/2 rounded-full text-muted-foreground'
               >
@@ -1143,9 +1273,8 @@ function VisualDetail({
           if (editable && status !== version.status) void save(version.studioId, { status });
         }}
         directing={directing}
-        onDirecting={setDirecting}
+        onDirecting={direct}
         onFlag={flag}
-        onNote={(version, note) => save(version.studioId, { direction: note })}
         onPick={open}
       />
     </main>

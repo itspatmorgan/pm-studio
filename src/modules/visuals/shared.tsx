@@ -3,16 +3,17 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight01Icon, ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArtifactHost, ContributorAvatar } from '#studio/ui';
+import { ArtifactHost, ContributorAvatar, CoverPicture, useCoverPicture } from '#studio/ui';
 import { cn } from '#studio/runtime';
 import { allPrototypes, artifactLabel, artifactLink, contribution, type PrototypeInfo, withItems, type ArtifactContext, type Manifest } from '#studio/data';
 import { getSystem } from '#studio/systems';
 import { FORMATS, type FormatId } from './lib/formats.ts';
+import { leadOf } from './exportPlan.ts';
 import type { VisualType, Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
 
 export const data = (manifest: Manifest) => contribution<VisualsContribution>(manifest, 'visuals');
-// The version that stands for a visual: its selected one, or while none is, its newest.
-export const leadOf = (visual: Visual): VisualVersion => visual.selected ?? visual.versions.at(-1)!;
+// The version that stands for a visual: its selected one, or while none is, its newest (shared with the export plan).
+export { leadOf };
 export const sizeOf = (visual: Visual, version: VisualVersion = leadOf(visual)) => FORMATS[version.format];
 // Addresses by permanent identity, as a prototype's are: a project at /visuals/<project>, and any file of it, a version
 // among them, at /visuals/<project>/artifacts/<file>. A link to a visual is a link to its current pick (its lead version),
@@ -238,14 +239,15 @@ export function useStable(visuals: Visual[]) {
   return ref.current.visuals;
 }
 
-// A project's cover on its collection card (CollectionCard's `cover`): its lead visual, live, fitted into a frame of one
+// A project's cover on its collection card (CollectionCard's `cover`): its lead visual, fitted into a frame of one
 // shape for every project, with a mat around it when its shape differs, so a grid of projects lines up whatever the
-// visuals' shapes. It measures its own width, draws only near the screen, and plays while the pointer is on its card.
-// A project with no visual yet shows the frame empty.
+// visuals' shapes. A picture of it when one has been taken of it as it is now (build.ts `covers`); otherwise drawn live,
+// only near the screen, playing while the pointer is on its card. A project with no visual yet shows the frame empty.
 export function Cover({ visual, origin, aspect = 16 / 10 }: { visual?: Visual; origin?: ArtifactContext; aspect?: number }) {
   const [box, { width }] = useSize<HTMLDivElement>();
   const near = useNear(box, { release: true });
   const [playing, setPlaying] = useState(false);
+  const picture = useCoverPicture(visual && leadOf(visual).studioId);
   const height = width / aspect;
   const size = visual ? sizeOf(visual) : null;
   const mat = Math.round(width * 0.06);
@@ -266,7 +268,11 @@ export function Cover({ visual, origin, aspect = 16 / 10 }: { visual?: Visual; o
           className={cn('shrink-0 overflow-hidden bg-muted', !fits && 'rounded-sm shadow-sm ring-1 ring-foreground/[0.06]')}
           style={{ width: w, height: h }}
         >
-          {near && <Live visual={visual} origin={origin} width={w} height={h} still={!playing} />}
+          {picture ? (
+            <CoverPicture coverKey={picture} className='h-full w-full' />
+          ) : (
+            near && <Live visual={visual} origin={origin} width={w} height={h} still={!playing} />
+          )}
         </div>
       )}
     </div>

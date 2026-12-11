@@ -1,22 +1,41 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ArtifactDescription, ModuleBuild } from '#studio/module';
-import { FEATURED_FILE, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
+import { fileURLToPath } from 'node:url';
+import type { ArtifactDescription, ModuleBuild, ModuleCoverRequest } from '#studio/module';
+import { CLIP_FILE, FEATURED_FILE, clipAddress, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, parseOrder } from '#studio/files';
 import { loadVisualTypes, type VisualType } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
+import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
+import { drawingHash } from './node/drawing.ts';
+import { leadOf } from './exportPlan.ts';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion, type VisualsContribution } from './visuals.ts';
+
+// The module's drawing kit (Frame, formats, the parts visuals are made of).
+const KIT = fileURLToPath(new URL('./lib/', import.meta.url));
+
+// A project's files besides its visuals' versions, its record and its saved exports: what its visuals may share.
+function projectFiles(dir: string, at = dir): string[] {
+  return fs.readdirSync(at, { withFileTypes: true }).flatMap(entry => {
+    const full = path.join(at, entry.name);
+    if (entry.name.startsWith('.') || entry.name === HOSTED) return [];
+    if (entry.isDirectory()) return projectFiles(dir, full);
+    if (VERSION.test(entry.name) || (at === dir && ['meta.json', EXPORTS_FILE].includes(entry.name))) return [];
+    return [full];
+  });
+}
 
 const ID = /^[a-z][a-z0-9-]*$/;
 const VERSION = /^v(\d{2,})\.tsx$/;
-const EXPORTS = 'exports';
+const HOSTED = 'hosted-media';
 
 // Reads src/visuals/: one folder per project, with meta.json (its title, line, and order, like a prototype's), and its
 // visuals as folders: a folder holding versions (v01.tsx, v02.tsx… each a view whose defineVisual declares its format,
-// visual type, and status) is a visual, named by its folder; a folder holding none groups visuals. Anything else in a project (a
-// brief, sources, exports/) is its own. Puts the index in the manifest and counts each problem, so a visual whose visual type,
-// format or pick is wrong fails the build instead of drawing wrongly on a board.
+// visual type, and status) is a visual, named by its folder; a folder holding none groups visuals. Anything else in a
+// project (a brief, sources, its saved exports in hosted-media/ with their record, exports.json) is its own. Puts the index
+// in the manifest and counts each problem, so a visual whose visual type, format or pick is wrong fails the build instead
+// of drawing wrongly on a board.
 export default {
   manifest({ root, out }) {
     let errors = 0;
@@ -45,6 +64,8 @@ export default {
       if (typeof meta.line !== 'string') fail(`${where}/meta.json`, 'needs "line": a few words that introduce the project.');
       const order = parseOrder(meta.order) ?? [];
       const projectVisuals: Visual[] = [];
+      // Each version's drawing fingerprint, by permanent ID, to tell which saved exports were drawn from an older one.
+      const drawings = new Map<string, string>();
 
       // One visual: a folder's versions, each declaring its facts in its own file.
       const readVisual = (folder: string, files: string[]) => {
@@ -56,6 +77,7 @@ export default {
           const source = fs.readFileSync(path.join(dir, folder, file), 'utf8');
           const studioId = /@studio-id ([a-z0-9]+)/.exec(source.slice(0, 200))?.[1];
           if (!studioId) continue; // waiting for its identity, which the dev server or `pnpm studio identify` writes
+          drawings.set(studioId, drawingHash(source));
           const declared = readDeclaration(source);
           const format = declared?.format as FormatId | undefined;
           if (!format || !(format in FORMATS)) {
@@ -117,18 +139,46 @@ export default {
           return readVisual(folder, files);
         }
         const dirs = entries
-          .filter(e => e.isDirectory() && e.name !== EXPORTS)
+          // Hosted media (its saved exports, node/export.ts) is files the project keeps, not visuals.
+          .filter(e => e.isDirectory() && e.name !== HOSTED)
           .map(e => ({ path: folder ? `${folder}/${e.name}` : e.name, name: e.name, dir: true }));
         for (const entry of byOrder(dirs, order)) walk(entry.path);
       };
       walk('');
       if (typeof meta.studioId !== 'string') fail(`${where}/meta.json`, 'has no permanent identity yet: the dev server or pnpm studio identify assigns it.');
+      // Its saved exports (saved.ts): each with the visual it's of and whether its version has changed since.
+      let record: SavedFile = { formatVersion: 1, exports: [] };
+      const recordFile = path.join(dir, EXPORTS_FILE);
+      if (fs.existsSync(recordFile)) {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(fs.readFileSync(recordFile, 'utf8'));
+        } catch {
+          parsed = null;
+        }
+        const problems = savedProblems(parsed);
+        for (const problem of problems) fail(`${where}/${EXPORTS_FILE}`, problem);
+        if (!problems.length) record = parsed as SavedFile;
+      }
+      const saved = record.exports
+        .map(entry => {
+          const visual = projectVisuals.find(v => v.versions.some(version => version.studioId === entry.version));
+          const drawing = drawings.get(entry.version);
+          return {
+            ...entry,
+            path: `${where}/${SAVED_DIR}/${entry.file}`,
+            visual: visual?.id ?? null,
+            changed: drawing !== undefined && drawing !== entry.drawing,
+          };
+        })
+        .sort((a, b) => b.saved.localeCompare(a.saved) || a.file.localeCompare(b.file));
       projects.push({
         studioId: String(meta.studioId ?? ''),
         id: project,
         title: String(meta.title ?? project),
         line: String(meta.line ?? ''),
         visuals: projectVisuals.map(p => p.id),
+        saved,
       });
       visuals.push(...projectVisuals);
     }
@@ -167,15 +217,20 @@ export default {
         if (typeof link?.label !== 'string' || !link.label.trim()) fail(where, 'has a link without a label.');
         else if (!isFeaturedLink(link.href))
           fail(where, `links to "${link.href}": use a permanent Studio address or an https URL.`);
+      // A clip lives in its visual's project, so the project's maintainers keep it and a rename carries it along.
       for (const file of feature.clip ? [feature.clip.video, feature.clip.poster] : [])
-        if (!fs.existsSync(path.join(root, 'public', file))) fail(where, `is missing public${file}.`);
+        if (typeof file !== 'string' || !CLIP_FILE.test(file))
+          fail(where, `names its clip "${file}": give a path inside the project, like hosted-media/featured/${project.id}.mp4.`);
+        else if (!fs.existsSync(path.join(base, project.id, file))) fail(where, `is missing src/visuals/${project.id}/${file}.`);
       featured.push({
         visual: feature.visual,
         line: feature.line ?? defaults.line,
         title: feature.title ?? defaults.title,
         summary: feature.summary ?? defaults.summary,
         links: Array.isArray(links) ? links : [],
-        clip: feature.clip ?? null,
+        clip: feature.clip
+          ? { video: clipAddress(project.id, feature.clip.video), poster: clipAddress(project.id, feature.clip.poster) }
+          : null,
       });
     }
     // Each version, where it's shown elsewhere (an embed, a canvas, the canvas command line): named by its visual and
@@ -197,10 +252,33 @@ export default {
           size: { name: format.label, width: format.width, height: format.height },
         };
       }
+    // A picture of each visual's lead version, at its first format, which its card shows instead of drawing it live. It's
+    // drawn from its own source (without its status and direction, which don't change how it looks), the project's files
+    // besides its visuals' versions (components they share), and the module's drawing kit.
+    const shared = new Map<string, string[]>();
+    const sharedFiles = (project: string) => {
+      if (!shared.has(project)) shared.set(project, projectFiles(path.join(base, project)));
+      return shared.get(project)!;
+    };
+    const covers: ModuleCoverRequest[] = visuals.map(visual => {
+      const lead = leadOf(visual);
+      const format = FORMATS[lead.format];
+      const source = fs.readFileSync(path.join(base, visual.project, lead.path), 'utf8');
+      return {
+        item: visual.project,
+        artifact: { path: lead.path, studioId: lead.studioId },
+        width: format.width,
+        height: format.height,
+        ...(lead.still && { still: lead.still }),
+        parts: [drawingHash(source)],
+        inputs: [...sharedFiles(visual.project), KIT],
+      };
+    });
     return {
       data: { projects, visuals, types: TYPES, featured } satisfies VisualsContribution,
       errors,
       describes,
+      covers,
     };
   },
 } satisfies ModuleBuild<VisualsContribution>;

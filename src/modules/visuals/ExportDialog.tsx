@@ -1,19 +1,33 @@
-// The Export dialog: what an export will write, before anything is drawn. It lists every file (each visual's pick, or the
-// version asked for, at each of its formats) with its size in pixels and its name, and lets you choose the file type,
-// the scale and the theme. The plan is exportPlan.ts's, the same one the drawing follows (node/export.ts), so the list
-// is what lands in exports/. The choices are remembered on this computer. Opened with `requestExport` from a project's
-// Overview, a visual's card menu or a version's menu; ProjectOverview.tsx and VisualPage.tsx each mount one.
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { useManifest, type Prototype } from '#studio/data';
-import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '#studio/components';
+// The Export dialog: what an export will write and where it goes, before anything is drawn. Opened by Download or Save to
+// project (requestExport) from a project's Overview, a visual's card menu, or a version on its visual's page; Overview and
+// the visual's page each mount one. It sets the file type (one of three), sizes and themes (any, as checkboxes), remembered in this browser, and below them
+// lists every file they make (each chosen version at each of its formats, sizes and themes) by name and pixel size. The
+// plan is exportPlan.ts's, the same one the drawing follows (node/export.ts), so the list is what's downloaded or saved.
+// Saving says once, in the footer, how many files replace one already saved.
+import { useMemo, useSyncExternalStore } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { CloudUploadIcon, Download01Icon } from '@hugeicons/core-free-icons';
+import { useManifest } from '#studio/data';
+import { Button, Checkbox, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#studio/components';
+import { cn } from '#studio/runtime';
 import { FORMATS } from './lib/formats.ts';
-import { FILE_TYPES, planExport, type ExportSettings, type FileType } from './exportPlan.ts';
-import { exportVisuals } from './exporting.ts';
-import { data, visualName, versionName } from './shared.tsx';
+import { FILE_TYPES, planExport, type FileType, type Scale, type Theme } from './exportPlan.ts';
+import { downloadVisuals, saveVisuals, useExportSettings } from './exporting.ts';
+import { data } from './shared.tsx';
+import type { VisualProject } from './visuals.ts';
 
-type Request = { proto: Prototype; what: string[]; label: string };
+type Request = {
+  destination: 'download' | 'save';
+  project: VisualProject;
+  /** Version IDs. */
+  versions: string[];
+  /** What's exported, in a few words: "Hero v01", "3 visuals". */
+  label: string;
+  /** Opens the project's Exports page, from the toast once saved. */
+  onView?: () => void;
+};
 
-// One request at a time, from wherever Export was chosen.
+// One request at a time, from wherever it was chosen.
 let request: Request | null = null;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => (listeners.add(listener), () => listeners.delete(listener));
@@ -21,50 +35,55 @@ const setRequest = (next: Request | null) => {
   request = next;
   listeners.forEach(listener => listener());
 };
-/** Opens the Export dialog for `what` (a project's ID, a visual's <project>/<folder> or a version's ID). */
-export const requestExport = (proto: Prototype, what: string[], label: string) => setRequest({ proto, what, label });
+/** Opens the Export dialog to download these versions, or save them to their project. */
+export const requestExport = (next: Request) => setRequest(next);
 
-const SAVED = 'visuals-export';
-function saved(): Pick<ExportSettings, 'type' | 'scale'> {
-  try {
-    const value = JSON.parse(localStorage.getItem(SAVED) ?? '{}') as Partial<ExportSettings>;
-    return { type: value.type && value.type in FILE_TYPES ? value.type : 'webp', scale: value.scale === 2 ? 2 : 1 };
-  } catch {
-    return { type: 'webp', scale: 1 };
-  }
+const SEGMENT = 'h-7 rounded-md px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring';
+const segment = (on: boolean) => cn(SEGMENT, on ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground');
+
+/** One of several, as a segmented control. */
+function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange(value: T): void }) {
+  return (
+    <div role='radiogroup' aria-label={label} className='flex w-fit gap-0.5 rounded-lg bg-muted p-0.5'>
+      {options.map(option => (
+        <button key={option.value} type='button' role='radio' aria-checked={option.value === value} onClick={() => onChange(option.value)} className={segment(option.value === value)}>
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
-function Choice<T extends string | number>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange(value: T): void;
-}) {
+/** Any of several, as checkboxes, so it doesn't read as a one-of choice: a file for each one that's on. The last one on
+ * can't be turned off, since an export needs at least one. */
+function Checks<T extends string | number>({ label, values, options, onChange }: { label: string; values: T[]; options: { value: T; label: string }[]; onChange(values: T[]): void }) {
   return (
-    <div className='grid gap-1.5'>
-      <span id={`export-${label}`} className='text-sm font-medium'>
-        {label}
-      </span>
-      <div role='radiogroup' aria-labelledby={`export-${label}`} className='flex w-fit gap-0.5 rounded-lg bg-muted p-0.5'>
-        {options.map(option => (
-          <button
-            key={option.value}
-            type='button'
-            role='radio'
-            aria-checked={option.value === value}
-            onClick={() => onChange(option.value)}
-            className={`h-7 rounded-md px-3 text-xs font-medium transition-colors ${
-              option.value === value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
+    <div role='group' aria-label={label} className='flex h-8 items-center gap-5'>
+      {options.map(option => {
+        const on = values.includes(option.value);
+        return (
+          <label key={option.value} className='flex items-center gap-2 text-sm'>
+            <Checkbox
+              checked={on}
+              disabled={on && values.length === 1}
+              onCheckedChange={checked => onChange(checked ? [...values, option.value] : values.filter(value => value !== option.value))}
+            />
             {option.label}
-          </button>
-        ))}
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A setting: its name on the left, the control and any note on the right, so the three line up as a form. */
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className='grid grid-cols-[4.5rem_1fr] items-start gap-x-3'>
+      <span className='text-sm leading-8 text-muted-foreground'>{label}</span>
+      <div className='grid gap-1'>
+        {children}
+        {hint && <p className='text-xs text-muted-foreground'>{hint}</p>}
       </div>
     </div>
   );
@@ -73,108 +92,94 @@ function Choice<T extends string | number>({
 export function ExportDialog() {
   const current = useSyncExternalStore(subscribe, () => request);
   const manifest = useManifest();
-  const [settings, setSettings] = useState<ExportSettings>(() => ({ ...saved(), dark: false }));
-  // Each time it opens, the theme you're looking at.
-  useEffect(() => {
-    if (current) setSettings(s => ({ ...s, dark: document.documentElement.classList.contains('dark') }));
-  }, [current]);
-  const change = (next: Partial<ExportSettings>) =>
-    setSettings(s => {
-      const value = { ...s, ...next };
-      try {
-        localStorage.setItem(SAVED, JSON.stringify({ type: value.type, scale: value.scale }));
-      } catch {
-        // Not remembered, then.
-      }
-      return value;
-    });
+  const [settings, setSettings] = useExportSettings();
   const index = data(manifest);
-  const plan = useMemo(() => {
-    if (!current || !index) return null;
+  const files = useMemo(() => {
+    if (!current || !index) return [];
     try {
-      return planExport(index, current.what, settings);
+      return planExport(index, current.versions, settings);
     } catch {
-      return null;
+      return [];
     }
   }, [current, index, settings]);
-  const files = plan?.files ?? [];
   const close = () => setRequest(null);
+  const saving = current?.destination === 'save';
+  const already = new Set(saving ? current.project.saved.map(entry => entry.file) : []);
+  const replacing = files.filter(file => already.has(file.name)).length;
+  const count = files.length === 1 ? '1 file' : `${files.length} files`;
+
+  const run = () => {
+    if (!current) return;
+    if (saving) saveVisuals(current.project, current.versions, settings, current.label, current.onView);
+    else downloadVisuals(current.versions, settings, current.label);
+    close();
+  };
 
   return (
     <Dialog open={!!current} onOpenChange={open => !open && close()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Export {current?.label}</DialogTitle>
-          <DialogDescription>
-            Each file is drawn at its format’s exact size and saved to this project’s exports folder, ready for the web.
-          </DialogDescription>
+          <DialogTitle>{saving ? `Save ${current?.label} to cloud` : `Download ${current?.label}`}</DialogTitle>
         </DialogHeader>
-        <ul aria-label='Files' className='-mx-1 max-h-64 divide-y divide-border overflow-y-auto rounded-lg border border-border'>
-          {files.map(file => (
-            <li key={file.name} className='grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-0.5 px-3 py-2'>
-              <span className='truncate text-sm text-foreground'>
-                {visualName(file.visual)}
-                {file.visual.selected?.studioId !== file.version.studioId && (
-                  <span className='text-muted-foreground'> · {versionName(file.version)}</span>
-                )}
-              </span>
-              <span className='text-xs text-muted-foreground tabular-nums'>
-                {FORMATS[file.format].label} · {file.width}×{file.height}
-              </span>
-              <span className='col-span-2 truncate font-mono text-[11px] text-muted-foreground'>{file.name}</span>
-            </li>
-          ))}
-          {!files.length && <li className='px-3 py-4 text-sm text-muted-foreground'>Nothing to export: no pick yet.</li>}
-        </ul>
-        {!!plan?.skipped.length && (
-          <p className='-mt-2 text-xs text-muted-foreground'>
-            {plan.skipped.length === 1 ? 'One visual has' : `${plan.skipped.length} visuals have`} no pick yet, so{' '}
-            {plan.skipped.length === 1 ? 'it isn’t' : 'they aren’t'} included.
-          </p>
-        )}
-        <div className='grid gap-4'>
-          <div className='grid gap-1.5'>
+        {/* Settings first, then the files they make, then the action: read top to bottom in the order of choosing. */}
+        <div className='grid gap-2'>
+          <Field label='Type' hint={FILE_TYPES[settings.type].note}>
             <Choice<FileType>
               label='File type'
               value={settings.type}
               options={(Object.keys(FILE_TYPES) as FileType[]).map(type => ({ value: type, label: FILE_TYPES[type].label }))}
-              onChange={type => change({ type })}
+              onChange={type => setSettings({ ...settings, type })}
             />
-            <p className='text-xs text-muted-foreground'>{FILE_TYPES[settings.type].note}</p>
-          </div>
-          <div className='flex flex-wrap gap-x-8 gap-y-4'>
-            <Choice<1 | 2>
+          </Field>
+          <Field label='Size'>
+            <Checks<Scale>
               label='Size'
-              value={settings.scale}
+              values={settings.scales}
               options={[
-                { value: 1, label: 'Exact' },
-                { value: 2, label: '2x' },
+                { value: 1, label: '1×' },
+                { value: 2, label: '2×' },
               ]}
-              onChange={scale => change({ scale })}
+              onChange={scales => setSettings({ ...settings, scales })}
             />
-            <Choice<'light' | 'dark'>
+          </Field>
+          <Field label='Theme'>
+            <Checks<Theme>
               label='Theme'
-              value={settings.dark ? 'dark' : 'light'}
+              values={settings.themes}
               options={[
                 { value: 'light', label: 'Light' },
                 { value: 'dark', label: 'Dark' },
               ]}
-              onChange={theme => change({ dark: theme === 'dark' })}
+              onChange={themes => setSettings({ ...settings, themes })}
             />
-          </div>
+          </Field>
         </div>
-        <DialogFooter>
+        {/* One line a file: its name as it lands on disk and its pixel size. The format is named only when a version has
+            several, and replacing is said once, in the footer. */}
+        <ul aria-label='Files' className='-mx-1 max-h-48 divide-y divide-border overflow-y-auto rounded-lg border border-border'>
+          {files.map(file => (
+            <li key={file.name} className='flex items-baseline gap-3 px-3 py-1.5'>
+              <span className='min-w-0 flex-1 truncate font-mono text-xs text-foreground'>{file.name}</span>
+              <span className='shrink-0 text-xs text-muted-foreground tabular-nums'>
+                {file.version.formats.length > 1 && `${FORMATS[file.format].label} · `}
+                {file.width}×{file.height}
+              </span>
+            </li>
+          ))}
+          {!files.length && <li className='px-3 py-4 text-sm text-muted-foreground'>Nothing to export.</li>}
+        </ul>
+        <DialogFooter className='sm:items-center'>
+          {replacing > 0 && (
+            <span className='text-xs text-muted-foreground sm:mr-auto'>
+              {replacing === files.length ? (replacing === 1 ? 'Replaces the saved file' : `Replaces ${replacing} saved files`) : `${replacing} of ${files.length} replace saved files`}
+            </span>
+          )}
           <Button variant='outline' onClick={close}>
             Cancel
           </Button>
-          <Button
-            disabled={!files.length}
-            onClick={() => {
-              if (current) exportVisuals(current.proto, current.what, current.label, settings);
-              close();
-            }}
-          >
-            Export {files.length === 1 ? 'file' : `${files.length} files`}
+          <Button disabled={!files.length} onClick={run}>
+            <HugeiconsIcon icon={saving ? CloudUploadIcon : Download01Icon} data-icon='inline-start' />
+            {saving ? `Save ${count}` : `Download ${count}`}
           </Button>
         </DialogFooter>
       </DialogContent>

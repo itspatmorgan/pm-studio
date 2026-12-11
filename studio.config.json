@@ -17,7 +17,8 @@
     "contributors": true,
     "dialkit": true,
     "visuals": true,
-    "screens": true
+    "screens": true,
+    "media": true
   },
   "systems": [
     "website"

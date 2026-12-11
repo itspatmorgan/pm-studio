@@ -2,7 +2,7 @@ import artifactRevisions from './src/platform/node/build/vite-artifact-revisions
 import moduleEntries from './src/platform/node/build/vite-module-entries-plugin.js';
 import resourceDirectoryPlugin from './src/platform/node/build/vite-resource-directory-plugin.js';
 import { defineConfig } from 'vite';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import mdx from '@mdx-js/rollup';
@@ -20,6 +20,7 @@ import tailwindcss from '@tailwindcss/vite';
 import importGuard from './src/platform/node/build/vite-import-guard-plugin.js';
 import publicApi from './src/platform/node/build/vite-public-api-plugin.js';
 import manifestWatch from './src/platform/node/build/vite-manifest-watch-plugin.js';
+import covers from './src/platform/node/build/vite-covers-plugin.js';
 import spa404 from './src/platform/node/build/vite-spa-404-plugin.js';
 import socialMetadata from './src/platform/node/build/vite-social-metadata-plugin.js';
 import deploymentRecovery from './src/platform/node/build/vite-deployment-recovery-plugin.js';
@@ -68,6 +69,17 @@ const moduleLibs = LIBRARY_MODULES.map((m: { id: string; off?: boolean }) => ({
   find: `@module/${m.id}`,
   replacement: fileURLToPath(new URL(`./${MODULE_DIRS[m.id]}lib/${m.off ? 'off' : 'index'}`, import.meta.url)),
 }));
+
+// An enabled module can add Vite plugins with a vite.ts beside its module.ts (default export: a function returning them),
+// such as Media pulling hosted files before the build. A module that is off adds none.
+const modulePlugins = (
+  await Promise.all(
+    ENABLED_MODULES.map(async (m: { id: string }) => {
+      const file = fileURLToPath(new URL(`./${MODULE_DIRS[m.id]}vite.ts`, import.meta.url));
+      return existsSync(file) ? (await import(pathToFileURL(file).href)).default() : [];
+    }),
+  )
+).flat();
 
 export default defineConfig({
   root: 'src',
@@ -132,6 +144,7 @@ export default defineConfig({
     alias: [{ find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) }],
   },
   plugins: [
+    ...modulePlugins,
     ...artifactRevisions(),
     // Markdown pages (Manual pages in src/platform/modules/documentation/pages/, and prototype documents), as plain
     // Markdown (no JSX or expressions, so any .md file compiles; raw HTML shows as text): frontmatter (a first heading is the title when there's no `title`), GitHub-style Markdown, heading ids, and code highlighting with Shiki in both color modes.
@@ -161,6 +174,7 @@ export default defineConfig({
     moduleEntries(),
     resourceDirectoryPlugin(),
     manifestWatch(),
+    covers(),
     settings(),
     files(),
     buildAssets(),

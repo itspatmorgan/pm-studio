@@ -1,0 +1,9 @@
+{
+  "gateway": "https://pm-studio-media.itspatmorgan.workers.dev",
+  "repo": "itspatmorgan/pm-studio",
+  "bucket": "pm-studio-media",
+  "worker": "pm-studio-media",
+  "visibility": "private",
+  "branch": "main",
+  "keepDays": 30
+}

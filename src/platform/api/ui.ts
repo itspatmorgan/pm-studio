@@ -32,6 +32,9 @@ export { HomeHint } from '../app/items/HomeSection.tsx';
 export { Collection, ViewToggle, ArchivedHeading } from '../app/items/Collection.tsx';
 /** One item in a Collection's card view. */
 export { CollectionCard } from '../app/items/CollectionCard.tsx';
+/** A captured cover's picture (src/platform/node/lib/covers.ts), and the key of the one taken of a file as it is now, by its
+ * permanent ID, if there is one: a card shows the picture, and draws the file live only without one. */
+export { CoverPicture, useCoverPicture } from '../app/items/ItemCover.tsx';
 /** The grid of cards a collection's index draws, for a page that shows only cards. Its children are <li>s, one card each. */
 export { ItemGrid } from '../app/items/ItemGrid.tsx';
 /** One item in a Collection's list view, or in a home block. */

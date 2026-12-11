@@ -56,12 +56,17 @@ To change a visual type, edit its skill in `src/modules/visuals/skills/`; to add
 makes a visual type, give that system a skill with the type's name instead. A visual type's skill says what it's for, then
 `## Compose it` and `## Check it` as short, concrete bullets.
 
-To hand the person files, export them: `node src/modules/visuals/node/export.ts <what>` against the running studio
-(`--url` if it isn't on port 5173), where `<what>` is a project (its folder), a visual (`ade/hero`) or a version's
-studioId. A project or visual exports its pick, at each of its formats' exact size, into the project's `exports/`
-folder (git ignores it), encoded for the web. `--type` is `webp` (the default, for websites), `jpeg` (social posts and
-share cards) or `png` (slides, editing); `--scale 2` doubles the pixels and `--dark` draws the dark theme. In the app
-it's Export on the Overview, which lists every file first. Export only what's picked unless the person names a version.
+To hand the person files, export them: `node src/modules/visuals/node/export.ts <what> (--out <folder> | --save)`
+against the running studio (`--url` if it isn't on port 5173), where `<what>` is a project (its folder), a visual
+(`ade/hero`) or a version's studioId. A project or visual stands for the version its card shows: its pick, or its newest
+while it has none. Each version gives a file at each of its formats' exact size, encoded for the web. Ask, or follow the
+request, for where the files go: `--out` writes them to a folder for the person to take elsewhere and keeps nothing in
+the studio; `--save` keeps them with the project (its `hosted-media/exports/`, recorded in its `exports.json`) for
+everyone with access to the repository, needs Media on, and outside the dev server needs `pnpm media push` after.
+`--type` is `webp` (the default, smallest), `jpeg` (opens anywhere) or `png` (lossless, larger);
+`--scale 1|2|both` and `--theme light|dark|both` say what to draw. In the app, the person selects visuals on Overview and
+chooses Download or Save to cloud, and the Export dialog lists every file first; saved files are listed on the
+project's Exports page.
 
 ## Change this version, or start the next
 

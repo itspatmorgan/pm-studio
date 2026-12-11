@@ -23,3 +23,8 @@ packageExtensions:
   '@excalidraw/common@0.18.0-3c916c5':
     dependencies:
       '@excalidraw/math': 0.18.0-3c916c5
+# Wrangler (the media gateway's deploy tool) brings these. Their install scripts only re-check binaries that already
+# arrive as platform packages, so they stay off.
+allowBuilds:
+  esbuild: false
+  workerd: false

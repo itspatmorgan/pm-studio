@@ -1,0 +1,4 @@
+# Kept in the studio's media bucket, not in Git (src/modules/media). Only this file and media.json are committed.
+*
+!.gitignore
+!media.json

@@ -95,12 +95,16 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   and validates each version's declaration (its format, a visual type its visual's other versions share, its status), one
   pick per visual, nothing but versions inside a visual's folder (any other file there would be hidden in the
   navigation), and the Featured list, and puts the index in the manifest as `contributions.visuals`. The published manifest
-  carries it, so a website reads the same list. The list is `featured`, and its clips are under `public/featured/`;
-  the site reads both from the Studio's address.
+  carries it, so a website reads the same list. The list is `featured`. An entry's clip (a loop and its poster, for a
+  website that can't draw the view live) lives in its visual's project, named in `featured.json` by its path there
+  (`hosted-media/featured/<name>.mp4`), so the project's maintainers keep it and a rename carries it along. The manifest
+  publishes each at its address, `/visuals/<project>/<path>`: the dev server serves `src/` there already, and `vite.ts`
+  copies exactly the published clips to the same place in the build. The site reads both from the Studio's address.
+- `vite.ts` copies the published Featured clips into the build (above), and nothing else from a project.
 - `app.tsx` adds Visuals to the rail, the `/visuals` route, a project's page and navigation, and the front page board.
 - `VisualsIndex.tsx` is the index, an entity index like Prototypes' and Systems': title, a line, search and the shared
   cards/list toggle. It lists projects through the platform's `Collection`, each as a `CollectionCard` whose `cover` is its
-  lead visual, live (`Cover` in `shared.tsx`), with its owner and created date; in list view, an `ItemRow` with its count of
+  lead visual (`Cover` in `shared.tsx`), with its owner and created date; in list view, an `ItemRow` with its count of
   visuals. Each project has the platform's `ItemMenu` (open in editor, reveal, copy link or path; for maintainers, rename,
   archive or restore, and delete), and archived projects show under the platform's Archived heading. Search (`?q=`)
   matches projects (their line too) and their visuals. **New project** (`NewProjectDialog.tsx`, dev only, for a contributor)
@@ -117,14 +121,20 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 - `ProjectOverview.tsx` is a project's Overview (`/visuals/<project>`): the project's title and byline (`Byline`,
   shared with the index), then its visuals as cards, nothing else, so the page doesn't presume a way of working. Cards
   are the platform's `ItemGrid` of `CollectionCard`s, each with its lead version as its cover, its visual type and size, and
-  where its versions stand ("Picked v03 · 8 versions · 2 rejected"). Visuals in a folder are grouped under the folder's
+  which version it shows and how many there are ("Picked v03 · 8 versions"), with a cloud at the end once that version is saved (words only once it has changed since). Visuals in a folder are grouped under the folder's
   name, in the project's order. A card's "…" reaches the visual (reveal its folder in Finder, copy a link to its pick); renaming, moving and deleting are its folder's, in the navigation.
+- Cards show a picture of their visual's lead version, at its first format, rather than drawing it live: `build.ts` asks
+  for one per visual (`covers`), keyed by the version's drawing (`drawingHash`, so a pick or a direction changes nothing),
+  the project's other files and the drawing kit (`lib/`), and `Cover` shows it with the platform's `useCoverPicture`. A
+  card without one draws its visual live until it's taken (the Prototypes README, Covers). The board on the front page
+  stays live: its visuals are features, so they move.
 - `VisualPage.tsx` is a project's page: Overview at the project's address, and at a version's address (`/visuals/<project>/artifacts/<version>`) it shows that visual in three layers: the header names the visual and holds the
   stage's Tune (which opens the ordinary viewer, `?mode=viewer`, with its DialKit dials, when it has any); the stage
-  plays the version; the versions panel is the review's control plane, built like an effect chain. A toolbar names
+  plays the version, with an **Add direction** pill under it for the version on stage: it opens the direction
+  sheet (D too), which saves the direction on that version and copies the prompt for the next one, and once written the
+  pill shows it. The next version always starts from the one you're looking at, since the agent makes it; the versions panel is the review's control plane, built like an effect chain. A toolbar names
   it and holds a chip per status (In the running, Picked, Rejected) with its count; clicking one shows only those
-  versions and clicking it again shows them all, remembered in the browser. Under it the chain runs newest first: a Next slot for the version still to make, holding the newest
-  version's direction, then each version as a card, a title bar (fold arrow, status, name) over its thumbnail. The
+  versions and clicking it again shows them all, remembered in the browser. Under it the chain runs newest first, each version as a card, a title bar (fold arrow, status, name) over its thumbnail. The
   card on stage carries its tools in its title bar: Pick, Reject and Compare. Cards sit in a row with an even
   gap; a version's direction is a note button in its title bar, read on hover and edited on click, and with a filter on
   the toolbar's count says how many of the versions show. Any version but the one on stage (or a pinned one) folds to a strip with its name on its
@@ -152,8 +162,9 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 - `nav.tsx` is the project's navigation: Overview above (`Above`), then the prototype file tree with Visuals' policy.
   A visual's folder bundles its versions into one row named by its visual type's word and its folder's name ("Scene · Missed
   Threats") with an image mark (`bundleRow`); the row opens the lead version and stays lit on any of
-  them. Rows are renamed, moved and dragged like a prototype's, and `exports/` stays last and fixed. The visual page's
-  versions panel lists the versions.
+  them. Rows are renamed, moved and dragged like a prototype's, and `hosted-media/` stays last and fixed. The visual
+  page's versions panel lists the versions. In a running studio, **Exports** sits under Overview with its count: the
+  project's saved exports (`SavedExports.tsx`, at the project's address with `?show=exports`).
 - **Performance.** Every live preview is mounted only near the screen and held still (the view module's still embeds)
   unless it is the one being looked at: the stage plays; index tiles play while pointed at; board tiles play while on
   screen and pause behind the peek. A moving visual that declares a still moment (`defineVisual({ still: <seconds> })`)
@@ -180,24 +191,52 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   with the route's `edit` (⌘↵ saves, Escape leaves editing). A field left as its project's default, or cleared, is saved
   as no words, so it keeps following the project.
 - `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service.
-- **Export** (`node/export.ts`) draws visuals at their format's exact size into the project's `exports/` folder, which
-  git ignores (exports are made again from the views) and the build and navigation keep apart from its visuals.
-  `exportPlan.ts` decides the files without a browser: each requested visual's pick (or the version asked for), at each
-  of its formats, named by visual, version unless it's the pick, format when there are several, size, theme and scale
-  (`article-art-social-portrait-1080x1350.webp`). The **Export dialog** (`ExportDialog.tsx`, opened with `requestExport`)
-  lists that plan, every file with its format and pixel size, before anything is drawn, and offers the file type, the
-  scale (exact or 2x) and the theme; the type and scale are remembered on the computer. The drawing reads the running
-  studio's published manifest and draws each version on the view's own page, the one the app embeds (`previewUrl` from
-  `#studio/server`), in a browser window exactly the format's size, so `Frame` draws at scale 1; a moving visual is
-  drawn at its declared still moment. The browser's lossless capture is then encoded with sharp (`encode`), the way the
-  site prepares its images: **WebP** at quality 82 (the default, the smallest file, for websites), **JPEG** through
-  mozjpeg at 85 with full colour detail (for social posts and share cards, which some apps need), or **PNG** lossless at
-  the strongest compression (for slides and editing), with no metadata. In the app: **Export** on the Overview (every
-  pick), **Export pick** on a card's menu, and **Export** in a visual's header or on a version's menu (that version),
-  through the module's `export` route (`exporting.ts`), which takes the studio's own address and only draws from this
-  computer, and reports each file's size. From the command line, `node src/modules/visuals/node/export.ts [what…]
-  [--type webp|jpeg|png] [--url] [--scale 2] [--dark] [--out]`. `CHROME_PATH` names a browser of your own; otherwise
-  Playwright's (`pnpm exec playwright install chromium` once). Video renders come next, from `record.ts`.
+- **Export** (`node/export.ts`) draws visuals at their format's exact size and encodes them for the web. `exportPlan.ts`
+  decides the files without a browser: each chosen version at each of its formats, in each theme and at each scale
+  chosen, named by visual, version, format when there are several, size, then theme and scale when they aren't the
+  default (`scenes-team-control-v03-1120x720-dark@2x.webp`), so a file always says which version it shows. A project or
+  visual stands for the version its card shows (its pick, or its newest while it has none); a version's ID for that
+  version. The drawing reads the running studio's published manifest and draws each version on the view's own page, the
+  one the app embeds (`previewUrl` from `#studio/server`), in a browser window exactly the format's size, so `Frame` draws
+  at scale 1; a moving visual is drawn at its declared still moment. The browser's lossless capture is then encoded with
+  sharp (`encode`), the way the site prepares its images: **WebP** at quality 82 (the default, the smallest file, for
+  websites), **JPEG** through mozjpeg at 85 with full colour detail (for social posts and share cards, which some apps
+  need), or **PNG** lossless at the strongest compression (for slides and editing), with no metadata. What's drawn goes
+  one of two places, and the action says which:
+  - **Download** hands the files to the browser, one file or a zip (`node/zip.ts`, stored, since images are already
+    compressed), and keeps nothing in the studio. The `download` route, for any contributor.
+  - **Save to cloud** writes them into the project's `hosted-media/exports/`, which Media keeps in the cloud for
+    everyone with access to the repository, and records each in the project's `exports.json` (`saved.ts`, read by the
+    build through `files.data`): its version, format, type, scale, theme, size in bytes, when, who, and a fingerprint of
+    the version's drawing (`node/drawing.ts`: its source without `status` and `direction`, so picking a version doesn't
+    count as a change). A file whose version has been redrawn since is marked **Changed since**, on the Exports page, on
+    its card and on its version's card. Saving the same file again replaces it. The `save` route, for the project's
+    maintainers, while Media is on (`moduleEnabled('media')` from `#studio/server`; Visuals never imports Media). Without
+    Media there is only Download. `remove-saved` deletes saved files and their entries; Media's cleanup deletes the bucket's copy once nothing reaches it.
+
+  In the app (`exporting.ts`), whatever is selected is exported: on Overview, select cards with their checkbox, ⌘- or
+  shift-click, or ⌘A, and the bar that appears offers **Download** and **Save to cloud**; a card's menu and a
+  version's right-click menu offer the same for that one, and a visual's header has Download and Save to cloud for the
+  version on its stage; the cloud button (`SaveToCloud`) marks that version unsaved, saved, or changed since it was
+  saved, by the same fingerprint the Exports page uses. Each opens the **Export dialog** (`ExportDialog.tsx`, `requestExport`), which sets the file
+  type, the sizes (1×, 2× or both, as checkboxes) and the themes (light, dark or both), remembered in this browser, and
+  below them lists the plan, every file by name and pixel size, before anything is drawn; when saving, its footer says
+  how many replace a saved file. The
+  Exports page (`SavedExports.tsx`) complements Overview: Overview is for looking at the visuals and choosing what
+  to export, the Exports page for the files that came of it, one to a row in a table (visual and version with a small
+  picture, format and pixel size, file type and theme, weight, when saved, how it stands), sortable by visual, weight
+  or date. How each stands is Changed since, or Media's state through the platform's `useFileStatus` (In the cloud as a
+  quiet glyph; Uploading or Not on this computer said), and the header sums them. Filters narrow it to what's changed
+  since, or to one visual (`?visual=`, opened by **Show saved files** on that visual's card menu on Overview). Rows are
+  selected as Overview's cards are, and a bar downloads them (one file as itself, several as a zip from the
+  `download-saved` route, as they were saved) or removes them; each row's menu does the same for one, and opens its
+  version. Saving happens where the visual is (Overview, a version's page), not from its files. Saved exports stay out of
+  the published site, which shows none of this. From the command line, `node src/modules/visuals/node/export.ts
+  <what…> (--out <folder> | --save) [--type webp|jpeg|png] [--scale 1|2|both] [--theme light|dark|both] [--url]`:
+  `--out` is a download to a folder, `--save` saves to the project (with no dev server running, `pnpm media push`
+  uploads them after). Every export draws from this computer: the routes take the studio's own address and refuse any
+  other. `CHROME_PATH` names a browser of your own; otherwise Playwright's (`pnpm exec playwright install chromium`
+  once). Video renders come next, from `record.ts`.
 
 ## The design system, and where Visuals leaves it
 
@@ -214,6 +253,19 @@ The index, Overview, the New dialogs, the peek editor, the navigation and the st
 - its own picked mark, and context menus without icons.
 
 The Featured board's depth and motion are its own, since Studio's theme has no tokens for them: its lifted and floating shadows, corner radius and backdrop blurs are explicit classes, and its curve and durations (quick 150ms, moderate 250ms, slow 450ms, slower 700ms) are constants beside the script animations in `Board.tsx`, matching the duration classes on its tiles.
+
+## With Media
+
+Visuals works on its own; with Media on, it also keeps exports in the cloud. It never imports Media: it asks the platform whether Media is on and writes to the folder Media hosts.
+
+| | Visuals alone | With Media |
+| --- | --- | --- |
+| Download (Export dialog, the command line's `--out`) | Yes | Yes |
+| Save to cloud, the Exports page, a card's cloud mark | Hidden | Yes: files go to the project's `hosted-media/exports/`, recorded in `exports.json` |
+| Cloud states on saved files | None | From `useFileStatus` |
+| Featured clips | In the visual's project, in a plain folder, kept in Git like any asset | In the project's `hosted-media/featured/`, kept in the cloud and pulled before the build checks they exist |
+
+Every check of Media is `canSave()` (`exporting.ts` in the app, `node/export.ts` in Node), so the table has one source in code.
 
 ## Library
 

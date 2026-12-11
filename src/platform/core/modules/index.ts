@@ -5,6 +5,7 @@
 // Declarations depend only on Node-neutral roots, identities, and host policy types.
 import { validHostSurface, type HostSurfaceSpec } from '../fileTypes.ts';
 import { MODULE_ROOTS, TEAM_MODULES_ROOT } from '../roots.ts';
+import type { ModuleCoverRequest } from '../cover.ts';
 
 // This copy's API version. A module's `requires` declares the oldest platform it works with.
 // Current declarations and #studio/* entries are authoritative; see context/modules.md.
@@ -119,6 +120,11 @@ export type { ModuleRoutes } from './routes.ts';
 // root folder and returns a sentence for each problem it finds, or an empty list. It runs only while the module is on.
 export type ModuleCheck = (context: { root: string }) => string[] | Promise<string[]>;
 
+// What still needs a module (<module folder>/uses.ts, default export), beyond code importing its library: a sentence for
+// each, saying how to release it, or an empty list. While any remain, turning the module off and removing it are refused.
+// Synchronous, since Settings and the CLI run it while planning the change.
+export type ModuleUses = (context: { root: string }) => string[];
+
 /**
  * A module can contribute to the build (<module folder>/build.ts, default export) while it is enabled. `manifest` gets
  * the repo root, the IDs of the enabled modules, and a logger. It runs on every manifest build and returns the module's
@@ -140,14 +146,44 @@ export type ArtifactDescription = {
 };
 
 export type ModuleBuild<Data = unknown> = {
+  /** Runs once before the manifest is built for the dev server or the production build, before anything reads the
+   *  working tree, such as Media downloading hosted files that other modules' builds check for. */
+  prepare?(context: {
+    root: string;
+    out: { log(...args: unknown[]): void; warn(...args: unknown[]): void };
+  }): void | Promise<void>;
   assets?: Record<string, BuildAsset>;
   manifest?(context: {
     root: string;
     enabled: string[];
     out: { log(...args: unknown[]): void; warn(...args: unknown[]): void; error(...args: unknown[]): void };
-  }): { data: Data; errors: number; describes?: Record<string, ArtifactDescription> };
+  }): {
+    data: Data;
+    errors: number;
+    describes?: Record<string, ArtifactDescription>;
+    /** Pictures its cards show instead of drawing these files live (src/platform/node/lib/covers.ts), read from the
+     *  manifest's `covers` by the file's permanent ID. */
+    covers?: ModuleCoverRequest[];
+  };
   watch?: string[];
   sourceFiles?(data: Data | undefined, context: { root: string }): string[];
+  /** Keeps captured cover pictures for everyone, somewhere besides Git (src/platform/node/lib/covers.ts), such as Media's
+   *  bucket. `fetch` writes the named pictures it has into `dir` and says how many; `save` keeps the named pictures from
+   *  `dir`. Both may skip what they can't do (no access) and say so through `out`. */
+  covers?: CoverStore;
+};
+
+export type CoverStore = {
+  fetch(context: {
+    names: string[];
+    dir: string;
+    out: { log(message: string): void; warn(message: string): void };
+  }): Promise<number>;
+  save(context: {
+    names: string[];
+    dir: string;
+    out: { log(message: string): void; warn(message: string): void };
+  }): Promise<void>;
 };
 
 const ID = /^[a-z][a-z0-9-]*$/;

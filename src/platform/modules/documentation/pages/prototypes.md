@@ -89,6 +89,8 @@ Use **+** in navigation to add artifacts or folders. Drag to move or reorder the
 
 Right-click an item for file actions. Shared links use permanent prototype and artifact IDs, so renaming or moving a file within its prototype preserves that link. Navigation continues to reflect the actual filenames and folders.
 
+A prototype's card in the gallery shows its cover: its first view or screen, or one you pick with **Use as cover** on a file's menu. A view's cover is a picture, taken again a few seconds after the view changes while Studio runs; until then the card draws the view itself. Ask your agent to run `pnpm studio covers` if cards are missing pictures.
+
 Imports, relative document links, and assets still depend on file locations. Studio repairs known source references and embeds when files move within a prototype. Moves in your editor or Finder need Studio running for repair. Deleted targets, moves while Studio is closed, and dynamically built links may need the agent's help.
 
 ## How do supporting artifacts connect?

@@ -172,6 +172,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `routes` | app | 0.x | Routes it adds under the root, at addresses that start with its section key. |
 | `useActions` | app | 0.x | Entries it adds to an item's "…" menu, on its card and in its navigation. A hook, called for every item menu. |
 | `artifactActions` | app | 0.x | Entries it adds to a file's menu in the navigation, for file types it doesn't own, with IDs that start with its own. |
+| `useFileStatus` | app | experimental | How files it keeps somewhere besides Git stand (a label and a tone: `done`, `pending` or `problem`), by repository path, such as Media's "In the cloud". A hook; pages read every module's answer with `useFileStatus` from `#studio/data`. |
 | `overview` | app | 0.x | A block of its own on the front page, usually a few of its items. |
 | `homeOrder` | app | 0.x | Where its front page block sits, locally and on the published site, when that differs from `order`. |
 | `homeBoard` | app | experimental | A full-width area under the front page's panel, for a contribution that is visual rather than a list. |
@@ -205,6 +206,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 
 | Point | Runs in | Status | What it does |
 | --- | --- | --- | --- |
+| `prepare` | node | experimental | Runs once before the manifest is built for `pnpm dev` or `pnpm build`, before anything reads the working tree, such as Media downloading hosted files that other modules check for. |
 | `manifest` | node | experimental | Returns the module's data for the manifest, read in the app with `contribution<Data>`, and `describes`: its section items' files' names and fixed sizes, for embeds and canvases. |
 | `watch` | dev server | experimental | Folders whose Markdown changes rebuild the manifest. |
 | `sourceFiles` | node | experimental | Files of its data the Documentation surface may open for editing. |
@@ -217,6 +219,8 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `type.ts` | node | 0.x | A file type it owns: its extensions, capabilities, checks and template (`defineFileType`). |
 | `server.ts` | dev server | 0.x | Local routes at `POST /__studio/<module>/<route>` (`defineRoutes`): who may call each, its input check, and its work with the asker, its item and the section's files. Reloads on edit; the published site has no server. |
 | `check.ts` | node | 0.x | Its own problems, added to `pnpm check` while it is on. |
+| `uses.ts` | node | experimental | What still needs it beyond code importing its library, each as a sentence saying how to release it, such as Media's hosted files. Turning it off and removing it are refused while any remain. |
+| `vite.ts` | dev server and build | experimental | A default export returning Vite plugins, added while it is on and read once as Vite starts, such as Media pulling hosted files before the build. |
 | `references.ts` | node | 0.x | How moving or copying a file rewrites references in the source formats it adds. |
 | `detach.ts` | node | 0.x | Rewrites one file's use of its library into plain code, run by removal. |
 | `lib/index.ts` | app | 0.x | Its public library, as `@module/<id>`, when it declares `lib: true`. |
@@ -242,7 +246,7 @@ Remove and create commands preview changes. Applying them requires `--yes`. Use 
 
 Studio commands register and unregister capabilities, manage config module flags and module-owned routing in the generated `AGENTS.md`. The [manage-modules skill](../skills/manage-modules/SKILL.md) governs agent execution.
 
-Disabling retains files. A module whose library is imported must ship `lib/off.ts(x)` to be turned off, and `detach.ts` to be removed (see [Conventions](#conventions)); otherwise both are refused while code imports it. Removal deletes the module, including its context and skills, and refreshes project exposure. External content remains unless removal includes `--content`.
+Disabling retains files. A module whose library is imported must ship `lib/off.ts(x)` to be turned off, and `detach.ts` to be removed (see [Conventions](#conventions)); otherwise both are refused while code imports it. Both are also refused while the module's `uses.ts` names something that still needs it, such as Media's hosted files. Removal deletes the module, including its context and skills, and refreshes project exposure. External content remains unless removal includes `--content`.
 
 Packages remain installed after removal. Remove them only when no retained code uses them.
 

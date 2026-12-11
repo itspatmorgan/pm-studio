@@ -62,11 +62,18 @@ Deleting a prototype moves its folder to the Trash and shows a confirmation toas
 
 ## Covers
 
-A gallery card shows its prototype's cover, the file `cover` resolves to ([`src/platform/core/cover.ts`](../../core/cover.ts)), drawn live by `ItemCover` ([`src/platform/app/items/ItemCover.tsx`](../../app/items/ItemCover.tsx)): laid out at the prototype's first screen width and scaled into the card, showing the top of the page. A person picks or removes it from a file's menu; an agent edits `cover` in `meta.json`. Only views and screens can be covers (`COVER_FILE_TYPES`). A picked file that's gone falls back to `"auto"`, and the build warns. Without a `cover` field, a card shows its icon tile, as before.
+A gallery card shows its prototype's cover, the file `cover` resolves to ([`src/platform/core/cover.ts`](../../core/cover.ts)), as `ItemCover` draws it ([`src/platform/app/items/ItemCover.tsx`](../../app/items/ItemCover.tsx)): laid out at the prototype's first screen width and cropped to the card, showing the top of the page. A person picks or removes it from a file's menu; an agent edits `cover` in `meta.json`. Only views and screens can be covers (`COVER_FILE_TYPES`). A picked file that's gone falls back to `"auto"`, and the build warns. Without a `cover` field, a card shows its icon tile, as before.
 
-A cover mounts only near the screen and lets go well off it, plays its entrance for a moment, then holds still until the pointer is on it. Cards inside an embedded page (a screen of the gallery) draw no covers, so a gallery never shows itself inside itself.
+A view's cover is shown as a picture, taken once and kept, so the gallery costs what its images do instead of booting a page for every card ([`src/platform/node/lib/covers.ts`](../../node/lib/covers.ts)). Each picture is named by a key, a fingerprint of what it's drawn from: the prototype's folder, its system, the app's styles, the page's address and size, and how pictures are taken (`COVER_RECIPE`). The manifest's `covers` lists the pictures there are, by the file each is of, and a card whose key isn't there draws its page live until one is taken. Pictures are taken in a browser, on the view's own page once it reports it has drawn and has settled, in light and dark:
 
-Live covers suit a small studio: at about 120 prototypes they cost seconds of CPU on every visit to the gallery. A larger studio needs captured pictures instead, which wait on hosted media; pm-studio's `AGENTS.team.md` has the plan.
+- The dev server takes a cover again a few seconds after its files change ([`vite-covers-plugin.js`](../../node/build/vite-covers-plugin.js)).
+- `pnpm studio covers` takes the ones missing against a running studio, `--all` takes every one again (after a change a key doesn't follow, such as a component the view imports from elsewhere), and `--keys` prints the keys cards want.
+- Pictures sit outside the working tree (`node_modules/.cache/studio-covers/`), are served at `<base>covers/`, and the build copies the ones the manifest names into `dist/covers/`.
+- A module that keeps files outside Git keeps them for everyone (`ModuleBuild.covers`; Media keeps them in its bucket): the build fetches the ones it wants, and a picture taken here is saved there.
+
+A module's section asks for pictures of its own items' files the same way (`covers` from `ModuleBuild.manifest`) and shows them with `useCoverPicture` and `CoverPicture` from `#studio/ui`, as Visuals' cards do.
+
+A screen's cover stays live: it shows a page of the studio itself, which no folder stands for. A live cover mounts only near the screen and lets go well off it, plays its entrance for a moment, then holds still until the pointer is on it. Cards inside an embedded page (a screen of the gallery) draw no live covers, so a gallery never shows itself inside itself.
 
 ## Links and renaming
 
