@@ -21,12 +21,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { moduleEnabled, previewUrl, type PreviewConfig } from '#studio/server';
 import type { VisualsContribution } from '../visuals.ts';
 import { FILE_TYPES, isFileType, planExport, type ExportSettings, type FileType, type PlannedFile, type Scale, type Theme } from '../exportPlan.ts';
 import { EXPORTS_FILE, SAVED_DIR, withSaved, type SavedEntry, type SavedFile } from '../saved.ts';
+import { launchBrowser } from './browser.ts';
 import { drawingHash } from './drawing.ts';
 
 /** The section's folder, where each project keeps its saved exports. */
@@ -40,9 +40,8 @@ export type Drawn = PlannedFile & { data: Buffer };
 // How long a visual with no still moment is given to settle (fonts, its entrance) before it's drawn.
 const SETTLE_MS = 1200;
 
-/** A lossless capture encoded for the web, the way the site prepares its images (scripts/image.mjs on itspatmorgan.com):
- * WebP at quality 82, JPEG through mozjpeg at 85 with full colour detail (text and edges stay crisp), PNG lossless at the
- * strongest compression. sharp writes no metadata unless asked, and the colours stay sRGB. */
+/** A lossless capture encoded for the web: WebP at quality 82, JPEG through mozjpeg at 85 with full colour detail (text
+ * and edges stay crisp), PNG lossless at the strongest compression. sharp writes no metadata unless asked, and the colours stay sRGB. */
 export function encode(capture: Buffer, type: FileType, dark = false) {
   const image = sharp(capture);
   if (type === 'webp') return image.webp({ quality: 82, effort: 6, smartSubsample: true }).toBuffer();
@@ -68,10 +67,7 @@ export async function drawVisuals({ base, what, ...settings }: DrawOptions): Pro
   if (!index) throw new Error('This studio has no Visuals.');
   const files = planExport(index, what, settings);
   const drawn: Drawn[] = [];
-  // CHROME_PATH, as Lighthouse reads it, names a browser of your own; otherwise Playwright's.
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined }).catch(error => {
-    throw new Error(`No browser to draw with (${(error as Error).message.split('\n')[0]}). Run pnpm exec playwright install chromium.`);
-  });
+  const browser = await launchBrowser();
   try {
     for (const file of files) {
       const { visual, version, format, scale, theme, width, height } = file;
