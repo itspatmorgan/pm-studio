@@ -94,7 +94,7 @@ Hosted files live only in the bucket, so with Media off a clone without them cou
 
 ## In this studio
 
-- **Featured clips** live in `public/hosted-media/featured/`. Visuals' `record.ts` writes them where `featured.json` says, at full size and near-lossless quality, and a re-record changes only `media.json` in Git.
+- **Featured clips** live in their visual's project, `src/visuals/brand/hosted-media/featured/`. Visuals' `record.ts` writes them where `featured.json` says, at full size and near-lossless quality, and a re-record changes only `media.json` in Git.
 - **Deploys** run in `.github/workflows/deploy.yml`, not Cloudflare's Workers Builds: main to studio.itspatmorgan.com, and each pull request from this repository to a preview, with the `CLOUDFLARE_API_TOKEN` secret.
 - **Visuals exports** saved to the cloud (Save to cloud) go to its `hosted-media/exports/`, so they reach every clone and outlast a cloud job; Visuals' Exports page shows each file's cloud state from Media.
 

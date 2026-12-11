@@ -20,15 +20,29 @@ export type FeaturedEntry = {
   summary?: string;
   /** Where the work goes deeper, first link first: a permanent Studio address or an https URL. The project by default. */
   links?: { label: string; href: string }[];
-  /** A rendered loop and poster under public/, for places that can't draw the view live. */
+  /** A rendered loop and its poster, for places that can't draw the view live (a website's grid), as paths inside the
+   *  visual's project folder, such as hosted-media/featured/pixel-wave.mp4 (CLIP_FILE). The manifest publishes each
+   *  at its address (clipAddress), and the build copies it there (vite.ts). */
   clip?: { video: string; poster: string } | null;
 };
 
 /** The file: src/visuals/featured.json. */
 export type FeaturedFile = { formatVersion: 1; featured: FeaturedEntry[] };
 
-/** An entry as the manifest publishes it, with every field filled in, so the board and a website read one shape. */
+/** An entry as the manifest publishes it, with every field filled in, so the board and a website read one shape. Its
+ *  clip is given by address (clipAddress), from the site's root. */
 export type FeaturedVisual = Required<Omit<FeaturedEntry, 'clip'>> & { clip: { video: string; poster: string } | null };
+
+/** A clip's path in its project: plain folder and file names, nothing that leaves the project. */
+export const CLIP_FILE = /^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*\.(?:mp4|webm|jpg|jpeg|png|webp)$/;
+
+/** Where a project's clip is served: the dev server serves src/ at the site's root, and the build copies it to the same
+ *  place (vite.ts), so one address works in both, and a website reads it from the published manifest. */
+export const clipAddress = (project: string, file: string) => `/visuals/${project}/${file}`;
+
+/** A published clip address the build may copy: inside /visuals/, with no step out of it. */
+export const isClipAddress = (address: string) =>
+  /^\/visuals\/[A-Za-z0-9_-][A-Za-z0-9._-]*\//.test(address) && CLIP_FILE.test(address.split('/').slice(3).join('/'));
 
 export const FEATURED_FILE = 'featured.json';
 

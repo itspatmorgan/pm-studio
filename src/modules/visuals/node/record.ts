@@ -1,6 +1,8 @@
 // Records each featured visual's clip: a short muted loop of the visual being used, with a pointer, and its first
-// frame as a poster, written where its Featured entry says (public/hosted-media/featured/<id>.mp4 and .jpg: hosted
-// media, kept out of Git, so a re-record adds nothing to its history). Run it against a running studio:
+// frame as a poster, written where its Featured entry says: a path in the visual's project, such as
+// src/visuals/brand/hosted-media/featured/<id>.mp4 and .jpg (hosted media while Media is on, so a re-record adds nothing
+// to Git's history). It reads where from the running studio's manifest, where each clip has its address. Run it against
+// a running studio:
 //
 //   pnpm build && pnpm preview          (in one terminal)
 //   node src/modules/visuals/node/record.ts [--url http://localhost:4173] [--only <id>]
@@ -12,14 +14,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium, type Locator, type Page } from 'playwright';
 import { fileURLToPath } from 'node:url';
-import { FEATURED_FILE, type FeaturedFile } from '../featured.ts';
+import { isClipAddress, type FeaturedVisual } from '../featured.ts';
 
-// The board's list, the content file the app writes (featured.ts).
-const FEATURED = (
-  JSON.parse(
-    fs.readFileSync(fileURLToPath(new URL(`../../../visuals/${FEATURED_FILE}`, import.meta.url)), 'utf8'),
-  ) as FeaturedFile
-).featured;
+// src/, where a clip's address points (the dev server serves it at the site's root).
+const SRC = fileURLToPath(new URL('../../../', import.meta.url));
 
 type Scene = {
   /** The Studio page the scene is played on. */
@@ -202,8 +200,8 @@ async function record(id: string, files: { video: string; poster: string }, scen
   // Kept at the size it was recorded and encoded close to lossless: a clip is hosted media, so Git's size limit doesn't
   // apply to it.
   const crop = `crop=${even(box.width)}:${even(box.height)}:${Math.round(box.x)}:${Math.round(box.y)}`;
-  const clip = path.resolve('public', `.${files.video}`);
-  const poster = path.resolve('public', `.${files.poster}`);
+  const clip = path.join(SRC, files.video);
+  const poster = path.join(SRC, files.poster);
   fs.mkdirSync(path.dirname(clip), { recursive: true });
   const ffmpeg = (...a: string[]) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
   ffmpeg('-ss', start.toFixed(2), '-t', length.toFixed(2), '-i', raw, '-vf', crop, '-an', '-c:v', 'libx264', '-crf', '20',
@@ -214,9 +212,17 @@ async function record(id: string, files: { video: string; poster: string }, scen
   console.log(`${id}: ${length.toFixed(1)}s, ${kb(clip)} KB clip, ${kb(poster)} KB poster`);
 }
 
+// The board's list as the studio publishes it, each clip at its address.
+const answer = await fetch(new URL('prototypes/manifest.json', BASE.endsWith('/') ? BASE : `${BASE}/`)).catch(() => null);
+if (!answer?.ok) throw new Error(`No studio answered at ${BASE}. Start one with pnpm build && pnpm preview, or pass --url.`);
+const FEATURED: FeaturedVisual[] =
+  ((await answer.json()) as { contributions?: { visuals?: { featured?: FeaturedVisual[] } } }).contributions?.visuals
+    ?.featured ?? [];
+
 for (const entry of FEATURED) {
   if (!entry.clip) continue; // shown live from its view; nothing to record
-  // A clip is named for the visual it records (public/hosted-media/featured/<name>.mp4), and so is its scene.
+  if (![entry.clip.video, entry.clip.poster].every(isClipAddress)) throw new Error(`${entry.title}: its clip isn't in a project.`);
+  // A clip is named for the visual it records (…/featured/<name>.mp4), and so is its scene.
   const id = path.basename(entry.clip.video, '.mp4');
   if (ONLY && id !== ONLY) continue;
   const scene = SCENES[id];
