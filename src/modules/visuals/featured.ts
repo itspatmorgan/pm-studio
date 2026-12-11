@@ -46,6 +46,9 @@ export const isClipAddress = (address: string) =>
 
 export const FEATURED_FILE = 'featured.json';
 
+/** How each featured clip is played, for node/record.ts: the studio's own, beside featured.json. */
+export const SCENES_FILE = 'featured-scenes.js';
+
 // What an entry says where it doesn't say its own: its project's line and title, no summary, and a link to the project.
 // The build fills these in, and the peek's editor shows them, so leaving a field as its default keeps it following the
 // project.

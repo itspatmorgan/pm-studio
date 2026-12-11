@@ -7,28 +7,44 @@
 //   pnpm build && pnpm preview          (in one terminal)
 //   node src/modules/visuals/node/record.ts [--url http://localhost:4173] [--only <id>]
 //
-// It needs ffmpeg on the PATH. Each scene below drives one visual; add one when you feature a new visual.
+// It needs ffmpeg on the PATH. How each clip is played is the studio's content, beside featured.json: its scenes file
+// (SCENES_FILE), one scene per clip; add one when you feature a visual with a clip.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { chromium, type Locator, type Page } from 'playwright';
+import type { Locator, Page } from 'playwright';
 import { fileURLToPath } from 'node:url';
-import { isClipAddress, type FeaturedVisual } from '../featured.ts';
+import { SCENES_FILE, isClipAddress, type FeaturedVisual } from '../featured.ts';
+import { launchBrowser } from './browser.ts';
 
-// src/, where a clip's address points (the dev server serves it at the site's root).
+// The section's folder, where the studio's scenes are, and src/, where a clip's address points (the dev server serves
+// it at the site's root).
+const SECTION_DIR = fileURLToPath(new URL('../../../visuals/', import.meta.url));
 const SRC = fileURLToPath(new URL('../../../', import.meta.url));
 
-type Scene = {
+/** Helpers a scene is handed, so a studio's scenes file imports nothing from the module. */
+export type SceneKit = {
+  wait: (ms: number) => Promise<void>;
+  /** The middle of an element, to point at. */
+  center: (locator: Locator) => Promise<{ x: number; y: number }>;
+  /** A component page's example, by the label above it. */
+  example: (page: Page, label: string) => Locator;
+};
+
+export type Scene = {
   /** The Studio page the scene is played on. */
   href: string;
   /** The element the clip is cropped to. */
-  target: (page: Page) => Locator;
+  target: (page: Page, kit: SceneKit) => Locator;
   /** Waits until the visual is settled, before the clip starts. */
-  ready?: (page: Page) => Promise<void>;
+  ready?: (page: Page, kit: SceneKit) => Promise<void>;
   /** What the pointer does. The clip starts when this starts. */
-  play: (page: Page, pointer: Pointer) => Promise<void>;
+  play: (page: Page, pointer: Pointer, kit: SceneKit) => Promise<void>;
 };
+
+/** A scenes file's `scenes`: one scene per clip, keyed by the clip's name (hosted-media/featured/<name>.mp4). */
+export type Scenes = Record<string, Scene>;
 
 const args = process.argv.slice(2);
 const option = (name: string) => {
@@ -39,7 +55,7 @@ const BASE = option('url') ?? 'http://localhost:4173';
 const ONLY = option('only');
 const VIEWPORT = { width: 1600, height: 1000 };
 
-const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 const center = async (locator: Locator) => {
   const box = await locator.boundingBox();
   if (!box) throw new Error(`Nothing to point at: ${locator}`);
@@ -50,7 +66,7 @@ const POINTER_SVG =
   '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 2l15 8.5-6.5 1.5L8.5 18z" fill="#111" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
 // A visible pointer, since recordings don't show the real one. It glides between points with an ease.
-class Pointer {
+export class Pointer {
   x = 0;
   y = 0;
   page: Page;
@@ -98,80 +114,11 @@ class Pointer {
 const example = (page: Page, label: string) =>
   page.getByText(label, { exact: true }).first().locator('xpath=following-sibling::*[1]');
 
-const SCENES: Record<string, Scene> = {
-  'pattern-engine': {
-    href: '/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx',
-    target: page => page.locator('iframe').first(),
-    async play(page, pointer) {
-      const view = page.frameLocator('iframe').first();
-      const pick = async (label: string) => {
-        await pointer.click(await center(view.getByLabel('Generator selector')));
-        await wait(350);
-        await pointer.click(await center(view.getByRole('option', { name: label })), 500);
-        await wait(1600);
-      };
-      await wait(900);
-      await pick('Flow field');
-      const seed = await center(view.getByTitle('New seed'));
-      await pointer.click(seed);
-      await wait(1300);
-      await pointer.click(seed, 250);
-      await wait(1300);
-      await pick('Voronoi');
-    },
-  },
-  'pixel-mark': {
-    href: '/systems/v4576ka1mbpbqdp1/components/logo',
-    target: page => example(page, 'Interaction states'),
-    async play(page, pointer) {
-      const box = example(page, 'Interaction states');
-      const card = (label: string) => box.getByText(label, { exact: true }).locator('xpath=preceding-sibling::*[1]');
-      await wait(500);
-      for (const label of ['Scale', 'Lift', 'Accent']) {
-        await pointer.to(await center(card(label)));
-        await wait(900);
-      }
-      await pointer.click(await center(card('Roll').getByRole('button', { name: 'Play' })));
-      await wait(1400);
-      await pointer.click(await center(card('Entrance').getByRole('button', { name: 'Play' })));
-      await wait(1200);
-    },
-  },
-  'pixel-wave': {
-    href: '/systems/v4576ka1mbpbqdp1/components/pixel-wave-text',
-    target: page => example(page, 'Split flap entrance'),
-    async ready(page) {
-      const button = example(page, 'Split flap entrance').getByRole('button', { name: 'Play' });
-      await button.waitFor();
-      await page.waitForFunction(el => !(el as HTMLButtonElement).disabled, await button.elementHandle(), { timeout: 15000 });
-      await wait(500);
-    },
-    async play(page, pointer) {
-      const box = example(page, 'Split flap entrance');
-      await wait(600);
-      await pointer.click(await center(box.getByRole('button', { name: 'Play' })));
-      await wait(4800);
-      const text = await box.locator('p').first().boundingBox();
-      if (!text) throw new Error('No pixel wave text to hover');
-      await pointer.to({ x: text.x + text.width * 0.15, y: text.y + text.height * 0.3 }, 600);
-      await pointer.to({ x: text.x + text.width * 0.85, y: text.y + text.height * 0.3 }, 1600);
-      await pointer.to({ x: text.x + text.width * 0.2, y: text.y + text.height * 0.75 }, 1400);
-      await wait(600);
-    },
-  },
-};
-
-async function launch() {
-  try {
-    return await chromium.launch();
-  } catch {
-    return await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); // cloud containers
-  }
-}
+const KIT: SceneKit = { wait, center, example };
 
 async function record(id: string, files: { video: string; poster: string }, scene: Scene) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'featured-'));
-  const browser = await launch();
+  const browser = await launchBrowser();
   const context = await browser.newContext({
     viewport: VIEWPORT,
     colorScheme: 'light',
@@ -180,16 +127,16 @@ async function record(id: string, files: { video: string; poster: string }, scen
   const opened = Date.now();
   const page = await context.newPage();
   await page.goto(new URL(scene.href, BASE).toString(), { waitUntil: 'networkidle' });
-  const target = scene.target(page);
+  const target = scene.target(page, KIT);
   await target.scrollIntoViewIfNeeded();
   await wait(1500);
   const box = await target.boundingBox();
   if (!box) throw new Error(`${id}: the target isn't on screen`);
-  await scene.ready?.(page);
+  await scene.ready?.(page, KIT);
   const pointer = new Pointer(page);
   await pointer.show(box.x + box.width * 0.8, box.y + box.height * 0.85);
   const start = (Date.now() - opened) / 1000;
-  await scene.play(page, pointer);
+  await scene.play(page, pointer, KIT);
   const length = (Date.now() - opened) / 1000 - start;
   const video = page.video();
   await context.close();
@@ -212,12 +159,17 @@ async function record(id: string, files: { video: string; poster: string }, scen
   console.log(`${id}: ${length.toFixed(1)}s, ${kb(clip)} KB clip, ${kb(poster)} KB poster`);
 }
 
-// The board's list as the studio publishes it, each clip at its address.
+// The board's list as the studio publishes it, each clip at its address, and the scenes that play its clips.
 const answer = await fetch(new URL('prototypes/manifest.json', BASE.endsWith('/') ? BASE : `${BASE}/`)).catch(() => null);
 if (!answer?.ok) throw new Error(`No studio answered at ${BASE}. Start one with pnpm build && pnpm preview, or pass --url.`);
 const FEATURED: FeaturedVisual[] =
   ((await answer.json()) as { contributions?: { visuals?: { featured?: FeaturedVisual[] } } }).contributions?.visuals
     ?.featured ?? [];
+const scenesPath = path.join(SECTION_DIR, SCENES_FILE);
+const SCENES: Scenes = fs.existsSync(scenesPath)
+  ? // SCENES_FILE, by a literal path the module checks can follow.
+    ((await import('../../../visuals/featured-scenes.js')) as { scenes: Scenes }).scenes
+  : {};
 
 for (const entry of FEATURED) {
   if (!entry.clip) continue; // shown live from its view; nothing to record
@@ -227,7 +179,7 @@ for (const entry of FEATURED) {
   if (ONLY && id !== ONLY) continue;
   const scene = SCENES[id];
   if (!scene) {
-    console.warn(`${id}: no scene in node/record.ts, so its clip wasn't recorded.`);
+    console.warn(`${id}: no scene in src/visuals/${SCENES_FILE}, so its clip wasn't recorded.`);
     continue;
   }
   await record(id, entry.clip, scene);

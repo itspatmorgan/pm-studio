@@ -190,7 +190,11 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   them into a form (`PeekEditor.tsx`) for the line, title, summary and up to four links, checked as you type and saved
   with the route's `edit` (⌘↵ saves, Escape leaves editing). A field left as its project's default, or cleared, is saved
   as no words, so it keeps following the project.
-- `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service.
+- `node/record.ts` records a clip for a featured visual that needs one, the seed of the render service. How each clip
+  is played (its page, what it's cropped to, what the pointer does) is the studio's content, not the module's:
+  `src/visuals/featured-scenes.js`, owned like `featured.json` (`section.owns`), exports `scenes`, one per clip by its
+  name, typed by `Scenes` in `record.ts` and handed a few helpers (`SceneKit`) so it imports nothing from the module.
+  A studio without the file records nothing and says which clips have no scene.
 - **Export** (`node/export.ts`) draws visuals at their format's exact size and encodes them for the web. `exportPlan.ts`
   decides the files without a browser: each chosen version at each of its formats, in each theme and at each scale
   chosen, named by visual, version, format when there are several, size, then theme and scale when they aren't the
@@ -235,8 +239,8 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   <what…> (--out <folder> | --save) [--type webp|jpeg|png] [--scale 1|2|both] [--theme light|dark|both] [--url]`:
   `--out` is a download to a folder, `--save` saves to the project (with no dev server running, `pnpm media push`
   uploads them after). Every export draws from this computer: the routes take the studio's own address and refuse any
-  other. `CHROME_PATH` names a browser of your own; otherwise Playwright's (`pnpm exec playwright install chromium`
-  once). Video renders come next, from `record.ts`.
+  other. Export and `record.ts` launch the same browser (`node/browser.ts`): `CHROME_PATH` names one of your own;
+  otherwise Playwright's (`pnpm exec playwright install chromium` once, or wherever `PLAYWRIGHT_BROWSERS_PATH` says). Video renders come next, from `record.ts`.
 
 ## The design system, and where Visuals leaves it
 
