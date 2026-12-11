@@ -1,6 +1,8 @@
 // Records each featured visual's clip: a short muted loop of the visual being used, with a pointer, and its first
-// frame as a poster, written where its Featured entry says (public/hosted-media/featured/<id>.mp4 and .jpg: hosted
-// media, kept out of Git, so a re-record adds nothing to its history). Run it against a running studio:
+// frame as a poster, written where its Featured entry says: a path in the visual's project, such as
+// src/visuals/brand/hosted-media/featured/<id>.mp4 and .jpg (hosted media while Media is on, so a re-record adds nothing
+// to Git's history). It reads where from the running studio's manifest, where each clip has its address. Run it against
+// a running studio:
 //
 //   pnpm build && pnpm preview          (in one terminal)
 //   node src/modules/visuals/node/record.ts [--url http://localhost:4173] [--only <id>]
@@ -13,10 +15,13 @@ import os from 'node:os';
 import path from 'node:path';
 import type { Locator, Page } from 'playwright';
 import { fileURLToPath } from 'node:url';
-import { FEATURED_FILE, SCENES_FILE, type FeaturedFile } from '../featured.ts';
+import { SCENES_FILE, isClipAddress, type FeaturedVisual } from '../featured.ts';
 import { launchBrowser } from './browser.ts';
 
+// The section's folder, where the studio's scenes are, and src/, where a clip's address points (the dev server serves
+// it at the site's root).
 const SECTION_DIR = fileURLToPath(new URL('../../../visuals/', import.meta.url));
+const SRC = fileURLToPath(new URL('../../../', import.meta.url));
 
 /** Helpers a scene is handed, so a studio's scenes file imports nothing from the module. */
 export type SceneKit = {
@@ -38,7 +43,7 @@ export type Scene = {
   play: (page: Page, pointer: Pointer, kit: SceneKit) => Promise<void>;
 };
 
-/** A scenes file's `scenes`: one scene per clip, keyed by the clip's name (/hosted-media/featured/<name>.mp4). */
+/** A scenes file's `scenes`: one scene per clip, keyed by the clip's name (hosted-media/featured/<name>.mp4). */
 export type Scenes = Record<string, Scene>;
 
 const args = process.argv.slice(2);
@@ -142,8 +147,8 @@ async function record(id: string, files: { video: string; poster: string }, scen
   // Kept at the size it was recorded and encoded close to lossless: a clip is hosted media, so Git's size limit doesn't
   // apply to it.
   const crop = `crop=${even(box.width)}:${even(box.height)}:${Math.round(box.x)}:${Math.round(box.y)}`;
-  const clip = path.resolve('public', `.${files.video}`);
-  const poster = path.resolve('public', `.${files.poster}`);
+  const clip = path.join(SRC, files.video);
+  const poster = path.join(SRC, files.poster);
   fs.mkdirSync(path.dirname(clip), { recursive: true });
   const ffmpeg = (...a: string[]) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
   ffmpeg('-ss', start.toFixed(2), '-t', length.toFixed(2), '-i', raw, '-vf', crop, '-an', '-c:v', 'libx264', '-crf', '20',
@@ -154,8 +159,12 @@ async function record(id: string, files: { video: string; poster: string }, scen
   console.log(`${id}: ${length.toFixed(1)}s, ${kb(clip)} KB clip, ${kb(poster)} KB poster`);
 }
 
-// The board's list, the content file the app writes (featured.ts), and the scenes that play its clips.
-const FEATURED = (JSON.parse(fs.readFileSync(path.join(SECTION_DIR, FEATURED_FILE), 'utf8')) as FeaturedFile).featured;
+// The board's list as the studio publishes it, each clip at its address, and the scenes that play its clips.
+const answer = await fetch(new URL('prototypes/manifest.json', BASE.endsWith('/') ? BASE : `${BASE}/`)).catch(() => null);
+if (!answer?.ok) throw new Error(`No studio answered at ${BASE}. Start one with pnpm build && pnpm preview, or pass --url.`);
+const FEATURED: FeaturedVisual[] =
+  ((await answer.json()) as { contributions?: { visuals?: { featured?: FeaturedVisual[] } } }).contributions?.visuals
+    ?.featured ?? [];
 const scenesPath = path.join(SECTION_DIR, SCENES_FILE);
 const SCENES: Scenes = fs.existsSync(scenesPath)
   ? // SCENES_FILE, by a literal path the module checks can follow.
@@ -164,7 +173,8 @@ const SCENES: Scenes = fs.existsSync(scenesPath)
 
 for (const entry of FEATURED) {
   if (!entry.clip) continue; // shown live from its view; nothing to record
-  // A clip is named for the visual it records (public/hosted-media/featured/<name>.mp4), and so is its scene.
+  if (![entry.clip.video, entry.clip.poster].every(isClipAddress)) throw new Error(`${entry.title}: its clip isn't in a project.`);
+  // A clip is named for the visual it records (…/featured/<name>.mp4), and so is its scene.
   const id = path.basename(entry.clip.video, '.mp4');
   if (ONLY && id !== ONLY) continue;
   const scene = SCENES[id];

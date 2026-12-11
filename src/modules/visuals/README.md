@@ -95,8 +95,12 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   and validates each version's declaration (its format, a visual type its visual's other versions share, its status), one
   pick per visual, nothing but versions inside a visual's folder (any other file there would be hidden in the
   navigation), and the Featured list, and puts the index in the manifest as `contributions.visuals`. The published manifest
-  carries it, so a website reads the same list. The list is `featured`, and its clips are under `public/hosted-media/featured/`
-  (hosted media, outside Git); the site reads both from the Studio's address.
+  carries it, so a website reads the same list. The list is `featured`. An entry's clip (a loop and its poster, for a
+  website that can't draw the view live) lives in its visual's project, named in `featured.json` by its path there
+  (`hosted-media/featured/<name>.mp4`), so the project's maintainers keep it and a rename carries it along. The manifest
+  publishes each at its address, `/visuals/<project>/<path>`: the dev server serves `src/` there already, and `vite.ts`
+  copies exactly the published clips to the same place in the build. The site reads both from the Studio's address.
+- `vite.ts` copies the published Featured clips into the build (above), and nothing else from a project.
 - `app.tsx` adds Visuals to the rail, the `/visuals` route, a project's page and navigation, and the front page board.
 - `VisualsIndex.tsx` is the index, an entity index like Prototypes' and Systems': title, a line, search and the shared
   cards/list toggle. It lists projects through the platform's `Collection`, each as a `CollectionCard` whose `cover` is its
@@ -263,7 +267,7 @@ Visuals works on its own; with Media on, it also keeps exports in the cloud. It 
 | Download (Export dialog, the command line's `--out`) | Yes | Yes |
 | Save to cloud, the Exports page, a card's cloud mark | Hidden | Yes: files go to the project's `hosted-media/exports/`, recorded in `exports.json` |
 | Cloud states on saved files | None | From `useFileStatus` |
-| Featured clips | Wherever `featured.json` points, kept in Git like any asset | In `public/hosted-media/featured/`, pulled before the build checks they exist |
+| Featured clips | In the visual's project, in a plain folder, kept in Git like any asset | In the project's `hosted-media/featured/`, kept in the cloud and pulled before the build checks they exist |
 
 Every check of Media is `canSave()` (`exporting.ts` in the app, `node/export.ts` in Node), so the table has one source in code.
 

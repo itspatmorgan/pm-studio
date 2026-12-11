@@ -1,5 +1,5 @@
 // How each featured clip is played: the page it's recorded on, what it's cropped to, and what the pointer does there.
-// Keyed by the clip's name in featured.json (/hosted-media/featured/<name>.mp4). The Admins' with featured.json
+// Keyed by the clip's name in featured.json (hosted-media/featured/<name>.mp4). The Admins' with featured.json
 // (section.owns); recorded by the Visuals module's node/record.ts, which explains the parts.
 
 /** @type {import('../modules/visuals/node/record.ts').Scenes} */
