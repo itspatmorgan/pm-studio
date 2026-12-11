@@ -15,7 +15,7 @@ A module can be added, turned off, and removed without breaking the studio. Each
 5. **A library can always be taken out.** `detach.ts` rewrites a file's use of the library into plain code; removal runs it on every file that uses the library, all or nothing. Without one, removal is refused while code imports it. *`pnpm studio remove`.*
 6. **Starter examples may use optional modules**, because rules 4 and 5 keep turning them off and removing them safe. *The release suite.*
 7. **Published sites get only what viewers need.** Editing tools stay local (`localOnly`, local-preview-only panels); libraries still return plain values. *Module contracts.*
-8. **Everything is declared.** Modules declare `optional`, `lib`, `requires`, and dependencies; a studio declares every installed module `true` or `false`. A missing declaration is an error. *Configuration and declaration validation.*
+8. **Everything is declared.** Modules declare `optional`, `lib`, `requires`, dependencies, and the other modules they offer more with (`worksWith`); a studio declares every installed module `true` or `false`. A missing declaration is an error. *Configuration and declaration validation.*
 
 Modules are found in two roots, listed once (supplied first) in `src/platform/core/roots.ts`: `src/platform/modules/<id>/` holds the modules the starter ships, and `<module folder>/` holds the team's own. A module's ID is its folder name in either root, so an ID can exist in only one: a team module must not reuse a supplied module's ID, and `pnpm check` and the build reject it. Creating a module (`pnpm studio create-module`) and adding one from a source write only to `src/modules/`. Enable, disable, removal, and the rules between modules work the same in either root. Supplied modules ship in the same release as the platform, so they may import platform internals; team modules use the [public API](#public-api).
 
@@ -30,6 +30,8 @@ Instruction-link validation uses the installed module directories. Links into a 
 Prototypes, Views, Text files, and Systems are required. Platform code and modules may depend on required modules.
 
 A module cannot import another optional module's implementation. Outside code can read an optional module's declaration or its enabled public library entry.
+
+A module can offer more while another module is on, such as Visuals saving exports to the cloud while Media is on. It asks the platform (`isEnabled('<id>')` from `#studio/data`, `moduleEnabled('<id>')` from `#studio/server`), works without the other module, and declares the relationship in `module.ts`: `worksWith: { <id>: '<what it adds, one sentence>' }`. `pnpm check` holds the declaration and the code to each other (`src/platform/node/lib/module-works-with.js`): every module the code asks about, by a literal ID, is declared, and every declared module is asked about.
 
 Prototypes access public libraries through `@module/<id>`. They cannot import private platform paths. Runtime library code has its own dependency checks.
 

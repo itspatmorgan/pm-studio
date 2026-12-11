@@ -52,6 +52,7 @@ import {
   systemDeclarationProblems,
 } from '../../modules/systems/node/systems.js';
 import { readContributors } from '../lib/contributors.js';
+import { worksWithProblems } from '../lib/module-works-with.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const problems = declarationProblems();
@@ -68,6 +69,7 @@ try {
 const specs = Object.values(MODULES).filter(m => m && typeof m === 'object');
 problems.push(
   ...listProblems(specs),
+  ...specs.flatMap(spec => worksWithProblems({ id: spec.id, dir: MODULE_DIRS[spec.id], spec, root: ROOT })),
   ...configProblems(CONFIG, specs, SYSTEM_IDS, PLATFORM_ID),
   ...systemDeclarationProblems(),
 );
