@@ -1,5 +1,5 @@
-// Media in the app: no page of its own, only the cloud marks other pages show beside hosted files (ModuleApp.useFileStatus),
-// such as Visuals' Exports. Local only: the published site has no gateway to ask and never shows them.
+// Media in the app: no page of its own, only the cloud marks other pages show beside hosted files (ModuleApp.useFileStatus).
+// Local only: the published site has no gateway to ask and never shows them.
 import { useEffect, useState } from 'react';
 import { CloudIcon } from '@hugeicons/core-free-icons';
 import { callModule, type FileStatus } from '#studio/data';

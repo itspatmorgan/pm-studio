@@ -250,6 +250,19 @@ The index, Overview, the New dialogs, the peek editor, the navigation and the st
 
 The Featured board's depth and motion are its own, since Studio's theme has no tokens for them: its lifted and floating shadows, corner radius and backdrop blurs are explicit classes, and its curve and durations (quick 150ms, moderate 250ms, slow 450ms, slower 700ms) are constants beside the script animations in `Board.tsx`, matching the duration classes on its tiles.
 
+## With Media
+
+Visuals works on its own; with Media on, it also keeps exports in the cloud. It never imports Media: it asks the platform whether Media is on and writes to the folder Media hosts.
+
+| | Visuals alone | With Media |
+| --- | --- | --- |
+| Download (Export dialog, the command line's `--out`) | Yes | Yes |
+| Save to cloud, the Exports page, a card's cloud mark | Hidden | Yes: files go to the project's `hosted-media/exports/`, recorded in `exports.json` |
+| Cloud states on saved files | None | From `useFileStatus` |
+| Featured clips | Wherever `featured.json` points, kept in Git like any asset | In `public/hosted-media/featured/`, pulled before the build checks they exist |
+
+Every check of Media is `canSave()` (`exporting.ts` in the app, `node/export.ts` in Node), so the table has one source in code.
+
 ## Library
 
 `@module/visuals` exports `FORMATS`, `formatOf`, `aspectOf`, `Frame`, `Stage`, `defineVisual` and `useFormat`. While the module is

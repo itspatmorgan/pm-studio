@@ -16,7 +16,7 @@ public/hosted-media/pattern-engine.mp4                              served at /h
 - **`pnpm dev` and `pnpm build` pull** any hosted file missing here before anything imports it. A fresh clone, a cloud agent or CI needs no step. The build copies hosted files into `dist/` like any other asset, so the published site never contacts the gateway.
 - **Where the published site is built matters.** The build needs a credential the gateway accepts (Access, below). GitHub Actions has one; a host that builds from your repository on its own, such as Cloudflare Workers Builds, Netlify or Vercel, has none, so its build can't pull and fails on whatever uses hosted files. Build and deploy from GitHub Actions instead (with `id-token: write`, and `pnpm media pull` before `pnpm build`, which stops on a refusal where the build only warns).
 - **`pnpm check`** fails while a hosted file isn't uploaded, so a commit can't leave other clones without it.
-- **In the app**, a page that lists files shows how each hosted one stands: In the cloud, Uploading, or Not on this computer (Visuals' Exports page does). Media answers the platform's `useFileStatus` (`app.tsx`) from its `status` route (`server.ts`), and the dev server tells the app when an upload or deletion changes a manifest, so the marks follow. Local only: the published site shows none.
+- **In the app**, a page that lists files shows how each hosted one stands: In the cloud, Uploading, or Not on this computer. Media answers the platform's `useFileStatus` (`app.tsx`) from its `status` route (`server.ts`), and the dev server tells the app when an upload or deletion changes a manifest, so the marks follow. Local only: the published site shows none.
 
 | Command | What it does |
 | --- | --- |
@@ -76,6 +76,17 @@ Done once by whoever turns the module on. Viewers never do this.
 2. Fill in `repo`, `bucket`, `worker` and `visibility` in `config.json`.
 3. Run `pnpm media setup`. Wrangler signs you in to Cloudflare the first time, then it creates the bucket (with no public address), deploys the gateway and writes its address into `config.json`. Run it again after changing the gateway or a setting.
 4. Check with `pnpm media access`.
+
+## With other modules
+
+Media knows no other module, and none imports it. What it offers any module is a contract, all of it through the platform:
+
+- **The folder.** A file a module writes into a `hosted-media/` folder is hosted while Media is on. The folder name is the whole interface.
+- **How a file stands.** `useFileStatus` (`#studio/data`) answers for hosted files: In the cloud, Uploading, Not on this computer. With Media off it answers nothing, and a page shows no marks.
+- **Files before the build.** `prepare` pulls hosted files before any module's `build.ts` runs, so a module's check can require a file that lives in a `hosted-media/` folder.
+- **Staying on while used.** `uses.ts` refuses turning Media off or removing it while any manifest lists files.
+
+A module that offers more with Media on checks `isEnabled('media')` in the app or `moduleEnabled('media')` in Node, and works without it.
 
 ## Turning it off
 
