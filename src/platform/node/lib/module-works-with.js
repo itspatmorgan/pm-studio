@@ -42,6 +42,8 @@ export function worksWithProblems({ id, dir, spec, root }) {
   }
   for (const other of declared)
     if (!asked.has(other))
-      problems.push(`${dir}module.ts: worksWith names ${other}, but nothing in the module asks whether it's on. Remove it.`);
+      problems.push(
+        `${dir}module.ts: worksWith names ${other}, but nothing in the module asks whether it's on. Remove it.`,
+      );
   return [...new Set(problems)];
 }

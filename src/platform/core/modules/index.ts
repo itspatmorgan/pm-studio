@@ -282,8 +282,7 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
       Array.isArray(w) ||
       !Object.keys(w).length ||
       Object.entries(w).some(
-        ([id, adds]) =>
-          !ID.test(id) || id === folder || typeof adds !== 'string' || !adds.trim() || adds.length > 200,
+        ([id, adds]) => !ID.test(id) || id === folder || typeof adds !== 'string' || !adds.trim() || adds.length > 200,
       )
     )
       problems.push(
