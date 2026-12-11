@@ -111,6 +111,10 @@ export type ModuleSpec = {
   instructions?: { path: string; when?: string }[];
   // npm packages owned by the module, as name → version. Integrate dependencies through the root manifest.
   dependencies?: Record<string, string>;
+  // Other modules this one offers more with while they're on, as module ID → what it adds, one sentence. It never
+  // imports them and works without them. Asking whether a module is on (isEnabled, moduleEnabled) names it here, and
+  // `pnpm check` holds the two to each other (worksWithProblems).
+  worksWith?: Readonly<Record<string, string>>;
 };
 
 // A module's dev-server routes (<module folder>/server.ts) follow the route contract in routes.ts.
@@ -269,6 +273,22 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
         else if ((h as { when?: unknown }).when !== undefined && typeof (h as { when?: unknown }).when !== 'string')
           problems.push(`${where}: instructions "when" for ${path} should be text.`);
       }
+  }
+  if (m.worksWith !== undefined) {
+    const w = m.worksWith;
+    if (
+      !w ||
+      typeof w !== 'object' ||
+      Array.isArray(w) ||
+      !Object.keys(w).length ||
+      Object.entries(w).some(
+        ([id, adds]) =>
+          !ID.test(id) || id === folder || typeof adds !== 'string' || !adds.trim() || adds.length > 200,
+      )
+    )
+      problems.push(
+        `${where}: worksWith names other modules by ID, each with one sentence on what it adds while that module is on, like { media: 'Save to cloud.' }.`,
+      );
   }
   if (m.dependencies !== undefined) {
     const d = m.dependencies;

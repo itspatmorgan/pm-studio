@@ -252,7 +252,7 @@ The Featured board's depth and motion are its own, since Studio's theme has no t
 
 ## With Media
 
-Visuals works on its own; with Media on, it also keeps exports in the cloud. It never imports Media: it asks the platform whether Media is on and writes to the folder Media hosts.
+Visuals works on its own; with Media on, it also keeps exports in the cloud. It declares this in `module.ts` (`worksWith`, beside Canvas's Add to canvas) and never imports Media: it asks the platform whether Media is on and writes to the folder Media hosts.
 
 | | Visuals alone | With Media |
 | --- | --- | --- |
