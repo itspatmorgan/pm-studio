@@ -31,7 +31,7 @@ Prototypes, Views, Text files, and Systems are required. Platform code and modul
 
 A module cannot import another optional module's implementation. Outside code can read an optional module's declaration or its enabled public library entry.
 
-A module can offer more while another module is on, such as Visuals saving exports to the cloud while Media is on. It asks the platform (`isEnabled('<id>')` from `#studio/data`, `moduleEnabled('<id>')` from `#studio/server`), works without the other module, and declares the relationship in `module.ts`: `worksWith: { <id>: '<what it adds, one sentence>' }`. `pnpm check` holds the declaration and the code to each other (`src/platform/node/lib/module-works-with.js`): every module the code asks about, by a literal ID, is declared, and every declared module is asked about.
+A module can offer more while another module is on, such as Visuals saving exports to the cloud while Media is on. It asks the platform (`isEnabled('<id>')` from `#studio/data`, `moduleEnabled('<id>')` from `#studio/server`, or a route's own `isEnabled`, which a test can set with `enabled` on `callRoute`), refuses what needs the other module before doing any of the work, works without the other module, and declares the relationship in `module.ts`: `worksWith: { <id>: '<what it adds, one sentence>' }`. `pnpm check` holds the declaration and the code to each other (`src/platform/node/lib/module-works-with.js`): every module the code asks about, by a literal ID, is declared, and every declared module is asked about.
 
 Prototypes access public libraries through `@module/<id>`. They cannot import private platform paths. Runtime library code has its own dependency checks.
 

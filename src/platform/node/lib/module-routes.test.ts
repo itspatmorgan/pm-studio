@@ -137,3 +137,18 @@ test('an error from another copy of RouteError (a route loaded through Vite) kee
     body: { code: 'changed', error: 'Reload before saving.' },
   });
 });
+
+test('a route asks whether another module is on: the studio’s settings, or the modules a call names', async () => {
+  const asks = defineRoutes({
+    on: {
+      allow: 'anyone',
+      input: () => ({}),
+      run: ({ isEnabled }) => ({ media: isEnabled('media'), visuals: isEnabled('visuals') }),
+    },
+  });
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-routes-'));
+  const named = await callRoute(asks, 'on', { root, asker: NOBODY, body: null, enabled: ['visuals'] });
+  assert.deepEqual(named.body, { media: false, visuals: true });
+  const settings = await callRoute(asks, 'on', { root, asker: NOBODY, body: null });
+  assert.equal(typeof (settings.body as { media: unknown }).media, 'boolean');
+});
