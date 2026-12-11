@@ -215,8 +215,8 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
     the version's drawing (`node/drawing.ts`: its source without `status` and `direction`, so picking a version doesn't
     count as a change). A file whose version has been redrawn since is marked **Changed since**, on the Exports page, on
     its card and on its version's card. Saving the same file again replaces it. The `save` route, for the project's
-    maintainers, while Media is on (`moduleEnabled('media')` from `#studio/server`; Visuals never imports Media). Without
-    Media there is only Download. `remove-saved` deletes saved files and their entries; Media's cleanup deletes the bucket's copy once nothing reaches it.
+    maintainers, while Media is on (the route's `isEnabled('media')`; Visuals never imports Media); with Media off it
+    refuses (409) before drawing anything, and `server.test.ts` runs it that way. Without Media there is only Download. `remove-saved` deletes saved files and their entries; Media's cleanup deletes the bucket's copy once nothing reaches it.
 
   In the app (`exporting.ts`), whatever is selected is exported: on Overview, select cards with their checkbox, ⌘- or
   shift-click, or ⌘A, and the bar that appears offers **Download** and **Save to cloud**; a card's menu and a

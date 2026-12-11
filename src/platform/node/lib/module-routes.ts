@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { canonicalDirectory } from './safe-paths.js';
+import { moduleEnabled } from './modules.js';
 import { parseMaintainers } from '../../core/permissions.ts';
 import {
   RouteError,
@@ -29,6 +30,9 @@ export type RouteCall = {
   body: unknown;
   /** The module's section, for a module with a section folder. */
   section?: RouteSection | null;
+  /** The modules that are on, by ID. The studio's settings by default; a test names them to run a route with another
+   *  module on or off. */
+  enabled?: readonly string[];
 };
 
 export type RouteAnswer = { status: number; body: object };
@@ -204,7 +208,8 @@ export async function callRoute(routes: ModuleRoutes, name: string, call: RouteC
       if (route.allow === 'item-maintainer' && !(call.asker.key && maintainersOf(item.meta).includes(call.asker.key)))
         throw new RouteError('Only this item’s maintainers can change it.', 403);
     } else if (route.allow === 'item-maintainer') throw new RouteError('An item-maintainer route names its item.', 500);
-    const body = await route.run({ input, asker: call.asker, item, content, root: call.root });
+    const isEnabled = (id: string) => (call.enabled ? call.enabled.includes(id) : moduleEnabled(id));
+    const body = await route.run({ input, asker: call.asker, item, content, root: call.root, isEnabled });
     return { status: 200, body };
   } catch (error) {
     // Read by shape, not class: a route loaded through Vite has its own copy of RouteError.

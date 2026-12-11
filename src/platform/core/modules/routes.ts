@@ -54,6 +54,10 @@ export type RouteContext<Input> = {
   content: RouteContent | null;
   /** The repository's root folder. */
   root: string;
+  /** Whether another module is on, for a route that does more with it, such as isEnabled('media'). Ask before doing
+   *  the work, so a route refuses at once rather than after it. The module declares each one it asks about in its
+   *  module.ts (`worksWith`), as for the app's isEnabled. */
+  isEnabled(id: string): boolean;
 };
 
 export type Route<Input = unknown> = {

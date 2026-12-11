@@ -86,7 +86,7 @@ Media knows no other module, and none imports it. What it offers any module is a
 - **Files before the build.** `prepare` pulls hosted files before any module's `build.ts` runs, so a module's check can require a file that lives in a `hosted-media/` folder.
 - **Staying on while used.** `uses.ts` refuses turning Media off or removing it while any manifest lists files.
 
-A module that offers more with Media on declares it in its own `module.ts` (`worksWith: { media: '…' }`), checks `isEnabled('media')` in the app or `moduleEnabled('media')` in Node, and works without it. `pnpm check` holds the declaration and the code to each other.
+A module that offers more with Media on declares it in its own `module.ts` (`worksWith: { media: '…' }`), checks `isEnabled('media')` in the app or a route, or `moduleEnabled('media')` elsewhere in Node, and works without it. `pnpm check` holds the declaration and the code to each other.
 
 ## Turning it off
 

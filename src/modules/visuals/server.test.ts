@@ -133,6 +133,18 @@ test('exports draw only from a studio on this computer, and need something to dr
   }
 });
 
+test('saving to the cloud needs Media: without it, save refuses before drawing anything', async () => {
+  const root = studio();
+  const { body } = await call(root, SAM, 'create', { title: 'Offline', line: '', systemId: null });
+  const { project, studioId } = body as { project: string; studioId: string };
+  // A version that doesn't exist: had the route drawn first, it would have failed on it instead.
+  const request = { item: studioId, versions: ['v'.repeat(16)], type: 'png', scales: [1], themes: ['light'], base: 'http://localhost:5173/' };
+  const answer = await callRoute(routes, 'save', { root, section, asker: SAM, body: request, enabled: ['visuals'] });
+  assert.equal(answer.status, 409);
+  assert.match((answer.body as { error: string }).error, /needs Media on/);
+  assert.deepEqual(fs.readdirSync(path.join(root, section.folder, project)), ['meta.json']);
+});
+
 test('only a project’s maintainers save exports to it or remove them', async () => {
   const root = studio();
   const { body } = await call(root, SAM, 'create', { title: 'Saved', line: '', systemId: null });

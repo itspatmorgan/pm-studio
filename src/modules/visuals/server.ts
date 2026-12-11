@@ -310,7 +310,9 @@ export default function Visual() {
       return { ...drawingInput(input), item: itemOf(input) };
     },
     item: input => input.item,
-    run: async ({ input, item, asker, content }) => {
+    run: async ({ input, item, asker, content, isEnabled }) => {
+      // Saved exports are kept in the cloud, which is Media's. Without it, refuse before drawing anything.
+      if (!isEnabled('media')) throw new RouteError('Saving keeps exports with the project in the cloud, which needs Media on. Download them instead.', 409);
       const { drawn, exporting } = await draw(input);
       if (drawn.some(d => d.visual.project !== item!.folder)) throw new RouteError('Save exports to the project they belong to.');
       const entries = exporting.saveDrawn(drawn, asker.id).get(item!.folder) ?? [];
