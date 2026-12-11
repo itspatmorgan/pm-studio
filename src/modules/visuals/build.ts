@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ArtifactDescription, ModuleBuild, ModuleCoverRequest } from '#studio/module';
-import { FEATURED_FILE, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
+import { CLIP_FILE, FEATURED_FILE, clipAddress, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, parseOrder } from '#studio/files';
 import { loadVisualTypes, type VisualType } from './visualTypes.ts';
@@ -217,15 +217,20 @@ export default {
         if (typeof link?.label !== 'string' || !link.label.trim()) fail(where, 'has a link without a label.');
         else if (!isFeaturedLink(link.href))
           fail(where, `links to "${link.href}": use a permanent Studio address or an https URL.`);
+      // A clip lives in its visual's project, so the project's maintainers keep it and a rename carries it along.
       for (const file of feature.clip ? [feature.clip.video, feature.clip.poster] : [])
-        if (!fs.existsSync(path.join(root, 'public', file))) fail(where, `is missing public${file}.`);
+        if (typeof file !== 'string' || !CLIP_FILE.test(file))
+          fail(where, `names its clip "${file}": give a path inside the project, like hosted-media/featured/${project.id}.mp4.`);
+        else if (!fs.existsSync(path.join(base, project.id, file))) fail(where, `is missing src/visuals/${project.id}/${file}.`);
       featured.push({
         visual: feature.visual,
         line: feature.line ?? defaults.line,
         title: feature.title ?? defaults.title,
         summary: feature.summary ?? defaults.summary,
         links: Array.isArray(links) ? links : [],
-        clip: feature.clip ?? null,
+        clip: feature.clip
+          ? { video: clipAddress(project.id, feature.clip.video), poster: clipAddress(project.id, feature.clip.poster) }
+          : null,
       });
     }
     // Each version, where it's shown elsewhere (an embed, a canvas, the canvas command line): named by its visual and
