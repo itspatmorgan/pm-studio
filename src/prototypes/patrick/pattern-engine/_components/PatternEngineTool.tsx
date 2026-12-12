@@ -3,6 +3,7 @@ import { toPng } from '@/systems/website/libraries/html-to-image';
 import { HugeiconsIcon } from '@/systems/website/libraries/icons';
 import { ArrowDown01Icon, RefreshIcon, SlidersHorizontalIcon, Cancel01Icon } from '@/systems/website/libraries/icons';
 import { ArtCanvas } from '@/systems/website/components/generative-art';
+import { Tabs, TabsList, TabsTrigger } from '@/systems/website/components/tabs';
 import {
   themes,
   brand,
@@ -391,23 +392,13 @@ function SegmentedControl<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="flex rounded-md bg-muted p-0.5">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          onClick={() => onChange(option.value)}
-          className={[
-            'flex-1 cursor-pointer rounded-[5px] border border-transparent py-1.5 font-mono text-[11px] transition-colors',
-            value === option.value
-              ? 'border-border bg-background text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground',
-          ].join(' ')}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <Tabs value={value} onValueChange={(v) => onChange(v as T)}>
+      <TabsList className="w-full">
+        {options.map((option) => (
+          <TabsTrigger key={option.value} value={option.value}>{option.label}</TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }
 
@@ -656,8 +647,8 @@ export default function EditorialArtTool({ search }: { search: URLSearchParams }
         <div className="shrink-0 border-b border-border px-5 py-5">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-base font-medium text-foreground leading-tight">Pattern Engine</p>
-              <p className="mt-1 text-xs text-muted-foreground leading-snug">Patterns for publishing assets.</p>
+              <p className="text-base font-medium text-foreground leading-tight">Article art</p>
+              <p className="mt-1 text-xs text-muted-foreground leading-snug">The first engine, which draws every article's visual today.</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <button
