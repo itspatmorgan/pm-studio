@@ -10,4 +10,4 @@ Use `LiveEditorialVisual` for an article's hero, passing the article's `visual` 
 
 Every pattern is deterministic: the same generator settings and seed always draw the same image. Five generators are available: flow field, dot grid, isoline, Voronoi, and strange attractor. Motion modes are static, reveal, and ambient, and all respect reduced motion.
 
-Pattern Engine, its own prototype in this studio, is the editor for these settings, and every article's visual links to it.
+Pattern Engine, its own prototype in this studio, edits these settings in its Article art view, and every article's visual links there. Its Patterns view is the newer WebGL pattern engine (Pattern engine).
