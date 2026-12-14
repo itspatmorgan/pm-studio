@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { Button } from '@/systems/website/components/button';
 import { Tabs, TabsList, TabsTrigger } from '@/systems/website/components/tabs';
 import { useDark } from '@/systems/website/components/theme-hooks';
-import { Copy01Icon, Download04Icon, HugeiconsIcon, RefreshIcon, ShuffleIcon, Tick02Icon } from '@/systems/website/libraries/icons';
+import { ArrowRight01Icon, Copy01Icon, Download04Icon, HugeiconsIcon, RefreshIcon, ShuffleIcon, Tick02Icon } from '@/systems/website/libraries/icons';
 import {
   DEFAULT_SETTINGS,
   PatternCanvas,
@@ -40,13 +40,26 @@ const W = 1200;
 const H = 630;
 
 type Font = 'sans' | 'mono' | 'pixel';
-type Placement = 'left' | 'centered' | 'offset';
+/** Side: a panel on the left holds the title, the pattern framed on the right. Band: the title sits in a band below it. */
+export type Layout = 'side' | 'band';
+
+/**
+ * The layout each pattern takes a title in. A figure (one shape, such as an attractor) moves into a frame beside the
+ * title; an all-over texture keeps its width and gives the title a band, so neither is ever set over busy lines.
+ */
+export const TITLE_LAYOUT: Record<string, Layout> = {
+  contours: 'band', ripples: 'band', field: 'band', planet: 'side',
+  'reaction-diffusion': 'band', cells: 'band', cracks: 'side', subdivision: 'side',
+  attractor: 'side', 'attractor-3d': 'side', harmonograph: 'side', sphere: 'side',
+  streamlines: 'band', ridgelines: 'band', truchet: 'band', 'iso-cells': 'side',
+};
 
 export interface TitleSettings {
   show: boolean;
   text: string;
   font: Font;
-  placement: Placement;
+  /** Null takes the pattern's own layout. */
+  layout: Layout | null;
   /** The pattern's name and seed in the corner, as article art captions it. */
   caption: boolean;
 }
@@ -79,7 +92,7 @@ export function settingsFromSearch(search: URLSearchParams): PatternSettings {
     mode: search.get('render') === 'ascii' ? 'ascii' : 'standard',
     motion: search.get('motion') !== '0',
     settings,
-    title: { show: false, text: '', font: 'sans', placement: 'left', caption: false },
+    title: { show: false, text: '', font: 'sans', layout: null, caption: true },
     article: search.get('article'),
   };
 }
@@ -98,14 +111,27 @@ function Segmented<T extends string>({ value, options, onChange, label }: { valu
   );
 }
 
-function Section({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
+/**
+ * A part of the editor that opens when it's wanted. Closed, its row still says where it stands (two settings changed,
+ * the title's layout), so nothing hidden is a surprise.
+ */
+function Disclosure({ title, status, open, onToggle, action, children }: { title: string; status: string; open: boolean; onToggle: () => void; action?: React.ReactNode; children: React.ReactNode }) {
+  const id = `panel-${title.toLowerCase().replace(/\W+/g, '-')}`;
   return (
-    <section className="flex flex-col gap-3 border-t border-border pt-4">
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        <h3 className="text-sm font-medium text-foreground">{title}</h3>
-        {action}
+    <section className="border-t border-border">
+      <div className="flex min-h-12 items-center gap-3">
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className="group flex min-w-0 flex-1 items-center gap-3 py-3 text-left">
+          <HugeiconsIcon icon={ArrowRight01Icon} className={['size-4 shrink-0 text-muted-foreground transition-transform duration-200', open ? 'rotate-90' : ''].join(' ')} />
+          <h3 className="shrink-0 text-sm font-medium text-foreground">{title}</h3>
+          <span className="min-w-0 truncate text-sm text-muted-foreground">{status}</span>
+        </button>
+        {open && action}
       </div>
-      {children}
+      {open && (
+        <div id={id} className="flex flex-col gap-3 pb-5 pl-7">
+          {children}
+        </div>
+      )}
     </section>
   );
 }
@@ -226,52 +252,72 @@ function Status({ stats, motion }: { stats: RenderStats | null; motion: boolean 
   );
 }
 
-// ── The title over the art ────────────────────────────────────────────────────
-// Laid out in the 1200×630 picture's own units, so the stage and the exported PNG match.
+// ── Titles ────────────────────────────────────────────────────────────────────
+// A title never sits on the pattern: it gets a panel of its own, in a quieter tone, and the pattern is drawn in the
+// frame that's left, so a figure centers in its frame and a texture keeps its scale. Laid out in the 1200×630
+// picture's own units, so the stage and the exported PNG match.
+
+type Box = { x: number; y: number; w: number; h: number };
+const FRAMES: Record<Layout, { art: Box; panel: Box; text: Box; rule: Box; caption: { x: number; y: number; align: 'left' | 'right' } }> = {
+  side: { art: { x: 456, y: 0, w: 744, h: 630 }, panel: { x: 0, y: 0, w: 456, h: 630 }, text: { x: 56, y: 56, w: 344, h: 518 }, rule: { x: 456, y: 0, w: 1, h: 630 }, caption: { x: 56, y: 72, align: 'left' } },
+  band: { art: { x: 0, y: 0, w: 1200, h: 430 }, panel: { x: 0, y: 430, w: 1200, h: 200 }, text: { x: 56, y: 430, w: 820, h: 200 }, rule: { x: 0, y: 430, w: 1200, h: 1 }, caption: { x: 1144, y: 580, align: 'right' } },
+};
+const PANEL: Record<Theme, { bg: string; text: string; rule: string; muted: string }> = {
+  dark: { bg: '#0f0f0e', text: '#ede9e3', rule: 'rgba(247,204,171,0.22)', muted: 'rgba(237,233,227,0.55)' },
+  light: { bg: '#f2eee7', text: '#171716', rule: 'rgba(110,74,48,0.25)', muted: 'rgba(23,23,22,0.55)' },
+};
 
 const FONTS: Record<Font, { css: string; weight: number; tracking: number }> = {
   sans: { css: "'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif", weight: 500, tracking: -0.02 },
-  mono: { css: "'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace", weight: 500, tracking: 0 },
+  mono: { css: "'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace", weight: 500, tracking: -0.01 },
   pixel: { css: "'Geist Pixel Square', ui-monospace, monospace", weight: 400, tracking: 0 },
 };
 
-const titleSize = (text: string) => (text.length <= 20 ? 80 : text.length <= 35 ? 68 : text.length <= 50 ? 56 : 46);
-
-/** Where the title's box sits, in picture units: left, top, width, height and how its lines align. */
-function titleBox(placement: Placement) {
-  if (placement === 'centered') return { x: 80, y: 60, w: W - 160, h: H - 120, align: 'center' as const, valign: 'middle' as const };
-  if (placement === 'offset') return { x: 60, y: 80, w: W * 0.55 - 60, h: H - 140, align: 'left' as const, valign: 'top' as const };
-  return { x: 60, y: 60, w: W * 0.62 - 60, h: H - 120, align: 'left' as const, valign: 'bottom' as const };
+/** Type size by length: a short title is set large, a long one smaller, so each fills its panel about the same. */
+function titleSize(text: string, layout: Layout, font: Font) {
+  const n = text.length * (font === 'sans' ? 1 : 1.18);
+  if (layout === 'side') return n <= 22 ? 60 : n <= 42 ? 52 : n <= 66 ? 44 : 38;
+  return n <= 32 ? 58 : n <= 56 ? 48 : 40;
 }
 
-function TitleOverlay({ title, caption, theme }: { title: TitleSettings; caption: string; theme: Theme }) {
-  const box = titleBox(title.placement);
-  const font = FONTS[title.font];
-  const color = theme === 'dark' ? '#ede9e3' : '#171716';
+function Picture({ chosen, theme, caption, layout, children }: { chosen: PatternSettings; theme: Theme; caption: string; layout: Layout; children: React.ReactNode }) {
+  const framed = chosen.title.show;
+  const f = FRAMES[layout];
+  const c = PANEL[theme];
+  const font = FONTS[chosen.title.font];
   const u = (n: number) => `calc(${n} * 100cqw / ${W})`;
-  const style: CSSProperties = {
-    position: 'absolute',
-    left: u(box.x),
-    top: u(box.y),
-    width: u(box.w),
-    height: u(box.h),
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: box.valign === 'top' ? 'flex-start' : box.valign === 'middle' ? 'center' : 'flex-end',
-    textAlign: box.align,
-    color,
-    fontFamily: font.css,
-    fontWeight: font.weight,
-    letterSpacing: `${font.tracking}em`,
-    fontSize: u(titleSize(title.text)),
-    lineHeight: 1.05,
-    textWrap: 'balance',
-  };
+  const box = (b: Box): CSSProperties => ({ position: 'absolute', left: u(b.x), top: u(b.y), width: u(b.w), height: u(b.h) });
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      {title.show && title.text && <div style={style}>{title.text}</div>}
-      {title.caption && (
-        <div style={{ position: 'absolute', right: u(40), bottom: u(32), color, opacity: 0.6, fontFamily: FONTS.mono.css, fontSize: u(15) }}>{caption}</div>
+    <div className="relative aspect-[1200/630] w-full overflow-hidden rounded-lg border border-border [container-type:inline-size]" style={{ background: framed ? c.bg : undefined }}>
+      <div style={framed ? box(f.art) : { position: 'absolute', inset: 0 }}>{children}</div>
+      {framed && (
+        <div aria-hidden="true" className="pointer-events-none">
+          <div style={{ ...box(f.rule), background: c.rule }} />
+          {chosen.title.text && (
+            <div
+              style={{
+                ...box(f.text),
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: layout === 'side' ? 'flex-end' : 'center',
+                color: c.text,
+                fontFamily: font.css,
+                fontWeight: font.weight,
+                letterSpacing: `${font.tracking}em`,
+                fontSize: u(titleSize(chosen.title.text, layout, chosen.title.font)),
+                lineHeight: 1.04,
+                textWrap: 'balance',
+              }}
+            >
+              {chosen.title.text}
+            </div>
+          )}
+          {chosen.title.caption && (
+            <div style={{ position: 'absolute', left: f.caption.align === 'left' ? u(f.caption.x) : undefined, right: f.caption.align === 'right' ? u(W - f.caption.x) : undefined, top: u(f.caption.y - 15), color: c.muted, fontFamily: FONTS.mono.css, fontSize: u(15), lineHeight: 1 }}>
+              {caption}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
@@ -340,11 +386,14 @@ export default function PatternsTool({ initial }: { initial: PatternSettings }) 
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // The PNG is the picture at 1200×630, drawn fresh at the moment on stage, with the title set on it as the stage shows it.
+  // The PNG is the picture at 1200×630, drawn fresh at the moment on stage, framed and titled as the stage shows it.
   const download = async () => {
     setExporting(true);
+    const framed = chosen.title.show;
+    const f = FRAMES[layout];
+    const art = framed ? f.art : { x: 0, y: 0, w: W, h: H };
     const canvas = document.createElement('canvas');
-    canvas.style.cssText = `position:fixed;left:-10000px;top:0;width:${W}px;height:${H}px`;
+    canvas.style.cssText = `position:fixed;left:-10000px;top:0;width:${art.w}px;height:${art.h}px`;
     document.body.appendChild(canvas);
     try {
       await document.fonts.ready;
@@ -353,39 +402,42 @@ export default function PatternsTool({ initial }: { initial: PatternSettings }) 
       out.width = W;
       out.height = H;
       const ctx = out.getContext('2d')!;
+      const c = PANEL[theme];
+      if (framed) {
+        ctx.fillStyle = c.bg;
+        ctx.fillRect(0, 0, W, H);
+      }
       // The canvas keeps no frame between draws, so draw one and copy it in the same moment.
       if (chosen.motion && renderer.current) r.renderAt(renderer.current.time);
       else r.renderAt();
-      ctx.drawImage(canvas, 0, 0);
+      ctx.drawImage(canvas, art.x, art.y, art.w, art.h);
       r.dispose();
-      const color = theme === 'dark' ? '#ede9e3' : '#171716';
-      if (chosen.title.show && chosen.title.text) {
-        const box = titleBox(chosen.title.placement);
-        const font = FONTS[chosen.title.font];
-        const size = titleSize(chosen.title.text);
-        ctx.font = `${font.weight} ${size}px ${font.css}`;
-        ctx.letterSpacing = `${font.tracking * size}px`;
-        ctx.fillStyle = color;
-        ctx.textBaseline = 'alphabetic';
-        ctx.textAlign = box.align;
-        const lines = balance(ctx, chosen.title.text, box.w);
-        const lead = size * 1.05;
-        const block = lines.length * lead;
-        const top = box.valign === 'top' ? box.y : box.valign === 'middle' ? box.y + (box.h - block) / 2 : box.y + box.h - block;
-        const x = box.align === 'center' ? box.x + box.w / 2 : box.x;
-        lines.forEach((line, i) => ctx.fillText(line, x, top + i * lead + size * 0.82));
-      }
-      if (chosen.title.caption) {
-        ctx.font = `15px ${FONTS.mono.css}`;
-        ctx.letterSpacing = '0px';
-        ctx.fillStyle = color;
-        ctx.globalAlpha = 0.6;
-        ctx.textAlign = 'right';
-        ctx.fillText(caption, W - 40, H - 32 - 3);
-        ctx.globalAlpha = 1;
+      if (framed) {
+        ctx.fillStyle = c.rule;
+        ctx.fillRect(f.rule.x, f.rule.y, f.rule.w, f.rule.h);
+        if (chosen.title.text) {
+          const font = FONTS[chosen.title.font];
+          const size = titleSize(chosen.title.text, layout, chosen.title.font);
+          ctx.font = `${font.weight} ${size}px ${font.css}`;
+          ctx.letterSpacing = `${font.tracking * size}px`;
+          ctx.fillStyle = c.text;
+          ctx.textAlign = 'left';
+          const lines = balance(ctx, chosen.title.text, f.text.w);
+          const lead = size * 1.04;
+          const block = lines.length * lead;
+          const top = layout === 'side' ? f.text.y + f.text.h - block : f.text.y + (f.text.h - block) / 2;
+          lines.forEach((line, i) => ctx.fillText(line, f.text.x, top + i * lead + size * 0.8));
+        }
+        if (chosen.title.caption) {
+          ctx.font = `15px ${FONTS.mono.css}`;
+          ctx.letterSpacing = '0px';
+          ctx.fillStyle = c.muted;
+          ctx.textAlign = f.caption.align;
+          ctx.fillText(caption, f.caption.x, f.caption.y - 3);
+        }
       }
       const a = document.createElement('a');
-      a.download = `${chosen.article ?? `${chosen.pattern}-${chosen.seed}`}-${theme}${chosen.mode === 'ascii' ? '-ascii' : ''}.png`;
+      a.download = `${chosen.article ?? `${chosen.pattern}-${chosen.seed}`}-${theme}${chosen.mode === 'ascii' ? '-ascii' : ''}${framed ? '-titled' : ''}.png`;
       a.href = out.toDataURL('image/png');
       a.click();
     } finally {
@@ -401,7 +453,10 @@ export default function PatternsTool({ initial }: { initial: PatternSettings }) 
     setTimeout(() => setCopied(false), 1600);
   };
 
-  const anyChanged = Object.keys(changedSettings(chosen.settings)).length > 0;
+  const changedCount = Object.keys(changedSettings(chosen.settings)).length;
+  const layout: Layout = chosen.title.layout ?? TITLE_LAYOUT[chosen.pattern] ?? 'band';
+  const [open, setOpen] = useState({ tune: false, title: false, site: !!initial.article });
+  const toggle = (key: keyof typeof open) => setOpen((o) => ({ ...o, [key]: !o[key] }));
 
   return (
     <div ref={root} className="flex h-full min-h-0 flex-col-reverse md:flex-row">
@@ -426,10 +481,9 @@ export default function PatternsTool({ initial }: { initial: PatternSettings }) 
             </div>
           </div>
 
-          <div className="relative aspect-[1200/630] w-full overflow-hidden rounded-lg border border-border [container-type:inline-size]">
+          <Picture chosen={chosen} theme={theme} caption={caption} layout={layout}>
             <PatternCanvas key={replay} pattern={chosen.pattern} seed={chosen.seed} theme={theme} mode={chosen.mode} motion={chosen.motion} settings={chosen.settings} renderer={renderer} onStats={setStats} label={`${pattern.label}: ${pattern.motion}`} />
-            <TitleOverlay title={chosen.title} caption={caption} theme={theme} />
-          </div>
+          </Picture>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <Segmented label="Motion" value={chosen.motion ? 'on' : 'off'} options={[{ value: 'on', label: 'Moving' }, { value: 'off', label: 'Still' }]} onChange={(v) => set({ motion: v === 'on' })} />
@@ -466,24 +520,31 @@ export default function PatternsTool({ initial }: { initial: PatternSettings }) 
             </div>
           </div>
 
-          <Section
-            title="Settings"
-            action={
-              <Button size="sm" variant="ghost" disabled={!anyChanged} onClick={() => set({ settings: {} })}>
-                Reset all
-              </Button>
-            }
-          >
-            <div className="grid gap-x-8 gap-y-3 md:grid-cols-2">
-              {settingsFor(pattern).map(([key, spec]) => (
-                <Slider key={key} id={`setting-${key}`} label={spec.label} value={settings[key]} min={spec.min} max={spec.max} step={spec.step} designed={DEFAULT_SETTINGS[key]} onChange={(v) => setSetting(key, v)} />
-              ))}
-            </div>
-          </Section>
+          <div className="mt-2">
+            <Disclosure
+              title="Fine tune"
+              status={changedCount ? `${changedCount} changed from the designed values` : `${settingsFor(pattern)[0]![1].label}, ${settingsFor(pattern)[1]![1].label.toLowerCase()}, weight, ink, speed, grain`}
+              open={open.tune}
+              onToggle={() => toggle('tune')}
+              action={
+                <Button size="sm" variant="ghost" disabled={!changedCount} onClick={() => set({ settings: {} })}>
+                  Reset all
+                </Button>
+              }
+            >
+              <div className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+                {settingsFor(pattern).map(([key, spec]) => (
+                  <Slider key={key} id={`setting-${key}`} label={spec.label} value={settings[key]} min={spec.min} max={spec.max} step={spec.step} designed={DEFAULT_SETTINGS[key]} onChange={(v) => setSetting(key, v)} />
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">Double click a slider to put it back.</p>
+            </Disclosure>
 
-          <div className="grid gap-x-8 md:grid-cols-2">
-            <Section
+            <Disclosure
               title="Title"
+              status={chosen.title.show ? `${layout === 'side' ? 'Side panel' : 'Bottom band'}${chosen.title.layout ? '' : ', as this pattern suggests'}` : 'None'}
+              open={open.title}
+              onToggle={() => toggle('title')}
               action={<Segmented label="Title" value={chosen.title.show ? 'on' : 'off'} options={[{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]} onChange={(v) => setTitle({ show: v === 'on' })} />}
             >
               <input
@@ -491,20 +552,29 @@ export default function PatternsTool({ initial }: { initial: PatternSettings }) 
                 value={chosen.title.text}
                 onChange={(e) => setTitle({ text: e.target.value, show: true })}
                 placeholder="Article title"
-                className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground"
+                className="h-9 w-full max-w-xl rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground"
               />
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <Segmented label="Font" value={chosen.title.font} options={[{ value: 'sans', label: 'Sans' }, { value: 'mono', label: 'Mono' }, { value: 'pixel', label: 'Pixel' }]} onChange={(font) => setTitle({ font })} />
-                <Segmented label="Placement" value={chosen.title.placement} options={[{ value: 'left', label: 'Bottom left' }, { value: 'offset', label: 'Top left' }, { value: 'centered', label: 'Centered' }]} onChange={(placement) => setTitle({ placement })} />
+                <Segmented
+                  label="Layout"
+                  value={chosen.title.layout ?? 'auto'}
+                  options={[{ value: 'auto', label: 'Suggested' }, { value: 'side', label: 'Side panel' }, { value: 'band', label: 'Bottom band' }]}
+                  onChange={(v) => setTitle({ layout: v === 'auto' ? null : (v as Layout), show: true })}
+                />
+                <Segmented label="Font" value={chosen.title.font} options={[{ value: 'sans', label: 'Sans' }, { value: 'mono', label: 'Mono' }, { value: 'pixel', label: 'Pixel' }]} onChange={(font) => setTitle({ font, show: true })} />
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <input type="checkbox" checked={chosen.title.caption} onChange={(e) => setTitle({ caption: e.target.checked })} className="size-4 accent-foreground" />
+                  Pattern and seed
+                </label>
               </div>
-              <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                <input type="checkbox" checked={chosen.title.caption} onChange={(e) => setTitle({ caption: e.target.checked })} className="size-4 accent-foreground" />
-                Caption with the pattern and seed
-              </label>
-            </Section>
+              <p className="text-xs text-muted-foreground">The title gets a panel of its own; the pattern is drawn in the frame beside it. Suggested is side for a single figure, a band for an all-over texture.</p>
+            </Disclosure>
 
-            <Section
-              title={chosen.article ? 'Article art' : 'Use as article art'}
+            <Disclosure
+              title="Use on itspatmorgan.com"
+              status={chosen.article ? `Art for ${chosen.article}` : 'Frontmatter for an article'}
+              open={open.site}
+              onToggle={() => toggle('site')}
               action={
                 <Button size="sm" variant="outline" onClick={copy}>
                   <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} />
@@ -512,21 +582,20 @@ export default function PatternsTool({ initial }: { initial: PatternSettings }) 
                 </Button>
               }
             >
-              <pre className="overflow-x-auto rounded-lg bg-muted px-3 py-2.5 font-mono text-xs leading-relaxed text-foreground">{yaml}</pre>
-              <p className="text-sm text-muted-foreground">
+              <pre className="max-w-xl overflow-x-auto rounded-lg bg-muted px-3 py-2.5 font-mono text-xs leading-relaxed text-foreground">{yaml}</pre>
+              <p className="max-w-2xl text-sm text-muted-foreground">
                 {chosen.article ? (
                   <>
                     Replace <code className="font-mono text-xs">visual</code> in <code className="font-mono text-xs">src/content/writing/{chosen.article}.md</code>, then redraw its share image with{' '}
-                    <code className="font-mono text-xs">node scripts/generate-writing-art.mjs --slug {chosen.article}</code>.
+                    <code className="font-mono text-xs">node scripts/generate-writing-art.mjs --slug {chosen.article}</code>. Articles show the art without a title.
                   </>
                 ) : (
                   <>
-                    Paste it over an article's <code className="font-mono text-xs">visual</code> on itspatmorgan.com, then redraw its share image with{' '}
-                    <code className="font-mono text-xs">generate-writing-art.mjs --slug</code>.
+                    Paste it over an article's <code className="font-mono text-xs">visual</code>, then redraw its share image with <code className="font-mono text-xs">generate-writing-art.mjs --slug</code>. Articles show the art without a title.
                   </>
                 )}
               </p>
-            </Section>
+            </Disclosure>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
