@@ -1,15 +1,22 @@
 /** @studio-id tc3b4fm8y98jv6nx */
 import { useSearchParams } from '@module/prototypes';
-import PatternEngineTool from './_components/PatternEngineTool';
+import PatternsTool, { settingsFromSearch } from './_components/PatternsTool';
 
-// Pattern Engine: the editor for the generative art engine in @itspatmorgan/kit, which draws every article's visual on
-// itspatmorgan.com. Each article's visual links here with its settings in the address (bg, generator, seed, and the
-// generator's own values), so the editor opens on that article's art. A new link starts the editor over.
+// Pattern Engine: the editor for the WebGL pattern engine in @itspatmorgan/kit, which draws every article's art on
+// itspatmorgan.com. Each article's art links here with its pattern, seed and settings in the address, and its slug, so
+// the editor opens on it. A new link starts the editor over.
 export default function PatternEngine() {
   const search = useSearchParams();
+  const article = search.get('article');
   return (
-    <div className="h-dvh [--pattern-engine-height:100dvh]">
-      <PatternEngineTool key={search.toString()} search={search} />
+    <div key={search.toString()} className="flex h-dvh flex-col">
+      <header className="flex h-[3.25rem] shrink-0 items-center justify-between gap-4 border-b border-border px-6">
+        <h1 className="text-base font-medium text-foreground">Pattern Engine</h1>
+        {article && <p className="min-w-0 truncate font-mono text-xs text-muted-foreground">Art for {article}</p>}
+      </header>
+      <div className="min-h-0 flex-1">
+        <PatternsTool initial={settingsFromSearch(search)} />
+      </div>
     </div>
   );
 }

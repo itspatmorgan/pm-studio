@@ -2,30 +2,19 @@ import { useEffect, useRef } from 'react';
 import { SiteLink } from '../site-shell';
 import { Logo } from '../logo';
 import { PixelWaveText, pixelWave, resetPixelWave, resolvePixelWave } from '../pixel-wave-text';
-import { GenerativePatternSurface } from '../generative-art';
-import { useDark } from '../theme-hooks';
+import { PatternArt } from '../pattern-engine';
 
 // A Lab experiment card with a live preview, ported from itspatmorgan.com's src/components/lab/LabCard.astro,
 // LabPreview.astro, and src/scripts/lab-previews.ts.
 
-const flowField = { type: 'flow-field', seed: 256, density: 200, steps: 120, scale: 280, curl: 40, strokeWidth: 1.2 } as const;
-const patternEngineDark = { ...flowField, opacity: 78, color: 'copper' } as const;
-const patternEngineLight = { ...flowField, opacity: 52, color: 'bronze' } as const;
-const patternEngineMotion = { mode: 'ambient', speed: 18, intensity: 22 } as const;
-
+// Pattern Engine's card plays one of its patterns, as the site's Studio feed tile does.
 function PatternEnginePreview() {
-  const ref = useRef<HTMLDivElement>(null);
-  const dark = useDark(ref);
-  const config = dark ? patternEngineDark : patternEngineLight;
   return (
-    <div ref={ref} className={`absolute inset-0 ${dark ? 'bg-[#1a1816]' : 'bg-[#f5f1ec]'}`}>
-      <GenerativePatternSurface name={`lab-pattern-engine-${dark ? 'dark' : 'light'}`} config={config} lightConfig={config} motion={patternEngineMotion} duration={2400} className={`absolute inset-0 ${dark ? 'opacity-90' : ''}`} />
-      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-t via-transparent to-transparent ${dark ? 'from-[#1a1816]/70' : 'from-[#f5f1ec]/60'}`} />
+    <div className="absolute inset-0">
+      <PatternArt visual={{ pattern: 'streamlines', seed: 256 }} pointer={false} />
       <div className="pointer-events-none absolute right-4 bottom-4 left-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-foreground/45">
-        <span>Flow field</span>
+        <span>Streamlines</span>
         <span className="text-foreground/25">seed 256</span>
-        <span className="text-foreground/25">curl 40°</span>
-        <span className="text-foreground/25">ambient</span>
       </div>
     </div>
   );

@@ -3,23 +3,14 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft01Icon, HugeiconsIcon } from '@/systems/website/libraries/icons';
 import { SiteLink } from '@/systems/website/components/site-shell';
 import { Badge } from '@/systems/website/components/badge';
-import { LiveEditorialVisual } from '@/systems/website/components/generative-art';
+import { PatternArt, visualCaption, visualSearch } from '@/systems/website/components/pattern-engine';
 import { Shell } from '../_components/Shell';
-import { sampledPosts, type Post } from '../_data/writing';
+import { sampledPosts } from '../_data/writing';
 
 // The article template (src/layouts/WritingLayout.astro), reading template, shown with a representative sample of articles.
 // Links from the Writing list carry ?article=<id>, and the picker switches between the sampled articles here.
 
-const generatorLabel = (type: string) => type.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-function visualCaption(visual: NonNullable<Post['visual']>) {
-  const g = visual.generator;
-  const label = `${generatorLabel(g.type)} · seed ${g.seed}`;
-  if (g.type === 'flow-field') return `${label} · density ${g.density} · scale ${g.scale}`;
-  if (g.type === 'dot-grid') return `${label} · spacing ${g.spacing}px · size ${g.dotSize}%`;
-  if (g.type === 'isoline') return `${label} · levels ${g.levels} · scale ${g.scale}`;
-  if (g.type === 'voronoi') return `${label} · cells ${g.count} · jitter ${g.jitter}%`;
-  return label;
-}
+const PATTERN_ENGINE = '/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx';
 
 /** Studio renders views in a preview frame, so the article named in the page's address is read from the top window. */
 function requestedArticle() {
@@ -84,13 +75,13 @@ export default function Article() {
         {post.visual && (
           <figure className="mb-12">
             <div className="relative aspect-[1200/630] overflow-hidden rounded-lg border border-border bg-card">
-              <LiveEditorialVisual key={post.id} visual={post.visual} />
+              <PatternArt visual={post.visual} />
             </div>
-            <figcaption className="mt-2 font-mono text-xs text-muted-foreground">
-              {visualCaption(post.visual)} · generated with the{' '}
-              <SiteLink href="/lab/pattern-engine" className="underline underline-offset-4 transition-colors hover:text-foreground">
-                Pattern Engine
-              </SiteLink>
+            <figcaption className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground">
+              <span>{visualCaption({ version: 2, ...post.visual })}</span>
+              <a href={`${PATTERN_ENGINE}?${visualSearch({ version: 2, ...post.visual }, { article: post.id })}`} target="_blank" rel="noopener" className="underline underline-offset-4 transition-colors hover:text-foreground">
+                Open in Pattern Engine ↗
+              </a>
             </figcaption>
           </figure>
         )}

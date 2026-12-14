@@ -23,3 +23,5 @@ It felt like the right bridge: personal without being literal, simple enough to 
 ## Studies
 
 The scale, variant, and interaction examples below come from the mark's original exploration. The sidebar uses the mark as a compact control, and its hover state previews whether the rail will collapse or expand.
+
+`UAMark` is the Unknown Arts mark, from the kit (`brand/UAMark`): the newsletter card shows it. Size it with `height` and color it with `color` (`currentColor` follows the text).
