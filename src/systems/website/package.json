@@ -10,7 +10,7 @@
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@hugeicons/core-free-icons": "4.2.3",
     "@hugeicons/react": "1.1.9",
-    "@itspatmorgan/kit": "github:itspatmorgan/itspatmorgan.com#b291ed5b7a16ddd91d600fec7ffd7c561eef9b49&path:/packages/kit",
+    "@itspatmorgan/kit": "github:itspatmorgan/itspatmorgan.com#1c19ca24e02af527640b1680d936de767463329f&path:/packages/kit",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
     "html-to-image": "^1.11.13",
