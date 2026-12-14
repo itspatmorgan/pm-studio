@@ -1,0 +1,14 @@
+{
+  "formatVersion": 1,
+  "title": "Restore the Facade",
+  "created": "2026-12-14",
+  "cover": "auto",
+  "studioId": "fjyyzgfcb0h6dd6e",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": null,
+  "order": [
+    "restore-the-facade.tsx",
+    "pattern-atlas.tsx",
+    "discovery.md"
+  ]
+}

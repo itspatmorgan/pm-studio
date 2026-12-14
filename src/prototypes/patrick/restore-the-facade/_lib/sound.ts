@@ -1,0 +1,294 @@
+import type { TileSurfaceType } from '../_data/azulejos';
+
+/**
+ * Procedural Web Audio & Haptics engine for Restore the Facade.
+ * Zero audio files needed — synthesizes tactile conservator textures in real time:
+ * - Soft dry bristle sweep (bandpass noise modulated by stroke velocity & tile surface)
+ * - Damp cellulose sponge wash (wet resonant ceramic squeak + soft water shush)
+ * - Ceramic glaze chime (warm pentatonic porcelain harmonic when a tile gleams clean)
+ * - Lime mortar trowel spread (gritty low-mid scrape + soft settle)
+ * - Street poster peel (crisp filtered paper tear)
+ * - Conservation passport stamp (tactile ink-pad thud + warm chord)
+ */
+export class ConservationAudio {
+  private ctx: AudioContext | null = null;
+  private noiseBuffer: AudioBuffer | null = null;
+  private muted = false;
+  private lastScrubAt = 0;
+  private lastHapticAt = 0;
+
+  setMuted(muted: boolean) {
+    this.muted = muted;
+  }
+
+  isMuted(): boolean {
+    return this.muted;
+  }
+
+  private ensureContext(): AudioContext | null {
+    if (this.muted || typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+    if (!this.noiseBuffer && this.ctx) {
+      const length = this.ctx.sampleRate * 1.5;
+      const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      this.noiseBuffer = buffer;
+    }
+    return this.ctx;
+  }
+
+  vibrate(pattern: number | number[]) {
+    if (this.muted || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    const now = performance.now();
+    if (now - this.lastHapticAt < 45) return;
+    this.lastHapticAt = now;
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      // Ignore browsers that block vibrate
+    }
+  }
+
+  playScrub(tool: 'brush' | 'sponge', speed: number, surface: TileSurfaceType, cleanRatio: number) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+
+    const nowMs = performance.now();
+    const minInterval = tool === 'brush' ? 52 : 68;
+    if (nowMs - this.lastScrubAt < minInterval) return;
+    this.lastScrubAt = nowMs;
+
+    const t = ctx.currentTime;
+    const clampedSpeed = Math.min(1, Math.max(0.15, speed / 26));
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    const reliefBoost = surface === 'pressed-relief' || surface === 'raised-aresta' ? 1.18 : 1;
+
+    if (tool === 'brush') {
+      // Dry horsehair bristle rustle over ceramic dust
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime((2400 + clampedSpeed * 1500) * reliefBoost, t);
+      filter.Q.setValueAtTime(1.4, t);
+
+      const peak = 0.045 * clampedSpeed;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(peak, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(t, Math.random() * 0.9, 0.11);
+      if (clampedSpeed > 0.45) this.vibrate(4);
+    } else {
+      // Damp sponge wash — softer water shush + subtle clean-ceramic harmonic squeak as tile brightens
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(950 + clampedSpeed * 650, t);
+      filter.Q.setValueAtTime(2.6, t);
+
+      const peak = 0.055 * clampedSpeed;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(peak, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(t, Math.random() * 0.9, 0.13);
+
+      // Subtle glossy ceramic glint resonance when glaze is emerging
+      if (cleanRatio > 0.35 && Math.random() < 0.38) {
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'sine';
+        const baseFreq = 1180 + cleanRatio * 540 + (Math.random() - 0.5) * 90;
+        osc.frequency.setValueAtTime(baseFreq, t);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.14, t + 0.065);
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.linearRampToValueAtTime(0.014 * clampedSpeed, t + 0.015);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+        osc.connect(og);
+        og.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.075);
+      }
+      if (clampedSpeed > 0.35) this.vibrate(6);
+    }
+  }
+
+  /** Warm porcelain bell note when a milestone or freshly cleaned tile sparkles */
+  playCeramicSparkle(stepIndex = 0) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    // Warm pentatonic porcelain pitches (C6, D6, E6, G6, A6)
+    const notes = [1046.5, 1174.66, 1318.51, 1567.98, 1760];
+    const freq = notes[stepIndex % notes.length];
+
+    const osc = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2.01, t);
+
+    const overtoneGain = ctx.createGain();
+    overtoneGain.gain.setValueAtTime(0.14, t);
+
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.048, t + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+
+    osc.connect(gain);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(t);
+    overtone.start(t);
+    osc.stop(t + 0.38);
+    overtone.stop(t + 0.38);
+    this.vibrate(10);
+  }
+
+  /** Lime mortar trowel seal sound */
+  playMortarSeal() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+    const t = ctx.currentTime;
+
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(720, t);
+    filter.frequency.linearRampToValueAtTime(1280, t + 0.14);
+    filter.Q.setValueAtTime(1.8, t);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.08, t + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(t, 0.1, 0.2);
+
+    // Satisfying ceramic click settle
+    const osc = ctx.createOscillator();
+    const og = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, t + 0.09);
+    osc.frequency.exponentialRampToValueAtTime(880, t + 0.2);
+    og.gain.setValueAtTime(0.0001, t + 0.09);
+    og.gain.linearRampToValueAtTime(0.04, t + 0.11);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+    osc.connect(og);
+    og.connect(ctx.destination);
+    osc.start(t + 0.09);
+    osc.stop(t + 0.28);
+    this.vibrate([10, 20, 14]);
+  }
+
+  /** Crisp paper tear when peeling a street paste-up */
+  playPaperPeel() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+    const t = ctx.currentTime;
+
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(1600, t);
+    filter.frequency.exponentialRampToValueAtTime(3600, t + 0.18);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.09, t + 0.02);
+    gain.gain.linearRampToValueAtTime(0.06, t + 0.12);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(t, 0.25, 0.26);
+    this.vibrate([8, 12, 8]);
+  }
+
+  /** Warm ink-pad stamp thud + Lisbon major triad when completing restoration or keeping street art */
+  playStampCertify() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+
+    // Low tactile rubber-stamp thud
+    const thud = ctx.createOscillator();
+    const tg = ctx.createGain();
+    thud.type = 'sine';
+    thud.frequency.setValueAtTime(150, t);
+    thud.frequency.exponentialRampToValueAtTime(52, t + 0.11);
+    tg.gain.setValueAtTime(0.14, t);
+    tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+    thud.connect(tg);
+    tg.connect(ctx.destination);
+    thud.start(t);
+    thud.stop(t + 0.14);
+
+    // Warm ceramic chime chord (C5 - E5 - G5 - B5)
+    const chord = [523.25, 659.25, 783.99, 987.77];
+    chord.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      const start = t + 0.07 + idx * 0.055;
+      osc.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(0.042, start + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.65);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.68);
+    });
+    this.vibrate([16, 25, 12]);
+  }
+
+  /** Soft UI click for tool switching */
+  playTap() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(540, t);
+    osc.frequency.exponentialRampToValueAtTime(320, t + 0.035);
+    g.gain.setValueAtTime(0.035, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.045);
+    this.vibrate(5);
+  }
+}
