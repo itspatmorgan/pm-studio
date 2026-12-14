@@ -49,7 +49,7 @@ export type Layout = 'side' | 'band';
  */
 export const TITLE_LAYOUT: Record<string, Layout> = {
   contours: 'band', ripples: 'band', field: 'band', planet: 'side',
-  'reaction-diffusion': 'band', cells: 'band', cracks: 'side', subdivision: 'side',
+  'reaction-diffusion': 'side', cells: 'band', cracks: 'side', subdivision: 'side',
   attractor: 'side', 'attractor-3d': 'side', harmonograph: 'side', sphere: 'side',
   streamlines: 'band', ridgelines: 'band', truchet: 'band', 'iso-cells': 'side',
 };
