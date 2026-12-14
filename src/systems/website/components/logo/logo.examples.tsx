@@ -1,4 +1,5 @@
 import { Logo } from './logo';
+import { UAMark } from '.';
 import { MarkStates, MarkVariants, NavSwitcherStates, ScaleStrip } from './mark-studies';
 export const Cycle = () => <div className="flex items-center gap-8"><Logo className="size-9" /><Logo className="h-24 w-24" /></div>;
 export const ContainerTrigger = () => <div className="flex min-h-36 w-full items-center justify-center rounded-lg border border-border bg-card" data-logo-cycle-trigger><Logo trigger="container" className="h-24 w-24" /></div>;
@@ -7,3 +8,4 @@ export const Scale = () => <ScaleStrip />;
 export const Variants = () => <MarkVariants />;
 export const InteractionStates = () => <MarkStates />;
 export const NavigationSwitcher = () => <NavSwitcherStates />;
+export const UnknownArtsMark = () => <div className="text-accent"><UAMark color="currentColor" height={32} /></div>;

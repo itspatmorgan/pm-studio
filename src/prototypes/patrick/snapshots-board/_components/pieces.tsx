@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
-import { LiveEditorialVisual } from '@/systems/website/components/generative-art';
+import { PatternArt, visualSearch, type PatternVisual } from '@/systems/website/components/pattern-engine';
 import { Logo } from '@/systems/website/components/logo';
 import { PixelWaveText, enablePixelHover, pixelWave, resetPixelWave, resolvePixelWave } from '@/systems/website/components/pixel-wave-text';
 import { SublimeCard } from '@/systems/website/components/sublime';
@@ -17,28 +17,18 @@ const SYSTEM = '/systems/v4576ka1mbpbqdp1/components';
 const PATTERN_ENGINE = '/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx';
 const SITE = 'https://itspatmorgan.com';
 
-type Visual = Parameters<typeof LiveEditorialVisual>[0]['visual'];
-const ARTICLES: { title: string; slug: string; visual: Visual }[] = [
-  { title: 'Curate Your Context', slug: 'curate-your-context', visual: { background: 'warm-dark-gray', generator: { type: 'strange-attractor', seed: 118, opacity: 85, color: 'copper' }, lightMode: { color: 'bronze', opacity: 100 }, texture: 20, grain: 24 } },
-  { title: 'When Creation Becomes Compulsion', slug: 'when-creation-becomes-compulsion', visual: { background: 'warm-dark-gray', generator: { type: 'flow-field', seed: 203, density: 150, steps: 100, scale: 320, curl: 30, strokeWidth: 1, opacity: 75, color: 'copper' }, texture: 20, grain: 24 } },
-  { title: 'Default It or Design It', slug: 'default-it-or-design-it', visual: { background: 'warm-dark-gray', generator: { type: 'isoline', seed: 301, levels: 12, scale: 350, strokeWidth: 0.7, opacity: 75, color: 'copper' }, lightMode: { color: 'bronze', opacity: 100, strokeWidth: 1.05 }, texture: 0, grain: 24 } },
-  { title: '3 Models for Framing Software Complexity', slug: '3-models-for-framing-software-complexity', visual: { background: 'warm-dark-gray', generator: { type: 'voronoi', seed: 300, count: 60, jitter: 60, strokeWidth: 0.6, opacity: 75, color: 'copper' }, lightMode: { color: 'bronze', opacity: 100, strokeWidth: 0.9 }, texture: 0, grain: 24 } },
-  { title: 'Be a Skill Surfer', slug: 'be-a-skill-surfer', visual: { background: 'warm-dark-gray', generator: { type: 'dot-grid', seed: 139, spacing: 22, scale: 300, dotSize: 70, opacity: 70, color: 'copper' }, texture: 0, grain: 24 } },
+const ARTICLES: { title: string; slug: string; visual: Omit<PatternVisual, 'version'> }[] = [
+  { title: 'Curate Your Context', slug: 'curate-your-context', visual: { pattern: 'planet', seed: 76 } },
+  { title: 'When Creation Becomes Compulsion', slug: 'when-creation-becomes-compulsion', visual: { pattern: 'cracks', seed: 946 } },
+  { title: 'Default It or Design It', slug: 'default-it-or-design-it', visual: { pattern: 'truchet', seed: 164 } },
+  { title: '3 Models for Framing Software Complexity', slug: '3-models-for-framing-software-complexity', visual: { pattern: 'reaction-diffusion', seed: 227 } },
+  { title: 'Be a Skill Surfer', slug: 'be-a-skill-surfer', visual: { pattern: 'field', seed: 626 } },
 ];
 
 // The address that opens Pattern Engine on an article's art, the same link the article's visual carries on the site.
-function engineHref({ background, generator, texture, grain }: Visual) {
-  const params = new URLSearchParams();
-  const add = (key: string, value: unknown) => value !== undefined && params.set(key, String(value));
-  add('bg', background);
-  add('generator', generator.type);
-  for (const [key, value] of Object.entries(generator)) if (key !== 'type') add(key, value);
-  add('texture', texture);
-  add('grain', grain);
-  return `${PATTERN_ENGINE}?${params}`;
-}
+const engineHref = (article: (typeof ARTICLES)[number]) => `${PATTERN_ENGINE}?${visualSearch({ version: 2, ...article.visual }, { article: article.slug })}`;
 
-// Pattern Engine: one article's real art after another, each drawing itself in. In the peek, the dots pick an article.
+// Pattern Engine: one article's real art after another, each moving. In the peek, the dots pick an article.
 function PatternEngineVisual({ peek, onArticle }: VisualProps) {
   const reduced = useReduced();
   const [index, setIndex] = useState(0);
@@ -51,7 +41,7 @@ function PatternEngineVisual({ peek, onArticle }: VisualProps) {
   useEffect(() => onArticle?.(article), [article, onArticle]);
   return (
     <div className="absolute inset-0">
-      <LiveEditorialVisual key={index} visual={article.visual} />
+      <PatternArt visual={article.visual} />
       <div className="absolute top-4 right-4 flex gap-1.5">
         {ARTICLES.map((a, i) =>
           peek ? (
