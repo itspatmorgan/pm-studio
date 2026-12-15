@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import signPainted from '../assets/street-sign.jpg';
 import signBlank from '../assets/street-sign-blank.jpg';
+import { levelStyle } from '../_lib/level';
 import styles from './StreetApp.module.css';
 
 export { signPainted };
@@ -35,7 +36,8 @@ export function StreetSign({ arriving }: { arriving: boolean }) {
   }, [stage]);
 
   return (
-    <h1 className={styles.signFrame}>
+    <div className={styles.housePhotoFrame}>
+    <h1 className={styles.signFrame} style={levelStyle({ roof: 42, ground: 1190 })}>
       <img
         src={stage === 'painted' ? signPainted : signBlank}
         alt="Rua dos Azulejos"
@@ -68,5 +70,6 @@ export function StreetSign({ arriving }: { arriving: boolean }) {
         </svg>
       )}
     </h1>
+    </div>
   );
 }

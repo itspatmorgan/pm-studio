@@ -39,7 +39,7 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 - **Give a period, never a year.** Our houses are imagined, so a single year or a street address would be a made-up fact.
 - **Say where the tiles really were.** Covering whole house fronts only became common in the mid-1800s. Putting a 1500s palace tile on a townhouse is our invention, so its caption says where that tile belongs.
 - **Keep old and new apart.** A house someone adds is a "New remix" and names what it was inspired by. Its caption never claims it's historical.
-- **Oldest first.** After the sign and today's house, the street runs in order, so walking along it is walking through time.
+- **Newest first.** After the sign and today's house come the newest houses, then the traditions from Modernist to Hispano-Moresque. Walking along the street is walking back in time.
 
 ## How a house gets made
 
@@ -60,8 +60,8 @@ Until you tile it, the house beside the sign wears a design for the day, worked 
 In a local studio, a house can also be built for good. This is the only part that costs anything:
 
 1. **[Nano Banana 3](https://ai.google.dev/gemini-api/docs/image-generation)** paints the tile, from your choices or your own words. **[Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models)** writes its name, caption and colors.
-2. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it.
-3. The house joins the end of the street and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
+2. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it. Every photo is then scaled a little so all the roofs and pavements line up.
+3. The house joins the street beside today's house and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
 The seven historical houses and their tiles were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
 

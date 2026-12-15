@@ -26,5 +26,9 @@
       "hex": "#F3EFE6"
     }
   ],
-  "reliefMode": "majolica"
+  "reliefMode": "majolica",
+  "level": {
+    "roof": 57,
+    "ground": 1207
+  }
 }

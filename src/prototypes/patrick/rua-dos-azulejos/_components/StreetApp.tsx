@@ -13,6 +13,7 @@ import { SEED_TILES } from '../_data/tiles';
 import type house from '../_functions/house';
 import type saveHouse from '../_functions/save-house';
 import type tile from '../_functions/tile';
+import { type Level, leveledEdge, levelStyle, measureLevel } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
 import { loadImage, postcardOf } from '../_lib/tiledHouse';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
@@ -39,13 +40,13 @@ type ViewState = 'street' | 'inspect' | 'wall' | 'studio' | 'crafting' | 'kiln' 
 
 interface StreetBuilding {
   id: string;
-  houseNumber: number;
   period: string;
   title: string;
   meaning: string;
   palette: PigmentSwatch[];
   accentHex: string;
   photoUrl: string;
+  level: Level;
   isRemix: boolean;
   inspiredBy?: string;
   creatorName?: string;
@@ -83,15 +84,17 @@ const TILE_SIZE = 512;
 /** Quiet on purpose: the street should be felt more than heard. */
 const START_VOLUME = 0.25;
 
-const SEED_PHOTOS: Record<string, string> = {
-  'hispano-moresque': street1500,
-  'ponta-de-diamante-alfama': street1640,
-  'azul-e-branco': street1700,
-  'pombaline-bica': street1755,
-  'estampilha-camelia-lapa': street1880,
-  'viuva-lamego-intendente': street1895,
-  'maria-keil-modernist': street1960,
+const SEED_PHOTOS: Record<string, { photoUrl: string; level: Level }> = {
+  'hispano-moresque': { photoUrl: street1500, level: { roof: 42, ground: 1190 } },
+  'ponta-de-diamante-alfama': { photoUrl: street1640, level: { roof: 42, ground: 1190 } },
+  'azul-e-branco': { photoUrl: street1700, level: { roof: 42, ground: 1190 } },
+  'pombaline-bica': { photoUrl: street1755, level: { roof: 38, ground: 1238 } },
+  'estampilha-camelia-lapa': { photoUrl: street1880, level: { roof: 48, ground: 1208 } },
+  'viuva-lamego-intendente': { photoUrl: street1895, level: { roof: 28, ground: 1196 } },
+  'maria-keil-modernist': { photoUrl: street1960, level: { roof: 55, ground: 1231 } },
 };
+
+const EMPTY_LEVEL: Level = { roof: 61, ground: 1208 };
 
 // A tile's picture, cropped square at the size the 3D tile is painted from.
 async function loadTileCanvas(url: string) {
@@ -152,34 +155,34 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     moved: false,
   });
 
+  // After the sign and the empty house, newest first: each new house joins beside them, and the far end is the 1500s.
   const seedBuildings: StreetBuilding[] = useMemo(
     () => [
-      ...ERAS.map((era, idx) => ({
-        id: era.id,
-        houseNumber: idx + 1,
-        period: era.period,
-        title: era.name,
-        meaning: era.meaning,
-        palette: era.palette,
-        accentHex: era.accentHex,
-        photoUrl: SEED_PHOTOS[era.id] ?? street1500,
-        isRemix: false,
-        eraId: era.id,
-      })),
-      ...SAVED_HOUSES.map((saved, idx) => ({
+      ...[...SAVED_HOUSES].reverse().map(saved => ({
         id: saved.id,
-        houseNumber: ERAS.length + idx + 1,
         period: 'New',
         title: saved.title,
         meaning: saved.curatorNote,
         palette: saved.palette,
         accentHex: '#0b57d0',
         photoUrl: saved.photoUrl,
+        level: saved.level,
         isRemix: true,
         inspiredBy: saved.inspiredBy,
         creatorName: saved.creatorName || undefined,
         tileUrl: saved.tileUrl,
         reliefMode: saved.reliefMode,
+      })),
+      ...[...ERAS].reverse().map(era => ({
+        id: era.id,
+        period: era.period,
+        title: era.name,
+        meaning: era.meaning,
+        palette: era.palette,
+        accentHex: era.accentHex,
+        ...SEED_PHOTOS[era.id]!,
+        isRemix: false,
+        eraId: era.id,
       })),
     ],
     [],
@@ -187,7 +190,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
   const [buildings, setBuildings] = useState<StreetBuilding[]>(seedBuildings);
   const [activeBuildingId, setActiveBuildingId] = useState<string>(
-    initialEraId && ERAS.some(e => e.id === initialEraId) ? initialEraId : ERAS[0].id,
+    initialEraId && ERAS.some(e => e.id === initialEraId) ? initialEraId : seedBuildings[0]!.id,
   );
   // A link to one tradition opens on its house. Otherwise the street starts at its sign, before the first house.
   const [guest] = useState(() => decodeHouse(sharedHouse ?? null));
@@ -235,7 +238,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   );
 
   const activeBuilding = useMemo(
-    () => buildings.find(b => b.id === activeBuildingId) ?? buildings[1] ?? buildings[0],
+    () => buildings.find(b => b.id === activeBuildingId) ?? buildings[0]!,
     [buildings, activeBuildingId],
   );
 
@@ -532,30 +535,14 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
       const kilnWait = new Promise<void>(resolve => window.setTimeout(resolve, 2600));
 
-      // Extract rightmost strip of the current last house for Nano Banana 3 street continuity
+      // The new house stands between the empty one and the newest, so it's matched to the newest one's near edge.
       let neighborEdgeDataUrl: string | null = null;
-      const lastHouse = buildings[buildings.length - 1];
-      if (lastHouse?.photoUrl) {
-        try {
-          const nImg = await new Promise<HTMLImageElement>((resolve, reject) => {
-            const el = new Image();
-            el.crossOrigin = 'anonymous';
-            el.onload = () => resolve(el);
-            el.onerror = () => reject(new Error('Neighbor load failed'));
-            el.src = lastHouse.photoUrl;
-          });
-          const stripW = Math.max(120, Math.round(nImg.width * 0.22));
-          const c = document.createElement('canvas');
-          c.width = stripW;
-          c.height = nImg.height;
-          const nctx = c.getContext('2d');
-          if (nctx) {
-            nctx.drawImage(nImg, nImg.width - stripW, 0, stripW, nImg.height, 0, 0, stripW, nImg.height);
-            neighborEdgeDataUrl = c.toDataURL('image/jpeg', 0.8);
-          }
-        } catch {
-          neighborEdgeDataUrl = null;
-        }
+      const nextHouse = buildings[0];
+      if (nextHouse) {
+        neighborEdgeDataUrl = await loadImage(nextHouse.photoUrl).then(
+          photo => leveledEdge(photo, nextHouse.level, 0.22).toDataURL('image/jpeg', 0.8),
+          () => null,
+        );
       }
 
       // Stage 2: Construct the new photorealistic Lisbon townhouse in parallel with the 3D kiln firing
@@ -574,17 +561,18 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       setViewState('building');
       const { streetDataUrl: streetPhotoUrl } = await streetPromise;
 
+      const level = measureLevel(await loadImage(streetPhotoUrl));
       const newId = `house-${Date.now()}`;
       const signedBy = creatorNameRef.current;
       const newHouse: StreetBuilding = {
         id: newId,
-        houseNumber: buildings.length + 1,
         period: 'New',
         title: previewInfo.title,
         meaning: previewInfo.curatorNote,
         palette: previewInfo.palette,
         accentHex: '#0b57d0',
         photoUrl: streetPhotoUrl,
+        level,
         isRemix: true,
         inspiredBy: previewInfo.inspiredBy,
         creatorName: signedBy || undefined,
@@ -592,7 +580,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         reliefMode: derivedReliefMode,
       };
 
-      setBuildings(prev => [...prev, newHouse]);
+      setBuildings(prev => [newHouse, ...prev]);
       // The house stands either way; a failed save only means it goes with the page.
       toJpeg(streetPhotoUrl, 0.88)
         .then(photo =>
@@ -604,6 +592,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
             creatorName: signedBy,
             palette: newHouse.palette,
             reliefMode: derivedReliefMode,
+            level,
             photo,
             tile: newHouse.tileUrl!,
           }),
@@ -640,14 +629,21 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       if (e.key === 'Escape' && (viewState === 'inspect' || viewState === 'studio' || viewState === 'wall')) {
         returnToStreet();
       } else if (viewState === 'street' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-        const idx = buildings.findIndex(b => b.id === activeBuildingId);
-        const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + buildings.length) % buildings.length;
-        scrollToBuilding(buildings[nextIdx].id);
+        // The sign and the empty house come before the rest.
+        const at = place === 'sign' ? 0 : place === 'wall' ? 1 : 2 + buildings.findIndex(b => b.id === activeBuildingId);
+        const stops = buildings.length + 2;
+        const next = (at + (e.key === 'ArrowRight' ? 1 : -1) + stops) % stops;
+        if (next > 1) {
+          scrollToBuilding(buildings[next - 2]!.id);
+        } else {
+          setPlace(next ? 'wall' : 'sign');
+          (next ? emptyLotRef : signRef).current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeBuildingId, buildings, returnToStreet, scrollToBuilding, viewState]);
+  }, [activeBuildingId, buildings, place, returnToStreet, scrollToBuilding, viewState]);
 
   // Street drag-to-stroll
   const handleStreetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -776,8 +772,10 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         {/* The house that gets new tiles every day, until you tile it yourself */}
         <div ref={emptyLotRef} className={styles.emptyLot}>
           <div className={styles.emptyLotFrame}>
-            <img src={streetEmpty} alt="" className={styles.emptyLotPhoto} draggable={false} />
-            <TiledHouse choice={wallChoice} className={styles.emptyLotPhoto} />
+            <div style={levelStyle(EMPTY_LEVEL)}>
+              <img src={streetEmpty} alt="" className={styles.emptyLotPhoto} draggable={false} />
+              <TiledHouse choice={wallChoice} className={styles.emptyLotPhoto} />
+            </div>
           </div>
           <button
             type="button"
@@ -809,7 +807,9 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
             className={styles.houseSlot}
           >
             <div className={styles.housePhotoFrame}>
-              <img src={house.photoUrl} alt={`${house.title} — Lisbon`} className={styles.housePhoto} draggable={false} />
+              <div style={levelStyle(house.level)}>
+                <img src={house.photoUrl} alt={`${house.title} — Lisbon`} className={styles.housePhoto} draggable={false} />
+              </div>
             </div>
             <button
               type="button"
@@ -953,7 +953,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
               <Button
                 icon="add_home"
-                onClick={() => openOnStreetComposer(activeBuilding.eraId)}
+                onClick={() => openOnStreetComposer(place === 'house' ? activeBuilding.eraId : undefined)}
               >
                 Add a house
               </Button>

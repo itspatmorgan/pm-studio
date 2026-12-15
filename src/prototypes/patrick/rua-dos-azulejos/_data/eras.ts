@@ -31,7 +31,7 @@ function drawn(id: string): Pick<EraStory, 'id' | 'palette' | 'drawTile'> {
   return { id, palette: found.palette, drawTile: found.drawTile };
 }
 
-/** The six traditions, oldest first, as the street runs. field-guide.md has the history and its sources. */
+/** The six traditions, oldest first. The street runs the other way. field-guide.md has the history and its sources. */
 export const ERAS: EraStory[] = [
   {
     id: 'hispano-moresque',

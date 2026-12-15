@@ -1,4 +1,4 @@
-// Photographs a Lisbon townhouse clad in a tile, to stand beside the last house on the street.
+// Photographs a Lisbon townhouse clad in a tile, to stand beside the newest house on the street.
 import { defineFunction, FunctionError } from '@module/functions';
 import { generateImage, imagePart, type Part } from './_gemini';
 
@@ -31,7 +31,7 @@ export default defineFunction({
     if (!imagePart(fields.tileDataUrl)) throw new FunctionError('Send the tile to clad the house in.');
     return {
       tileDataUrl: fields.tileDataUrl as string,
-      /** The right-hand edge of the house before it, so rooflines and sidewalks meet. */
+      /** The left-hand edge of the house after it, so rooflines and sidewalks meet. */
       neighborEdgeDataUrl: imagePart(fields.neighborEdgeDataUrl) ? (fields.neighborEdgeDataUrl as string) : null,
       sunId: String(fields.sunId || 'golden'),
       title: String(fields.title || 'Lisbon Azulejo').slice(0, 120),
@@ -49,7 +49,7 @@ export default defineFunction({
       'CRITICAL GEOMETRY & LEVEL GROUND: Perfectly horizontal ground baseline with ZERO hill slope or incline (0° tilt), perfectly vertical plumb walls with zero perspective keystone distortion. The townhouse fills 100% of the frame width edge-to-edge (its own left and right limestone corner pilasters form the exact left and right edges — ZERO slivers of neighboring buildings on either side).',
       'GROUND & ROOF ALIGNMENT (WES ANDERSON SYMMETRY): The bottom 6% of the frame is a strictly horizontal, dead-level Portuguese calçada cobblestone sidewalk running perfectly parallel to the bottom edge. The terracotta barrel-tile roof eaves MUST sit strictly horizontal at the exact top 4% to 5% of the frame with a thin slice of sky above, matching the exact height of all neighboring townhouses on the street. Do NOT add a rainwater downspout pipe on the far left or right edge.',
       hasNeighbor
-        ? 'STREET CONTINUITY: The second reference image shows the right-hand edge of the adjacent neighboring townhouse on this exact Lisbon street. Match its EXACT terracotta roofline height at the top, its EXACT flat sidewalk elevation at the bottom, its limestone plinth height, scale, and upper-left sunlight angle so both rooflines and sidewalks form one unbroken horizontal line.'
+        ? 'STREET CONTINUITY: The second reference image shows the left-hand edge of the townhouse that stands immediately to the right on this exact Lisbon street. Match its EXACT terracotta roofline height at the top, its EXACT flat sidewalk elevation at the bottom, its limestone plinth height, scale, and upper-left sunlight angle so both rooflines and sidewalks form one unbroken horizontal line.'
         : '',
       `The entire townhouse facade is clad edge-to-edge in THIS EXACT glazed ceramic azulejo tile pattern ("${title}") from the first reference image, faithfully repeating the motif and colors with authentic thin lime grout lines and glossy tin-glaze reflections.`,
       `DISTINCT ARCHITECTURAL CHARACTER FOR THIS HOUSE: ${archetype}`,

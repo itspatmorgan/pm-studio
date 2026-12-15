@@ -25,6 +25,10 @@ export default defineFunction({
       mineral: text(swatch?.mineral, 80),
       hex: text(swatch?.hex, 9),
     }));
+    const { roof, ground } = (fields.level ?? {}) as Record<string, unknown>;
+    if (typeof roof !== 'number' || typeof ground !== 'number' || !(roof >= 0 && roof < 200 && ground > 1000 && ground <= 1280)) {
+      throw new FunctionError('That house has no roof or pavement line.');
+    }
     const house: SavedHouse = {
       id,
       title,
@@ -33,6 +37,7 @@ export default defineFunction({
       creatorName: text(fields.creatorName, 32),
       palette,
       reliefMode: fields.reliefMode === 'aresta' ? 'aresta' : 'majolica',
+      level: { roof, ground },
     };
     return { ...house, photo: fields.photo as string, tile: fields.tile as string };
   },

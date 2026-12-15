@@ -132,7 +132,7 @@
 /* Authentic Lisbon party-wall rainwater downspout (caleira) */
 .partyWallJoint {
   position: absolute;
-  top: 4.5%;
+  top: 3.4%;
   right: -7px;
   bottom: 5.5%;
   width: 14px;
@@ -297,8 +297,6 @@
 
 /* The street's name, on a tile panel at its start (StreetSign.tsx) */
 .signFrame {
-  position: relative;
-  height: 100%;
   margin: 0;
 }
 
