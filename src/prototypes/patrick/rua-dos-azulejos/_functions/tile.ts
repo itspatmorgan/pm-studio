@@ -1,6 +1,7 @@
 // Paints a new azulejo from a motif, a sketch, or both, in one or two of the street's traditions, and writes its title,
 // note and palette.
 import { defineFunction, FunctionError } from '@module/functions';
+import { colorName, inWords, isHex, MOST_COLORS } from '../_data/colors';
 import { generateImage, generateJson, imagePart, type Part } from './_gemini';
 
 const ERA_ART_DIRECTION: Record<string, string> = {
@@ -67,12 +68,12 @@ export default defineFunction({
       primaryEraId: text(fields.primaryEraId, 64) || 'pombaline-bica',
       fusionEraId: text(fields.fusionEraId, 64) || null,
       reliefMode: fields.reliefMode === 'aresta' ? ('aresta' as const) : ('majolica' as const),
-      paletteMood: text(fields.paletteMood, 32) || 'match',
+      colors: Array.isArray(fields.colors) ? fields.colors.filter(isHex).slice(0, MOST_COLORS) : [],
       sketchDataUrl: sketchDataUrl as string | null,
     };
   },
   async run({ input, secrets }) {
-    const { prompt: promptText, primaryEraId, fusionEraId, reliefMode, paletteMood, sketchDataUrl } = input;
+    const { prompt: promptText, primaryEraId, fusionEraId, reliefMode, colors, sketchDataUrl } = input;
     const primaryStyle = ERA_ART_DIRECTION[primaryEraId] || ERA_ART_DIRECTION['pombaline-bica'];
     const fusionStyle = fusionEraId && fusionEraId !== primaryEraId ? ERA_ART_DIRECTION[fusionEraId] : null;
 
@@ -80,21 +81,15 @@ export default defineFunction({
       ? `Fuse two Portuguese ceramic traditions harmoniously: (${primaryStyle}) blended with (${fusionStyle}).`
       : `Honor this authentic Portuguese ceramic tradition: ${primaryStyle}`;
 
-    const paletteDirective =
-      paletteMood === 'cobalt'
-        ? 'COLOR PALETTE OVERRIDE: Render exclusively in classic Portuguese Azul e Branco — luminous cobalt blue and deep indigo on warm tin-white glaze.'
-        : paletteMood === 'emerald'
-          ? 'COLOR PALETTE OVERRIDE: Render in rich copper emerald green, deep pine, and warm ivory tin-glaze.'
-          : paletteMood === 'ochre'
-            ? 'COLOR PALETTE OVERRIDE: Render in sunlit Lisbon antimony ochre gold, warm terracotta, and manganese brown on ivory tin-glaze.'
-            : paletteMood === 'polychrome'
-              ? 'COLOR PALETTE OVERRIDE: Render in vibrant polychrome mineral oxides — cobalt blue, antimony gold, copper teal, and iron terracotta on ivory tin-glaze.'
-              : '';
+    // Named as well as coded: the model follows "cobalt" more closely than a hex code alone.
+    const paletteDirective = colors.length
+      ? `COLOR PALETTE OVERRIDE (THIS REPLACES THE TRADITION'S USUAL COLORS): paint with only these glaze colors, each clearly visible: ${inWords(colors.map(hex => `${colorName(hex)} (${hex})`))}. Use lighter and darker washes of them on white tin glaze, and no other hues.`
+      : '';
 
     const reliefDirective =
       reliefMode === 'aresta'
         ? 'Use raised clay aresta ridges separating pooled glossy mineral glazes.'
-        : 'Use hand-brushed flat majólica mineral oxides on luminous tin-white glaze with delicate cobalt bleed.';
+        : 'Use hand-brushed flat majólica mineral oxides on luminous tin-white glaze with a delicate bleed at the edges.';
 
     const sparkDirective = promptText
       ? `HERO MOTIF (MAKE THIS CLEARLY RECOGNIZABLE & CENTRAL TO THE DESIGN): "${promptText}". Let this subject genuinely shape the tile's visual composition, forms, and silhouette — do NOT bury it inside a generic star unless the motif calls for it.`

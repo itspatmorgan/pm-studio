@@ -282,8 +282,8 @@ export function TileWallApp({ initialEraId }: TileWallAppProps) {
         primaryEraId,
         fusionEraId: fusionEraId || null,
         reliefMode,
-        // Street's later choices, which the wall didn't offer: the tradition's own colors, and no maker's name.
-        paletteMood: 'match',
+        // Street's later choices, which the wall didn't offer: no colors of your own, and no maker's name.
+        colors: [],
         sketchDataUrl,
       });
 

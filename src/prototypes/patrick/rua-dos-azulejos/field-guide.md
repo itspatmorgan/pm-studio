@@ -43,7 +43,7 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 
 ## How a house gets made
 
-1. You pick a tradition, or blend two, then say or draw what goes on the tile and choose its colors. Leave the subject blank for a surprise. While it's being made, you can sign it.
+1. You answer three questions, one at a time. Which tradition, or which two to blend? What's painted on it: a picture from Portugal (a swallow, a stork, olives, grapes, lemons, a cork oak or sardines), your own words, your own drawing, or a surprise? And which colors: the tradition's own, or up to four of any you like? While it's being made, you can sign it.
 2. **[Nano Banana 3](https://ai.google.dev/gemini-api/docs/image-generation)** paints the tile. **[Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models)** writes its name, caption and colors.
 3. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it.
 4. The house joins the street and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
@@ -100,8 +100,8 @@ Everything here that came from somewhere else. The pictures of houses, tiles and
 
 - [Image generation with the Gemini API](https://ai.google.dev/gemini-api/docs/image-generation), and Google DeepMind's [prompt guide for Nano Banana](https://deepmind.google/models/nano-banana/prompt-guide/): how tiles and houses are made
 - [Gemini models](https://ai.google.dev/gemini-api/docs/models): what's available, and what each is for
-- [Material Design 3](https://m3.material.io/get-started): the controls use its [color roles](https://m3.material.io/styles/color/roles), [shape](https://m3.material.io/styles/shape/overview-principles) and [motion](https://m3.material.io/styles/motion/overview)
-- [Google Sans](https://fonts.google.com/specimen/Google+Sans), where a computer has it, and [Geist](https://fonts.google.com/specimen/Geist) where it doesn't: the type in the controls
+- [Material Design 3](https://m3.material.io/get-started): the form for adding a house is built from its [tabs](https://m3.material.io/components/tabs/overview), [buttons](https://m3.material.io/components/buttons/overview), [switch](https://m3.material.io/components/switch/overview) and [text field](https://m3.material.io/components/text-fields/overview), at the sizes Google publishes in [Material Web](https://github.com/material-components/material-web). The rest of the controls use its [color roles](https://m3.material.io/styles/color/roles), [shape](https://m3.material.io/styles/shape/overview-principles) and [motion](https://m3.material.io/styles/motion/overview)
+- [Google Sans](https://fonts.google.com/specimen/Google+Sans): the type in the controls, open source under the [SIL Open Font License](https://openfontlicense.org)
 
 ### The company we'd like to keep
 
