@@ -52,6 +52,19 @@ The seven historical houses and their tiles were made with Nano Banana too. They
 
 The server code is in `_functions/`. It runs only in a local studio, with a key in `.env.local`.
 
+## How it sounds
+
+Sound is most of what makes this a place, and it's the easiest thing to get wrong. It should sit just above silence, so that you'd notice it stopping more than you notice it playing.
+
+- **Everything is a real recording.** The street, bells, tram, birds and knife sharpener were all recorded in Lisbon. Nothing is synthesized.
+- **One street underneath.** By day it's a morning beside the cathedral, without the motorbike that went past. At dusk it's an evening in Alfama.
+- **A moment now and then.** Every minute or two something happens a little way off: birdsong, a church striking the quarter, a tram, a knife sharpener's flute, or at dusk the hour. It never repeats the one before, and it stays at its spot as you walk past.
+- **Closeness is quiet.** With a tile in your hands, the street goes soft and distant.
+- **You hear the making.** The tile scrapes out of the wall and knocks back into it. A new one is painted with a brush, fired in a kiln, then laid piece by piece.
+- **Buttons are silent.** Only things you could really touch make a sound.
+
+The code is in `_lib/streetSound.ts`, and the clips are in `hosted-media/sounds/`.
+
 ## What's in this folder
 
 - **[Street](./street.tsx)**: the current direction, and what this guide describes.
@@ -66,6 +79,7 @@ The server code is in `_functions/`. It runs only in a local studio, with a key 
 - **A street that keeps growing.** Seven houses fit in the bar at the bottom. Fifty won't. How do you find your house again, or a friend's?
 - **The wait.** A new house takes about half a minute. Laying the tiles in 3D helps. Is it enough?
 - **Phones.** The street was designed on a wide screen. What's the right version for a hand?
+- **The right level.** The sound was balanced by measurement. It still needs listening to, on laptop speakers and in headphones.
 - **A historian's eye.** The history here comes from published sources, but nobody who studies azulejos has checked our houses or captions.
 
 ## Sources
@@ -77,3 +91,14 @@ The server code is in `_functions/`. It runs only in a local studio, with a key 
 - [Pattern azulejos, Fábrica Roseira](https://artsandculture.google.com/asset/pattern-azulejos-fabrica-roseira-fabrica-roseira/kQGgwvTalzg02Q?hl=en): facade tiles from the mid-1800s
 - [170 years of Viúva Lamego, Observador](https://observador.pt/especiais/uma-pequena-fabrica-ou-um-grande-atelier-os-170-anos-da-viuva-lamego): the pottery and its building
 - [Lisbon's subway, Rossio station](https://artsandculture.google.com/asset/lisbon-s-subway-rossio-station/OQGpoJRff1H2Qg): Maria Keil and the Metro
+
+### Recordings
+
+All are from Freesound and in the public domain (CC0), so no credit is required. We give it anyway.
+
+- [Morning by the Sé, Lisbon](https://freesound.org/people/soundandmelodies/sounds/776247/) and [evening in Alfama](https://freesound.org/people/soundandmelodies/sounds/776254/), by soundandmelodies: the street by day and at dusk
+- [Night at São Pedro de Alcântara](https://freesound.org/people/abomfim/sounds/510981/), by abomfim: the church bells and the tram
+- [Knife sharpener's flute](https://freesound.org/people/hcv242/sounds/581728/), by hcv242
+- Birdsong in Alfama, [one](https://freesound.org/people/Refrain/sounds/271358/) and [two](https://freesound.org/people/Refrain/sounds/272212/), by Refrain
+- [Tile set down](https://freesound.org/people/moxobna/sounds/133893/) by moxobna, [tile scraping](https://freesound.org/people/231372/sounds/708905/) by 231372, and [tiles clinking](https://freesound.org/people/mannhawks/sounds/148356/) by mannhawks
+- [Brush strokes](https://freesound.org/people/krokoi63/sounds/415518/) by krokoi63, and [a wood-fired kiln](https://freesound.org/people/nicotep/sounds/761354/) by nicotep

@@ -6,7 +6,7 @@ import { SAVED_HOUSES } from '../_data/savedHouses';
 import type house from '../_functions/house';
 import type saveHouse from '../_functions/save-house';
 import type tile from '../_functions/tile';
-import { ConservationAudio } from '../_lib/sound';
+import { StreetSound } from '../_lib/streetSound';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
 import calcadaStrip from '../assets/calcada-strip.jpg';
@@ -72,6 +72,8 @@ interface StreetAppProps {
 }
 
 const TILE_SIZE = 512;
+/** Quiet on purpose: the street should be felt more than heard. */
+const START_VOLUME = 0.25;
 const SKETCH_SIZE = 280;
 
 const SEED_PHOTOS: Record<string, string> = {
@@ -187,7 +189,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
   const houseRefs = useRef<Map<string, HTMLElement>>(new Map());
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<WebGLFacadeEngine | null>(null);
-  const audioRef = useRef<ConservationAudio | null>(null);
+  const audioRef = useRef<StreetSound | null>(null);
 
   const sketchCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const lastSketchPtRef = useRef<{ x: number; y: number } | null>(null);
@@ -252,7 +254,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
   const [viewState, setViewState] = useState<ViewState>('street');
   const [sunId, setSunId] = useState<SunPreset['id']>('golden');
   const [muted, setMuted] = useState(false);
-  const [volume, setVolume] = useState(0.65);
+  const [volume, setVolume] = useState(START_VOLUME);
   const [showVolume, setShowVolume] = useState(false);
   const [reticleVisible, setReticleVisible] = useState(false);
 
@@ -288,34 +290,35 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
   );
 
   const getAudio = useCallback(() => {
-    if (!audioRef.current) audioRef.current = new ConservationAudio();
+    if (!audioRef.current) audioRef.current = new StreetSound(START_VOLUME);
     return audioRef.current;
   }, []);
 
-  // Start/resume procedural Lisbon street atmospherics on user gesture & clean up on unmount
+  // The street's sound starts with the first click or key, which browsers require, and ends with the view
   useEffect(() => {
-    const wakeAmbience = () => {
-      getAudio().startStreetAmbience();
-    };
-    window.addEventListener('pointerdown', wakeAmbience);
-    window.addEventListener('keydown', wakeAmbience);
+    const wake = () => getAudio().wake();
+    window.addEventListener('pointerdown', wake);
+    window.addEventListener('keydown', wake);
     return () => {
-      window.removeEventListener('pointerdown', wakeAmbience);
-      window.removeEventListener('keydown', wakeAmbience);
-      audioRef.current?.stopStreetAmbience();
+      window.removeEventListener('pointerdown', wake);
+      window.removeEventListener('keydown', wake);
+      audioRef.current?.dispose();
+      audioRef.current = null;
     };
   }, [getAudio]);
 
-  // Duck street ambiance smoothly during intimate 3D tile inspection or kiln firing
+  // A tile in hand muffles the street, and a house being made is heard: painted, fired, then laid
   useEffect(() => {
-    const ducked = viewState === 'inspect' || viewState === 'kiln' || viewState === 'building';
-    audioRef.current?.setAmbienceDuck(ducked);
-  }, [viewState]);
+    const audio = getAudio();
+    const making =
+      viewState === 'crafting' ? 'painting' : viewState === 'kiln' ? 'firing' : viewState === 'building' ? 'laying' : null;
+    audio.setClose(viewState === 'inspect' || making !== null);
+    audio.setMaking(making);
+  }, [getAudio, viewState]);
 
-  // Adjust bird cadence for twilight / Blue Hour
   useEffect(() => {
-    audioRef.current?.setAmbienceEvening(sunId === 'dusk');
-  }, [sunId]);
+    getAudio().setEvening(sunId === 'dusk');
+  }, [getAudio, sunId]);
 
   // Initialize transparent WebGL2 engine for floating 3D tile inspection & in-place 1020C kiln firing
   useEffect(() => {
@@ -395,7 +398,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
       }
-      getAudio().playTap();
+      getAudio().haptic(5);
     },
     [getAudio],
   );
@@ -411,6 +414,9 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     if (groundRef.current) {
       groundRef.current.style.backgroundPositionX = `${-container.scrollLeft}px`;
     }
+
+    const house = signRef.current?.clientWidth;
+    if (house) getAudio().setPosition((container.scrollLeft + container.clientWidth / 2) / house);
 
     if (viewState !== 'street') return;
     const center = container.scrollLeft + container.clientWidth / 2;
@@ -458,7 +464,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
         engine.setHeroOnly(true);
         engine.setMode('inspect');
       }
-      getAudio().playTilePull();
+      getAudio().pullTile();
     },
     [getAudio],
   );
@@ -471,7 +477,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     engineRef.current?.setShowSymmetry(false);
     engineRef.current?.setHeroOnly(true);
     engineRef.current?.setMode('wall');
-    getAudio().playTileReturn();
+    getAudio().returnTile();
   }, [getAudio]);
 
   // Stay ON THE STREET — glide smoothly right over to the sunlit bare lime-plaster townhouse and morph the dock into the Composer!
@@ -486,7 +492,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
       }
       engineRef.current?.setHeroOnly(true);
       engineRef.current?.setMode('wall');
-      getAudio().playTap();
+      getAudio().haptic(5);
 
       window.requestAnimationFrame(() => {
         emptyLotRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -497,7 +503,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
 
   // Toggle 1 or 2 street neighbors as visual style references (replaces <select> dropdowns!)
   const toggleStyleSample = (eraId: string) => {
-    getAudio().playTap();
+    getAudio().haptic(5);
     setSelectedStyleIds(prev => {
       if (prev.includes(eraId)) {
         return prev.length > 1 ? prev.filter(id => id !== eraId) : prev;
@@ -514,7 +520,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     const next = SUN_PRESETS[(idx + 1) % SUN_PRESETS.length];
     setSunId(next.id);
     engineRef.current?.setSunPreset(next);
-    getAudio().playTap();
+    getAudio().haptic(5);
   }, [getAudio, sunId]);
 
   // In-Place Generation:
@@ -564,7 +570,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
 
     setViewState('crafting');
     setPendingPreview(null);
-    getAudio().playTap();
+    getAudio().haptic(5);
 
     try {
       // Stage 1: Synthesize museum-grade ceramic tile + honest contemporary remix note
@@ -603,7 +609,6 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
         engine.triggerKilnFire();
       }
       setViewState('kiln');
-      getAudio().playKilnFire();
 
       const kilnWait = new Promise<void>(resolve => window.setTimeout(resolve, 2600));
 
@@ -647,7 +652,6 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
         engine.startCladdingAnimation();
       }
       setViewState('building');
-      getAudio().playTileFlipWave();
       const { streetDataUrl: streetPhotoUrl } = await streetPromise;
 
       const newId = `house-${Date.now()}`;
@@ -694,7 +698,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
       engine?.setHeroOnly(true);
       engine?.setInspectGrid(1);
       engine?.setMode('wall');
-      getAudio().playTilePull();
+      getAudio().houseArrives();
 
       window.requestAnimationFrame(() => {
         window.setTimeout(() => {
@@ -824,7 +828,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     lastSketchPtRef.current = pt;
     drawCharcoalStroke(ctx, pt.x, pt.y, pt.x + 0.2, pt.y + 0.2);
     setHasSketch(true);
-    getAudio().playGlazeStroke(8);
+    getAudio().brush(8);
   };
 
   const handleSketchMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -835,7 +839,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     const prev = lastSketchPtRef.current;
     drawCharcoalStroke(ctx, prev.x, prev.y, pt.x, pt.y);
     lastSketchPtRef.current = pt;
-    getAudio().playGlazeStroke(Math.hypot(pt.x - prev.x, pt.y - prev.y));
+    getAudio().brush(Math.hypot(pt.x - prev.x, pt.y - prev.y));
   };
 
   const handleSavePostcard = () => {
@@ -844,7 +848,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     link.download = `lisboa-${name.toLowerCase().replace(/\s+/g, '-')}.jpg`;
     link.href = atSign ? signPainted : activeBuilding.photoUrl;
     link.click();
-    getAudio().playTap();
+    getAudio().haptic(5);
   };
 
   const sunClass =
@@ -1129,7 +1133,6 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                     const next = !muted;
                     setMuted(next);
                     getAudio().setMuted(next);
-                    if (!next) getAudio().startStreetAmbience();
                   }}
                   aria-label={muted ? 'Unmute Lisbon soundscape' : 'Mute Lisbon soundscape'}
                   title={muted ? 'Unmute sound' : 'Mute sound (hover for volume)'}
@@ -1167,7 +1170,6 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                         setMuted(isZero);
                         getAudio().setMuted(isZero);
                         getAudio().setVolume(v);
-                        if (!isZero) getAudio().startStreetAmbience();
                       }}
                       className={styles.volumeSlider}
                       aria-label="Soundscape volume"
@@ -1248,7 +1250,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                       const next: 1 | 2 = inspectGrid === 1 ? 2 : 1;
                       setInspectGrid(next);
                       engineRef.current?.setInspectGrid(next);
-                      getAudio().playTap();
+                      getAudio().haptic(5);
                     }}
                   >
                     {inspectGrid === 1 ? '2×2' : '1×1'}
@@ -1260,7 +1262,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                       const next = !showSymmetry;
                       setShowSymmetry(next);
                       engineRef.current?.setShowSymmetry(next);
-                      getAudio().playTap();
+                      getAudio().haptic(5);
                     }}
                   >
                     Axes
@@ -1314,7 +1316,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                         style={{ background: m.bg }}
                         onClick={() => {
                           setPaletteMood(m.id);
-                          getAudio().playTap();
+                          getAudio().haptic(5);
                         }}
                         title={m.label}
                         aria-label={m.label}
@@ -1346,7 +1348,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                   className={`${styles.dockIconBtn} ${showSketchPad || hasSketch ? styles.dockIconBtnActive : ''}`}
                   onClick={() => {
                     setShowSketchPad(s => !s);
-                    getAudio().playTap();
+                    getAudio().haptic(5);
                   }}
                   title="Draw a quick sketch seed"
                   aria-label="Toggle sketch pad"
@@ -1371,7 +1373,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                       className={styles.sparkChip}
                       onClick={() => {
                         setPrompt(idea);
-                        getAudio().playTap();
+                        getAudio().haptic(5);
                       }}
                     >
                       {idea}
