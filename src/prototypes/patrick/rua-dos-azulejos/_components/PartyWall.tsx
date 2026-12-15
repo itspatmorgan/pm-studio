@@ -1,4 +1,4 @@
-import lanternLit from '../assets/lantern-lit.webp';
+import lanternLit from '../hosted-media/pictures/lantern-lit.webp';
 import styles from './StreetApp.module.css';
 
 /** Where one house meets the next: the drainpipe between them, and the street lamp that lights them both. */

@@ -121,7 +121,7 @@
 }
 
 /* Each light is one sky and one grade, for the whole street. The two open scenes' photographs have the same ones baked in
-   (assets/street-start-*.jpg and street-end-*.jpg), so a change here means making those again.
+   (hosted-media/pictures/street-start-*.jpg and street-end-*.jpg), so a change here means making those again.
    --sky is the sky's color at the very top, --tint is multiplied over a photo, and --light follows it. The light falls
    on each house, not the street as a whole, so one can catch more of it than its neighbors. Every --light lists the same
    functions, so one fades into the next. */
@@ -585,15 +585,15 @@
 }
 
 .drainpipe {
-  --photo: url('../assets/drainpipe-1.webp');
+  --photo: url('../hosted-media/pictures/drainpipe-1.webp');
 }
 
 .houseSlot:nth-child(even) .drainpipe {
-  --photo: url('../assets/drainpipe-2.webp');
+  --photo: url('../hosted-media/pictures/drainpipe-2.webp');
 }
 
 .lantern {
-  --photo: url('../assets/lantern.webp');
+  --photo: url('../hosted-media/pictures/lantern.webp');
 }
 
 .drainpipe,

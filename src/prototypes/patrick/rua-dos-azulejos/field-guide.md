@@ -103,11 +103,22 @@ Sound is most of what makes this a place, and it's the easiest thing to get wron
 - **The lookout is open air.** At the end of the street the bed drops back, and only birds and bells carry.
 - **Closeness is quiet.** With a tile in your hands, the street sounds soft and distant.
 - **You hear the making.** The tile scrapes out of the wall and knocks back into it. A new one is painted with a brush, fired in a kiln, then laid piece by piece.
-- **No hiss.** The steady wash of traffic in the street recordings is lowered and its top end rolled off, because at low volume it sounds like static.
+- **Recordings stay whole.** Each is cut from its original, with one fixed tone curve and no noise reduction. Removing noise, or saving them too small, makes a quiet street flicker and crackle.
 - **Nothing leaps out.** The street recordings had honks, squeaks and someone shouting. The shouting is cut, and anything else that jumps well above the street is held back at its own pitch, so footsteps and voices stay as they were.
 - **Buttons are silent.** Only things you could really touch make a sound.
 
 The code is in `_lib/streetSound.ts`, and the clips are in `hosted-media/sounds/`.
+
+## Where the pictures and recordings live
+
+The street is mostly pictures and sound, and they change far more often than the code. So they're kept by the studio's Media module, not in Git, which would keep every version for good. They're still imported by their path, and the published street serves them as its own files.
+
+- **`hosted-media/pictures/`**: everything the street shows.
+- **`hosted-media/sounds/`**: everything it plays.
+- **`hosted-media/houses/`**: pictures of houses made in the local studio.
+- **`hosted-media/originals/`**: what those were made from: Nano Banana's full-size pictures, the uncut recordings, and the scripts that cut them. The page never loads these. Start here to change a picture or a sound, not from the finished file.
+- **`assets/`**: only the portrait and signature in **About the street**, which are small and settled.
+
 
 ## What's in this folder
 

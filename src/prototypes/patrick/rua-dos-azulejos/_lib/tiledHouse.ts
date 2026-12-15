@@ -7,7 +7,7 @@ import { type HouseChoice, motifOf } from '../_data/houseChoice';
 import { paintsPictures } from '../_data/painted';
 import { inColors } from '../_data/patterns';
 import { SEED_TILES } from '../_data/tiles';
-import wallUrl from '../assets/street-empty-wall.webp';
+import wallUrl from '../hosted-media/pictures/street-empty-wall.webp';
 
 const SIZE = 256;
 const PAPER: RGB = [238, 238, 232];
