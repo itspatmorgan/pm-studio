@@ -61,10 +61,6 @@ export function AboutSheet({ howItWasMade, fieldGuide, onClose }: AboutSheetProp
               side by side, some freshly restored and some falling apart.
             </p>
             <p>I wanted to bring that feeling here, and give you a playful way to explore the styles and remix them.</p>
-            <p>
-              By day I design cybersecurity products. This was a chance to try something completely different, and to see what
-              today’s models can do.
-            </p>
             <img src={signature} alt="Patrick" width="382" height="188" className="mt-1 h-auto w-28" draggable={false} />
           </div>
           <img

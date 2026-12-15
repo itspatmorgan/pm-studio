@@ -189,9 +189,21 @@
       "sha256": "7c7dfd76f25ca8da5d9fadaffebb151d6ecbc874b74df7bcf9dabcdee2b77770",
       "size": 1132
     },
+    "originals/recipes/smooth.py": {
+      "sha256": "c9f74137251b7ac7a4df936cfca692b123eab21cd4380c31ed52528fbeb88638",
+      "size": 1842
+    },
     "originals/recipes/sounds.py": {
       "sha256": "882ae908d8bdf05445ed3e3b8d313540f052faa4ac0fc01b95ac2b33cd2d59a2",
       "size": 2913
+    },
+    "originals/recipes/street.py": {
+      "sha256": "0da2ab38316a1df298e1f7714c5a9c5bb693c2bc8ad2610762e7ea9eb11fd473",
+      "size": 2141
+    },
+    "originals/recipes/tick.py": {
+      "sha256": "7772e72d1527a8772db5f948db1d458201edf147ef7dea3f6604870bdc33ed71",
+      "size": 1562
     },
     "originals/recipes/touch-sounds.py": {
       "sha256": "344129656837060661a830d78aaa266ace66cafcd2976cabbb06277e97d38aee",
@@ -228,10 +240,6 @@
     "originals/signs/words1.png": {
       "sha256": "bc0ee02eaab58addcc9c2a9c3047ba79ea0ddf10ae2a53a987d4162127b5b04f",
       "size": 864554
-    },
-    "originals/sounds/evening-cut.m4a": {
-      "sha256": "c8e7ded1f3ff82db380d77b22c68a177fdf40e1ffdaf598d416f0e48ef0bdb4e",
-      "size": 1072930
     },
     "originals/sounds/evening.mp3": {
       "sha256": "13721ec6708f95c3c71d0d85cc5983106b8f881473b52545928e4562315cfead",
@@ -598,8 +606,8 @@
       "size": 34002
     },
     "sounds/evening.m4a": {
-      "sha256": "a4d181856a929e9c36fc3e894790fb7d8c3122d25ae3dedccdad476a9364e485",
-      "size": 1525350
+      "sha256": "be0478c3f26ceb2c00ff794e62e2b4492dccc34f1caf293f1d5c6e21d46f2f5e",
+      "size": 1891928
     },
     "sounds/flute.m4a": {
       "sha256": "4f3947b474920c06e02b13d217970193e6ed481b5e077fcbb0c96aa3c3644c07",
@@ -618,20 +626,20 @@
       "size": 211746
     },
     "sounds/hour.m4a": {
-      "sha256": "52ba83ef04b4f8875dcce6e85bfbb461b631aeaed705459178c437da592521a8",
-      "size": 519964
+      "sha256": "556007e4c29dfb7683d023516832b32cc4a4b1fb066ac140600ee0416b748d3f",
+      "size": 433964
     },
     "sounds/kiln.m4a": {
       "sha256": "122fb1b42aa73792bc6a0303b7ce4d6433c16258232fcb36a1570459e6908e30",
       "size": 437941
     },
     "sounds/morning.m4a": {
-      "sha256": "63a0bb69f36ff6bf3a8547496de9a95fff5b8ff25e6b1c9e5a4e8b9690bec5f7",
-      "size": 1643855
+      "sha256": "932164dbf89b69a9a5233c948ec9d0e8a8f115c6791671ba2d715451cf3bc86b",
+      "size": 1480939
     },
     "sounds/quarter.m4a": {
-      "sha256": "7b46d48e3d44aadf199abc5c49537cc9d8b4380145d900bed68dfd3f6651996b",
-      "size": 280859
+      "sha256": "f2dd8db2d1f4146782bf036260443179765b8a826741c510b1b178ced9e2230d",
+      "size": 234426
     },
     "sounds/tile-lift.wav": {
       "sha256": "f0ac8df7745dd44bf4eac1a67b249cab9e0822eeeba8b20c7e0373e957c275b6",
@@ -650,8 +658,8 @@
       "size": 49434
     },
     "sounds/tram.m4a": {
-      "sha256": "80d9f4281bf3ca98d25b0cf776e7e038bd824b08be8943e5667f5115fb907aff",
-      "size": 897144
+      "sha256": "2ccc09f5cc6e6e8899548172ba8f8c175b4f1f03c5d6bb8844434c76b93d449c",
+      "size": 748728
     }
   }
 }
