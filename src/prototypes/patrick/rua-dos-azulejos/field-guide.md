@@ -15,6 +15,7 @@ The bar is something Google could link to from its homepage on a day that matter
 - **From the street to your hand.** The photograph gives you the place, and the 3D tile lets you hold a piece of it. Moving between the two should feel like one motion.
 - **History you can build on.** The old houses are there to look at, and also to borrow from. Every new tile starts from one or two of them.
 - **One continuous street.** Level ground, matching rooflines and the same light, so a new house looks like it was always going to be next door.
+- **Made by hand.** Azulejos are painted by people, and it should show. The street's name is on a tile panel at its start, the way Lisbon signs its streets, and it gets painted as you arrive.
 - **Only what's needed.** If a label, a control or a number doesn't help someone look or make, it goes.
 
 ## The six traditions

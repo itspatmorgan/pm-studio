@@ -26,6 +26,7 @@ import tile1880 from '../assets/tile-1880.jpg';
 import tile1895 from '../assets/tile-1895.jpg';
 import tile1960 from '../assets/tile-1960.jpg';
 import meta from '../meta.json';
+import { signPainted, StreetSign } from './StreetSign';
 import styles from './StreetApp.module.css';
 
 type ReliefMode = 'majolica' | 'aresta';
@@ -244,6 +245,10 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
   const [activeBuildingId, setActiveBuildingId] = useState<string>(
     initialEraId && ERAS.some(e => e.id === initialEraId) ? initialEraId : ERAS[0].id,
   );
+  // A link to one tradition opens on its house. Otherwise the street starts at its sign, before the first house.
+  const [arrivingAtSign] = useState(() => !ERAS.some(e => e.id === initialEraId));
+  const [atSign, setAtSign] = useState(arrivingAtSign);
+  const signRef = useRef<HTMLDivElement | null>(null);
   const [viewState, setViewState] = useState<ViewState>('street');
   const [sunId, setSunId] = useState<SunPreset['id']>('golden');
   const [muted, setMuted] = useState(false);
@@ -357,9 +362,9 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     }
   }, []);
 
-  // Center initial house on mount
+  // Center the sign, or the linked house, on mount
   useEffect(() => {
-    const el = houseRefs.current.get(activeBuildingId);
+    const el = arrivingAtSign ? signRef.current : houseRefs.current.get(activeBuildingId);
     if (el) {
       el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, inline: 'center', block: 'nearest' });
     }
@@ -385,6 +390,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
   const scrollToBuilding = useCallback(
     (id: string) => {
       setActiveBuildingId(id);
+      setAtSign(false);
       const el = houseRefs.current.get(id);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -420,6 +426,11 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
         closestId = b.id;
       }
     }
+    const sign = signRef.current;
+    // A wide window can't center the sign, so the start of the street counts as being at it.
+    const signIsClosest =
+      !!sign && (container.scrollLeft < 8 || Math.abs(sign.offsetLeft + sign.clientWidth / 2 - center) < minDist);
+    if (signIsClosest !== atSign) setAtSign(signIsClosest);
     if (closestId !== activeBuildingId) {
       setActiveBuildingId(closestId);
     }
@@ -829,8 +840,9 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
 
   const handleSavePostcard = () => {
     const link = document.createElement('a');
-    link.download = `lisboa-${activeBuilding.title.toLowerCase().replace(/\s+/g, '-')}.jpg`;
-    link.href = activeBuilding.photoUrl;
+    const name = atSign ? 'Rua dos Azulejos' : activeBuilding.title;
+    link.download = `lisboa-${name.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+    link.href = atSign ? signPainted : activeBuilding.photoUrl;
     link.click();
     getAudio().playTap();
   };
@@ -868,6 +880,17 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
           setReticleVisible(false);
         }}
       >
+        <div ref={signRef} className={styles.houseSlot}>
+          <StreetSign arriving={arrivingAtSign} />
+          <div className={styles.partyWallJoint} aria-hidden="true">
+            <div className={styles.downspoutPipe} />
+            <span className={styles.pipeBracket} />
+            <span className={styles.pipeBracket} />
+            <span className={styles.pipeBracket} />
+            <span className={styles.pipeBracket} />
+            <span className={styles.pipeBracket} />
+          </div>
+        </div>
         {buildings.map(house => (
           <article
             key={house.id}
@@ -939,20 +962,6 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
           <path d="M 0 64 Q 600 108 1200 68 T 2400 62" fill="none" stroke="rgba(18, 16, 15, 0.22)" strokeWidth="1.0" />
         </svg>
       </div>
-
-      {/* Grounding Lisbon Street Title Plaque (Top-Left M3 Pill) */}
-      <header
-        className={`${styles.streetTitlePlaque} ${isInspectOrKiln ? styles.streetTitlePlaqueHidden : ''}`}
-      >
-        <span className={styles.plaqueTileMark} aria-hidden="true">
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-            <rect x="2" y="2" width="12" height="12" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
-            <path d="M8 3.6 L9.5 6.5 L12.4 8 L9.5 9.5 L8 12.4 L6.5 9.5 L3.6 8 L6.5 6.5 Z" fill="currentColor" />
-          </svg>
-        </span>
-        <span className={styles.streetTitleText}>Rua dos Azulejos</span>
-        <span className={styles.streetTitleSub}>Six azulejo traditions</span>
-      </header>
 
       {/* Google Lens–Style Luminous Tile Viewfinder Reticle */}
       <div
@@ -1048,7 +1057,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
           {viewState === 'street' && (
             <nav className={styles.strollBar} aria-label="Houses on the street">
               {buildings.map(house => {
-                const isActive = activeBuildingId === house.id;
+                const isActive = !atSign && activeBuildingId === house.id;
                 return (
                   <button
                     key={house.id}
