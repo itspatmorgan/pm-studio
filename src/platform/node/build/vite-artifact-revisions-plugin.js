@@ -68,7 +68,9 @@ export function sourceInputs(graph, entry) {
   return [...files].sort().map(pairOf);
 }
 export default function artifactRevisions() {
-  const inputs = new Map();
+  // Keyed by the context Vite gives each compile, not by module: a slow module such as the styles can compile twice at
+  // once, and each compile needs its own evidence.
+  const inputs = new WeakMap();
   return [
     {
       name: 'studio-capture-artifact-input',
@@ -82,7 +84,7 @@ export default function artifactRevisions() {
             // An imported asset compiles to a URL, so its evidence is the file on disk. One
             // unsafe to read stays unrecorded, and so unverified, exactly as the server reports it.
             try {
-              inputs.set(id, [pairOf(file)]);
+              inputs.set(this, [pairOf(file)]);
             } catch {}
             return null;
           }
@@ -93,7 +95,7 @@ export default function artifactRevisions() {
               pairOf(theme);
               extra.push(...cssInputs(theme, fs.readFileSync(theme, 'utf8')));
             }
-          inputs.set(id, [[keyOf(file), digest(code)], ...[...new Set(extra)].map(pairOf)]);
+          inputs.set(this, [[keyOf(file), digest(code)], ...[...new Set(extra)].map(pairOf)]);
           return null;
         },
       },
@@ -105,9 +107,8 @@ export default function artifactRevisions() {
       transform: {
         order: 'post',
         handler(code, id) {
-          const versions = inputs.get(id);
+          const versions = inputs.get(this);
           if (!versions) return null;
-          inputs.delete(id);
           return {
             code:
               code +
