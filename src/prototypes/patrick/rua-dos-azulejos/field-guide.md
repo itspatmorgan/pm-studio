@@ -70,7 +70,7 @@ Every house has one, yours included. It's a 4 × 6 inch card with the house's pi
 The street's own houses are built here, in a local studio. This is the only part that costs anything:
 
 1. **[Nano Banana 3](https://ai.google.dev/gemini-api/docs/image-generation)** paints the tile, from your choices or your own words. **[Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models)** writes its name, caption and colors.
-2. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it. Every photo is then scaled a little so all the roofs and pavements line up.
+2. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it. Every house has **three floors**, at the same heights along the street. The width, windows, balconies, trim and door are free to vary. The model gets a plain drawing of those floors (`_lib/elevation.ts`), and **Gemini 3.8 Flash** counts them in the photo. A house with the wrong number is photographed once more, then refused. Every photo is then scaled a little so all the roofs and pavements line up.
 3. The house joins the street beside the blank one and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
 The seven historical houses, their tiles, the sign and the lookout were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.

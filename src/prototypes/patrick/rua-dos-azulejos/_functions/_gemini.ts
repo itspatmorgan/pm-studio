@@ -37,11 +37,11 @@ export async function generateImage(apiKey: string, parts: Part[]): Promise<stri
   throw new FunctionError('The model returned no image. Try again, or change the motif.', 502);
 }
 
-/** Writes one JSON value. */
-export async function generateJson(apiKey: string, prompt: string): Promise<unknown> {
-  const answer = await generate(apiKey, TEXT_MODEL, [{ text: prompt }], {
+/** Writes one JSON value, about any images sent with it. */
+export async function generateJson(apiKey: string, prompt: string, images: Part[] = [], temperature = 0.7): Promise<unknown> {
+  const answer = await generate(apiKey, TEXT_MODEL, [...images, { text: prompt }], {
     responseMimeType: 'application/json',
-    temperature: 0.7,
+    temperature,
   });
   return JSON.parse(answer.candidates?.[0]?.content?.parts?.[0]?.text ?? '');
 }

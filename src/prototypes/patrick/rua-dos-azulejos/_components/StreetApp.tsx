@@ -13,6 +13,7 @@ import { SEED_TILES } from '../_data/tiles';
 import type house from '../_functions/house';
 import type saveHouse from '../_functions/save-house';
 import type tile from '../_functions/tile';
+import { elevationGuide } from '../_lib/elevation';
 import { type Level, leveledEdge, levelStyle, measureLevel } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
 import { lisbonLight, lisbonNow } from '../_lib/lisbon';
@@ -609,6 +610,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       // Stage 2: Construct the new photorealistic Lisbon townhouse in parallel with the 3D kiln firing
       const streetPromise = callFunction<typeof house>(meta, 'house', {
         tileDataUrl: tileCanvas.toDataURL('image/png'),
+        elevationDataUrl: elevationGuide().toDataURL('image/png'),
         neighborEdgeDataUrl,
         title: previewInfo.title,
       });
