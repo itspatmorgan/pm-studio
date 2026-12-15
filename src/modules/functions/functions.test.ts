@@ -3,12 +3,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { functionFile, functionProblems, isFunctionFile } from './files.ts';
+import { functionFile, functionProblems, isFunctionFile, writeInPrototype } from './files.ts';
 import { defineFunction, FunctionError } from './lib/define.ts';
-import { runFunction } from './run.ts';
+import { maySave, runFunction } from './run.ts';
 
 const greet = defineFunction({
   secrets: ['KEY'],
+  saves: [],
   input(body: unknown) {
     const name = (body as { name?: unknown } | null)?.name;
     if (typeof name !== 'string') throw new FunctionError('Say who to greet.');
@@ -27,6 +28,7 @@ function call(body: unknown, env: Record<string, string> = { KEY: 'k', OTHER: 'o
     name: 'greet',
     body,
     secret: name => env[name],
+    write: async () => {},
     report: error => reported.push(error),
   });
   return answer.then(result => ({ ...result, reported }));
@@ -82,4 +84,36 @@ test('functions are found by permanent ID, and misplaced or unnamed ones are rep
 test('only files in a _functions folder are server code', () => {
   assert.ok(isFunctionFile('src/prototypes/ana/demo/_functions/tile.ts'));
   assert.ok(!isFunctionFile('src/prototypes/ana/demo/_components/functions.tsx'));
+});
+
+test('a function saves only inside the folders it names', () => {
+  const folders = ['_houses', 'hosted-media/houses'];
+  for (const file of ['_houses/a.json', 'hosted-media/houses/a.jpg']) assert.ok(maySave(folders, file), file);
+  for (const file of [
+    'meta.json',
+    '_houses',
+    '_houses-old/a.json',
+    'hosted-media/a.jpg',
+    '_houses/../meta.json',
+    '/_houses/a.json',
+    '_houses//a.json',
+  ])
+    assert.ok(!maySave(folders, file), file);
+});
+
+test('a saved file replaces the last one, and a link out of the prototype is refused', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'functions-'));
+  try {
+    const prototype = path.join(root, 'demo');
+    fs.mkdirSync(prototype);
+    writeInPrototype(prototype, '_houses/a.json', 'one');
+    writeInPrototype(prototype, '_houses/a.json', 'two');
+    assert.equal(fs.readFileSync(path.join(prototype, '_houses/a.json'), 'utf8'), 'two');
+    assert.deepEqual(fs.readdirSync(path.join(prototype, '_houses')), ['a.json']);
+    fs.mkdirSync(path.join(root, 'outside'));
+    fs.symlinkSync(path.join(root, 'outside'), path.join(prototype, 'linked'));
+    assert.throws(() => writeInPrototype(prototype, 'linked/a.json', 'x'), /inside its prototype/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
 });

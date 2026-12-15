@@ -5,11 +5,15 @@ export type FunctionContext<Input, Secret extends string> = {
   input: Input;
   /** The secrets the function names, and no others. */
   secrets: Record<Secret, string>;
+  /** Keeps a file in the prototype, in one of the folders the function names in `saves`, replacing one already there. */
+  save(file: string, content: string | Uint8Array<ArrayBuffer>): Promise<void>;
 };
 
 export type StudioFunction<Input = unknown, Output extends object = object, Secret extends string = string> = {
   /** The secrets it uses, by name. Locally they come from .env.local. An empty list for none. */
   secrets: readonly Secret[];
+  /** The prototype's folders it may save files in, such as 'hosted-media/houses'. An empty list for none. */
+  saves: readonly string[];
   /** Checks the request's JSON and returns it typed, or throws a FunctionError saying what's wrong. */
   input(body: unknown): Input;
   /** Does the work, and returns the JSON to answer with. */

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import type { Plugin } from 'vite';
-import { functionFile, isFunctionFile } from './files.ts';
+import { functionFile, isFunctionFile, writeInPrototype } from './files.ts';
 
 const RUN = fileURLToPath(new URL('./run.ts', import.meta.url));
 // Room for a few images sent inline.
@@ -78,7 +78,13 @@ export default function functions(): Plugin[] {
             // Both through Vite, so an edit takes effect on the next call and they share one FunctionError.
             const { runFunction } = (await server.ssrLoadModule(RUN)) as typeof import('./run.ts');
             const fn = (await server.ssrLoadModule(file)).default;
-            const result = await runFunction(fn, { name, body, secret: secretIn(root), report });
+            const result = await runFunction(fn, {
+              name,
+              body,
+              secret: secretIn(root),
+              write: async (saved, content) => writeInPrototype(path.dirname(path.dirname(file)), saved, content),
+              report,
+            });
             answer(result.status, result.body);
           } catch (error) {
             report(error);

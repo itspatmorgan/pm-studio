@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -27,6 +28,24 @@ const studioIdOf = (prototype: string): unknown => {
     return undefined;
   }
 };
+
+/** Writes a file inside a prototype whole, or not at all. Refuses a path that leaves the prototype through a link. */
+export function writeInPrototype(prototype: string, file: string, content: string | Uint8Array) {
+  const full = path.join(prototype, file);
+  const folder = path.dirname(full);
+  fs.mkdirSync(folder, { recursive: true });
+  const linked = fs.lstatSync(full, { throwIfNoEntry: false })?.isSymbolicLink();
+  if (linked || fs.realpathSync(folder) !== path.join(fs.realpathSync(prototype), path.dirname(file)))
+    throw new Error(`${file} isn't inside its prototype.`);
+  // Named with a dot, so nothing that watches the folder takes the half-written file for a new one.
+  const temporary = path.join(folder, `.${randomUUID()}.tmp`);
+  try {
+    fs.writeFileSync(temporary, content, { flag: 'wx' });
+    fs.renameSync(temporary, full);
+  } finally {
+    fs.rmSync(temporary, { force: true });
+  }
+}
 
 /** The file of a prototype's function, by the prototype's permanent ID and the function's name, or null. */
 export function functionFile(root: string, studioId: string, name: string): string | null {

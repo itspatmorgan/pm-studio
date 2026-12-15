@@ -9,6 +9,7 @@ import { defineFunction, FunctionError } from '@module/functions';
 
 export default defineFunction({
   secrets: ['GREETER_KEY'],
+  saves: [],
   input(body: unknown) {
     const name = (body as { name?: unknown } | null)?.name;
     if (typeof name !== 'string') throw new FunctionError('Say who to greet.');
@@ -37,6 +38,10 @@ const { greeting } = await callFunction<typeof greet>(meta, 'greet', { name: 'An
   packages are refused. It uses `fetch` and its own files. This keeps it able to run in a Worker later.
 - **Secrets are named.** A function gets the ones in `secrets` and no others, from the environment or `.env.local` at the
   repository's root, which Git ignores. They are read on each call, so a new key needs no restart.
+- **Saving is limited to named folders.** `save(file, content)` keeps a file in the prototype, only inside a folder listed
+  in `saves`, whole or not at all. The view reads saved files with `import.meta.glob`, so they reach the published site
+  too. Keep text in a helper folder such as `_houses/`, for Git, and pictures or video in `hosted-media/`, which Media
+  uploads while it's on. Functions doesn't need Media: the folder is the whole agreement between them.
 - **Input is checked.** `input` takes whatever was sent and returns it typed, or throws a `FunctionError`.
 - **Errors.** A `FunctionError`'s sentence reaches the view, so write it for the person using the prototype. Any other
   error is logged by the dev server and answered without its message.
@@ -54,7 +59,8 @@ Module routes (`server.ts`) are for something else: a module editing the studio'
 The published site is static and has no functions yet. There, `callFunction` throws a `FunctionError` saying so, which the
 view shows like any other. Publishing needs, in one change: a Worker in front of the site that runs `run.ts`, secrets set
 on Cloudflare, and for each published function an explicit opt-in with limits per visitor and per day, since anyone with
-the link could spend the key.
+the link could spend the key. `save` needs somewhere else to write there: what visitors make belongs in storage of its
+own, not in the repository or Media's bucket, which only the team can reach.
 
 ## Files
 

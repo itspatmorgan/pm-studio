@@ -12,7 +12,9 @@ Read this module's [README](../../README.md) for the contract.
    prototype can act on.
 4. Name each secret in `secrets`. Ask the person to add the key to `.env.local` themselves; never ask for it in chat, print
    it, or write it in a file Git tracks. Send keys in headers, not addresses.
-5. Call it from the view with `callFunction<typeof fn>(meta, '<name>', input)`, importing only the function's type. Show the
+5. To keep what it makes, list the folders in `saves` and write with `save`: text in a helper folder, such as `_houses/`, and
+   pictures in `hosted-media/`. Keep anything that cost money to make. Write the file that lists an item last.
+6. Call it from the view with `callFunction<typeof fn>(meta, '<name>', input)`, importing only the function's type. Show the
    error's message, and what is happening while it runs.
-6. Run `pnpm check`, then call it once in the running studio. A call to a paid service costs money: say what you'll run, and
+7. Run `pnpm check`, then call it once in the running studio. A call to a paid service costs money: say what you'll run, and
    keep it to one.
