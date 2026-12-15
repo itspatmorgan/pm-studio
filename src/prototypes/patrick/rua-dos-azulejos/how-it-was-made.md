@@ -23,10 +23,10 @@ Rua dos Azulejos is a street in Lisbon where every house wears a different tradi
 | The tile in your hand | WebGL, with our own small 3D engine | You can turn it over and see light move across the glaze, which a picture can't do |
 | The sign being painted | A moving mask over two pictures | The lettering stays exactly as designed, and spelled correctly |
 | Time of day | The sun's height over Lisbon, worked out in the browser | It's true to the place and needs no outside service |
-| Sound | Public-domain recordings. The street, bells, tram and birds were all recorded in Lisbon | Nothing synthesized sounded like being there |
+| Sound | Freely licensed recordings. The street, bells, tram and birds were recorded in Lisbon, and the guitarra in Porto | Nothing synthesized sounded like being there |
 | Controls | Material 3, rebuilt from Google's published sizes, in Google Sans | Familiar, quiet, and at home among Google's own products |
 
-It's a React view, and the published version is only static files. We made the first versions with Google Antigravity and have developed the street with Claude Code since.
+It's a React view, and the published version is only static files. We made the first versions in Google Antigravity, with Gemini 4 Neon and Claude Opus 5.5, and have developed the street in Claude Code with Opus 5.5 since. All of it lives in Design Studio.
 
 ## How we got here
 
@@ -106,7 +106,7 @@ This was harder than we expected. Each picture arrived with its own sky, so the 
 - **The sign and the lookout had to match it.** Their skies are part of the picture, so each has its own version for every light, graded to meet the houses.
 - **Small faults gave it away.** A white fringe above the roof tiles and hairlines between houses were only a pixel or two wide, and both broke the illusion.
 
-We also went from four lights to three. Dawn was too close to golden hour to notice, and each light should earn its place.
+We dropped dawn, which was too close to golden hour to notice. Each light should earn its place. True night did, and joined later, with windows lit.
 
 ### The sign
 

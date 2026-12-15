@@ -1279,8 +1279,14 @@
     padding: 8px;
   }
 
-  .barDesignHidden + .houses + .dockDivider {
+  /* One row for the button and all four controls */
+  .barDesign + .houses + .dockDivider,
+  .barDesign button > span[aria-hidden] {
     display: none;
+  }
+
+  .barDesign button {
+    padding-inline: 18px;
   }
 
   .houses {

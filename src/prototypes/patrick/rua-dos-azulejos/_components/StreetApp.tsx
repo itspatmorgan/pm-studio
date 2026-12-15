@@ -36,6 +36,7 @@ import street1960 from '../assets/street-1960.jpg';
 import street1960Windows from '../assets/street-1960-windows.webp';
 import streetEmpty from '../assets/street-empty.jpg';
 import streetEmptyWindows from '../assets/street-empty-windows.webp';
+import { AboutSheet } from './AboutSheet';
 import { HouseMaker } from './HouseMaker';
 import { MakerSheet } from './MakerSheet';
 import { ShareSheet } from './ShareSheet';
@@ -49,7 +50,7 @@ import { WallSheet } from './WallSheet';
 import styles from './StreetApp.module.css';
 
 /** 'wall' is the first house once it's designed, by you or whoever sent its link. */
-type ViewState = 'street' | 'inspect' | 'wall' | 'postcard' | 'share' | 'maker' | 'studio' | 'crafting' | 'kiln' | 'building';
+type ViewState = 'street' | 'inspect' | 'wall' | 'postcard' | 'share' | 'about' | 'maker' | 'studio' | 'crafting' | 'kiln' | 'building';
 
 interface StreetBuilding {
   id: string;
@@ -86,6 +87,7 @@ const EVEN: Record<string, CSSProperties> = {
   light_mode: { '--scale': 0.88 } as CSSProperties,
   wb_twilight: { '--lift': '-1.25px' } as CSSProperties,
   nightlight: { '--scale': 0.92, '--shift': '1px' } as CSSProperties,
+  info: { '--scale': 0.92 } as CSSProperties,
   ios_share: { '--scale': 0.88, '--lift': '-0.75px', marginLeft: -3 } as CSSProperties,
 };
 
@@ -95,6 +97,8 @@ interface StreetAppProps {
   sharedHouse?: string | null;
   /** This view's own address, for links to a house. */
   address: string;
+  /** The document about how it was made. */
+  howItWasMade: string;
 }
 
 // Functions answer only in a local studio, so only there can the model build a house.
@@ -153,7 +157,7 @@ function SparkleGlyph() {
   );
 }
 
-export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps) {
+export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade }: StreetAppProps) {
   const streetRef = useRef<HTMLDivElement | null>(null);
   const emptyLotRef = useRef<HTMLDivElement | null>(null);
   const tramSvgRef = useRef<SVGSVGElement | null>(null);
@@ -947,7 +951,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         closePostcard();
       } else if (e.key === 'Escape' && (viewState === 'inspect' || viewState === 'studio' || viewState === 'wall')) {
         returnToStreet();
-      } else if (e.key === 'Escape' && (viewState === 'share' || viewState === 'maker')) {
+      } else if (e.key === 'Escape' && (viewState === 'share' || viewState === 'about' || viewState === 'maker')) {
         setViewState('street');
       } else if (viewState === 'street' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         const stops = ['sign', 'wall', ...buildings.map(b => b.id), 'end'];
@@ -1059,7 +1063,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const isInspectOrKiln = viewState === 'inspect' || viewState === 'postcard' || viewState === 'kiln' || viewState === 'building';
   const isBesideHouse = viewState === 'inspect' && isBeside;
   const isStreetAway = isInspectOrKiln && !isBesideHouse;
-  const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio' || viewState === 'share' || viewState === 'maker';
+  const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio' || viewState === 'share' || viewState === 'about' || viewState === 'maker';
 
   return (
     <div
@@ -1396,6 +1400,16 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                   setViewState('share');
                 }}
               />
+              <IconButton
+                icon="info"
+                label="About the street"
+                className={styles.evenIcon}
+                style={EVEN.info}
+                onClick={() => {
+                  setReticleVisible(false);
+                  setViewState('about');
+                }}
+              />
             </nav>
           )}
 
@@ -1468,6 +1482,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
               onClose={() => setViewState('street')}
             />
           )}
+
+          {viewState === 'about' && <AboutSheet howItWasMade={howItWasMade} onClose={() => setViewState('street')} />}
 
           {/* THE MAKER'S TOOLS, IN A LOCAL STUDIO */}
           {HAS_MODEL && viewState === 'maker' && (
