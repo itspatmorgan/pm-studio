@@ -107,7 +107,18 @@ Sound is most of what makes this a place, and it's the easiest thing to get wron
 - **Nothing leaps out.** The street recordings had honks, squeaks and someone shouting. The shouting is cut, and anything else that jumps well above the street is held back at its own pitch, so footsteps and voices stay as they were.
 - **Buttons are silent.** Only things you could really touch make a sound.
 
-The code is in `_lib/streetSound.ts`, and the clips are in `hosted-media/sounds/`.
+### Working on it together
+
+The street plays things at random, so a moment you heard never comes back to be pointed at. The **Sound** view plays a fixed take of each light instead, through the street's own mix, so 0:42 is the same instant for everyone. There you can:
+
+- **See it.** Each layer has its own lane, as loudness or as pitch. A tick or a crackle shows in pitch as a thin upright line.
+- **Hear one thing.** Play a layer alone, or repeat a marked stretch.
+- **Mark it.** Drag across a lane, or press **M** as you hear something. Notes are kept in `_sound/notes/`, one file each, with the recording and the second it falls on. Whoever fixes it answers in the note's `reply` and sets its `status` to `done`.
+- **Shape it.** Each layer has a level and a tone for day, dusk and night. **Use on the street** keeps them in `_sound/mix.json`, which the street plays with. Golden hour shares the day's.
+
+Notes and mixes save only in a local studio.
+
+The street's sound is in `_lib/streetSound.ts`, what it shares with the Sound view is in `_lib/soundMix.ts`, and the clips are in `hosted-media/sounds/`.
 
 ## Where the pictures and recordings live
 
@@ -123,6 +134,7 @@ The street is mostly pictures and sound, and they change far more often than the
 ## What's in this folder
 
 - **[Street](./street.tsx)**: the current direction, and what this guide describes.
+- **[Sound](./sound.tsx)**: where the street's sound is listened to closely, marked and shaped.
 - **[How It Was Made](./how-it-was-made.md)**: how each part works, why, and what took the most work. Start here to explain the project to someone.
 - **[Evolution](./evolution.excalidraw)**: the three major iterations side by side, with what led from each to the next.
 - **[Tile Wall](./tile-wall.tsx)**: the second iteration, a 3D wall of tiles. We kept the tile you can hold, and left the wall because it looked like a model of a place.

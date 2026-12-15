@@ -22,6 +22,24 @@ import brush2 from '../hosted-media/sounds/brush-2.wav';
 import brush3 from '../hosted-media/sounds/brush-3.wav';
 import brush4 from '../hosted-media/sounds/brush-4.wav';
 import brush5 from '../hosted-media/sounds/brush-5.wav';
+import mix from '../_sound/mix.json';
+import {
+  BREATH,
+  SCENES,
+  guitarFrom,
+  hush,
+  layerBus,
+  panAt,
+  playBedOnce,
+  playGuitar,
+  playMoment,
+  stoneStreet,
+  type Bed,
+  type Layer,
+  type LayerBus,
+  type Mix,
+  type Scene,
+} from './soundMix';
 
 /**
  * The street's sound, from real recordings (field-guide.md lists them).
@@ -33,23 +51,14 @@ import brush5 from '../hosted-media/sounds/brush-5.wav';
  * volume, and it's meant to sit just above silence.
  */
 
-type Scene = 'day' | 'evening' | 'night';
-type Bed = 'morning' | 'evening';
 export type Making = 'painting' | 'firing' | 'laying' | null;
 
-const BEDS: Record<Bed, string> = { morning, evening };
-/** Which bed each part of the day has, and how loud. Late at night the same street has mostly gone in. */
-const SCENES: Record<Scene, { bed: Bed; gain: number }> = {
-  day: { bed: 'morning', gain: 0.7 },
-  evening: { bed: 'evening', gain: 0.6 },
-  night: { bed: 'evening', gain: 0.3 },
-};
-const BED_CROSSFADE = 6;
+export const BEDS: Record<Bed, string> = { morning, evening };
 /** How long the street takes to come up, as the opening does. */
 const ARRIVE = 3;
 
 /** Moments, with how loud each sits against the bed, when it belongs, and whether it carries to the lookout. */
-const MOMENTS: { id: string; urls: string[]; gain: number; scenes: Scene[]; carries?: true }[] = [
+export const MOMENTS: { id: string; urls: string[]; gain: number; scenes: Scene[]; carries?: true }[] = [
   { id: 'birdsong', urls: [bird1, bird2, bird3], gain: 0.32, scenes: ['day'], carries: true },
   { id: 'quarter bells', urls: [quarter], gain: 0.6, scenes: ['day', 'evening', 'night'], carries: true },
   { id: 'tram', urls: [tram], gain: 0.6, scenes: ['day', 'evening'] },
@@ -64,46 +73,19 @@ const BETWEEN_MOMENTS: [number, number] = [55, 120];
  * Someone plays the guitar down the street, from golden hour on. They have one spot, counted in houses as the
  * street's position is, so you can walk up to them. It's a phrase and then a long rest, never a whole song.
  */
-const GUITAR = { at: 6.5, gain: 1, phrases: [guitar1, guitar2, guitar3] };
+export const PHRASES = [guitar1, guitar2, guitar3];
 /** The first phrase comes as the opening lands, or soon after the light turns golden. */
 const FIRST_PHRASE: [number, number] = [6, 8];
 const BETWEEN_PHRASES: [number, number] = [40, 75];
-/** How near the guitar sounds, from 1 beside it to almost 0 at the far end of the street. */
-const nearness = (houses: number) => 1 / (1 + (houses / 1.9) ** 2);
-/** How loud that makes it. It carries the whole street, as music does between stone walls. */
-const carried = (near: number) => GUITAR.gain * (0.55 + 0.45 * near);
-/** What's left of the street while a phrase plays, and how long it drops back before the first note. */
-const HUSH = 0.5;
-const BREATH = 1.5;
-/** The player eases into a phrase, over this many seconds. */
-const EASE = 5;
-/** How much of a sound comes back off the houses. */
-const ECHO = 0.4;
+export { kiln };
 
 const BRUSHES = [brush1, brush2, brush3, brush4, brush5];
 const SETS = [tileSet1, tileSet2];
 const CLINKS = [clink1, clink2];
-const TOUCH = [tileScrape, tileLift, ...SETS, ...CLINKS, ...BRUSHES];
+export const TOUCH = [tileScrape, tileLift, ...SETS, ...CLINKS, ...BRUSHES];
 
 const between = ([min, max]: [number, number]) => min + Math.random() * (max - min);
 const pick = <T,>(from: T[]) => from[Math.floor(Math.random() * from.length)];
-
-/** How a sound comes back off two rows of tiled houses: a soft scatter that dulls and dies away within two seconds. */
-function stoneStreet(ctx: AudioContext) {
-  const length = Math.round(ctx.sampleRate * 2);
-  const echo = new AudioBuffer({ numberOfChannels: 2, length, sampleRate: ctx.sampleRate });
-  const first = Math.round(ctx.sampleRate * 0.025);
-  for (let side = 0; side < 2; side++) {
-    const samples = echo.getChannelData(side);
-    let last = 0;
-    for (let i = first; i < length; i++) {
-      const gone = i / length;
-      last += (Math.random() * 2 - 1 - last) * (0.5 - 0.4 * gone);
-      samples[i] = last * Math.exp(-6 * gone) * (1 - gone);
-    }
-  }
-  return echo;
-}
 
 /** Safari's say in how a page shares the phone's speaker: 'playback' is heard on silent, 'auto' isn't. */
 function setAudioSession(type: 'auto' | 'playback') {
@@ -120,6 +102,8 @@ export class StreetSound {
   /** The beds together, so they can drop back for the guitar. */
   private bedLevel: GainNode | null = null;
   private echo: ConvolverNode | null = null;
+  /** Each layer's level and tone, as set in the Sound view (_sound/mix.json). */
+  private layers: Partial<Record<Layer, LayerBus>> = {};
   private buffers = new Map<string, Promise<AudioBuffer>>();
   private beds = new Map<Bed, GainNode>();
   private timers = new Set<number>();
@@ -129,7 +113,7 @@ export class StreetSound {
   private phrasePlan = 0;
   /** When the last moment is over, by the sound clock. */
   private momentEnds = 0;
-  private phrase = Math.floor(Math.random() * GUITAR.phrases.length);
+  private phrase = Math.floor(Math.random() * PHRASES.length);
   private deck: string[] = [];
   private lastMoment = '';
   private volume: number;
@@ -178,9 +162,11 @@ export class StreetSound {
     this.street = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 16000, Q: 0.3 });
     this.street.connect(this.streetLevel);
     this.bedLevel = new GainNode(ctx, { gain: 1 });
-    this.bedLevel.connect(this.street);
-    this.echo = new ConvolverNode(ctx, { buffer: stoneStreet(ctx) });
-    this.echo.connect(this.street);
+    for (const layer of ['street', 'passing', 'guitar', 'echo'] as const) this.layers[layer] = layerBus(ctx, this.street);
+    this.layers.touch = layerBus(ctx, this.master);
+    this.bedLevel.connect(this.layers.street!.input);
+    this.echo = new ConvolverNode(ctx, { buffer: stoneStreet(ctx.sampleRate) });
+    this.echo.connect(this.layers.echo!.input);
     this.applyCloseness(0.1);
     document.addEventListener('visibilitychange', this.onVisibility);
     for (const url of TOUCH) void this.load(url).catch(() => {});
@@ -257,7 +243,7 @@ export class StreetSound {
   setPosition(houses: number) {
     this.position = houses;
     const now = this.ctx?.currentTime ?? 0;
-    for (const sound of this.placed) sound.pan.pan.setTargetAtTime(this.panAt(sound.at), now, 0.12);
+    for (const sound of this.placed) sound.pan.pan.setTargetAtTime(panAt(sound.at, this.position), now, 0.12);
     this.placeGuitar(0.3);
   }
 
@@ -353,10 +339,6 @@ export class StreetSound {
     this.streetLevel?.gain.setTargetAtTime(this.close ? 0.5 : 1, now, seconds);
   }
 
-  private panAt(at: number) {
-    return Math.max(-0.85, Math.min(0.85, (at - this.position) / 2.5));
-  }
-
   private after(seconds: number, run: () => void) {
     const timer = window.setTimeout(() => {
       this.timers.delete(timer);
@@ -383,6 +365,8 @@ export class StreetSound {
   private showScene(seconds: number) {
     const ctx = this.ctx;
     if (!ctx) return;
+    const shapes = mix as Mix;
+    for (const [layer, bus] of Object.entries(this.layers)) bus.shape(shapes[layer === 'touch' ? 'touch' : this.scene][layer as Layer], seconds / 3);
     const name = SCENES[this.scene].bed;
     if (!this.beds.has(name)) {
       const bed = new GainNode(ctx, { gain: 0 });
@@ -410,16 +394,7 @@ export class StreetSound {
   private playBed(buffer: AudioBuffer, bed: GainNode, start: number, offset: number) {
     const ctx = this.ctx;
     if (!ctx || this.disposed) return;
-    const length = buffer.duration - offset;
-    const source = new AudioBufferSourceNode(ctx, { buffer });
-    const fade = new GainNode(ctx, { gain: 0 });
-    const curve = (rising: boolean) =>
-      Float32Array.from({ length: 33 }, (_, i) => Math.sin(((rising ? i : 32 - i) / 32) * (Math.PI / 2)));
-    fade.gain.setValueCurveAtTime(curve(true), start, BED_CROSSFADE);
-    fade.gain.setValueCurveAtTime(curve(false), start + length - BED_CROSSFADE, BED_CROSSFADE);
-    source.connect(fade).connect(bed);
-    source.start(start, offset);
-    const next = start + length - BED_CROSSFADE;
+    const next = playBedOnce(ctx, buffer, bed, start, offset);
     // Timed by the sound clock, which stops while the tab is hidden, not by a timer, which doesn't.
     const marker = new ConstantSourceNode(ctx, { offset: 0 });
     marker.connect(bed);
@@ -447,11 +422,6 @@ export class StreetSound {
     });
   }
 
-  /** The street drops back for the guitar, then comes up again behind it. */
-  private hush(quiet: boolean, at = this.ctx?.currentTime ?? 0) {
-    this.bedLevel?.gain.cancelScheduledValues(at).setTargetAtTime(quiet ? HUSH : 1, at, quiet ? 0.7 : 2.2);
-  }
-
   private nextPhrase = () => {
     const busy = this.momentEnds - (this.ctx?.currentTime ?? 0);
     if (busy > 0) {
@@ -464,42 +434,34 @@ export class StreetSound {
   };
 
   private async playPhrase() {
-    const url = GUITAR.phrases[this.phrase++ % GUITAR.phrases.length]!;
+    const url = PHRASES[this.phrase++ % PHRASES.length]!;
     const buffer = await this.load(url).catch(() => null);
     const ctx = this.ctx;
     if (!buffer || !ctx || this.disposed || !this.hasGuitar) return;
-    const source = new AudioBufferSourceNode(ctx, { buffer });
-    const near = nearness(GUITAR.at - this.position);
-    const gain = new GainNode(ctx, { gain: carried(near) });
-    // Distance takes the top off a sound before it takes the rest.
-    const air = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 2500 + 8000 * near, Q: 0.3 });
-    const pan = new StereoPannerNode(ctx, { pan: this.panAt(GUITAR.at) * 0.6 });
-    const ease = new GainNode(ctx, { gain: 0.35 });
-    source.connect(ease).connect(air).connect(gain).connect(pan).connect(this.street!);
-    // The echo is as loud wherever you stand, so from far off you hear more of the street and less of the strings.
-    const echo = new GainNode(ctx, { gain: GUITAR.gain * ECHO });
-    air.connect(echo).connect(this.echo!);
-    const playing = { source, gain, air, pan, echo };
+    const starts = ctx.currentTime + BREATH;
+    const playing = playGuitar(ctx, buffer, this.position, starts, this.layers.guitar!.input, this.echo!);
     this.guitar = playing;
-    source.onended = () => {
-      pan.disconnect();
+    playing.source.onended = () => {
+      playing.pan.disconnect();
       if (this.guitar === playing) this.guitar = null;
     };
-    const starts = ctx.currentTime + BREATH;
     this.hush(true);
     // Coming up again under the last notes, so they don't leave a hole.
     this.hush(false, starts + buffer.duration - 3);
-    ease.gain.setValueAtTime(0.35, starts).linearRampToValueAtTime(1, starts + EASE);
-    source.start(starts);
+  }
+
+  private hush(quiet: boolean, at = this.ctx?.currentTime ?? 0) {
+    if (this.bedLevel) hush(this.bedLevel.gain, quiet, at);
   }
 
   /** As you walk, the guitar comes closer or falls behind. */
   private placeGuitar(seconds: number) {
     if (!this.ctx || !this.guitar) return;
-    const near = nearness(GUITAR.at - this.position);
-    this.guitar.gain.gain.setTargetAtTime(carried(near), this.ctx.currentTime, seconds);
-    this.guitar.air.frequency.setTargetAtTime(2500 + 8000 * near, this.ctx.currentTime, seconds);
-    this.guitar.pan.pan.setTargetAtTime(this.panAt(GUITAR.at) * 0.6, this.ctx.currentTime, seconds);
+    const { gain, air, pan } = guitarFrom(this.position);
+    const now = this.ctx.currentTime;
+    this.guitar.gain.gain.setTargetAtTime(gain, now, seconds);
+    this.guitar.air.frequency.setTargetAtTime(air, now, seconds);
+    this.guitar.pan.pan.setTargetAtTime(pan, now, seconds);
   }
 
   private async playMoment() {
@@ -517,11 +479,8 @@ export class StreetSound {
     if (!buffer || !ctx || this.disposed) return;
     // Somewhere up to two houses away, on either side.
     const at = this.position + between([0.6, 2]) * (Math.random() < 0.5 ? -1 : 1);
-    const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: between([0.98, 1.02]) });
-    const gain = new GainNode(ctx, { gain: moment.gain * between([0.75, 1]) });
-    const pan = new StereoPannerNode(ctx, { pan: this.panAt(at) });
-    source.connect(gain).connect(pan).connect(this.street!);
-    gain.connect(new GainNode(ctx, { gain: ECHO })).connect(this.echo!);
+    const heard = { gain: moment.gain * between([0.75, 1]), pan: panAt(at, this.position), rate: between([0.98, 1.02]) };
+    const { source, pan } = playMoment(ctx, buffer, heard, ctx.currentTime, this.layers.passing!.input, this.echo!);
     this.momentEnds = ctx.currentTime + buffer.duration;
     const sound = { at, pan };
     this.placed.add(sound);
@@ -529,7 +488,6 @@ export class StreetSound {
       this.placed.delete(sound);
       pan.disconnect();
     };
-    source.start();
   }
 
   private async touch(url: string, gain: number, delay = 0) {
@@ -540,14 +498,14 @@ export class StreetSound {
     // A sound that arrives long after the touch is worse than none.
     if (!buffer || !ctx || performance.now() - asked > 400) return;
     const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: between([0.94, 1.06]) });
-    source.connect(new GainNode(ctx, { gain })).connect(this.master!);
+    source.connect(new GainNode(ctx, { gain })).connect(this.layers.touch!.input);
     source.start(ctx.currentTime + delay);
   }
 
   private loopFire() {
     const ctx = this.ctx!;
     const gain = new GainNode(ctx, { gain: 0 });
-    gain.connect(this.master!);
+    gain.connect(this.layers.touch!.input);
     let source: AudioBufferSourceNode | null = null;
     let live = true;
     void this.load(kiln).then(
