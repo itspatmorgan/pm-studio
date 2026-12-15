@@ -1,61 +1,55 @@
-import morning from '../hosted-media/sounds/morning.m4a';
-import evening from '../hosted-media/sounds/evening.m4a';
-import quarter from '../hosted-media/sounds/quarter.m4a';
-import hour from '../hosted-media/sounds/hour.m4a';
-import tram from '../hosted-media/sounds/tram.m4a';
-import flute from '../hosted-media/sounds/flute.m4a';
-import bird1 from '../hosted-media/sounds/bird-1.m4a';
-import bird2 from '../hosted-media/sounds/bird-2.m4a';
-import bird3 from '../hosted-media/sounds/bird-3.m4a';
-import kiln from '../hosted-media/sounds/kiln.m4a';
-import tileScrape from '../hosted-media/sounds/tile-scrape.wav';
-import tileLift from '../hosted-media/sounds/tile-lift.wav';
-import tileSet1 from '../hosted-media/sounds/tile-set-1.wav';
-import tileSet2 from '../hosted-media/sounds/tile-set-2.wav';
-import clink1 from '../hosted-media/sounds/clink-1.wav';
-import clink2 from '../hosted-media/sounds/clink-2.wav';
-import brush1 from '../hosted-media/sounds/brush-1.wav';
-import brush2 from '../hosted-media/sounds/brush-2.wav';
-import brush3 from '../hosted-media/sounds/brush-3.wav';
-import brush4 from '../hosted-media/sounds/brush-4.wav';
-import brush5 from '../hosted-media/sounds/brush-5.wav';
+import { BEDS, BRUSHES, CLINKS, MOMENTS, PHRASES, SETS, SOUNDS, TOUCH } from '../_data/streetSounds';
+import mix from '../_sound/mix.json';
+import {
+  BREATH,
+  LIGHTS,
+  OPEN_AIR,
+  guitarFrom,
+  hush,
+  mixer,
+  panAt,
+  playBedOnce,
+  playGuitar,
+  playMoment,
+  soundInto,
+  type Bed,
+  type Channel,
+  type Light,
+  type Mix,
+  type SoundId,
+  type Strip,
+} from './soundMix';
 
 /**
  * The street's sound, from real recordings (field-guide.md lists them).
  *
- * A quiet bed of one Lisbon street runs underneath. Now and then something happens a little way off, at a spot on the
- * street, so it moves as you stroll. Holding a tile muffles the street, as leaning in close would. Tiles, the brush
+ * It's mixed like a scene in a film: one thing at a time has your ear. A quiet bed of one Lisbon street runs underneath.
+ * Now and then something happens a little way off, at a spot on the street, so it moves as you stroll. When the guitar
+ * plays, the street drops back for it and nothing else happens. Holding a tile muffles the street, as leaning in close would. Tiles, the brush
  * and the kiln are the only things you touch that make a sound: buttons are silent. Everything goes through one
  * volume, and it's meant to sit just above silence.
  */
 
-type Scene = 'day' | 'evening';
 export type Making = 'painting' | 'firing' | 'laying' | null;
 
-const BEDS: Record<Scene, string> = { day: morning, evening };
-const BED_CROSSFADE = 6;
+const MIX = mix as Mix;
 /** How long the street takes to come up, as the opening does. */
 const ARRIVE = 3;
-
-/** Moments, with how loud each sits against the bed, when it belongs, and whether it carries to the lookout. */
-const MOMENTS: { id: string; urls: string[]; gain: number; scenes: Scene[]; carries?: true }[] = [
-  { id: 'birdsong', urls: [bird1, bird2, bird3], gain: 0.32, scenes: ['day'], carries: true },
-  { id: 'quarter bells', urls: [quarter], gain: 0.6, scenes: ['day', 'evening'], carries: true },
-  { id: 'tram', urls: [tram], gain: 0.6, scenes: ['day', 'evening'] },
-  { id: 'knife sharpener', urls: [flute], gain: 0.12, scenes: ['day'] },
-  { id: 'hour bells', urls: [hour], gain: 0.55, scenes: ['evening'], carries: true },
-];
 
 const FIRST_MOMENT: [number, number] = [18, 32];
 const BETWEEN_MOMENTS: [number, number] = [55, 120];
 
-const BRUSHES = [brush1, brush2, brush3, brush4, brush5];
-const SETS = [tileSet1, tileSet2];
-const CLINKS = [clink1, clink2];
-const TOUCH = [tileScrape, tileLift, ...SETS, ...CLINKS, ...BRUSHES];
-
+/** The first phrase comes as the opening lands, or soon after the light turns golden. */
+const FIRST_PHRASE: [number, number] = [6, 8];
+const BETWEEN_PHRASES: [number, number] = [40, 75];
 const between = ([min, max]: [number, number]) => min + Math.random() * (max - min);
 const pick = <T,>(from: T[]) => from[Math.floor(Math.random() * from.length)];
+
+/** Safari's say in how a page shares the phone's speaker: 'playback' is heard on silent, 'auto' isn't. */
+function setAudioSession(type: 'auto' | 'playback') {
+  const { audioSession } = navigator as Navigator & { audioSession?: { type: string } };
+  if (audioSession) audioSession.type = type;
+}
 
 export class StreetSound {
   private ctx: AudioContext | null = null;
@@ -63,15 +57,25 @@ export class StreetSound {
   /** Everything out on the street, so a tile held close can muffle all of it at once. */
   private street: BiquadFilterNode | null = null;
   private streetLevel: GainNode | null = null;
+  /** The beds together, so they can drop back for the guitar. */
+  private bedLevel: GainNode | null = null;
+  /** Each track's way out, with the settings made in the Sound view (_sound/mix.json). */
+  private desk: Record<Strip, Channel> | null = null;
   private buffers = new Map<string, Promise<AudioBuffer>>();
-  private beds = new Map<Scene, GainNode>();
+  private beds = new Map<Bed, GainNode>();
   private timers = new Set<number>();
   private placed = new Set<{ at: number; pan: StereoPannerNode }>();
+  private guitar: { source: AudioBufferSourceNode; gain: GainNode; air: BiquadFilterNode; pan: StereoPannerNode; far: GainNode } | null = null;
+  private hasGuitar = false;
+  private phrasePlan = 0;
+  /** When the last moment is over, by the sound clock. */
+  private momentEnds = 0;
+  private phrase = Math.floor(Math.random() * PHRASES.length);
   private deck: string[] = [];
   private lastMoment = '';
   private volume: number;
   private muted = false;
-  private scene: Scene = 'day';
+  private light: Light = 'day';
   private close = false;
   private open = false;
   private position = 0;
@@ -101,7 +105,8 @@ export class StreetSound {
       if (this.ctx.state !== 'running' && !document.hidden) void this.ctx.resume();
       return;
     }
-    const ctx = new AudioContext();
+    // Larger buffers than the default, so the street doesn't crackle while a busy page is drawing.
+    const ctx = new AudioContext({ latencyHint: 'balanced' });
     this.ctx = ctx;
     ctx.onstatechange = () => {
       if (!this.disposed) this.onPlaying(ctx.state === 'running');
@@ -111,13 +116,29 @@ export class StreetSound {
     this.master.connect(ctx.destination);
     this.streetLevel = new GainNode(ctx, { gain: 1 });
     this.streetLevel.connect(this.master);
-    this.street = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 16000, Q: 0.3 });
+    this.street = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: OPEN_AIR, Q: 0.3 });
     this.street.connect(this.streetLevel);
+    this.bedLevel = new GainNode(ctx, { gain: 1 });
+    this.desk = mixer(ctx, this.street, this.master);
+    this.bedLevel.connect(this.desk.street.dry);
+    this.bedLevel.connect(this.desk.street.wet);
+    for (const each of Object.values(this.desk)) each.shape(MIX[this.light], 0);
+    this.desk.touch.shape(MIX.touch, 0);
     this.applyCloseness(0.1);
     document.addEventListener('visibilitychange', this.onVisibility);
-    for (const url of TOUCH) void this.load(url).catch(() => {});
+    for (const id of TOUCH) void this.load(SOUNDS[id]).catch(() => {});
     this.showScene(ARRIVE);
     this.after(between(FIRST_MOMENT), this.nextMoment);
+    this.planPhrase(between(FIRST_PHRASE));
+  }
+
+  /**
+   * Someone asked for the sound, so it plays even on an iPhone set to silent, which mutes web pages otherwise. Only
+   * asking does this: it also pauses whatever else the phone is playing.
+   */
+  turnOn() {
+    setAudioSession('playback');
+    this.setMuted(false);
   }
 
   setVolume(volume: number) {
@@ -128,16 +149,36 @@ export class StreetSound {
   setMuted(muted: boolean) {
     this.muted = muted;
     this.applyLevel();
-    if (!muted) this.wake();
+    if (!muted) {
+      this.wake();
+      return;
+    }
+    // Once it has faded, the phone gets its speaker back.
+    this.after(0.8, () => {
+      if (!this.muted) return;
+      void this.ctx?.suspend();
+      setAudioSession('auto');
+    });
   }
 
-  /** Dusk brings the evening street, and its own moments. */
-  setEvening(evening: boolean) {
-    const scene: Scene = evening ? 'evening' : 'day';
-    if (scene === this.scene) return;
-    this.scene = scene;
-    this.deck = [];
+  /** Each light has its own street, its own moments and its own mix. */
+  setLight(light: Light) {
+    if (light === this.light) return;
+    if (LIGHTS[light].scene !== LIGHTS[this.light].scene) this.deck = [];
+    this.light = light;
     if (this.ctx) this.showScene(4);
+  }
+
+  /** Whether the guitar player is out. Sent home mid-phrase, they fade rather than stop. */
+  setGuitar(out: boolean) {
+    if (out && !this.hasGuitar && this.ctx) this.planPhrase(between(FIRST_PHRASE));
+    this.hasGuitar = out;
+    if (out || !this.ctx || !this.guitar) return;
+    const { source, gain, far } = this.guitar;
+    for (const each of [gain, far]) each.gain.setTargetAtTime(0, this.ctx.currentTime, 0.8);
+    source.stop(this.ctx.currentTime + 4);
+    this.guitar = null;
+    this.hush(false);
   }
 
   /** A tile in your hands: the street drops away behind it. */
@@ -159,12 +200,13 @@ export class StreetSound {
   setPosition(houses: number) {
     this.position = houses;
     const now = this.ctx?.currentTime ?? 0;
-    for (const sound of this.placed) sound.pan.pan.setTargetAtTime(this.panAt(sound.at), now, 0.12);
+    for (const sound of this.placed) sound.pan.pan.setTargetAtTime(panAt(sound.at, this.position), now, 0.12);
+    this.placeGuitar(0.3);
   }
 
   pullTile() {
-    void this.touch(tileScrape, 0.35);
-    void this.touch(tileLift, 0.4, 0.14);
+    void this.touch('tile-scrape', 0.35);
+    void this.touch('tile-lift', 0.4, 0.14);
     this.haptic(10);
   }
 
@@ -175,8 +217,8 @@ export class StreetSound {
 
   /** A new house takes its place on the street. */
   houseArrives() {
-    void this.touch(tileSet1, 0.45);
-    void this.touch(clink1, 0.16, 0.22);
+    void this.touch('tile-set-1', 0.45);
+    void this.touch('clink-1', 0.16, 0.22);
     this.haptic(12);
   }
 
@@ -229,6 +271,7 @@ export class StreetSound {
     document.removeEventListener('visibilitychange', this.onVisibility);
     void this.ctx?.close();
     this.ctx = null;
+    setAudioSession('auto');
   }
 
   private onVisibility = () => {
@@ -249,12 +292,8 @@ export class StreetSound {
   private applyCloseness(seconds: number) {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
-    this.street?.frequency.setTargetAtTime(this.close ? 520 : 16000, now, seconds);
+    this.street?.frequency.setTargetAtTime(this.close ? 520 : OPEN_AIR, now, seconds);
     this.streetLevel?.gain.setTargetAtTime(this.close ? 0.5 : 1, now, seconds);
-  }
-
-  private panAt(at: number) {
-    return Math.max(-0.85, Math.min(0.85, (at - this.position) / 2.5));
   }
 
   private after(seconds: number, run: () => void) {
@@ -283,17 +322,19 @@ export class StreetSound {
   private showScene(seconds: number) {
     const ctx = this.ctx;
     if (!ctx) return;
-    if (!this.beds.has(this.scene)) {
+    for (const [strip, each] of Object.entries(this.desk!)) if (strip !== 'touch') each.shape(MIX[this.light], seconds / 3);
+    const name = LIGHTS[this.light].bed;
+    if (!this.beds.has(name)) {
       const bed = new GainNode(ctx, { gain: 0 });
-      bed.connect(this.street!);
-      this.beds.set(this.scene, bed);
-      void this.load(BEDS[this.scene]).then(
+      bed.connect(this.bedLevel!);
+      this.beds.set(name, bed);
+      void this.load(BEDS[name]).then(
         buffer => {
           if (this.disposed) return;
           this.playBed(buffer, bed, ctx.currentTime + 0.05, Math.random() * buffer.duration * 0.6);
           this.fadeBeds(seconds);
         },
-        () => this.beds.delete(this.beds.get('day') === bed ? 'day' : 'evening'),
+        () => this.beds.delete(name),
       );
     }
     this.fadeBeds(seconds);
@@ -301,23 +342,15 @@ export class StreetSound {
 
   private fadeBeds(seconds: number) {
     const now = this.ctx!.currentTime;
-    for (const [scene, bed] of this.beds) bed.gain.setTargetAtTime(scene !== this.scene ? 0 : this.open ? 0.4 : 1, now, seconds / 3);
+    const { bed: name, gain } = LIGHTS[this.light];
+    for (const [each, bed] of this.beds) bed.gain.setTargetAtTime(each !== name ? 0 : this.open ? gain * 0.4 : gain, now, seconds / 3);
   }
 
   /** Plays a bed through, and starts it again under its own last seconds, so the loop has no seam. */
   private playBed(buffer: AudioBuffer, bed: GainNode, start: number, offset: number) {
     const ctx = this.ctx;
     if (!ctx || this.disposed) return;
-    const length = buffer.duration - offset;
-    const source = new AudioBufferSourceNode(ctx, { buffer });
-    const fade = new GainNode(ctx, { gain: 0 });
-    const curve = (rising: boolean) =>
-      Float32Array.from({ length: 33 }, (_, i) => Math.sin(((rising ? i : 32 - i) / 32) * (Math.PI / 2)));
-    fade.gain.setValueCurveAtTime(curve(true), start, BED_CROSSFADE);
-    fade.gain.setValueCurveAtTime(curve(false), start + length - BED_CROSSFADE, BED_CROSSFADE);
-    source.connect(fade).connect(bed);
-    source.start(start, offset);
-    const next = start + length - BED_CROSSFADE;
+    const next = playBedOnce(ctx, buffer, bed, start, offset);
     // Timed by the sound clock, which stops while the tab is hidden, not by a timer, which doesn't.
     const marker = new ConstantSourceNode(ctx, { offset: 0 });
     marker.connect(bed);
@@ -327,15 +360,69 @@ export class StreetSound {
   }
 
   private nextMoment = () => {
+    if (this.guitar) {
+      this.after(between([18, 30]), this.nextMoment);
+      return;
+    }
     this.after(between(BETWEEN_MOMENTS), this.nextMoment);
     // Nothing happens down the street while you're looking closely at a tile, or while no one can hear it.
     if (this.ctx?.state !== 'running' || this.muted || this.close) return;
     void this.playMoment();
   };
 
+  /** One phrase is planned at a time: a new plan replaces the last. */
+  private planPhrase(seconds: number) {
+    const plan = ++this.phrasePlan;
+    this.after(seconds, () => {
+      if (plan === this.phrasePlan) this.nextPhrase();
+    });
+  }
+
+  private nextPhrase = () => {
+    const busy = this.momentEnds - (this.ctx?.currentTime ?? 0);
+    if (busy > 0) {
+      this.planPhrase(busy + 3);
+      return;
+    }
+    this.planPhrase(between(BETWEEN_PHRASES));
+    if (this.ctx?.state !== 'running' || this.muted || !this.hasGuitar || this.guitar) return;
+    void this.playPhrase();
+  };
+
+  private async playPhrase() {
+    const id = PHRASES[this.phrase++ % PHRASES.length]!;
+    const buffer = await this.load(SOUNDS[id]).catch(() => null);
+    const ctx = this.ctx;
+    if (!buffer || !ctx || this.disposed || !this.hasGuitar) return;
+    const starts = ctx.currentTime + BREATH;
+    const playing = playGuitar(ctx, buffer, this.position, starts, soundInto(ctx, id, this.desk!.guitar).shape(MIX[this.light]));
+    this.guitar = playing;
+    playing.source.onended = () => {
+      playing.pan.disconnect();
+      if (this.guitar === playing) this.guitar = null;
+    };
+    this.hush(true);
+    // Coming up again under the last notes, so they don't leave a hole.
+    this.hush(false, starts + buffer.duration - 3);
+  }
+
+  private hush(quiet: boolean, at = this.ctx?.currentTime ?? 0) {
+    if (this.bedLevel) hush(this.bedLevel.gain, quiet, at);
+  }
+
+  /** As you walk, the guitar comes closer or falls behind. */
+  private placeGuitar(seconds: number) {
+    if (!this.ctx || !this.guitar) return;
+    const { gain, air, pan } = guitarFrom(this.position);
+    const now = this.ctx.currentTime;
+    this.guitar.gain.gain.setTargetAtTime(gain, now, seconds);
+    this.guitar.air.frequency.setTargetAtTime(air, now, seconds);
+    this.guitar.pan.pan.setTargetAtTime(pan, now, seconds);
+  }
+
   private async playMoment() {
     if (!this.deck.length) {
-      const ids = MOMENTS.filter(moment => moment.scenes.includes(this.scene) && (!this.open || moment.carries)).map(moment => moment.id);
+      const ids = MOMENTS.filter(moment => moment.scenes.includes(LIGHTS[this.light].scene) && (!this.open || moment.carries)).map(moment => moment.id);
       this.deck = ids.sort(() => Math.random() - 0.5);
       if (this.deck[0] === this.lastMoment) this.deck.push(this.deck.shift()!);
     }
@@ -343,43 +430,42 @@ export class StreetSound {
     this.deck.shift();
     if (!moment) return;
     this.lastMoment = moment.id;
-    const buffer = await this.load(pick(moment.urls)).catch(() => null);
+    const id = pick(moment.sounds)!;
+    const buffer = await this.load(SOUNDS[id]).catch(() => null);
     const ctx = this.ctx;
     if (!buffer || !ctx || this.disposed) return;
     // Somewhere up to two houses away, on either side.
     const at = this.position + between([0.6, 2]) * (Math.random() < 0.5 ? -1 : 1);
-    const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: between([0.98, 1.02]) });
-    const gain = new GainNode(ctx, { gain: moment.gain * between([0.75, 1]) });
-    const pan = new StereoPannerNode(ctx, { pan: this.panAt(at) });
-    source.connect(gain).connect(pan).connect(this.street!);
+    const heard = { gain: moment.gain * between([0.75, 1]), pan: panAt(at, this.position), rate: between([0.98, 1.02]) };
+    const { source, pan } = playMoment(ctx, buffer, heard, ctx.currentTime, soundInto(ctx, id, this.desk!.passing).shape(MIX[this.light]));
+    this.momentEnds = ctx.currentTime + buffer.duration;
     const sound = { at, pan };
     this.placed.add(sound);
     source.onended = () => {
       this.placed.delete(sound);
       pan.disconnect();
     };
-    source.start();
   }
 
-  private async touch(url: string, gain: number, delay = 0) {
-    if (!this.ctx || this.muted) return;
+  private async touch(id: SoundId | undefined, gain: number, delay = 0) {
+    if (!this.ctx || this.muted || !id) return;
     const asked = performance.now();
-    const buffer = await this.load(url).catch(() => null);
+    const buffer = await this.load(SOUNDS[id]).catch(() => null);
     const ctx = this.ctx;
     // A sound that arrives long after the touch is worse than none.
     if (!buffer || !ctx || performance.now() - asked > 400) return;
     const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: between([0.94, 1.06]) });
-    source.connect(new GainNode(ctx, { gain })).connect(this.master!);
+    source.connect(new GainNode(ctx, { gain })).connect(soundInto(ctx, id, this.desk!.touch).shape(MIX.touch).dry);
     source.start(ctx.currentTime + delay);
   }
 
   private loopFire() {
     const ctx = this.ctx!;
     const gain = new GainNode(ctx, { gain: 0 });
-    gain.connect(this.master!);
+    gain.connect(soundInto(ctx, 'kiln', this.desk!.touch).shape(MIX.touch).dry);
     let source: AudioBufferSourceNode | null = null;
     let live = true;
-    void this.load(kiln).then(
+    void this.load(SOUNDS.kiln).then(
       buffer => {
         if (!live || this.disposed) return;
         source = new AudioBufferSourceNode(ctx, { buffer, loop: true, loopStart: 1, loopEnd: buffer.duration - 2.6 });

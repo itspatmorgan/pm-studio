@@ -4,6 +4,6 @@ import { StreetApp } from './_components/StreetApp';
 
 export default function StreetView() {
   const search = useSearchParams();
-  const address = usePrototypeArtifactHref()('street');
-  return <StreetApp initialEraId={search.get('era')} sharedHouse={search.get('house')} address={address} />;
+  const hrefOf = usePrototypeArtifactHref();
+  return <StreetApp initialEraId={search.get('era')} sharedHouse={search.get('house')} address={hrefOf('street')} howItWasMade={hrefOf('how-it-was-made')} fieldGuide={hrefOf('field-guide')} />;
 }

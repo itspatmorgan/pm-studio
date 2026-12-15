@@ -1069,7 +1069,7 @@ export class WebGLFacadeEngine {
     this.targetSkyTop = [...preset.skyTop];
     this.targetSkyHorizon = [...preset.skyHorizon];
     this.targetAmbientColor = [...preset.ambientColor];
-    this.targetWindowGlow = preset.id === 'dusk' ? 1.0 : preset.id === 'golden' ? 0.24 : 0.0;
+    this.targetWindowGlow = preset.id === 'dusk' || preset.id === 'night' ? 1.0 : preset.id === 'golden' ? 0.24 : 0.0;
     if (instant) {
       this.sunDir = [...preset.sunDir];
       this.sunColor = [...preset.sunColor];

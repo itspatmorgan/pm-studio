@@ -8,6 +8,8 @@
   "systemId": "mjtm3petbytyk4py",
   "order": [
     "street.tsx",
+    "exploded-street.excalidraw",
+    "sound.tsx",
     "tile-wall.tsx",
     "restoration.tsx",
     "tile-atlas.tsx",
@@ -19,6 +21,7 @@
     "_functions",
     "_houses",
     "_lib",
+    "_sound",
     "_tile-wall",
     "assets",
     "hosted-media"

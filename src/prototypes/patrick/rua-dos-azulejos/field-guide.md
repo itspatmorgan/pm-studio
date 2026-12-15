@@ -44,8 +44,10 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 - **Every shot is square on.** The camera faces the street flat and moves in straight lines, and each stop puts its subject in the middle. The opening always ends with the blank house in the center, because designing it is what the street is asking you to do. Its button is the only one for designing on screen there. The bar's appears once you walk away, as the way back. A quieter **Explore the street** leads to the other houses. With room, the sign and the next house stand on either side, and a longer sign fills very wide windows.
 - **Light shows where you are.** The house under your pointer catches the sun while a cloud passes over the others. After dark the street lamps on either side of it burn brighter instead. The two open scenes don't react, because there's nothing in them to open, and they have their own pictures for each light, with the windows of the city lit after dark.
 - **The tile never leaves its house.** Open a house and the street slides over to make room. The tile takes the room its card leaves, at any window size. The house stays sharp and lit, the light and focus fall away gradually on either side, and the tile comes out of the wall to sit beside it, so you see the piece and what it makes together. From there you can remix it or keep its postcard. A phone has room only for the tile, so there the street blurs behind it for now.
-- **It's the same time here as in Lisbon.** The light follows the real sun there, and a line says the time as you arrive. The light button tries the others, then comes back to Lisbon's. The sun's height is worked out in the browser, in `_lib/lisbon.ts`.
-- **Three lights, one sky.** Daylight is clear and blue, golden hour is low and warm, and after dark the lamps do the work. Each one is a single sky, pavement and color of light for the whole street. The houses take theirs from `StreetApp.module.css`, and the two open scenes have the same ones in their pictures, so a change to one means changing the other.
+- **It's the same time here as in Lisbon.** The light follows the real sun there, and a line says the time as you arrive, and only the time. The light button tries the others, then comes back to Lisbon's. The sun's height is worked out in the browser, in `_lib/lisbon.ts`.
+- **The opening has depth.** Its picture is cut into sky, city, wall and orange branch (`street-start-*`), and what each one hid is filled in. The far parts lag as you pass and the branch runs ahead. Clouds and leaves move so slowly that you notice them only if you stay. With reduced motion on, they hold still.
+- **Four lights, one sky.** Daylight is clear and blue, golden hour is low and warm, blue hour lights the lamps, and after dark there's little else. They follow the sun over Lisbon. Each one is a single sky, pavement and color of light for the whole street. The houses take theirs from `StreetApp.module.css`, and the two open scenes have the same ones in their pictures, so a change to one means changing the other.
+- **After dark, people are home.** About half of each house's windows are lit, in its own pattern. The light comes from a second Nano Banana photo of the same house at night, and only the lit windows are kept from it (`street-*-windows.webp`), laid over the first. The wall stays the same photo, dark except where the lamps reach it. A phone fetches these only when it's night.
 - **Lamps join the houses.** A wall lantern hangs where each house meets the next. After dark it lights both of them, so the glow carries across the join. The lamp and its drainpipe are one Nano Banana picture, cut out, and the pipe runs up to the roof tiles to cover the seam.
 - **One unbroken row.** Each photo is only its own house, under open sky. Nothing in it can come from a place that isn't on the street, such as a neighbor, a chimney or a tree.
 - **Newest first.** After the sign and the blank house come the newest houses, then the traditions from Modernist to Hispano-Moresque. Walking along the street is walking back in time.
@@ -77,6 +79,12 @@ The street's own houses are built here, in a local studio. This is the only part
 2. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it. Every house has **three floors**, at the same heights along the street. The width, windows, balconies, trim and door are free to vary. The model gets a plain drawing of those floors (`_lib/elevation.ts`), and **Gemini 3.8 Flash** counts them in the photo. A house with the wrong number is photographed once more, then refused. Every photo is then scaled a little so all the roofs and pavements line up.
 3. The house joins the street beside the blank one and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
+In a local studio, **Maker** at the street's top right has three tools for this:
+
+- **Build with Nano Banana** turns building on or off. Off, the street is as visitors see it, and the Maker button hides until you point at its corner.
+- **Queue** holds several designs and builds them one after another, with the cost on the button. Built houses wait there until you keep or remove them, and a reload doesn't lose them.
+- **Play a build again** shows how a finished house was made. It sends nothing to a model, so it's free and can't fail in a demo.
+
 The seven historical houses, their tiles, the sign, the lookout, the drainpipes and the lamps were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
 
 The server code is in `_functions/`. It runs only in a local studio, with a key in `.env.local`.
@@ -86,20 +94,58 @@ The server code is in `_functions/`. It runs only in a local studio, with a key 
 Sound is most of what makes this a place, and it's the easiest thing to get wrong. It should sit just above silence, so that you'd notice it stopping more than you notice it playing.
 
 - **It starts with the opening.** The street comes up out of the dark and out of silence together. Browsers hold sound back until you've touched a page, so where that happens the opening shows **Turn on sound**, and the first tap starts the street without skipping the rest.
-- **Everything is a real recording.** The street, bells, tram, birds and knife sharpener were all recorded in Lisbon. Nothing is synthesized.
-- **One street underneath.** By day it's a morning beside the cathedral, without the motorbike that went past. At dusk it's an evening in Alfama.
-- **A moment now and then.** Every minute or two something happens a little way off: birdsong, a church striking the quarter, a tram, a knife sharpener's flute, or at dusk the hour. It never repeats the one before, and it stays at its spot as you walk past.
+- **On a phone, you ask for it.** Safari never starts sound from a swipe, and an iPhone on silent mutes web pages. So a tap during the opening, or **Turn on sound** in the bar, plays it out loud, and nothing else does.
+- **Everything is a real recording.** The street, bells, tram, birds and knife sharpener were all recorded in Lisbon. The guitar wasn't. Nothing is synthesized.
+- **It's mixed like a film.** One thing at a time has your ear. The street sits low, and when the guitar plays it drops back further, a breath before the first note. Trams and bells wait their turn. Music and bells come back softly off the houses, which is the one part worked out in the browser.
+- **One street underneath.** By day it's a morning beside the cathedral, without the motorbike that went past. At dusk it's an evening in Alfama, and late at night the same street, much quieter.
+- **A moment now and then.** Every minute or two something happens a little way off: birdsong, a church striking the quarter, a tram, a knife sharpener's flute, or from dusk the hour. Late at night only the bells are left. It never repeats the one before, and it stays at its spot as you walk past.
+- **Someone plays guitar.** From golden hour on there's a musician with one spot on the street, towards the older houses. You hear a phrase of 7 to 16 seconds, then nothing for a minute or so. It's a Spanish classical guitar, because no Portuguese guitarra we could use was recorded cleanly enough. The first comes as the opening lands. It carries the whole street, distant and full of echo from the first house, then closer and clearer as you walk up. Late at night it's further off still. It should never feel like listening to a song.
 - **The lookout is open air.** At the end of the street the bed drops back, and only birds and bells carry.
 - **Closeness is quiet.** With a tile in your hands, the street sounds soft and distant.
 - **You hear the making.** The tile scrapes out of the wall and knocks back into it. A new one is painted with a brush, fired in a kiln, then laid piece by piece.
+- **No ticks, no noise removal.** Real streets are full of tiny sharp sounds, a few thousandths of a second long. Played this quietly, they come across as static, so they're taken out, and everything longer stays. Noise removal does the opposite: it makes a quiet street flicker.
 - **Nothing leaps out.** The street recordings had honks, squeaks and someone shouting. The shouting is cut, and anything else that jumps well above the street is held back at its own pitch, so footsteps and voices stay as they were.
 - **Buttons are silent.** Only things you could really touch make a sound.
 
-The code is in `_lib/streetSound.ts`, and the clips are in `hosted-media/sounds/`.
+### Working on it together
+
+The **Sound** view is the desk where the street is mixed, by people and by Claude, on the same mix. The street plays things at random, so the desk plays a fixed take of each light instead, through the street's own mix: 0:42 is the same instant for everyone.
+
+- **One mix.** It's the file `_sound/mix.json`, and the street plays with it. What you move is saved as you move it. What's changed in the file shows up on the desk while it plays, lit for a moment. Both can work at once.
+- **Each light has its own.** Day, golden hour, blue hour and night are mixed apart. So are the tiles, brush and kiln.
+- **Tracks.** Each has EQ, compression, an amount of reverb, and a level. There's one reverb, as there's one street: its length, delay and tone are under **Reverb**. **Whole scene** shapes everything together. There's no pan, because where a sound sits depends on where you stand.
+- **One recording.** Click a sound in the timeline to set its level, high cut and reverb on their own.
+- **Compare.** **B** switches between the mix and an earlier version as it plays. Versions are in `_sound/versions/`, and `about` says what was done to each light and why.
+- **Notes.** **M** notes what you just heard. They're in a panel that stays closed until it's wanted, and in `_sound/notes/`, one file each. Whoever acts on one answers in its `reply` and sets its `status` to `done`.
+
+To change the mix from its file, edit only the settings you mean to. The names, limits and plain values are `PARAMS` in `_lib/soundMix.ts`, and a setting left out is plain. Then keep a version that says why. `mix-render.mjs.txt` and `mix-report.py`, in `hosted-media/originals/recipes/`, measure how loud each sound is against the street. What the first mix aimed for:
+
+- **Guitar:** 5 to 9 dB over the street.
+- **Birds and bells:** about level with the street by day, and bells 2 to 3 dB over it after dark, with more reverb.
+- **Tram:** 3 dB over, and nearly dry, because it passes right by you.
+
+Before judging static, quit the iOS Simulator. It makes a Mac drop bits of sound that aren't missing from the recordings.
+
+Notes, versions and the mix save only in a local studio.
+
+The street's sound is in `_lib/streetSound.ts`, what it shares with the desk is in `_lib/soundMix.ts`, its recordings are listed in `_data/streetSounds.ts`, and the clips are in `hosted-media/sounds/`.
+
+## Where the pictures and recordings live
+
+The street is mostly pictures and sound, and they change far more often than the code. So they're kept by the studio's Media module, not in Git, which would keep every version for good. They're still imported by their path, and the published street serves them as its own files.
+
+- **`hosted-media/pictures/`**: everything the street shows.
+- **`hosted-media/sounds/`**: everything it plays.
+- **`hosted-media/houses/`**: pictures of houses made in the local studio.
+- **`hosted-media/originals/`**: what those were made from: Nano Banana's full-size pictures, the uncut recordings, and the scripts that cut them. The page never loads these. Start here to change a picture or a sound, not from the finished file.
+- **`assets/`**: only the portrait and signature in **About the street**, which are small and settled.
+
 
 ## What's in this folder
 
 - **[Street](./street.tsx)**: the current direction, and what this guide describes.
+- **[Exploded Street](./exploded-street.excalidraw)**: every picture the street is made from, pulled apart to show how they fit together. Its angled layers are made by `hosted-media/originals/recipes/exploded.py`.
+- **[Sound](./sound.tsx)**: the desk where the street's sound is mixed.
 - **[How It Was Made](./how-it-was-made.md)**: how each part works, why, and what took the most work. Start here to explain the project to someone.
 - **[Evolution](./evolution.excalidraw)**: the three major iterations side by side, with what led from each to the next.
 - **[Tile Wall](./tile-wall.tsx)**: the second iteration, a 3D wall of tiles. We kept the tile you can hold, and left the wall because it looked like a model of a place.
@@ -145,10 +191,11 @@ Everything here that came from somewhere else. The pictures of houses, tiles, la
 
 ### Recordings
 
-All are from [Freesound](https://freesound.org/) and in the public domain ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)), so no credit is required. We give it anyway.
+All are from [Freesound](https://freesound.org/). The guitar is shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), which asks for credit and a note of what we changed. The rest are in the public domain ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)), and we credit them anyway.
 
 - [Morning by the Sé, Lisbon](https://freesound.org/people/soundandmelodies/sounds/776247/) and [evening in Alfama](https://freesound.org/people/soundandmelodies/sounds/776254/), by soundandmelodies: the street by day and at dusk
 - [Night at São Pedro de Alcântara](https://freesound.org/people/abomfim/sounds/510981/), by abomfim: the church bells and the tram
+- [Classical guitar sweet español melody](https://freesound.org/people/ValentinSosnitskiy/sounds/568316/), by ValentinSosnitskiy: the guitar, cut into three parts, with its clicks taken out and the top end softened
 - [Knife sharpener's flute](https://freesound.org/people/hcv242/sounds/581728/), by hcv242
 - Birdsong in Alfama, [one](https://freesound.org/people/Refrain/sounds/271358/) and [two](https://freesound.org/people/Refrain/sounds/272212/), by Refrain
 - [Tile set down](https://freesound.org/people/moxobna/sounds/133893/) by moxobna, [tile scraping](https://freesound.org/people/231372/sounds/708905/) by 231372, and [tiles clinking](https://freesound.org/people/mannhawks/sounds/148356/) by mannhawks

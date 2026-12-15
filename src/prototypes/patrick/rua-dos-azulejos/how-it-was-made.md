@@ -23,10 +23,10 @@ Rua dos Azulejos is a street in Lisbon where every house wears a different tradi
 | The tile in your hand | WebGL, with our own small 3D engine | You can turn it over and see light move across the glaze, which a picture can't do |
 | The sign being painted | A moving mask over two pictures | The lettering stays exactly as designed, and spelled correctly |
 | Time of day | The sun's height over Lisbon, worked out in the browser | It's true to the place and needs no outside service |
-| Sound | Public-domain recordings. The street, bells, tram and birds were all recorded in Lisbon | Nothing synthesized sounded like being there |
+| Sound | Freely licensed recordings. The street, bells, tram and birds were recorded in Lisbon. The guitar is a separate solo | Nothing synthesized sounded like being there |
 | Controls | Material 3, rebuilt from Google's published sizes, in Google Sans | Familiar, quiet, and at home among Google's own products |
 
-It's a React view, and the published version is only static files. We made the first versions with Google Antigravity and have developed the street with Claude Code since.
+It's a React view, and the published version is only static files. We made the first versions in Google Antigravity, with Gemini 4 Neon and Claude Opus 5.5, and have developed the street in Claude Code with Opus 5.5 since. All of it lives in Design Studio.
 
 ## How we got here
 
@@ -67,13 +67,13 @@ flowchart TD
 3. Gemini counts the floors. A house without three is tried once more, then refused.
 4. The browser finds the roof and pavement in the photo and scales it slightly to meet its neighbors.
 
-We estimate **8–10¢ a house** from Google's published prices, and about 4¢ more if it needs a second try. We haven't checked that against a bill. It takes about half a minute.
+We estimate **12–14¢ a house** from Google's published prices, and about 4¢ more if it needs a second try. We haven't checked that against a bill. It takes about half a minute.
 
 ## Decisions we'd expect questions about
 
 ### Why can't visitors use Nano Banana?
 
-Every house costs money, and an open form lets anyone with the link spend it. At 10¢ a house, 1,000 houses a day could cost about $100 a day. Strangers' words and pictures would also appear on the street with nobody checking them.
+Every house costs money, and an open form lets anyone with the link spend it. At 14¢ a house, 1,000 houses a day could cost about $140 a day. Strangers' words and pictures would also appear on the street with nobody checking them.
 
 So we split *designing* from *building*. Designing is the part people enjoy, and it's free and unlimited. Building stays in a local studio, where we can show it live and choose every house that's added. The key stays there too, and never reaches the browser or the published site.
 
@@ -106,7 +106,7 @@ This was harder than we expected. Each picture arrived with its own sky, so the 
 - **The sign and the lookout had to match it.** Their skies are part of the picture, so each has its own version for every light, graded to meet the houses.
 - **Small faults gave it away.** A white fringe above the roof tiles and hairlines between houses were only a pixel or two wide, and both broke the illusion.
 
-We also went from four lights to three. Dawn was too close to golden hour to notice, and each light should earn its place.
+We dropped dawn, which was too close to golden hour to notice. Each light should earn its place. True night did, and joined later, with windows lit.
 
 ### The sign
 
@@ -148,7 +148,6 @@ Synthesized sound felt fake, so everything is a recording. We cut a motorbike an
 
 - Phones work, but the street was designed for a wide screen. Opening a house there still blurs the street behind the tile.
 - The Pattern Carpets and Hispano-Moresque houses are clearly the same building in different tiles.
-- After dark it's always blue hour, even at 2 in the morning, and the houses' own windows stay unlit.
 - Every page of the studio shares one link preview, so a shared house doesn't show its own picture in a message.
 
 The Field Guide has more [open questions](./field-guide.md#open-questions).

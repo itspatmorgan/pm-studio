@@ -1,8 +1,8 @@
 // Draws a house's postcard: 4 × 6 inches, its picture set into the card, its story below, and its own tile as the
 // stamp, canceled with the day it's sent.
-import drainpipe1 from '../assets/drainpipe-1.webp';
-import drainpipe2 from '../assets/drainpipe-2.webp';
-import lantern from '../assets/lantern.webp';
+import drainpipe1 from '../hosted-media/pictures/drainpipe-1.webp';
+import drainpipe2 from '../hosted-media/pictures/drainpipe-2.webp';
+import lantern from '../hosted-media/pictures/lantern.webp';
 import { type Level, drawLeveled } from './level';
 import { ROOF_BAND, skyMask } from './roofline';
 import { loadImage } from './tiledHouse';

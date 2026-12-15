@@ -26,3 +26,9 @@ export function closeOnSign(left: number, words: SignWords, width: number, heigh
   const top = Math.min(0, Math.max(height - height * scale, height / 2 - y * scale));
   return `translate(${width / 2 - x * scale}px, ${top}px) scale(${scale})`;
 }
+
+/** Tells the opening how far past it the camera is, in street heights, which is how its near and far parts move apart. */
+export function setPast(opening: HTMLElement, scroll: number, width: number, height: number) {
+  const past = (scroll + width / 2 - opening.offsetLeft - opening.clientWidth / 2) / height;
+  if (past < 2) opening.style.setProperty('--past', Math.max(-0.2, Math.min(1.2, past)).toFixed(4));
+}
