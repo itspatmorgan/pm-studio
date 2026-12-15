@@ -134,6 +134,7 @@ The street is mostly pictures and sound, and they change far more often than the
 ## What's in this folder
 
 - **[Street](./street.tsx)**: the current direction, and what this guide describes.
+- **[Exploded Street](./exploded-street.excalidraw)**: every picture the street is made from, pulled apart to show how they fit together. Its angled layers are made by `hosted-media/originals/recipes/exploded.py`.
 - **[Sound](./sound.tsx)**: where the street's sound is listened to closely, marked and shaped.
 - **[How It Was Made](./how-it-was-made.md)**: how each part works, why, and what took the most work. Start here to explain the project to someone.
 - **[Evolution](./evolution.excalidraw)**: the three major iterations side by side, with what led from each to the next.

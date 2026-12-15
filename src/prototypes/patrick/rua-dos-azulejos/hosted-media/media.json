@@ -173,6 +173,14 @@
       "sha256": "1fddb3a48512953d88cc4f55ab0308f2afb25ef1d61c7ca2e5b41a7f1437803f",
       "size": 2198
     },
+    "originals/recipes/exploded-street.mjs.txt": {
+      "sha256": "aa065a3236c8e2b5009458f6216406a6330590d0337f91ea9c01370aec7212ee",
+      "size": 2821
+    },
+    "originals/recipes/exploded.py": {
+      "sha256": "8bf1ba3de32624691206010226b9bbb7fa0598dc17db72d16f9d8e5e9bf53950",
+      "size": 3327
+    },
     "originals/recipes/holes.py": {
       "sha256": "db4ee06293a497dc382c669acad3e58faeb9d3efa6e684f5347626281a5d9a34",
       "size": 927
@@ -284,6 +292,70 @@
     "pictures/drainpipe-2.webp": {
       "sha256": "b0b1f447a4dff9d948e0871ce18480555263399128c7471b818e7c6ea36ac735",
       "size": 64920
+    },
+    "pictures/exploded/house-1-house.webp": {
+      "sha256": "f69f1527a29e592cfbb220e08ee836a470888a2e7b9abfb2c2038644b5bb609b",
+      "size": 134980
+    },
+    "pictures/exploded/house-2-tiles.webp": {
+      "sha256": "8831daa2f7c6ddce670ca89258929b43050fffd4c5aa75990a37664a94153a5a",
+      "size": 170288
+    },
+    "pictures/exploded/house-3-windows.webp": {
+      "sha256": "dd001d3264c319dbd39d43086f9cf341c004831d0fdb09bb538636294aa10ecd",
+      "size": 21848
+    },
+    "pictures/exploded/house-4-sky.webp": {
+      "sha256": "3752c1f242bd265d0871f01ea84b6cb77734d96f9a8849b2af9e75350a536644",
+      "size": 7636
+    },
+    "pictures/exploded/house-5-pavement.webp": {
+      "sha256": "08c9f3fe0dad8538bc4355846a6f035fe8866d1107e8c3aaeed523c3cb34d6bb",
+      "size": 16592
+    },
+    "pictures/exploded/house-6-lamp.webp": {
+      "sha256": "53c33aa45c33f02c0ad507359eeb3b5e436568a913d7c9fce75a304d9eb53827",
+      "size": 12384
+    },
+    "pictures/exploded/house-together.webp": {
+      "sha256": "9009969acc7cafc8fff8d0107e20c4d4e4f7a6f518d0d40f55407b2562f9e5be",
+      "size": 415540
+    },
+    "pictures/exploded/opening-1-sky.webp": {
+      "sha256": "9ed5f9775967deef8281f772b210e70b648efa9bf56b5be18e8fe6b2f81729d4",
+      "size": 10702
+    },
+    "pictures/exploded/opening-2-city.webp": {
+      "sha256": "2b5c1614718068840234f1375cfa89e801e4cae814ffad74c1f7cdef831c1840",
+      "size": 40178
+    },
+    "pictures/exploded/opening-3-haze.webp": {
+      "sha256": "18cc3e1932034fd3512d0958537368ee933bf7ec9a6d7835e7d82ac1d3886f73",
+      "size": 21132
+    },
+    "pictures/exploded/opening-4-wall.webp": {
+      "sha256": "e69b9c4428a1d2a214316e95c05f2e7b0035ea9f9968070f4ae1c57cb0951206",
+      "size": 93536
+    },
+    "pictures/exploded/opening-5-branch.webp": {
+      "sha256": "138058d397f21d2e091c0cf94d6bd0ced80bd353c9795a1a14a7f9bd224cdc09",
+      "size": 59258
+    },
+    "pictures/exploded/street-day.webp": {
+      "sha256": "7763f60fc3330f7faf6ada89baee894eb789998c7e349a529f0235a2cc9cb1b8",
+      "size": 937874
+    },
+    "pictures/exploded/street-dusk.webp": {
+      "sha256": "3da27d09b57ab8562a0aacc6547e38e651636b1e690b49847744efd2d075e94c",
+      "size": 574732
+    },
+    "pictures/exploded/street-golden.webp": {
+      "sha256": "160346dfeda41a8c61741618def99b9e189d785d3eaf522bf6d0c27efba86f6c",
+      "size": 1745142
+    },
+    "pictures/exploded/street-night.webp": {
+      "sha256": "6e4676b7fdef7628ca59ccc75b87d7d793de1f07706ac78f6c31b24fa2b79f47",
+      "size": 429234
     },
     "pictures/lantern-lit.webp": {
       "sha256": "509289b492c46158456836b31e30021471dcf3ef28729c8190f7274514a7d457",

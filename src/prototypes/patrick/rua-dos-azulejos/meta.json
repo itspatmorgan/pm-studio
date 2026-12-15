@@ -8,6 +8,7 @@
   "systemId": "mjtm3petbytyk4py",
   "order": [
     "street.tsx",
+    "exploded-street.excalidraw",
     "sound.tsx",
     "tile-wall.tsx",
     "restoration.tsx",
