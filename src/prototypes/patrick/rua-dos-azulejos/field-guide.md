@@ -41,6 +41,7 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 - **Keep old and new apart.** A house someone adds is a "New remix" and names what it was inspired by. Its caption never claims it's historical.
 - **It starts in the open.** The name is on a low garden wall, with the castle of São Jorge on its hill behind. The wall matches the one at the far end, so open sky and Lisbon bookend the row of houses.
 - **Light shows where you are.** The house under your pointer catches the sun while a cloud passes over the others. At Blue Hour a street lamp warms it instead. The two open scenes don't react, because there's nothing in them to open, and they have their own photographs for Blue Hour, with the windows of the city lit.
+- **One unbroken row.** Each photo is only its own house, under open sky. Nothing in it can come from a place that isn't on the street, such as a neighbor, a chimney or a tree.
 - **Newest first.** After the sign and the blank house come the newest houses, then the traditions from Modernist to Hispano-Moresque. Walking along the street is walking back in time.
 - **It ends in the open.** After the oldest house the street opens onto a *miradouro*, a lookout over Alfama's rooftops and the Tagus. Its tiled wall says *Até amanhã*, "see you tomorrow", because the street keeps growing. The words are brushed on as you arrive, as the sign's are.
 
@@ -54,7 +55,7 @@ You answer three questions, one at a time:
 2. **What goes on it?** Blue and White and the painted facades offer pictures from Portugal, such as a swallow or sardines. The other traditions rarely showed things, so they offer patterns, such as a star, a lattice or a diamond point. You can also draw your own, or be surprised.
 3. **Which colors?** The tradition's own, or up to four of any you like.
 
-The blank house is tiled as you choose, with all of it in view beside the form, right in the browser. No model is involved, so it's instant, free and works for everyone. The tiles go behind the windows, balconies and branches in the photo, and keep its shadows. When it's finished, you can send a link or save a postcard. The whole design is in the link, so nothing is stored.
+The blank house is tiled as you choose, with all of it in view beside the form, right in the browser. No model is involved, so it's instant, free and works for everyone. The tiles go behind the windows and balconies in the photo, and keep its shadows. When it's finished, you can send a link or save a postcard. The whole design is in the link, so nothing is stored.
 
 ### Postcards
 

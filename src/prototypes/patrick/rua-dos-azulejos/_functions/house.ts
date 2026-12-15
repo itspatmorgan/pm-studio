@@ -19,7 +19,7 @@ const lightMoodOf = (sunId: string) => {
           ? 'bright crisp high-noon Lisbon sunlight with sharp deep architectural shadows and azure sky'
           : sunId === 'dusk'
             ? 'deep twilight blue hour with warm amber glow from a wrought-iron Lisbon streetlamp and lit apartment windows'
-            : 'warm late-afternoon Lisbon golden hour sunlight raking diagonally across the glazed tiles with dappled jacaranda tree shadows';
+            : 'warm late-afternoon Lisbon golden hour sunlight raking diagonally across the glazed tiles';
   return lightMood;
 };
 
@@ -53,7 +53,7 @@ export default defineFunction({
         : '',
       `The entire townhouse facade is clad edge-to-edge in THIS EXACT glazed ceramic azulejo tile pattern ("${title}") from the first reference image, faithfully repeating the motif and colors with authentic thin lime grout lines and glossy tin-glaze reflections.`,
       `DISTINCT ARCHITECTURAL CHARACTER FOR THIS HOUSE: ${archetype}`,
-      `Lighting & atmosphere: ${lightMood}, raking gently from the upper-left. Natural 35mm film grain, rich depth, realistic ceramic patina, no text, no watermarks, no modern cars, no people.`,
+      `Lighting & atmosphere: ${lightMood}, raking gently from the upper-left. Natural 35mm film grain, rich depth, realistic ceramic patina, no text, no watermarks, no modern cars, no people. Nothing reaches into the frame from outside the house: no trees, branches or their shadows, no buildings or chimneys above the roof (only open sky), no loose cables, and every drainpipe runs the full height of the wall.`,
     ]
       .filter(Boolean)
       .join(' ');

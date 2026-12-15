@@ -1,5 +1,5 @@
 // Tiles the empty house in the browser, from a design, with no model. street-empty-wall.webp is made from
-// street-empty.jpg: its alpha is the wall, without the windows, stone, ironwork and branch in front, and its color is the
+// street-empty.jpg: its alpha is the wall, without the windows, stone and ironwork in front, and its color is the
 // light on the plaster. So the tiles sit behind everything in the photo and keep its shadows.
 import { drawingCanvas } from '../_data/drawing';
 import { ERAS } from '../_data/eras';

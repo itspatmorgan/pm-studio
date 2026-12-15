@@ -48,6 +48,8 @@ interface StreetBuilding {
   palette: PigmentSwatch[];
   accentHex: string;
   photoUrl: string;
+  /** Its photo's width when it's 1280 tall, if it isn't 3:4. */
+  width?: number;
   level: Level;
   isRemix: boolean;
   inspiredBy?: string;
@@ -86,14 +88,15 @@ const TILE_SIZE = 512;
 /** Quiet on purpose: the street should be felt more than heard. */
 const START_VOLUME = 0.25;
 
-const SEED_PHOTOS: Record<string, { photoUrl: string; level: Level }> = {
-  'hispano-moresque': { photoUrl: street1500, level: { roof: 42, ground: 1190 } },
-  'ponta-de-diamante-alfama': { photoUrl: street1640, level: { roof: 42, ground: 1190 } },
-  'azul-e-branco': { photoUrl: street1700, level: { roof: 42, ground: 1190 } },
-  'pombaline-bica': { photoUrl: street1755, level: { roof: 38, ground: 1238 } },
-  'estampilha-camelia-lapa': { photoUrl: street1880, level: { roof: 48, ground: 1208 } },
-  'viuva-lamego-intendente': { photoUrl: street1895, level: { roof: 28, ground: 1196 } },
-  'maria-keil-modernist': { photoUrl: street1960, level: { roof: 55, ground: 1231 } },
+/** Each photo is cropped to its own house, so `width` holds its place, for a photo 1280 tall, until it loads. */
+const SEED_PHOTOS: Record<string, { photoUrl: string; width: number; level: Level }> = {
+  'hispano-moresque': { photoUrl: street1500, width: 892, level: { roof: 42, ground: 1190 } },
+  'ponta-de-diamante-alfama': { photoUrl: street1640, width: 892, level: { roof: 42, ground: 1190 } },
+  'azul-e-branco': { photoUrl: street1700, width: 892, level: { roof: 42, ground: 1190 } },
+  'pombaline-bica': { photoUrl: street1755, width: 901, level: { roof: 38, ground: 1238 } },
+  'estampilha-camelia-lapa': { photoUrl: street1880, width: 892, level: { roof: 48, ground: 1208 } },
+  'viuva-lamego-intendente': { photoUrl: street1895, width: 960, level: { roof: 28, ground: 1196 } },
+  'maria-keil-modernist': { photoUrl: street1960, width: 878, level: { roof: 55, ground: 1231 } },
 };
 
 const EMPTY_LEVEL: Level = { roof: 61, ground: 1208 };
@@ -931,7 +934,13 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           >
             <div className={styles.housePhotoFrame}>
               <div style={levelStyle(house.level)}>
-                <img src={house.photoUrl} alt={`${house.title} — Lisbon`} className={styles.housePhoto} draggable={false} />
+                <img
+                  src={house.photoUrl}
+                  alt={`${house.title} — Lisbon`}
+                  className={styles.housePhoto}
+                  style={house.width ? { aspectRatio: `auto ${house.width} / 1280` } : undefined}
+                  draggable={false}
+                />
               </div>
             </div>
             <button
