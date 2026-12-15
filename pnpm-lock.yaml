@@ -401,8 +401,8 @@ importers:
         specifier: 1.1.9
         version: 1.1.9(react@19.3.0)
       '@itspatmorgan/kit':
-        specifier: github:itspatmorgan/itspatmorgan.com#2d859827e503d3d5885311da34f4a867d4fc34d7&path:/packages/kit
-        version: https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/2d859827e503d3d5885311da34f4a867d4fc34d7#path:/packages/kit(@fontsource/comic-neue@5.3.0)(@fontsource/ibm-plex-mono@5.3.0)(@hugeicons/core-free-icons@4.2.3)(@hugeicons/react@1.1.9(react@19.3.0))(motion@12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+        specifier: github:itspatmorgan/itspatmorgan.com#9507900e779c815fb3a1e1787a3752dc1231679b&path:/packages/kit
+        version: https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/9507900e779c815fb3a1e1787a3752dc1231679b#path:/packages/kit(@fontsource/comic-neue@5.3.0)(@fontsource/ibm-plex-mono@5.3.0)(@hugeicons/core-free-icons@4.2.3)(@hugeicons/react@1.1.9(react@19.3.0))(motion@12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1305,8 +1305,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@itspatmorgan/kit@https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/2d859827e503d3d5885311da34f4a867d4fc34d7#path:/packages/kit':
-    resolution: {gitHosted: true, integrity: sha512-fxh6kSn2i7KF75H+ORPzIyLoHJHSL92NslfIWfWRoNsTAxQFQ38t702Ymws75Vq4YjqWIbM6eZMq6jCqAIq+zg==, path: /packages/kit, tarball: https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/2d859827e503d3d5885311da34f4a867d4fc34d7}
+  '@itspatmorgan/kit@https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/9507900e779c815fb3a1e1787a3752dc1231679b#path:/packages/kit':
+    resolution: {gitHosted: true, integrity: sha512-Kg4lVOHLvm1/ROZoU9cthDTcKld4Ez9YrcnnzH2TT5rpF8SnD4vZmnWYcNJ5eaoe28AqeyyC4g42avSs1h95bQ==, path: /packages/kit, tarball: https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/9507900e779c815fb3a1e1787a3752dc1231679b}
     version: 0.0.0
     peerDependencies:
       '@fontsource/comic-neue': ^5.0.0
@@ -6066,7 +6066,7 @@ snapshots:
   '@img/sharp-win32-x64@0.35.6':
     optional: true
 
-  '@itspatmorgan/kit@https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/2d859827e503d3d5885311da34f4a867d4fc34d7#path:/packages/kit(@fontsource/comic-neue@5.3.0)(@fontsource/ibm-plex-mono@5.3.0)(@hugeicons/core-free-icons@4.2.3)(@hugeicons/react@1.1.9(react@19.3.0))(motion@12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
+  '@itspatmorgan/kit@https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/9507900e779c815fb3a1e1787a3752dc1231679b#path:/packages/kit(@fontsource/comic-neue@5.3.0)(@fontsource/ibm-plex-mono@5.3.0)(@hugeicons/core-free-icons@4.2.3)(@hugeicons/react@1.1.9(react@19.3.0))(motion@12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@fontsource/comic-neue': 5.3.0
       '@fontsource/ibm-plex-mono': 5.3.0

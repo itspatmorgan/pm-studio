@@ -72,7 +72,7 @@ function Tile({ snapshot, className, onOpen, ref }: { snapshot: Snapshot; classN
 function Peek({ index, onIndex, onClose }: { index: number; onIndex: (i: number) => void; onClose: () => void }) {
   const snapshot = SNAPSHOTS[index]!;
   const { Visual, title, line, summary, aspect } = snapshot;
-  const [article, setArticle] = useState<{ title: string; slug: string; visual: Parameters<typeof engineHref>[0] } | null>(null);
+  const [article, setArticle] = useState<Parameters<typeof engineHref>[0] | null>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const step = useCallback((by: number) => onIndex((index + by + SNAPSHOTS.length) % SNAPSHOTS.length), [index, onIndex]);
   useEffect(() => {
@@ -89,7 +89,7 @@ function Peek({ index, onIndex, onClose }: { index: number; onIndex: (i: number)
   const links =
     snapshot.id === 'pattern-engine' && article
       ? [
-          { label: 'Open this art in Pattern Engine', to: engineHref(article.visual) },
+          { label: 'Open this art in Pattern Engine', to: engineHref(article) },
           { label: `Read “${article.title}”`, to: `https://itspatmorgan.com/writing/${article.slug}`, external: true },
         ]
       : snapshot.links;

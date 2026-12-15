@@ -8,7 +8,7 @@ import { SectionHeader } from '@/systems/website/components/section-header';
 import { PrintPhoto } from '@/systems/website/components/print-photo';
 import { KindWords } from '@/systems/website/components/kind-words';
 import { LabCard } from '@/systems/website/components/lab-card';
-import { UAMark } from '@/systems/website/components/generative-art';
+import { UAMark } from '@/systems/website/components/logo';
 import { useDark, useReduced } from '@/systems/website/components/theme-hooks';
 import { Shell, inlineLink, showcaseShell } from './_components/Shell';
 import { project, projects } from './_data/projects';

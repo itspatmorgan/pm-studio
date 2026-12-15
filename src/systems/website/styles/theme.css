@@ -133,8 +133,12 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-.website-theme :where(*) {
-  border-color: var(--border);
+/* In the base layer, as on the site, so utilities such as border-transparent still win. Unlayered, it outranked every
+   Tailwind utility and drew a border on segmented controls and other borderless buttons. */
+@layer base {
+  .website-theme :where(*) {
+    border-color: var(--border);
+  }
 }
 .website-theme :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary) {
   cursor: pointer;
