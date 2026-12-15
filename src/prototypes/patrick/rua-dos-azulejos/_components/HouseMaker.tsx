@@ -1,4 +1,4 @@
-// Design a house: three questions, one at a time, built from the Material 3 system's components.
+// Design your house: three questions, one at a time, built from the Material 3 system's components.
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/systems/material/components/button';
 import { Icon } from '@/systems/material/components/icon';
@@ -125,7 +125,7 @@ export function HouseMaker({
       }}
     >
       <header className={styles.header}>
-        <h2>Design a house</h2>
+        <h2>Design your house</h2>
         <IconButton icon='close' label='Close' className='-mr-2' onClick={onClose} />
       </header>
 
