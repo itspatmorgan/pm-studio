@@ -39,6 +39,7 @@ When the person asks for a standalone diagram inside a prototype, read [src/plat
 When the person asks to add, tune, save, or remove DialKit dials on a view, read [src/platform/modules/dialkit/skills/use-dialkit/SKILL.md](src/platform/modules/dialkit/skills/use-dialkit/SKILL.md).
 When the person asks for a document inside a prototype, read [src/platform/modules/document/skills/write-document/SKILL.md](src/platform/modules/document/skills/write-document/SKILL.md).
 When the person asks to add or change the human Manual, read [src/platform/modules/documentation/skills/write-manual/SKILL.md](src/platform/modules/documentation/skills/write-manual/SKILL.md).
+When the person asks for a prototype to call a model or another service with a secret key, or to run code on a server, read [src/modules/functions/skills/write-function/SKILL.md](src/modules/functions/skills/write-function/SKILL.md).
 When the person adds large media (video, recordings, big images, exports) or asks about hosted media, read [src/modules/media/skills/use-media/SKILL.md](src/modules/media/skills/use-media/SKILL.md).
 When the person asks for a first tour of the studio or help getting started after installation, read [src/platform/modules/onboarding/skills/use-onboarding/SKILL.md](src/platform/modules/onboarding/skills/use-onboarding/SKILL.md).
 When the person asks to create or edit interactive prototype views, read [src/platform/modules/prototypes/skills/build-prototype/SKILL.md](src/platform/modules/prototypes/skills/build-prototype/SKILL.md).

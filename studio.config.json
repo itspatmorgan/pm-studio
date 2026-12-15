@@ -18,7 +18,8 @@
     "dialkit": true,
     "visuals": true,
     "screens": true,
-    "media": true
+    "media": true,
+    "functions": true
   },
   "systems": [
     "website"

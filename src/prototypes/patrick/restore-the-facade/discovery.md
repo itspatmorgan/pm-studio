@@ -56,6 +56,7 @@ This experiment is designed to feel native to the ecosystem of public, highly vi
 
 ## 3. Prototype Views in This Folder
 
+- **[Living Wall](./living-wall.tsx)** — A street of five historic facades. Pull out a tile to inspect it in 3D, or add a house of your own.
 - **[Restore the Facade](./restore-the-facade.tsx)** — The playable phone-first & desktop-ready interactive prototype covering all four stages (*Clean → Mend → Decide → Reveal & Keepsake Card*) across 5 historically-grounded Lisbon facades.
 - **[Pattern Atlas](./pattern-atlas.tsx)** — Interactive reference bench for inspecting the 5 Portuguese tile traditions side-by-side (single tile vs. 2×2 module vs. full wall repeat, movable Atlantic sunlight angle to inspect relief vs. flat maiolica glaze, and mineral pigment swatches).
 
@@ -63,7 +64,9 @@ This experiment is designed to feel native to the ecosystem of public, highly vi
 
 ## 4. What We Will Need When Connecting Gemini Models (`TASK-208`)
 
-Today's prototype runs **100% locally in the browser** with zero API calls so we can nail the brushing feel, audio, pacing, and keepsake framing first. Every facade already uses a clean `FacadeSpec` structure so paid Gemini models drop in cleanly behind a Cloudflare Worker proxy (never exposing keys in the static client):
+**Living Wall already uses Google's models.** Adding a house paints a tile and photographs the finished house with `Nano Banana 3`, and writes the title and note with `Gemini 3.8 Flash`. The code is in `_functions/` and runs only in a local studio, with a key in `.env.local`.
+
+**Restore the Facade** still runs entirely in the browser. Every facade uses a clean `FacadeSpec` structure, so these ideas can be added to it as functions. Publishing any of them needs hosted functions with spending limits:
 
 1. **Daily Facade Generation (`Gemini 4 Neon` — server/cron once per day)**
    - Generates a fresh Lisbon street name, historical era/technique metadata, and a clean repeating tile SVG module (`2×2` or `1×1`) for that day's shared facade.

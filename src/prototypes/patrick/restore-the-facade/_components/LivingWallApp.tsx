@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { callFunction } from '@module/functions';
 import type { PigmentSwatch } from '../_data/azulejos';
 import { ERAS, SUN_PRESETS, type SunPreset } from '../_data/eras';
+import type house from '../_functions/house';
+import type tile from '../_functions/tile';
 import { ConservationAudio } from '../_lib/sound';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
@@ -16,6 +19,7 @@ import tile1755 from '../assets/tile-1755.jpg';
 import tile1880 from '../assets/tile-1880.jpg';
 import tile1895 from '../assets/tile-1895.jpg';
 import tile1960 from '../assets/tile-1960.jpg';
+import meta from '../meta.json';
 import styles from './LivingWallApp.module.css';
 
 type ReliefMode = 'majolica' | 'aresta';
@@ -496,23 +500,15 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
 
     try {
       // Stage 1: Synthesize museum-grade ceramic tile + honest contemporary remix note
-      const tileRes = await fetch('/api/azulejo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: prompt.trim(),
-          primaryEraId,
-          fusionEraId,
-          reliefMode: derivedReliefMode,
-          paletteMood,
-          creatorName: creatorName.trim(),
-          sketchDataUrl,
-        }),
+      const tileData = await callFunction<typeof tile>(meta, 'tile', {
+        prompt: prompt.trim(),
+        primaryEraId,
+        fusionEraId,
+        reliefMode: derivedReliefMode,
+        paletteMood,
+        creatorName: creatorName.trim(),
+        sketchDataUrl,
       });
-      const tileData = await tileRes.json();
-      if (!tileRes.ok || !tileData?.imageDataUrl) {
-        throw new Error(tileData?.error || 'Could not synthesize tile.');
-      }
 
       const img = await new Promise<HTMLImageElement>((resolve, reject) => {
         const el = new Image();
@@ -585,19 +581,11 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
       }
 
       // Stage 2: Construct the new photorealistic Lisbon townhouse in parallel with the 3D kiln firing
-      const streetPromise = fetch('/api/azulejo/street', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tileDataUrl: tileCanvas.toDataURL('image/png'),
-          neighborEdgeDataUrl,
-          sunId,
-          title: previewInfo.title,
-        }),
-      }).then(async r => {
-        const d = await r.json();
-        if (!r.ok || !d?.streetDataUrl) throw new Error(d?.error || 'Could not tile facade.');
-        return d.streetDataUrl as string;
+      const streetPromise = callFunction<typeof house>(meta, 'house', {
+        tileDataUrl: tileCanvas.toDataURL('image/png'),
+        neighborEdgeDataUrl,
+        sunId,
+        title: previewInfo.title,
       });
 
       await kilnWait;
@@ -607,7 +595,7 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
       }
       setViewState('building');
       getAudio().playTileFlipWave();
-      const streetPhotoUrl = await streetPromise;
+      const { streetDataUrl: streetPhotoUrl } = await streetPromise;
 
       const newId = `house-${Date.now()}`;
       const newHouse: StreetBuilding = {
