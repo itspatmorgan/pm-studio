@@ -1,10 +1,10 @@
 // About the first house once it's designed: your own, finished and ready to send, or one from a link.
-import { useState } from 'react';
 import { Button } from '@/systems/material/components/button';
 import { IconButton } from '@/systems/material/components/icon-button';
 import { TextField } from '@/systems/material/components/text-field';
 import { type HouseChoice, houseName } from '../_data/houseChoice';
 import { MOST_NAME } from '../_data/houseLink';
+import { useCopyLink } from '../_lib/useCopyLink';
 import styles from './StreetApp.module.css';
 
 interface WallSheetProps {
@@ -34,7 +34,7 @@ export function WallSheet({
   onBuild,
   onClose,
 }: WallSheetProps) {
-  const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
+  const { copied, copy, reset } = useCopyLink(link);
   const title = whose === 'mine' ? 'Your house' : name ? `${name}’s house` : 'A house for you';
   const about =
     whose === 'mine'
@@ -58,7 +58,7 @@ export function WallSheet({
           maxLength={MOST_NAME}
           autoComplete="off"
           onChange={event => {
-            setCopied(null);
+            reset();
             onName(event.target.value);
           }}
         />
@@ -76,12 +76,7 @@ export function WallSheet({
             </Button>
             <Button
               icon={copied === 'yes' ? 'check' : 'link'}
-              onClick={() =>
-                navigator.clipboard.writeText(link).then(
-                  () => setCopied('yes'),
-                  () => setCopied('failed'),
-                )
-              }
+              onClick={copy}
             >
               {copied === 'yes' ? 'Copied' : 'Copy link'}
             </Button>

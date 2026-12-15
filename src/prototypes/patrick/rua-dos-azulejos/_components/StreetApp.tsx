@@ -35,6 +35,7 @@ import { HouseMaker } from './HouseMaker';
 import { type NavHouse, StreetNav } from './StreetNav';
 import { isEmbedded, PaintedWall, WALLS } from './PaintedWall';
 import { PartyWall } from './PartyWall';
+import { PostcardBar } from './PostcardBar';
 import { RoofSky } from './RoofSky';
 import { TiledHouse } from './TiledHouse';
 import { WallSheet } from './WallSheet';
@@ -255,7 +256,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const wallChoice = isMaking || started ? choice : (guest?.choice ?? null);
   const wallLabel =
     whose === 'mine' ? 'Your house' : whose === 'guest' ? (guest!.name ? `${guest!.name}’s house` : 'A house for you') : 'Design this house';
-  const [postcard, setPostcard] = useState<{ name: string; url: string | null; from: ViewState } | null>(null);
+  const [postcard, setPostcard] = useState<{ name: string; url: string | null; from: ViewState; isStreet: boolean } | null>(null);
   const navHouses: NavHouse[] = buildings.map(house => ({
     id: house.id,
     title: house.title,
@@ -765,8 +766,17 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     return { before: before!, house: house!, after: after! };
   };
 
-  const storyOf = async (): Promise<PostcardStory> => {
-    if ((viewState === 'wall' || place === 'wall') && wallChoice) {
+  /** The street's own postcard, to share it all: the sign, in the light it has now. */
+  const streetStory = async (): Promise<PostcardStory> => ({
+    house: standing(await loadImage(WALLS.sign.pictures[sunId].painted), WALLS.sign.level),
+    title: 'Rua dos Azulejos',
+    line: 'The street of tiles',
+    about: 'A walk past Portugal’s painted tiles, from new houses back to the early 1500s.',
+    tile: await tilePicture(SEED_TILES['pombaline-bica']!),
+  });
+
+  const houseStory = async (): Promise<PostcardStory> => {
+    if (viewState === 'wall' && wallChoice) {
       const name = whose === 'mine' ? ownerName.trim() : (guest?.name ?? '');
       const [frame, { tile }] = await Promise.all([framed(0), tiledLayer(wallChoice)]);
       const design = houseName(wallChoice);
@@ -776,16 +786,6 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         line: name ? design : `Designed ${longDate(new Date())}`,
         about: ERAS.find(era => era.id === wallChoice.styleIds[0])!.inShort,
         tile,
-      };
-    }
-    if (place !== 'house') {
-      const wall = place === 'end' ? WALLS.end : WALLS.sign;
-      return {
-        house: standing(await loadImage(wall.pictures[sunId].painted), wall.level),
-        title: place === 'end' ? 'Até amanhã' : 'Rua dos Azulejos',
-        line: place === 'end' ? 'See you tomorrow' : 'The street of tiles',
-        about: 'A walk past Portugal’s painted tiles, from new houses back to the early 1500s.',
-        tile: await tilePicture(SEED_TILES['pombaline-bica']!),
       };
     }
     const { title, period, isRemix, inspiredBy, creatorName: by, id, tileUrl } = activeBuilding;
@@ -798,11 +798,11 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     };
   };
 
-  const openPostcard = async () => {
+  const openPostcard = async (storyOf = houseStory) => {
     const from = viewState;
     getAudio().haptic(5);
     setReticleVisible(false);
-    setPostcard({ name: '', url: null, from });
+    setPostcard({ name: '', url: null, from, isStreet: storyOf === streetStory });
     setViewState('postcard');
     const story = await storyOf();
     const url = await drawPostcard(story);
@@ -1191,7 +1191,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                 )}
               </div>
 
-              <IconButton icon="mail" label="Postcard" onClick={() => void openPostcard()} />
+              <IconButton icon="share" label="Share the street" onClick={() => void openPostcard(streetStory)} />
             </nav>
           )}
 
@@ -1258,23 +1258,12 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
           {/* THE POSTCARD */}
           {viewState === 'postcard' && postcard && (
-            <div className={styles.postcardBar}>
-              <Button variant="text" onClick={closePostcard}>
-                Close
-              </Button>
-              <Button
-                icon="download"
-                disabled={!postcard.url}
-                onClick={() => {
-                  const link = document.createElement('a');
-                  link.download = `${postcard.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}-postcard.jpg`;
-                  link.href = postcard.url!;
-                  link.click();
-                }}
-              >
-                Save postcard
-              </Button>
-            </div>
+            <PostcardBar
+              name={postcard.name}
+              url={postcard.url}
+              link={postcard.isStreet ? `${window.location.origin}${address}` : null}
+              onClose={closePostcard}
+            />
           )}
 
           {/* THE FIRST HOUSE, DESIGNED */}

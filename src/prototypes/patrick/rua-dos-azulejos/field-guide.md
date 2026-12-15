@@ -65,6 +65,8 @@ The blank house is tiled as you choose, with all of it in view beside the form, 
 
 Every house has one, yours included. It's a 4 × 6 inch card with the house's picture set into it, its name, when it's from and a line about its tradition. Every house is shown at the same scale, from roof to pavement and between its neighbors, always at golden hour. The stamp is the house's own tile, canceled with the day you open it. The line comes from `inShort` in `_data/eras.ts`, and `_lib/postcard.ts` draws the card.
 
+A house's postcard is on the house's own card. The bar along the street is for the street as a whole, so it has **Share** instead: the street's own postcard, of its painted sign, with a link to copy.
+
 ### Built with Nano Banana
 
 The street's own houses are built here, in a local studio. This is the only part that costs anything:
