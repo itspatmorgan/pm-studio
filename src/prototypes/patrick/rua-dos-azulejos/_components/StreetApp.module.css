@@ -158,7 +158,42 @@
 }
 
 .sunDusk .lit > div:first-child::after {
-  background: radial-gradient(110% 78% at 50% 92%, rgba(255, 176, 84, 0.95) 0%, rgba(255, 158, 70, 0.5) 45%, rgba(255, 150, 60, 0) 100%);
+  /* From the lamp at each corner */
+  --glow: rgba(255, 190, 96, 1) 0%, rgba(255, 168, 78, 0.62) 34%, rgba(255, 150, 60, 0) 100%;
+  background:
+    radial-gradient(66% 46% at 0% 68%, var(--glow)),
+    radial-gradient(66% 46% at 100% 68%, var(--glow));
+  opacity: 0.8;
+}
+
+/* The sky over the roofs, which keeps its own light whatever falls on the houses below it */
+.lit::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 3%;
+  background: #cdd6e2;
+  mask-image: linear-gradient(#000 64%, transparent);
+  transition: background-color 700ms var(--ease-standard);
+  pointer-events: none;
+}
+
+.sunDusk .lit::before {
+  background: #35598f;
+}
+
+/* After dark, the house being designed is lit well enough to judge its colors by. */
+.designing .sunDusk .emptyLot > div:first-child {
+  filter: brightness(0.98) contrast(1.02) saturate(1) hue-rotate(0deg);
+}
+
+.designing .sunDusk .emptyLot > div:first-child::before {
+  opacity: 0.12;
+}
+
+.designing .sunDusk .emptyLot > div:first-child::after {
+  opacity: 0.4;
 }
 
 /* The house you're on catches the light, and a cloud passes over the rest. The open scenes don't change: there's
@@ -278,6 +313,73 @@
   box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.45);
 }
 
+/* The lamp over each drainpipe, with its light at the same height as the glow on the houses beside it */
+.lamp {
+  position: absolute;
+  top: 57.5%;
+  right: 0;
+  z-index: 8;
+  height: 13.5%;
+  aspect-ratio: 120 / 210;
+  transform: translateX(50%);
+  pointer-events: none;
+}
+
+.lantern {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(7px 9px 4px rgba(30, 20, 10, 0.34));
+}
+
+.flame {
+  opacity: 0;
+  transition: opacity 900ms var(--ease-standard);
+}
+
+.lamp::before {
+  content: '';
+  position: absolute;
+  top: 68%;
+  left: 50%;
+  width: 560%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 206, 120, 0.72) 0%,
+    rgba(255, 178, 88, 0.3) 22%,
+    rgba(255, 160, 70, 0.1) 52%,
+    rgba(255, 150, 60, 0) 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 900ms var(--ease-standard);
+}
+
+.sunDusk .flame {
+  opacity: 1;
+}
+
+.sunDusk .lantern {
+  filter: none;
+}
+
+.sunDusk .lamp::before {
+  opacity: 0.82;
+}
+
+/* Both lamps of the house you're on burn a little brighter */
+@media (hover: hover) {
+  .strolling.sunDusk .lit:has(.houseHitButton:hover) .lamp::before,
+  .strolling.sunDusk > :has(+ .lit .houseHitButton:hover) .lamp::before {
+    opacity: 1;
+  }
+}
+
 /* Untiled Lisbon lime-plaster townhouse waiting for your azulejos */
 .emptyLot {
   position: relative;
@@ -308,7 +410,7 @@
   position: absolute;
   top: 43.1%;
   left: 50%;
-  z-index: 4;
+  z-index: 9;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1020,6 +1122,34 @@
 
 .craftProgressFillKiln {
   background: linear-gradient(90deg, #d95d24 0%, #f59e0b 100%);
+}
+
+/* What the light is doing, for a moment */
+.lightNote {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: rgba(20, 24, 31, 0.66);
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 500ms ease, transform 500ms var(--ease-standard);
+}
+
+.lightNoteShown {
+  opacity: 1;
+  transform: none;
+}
+
+/* On a phone it goes in the sky, clear of the name being painted. */
+@media (max-width: 599px) {
+  .lightNote {
+    position: fixed;
+    top: 104px;
+    white-space: nowrap;
+  }
 }
 
 .errorNote {

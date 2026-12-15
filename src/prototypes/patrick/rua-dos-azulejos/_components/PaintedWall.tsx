@@ -6,6 +6,7 @@ import endDuskBlank from '../assets/street-end-dusk-blank.jpg';
 import signPainted from '../assets/street-start.jpg';
 import signBlank from '../assets/street-start-blank.jpg';
 import signDusk from '../assets/street-start-dusk.jpg';
+import signDuskBlank from '../assets/street-start-dusk-blank.jpg';
 import { type Level, levelStyle } from '../_lib/level';
 import styles from './StreetApp.module.css';
 
@@ -14,8 +15,8 @@ interface Wall {
   alt: string;
   painted: string;
   blank: string;
-  /** The same two at Blue Hour. The sign has no blank one, because the street always opens in daylight. */
-  dusk: { painted: string; blank?: string };
+  /** The same two at Blue Hour. */
+  dusk: { painted: string; blank: string };
   level: Level;
   /** One sweep of the brush per word, in the photograph's own pixels (960 × 1280). */
   strokes: { d: string; width: number; delay: number; duration: number }[];
@@ -28,7 +29,7 @@ export const WALLS = {
     alt: 'Rua dos Azulejos, painted on a low tiled wall, with Lisbon’s castle hill behind',
     painted: signPainted,
     blank: signBlank,
-    dusk: { painted: signDusk },
+    dusk: { painted: signDusk, blank: signDuskBlank },
     level: { roof: 44, ground: 1200 },
     // A word at a time, the last with its flourish, then the two swallows.
     strokes: [
@@ -56,7 +57,7 @@ export const WALLS = {
 } satisfies Record<string, Wall>;
 
 // A canvas, document or cover holds a view still, so there the words are already painted.
-const isEmbedded = () => document.documentElement.dataset.previewSurface === 'embed';
+export const isEmbedded = () => document.documentElement.dataset.previewSurface === 'embed';
 
 /** A wall with words painted on its tiles. With `paints`, they're brushed on when it first comes into view. */
 export function PaintedWall({ wall, paints, dusk }: { wall: keyof typeof WALLS; paints: boolean; dusk: boolean }) {
@@ -67,12 +68,12 @@ export function PaintedWall({ wall, paints, dusk }: { wall: keyof typeof WALLS; 
     paints && !isEmbedded() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'waiting' : 'painted',
   );
 
-  // Blue Hour has its own photographs, fetched the first time it's chosen and faded over the day's.
-  const [hasEvening, setHasEvening] = useState(false);
+  // Blue Hour has its own photographs, fetched the first time it comes and faded over the day's.
+  const [hasEvening, setHasEvening] = useState(dusk);
   useEffect(() => {
     if (!dusk) return undefined;
     let live = true;
-    const pictures = [evening.painted, evening.blank].flatMap(src => (src ? [Object.assign(new Image(), { src }).decode()] : []));
+    const pictures = [evening.painted, evening.blank].map(src => Object.assign(new Image(), { src }).decode());
     Promise.all(pictures).then(
       () => live && setHasEvening(true),
       () => {},
@@ -89,7 +90,7 @@ export function PaintedWall({ wall, paints, dusk }: { wall: keyof typeof WALLS; 
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         seen.disconnect();
-        const pictures = [blank, painted].map(src => Object.assign(new Image(), { src }).decode());
+        const pictures = (dusk ? [evening.blank, evening.painted] : [blank, painted]).map(src => Object.assign(new Image(), { src }).decode());
         Promise.all(pictures).then(
           () => live && setStage('painting'),
           () => live && setStage('painted'),
@@ -102,7 +103,7 @@ export function PaintedWall({ wall, paints, dusk }: { wall: keyof typeof WALLS; 
       live = false;
       seen.disconnect();
     };
-  }, [stage, blank, painted]);
+  }, [stage, blank, painted, dusk, evening]);
 
   const isEvening = dusk && hasEvening;
 
@@ -117,7 +118,7 @@ export function PaintedWall({ wall, paints, dusk }: { wall: keyof typeof WALLS; 
         />
         {hasEvening && (
           <img
-            src={stage === 'painted' ? evening.painted : (evening.blank ?? evening.painted)}
+            src={stage === 'painted' ? evening.painted : evening.blank}
             alt=""
             className={`${styles.evening} ${isEvening ? styles.eveningShown : ''}`}
             draggable={false}

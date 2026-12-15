@@ -11,18 +11,6 @@ const LISBON_ARCHITECTURAL_ARCHETYPES = [
   '3 asymmetric historic Lisbon windows with sun-faded ochre-mustard shutters, delicate wrought-iron window grilles on the ground floor, and a tall painted pine entrance door.',
 ];
 
-const lightMoodOf = (sunId: string) => {
-  const lightMood =
-      sunId === 'dawn'
-        ? 'soft pastel Atlantic dawn mist and cool rose morning light'
-        : sunId === 'noon'
-          ? 'bright crisp high-noon Lisbon sunlight with sharp deep architectural shadows and azure sky'
-          : sunId === 'dusk'
-            ? 'deep twilight blue hour with warm amber glow from a wrought-iron Lisbon streetlamp and lit apartment windows'
-            : 'warm late-afternoon Lisbon golden hour sunlight raking diagonally across the glazed tiles';
-  return lightMood;
-};
-
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
   saves: [],
@@ -33,15 +21,13 @@ export default defineFunction({
       tileDataUrl: fields.tileDataUrl as string,
       /** The left-hand edge of the house after it, so rooflines and sidewalks meet. */
       neighborEdgeDataUrl: imagePart(fields.neighborEdgeDataUrl) ? (fields.neighborEdgeDataUrl as string) : null,
-      sunId: String(fields.sunId || 'golden'),
       title: String(fields.title || 'Lisbon Azulejo').slice(0, 120),
     };
   },
-  async run({ input: { tileDataUrl, neighborEdgeDataUrl, sunId, title }, secrets }) {
+  async run({ input: { tileDataUrl, neighborEdgeDataUrl, title }, secrets }) {
     const tile = imagePart(tileDataUrl);
     const neighbor = imagePart(neighborEdgeDataUrl);
     const hasNeighbor = neighbor !== null;
-    const lightMood = lightMoodOf(sunId);
     const archetype =
       LISBON_ARCHITECTURAL_ARCHETYPES[Math.floor(Math.random() * LISBON_ARCHITECTURAL_ARCHETYPES.length)];
     const text = [
@@ -53,7 +39,7 @@ export default defineFunction({
         : '',
       `The entire townhouse facade is clad edge-to-edge in THIS EXACT glazed ceramic azulejo tile pattern ("${title}") from the first reference image, faithfully repeating the motif and colors with authentic thin lime grout lines and glossy tin-glaze reflections.`,
       `DISTINCT ARCHITECTURAL CHARACTER FOR THIS HOUSE: ${archetype}`,
-      `Lighting & atmosphere: ${lightMood}, raking gently from the upper-left. Natural 35mm film grain, rich depth, realistic ceramic patina, no text, no watermarks, no modern cars, no people. Nothing reaches into the frame from outside the house: no trees, branches or their shadows, no buildings or chimneys above the roof (only open sky), no loose cables, and every drainpipe runs the full height of the wall.`,
+      `Lighting & atmosphere: warm late-afternoon Lisbon golden hour sunlight raking diagonally across the glazed tiles, gently from the upper-left. Every lamp is off. Natural 35mm film grain, rich depth, realistic ceramic patina, no text, no watermarks, no modern cars, no people. Nothing reaches into the frame from outside the house: no trees, branches or their shadows, no buildings or chimneys above the roof (only open sky), no loose cables, no street lamps or lanterns on the corner pilasters, and every drainpipe runs the full height of the wall.`,
     ]
       .filter(Boolean)
       .join(' ');

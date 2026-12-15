@@ -15,6 +15,7 @@ import type saveHouse from '../_functions/save-house';
 import type tile from '../_functions/tile';
 import { type Level, leveledEdge, levelStyle, measureLevel } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
+import { LISBON_NOW, lisbonLight, lisbonTime } from '../_lib/lisbon';
 import { drawPostcard, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
@@ -31,7 +32,8 @@ import streetEmpty from '../assets/street-empty.jpg';
 import meta from '../meta.json';
 import { HouseMaker } from './HouseMaker';
 import { type NavHouse, StreetNav } from './StreetNav';
-import { PaintedWall, WALLS } from './PaintedWall';
+import { isEmbedded, PaintedWall, WALLS } from './PaintedWall';
+import { PartyWall } from './PartyWall';
 import { TiledHouse } from './TiledHouse';
 import { WallSheet } from './WallSheet';
 import styles from './StreetApp.module.css';
@@ -211,7 +213,24 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const signRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const [viewState, setViewState] = useState<ViewState>(guest ? 'wall' : 'street');
-  const [sunId, setSunId] = useState<SunPreset['id']>('golden');
+  // The light follows the time in Lisbon until another is chosen. A still picture of the street is always golden.
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 20_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const [chosenSun, setChosenSun] = useState<SunPreset['id'] | null>(() => (isEmbedded() ? 'golden' : null));
+  const lisbonSun = lisbonLight(now);
+  const sunId = chosenSun ?? lisbonSun;
+  const sunLabel = SUN_PRESETS.find(s => s.id === sunId)!.label;
+  // Says what the light is doing, on arrival and whenever it's changed, and then leaves.
+  const [lightNote, setLightNote] = useState(() => !isEmbedded());
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another choice gets its full time on screen.
+  useEffect(() => {
+    if (!lightNote) return undefined;
+    const id = window.setTimeout(() => setLightNote(false), chosenSun ? 2500 : 9000);
+    return () => window.clearTimeout(id);
+  }, [lightNote, chosenSun]);
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(START_VOLUME);
   const [showVolume, setShowVolume] = useState(false);
@@ -298,6 +317,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
   useEffect(() => {
     getAudio().setEvening(sunId === 'dusk');
+    engineRef.current?.setSunPreset(SUN_PRESETS.find(s => s.id === sunId)!);
   }, [getAudio, sunId]);
 
   // Initialize transparent WebGL2 engine for floating 3D tile inspection & in-place 1020C kiln firing
@@ -492,12 +512,12 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   );
 
   const cycleSun = useCallback(() => {
-    const idx = SUN_PRESETS.findIndex(s => s.id === sunId);
-    const next = SUN_PRESETS[(idx + 1) % SUN_PRESETS.length];
-    setSunId(next.id);
-    engineRef.current?.setSunPreset(next);
+    // Lisbon's own light, then each of the others, and back.
+    const stops = [null, ...SUN_PRESETS.map(s => s.id).filter(id => id !== lisbonSun)];
+    setChosenSun(stops[(stops.indexOf(chosenSun) + 1) % stops.length]!);
+    setLightNote(true);
     getAudio().haptic(5);
-  }, [getAudio, sunId]);
+  }, [getAudio, chosenSun, lisbonSun]);
 
   // In-Place Generation:
   // Synthesize tile -> float & fire the 3D tile at 1020C right over the bare plaster townhouse ->
@@ -596,7 +616,6 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       const streetPromise = callFunction<typeof house>(meta, 'house', {
         tileDataUrl: tileCanvas.toDataURL('image/png'),
         neighborEdgeDataUrl,
-        sunId,
         title: previewInfo.title,
       });
 
@@ -885,14 +904,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       >
         <div ref={signRef} className={`${styles.houseSlot} ${styles.startSlot}`}>
           <PaintedWall wall="sign" paints={arrivingAtSign} dusk={sunId === 'dusk'} />
-          <div className={styles.partyWallJoint} aria-hidden="true">
-            <div className={styles.downspoutPipe} />
-            <span className={styles.pipeBracket} />
-            <span className={styles.pipeBracket} />
-            <span className={styles.pipeBracket} />
-            <span className={styles.pipeBracket} />
-            <span className={styles.pipeBracket} />
-          </div>
+          <PartyWall />
         </div>
         {/* The first house is blank, for whoever's here to design. The rest are the street's own. */}
         <div ref={emptyLotRef} className={`${styles.emptyLot} ${styles.lit}`}>
@@ -914,14 +926,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
             {!whose && <Icon name="format_paint" size={20} />}
             {wallLabel}
           </span>
-          <div className={styles.partyWallJoint} aria-hidden="true">
-            <div className={styles.downspoutPipe} />
-            <span className={styles.pipeBracket} />
-            <span className={styles.pipeBracket} />
-            <span className={styles.pipeBracket} />
-            <span className={styles.pipeBracket} />
-            <span className={styles.pipeBracket} />
-          </div>
+          <PartyWall />
         </div>
         {buildings.map(house => (
           <article
@@ -957,14 +962,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                 }
               }}
             />
-            <div className={styles.partyWallJoint} aria-hidden="true">
-              <div className={styles.downspoutPipe} />
-              <span className={styles.pipeBracket} />
-              <span className={styles.pipeBracket} />
-              <span className={styles.pipeBracket} />
-              <span className={styles.pipeBracket} />
-              <span className={styles.pipeBracket} />
-            </div>
+            <PartyWall />
           </article>
         ))}
         <div ref={endRef} className={`${styles.houseSlot} ${styles.endSlot}`}>
@@ -1045,6 +1043,9 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
       {/* ONE PERSISTENT MORPHING BOTTOM M3 DOCK (Stroll <-> Inspect <-> Create <-> Status) */}
       <div className={styles.dockAnchor}>
+        <p role="status" className={`${styles.lightNote} ${lightNote && viewState === 'street' ? styles.lightNoteShown : ''}`}>
+          {chosenSun ? sunLabel : `It’s ${lisbonTime(now)} in Lisbon. ${LISBON_NOW[lisbonSun]}`}
+        </p>
         {viewState === 'street' && saveError && (
           <p role="alert" className={styles.errorNote}>
             {saveError}
@@ -1073,7 +1074,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
               <IconButton
                 icon={SUN_ICONS[sunId]}
-                label={`Light: ${SUN_PRESETS.find(s => s.id === sunId)?.label ?? 'Golden Hour'}`}
+                label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonTime(now)}`}
                 onClick={cycleSun}
               />
 
