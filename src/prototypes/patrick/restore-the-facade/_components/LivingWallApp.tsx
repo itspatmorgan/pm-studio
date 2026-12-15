@@ -188,6 +188,9 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
   );
   const [viewState, setViewState] = useState<ViewState>('street');
   const [sunId, setSunId] = useState<SunPreset['id']>('golden');
+  const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(0.65);
+  const [showVolume, setShowVolume] = useState(false);
   const [reticleVisible, setReticleVisible] = useState(false);
 
   // Inspect state
@@ -224,6 +227,31 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
     if (!audioRef.current) audioRef.current = new ConservationAudio();
     return audioRef.current;
   }, []);
+
+  // Start/resume procedural Lisbon street atmospherics on user gesture & clean up on unmount
+  useEffect(() => {
+    const wakeAmbience = () => {
+      getAudio().startStreetAmbience();
+    };
+    window.addEventListener('pointerdown', wakeAmbience);
+    window.addEventListener('keydown', wakeAmbience);
+    return () => {
+      window.removeEventListener('pointerdown', wakeAmbience);
+      window.removeEventListener('keydown', wakeAmbience);
+      audioRef.current?.stopStreetAmbience();
+    };
+  }, [getAudio]);
+
+  // Duck street ambiance smoothly during intimate 3D tile inspection or kiln firing
+  useEffect(() => {
+    const ducked = viewState === 'inspect' || viewState === 'kiln' || viewState === 'building';
+    audioRef.current?.setAmbienceDuck(ducked);
+  }, [viewState]);
+
+  // Adjust bird cadence for twilight / Blue Hour
+  useEffect(() => {
+    audioRef.current?.setAmbienceEvening(sunId === 'dusk');
+  }, [sunId]);
 
   // Initialize transparent WebGL2 engine for floating 3D tile inspection & in-place 1020C kiln firing
   useEffect(() => {
@@ -866,6 +894,20 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
         </svg>
       </div>
 
+      {/* Grounding Lisbon Street Title Plaque (Top-Left M3 Pill) */}
+      <header
+        className={`${styles.streetTitlePlaque} ${isInspectOrKiln ? styles.streetTitlePlaqueHidden : ''}`}
+      >
+        <span className={styles.plaqueTileMark} aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="2" width="12" height="12" rx="1.5" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M8 3.6 L9.5 6.5 L12.4 8 L9.5 9.5 L8 12.4 L6.5 9.5 L3.6 8 L6.5 6.5 Z" fill="currentColor" />
+          </svg>
+        </span>
+        <span className={styles.streetTitleText}>Rua dos Azulejos</span>
+        <span className={styles.streetTitleSub}>Lisboa</span>
+      </header>
+
       {/* Google Lens–Style Luminous Tile Viewfinder Reticle */}
       <div
         ref={reticleRef}
@@ -1006,6 +1048,62 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
               >
                 <SunGlyph id={sunId} />
               </button>
+
+              <div
+                className={styles.soundControlWrap}
+                onMouseEnter={() => setShowVolume(true)}
+                onMouseLeave={() => setShowVolume(false)}
+              >
+                <button
+                  type="button"
+                  className={styles.dockIconBtn}
+                  onClick={() => {
+                    const next = !muted;
+                    setMuted(next);
+                    getAudio().setMuted(next);
+                    if (!next) getAudio().startStreetAmbience();
+                  }}
+                  aria-label={muted ? 'Unmute Lisbon soundscape' : 'Mute Lisbon soundscape'}
+                  title={muted ? 'Unmute sound' : 'Mute sound (hover for volume)'}
+                >
+                  {muted || volume === 0 ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                      <line x1="23" y1="9" x2="17" y2="15" />
+                      <line x1="17" y1="9" x2="23" y2="15" />
+                    </svg>
+                  ) : (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    </svg>
+                  )}
+                </button>
+
+                {showVolume && (
+                  <div className={styles.volumePopover}>
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={muted ? 0 : volume}
+                      onChange={e => {
+                        const v = Number(e.target.value);
+                        setVolume(v);
+                        const isZero = v === 0;
+                        setMuted(isZero);
+                        getAudio().setMuted(isZero);
+                        getAudio().setVolume(v);
+                        if (!isZero) getAudio().startStreetAmbience();
+                      }}
+                      className={styles.volumeSlider}
+                      aria-label="Soundscape volume"
+                    />
+                  </div>
+                )}
+              </div>
 
               <button
                 type="button"

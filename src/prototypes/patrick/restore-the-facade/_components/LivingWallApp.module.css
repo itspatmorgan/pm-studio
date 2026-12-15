@@ -293,6 +293,60 @@
   transform: scale(1);
 }
 
+/* Grounding Lisbon Street Title Plaque (Top-Left M3 Pill) */
+.streetTitlePlaque {
+  position: absolute;
+  top: 20px;
+  left: 22px;
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px 9px 12px;
+  border-radius: 9999px;
+  background: rgba(248, 250, 253, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--md-sys-elevation-2);
+  pointer-events: none;
+  transition: opacity 280ms var(--md-sys-motion-expressive), transform 280ms var(--md-sys-motion-expressive);
+}
+
+.streetTitlePlaqueHidden {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.plaqueTileMark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.streetTitleText {
+  font-family: Georgia, 'Iowan Old Style', serif;
+  font-size: 15.5px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--md-sys-color-on-surface);
+  line-height: 1;
+}
+
+.streetTitleSub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+  padding-left: 10px;
+  border-left: 1px solid var(--md-sys-color-outline-variant);
+  line-height: 1;
+}
+
 /* ============================================================================
    3D WebGL2 Layer (Floating Single Tile for Inspect & In-Place Kiln Firing)
    ============================================================================ */
@@ -500,6 +554,35 @@
 .dockIconBtnActive {
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
+}
+
+.soundControlWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.volumePopover {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 14px;
+  border-radius: 9999px;
+  background: rgba(248, 250, 253, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--md-sys-elevation-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: dockMorphIn 180ms var(--md-sys-motion-expressive);
+}
+
+.volumeSlider {
+  width: 84px;
+  accent-color: var(--md-sys-color-primary);
+  cursor: pointer;
 }
 
 /* --- INSPECT STATE (Horizontal M3 Gallery Sheet Below Floating 3D Tile) --- */
