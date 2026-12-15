@@ -40,6 +40,7 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 - **Say where the tiles really were.** Covering whole house fronts only became common in the mid-1800s. Putting a 1500s palace tile on a townhouse is our invention, so its caption says where that tile belongs.
 - **Keep old and new apart.** A house someone adds is a "New remix" and names what it was inspired by. Its caption never claims it's historical.
 - **It starts in the open.** The name is on a low garden wall, with the castle of São Jorge on its hill behind. The wall matches the one at the far end, so open sky and Lisbon bookend the row of houses.
+- **Light shows where you are.** The house under your pointer catches the sun while a cloud passes over the others. At Blue Hour a street lamp warms it instead. The two open scenes don't react, because there's nothing in them to open, and they have their own photographs for Blue Hour, with the windows of the city lit.
 - **Newest first.** After the sign and the blank house come the newest houses, then the traditions from Modernist to Hispano-Moresque. Walking along the street is walking back in time.
 - **It ends in the open.** After the oldest house the street opens onto a *miradouro*, a lookout over Alfama's rooftops and the Tagus. Its tiled wall says *Até amanhã*, "see you tomorrow", because the street keeps growing. The words are brushed on as you arrive, as the sign's are.
 

@@ -751,7 +751,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     if (place !== 'house') {
       const wall = place === 'end' ? WALLS.end : WALLS.sign;
       return {
-        house: standing(await loadImage(wall.painted), wall.level),
+        house: standing(await loadImage(sunId === 'dusk' ? wall.dusk.painted : wall.painted), wall.level),
         title: place === 'end' ? 'Até amanhã' : 'Rua dos Azulejos',
         line: place === 'end' ? 'See you tomorrow' : 'The street of tiles',
         about: 'A walk past Portugal’s painted tiles, from new houses back to the early 1500s.',
@@ -870,7 +870,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       {/* CONTINUOUS PHOTOREALISTIC LISBON STREET (ALWAYS PRESENT — YOU NEVER LEAVE THE STREET) */}
       <div
         ref={streetRef}
-        className={`${styles.streetViewport} ${sunClass} ${isInspectOrKiln ? styles.streetInspectFocus : ''}`}
+        className={`${styles.streetViewport} ${sunClass} ${viewState === 'street' ? styles.strolling : ''} ${isInspectOrKiln ? styles.streetInspectFocus : ''}`}
         onScroll={handleStreetScroll}
         onPointerDown={handleStreetPointerDown}
         onPointerMove={handleStreetPointerMove}
@@ -881,7 +881,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         }}
       >
         <div ref={signRef} className={`${styles.houseSlot} ${styles.startSlot}`}>
-          <PaintedWall wall="sign" paints={arrivingAtSign} />
+          <PaintedWall wall="sign" paints={arrivingAtSign} dusk={sunId === 'dusk'} />
           <div className={styles.partyWallJoint} aria-hidden="true">
             <div className={styles.downspoutPipe} />
             <span className={styles.pipeBracket} />
@@ -892,7 +892,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           </div>
         </div>
         {/* The first house is blank, for whoever's here to design. The rest are the street's own. */}
-        <div ref={emptyLotRef} className={styles.emptyLot}>
+        <div ref={emptyLotRef} className={`${styles.emptyLot} ${styles.lit}`}>
           <div className={styles.emptyLotFrame}>
             <div style={levelStyle(EMPTY_LEVEL)}>
               <img src={streetEmpty} alt="" className={styles.emptyLotPhoto} draggable={false} />
@@ -927,7 +927,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
               if (el) houseRefs.current.set(house.id, el);
               else houseRefs.current.delete(house.id);
             }}
-            className={styles.houseSlot}
+            className={`${styles.houseSlot} ${styles.lit}`}
           >
             <div className={styles.housePhotoFrame}>
               <div style={levelStyle(house.level)}>
@@ -959,7 +959,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           </article>
         ))}
         <div ref={endRef} className={`${styles.houseSlot} ${styles.endSlot}`}>
-          <PaintedWall wall="end" paints />
+          <PaintedWall wall="end" paints dusk={sunId === 'dusk'} />
         </div>
       </div>
 

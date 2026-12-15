@@ -1,8 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import endPainted from '../assets/street-end.jpg';
 import endBlank from '../assets/street-end-blank.jpg';
+import endDusk from '../assets/street-end-dusk.jpg';
+import endDuskBlank from '../assets/street-end-dusk-blank.jpg';
 import signPainted from '../assets/street-start.jpg';
 import signBlank from '../assets/street-start-blank.jpg';
+import signDusk from '../assets/street-start-dusk.jpg';
 import { type Level, levelStyle } from '../_lib/level';
 import styles from './StreetApp.module.css';
 
@@ -11,6 +14,8 @@ interface Wall {
   alt: string;
   painted: string;
   blank: string;
+  /** The same two at Blue Hour. The sign has no blank one, because the street always opens in daylight. */
+  dusk: { painted: string; blank?: string };
   level: Level;
   /** One sweep of the brush per word, in the photograph's own pixels (960 × 1280). */
   strokes: { d: string; width: number; delay: number; duration: number }[];
@@ -23,6 +28,7 @@ export const WALLS = {
     alt: 'Rua dos Azulejos, painted on a low tiled wall, with Lisbon’s castle hill behind',
     painted: signPainted,
     blank: signBlank,
+    dusk: { painted: signDusk },
     level: { roof: 44, ground: 1200 },
     // A word at a time, the last with its flourish, then the two swallows.
     strokes: [
@@ -39,6 +45,7 @@ export const WALLS = {
     alt: 'The end of the street: a lookout over Lisbon’s rooftops and the Tagus, with “Até amanhã”, see you tomorrow, painted on its tiled wall',
     painted: endPainted,
     blank: endBlank,
+    dusk: { painted: endDusk, blank: endDuskBlank },
     level: { roof: 44, ground: 1200 },
     strokes: [
       { d: 'M 205 945 Q 310 930 430 940', width: 160, delay: 0.5, duration: 0.7 },
@@ -52,13 +59,28 @@ export const WALLS = {
 const isEmbedded = () => document.documentElement.dataset.previewSurface === 'embed';
 
 /** A wall with words painted on its tiles. With `paints`, they're brushed on when it first comes into view. */
-export function PaintedWall({ wall, paints }: { wall: keyof typeof WALLS; paints: boolean }) {
-  const { as: Frame, alt, painted, blank, level, strokes }: Wall = WALLS[wall];
+export function PaintedWall({ wall, paints, dusk }: { wall: keyof typeof WALLS; paints: boolean; dusk: boolean }) {
+  const { as: Frame, alt, painted, blank, dusk: evening, level, strokes }: Wall = WALLS[wall];
   const id = useId();
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<'waiting' | 'painting' | 'painted'>(() =>
     paints && !isEmbedded() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'waiting' : 'painted',
   );
+
+  // Blue Hour has its own photographs, fetched the first time it's chosen and faded over the day's.
+  const [hasEvening, setHasEvening] = useState(false);
+  useEffect(() => {
+    if (!dusk) return undefined;
+    let live = true;
+    const pictures = [evening.painted, evening.blank].flatMap(src => (src ? [Object.assign(new Image(), { src }).decode()] : []));
+    Promise.all(pictures).then(
+      () => live && setHasEvening(true),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [dusk, evening]);
 
   useEffect(() => {
     if (stage !== 'waiting') return undefined;
@@ -82,12 +104,27 @@ export function PaintedWall({ wall, paints }: { wall: keyof typeof WALLS; paints
     };
   }, [stage, blank, painted]);
 
+  const isEvening = dusk && hasEvening;
+
   return (
     <div ref={frameRef} className={styles.housePhotoFrame}>
       <Frame className={styles.signFrame} style={levelStyle(level)}>
-        <img src={stage === 'painted' ? painted : blank} alt={alt} className={styles.housePhoto} draggable={false} />
+        <img
+          src={stage === 'painted' ? painted : blank}
+          alt={alt}
+          className={`${styles.housePhoto} ${styles.daylight}`}
+          draggable={false}
+        />
+        {hasEvening && (
+          <img
+            src={stage === 'painted' ? evening.painted : (evening.blank ?? evening.painted)}
+            alt=""
+            className={`${styles.evening} ${isEvening ? styles.eveningShown : ''}`}
+            draggable={false}
+          />
+        )}
         {stage === 'painting' && (
-          <svg className={styles.signPaint} viewBox="0 0 960 1280" aria-hidden="true">
+          <svg className={`${styles.signPaint} ${isEvening ? '' : styles.daylight}`} viewBox="0 0 960 1280" aria-hidden="true">
             <defs>
               <filter id={`${id}-edge`} filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="1280">
                 <feGaussianBlur stdDeviation="7" />
@@ -108,7 +145,7 @@ export function PaintedWall({ wall, paints }: { wall: keyof typeof WALLS; paints
                 </g>
               </mask>
             </defs>
-            <image href={painted} width="960" height="1280" mask={`url(#${id}-brush)`} />
+            <image href={isEvening ? evening.painted : painted} width="960" height="1280" mask={`url(#${id}-brush)`} />
           </svg>
         )}
       </Frame>
