@@ -291,7 +291,6 @@ uniform vec3 uAmbientColor;
 uniform float uRoughness;
 uniform float uVitrified;      // 0 = raw matte bisque clay, 1 = fired glossy tin glaze
 uniform float uKilnHeat;       // 0..1 dramatic 1020C kiln glow wave (per-tile localized)
-uniform float uShowSymmetry;   // 0..1 mathematical symmetry axes overlay
 uniform float uHighlight;      // subtle hover/inspect glow
 uniform float uDimFactor;      // dims background wall gently during inspection
 uniform float uKilnTint;       // -1..1 organic per-tile firing warmth variation
@@ -401,18 +400,6 @@ void main() {
   vec3 lampLight = vec3(1.0, 0.62, 0.24) * (baseCol * lampDiff * 0.95 + lampSpec) * lampAtten;
 
   vec3 color = diffuse + specular + envGlint + lampLight;
-
-  // Optional mathematical symmetry overlay on front face during inspection
-  if (vFaceType < 0.5 && uShowSymmetry > 0.01) {
-    vec2 c = vTileUv - 0.5;
-    float axisX = smoothstep(0.014, 0.003, abs(c.x));
-    float axisY = smoothstep(0.014, 0.003, abs(c.y));
-    float diag1 = smoothstep(0.014, 0.003, abs(c.x - c.y) * 0.707);
-    float diag2 = smoothstep(0.014, 0.003, abs(c.x + c.y) * 0.707);
-    float ring = smoothstep(0.014, 0.003, abs(length(c) - 0.34));
-    float guide = max(max(axisX, axisY), max(max(diag1, diag2) * 0.65, ring * 0.75));
-    color = mix(color, vec3(1.0, 0.87, 0.42), guide * 0.82 * uShowSymmetry);
-  }
 
   // Dramatic 1020C kiln firing glow wave
   if (uKilnHeat > 0.005) {
@@ -725,9 +712,8 @@ export class WebGLFacadeEngine {
   private targetInspectRotY = -0.22;
   private inspectSwayTime = 0;
   private inspectEntrance = 1; // 0..1 smooth physical pop-out scale/glide when pulling a tile from a house
-  private inspectGrid: 1 | 2 = 1; // 1 = single tile, 2 = 2x2 interlocking ceramic cluster
-  private showSymmetry = 0;
-  private targetShowSymmetry = 0;
+  private shift = 0; // how far the tile stands from the middle of the canvas, in CSS pixels
+  private targetShift = 0;
   private vitrified = 1;
   private targetVitrified = 1;
   private kilnTimer = -1;
@@ -1089,7 +1075,6 @@ export class WebGLFacadeEngine {
     this.mode = mode;
     if (mode === 'wall') {
       this.inspectedTileIndex = -1;
-      this.targetShowSymmetry = 0;
       this.targetCamYaw = 0.04;
       this.targetCamPitch = -0.02;
       this.targetCamDist = 6.9;
@@ -1110,7 +1095,6 @@ export class WebGLFacadeEngine {
       this.targetCamTargetY = 0.0;
     } else if (mode === 'atelier') {
       this.inspectedTileIndex = -1;
-      this.targetShowSymmetry = 0;
       this.targetCamYaw = -0.22;
       this.targetCamPitch = -0.03;
       this.targetCamDist = 8.4;
@@ -1119,7 +1103,6 @@ export class WebGLFacadeEngine {
     } else if (mode === 'crafting') {
       // Smoothly frame the sunlit facade while a living breathing wave plays during Gemini synthesis
       this.inspectedTileIndex = -1;
-      this.targetShowSymmetry = 0;
       this.targetCamYaw = 0.04;
       this.targetCamPitch = -0.02;
       this.targetCamDist = 8.2;
@@ -1144,13 +1127,10 @@ export class WebGLFacadeEngine {
     }
   }
 
-  setInspectGrid(grid: 1 | 2) {
-    this.inspectGrid = grid;
-    this.inspectSwayTime = 0.001;
-  }
-
-  setShowSymmetry(show: boolean) {
-    this.targetShowSymmetry = show ? 1 : 0;
+  /** Moves the tile across the canvas, in CSS pixels from its middle. */
+  setShift(to: number, instant = false) {
+    this.targetShift = to;
+    if (instant) this.shift = to;
   }
 
   flipInspectedTile() {
@@ -1299,11 +1279,11 @@ export class WebGLFacadeEngine {
     if (this.inspectSwayTime > 0 && this.inspectSwayTime < 2.2) {
       this.inspectSwayTime += dt;
     }
+    this.shift = lerp(this.shift, this.targetShift, damp * 0.85);
     if (this.inspectEntrance < 1) {
       this.inspectEntrance = lerp(this.inspectEntrance, 1, 1 - Math.exp(-dt * 8.5));
       if (this.inspectEntrance > 0.998) this.inspectEntrance = 1;
     }
-    this.showSymmetry = lerp(this.showSymmetry, this.targetShowSymmetry, damp);
 
     // Localized diagonal 1020C kiln firing wave (2.9s: raw bisque flip -> diagonal amber kiln front -> full architectural pullback)
     if (this.kilnTimer >= 0) {
@@ -1392,7 +1372,8 @@ export class WebGLFacadeEngine {
   private render() {
     const { gl } = this;
     this.resize();
-    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    const shift = Math.round(this.shift * Math.min(window.devicePixelRatio || 1, 2));
+    gl.viewport(shift, 0, this.canvas.width, this.canvas.height);
     if (this.transparentBg) {
       gl.clearColor(0, 0, 0, 0);
     } else {
@@ -1490,7 +1471,6 @@ export class WebGLFacadeEngine {
     const uQuadOffset = gl.getUniformLocation(this.tileProg, 'uQuadOffset');
     const uQuadScale = gl.getUniformLocation(this.tileProg, 'uQuadScale');
     const uRough = gl.getUniformLocation(this.tileProg, 'uRoughness');
-    const uSym = gl.getUniformLocation(this.tileProg, 'uShowSymmetry');
     const uHighlight = gl.getUniformLocation(this.tileProg, 'uHighlight');
     const uDim = gl.getUniformLocation(this.tileProg, 'uDimFactor');
     const uKilnTint = gl.getUniformLocation(this.tileProg, 'uKilnTint');
@@ -1578,47 +1558,6 @@ export class WebGLFacadeEngine {
       const ry = lerp(tile.jitterRotY + flipAngleY + tile.hover * 0.05 + (craftWave - 0.5) * 0.12 + (1 - cladProgress) * 0.35, this.inspectRotY + arrivalSway, p);
       const sc = this.heroOnly && isHeroTile ? lerp(0.52, 1.24, ent) : lerp(cladProgress < 1 ? lerp(0.65, 1.0, cladProgress) : 1.0, 1.32, p);
 
-      if (this.heroOnly && isHeroTile && this.inspectGrid === 2 && this.mode === 'inspect') {
-        // Render a 2x2 interlocking ceramic cluster rotating together in 3D space
-        const clusterScale = lerp(0.42, 0.72, ent);
-        const cx = Math.cos(rx);
-        const sxr = Math.sin(rx);
-        const cy = Math.cos(ry);
-        const syr = Math.sin(ry);
-        const offsets: Array<[number, number, number, number]> = [
-          [-0.515, 0.515, 0, 0],
-          [0.515, 0.515, 1, 0],
-          [-0.515, -0.515, 0, 1],
-          [0.515, -0.515, 1, 1],
-        ];
-        for (const [ox, oy, qCol, qRow] of offsets) {
-          const lx = ox * clusterScale;
-          const ly = oy * clusterScale;
-          // Rotate local offset (lx, ly, 0) by Ry * Rx
-          const rdx = cy * lx + syr * sxr * ly;
-          const rdy = cx * ly;
-          const rdz = -syr * lx + cy * sxr * ly;
-
-          const subModel = mat4Compose(tx + rdx, ty + rdy, tz + rdz, rx, ry, clusterScale, clusterScale, clusterScale);
-          gl.uniformMatrix4fv(uTileModel, false, subModel);
-          gl.uniform1f(uKilnTint, ((qCol + qRow) % 2 === 0 ? 0.25 : -0.25));
-          gl.uniform1f(uTileVitrified, tileVitrified);
-          gl.uniform1f(uTileKilnHeat, tileKilnHeat);
-          if (tex.isSingleTile) {
-            gl.uniform2f(uQuadOffset, 0, 0);
-            gl.uniform1f(uQuadScale, 1.0);
-          } else {
-            gl.uniform2f(uQuadOffset, qCol * 0.5, qRow * 0.5);
-            gl.uniform1f(uQuadScale, 0.5);
-          }
-          gl.uniform1f(uSym, this.showSymmetry);
-          gl.uniform1f(uHighlight, 0.25);
-          gl.uniform1f(uDim, 0.0);
-          gl.drawElements(gl.TRIANGLES, this.tileIndexCount, gl.UNSIGNED_SHORT, 0);
-        }
-        continue;
-      }
-
       const model = mat4Compose(tx, ty, tz, rx, ry, sc, sc, sc);
       gl.uniformMatrix4fv(uTileModel, false, model);
       gl.uniform1f(uKilnTint, tile.kilnTint);
@@ -1633,7 +1572,6 @@ export class WebGLFacadeEngine {
         gl.uniform1f(uQuadScale, 0.5);
       }
 
-      gl.uniform1f(uSym, isHeroTile && this.mode === 'inspect' ? this.showSymmetry : 0);
       gl.uniform1f(uHighlight, tile.hover * 0.9 + (isHeroTile ? 0.25 : 0));
       gl.uniform1f(uDim, isHeroTile ? 0.0 : wallDim);
 

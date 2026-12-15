@@ -48,7 +48,8 @@
   overflow: hidden;
 }
 
-.designing .streetViewport {
+.designing .streetViewport,
+.besideHouse .streetViewport {
   scroll-snap-type: none;
 }
 
@@ -184,16 +185,19 @@
   transition: background-color 700ms var(--ease-standard);
 }
 
-/* After dark, the house being designed is lit well enough to judge its colors by. */
-.designing .sunDusk .emptyLot > div:first-child {
+/* After dark, the house being designed, or open beside its tile, is lit well enough to judge its colors by. */
+.designing .sunDusk .emptyLot > div:first-child,
+.sunDusk .openHouse > div:first-child {
   filter: brightness(0.98) contrast(1.02) saturate(1);
 }
 
-.designing .sunDusk .emptyLot > div:first-child::before {
+.designing .sunDusk .emptyLot > div:first-child::before,
+.sunDusk .openHouse > div:first-child::before {
   opacity: 0.12;
 }
 
-.designing .sunDusk .emptyLot > div:first-child::after {
+.designing .sunDusk .emptyLot > div:first-child::after,
+.sunDusk .openHouse > div:first-child::after {
   opacity: 0.4;
 }
 
@@ -223,6 +227,71 @@
 
 .strolling .lit:has(.houseHitButton:focus-visible) > div:first-child::after {
   opacity: 1;
+}
+
+/* With a house open, the light and the focus fall away from it on both sides, so there is no line where the street
+   stops being clear. Each layer starts further out than the last: shade, then three strengths of blur. StreetApp keeps
+   the two edges on the house as the street slides. They fade one by one rather than together, because a blur inside
+   an element that's fading can't see the street. */
+.houseShade {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.houseShade span {
+  --near: 0vh;
+  --far: 34vh;
+  --left: var(--house-left, 0px);
+  --right: var(--house-right, 100%);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--left) - var(--far)),
+    rgba(0, 0, 0, 0.74) calc(var(--left) - var(--near) * 0.35 - var(--far) * 0.65),
+    rgba(0, 0, 0, 0.26) calc(var(--left) - var(--near) * 0.7 - var(--far) * 0.3),
+    transparent calc(var(--left) - var(--near)),
+    transparent calc(var(--right) + var(--near)),
+    rgba(0, 0, 0, 0.26) calc(var(--right) + var(--near) * 0.7 + var(--far) * 0.3),
+    rgba(0, 0, 0, 0.74) calc(var(--right) + var(--near) * 0.35 + var(--far) * 0.65),
+    #000 calc(var(--right) + var(--far))
+  );
+  transition: opacity 500ms var(--ease-standard), visibility 0s 500ms;
+}
+
+.houseShade span:nth-child(1) {
+  background: rgba(14, 18, 26, 0.56);
+}
+
+.houseShade span:nth-child(2) {
+  --near: 3vh;
+  --far: 16vh;
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+}
+
+.houseShade span:nth-child(3) {
+  --near: 9vh;
+  --far: 26vh;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.houseShade span:nth-child(4) {
+  --near: 17vh;
+  --far: 40vh;
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+.besideHouse .houseShade span {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 900ms var(--ease-standard);
 }
 
 /* Gentle cinematic bokeh during 3D tile inspection/kiln — architecture stays recognizable */
@@ -651,6 +720,18 @@
     max-height: 100%;
     transform-origin: right center;
   }
+}
+
+/* Under the tile, beside the house it came from */
+.besideHouse .dockAnchor {
+  left: auto;
+  width: var(--beside);
+  box-sizing: border-box;
+}
+
+.besideHouse .dockSurface {
+  box-sizing: border-box;
+  width: min(520px, 100%);
 }
 
 /* Below it on a phone, where the street shrinks to fit above */

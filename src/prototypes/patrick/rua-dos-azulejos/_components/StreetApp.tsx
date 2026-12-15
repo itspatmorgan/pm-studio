@@ -105,7 +105,7 @@ const EMPTY_LEVEL: Level = { roof: 61, ground: 1208 };
 /** Each side of the empty house's photo shows a sliver of its neighbors. */
 const EMPTY_CROP = 0.0325;
 /** From this width the form stands beside the house. Below it, it's a sheet that the street shrinks to sit above. */
-const BESIDE = '(min-width: 900px)';
+const BESIDE_FROM = 900;
 const BESIDE_WIDTH = 480;
 
 const longDate = (date: Date) => date.toLocaleDateString('en-US', { dateStyle: 'long' });
@@ -237,8 +237,6 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const [reticleVisible, setReticleVisible] = useState(false);
 
   // Inspect state
-  const [showSymmetry, setShowSymmetry] = useState(false);
-  const [inspectGrid, setInspectGrid] = useState<1 | 2>(1);
   const [hoveredMineral, setHoveredMineral] = useState<string | null>(null);
 
   // What's been chosen for the next house. It's kept when the form closes, until the house is built.
@@ -459,8 +457,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       const tileCanvas = building.tileUrl ? await loadTileCanvas(building.tileUrl).catch(() => null) : null;
       setReticleVisible(false);
       setActiveBuildingId(building.id);
+      setPlace('house');
       setHoveredMineral(null);
-      setShowSymmetry(false);
       setViewState('inspect');
 
       if (engine) {
@@ -481,9 +479,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
   const returnToStreet = useCallback(() => {
     setViewState('street');
-    setShowSymmetry(false);
     setHoveredMineral(null);
-    engineRef.current?.setShowSymmetry(false);
     engineRef.current?.setHeroOnly(true);
     engineRef.current?.setMode('wall');
     getAudio().returnTile();
@@ -495,7 +491,6 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       setPlace('wall');
       setReticleVisible(false);
       setGenError(null);
-      setShowSymmetry(false);
       setViewState('studio');
       const seeded = ERAS.some(e => e.id === seedEraId);
       // Remixing a house starts from its tradition, so the next question is the picture.
@@ -594,7 +589,6 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       // Act 2: Float & fire the single 3D tile at 1020C right in front of the sunlit bare plaster townhouse!
       if (engine) {
         engine.setHeroOnly(true);
-        engine.setInspectGrid(1);
         engine.setCustomMode(tileCanvas, normalCanvas, false, false);
         engine.triggerKilnFire();
       }
@@ -673,7 +667,6 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       setPendingPreview(null);
       setViewState('street');
       engine?.setHeroOnly(true);
-      engine?.setInspectGrid(1);
       engine?.setMode('wall');
       getAudio().houseArrives();
 
@@ -846,46 +839,85 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     size.observe(sheet);
     return () => size.disconnect();
   }, []);
-  const designedAtRef = useRef(-Infinity);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new sheet height moves the house, so it's followed again.
+
+  // With room for both, an opened house stays in view with its tile and its card beside it.
+  const [windowSize, setWindowSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   useEffect(() => {
-    if (isDesigning) designedAtRef.current = Infinity;
-    else if (designedAtRef.current === Infinity) designedAtRef.current = performance.now();
-    // The street is still growing back for a moment after the form goes.
-    if (performance.now() - designedAtRef.current > 900) return undefined;
+    const onResize = () => setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  const isBeside = windowSize.width >= BESIDE_FROM;
+  const isHouseOpen = viewState === 'inspect' || (viewState === 'postcard' && postcard?.from === 'inspect');
+  const follows = isDesigning ? 'wall' : isHouseOpen && isBeside ? activeBuildingId : null;
+
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const followedRef = useRef<{ id: string; until: number } | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new sheet height or window moves the house, so it's followed again.
+  useEffect(() => {
+    const engine = engineRef.current;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const opens = follows !== null && followedRef.current?.id !== follows;
+    if (follows) followedRef.current = { id: follows, until: Infinity };
+    else if (followedRef.current?.until === Infinity) followedRef.current.until = performance.now() + 900;
+    const followed = followedRef.current;
+    const isTile = follows !== null && follows !== 'wall';
+    if (!isTile) engine?.setShift(0, true);
+    // The street still settles for a moment after the form or the card goes.
+    if (!followed || performance.now() > followed.until) {
+      followedRef.current = null;
+      return undefined;
+    }
     const started = performance.now();
     let frame = 0;
     const follow = () => {
+      const root = rootRef.current;
       const container = streetRef.current;
-      const lot = emptyLotRef.current;
-      if (!container || !lot) return;
-      const beside = isDesigning && window.matchMedia(BESIDE).matches ? BESIDE_WIDTH : 0;
-      const target = lot.offsetLeft + lot.clientWidth / 2 - (container.clientWidth - beside) / 2;
+      const el = followed.id === 'wall' ? emptyLotRef.current : houseRefs.current.get(followed.id);
+      if (!root || !container || !el) return;
+      const width = container.clientWidth;
+      const middle = el.offsetLeft + el.clientWidth / 2;
+      const wanted = !follows || !isBeside ? 0 : isTile ? Math.max(BESIDE_WIDTH, width * 0.44) : BESIDE_WIDTH;
+      const target = Math.max(0, Math.min(container.scrollWidth - width, middle - (width - wanted) / 2));
       const left = container.scrollLeft + (target - container.scrollLeft) * (still ? 1 : 0.16);
+
+      if (isTile) {
+        // Near the end of the street the house can't come all the way over, so the tile has what's left beside it.
+        const free = width - (middle + el.clientWidth / 2 - target);
+        const beside = Math.max(BESIDE_WIDTH, Math.min(wanted, free));
+        root.style.setProperty('--beside', `${beside}px`);
+        // The tile comes out of the house.
+        if (opens && !still && frame === 0) engine?.setShift(middle - container.scrollLeft - width / 2, true);
+        engine?.setShift((width - beside) / 2, still);
+      }
       container.scrollTo({ left: Math.abs(target - left) < 1 ? target : left, behavior: 'instant' });
+      root.style.setProperty('--house-left', `${el.offsetLeft - container.scrollLeft}px`);
+      root.style.setProperty('--house-right', `${el.offsetLeft + el.clientWidth - container.scrollLeft}px`);
       if (performance.now() - started < 900) frame = requestAnimationFrame(follow);
     };
-    frame = requestAnimationFrame(follow);
+    follow();
     return () => cancelAnimationFrame(frame);
-  }, [isDesigning, sheetHeight]);
+  }, [follows, sheetHeight, windowSize]);
 
   const sunClass = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk }[sunId];
 
   const isInspectOrKiln = viewState === 'inspect' || viewState === 'postcard' || viewState === 'kiln' || viewState === 'building';
+  const isBesideHouse = viewState === 'inspect' && isBeside;
+  const isStreetAway = isInspectOrKiln && !isBesideHouse;
   const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio';
   const isWorking = viewState === 'crafting' || viewState === 'kiln' || viewState === 'building';
 
   return (
     <div
-      className={`${styles.root} ${isDesigning ? styles.designing : ''}`}
+      ref={rootRef}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''}`}
       style={{ '--sheet': `${sheetHeight}px` } as CSSProperties}
     >
       <div className={styles.stage}>
       {/* CONTINUOUS PHOTOREALISTIC LISBON STREET (ALWAYS PRESENT — YOU NEVER LEAVE THE STREET) */}
       <div
         ref={streetRef}
-        className={`${styles.streetViewport} ${sunClass} ${viewState === 'street' ? styles.strolling : ''} ${isInspectOrKiln ? styles.streetInspectFocus : ''}`}
+        className={`${styles.streetViewport} ${sunClass} ${viewState === 'street' ? styles.strolling : ''} ${isStreetAway ? styles.streetInspectFocus : ''}`}
         onScroll={handleStreetScroll}
         onPointerDown={handleStreetPointerDown}
         onPointerMove={handleStreetPointerMove}
@@ -929,7 +961,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
               if (el) houseRefs.current.set(house.id, el);
               else houseRefs.current.delete(house.id);
             }}
-            className={`${styles.houseSlot} ${styles.lit}`}
+            className={`${styles.houseSlot} ${styles.lit} ${isBesideHouse && house.id === activeBuildingId ? styles.openHouse : ''}`}
           >
             <div className={styles.housePhotoFrame}>
               <div style={levelStyle(house.level)}>
@@ -972,15 +1004,21 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         className={`${styles.sharedStreetGround} ${sunClass}`}
         style={{
           backgroundImage: `url(${calcadaStrip})`,
-          opacity: isInspectOrKiln ? 0 : 1,
+          opacity: isStreetAway ? 0 : 1,
         }}
         aria-hidden="true"
       />
-      <div className={styles.tramWireOverlay} style={{ opacity: isInspectOrKiln ? 0 : 1 }} aria-hidden="true">
+      <div className={styles.tramWireOverlay} style={{ opacity: isStreetAway ? 0 : 1 }} aria-hidden="true">
         <svg ref={tramSvgRef} className={styles.tramWireSvg} viewBox="0 0 2400 260" preserveAspectRatio="none">
           <path d="M 0 38 Q 600 84 1200 44 T 2400 40" fill="none" stroke="rgba(18, 16, 15, 0.34)" strokeWidth="1.4" />
           <path d="M 0 64 Q 600 108 1200 68 T 2400 62" fill="none" stroke="rgba(18, 16, 15, 0.22)" strokeWidth="1.0" />
         </svg>
+      </div>
+      <div className={styles.houseShade} aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
       </div>
       </div>
 
@@ -1172,29 +1210,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                 </div>
 
                 <div className={styles.actionGroup}>
-                  <Button
-                    variant={inspectGrid === 2 ? 'tonal' : 'outlined'}
-                    aria-pressed={inspectGrid === 2}
-                    onClick={() => {
-                      const next: 1 | 2 = inspectGrid === 1 ? 2 : 1;
-                      setInspectGrid(next);
-                      engineRef.current?.setInspectGrid(next);
-                      getAudio().haptic(5);
-                    }}
-                  >
-                    {inspectGrid === 1 ? '2×2' : '1×1'}
-                  </Button>
-                  <Button
-                    variant={showSymmetry ? 'tonal' : 'outlined'}
-                    aria-pressed={showSymmetry}
-                    onClick={() => {
-                      const next = !showSymmetry;
-                      setShowSymmetry(next);
-                      engineRef.current?.setShowSymmetry(next);
-                      getAudio().haptic(5);
-                    }}
-                  >
-                    Axes
+                  <Button variant="outlined" icon="mail" onClick={() => void openPostcard()}>
+                    Postcard
                   </Button>
                   <Button
                     icon="format_paint"

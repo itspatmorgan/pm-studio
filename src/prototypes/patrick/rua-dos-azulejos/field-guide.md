@@ -41,6 +41,7 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 - **Keep old and new apart.** A house someone adds is a "New remix" and names what it was inspired by. Its caption never claims it's historical.
 - **It starts in the open.** The name is on a low garden wall, with the castle of São Jorge on its hill behind. The wall matches the one at the far end, so open sky and Lisbon bookend the row of houses.
 - **Light shows where you are.** The house under your pointer catches the sun while a cloud passes over the others. After dark the street lamps on either side of it burn brighter instead. The two open scenes don't react, because there's nothing in them to open, and they have their own pictures for each light, with the windows of the city lit after dark.
+- **The tile never leaves its house.** Open a house and the street slides over to make room. The house stays sharp and lit, the light and focus fall away gradually on either side, and the tile comes out of the wall to sit beside it, so you see the piece and what it makes together. From there you can remix it or keep its postcard. A phone has room only for the tile, so there the street blurs behind it for now.
 - **It's the same time here as in Lisbon.** The light follows the real sun there, and a line says the time as you arrive. The light button tries the others, then comes back to Lisbon's. The sun's height is worked out in the browser, in `_lib/lisbon.ts`.
 - **Three lights, one sky.** Daylight is clear and blue, golden hour is low and warm, and after dark the lamps do the work. Each one is a single sky, pavement and color of light for the whole street. The houses take theirs from `StreetApp.module.css`, and the two open scenes have the same ones in their pictures, so a change to one means changing the other.
 - **Lamps join the houses.** A wall lantern hangs where each house meets the next. After dark it lights both of them, so the glow carries across the join.
@@ -84,7 +85,7 @@ Sound is most of what makes this a place, and it's the easiest thing to get wron
 - **One street underneath.** By day it's a morning beside the cathedral, without the motorbike that went past. At dusk it's an evening in Alfama.
 - **A moment now and then.** Every minute or two something happens a little way off: birdsong, a church striking the quarter, a tram, a knife sharpener's flute, or at dusk the hour. It never repeats the one before, and it stays at its spot as you walk past.
 - **The lookout is open air.** At the end of the street the bed drops back, and only birds and bells carry.
-- **Closeness is quiet.** With a tile in your hands, the street goes soft and distant.
+- **Closeness is quiet.** With a tile in your hands, the street sounds soft and distant.
 - **You hear the making.** The tile scrapes out of the wall and knocks back into it. A new one is painted with a brush, fired in a kiln, then laid piece by piece.
 - **Buttons are silent.** Only things you could really touch make a sound.
 
