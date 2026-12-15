@@ -1,0 +1,341 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "studioVersion": 1,
+  "studioId": "y482vjm71x0sht6t",
+  "elements": [
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxo6lnvtmgg5nw",
+      "lineHeight": 1.25,
+      "originalText": "How Rua dos Azulejos evolved",
+      "seed": 681372878,
+      "text": "How Rua dos Azulejos evolved",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 521198724,
+      "verticalAlign": "top",
+      "width": 525.28,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxo6lnvtepv01x",
+      "lineHeight": 1.25,
+      "originalText": "1. Restoration",
+      "seed": 258769657,
+      "text": "1. Restoration",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1185836470,
+      "verticalAlign": "top",
+      "width": 184.04,
+      "x": 0,
+      "y": 110
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxo6lnvvb0tkle",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 300,
+      "id": "mxo6lnvun39g7",
+      "link": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/amd8wttcn94q5m93",
+      "seed": 473851831,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 2,
+      "versionNonce": 251585593,
+      "width": 480,
+      "x": 0,
+      "y": 165
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 75,
+      "id": "mxo6lnvuiofcj9",
+      "lineHeight": 1.25,
+      "originalText": "Made from a single prompt: a four-step game of cleaning, mending and finishing one weathered facade, drawn in 2D.",
+      "seed": 1856531368,
+      "text": "Made from a single prompt: a four-step game of\ncleaning, mending and finishing one weathered\nfacade, drawn in 2D.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2039166541,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 0,
+      "y": 490
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxo6lnvu7bbw2i",
+      "lineHeight": 1.25,
+      "originalText": "2. Tile Wall",
+      "seed": 359413150,
+      "text": "2. Tile Wall",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1076929129,
+      "verticalAlign": "top",
+      "width": 153.17,
+      "x": 760,
+      "y": 110
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxo6lnvvb0tkle",
+          "type": "arrow"
+        },
+        {
+          "id": "mxo6lnvvaz7srx",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 300,
+      "id": "mxo6lnvv1h8p0g",
+      "link": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/hhhxhvtfr228aee2",
+      "seed": 1699260550,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 1577183766,
+      "width": 480,
+      "x": 760,
+      "y": 165
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 75,
+      "id": "mxo6lnvvck40k6",
+      "lineHeight": 1.25,
+      "originalText": "The facade becomes a 3D wall. Pull out a tile and turn it, move through five centuries, change the light, or have Nano Banana make a new pattern.",
+      "seed": 543579882,
+      "text": "The facade becomes a 3D wall. Pull out a tile and\nturn it, move through five centuries, change the\nlight, or have Nano Banana make a new pattern.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2019085664,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 760,
+      "y": 490
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxo6lnvv9xtpmf",
+      "lineHeight": 1.25,
+      "originalText": "3. Street",
+      "seed": 1536187400,
+      "text": "3. Street",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2088255743,
+      "verticalAlign": "top",
+      "width": 112.4,
+      "x": 1520,
+      "y": 110
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxo6lnvvaz7srx",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 300,
+      "id": "mxo6lnvvdn954d",
+      "link": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6",
+      "seed": 1316093346,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 2,
+      "versionNonce": 802281092,
+      "width": 480,
+      "x": 1520,
+      "y": 165
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 75,
+      "id": "mxo6lnvv4pyrqa",
+      "lineHeight": 1.25,
+      "originalText": "The wall becomes a photorealistic street to stroll along. The 3D tile stays, now for a closer look, and anyone can add a house.",
+      "seed": 1001672943,
+      "text": "The wall becomes a photorealistic street to stroll\nalong. The 3D tile stays, now for a closer look, and\nanyone can add a house.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1562942980,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 1520,
+      "y": 490
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxo6lnvvptm6t5",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mxo6lnvv1h8p0g",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mxo6lnvvb0tkle",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          0
+        ]
+      ],
+      "seed": 1925957644,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mxo6lnvun39g7",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1394014622,
+      "width": 280,
+      "x": 480,
+      "y": 315
+    },
+    {
+      "autoResize": true,
+      "containerId": "mxo6lnvvb0tkle",
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mxo6lnvvptm6t5",
+      "lineHeight": 1.25,
+      "originalText": "Too much information,\nnot immersive enough",
+      "seed": 2138078366,
+      "text": "Too much information,\nnot immersive enough",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1831227013,
+      "verticalAlign": "middle",
+      "width": 211.12,
+      "x": 514.44,
+      "y": 290
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxo6lnvvbj5jzz",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mxo6lnvvdn954d",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mxo6lnvvaz7srx",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          0
+        ]
+      ],
+      "seed": 341698659,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mxo6lnvv1h8p0g",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 37843316,
+      "width": 280,
+      "x": 1240,
+      "y": 315
+    },
+    {
+      "autoResize": true,
+      "containerId": "mxo6lnvvaz7srx",
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mxo6lnvvbj5jzz",
+      "lineHeight": 1.25,
+      "originalText": "Still a blocky model,\nnot a real place",
+      "seed": 865914617,
+      "text": "Still a blocky model,\nnot a real place",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1726822070,
+      "verticalAlign": "middle",
+      "width": 190.32,
+      "x": 1284.84,
+      "y": 290
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

@@ -57,6 +57,8 @@ This experiment is designed to feel native to the ecosystem of public, highly vi
 ## 3. Prototype Views in This Folder
 
 - **[Street](./street.tsx)** — A street of five historic facades. Pull out a tile to inspect it in 3D, or add a house of your own. Houses you add are kept: details in `_houses/`, pictures in `hosted-media/houses/`.
+- **[Evolution](./evolution.excalidraw)** — A canvas of the three major iterations, side by side, with what led from each to the next.
+- **[Tile Wall](./tile-wall.tsx)** — The iteration between Restoration and Street: a 3D facade of tiles you can pull out, turn and remix. Kept as it was, in `_tile-wall/`.
 - **[Restoration](./restoration.tsx)** — The playable phone-first & desktop-ready interactive prototype covering all four stages (*Clean → Mend → Decide → Reveal & Keepsake Card*) across 5 historically-grounded Lisbon facades.
 - **[Tile Atlas](./tile-atlas.tsx)** — Interactive reference bench for inspecting the 5 Portuguese tile traditions side-by-side (single tile vs. 2×2 module vs. full wall repeat, movable Atlantic sunlight angle to inspect relief vs. flat maiolica glaze, and mineral pigment swatches).
 

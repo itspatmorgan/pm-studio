@@ -8,6 +8,8 @@
   "systemId": null,
   "order": [
     "street.tsx",
+    "evolution.excalidraw",
+    "tile-wall.tsx",
     "restoration.tsx",
     "tile-atlas.tsx",
     "field-guide.md"

@@ -1,0 +1,774 @@
+/* ============================================================================
+   Material Design 3 (M3 Expressive) Surface & Color Tokens
+   ============================================================================ */
+
+.root {
+  --md-sys-color-primary: #0b57d0;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #d3e3fd;
+  --md-sys-color-on-primary-container: #041e49;
+  --md-sys-color-secondary-container: #c2e7ff;
+  --md-sys-color-on-secondary-container: #001d35;
+  --md-sys-color-surface: #ffffff;
+  --md-sys-color-surface-container-low: #f8fafd;
+  --md-sys-color-surface-container: #f0f4f9;
+  --md-sys-color-surface-container-high: #e9eef6;
+  --md-sys-color-on-surface: #1f1f1f;
+  --md-sys-color-on-surface-variant: #444746;
+  --md-sys-color-outline-variant: #c4c7c5;
+  --md-sys-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.14), 0 2px 6px 2px rgba(0, 0, 0, 0.1);
+  --md-sys-elevation-3: 0 1px 3px rgba(0, 0, 0, 0.16), 0 4px 8px 3px rgba(0, 0, 0, 0.12);
+  --md-sys-motion-expressive: cubic-bezier(0.2, 0, 0, 1);
+
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 580px;
+  overflow: hidden;
+  background: #161c26;
+  color: var(--md-sys-color-on-surface);
+  font-family: 'Google Sans', 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.viewportPointer {
+  cursor: pointer;
+}
+
+/* ============================================================================
+   Top-Right Floating M3 Toolbar (Sun Time + Audio)
+   ============================================================================ */
+
+.topRight {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 520ms var(--md-sys-motion-expressive), transform 520ms var(--md-sys-motion-expressive);
+}
+
+.introHiddenTop {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}
+
+.sunPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-2);
+}
+
+.sunIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  transition: background 180ms var(--md-sys-motion-expressive), color 180ms var(--md-sys-motion-expressive), border-radius 200ms var(--md-sys-motion-expressive);
+}
+
+.sunIconBtn:hover {
+  background: rgba(31, 31, 31, 0.08);
+  color: var(--md-sys-color-on-surface);
+}
+
+.sunIconBtnActive {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-radius: 12px;
+}
+
+.sunIconBtnActive:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.circleBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  box-shadow: var(--md-sys-elevation-2);
+  transition: background 180ms var(--md-sys-motion-expressive), color 180ms var(--md-sys-motion-expressive), transform 180ms var(--md-sys-motion-expressive);
+}
+
+.circleBtn:hover {
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+   Bottom M3 Floating Toolbar + Extended FAB (Wall Mode)
+   ============================================================================ */
+
+.bottomDock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 20px;
+  flex-wrap: wrap;
+  pointer-events: none;
+  transition: opacity 240ms var(--md-sys-motion-expressive), transform 300ms var(--md-sys-motion-expressive);
+}
+
+.bottomDockHidden {
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+}
+
+.timelinePill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-3);
+}
+
+.eraBtn {
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  padding: 9px 15px;
+  border-radius: 9999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 180ms var(--md-sys-motion-expressive), color 180ms var(--md-sys-motion-expressive);
+}
+
+.eraBtn:hover {
+  background: rgba(31, 31, 31, 0.08);
+  color: var(--md-sys-color-on-surface);
+}
+
+.eraBtnActive {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.eraBtnActive:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.eraDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.creationThumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  object-fit: cover;
+  border: 1px solid rgba(31, 31, 31, 0.16);
+  flex-shrink: 0;
+}
+
+.statusPill {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-size: 13.5px;
+  font-weight: 500;
+  box-shadow: var(--md-sys-elevation-3);
+  animation: pillRise 320ms var(--md-sys-motion-expressive);
+}
+
+.statusPulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-primary);
+  animation: pulseDot 1.3s ease-in-out infinite;
+}
+
+.statusPulseKiln {
+  background: #e06020;
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+@keyframes pillRise {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.revealChip {
+  position: absolute;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  border: 0;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-family: Georgia, 'Iowan Old Style', serif;
+  font-size: 14.5px;
+  box-shadow: var(--md-sys-elevation-2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: pillRise 360ms var(--md-sys-motion-expressive);
+  transition: transform 160ms var(--md-sys-motion-expressive), background 160ms ease;
+}
+
+.revealChip:hover {
+  background: var(--md-sys-color-surface);
+  transform: translateX(-50%) translateY(-1px);
+}
+
+/* Signature M3 Extended FAB (16px squircle radius beside the 9999px floating toolbar) */
+.createBtn {
+  pointer-events: auto;
+  border: 0;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  height: 50px;
+  padding: 0 22px 0 18px;
+  border-radius: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  box-shadow: var(--md-sys-elevation-3);
+  transition: background 180ms var(--md-sys-motion-expressive), border-radius 220ms var(--md-sys-motion-expressive), transform 180ms var(--md-sys-motion-expressive);
+}
+
+.createBtn:hover {
+  background: #0842a0;
+  border-radius: 20px;
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+   M3 Side Sheet — Tile Inspection (Google Arts & Culture Editorial Style)
+   ============================================================================ */
+
+.inspectCard {
+  position: absolute;
+  top: 50%;
+  right: 24px;
+  transform: translateY(-50%);
+  z-index: 25;
+  width: min(360px, calc(100vw - 40px));
+  padding: 28px 28px 24px;
+  border-radius: 28px;
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-3);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: sheetIn 260ms var(--md-sys-motion-expressive);
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(-48%) translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardMeta {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.cardTitle {
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--md-sys-color-on-surface);
+  margin: 4px 0 0;
+}
+
+.closeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 150ms var(--md-sys-motion-expressive);
+}
+
+.closeBtn:hover {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+.cardMeaning {
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--md-sys-color-on-surface-variant);
+  margin: 0;
+}
+
+.pigmentBar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--md-sys-color-surface-container);
+}
+
+.pigmentDotBtn {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 2px solid var(--md-sys-color-surface);
+  box-shadow: 0 0 0 1px rgba(31, 31, 31, 0.14);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: transform 140ms var(--md-sys-motion-expressive);
+}
+
+.pigmentDotBtn:hover {
+  transform: scale(1.15);
+}
+
+.pigmentLabel {
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-left: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cardActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tonalBtn {
+  border: 0;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  font-size: 13.5px;
+  font-weight: 500;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 150ms var(--md-sys-motion-expressive), color 150ms var(--md-sys-motion-expressive);
+}
+
+.tonalBtn:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.tonalBtnActive {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.filledBtn {
+  border: 0;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: 13.5px;
+  font-weight: 500;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-left: auto;
+  transition: background 150ms var(--md-sys-motion-expressive);
+}
+
+.filledBtn:hover {
+  background: #0842a0;
+}
+
+/* ============================================================================
+   M3 Side Sheet — Tile Studio (Left Side)
+   ============================================================================ */
+
+.atelierCard {
+  position: absolute;
+  top: 50%;
+  left: 24px;
+  transform: translateY(-50%);
+  z-index: 25;
+  width: min(372px, calc(100vw - 32px));
+  max-height: calc(100dvh - 44px);
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 28px;
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-3);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: atelierIn 260ms var(--md-sys-motion-expressive);
+}
+
+@keyframes atelierIn {
+  from {
+    opacity: 0;
+    transform: translateY(-48%) translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.atelierHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.atelierTitle {
+  font-family: Georgia, 'Iowan Old Style', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--md-sys-color-on-surface);
+  margin: 0;
+}
+
+.promptField {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 13px 15px;
+  resize: none;
+  outline: none;
+  transition: background 150ms var(--md-sys-motion-expressive), border-color 150ms var(--md-sys-motion-expressive);
+}
+
+.promptField::placeholder {
+  color: var(--md-sys-color-on-surface-variant);
+  opacity: 0.72;
+}
+
+.promptField:focus {
+  background: var(--md-sys-color-surface);
+  border-color: var(--md-sys-color-primary);
+}
+
+.sparkChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sparkChip {
+  border: 0;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 11px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background 140ms var(--md-sys-motion-expressive), color 140ms var(--md-sys-motion-expressive);
+}
+
+.sparkChip:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.fusionRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.eraSelect {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  border-radius: 14px;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 9px 12px;
+  cursor: pointer;
+  outline: none;
+}
+
+.eraSelect:focus {
+  box-shadow: 0 0 0 2px var(--md-sys-color-primary);
+}
+
+.fusionCross {
+  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+  flex-shrink: 0;
+}
+
+.canvasStage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: #f4efe2;
+}
+
+.paintCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.guideOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.toolRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: var(--md-sys-color-surface-container);
+}
+
+.segBtn {
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background 140ms var(--md-sys-motion-expressive), color 140ms var(--md-sys-motion-expressive);
+}
+
+.segBtnActive {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.miniIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 0;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms var(--md-sys-motion-expressive), color 140ms var(--md-sys-motion-expressive);
+}
+
+.miniIconBtn:hover {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+.miniIconBtnActive {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.errorNote {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #b3261e;
+  background: #fce8e6;
+  padding: 9px 12px;
+  border-radius: 12px;
+  margin: 0;
+}
+
+.fireBtn {
+  width: 100%;
+  border: 0;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  height: 46px;
+  border-radius: 9999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 160ms var(--md-sys-motion-expressive), transform 160ms var(--md-sys-motion-expressive), opacity 160ms ease;
+}
+
+.fireBtn:hover:not(:disabled) {
+  background: #0842a0;
+  transform: translateY(-1px);
+}
+
+.fireBtn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+@media (max-width: 760px) {
+  .topRight {
+    top: 14px;
+    right: 14px;
+  }
+  .inspectCard {
+    top: auto;
+    bottom: 14px;
+    right: 14px;
+    left: 14px;
+    width: auto;
+    transform: none;
+    max-height: 46dvh;
+    overflow-y: auto;
+  }
+  .atelierCard {
+    top: auto;
+    bottom: 14px;
+    left: 14px;
+    right: 14px;
+    width: auto;
+    transform: none;
+    max-height: 60dvh;
+  }
+}
