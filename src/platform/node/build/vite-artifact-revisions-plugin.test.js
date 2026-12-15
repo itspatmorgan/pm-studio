@@ -140,7 +140,8 @@ test('an asset over 2 MB is verified by its size and time of change, while sourc
     fs.writeFileSync(entry, 'export default function Screen() {}');
     fs.writeFileSync(sound, Buffer.alloc(2 * 1024 * 1024 + 1));
     const importing = file => ({
-      getModulesByFile: () => new Set([{ file: entry, importedModules: new Set([{ file, importedModules: new Set() }]) }]),
+      getModulesByFile: () =>
+        new Set([{ file: entry, importedModules: new Set([{ file, importedModules: new Set() }]) }]),
     });
     const before = sourceInputs(importing(sound), entry);
     const expected = before.find(([key]) => key.endsWith('/street.m4a'));
