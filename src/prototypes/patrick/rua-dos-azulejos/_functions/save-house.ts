@@ -9,6 +9,12 @@ const jpeg = (value: unknown, what: string) => {
   if (typeof value !== 'string' || !value.startsWith(JPEG)) throw new FunctionError(`Send the ${what} as a JPEG.`);
   return Uint8Array.from(atob(value.slice(JPEG.length)), character => character.charCodeAt(0));
 };
+const webp = (value: unknown) => {
+  const start = 'data:image/webp;base64,';
+  return typeof value === 'string' && value.startsWith(start)
+    ? Uint8Array.from(atob(value.slice(start.length)), character => character.charCodeAt(0))
+    : null;
+};
 const text = (value: unknown, most: number) => (typeof value === 'string' ? value.trim().slice(0, most) : '');
 
 export default defineFunction({
@@ -39,12 +45,14 @@ export default defineFunction({
       reliefMode: fields.reliefMode === 'aresta' ? 'aresta' : 'majolica',
       level: { roof, ground },
     };
-    return { ...house, photo: fields.photo as string, tile: fields.tile as string };
+    return { ...house, photo: fields.photo as string, tile: fields.tile as string, windows: fields.windows };
   },
-  async run({ input: { photo, tile, ...house }, save }) {
+  async run({ input: { photo, tile, windows, ...house }, save }) {
     const pictures = { photo: jpeg(photo, 'house'), tile: jpeg(tile, 'tile') };
     await save(`hosted-media/houses/${house.id}.jpg`, pictures.photo);
     await save(`hosted-media/houses/${house.id}-tile.jpg`, pictures.tile);
+    const lit = webp(windows);
+    if (lit) await save(`hosted-media/houses/${house.id}-windows.webp`, lit);
     // Last, so a house is listed only once its pictures are there.
     await save(`_houses/${house.id}.json`, `${JSON.stringify(house, null, 2)}\n`);
     return { id: house.id };

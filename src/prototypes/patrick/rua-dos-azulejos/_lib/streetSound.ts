@@ -29,10 +29,17 @@ import brush5 from '../hosted-media/sounds/brush-5.wav';
  * volume, and it's meant to sit just above silence.
  */
 
-type Scene = 'day' | 'evening';
+type Scene = 'day' | 'evening' | 'night';
+type Bed = 'morning' | 'evening';
 export type Making = 'painting' | 'firing' | 'laying' | null;
 
-const BEDS: Record<Scene, string> = { day: morning, evening };
+const BEDS: Record<Bed, string> = { morning, evening };
+/** Which bed each part of the day has, and how loud. Late at night the same street has mostly gone in. */
+const SCENES: Record<Scene, { bed: Bed; gain: number }> = {
+  day: { bed: 'morning', gain: 1 },
+  evening: { bed: 'evening', gain: 1 },
+  night: { bed: 'evening', gain: 0.4 },
+};
 const BED_CROSSFADE = 6;
 /** How long the street takes to come up, as the opening does. */
 const ARRIVE = 3;
@@ -40,10 +47,10 @@ const ARRIVE = 3;
 /** Moments, with how loud each sits against the bed, when it belongs, and whether it carries to the lookout. */
 const MOMENTS: { id: string; urls: string[]; gain: number; scenes: Scene[]; carries?: true }[] = [
   { id: 'birdsong', urls: [bird1, bird2, bird3], gain: 0.32, scenes: ['day'], carries: true },
-  { id: 'quarter bells', urls: [quarter], gain: 0.6, scenes: ['day', 'evening'], carries: true },
+  { id: 'quarter bells', urls: [quarter], gain: 0.6, scenes: ['day', 'evening', 'night'], carries: true },
   { id: 'tram', urls: [tram], gain: 0.6, scenes: ['day', 'evening'] },
   { id: 'knife sharpener', urls: [flute], gain: 0.12, scenes: ['day'] },
-  { id: 'hour bells', urls: [hour], gain: 0.55, scenes: ['evening'], carries: true },
+  { id: 'hour bells', urls: [hour], gain: 0.55, scenes: ['evening', 'night'], carries: true },
 ];
 
 const FIRST_MOMENT: [number, number] = [18, 32];
@@ -70,7 +77,7 @@ export class StreetSound {
   private street: BiquadFilterNode | null = null;
   private streetLevel: GainNode | null = null;
   private buffers = new Map<string, Promise<AudioBuffer>>();
-  private beds = new Map<Scene, GainNode>();
+  private beds = new Map<Bed, GainNode>();
   private timers = new Set<number>();
   private placed = new Set<{ at: number; pan: StereoPannerNode }>();
   private deck: string[] = [];
@@ -155,9 +162,8 @@ export class StreetSound {
     });
   }
 
-  /** Dusk brings the evening street, and its own moments. */
-  setEvening(evening: boolean) {
-    const scene: Scene = evening ? 'evening' : 'day';
+  /** Each part of the day has its own street, and its own moments. */
+  setScene(scene: Scene) {
     if (scene === this.scene) return;
     this.scene = scene;
     this.deck = [];
@@ -308,17 +314,18 @@ export class StreetSound {
   private showScene(seconds: number) {
     const ctx = this.ctx;
     if (!ctx) return;
-    if (!this.beds.has(this.scene)) {
+    const name = SCENES[this.scene].bed;
+    if (!this.beds.has(name)) {
       const bed = new GainNode(ctx, { gain: 0 });
       bed.connect(this.street!);
-      this.beds.set(this.scene, bed);
-      void this.load(BEDS[this.scene]).then(
+      this.beds.set(name, bed);
+      void this.load(BEDS[name]).then(
         buffer => {
           if (this.disposed) return;
           this.playBed(buffer, bed, ctx.currentTime + 0.05, Math.random() * buffer.duration * 0.6);
           this.fadeBeds(seconds);
         },
-        () => this.beds.delete(this.beds.get('day') === bed ? 'day' : 'evening'),
+        () => this.beds.delete(name),
       );
     }
     this.fadeBeds(seconds);
@@ -326,7 +333,8 @@ export class StreetSound {
 
   private fadeBeds(seconds: number) {
     const now = this.ctx!.currentTime;
-    for (const [scene, bed] of this.beds) bed.gain.setTargetAtTime(scene !== this.scene ? 0 : this.open ? 0.4 : 1, now, seconds / 3);
+    const { bed: name, gain } = SCENES[this.scene];
+    for (const [each, bed] of this.beds) bed.gain.setTargetAtTime(each !== name ? 0 : this.open ? gain * 0.4 : gain, now, seconds / 3);
   }
 
   /** Plays a bed through, and starts it again under its own last seconds, so the loop has no seam. */

@@ -6,15 +6,17 @@ import { drawingCanvas } from '../_data/drawing';
 import { ERAS } from '../_data/eras';
 import { type HouseChoice, subjectOf } from '../_data/houseChoice';
 import type house from '../_functions/house';
+import type night from '../_functions/night';
 import type saveHouse from '../_functions/save-house';
 import type tile from '../_functions/tile';
 import meta from '../meta.json';
 import { elevationGuide } from './elevation';
 import { type Level, leveledEdge, measureLevel } from './level';
+import { litWindows } from './litWindows';
 import { loadImage } from './tiledHouse';
 
-/** What a house costs at Google's published prices, rounded up: two pictures, and a little writing. */
-export const CENTS_A_HOUSE = 10;
+/** What a house costs at Google's published prices, rounded up: three pictures, and a little writing. */
+export const CENTS_A_HOUSE = 14;
 export const TILE_SIZE = 512;
 
 export type ReliefMode = 'majolica' | 'aresta';
@@ -39,6 +41,8 @@ export interface BuiltHouse {
   level: Level;
   photoUrl: string;
   tileUrl: string;
+  /** Its lit windows on their own, for after dark. A house can do without: its windows stay dark. */
+  windowsUrl?: string;
 }
 
 const reliefOf = (choice: HouseChoice): ReliefMode =>
@@ -118,6 +122,13 @@ export async function photographHouse(tile: PaintedTile, beside: { photoUrl: str
   };
 }
 
+/** Nano Banana photographs the house again at night, for its lit windows. */
+export async function lightHouse(house: BuiltHouse): Promise<BuiltHouse> {
+  const { nightDataUrl } = await callFunction<typeof night>(meta, 'night', { photoDataUrl: house.photoUrl });
+  const [day, dark] = await Promise.all([loadImage(house.photoUrl), loadImage(nightDataUrl)]);
+  return { ...house, windowsUrl: litWindows(day, dark).toDataURL('image/webp', 0.8) };
+}
+
 /** Puts a house in the prototype's files, so it's on the street for good once that's published. */
-export const keepHouse = ({ photoUrl, tileUrl, ...house }: BuiltHouse, creatorName: string) =>
-  callFunction<typeof saveHouse>(meta, 'save-house', { ...house, creatorName, photo: photoUrl, tile: tileUrl });
+export const keepHouse = ({ photoUrl, tileUrl, windowsUrl, ...house }: BuiltHouse, creatorName: string) =>
+  callFunction<typeof saveHouse>(meta, 'save-house', { ...house, creatorName, photo: photoUrl, tile: tileUrl, windows: windowsUrl });

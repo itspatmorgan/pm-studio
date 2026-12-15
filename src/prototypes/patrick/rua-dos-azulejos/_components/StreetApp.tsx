@@ -9,24 +9,33 @@ import { decodeHouse, encodeHouse } from '../_data/houseLink';
 import { SAVED_HOUSES } from '../_data/savedHouses';
 import { SEED_TILES } from '../_data/tiles';
 import { closeOnSign, isWideStreet, openingScroll } from '../_lib/arrival';
-import { type BuiltHouse, keepHouse, loadTileCanvas, type PaintedTile, paintTile, photographHouse, type ReliefMode } from '../_lib/houseBuilder';
+import { type BuiltHouse, keepHouse, lightHouse, loadTileCanvas, type PaintedTile, paintTile, photographHouse, type ReliefMode } from '../_lib/houseBuilder';
 import { type Level, levelStyle } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
 import { lisbonLight, lisbonNow } from '../_lib/lisbon';
 import { drawPanorama, drawPostcard, goldenHouse, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
+import { Windows } from './Windows';
 import { type QueuedHouse, useHouseQueue } from '../_lib/useHouseQueue';
 import { HERO, WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
 import calcadaStrip from '../assets/calcada-strip.jpg';
 import street1500 from '../assets/street-1500.jpg';
+import street1500Windows from '../assets/street-1500-windows.webp';
 import street1640 from '../assets/street-1640.jpg';
+import street1640Windows from '../assets/street-1640-windows.webp';
 import street1700 from '../assets/street-1700.jpg';
+import street1700Windows from '../assets/street-1700-windows.webp';
 import street1755 from '../assets/street-1755.jpg';
+import street1755Windows from '../assets/street-1755-windows.webp';
 import street1880 from '../assets/street-1880.jpg';
+import street1880Windows from '../assets/street-1880-windows.webp';
 import street1895 from '../assets/street-1895.jpg';
+import street1895Windows from '../assets/street-1895-windows.webp';
 import street1960 from '../assets/street-1960.jpg';
+import street1960Windows from '../assets/street-1960-windows.webp';
 import streetEmpty from '../assets/street-empty.jpg';
+import streetEmptyWindows from '../assets/street-empty-windows.webp';
 import { HouseMaker } from './HouseMaker';
 import { MakerSheet } from './MakerSheet';
 import { ShareSheet } from './ShareSheet';
@@ -53,6 +62,8 @@ interface StreetBuilding {
   /** Its photo's width when it's 1280 tall, if it isn't 3:4. */
   width?: number;
   level: Level;
+  /** Its lit windows on their own, the photo's shape, for after dark. */
+  windowsUrl?: string;
   isRemix: boolean;
   inspiredBy?: string;
   creatorName?: string;
@@ -65,7 +76,8 @@ interface StreetBuilding {
 const SUN_ICONS: Record<SunPreset['id'], string> = {
   day: 'light_mode',
   golden: 'wb_twilight',
-  dusk: 'nightlight',
+  dusk: 'nights_stay',
+  night: 'bedtime',
 };
 
 /** These icons fill the same square differently, so beside the speaker some look large, low or far away. This evens them
@@ -92,14 +104,14 @@ const MAKER_KEY = 'rua-dos-azulejos:maker';
 const START_VOLUME = 0.25;
 
 /** Each photo is cropped to its own house, so `width` holds its place, for a photo 1280 tall, until it loads. */
-const SEED_PHOTOS: Record<string, { photoUrl: string; width: number; level: Level }> = {
-  'hispano-moresque': { photoUrl: street1500, width: 892, level: { roof: 42, ground: 1190 } },
-  'ponta-de-diamante-alfama': { photoUrl: street1640, width: 892, level: { roof: 42, ground: 1190 } },
-  'azul-e-branco': { photoUrl: street1700, width: 892, level: { roof: 42, ground: 1190 } },
-  'pombaline-bica': { photoUrl: street1755, width: 901, level: { roof: 38, ground: 1238 } },
-  'estampilha-camelia-lapa': { photoUrl: street1880, width: 892, level: { roof: 48, ground: 1208 } },
-  'viuva-lamego-intendente': { photoUrl: street1895, width: 960, level: { roof: 28, ground: 1196 } },
-  'maria-keil-modernist': { photoUrl: street1960, width: 878, level: { roof: 55, ground: 1231 } },
+const SEED_PHOTOS: Record<string, { photoUrl: string; windowsUrl: string; width: number; level: Level }> = {
+  'hispano-moresque': { photoUrl: street1500, windowsUrl: street1500Windows, width: 892, level: { roof: 42, ground: 1190 } },
+  'ponta-de-diamante-alfama': { photoUrl: street1640, windowsUrl: street1640Windows, width: 892, level: { roof: 42, ground: 1190 } },
+  'azul-e-branco': { photoUrl: street1700, windowsUrl: street1700Windows, width: 892, level: { roof: 42, ground: 1190 } },
+  'pombaline-bica': { photoUrl: street1755, windowsUrl: street1755Windows, width: 901, level: { roof: 38, ground: 1238 } },
+  'estampilha-camelia-lapa': { photoUrl: street1880, windowsUrl: street1880Windows, width: 892, level: { roof: 48, ground: 1208 } },
+  'viuva-lamego-intendente': { photoUrl: street1895, windowsUrl: street1895Windows, width: 960, level: { roof: 28, ground: 1196 } },
+  'maria-keil-modernist': { photoUrl: street1960, windowsUrl: street1960Windows, width: 878, level: { roof: 55, ground: 1231 } },
 };
 
 const EMPTY_LEVEL: Level = { roof: 61, ground: 1208 };
@@ -123,6 +135,7 @@ const onTheStreet = (built: BuiltHouse, creatorName: string): StreetBuilding => 
   accentHex: '#0b57d0',
   photoUrl: built.photoUrl,
   level: built.level,
+  windowsUrl: built.windowsUrl,
   isRemix: true,
   inspiredBy: built.inspiredBy,
   creatorName: creatorName || undefined,
@@ -329,7 +342,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   }, [getAudio, place]);
 
   useEffect(() => {
-    getAudio().setEvening(sunId === 'dusk');
+    getAudio().setScene(({ day: 'day', golden: 'day', dusk: 'evening', night: 'night' } as const)[sunId]);
     engineRef.current?.setSunPreset(SUN_PRESETS.find(s => s.id === sunId)!);
   }, [getAudio, sunId]);
 
@@ -721,6 +734,14 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         const built = await photographHouse(tile, buildings[0]);
         const signedBy = creatorNameRef.current;
         void keep(built, signedBy);
+        // The house is up and saved already. Its windows light when they're ready, if it's night.
+        void lightHouse(built).then(
+          lit => {
+            setBuildings(prev => prev.map(house => (house.id === lit.id ? { ...house, windowsUrl: lit.windowsUrl } : house)));
+            return keep(lit, signedBy);
+          },
+          () => {},
+        );
         return onTheStreet(built, signedBy);
       },
     );
@@ -1025,7 +1046,9 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     return () => cancelAnimationFrame(frame);
   }, [follows, sheetHeight, windowSize, viewState]);
 
-  const sunClass = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk }[sunId];
+  const sunClass = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk, night: `${styles.sunDusk} ${styles.sunNight}` }[sunId];
+
+  const isNight = sunId === 'night' && arePhotosWanted;
 
   const isInspectOrKiln = viewState === 'inspect' || viewState === 'postcard' || viewState === 'kiln' || viewState === 'building';
   const isBesideHouse = viewState === 'inspect' && isBeside;
@@ -1070,6 +1093,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
               <img src={streetEmpty} alt="" className={styles.emptyLotPhoto} draggable={false} />
               {wallChoice && <TiledHouse choice={wallChoice} className={styles.emptyLotPhoto} />}
             </div>
+            <Windows url={streetEmptyWindows} level={EMPTY_LEVEL} isNight={isNight} className={styles.emptyLotPhoto} />
           </div>
           <RoofSky photoUrl={streetEmpty} level={EMPTY_LEVEL} className={`${styles.roofCut} ${styles.emptyLotPhoto}`} />
           <button
@@ -1105,6 +1129,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                   draggable={false}
                 />
               </div>
+              {house.windowsUrl && <Windows url={house.windowsUrl} level={house.level} isNight={isNight} />}
             </div>
             <RoofSky photoUrl={arePhotosWanted ? house.photoUrl : null} level={house.level} className={styles.roofCut} />
             <button

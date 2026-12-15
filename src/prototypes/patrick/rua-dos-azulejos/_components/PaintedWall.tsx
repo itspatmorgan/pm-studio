@@ -5,18 +5,24 @@ import endDusk from '../assets/street-end-dusk.jpg';
 import endDuskBlank from '../assets/street-end-dusk-blank.jpg';
 import endGolden from '../assets/street-end-golden.jpg';
 import endGoldenBlank from '../assets/street-end-golden-blank.jpg';
+import endNight from '../assets/street-end-night.jpg';
+import endNightBlank from '../assets/street-end-night-blank.jpg';
 import signDay from '../assets/street-start-day.jpg';
 import signDayBlank from '../assets/street-start-day-blank.jpg';
 import signDusk from '../assets/street-start-dusk.jpg';
 import signDuskBlank from '../assets/street-start-dusk-blank.jpg';
 import signGolden from '../assets/street-start-golden.jpg';
 import signGoldenBlank from '../assets/street-start-golden-blank.jpg';
+import signNight from '../assets/street-start-night.jpg';
+import signNightBlank from '../assets/street-start-night-blank.jpg';
 import signWideDay from '../assets/street-start-wide-day.jpg';
 import signWideDayBlank from '../assets/street-start-wide-day-blank.jpg';
 import signWideDusk from '../assets/street-start-wide-dusk.jpg';
 import signWideDuskBlank from '../assets/street-start-wide-dusk-blank.jpg';
 import signWideGolden from '../assets/street-start-wide-golden.jpg';
 import signWideGoldenBlank from '../assets/street-start-wide-golden-blank.jpg';
+import signWideNight from '../assets/street-start-wide-night.jpg';
+import signWideNightBlank from '../assets/street-start-wide-night-blank.jpg';
 import type { SunPreset } from '../_data/eras';
 import type { SignWords } from '../_lib/arrival';
 import { type Level, levelStyle } from '../_lib/level';
@@ -43,6 +49,7 @@ export const WALLS = {
       day: { painted: signDay, blank: signDayBlank },
       golden: { painted: signGolden, blank: signGoldenBlank },
       dusk: { painted: signDusk, blank: signDuskBlank },
+      night: { painted: signNight, blank: signNightBlank },
     },
     level: { roof: 44, ground: 1200 },
     width: 720,
@@ -63,6 +70,7 @@ export const WALLS = {
       day: { painted: signWideDay, blank: signWideDayBlank },
       golden: { painted: signWideGolden, blank: signWideGoldenBlank },
       dusk: { painted: signWideDusk, blank: signWideDuskBlank },
+      night: { painted: signWideNight, blank: signWideNightBlank },
     },
     level: { roof: 44, ground: 1200 },
     width: 960,
@@ -82,6 +90,7 @@ export const WALLS = {
       day: { painted: endDay, blank: endDayBlank },
       golden: { painted: endGolden, blank: endGoldenBlank },
       dusk: { painted: endDusk, blank: endDuskBlank },
+      night: { painted: endNight, blank: endNightBlank },
     },
     level: { roof: 44, ground: 1200 },
     width: 960,

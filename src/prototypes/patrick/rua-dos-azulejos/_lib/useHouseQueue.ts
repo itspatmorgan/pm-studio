@@ -2,7 +2,7 @@
 // list lives in this browser's own storage, where a reload can't lose it.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type HouseChoice, houseName } from '../_data/houseChoice';
-import { type BuiltHouse, paintTile, photographHouse } from './houseBuilder';
+import { type BuiltHouse, lightHouse, paintTile, photographHouse } from './houseBuilder';
 import type { Level } from './level';
 
 export interface QueuedHouse {
@@ -50,7 +50,11 @@ export function useHouseQueue({ enabled, besides }: { enabled: boolean; besides:
       saved => {
         if (!saved || housesRef.current.length) return;
         housesRef.current = saved.map(house =>
-          house.status === 'building' ? { ...house, status: 'failed', error: 'The page closed while it was being built.' } : house,
+          house.status !== 'building'
+            ? house
+            : house.house
+              ? { ...house, status: 'built' }
+              : { ...house, status: 'failed', error: 'The page closed while it was being built.' },
         );
         setHouses(housesRef.current);
       },
@@ -74,7 +78,10 @@ export function useHouseQueue({ enabled, besides }: { enabled: boolean; besides:
       if (next?.status !== 'waiting') continue;
       update(id, { status: 'building' });
       try {
-        update(id, { status: 'built', house: await photographHouse(await paintTile(next.choice), besides()) });
+        const house = await photographHouse(await paintTile(next.choice), besides());
+        // Kept before its night picture is asked for, so nothing that goes wrong there loses it.
+        update(id, { house });
+        update(id, { status: 'built', house: await lightHouse(house).catch(() => house) });
       } catch (error) {
         update(id, { status: 'failed', error: error instanceof Error ? error.message : 'The house couldn’t be made.' });
       }

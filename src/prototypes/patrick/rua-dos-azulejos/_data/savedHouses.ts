@@ -21,6 +21,11 @@ const pictures = import.meta.glob<string>('../hosted-media/houses/*.jpg', {
   query: '?url',
   import: 'default',
 });
+const windows = import.meta.glob<string>('../hosted-media/houses/*-windows.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
 
 /** The saved houses, oldest first, each with its pictures' addresses. One whose pictures aren't here is left out. */
 export const SAVED_HOUSES = Object.values(details)
@@ -28,5 +33,6 @@ export const SAVED_HOUSES = Object.values(details)
   .flatMap(house => {
     const photoUrl = pictures[`../hosted-media/houses/${house.id}.jpg`];
     const tileUrl = pictures[`../hosted-media/houses/${house.id}-tile.jpg`];
-    return photoUrl && tileUrl ? [{ ...house, photoUrl, tileUrl }] : [];
+    const windowsUrl = windows[`../hosted-media/houses/${house.id}-windows.webp`];
+    return photoUrl && tileUrl ? [{ ...house, photoUrl, tileUrl, windowsUrl }] : [];
   });

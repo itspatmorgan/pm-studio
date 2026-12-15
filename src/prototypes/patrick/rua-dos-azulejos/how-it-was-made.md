@@ -67,13 +67,13 @@ flowchart TD
 3. Gemini counts the floors. A house without three is tried once more, then refused.
 4. The browser finds the roof and pavement in the photo and scales it slightly to meet its neighbors.
 
-We estimate **8–10¢ a house** from Google's published prices, and about 4¢ more if it needs a second try. We haven't checked that against a bill. It takes about half a minute.
+We estimate **12–14¢ a house** from Google's published prices, and about 4¢ more if it needs a second try. We haven't checked that against a bill. It takes about half a minute.
 
 ## Decisions we'd expect questions about
 
 ### Why can't visitors use Nano Banana?
 
-Every house costs money, and an open form lets anyone with the link spend it. At 10¢ a house, 1,000 houses a day could cost about $100 a day. Strangers' words and pictures would also appear on the street with nobody checking them.
+Every house costs money, and an open form lets anyone with the link spend it. At 14¢ a house, 1,000 houses a day could cost about $140 a day. Strangers' words and pictures would also appear on the street with nobody checking them.
 
 So we split *designing* from *building*. Designing is the part people enjoy, and it's free and unlimited. Building stays in a local studio, where we can show it live and choose every house that's added. The key stays there too, and never reaches the browser or the published site.
 
@@ -148,7 +148,6 @@ Synthesized sound felt fake, so everything is a recording. We cut a motorbike an
 
 - Phones work, but the street was designed for a wide screen. Opening a house there still blurs the street behind the tile.
 - The Pattern Carpets and Hispano-Moresque houses are clearly the same building in different tiles.
-- After dark it's always blue hour, even at 2 in the morning, and the houses' own windows stay unlit.
 - Every page of the studio shares one link preview, so a shared house doesn't show its own picture in a message.
 
 The Field Guide has more [open questions](./field-guide.md#open-questions).
