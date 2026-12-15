@@ -687,18 +687,18 @@ export class WebGLFacadeEngine {
   private targetStoneColor: [number, number, number] = hexToRgb01(ERAS[0].stoneHex);
 
   // Sun lighting
-  private sunDir: [number, number, number] = [...SUN_PRESETS[2].sunDir];
-  private targetSunDir: [number, number, number] = [...SUN_PRESETS[2].sunDir];
-  private sunColor: [number, number, number] = [...SUN_PRESETS[2].sunColor];
-  private targetSunColor: [number, number, number] = [...SUN_PRESETS[2].sunColor];
-  private sunIntensity = SUN_PRESETS[2].sunIntensity;
-  private targetSunIntensity = SUN_PRESETS[2].sunIntensity;
-  private skyTop: [number, number, number] = [...SUN_PRESETS[2].skyTop];
-  private targetSkyTop: [number, number, number] = [...SUN_PRESETS[2].skyTop];
-  private skyHorizon: [number, number, number] = [...SUN_PRESETS[2].skyHorizon];
-  private targetSkyHorizon: [number, number, number] = [...SUN_PRESETS[2].skyHorizon];
-  private ambientColor: [number, number, number] = [...SUN_PRESETS[2].ambientColor];
-  private targetAmbientColor: [number, number, number] = [...SUN_PRESETS[2].ambientColor];
+  private sunDir: [number, number, number] = [...SUN_PRESETS[1].sunDir];
+  private targetSunDir: [number, number, number] = [...SUN_PRESETS[1].sunDir];
+  private sunColor: [number, number, number] = [...SUN_PRESETS[1].sunColor];
+  private targetSunColor: [number, number, number] = [...SUN_PRESETS[1].sunColor];
+  private sunIntensity = SUN_PRESETS[1].sunIntensity;
+  private targetSunIntensity = SUN_PRESETS[1].sunIntensity;
+  private skyTop: [number, number, number] = [...SUN_PRESETS[1].skyTop];
+  private targetSkyTop: [number, number, number] = [...SUN_PRESETS[1].skyTop];
+  private skyHorizon: [number, number, number] = [...SUN_PRESETS[1].skyHorizon];
+  private targetSkyHorizon: [number, number, number] = [...SUN_PRESETS[1].skyHorizon];
+  private ambientColor: [number, number, number] = [...SUN_PRESETS[1].ambientColor];
+  private targetAmbientColor: [number, number, number] = [...SUN_PRESETS[1].ambientColor];
   private windowGlow = 0.12;
   private targetWindowGlow = 0.12;
 

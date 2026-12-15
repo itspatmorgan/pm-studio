@@ -77,61 +77,65 @@
   cursor: grabbing;
 }
 
-/* The light falls on each house, not the street as a whole, so one can catch more of it than its neighbors.
-   Every --light lists the same functions, so one hour fades into the next. */
-.sunDawn {
-  --light: brightness(0.98) contrast(1) saturate(0.94) hue-rotate(-6deg);
-  --light-lit: brightness(1.06) contrast(1.02) saturate(1) hue-rotate(-6deg);
-  --light-shade: brightness(0.82) contrast(1) saturate(0.88) hue-rotate(-3deg);
-}
-
-.sunNoon {
-  --light: brightness(1.05) contrast(1.04) saturate(1.04) hue-rotate(0deg);
-  --light-lit: brightness(1.1) contrast(1.05) saturate(1.08) hue-rotate(0deg);
-  --light-shade: brightness(0.87) contrast(1.02) saturate(0.95) hue-rotate(0deg);
+/* Each light is one sky and one grade, for the whole street. The two open scenes' photographs have the same ones baked in
+   (assets/street-start-*.jpg and street-end-*.jpg), so a change here means making those again.
+   --sky is the sky's color at the very top, --tint is multiplied over a photo, and --light follows it. The light falls
+   on each house, not the street as a whole, so one can catch more of it than its neighbors. Every --light lists the same
+   functions, so one fades into the next. */
+.sunDay {
+  --sky: #5f9bd3;
+  --tint: #e9f1ff;
+  --light: brightness(1.1) contrast(1.03) saturate(1.04);
+  --light-lit: brightness(1.18) contrast(1.04) saturate(1.1);
+  --light-shade: brightness(0.92) contrast(1.01) saturate(0.95);
 }
 
 .sunGolden {
-  --light: brightness(1) contrast(1.02) saturate(1.05) hue-rotate(0deg);
-  --light-lit: brightness(1.07) contrast(1.04) saturate(1.1) hue-rotate(0deg);
-  --light-shade: brightness(0.82) contrast(1) saturate(0.94) hue-rotate(0deg);
+  --sky: #8fb0cf;
+  --tint: #ffe9c8;
+  --light: brightness(1.02) contrast(1.05) saturate(1.1);
+  --light-lit: brightness(1.1) contrast(1.07) saturate(1.16);
+  --light-shade: brightness(0.84) contrast(1.02) saturate(0.98);
 }
 
 .sunDusk {
-  --light: brightness(0.72) contrast(1.08) saturate(0.82) hue-rotate(0deg);
-  --light-lit: brightness(0.9) contrast(1.08) saturate(0.98) hue-rotate(0deg);
-  --light-shade: brightness(0.6) contrast(1.06) saturate(0.78) hue-rotate(0deg);
+  --sky: #2f5a97;
+  --tint: #8fa6e6;
+  --light: brightness(0.72) contrast(1.08) saturate(0.82);
+  --light-lit: brightness(0.9) contrast(1.08) saturate(0.98);
+  --light-shade: brightness(0.6) contrast(1.06) saturate(0.78);
 }
 
 .housePhotoFrame,
 .emptyLotFrame,
 .partyWallJoint,
-.sharedStreetGround,
-.daylight {
+.sharedStreetGround {
   filter: var(--light);
   transition: filter 700ms var(--ease-standard);
 }
 
-/* The open scenes have photographs of their own for Blue Hour, so only the day's one is dimmed. */
-.housePhotoFrame:has(.daylight) {
+.startSlot > .housePhotoFrame,
+.endSlot > .housePhotoFrame {
   filter: none;
 }
 
-.evening {
+/* An open scene's next light, over its last one */
+.newLight {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  transition: opacity 700ms var(--ease-standard);
+  animation: lightArrives 700ms var(--ease-standard);
   pointer-events: none;
 }
 
-.eveningShown {
-  opacity: 1;
+@keyframes lightArrives {
+  from {
+    opacity: 0;
+  }
 }
 
-/* What falls on a house beside the light itself: blue at dusk, and the sun or a street lamp when it's the one you're on. */
+/* What falls on a house beside the light itself: the light's color, and the sun or a street lamp when it's the one you're on. */
 .lit > div:first-child::before,
 .lit > div:first-child::after {
   content: '';
@@ -144,12 +148,10 @@
 }
 
 .lit > div:first-child::before {
-  background: #8fa6e6;
+  background-color: var(--tint);
   mix-blend-mode: multiply;
-}
-
-.sunDusk .lit > div:first-child::before {
   opacity: 1;
+  transition: background-color 700ms var(--ease-standard), opacity 700ms var(--ease-standard);
 }
 
 .lit > div:first-child::after {
@@ -166,26 +168,25 @@
   opacity: 0.8;
 }
 
-/* The sky over the roofs, which keeps its own light whatever falls on the houses below it */
-.lit::before {
-  content: '';
+/* The sky over a roof, which keeps its own light whatever falls on the house below it */
+.roofSky {
   position: absolute;
-  inset: 0 0 auto;
+  /* A pixel over each neighbor: houses meet partway through a pixel, where the sky would show a line. */
+  inset: 0 -1px;
   z-index: 3;
-  height: 3%;
-  background: #cdd6e2;
-  mask-image: linear-gradient(#000 64%, transparent);
-  transition: background-color 700ms var(--ease-standard);
+  overflow: hidden;
   pointer-events: none;
 }
 
-.sunDusk .lit::before {
-  background: #35598f;
+.roofCut {
+  background-color: var(--sky);
+  mask-size: 100% 100%;
+  transition: background-color 700ms var(--ease-standard);
 }
 
 /* After dark, the house being designed is lit well enough to judge its colors by. */
 .designing .sunDusk .emptyLot > div:first-child {
-  filter: brightness(0.98) contrast(1.02) saturate(1) hue-rotate(0deg);
+  filter: brightness(0.98) contrast(1.02) saturate(1);
 }
 
 .designing .sunDusk .emptyLot > div:first-child::before {
@@ -318,7 +319,7 @@
   position: absolute;
   top: 57.5%;
   right: 0;
-  z-index: 8;
+  z-index: 10;
   height: 13.5%;
   aspect-ratio: 120 / 210;
   transform: translateX(50%);
@@ -358,6 +359,25 @@
   opacity: 0;
   transform: translate(-50%, -50%);
   transition: opacity 900ms var(--ease-standard);
+}
+
+/* Its light on the pavement below */
+.lamp::after {
+  content: '';
+  position: absolute;
+  top: 259%;
+  left: 50%;
+  width: 780%;
+  height: 62%;
+  background: radial-gradient(closest-side, rgba(255, 190, 104, 0.5), rgba(255, 168, 80, 0.2) 48%, rgba(255, 150, 60, 0));
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 900ms var(--ease-standard);
+}
+
+.sunDusk .lamp::after {
+  opacity: 0.8;
 }
 
 .sunDusk .flame {
@@ -410,7 +430,7 @@
   position: absolute;
   top: 43.1%;
   left: 50%;
-  z-index: 9;
+  z-index: 11;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -469,12 +489,14 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 6.2%;
-  min-height: 44px;
+  /* From where the walls meet the pavement (STREET.ground in _lib/level.ts) */
+  height: 7.1%;
   z-index: 9;
   pointer-events: none;
   background-repeat: repeat-x;
   background-size: auto 100%;
+  background-color: var(--tint);
+  background-blend-mode: multiply;
   box-shadow: inset 0 6px 8px -4px rgba(18, 14, 10, 0.55);
   transition: opacity 300ms ease, filter 700ms var(--ease-standard);
 }
@@ -640,11 +662,6 @@
   .designing .stage {
     /* Tucked a little under the sheet's round corners */
     bottom: calc(var(--sheet) - 24px);
-  }
-
-  .designing .sharedStreetGround {
-    height: 10%;
-    min-height: 0;
   }
 
   .designing .dockAnchor {

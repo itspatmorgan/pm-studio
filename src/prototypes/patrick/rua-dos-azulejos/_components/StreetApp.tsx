@@ -15,7 +15,7 @@ import type saveHouse from '../_functions/save-house';
 import type tile from '../_functions/tile';
 import { type Level, leveledEdge, levelStyle, measureLevel } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
-import { LISBON_NOW, lisbonLight, lisbonTime } from '../_lib/lisbon';
+import { lisbonLight, lisbonNow } from '../_lib/lisbon';
 import { drawPostcard, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
@@ -34,6 +34,7 @@ import { HouseMaker } from './HouseMaker';
 import { type NavHouse, StreetNav } from './StreetNav';
 import { isEmbedded, PaintedWall, WALLS } from './PaintedWall';
 import { PartyWall } from './PartyWall';
+import { RoofSky } from './RoofSky';
 import { TiledHouse } from './TiledHouse';
 import { WallSheet } from './WallSheet';
 import styles from './StreetApp.module.css';
@@ -70,9 +71,8 @@ interface PendingTilePreview {
 }
 
 const SUN_ICONS: Record<SunPreset['id'], string> = {
-  dawn: 'wb_twilight',
-  noon: 'light_mode',
-  golden: 'wb_sunny',
+  day: 'light_mode',
+  golden: 'wb_twilight',
   dusk: 'nightlight',
 };
 
@@ -756,7 +756,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       const [photo, { layer, tile }, sign, next] = await Promise.all([
         loadImage(streetEmpty),
         tiledLayer(wallChoice),
-        loadImage(WALLS.sign.painted),
+        loadImage(WALLS.sign.pictures.golden.painted),
         loadImage(buildings[0]!.photoUrl),
       ]);
       const design = houseName(wallChoice);
@@ -773,7 +773,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     if (place !== 'house') {
       const wall = place === 'end' ? WALLS.end : WALLS.sign;
       return {
-        house: standing(await loadImage(sunId === 'dusk' ? wall.dusk.painted : wall.painted), wall.level),
+        house: standing(await loadImage(wall.pictures[sunId].painted), wall.level),
         title: place === 'end' ? 'Até amanhã' : 'Rua dos Azulejos',
         line: place === 'end' ? 'See you tomorrow' : 'The street of tiles',
         about: 'A walk past Portugal’s painted tiles, from new houses back to the early 1500s.',
@@ -870,14 +870,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     return () => cancelAnimationFrame(frame);
   }, [isDesigning, sheetHeight]);
 
-  const sunClass =
-    sunId === 'dawn'
-      ? styles.sunDawn
-      : sunId === 'noon'
-        ? styles.sunNoon
-        : sunId === 'dusk'
-          ? styles.sunDusk
-          : styles.sunGolden;
+  const sunClass = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk }[sunId];
 
   const isInspectOrKiln = viewState === 'inspect' || viewState === 'postcard' || viewState === 'kiln' || viewState === 'building';
   const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio';
@@ -903,7 +896,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         }}
       >
         <div ref={signRef} className={`${styles.houseSlot} ${styles.startSlot}`}>
-          <PaintedWall wall="sign" paints={arrivingAtSign} dusk={sunId === 'dusk'} />
+          <PaintedWall wall="sign" paints={arrivingAtSign} light={sunId} />
           <PartyWall />
         </div>
         {/* The first house is blank, for whoever's here to design. The rest are the street's own. */}
@@ -914,6 +907,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
               {wallChoice && <TiledHouse choice={wallChoice} className={styles.emptyLotPhoto} />}
             </div>
           </div>
+          <RoofSky photoUrl={streetEmpty} level={EMPTY_LEVEL} className={`${styles.roofCut} ${styles.emptyLotPhoto}`} />
           <button
             type="button"
             className={styles.houseHitButton}
@@ -948,6 +942,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                 />
               </div>
             </div>
+            <RoofSky photoUrl={house.photoUrl} level={house.level} className={styles.roofCut} />
             <button
               type="button"
               className={styles.houseHitButton}
@@ -966,7 +961,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           </article>
         ))}
         <div ref={endRef} className={`${styles.houseSlot} ${styles.endSlot}`}>
-          <PaintedWall wall="end" paints dusk={sunId === 'dusk'} />
+          <PaintedWall wall="end" paints light={sunId} />
         </div>
       </div>
 
@@ -1044,7 +1039,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       {/* ONE PERSISTENT MORPHING BOTTOM M3 DOCK (Stroll <-> Inspect <-> Create <-> Status) */}
       <div className={styles.dockAnchor}>
         <p role="status" className={`${styles.lightNote} ${lightNote && viewState === 'street' ? styles.lightNoteShown : ''}`}>
-          {chosenSun ? sunLabel : `It’s ${lisbonTime(now)} in Lisbon. ${LISBON_NOW[lisbonSun]}`}
+          {chosenSun ? sunLabel : lisbonNow(now).note}
         </p>
         {viewState === 'street' && saveError && (
           <p role="alert" className={styles.errorNote}>
@@ -1074,7 +1069,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
               <IconButton
                 icon={SUN_ICONS[sunId]}
-                label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonTime(now)}`}
+                label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonNow(now).time}`}
                 onClick={cycleSun}
               />
 

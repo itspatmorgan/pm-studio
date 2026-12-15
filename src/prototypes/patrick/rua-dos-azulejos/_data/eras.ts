@@ -140,7 +140,7 @@ export const ERAS: EraStory[] = [
 ];
 
 export interface SunPreset {
-  id: 'dawn' | 'noon' | 'golden' | 'dusk';
+  id: 'day' | 'golden' | 'dusk';
   label: string;
   timeLabel: string;
   /** Direction TO the sun (will be normalized in shader) */
@@ -159,19 +159,8 @@ export interface SunPreset {
 
 export const SUN_PRESETS: SunPreset[] = [
   {
-    id: 'dawn',
-    label: 'Dawn',
-    timeLabel: '07:20 · Tagus Mist',
-    sunDir: [-0.72, 0.38, 0.58],
-    sunColor: [1.0, 0.84, 0.72],
-    sunIntensity: 1.05,
-    skyTop: [0.36, 0.48, 0.68],
-    skyHorizon: [0.95, 0.77, 0.66],
-    ambientColor: [0.52, 0.54, 0.66],
-  },
-  {
-    id: 'noon',
-    label: 'Atlantic Noon',
+    id: 'day',
+    label: 'Daylight',
     timeLabel: '13:15 · Clear Light',
     sunDir: [0.22, 0.78, 0.58],
     sunColor: [1.0, 0.98, 0.93],
@@ -193,7 +182,7 @@ export const SUN_PRESETS: SunPreset[] = [
   },
   {
     id: 'dusk',
-    label: 'Blue Hour',
+    label: 'After Dark',
     timeLabel: '20:30 · Streetlamp Glow',
     sunDir: [-0.52, 0.32, 0.79],
     sunColor: [0.96, 0.66, 0.34],

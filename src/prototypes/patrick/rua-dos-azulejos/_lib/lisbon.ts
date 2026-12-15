@@ -20,19 +20,17 @@ function sunHeight(time: number): number {
 }
 
 export function lisbonLight(now: Date): SunPreset['id'] {
-  const time = now.getTime();
-  const height = sunHeight(time);
+  const height = sunHeight(now.getTime());
   if (height < -1) return 'dusk';
-  if (sunHeight(time + 60_000) > height) return height < 10 ? 'dawn' : 'noon';
-  return height < 14 ? 'golden' : 'noon';
+  return height < 12 ? 'golden' : 'day';
 }
 
-export const lisbonTime = (now: Date) =>
+const lisbonTime = (now: Date) =>
   now.toLocaleTimeString('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' });
 
-export const LISBON_NOW: Record<SunPreset['id'], string> = {
-  dawn: 'The sun is just up.',
-  noon: 'The sun is high.',
-  golden: 'The sun is getting low.',
-  dusk: 'The street lamps are lit.',
-};
+export function lisbonNow(now: Date) {
+  const time = now.getTime();
+  const isRising = sunHeight(time + 60_000) > sunHeight(time);
+  const doing = { day: 'The sun is high.', golden: isRising ? 'The sun is coming up.' : 'The sun is going down.', dusk: 'The street lamps are lit.' };
+  return { time: lisbonTime(now), note: `It’s ${lisbonTime(now)} in Lisbon. ${doing[lisbonLight(now)]}` };
+}
