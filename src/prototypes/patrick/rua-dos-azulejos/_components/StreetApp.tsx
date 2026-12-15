@@ -958,6 +958,13 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           {/* STATE 1: STROLL BAR */}
           {viewState === 'street' && (
             <nav className={styles.strollBar} aria-label="Houses on the street">
+              <Button
+                icon="add_home"
+                onClick={() => openOnStreetComposer(place === 'house' ? activeBuilding.eraId : undefined)}
+              >
+                Add a house
+              </Button>
+
               <StreetNav
                 houses={navHouses}
                 activeId={place === 'house' ? activeBuildingId : null}
@@ -965,13 +972,6 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                 onHouse={scrollToBuilding}
                 onWall={() => scrollToPlace('wall')}
               />
-
-              <Button
-                icon="add_home"
-                onClick={() => openOnStreetComposer(place === 'house' ? activeBuilding.eraId : undefined)}
-              >
-                Add a house
-              </Button>
 
               <span className={styles.dockDivider} aria-hidden="true" />
 

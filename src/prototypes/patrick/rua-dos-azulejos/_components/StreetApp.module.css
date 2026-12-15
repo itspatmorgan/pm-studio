@@ -408,6 +408,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  margin: 0 4px;
 }
 
 /* On a phone the houses get a row of their own, without the open house's name. */
@@ -420,6 +421,8 @@
   }
 
   .houses {
+    order: -1;
+    margin: 0;
     flex: 0 1 100%;
     min-width: 0;
     justify-content: safe center;
