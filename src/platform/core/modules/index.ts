@@ -168,6 +168,10 @@ export type ModuleBuild<Data = unknown> = {
     /** Pictures its cards show instead of drawing these files live (src/platform/node/lib/covers.ts), read from the
      *  manifest's `covers` by the file's permanent ID. */
     covers?: ModuleCoverRequest[];
+    /** The picture a link to each of its items shows when shared (src/platform/core/share.ts), in place of a picture of
+     *  its first view at its screen's width, for an item whose meta.json leaves "share" as "auto". One per item, drawn at
+     *  its size and fitted to the card's. */
+    shares?: ModuleCoverRequest[];
   };
   watch?: string[];
   sourceFiles?(data: Data | undefined, context: { root: string }): string[];

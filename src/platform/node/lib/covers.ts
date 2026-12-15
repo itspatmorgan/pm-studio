@@ -23,6 +23,7 @@ import {
   type ModuleCoverRequest,
 } from '../../core/cover.ts';
 import { isModuleSection } from '../../core/roots.ts';
+import { SHARE_HEIGHT, SHARE_RECIPE, SHARE_WIDTH, sharePictureName, type ShareSource } from '../../core/share.ts';
 import { previewUrl, type Config } from '../../modules/view/preview/address.ts';
 import { PLATFORM_ID, SYSTEM_SPECS } from '../../modules/systems/node/systems.js';
 import { moduleBuilds } from './module-builds.js';
@@ -88,6 +89,7 @@ type PrototypeEntry = {
   contributorKey: string;
   studioId?: string;
   cover?: string;
+  share?: ShareSource;
   system: string;
   screens: { width: number }[];
   artifacts: { path: string; studioId?: string; fileType: string }[];
@@ -111,9 +113,35 @@ export function prototypeCoverRequest(entry: PrototypeEntry, dir: string, aspect
   );
 }
 
+/** The picture a link to an item shows when it's shared (src/platform/core/share.ts), when it's of a view: the view at its
+ * item's first screen's width, at the card's shape. An image file or the studio's card needs no picture taken. */
+export function shareRequest(entry: PrototypeEntry, dir: string): CoverRequest | undefined {
+  const view = entry.share && 'view' in entry.share ? entry.share.view : undefined;
+  const file = view ? entry.artifacts.find(a => a.studioId === view) : undefined;
+  if (!file?.studioId) return undefined;
+  const width = entry.screens[0]?.width ?? 1440;
+  const height = Math.round((width * SHARE_HEIGHT) / SHARE_WIDTH);
+  const request = itemCoverRequest(entry, file as { path: string; studioId: string }, {
+    width,
+    height,
+    parts: [SHARE_RECIPE],
+    inputs: [dir],
+  });
+  return request && { ...request, label: `${request.label} (share)`, kind: 'share' };
+}
+
 /** Finishes a module's request for a picture of one of its section items' files (ModuleCoverRequest). */
 export const moduleCoverRequest = (entry: PrototypeEntry, request: ModuleCoverRequest) =>
   itemCoverRequest(entry, request.artifact, request);
+
+/** Finishes a module's request for the picture a link to one of its items shows (ModuleBuild.manifest `shares`). */
+export function moduleShareRequest(entry: PrototypeEntry, request: ModuleCoverRequest): CoverRequest | undefined {
+  const finished = itemCoverRequest(entry, request.artifact, {
+    ...request,
+    parts: [SHARE_RECIPE, ...(request.parts ?? [])],
+  });
+  return finished && { ...finished, label: `${finished.label} (share)`, kind: 'share' };
+}
 
 function itemCoverRequest(
   entry: PrototypeEntry,
@@ -124,7 +152,8 @@ function itemCoverRequest(
     still,
     parts = [],
     inputs,
-  }: { width: number; height: number; still?: number; parts?: unknown[]; inputs: string[] },
+    search,
+  }: { width: number; height: number; still?: number; parts?: unknown[]; inputs: string[]; search?: string },
 ): CoverRequest | undefined {
   if (!entry.studioId) return undefined;
   const section = isModuleSection(entry.contributorKey) ? entry.contributorKey : 'prototypes';
@@ -135,7 +164,7 @@ function itemCoverRequest(
     artifact: file.path,
     artifactId: file.studioId,
   };
-  const href = `/${section}/${entry.studioId}/artifacts/${file.studioId}`;
+  const href = `/${section}/${entry.studioId}/artifacts/${file.studioId}${search ? `?${search}` : ''}`;
   const specs = SYSTEM_SPECS as Record<string, { dir: string }>;
   const system = specs[entry.system] ?? specs[PLATFORM_ID as string]!;
   const key = coverKey([target, href, width, height, ...parts], [...inputs, path.join(ROOT, system.dir), STYLES]);
@@ -150,7 +179,12 @@ function itemCoverRequest(
   };
 }
 
-const pictureNames = (key: string) => COVER_THEMES.map(theme => coverPictureName(key, theme));
+// The themes a request is taken in, and its pictures' names: a card's in both colour modes, a share picture once.
+const themesOf = (request: CoverRequest) => (request.kind === 'share' ? (['light'] as const) : COVER_THEMES);
+const nameOf = (request: CoverRequest, theme: (typeof COVER_THEMES)[number]) =>
+  request.kind === 'share' ? sharePictureName(request.key) : coverPictureName(request.key, theme);
+/** The file names of the pictures a request wants. */
+export const pictureNames = (request: CoverRequest) => themesOf(request).map(theme => nameOf(request, theme));
 const kept = (name: string) => fs.existsSync(path.join(COVERS_DIR, name));
 
 /** The covers cards can show: the key of each request with a picture in every colour mode here, by the permanent ID of
@@ -158,14 +192,22 @@ const kept = (name: string) => fs.existsSync(path.join(COVERS_DIR, name));
 export const readyCovers = (requests: CoverRequest[]): Record<string, string> =>
   Object.fromEntries(
     requests
-      .filter(r => r.target.artifactId && pictureNames(r.key).every(kept))
+      .filter(r => !r.kind && r.target.artifactId && pictureNames(r).every(kept))
       .map(r => [r.target.artifactId!, r.key])
       .sort(([a], [b]) => a!.localeCompare(b!)),
   );
 
+/** The share pictures here, by the permanent ID of the item each is for (src/platform/core/share.ts). */
+export const readyShares = (requests: CoverRequest[]): Record<string, string> =>
+  Object.fromEntries(
+    requests
+      .filter(r => r.kind === 'share' && r.target.prototypeId && kept(sharePictureName(r.key)))
+      .map(r => [r.target.prototypeId!, sharePictureName(r.key)]),
+  );
+
 /** The picture files the requests want that aren't here. */
 export const missingPictures = (requests: CoverRequest[]) =>
-  [...new Set(requests.flatMap(r => pictureNames(r.key)))].filter(name => !kept(name));
+  [...new Set(requests.flatMap(pictureNames))].filter(name => !kept(name));
 
 const stores = () =>
   (moduleBuilds() as [string, { covers?: CoverStore }][]).flatMap(([id, build]) =>
@@ -217,7 +259,7 @@ export async function captureCovers(base: string, requests: CoverRequest[], out:
   fs.mkdirSync(COVERS_DIR, { recursive: true });
   try {
     for (const request of requests) {
-      for (const theme of COVER_THEMES) {
+      for (const theme of themesOf(request)) {
         const page = await browser.newPage({
           viewport: { width: request.width, height: request.height },
           colorScheme: theme,
@@ -244,11 +286,18 @@ export async function captureCovers(base: string, requests: CoverRequest[], out:
           await page.evaluate('document.fonts.ready');
           await page.waitForTimeout(Math.max(SETTLE_MS, (request.still ?? 0) * 1000));
           const shot = await page.screenshot({ type: 'png' });
-          const data = await sharp(shot)
-            .resize({ width: PICTURE_WIDTH, withoutEnlargement: true })
-            .webp({ quality: 82, effort: 6, smartSubsample: true })
-            .toBuffer();
-          const name = coverPictureName(request.key, theme);
+          // A share picture is a JPEG at exactly the card's size, which every service that draws link cards reads.
+          const data =
+            request.kind === 'share'
+              ? await sharp(shot)
+                  .resize({ width: SHARE_WIDTH, height: SHARE_HEIGHT, fit: 'cover' })
+                  .jpeg({ quality: 85, mozjpeg: true })
+                  .toBuffer()
+              : await sharp(shot)
+                  .resize({ width: PICTURE_WIDTH, withoutEnlargement: true })
+                  .webp({ quality: 82, effort: 6, smartSubsample: true })
+                  .toBuffer();
+          const name = nameOf(request, theme);
           const partial = path.join(COVERS_DIR, `.${name}`);
           fs.writeFileSync(partial, data);
           fs.renameSync(partial, path.join(COVERS_DIR, name));
