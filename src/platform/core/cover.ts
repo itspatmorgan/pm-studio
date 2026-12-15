@@ -64,6 +64,8 @@ export type CoverRequest = {
   still?: number;
   /** A picture for a shared link instead of a card (src/platform/core/share.ts): one, in light mode, at 1200 × 630. */
   kind?: 'share';
+  /** A page of the studio itself to take instead of a view's (a screen's address, with its scene), for a share picture. */
+  page?: string;
 };
 
 /** A picture a module's build asks for, of a file in one of its section's items (ModuleBuild.manifest `covers`). The

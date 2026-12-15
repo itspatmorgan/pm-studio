@@ -119,6 +119,7 @@ export function shareRequest(entry: PrototypeEntry, dir: string): CoverRequest |
   const view = entry.share && 'view' in entry.share ? entry.share.view : undefined;
   const file = view ? entry.artifacts.find(a => a.studioId === view) : undefined;
   if (!file?.studioId) return undefined;
+  if (file.fileType === 'screens') return screenShareRequest(entry, file as { path: string; studioId: string }, dir);
   const width = entry.screens[0]?.width ?? 1440;
   const height = Math.round((width * SHARE_HEIGHT) / SHARE_WIDTH);
   const request = itemCoverRequest(entry, file as { path: string; studioId: string }, {
@@ -128,6 +129,34 @@ export function shareRequest(entry: PrototypeEntry, dir: string): CoverRequest |
     inputs: [dir],
   });
   return request && { ...request, label: `${request.label} (share)`, kind: 'share' };
+}
+
+// A screen is a page of the studio itself (src/modules/screens/screen.ts): { address, width, scene?, theme? }. Its
+// picture is that page, taken in light mode, and follows the screen file and the app's shell and styles.
+const APP = path.join(ROOT, 'src', 'platform', 'app');
+function screenShareRequest(entry: PrototypeEntry, file: { path: string; studioId: string }, dir: string) {
+  let screen: { address?: unknown; width?: unknown; scene?: unknown };
+  try {
+    screen = JSON.parse(fs.readFileSync(path.join(dir, file.path), 'utf8'));
+  } catch {
+    return undefined;
+  }
+  if (typeof screen.address !== 'string' || !screen.address.startsWith('/') || typeof screen.width !== 'number')
+    return undefined;
+  const scene = typeof screen.scene === 'string' ? screen.scene : undefined;
+  const [pathname, query = ''] = screen.address.split('#')[0]!.split('?');
+  const params = new URLSearchParams(query);
+  if (scene) params.set('studio-scene', scene);
+  params.set('studio-theme', 'light');
+  const page = `${pathname}?${params}`;
+  const width = screen.width;
+  const request = itemCoverRequest(entry, file, {
+    width,
+    height: Math.round((width * SHARE_HEIGHT) / SHARE_WIDTH),
+    parts: [SHARE_RECIPE, page],
+    inputs: [path.join(dir, file.path), APP],
+  });
+  return request && { ...request, label: `${request.label} (share)`, kind: 'share' as const, page };
 }
 
 /** Finishes a module's request for a picture of one of its section items' files (ModuleCoverRequest). */
@@ -274,15 +303,20 @@ export async function captureCovers(base: string, requests: CoverRequest[], out:
             still: false,
             inert: true,
           };
-          await page.goto(previewUrl(config, `cover-${request.key.slice(0, 12)}`, new URL('index.html', root).href));
-          // The preview page marks its state when it has drawn (main.tsx), as it tells a host that embeds it.
-          await page.waitForFunction(
-            "['ready', 'error'].includes(document.documentElement.dataset.previewState)",
-            null,
-            { timeout: 45_000 },
-          );
-          if ((await page.evaluate('document.documentElement.dataset.previewState')) === 'error')
-            throw new Error('its page shows an error');
+          if (request.page) {
+            // A page of the studio itself: it has drawn when the network goes quiet.
+            await page.goto(new URL(request.page.slice(1), root).href, { waitUntil: 'networkidle', timeout: 45_000 });
+          } else {
+            await page.goto(previewUrl(config, `cover-${request.key.slice(0, 12)}`, new URL('index.html', root).href));
+            // The preview page marks its state when it has drawn (main.tsx), as it tells a host that embeds it.
+            await page.waitForFunction(
+              "['ready', 'error'].includes(document.documentElement.dataset.previewState)",
+              null,
+              { timeout: 45_000 },
+            );
+            if ((await page.evaluate('document.documentElement.dataset.previewState')) === 'error')
+              throw new Error('its page shows an error');
+          }
           await page.evaluate('document.fonts.ready');
           await page.waitForTimeout(Math.max(SETTLE_MS, (request.still ?? 0) * 1000));
           const shot = await page.screenshot({ type: 'png' });
