@@ -69,14 +69,30 @@ export const isEmbedded = () => document.documentElement.dataset.previewSurface 
 const decoded = (pictures: { painted: string; blank: string }) =>
   Promise.all(Object.values(pictures).map(src => Object.assign(new Image(), { src }).decode()));
 
-/** A wall with words painted on its tiles. With `paints`, they're brushed on when it first comes into view. */
-export function PaintedWall({ wall, paints, light }: { wall: keyof typeof WALLS; paints: boolean; light: SunPreset['id'] }) {
+interface PaintedWallProps {
+  wall: keyof typeof WALLS;
+  /** Brushes the words on when the wall first comes into view. */
+  paints: boolean;
+  light: SunPreset['id'];
+  /** Its pictures are here, and the brush has started. */
+  onPainting?: () => void;
+  onPainted?: () => void;
+}
+
+/** A wall with words painted on its tiles. */
+export function PaintedWall({ wall, paints, light, onPainting, onPainted }: PaintedWallProps) {
   const { as: Frame, alt, pictures, level, strokes }: Wall = WALLS[wall];
   const id = useId();
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<'waiting' | 'painting' | 'painted'>(() =>
     paints && !isEmbedded() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'waiting' : 'painted',
   );
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: said once, as each stage starts.
+  useEffect(() => {
+    if (stage === 'painting') onPainting?.();
+    if (stage === 'painted') onPainted?.();
+  }, [stage]);
 
   // A new light fades in over the last one once its pictures are here.
   const [{ under, over }, setLights] = useState({ under: light, over: light });
@@ -104,7 +120,8 @@ export function PaintedWall({ wall, paints, light }: { wall: keyof typeof WALLS;
           () => live && setStage('painted'),
         );
       },
-      { threshold: 0.5 },
+      // Up close, less than half of the wall is ever in view.
+      { threshold: onPainting ? 0.1 : 0.5 },
     );
     seen.observe(frameRef.current!);
     return () => {

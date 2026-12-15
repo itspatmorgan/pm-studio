@@ -1,4 +1,4 @@
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { callFunction } from '@module/functions';
 import { Button } from '@/systems/material/components/button';
 import { Icon } from '@/systems/material/components/icon';
@@ -13,6 +13,7 @@ import { SEED_TILES } from '../_data/tiles';
 import type house from '../_functions/house';
 import type saveHouse from '../_functions/save-house';
 import type tile from '../_functions/tile';
+import { closeOnSign, openingScroll } from '../_lib/arrival';
 import { elevationGuide } from '../_lib/elevation';
 import { type Level, leveledEdge, levelStyle, measureLevel } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
@@ -225,6 +226,11 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const [guest] = useState(() => decodeHouse(sharedHouse ?? null));
   const [arrivingAtSign] = useState(() => !guest && !ERAS.some(e => e.id === initialEraId));
   const [place, setPlace] = useState<'sign' | 'wall' | 'house' | 'end'>(guest ? 'wall' : arrivingAtSign ? 'sign' : 'house');
+  // The first shot: close on the sign while it's painted, then back to the street. Any click, key or scroll hurries it.
+  const [arrival, setArrival] = useState<'dark' | 'close' | 'leaving' | 'done'>(() =>
+    arrivingAtSign && !isEmbedded() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'dark' : 'done',
+  );
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const signRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const [viewState, setViewState] = useState<ViewState>(guest ? 'wall' : 'street');
@@ -239,7 +245,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const sunId = chosenSun ?? lisbonSun;
   const sunLabel = SUN_PRESETS.find(s => s.id === sunId)!.label;
   // Says what the light is doing, on arrival and whenever it's changed, and then leaves.
-  const [lightNote, setLightNote] = useState(() => !isEmbedded());
+  const [lightNote, setLightNote] = useState(() => !isEmbedded() && arrival === 'done');
   // biome-ignore lint/correctness/useExhaustiveDependencies: another choice gets its full time on screen.
   useEffect(() => {
     if (!lightNote) return undefined;
@@ -381,11 +387,64 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   // Center the sign, or the linked house, on mount
   useEffect(() => {
     const el = guest ? emptyLotRef.current : arrivingAtSign ? signRef.current : houseRefs.current.get(activeBuildingId);
-    if (el) {
+    const street = streetRef.current;
+    const opening =
+      arrivingAtSign && street && signRef.current && emptyLotRef.current
+        ? openingScroll(signRef.current, emptyLotRef.current, street.clientWidth)
+        : 0;
+    if (opening) street!.scrollTo({ left: opening, behavior: 'instant' });
+    else if (el) {
       el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, inline: 'center', block: 'nearest' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Holds the camera on the sign, at any window size, until it leaves.
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const sign = signRef.current;
+    const street = streetRef.current;
+    if (arrival === 'done' || !stage || !sign || !street) return undefined;
+    const close = () => closeOnSign(sign, street.scrollLeft, street.clientWidth, street.clientHeight);
+    if (arrival === 'leaving') {
+      const pull = stage.animate([{ transform: close() }, { transform: 'translate(0px, 0px) scale(1)' }], {
+        duration: hurriedRef.current ? 1100 : 3600,
+        easing: 'cubic-bezier(0.6, 0, 0.16, 1)',
+      });
+      pull.onfinish = () => {
+        setArrival('done');
+        setLightNote(true);
+      };
+      return () => pull.cancel();
+    }
+    const hold = () => {
+      stage.style.transform = close();
+    };
+    hold();
+    const size = new ResizeObserver(hold);
+    size.observe(street);
+    return () => {
+      size.disconnect();
+      stage.style.transform = '';
+    };
+  }, [arrival]);
+
+  const hurriedRef = useRef(false);
+  useEffect(() => {
+    if (arrival !== 'dark' && arrival !== 'close') return undefined;
+    const hurry = () => {
+      hurriedRef.current = true;
+      setArrival('leaving');
+    };
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+    for (const event of events) window.addEventListener(event, hurry, { passive: true });
+    // Nobody waits long for a picture that isn't coming.
+    const id = window.setTimeout(hurry, arrival === 'dark' ? 6000 : 9000);
+    return () => {
+      for (const event of events) window.removeEventListener(event, hurry);
+      window.clearTimeout(id);
+    };
+  }, [arrival]);
 
   const scrollToBuilding = useCallback(
     (id: string) => {
@@ -947,10 +1006,10 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''}`}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
       style={{ '--sheet': `${sheetHeight}px` } as CSSProperties}
     >
-      <div className={styles.stage}>
+      <div ref={stageRef} className={styles.stage}>
       {/* CONTINUOUS PHOTOREALISTIC LISBON STREET (ALWAYS PRESENT — YOU NEVER LEAVE THE STREET) */}
       <div
         ref={streetRef}
@@ -965,7 +1024,13 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         }}
       >
         <div ref={signRef} className={`${styles.houseSlot} ${styles.startSlot}`}>
-          <PaintedWall wall="sign" paints={arrivingAtSign} light={sunId} />
+          <PaintedWall
+            wall="sign"
+            paints={arrivingAtSign}
+            light={sunId}
+            onPainting={arrivingAtSign ? () => setArrival(at => (at === 'dark' ? 'close' : at)) : undefined}
+            onPainted={() => setArrival(at => (at === 'done' ? at : 'leaving'))}
+          />
           <PartyWall />
         </div>
         {/* The first house is blank, for whoever's here to design. The rest are the street's own. */}
@@ -1058,6 +1123,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         <span />
       </div>
       </div>
+
+      <div className={styles.dawn} aria-hidden="true" />
 
       {/* Google Lens–Style Luminous Tile Viewfinder Reticle */}
       <div

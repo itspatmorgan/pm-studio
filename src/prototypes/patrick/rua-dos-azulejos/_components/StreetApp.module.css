@@ -41,6 +41,40 @@
    Photorealistic Lisbon Street Promenade (Always Present — Never Left)
    ============================================================================ */
 
+/* The first shot. The street comes up out of the dark, and the controls wait until the camera has settled. */
+.dawn {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: #14181f;
+  opacity: 0;
+  transition: opacity 1800ms var(--ease-standard);
+  pointer-events: none;
+}
+
+.beforeDawn .dawn {
+  opacity: 1;
+}
+
+.arriving .stage {
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.dockAnchor {
+  transition: opacity 700ms var(--ease-standard), translate 900ms var(--ease-standard);
+}
+
+.arriving .dockAnchor,
+.arriving .emptyLotPill {
+  opacity: 0;
+  translate: 0 20px;
+}
+
+.arriving .dockSurface {
+  pointer-events: none;
+}
+
 /* The street itself. On a phone it gives way to the form while the first house is designed. */
 .stage {
   position: absolute;
@@ -512,7 +546,7 @@
   font-weight: 500;
   white-space: nowrap;
   transform: translate(-50%, -50%);
-  transition: opacity 240ms ease;
+  transition: opacity 240ms ease, translate 900ms var(--ease-standard);
   pointer-events: none;
 }
 
