@@ -4,6 +4,7 @@ import type { SystemContentMap } from '@/platform/modules/systems/content/map';
 import type { SystemComponentDoc } from '@/platform/modules/systems/docs';
 import type { ThemeToken } from '@/platform/modules/systems/themeTokens';
 import type { DocsMode } from '@/platform/modules/systems/sources';
+import type { ShareSource } from '@/platform/core/share';
 import type { SystemLibrary, SystemScreen } from '@/platform/modules/systems/spec';
 
 // public/prototypes/manifest.json, written by src/platform/node/build/build-manifest.js, with each prototype's artifacts
@@ -30,6 +31,7 @@ export type PrototypeInfo = {
   contributorAvatar?: string; // relative image path in public/, preferred over a GitHub photo
   created: string | null;
   cover?: string; // meta.json "cover": the permanent ID of the file its card shows
+  share?: ShareSource; // meta.json "share": what a link to it shows when shared (src/platform/core/share.ts)
   system: string | null; // resolved source key; null means custom styling
   systemId?: string | null; // permanent assignment identity; system is its resolved source selector
   screens: SystemScreen[]; // its system's screens (the app's own without one); the first is the default

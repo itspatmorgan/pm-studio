@@ -39,9 +39,11 @@ Ask your agent to help configure the chosen host when you are ready. Supply the 
 
 ## Social link previews
 
-The initial HTML includes Open Graph and Twitter large-image metadata. The default artwork is `public/images/design-studio-social.png` (1200 × 630). It represents the studio as a whole; individual prototype links use the same artwork. Asset variants and editable artwork are listed in the [Studio system README](../systems/studio/README.md#platform-brand-assets).
+The initial HTML includes Open Graph and Twitter large-image metadata. The studio's card is declared in `studio.config.json` as `share`: an image in `public/` (a PNG or JPEG at 1200 × 630) and its `alt`, shown with the studio's `name` and `tagline`. Without it, the card is Design Studio's own artwork, `public/images/design-studio-social.png`; asset variants and editable artwork are listed in the [Studio system README](../systems/studio/README.md#platform-brand-assets).
 
-Set `STUDIO_PUBLIC_URL` to the complete published studio root, including any path prefix, when building. This writes absolute image URLs for social crawlers. Match its path to `STUDIO_BASE_PATH`:
+A link to a prototype, a module section's item, or one of their files shows that item's own title and picture instead: the build writes a page for each of those addresses as `<address>.html` beside the app (such as `dist/prototypes/<id>.html`), and pictures into `dist/share/`. A prototype's `meta.json` `share` picks the picture ([Share images](../modules/prototypes/README.md#share-images)). These pages need a host that serves `<address>.html` for `<address>`, as Cloudflare Workers static assets (by default), Netlify and GitHub Pages do; elsewhere, links fall back to the app and the studio's card.
+
+Set `STUDIO_PUBLIC_URL` to the complete published studio root, including any path prefix, when building. This writes absolute image and page URLs for social crawlers. Match its path to `STUDIO_BASE_PATH`:
 
 ```sh
 STUDIO_PUBLIC_URL=https://example.com/my-studio/ STUDIO_BASE_PATH=/my-studio/ pnpm build

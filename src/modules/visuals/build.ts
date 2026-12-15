@@ -274,11 +274,33 @@ export default {
         inputs: [...sharedFiles(visual.project), KIT],
       };
     });
+    // What a link to a project shows when it's shared: a visual drawn at a share card's shape where one is (a share card,
+    // then the board's wide tile), otherwise its first visual at its own format, fitted to the card.
+    const CARD_SHAPES: FormatId[] = ['share-card', 'board-wide'];
+    const shares: ModuleCoverRequest[] = [];
+    for (const project of new Set(visuals.map(visual => visual.project))) {
+      const leads = visuals.filter(visual => visual.project === project).map(visual => ({ visual, lead: leadOf(visual) }));
+      const carded = CARD_SHAPES.map(shape => leads.find(({ lead }) => lead.formats.includes(shape))).find(Boolean);
+      const { visual, lead } = carded ?? leads[0]!;
+      const format = CARD_SHAPES.find(shape => lead.formats.includes(shape)) ?? lead.format;
+      const source = fs.readFileSync(path.join(base, visual.project, lead.path), 'utf8');
+      shares.push({
+        item: project,
+        artifact: { path: lead.path, studioId: lead.studioId },
+        width: FORMATS[format].width,
+        height: FORMATS[format].height,
+        ...(lead.still && { still: lead.still }),
+        ...(format !== lead.format && { search: `format=${format}` }),
+        parts: [drawingHash(source)],
+        inputs: [...sharedFiles(project), KIT],
+      });
+    }
     return {
       data: { projects, visuals, types: TYPES, featured } satisfies VisualsContribution,
       errors,
       describes,
       covers,
+      shares,
     };
   },
 } satisfies ModuleBuild<VisualsContribution>;
