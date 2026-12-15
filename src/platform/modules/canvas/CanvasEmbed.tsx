@@ -11,6 +11,7 @@ import { parseCanvas } from './format';
 import { CanvasItem, openingEmbedIds, validateEmbed } from './embeds';
 import { useCanvasOpening, CanvasOpeningSurface } from './CanvasOpening';
 import { useCanvasDark } from './theme';
+import { usePictures } from './usePictures';
 import '@excalidraw/excalidraw/index.css';
 import './canvas.css';
 
@@ -25,6 +26,7 @@ function FittedCanvas({ proto, item, width, height, loadingStartedAt }: EmbedPro
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const dark = useCanvasDark();
   const container = useRef<HTMLDivElement>(null);
+  usePictures(api, proto, item);
   const { revealed, openingStatus } = useCanvasOpening(
     container,
     api,
