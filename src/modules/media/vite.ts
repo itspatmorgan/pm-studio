@@ -37,8 +37,7 @@ export default function media(): Plugin[] {
         server.watcher.on('addDir', dir => {
           if (path.basename(dir) === FOLDER) ensureIgnored(dir);
         });
-        // Uploads run one at a time: each reads its folder's manifest and writes it back, so two at once would keep only
-        // the last one's entry.
+        // Uploads run one at a time, so dropping many files in at once doesn't send them all together.
         let queue: Promise<unknown> = Promise.resolve();
         const changed = (file: string) => {
           if (!gateway || !hostedFolderOf(file) || path.basename(file).startsWith('.')) return;
