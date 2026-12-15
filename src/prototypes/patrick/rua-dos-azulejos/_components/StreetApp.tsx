@@ -815,11 +815,14 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     };
   };
 
+  const placeReticle = (e: React.PointerEvent) => {
+    if (!reticleRef.current) return;
+    reticleRef.current.style.left = `${e.clientX}px`;
+    reticleRef.current.style.top = `${e.clientY}px`;
+  };
+
   const handleStreetPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reticleRef.current && viewState === 'street') {
-      reticleRef.current.style.left = `${e.clientX}px`;
-      reticleRef.current.style.top = `${e.clientY}px`;
-    }
+    if (viewState === 'street') placeReticle(e);
     if (!streetDragRef.current.active || !streetRef.current) return;
     const dx = e.clientX - streetDragRef.current.startX;
     if (Math.abs(dx) > 6) streetDragRef.current.moved = true;
@@ -1122,8 +1125,11 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
               type="button"
               className={styles.houseHitButton}
               aria-label={`Inspect tile from ${house.title}`}
-              onPointerEnter={() => {
-                if (viewState === 'street') setReticleVisible(true);
+              onPointerEnter={e => {
+                if (viewState !== 'street') return;
+                // The street can arrive under a pointer that hasn't moved.
+                placeReticle(e);
+                setReticleVisible(true);
               }}
               onPointerLeave={() => setReticleVisible(false)}
               onClick={() => {
