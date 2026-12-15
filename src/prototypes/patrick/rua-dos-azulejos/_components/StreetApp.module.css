@@ -66,7 +66,8 @@
 }
 
 .arriving .dockAnchor,
-.arriving .emptyLotPill {
+.arriving .emptyLotPill,
+.arriving .explore {
   opacity: 0;
   translate: 0 20px;
 }
@@ -567,13 +568,13 @@
   z-index: 11;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 18px;
+  gap: 10px;
+  padding: 14px 24px;
   border-radius: 9999px;
-  background: rgba(248, 250, 253, 0.95);
+  background: var(--primary);
   box-shadow: var(--shadow-2);
-  color: var(--color-on-surface);
-  font-size: 14px;
+  color: var(--color-on-primary);
+  font-size: 16px;
   font-weight: 500;
   white-space: nowrap;
   transform: translate(-50%, -50%);
@@ -583,6 +584,60 @@
 
 .emptyLotPillHidden {
   opacity: 0;
+}
+
+/* Beside the house the opening ends on, and quieter than its button. It comes a moment later, and leaves with the house. */
+.explore {
+  position: absolute;
+  top: 43.1%;
+  right: 24px;
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 18px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(20, 24, 31, 0.66);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: opacity 500ms ease 500ms, translate 900ms var(--ease-standard) 500ms, background-color 200ms ease;
+}
+
+.explore:hover {
+  background: rgba(20, 24, 31, 0.82);
+}
+
+.explore:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.exploreHidden {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 200ms ease, visibility 0s 200ms;
+}
+
+.arriving .explore {
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .explore {
+    right: 12px;
+    padding: 0 10px;
+  }
+
+  .explore span:first-child {
+    display: none;
+  }
 }
 
 .wallActions {

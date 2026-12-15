@@ -110,12 +110,12 @@ We also went from four lights to three. Dawn was too close to golden hour to not
 
 ### The sign
 
-The sign has to be read, be painted as you watch, and leave the blank house in the center of the frame. One picture couldn't do that in every window.
+The sign has to be read, be painted as you watch, and then hand over to the blank house in the center of the frame. One picture couldn't do that in every window.
 
-- **Two signs.** Most windows get a narrower sign and very wide ones a longer one, so the blank house can sit in the middle with the name beside it. Windows too narrow for both open on the sign instead.
+- **Two signs.** Most windows get a narrower sign and very wide ones a longer one, so the blank house can sit in the middle with the name beside it. In a narrow window or on a phone, the name has had its moment by then, and the house takes the frame.
 - **Only the panel is new.** We made the narrower scene by taking a slice out of the existing pictures and adding a new tiled panel. That kept the sky, castle and light identical.
 - **The painting.** Each scene has a version with the words and one without. A soft brush-shaped mask follows each word and uncovers the painted one, and the two swallows come last. Each sign has its own brush path.
-- **The arrival.** The camera starts square on the sign and pulls straight back, a nod to Wes Anderson. It works out its framing from the window's shape, and any click, key or scroll hurries it.
+- **The arrival.** The camera starts square on the sign, then pulls back and along to the blank house, a nod to Wes Anderson. At first it settled on the sign wherever the whole name couldn't fit beside the house. Now it always ends on the house, because that's what the sequence is introducing. It works out its framing from the window's shape, and any click, key or scroll hurries it.
 
 ### Houses that belong together
 

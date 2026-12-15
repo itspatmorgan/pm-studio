@@ -1,28 +1,21 @@
 // The first shot, and how the camera leaves it. It opens close and square on the painted sign, then pulls straight back
-// and along to the street.
+// and along to the blank house, which the whole sequence is there to introduce.
 
-/** A sign's words in its photo, as shares of the street's height: their middle, and where they begin. */
+/** The middle of a sign's words in its photo, as shares of the street's height. */
 export interface SignWords {
   x: number;
   y: number;
-  left: number;
 }
 
 /**
- * From this shape of window the wide sign leaves the first house in the middle, with its words still showing. A
- * narrower window needs the narrower sign for that.
+ * A window wider than this needs the longer sign, or the street begins too late to put the first house in the middle. In
+ * a narrower one the longer sign would lose the start of its name.
  */
-export const isWideStreet = (width: number, height: number) => width / height >= 1.93;
+export const isWideStreet = (width: number, height: number) => width / height >= 1.85;
 
-/**
- * How far along the street to stand: with the first house in the middle, if the sign's words still fit beside it, and
- * otherwise with the words as near the middle as the street's beginning allows.
- */
-export function openingScroll(sign: HTMLElement, house: HTMLElement, words: SignWords, width: number): number {
-  const centered = house.offsetLeft + house.clientWidth / 2 - width / 2;
-  if (centered > 0 && centered <= sign.offsetLeft + words.left * sign.clientHeight) return centered;
-  return Math.max(0, sign.offsetLeft + words.x * sign.clientHeight - width / 2);
-}
+/** How far along the street to stand: always with the first house in the middle, as near as the street's beginning allows. */
+export const openingScroll = (house: HTMLElement, width: number) =>
+  Math.max(0, house.offsetLeft + house.clientWidth / 2 - width / 2);
 
 /** The transform, from the street's top left corner, that puts the sign's words in the middle of the window. */
 export function closeOnSign(left: number, words: SignWords, width: number, height: number): string {

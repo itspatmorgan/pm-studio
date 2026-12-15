@@ -225,7 +225,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   // A link to one tradition opens on its house. Otherwise the street starts at its sign, before the first house.
   const [guest] = useState(() => decodeHouse(sharedHouse ?? null));
   const [arrivingAtSign] = useState(() => !guest && !ERAS.some(e => e.id === initialEraId));
-  const [place, setPlace] = useState<'sign' | 'wall' | 'house' | 'end'>(guest ? 'wall' : arrivingAtSign ? 'sign' : 'house');
+  const [place, setPlace] = useState<'sign' | 'wall' | 'house' | 'end'>(guest || arrivingAtSign ? 'wall' : 'house');
   const [windowSize, setWindowSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   useEffect(() => {
     const onResize = () => setWindowSize({ width: window.innerWidth, height: window.innerHeight });
@@ -392,13 +392,13 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     }
   }, []);
 
-  // Center the sign, or the linked house, on mount
+  // Center the first house, or the linked one, on mount
   useEffect(() => {
-    const el = guest ? emptyLotRef.current : arrivingAtSign ? signRef.current : houseRefs.current.get(activeBuildingId);
+    const el = guest || arrivingAtSign ? emptyLotRef.current : houseRefs.current.get(activeBuildingId);
     const street = streetRef.current;
     const opening =
-      arrivingAtSign && street && signRef.current && emptyLotRef.current
-        ? openingScroll(signRef.current, emptyLotRef.current, SIGN_WORDS[sign], street.clientWidth)
+      arrivingAtSign && street && emptyLotRef.current
+        ? openingScroll(emptyLotRef.current, street.clientWidth)
         : 0;
     // On arrival the camera ends there instead.
     if (opening && arrival !== 'done') street!.scrollTo({ left: 0, behavior: 'instant' });
@@ -421,7 +421,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     let pull: Animation | undefined;
     const frame = () => {
       const { clientWidth: width, clientHeight: height } = root;
-      const along = openingScroll(signSlot, lot, SIGN_WORDS[sign], width);
+      const along = openingScroll(lot, width);
       stage.style.right = `${-along}px`;
       return { close: closeOnSign(signSlot.offsetLeft, SIGN_WORDS[sign], width, height), along };
     };
@@ -544,7 +544,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         Math.abs(end.offsetLeft + end.clientWidth / 2 - center) < minDist);
     const next = endIsClosest
       ? 'end'
-      : container.scrollLeft >= 8 && toLot < minDist && toLot < toSign
+      : toLot < minDist && toLot < toSign
         ? 'wall'
         : signIsClosest
           ? 'sign'
@@ -1000,7 +1000,9 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       const middle = el.offsetLeft + el.clientWidth / 2;
       const wanted = !follows || !isBeside ? 0 : isTile ? Math.max(BESIDE_WIDTH, width * 0.44) : BESIDE_WIDTH;
       const target = Math.max(0, Math.min(container.scrollWidth - width, middle - (width - wanted) / 2));
-      const left = container.scrollLeft + (target - container.scrollLeft) * (still ? 1 : 0.16);
+      // However few frames a slow computer draws, it ends on the house.
+      const isLast = performance.now() - started >= 900;
+      const left = container.scrollLeft + (target - container.scrollLeft) * (still || isLast ? 1 : 0.16);
 
       if (isTile) {
         // Near the end of the street the house can't come all the way over, so the tile has what's left beside it.
@@ -1013,7 +1015,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       container.scrollTo({ left: Math.abs(target - left) < 1 ? target : left, behavior: 'instant' });
       root.style.setProperty('--house-left', `${el.offsetLeft - container.scrollLeft}px`);
       root.style.setProperty('--house-right', `${el.offsetLeft + el.clientWidth - container.scrollLeft}px`);
-      if (performance.now() - started < 900) frame = requestAnimationFrame(follow);
+      if (!isLast) frame = requestAnimationFrame(follow);
     };
     follow();
     return () => cancelAnimationFrame(frame);
@@ -1204,6 +1206,19 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         onPointerUp={handleGlPointerUp}
       />
 
+      {/* From the first house, the way on to the others */}
+      {!isEmbedded() && buildings[0] && (
+        <button
+          type="button"
+          className={`${styles.explore} ${viewState === 'street' && place === 'wall' ? '' : styles.exploreHidden}`}
+          aria-label="Explore the street"
+          onClick={() => scrollToBuilding(buildings[0]!.id)}
+        >
+          <span>Explore the street</span>
+          <Icon name="arrow_forward" size={20} />
+        </button>
+      )}
+
       {/* ONE PERSISTENT MORPHING BOTTOM M3 DOCK (Stroll <-> Inspect <-> Create <-> Status) */}
       <div className={styles.dockAnchor}>
         <p role="status" className={`${styles.lightNote} ${lightNote && viewState === 'street' ? styles.lightNoteShown : ''}`}>
@@ -1223,7 +1238,12 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           {/* STATE 1: STROLL BAR */}
           {viewState === 'street' && (
             <nav className={styles.strollBar} aria-label="Houses on the street">
-              <Button icon="format_paint" onClick={started ? openFirstHouse : () => openOnStreetComposer()}>
+              {/* At the first house its own button is the one to notice. */}
+              <Button
+                icon="format_paint"
+                variant={place === 'wall' ? 'tonal' : 'filled'}
+                onClick={started ? openFirstHouse : () => openOnStreetComposer()}
+              >
                 {started ? 'Your house' : 'Design a house'}
               </Button>
 

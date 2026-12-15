@@ -95,8 +95,8 @@ export const WALLS = {
 
 /** Where each sign's words are, for the first shot. */
 export const SIGN_WORDS = {
-  sign: { x: 374 / 1280, y: 955 / 1280, left: 162 / 1280 },
-  signWide: { x: 445 / 1280, y: 955 / 1280, left: 120 / 1280 },
+  sign: { x: 374 / 1280, y: 955 / 1280 },
+  signWide: { x: 445 / 1280, y: 955 / 1280 },
 } satisfies Record<string, SignWords>;
 
 // A canvas, document or cover holds a view still, so there the words are already painted.
