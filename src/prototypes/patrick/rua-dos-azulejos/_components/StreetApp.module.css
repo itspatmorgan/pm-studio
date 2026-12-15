@@ -389,61 +389,87 @@
   z-index: 2;
 }
 
-/* Authentic Lisbon party-wall rainwater downspout (caleira) */
+/* The drainpipe between two houses, from the top of the roof tiles to the pavement, so it covers the seam where their
+   cornices meet. Like the lamp, it's a photograph with its background cut away. It takes the light's color as the houses
+   do, and everything is a share of the street's height, so it keeps its size against them. There are two pipes, so
+   neighbors don't wear the same way. */
 .partyWallJoint {
   position: absolute;
-  top: 3.4%;
-  right: -7px;
-  bottom: 5.5%;
-  width: 14px;
+  top: 2.1%;
+  right: 0;
   z-index: 6;
+  height: 91%;
+  aspect-ratio: 145 / 3815;
+  transform: translateX(50%);
   pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  align-items: center;
 }
 
-.downspoutPipe {
+.drainpipe {
+  --photo: url('../assets/drainpipe-1.webp');
+}
+
+.houseSlot:nth-child(even) .drainpipe {
+  --photo: url('../assets/drainpipe-2.webp');
+}
+
+.lantern {
+  --photo: url('../assets/lantern.webp');
+}
+
+.drainpipe,
+.lantern {
+  height: 100%;
+  background: var(--photo) 0 0 / 100% 100% var(--tint);
+  background-blend-mode: multiply;
+  mask: var(--photo) 0 0 / 100% 100%;
+  transition: background-color 700ms var(--ease-standard);
+}
+
+/* Their shadows on the wall: close behind the pipe, and wider under the lamp, which stands out from it */
+.partyWallJoint::before,
+.lanternFrame::before {
+  content: '';
   position: absolute;
-  inset: 0 2px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #3d3c39 0%, #7f7c75 28%, #a8a49c 46%, #63605a 74%, #2f2e2b 100%);
-  box-shadow: 3px 0 6px rgba(18, 14, 10, 0.42), -2px 0 4px rgba(18, 14, 10, 0.25);
+  z-index: -1;
+  pointer-events: none;
 }
 
-.pipeBracket {
-  position: relative;
-  z-index: 2;
-  width: 15px;
-  height: 5px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, #4b4945 0%, #242321 100%);
-  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.45);
+.partyWallJoint::before {
+  inset: 0 10% 0 14%;
+  background: linear-gradient(90deg, transparent, rgba(38, 24, 12, 0.5) 34% 66%, transparent);
+}
+
+.lanternFrame::before {
+  inset: 44% -16% -12% 0;
+  background: radial-gradient(closest-side, rgba(38, 24, 12, 0.46), rgba(38, 24, 12, 0.22) 55%, transparent);
 }
 
 /* The lamp over each drainpipe, with its light at the same height as the glow on the houses beside it */
 .lamp {
   position: absolute;
-  top: 57.5%;
+  top: 57%;
   right: 0;
   z-index: 10;
-  height: 13.5%;
-  aspect-ratio: 120 / 210;
+  height: 14%;
+  aspect-ratio: 408 / 776;
   transform: translateX(50%);
   pointer-events: none;
 }
 
-.lantern {
+.lanternFrame {
   position: relative;
-  display: block;
-  width: 100%;
+  z-index: 0;
   height: 100%;
-  overflow: visible;
-  filter: drop-shadow(7px 9px 4px rgba(30, 20, 10, 0.34));
+  filter: var(--light);
+  transition: filter 700ms var(--ease-standard);
 }
 
+/* The same lamp with its glass lit, over the unlit one */
 .flame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
   transition: opacity 900ms var(--ease-standard);
 }
@@ -492,8 +518,8 @@
   opacity: 1;
 }
 
-.sunDusk .lantern {
-  filter: none;
+.sunDusk .lanternFrame::before {
+  opacity: 0;
 }
 
 .sunDusk .lamp::before {

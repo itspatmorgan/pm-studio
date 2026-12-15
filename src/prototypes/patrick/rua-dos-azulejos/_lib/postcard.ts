@@ -1,5 +1,8 @@
 // Draws a house's postcard: 4 × 6 inches, its picture set into the card, its story below, and its own tile as the
 // stamp, canceled with the day it's sent.
+import drainpipe1 from '../assets/drainpipe-1.webp';
+import drainpipe2 from '../assets/drainpipe-2.webp';
+import lantern from '../assets/lantern.webp';
 import { type Level, drawLeveled } from './level';
 import { ROOF_BAND, skyMask } from './roofline';
 import { loadImage } from './tiledHouse';
@@ -66,16 +69,56 @@ export function goldenHouse(photo: HTMLImageElement, level: Level, { tiles, crop
   return { layers: [canvas], shape: width / height, level, crop };
 }
 
+/**
+ * The drainpipe and lamp where two houses meet, in golden hour, sized and placed as in StreetApp.module.css. Returns
+ * what draws one at `x`, at a street's height of `size` × 1280.
+ */
+async function loadJoint() {
+  const [odd, even, lamp] = await Promise.all(
+    [drainpipe1, drainpipe2, lantern].map(async url => {
+      const photo = await loadImage(url);
+      const canvas = document.createElement('canvas');
+      canvas.width = photo.width;
+      canvas.height = photo.height;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(photo, 0, 0);
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.fillStyle = GOLDEN.tint;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // The color covers the cut-away background too, so cut it again.
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(photo, 0, 0);
+      return canvas;
+    }),
+  );
+  return (ctx: CanvasRenderingContext2D, x: number, size: number, isEven = false) => {
+    const street = 1280 * size;
+    ctx.save();
+    ctx.shadowColor = 'rgba(38, 24, 12, 0.5)';
+    ctx.shadowBlur = 12 * size;
+    ctx.shadowOffsetY = 5 * size;
+    for (const [image, top, height] of [[isEven ? even! : odd!, 0.021, 0.91], [lamp!, 0.57, 0.14]] as const) {
+      const width = (height * street * image.width) / image.height;
+      ctx.drawImage(image, x - width / 2, top * street, width, height * street);
+    }
+    ctx.restore();
+  };
+}
+
 /** The card, as a JPEG's address. */
 export async function drawPostcard(story: PostcardStory): Promise<string> {
-  await Promise.all([document.fonts.load(`400 32px ${SANS}`), document.fonts.load(`500 32px ${SANS}`)]);
+  const [drawJoint] = await Promise.all([
+    loadJoint(),
+    document.fonts.load(`400 32px ${SANS}`),
+    document.fonts.load(`500 32px ${SANS}`),
+  ]);
   const card = document.createElement('canvas');
   card.width = CARD.width;
   card.height = CARD.height;
   const ctx = card.getContext('2d')!;
   ctx.fillStyle = '#fbf8f1';
   ctx.fillRect(0, 0, CARD.width, CARD.height);
-  ctx.drawImage(picture(story), EDGE, EDGE);
+  ctx.drawImage(picture(story, drawJoint), EDGE, EDGE);
 
   const top = EDGE + PHOTO.height;
   ctx.fillStyle = INK;
@@ -103,7 +146,8 @@ export async function drawPostcard(story: PostcardStory): Promise<string> {
 }
 
 /** The whole street in one long picture, as a JPEG's address. */
-export function drawPanorama(street: Standing[]): string {
+export async function drawPanorama(street: Standing[]): Promise<string> {
+  const drawJoint = await loadJoint();
   const size = 0.28;
   const widths = street.map(one => drawLeveled(null, one, 0, size));
   const canvas = document.createElement('canvas');
@@ -113,16 +157,18 @@ export function drawPanorama(street: Standing[]): string {
   let left = 0;
   street.forEach((one, i) => {
     drawLeveled(ctx, one, left, size);
-    if (i) {
-      ctx.fillStyle = '#6b6862';
-      ctx.fillRect(left - 2, 40 * size, 4, 1153 * size);
-    }
     left += widths[i]!;
+  });
+  // After the photos, which would cover half of each.
+  left = 0;
+  widths.forEach((width, i) => {
+    if (i) drawJoint(ctx, left, size, i % 2 === 0);
+    left += width;
   });
   return canvas.toDataURL('image/jpeg', 0.9);
 }
 
-function picture({ house, before, after }: PostcardStory) {
+function picture({ house, before, after }: PostcardStory, drawJoint: Awaited<ReturnType<typeof loadJoint>>) {
   const canvas = document.createElement('canvas');
   canvas.width = PHOTO.width;
   canvas.height = PHOTO.height;
@@ -137,13 +183,7 @@ function picture({ house, before, after }: PostcardStory) {
   if (before) drawLeveled(ctx, before, left - drawLeveled(null, before, 0, size), size);
   if (after) drawLeveled(ctx, after, left + width, size);
   drawLeveled(ctx, house, left, size);
-  for (const x of alone ? [] : [left, left + width]) {
-    const pipe = ctx.createLinearGradient(x - 9, 0, x + 9, 0);
-    for (const [at, color] of [[0, '#3d3c39'], [0.28, '#7f7c75'], [0.46, '#a8a49c'], [0.74, '#63605a'], [1, '#2f2e2b']] as const)
-      pipe.addColorStop(at, color);
-    ctx.fillStyle = pipe;
-    ctx.fillRect(x - 9, 40 * size, 18, 1153 * size);
-  }
+  if (!alone) for (const x of [left, left + width]) drawJoint(ctx, x, size, x > left);
   return canvas;
 }
 

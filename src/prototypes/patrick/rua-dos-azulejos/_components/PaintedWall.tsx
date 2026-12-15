@@ -8,7 +8,7 @@ import endGoldenBlank from '../assets/street-end-golden-blank.jpg';
 import signDay from '../assets/street-start-day.jpg';
 import signDayBlank from '../assets/street-start-day-blank.jpg';
 import signDusk from '../assets/street-start-dusk.jpg';
-import signDuskBlank from '../assets/street-start-wide-dusk-blank.jpg';
+import signDuskBlank from '../assets/street-start-dusk-blank.jpg';
 import signGolden from '../assets/street-start-golden.jpg';
 import signGoldenBlank from '../assets/street-start-golden-blank.jpg';
 import signWideDay from '../assets/street-start-wide-day.jpg';
