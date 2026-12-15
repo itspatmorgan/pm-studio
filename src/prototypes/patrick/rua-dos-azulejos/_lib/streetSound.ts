@@ -7,6 +7,9 @@ import flute from '../hosted-media/sounds/flute.m4a';
 import bird1 from '../hosted-media/sounds/bird-1.m4a';
 import bird2 from '../hosted-media/sounds/bird-2.m4a';
 import bird3 from '../hosted-media/sounds/bird-3.m4a';
+import guitarra1 from '../hosted-media/sounds/guitarra-1.m4a';
+import guitarra2 from '../hosted-media/sounds/guitarra-2.m4a';
+import guitarra3 from '../hosted-media/sounds/guitarra-3.m4a';
 import kiln from '../hosted-media/sounds/kiln.m4a';
 import tileScrape from '../hosted-media/sounds/tile-scrape.wav';
 import tileLift from '../hosted-media/sounds/tile-lift.wav';
@@ -56,6 +59,16 @@ const MOMENTS: { id: string; urls: string[]; gain: number; scenes: Scene[]; carr
 const FIRST_MOMENT: [number, number] = [18, 32];
 const BETWEEN_MOMENTS: [number, number] = [55, 120];
 
+/**
+ * Someone plays the guitarra down the street, from golden hour on. They have one spot, counted in houses as the
+ * street's position is, so you can walk up to them. It's a phrase and then a long rest, never a whole song.
+ */
+const GUITARRA = { at: 6.5, gain: 0.8, phrases: [guitarra1, guitarra2, guitarra3] };
+const FIRST_PHRASE: [number, number] = [14, 26];
+const BETWEEN_PHRASES: [number, number] = [45, 100];
+/** How near the guitarra sounds, from 1 beside it to almost nothing at the far end of the street. */
+const nearness = (houses: number) => 1 / (1 + (houses / 1.9) ** 2);
+
 const BRUSHES = [brush1, brush2, brush3, brush4, brush5];
 const SETS = [tileSet1, tileSet2];
 const CLINKS = [clink1, clink2];
@@ -80,6 +93,9 @@ export class StreetSound {
   private beds = new Map<Bed, GainNode>();
   private timers = new Set<number>();
   private placed = new Set<{ at: number; pan: StereoPannerNode }>();
+  private guitarra: { source: AudioBufferSourceNode; gain: GainNode; air: BiquadFilterNode } | null = null;
+  private hasGuitarra = false;
+  private phrase = Math.floor(Math.random() * GUITARRA.phrases.length);
   private deck: string[] = [];
   private lastMoment = '';
   private volume: number;
@@ -131,6 +147,7 @@ export class StreetSound {
     for (const url of TOUCH) void this.load(url).catch(() => {});
     this.showScene(ARRIVE);
     this.after(between(FIRST_MOMENT), this.nextMoment);
+    this.after(between(FIRST_PHRASE), this.nextPhrase);
   }
 
   /**
@@ -170,6 +187,16 @@ export class StreetSound {
     if (this.ctx) this.showScene(4);
   }
 
+  /** Whether the guitarra player is out. Sent home mid-phrase, they fade rather than stop. */
+  setGuitarra(out: boolean) {
+    this.hasGuitarra = out;
+    if (out || !this.ctx || !this.guitarra) return;
+    const { source, gain } = this.guitarra;
+    gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.8);
+    source.stop(this.ctx.currentTime + 4);
+    this.guitarra = null;
+  }
+
   /** A tile in your hands: the street drops away behind it. */
   setClose(close: boolean) {
     if (close === this.close) return;
@@ -190,6 +217,7 @@ export class StreetSound {
     this.position = houses;
     const now = this.ctx?.currentTime ?? 0;
     for (const sound of this.placed) sound.pan.pan.setTargetAtTime(this.panAt(sound.at), now, 0.12);
+    this.placeGuitarra(0.3);
   }
 
   pullTile() {
@@ -365,6 +393,44 @@ export class StreetSound {
     if (this.ctx?.state !== 'running' || this.muted || this.close) return;
     void this.playMoment();
   };
+
+  private nextPhrase = () => {
+    this.after(between(BETWEEN_PHRASES), this.nextPhrase);
+    if (this.ctx?.state !== 'running' || this.muted || !this.hasGuitarra || this.guitarra) return;
+    void this.playPhrase();
+  };
+
+  private async playPhrase() {
+    const url = GUITARRA.phrases[this.phrase++ % GUITARRA.phrases.length]!;
+    const buffer = await this.load(url).catch(() => null);
+    const ctx = this.ctx;
+    if (!buffer || !ctx || this.disposed || !this.hasGuitarra) return;
+    const source = new AudioBufferSourceNode(ctx, { buffer });
+    const near = nearness(GUITARRA.at - this.position);
+    const gain = new GainNode(ctx, { gain: GUITARRA.gain * near });
+    // Distance takes the top off a sound before it takes the rest.
+    const air = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 1200 + 8000 * near, Q: 0.3 });
+    const pan = new StereoPannerNode(ctx, { pan: this.panAt(GUITARRA.at) });
+    source.connect(air).connect(gain).connect(pan).connect(this.street!);
+    const sound = { at: GUITARRA.at, pan };
+    const playing = { source, gain, air };
+    this.placed.add(sound);
+    this.guitarra = playing;
+    source.onended = () => {
+      this.placed.delete(sound);
+      pan.disconnect();
+      if (this.guitarra === playing) this.guitarra = null;
+    };
+    source.start();
+  }
+
+  /** As you walk, the guitarra comes closer or falls behind. */
+  private placeGuitarra(seconds: number) {
+    if (!this.ctx || !this.guitarra) return;
+    const near = nearness(GUITARRA.at - this.position);
+    this.guitarra.gain.gain.setTargetAtTime(GUITARRA.gain * near, this.ctx.currentTime, seconds);
+    this.guitarra.air.frequency.setTargetAtTime(1200 + 8000 * near, this.ctx.currentTime, seconds);
+  }
 
   private async playMoment() {
     if (!this.deck.length) {

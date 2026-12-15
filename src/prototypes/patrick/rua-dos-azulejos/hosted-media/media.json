@@ -61,6 +61,18 @@
       "sha256": "0f2007a1141a6f2907cccc0450ccb55a4f614b26ea069a499053e54ea06205fb",
       "size": 122726
     },
+    "sounds/guitarra-1.m4a": {
+      "sha256": "ffe56ee60df85946eb336363d60ea9774df70442ae81da4ced9e2fe3b475233d",
+      "size": 190744
+    },
+    "sounds/guitarra-2.m4a": {
+      "sha256": "0b2225a1ac20abfc6f8087e3b15870a92acb7ad3dbd6178264090cbca25bc26f",
+      "size": 165938
+    },
+    "sounds/guitarra-3.m4a": {
+      "sha256": "739aa5004490e75dadc2601c38e9b7d3626fc527b2065da4fd39da4dc81525d9",
+      "size": 193031
+    },
     "sounds/hour.m4a": {
       "sha256": "4df2f66ca8c1c4094c751349aa3b244eaa3779dbf24f6f9a9f46f0cd2f89ed88",
       "size": 262717
