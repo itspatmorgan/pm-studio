@@ -62,6 +62,10 @@ export type CoverRequest = {
   height: number;
   /** Seconds to let it move before it's taken, past the recipe's settle: a view's declared still moment. */
   still?: number;
+  /** A picture for a shared link instead of a card (src/platform/core/share.ts): one, in light mode, at 1200 × 630. */
+  kind?: 'share';
+  /** A page of the studio itself to take instead of a view's (a screen's address, with its scene), for a share picture. */
+  page?: string;
 };
 
 /** A picture a module's build asks for, of a file in one of its section's items (ModuleBuild.manifest `covers`). The
@@ -77,4 +81,6 @@ export type ModuleCoverRequest = {
   parts?: unknown[];
   /** The files and folders it's drawn from, beside its system and the app's styles. */
   inputs: string[];
+  /** Settings for its page's address, as a shared link opens it with, such as "format=share-card". */
+  search?: string;
 };
