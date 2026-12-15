@@ -1,5 +1,5 @@
 // Add a house: three questions, one at a time, built from the Material 3 system's components.
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/systems/material/components/button';
 import { Icon } from '@/systems/material/components/icon';
 import { IconButton } from '@/systems/material/components/icon-button';
@@ -8,6 +8,7 @@ import { Tab, TabList, TabPanel, Tabs } from '@/systems/material/components/tabs
 import { TextField } from '@/systems/material/components/text-field';
 import { colorName, GLAZES, inWords, MOST_COLORS } from '../_data/colors';
 import { ERAS } from '../_data/eras';
+import { drawingCanvas } from '../_data/drawing';
 import { type HouseChoice, motifOf, motifsOf, subjectOf } from '../_data/houseChoice';
 import { paintsPictures } from '../_data/painted';
 import styles from './HouseMaker.module.css';
@@ -22,7 +23,10 @@ interface HouseMakerProps {
   error: string | null;
   onTouch: () => void;
   onStroke: () => void;
-  onBuild: () => void;
+  /** Puts the house on the street as it's drawn here. */
+  onFinish: () => void;
+  /** Has the model build it. Null where there's no model, which is everywhere but a local studio. */
+  onBuild: (() => void) | null;
   onClose: () => void;
 }
 
@@ -39,6 +43,7 @@ export function HouseMaker({
   error,
   onTouch,
   onStroke,
+  onFinish,
   onBuild,
   onClose,
 }: HouseMakerProps) {
@@ -62,7 +67,10 @@ export function HouseMaker({
   const motifs = motifsOf(choice.styleIds);
   const motif = motifOf(choice);
   const steps = ['Tradition', paints ? 'Picture' : 'Pattern', 'Colors'];
-  const { prompt, drawing: usedDrawing } = subjectOf(choice);
+  const { prompt, drawing: strokes } = subjectOf(choice);
+  const usedDrawing = useMemo(() => strokes && drawingCanvas(strokes, 96).toDataURL(), [strokes]);
+  // Only the model can paint from words.
+  const needsModel = Boolean(prompt) && choice.subject === 'own' && !usedDrawing;
   const isSurprise = !prompt && !usedDrawing;
 
   // A click switches tradition. Only while blending does it add a second, or take one away.
@@ -89,13 +97,27 @@ export function HouseMaker({
 
   const subjectName = motif?.name ?? (prompt ? `“${prompt}”` : usedDrawing ? 'Your drawing' : 'A surprise');
 
+  const drawButton = (variant: 'text' | 'outlined') => (
+    <Button
+      variant={variant}
+      icon='draw'
+      onClick={() => {
+        set({ subject: 'own' });
+        setDrawing(true);
+      }}
+    >
+      {choice.drawing ? 'Edit drawing' : variant === 'text' ? 'Draw it' : 'Draw your own'}
+    </Button>
+  );
+
   return (
     <form
       className={styles.maker}
       onSubmit={event => {
         event.preventDefault();
         if (step < steps.length - 1) goTo(step + 1);
-        else onBuild();
+        else if (needsModel && onBuild) onBuild();
+        else onFinish();
       }}
     >
       <header className={styles.header}>
@@ -178,25 +200,18 @@ export function HouseMaker({
                 </button>
               ))}
             </div>
-            <TextField
-              label='Or describe your own'
-              value={choice.subject === 'own' ? choice.words : ''}
-              onChange={event => onChange({ ...choice, subject: 'own', words: event.target.value })}
-              maxLength={400}
-              autoComplete='off'
-              trailing={
-                <Button
-                  variant='text'
-                  icon='draw'
-                  onClick={() => {
-                    set({ subject: 'own' });
-                    setDrawing(true);
-                  }}
-                >
-                  {choice.drawing ? 'Edit drawing' : 'Draw it'}
-                </Button>
-              }
-            />
+            {onBuild ? (
+              <TextField
+                label='Or describe your own'
+                value={choice.subject === 'own' ? choice.words : ''}
+                onChange={event => onChange({ ...choice, subject: 'own', words: event.target.value })}
+                maxLength={400}
+                autoComplete='off'
+                trailing={drawButton('text')}
+              />
+            ) : (
+              <div>{drawButton('outlined')}</div>
+            )}
           </>
         )}
 
@@ -251,7 +266,7 @@ export function HouseMaker({
             Back
           </Button>
         )}
-        <Button type='submit'>{step < steps.length - 1 ? 'Next' : 'Build house'}</Button>
+        <Button type='submit'>{step < steps.length - 1 ? 'Next' : needsModel && onBuild ? 'Build house' : 'Finish'}</Button>
       </footer>
     </form>
   );

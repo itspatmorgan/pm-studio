@@ -39,14 +39,29 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 - **Give a period, never a year.** Our houses are imagined, so a single year or a street address would be a made-up fact.
 - **Say where the tiles really were.** Covering whole house fronts only became common in the mid-1800s. Putting a 1500s palace tile on a townhouse is our invention, so its caption says where that tile belongs.
 - **Keep old and new apart.** A house someone adds is a "New remix" and names what it was inspired by. Its caption never claims it's historical.
-- **Oldest first.** The street runs in order, so walking along it is walking through time.
+- **Oldest first.** After the sign and today's house, the street runs in order, so walking along it is walking through time.
 
 ## How a house gets made
 
-1. You answer three questions, one at a time. Which tradition, or which two to blend? What goes on it? Blue and White and the painted facades offer pictures from Portugal, such as a swallow or sardines. The other traditions rarely showed things, so they offer patterns, such as a star, a lattice or a diamond point. You can also use your own words, your own drawing, or a surprise. And which colors: the tradition's own, or up to four of any you like? While it's being made, you can sign it.
-2. **[Nano Banana 3](https://ai.google.dev/gemini-api/docs/image-generation)** paints the tile. **[Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models)** writes its name, caption and colors.
-3. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it.
-4. The house joins the street and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
+You answer three questions, one at a time:
+
+1. **Which tradition,** or which two to blend?
+2. **What goes on it?** Blue and White and the painted facades offer pictures from Portugal, such as a swallow or sardines. The other traditions rarely showed things, so they offer patterns, such as a star, a lattice or a diamond point. You can also draw your own, or be surprised.
+3. **Which colors?** The tradition's own, or up to four of any you like.
+
+The house beside the sign is tiled as you choose, right in the browser. No model is involved, so it's instant, free and works for everyone. The tiles go behind the windows, balconies and branches in the photo, and keep its shadows. When it's finished, you can send a link or save a postcard. The whole design is in the link, so nothing is stored.
+
+### A new house every day
+
+Until you tile it, the house beside the sign wears a design for the day, worked out from the date in Lisbon. Every third day has a picture from the season, such as grapes at the harvest or olives in December. The other days go through the patterns. A few days have their own, including National Azulejo Day on May 6 and Santo António on June 13. The calendar is in `_data/almanac.ts`.
+
+### Built with Nano Banana
+
+In a local studio, a house can also be built for good. This is the only part that costs anything:
+
+1. **[Nano Banana 3](https://ai.google.dev/gemini-api/docs/image-generation)** paints the tile, from your choices or your own words. **[Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models)** writes its name, caption and colors.
+2. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it.
+3. The house joins the end of the street and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
 The seven historical houses and their tiles were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
 

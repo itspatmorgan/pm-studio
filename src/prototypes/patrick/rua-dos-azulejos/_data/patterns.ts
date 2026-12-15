@@ -13,7 +13,7 @@ const line = (d: string, width: number, color = INK) =>
 const circle = (r: number, fill = INK, x = 50, y = 50) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
 const star = (r: number, fill = INK) => turned(path(`M50 ${50 - r}L${50 + r} 50L50 ${50 + r}L${50 - r} 50Z`, fill), 8);
 const tile = (body: string) =>
-  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0 0H100V100H0Z" fill="${WHITE}"/>${body}</svg>`)}`;
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M0 0H100V100H0Z" fill="${WHITE}"/>${body}</svg>`)}`;
 
 const LEAF = 'M50 50C22 48 10 32 8 8C32 10 48 22 50 50Z';
 const SQUARES = 'M50 10L90 50L50 90L10 50ZM22 22H78V78H22ZM0 0L22 22M100 0L78 22M0 100L22 78M100 100L78 78';
@@ -148,6 +148,10 @@ const PATTERNS = {
     ),
   },
 } satisfies Record<string, Omit<Picture, 'id'>>;
+
+/** A pattern's picture in two other colors. */
+export const inColors = (image: string, ink: string, wash: string) =>
+  image.replaceAll(encodeURIComponent(INK), encodeURIComponent(ink)).replaceAll(encodeURIComponent(WASH), encodeURIComponent(wash));
 
 type PatternId = keyof typeof PATTERNS;
 

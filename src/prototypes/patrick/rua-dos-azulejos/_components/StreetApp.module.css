@@ -168,68 +168,63 @@
   flex: 0 0 auto;
   height: 100%;
   scroll-snap-align: center;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: #23201b;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
+}
+
+/* The photo shows a sliver of its neighbors on each side, which are cropped here: 769 of 806 across, from 25. */
+.emptyLotFrame {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 769 / 1280;
+  overflow: hidden;
 }
 
 .emptyLotPhoto {
+  position: absolute;
+  top: 0;
+  left: -3.25%;
   height: 100%;
-  width: auto;
+  width: 104.8%;
   max-width: none;
-  display: block;
-  transition: transform 640ms var(--ease-standard), filter 320ms ease;
+  transition: transform 640ms var(--ease-standard);
 }
 
 .emptyLot:hover .emptyLotPhoto {
-  transform: scale(1.015);
-  filter: brightness(1.04);
+  transform: scale(1.012);
 }
 
 .emptyLotPill {
   position: absolute;
-  top: 48%;
+  top: 43.1%;
   left: 50%;
-  transform: translate(-50%, -50%);
   z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px 22px 13px 16px;
+  padding: 8px 18px;
   border-radius: 9999px;
   background: rgba(248, 250, 253, 0.95);
+  box-shadow: var(--shadow-2);
   color: var(--color-on-surface);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  box-shadow: var(--shadow-3);
-  transition: transform 220ms var(--ease-standard), opacity 220ms ease;
-}
-
-.emptyLot:hover .emptyLotPill {
-  background: #ffffff;
-  transform: translate(-50%, calc(-50% - 2px)) scale(1.02);
+  transform: translate(-50%, -50%);
+  transition: opacity 240ms ease;
+  pointer-events: none;
 }
 
 .emptyLotPillHidden {
   opacity: 0;
-  pointer-events: none;
 }
 
-.emptyLotSpark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9999px;
-  background: var(--primary);
-  color: var(--color-on-primary);
+.wallActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.wallLink {
+  overflow-wrap: anywhere;
+  font-size: 13px;
 }
 
 /* Continuous Foreground Atmosphere */

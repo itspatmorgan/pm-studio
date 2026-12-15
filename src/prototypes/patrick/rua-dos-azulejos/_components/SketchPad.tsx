@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { drawingCanvas, encodePoint, GRID, hasRoom, type Point, strokeAround } from '../_data/drawing';
 import styles from './HouseMaker.module.css';
 
-const SIZE = 280;
-const CLAY = '#f4efe2';
+const SIZE = 432;
 
 interface SketchPadProps {
-  /** The drawing so far, as a data URL, or null for a blank tile. */
+  /** The drawing so far (_data/drawing.ts), or null for a blank tile. */
   drawing: string | null;
   onDraw: (drawing: string) => void;
   onStroke: () => void;
@@ -14,45 +14,26 @@ interface SketchPadProps {
 /** A blank tile to draw on. Every stroke repeats around the center, as patterns on tiles do. */
 export function SketchPad({ drawing, onDraw, onStroke }: SketchPadProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const lastRef = useRef<{ x: number; y: number } | null>(null);
-  const firstDrawing = useRef(drawing);
+  const lastRef = useRef<Point | null>(null);
+  const strokesRef = useRef(drawing ?? '');
 
   useEffect(() => {
-    const ctx = canvasRef.current?.getContext('2d');
-    if (!ctx) return;
-    ctx.fillStyle = CLAY;
-    ctx.fillRect(0, 0, SIZE, SIZE);
-    if (!firstDrawing.current) return;
-    const image = new Image();
-    image.onload = () => ctx.drawImage(image, 0, 0);
-    image.src = firstDrawing.current;
+    canvasRef.current?.getContext('2d')?.drawImage(drawingCanvas(strokesRef.current, SIZE), 0, 0);
   }, []);
 
-  const pointOf = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const pointOf = (event: React.PointerEvent<HTMLCanvasElement>): Point => {
     const box = event.currentTarget.getBoundingClientRect();
-    return {
-      x: ((event.clientX - box.left) / box.width) * SIZE,
-      y: ((event.clientY - box.top) / box.height) * SIZE,
-    };
+    const on = (at: number) => Math.max(0, Math.min(GRID - 1, Math.round(at * GRID - 0.5)));
+    return { x: on((event.clientX - box.left) / box.width), y: on((event.clientY - box.top) / box.height) };
   };
 
-  const strokeTo = (to: { x: number; y: number }) => {
+  const strokeTo = (to: Point) => {
     const ctx = canvasRef.current?.getContext('2d');
     const from = lastRef.current;
-    if (!ctx || !from) return;
-    ctx.strokeStyle = '#1f4e9e';
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    for (let turn = 0; turn < 4; turn++) {
-      ctx.save();
-      ctx.translate(SIZE / 2, SIZE / 2);
-      ctx.rotate((turn * Math.PI) / 2);
-      ctx.beginPath();
-      ctx.moveTo(from.x - SIZE / 2, from.y - SIZE / 2);
-      ctx.lineTo(to.x - SIZE / 2 + 0.1, to.y - SIZE / 2);
-      ctx.stroke();
-      ctx.restore();
-    }
+    if (!ctx || !hasRoom(strokesRef.current)) return;
+    if (from && Math.hypot(to.x - from.x, to.y - from.y) < 1.5) return;
+    strokeAround(ctx, SIZE, [from ?? to, to], '#1f4e9e');
+    strokesRef.current += encodePoint(to);
     lastRef.current = to;
     onStroke();
   };
@@ -60,7 +41,8 @@ export function SketchPad({ drawing, onDraw, onStroke }: SketchPadProps) {
   const finish = () => {
     if (!lastRef.current) return;
     lastRef.current = null;
-    onDraw(canvasRef.current!.toDataURL('image/png'));
+    if (!strokesRef.current.endsWith('.')) strokesRef.current += '.';
+    onDraw(strokesRef.current);
   };
 
   return (
@@ -72,8 +54,7 @@ export function SketchPad({ drawing, onDraw, onStroke }: SketchPadProps) {
       aria-label="Drawing tile"
       onPointerDown={event => {
         event.currentTarget.setPointerCapture(event.pointerId);
-        lastRef.current = pointOf(event);
-        strokeTo(lastRef.current);
+        strokeTo(pointOf(event));
       }}
       onPointerMove={event => lastRef.current && strokeTo(pointOf(event))}
       onPointerUp={finish}
