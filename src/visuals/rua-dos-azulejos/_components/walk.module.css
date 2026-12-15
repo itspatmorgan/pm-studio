@@ -1,0 +1,24 @@
+/* A walk along the street and back, with a rest at each end. It opens on the sign. */
+.walk {
+  animation: walk 64s ease-in-out infinite;
+}
+
+@keyframes walk {
+  0%,
+  6% {
+    transform: translateX(0);
+  }
+  50%,
+  56% {
+    transform: translateX(-700px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walk {
+    animation: none;
+  }
+}

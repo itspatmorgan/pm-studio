@@ -1,0 +1,1518 @@
+/* ============================================================================
+   Material Design 3 (M3 Expressive) — Unified On-Street Experience
+   ============================================================================ */
+
+.root {
+  /* Google's blue in place of Material's baseline purple. The street is always daylight or dusk, so these hold in
+     dark mode too: every role the street or its components use is set here. */
+  --primary: #0b57d0;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d3e3fd;
+  --color-on-primary-container: #041e49;
+  --secondary: #00639b;
+  --color-secondary-container: #c2e7ff;
+  --color-on-secondary-container: #001d35;
+  --color-error: #b3261e;
+  --color-error-container: #f9dedc;
+  --color-on-error-container: #410e0b;
+  --color-surface: #ffffff;
+  --color-surface-container-low: #f8fafd;
+  --color-surface-container: #f0f4f9;
+  --color-surface-container-high: #e9eef6;
+  --color-surface-container-highest: #dde3ea;
+  --color-on-surface: #1f1f1f;
+  --color-on-surface-variant: #444746;
+  --color-outline: #747775;
+  --color-outline-variant: #c4c7c5;
+
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 360px;
+  overflow: hidden;
+  background: #14181f;
+  color: var(--color-on-surface);
+  font-family: var(--font-plain);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ============================================================================
+   Photorealistic Lisbon Street Promenade (Always Present — Never Left)
+   ============================================================================ */
+
+/* The first shot. The street comes up out of the dark, and the controls wait until the camera has settled. */
+.dawn {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: #14181f;
+  opacity: 0;
+  transition: opacity 1800ms var(--ease-standard);
+  pointer-events: none;
+}
+
+.beforeDawn .dawn {
+  opacity: 1;
+}
+
+.arriving .stage {
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.dockAnchor {
+  transition: opacity 700ms var(--ease-standard), translate 900ms var(--ease-standard);
+}
+
+.arriving .dockAnchor,
+.arriving .emptyLotPill,
+.arriving .explore {
+  opacity: 0;
+  translate: 0 20px;
+}
+
+.arriving .dockSurface {
+  pointer-events: none;
+}
+
+/* The street itself. On a phone it gives way to the form while the first house is designed. */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.designing .streetViewport,
+.besideHouse .streetViewport {
+  scroll-snap-type: none;
+}
+
+.streetViewport {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  cursor: grab;
+  transition: filter 420ms var(--ease-standard), transform 420ms var(--ease-standard);
+}
+
+.streetViewport::-webkit-scrollbar {
+  display: none;
+}
+
+.streetViewport:active {
+  cursor: grabbing;
+}
+
+/* Each light is one sky and one grade, for the whole street. The two open scenes' photographs have the same ones baked in
+   (assets/street-start-*.jpg and street-end-*.jpg), so a change here means making those again.
+   --sky is the sky's color at the very top, --tint is multiplied over a photo, and --light follows it. The light falls
+   on each house, not the street as a whole, so one can catch more of it than its neighbors. Every --light lists the same
+   functions, so one fades into the next. */
+.sunDay {
+  --sky: #5f9bd3;
+  --tint: #e9f1ff;
+  --light: brightness(1.1) contrast(1.03) saturate(1.04);
+  --light-lit: brightness(1.18) contrast(1.04) saturate(1.1);
+  --light-shade: brightness(0.92) contrast(1.01) saturate(0.95);
+}
+
+.sunGolden {
+  --sky: #8fb0cf;
+  --tint: #ffe9c8;
+  --light: brightness(1.02) contrast(1.05) saturate(1.1);
+  --light-lit: brightness(1.1) contrast(1.07) saturate(1.16);
+  --light-shade: brightness(0.84) contrast(1.02) saturate(0.98);
+}
+
+.sunDusk {
+  --sky: #2f5a97;
+  --tint: #8fa6e6;
+  --light: brightness(0.72) contrast(1.08) saturate(0.82);
+  --light-lit: brightness(0.9) contrast(1.08) saturate(0.98);
+  --light-shade: brightness(0.6) contrast(1.06) saturate(0.78);
+}
+
+.housePhotoFrame,
+.emptyLotFrame,
+.partyWallJoint,
+.sharedStreetGround {
+  filter: var(--light);
+  transition: filter 700ms var(--ease-standard);
+}
+
+.startSlot > .housePhotoFrame,
+.startSlotWide > .housePhotoFrame,
+.endSlot > .housePhotoFrame {
+  filter: none;
+}
+
+/* An open scene's next light, over its last one */
+.newLight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: lightArrives 700ms var(--ease-standard);
+  pointer-events: none;
+}
+
+@keyframes lightArrives {
+  from {
+    opacity: 0;
+  }
+}
+
+/* What falls on a house beside the light itself: the light's color, and the sun or a street lamp when it's the one you're on. */
+.lit > div:first-child::before,
+.lit > div:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-standard);
+  pointer-events: none;
+}
+
+.lit > div:first-child::before {
+  background-color: var(--tint);
+  mix-blend-mode: multiply;
+  opacity: 1;
+  transition: background-color 700ms var(--ease-standard), opacity 700ms var(--ease-standard);
+}
+
+.lit > div:first-child::after {
+  background: linear-gradient(116deg, rgba(255, 214, 140, 0.62) 0%, rgba(255, 206, 128, 0.34) 46%, rgba(255, 196, 120, 0) 82%);
+  mix-blend-mode: soft-light;
+}
+
+.sunDusk .lit > div:first-child::after {
+  /* From the lamp at each corner */
+  --glow: rgba(255, 190, 96, 1) 0%, rgba(255, 168, 78, 0.62) 34%, rgba(255, 150, 60, 0) 100%;
+  background:
+    radial-gradient(66% 46% at 0% 68%, var(--glow)),
+    radial-gradient(66% 46% at 100% 68%, var(--glow));
+  opacity: 0.8;
+}
+
+/* The sky over a roof, which keeps its own light whatever falls on the house below it */
+.roofSky {
+  position: absolute;
+  /* A pixel over each neighbor: houses meet partway through a pixel, where the sky would show a line. */
+  inset: 0 -1px;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.roofCut {
+  background-color: var(--sky);
+  mask-size: 100% 100%;
+  transition: background-color 700ms var(--ease-standard);
+}
+
+/* After dark, the house being designed, or open beside its tile, is lit well enough to judge its colors by. */
+.designing .sunDusk .emptyLot > div:first-child,
+.sunDusk .openHouse > div:first-child {
+  filter: brightness(0.98) contrast(1.02) saturate(1);
+}
+
+.designing .sunDusk .emptyLot > div:first-child::before,
+.sunDusk .openHouse > div:first-child::before {
+  opacity: 0.12;
+}
+
+.designing .sunDusk .emptyLot > div:first-child::after,
+.sunDusk .openHouse > div:first-child::after {
+  opacity: 0.4;
+}
+
+/* The house you're on catches the light, and a cloud passes over the rest. The open scenes don't change: there's
+   nothing to open in them. */
+@media (hover: hover) {
+  .strolling:has(.houseHitButton:hover) .lit > div:first-child {
+    filter: var(--light-shade);
+  }
+
+  .strolling .lit:has(.houseHitButton:hover) > div:first-child {
+    filter: var(--light-lit);
+  }
+
+  .strolling .lit:has(.houseHitButton:hover) > div:first-child::after {
+    opacity: 1;
+  }
+}
+
+.strolling:has(.houseHitButton:focus-visible) .lit > div:first-child {
+  filter: var(--light-shade);
+}
+
+.strolling .lit:has(.houseHitButton:focus-visible) > div:first-child {
+  filter: var(--light-lit);
+}
+
+.strolling .lit:has(.houseHitButton:focus-visible) > div:first-child::after {
+  opacity: 1;
+}
+
+/* With a house open, the light and the focus fall away from it on both sides, so there is no line where the street
+   stops being clear. Each layer starts further out than the last: shade, then three strengths of blur. StreetApp keeps
+   the two edges on the house as the street slides. They fade one by one rather than together, because a blur inside
+   an element that's fading can't see the street. */
+.houseShade {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.houseShade span {
+  --near: 0vh;
+  --far: 34vh;
+  --left: var(--house-left, 0px);
+  --right: var(--house-right, 100%);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(var(--left) - var(--far)),
+    rgba(0, 0, 0, 0.74) calc(var(--left) - var(--near) * 0.35 - var(--far) * 0.65),
+    rgba(0, 0, 0, 0.26) calc(var(--left) - var(--near) * 0.7 - var(--far) * 0.3),
+    transparent calc(var(--left) - var(--near)),
+    transparent calc(var(--right) + var(--near)),
+    rgba(0, 0, 0, 0.26) calc(var(--right) + var(--near) * 0.7 + var(--far) * 0.3),
+    rgba(0, 0, 0, 0.74) calc(var(--right) + var(--near) * 0.35 + var(--far) * 0.65),
+    #000 calc(var(--right) + var(--far))
+  );
+  transition: opacity 500ms var(--ease-standard), visibility 0s 500ms;
+}
+
+.houseShade span:nth-child(1) {
+  background: rgba(14, 18, 26, 0.56);
+}
+
+.houseShade span:nth-child(2) {
+  --near: 3vh;
+  --far: 16vh;
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+}
+
+.houseShade span:nth-child(3) {
+  --near: 9vh;
+  --far: 26vh;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.houseShade span:nth-child(4) {
+  --near: 17vh;
+  --far: 40vh;
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+.besideHouse .houseShade span {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 900ms var(--ease-standard);
+}
+
+/* Gentle cinematic bokeh during 3D tile inspection/kiln — architecture stays recognizable */
+.streetInspectFocus {
+  filter: blur(8px) brightness(0.74) saturate(0.94);
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+/* Blue Hour is dark enough already */
+.sunDusk.streetInspectFocus {
+  filter: blur(8px) brightness(0.96) saturate(0.94);
+}
+
+.houseSlot {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  scroll-snap-align: center;
+  overflow: visible;
+  background: #1c2026;
+}
+
+/* Their words sit a little to one side of the photo's middle, and a phone has room only for the words. */
+.startSlot {
+  scroll-margin-left: -2.2vh;
+}
+
+.startSlotWide {
+  scroll-margin-right: -5.5vh;
+}
+
+.endSlot {
+  scroll-margin-left: -5.5vh;
+}
+
+.housePhotoFrame {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.housePhoto {
+  height: 100%;
+  width: auto;
+  /* Holds each house's width before its photo loads, so the street can open on any of them. */
+  aspect-ratio: auto 3 / 4;
+  max-width: none;
+  display: block;
+  pointer-events: none;
+}
+
+.houseHitButton {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+
+/* The drainpipe between two houses, from the top of the roof tiles to the pavement, so it covers the seam where their
+   cornices meet. Like the lamp, it's a photograph with its background cut away. It takes the light's color as the houses
+   do, and everything is a share of the street's height, so it keeps its size against them. There are two pipes, so
+   neighbors don't wear the same way. */
+.partyWallJoint {
+  position: absolute;
+  top: 2.1%;
+  right: 0;
+  z-index: 6;
+  height: 91%;
+  aspect-ratio: 145 / 3815;
+  transform: translateX(50%);
+  pointer-events: none;
+}
+
+.drainpipe {
+  --photo: url('../assets/drainpipe-1.webp');
+}
+
+.houseSlot:nth-child(even) .drainpipe {
+  --photo: url('../assets/drainpipe-2.webp');
+}
+
+.lantern {
+  --photo: url('../assets/lantern.webp');
+}
+
+.drainpipe,
+.lantern {
+  height: 100%;
+  background: var(--photo) 0 0 / 100% 100% var(--tint);
+  background-blend-mode: multiply;
+  mask: var(--photo) 0 0 / 100% 100%;
+  transition: background-color 700ms var(--ease-standard);
+}
+
+/* Their shadows on the wall: close behind the pipe, and wider under the lamp, which stands out from it */
+.partyWallJoint::before,
+.lanternFrame::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.partyWallJoint::before {
+  inset: 0 10% 0 14%;
+  background: linear-gradient(90deg, transparent, rgba(38, 24, 12, 0.5) 34% 66%, transparent);
+}
+
+.lanternFrame::before {
+  inset: 44% -16% -12% 0;
+  background: radial-gradient(closest-side, rgba(38, 24, 12, 0.46), rgba(38, 24, 12, 0.22) 55%, transparent);
+}
+
+/* The lamp over each drainpipe, with its light at the same height as the glow on the houses beside it */
+.lamp {
+  position: absolute;
+  top: 57%;
+  right: 0;
+  z-index: 10;
+  height: 14%;
+  aspect-ratio: 408 / 776;
+  transform: translateX(50%);
+  pointer-events: none;
+}
+
+.lanternFrame {
+  position: relative;
+  z-index: 0;
+  height: 100%;
+  filter: var(--light);
+  transition: filter 700ms var(--ease-standard);
+}
+
+/* The same lamp with its glass lit, over the unlit one */
+.flame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-standard);
+}
+
+.lamp::before {
+  content: '';
+  position: absolute;
+  top: 68%;
+  left: 50%;
+  width: 560%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 206, 120, 0.72) 0%,
+    rgba(255, 178, 88, 0.3) 22%,
+    rgba(255, 160, 70, 0.1) 52%,
+    rgba(255, 150, 60, 0) 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 900ms var(--ease-standard);
+}
+
+/* Its light on the pavement below */
+.lamp::after {
+  content: '';
+  position: absolute;
+  top: 259%;
+  left: 50%;
+  width: 780%;
+  height: 62%;
+  background: radial-gradient(closest-side, rgba(255, 190, 104, 0.5), rgba(255, 168, 80, 0.2) 48%, rgba(255, 150, 60, 0));
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 900ms var(--ease-standard);
+}
+
+.sunDusk .lamp::after {
+  opacity: 0.8;
+}
+
+.sunDusk .flame {
+  opacity: 1;
+}
+
+.sunDusk .lanternFrame::before {
+  opacity: 0;
+}
+
+.sunDusk .lamp::before {
+  opacity: 0.82;
+}
+
+/* Both lamps of the house you're on burn a little brighter */
+@media (hover: hover) {
+  .strolling.sunDusk .lit:has(.houseHitButton:hover) .lamp::before,
+  .strolling.sunDusk > :has(+ .lit .houseHitButton:hover) .lamp::before {
+    opacity: 1;
+  }
+}
+
+/* Untiled Lisbon lime-plaster townhouse waiting for your azulejos */
+.emptyLot {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  scroll-snap-align: center;
+  background: #23201b;
+}
+
+/* The photo shows a sliver of its neighbors on each side, which are cropped here: 769 of 806 across, from 25. */
+.emptyLotFrame {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 769 / 1280;
+  overflow: hidden;
+}
+
+.emptyLotPhoto {
+  position: absolute;
+  top: 0;
+  left: -3.25%;
+  height: 100%;
+  width: 104.8%;
+  max-width: none;
+}
+
+.emptyLotPill {
+  position: absolute;
+  top: 43.1%;
+  left: 50%;
+  z-index: 11;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-radius: 9999px;
+  background: var(--primary);
+  box-shadow: var(--shadow-2);
+  color: var(--color-on-primary);
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  transition: opacity 240ms ease, translate 900ms var(--ease-standard);
+  pointer-events: none;
+}
+
+.emptyLotPillHidden {
+  opacity: 0;
+}
+
+/* Beside the house the opening ends on, and quieter than its button. It comes a moment later, and leaves with the house. */
+.explore {
+  position: absolute;
+  top: 43.1%;
+  right: 24px;
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 18px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(20, 24, 31, 0.66);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: opacity 500ms ease 500ms, translate 900ms var(--ease-standard) 500ms, background-color 200ms ease;
+}
+
+.explore:hover {
+  background: rgba(20, 24, 31, 0.82);
+}
+
+.explore:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Only where the browser holds the sound back, so it waits a moment for the sound to start by itself. */
+.soundHint {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(20, 24, 31, 0.66);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: soundHintArrives 500ms ease 900ms backwards;
+  transition: opacity 300ms ease, visibility 0s;
+}
+
+.soundHint:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.soundHintHidden {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 300ms ease, visibility 0s 300ms;
+}
+
+@keyframes soundHintArrives {
+  from {
+    opacity: 0;
+  }
+}
+
+.exploreHidden {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 200ms ease, visibility 0s 200ms;
+}
+
+.arriving .explore {
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .explore {
+    right: 12px;
+    padding: 0 10px;
+  }
+
+  .explore span:first-child {
+    display: none;
+  }
+}
+
+.wallActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.wallMore {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+.wallLink {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+/* Continuous Foreground Atmosphere */
+.sunWashOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    rgba(255, 224, 174, 0.12) 0%,
+    rgba(255, 224, 174, 0) 36%,
+    rgba(24, 18, 14, 0) 68%,
+    rgba(20, 16, 14, 0.14) 100%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.sharedStreetGround {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* From where the walls meet the pavement (STREET.ground in _lib/level.ts) */
+  height: 7.1%;
+  z-index: 9;
+  pointer-events: none;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  background-color: var(--tint);
+  background-blend-mode: multiply;
+  box-shadow: inset 0 6px 8px -4px rgba(18, 14, 10, 0.55);
+  transition: opacity 300ms ease, filter 700ms var(--ease-standard);
+}
+
+.tramWireOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36%;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tramWireSvg {
+  width: 180%;
+  height: 100%;
+  display: block;
+  will-change: transform;
+}
+
+/* Google Lens–style luminous tile viewfinder reticle on facade hover */
+.lensReticle {
+  position: fixed;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.86);
+  transition: opacity 160ms ease, transform 200ms var(--ease-standard);
+}
+
+.lensReticleVisible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* The street's name, on a tile panel at its start (PaintedWall.tsx) */
+.signFrame {
+  margin: 0;
+}
+
+.signPaint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.signStroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: signBrush 1s cubic-bezier(0.45, 0.1, 0.4, 1) forwards;
+}
+
+@keyframes signBrush {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ============================================================================
+   3D WebGL2 Layer (Floating Single Tile for Inspect & In-Place Kiln Firing)
+   ============================================================================ */
+
+.glLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  z-index: 14;
+  cursor: grab;
+  transition: opacity 320ms var(--ease-standard);
+}
+
+.glLayer:active {
+  cursor: grabbing;
+}
+
+.glLayerHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   Unified Bottom M3 Container-Transform Dock (Stroll <-> Inspect <-> Create)
+   ============================================================================ */
+
+.dockAnchor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  pointer-events: none;
+}
+
+.dockSurface {
+  pointer-events: auto;
+  background: rgba(248, 250, 253, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-3);
+  border-radius: 28px;
+  transform-origin: bottom center;
+  will-change: transform, opacity;
+  animation: dockMorphIn 260ms var(--ease-standard);
+}
+
+.dockSurfaceExpanded {
+  border-radius: 28px;
+  width: min(700px, calc(100vw - 32px));
+  padding: 18px 20px;
+}
+
+@keyframes dockMorphIn {
+  from {
+    opacity: 0.72;
+    transform: translateY(10px) scale(0.96, 0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+/* Beside the first house while it's designed, so all of it shows */
+@media (min-width: 900px) {
+  .designing .dockAnchor {
+    top: 20px;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 24px;
+  }
+
+  .designing .dockSurface {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 432px;
+    min-height: 0;
+    max-height: 100%;
+    transform-origin: right center;
+  }
+}
+
+/* Under the tile, beside the house it came from */
+.besideHouse .dockAnchor {
+  left: auto;
+  width: var(--beside);
+  box-sizing: border-box;
+}
+
+.besideHouse .dockSurface {
+  box-sizing: border-box;
+  width: min(520px, 100%);
+}
+
+/* Below it on a phone, where the street shrinks to fit above */
+@media (max-width: 899px) {
+  .stage {
+    transition: bottom 420ms var(--ease-standard);
+  }
+
+  .designing .stage {
+    /* Tucked a little under the sheet's round corners */
+    bottom: calc(var(--sheet) - 24px);
+  }
+
+  .designing .dockAnchor {
+    bottom: 0;
+    padding: 0;
+  }
+
+  .designing .dockSurface {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    max-height: 64dvh;
+    padding: 12px 20px 16px;
+    border-radius: 28px 28px 0 0;
+    background: var(--color-surface-container-low);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    transition: none;
+  }
+}
+
+/* --- THE POSTCARD --- */
+.postcard {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 28px 20px 104px;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+}
+
+.postcard img {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 24px 60px rgba(0, 0, 0, 0.42);
+  animation: postcardArrives 460ms var(--ease-standard) both;
+}
+
+@keyframes postcardArrives {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-0.8deg);
+  }
+}
+
+/* The street from end to end, along the top of the card */
+.wholeStreet {
+  flex-shrink: 0;
+  height: 88px;
+  margin: -18px -20px 4px;
+  overflow: hidden;
+  border-radius: 28px 28px 0 0;
+  background: var(--color-surface-container-high);
+}
+
+.wholeStreet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left;
+  animation: wholeStreetArrives 700ms var(--ease-standard);
+}
+
+@keyframes wholeStreetArrives {
+  from {
+    opacity: 0;
+  }
+}
+
+.shareLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 18px;
+  border-radius: 9999px;
+  background: var(--color-surface-container-high);
+}
+
+.shareLink a {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-on-surface);
+  font-size: 14px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.postcardBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+}
+
+/* --- STROLL STATE --- */
+.strollBar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* The round end needs a little more room than the button at the start */
+  padding: 6px 10px 6px 6px;
+}
+
+/* Opens and closes as you leave the first house and come back, and the bar with it. Hidden, it gives back its gap too. */
+.barDesign {
+  flex: none;
+  max-width: 200px;
+  /* Leaves room for the button's focus ring */
+  overflow: clip;
+  overflow-clip-margin: 6px;
+  border-radius: 9999px;
+  transition:
+    max-width 420ms var(--ease-standard),
+    margin 420ms var(--ease-standard),
+    opacity 260ms var(--ease-standard);
+}
+
+.barDesignHidden {
+  max-width: 0;
+  margin-right: -4px;
+  opacity: 0;
+}
+
+.evenIcon > span {
+  transform: translate(var(--shift, 0), var(--lift, 0)) scale(var(--scale, 1));
+}
+
+.houses {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 4px;
+}
+
+/* On a phone the houses get a row of their own, without the open house's name. */
+@media (max-width: 599px) {
+  .strollBar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .barDesignHidden + .houses + .dockDivider {
+    display: none;
+  }
+
+  .houses {
+    order: -1;
+    margin: 0;
+    flex: 0 1 100%;
+    min-width: 0;
+    justify-content: safe center;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .houses .houseNavBtn {
+    padding: 2px;
+  }
+
+  .houses .housesDivider {
+    display: none;
+  }
+
+  .houses .houseNavMeta {
+    display: none;
+  }
+}
+
+.houseNavBtn {
+  border: 0;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 4px;
+  border-radius: 9999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  transition: background 220ms var(--ease-standard), color 220ms var(--ease-standard), padding 220ms var(--ease-standard), gap 220ms var(--ease-standard);
+}
+
+.houseNavBtn:hover {
+  background: rgba(31, 31, 31, 0.08);
+}
+
+.houseNavBtnActive {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  padding: 4px 14px 4px 5px;
+  gap: 9px;
+}
+
+.houseThumbWrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.houseThumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
+  display: block;
+}
+
+/* More than one house behind a stop */
+.houseThumbStack {
+  margin-right: 5px;
+}
+
+.houseThumbStack::before,
+.houseThumbStack::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #c9d3e6;
+  border: 1.5px solid #ffffff;
+  transform: translateX(3px);
+}
+
+.houseThumbStack::before {
+  background: #dde4f1;
+  transform: translateX(6px);
+}
+
+.houseThumbStack .houseThumb {
+  position: relative;
+  z-index: 1;
+}
+
+.housesDivider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: rgba(31, 31, 31, 0.16);
+}
+
+.houseNavMeta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.houseNavName {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--color-on-primary-container);
+}
+
+.houseNavYear {
+  font-size: 11.5px;
+  opacity: 0.72;
+}
+
+.dockDivider {
+  width: 1px;
+  height: 20px;
+  background: var(--color-outline-variant);
+  opacity: 0.6;
+  margin: 0 4px;
+}
+
+.soundControlWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.volumePopover {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 14px;
+  border-radius: 9999px;
+  background: rgba(248, 250, 253, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: dockMorphIn 180ms var(--ease-standard);
+}
+
+/* Covers the gap down to the button, so the pointer can cross it without closing the slider. */
+.volumePopover::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 12px;
+}
+
+.volumeSlider {
+  width: 84px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* --- INSPECT STATE (Horizontal M3 Gallery Sheet Below Floating 3D Tile) --- */
+.inspectInner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* Leaves the tile room in a short window, where the words scroll */
+  max-height: calc(54dvh - 36px);
+}
+
+.inspectHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.inspectTitleGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.inspectTitle {
+  font-family: Georgia, 'Iowan Old Style', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--color-on-surface);
+  margin: 0;
+}
+
+.originBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
+}
+
+.originBadgeRemix {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.inspectMeaning {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-on-surface-variant);
+  margin: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.inspectFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pigmentStrip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  background: var(--color-surface-container);
+}
+
+.pigmentDotBtn {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-surface);
+  box-shadow: 0 0 0 1px rgba(31, 31, 31, 0.14);
+  cursor: pointer;
+  padding: 0;
+}
+
+.pigmentLabel {
+  font-size: 12px;
+  color: var(--color-on-surface-variant);
+  margin-left: 2px;
+}
+
+.actionGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- ADD A HOUSE: three labeled choices, then what you'll get --- */
+/* Asked while the house is being made, when there's time for it */
+.signField {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 4px;
+  font-size: 13px;
+  color: var(--color-on-surface-variant);
+}
+
+.signField input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  outline: none;
+  background: var(--color-surface-container);
+  color: var(--color-on-surface);
+  font: inherit;
+}
+
+.signField input:focus {
+  border-color: var(--primary);
+  background: var(--color-surface);
+}
+
+/* Act 1 Animated Architectural Chalk Blueprint Over the Bare Plaster Townhouse */
+.blueprintOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 44%, rgba(20, 26, 38, 0.24), rgba(20, 26, 38, 0.44));
+  animation: fadeInSoft 320ms ease;
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.blueprintSvg {
+  width: min(320px, 60vw);
+  height: min(320px, 60vw);
+  margin-bottom: 84px;
+  filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.35));
+}
+
+.chalkPath {
+  stroke-dasharray: 640;
+  stroke-dashoffset: 640;
+  animation: drawChalk 3.6s ease-in-out infinite;
+}
+
+.chalkPathDelay {
+  stroke-dasharray: 480;
+  stroke-dashoffset: 480;
+  animation: drawChalk 3.6s ease-in-out 0.6s infinite;
+}
+
+@keyframes drawChalk {
+  0% {
+    stroke-dashoffset: 640;
+    opacity: 0.25;
+  }
+  55% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -640;
+    opacity: 0.25;
+  }
+}
+
+/* Smooth Ceramic Glaze Progress Bar (replaces blinking dot across all 3 acts) */
+.craftProgressCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 18px 14px;
+  width: min(460px, calc(100vw - 44px));
+}
+
+.craftProgressTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.craftProgressLabel {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-on-surface);
+}
+
+.craftProgressTitle {
+  font-family: Georgia, 'Iowan Old Style', serif;
+  font-size: 13.5px;
+  color: var(--primary);
+}
+
+.craftProgressTrack {
+  width: 100%;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--color-surface-container-high);
+  overflow: hidden;
+}
+
+.craftProgressFill {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #0b57d0 0%, #3b82f6 100%);
+  transition: width 600ms var(--ease-standard), background 400ms ease;
+}
+
+.craftProgressFillKiln {
+  background: linear-gradient(90deg, #d95d24 0%, #f59e0b 100%);
+}
+
+/* What the light is doing, for a moment */
+.lightNote {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: rgba(20, 24, 31, 0.66);
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 500ms ease, transform 500ms var(--ease-standard);
+}
+
+.lightNoteShown {
+  opacity: 1;
+  transform: none;
+}
+
+/* On a phone it goes in the sky, clear of the name being painted. */
+@media (max-width: 599px) {
+  .lightNote {
+    position: fixed;
+    top: 104px;
+    white-space: nowrap;
+  }
+}
+
+.errorNote {
+  font-size: 12px;
+  color: #b3261e;
+  background: #fce8e6;
+  padding: 8px 12px;
+  border-radius: 12px;
+  margin: 0;
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "houses/house-1797306795713-tile.jpg": {
+      "sha256": "14f24850d0429c3c20bb710231d4bb99f179634977c08a3e634f3e76d3fe95c2",
+      "size": 126834
+    },
+    "houses/house-1797306795713.jpg": {
+      "sha256": "d6130d071e5b32e01ab57228dbc0a70270fcff54f7955e50fedcb281f76d7c97",
+      "size": 384302
+    },
+    "sounds/bird-1.m4a": {
+      "sha256": "9679d16eab3e1d4cd5e1e4dbe9b89bcf630d47e5d18f73fffbac19eaac55e6d3",
+      "size": 98417
+    },
+    "sounds/bird-2.m4a": {
+      "sha256": "de0bb17420d2be80e8773ad24ba43fc20049570264f3f6044e7f3c17076d05e5",
+      "size": 105736
+    },
+    "sounds/bird-3.m4a": {
+      "sha256": "f854f2c3697ba2057f42a609bce7a51b4c7a3be0c61aa74ec88415628960866d",
+      "size": 54617
+    },
+    "sounds/brush-1.wav": {
+      "sha256": "5f9c4e45399666e9ada4e11020ad7ebab95aaed3adbaa1ea9422ac9bbd8361c4",
+      "size": 52964
+    },
+    "sounds/brush-2.wav": {
+      "sha256": "7df8b31c33d8278b90bee06a192bd051c0210b399352a3f15ffca28cdfa2f555",
+      "size": 48554
+    },
+    "sounds/brush-3.wav": {
+      "sha256": "10317772ed1e283585fbb51593006fd2e56dcb55a7665b881e96dd989fc6e8f2",
+      "size": 57372
+    },
+    "sounds/brush-4.wav": {
+      "sha256": "f67cda17e4079315d649846aa52c8e458ea3976c678de2e7c396233d5b999388",
+      "size": 52964
+    },
+    "sounds/brush-5.wav": {
+      "sha256": "a233159feffe597c03668490628256742e5c11f6f61ce21a4562b5ec8bbdb1e9",
+      "size": 61784
+    },
+    "sounds/clink-1.wav": {
+      "sha256": "f615c3682fa82566b247c042c3f8344cbab6d14924078351608479117617f535",
+      "size": 32238
+    },
+    "sounds/clink-2.wav": {
+      "sha256": "01e847c80c588707556532e916dc19533d366f344936f47f4832ae635d21cb19",
+      "size": 34002
+    },
+    "sounds/evening.m4a": {
+      "sha256": "c8e7ded1f3ff82db380d77b22c68a177fdf40e1ffdaf598d416f0e48ef0bdb4e",
+      "size": 1072930
+    },
+    "sounds/flute.m4a": {
+      "sha256": "0f2007a1141a6f2907cccc0450ccb55a4f614b26ea069a499053e54ea06205fb",
+      "size": 122726
+    },
+    "sounds/hour.m4a": {
+      "sha256": "4df2f66ca8c1c4094c751349aa3b244eaa3779dbf24f6f9a9f46f0cd2f89ed88",
+      "size": 262717
+    },
+    "sounds/kiln.m4a": {
+      "sha256": "4677d9393e8ca6ffc49c0f4d20a06a2b9ad23fad813a70210d7c28522e0df989",
+      "size": 226608
+    },
+    "sounds/morning.m4a": {
+      "sha256": "df815bd67edad1590013fd195f51973ae2e3bc590eabc376f8c86f7ae98550da",
+      "size": 2044792
+    },
+    "sounds/quarter.m4a": {
+      "sha256": "05ac9a4c7c9fc5a94202cf0ff6484a58ab11563faa987ec5f32dba83a4886c11",
+      "size": 140953
+    },
+    "sounds/tile-lift.wav": {
+      "sha256": "f0ac8df7745dd44bf4eac1a67b249cab9e0822eeeba8b20c7e0373e957c275b6",
+      "size": 34444
+    },
+    "sounds/tile-scrape.wav": {
+      "sha256": "f5b663208a10d57626db6e52645d124b90c6580bec92a0a176f08f984c6ef354",
+      "size": 35322
+    },
+    "sounds/tile-set-1.wav": {
+      "sha256": "4abb081af3d92e65656462f39bfc21c93f18d79076ae155e0ba6c74b5520ced1",
+      "size": 48556
+    },
+    "sounds/tile-set-2.wav": {
+      "sha256": "157d372d7e5a89bd0107deb17ad68e366bd805ff5f2c92b4547088445bab33b8",
+      "size": 49434
+    },
+    "sounds/tram.m4a": {
+      "sha256": "fd6e1e742640905dbc29e0358bf4608b7bff3ae487b0f7525dd184e20edd5910",
+      "size": 453932
+    }
+  }
+}

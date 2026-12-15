@@ -2,6 +2,23 @@
   "formatVersion": 1,
   "featured": [
     {
+      "visual": "ka1cw46g0wkvxj8k",
+      "line": "Interactive street",
+      "title": "Rua dos Azulejos",
+      "summary": "A street in Lisbon where every house wears a different Portuguese tile tradition. Walk along it, lift a tile off a wall, and design a house of your own. I made its pictures with Google's Nano Banana.",
+      "links": [
+        {
+          "label": "Walk the street",
+          "href": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6"
+        },
+        {
+          "label": "See how it was made",
+          "href": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/r1aknvcgepcmsxvj"
+        }
+      ],
+      "clip": null
+    },
+    {
       "visual": "z29gs4rdpkeb3kc2",
       "line": "Tool for Unknown Arts",
       "title": "Pattern Engine",

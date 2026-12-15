@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "title": "Rua dos Azulejos",
+  "created": "2026-12-14",
+  "cover": "auto",
+  "studioId": "fjyyzgfcb0h6dd6e",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "mjtm3petbytyk4py",
+  "order": [
+    "street.tsx",
+    "tile-wall.tsx",
+    "restoration.tsx",
+    "tile-atlas.tsx",
+    "evolution.excalidraw",
+    "field-guide.md",
+    "meta.json",
+    "_components",
+    "_data",
+    "_functions",
+    "_houses",
+    "_lib",
+    "_tile-wall",
+    "assets",
+    "hosted-media"
+  ]
+}

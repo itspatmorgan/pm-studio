@@ -1,0 +1,34 @@
+{
+  "id": "house-1797306795713",
+  "title": "Flor de Limão Pombalina",
+  "curatorNote": "Lemon blossoms and fruit in the star layout of Lisbon’s Pombaline tiles, painted in cobalt blue, plum and pale yellow. It’s a new design, made to repeat across a whole wall.",
+  "inspiredBy": "Pombaline",
+  "creatorName": "",
+  "palette": [
+    {
+      "name": "Lisbon Cobalt Blue",
+      "mineral": "Cobalt oxide",
+      "hex": "#1A428A"
+    },
+    {
+      "name": "Manganese Plum",
+      "mineral": "Manganese dioxide",
+      "hex": "#54313C"
+    },
+    {
+      "name": "Pale Antimony Yellow",
+      "mineral": "Antimony trioxide",
+      "hex": "#E5C568"
+    },
+    {
+      "name": "Warm Tin-White Ground",
+      "mineral": "Cassiterite (Tin oxide)",
+      "hex": "#F3EFE6"
+    }
+  ],
+  "reliefMode": "majolica",
+  "level": {
+    "roof": 59,
+    "ground": 1209
+  }
+}
