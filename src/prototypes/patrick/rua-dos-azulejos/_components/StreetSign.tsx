@@ -5,12 +5,11 @@ import styles from './StreetApp.module.css';
 
 export { signPainted };
 
-/** The sweep of the brush over each word and the flourish, in the photograph's own pixels (960 × 1280). */
+/** One sweep of the brush per word, in the photograph's own pixels (960 × 1280). The last takes in the flourish. */
 const STROKES = [
-  { d: 'M 335 525 Q 460 505 605 520', width: 170 },
-  { d: 'M 405 642 Q 480 634 565 642', width: 78 },
-  { d: 'M 235 738 Q 450 726 725 736', width: 136 },
-  { d: 'M 365 828 Q 480 792 650 824', width: 64 },
+  { d: 'M 335 525 Q 460 505 605 520', width: 170, delay: 0.5, duration: 0.75 },
+  { d: 'M 405 642 Q 480 634 565 642', width: 78, delay: 1.35, duration: 0.45 },
+  { d: 'M 235 768 Q 450 758 725 766', width: 208, delay: 1.9, duration: 1.2 },
 ];
 
 // A canvas, document or cover holds a view still, so there the sign is already painted.
@@ -58,7 +57,7 @@ export function StreetSign({ arriving }: { arriving: boolean }) {
                     strokeWidth={stroke.width}
                     pathLength={1}
                     className={styles.signStroke}
-                    style={{ animationDelay: `${[0.5, 1.25, 1.65, 2.85][i]}s`, animationDuration: `${[0.75, 0.4, 1.2, 0.45][i]}s` }}
+                    style={{ animationDelay: `${stroke.delay}s`, animationDuration: `${stroke.duration}s` }}
                     onAnimationEnd={i === STROKES.length - 1 ? () => setStage('painted') : undefined}
                   />
                 ))}
