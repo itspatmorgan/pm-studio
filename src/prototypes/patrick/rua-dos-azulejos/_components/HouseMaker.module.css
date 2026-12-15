@@ -311,12 +311,24 @@
   }
 
   .panel {
+    gap: 24px;
     /* Steady between steps, until the window's too short for it and the choices scroll */
-    min-height: min(372px, 100dvh - 290px);
+    min-height: min(440px, 100dvh - 290px);
+    padding-top: 24px;
   }
 
   .question {
     flex-wrap: wrap;
+    row-gap: 12px;
+    min-height: 0;
+  }
+
+  .grid {
+    row-gap: 20px;
+  }
+
+  .colors {
+    row-gap: 12px;
   }
 
   .question p {
