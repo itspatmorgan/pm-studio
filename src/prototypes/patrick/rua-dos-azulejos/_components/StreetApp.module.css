@@ -1481,8 +1481,8 @@
 }
 
 .inspectTitle {
-  font-family: Georgia, 'Iowan Old Style', serif;
-  font-size: 22px;
+  font-size: var(--text-title-large);
+  line-height: var(--text-title-large--line-height);
   font-weight: 400;
   color: var(--color-on-surface);
   margin: 0;
@@ -1663,7 +1663,6 @@
 }
 
 .craftProgressTitle {
-  font-family: Georgia, 'Iowan Old Style', serif;
   font-size: 13.5px;
   color: var(--primary);
 }
