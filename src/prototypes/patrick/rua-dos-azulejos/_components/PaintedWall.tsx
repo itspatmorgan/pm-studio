@@ -8,10 +8,17 @@ import endGoldenBlank from '../assets/street-end-golden-blank.jpg';
 import signDay from '../assets/street-start-day.jpg';
 import signDayBlank from '../assets/street-start-day-blank.jpg';
 import signDusk from '../assets/street-start-dusk.jpg';
-import signDuskBlank from '../assets/street-start-dusk-blank.jpg';
+import signDuskBlank from '../assets/street-start-wide-dusk-blank.jpg';
 import signGolden from '../assets/street-start-golden.jpg';
 import signGoldenBlank from '../assets/street-start-golden-blank.jpg';
+import signWideDay from '../assets/street-start-wide-day.jpg';
+import signWideDayBlank from '../assets/street-start-wide-day-blank.jpg';
+import signWideDusk from '../assets/street-start-wide-dusk.jpg';
+import signWideDuskBlank from '../assets/street-start-wide-dusk-blank.jpg';
+import signWideGolden from '../assets/street-start-wide-golden.jpg';
+import signWideGoldenBlank from '../assets/street-start-wide-golden-blank.jpg';
 import type { SunPreset } from '../_data/eras';
+import type { SignWords } from '../_lib/arrival';
 import { type Level, levelStyle } from '../_lib/level';
 import styles from './StreetApp.module.css';
 
@@ -21,7 +28,9 @@ interface Wall {
   /** The scene in each light, with its words and before them. Each has its own sky, the same as the houses' at the top. */
   pictures: Record<SunPreset['id'], { painted: string; blank: string }>;
   level: Level;
-  /** One sweep of the brush per word, in the photograph's own pixels (960 × 1280). */
+  /** The photograph's width, for a height of 1280. */
+  width: number;
+  /** One sweep of the brush per word, in the photograph's own pixels. */
   strokes: { d: string; width: number; delay: number; duration: number }[];
 }
 
@@ -36,7 +45,27 @@ export const WALLS = {
       dusk: { painted: signDusk, blank: signDuskBlank },
     },
     level: { roof: 44, ground: 1200 },
+    width: 720,
     // A word at a time, the last with its flourish, then the two swallows.
+    strokes: [
+      { d: 'M 234 896 Q 320 893 404 896', width: 82, delay: 0.5, duration: 0.7 },
+      { d: 'M 404 896 Q 455 893 514 896', width: 82, delay: 1.3, duration: 0.45 },
+      { d: 'M 184 1030 Q 372 960 566 1030', width: 138, delay: 1.85, duration: 1.2 },
+      { d: 'M 150 908 L 234 908', width: 96, delay: 3.25, duration: 0.35 },
+      { d: 'M 520 910 L 610 910', width: 100, delay: 3.65, duration: 0.35 },
+    ],
+  },
+  /** The same sign for a wide window, where it has the room to be longer. */
+  signWide: {
+    as: 'h1',
+    alt: 'Rua dos Azulejos, painted on a low tiled wall, with Lisbon’s castle hill behind',
+    pictures: {
+      day: { painted: signWideDay, blank: signWideDayBlank },
+      golden: { painted: signWideGolden, blank: signWideGoldenBlank },
+      dusk: { painted: signWideDusk, blank: signWideDuskBlank },
+    },
+    level: { roof: 44, ground: 1200 },
+    width: 960,
     strokes: [
       { d: 'M 240 882 Q 360 876 478 882', width: 108, delay: 0.5, duration: 0.7 },
       { d: 'M 482 882 Q 560 878 642 882', width: 108, delay: 1.3, duration: 0.45 },
@@ -55,6 +84,7 @@ export const WALLS = {
       dusk: { painted: endDusk, blank: endDuskBlank },
     },
     level: { roof: 44, ground: 1200 },
+    width: 960,
     strokes: [
       { d: 'M 205 945 Q 310 930 430 940', width: 160, delay: 0.5, duration: 0.7 },
       { d: 'M 432 940 Q 620 930 825 938', width: 136, delay: 1.35, duration: 1.1 },
@@ -62,6 +92,12 @@ export const WALLS = {
     ],
   },
 } satisfies Record<string, Wall>;
+
+/** Where each sign's words are, for the first shot. */
+export const SIGN_WORDS = {
+  sign: { x: 374 / 1280, y: 955 / 1280, left: 162 / 1280 },
+  signWide: { x: 445 / 1280, y: 955 / 1280, left: 120 / 1280 },
+} satisfies Record<string, SignWords>;
 
 // A canvas, document or cover holds a view still, so there the words are already painted.
 export const isEmbedded = () => document.documentElement.dataset.previewSurface === 'embed';
@@ -81,7 +117,7 @@ interface PaintedWallProps {
 
 /** A wall with words painted on its tiles. */
 export function PaintedWall({ wall, paints, light, onPainting, onPainted }: PaintedWallProps) {
-  const { as: Frame, alt, pictures, level, strokes }: Wall = WALLS[wall];
+  const { as: Frame, alt, pictures, level, width, strokes }: Wall = WALLS[wall];
   const id = useId();
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<'waiting' | 'painting' | 'painted'>(() =>
@@ -134,17 +170,23 @@ export function PaintedWall({ wall, paints, light, onPainting, onPainted }: Pain
   return (
     <div ref={frameRef} className={styles.housePhotoFrame}>
       <Frame className={styles.signFrame} style={levelStyle(level)}>
-        <img src={pictures[under][picture]} alt={alt} className={styles.housePhoto} draggable={false} />
+        <img
+          src={pictures[under][picture]}
+          alt={alt}
+          className={styles.housePhoto}
+          style={{ aspectRatio: `auto ${width} / 1280` }}
+          draggable={false}
+        />
         {over !== under && (
           <img key={over} src={pictures[over][picture]} alt="" className={styles.newLight} draggable={false} />
         )}
         {stage === 'painting' && (
-          <svg className={styles.signPaint} viewBox="0 0 960 1280" aria-hidden="true">
+          <svg className={styles.signPaint} viewBox={`0 0 ${width} 1280`} aria-hidden="true">
             <defs>
-              <filter id={`${id}-edge`} filterUnits="userSpaceOnUse" x="0" y="0" width="960" height="1280">
+              <filter id={`${id}-edge`} filterUnits="userSpaceOnUse" x="0" y="0" width={width} height="1280">
                 <feGaussianBlur stdDeviation="7" />
               </filter>
-              <mask id={`${id}-brush`} maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="1280">
+              <mask id={`${id}-brush`} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height="1280">
                 <g filter={`url(#${id}-edge)`} fill="none" stroke="#fff">
                   {strokes.map((stroke, i) => (
                     <path
@@ -160,7 +202,7 @@ export function PaintedWall({ wall, paints, light, onPainting, onPainted }: Pain
                 </g>
               </mask>
             </defs>
-            <image href={painted} width="960" height="1280" mask={`url(#${id}-brush)`} />
+            <image href={painted} width={width} height="1280" mask={`url(#${id}-brush)`} />
           </svg>
         )}
       </Frame>

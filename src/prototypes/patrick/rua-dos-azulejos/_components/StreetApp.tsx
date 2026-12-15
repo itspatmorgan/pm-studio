@@ -13,7 +13,7 @@ import { SEED_TILES } from '../_data/tiles';
 import type house from '../_functions/house';
 import type saveHouse from '../_functions/save-house';
 import type tile from '../_functions/tile';
-import { closeOnSign, openingScroll } from '../_lib/arrival';
+import { closeOnSign, isWideStreet, openingScroll } from '../_lib/arrival';
 import { elevationGuide } from '../_lib/elevation';
 import { type Level, leveledEdge, levelStyle, measureLevel } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
@@ -35,7 +35,7 @@ import meta from '../meta.json';
 import { HouseMaker } from './HouseMaker';
 import { ShareSheet } from './ShareSheet';
 import { type NavHouse, StreetNav } from './StreetNav';
-import { isEmbedded, PaintedWall, WALLS } from './PaintedWall';
+import { isEmbedded, PaintedWall, SIGN_WORDS, WALLS } from './PaintedWall';
 import { PartyWall } from './PartyWall';
 import { PostcardBar } from './PostcardBar';
 import { RoofSky } from './RoofSky';
@@ -226,10 +226,18 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const [guest] = useState(() => decodeHouse(sharedHouse ?? null));
   const [arrivingAtSign] = useState(() => !guest && !ERAS.some(e => e.id === initialEraId));
   const [place, setPlace] = useState<'sign' | 'wall' | 'house' | 'end'>(guest ? 'wall' : arrivingAtSign ? 'sign' : 'house');
+  const [windowSize, setWindowSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  useEffect(() => {
+    const onResize = () => setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  const sign = isWideStreet(windowSize.width, windowSize.height) ? 'signWide' : 'sign';
   // The first shot: close on the sign while it's painted, then back to the street. Any click, key or scroll hurries it.
   const [arrival, setArrival] = useState<'dark' | 'close' | 'leaving' | 'done'>(() =>
     arrivingAtSign && !isEmbedded() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'dark' : 'done',
   );
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const signRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -390,44 +398,67 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     const street = streetRef.current;
     const opening =
       arrivingAtSign && street && signRef.current && emptyLotRef.current
-        ? openingScroll(signRef.current, emptyLotRef.current, street.clientWidth)
+        ? openingScroll(signRef.current, emptyLotRef.current, SIGN_WORDS[sign], street.clientWidth)
         : 0;
-    if (opening) street!.scrollTo({ left: opening, behavior: 'instant' });
+    // On arrival the camera ends there instead.
+    if (opening && arrival !== 'done') street!.scrollTo({ left: 0, behavior: 'instant' });
+    else if (opening) street!.scrollTo({ left: opening, behavior: 'instant' });
     else if (el) {
       el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, inline: 'center', block: 'nearest' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Holds the camera on the sign, at any window size, until it leaves.
+  // Holds the camera on the sign, at any window size, until it leaves. The street stays at its beginning for this shot,
+  // and the stage is wider than the window by as far as the camera will travel along it.
   useLayoutEffect(() => {
+    const root = rootRef.current;
     const stage = stageRef.current;
-    const sign = signRef.current;
+    const signSlot = signRef.current;
+    const lot = emptyLotRef.current;
     const street = streetRef.current;
-    if (arrival === 'done' || !stage || !sign || !street) return undefined;
-    const close = () => closeOnSign(sign, street.scrollLeft, street.clientWidth, street.clientHeight);
+    if (arrival === 'done' || !root || !stage || !signSlot || !lot || !street) return undefined;
+    let pull: Animation | undefined;
+    const frame = () => {
+      const { clientWidth: width, clientHeight: height } = root;
+      const along = openingScroll(signSlot, lot, SIGN_WORDS[sign], width);
+      stage.style.right = `${-along}px`;
+      return { close: closeOnSign(signSlot.offsetLeft, SIGN_WORDS[sign], width, height), along };
+    };
+    const release = () => {
+      stage.style.transform = '';
+      stage.style.right = '';
+    };
     if (arrival === 'leaving') {
-      const pull = stage.animate([{ transform: close() }, { transform: 'translate(0px, 0px) scale(1)' }], {
+      const { close, along } = frame();
+      pull = stage.animate([{ transform: close }, { transform: `translate(${-along}px, 0px) scale(1)` }], {
         duration: hurriedRef.current ? 1100 : 3600,
         easing: 'cubic-bezier(0.6, 0, 0.16, 1)',
+        fill: 'forwards',
       });
       pull.onfinish = () => {
+        release();
+        street.scrollTo({ left: along, behavior: 'instant' });
+        pull?.cancel();
         setArrival('done');
         setLightNote(true);
       };
-      return () => pull.cancel();
+      return () => {
+        pull?.cancel();
+        release();
+      };
     }
     const hold = () => {
-      stage.style.transform = close();
+      stage.style.transform = frame().close;
     };
     hold();
     const size = new ResizeObserver(hold);
-    size.observe(street);
+    size.observe(root);
     return () => {
       size.disconnect();
-      stage.style.transform = '';
+      release();
     };
-  }, [arrival]);
+  }, [arrival, sign]);
 
   const hurriedRef = useRef(false);
   useEffect(() => {
@@ -481,7 +512,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       groundRef.current.style.backgroundPositionX = `${-container.scrollLeft}px`;
     }
 
-    const house = signRef.current?.clientWidth;
+    const house = container.clientHeight * 0.75;
     if (house) getAudio().setPosition((container.scrollLeft + container.clientWidth / 2) / house);
 
     if (viewState !== 'street') return;
@@ -498,13 +529,13 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         closestId = b.id;
       }
     }
-    const sign = signRef.current;
+    const start = signRef.current;
     // A wide window can't center the sign, so the start of the street counts as being at it.
     const signIsClosest =
-      !!sign && (container.scrollLeft < 8 || Math.abs(sign.offsetLeft + sign.clientWidth / 2 - center) < minDist);
+      !!start && (container.scrollLeft < 8 || Math.abs(start.offsetLeft + start.clientWidth / 2 - center) < minDist);
     const lot = emptyLotRef.current;
     const toLot = lot ? Math.abs(lot.offsetLeft + lot.clientWidth / 2 - center) : Infinity;
-    const toSign = sign ? Math.abs(sign.offsetLeft + sign.clientWidth / 2 - center) : Infinity;
+    const toSign = start ? Math.abs(start.offsetLeft + start.clientWidth / 2 - center) : Infinity;
     // Likewise for the lookout, at the other end.
     const end = endRef.current;
     const endIsClosest =
@@ -923,17 +954,10 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   }, []);
 
   // With room for both, an opened house stays in view with its tile and its card beside it.
-  const [windowSize, setWindowSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
-  useEffect(() => {
-    const onResize = () => setWindowSize({ width: window.innerWidth, height: window.innerHeight });
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
   const isBeside = windowSize.width >= BESIDE_FROM;
   const isHouseOpen = viewState === 'inspect' || (viewState === 'postcard' && postcard?.from === 'inspect');
   const follows = isDesigning ? 'wall' : isHouseOpen && isBeside ? activeBuildingId : null;
 
-  const rootRef = useRef<HTMLDivElement | null>(null);
   const isTilePlacedRef = useRef(false);
   /** Puts the tile in the middle of the room above its card, as large as fits. It starts from `from`, or in place. */
   const placeTile = (left: number, width: number, from: number | null, still: boolean) => {
@@ -1023,9 +1047,10 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           setReticleVisible(false);
         }}
       >
-        <div ref={signRef} className={`${styles.houseSlot} ${styles.startSlot}`}>
+        <div ref={signRef} className={`${styles.houseSlot} ${sign === 'sign' ? styles.startSlot : styles.startSlotWide}`}>
           <PaintedWall
-            wall="sign"
+            key={sign}
+            wall={sign}
             paints={arrivingAtSign}
             light={sunId}
             onPainting={arrivingAtSign ? () => setArrival(at => (at === 'dark' ? 'close' : at)) : undefined}

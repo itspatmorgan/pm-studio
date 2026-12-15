@@ -150,6 +150,7 @@
 }
 
 .startSlot > .housePhotoFrame,
+.startSlotWide > .housePhotoFrame,
 .endSlot > .housePhotoFrame {
   filter: none;
 }
@@ -351,6 +352,10 @@
 
 /* Their words sit a little to one side of the photo's middle, and a phone has room only for the words. */
 .startSlot {
+  scroll-margin-left: -2.2vh;
+}
+
+.startSlotWide {
   scroll-margin-right: -5.5vh;
 }
 
