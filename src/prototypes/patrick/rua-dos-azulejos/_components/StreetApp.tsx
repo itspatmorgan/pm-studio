@@ -343,7 +343,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
   useEffect(() => {
     getAudio().setScene(({ day: 'day', golden: 'day', dusk: 'evening', night: 'night' } as const)[sunId]);
-    getAudio().setGuitarra(sunId !== 'day');
+    getAudio().setGuitar(sunId !== 'day');
     engineRef.current?.setSunPreset(SUN_PRESETS.find(s => s.id === sunId)!);
   }, [getAudio, sunId]);
 
