@@ -105,6 +105,13 @@
   transition: filter 420ms var(--ease-standard), transform 420ms var(--ease-standard);
 }
 
+/* A finger lets go of the street mid-glide, so it comes to rest on a house, never on the pipe between two. */
+@media (pointer: coarse) {
+  .strolling {
+    scroll-snap-type: x mandatory;
+  }
+}
+
 .streetViewport::-webkit-scrollbar {
   display: none;
 }

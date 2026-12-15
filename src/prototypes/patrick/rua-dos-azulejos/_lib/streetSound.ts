@@ -57,6 +57,12 @@ const TOUCH = [tileScrape, tileLift, ...SETS, ...CLINKS, ...BRUSHES];
 const between = ([min, max]: [number, number]) => min + Math.random() * (max - min);
 const pick = <T,>(from: T[]) => from[Math.floor(Math.random() * from.length)];
 
+/** Safari's say in how a page shares the phone's speaker: 'playback' is heard on silent, 'auto' isn't. */
+function setAudioSession(type: 'auto' | 'playback') {
+  const { audioSession } = navigator as Navigator & { audioSession?: { type: string } };
+  if (audioSession) audioSession.type = type;
+}
+
 export class StreetSound {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -120,6 +126,15 @@ export class StreetSound {
     this.after(between(FIRST_MOMENT), this.nextMoment);
   }
 
+  /**
+   * Someone asked for the sound, so it plays even on an iPhone set to silent, which mutes web pages otherwise. Only
+   * asking does this: it also pauses whatever else the phone is playing.
+   */
+  turnOn() {
+    setAudioSession('playback');
+    this.setMuted(false);
+  }
+
   setVolume(volume: number) {
     this.volume = volume;
     this.applyLevel();
@@ -128,7 +143,16 @@ export class StreetSound {
   setMuted(muted: boolean) {
     this.muted = muted;
     this.applyLevel();
-    if (!muted) this.wake();
+    if (!muted) {
+      this.wake();
+      return;
+    }
+    // Once it has faded, the phone gets its speaker back.
+    this.after(0.8, () => {
+      if (!this.muted) return;
+      void this.ctx?.suspend();
+      setAudioSession('auto');
+    });
   }
 
   /** Dusk brings the evening street, and its own moments. */
@@ -229,6 +253,7 @@ export class StreetSound {
     document.removeEventListener('visibilitychange', this.onVisibility);
     void this.ctx?.close();
     this.ctx = null;
+    setAudioSession('auto');
   }
 
   private onVisibility = () => {

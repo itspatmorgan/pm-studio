@@ -237,6 +237,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const [arrival, setArrival] = useState<'dark' | 'close' | 'leaving' | 'done'>(() =>
     arrivingAtSign && !isEmbedded() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'dark' : 'done',
   );
+  // The sign is the first thing anyone sees, so the houses' photos wait until it's here.
+  const arePhotosWanted = arrival !== 'dark';
   const rootRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const signRef = useRef<HTMLDivElement | null>(null);
@@ -316,6 +318,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
   /** False until the browser lets the street be heard. */
   const [soundPlaying, setSoundPlaying] = useState(false);
+  // On a touch screen nothing but asking starts the sound, so the bar asks while it has the room.
+  const isSoundOffered = !muted && !soundPlaying && isBarDesignHidden && window.matchMedia('(pointer: coarse)').matches;
   const getAudio = useCallback(() => {
     if (!audioRef.current) audioRef.current = new StreetSound(START_VOLUME, setSoundPlaying);
     return audioRef.current;
@@ -324,8 +328,11 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   // The street's sound starts with the opening and ends with the view. Where the browser waits for a click, tap or key
   // first, it starts with that. A still picture of the street is silent.
   useEffect(() => {
-    const wake = () => getAudio().wake();
-    // A finger counts only once it's lifted, so a tap is tried at both ends.
+    // A finger doesn't start it by itself (turnOnSound does): Safari ignores a swipe, and a phone on silent would play
+    // the street without anyone hearing it.
+    const wake = (event?: Event) => {
+      if ((event as PointerEvent | undefined)?.pointerType !== 'touch') getAudio().wake();
+    };
     const events = ['pointerdown', 'pointerup', 'keydown'] as const;
     if (!isEmbedded()) wake();
     for (const event of events) window.addEventListener(event, wake);
@@ -335,6 +342,12 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       audioRef.current = null;
     };
   }, [getAudio]);
+
+  /** Asks for the sound out loud, so it's heard even on a phone set to silent. Call it from a click. */
+  const turnOnSound = () => {
+    setMuted(false);
+    getAudio().turnOn();
+  };
 
   // A tile in hand muffles the street, and a house being made is heard: painted, fired, then laid
   useEffect(() => {
@@ -366,27 +379,6 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       });
       engineRef.current = engine;
 
-      // Upgrade every tradition on the 3D engine to their matching photorealistic Nano Banana 3 tile textures
-      for (const era of ERAS) {
-        const tileUrl = SEED_TILES[era.id];
-        if (!tileUrl) continue;
-        const img = new Image();
-        img.onload = () => {
-          if (engineRef.current !== engine) return;
-          const c = document.createElement('canvas');
-          c.width = TILE_SIZE;
-          c.height = TILE_SIZE;
-          const ctx = c.getContext('2d');
-          if (!ctx) return;
-          const s = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, TILE_SIZE, TILE_SIZE);
-          const relief = era.reliefStrength > 0.4 ? 'aresta' : 'majolica';
-          const norm = buildNormalMapFromPaintCanvas(c, relief);
-          engine.setEraPhotoTexture(era.id, c, norm);
-        };
-        img.src = tileUrl;
-      }
-
       const onResize = () => engine.resize();
       window.addEventListener('resize', onResize);
       return () => {
@@ -398,6 +390,29 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       return undefined;
     }
   }, []);
+
+  // Every tradition's photographed tile, for the 3D engine. One at a time and after the opening, which needs the phone
+  // to itself. A tile opened sooner loads its own.
+  useEffect(() => {
+    if (arrival !== 'done') return undefined;
+    let live = true;
+    void (async () => {
+      for (const era of ERAS) {
+        const tileUrl = SEED_TILES[era.id];
+        if (!tileUrl) continue;
+        await new Promise(resolve => window.setTimeout(resolve, 250));
+        const tile = live ? await loadTileCanvas(tileUrl).catch(() => null) : null;
+        if (!live) return;
+        if (tile) {
+          const relief = era.reliefStrength > 0.4 ? 'aresta' : 'majolica';
+          engineRef.current?.setEraPhotoTexture(era.id, tile, buildNormalMapFromPaintCanvas(tile, relief));
+        }
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [arrival]);
 
   // Center the first house, or the linked one, on mount
   useEffect(() => {
@@ -483,10 +498,16 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     };
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     for (const event of events) window.addEventListener(event, hurry, { passive: true });
+    // Safari counts a tap only once the finger has lifted, and never a swipe.
+    const tapped = () => {
+      if (!getAudio().playing) getAudio().turnOn();
+    };
+    window.addEventListener('click', tapped);
     // Nobody waits long for a picture that isn't coming.
     const id = window.setTimeout(() => hurry(), arrival === 'dark' ? 6000 : 9000);
     return () => {
       for (const event of events) window.removeEventListener(event, hurry);
+      window.removeEventListener('click', tapped);
       window.clearTimeout(id);
     };
   }, [arrival, getAudio]);
@@ -808,7 +829,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const handleStreetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((viewState !== 'street' && viewState !== 'studio') || !streetRef.current) return;
     streetDragRef.current = {
-      active: true,
+      // A finger already scrolls the street. Dragging it here too would fight that.
+      active: e.pointerType === 'mouse',
       startX: e.clientX,
       scrollLeft: streetRef.current.scrollLeft,
       moved: false,
@@ -826,11 +848,26 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     if (!streetDragRef.current.active || !streetRef.current) return;
     const dx = e.clientX - streetDragRef.current.startX;
     if (Math.abs(dx) > 6) streetDragRef.current.moved = true;
-    streetRef.current.scrollLeft = streetDragRef.current.scrollLeft - dx;
+    // Snapping would hold the street on a house until the next one is nearer, so it waits for the hand to let go.
+    if (streetDragRef.current.moved) streetRef.current.style.scrollSnapType = 'none';
+    streetRef.current.scrollTo({ left: streetDragRef.current.scrollLeft - dx, behavior: 'instant' });
   };
 
   const handleStreetPointerUp = () => {
+    const street = streetRef.current;
+    const wasDragged = streetDragRef.current.active && streetDragRef.current.moved;
     streetDragRef.current.active = false;
+    if (!street || !wasDragged) return;
+    const snapAgain = () => {
+      street.removeEventListener('scrollend', snapAgain);
+      window.clearTimeout(id);
+      if (!streetDragRef.current.active) street.style.scrollSnapType = '';
+    };
+    // Not every Safari says when a scroll has ended.
+    const id = window.setTimeout(snapAgain, 900);
+    street.addEventListener('scrollend', snapAgain);
+    if (place === 'house') scrollToBuilding(activeBuildingId);
+    else scrollToPlace(place);
   };
 
   // 3D floating tile spin handlers
@@ -1112,7 +1149,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
             <div className={styles.housePhotoFrame}>
               <div style={levelStyle(house.level)}>
                 <img
-                  src={house.photoUrl}
+                  src={arePhotosWanted ? house.photoUrl : undefined}
                   alt={`${house.title} — Lisbon`}
                   className={styles.housePhoto}
                   style={house.width ? { aspectRatio: `auto ${house.width} / 1280` } : undefined}
@@ -1120,7 +1157,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                 />
               </div>
             </div>
-            <RoofSky photoUrl={house.photoUrl} level={house.level} className={styles.roofCut} />
+            <RoofSky photoUrl={arePhotosWanted ? house.photoUrl : null} level={house.level} className={styles.roofCut} />
             <button
               type="button"
               className={styles.houseHitButton}
@@ -1226,9 +1263,12 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         onPointerUp={handleGlPointerUp}
       />
 
-      {/* The browser is holding the sound back until someone touches the street. Any touch will do: this says so. */}
+      {/* The browser is holding the sound back until someone touches the street. Any tap will do: this says so. */}
       {arrival !== 'done' && (
-        <button type="button" className={`${styles.soundHint} ${soundPlaying ? styles.soundHintHidden : ''}`}>
+        <button
+          type="button"
+          className={`${styles.soundHint} ${soundPlaying ? styles.soundHintHidden : ''}`}
+        >
           <Icon name="volume_up" size={20} />
           Turn on sound
         </button>
@@ -1290,35 +1330,48 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
               <div
                 className={styles.soundControlWrap}
-                onMouseEnter={() => setShowVolume(true)}
-                onMouseLeave={e => {
+                // A phone has its own volume buttons, and Safari drops a first tap that opens something on hover.
+                onPointerEnter={e => {
+                  if (e.pointerType === 'mouse') setShowVolume(true);
+                }}
+                onPointerLeave={e => {
                   // A drag that strays off the slider keeps it open until the button is let go (onPointerUp).
                   if (!e.buttons) setShowVolume(false);
                 }}
-                onFocus={() => setShowVolume(true)}
+                onFocus={e => {
+                  if (e.target.matches(':focus-visible')) setShowVolume(true);
+                }}
                 onBlur={e => {
                   if (!e.currentTarget.contains(e.relatedTarget)) setShowVolume(false);
                 }}
               >
-                <IconButton
-                  icon={muted || volume === 0 || !soundPlaying ? 'volume_off' : 'volume_up'}
-                  label={muted || !soundPlaying ? 'Turn on sound' : 'Mute sound (hover for volume)'}
-                  onPointerDown={() => {
-                    pressedSilentRef.current = !muted && !soundPlaying;
-                  }}
-                  onKeyDown={() => {
-                    pressedSilentRef.current = !muted && !soundPlaying;
-                  }}
-                  onClick={() => {
-                    // That press started the sound, so it isn't also a mute.
-                    const wasSilent = pressedSilentRef.current;
-                    pressedSilentRef.current = false;
-                    if (wasSilent) return;
-                    const next = !muted;
-                    setMuted(next);
-                    getAudio().setMuted(next);
-                  }}
-                />
+                {isSoundOffered ? (
+                  <Button variant="text" icon="volume_off" onClick={turnOnSound}>
+                    Turn on sound
+                  </Button>
+                ) : (
+                  <IconButton
+                    icon={muted || volume === 0 || !soundPlaying ? 'volume_off' : 'volume_up'}
+                    label={muted || !soundPlaying ? 'Turn on sound' : 'Mute sound (hover for volume)'}
+                    onPointerDown={() => {
+                      pressedSilentRef.current = !muted && !soundPlaying;
+                    }}
+                    onKeyDown={() => {
+                      pressedSilentRef.current = !muted && !soundPlaying;
+                    }}
+                    onClick={() => {
+                      // A mouse or key has already started it by now, so ask what was true before the press.
+                      const wasSilent = pressedSilentRef.current;
+                      pressedSilentRef.current = false;
+                      if (wasSilent || muted || !soundPlaying) {
+                        turnOnSound();
+                        return;
+                      }
+                      setMuted(true);
+                      getAudio().setMuted(true);
+                    }}
+                  />
+                )}
 
                 {showVolume && (
                   <div className={styles.volumePopover}>
