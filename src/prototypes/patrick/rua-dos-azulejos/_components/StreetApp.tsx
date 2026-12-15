@@ -100,7 +100,7 @@ interface StreetAppProps {
   /** The document about how it was made. */
   howItWasMade: string;
   /** The document with the history and every source. */
-  fieldGuide: string;
+  sources: string;
 }
 
 // Functions answer only in a local studio, so only there can the model build a house.
@@ -159,7 +159,7 @@ function SparkleGlyph() {
   );
 }
 
-export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, fieldGuide }: StreetAppProps) {
+export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, sources }: StreetAppProps) {
   const streetRef = useRef<HTMLDivElement | null>(null);
   const emptyLotRef = useRef<HTMLDivElement | null>(null);
   const tramSvgRef = useRef<SVGSVGElement | null>(null);
@@ -1485,7 +1485,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, fi
             />
           )}
 
-          {viewState === 'about' && <AboutSheet howItWasMade={howItWasMade} fieldGuide={fieldGuide} onClose={() => setViewState('street')} />}
+          {viewState === 'about' && <AboutSheet howItWasMade={howItWasMade} sources={sources} onClose={() => setViewState('street')} />}
 
           {/* THE MAKER'S TOOLS, IN A LOCAL STUDIO */}
           {HAS_MODEL && viewState === 'maker' && (

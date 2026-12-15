@@ -38,11 +38,11 @@ const CREDITS: [string, [string, string][]][] = [
 
 interface AboutSheetProps {
   howItWasMade: string;
-  fieldGuide: string;
+  sources: string;
   onClose: () => void;
 }
 
-export function AboutSheet({ howItWasMade, fieldGuide, onClose }: AboutSheetProps) {
+export function AboutSheet({ howItWasMade, sources, onClose }: AboutSheetProps) {
   return (
     <section aria-labelledby="about-title" className="flex max-h-[calc(100dvh-150px)] flex-col">
       <header className="flex items-center justify-between pb-2">
@@ -94,7 +94,7 @@ export function AboutSheet({ howItWasMade, fieldGuide, onClose }: AboutSheetProp
           </dd>
           <dt className="text-title-small text-on-surface">More</dt>
           <dd>
-            <Out href={howItWasMade}>How it was made</Out>, <Out href={fieldGuide}>tile history and sources</Out>
+            <Out href={howItWasMade}>How it was made</Out>, <Out href={sources}>tile history and sources</Out>
           </dd>
         </dl>
       </div>

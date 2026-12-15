@@ -254,7 +254,7 @@ export function SoundApp() {
     <MixScene.Provider value={scene}>
       <div className={cn(styles.root, 'flex min-h-dvh flex-col expanded:h-dvh')}>
         <header className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 pt-4 pb-3">
-          <h1 className="text-title-large">Sound</h1>
+          <h1 className="text-title-large">Sound Design</h1>
           <Choice label="Light" options={TAKES} value={takeId} onChange={chooseTake} />
           <div className="ml-auto flex items-center">
             <IconButton icon="undo" label="Undo" onClick={sharedMix.undo} disabled={!shared.undo || Boolean(comparing)} />
