@@ -188,22 +188,20 @@
   margin-bottom: 6px;
 }
 
-/* Four of the choices, shuffled */
-.choice .surprise {
-  display: grid;
-  place-items: center;
-  background-position: 0 0, 100% 0, 0 100%, 100% 100%;
-  background-repeat: no-repeat;
-  background-size: 50% 50%;
-  font-style: normal;
+/* The tradition's own tile, or half of each while blending */
+.choice .ownTiles {
+  display: flex;
+  overflow: hidden;
 }
 
-.surprise > span {
-  box-sizing: content-box;
-  padding: 6px;
-  border-radius: 50%;
-  background: var(--color-surface-container-low);
-  color: var(--color-on-surface);
+.choice .ownTiles img {
+  flex: 1;
+  width: 0;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  object-fit: cover;
 }
 
 .choice .anyColor {

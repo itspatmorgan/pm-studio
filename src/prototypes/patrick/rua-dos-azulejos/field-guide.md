@@ -56,7 +56,7 @@ The first house on the street is blank, and it's yours to design. Every other ho
 You answer three questions, one at a time:
 
 1. **Which tradition,** or which two to blend?
-2. **What goes on it?** Blue and White and the painted facades offer pictures from Portugal, such as a swallow or sardines. The other traditions rarely showed things, so they offer patterns, such as a star, a lattice or a diamond point. You can also draw your own, or be surprised.
+2. **What goes on it?** Blue and White and the painted facades offer pictures from Portugal, such as a swallow or sardines. The other traditions rarely showed things, so they offer patterns, such as a star, a lattice or a diamond point. You can also keep the tradition's own tile, or draw your own.
 3. **Which colors?** The tradition's own, or up to four of any you like.
 
 The blank house is tiled as you choose, with all of it in view beside the form, right in the browser. No model is involved, so it's instant, free and works for everyone. The tiles go behind the windows and balconies in the photo, and keep its shadows. When it's finished, you can send a link or save a postcard. The whole design is in the link, so nothing is stored.

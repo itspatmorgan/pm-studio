@@ -35,7 +35,7 @@ export function decodeHouse(text: string | null): SharedHouse | null {
       ...FIRST_CHOICE,
       styleIds,
       blending: styleIds.length > 1,
-      subject: own ? 'own' : subject && subject !== 'own' ? subject : 'surprise',
+      subject: own ? 'own' : subject && subject !== 'own' ? subject : 'traditional',
       drawing: own ? drawing : null,
       colors: colors
         .split('-')

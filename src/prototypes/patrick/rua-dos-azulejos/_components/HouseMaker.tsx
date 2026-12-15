@@ -65,6 +65,7 @@ export function HouseMaker({
   };
 
   const traditions = choice.styleIds.map(id => ERAS.find(era => era.id === id)!);
+  const traditionNames = traditions.map(era => era.name).join(' with ');
   const ownColors = [...new Set(traditions.flatMap(era => era.palette.map(swatch => swatch.hex)))];
   const paints = paintsPictures(choice.styleIds);
   const motifs = motifsOf(choice.styleIds);
@@ -74,7 +75,7 @@ export function HouseMaker({
   const usedDrawing = useMemo(() => strokes && drawingCanvas(strokes, 96).toDataURL(), [strokes]);
   // Only the model can paint from words.
   const needsModel = Boolean(prompt) && choice.subject === 'own' && !usedDrawing;
-  const isSurprise = !prompt && !usedDrawing;
+  const isTraditional = !prompt && !usedDrawing;
 
   // A click switches tradition. Only while blending does it add a second, or take one away.
   const pickTradition = (id: string) => {
@@ -98,7 +99,7 @@ export function HouseMaker({
     <span key='c' className={styles.tabWheel} style={wheelOf(choice.colors.length ? choice.colors : ownColors)} />,
   ];
 
-  const subjectName = motif?.name ?? (prompt ? `“${prompt}”` : usedDrawing ? 'Your drawing' : 'A surprise');
+  const subjectName = motif?.name ?? (prompt ? `“${prompt}”` : usedDrawing ? 'Your drawing' : null);
 
   const drawButton = (variant: 'text' | 'outlined') => (
     <Button
@@ -179,16 +180,15 @@ export function HouseMaker({
               <button
                 type='button'
                 className={styles.choice}
-                aria-pressed={isSurprise}
-                onClick={() => set({ subject: 'surprise' })}
+                aria-pressed={isTraditional}
+                onClick={() => set({ subject: 'traditional' })}
               >
-                <i
-                  className={styles.surprise}
-                  style={{ backgroundImage: motifs.slice(0, 4).map(one => `url("${one.image}")`).join(', ') }}
-                >
-                  <Icon name='shuffle' size={20} />
+                <i className={styles.ownTiles}>
+                  {traditions.map(era => (
+                    <img key={era.id} src={tiles[era.id]} alt='' draggable={false} />
+                  ))}
                 </i>
-                <span>Surprise me</span>
+                <span>Traditional</span>
               </button>
               {motifs.map(one => (
                 <button
@@ -261,7 +261,13 @@ export function HouseMaker({
 
       <footer className={styles.footer}>
         <p>
-          <strong>{subjectName}</strong> in {traditions.map(era => era.name).join(' with ')}
+          {subjectName ? (
+            <>
+              <strong>{subjectName}</strong> in {traditionNames}
+            </>
+          ) : (
+            <strong>{traditionNames}</strong>
+          )}
           {choice.colors.length > 0 && `, ${inWords(choice.colors.map(colorName))}`}
         </p>
         {step === 0 && onStartOver && (

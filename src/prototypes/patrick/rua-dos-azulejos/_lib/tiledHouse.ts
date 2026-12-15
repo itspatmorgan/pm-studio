@@ -112,7 +112,7 @@ export async function tilesOf(choice: HouseChoice): Promise<HTMLCanvasElement[]>
       pairs.map(async ([ink, wash]) => canvasOf(await loadImage(inColors(motif.image, ink!, wash ?? pale(ink!))), 100)),
     );
   }
-  // A surprise: the tradition's own tile.
+  // Traditional: each tradition's own tile.
   return Promise.all(
     styleIds.map(async id => {
       const picture = await loadImage(SEED_TILES[id]!);
