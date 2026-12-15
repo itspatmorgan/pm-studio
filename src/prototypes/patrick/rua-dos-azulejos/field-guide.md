@@ -103,7 +103,7 @@ Sound is most of what makes this a place, and it's the easiest thing to get wron
 - **The lookout is open air.** At the end of the street the bed drops back, and only birds and bells carry.
 - **Closeness is quiet.** With a tile in your hands, the street sounds soft and distant.
 - **You hear the making.** The tile scrapes out of the wall and knocks back into it. A new one is painted with a brush, fired in a kiln, then laid piece by piece.
-- **No hiss.** The steady wash of traffic in the street recordings is lowered and its top end rolled off, because at low volume it sounds like static.
+- **Recordings stay whole.** Each is cut from its original, with one fixed tone curve and no noise reduction. Removing noise, or saving them too small, makes a quiet street flicker and crackle.
 - **Nothing leaps out.** The street recordings had honks, squeaks and someone shouting. The shouting is cut, and anything else that jumps well above the street is held back at its own pitch, so footsteps and voices stay as they were.
 - **Buttons are silent.** Only things you could really touch make a sound.
 
