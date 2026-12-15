@@ -1,5 +1,10 @@
-// Add a house: three questions, one at a time, built from Material 3's tabs, buttons, switch and text field.
+// Add a house: three questions, one at a time, built from the Material 3 system's components.
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { Button } from '@/systems/material/components/button';
+import { IconButton } from '@/systems/material/components/icon-button';
+import { Switch } from '@/systems/material/components/switch';
+import { Tab, TabList, TabPanel, Tabs } from '@/systems/material/components/tabs';
+import { TextField } from '@/systems/material/components/text-field';
 import { colorName, GLAZES, inWords, MOST_COLORS } from '../_data/colors';
 import { ERAS } from '../_data/eras';
 import { type HouseChoice, subjectOf } from '../_data/houseChoice';
@@ -41,7 +46,6 @@ export function HouseMaker({
   const [step, setStep] = useState(firstStep);
   const [drawing, setDrawing] = useState(false);
   const [clears, setClears] = useState(0);
-  const tabsRef = useRef<HTMLDivElement | null>(null);
 
   const set = (part: Partial<HouseChoice>) => {
     onTouch();
@@ -94,60 +98,29 @@ export function HouseMaker({
     >
       <header className={styles.header}>
         <h2>Add a house</h2>
-        <button type='button' className={styles.iconButton} onClick={onClose} aria-label='Close'>
-          <svg width='24' height='24' viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'>
-            <path d='M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z' />
-          </svg>
-        </button>
+        <IconButton icon='close' label='Close' className='-mr-2' onClick={onClose} />
       </header>
 
-      <div
-        ref={tabsRef}
-        className={styles.tabs}
-        role='tablist'
-        aria-label='Steps'
-        onKeyDown={event => {
-          const move = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-          const next = step + move;
-          if (!move || next < 0 || next >= STEPS.length) return;
-          goTo(next);
-          tabsRef.current?.querySelectorAll('button')[next]?.focus();
-        }}
-      >
-        {STEPS.map((name, i) => (
-          <button
-            key={name}
-            type='button'
-            role='tab'
-            id={`maker-tab-${i}`}
-            aria-selected={step === i}
-            aria-controls='maker-panel'
-            tabIndex={step === i ? 0 : -1}
-            onClick={() => goTo(i)}
-          >
-            {tabPictures[i]}
-            <span className={styles.tabLabel}>{name}</span>
-          </button>
-        ))}
-      </div>
+      <Tabs value={step} onValueChange={next => goTo(next as number)} className='min-h-0'>
+        <TabList className='-mx-5 mt-1' aria-label='Steps'>
+          {STEPS.map((name, i) => (
+            <Tab key={name} value={i} icon={<span className={styles.tabPicture}>{tabPictures[i]}</span>}>
+              {name}
+            </Tab>
+          ))}
+        </TabList>
 
-      <div className={styles.panel} id='maker-panel' role='tabpanel' aria-labelledby={`maker-tab-${step}`}>
+        <TabPanel value={step} className={styles.panel}>
         {step === 0 && (
           <>
             <div className={styles.question}>
               <h3>{choice.blending ? 'Which two traditions should it blend?' : 'Which tradition should it follow?'}</h3>
               <label className={styles.switchRow}>
                 Blend two
-                <input
-                  type='checkbox'
-                  role='switch'
-                  className={styles.switch}
+                <Switch
                   checked={choice.blending}
-                  onChange={() =>
-                    set({
-                      blending: !choice.blending,
-                      styleIds: choice.blending ? choice.styleIds.slice(0, 1) : choice.styleIds,
-                    })
+                  onCheckedChange={blending =>
+                    set({ blending, styleIds: blending ? choice.styleIds : choice.styleIds.slice(0, 1) })
                   }
                 />
               </label>
@@ -200,27 +173,24 @@ export function HouseMaker({
               ))}
             </div>
             <div className={styles.own}>
-              <label className={styles.textField}>
-                <input
-                  type='text'
-                  value={choice.subject === 'own' ? choice.words : ''}
-                  onChange={event => onChange({ ...choice, subject: 'own', words: event.target.value })}
-                  placeholder=' '
-                  maxLength={400}
-                  autoComplete='off'
-                />
-                <span>Or describe your own</span>
-              </label>
-              <button
-                type='button'
-                className={styles.outlinedButton}
+              <TextField
+                label='Or describe your own'
+                className='flex-1'
+                value={choice.subject === 'own' ? choice.words : ''}
+                onChange={event => onChange({ ...choice, subject: 'own', words: event.target.value })}
+                maxLength={400}
+                autoComplete='off'
+              />
+              <Button
+                variant='outlined'
+                icon='draw'
                 onClick={() => {
                   set({ subject: 'own' });
                   setDrawing(true);
                 }}
               >
                 {choice.drawing ? 'Edit your drawing' : 'Draw your own'}
-              </button>
+              </Button>
             </div>
           </>
         )}
@@ -238,12 +208,11 @@ export function HouseMaker({
               <h3>Draw on the tile</h3>
               <p>Each stroke repeats around the middle, the way tile patterns do. It only needs to be a rough idea.</p>
               <div className={styles.buttons}>
-                <button type='button' className={styles.tonalButton} onClick={() => setDrawing(false)}>
+                <Button variant='tonal' onClick={() => setDrawing(false)}>
                   Done
-                </button>
-                <button
-                  type='button'
-                  className={styles.textButton}
+                </Button>
+                <Button
+                  variant='text'
                   disabled={!choice.drawing}
                   onClick={() => {
                     set({ drawing: null });
@@ -251,14 +220,15 @@ export function HouseMaker({
                   }}
                 >
                   Clear
-                </button>
+                </Button>
               </div>
             </div>
           </div>
         )}
 
         {step === 2 && <Colors choice={choice} ownColors={ownColors} set={set} />}
-      </div>
+        </TabPanel>
+      </Tabs>
 
       {error && (
         <p role='alert' className={styles.error}>
@@ -272,13 +242,11 @@ export function HouseMaker({
           {choice.colors.length > 0 && `, ${inWords(choice.colors.map(colorName))}`}
         </p>
         {step > 0 && (
-          <button type='button' className={styles.textButton} onClick={() => goTo(step - 1)}>
+          <Button variant='text' onClick={() => goTo(step - 1)}>
             Back
-          </button>
+          </Button>
         )}
-        <button type='submit' className={styles.filledButton}>
-          {step < STEPS.length - 1 ? 'Next' : 'Build house'}
-        </button>
+        <Button type='submit'>{step < STEPS.length - 1 ? 'Next' : 'Build house'}</Button>
       </footer>
     </form>
   );

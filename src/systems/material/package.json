@@ -1,0 +1,16 @@
+{
+  "name": "@studio-system/mjtm3petbytyk4py",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@base-ui/react": "^1.8.0",
+    "@fontsource-variable/google-sans": "5.3.5",
+    "@material-symbols/font-400": "0.51.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.4.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}

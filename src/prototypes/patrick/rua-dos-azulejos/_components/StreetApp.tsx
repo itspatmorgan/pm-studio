@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { callFunction } from '@module/functions';
+import { Button } from '@/systems/material/components/button';
+import { IconButton } from '@/systems/material/components/icon-button';
 import type { PigmentSwatch } from '../_data/azulejos';
 import { ERAS, SUN_PRESETS, type SunPreset } from '../_data/eras';
 import { FIRST_CHOICE, subjectOf } from '../_data/houseChoice';
@@ -7,7 +9,6 @@ import { SAVED_HOUSES } from '../_data/savedHouses';
 import type house from '../_functions/house';
 import type saveHouse from '../_functions/save-house';
 import type tile from '../_functions/tile';
-import { loadGoogleSans } from '../_lib/googleSans';
 import { StreetSound } from '../_lib/streetSound';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
@@ -60,7 +61,12 @@ interface PendingTilePreview {
   palette: PigmentSwatch[];
 }
 
-loadGoogleSans();
+const SUN_ICONS: Record<SunPreset['id'], string> = {
+  dawn: 'wb_twilight',
+  noon: 'light_mode',
+  golden: 'wb_sunny',
+  dusk: 'nightlight',
+};
 
 interface StreetAppProps {
   initialEraId?: string | null;
@@ -118,45 +124,6 @@ async function toJpeg(url: string, quality: number) {
   canvas.height = image.height;
   canvas.getContext('2d')?.drawImage(image, 0, 0);
   return canvas.toDataURL('image/jpeg', quality);
-}
-
-function SunGlyph({ id }: { id: SunPreset['id'] }) {
-  if (id === 'dawn') {
-    return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2v3" />
-        <path d="m4.93 10.93 1.41 1.41" />
-        <path d="M2 18h20" />
-        <path d="m19.07 10.93-1.41 1.41" />
-        <path d="M16 18a4 4 0 0 0-8 0" />
-      </svg>
-    );
-  }
-  if (id === 'noon') {
-    return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-      </svg>
-    );
-  }
-  if (id === 'golden') {
-    return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 10V4" />
-        <path d="m4.93 10.93 1.41 1.41" />
-        <path d="M2 18h20" />
-        <path d="m19.07 10.93-1.41 1.41" />
-        <path d="M16 18a4 4 0 0 0-8 0" />
-        <path d="M8 22h8" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-    </svg>
-  );
 }
 
 function SparkleGlyph() {
@@ -919,6 +886,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
           {/* STATE 1: STROLL BAR */}
           {viewState === 'street' && (
             <nav className={styles.strollBar} aria-label="Houses on the street">
+              <div className={styles.houses}>
               {buildings.map(house => {
                 const isActive = !atSign && activeBuildingId === house.id;
                 return (
@@ -951,27 +919,22 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                   </button>
                 );
               })}
+              </div>
 
-              <button
-                type="button"
-                className={styles.addHouseInlineBtn}
+              <Button
+                icon="add_home"
                 onClick={() => openOnStreetComposer(activeBuilding.eraId)}
               >
-                <SparkleGlyph />
-                <span>Add House</span>
-              </button>
+                Add a house
+              </Button>
 
               <span className={styles.dockDivider} aria-hidden="true" />
 
-              <button
-                type="button"
-                className={styles.dockIconBtn}
+              <IconButton
+                icon={SUN_ICONS[sunId]}
+                label={`Light: ${SUN_PRESETS.find(s => s.id === sunId)?.label ?? 'Golden Hour'}`}
                 onClick={cycleSun}
-                aria-label={`Light: ${SUN_PRESETS.find(s => s.id === sunId)?.label ?? 'Golden Hour'}`}
-                title={`Light: ${SUN_PRESETS.find(s => s.id === sunId)?.label ?? 'Golden Hour'}`}
-              >
-                <SunGlyph id={sunId} />
-              </button>
+              />
 
               <div
                 className={styles.soundControlWrap}
@@ -985,31 +948,15 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                   if (!e.currentTarget.contains(e.relatedTarget)) setShowVolume(false);
                 }}
               >
-                <button
-                  type="button"
-                  className={styles.dockIconBtn}
+                <IconButton
+                  icon={muted || volume === 0 ? 'volume_off' : 'volume_up'}
+                  label={muted ? 'Unmute sound' : 'Mute sound (hover for volume)'}
                   onClick={() => {
                     const next = !muted;
                     setMuted(next);
                     getAudio().setMuted(next);
                   }}
-                  aria-label={muted ? 'Unmute Lisbon soundscape' : 'Mute Lisbon soundscape'}
-                  title={muted ? 'Unmute sound' : 'Mute sound (hover for volume)'}
-                >
-                  {muted || volume === 0 ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M11 5 6 9H2v6h4l5 4V5z" />
-                      <line x1="23" y1="9" x2="17" y2="15" />
-                      <line x1="17" y1="9" x2="23" y2="15" />
-                    </svg>
-                  ) : (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M11 5 6 9H2v6h4l5 4V5z" />
-                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                      <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                    </svg>
-                  )}
-                </button>
+                />
 
                 {showVolume && (
                   <div className={styles.volumePopover}>
@@ -1037,19 +984,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                 )}
               </div>
 
-              <button
-                type="button"
-                className={styles.dockIconBtn}
-                onClick={handleSavePostcard}
-                aria-label="Save postcard"
-                title="Save postcard"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-              </button>
+              <IconButton icon="download" label="Save postcard" onClick={handleSavePostcard} />
             </nav>
           )}
 
@@ -1073,9 +1008,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                     )}
                   </span>
                 </div>
-                <button type="button" className={styles.closeBtn} onClick={returnToStreet} aria-label="Back to street">
-                  ×
-                </button>
+                <IconButton icon="close" label="Back to street" onClick={returnToStreet} />
               </div>
 
               <p className={styles.inspectMeaning}>{activeBuilding.meaning}</p>
@@ -1102,9 +1035,9 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                 </div>
 
                 <div className={styles.actionGroup}>
-                  <button
-                    type="button"
-                    className={`${styles.tonalBtn} ${inspectGrid === 2 ? styles.tonalBtnActive : ''}`}
+                  <Button
+                    variant={inspectGrid === 2 ? 'tonal' : 'outlined'}
+                    aria-pressed={inspectGrid === 2}
                     onClick={() => {
                       const next: 1 | 2 = inspectGrid === 1 ? 2 : 1;
                       setInspectGrid(next);
@@ -1113,10 +1046,10 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                     }}
                   >
                     {inspectGrid === 1 ? '2×2' : '1×1'}
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.tonalBtn} ${showSymmetry ? styles.tonalBtnActive : ''}`}
+                  </Button>
+                  <Button
+                    variant={showSymmetry ? 'tonal' : 'outlined'}
+                    aria-pressed={showSymmetry}
                     onClick={() => {
                       const next = !showSymmetry;
                       setShowSymmetry(next);
@@ -1125,15 +1058,13 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                     }}
                   >
                     Axes
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.filledBtn}
+                  </Button>
+                  <Button
+                    icon="add_home"
                     onClick={() => openOnStreetComposer(activeBuilding.eraId)}
                   >
-                    <SparkleGlyph />
-                    <span>Remix on Street</span>
-                  </button>
+                    Remix it
+                  </Button>
                 </div>
               </div>
             </div>

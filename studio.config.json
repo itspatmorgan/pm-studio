@@ -22,10 +22,12 @@
     "functions": true
   },
   "systems": [
-    "website"
+    "website",
+    "material"
   ],
   "systemMaintainers": {
-    "v4576ka1mbpbqdp1": []
+    "v4576ka1mbpbqdp1": [],
+    "mjtm3petbytyk4py": []
   },
   "defaultSystem": "v4576ka1mbpbqdp1",
   "admins": [],

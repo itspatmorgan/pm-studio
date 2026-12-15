@@ -3,23 +3,27 @@
    ============================================================================ */
 
 .root {
-  --md-sys-color-primary: #0b57d0;
-  --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #d3e3fd;
-  --md-sys-color-on-primary-container: #041e49;
-  --md-sys-color-secondary-container: #c2e7ff;
-  --md-sys-color-on-secondary-container: #001d35;
-  --md-sys-color-surface: #ffffff;
-  --md-sys-color-surface-container-low: #f8fafd;
-  --md-sys-color-surface-container: #f0f4f9;
-  --md-sys-color-surface-container-high: #e9eef6;
-  --md-sys-color-on-surface: #1f1f1f;
-  --md-sys-color-on-surface-variant: #444746;
-  --md-sys-color-outline: #747775;
-  --md-sys-color-outline-variant: #c4c7c5;
-  --md-sys-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.14), 0 2px 6px 2px rgba(0, 0, 0, 0.1);
-  --md-sys-elevation-3: 0 2px 6px rgba(0, 0, 0, 0.18), 0 12px 32px 4px rgba(0, 0, 0, 0.18);
-  --md-sys-motion-expressive: cubic-bezier(0.2, 0, 0, 1);
+  /* Google's blue in place of Material's baseline purple. The street is always daylight or dusk, so these hold in
+     dark mode too: every role the street or its components use is set here. */
+  --primary: #0b57d0;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #d3e3fd;
+  --color-on-primary-container: #041e49;
+  --secondary: #00639b;
+  --color-secondary-container: #c2e7ff;
+  --color-on-secondary-container: #001d35;
+  --color-error: #b3261e;
+  --color-error-container: #f9dedc;
+  --color-on-error-container: #410e0b;
+  --color-surface: #ffffff;
+  --color-surface-container-low: #f8fafd;
+  --color-surface-container: #f0f4f9;
+  --color-surface-container-high: #e9eef6;
+  --color-surface-container-highest: #dde3ea;
+  --color-on-surface: #1f1f1f;
+  --color-on-surface-variant: #444746;
+  --color-outline: #747775;
+  --color-outline-variant: #c4c7c5;
 
   position: relative;
   width: 100%;
@@ -27,8 +31,8 @@
   min-height: 580px;
   overflow: hidden;
   background: #14181f;
-  color: var(--md-sys-color-on-surface);
-  font-family: 'Google Sans', 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--color-on-surface);
+  font-family: var(--font-plain);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -51,7 +55,7 @@
   scroll-behavior: smooth;
   scrollbar-width: none;
   cursor: grab;
-  transition: filter 420ms var(--md-sys-motion-expressive), transform 420ms var(--md-sys-motion-expressive);
+  transition: filter 420ms var(--ease-standard), transform 420ms var(--ease-standard);
 }
 
 .streetViewport::-webkit-scrollbar {
@@ -107,7 +111,7 @@
   aspect-ratio: auto 3 / 4;
   max-width: none;
   display: block;
-  transition: transform 640ms var(--md-sys-motion-expressive);
+  transition: transform 640ms var(--ease-standard);
   pointer-events: none;
 }
 
@@ -179,7 +183,7 @@
   width: auto;
   max-width: none;
   display: block;
-  transition: transform 640ms var(--md-sys-motion-expressive), filter 320ms ease;
+  transition: transform 640ms var(--ease-standard), filter 320ms ease;
 }
 
 .emptyLot:hover .emptyLotPhoto {
@@ -199,12 +203,12 @@
   padding: 13px 22px 13px 16px;
   border-radius: 9999px;
   background: rgba(248, 250, 253, 0.95);
-  color: var(--md-sys-color-on-surface);
+  color: var(--color-on-surface);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
-  box-shadow: var(--md-sys-elevation-3);
-  transition: transform 220ms var(--md-sys-motion-expressive), opacity 220ms ease;
+  box-shadow: var(--shadow-3);
+  transition: transform 220ms var(--ease-standard), opacity 220ms ease;
 }
 
 .emptyLot:hover .emptyLotPill {
@@ -224,8 +228,8 @@
   width: 28px;
   height: 28px;
   border-radius: 9999px;
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
+  background: var(--primary);
+  color: var(--color-on-primary);
 }
 
 /* Continuous Foreground Atmosphere */
@@ -288,7 +292,7 @@
   pointer-events: none;
   opacity: 0;
   transform: scale(0.86);
-  transition: opacity 160ms ease, transform 200ms var(--md-sys-motion-expressive);
+  transition: opacity 160ms ease, transform 200ms var(--ease-standard);
 }
 
 .lensReticleVisible {
@@ -335,7 +339,7 @@
   touch-action: none;
   z-index: 14;
   cursor: grab;
-  transition: opacity 320ms var(--md-sys-motion-expressive);
+  transition: opacity 320ms var(--ease-standard);
 }
 
 .glLayer:active {
@@ -370,11 +374,11 @@
   background: rgba(248, 250, 253, 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: var(--md-sys-elevation-3);
+  box-shadow: var(--shadow-3);
   border-radius: 28px;
   transform-origin: bottom center;
   will-change: transform, opacity;
-  animation: dockMorphIn 260ms var(--md-sys-motion-expressive);
+  animation: dockMorphIn 260ms var(--ease-standard);
 }
 
 .dockSurfaceExpanded {
@@ -402,10 +406,41 @@
   padding: 6px;
 }
 
+.houses {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* On a phone the houses get a row of their own, without the open house's name. */
+@media (max-width: 599px) {
+  .strollBar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 8px;
+  }
+
+  .houses {
+    flex-basis: 100%;
+    justify-content: safe center;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .houses .houseNavBtnActive {
+    padding: 4px;
+  }
+
+  .houses .houseNavMeta {
+    display: none;
+  }
+}
+
 .houseNavBtn {
   border: 0;
   background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--color-on-surface-variant);
   font-size: 13px;
   font-weight: 500;
   padding: 4px;
@@ -414,7 +449,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0;
-  transition: background 220ms var(--md-sys-motion-expressive), color 220ms var(--md-sys-motion-expressive), padding 220ms var(--md-sys-motion-expressive), gap 220ms var(--md-sys-motion-expressive);
+  transition: background 220ms var(--ease-standard), color 220ms var(--ease-standard), padding 220ms var(--ease-standard), gap 220ms var(--ease-standard);
 }
 
 .houseNavBtn:hover {
@@ -422,8 +457,8 @@
 }
 
 .houseNavBtnActive {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
   padding: 4px 14px 4px 5px;
   gap: 9px;
 }
@@ -452,7 +487,7 @@
   width: 12px;
   height: 12px;
   border-radius: 9999px;
-  background: var(--md-sys-color-primary);
+  background: var(--primary);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
@@ -469,7 +504,7 @@
 
 .houseNavName {
   font-weight: 500;
-  color: var(--md-sys-color-on-primary-container);
+  color: var(--color-on-primary-container);
 }
 
 .houseNavYear {
@@ -477,58 +512,12 @@
   opacity: 0.72;
 }
 
-.addHouseInlineBtn {
-  border: 0;
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  font-size: 13px;
-  font-weight: 500;
-  height: 38px;
-  padding: 0 15px 0 12px;
-  border-radius: 9999px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 2px;
-  transition: background 160ms var(--md-sys-motion-expressive), transform 160ms var(--md-sys-motion-expressive);
-}
-
-.addHouseInlineBtn:hover {
-  background: #0842a0;
-  transform: translateY(-1px);
-}
-
 .dockDivider {
   width: 1px;
   height: 20px;
-  background: var(--md-sys-color-outline-variant);
+  background: var(--color-outline-variant);
   opacity: 0.6;
   margin: 0 4px;
-}
-
-.dockIconBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 9999px;
-  border: 0;
-  background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
-  cursor: pointer;
-  transition: background 160ms var(--md-sys-motion-expressive), color 160ms var(--md-sys-motion-expressive);
-}
-
-.dockIconBtn:hover {
-  background: rgba(31, 31, 31, 0.08);
-  color: var(--md-sys-color-on-surface);
-}
-
-.dockIconBtnActive {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
 }
 
 .soundControlWrap {
@@ -547,11 +536,11 @@
   background: rgba(248, 250, 253, 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: var(--md-sys-elevation-3);
+  box-shadow: var(--shadow-3);
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  animation: dockMorphIn 180ms var(--md-sys-motion-expressive);
+  animation: dockMorphIn 180ms var(--ease-standard);
 }
 
 /* Covers the gap down to the button, so the pointer can cross it without closing the slider. */
@@ -566,7 +555,7 @@
 
 .volumeSlider {
   width: 84px;
-  accent-color: var(--md-sys-color-primary);
+  accent-color: var(--primary);
   cursor: pointer;
 }
 
@@ -595,13 +584,8 @@
   font-family: Georgia, 'Iowan Old Style', serif;
   font-size: 22px;
   font-weight: 400;
-  color: var(--md-sys-color-on-surface);
+  color: var(--color-on-surface);
   margin: 0;
-}
-
-.inspectMeta {
-  font-size: 12.5px;
-  color: var(--md-sys-color-on-surface-variant);
 }
 
 .originBadge {
@@ -612,19 +596,19 @@
   font-weight: 500;
   padding: 3px 9px;
   border-radius: 9999px;
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface-variant);
+  background: var(--color-surface-container);
+  color: var(--color-on-surface-variant);
 }
 
 .originBadgeRemix {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
 }
 
 .inspectMeaning {
   font-size: 13.5px;
   line-height: 1.55;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--color-on-surface-variant);
   margin: 0;
 }
 
@@ -642,14 +626,14 @@
   gap: 7px;
   padding: 6px 10px;
   border-radius: 9999px;
-  background: var(--md-sys-color-surface-container);
+  background: var(--color-surface-container);
 }
 
 .pigmentDotBtn {
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  border: 1.5px solid var(--md-sys-color-surface);
+  border: 1.5px solid var(--color-surface);
   box-shadow: 0 0 0 1px rgba(31, 31, 31, 0.14);
   cursor: pointer;
   padding: 0;
@@ -657,7 +641,7 @@
 
 .pigmentLabel {
   font-size: 12px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--color-on-surface-variant);
   margin-left: 2px;
 }
 
@@ -665,70 +649,6 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-
-.tonalBtn {
-  border: 0;
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface);
-  font-size: 13px;
-  font-weight: 500;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 9999px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.tonalBtn:hover {
-  background: var(--md-sys-color-surface-container-high);
-}
-
-.tonalBtnActive {
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-}
-
-.filledBtn {
-  border: 0;
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  font-size: 13px;
-  font-weight: 500;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 9999px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.filledBtn:hover {
-  background: #0842a0;
-}
-
-.closeBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9999px;
-  border: 0;
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.closeBtn:hover {
-  background: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface);
 }
 
 /* --- ADD A HOUSE: three labeled choices, then what you'll get --- */
@@ -739,7 +659,7 @@
   gap: 12px;
   padding-top: 4px;
   font-size: 13px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--color-on-surface-variant);
 }
 
 .signField input {
@@ -749,14 +669,14 @@
   border: 1px solid transparent;
   border-radius: 9999px;
   outline: none;
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface);
+  background: var(--color-surface-container);
+  color: var(--color-on-surface);
   font: inherit;
 }
 
 .signField input:focus {
-  border-color: var(--md-sys-color-primary);
-  background: var(--md-sys-color-surface);
+  border-color: var(--primary);
+  background: var(--color-surface);
 }
 
 /* Act 1 Animated Architectural Chalk Blueprint Over the Bare Plaster Townhouse */
@@ -837,20 +757,20 @@
 .craftProgressLabel {
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--md-sys-color-on-surface);
+  color: var(--color-on-surface);
 }
 
 .craftProgressTitle {
   font-family: Georgia, 'Iowan Old Style', serif;
   font-size: 13.5px;
-  color: var(--md-sys-color-primary);
+  color: var(--primary);
 }
 
 .craftProgressTrack {
   width: 100%;
   height: 5px;
   border-radius: 9999px;
-  background: var(--md-sys-color-surface-container-high);
+  background: var(--color-surface-container-high);
   overflow: hidden;
 }
 
@@ -858,36 +778,11 @@
   height: 100%;
   border-radius: 9999px;
   background: linear-gradient(90deg, #0b57d0 0%, #3b82f6 100%);
-  transition: width 600ms var(--md-sys-motion-expressive), background 400ms ease;
+  transition: width 600ms var(--ease-standard), background 400ms ease;
 }
 
 .craftProgressFillKiln {
   background: linear-gradient(90deg, #d95d24 0%, #f59e0b 100%);
-}
-
-.segmented {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 9999px;
-  background: var(--md-sys-color-surface-container);
-}
-
-.segBtn {
-  border: 0;
-  background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 12px;
-  font-weight: 500;
-  padding: 5px 10px;
-  border-radius: 9999px;
-  cursor: pointer;
-}
-
-.segBtnActive {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
 }
 
 .errorNote {
@@ -897,29 +792,6 @@
   padding: 8px 12px;
   border-radius: 12px;
   margin: 0;
-}
-
-/* --- STATUS STATE (Crafting / Firing / Building) --- */
-.statusInner {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 20px;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--md-sys-color-on-surface);
-}
-
-.statusPulse {
-  width: 9px;
-  height: 9px;
-  border-radius: 9999px;
-  background: var(--md-sys-color-primary);
-  animation: pulseDot 1.3s ease-in-out infinite;
-}
-
-.statusPulseKiln {
-  background: #e06020;
 }
 
 @keyframes pulseDot {
