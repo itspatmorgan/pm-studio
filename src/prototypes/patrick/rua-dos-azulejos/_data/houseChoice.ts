@@ -1,12 +1,14 @@
 // What's been chosen for a new house, and what that asks the model to paint.
 import { ERAS } from './eras';
-import { PICTURES } from './pictures';
+import { paintsPictures } from './painted';
+import { patternsOf } from './patterns';
+import { PICTURES, type Picture } from './pictures';
 
 export interface HouseChoice {
   /** One tradition, or two while blending. */
   styleIds: string[];
   blending: boolean;
-  /** A picture's ID, your own words or drawing, or a surprise. Words and a drawing are kept while a picture is chosen. */
+  /** A picture's or pattern's ID, your own words or drawing, or a surprise. Words and a drawing are kept meanwhile. */
   subject: 'surprise' | 'own' | (string & {});
   words: string;
   drawing: string | null;
@@ -23,8 +25,15 @@ export const FIRST_CHOICE: HouseChoice = {
   colors: [],
 };
 
-/** What the model is asked to paint: a picture, or your own words and drawing. Both empty is a surprise. */
+/** What these traditions would put on a tile: pictures, or patterns where they never painted a picture. */
+export const motifsOf = (styleIds: string[]): Picture[] =>
+  paintsPictures(styleIds) ? PICTURES : patternsOf(styleIds);
+
+/** The picture or pattern chosen. One that another tradition offered doesn't count, so it becomes a surprise. */
+export const motifOf = (choice: HouseChoice) => motifsOf(choice.styleIds).find(motif => motif.id === choice.subject);
+
+/** What the model is asked to paint: a picture or pattern, or your own words and drawing. Both empty is a surprise. */
 export function subjectOf(choice: HouseChoice): { prompt: string; drawing: string | null } {
   if (choice.subject === 'own') return { prompt: choice.words.trim(), drawing: choice.drawing };
-  return { prompt: PICTURES.find(picture => picture.id === choice.subject)?.prompt ?? '', drawing: null };
+  return { prompt: motifOf(choice)?.prompt ?? '', drawing: null };
 }

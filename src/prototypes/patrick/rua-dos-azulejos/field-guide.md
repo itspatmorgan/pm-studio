@@ -43,7 +43,7 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 
 ## How a house gets made
 
-1. You answer three questions, one at a time. Which tradition, or which two to blend? What's painted on it: a picture from Portugal (a swallow, a stork, olives, grapes, lemons, a cork oak or sardines), your own words, your own drawing, or a surprise? And which colors: the tradition's own, or up to four of any you like? While it's being made, you can sign it.
+1. You answer three questions, one at a time. Which tradition, or which two to blend? What goes on it? Blue and White and the painted facades offer pictures from Portugal, such as a swallow or sardines. The other traditions rarely showed things, so they offer patterns, such as a star, a lattice or a diamond point. You can also use your own words, your own drawing, or a surprise. And which colors: the tradition's own, or up to four of any you like? While it's being made, you can sign it.
 2. **[Nano Banana 3](https://ai.google.dev/gemini-api/docs/image-generation)** paints the tile. **[Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models)** writes its name, caption and colors.
 3. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it.
 4. The house joins the street and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.

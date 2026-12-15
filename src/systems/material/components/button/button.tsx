@@ -40,7 +40,7 @@ interface ButtonProps extends ComponentProps<'button'>, VariantProps<typeof butt
 export function Button({ variant, size, icon, className, children, type = 'button', ...props }: ButtonProps) {
   return (
     <button type={type} className={cn(buttonVariants({ variant, size }), className)} {...props}>
-      {icon && <Icon name={icon} className={size === 'medium' ? undefined : 'size-5 text-[20px]'} />}
+      {icon && <Icon name={icon} size={size === 'medium' ? 24 : 20} />}
       {children}
     </button>
   );

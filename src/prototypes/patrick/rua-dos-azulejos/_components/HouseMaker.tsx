@@ -1,14 +1,15 @@
 // Add a house: three questions, one at a time, built from the Material 3 system's components.
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { Button } from '@/systems/material/components/button';
+import { Icon } from '@/systems/material/components/icon';
 import { IconButton } from '@/systems/material/components/icon-button';
 import { Switch } from '@/systems/material/components/switch';
 import { Tab, TabList, TabPanel, Tabs } from '@/systems/material/components/tabs';
 import { TextField } from '@/systems/material/components/text-field';
 import { colorName, GLAZES, inWords, MOST_COLORS } from '../_data/colors';
 import { ERAS } from '../_data/eras';
-import { type HouseChoice, subjectOf } from '../_data/houseChoice';
-import { PICTURES } from '../_data/pictures';
+import { type HouseChoice, motifOf, motifsOf, subjectOf } from '../_data/houseChoice';
+import { paintsPictures } from '../_data/painted';
 import styles from './HouseMaker.module.css';
 import { SketchPad } from './SketchPad';
 
@@ -25,8 +26,6 @@ interface HouseMakerProps {
   onClose: () => void;
 }
 
-const STEPS = ['Tradition', 'Picture', 'Colors'];
-const SURPRISE = 'conic-gradient(from 45deg, #1f4e9e 25%, #f0bf2f 0 50%, #1c9a9c 0 75%, #a94a2c 0)';
 
 const wheelOf = (colors: string[]): CSSProperties => ({
   background: `conic-gradient(${colors.map((hex, i) => `${hex} ${(i / colors.length) * 100}% ${((i + 1) / colors.length) * 100}%`).join(', ')})`,
@@ -59,7 +58,10 @@ export function HouseMaker({
 
   const traditions = choice.styleIds.map(id => ERAS.find(era => era.id === id)!);
   const ownColors = [...new Set(traditions.flatMap(era => era.palette.map(swatch => swatch.hex)))];
-  const picture = PICTURES.find(one => one.id === choice.subject);
+  const paints = paintsPictures(choice.styleIds);
+  const motifs = motifsOf(choice.styleIds);
+  const motif = motifOf(choice);
+  const steps = ['Tradition', paints ? 'Picture' : 'Pattern', 'Colors'];
   const { prompt, drawing: usedDrawing } = subjectOf(choice);
   const isSurprise = !prompt && !usedDrawing;
 
@@ -77,22 +79,22 @@ export function HouseMaker({
         <img key={era.id} src={tiles[era.id]} alt='' />
       ))}
     </span>,
-    picture || usedDrawing ? (
-      <img key='p' src={picture?.image ?? usedDrawing!} alt='' />
+    motif || usedDrawing ? (
+      <img key='p' src={motif?.image ?? usedDrawing!} alt='' />
     ) : (
-      <span key='p' className={styles.tabMark}>{prompt ? 'Aa' : '?'}</span>
+      <Icon key='p' name={paints ? 'image' : 'interests'} />
     ),
     <span key='c' className={styles.tabWheel} style={wheelOf(choice.colors.length ? choice.colors : ownColors)} />,
   ];
 
-  const subjectName = picture?.name ?? (prompt ? `“${prompt}”` : usedDrawing ? 'Your drawing' : 'A surprise');
+  const subjectName = motif?.name ?? (prompt ? `“${prompt}”` : usedDrawing ? 'Your drawing' : 'A surprise');
 
   return (
     <form
       className={styles.maker}
       onSubmit={event => {
         event.preventDefault();
-        if (step < STEPS.length - 1) goTo(step + 1);
+        if (step < steps.length - 1) goTo(step + 1);
         else onBuild();
       }}
     >
@@ -103,7 +105,7 @@ export function HouseMaker({
 
       <Tabs value={step} onValueChange={next => goTo(next as number)} className='min-h-0'>
         <TabList className='-mx-5 mt-1' aria-label='Steps'>
-          {STEPS.map((name, i) => (
+          {steps.map((name, i) => (
             <Tab key={name} value={i} icon={<span className={styles.tabPicture}>{tabPictures[i]}</span>}>
               {name}
             </Tab>
@@ -146,8 +148,7 @@ export function HouseMaker({
         {step === 1 && !drawing && (
           <>
             <div className={styles.question}>
-              <h3>What should be painted on it?</h3>
-              <p>{picture?.about ?? (isSurprise ? 'We’ll think of something.' : 'Your own idea.')}</p>
+              <h3>{paints ? 'What should be painted on it?' : 'Which pattern should it have?'}</h3>
             </div>
             <div className={`${styles.grid} ${styles.eight}`}>
               <button
@@ -156,10 +157,15 @@ export function HouseMaker({
                 aria-pressed={isSurprise}
                 onClick={() => set({ subject: 'surprise' })}
               >
-                <i className={styles.surprise} style={{ background: SURPRISE }} />
+                <i
+                  className={styles.surprise}
+                  style={{ backgroundImage: motifs.slice(0, 4).map(one => `url("${one.image}")`).join(', ') }}
+                >
+                  <Icon name='shuffle' size={20} />
+                </i>
                 <span>Surprise me</span>
               </button>
-              {PICTURES.map(one => (
+              {motifs.map(one => (
                 <button
                   key={one.id}
                   type='button'
@@ -172,26 +178,25 @@ export function HouseMaker({
                 </button>
               ))}
             </div>
-            <div className={styles.own}>
-              <TextField
-                label='Or describe your own'
-                className='flex-1'
-                value={choice.subject === 'own' ? choice.words : ''}
-                onChange={event => onChange({ ...choice, subject: 'own', words: event.target.value })}
-                maxLength={400}
-                autoComplete='off'
-              />
-              <Button
-                variant='outlined'
-                icon='draw'
-                onClick={() => {
-                  set({ subject: 'own' });
-                  setDrawing(true);
-                }}
-              >
-                {choice.drawing ? 'Edit your drawing' : 'Draw your own'}
-              </Button>
-            </div>
+            <TextField
+              label='Or describe your own'
+              value={choice.subject === 'own' ? choice.words : ''}
+              onChange={event => onChange({ ...choice, subject: 'own', words: event.target.value })}
+              maxLength={400}
+              autoComplete='off'
+              trailing={
+                <Button
+                  variant='text'
+                  icon='draw'
+                  onClick={() => {
+                    set({ subject: 'own' });
+                    setDrawing(true);
+                  }}
+                >
+                  {choice.drawing ? 'Edit drawing' : 'Draw it'}
+                </Button>
+              }
+            />
           </>
         )}
 
@@ -246,7 +251,7 @@ export function HouseMaker({
             Back
           </Button>
         )}
-        <Button type='submit'>{step < STEPS.length - 1 ? 'Next' : 'Build house'}</Button>
+        <Button type='submit'>{step < steps.length - 1 ? 'Next' : 'Build house'}</Button>
       </footer>
     </form>
   );

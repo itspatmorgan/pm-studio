@@ -44,7 +44,6 @@
 }
 
 .tabPicture img,
-.tabMark,
 .tabWheel {
   width: 24px;
   height: 24px;
@@ -54,13 +53,6 @@
 
 .tabWheel {
   border-radius: 50%;
-}
-
-.tabMark {
-  display: grid;
-  place-items: center;
-  background: var(--color-surface-container-high);
-  font-size: 12px;
 }
 
 /* The question being asked */
@@ -196,8 +188,22 @@
   margin-bottom: 6px;
 }
 
+/* Four of the choices, shuffled */
 .choice .surprise {
   display: grid;
+  place-items: center;
+  background-position: 0 0, 100% 0, 0 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 50% 50%;
+  font-style: normal;
+}
+
+.surprise > span {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
 }
 
 .choice .anyColor {
@@ -229,13 +235,6 @@
   align-items: center;
   gap: 12px;
   cursor: pointer;
-}
-
-/* Your own words or drawing */
-.own {
-  display: flex;
-  align-items: center;
-  gap: 16px;
 }
 
 /* Drawing your own */
@@ -320,7 +319,6 @@
     height: 36px;
   }
 
-  .own,
   .drawing {
     flex-direction: column;
     align-items: stretch;

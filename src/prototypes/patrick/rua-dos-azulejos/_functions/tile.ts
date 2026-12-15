@@ -2,6 +2,7 @@
 // note and palette.
 import { defineFunction, FunctionError } from '@module/functions';
 import { colorName, inWords, isHex, MOST_COLORS } from '../_data/colors';
+import { paintsPictures } from '../_data/painted';
 import { generateImage, generateJson, imagePart, type Part } from './_gemini';
 
 const ERA_ART_DIRECTION: Record<string, string> = {
@@ -95,7 +96,9 @@ export default defineFunction({
       ? `HERO MOTIF (MAKE THIS CLEARLY RECOGNIZABLE & CENTRAL TO THE DESIGN): "${promptText}". Let this subject genuinely shape the tile's visual composition, forms, and silhouette — do NOT bury it inside a generic star unless the motif calls for it.`
       : sketchDataUrl
         ? 'Interpret the rough gestural sketch into a bold, distinctive Portuguese azulejo composition.'
-        : 'Invent a bold, distinctive contemporary Lisbon architectural azulejo pattern.';
+        : paintsPictures([primaryEraId, fusionEraId ?? ''])
+          ? 'Choose one subject from Portuguese life or nature and paint a distinctive picture of it.'
+          : 'Invent a bold, distinctive contemporary Lisbon architectural azulejo pattern, with no pictures of objects, animals or people.';
 
     const imagePrompt = [
       'Create an orthographic, completely flat, straight-on top-down studio photograph of ONE single square Portuguese ceramic azulejo tile filling 100% of the square frame edge-to-edge.',
