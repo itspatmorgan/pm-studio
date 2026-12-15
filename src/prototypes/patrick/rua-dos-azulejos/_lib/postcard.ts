@@ -7,8 +7,9 @@ import { loadImage } from './tiledHouse';
 const CARD = { width: 1200, height: 1800 };
 const EDGE = 60;
 const PHOTO = { width: CARD.width - EDGE * 2, height: 1400 };
-/** Every house is drawn at this size, so each card shows the same: roof to pavement, at the same scale. */
-const SIZE = 1.11;
+/** Every house is drawn at this size, so each card shows the same: roof to pavement, at the same scale. The card ends
+    just above where the shortest photo does. */
+const SIZE = 1.14;
 /** Golden hour, as in StreetApp.module.css. The open scenes' pictures already have it. */
 const GOLDEN = { sky: '#8fb0cf', tint: '#ffe9c8' };
 const INK = '#23407c';
@@ -121,7 +122,7 @@ function picture({ house, before, after }: PostcardStory) {
     for (const [at, color] of [[0, '#3d3c39'], [0.28, '#7f7c75'], [0.46, '#a8a49c'], [0.74, '#63605a'], [1, '#2f2e2b']] as const)
       pipe.addColorStop(at, color);
     ctx.fillStyle = pipe;
-    ctx.fillRect(x - 9, 44, 18, 1280);
+    ctx.fillRect(x - 9, 40 * size, 18, 1153 * size);
   }
   return canvas;
 }

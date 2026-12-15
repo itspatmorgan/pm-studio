@@ -14,12 +14,12 @@
       "size": 98417
     },
     "sounds/bird-2.m4a": {
-      "sha256": "61e3757ff3e813b1960bcf59e6bfa240df2e9d8aa5dff7741d0ff9a46a9624d2",
-      "size": 105685
+      "sha256": "de0bb17420d2be80e8773ad24ba43fc20049570264f3f6044e7f3c17076d05e5",
+      "size": 105736
     },
     "sounds/bird-3.m4a": {
-      "sha256": "61b36f06181a98208b4c7a8b1d731bf21b277e77bfbc97704ed9304114fbb913",
-      "size": 54625
+      "sha256": "f854f2c3697ba2057f42a609bce7a51b4c7a3be0c61aa74ec88415628960866d",
+      "size": 54617
     },
     "sounds/brush-1.wav": {
       "sha256": "5f9c4e45399666e9ada4e11020ad7ebab95aaed3adbaa1ea9422ac9bbd8361c4",
@@ -50,8 +50,8 @@
       "size": 34002
     },
     "sounds/evening.m4a": {
-      "sha256": "ce4abfb1b0f82fb26f64b966ffa1c5d66ec70010b8d52ac6b6c65cbb40d876af",
-      "size": 1478233
+      "sha256": "c8e7ded1f3ff82db380d77b22c68a177fdf40e1ffdaf598d416f0e48ef0bdb4e",
+      "size": 1072930
     },
     "sounds/flute.m4a": {
       "sha256": "0f2007a1141a6f2907cccc0450ccb55a4f614b26ea069a499053e54ea06205fb",
@@ -66,8 +66,8 @@
       "size": 226608
     },
     "sounds/morning.m4a": {
-      "sha256": "851edb30a6704dd696dd13acba45cb1d29575211852061a78fc7d4b8551a504f",
-      "size": 2046471
+      "sha256": "df815bd67edad1590013fd195f51973ae2e3bc590eabc376f8c86f7ae98550da",
+      "size": 2044792
     },
     "sounds/quarter.m4a": {
       "sha256": "05ac9a4c7c9fc5a94202cf0ff6484a58ab11563faa987ec5f32dba83a4886c11",

@@ -87,6 +87,7 @@ Sound is most of what makes this a place, and it's the easiest thing to get wron
 - **The lookout is open air.** At the end of the street the bed drops back, and only birds and bells carry.
 - **Closeness is quiet.** With a tile in your hands, the street sounds soft and distant.
 - **You hear the making.** The tile scrapes out of the wall and knocks back into it. A new one is painted with a brush, fired in a kiln, then laid piece by piece.
+- **Nothing leaps out.** The street recordings had honks, squeaks and someone shouting. The shouting is cut, and anything else that jumps well above the street is held back at its own pitch, so footsteps and voices stay as they were.
 - **Buttons are silent.** Only things you could really touch make a sound.
 
 The code is in `_lib/streetSound.ts`, and the clips are in `hosted-media/sounds/`.

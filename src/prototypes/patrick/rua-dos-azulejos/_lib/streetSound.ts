@@ -42,7 +42,7 @@ const MOMENTS: { id: string; urls: string[]; gain: number; scenes: Scene[]; carr
   { id: 'birdsong', urls: [bird1, bird2, bird3], gain: 0.32, scenes: ['day'], carries: true },
   { id: 'quarter bells', urls: [quarter], gain: 0.6, scenes: ['day', 'evening'], carries: true },
   { id: 'tram', urls: [tram], gain: 0.6, scenes: ['day', 'evening'] },
-  { id: 'knife sharpener', urls: [flute], gain: 0.2, scenes: ['day'] },
+  { id: 'knife sharpener', urls: [flute], gain: 0.12, scenes: ['day'] },
   { id: 'hour bells', urls: [hour], gain: 0.55, scenes: ['evening'], carries: true },
 ];
 

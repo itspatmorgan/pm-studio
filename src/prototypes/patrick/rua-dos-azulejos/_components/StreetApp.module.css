@@ -772,11 +772,13 @@
 /* --- THE POSTCARD --- */
 .postcard {
   position: absolute;
-  inset: 28px 20px 104px;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 28px 20px 104px;
   z-index: 20;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
-  pointer-events: none;
 }
 
 .postcard img {

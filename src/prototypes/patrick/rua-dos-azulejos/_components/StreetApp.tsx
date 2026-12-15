@@ -809,10 +809,12 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     setPostcard(open => open && { ...open, name: story.title, url });
   };
 
+  // Back to the street in one step, wherever the postcard was opened from.
   const closePostcard = useCallback(() => {
-    setViewState(postcard?.from ?? 'street');
+    if (postcard?.from === 'street') setViewState('street');
+    else returnToStreet();
     setPostcard(null);
-  }, [postcard]);
+  }, [postcard, returnToStreet]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1089,7 +1091,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       )}
 
       {viewState === 'postcard' && (
-        <div className={styles.postcard}>
+        // biome-ignore lint/a11y: Close and Escape do the same.
+        <div className={styles.postcard} onClick={closePostcard}>
           {postcard?.url && <img src={postcard.url} alt={`Postcard: ${postcard.name}`} draggable={false} />}
         </div>
       )}
