@@ -17,7 +17,7 @@ import { elevationGuide } from '../_lib/elevation';
 import { type Level, leveledEdge, levelStyle, measureLevel } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
 import { lisbonLight, lisbonNow } from '../_lib/lisbon';
-import { drawPostcard, goldenHouse, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
+import { drawPanorama, drawPostcard, goldenHouse, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { HERO, WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
@@ -32,6 +32,7 @@ import street1960 from '../assets/street-1960.jpg';
 import streetEmpty from '../assets/street-empty.jpg';
 import meta from '../meta.json';
 import { HouseMaker } from './HouseMaker';
+import { ShareSheet } from './ShareSheet';
 import { type NavHouse, StreetNav } from './StreetNav';
 import { isEmbedded, PaintedWall, WALLS } from './PaintedWall';
 import { PartyWall } from './PartyWall';
@@ -43,7 +44,7 @@ import styles from './StreetApp.module.css';
 
 type ReliefMode = 'majolica' | 'aresta';
 /** 'wall' is the first house once it's designed, by you or whoever sent its link. */
-type ViewState = 'street' | 'inspect' | 'wall' | 'postcard' | 'studio' | 'crafting' | 'kiln' | 'building';
+type ViewState = 'street' | 'inspect' | 'wall' | 'postcard' | 'share' | 'studio' | 'crafting' | 'kiln' | 'building';
 
 interface StreetBuilding {
   id: string;
@@ -76,6 +77,15 @@ const SUN_ICONS: Record<SunPreset['id'], string> = {
   day: 'light_mode',
   golden: 'wb_twilight',
   dusk: 'nightlight',
+};
+
+/** These icons fill the same square differently, so beside the speaker some look large, low or far away. This evens them
+    by eye. */
+const EVEN: Record<string, CSSProperties> = {
+  light_mode: { '--scale': 0.88 } as CSSProperties,
+  wb_twilight: { '--lift': '-1.25px' } as CSSProperties,
+  nightlight: { '--scale': 0.92, '--shift': '1px' } as CSSProperties,
+  ios_share: { '--scale': 0.88, '--lift': '-0.75px', marginLeft: -3 } as CSSProperties,
 };
 
 interface StreetAppProps {
@@ -256,7 +266,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const wallChoice = isMaking || started ? choice : (guest?.choice ?? null);
   const wallLabel =
     whose === 'mine' ? 'Your house' : whose === 'guest' ? (guest!.name ? `${guest!.name}’s house` : 'A house for you') : 'Design this house';
-  const [postcard, setPostcard] = useState<{ name: string; url: string | null; from: ViewState; isStreet: boolean } | null>(null);
+  const [postcard, setPostcard] = useState<{ name: string; url: string | null; from: ViewState } | null>(null);
   const navHouses: NavHouse[] = buildings.map(house => ({
     id: house.id,
     title: house.title,
@@ -766,16 +776,10 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     return { before: before!, house: house!, after: after! };
   };
 
-  /** The street's own postcard, to share it all: the sign, in the light it has now. */
-  const streetStory = async (): Promise<PostcardStory> => ({
-    house: standing(await loadImage(WALLS.sign.pictures[sunId].painted), WALLS.sign.level),
-    title: 'Rua dos Azulejos',
-    line: 'The street of tiles',
-    about: 'A walk past Portugal’s painted tiles, from new houses back to the early 1500s.',
-    tile: await tilePicture(SEED_TILES['pombaline-bica']!),
-  });
+  const drawStreet = async () =>
+    drawPanorama(await Promise.all(Array.from({ length: buildings.length + 3 }, (_, i) => standingAt(i - 1))));
 
-  const houseStory = async (): Promise<PostcardStory> => {
+  const storyOf = async (): Promise<PostcardStory> => {
     if (viewState === 'wall' && wallChoice) {
       const name = whose === 'mine' ? ownerName.trim() : (guest?.name ?? '');
       const [frame, { tile }] = await Promise.all([framed(0), tiledLayer(wallChoice)]);
@@ -798,11 +802,11 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     };
   };
 
-  const openPostcard = async (storyOf = houseStory) => {
+  const openPostcard = async () => {
     const from = viewState;
     getAudio().haptic(5);
     setReticleVisible(false);
-    setPostcard({ name: '', url: null, from, isStreet: storyOf === streetStory });
+    setPostcard({ name: '', url: null, from });
     setViewState('postcard');
     const story = await storyOf();
     const url = await drawPostcard(story);
@@ -822,6 +826,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         closePostcard();
       } else if (e.key === 'Escape' && (viewState === 'inspect' || viewState === 'studio' || viewState === 'wall')) {
         returnToStreet();
+      } else if (e.key === 'Escape' && viewState === 'share') {
+        setViewState('street');
       } else if (viewState === 'street' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         const stops = ['sign', 'wall', ...buildings.map(b => b.id), 'end'];
         const next = stops[stops.indexOf(place === 'house' ? activeBuildingId : place) + (e.key === 'ArrowRight' ? 1 : -1)];
@@ -935,7 +941,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const isInspectOrKiln = viewState === 'inspect' || viewState === 'postcard' || viewState === 'kiln' || viewState === 'building';
   const isBesideHouse = viewState === 'inspect' && isBeside;
   const isStreetAway = isInspectOrKiln && !isBesideHouse;
-  const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio';
+  const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio' || viewState === 'share';
   const isWorking = viewState === 'crafting' || viewState === 'kiln' || viewState === 'building';
 
   return (
@@ -1140,6 +1146,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
               <IconButton
                 icon={SUN_ICONS[sunId]}
                 label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonNow(now).time}`}
+                className={styles.evenIcon}
+                style={EVEN[SUN_ICONS[sunId]]}
                 onClick={cycleSun}
               />
 
@@ -1191,7 +1199,16 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                 )}
               </div>
 
-              <IconButton icon="share" label="Share the street" onClick={() => void openPostcard(streetStory)} />
+              <IconButton
+                icon="ios_share"
+                label="Share the street"
+                className={styles.evenIcon}
+                style={EVEN.ios_share}
+                onClick={() => {
+                  setReticleVisible(false);
+                  setViewState('share');
+                }}
+              />
             </nav>
           )}
 
@@ -1256,12 +1273,20 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
             </div>
           )}
 
+          {/* THE WHOLE STREET, TO SEND */}
+          {viewState === 'share' && (
+            <ShareSheet
+              link={`${window.location.origin}${address}`}
+              drawStreet={drawStreet}
+              onClose={() => setViewState('street')}
+            />
+          )}
+
           {/* THE POSTCARD */}
           {viewState === 'postcard' && postcard && (
             <PostcardBar
               name={postcard.name}
               url={postcard.url}
-              link={postcard.isStreet ? `${window.location.origin}${address}` : null}
               onClose={closePostcard}
             />
           )}

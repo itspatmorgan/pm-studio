@@ -102,6 +102,26 @@ export async function drawPostcard(story: PostcardStory): Promise<string> {
   return card.toDataURL('image/jpeg', 0.92);
 }
 
+/** The whole street in one long picture, as a JPEG's address. */
+export function drawPanorama(street: Standing[]): string {
+  const size = 0.28;
+  const widths = street.map(one => drawLeveled(null, one, 0, size));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.floor(widths.reduce((sum, width) => sum + width, 0));
+  canvas.height = Math.round(1228 * size);
+  const ctx = canvas.getContext('2d')!;
+  let left = 0;
+  street.forEach((one, i) => {
+    drawLeveled(ctx, one, left, size);
+    if (i) {
+      ctx.fillStyle = '#6b6862';
+      ctx.fillRect(left - 2, 40 * size, 4, 1153 * size);
+    }
+    left += widths[i]!;
+  });
+  return canvas.toDataURL('image/jpeg', 0.9);
+}
+
 function picture({ house, before, after }: PostcardStory) {
   const canvas = document.createElement('canvas');
   canvas.width = PHOTO.width;
