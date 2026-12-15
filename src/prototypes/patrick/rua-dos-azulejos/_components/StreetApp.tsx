@@ -8,7 +8,7 @@ import { FIRST_CHOICE, houseName } from '../_data/houseChoice';
 import { decodeHouse, encodeHouse } from '../_data/houseLink';
 import { SAVED_HOUSES } from '../_data/savedHouses';
 import { SEED_TILES } from '../_data/tiles';
-import { closeOnSign, isWideStreet, openingScroll } from '../_lib/arrival';
+import { closeOnSign, isWideStreet, openingScroll, setPast } from '../_lib/arrival';
 import { type BuiltHouse, keepHouse, lightHouse, loadTileCanvas, type PaintedTile, paintTile, photographHouse, type ReliefMode } from '../_lib/houseBuilder';
 import { type Level, levelStyle } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
@@ -425,6 +425,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       const { clientWidth: width, clientHeight: height } = root;
       const along = openingScroll(lot, width);
       stage.style.right = `${-along}px`;
+      // From where it will end, so nothing shifts as the opening lands.
+      setPast(signSlot, along, width, height);
       return { close: closeOnSign(signSlot.offsetLeft, SIGN_WORDS[sign], width, height), along };
     };
     const release = () => {
@@ -526,6 +528,9 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     if (groundRef.current) {
       groundRef.current.style.backgroundPositionX = `${-container.scrollLeft}px`;
     }
+
+    // The opening's near and far parts move by different amounts, as they would past a camera.
+    if (signRef.current) setPast(signRef.current, container.scrollLeft, container.clientWidth, container.clientHeight);
 
     const house = container.clientHeight * 0.75;
     if (house) getAudio().setPosition((container.scrollLeft + container.clientWidth / 2) / house);
@@ -877,13 +882,13 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
   /** What stands at a place on the street, for a postcard: 0 is the first house, -1 the sign, and past the last the lookout. */
   const standingAt = async (at: number) => {
-    if (at < 0) return standing(await loadImage(WALLS.sign.pictures.golden.painted), WALLS.sign.level);
+    if (at < 0) return standing(await loadImage(WALLS.sign.photo), WALLS.sign.level);
     if (at === 0) {
       const [photo, tiled] = await Promise.all([loadImage(streetEmpty), wallChoice && tiledLayer(wallChoice)]);
       return goldenHouse(photo, EMPTY_LEVEL, { tiles: tiled?.layer, crop: EMPTY_CROP });
     }
     const house = buildings[at - 1];
-    if (!house) return standing(await loadImage(WALLS.end.pictures.golden.painted), WALLS.end.level);
+    if (!house) return standing(await loadImage(WALLS.end.photo), WALLS.end.level);
     return goldenHouse(await loadImage(house.photoUrl), house.level);
   };
 
@@ -1076,7 +1081,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           setReticleVisible(false);
         }}
       >
-        <div ref={signRef} className={`${styles.houseSlot} ${sign === 'sign' ? styles.startSlot : styles.startSlotWide}`}>
+        <div ref={signRef} className={`${styles.houseSlot} ${sign === 'sign' ? styles.startSlot : styles.startSlotWide} ${arrival === 'dark' || arrival === 'close' ? styles.upClose : ''}`}>
           <PaintedWall
             key={sign}
             wall={sign}
