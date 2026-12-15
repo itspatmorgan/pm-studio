@@ -45,7 +45,7 @@ import styles from './StreetApp.module.css';
 interface Depth {
   sky: string;
   city: string;
-  /** The orange branch, close to the camera and so a little soft. */
+  /** The orange branch, close to the camera. */
   branch: string;
 }
 
@@ -260,12 +260,19 @@ function Scene({ picture, depth, light, alt, width }: { picture: string; depth?:
   const wall = <img src={picture} alt={alt} className={styles.housePhoto} style={{ aspectRatio: `auto ${width} / 1280` }} draggable={false} />;
   if (!depth) return wall;
   return (
-    <>
+    <div ref={keepTime} className={styles.depth}>
       <img src={depth.sky} alt="" className={styles.farSky} draggable={false} />
       <img src={depth.city} alt="" className={styles.farCity} draggable={false} />
       <div className={`${styles.haze} ${HAZE[light]}`} />
       <div className={styles.nearWall}>{wall}</div>
       <img src={depth.branch} alt="" className={styles.nearBranch} draggable={false} />
-    </>
+    </div>
   );
+}
+
+/** Starts the clouds, haze and branch from the page's own start, so a new light fades in over the last one in step. */
+function keepTime(scene: HTMLDivElement | null) {
+  for (const animation of scene?.getAnimations({ subtree: true }) ?? []) {
+    if (animation instanceof CSSAnimation) animation.startTime = 0;
+  }
 }

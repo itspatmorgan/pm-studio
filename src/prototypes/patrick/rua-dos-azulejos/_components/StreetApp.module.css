@@ -430,6 +430,10 @@
 /* The opening has depth: sky, city and haze behind the wall, and a branch in front of it. Each part is cut from the same
    picture, and what it hid is filled in, so together at rest they are that picture. `--past` is how far you've walked by
    it, in street heights. The far parts lag behind the wall and the near one runs ahead. */
+.depth {
+  height: 100%;
+}
+
 .farSky,
 .farCity,
 .haze,
