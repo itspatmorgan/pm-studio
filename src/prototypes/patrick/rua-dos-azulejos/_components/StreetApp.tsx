@@ -280,6 +280,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const wallChoice = isMaking || started ? choice : (guest?.choice ?? null);
   const wallLabel =
     whose === 'mine' ? 'Your house' : whose === 'guest' ? (guest!.name ? `${guest!.name}’s house` : 'A house for you') : 'Design this house';
+  // The first house has its own button, so the bar's waits until you've left it. A shared house only says whose it is.
+  const isBarDesignHidden = place === 'wall' && whose !== 'guest';
   const [postcard, setPostcard] = useState<{ name: string; url: string | null; from: ViewState } | null>(null);
   const navHouses: NavHouse[] = buildings.map(house => ({
     id: house.id,
@@ -1238,8 +1240,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           {/* STATE 1: STROLL BAR */}
           {viewState === 'street' && (
             <nav className={styles.strollBar} aria-label="Houses on the street">
-              {/* The way back to the first house, which has its own button, so this waits until you've left it. */}
-              <div className={`${styles.barDesign} ${place === 'wall' ? styles.barDesignHidden : ''}`} inert={place === 'wall'}>
+              <div className={`${styles.barDesign} ${isBarDesignHidden ? styles.barDesignHidden : ''}`} inert={isBarDesignHidden}>
                 <Button icon="format_paint" onClick={started ? openFirstHouse : () => openOnStreetComposer()}>
                   {started ? 'Your house' : 'Design a house'}
                 </Button>
