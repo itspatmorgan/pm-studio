@@ -113,18 +113,14 @@ export function prototypeCoverRequest(entry: PrototypeEntry, dir: string, aspect
   );
 }
 
-// The widest a view is laid out for its share picture: a card is small, so a page drawn at desktop width would shrink its
-// text out of reading. At this width it's drawn near its real size, and still in its desktop layout.
-const SHARE_PAGE_WIDTH = 1024;
-
 /** The picture a link to an item shows when it's shared (src/platform/core/share.ts), when it's of a view: the view at its
- * item's first screen's width up to SHARE_PAGE_WIDTH, at the card's shape. An image file or the studio's card needs no picture taken. */
+ * item's first screen's width, at the card's shape. An image file or the studio's card needs no picture taken. */
 export function shareRequest(entry: PrototypeEntry, dir: string): CoverRequest | undefined {
   const view = entry.share && 'view' in entry.share ? entry.share.view : undefined;
   const file = view ? entry.artifacts.find(a => a.studioId === view) : undefined;
   if (!file?.studioId) return undefined;
   if (file.fileType === 'screens') return screenShareRequest(entry, file as { path: string; studioId: string }, dir);
-  const width = Math.min(entry.screens[0]?.width ?? 1440, SHARE_PAGE_WIDTH);
+  const width = entry.screens[0]?.width ?? 1440;
   const height = Math.round((width * SHARE_HEIGHT) / SHARE_WIDTH);
   const request = itemCoverRequest(entry, file as { path: string; studioId: string }, {
     width,
