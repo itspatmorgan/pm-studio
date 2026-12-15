@@ -4,7 +4,8 @@
 // person, and src/systems/ are left to each test.
 import fs from 'node:fs';
 import path from 'node:path';
-import { MODULES } from '../modules.js';
+import { MODULES, MODULE_DIRS } from '../modules.js';
+import { sourceFiles } from '../imports.js';
 
 export function emptySectionContent(dir) {
   for (const module of Object.values(MODULES)) {
@@ -13,5 +14,21 @@ export function emptySectionContent(dir) {
     const folder = path.join(dir, section.folder);
     fs.rmSync(folder, { recursive: true, force: true });
     fs.mkdirSync(folder, { recursive: true });
+  }
+}
+
+// Removes the prototypes that rightly hold a module in place: ones importing an optional library that can't be rewritten
+// into plain code on removal (no detach.ts), such as a prototype with functions.
+export function removeHoldingPrototypes(dir) {
+  const holding = Object.values(MODULES)
+    .filter(m => m?.optional && m.lib && !fs.existsSync(path.join(dir, MODULE_DIRS[m.id], 'detach.ts')))
+    .map(m => `@module/${m.id}`);
+  const prototypes = path.join(dir, 'src/prototypes');
+  for (const file of [...sourceFiles(prototypes)]) {
+    if (!fs.existsSync(file)) continue;
+    const code = fs.readFileSync(file, 'utf8');
+    if (!holding.some(library => code.includes(`'${library}'`) || code.includes(`"${library}"`))) continue;
+    const [contributor, prototype] = path.relative(prototypes, file).split(path.sep);
+    fs.rmSync(path.join(prototypes, contributor, prototype), { recursive: true, force: true });
   }
 }
