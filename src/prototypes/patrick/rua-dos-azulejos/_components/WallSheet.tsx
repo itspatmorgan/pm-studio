@@ -1,4 +1,4 @@
-// About the house beside the sign: today's, one from a link, or your own, finished and ready to send.
+// About the first house once it's designed: your own, finished and ready to send, or one from a link.
 import { useState } from 'react';
 import { Button } from '@/systems/material/components/button';
 import { IconButton } from '@/systems/material/components/icon-button';
@@ -8,11 +8,9 @@ import { MOST_NAME } from '../_data/houseLink';
 import styles from './StreetApp.module.css';
 
 interface WallSheetProps {
-  whose: 'today' | 'guest' | 'mine';
+  whose: 'guest' | 'mine';
   choice: HouseChoice;
   name: string;
-  /** Why it's today's house. */
-  why: string | null;
   /** The link to it, when it's yours to send. */
   link: string;
   onName: (name: string) => void;
@@ -28,7 +26,6 @@ export function WallSheet({
   whose,
   choice,
   name,
-  why,
   link,
   onName,
   onPostcard,
@@ -38,13 +35,11 @@ export function WallSheet({
   onClose,
 }: WallSheetProps) {
   const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
-  const title = whose === 'mine' ? 'Your house' : whose === 'today' ? 'Today’s house' : name ? `${name}’s house` : 'A house for you';
+  const title = whose === 'mine' ? 'Your house' : name ? `${name}’s house` : 'A house for you';
   const about =
     whose === 'mine'
       ? 'Send it to someone, and they’ll find it here on the street.'
-      : whose === 'today'
-        ? `${why ? `${why} ` : ''}This house gets new tiles every day.`
-        : 'Someone tiled this house and sent it to you.';
+      : 'Someone tiled this house and sent it to you.';
 
   return (
     <div className={styles.inspectInner}>
@@ -76,15 +71,7 @@ export function WallSheet({
       <div className={styles.wallActions}>
         {whose === 'mine' ? (
           <>
-            <Button variant="text" onClick={onEdit}>
-              Edit
-            </Button>
-            {onBuild && (
-              <Button variant="text" onClick={onBuild}>
-                Build with Nano Banana
-              </Button>
-            )}
-            <Button variant="outlined" icon="download" onClick={onPostcard}>
+            <Button variant="outlined" icon="mail" onClick={onPostcard}>
               Postcard
             </Button>
             <Button
@@ -98,14 +85,24 @@ export function WallSheet({
             >
               {copied === 'yes' ? 'Copied' : 'Copy link'}
             </Button>
+            <div className={styles.wallMore}>
+              <Button variant="text" onClick={onEdit}>
+                Edit
+              </Button>
+              {onBuild && (
+                <Button variant="text" onClick={onBuild}>
+                  Build with Nano Banana
+                </Button>
+              )}
+            </div>
           </>
         ) : (
           <>
-            <Button variant="outlined" icon="download" onClick={onPostcard}>
+            <Button variant="outlined" icon="mail" onClick={onPostcard}>
               Postcard
             </Button>
-            <Button icon="add_home" onClick={onMake}>
-              Make your own
+            <Button icon="format_paint" onClick={onMake}>
+              Design your own
             </Button>
           </>
         )}

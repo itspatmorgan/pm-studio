@@ -9,6 +9,8 @@ export interface EraStory {
   period: string;
   /** Where it came from, what to look for, and where you would really have seen it. */
   meaning: string;
+  /** The same in one line, for a postcard. */
+  inShort: string;
   palette: PigmentSwatch[];
   /** Draws the pattern until the tile's photograph loads. */
   drawTile?: FacadeSpec['drawTile'];
@@ -39,6 +41,7 @@ export const ERAS: EraStory[] = [
     period: 'Early 1500s',
     meaning:
       'Portugal’s first great tiles came from Seville, made with techniques passed down from Islamic Spain. Raised ridges of clay keep each glaze in its own cell. King Manuel I placed a vast order for his palace at Sintra around 1508, and they still line its rooms.',
+    inShort: 'Portugal’s first great tiles came from Seville, made with techniques passed down from Islamic Spain.',
     palette: [
       { name: 'Copper Green', mineral: 'Copper oxide', hex: '#1f7a4d' },
       { name: 'Honey Amber', mineral: 'Iron oxide', hex: '#a8691c' },
@@ -57,6 +60,7 @@ export const ERAS: EraStory[] = [
     period: '1600s',
     meaning:
       'Repeating patterns covered church walls from floor to ceiling, like carpets hung in clay. This one is the diamond point, which imitates cut stone. Painters first faked its facets with light and shadow; later makers molded them in relief, as on this house.',
+    inShort: 'Repeating patterns covered church walls from floor to ceiling, like carpets hung in clay.',
     reliefStrength: 0.95,
     roughness: 0.14,
     shutterHex: '#234a3c',
@@ -69,6 +73,7 @@ export const ERAS: EraStory[] = [
     period: '1690–1750',
     meaning:
       'Chinese porcelain and Dutch tiles made cobalt on white the height of fashion. Portugal’s best painters filled churches and palaces with vast blue scenes, while plainer rooms got tiles like this one: a single small drawing, and no two quite alike.',
+    inShort: 'Chinese porcelain and Dutch tiles made cobalt on white the height of fashion.',
     palette: [
       { name: 'Cobalt', mineral: 'Cobalt oxide', hex: '#2f55a0' },
       { name: 'Cobalt Wash', mineral: 'Cobalt oxide, thinned', hex: '#8ba6d1' },
@@ -86,6 +91,7 @@ export const ERAS: EraStory[] = [
     period: '1755–1800',
     meaning:
       'The 1755 earthquake destroyed much of Lisbon, and the rebuilding called for tiles in huge numbers, fast. Simple patterns that repeat in any direction were the answer. They’re named for the Marquis of Pombal, who led the work.',
+    inShort: 'After the 1755 earthquake, simple patterns that repeat in any direction helped Lisbon rebuild fast.',
     reliefStrength: 0.32,
     roughness: 0.17,
     shutterHex: '#22477d',
@@ -98,6 +104,7 @@ export const ERAS: EraStory[] = [
     period: '1840–1910',
     meaning:
       'This is when tiles took over the streets. From the mid-1800s, whole house fronts were covered in them, and factories kept up by brushing glaze through cut paper stencils. Look for the crisp edges and small gaps the stencil leaves.',
+    inShort: 'Factories brushed glaze through cut paper stencils, and whole house fronts were covered in tile.',
     reliefStrength: 0.28,
     roughness: 0.16,
     shutterHex: '#5c2c2c',
@@ -110,6 +117,7 @@ export const ERAS: EraStory[] = [
     period: '1840–1910',
     meaning:
       'Not every facade was stenciled. Some were painted by hand, with garlands and figures in full color. Viúva Lamego, a Lisbon pottery founded in 1849, covered its own building this way. You can still see it in Largo do Intendente.',
+    inShort: 'Some house fronts were painted by hand instead, with garlands and figures in full color.',
     reliefStrength: 0.42,
     roughness: 0.15,
     shutterHex: '#1f4e52',
@@ -122,6 +130,7 @@ export const ERAS: EraStory[] = [
     period: '1950s–1970s',
     meaning:
       'By the 1950s tiles seemed old-fashioned. Then Maria Keil filled Lisbon’s first Metro stations with bold, abstract ones, and artists put tile back into public space. This house borrows the flat shapes and offbeat rhythm of that time.',
+    inShort: 'In the 1950s, Maria Keil’s bold, abstract tiles for Lisbon’s Metro brought the craft back into public space.',
     reliefStrength: 0.16,
     roughness: 0.28,
     shutterHex: '#334252',

@@ -1,4 +1,4 @@
-// Add a house: three questions, one at a time, built from the Material 3 system's components.
+// Design a house: three questions, one at a time, built from the Material 3 system's components.
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/systems/material/components/button';
 import { Icon } from '@/systems/material/components/icon';
@@ -27,6 +27,8 @@ interface HouseMakerProps {
   onFinish: () => void;
   /** Has the model build it. Null where there's no model, which is everywhere but a local studio. */
   onBuild: (() => void) | null;
+  /** Clears the house. Null while there's nothing to clear. */
+  onStartOver: (() => void) | null;
   onClose: () => void;
 }
 
@@ -45,6 +47,7 @@ export function HouseMaker({
   onStroke,
   onFinish,
   onBuild,
+  onStartOver,
   onClose,
 }: HouseMakerProps) {
   const [step, setStep] = useState(firstStep);
@@ -121,14 +124,14 @@ export function HouseMaker({
       }}
     >
       <header className={styles.header}>
-        <h2>Add a house</h2>
+        <h2>Design a house</h2>
         <IconButton icon='close' label='Close' className='-mr-2' onClick={onClose} />
       </header>
 
       <Tabs value={step} onValueChange={next => goTo(next as number)} className='min-h-0'>
         <TabList className='-mx-5 mt-1' aria-label='Steps'>
           {steps.map((name, i) => (
-            <Tab key={name} value={i} icon={<span className={styles.tabPicture}>{tabPictures[i]}</span>}>
+            <Tab key={name} value={i} className={styles.tab} icon={<span className={styles.tabPicture}>{tabPictures[i]}</span>}>
               {name}
             </Tab>
           ))}
@@ -261,6 +264,11 @@ export function HouseMaker({
           <strong>{subjectName}</strong> in {traditions.map(era => era.name).join(' with ')}
           {choice.colors.length > 0 && `, ${inWords(choice.colors.map(colorName))}`}
         </p>
+        {step === 0 && onStartOver && (
+          <Button variant='text' onClick={onStartOver}>
+            Start over
+          </Button>
+        )}
         {step > 0 && (
           <Button variant='text' onClick={() => goTo(step - 1)}>
             Back

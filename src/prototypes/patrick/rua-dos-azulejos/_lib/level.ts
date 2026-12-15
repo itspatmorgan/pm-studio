@@ -23,17 +23,40 @@ export function levelStyle(level: Level): CSSProperties {
   return { position: 'relative', height: `${scale * 100}%`, top: `${top * 100}%` };
 }
 
-/** Draws the left-hand edge of a house as it stands on the street, for the house that will stand beside it. */
-export function leveledEdge(photo: HTMLImageElement, level: Level, share: number): HTMLCanvasElement {
+/**
+ * Draws a photo, and anything laid over it, as it stands on the street, with the street's top at 0 and its height
+ * `size` × 1280. Returns its width, and with no canvas only that.
+ */
+export function drawLeveled(
+  ctx: CanvasRenderingContext2D | null,
+  { layers, shape, level, crop = 0 }: { layers: CanvasImageSource[]; shape: number; level: Level; crop?: number },
+  left: number,
+  size: number,
+): number {
   const { scale, top } = fit(level);
+  const height = TALL * scale * size;
+  const whole = height * shape;
+  const width = whole * (1 - crop * 2);
+  if (!ctx) return width;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(left, 0, width, TALL * size);
+  ctx.clip();
+  for (const layer of layers) ctx.drawImage(layer, left - whole * crop, top * TALL * size, whole, height);
+  ctx.restore();
+  return width;
+}
+
+/** The left-hand edge of a house as it stands on the street, for the house that will stand beside it. */
+export function leveledEdge(photo: HTMLImageElement, level: Level, share: number): HTMLCanvasElement {
+  const standing = { layers: [photo], shape: photo.width / photo.height, level };
   const canvas = document.createElement('canvas');
-  const width = (photo.width / photo.height) * TALL * scale;
-  canvas.width = Math.round(width * share);
+  canvas.width = Math.round(drawLeveled(null, standing, 0, 1) * share);
   canvas.height = TALL;
   const ctx = canvas.getContext('2d')!;
   // The road runs on below a photo that ends early.
   ctx.drawImage(photo, 0, photo.height - 2, photo.width * share, 2, 0, TALL / 2, canvas.width, TALL / 2);
-  ctx.drawImage(photo, 0, top * TALL, width, TALL * scale);
+  drawLeveled(ctx, standing, 0, 1);
   return canvas;
 }
 

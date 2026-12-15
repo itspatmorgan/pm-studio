@@ -6,8 +6,6 @@ import signBlank from '../assets/street-sign-blank.jpg';
 import { type Level, levelStyle } from '../_lib/level';
 import styles from './StreetApp.module.css';
 
-export { endPainted, signPainted };
-
 interface Wall {
   as: 'h1' | 'div';
   alt: string;
@@ -18,7 +16,7 @@ interface Wall {
   strokes: { d: string; width: number; delay: number; duration: number }[];
 }
 
-const WALLS = {
+export const WALLS = {
   /** The first wall on the street: its name on a tile panel, as Lisbon signs its streets. */
   sign: {
     as: 'h1',

@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { callFunction } from '@module/functions';
 import { Button } from '@/systems/material/components/button';
+import { Icon } from '@/systems/material/components/icon';
 import { IconButton } from '@/systems/material/components/icon-button';
 import type { PigmentSwatch } from '../_data/azulejos';
 import { ERAS, SUN_PRESETS, type SunPreset } from '../_data/eras';
-import { houseOf } from '../_data/almanac';
 import { drawingCanvas } from '../_data/drawing';
 import { FIRST_CHOICE, houseName, subjectOf } from '../_data/houseChoice';
 import { decodeHouse, encodeHouse } from '../_data/houseLink';
@@ -15,7 +15,8 @@ import type saveHouse from '../_functions/save-house';
 import type tile from '../_functions/tile';
 import { type Level, leveledEdge, levelStyle, measureLevel } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
-import { loadImage, postcardOf } from '../_lib/tiledHouse';
+import { drawPostcard, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
+import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
 import calcadaStrip from '../assets/calcada-strip.jpg';
@@ -30,14 +31,14 @@ import streetEmpty from '../assets/street-empty.jpg';
 import meta from '../meta.json';
 import { HouseMaker } from './HouseMaker';
 import { type NavHouse, StreetNav } from './StreetNav';
-import { endPainted, PaintedWall, signPainted } from './PaintedWall';
+import { PaintedWall, WALLS } from './PaintedWall';
 import { TiledHouse } from './TiledHouse';
 import { WallSheet } from './WallSheet';
 import styles from './StreetApp.module.css';
 
 type ReliefMode = 'majolica' | 'aresta';
-/** 'wall' is the house beside the sign, up close: today's, a shared one, or yours. */
-type ViewState = 'street' | 'inspect' | 'wall' | 'studio' | 'crafting' | 'kiln' | 'building';
+/** 'wall' is the first house once it's designed, by you or whoever sent its link. */
+type ViewState = 'street' | 'inspect' | 'wall' | 'postcard' | 'studio' | 'crafting' | 'kiln' | 'building';
 
 interface StreetBuilding {
   id: string;
@@ -96,6 +97,13 @@ const SEED_PHOTOS: Record<string, { photoUrl: string; level: Level }> = {
 };
 
 const EMPTY_LEVEL: Level = { roof: 61, ground: 1208 };
+/** Each side of the empty house's photo shows a sliver of its neighbors. */
+const EMPTY_CROP = 0.0325;
+/** From this width the form stands beside the house. Below it, it's a sheet that the street shrinks to sit above. */
+const BESIDE = '(min-width: 900px)';
+const BESIDE_WIDTH = 480;
+
+const longDate = (date: Date) => date.toLocaleDateString('en-US', { dateStyle: 'long' });
 
 // A tile's picture, cropped square at the size the 3D tile is painted from.
 async function loadTileCanvas(url: string) {
@@ -197,7 +205,6 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const [guest] = useState(() => decodeHouse(sharedHouse ?? null));
   const [arrivingAtSign] = useState(() => !guest && !ERAS.some(e => e.id === initialEraId));
   const [place, setPlace] = useState<'sign' | 'wall' | 'house' | 'end'>(guest ? 'wall' : arrivingAtSign ? 'sign' : 'house');
-  const atSign = place === 'sign';
   const signRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const [viewState, setViewState] = useState<ViewState>(guest ? 'wall' : 'street');
@@ -217,18 +224,14 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const [firstStep, setFirstStep] = useState(0);
   const [finished, setFinished] = useState(false);
   const [ownerName, setOwnerName] = useState('');
-  const [today] = useState(() => houseOf(new Date()));
-  const isMaking = !['street', 'inspect', 'wall'].includes(viewState);
-  const whose = finished ? 'mine' : guest ? 'guest' : 'today';
-  const wallChoice = isMaking || finished ? choice : (guest?.choice ?? today.choice);
+  /** Whether anything's been chosen for the first house. Until then it stands blank. */
+  const [started, setStarted] = useState(false);
+  const isMaking = viewState === 'studio' || viewState === 'crafting' || viewState === 'kiln' || viewState === 'building';
+  const whose = started ? 'mine' : guest ? 'guest' : null;
+  const wallChoice = isMaking || started ? choice : (guest?.choice ?? null);
   const wallLabel =
-    whose === 'mine'
-      ? 'Your house'
-      : whose === 'today'
-        ? 'Today’s house'
-        : guest!.name
-          ? `${guest!.name}’s house`
-          : 'A house for you';
+    whose === 'mine' ? 'Your house' : whose === 'guest' ? (guest!.name ? `${guest!.name}’s house` : 'A house for you') : 'Design this house';
+  const [postcard, setPostcard] = useState<{ name: string; url: string | null; from: ViewState } | null>(null);
   const navHouses: NavHouse[] = buildings.map(house => ({
     id: house.id,
     title: house.title,
@@ -466,6 +469,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   // Stay ON THE STREET — glide smoothly right over to the sunlit bare lime-plaster townhouse and morph the dock into the Composer!
   const openOnStreetComposer = useCallback(
     (seedEraId?: string) => {
+      setPlace('wall');
       setReticleVisible(false);
       setGenError(null);
       setShowSymmetry(false);
@@ -475,14 +479,11 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       setFirstStep(seeded ? 1 : 0);
       if (seedEraId && seeded) {
         setChoice(prev => ({ ...prev, styleIds: [seedEraId], blending: false }));
+        setStarted(true);
       }
       engineRef.current?.setHeroOnly(true);
       engineRef.current?.setMode('wall');
       getAudio().haptic(5);
-
-      window.requestAnimationFrame(() => {
-        emptyLotRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      });
     },
     [getAudio],
   );
@@ -646,6 +647,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       setActiveBuildingId(newId);
       setChoice(FIRST_CHOICE);
       setFinished(false);
+      setStarted(false);
       setPendingPreview(null);
       setViewState('street');
       engine?.setHeroOnly(true);
@@ -666,21 +668,6 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       engine?.setMode('wall');
     }
   };
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && (viewState === 'inspect' || viewState === 'studio' || viewState === 'wall')) {
-        returnToStreet();
-      } else if (viewState === 'street' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-        const stops = ['sign', 'wall', ...buildings.map(b => b.id), 'end'];
-        const next = stops[stops.indexOf(place === 'house' ? activeBuildingId : place) + (e.key === 'ArrowRight' ? 1 : -1)];
-        if (next === 'sign' || next === 'wall' || next === 'end') scrollToPlace(next);
-        else if (next) scrollToBuilding(next);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeBuildingId, buildings, place, returnToStreet, scrollToBuilding, scrollToPlace, viewState]);
 
   // Street drag-to-stroll
   const handleStreetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -741,33 +728,125 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     }
   };
 
-  const handleSavePostcard = async () => {
-    const onWall = viewState === 'wall' || place === 'wall';
-    const wallName = whose === 'mine' ? ownerName.trim() : whose === 'guest' ? guest!.name : '';
-    const name = onWall
-      ? wallName
-        ? `${wallName}’s house`
-        : houseName(wallChoice)
-      : atSign
-        ? 'Rua dos Azulejos'
-        : place === 'end'
-          ? 'Até amanhã'
-          : activeBuilding.title;
-    getAudio().haptic(5);
-    const link = document.createElement('a');
-    link.download = `lisboa-${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}.jpg`;
-    link.href = onWall ? await postcardOf(wallChoice, name) : atSign ? signPainted : place === 'end' ? endPainted : activeBuilding.photoUrl;
-    link.click();
+  const storyOf = async (): Promise<PostcardStory> => {
+    if ((viewState === 'wall' || place === 'wall') && wallChoice) {
+      const name = whose === 'mine' ? ownerName.trim() : (guest?.name ?? '');
+      const [photo, { layer, tile }, sign, next] = await Promise.all([
+        loadImage(streetEmpty),
+        tiledLayer(wallChoice),
+        loadImage(WALLS.sign.painted),
+        loadImage(buildings[0]!.photoUrl),
+      ]);
+      const design = houseName(wallChoice);
+      return {
+        house: { layers: [photo, layer], shape: photo.width / photo.height, level: EMPTY_LEVEL, crop: EMPTY_CROP },
+        before: standing(sign, WALLS.sign.level),
+        after: standing(next, buildings[0]!.level),
+        title: name ? `${name}’s house` : design,
+        line: name ? design : `Designed ${longDate(new Date())}`,
+        about: ERAS.find(era => era.id === wallChoice.styleIds[0])!.inShort,
+        tile,
+      };
+    }
+    if (place !== 'house') {
+      const wall = place === 'end' ? WALLS.end : WALLS.sign;
+      return {
+        house: standing(await loadImage(wall.painted), wall.level),
+        title: place === 'end' ? 'Até amanhã' : 'Rua dos Azulejos',
+        line: place === 'end' ? 'See you tomorrow' : 'The street of tiles',
+        about: 'A walk past Portugal’s painted tiles, from new houses back to the early 1500s.',
+        tile: await tilePicture(SEED_TILES['pombaline-bica']!),
+      };
+    }
+    const { photoUrl, level, title, period, isRemix, inspiredBy, creatorName: by, id, tileUrl } = activeBuilding;
+    return {
+      house: standing(await loadImage(photoUrl), level),
+      title,
+      line: isRemix ? `${longDate(new Date(Number(id.slice('house-'.length))))}${by ? `, by ${by}` : ''}` : period,
+      about: isRemix ? `A new tile for the street, inspired by ${inspiredBy}.` : ERAS.find(era => era.id === id)!.inShort,
+      tile: await tilePicture(tileUrl ?? SEED_TILES[id]!),
+    };
   };
+
+  const openPostcard = async () => {
+    const from = viewState;
+    getAudio().haptic(5);
+    setReticleVisible(false);
+    setPostcard({ name: '', url: null, from });
+    setViewState('postcard');
+    const story = await storyOf();
+    const url = await drawPostcard(story);
+    setPostcard(open => open && { ...open, name: story.title, url });
+  };
+
+  const closePostcard = useCallback(() => {
+    setViewState(postcard?.from ?? 'street');
+    setPostcard(null);
+  }, [postcard]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && viewState === 'postcard') {
+        closePostcard();
+      } else if (e.key === 'Escape' && (viewState === 'inspect' || viewState === 'studio' || viewState === 'wall')) {
+        returnToStreet();
+      } else if (viewState === 'street' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        const stops = ['sign', 'wall', ...buildings.map(b => b.id), 'end'];
+        const next = stops[stops.indexOf(place === 'house' ? activeBuildingId : place) + (e.key === 'ArrowRight' ? 1 : -1)];
+        if (next === 'sign' || next === 'wall' || next === 'end') scrollToPlace(next);
+        else if (next) scrollToBuilding(next);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeBuildingId, buildings, closePostcard, place, returnToStreet, scrollToBuilding, scrollToPlace, viewState]);
 
   const openWall = () => {
     setReticleVisible(false);
+    setPlace('wall');
     setViewState('wall');
     getAudio().haptic(5);
-    window.requestAnimationFrame(() => {
-      emptyLotRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    });
   };
+
+  // The first house, however far along it is.
+  const openFirstHouse = () => {
+    if (finished || whose === 'guest') openWall();
+    else openOnStreetComposer();
+  };
+
+  // While the first house is being designed it stays in the middle of what the form leaves free, and the street
+  // follows as that changes size.
+  const isDesigning = viewState === 'studio' || viewState === 'wall';
+  const [sheetHeight, setSheetHeight] = useState(0);
+  const sheetRef = useCallback((sheet: HTMLDivElement | null) => {
+    if (!sheet) return undefined;
+    const size = new ResizeObserver(() => setSheetHeight(sheet.offsetHeight));
+    size.observe(sheet);
+    return () => size.disconnect();
+  }, []);
+  const designedAtRef = useRef(-Infinity);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new sheet height moves the house, so it's followed again.
+  useEffect(() => {
+    if (isDesigning) designedAtRef.current = Infinity;
+    else if (designedAtRef.current === Infinity) designedAtRef.current = performance.now();
+    // The street is still growing back for a moment after the form goes.
+    if (performance.now() - designedAtRef.current > 900) return undefined;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const started = performance.now();
+    let frame = 0;
+    const follow = () => {
+      const container = streetRef.current;
+      const lot = emptyLotRef.current;
+      if (!container || !lot) return;
+      const beside = isDesigning && window.matchMedia(BESIDE).matches ? BESIDE_WIDTH : 0;
+      const target = lot.offsetLeft + lot.clientWidth / 2 - (container.clientWidth - beside) / 2;
+      const left = container.scrollLeft + (target - container.scrollLeft) * (still ? 1 : 0.16);
+      container.scrollTo({ left: Math.abs(target - left) < 1 ? target : left, behavior: 'instant' });
+      if (performance.now() - started < 900) frame = requestAnimationFrame(follow);
+    };
+    frame = requestAnimationFrame(follow);
+    return () => cancelAnimationFrame(frame);
+  }, [isDesigning, sheetHeight]);
 
   const sunClass =
     sunId === 'dawn'
@@ -778,12 +857,16 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           ? styles.sunDusk
           : styles.sunGolden;
 
-  const isInspectOrKiln = viewState === 'inspect' || viewState === 'kiln' || viewState === 'building';
+  const isInspectOrKiln = viewState === 'inspect' || viewState === 'postcard' || viewState === 'kiln' || viewState === 'building';
   const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio';
   const isWorking = viewState === 'crafting' || viewState === 'kiln' || viewState === 'building';
 
   return (
-    <div className={styles.root}>
+    <div
+      className={`${styles.root} ${isDesigning ? styles.designing : ''}`}
+      style={{ '--sheet': `${sheetHeight}px` } as CSSProperties}
+    >
+      <div className={styles.stage}>
       {/* CONTINUOUS PHOTOREALISTIC LISBON STREET (ALWAYS PRESENT — YOU NEVER LEAVE THE STREET) */}
       <div
         ref={streetRef}
@@ -808,23 +891,24 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
             <span className={styles.pipeBracket} />
           </div>
         </div>
-        {/* The house that gets new tiles every day, until you tile it yourself */}
+        {/* The first house is blank, for whoever's here to design. The rest are the street's own. */}
         <div ref={emptyLotRef} className={styles.emptyLot}>
           <div className={styles.emptyLotFrame}>
             <div style={levelStyle(EMPTY_LEVEL)}>
               <img src={streetEmpty} alt="" className={styles.emptyLotPhoto} draggable={false} />
-              <TiledHouse choice={wallChoice} className={styles.emptyLotPhoto} />
+              {wallChoice && <TiledHouse choice={wallChoice} className={styles.emptyLotPhoto} />}
             </div>
           </div>
           <button
             type="button"
             className={styles.houseHitButton}
-            aria-label={`${whose === 'mine' ? 'Your house' : whose === 'guest' ? 'The house from your link' : 'Today’s house'}: ${houseName(wallChoice)}`}
+            aria-label={wallChoice && whose ? `${wallLabel}: ${houseName(wallChoice)}` : wallLabel}
             onClick={() => {
-              if (!streetDragRef.current.moved) openWall();
+              if (!streetDragRef.current.moved) openFirstHouse();
             }}
           />
           <span className={`${styles.emptyLotPill} ${viewState !== 'street' ? styles.emptyLotPillHidden : ''}`}>
+            {!whose && <Icon name="format_paint" size={20} />}
             {wallLabel}
           </span>
           <div className={styles.partyWallJoint} aria-hidden="true">
@@ -896,6 +980,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           <path d="M 0 64 Q 600 108 1200 68 T 2400 62" fill="none" stroke="rgba(18, 16, 15, 0.22)" strokeWidth="1.0" />
         </svg>
       </div>
+      </div>
 
       {/* Google Lens–Style Luminous Tile Viewfinder Reticle */}
       <div
@@ -934,10 +1019,16 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         </div>
       )}
 
+      {viewState === 'postcard' && (
+        <div className={styles.postcard}>
+          {postcard?.url && <img src={postcard.url} alt={`Postcard: ${postcard.name}`} draggable={false} />}
+        </div>
+      )}
+
       {/* 3D FLOATING CERAMIC TILE LAYER (Centered Above Bottom Dock During Inspect, 1020C Kiln & Act 3 Building) */}
       <canvas
         ref={glCanvasRef}
-        className={`${styles.glLayer} ${!isInspectOrKiln ? styles.glLayerHidden : ''}`}
+        className={`${styles.glLayer} ${!isInspectOrKiln || viewState === 'postcard' ? styles.glLayerHidden : ''}`}
         onPointerDown={handleGlPointerDown}
         onPointerMove={handleGlPointerMove}
         onPointerUp={handleGlPointerUp}
@@ -953,24 +1044,20 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
 
         <div
           key={isWorking ? 'working' : viewState}
+          ref={sheetRef}
           className={`${styles.dockSurface} ${isDockExpanded ? styles.dockSurfaceExpanded : ''}`}
         >
           {/* STATE 1: STROLL BAR */}
           {viewState === 'street' && (
             <nav className={styles.strollBar} aria-label="Houses on the street">
-              <Button
-                icon="add_home"
-                onClick={() => openOnStreetComposer(place === 'house' ? activeBuilding.eraId : undefined)}
-              >
-                Add a house
+              <Button icon="format_paint" onClick={started ? openFirstHouse : () => openOnStreetComposer()}>
+                {started ? 'Your house' : 'Design a house'}
               </Button>
 
               <StreetNav
                 houses={navHouses}
                 activeId={place === 'house' ? activeBuildingId : null}
-                wall={{ label: wallLabel, choice: wallChoice, active: place === 'wall' }}
                 onHouse={scrollToBuilding}
-                onWall={() => scrollToPlace('wall')}
               />
 
               <span className={styles.dockDivider} aria-hidden="true" />
@@ -1029,7 +1116,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                 )}
               </div>
 
-              <IconButton icon="download" label="Save postcard" onClick={handleSavePostcard} />
+              <IconButton icon="mail" label="Postcard" onClick={() => void openPostcard()} />
             </nav>
           )}
 
@@ -1105,7 +1192,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                     Axes
                   </Button>
                   <Button
-                    icon="add_home"
+                    icon="format_paint"
                     onClick={() => openOnStreetComposer(activeBuilding.eraId)}
                   >
                     Remix it
@@ -1115,18 +1202,39 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
             </div>
           )}
 
-          {/* THE HOUSE BESIDE THE SIGN, UP CLOSE */}
-          {viewState === 'wall' && (
+          {/* THE POSTCARD */}
+          {viewState === 'postcard' && postcard && (
+            <div className={styles.postcardBar}>
+              <Button variant="text" onClick={closePostcard}>
+                Close
+              </Button>
+              <Button
+                icon="download"
+                disabled={!postcard.url}
+                onClick={() => {
+                  const link = document.createElement('a');
+                  link.download = `${postcard.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}-postcard.jpg`;
+                  link.href = postcard.url!;
+                  link.click();
+                }}
+              >
+                Save postcard
+              </Button>
+            </div>
+          )}
+
+          {/* THE FIRST HOUSE, DESIGNED */}
+          {viewState === 'wall' && whose && wallChoice && (
             <WallSheet
               whose={whose}
               choice={wallChoice}
               name={whose === 'mine' ? ownerName : (guest?.name ?? '')}
-              why={today.why}
               link={`${window.location.origin}${address}?house=${encodeURIComponent(encodeHouse({ choice, name: ownerName }))}`}
               onName={setOwnerName}
-              onPostcard={() => void handleSavePostcard()}
+              onPostcard={() => void openPostcard()}
               onMake={() => {
                 setChoice(wallChoice);
+                setStarted(true);
                 openOnStreetComposer();
               }}
               onEdit={() => openOnStreetComposer()}
@@ -1135,21 +1243,34 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
             />
           )}
 
-          {/* STATE 3: ADD A HOUSE */}
+          {/* STATE 3: DESIGN THE FIRST HOUSE */}
           {viewState === 'studio' && (
             <HouseMaker
               choice={choice}
-              onChange={setChoice}
+              onChange={next => {
+                setStarted(true);
+                setChoice(next);
+              }}
               tiles={SEED_TILES}
               firstStep={firstStep}
               error={genError}
               onTouch={() => getAudio().haptic(5)}
               onStroke={() => getAudio().brush(8)}
               onFinish={() => {
+                setStarted(true);
                 setFinished(true);
                 openWall();
               }}
               onBuild={HAS_MODEL ? () => void handleBuildOnStreet() : null}
+              onStartOver={
+                started
+                  ? () => {
+                      setStarted(false);
+                      setFinished(false);
+                      setChoice(FIRST_CHOICE);
+                    }
+                  : null
+              }
               onClose={returnToStreet}
             />
           )}

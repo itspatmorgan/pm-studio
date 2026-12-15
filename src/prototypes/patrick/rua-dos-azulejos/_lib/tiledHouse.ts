@@ -7,7 +7,6 @@ import { type HouseChoice, motifOf } from '../_data/houseChoice';
 import { paintsPictures } from '../_data/painted';
 import { inColors } from '../_data/patterns';
 import { SEED_TILES } from '../_data/tiles';
-import emptyHouse from '../assets/street-empty.jpg';
 import wallUrl from '../assets/street-empty-wall.webp';
 
 const SIZE = 256;
@@ -23,7 +22,7 @@ const CELL = 58;
 const SCALE = (CELL * ACROSS) / WALL.width;
 const DOWN = Math.ceil((WALL.height * SCALE) / CELL);
 
-export const HOUSE_SIZE = { width: Math.round(PHOTO.width * SCALE), height: Math.round(PHOTO.height * SCALE) };
+const HOUSE_SIZE = { width: Math.round(PHOTO.width * SCALE), height: Math.round(PHOTO.height * SCALE) };
 
 const images = new Map<string, Promise<HTMLImageElement>>();
 export function loadImage(url: string) {
@@ -193,29 +192,10 @@ export class TiledWall {
   }
 }
 
-/** A postcard of the tiled house, with a line below it. */
-export async function postcardOf(choice: HouseChoice, caption: string): Promise<string> {
+/** A design's tiles on their own, all laid, to go over the empty house's photo. */
+export async function tiledLayer(choice: HouseChoice): Promise<{ layer: HTMLCanvasElement; tile: HTMLCanvasElement }> {
+  const tiles = await tilesOf(choice);
   const layer = document.createElement('canvas');
-  await new TiledWall(layer).lay(await tilesOf(choice), true);
-  const photo = await loadImage(emptyHouse);
-  const { width, height } = HOUSE_SIZE;
-  const edge = 56;
-  const foot = 150;
-  const card = document.createElement('canvas');
-  card.width = width + edge * 2;
-  card.height = height + edge + foot;
-  const ctx = card.getContext('2d')!;
-  ctx.fillStyle = '#fbf8f1';
-  ctx.fillRect(0, 0, card.width, card.height);
-  ctx.drawImage(photo, edge, edge, width, height);
-  ctx.drawImage(layer, edge, edge);
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#23407c';
-  ctx.font = '500 44px "Google Sans Variable", sans-serif';
-  ctx.fillText(caption, edge, height + edge + foot / 2, width * 0.62);
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#5d6470';
-  ctx.font = '400 32px "Google Sans Variable", sans-serif';
-  ctx.fillText('Rua dos Azulejos, Lisboa', card.width - edge, height + edge + foot / 2, width * 0.36);
-  return card.toDataURL('image/jpeg', 0.9);
+  await new TiledWall(layer).lay(tiles, true);
+  return { layer, tile: tiles[0]! };
 }

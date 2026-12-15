@@ -41,6 +41,17 @@
    Photorealistic Lisbon Street Promenade (Always Present — Never Left)
    ============================================================================ */
 
+/* The street itself. On a phone it gives way to the form while the first house is designed. */
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.designing .streetViewport {
+  scroll-snap-type: none;
+}
+
 .streetViewport {
   position: absolute;
   inset: 0;
@@ -203,6 +214,9 @@
   top: 43.1%;
   left: 50%;
   z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 18px;
   border-radius: 9999px;
   background: rgba(248, 250, 253, 0.95);
@@ -221,10 +235,15 @@
 }
 
 .wallActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.wallMore {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: center;
 }
 
 .wallLink {
@@ -394,6 +413,100 @@
     opacity: 1;
     transform: translateY(0) scale(1, 1);
   }
+}
+
+/* Beside the first house while it's designed, so all of it shows */
+@media (min-width: 900px) {
+  .designing .dockAnchor {
+    top: 20px;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 24px;
+  }
+
+  .designing .dockSurface {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 432px;
+    max-height: 100%;
+    transform-origin: right center;
+  }
+}
+
+/* Below it on a phone, where the street shrinks to fit above */
+@media (max-width: 899px) {
+  .stage {
+    transition: bottom 420ms var(--ease-standard);
+  }
+
+  .designing .stage {
+    /* Tucked a little under the sheet's round corners */
+    bottom: calc(var(--sheet) - 24px);
+  }
+
+  .designing .sharedStreetGround {
+    height: 10%;
+    min-height: 0;
+  }
+
+  .designing .dockAnchor {
+    bottom: 0;
+    padding: 0;
+  }
+
+  .designing .dockSurface {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    max-height: 64dvh;
+    padding: 12px 20px 16px;
+    border-radius: 28px 28px 0 0;
+    background: var(--color-surface-container-low);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    transition: none;
+  }
+}
+
+/* --- THE POSTCARD --- */
+.postcard {
+  position: absolute;
+  inset: 28px 20px 104px;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.postcard img {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 24px 60px rgba(0, 0, 0, 0.42);
+  animation: postcardArrives 460ms var(--ease-standard) both;
+}
+
+@keyframes postcardArrives {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-0.8deg);
+  }
+}
+
+.postcardBar {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
 }
 
 /* --- STROLL STATE --- */

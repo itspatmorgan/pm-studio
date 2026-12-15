@@ -39,10 +39,12 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 - **Give a period, never a year.** Our houses are imagined, so a single year or a street address would be a made-up fact.
 - **Say where the tiles really were.** Covering whole house fronts only became common in the mid-1800s. Putting a 1500s palace tile on a townhouse is our invention, so its caption says where that tile belongs.
 - **Keep old and new apart.** A house someone adds is a "New remix" and names what it was inspired by. Its caption never claims it's historical.
-- **Newest first.** After the sign and today's house come the newest houses, then the traditions from Modernist to Hispano-Moresque. Walking along the street is walking back in time.
-- **It ends in the open.** After the oldest house the street opens onto a *miradouro*, a lookout over Alfama's rooftops and the Tagus. Its tiled wall says *Até amanhã*, "see you tomorrow", because there will be a new house. The words are brushed on as you arrive, as the sign's are.
+- **Newest first.** After the sign and the blank house come the newest houses, then the traditions from Modernist to Hispano-Moresque. Walking along the street is walking back in time.
+- **It ends in the open.** After the oldest house the street opens onto a *miradouro*, a lookout over Alfama's rooftops and the Tagus. Its tiled wall says *Até amanhã*, "see you tomorrow", because the street keeps growing. The words are brushed on as you arrive, as the sign's are.
 
 ## How a house gets made
+
+The first house on the street is blank, and it's yours to design. Every other house is one of the street's own, built with Nano Banana.
 
 You answer three questions, one at a time:
 
@@ -50,19 +52,19 @@ You answer three questions, one at a time:
 2. **What goes on it?** Blue and White and the painted facades offer pictures from Portugal, such as a swallow or sardines. The other traditions rarely showed things, so they offer patterns, such as a star, a lattice or a diamond point. You can also draw your own, or be surprised.
 3. **Which colors?** The tradition's own, or up to four of any you like.
 
-The house beside the sign is tiled as you choose, right in the browser. No model is involved, so it's instant, free and works for everyone. The tiles go behind the windows, balconies and branches in the photo, and keep its shadows. When it's finished, you can send a link or save a postcard. The whole design is in the link, so nothing is stored.
+The blank house is tiled as you choose, with all of it in view beside the form, right in the browser. No model is involved, so it's instant, free and works for everyone. The tiles go behind the windows, balconies and branches in the photo, and keep its shadows. When it's finished, you can send a link or save a postcard. The whole design is in the link, so nothing is stored.
 
-### A new house every day
+### Postcards
 
-Until you tile it, the house beside the sign wears a design for the day, worked out from the date in Lisbon. Every third day has a picture from the season, such as grapes at the harvest or olives in December. The other days go through the patterns. A few days have their own, including National Azulejo Day on May 6 and Santo António on June 13. The calendar is in `_data/almanac.ts`.
+Every house has one, yours included. It's a 4 × 6 inch card with the house's picture set into it, its name, when it's from and a line about its tradition. The stamp is the house's own tile, canceled with the day you open it. The line comes from `inShort` in `_data/eras.ts`, and `_lib/postcard.ts` draws the card.
 
 ### Built with Nano Banana
 
-In a local studio, a house can also be built for good. This is the only part that costs anything:
+The street's own houses are built here, in a local studio. This is the only part that costs anything:
 
 1. **[Nano Banana 3](https://ai.google.dev/gemini-api/docs/image-generation)** paints the tile, from your choices or your own words. **[Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models)** writes its name, caption and colors.
 2. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it. Every photo is then scaled a little so all the roofs and pavements line up.
-3. The house joins the street beside today's house and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
+3. The house joins the street beside the blank one and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
 The seven historical houses, their tiles, the sign and the lookout were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
 

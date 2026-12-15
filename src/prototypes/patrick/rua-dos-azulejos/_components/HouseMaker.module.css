@@ -1,10 +1,10 @@
-/* Add a house. Its buttons, tabs, switch and text field are the Material 3 system's; this lays them out and draws the
+/* Design a house. Its buttons, tabs, switch and text field are the Material 3 system's; this lays them out and draws the
    tiles and colors to choose from. */
 
 .maker {
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 76px);
+  min-height: 0;
   font-size: 14px;
   line-height: 20px;
 }
@@ -301,22 +301,23 @@
   }
 }
 
-@media (max-width: 640px) {
+/* Beside the house, where it's tall and narrow */
+@media (min-width: 900px) {
+  .seven,
+  .eight {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .panel {
+    min-height: 372px;
+  }
+
   .question {
     flex-wrap: wrap;
   }
 
   .question p {
     text-align: left;
-  }
-
-  .seven,
-  .eight {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .colors .choice i {
-    height: 36px;
   }
 
   .drawing {
@@ -330,5 +331,77 @@
 
   .footer p {
     white-space: normal;
+  }
+}
+
+/* Below the house, where every row it takes comes off the street: the choices run sideways */
+@media (max-width: 899px) {
+  .tabPicture {
+    display: none;
+  }
+
+  .maker .tab {
+    height: 44px;
+  }
+
+  .panel {
+    gap: 8px;
+    min-height: 0;
+    padding: 8px 20px 12px;
+  }
+
+  .question {
+    gap: 12px;
+    min-height: 32px;
+  }
+
+  .question h3 {
+    flex-shrink: 1;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .switchRow {
+    flex-shrink: 0;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .question p {
+    display: none;
+  }
+
+  .grid {
+    grid-auto-columns: 72px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    gap: 8px 12px;
+    margin: 0 -20px;
+    padding: 8px 20px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .colors {
+    grid-auto-columns: 64px;
+    grid-template-rows: auto auto;
+  }
+
+  .colors .choice i {
+    height: 32px;
+    margin-bottom: 4px;
+  }
+
+  .drawing {
+    gap: 16px;
+  }
+
+  .drawing p {
+    display: none;
+  }
+
+  .drawing .pad {
+    width: 168px;
+    height: 168px;
   }
 }
