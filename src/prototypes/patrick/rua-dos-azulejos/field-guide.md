@@ -46,7 +46,7 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 - **The tile never leaves its house.** Open a house and the street slides over to make room. The tile takes the room its card leaves, at any window size. The house stays sharp and lit, the light and focus fall away gradually on either side, and the tile comes out of the wall to sit beside it, so you see the piece and what it makes together. From there you can remix it or keep its postcard. A phone has room only for the tile, so there the street blurs behind it for now.
 - **It's the same time here as in Lisbon.** The light follows the real sun there, and a line says the time as you arrive. The light button tries the others, then comes back to Lisbon's. The sun's height is worked out in the browser, in `_lib/lisbon.ts`.
 - **Three lights, one sky.** Daylight is clear and blue, golden hour is low and warm, and after dark the lamps do the work. Each one is a single sky, pavement and color of light for the whole street. The houses take theirs from `StreetApp.module.css`, and the two open scenes have the same ones in their pictures, so a change to one means changing the other.
-- **Lamps join the houses.** A wall lantern hangs where each house meets the next. After dark it lights both of them, so the glow carries across the join.
+- **Lamps join the houses.** A wall lantern hangs where each house meets the next. After dark it lights both of them, so the glow carries across the join. The lamp and its drainpipe are one Nano Banana picture, cut out, and the pipe runs up to the roof tiles to cover the seam.
 - **One unbroken row.** Each photo is only its own house, under open sky. Nothing in it can come from a place that isn't on the street, such as a neighbor, a chimney or a tree.
 - **Newest first.** After the sign and the blank house come the newest houses, then the traditions from Modernist to Hispano-Moresque. Walking along the street is walking back in time.
 - **It ends in the open.** After the oldest house the street opens onto a *miradouro*, a lookout over Alfama's rooftops and the Tagus. Its tiled wall says *Até amanhã*, "see you tomorrow", because the street keeps growing. The words are brushed on as you arrive, as the sign's are.
@@ -77,7 +77,7 @@ The street's own houses are built here, in a local studio. This is the only part
 2. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it. Every house has **three floors**, at the same heights along the street. The width, windows, balconies, trim and door are free to vary. The model gets a plain drawing of those floors (`_lib/elevation.ts`), and **Gemini 3.8 Flash** counts them in the photo. A house with the wrong number is photographed once more, then refused. Every photo is then scaled a little so all the roofs and pavements line up.
 3. The house joins the street beside the blank one and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
-The seven historical houses, their tiles, the sign and the lookout were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
+The seven historical houses, their tiles, the sign, the lookout, the drainpipes and the lamps were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
 
 The server code is in `_functions/`. It runs only in a local studio, with a key in `.env.local`.
 
@@ -99,6 +99,7 @@ The code is in `_lib/streetSound.ts`, and the clips are in `hosted-media/sounds/
 ## What's in this folder
 
 - **[Street](./street.tsx)**: the current direction, and what this guide describes.
+- **[How It Was Made](./how-it-was-made.md)**: how each part works, why, and what took the most work. Start here to explain the project to someone.
 - **[Evolution](./evolution.excalidraw)**: the three major iterations side by side, with what led from each to the next.
 - **[Tile Wall](./tile-wall.tsx)**: the second iteration, a 3D wall of tiles. We kept the tile you can hold, and left the wall because it looked like a model of a place.
 - **[Restoration](./restoration.tsx)**: the first iteration, a game about cleaning and mending a facade. We set aside the conservation theme, the steps and the scoring.
@@ -115,7 +116,7 @@ The code is in `_lib/streetSound.ts`, and the clips are in `hosted-media/sounds/
 
 ## Sources and references
 
-Everything here that came from somewhere else. The pictures of houses, tiles and the street sign aren't listed, because we made them with Nano Banana.
+Everything here that came from somewhere else. The pictures of houses, tiles, lamps and the street sign aren't listed, because we made them with Nano Banana.
 
 ### History
 
