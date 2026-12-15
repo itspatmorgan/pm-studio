@@ -3,32 +3,34 @@ const STEP = 64;
 
 export type Shown = { mono: Float32Array; low: Float32Array; high: Float32Array; rate: number };
 
-export function measure(buffer: AudioBuffer): Shown {
-  const [left, right] = [buffer.getChannelData(0), buffer.getChannelData(1)];
-  const mono = new Float32Array(buffer.length);
-  for (let i = 0; i < mono.length; i++) mono[i] = (left[i]! + right[i]!) / 2;
+/** A whole track, from the clips on it. */
+export function measure(parts: { clip: { at: number }; buffer: AudioBuffer }[], seconds: number, rate = 44100): Shown {
+  const mono = new Float32Array(Math.ceil(seconds * rate));
   const steps = Math.ceil(mono.length / STEP);
   const low = new Float32Array(steps);
   const high = new Float32Array(steps);
-  for (let s = 0; s < steps; s++) {
-    let min = 0;
-    let max = 0;
-    // Each side on its own, so nothing that differs between them cancels out of the picture.
-    for (let i = s * STEP; i < Math.min(mono.length, (s + 1) * STEP); i++) {
+  for (const { clip, buffer } of parts) {
+    const [left, right] = [buffer.getChannelData(0), buffer.getChannelData(1)];
+    const start = Math.round(clip.at * rate);
+    for (let i = 0; i < left.length && start + i < mono.length; i++) {
       const [a, b] = [left[i]!, right[i]!];
-      min = Math.min(min, a, b);
-      max = Math.max(max, a, b);
+      mono[start + i]! += (a + b) / 2;
+      const s = Math.floor((start + i) / STEP);
+      // Each side on its own, so nothing that differs between them cancels out of the picture.
+      low[s] = Math.min(low[s]!, a, b);
+      high[s] = Math.max(high[s]!, a, b);
     }
-    low[s] = min;
-    high[s] = max;
   }
-  return { mono, low, high, rate: buffer.sampleRate };
+  return { mono, low, high, rate };
 }
+
+/** How much louder each moment is drawn than it was recorded. */
+export type GainAt = (seconds: number) => number;
 
 /** Quiet sounds are drawn taller than they are, or most of the street would be a flat line. */
 const tall = (value: number, gain: number) => Math.min(1, (Math.abs(value) * gain * 3) ** 0.55);
 
-export function drawWave(canvas: HTMLCanvasElement, shown: Shown, from: number, to: number, gain: number, color: string) {
+export function drawWave(canvas: HTMLCanvasElement, shown: Shown, from: number, to: number, gainAt: GainAt, color: string) {
   const ctx = canvas.getContext('2d')!;
   const { width, height } = canvas;
   ctx.clearRect(0, 0, width, height);
@@ -37,6 +39,7 @@ export function drawWave(canvas: HTMLCanvasElement, shown: Shown, from: number, 
   const each = ((to - from) * shown.rate) / width;
   for (let x = 0; x < width; x++) {
     const start = from * shown.rate + x * each;
+    const gain = gainAt(start / shown.rate);
     let min = 0;
     let max = 0;
     if (each >= STEP) {
@@ -91,7 +94,7 @@ function pitches(mono: Float32Array, at: number, window: number, re: Float32Arra
 const LOWEST = 80;
 const HIGHEST = 16000;
 
-export function drawPitch(canvas: HTMLCanvasElement, shown: Shown, from: number, to: number, gain: number, color: string) {
+export function drawPitch(canvas: HTMLCanvasElement, shown: Shown, from: number, to: number, gainAt: GainAt, color: string) {
   const ctx = canvas.getContext('2d')!;
   const { width, height } = canvas;
   const columns = Math.ceil(width / 2);
@@ -117,6 +120,7 @@ export function drawPitch(canvas: HTMLCanvasElement, shown: Shown, from: number,
         sound[row] = Math.max(sound[row]!, (most * (row / rows + 0.15) * 6) / window ** 2);
       }
     }
+    const gain = gainAt(from + (x * each) / shown.rate);
     for (let row = 0; row < rows; row++) {
       const dB = 10 * Math.log10(sound[row]! * gain * gain + 1e-12);
       const strength = Math.max(0, Math.min(1, (dB + 92) / 52));

@@ -99,7 +99,7 @@ Sound is most of what makes this a place, and it's the easiest thing to get wron
 - **It's mixed like a film.** One thing at a time has your ear. The street sits low, and when the guitar plays it drops back further, a breath before the first note. Trams and bells wait their turn. Music and bells come back softly off the houses, which is the one part worked out in the browser.
 - **One street underneath.** By day it's a morning beside the cathedral, without the motorbike that went past. At dusk it's an evening in Alfama, and late at night the same street, much quieter.
 - **A moment now and then.** Every minute or two something happens a little way off: birdsong, a church striking the quarter, a tram, a knife sharpener's flute, or from dusk the hour. Late at night only the bells are left. It never repeats the one before, and it stays at its spot as you walk past.
-- **Someone plays guitar.** From golden hour on there's a musician with one spot on the street, towards the older houses. You hear a phrase of 7 to 16 seconds, then nothing for a minute or so. It's a Spanish classical guitar, because no Portuguese guitarra we could use was recorded cleanly enough. The first comes as the opening lands. It carries the whole street, distant and full of echo from the first house, then closer and clearer as you walk up. It should never feel like listening to a song.
+- **Someone plays guitar.** From golden hour on there's a musician with one spot on the street, towards the older houses. You hear a phrase of 7 to 16 seconds, then nothing for a minute or so. It's a Spanish classical guitar, because no Portuguese guitarra we could use was recorded cleanly enough. The first comes as the opening lands. It carries the whole street, distant and full of echo from the first house, then closer and clearer as you walk up. Late at night it's further off still. It should never feel like listening to a song.
 - **The lookout is open air.** At the end of the street the bed drops back, and only birds and bells carry.
 - **Closeness is quiet.** With a tile in your hands, the street sounds soft and distant.
 - **You hear the making.** The tile scrapes out of the wall and knocks back into it. A new one is painted with a brush, fired in a kiln, then laid piece by piece.
@@ -109,16 +109,26 @@ Sound is most of what makes this a place, and it's the easiest thing to get wron
 
 ### Working on it together
 
-The street plays things at random, so a moment you heard never comes back to be pointed at. The **Sound** view plays a fixed take of each light instead, through the street's own mix, so 0:42 is the same instant for everyone. There you can:
+The **Sound** view is the desk where the street is mixed, by people and by Claude, on the same mix. The street plays things at random, so the desk plays a fixed take of each light instead, through the street's own mix: 0:42 is the same instant for everyone.
 
-- **See it.** Each layer has its own lane, as loudness or as pitch. A tick or a crackle shows in pitch as a thin upright line.
-- **Hear one thing.** Play a layer alone, or repeat a marked stretch.
-- **Mark it.** Drag across a lane, or press **M** as you hear something. Notes are kept in `_sound/notes/`, one file each, with the recording and the second it falls on. Whoever fixes it answers in the note's `reply` and sets its `status` to `done`.
-- **Shape it.** Each layer has a level and a tone for day, dusk and night. **Use on the street** keeps them in `_sound/mix.json`, which the street plays with. Golden hour shares the day's.
+- **One mix.** It's the file `_sound/mix.json`, and the street plays with it. What you move is saved as you move it. What's changed in the file shows up on the desk while it plays, lit for a moment. Both can work at once.
+- **Each light has its own.** Day, golden hour, blue hour and night are mixed apart. So are the tiles, brush and kiln.
+- **Tracks.** Each has EQ, compression, an amount of reverb, and a level. There's one reverb, as there's one street: its length, delay and tone are under **Reverb**. **Whole scene** shapes everything together. There's no pan, because where a sound sits depends on where you stand.
+- **One recording.** Click a sound in the timeline to set its level, high cut and reverb on their own.
+- **Compare.** **B** switches between the mix and an earlier version as it plays. Versions are in `_sound/versions/`, and `about` says what was done to each light and why.
+- **Notes.** **M** notes what you just heard. They're in a panel that stays closed until it's wanted, and in `_sound/notes/`, one file each. Whoever acts on one answers in its `reply` and sets its `status` to `done`.
 
-Notes and mixes save only in a local studio.
+To change the mix from its file, edit only the settings you mean to. The names, limits and plain values are `PARAMS` in `_lib/soundMix.ts`, and a setting left out is plain. Then keep a version that says why. `mix-render.mjs.txt` and `mix-report.py`, in `hosted-media/originals/recipes/`, measure how loud each sound is against the street. What the first mix aimed for:
 
-The street's sound is in `_lib/streetSound.ts`, what it shares with the Sound view is in `_lib/soundMix.ts`, and the clips are in `hosted-media/sounds/`.
+- **Guitar:** 5 to 9 dB over the street.
+- **Birds and bells:** about level with the street by day, and bells 2 to 3 dB over it after dark, with more reverb.
+- **Tram:** 3 dB over, and nearly dry, because it passes right by you.
+
+Before judging static, quit the iOS Simulator. It makes a Mac drop bits of sound that aren't missing from the recordings.
+
+Notes, versions and the mix save only in a local studio.
+
+The street's sound is in `_lib/streetSound.ts`, what it shares with the desk is in `_lib/soundMix.ts`, its recordings are listed in `_data/streetSounds.ts`, and the clips are in `hosted-media/sounds/`.
 
 ## Where the pictures and recordings live
 
@@ -135,7 +145,7 @@ The street is mostly pictures and sound, and they change far more often than the
 
 - **[Street](./street.tsx)**: the current direction, and what this guide describes.
 - **[Exploded Street](./exploded-street.excalidraw)**: every picture the street is made from, pulled apart to show how they fit together. Its angled layers are made by `hosted-media/originals/recipes/exploded.py`.
-- **[Sound](./sound.tsx)**: where the street's sound is listened to closely, marked and shaped.
+- **[Sound](./sound.tsx)**: the desk where the street's sound is mixed.
 - **[How It Was Made](./how-it-was-made.md)**: how each part works, why, and what took the most work. Start here to explain the project to someone.
 - **[Evolution](./evolution.excalidraw)**: the three major iterations side by side, with what led from each to the next.
 - **[Tile Wall](./tile-wall.tsx)**: the second iteration, a 3D wall of tiles. We kept the tile you can hold, and left the wall because it looked like a model of a place.

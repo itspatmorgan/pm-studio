@@ -1,4 +1,4 @@
-import type { Layer } from '../_lib/soundMix';
+import type { Track } from '../_lib/soundMix';
 
 export const TAGS = ['Static', 'Click', 'Too loud', 'Too quiet', 'Harsh', 'Muffled', 'Wrong mood', 'Keep this'];
 
@@ -8,7 +8,7 @@ export type SoundNote = {
   id: string;
   /** Which take it's on (_lib/soundTake.ts), and which layer, or the whole mix. */
   take: string;
-  layer: Layer | 'mix';
+  layer: Track | 'mix';
   /** In seconds into the take. */
   from: number;
   to: number;

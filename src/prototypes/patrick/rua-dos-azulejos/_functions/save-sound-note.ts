@@ -2,7 +2,7 @@
 import { defineFunction, FunctionError } from '@module/functions';
 import { TAGS, type SoundNote } from '../_data/soundNotes';
 
-const LAYERS = ['mix', 'street', 'passing', 'guitar', 'echo', 'touch'];
+const LAYERS = ['mix', 'street', 'passing', 'guitar', 'touch'];
 const STATUSES = ['open', 'done', 'removed'];
 const text = (value: unknown, most: number) => (typeof value === 'string' ? value.trim().slice(0, most) : '');
 const time = (value: unknown) => (typeof value === 'number' && value >= 0 && value < 3600 ? Math.round(value * 1000) / 1000 : null);

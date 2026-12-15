@@ -185,6 +185,14 @@
       "sha256": "db4ee06293a497dc382c669acad3e58faeb9d3efa6e684f5347626281a5d9a34",
       "size": 927
     },
+    "originals/recipes/mix-render.mjs.txt": {
+      "sha256": "c740d16fe999d1a5e82161b28e5220466b164fb3ceef3c9cb5c1023efbcb9cea",
+      "size": 3190
+    },
+    "originals/recipes/mix-report.py": {
+      "sha256": "6311869553691e0cc11b5a672ecbd37f822de3ccce5d8c4af760606baee94a37",
+      "size": 2117
+    },
     "originals/recipes/opening-branch.py": {
       "sha256": "47460e555fe2c9c5161e4d9cce0fb9aa858d65a6a345afd2d95e491e626452ee",
       "size": 4173

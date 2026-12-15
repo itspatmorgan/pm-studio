@@ -42,3 +42,51 @@
   cursor: ew-resize;
   touch-action: none;
 }
+
+.fader {
+  width: 20px;
+  height: 112px;
+  margin: 0;
+  align-self: center;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.slider:disabled,
+.fader:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Side by side where there's room, as the sound goes through them, and stacked where there isn't. */
+.rack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sound,
+.small {
+  flex: 1 1 200px;
+}
+.eq {
+  flex: 3 1 340px;
+}
+.compression {
+  flex: 1.4 1 230px;
+}
+.level {
+  flex: 0 0 88px;
+}
+
+/* Someone else just moved this. */
+.arrived {
+  animation: arrived 4s ease-out;
+}
+@keyframes arrived {
+  0%,
+  40% {
+    background-color: color-mix(in srgb, var(--primary) 32%, transparent);
+  }
+}

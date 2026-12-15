@@ -1,44 +1,23 @@
-import morning from '../hosted-media/sounds/morning.m4a';
-import evening from '../hosted-media/sounds/evening.m4a';
-import quarter from '../hosted-media/sounds/quarter.m4a';
-import hour from '../hosted-media/sounds/hour.m4a';
-import tram from '../hosted-media/sounds/tram.m4a';
-import flute from '../hosted-media/sounds/flute.m4a';
-import bird1 from '../hosted-media/sounds/bird-1.m4a';
-import bird2 from '../hosted-media/sounds/bird-2.m4a';
-import bird3 from '../hosted-media/sounds/bird-3.m4a';
-import guitar1 from '../hosted-media/sounds/guitar-1.m4a';
-import guitar2 from '../hosted-media/sounds/guitar-2.m4a';
-import guitar3 from '../hosted-media/sounds/guitar-3.m4a';
-import kiln from '../hosted-media/sounds/kiln.m4a';
-import tileScrape from '../hosted-media/sounds/tile-scrape.wav';
-import tileLift from '../hosted-media/sounds/tile-lift.wav';
-import tileSet1 from '../hosted-media/sounds/tile-set-1.wav';
-import tileSet2 from '../hosted-media/sounds/tile-set-2.wav';
-import clink1 from '../hosted-media/sounds/clink-1.wav';
-import clink2 from '../hosted-media/sounds/clink-2.wav';
-import brush1 from '../hosted-media/sounds/brush-1.wav';
-import brush2 from '../hosted-media/sounds/brush-2.wav';
-import brush3 from '../hosted-media/sounds/brush-3.wav';
-import brush4 from '../hosted-media/sounds/brush-4.wav';
-import brush5 from '../hosted-media/sounds/brush-5.wav';
+import { BEDS, BRUSHES, CLINKS, MOMENTS, PHRASES, SETS, SOUNDS, TOUCH } from '../_data/streetSounds';
 import mix from '../_sound/mix.json';
 import {
   BREATH,
-  SCENES,
+  LIGHTS,
+  OPEN_AIR,
   guitarFrom,
   hush,
-  layerBus,
+  mixer,
   panAt,
   playBedOnce,
   playGuitar,
   playMoment,
-  stoneStreet,
+  soundInto,
   type Bed,
-  type Layer,
-  type LayerBus,
+  type Channel,
+  type Light,
   type Mix,
-  type Scene,
+  type SoundId,
+  type Strip,
 } from './soundMix';
 
 /**
@@ -53,37 +32,16 @@ import {
 
 export type Making = 'painting' | 'firing' | 'laying' | null;
 
-export const BEDS: Record<Bed, string> = { morning, evening };
+const MIX = mix as Mix;
 /** How long the street takes to come up, as the opening does. */
 const ARRIVE = 3;
-
-/** Moments, with how loud each sits against the bed, when it belongs, and whether it carries to the lookout. */
-export const MOMENTS: { id: string; urls: string[]; gain: number; scenes: Scene[]; carries?: true }[] = [
-  { id: 'birdsong', urls: [bird1, bird2, bird3], gain: 0.32, scenes: ['day'], carries: true },
-  { id: 'quarter bells', urls: [quarter], gain: 0.6, scenes: ['day', 'evening', 'night'], carries: true },
-  { id: 'tram', urls: [tram], gain: 0.6, scenes: ['day', 'evening'] },
-  { id: 'knife sharpener', urls: [flute], gain: 0.12, scenes: ['day'] },
-  { id: 'hour bells', urls: [hour], gain: 0.55, scenes: ['evening', 'night'], carries: true },
-];
 
 const FIRST_MOMENT: [number, number] = [18, 32];
 const BETWEEN_MOMENTS: [number, number] = [55, 120];
 
-/**
- * Someone plays the guitar down the street, from golden hour on. They have one spot, counted in houses as the
- * street's position is, so you can walk up to them. It's a phrase and then a long rest, never a whole song.
- */
-export const PHRASES = [guitar1, guitar2, guitar3];
 /** The first phrase comes as the opening lands, or soon after the light turns golden. */
 const FIRST_PHRASE: [number, number] = [6, 8];
 const BETWEEN_PHRASES: [number, number] = [40, 75];
-export { kiln };
-
-const BRUSHES = [brush1, brush2, brush3, brush4, brush5];
-const SETS = [tileSet1, tileSet2];
-const CLINKS = [clink1, clink2];
-export const TOUCH = [tileScrape, tileLift, ...SETS, ...CLINKS, ...BRUSHES];
-
 const between = ([min, max]: [number, number]) => min + Math.random() * (max - min);
 const pick = <T,>(from: T[]) => from[Math.floor(Math.random() * from.length)];
 
@@ -101,14 +59,13 @@ export class StreetSound {
   private streetLevel: GainNode | null = null;
   /** The beds together, so they can drop back for the guitar. */
   private bedLevel: GainNode | null = null;
-  private echo: ConvolverNode | null = null;
-  /** Each layer's level and tone, as set in the Sound view (_sound/mix.json). */
-  private layers: Partial<Record<Layer, LayerBus>> = {};
+  /** Each track's way out, with the settings made in the Sound view (_sound/mix.json). */
+  private desk: Record<Strip, Channel> | null = null;
   private buffers = new Map<string, Promise<AudioBuffer>>();
   private beds = new Map<Bed, GainNode>();
   private timers = new Set<number>();
   private placed = new Set<{ at: number; pan: StereoPannerNode }>();
-  private guitar: { source: AudioBufferSourceNode; gain: GainNode; air: BiquadFilterNode; pan: StereoPannerNode; echo: GainNode } | null = null;
+  private guitar: { source: AudioBufferSourceNode; gain: GainNode; air: BiquadFilterNode; pan: StereoPannerNode; far: GainNode } | null = null;
   private hasGuitar = false;
   private phrasePlan = 0;
   /** When the last moment is over, by the sound clock. */
@@ -118,7 +75,7 @@ export class StreetSound {
   private lastMoment = '';
   private volume: number;
   private muted = false;
-  private scene: Scene = 'day';
+  private light: Light = 'day';
   private close = false;
   private open = false;
   private position = 0;
@@ -159,17 +116,17 @@ export class StreetSound {
     this.master.connect(ctx.destination);
     this.streetLevel = new GainNode(ctx, { gain: 1 });
     this.streetLevel.connect(this.master);
-    this.street = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 16000, Q: 0.3 });
+    this.street = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: OPEN_AIR, Q: 0.3 });
     this.street.connect(this.streetLevel);
     this.bedLevel = new GainNode(ctx, { gain: 1 });
-    for (const layer of ['street', 'passing', 'guitar', 'echo'] as const) this.layers[layer] = layerBus(ctx, this.street);
-    this.layers.touch = layerBus(ctx, this.master);
-    this.bedLevel.connect(this.layers.street!.input);
-    this.echo = new ConvolverNode(ctx, { buffer: stoneStreet(ctx.sampleRate) });
-    this.echo.connect(this.layers.echo!.input);
+    this.desk = mixer(ctx, this.street, this.master);
+    this.bedLevel.connect(this.desk.street.dry);
+    this.bedLevel.connect(this.desk.street.wet);
+    for (const each of Object.values(this.desk)) each.shape(MIX[this.light], 0);
+    this.desk.touch.shape(MIX.touch, 0);
     this.applyCloseness(0.1);
     document.addEventListener('visibilitychange', this.onVisibility);
-    for (const url of TOUCH) void this.load(url).catch(() => {});
+    for (const id of TOUCH) void this.load(SOUNDS[id]).catch(() => {});
     this.showScene(ARRIVE);
     this.after(between(FIRST_MOMENT), this.nextMoment);
     this.planPhrase(between(FIRST_PHRASE));
@@ -204,11 +161,11 @@ export class StreetSound {
     });
   }
 
-  /** Each part of the day has its own street, and its own moments. */
-  setScene(scene: Scene) {
-    if (scene === this.scene) return;
-    this.scene = scene;
-    this.deck = [];
+  /** Each light has its own street, its own moments and its own mix. */
+  setLight(light: Light) {
+    if (light === this.light) return;
+    if (LIGHTS[light].scene !== LIGHTS[this.light].scene) this.deck = [];
+    this.light = light;
     if (this.ctx) this.showScene(4);
   }
 
@@ -217,8 +174,8 @@ export class StreetSound {
     if (out && !this.hasGuitar && this.ctx) this.planPhrase(between(FIRST_PHRASE));
     this.hasGuitar = out;
     if (out || !this.ctx || !this.guitar) return;
-    const { source, gain, echo } = this.guitar;
-    for (const each of [gain, echo]) each.gain.setTargetAtTime(0, this.ctx.currentTime, 0.8);
+    const { source, gain, far } = this.guitar;
+    for (const each of [gain, far]) each.gain.setTargetAtTime(0, this.ctx.currentTime, 0.8);
     source.stop(this.ctx.currentTime + 4);
     this.guitar = null;
     this.hush(false);
@@ -248,8 +205,8 @@ export class StreetSound {
   }
 
   pullTile() {
-    void this.touch(tileScrape, 0.35);
-    void this.touch(tileLift, 0.4, 0.14);
+    void this.touch('tile-scrape', 0.35);
+    void this.touch('tile-lift', 0.4, 0.14);
     this.haptic(10);
   }
 
@@ -260,8 +217,8 @@ export class StreetSound {
 
   /** A new house takes its place on the street. */
   houseArrives() {
-    void this.touch(tileSet1, 0.45);
-    void this.touch(clink1, 0.16, 0.22);
+    void this.touch('tile-set-1', 0.45);
+    void this.touch('clink-1', 0.16, 0.22);
     this.haptic(12);
   }
 
@@ -335,7 +292,7 @@ export class StreetSound {
   private applyCloseness(seconds: number) {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
-    this.street?.frequency.setTargetAtTime(this.close ? 520 : 16000, now, seconds);
+    this.street?.frequency.setTargetAtTime(this.close ? 520 : OPEN_AIR, now, seconds);
     this.streetLevel?.gain.setTargetAtTime(this.close ? 0.5 : 1, now, seconds);
   }
 
@@ -365,9 +322,8 @@ export class StreetSound {
   private showScene(seconds: number) {
     const ctx = this.ctx;
     if (!ctx) return;
-    const shapes = mix as Mix;
-    for (const [layer, bus] of Object.entries(this.layers)) bus.shape(shapes[layer === 'touch' ? 'touch' : this.scene][layer as Layer], seconds / 3);
-    const name = SCENES[this.scene].bed;
+    for (const [strip, each] of Object.entries(this.desk!)) if (strip !== 'touch') each.shape(MIX[this.light], seconds / 3);
+    const name = LIGHTS[this.light].bed;
     if (!this.beds.has(name)) {
       const bed = new GainNode(ctx, { gain: 0 });
       bed.connect(this.bedLevel!);
@@ -386,7 +342,7 @@ export class StreetSound {
 
   private fadeBeds(seconds: number) {
     const now = this.ctx!.currentTime;
-    const { bed: name, gain } = SCENES[this.scene];
+    const { bed: name, gain } = LIGHTS[this.light];
     for (const [each, bed] of this.beds) bed.gain.setTargetAtTime(each !== name ? 0 : this.open ? gain * 0.4 : gain, now, seconds / 3);
   }
 
@@ -434,12 +390,12 @@ export class StreetSound {
   };
 
   private async playPhrase() {
-    const url = PHRASES[this.phrase++ % PHRASES.length]!;
-    const buffer = await this.load(url).catch(() => null);
+    const id = PHRASES[this.phrase++ % PHRASES.length]!;
+    const buffer = await this.load(SOUNDS[id]).catch(() => null);
     const ctx = this.ctx;
     if (!buffer || !ctx || this.disposed || !this.hasGuitar) return;
     const starts = ctx.currentTime + BREATH;
-    const playing = playGuitar(ctx, buffer, this.position, starts, this.layers.guitar!.input, this.echo!);
+    const playing = playGuitar(ctx, buffer, this.position, starts, soundInto(ctx, id, this.desk!.guitar).shape(MIX[this.light]));
     this.guitar = playing;
     playing.source.onended = () => {
       playing.pan.disconnect();
@@ -466,7 +422,7 @@ export class StreetSound {
 
   private async playMoment() {
     if (!this.deck.length) {
-      const ids = MOMENTS.filter(moment => moment.scenes.includes(this.scene) && (!this.open || moment.carries)).map(moment => moment.id);
+      const ids = MOMENTS.filter(moment => moment.scenes.includes(LIGHTS[this.light].scene) && (!this.open || moment.carries)).map(moment => moment.id);
       this.deck = ids.sort(() => Math.random() - 0.5);
       if (this.deck[0] === this.lastMoment) this.deck.push(this.deck.shift()!);
     }
@@ -474,13 +430,14 @@ export class StreetSound {
     this.deck.shift();
     if (!moment) return;
     this.lastMoment = moment.id;
-    const buffer = await this.load(pick(moment.urls)).catch(() => null);
+    const id = pick(moment.sounds)!;
+    const buffer = await this.load(SOUNDS[id]).catch(() => null);
     const ctx = this.ctx;
     if (!buffer || !ctx || this.disposed) return;
     // Somewhere up to two houses away, on either side.
     const at = this.position + between([0.6, 2]) * (Math.random() < 0.5 ? -1 : 1);
     const heard = { gain: moment.gain * between([0.75, 1]), pan: panAt(at, this.position), rate: between([0.98, 1.02]) };
-    const { source, pan } = playMoment(ctx, buffer, heard, ctx.currentTime, this.layers.passing!.input, this.echo!);
+    const { source, pan } = playMoment(ctx, buffer, heard, ctx.currentTime, soundInto(ctx, id, this.desk!.passing).shape(MIX[this.light]));
     this.momentEnds = ctx.currentTime + buffer.duration;
     const sound = { at, pan };
     this.placed.add(sound);
@@ -490,25 +447,25 @@ export class StreetSound {
     };
   }
 
-  private async touch(url: string, gain: number, delay = 0) {
-    if (!this.ctx || this.muted) return;
+  private async touch(id: SoundId | undefined, gain: number, delay = 0) {
+    if (!this.ctx || this.muted || !id) return;
     const asked = performance.now();
-    const buffer = await this.load(url).catch(() => null);
+    const buffer = await this.load(SOUNDS[id]).catch(() => null);
     const ctx = this.ctx;
     // A sound that arrives long after the touch is worse than none.
     if (!buffer || !ctx || performance.now() - asked > 400) return;
     const source = new AudioBufferSourceNode(ctx, { buffer, playbackRate: between([0.94, 1.06]) });
-    source.connect(new GainNode(ctx, { gain })).connect(this.layers.touch!.input);
+    source.connect(new GainNode(ctx, { gain })).connect(soundInto(ctx, id, this.desk!.touch).shape(MIX.touch).dry);
     source.start(ctx.currentTime + delay);
   }
 
   private loopFire() {
     const ctx = this.ctx!;
     const gain = new GainNode(ctx, { gain: 0 });
-    gain.connect(this.layers.touch!.input);
+    gain.connect(soundInto(ctx, 'kiln', this.desk!.touch).shape(MIX.touch).dry);
     let source: AudioBufferSourceNode | null = null;
     let live = true;
-    void this.load(kiln).then(
+    void this.load(SOUNDS.kiln).then(
       buffer => {
         if (!live || this.disposed) return;
         source = new AudioBufferSourceNode(ctx, { buffer, loop: true, loopStart: 1, loopEnd: buffer.duration - 2.6 });
