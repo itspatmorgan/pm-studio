@@ -57,8 +57,8 @@ export function AboutSheet({ howItWasMade, fieldGuide, onClose }: AboutSheetProp
           <div className="flex max-w-[420px] flex-col gap-3 text-body-large text-on-surface-variant">
             <p>Hello friend,</p>
             <p>
-              I spent a few months in Portugal this past year and fell for its tiles. You see them from every era, in every
-              state of repair.
+              I spent a few months in Portugal this past year and fell for its tiled streets. Houses from different centuries stand
+              side by side, some freshly restored and some falling apart.
             </p>
             <p>I wanted to bring that feeling here, and give you a playful way to explore the styles and remix them.</p>
             <p>
@@ -93,7 +93,7 @@ export function AboutSheet({ howItWasMade, fieldGuide, onClose }: AboutSheetProp
           <dt className="text-title-small text-on-surface">Sound</dt>
           <dd>
             <Out href="https://freesound.org">Freesound</Out>, with{' '}
-            <Out href="https://freesound.org/people/lmartins/sounds/544006/">guitarra</Out> by lmartins (
+            <Out href="https://freesound.org/people/ValentinSosnitskiy/sounds/568316/">guitar</Out> by ValentinSosnitskiy (
             <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out>, edited)
           </dd>
           <dt className="text-title-small text-on-surface">More</dt>
