@@ -1,0 +1,29 @@
+import type { PigmentSwatch } from './azulejos';
+
+/** A generated house's details, as _functions/save-house.ts keeps them in _houses/<id>.json. */
+export type SavedHouse = {
+  /** house-<when it was made, in milliseconds>, so names sort oldest first. */
+  id: string;
+  title: string;
+  curatorNote: string;
+  inspiredBy: string;
+  creatorName: string;
+  palette: PigmentSwatch[];
+  reliefMode: 'majolica' | 'aresta';
+};
+
+const details = import.meta.glob<SavedHouse>('../_houses/*.json', { eager: true, import: 'default' });
+const pictures = import.meta.glob<string>('../hosted-media/houses/*.jpg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+/** The saved houses, oldest first, each with its pictures' addresses. One whose pictures aren't here is left out. */
+export const SAVED_HOUSES = Object.values(details)
+  .sort((a, b) => a.id.localeCompare(b.id))
+  .flatMap(house => {
+    const photoUrl = pictures[`../hosted-media/houses/${house.id}.jpg`];
+    const tileUrl = pictures[`../hosted-media/houses/${house.id}-tile.jpg`];
+    return photoUrl && tileUrl ? [{ ...house, photoUrl, tileUrl }] : [];
+  });

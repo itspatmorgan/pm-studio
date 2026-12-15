@@ -579,6 +579,16 @@
   animation: dockMorphIn 180ms var(--md-sys-motion-expressive);
 }
 
+/* Covers the gap down to the button, so the pointer can cross it without closing the slider. */
+.volumePopover::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 12px;
+}
+
 .volumeSlider {
   width: 84px;
   accent-color: var(--md-sys-color-primary);

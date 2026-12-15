@@ -1,7 +1,7 @@
 import type { TileSurfaceType } from '../_data/azulejos';
 
 /**
- * Procedural Web Audio & Haptics engine for Restore the Facade.
+ * Procedural Web Audio & Haptics engine for Rua dos Azulejos.
  * Zero audio files needed — synthesizes tactile conservator textures in real time:
  * - Soft dry bristle sweep (bandpass noise modulated by stroke velocity & tile surface)
  * - Damp cellulose sponge wash (wet resonant ceramic squeak + soft water shush)

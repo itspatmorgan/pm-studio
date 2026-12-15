@@ -1,13 +1,13 @@
 ---
 studioId: qptsyxrm8nedzj9p
-title: Discovery & Field Guide
+title: Field Guide
 ---
 
-# Restore the Facade — Discovery & Design Brief
+# Rua dos Azulejos — Field Guide
 
-A tactile, 2-to-3-minute web experiment in which visitors clean, mend, and curate a weathered Lisbon tiled facade — ending in a before-and-after reveal, an auto-recorded timelapse, and a shareable Lisbon conservation keepsake card.
+A street of tiled Lisbon facades, five centuries of them, where visitors can pull a tile off a wall to look at it up close and add a house of their own, with its tile and facade made by Google's models.
 
-Built as a standalone prototype in Personal Studio to test the core tactile feel first (code-drawn historic Portuguese tiles, dual-layer grime erasure, procedural ceramic audio, haptics, and keepsake framing) before connecting paid Gemini API models (`TASK-208`).
+It began as a smaller idea, kept here as Restoration: a 2-to-3-minute game of cleaning, mending and finishing one weathered facade, ending in a keepsake card. This guide holds the research behind both.
 
 ---
 
@@ -56,17 +56,17 @@ This experiment is designed to feel native to the ecosystem of public, highly vi
 
 ## 3. Prototype Views in This Folder
 
-- **[Living Wall](./living-wall.tsx)** — A street of five historic facades. Pull out a tile to inspect it in 3D, or add a house of your own.
-- **[Restore the Facade](./restore-the-facade.tsx)** — The playable phone-first & desktop-ready interactive prototype covering all four stages (*Clean → Mend → Decide → Reveal & Keepsake Card*) across 5 historically-grounded Lisbon facades.
-- **[Pattern Atlas](./pattern-atlas.tsx)** — Interactive reference bench for inspecting the 5 Portuguese tile traditions side-by-side (single tile vs. 2×2 module vs. full wall repeat, movable Atlantic sunlight angle to inspect relief vs. flat maiolica glaze, and mineral pigment swatches).
+- **[Street](./street.tsx)** — A street of five historic facades. Pull out a tile to inspect it in 3D, or add a house of your own. Houses you add are kept: details in `_houses/`, pictures in `hosted-media/houses/`.
+- **[Restoration](./restoration.tsx)** — The playable phone-first & desktop-ready interactive prototype covering all four stages (*Clean → Mend → Decide → Reveal & Keepsake Card*) across 5 historically-grounded Lisbon facades.
+- **[Tile Atlas](./tile-atlas.tsx)** — Interactive reference bench for inspecting the 5 Portuguese tile traditions side-by-side (single tile vs. 2×2 module vs. full wall repeat, movable Atlantic sunlight angle to inspect relief vs. flat maiolica glaze, and mineral pigment swatches).
 
 ---
 
 ## 4. What We Will Need When Connecting Gemini Models (`TASK-208`)
 
-**Living Wall already uses Google's models.** Adding a house paints a tile and photographs the finished house with `Nano Banana 3`, and writes the title and note with `Gemini 3.8 Flash`. The code is in `_functions/` and runs only in a local studio, with a key in `.env.local`.
+**Street already uses Google's models.** Adding a house paints a tile and photographs the finished house with `Nano Banana 3`, and writes the title and note with `Gemini 3.8 Flash`. The code is in `_functions/` and runs only in a local studio, with a key in `.env.local`.
 
-**Restore the Facade** still runs entirely in the browser. Every facade uses a clean `FacadeSpec` structure, so these ideas can be added to it as functions. Publishing any of them needs hosted functions with spending limits:
+**Restoration** still runs entirely in the browser. Every facade uses a clean `FacadeSpec` structure, so these ideas can be added to it as functions. Publishing any of them needs hosted functions with spending limits:
 
 1. **Daily Facade Generation (`Gemini 4 Neon` — server/cron once per day)**
    - Generates a fresh Lisbon street name, historical era/technique metadata, and a clean repeating tile SVG module (`2×2` or `1×1`) for that day's shared facade.

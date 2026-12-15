@@ -1,0 +1,30 @@
+{
+  "id": "house-1797306795713",
+  "title": "Flor de Limão Pombalina",
+  "curatorNote": "Crafted today as an AI-assisted contemporary remix, this piece reimagines delicate lemon blossoms through the rigid, modular compass-star geometry of Lisbon's post-1755 Pombaline reconstruction tiles. Luminous cobalt brushwork and manganese plum contours frame pale antimony yellow petals, allowing the botanic motif to interlock endlessly across adjacent tiles in homage to the Real Fábrica do Rato.",
+  "inspiredBy": "Pombaline",
+  "creatorName": "",
+  "palette": [
+    {
+      "name": "Lisbon Cobalt Blue",
+      "mineral": "Cobalt oxide",
+      "hex": "#1A428A"
+    },
+    {
+      "name": "Manganese Plum",
+      "mineral": "Manganese dioxide",
+      "hex": "#54313C"
+    },
+    {
+      "name": "Pale Antimony Yellow",
+      "mineral": "Antimony trioxide",
+      "hex": "#E5C568"
+    },
+    {
+      "name": "Warm Tin-White Ground",
+      "mineral": "Cassiterite (Tin oxide)",
+      "hex": "#F3EFE6"
+    }
+  ],
+  "reliefMode": "majolica"
+}

@@ -25,6 +25,7 @@ const lightMoodOf = (sunId: string) => {
 
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
+  saves: [],
   input(body: unknown) {
     const fields = (body ?? {}) as Record<string, unknown>;
     if (!imagePart(fields.tileDataUrl)) throw new FunctionError('Send the tile to clad the house in.');

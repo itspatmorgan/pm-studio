@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FacadeSpec } from '../_data/azulejos';
 import type { ConservationAudio } from '../_lib/sound';
 import { DownloadIcon, PauseIcon, PlayIcon, ResetIcon } from './Icons';
-import styles from './RestoreFacade.module.css';
+import styles from './Restoration.module.css';
 
 export interface SessionStats {
   cleanPct: number;
@@ -167,7 +167,7 @@ export function KeepsakeReveal({
       ctx.fillText(`Workshop: ${facade.workshop}`, 72, 1142);
       ctx.fillStyle = '#736D60';
       ctx.font = '500 20px ui-monospace, monospace';
-      ctx.fillText('RESTORE THE FACADE · STUDIO.ITSPATMORGAN.COM', 72, 1264);
+      ctx.fillText('RUA DOS AZULEJOS · STUDIO.ITSPATMORGAN.COM', 72, 1264);
 
       // Circular rubber stamp seal on bottom right
       ctx.save();

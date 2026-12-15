@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import type { FacadeSpec } from '../_data/azulejos';
 import type { ConservationAudio } from '../_lib/sound';
 import { CheckIcon, ResetIcon, SparkleIcon, SymmetryIcon } from './Icons';
-import styles from './RestoreFacade.module.css';
+import styles from './Restoration.module.css';
 
 interface TilePainterModalProps {
   facade: FacadeSpec;

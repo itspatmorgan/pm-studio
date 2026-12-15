@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { callFunction } from '@module/functions';
 import type { PigmentSwatch } from '../_data/azulejos';
 import { ERAS, SUN_PRESETS, type SunPreset } from '../_data/eras';
+import { SAVED_HOUSES } from '../_data/savedHouses';
 import type house from '../_functions/house';
+import type saveHouse from '../_functions/save-house';
 import type tile from '../_functions/tile';
 import { ConservationAudio } from '../_lib/sound';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
@@ -20,7 +22,7 @@ import tile1880 from '../assets/tile-1880.jpg';
 import tile1895 from '../assets/tile-1895.jpg';
 import tile1960 from '../assets/tile-1960.jpg';
 import meta from '../meta.json';
-import styles from './LivingWallApp.module.css';
+import styles from './StreetApp.module.css';
 
 type ReliefMode = 'majolica' | 'aresta';
 type PaletteMood = 'match' | 'cobalt' | 'emerald' | 'ochre' | 'polychrome';
@@ -40,8 +42,8 @@ interface StreetBuilding {
   inspiredBy?: string;
   creatorName?: string;
   eraId?: string;
-  customCanvas?: HTMLCanvasElement;
-  customThumbUrl?: string;
+  /** Its tile on its own, for a generated house. */
+  tileUrl?: string;
   reliefMode?: ReliefMode;
 }
 
@@ -61,7 +63,7 @@ const PALETTE_MOODS: Array<{ id: PaletteMood; label: string; bg: string }> = [
   { id: 'polychrome', label: 'Polychrome', bg: 'linear-gradient(135deg, #1b4791 33%, #d29327 33% 66%, #c45335 66%)' },
 ];
 
-interface LivingWallAppProps {
+interface StreetAppProps {
   initialEraId?: string | null;
 }
 
@@ -90,6 +92,36 @@ const SPARK_IDEAS = [
   'Compass & waves',
   'Sardines & nets',
 ];
+
+async function loadImage(url: string) {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  return image;
+}
+
+// A tile's picture, cropped square at the size the 3D tile is painted from.
+async function loadTileCanvas(url: string) {
+  const image = await loadImage(url);
+  const canvas = document.createElement('canvas');
+  canvas.width = TILE_SIZE;
+  canvas.height = TILE_SIZE;
+  const side = Math.min(image.width, image.height);
+  canvas
+    .getContext('2d')
+    ?.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, TILE_SIZE, TILE_SIZE);
+  return canvas;
+}
+
+// A picture as a JPEG, which for a photo is a fraction of the size the model sends.
+async function toJpeg(url: string, quality: number) {
+  const image = await loadImage(url);
+  const canvas = document.createElement('canvas');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  canvas.getContext('2d')?.drawImage(image, 0, 0);
+  return canvas.toDataURL('image/jpeg', quality);
+}
 
 function SunGlyph({ id }: { id: SunPreset['id'] }) {
   if (id === 'dawn') {
@@ -138,7 +170,7 @@ function SparkleGlyph() {
   );
 }
 
-export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
+export function StreetApp({ initialEraId }: StreetAppProps) {
   const streetRef = useRef<HTMLDivElement | null>(null);
   const emptyLotRef = useRef<HTMLButtonElement | null>(null);
   const tramSvgRef = useRef<SVGSVGElement | null>(null);
@@ -169,8 +201,8 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
   });
 
   const seedBuildings: StreetBuilding[] = useMemo(
-    () =>
-      ERAS.map((era, idx) => ({
+    () => [
+      ...ERAS.map((era, idx) => ({
         id: era.id,
         houseNumber: idx + 1,
         yearLabel: era.yearLabel,
@@ -183,6 +215,23 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
         isRemix: false,
         eraId: era.id,
       })),
+      ...SAVED_HOUSES.map((saved, idx) => ({
+        id: saved.id,
+        houseNumber: ERAS.length + idx + 1,
+        yearLabel: 'New',
+        title: saved.title,
+        place: saved.creatorName ? `by ${saved.creatorName}` : 'Studio Remix',
+        meaning: saved.curatorNote,
+        palette: saved.palette,
+        accentHex: '#0b57d0',
+        photoUrl: saved.photoUrl,
+        isRemix: true,
+        inspiredBy: saved.inspiredBy,
+        creatorName: saved.creatorName || undefined,
+        tileUrl: saved.tileUrl,
+        reliefMode: saved.reliefMode,
+      })),
+    ],
     [],
   );
 
@@ -210,6 +259,7 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
   const [showSketchPad, setShowSketchPad] = useState(false);
   const [hasSketch, setHasSketch] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [pendingPreview, setPendingPreview] = useState<PendingTilePreview | null>(null);
   const [buildProgress, setBuildProgress] = useState<number>(0);
 
@@ -372,8 +422,9 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
 
   // Pull a physical 3D ceramic tile right out of a townhouse while keeping the street recognizable behind it
   const inspectBuildingTile = useCallback(
-    (building: StreetBuilding) => {
+    async (building: StreetBuilding) => {
       const engine = engineRef.current;
+      const tileCanvas = building.tileUrl ? await loadTileCanvas(building.tileUrl).catch(() => null) : null;
       setReticleVisible(false);
       setActiveBuildingId(building.id);
       setHoveredMineral(null);
@@ -381,9 +432,9 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
       setViewState('inspect');
 
       if (engine) {
-        if (building.customCanvas) {
-          const norm = buildNormalMapFromPaintCanvas(building.customCanvas, building.reliefMode ?? 'majolica');
-          engine.setCustomMode(building.customCanvas, norm, true, false);
+        if (tileCanvas) {
+          const norm = buildNormalMapFromPaintCanvas(tileCanvas, building.reliefMode ?? 'majolica');
+          engine.setCustomMode(tileCanvas, norm, true, false);
         } else {
           const era = ERAS.find(e => e.id === building.eraId) ?? ERAS[1];
           engine.setEra(era, false);
@@ -484,6 +535,7 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
     if (viewState === 'crafting' || viewState === 'kiln' || viewState === 'building') return;
     const engine = engineRef.current;
     setGenError(null);
+    setSaveError(null);
     setShowSketchPad(false);
 
     const primaryEraId = selectedStyleIds[0] ?? ERAS[1].id;
@@ -510,22 +562,7 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
         sketchDataUrl,
       });
 
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = () => reject(new Error('Failed to decode tile texture.'));
-        el.src = tileData.imageDataUrl;
-      });
-
-      const tileCanvas = document.createElement('canvas');
-      tileCanvas.width = TILE_SIZE;
-      tileCanvas.height = TILE_SIZE;
-      const gctx = tileCanvas.getContext('2d');
-      if (gctx) {
-        const s = Math.min(img.width, img.height);
-        gctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, TILE_SIZE, TILE_SIZE);
-      }
-
+      const tileCanvas = await loadTileCanvas(tileData.imageDataUrl);
       const normalCanvas = buildNormalMapFromPaintCanvas(tileCanvas, derivedReliefMode);
       const pEra = ERAS.find(e => e.id === primaryEraId);
       const fEra = fusionEraId ? ERAS.find(e => e.id === fusionEraId) : null;
@@ -611,12 +648,29 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
         isRemix: true,
         inspiredBy: previewInfo.inspiredBy,
         creatorName: previewInfo.creatorName || undefined,
-        customCanvas: tileCanvas,
-        customThumbUrl: tileCanvas.toDataURL('image/jpeg', 0.72),
+        tileUrl: tileCanvas.toDataURL('image/jpeg', 0.9),
         reliefMode: derivedReliefMode,
       };
 
       setBuildings(prev => [...prev, newHouse]);
+      // The house stands either way; a failed save only means it goes with the page.
+      toJpeg(streetPhotoUrl, 0.88)
+        .then(photo =>
+          callFunction<typeof saveHouse>(meta, 'save-house', {
+            id: newId,
+            title: newHouse.title,
+            curatorNote: newHouse.meaning,
+            inspiredBy: previewInfo.inspiredBy,
+            creatorName: previewInfo.creatorName,
+            palette: newHouse.palette,
+            reliefMode: derivedReliefMode,
+            photo,
+            tile: newHouse.tileUrl!,
+          }),
+        )
+        .catch(err =>
+          setSaveError(`This house isn’t saved, so it goes when you reload. ${err instanceof Error ? err.message : ''}`),
+        );
       setActiveBuildingId(newId);
       setPrompt('');
       setHasSketch(false);
@@ -976,6 +1030,12 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
           </div>
         )}
 
+        {viewState === 'street' && saveError && (
+          <p role="alert" className={styles.errorNote}>
+            {saveError}
+          </p>
+        )}
+
         <div
           key={isWorking ? 'working' : viewState}
           className={`${styles.dockSurface} ${isDockExpanded ? styles.dockSurfaceExpanded : ''}`}
@@ -995,7 +1055,7 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
                     aria-label={`${house.title} (${house.yearLabel})`}
                   >
                     <span className={styles.houseThumbWrap}>
-                      <img src={house.customThumbUrl ?? house.photoUrl} alt="" className={styles.houseThumb} />
+                      <img src={house.tileUrl ?? house.photoUrl} alt="" className={styles.houseThumb} />
                       {house.isRemix && (
                         <span className={styles.remixSparkBadge} aria-hidden="true">
                           <svg width="7" height="7" viewBox="0 0 24 24" fill="currentColor">
@@ -1040,7 +1100,14 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
               <div
                 className={styles.soundControlWrap}
                 onMouseEnter={() => setShowVolume(true)}
-                onMouseLeave={() => setShowVolume(false)}
+                onMouseLeave={e => {
+                  // A drag that strays off the slider keeps it open until the button is let go (onPointerUp).
+                  if (!e.buttons) setShowVolume(false);
+                }}
+                onFocus={() => setShowVolume(true)}
+                onBlur={e => {
+                  if (!e.currentTarget.contains(e.relatedTarget)) setShowVolume(false);
+                }}
               >
                 <button
                   type="button"
@@ -1077,6 +1144,9 @@ export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
                       max={1}
                       step={0.05}
                       value={muted ? 0 : volume}
+                      onPointerUp={e => {
+                        if (!e.currentTarget.closest(`.${styles.soundControlWrap}`)?.matches(':hover')) setShowVolume(false);
+                      }}
                       onChange={e => {
                         const v = Number(e.target.value);
                         setVolume(v);

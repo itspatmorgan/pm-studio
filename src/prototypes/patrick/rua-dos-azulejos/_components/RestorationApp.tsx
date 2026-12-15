@@ -24,7 +24,7 @@ import {
 } from './Icons';
 import { KeepsakeReveal, type SessionStats } from './KeepsakeReveal';
 import { TilePainterModal } from './TilePainterModal';
-import styles from './RestoreFacade.module.css';
+import styles from './Restoration.module.css';
 
 type Stage = 'clean' | 'mend' | 'decide' | 'reveal';
 type CleanTool = 'brush' | 'sponge';
@@ -47,11 +47,11 @@ const WALL_W = 720;
 const WALL_H = 840;
 const LIGHT_ANGLE = -Math.PI * 0.72; // Late-afternoon Lisbon sun from upper-left
 
-interface RestoreFacadeAppProps {
+interface RestorationAppProps {
   initialFacadeId?: string | null;
 }
 
-export function RestoreFacadeApp({ initialFacadeId }: RestoreFacadeAppProps) {
+export function RestorationApp({ initialFacadeId }: RestorationAppProps) {
   const initialIndex = useMemo(() => {
     if (!initialFacadeId) return 0;
     const idx = LISBON_FACADES.findIndex(f => f.id === initialFacadeId);
@@ -719,15 +719,15 @@ export function RestoreFacadeApp({ initialFacadeId }: RestoreFacadeAppProps) {
             AZ
           </span>
           <div>
-            <h1 className={styles.brandTitle}>Restore the Facade</h1>
-            <p className={styles.brandSub}>Lisbon azulejo conservation · tactile prototype</p>
+            <h1 className={styles.brandTitle}>Rua dos Azulejos</h1>
+            <p className={styles.brandSub}>Restoration · clean, mend and finish a facade</p>
           </div>
         </div>
 
         <div className={styles.topControls}>
-          <Link to="pattern-atlas" className={styles.headerLink}>
+          <Link to="tile-atlas" className={styles.headerLink}>
             <AtlasIcon width={14} height={14} />
-            Pattern atlas
+            Tile atlas
           </Link>
           <button
             type="button"

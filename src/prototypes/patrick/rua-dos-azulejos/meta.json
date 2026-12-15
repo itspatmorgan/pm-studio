@@ -1,15 +1,15 @@
 {
   "formatVersion": 1,
-  "title": "Restore the Facade",
+  "title": "Rua dos Azulejos",
   "created": "2026-12-14",
   "cover": "auto",
   "studioId": "fjyyzgfcb0h6dd6e",
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": null,
   "order": [
-    "living-wall.tsx",
-    "restore-the-facade.tsx",
-    "pattern-atlas.tsx",
-    "discovery.md"
+    "street.tsx",
+    "restoration.tsx",
+    "tile-atlas.tsx",
+    "field-guide.md"
   ]
 }

@@ -1,0 +1,47 @@
+// Keeps a generated house: its details in _houses/, in Git, and its pictures in hosted-media/houses/, which Media keeps
+// in the cloud. _data/savedHouses.ts puts saved houses back on the street.
+import { defineFunction, FunctionError } from '@module/functions';
+import type { SavedHouse } from '../_data/savedHouses';
+
+const JPEG = 'data:image/jpeg;base64,';
+
+const jpeg = (value: unknown, what: string) => {
+  if (typeof value !== 'string' || !value.startsWith(JPEG)) throw new FunctionError(`Send the ${what} as a JPEG.`);
+  return Uint8Array.from(atob(value.slice(JPEG.length)), character => character.charCodeAt(0));
+};
+const text = (value: unknown, most: number) => (typeof value === 'string' ? value.trim().slice(0, most) : '');
+
+export default defineFunction({
+  secrets: [],
+  saves: ['_houses', 'hosted-media/houses'],
+  input(body: unknown) {
+    const fields = (body ?? {}) as Record<string, unknown>;
+    const id = text(fields.id, 32);
+    if (!/^house-\d{13}$/.test(id)) throw new FunctionError('That house has no valid ID.');
+    const title = text(fields.title, 120);
+    if (!title) throw new FunctionError('That house has no title.');
+    const palette = (Array.isArray(fields.palette) ? fields.palette : []).slice(0, 4).map(swatch => ({
+      name: text(swatch?.name, 60),
+      mineral: text(swatch?.mineral, 80),
+      hex: text(swatch?.hex, 9),
+    }));
+    const house: SavedHouse = {
+      id,
+      title,
+      curatorNote: text(fields.curatorNote, 1200),
+      inspiredBy: text(fields.inspiredBy, 120),
+      creatorName: text(fields.creatorName, 32),
+      palette,
+      reliefMode: fields.reliefMode === 'aresta' ? 'aresta' : 'majolica',
+    };
+    return { ...house, photo: fields.photo as string, tile: fields.tile as string };
+  },
+  async run({ input: { photo, tile, ...house }, save }) {
+    const pictures = { photo: jpeg(photo, 'house'), tile: jpeg(tile, 'tile') };
+    await save(`hosted-media/houses/${house.id}.jpg`, pictures.photo);
+    await save(`hosted-media/houses/${house.id}-tile.jpg`, pictures.tile);
+    // Last, so a house is listed only once its pictures are there.
+    await save(`_houses/${house.id}.json`, `${JSON.stringify(house, null, 2)}\n`);
+    return { id: house.id };
+  },
+});

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from '@module/prototypes';
 import { LISBON_FACADES, type FacadeSpec } from '../_data/azulejos';
 import { ArrowRightIcon, SunIcon } from './Icons';
-import styles from './RestoreFacade.module.css';
+import styles from './Restoration.module.css';
 
 type RepeatMode = 1 | 2 | 4;
 
@@ -58,7 +58,7 @@ function TileSpecimenCanvas({ facade, repeat, lightAngleDeg }: TileSpecimenCanva
   );
 }
 
-export function PatternAtlasApp() {
+export function TileAtlasApp() {
   const [repeat, setRepeat] = useState<RepeatMode>(2);
   const [lightAngleDeg, setLightAngleDeg] = useState(-130);
 
@@ -70,13 +70,13 @@ export function PatternAtlasApp() {
             AZ
           </span>
           <div>
-            <h1 className={styles.brandTitle}>Portuguese Azulejo Atlas</h1>
-            <p className={styles.brandSub}>Historical methods, modules & glazes behind Restore the Facade</p>
+            <h1 className={styles.brandTitle}>Tile Atlas</h1>
+            <p className={styles.brandSub}>Historical methods, modules & glazes behind Rua dos Azulejos</p>
           </div>
         </div>
 
         <div className={styles.topControls}>
-          <Link to="restore-the-facade" className={styles.headerLink}>
+          <Link to="restoration" className={styles.headerLink}>
             Open game
             <ArrowRightIcon width={14} height={14} />
           </Link>
@@ -161,7 +161,7 @@ export function PatternAtlasApp() {
                 <div className={styles.atlasFooter}>
                   <span className={styles.fieldNoteWorkshop}>{facade.street}</span>
                   <Link
-                    to={`restore-the-facade?facade=${facade.id}`}
+                    to={`restoration?facade=${facade.id}`}
                     className={styles.miniPill}
                   >
                     Restore

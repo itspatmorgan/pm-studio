@@ -1,0 +1,13 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "houses/house-1797306795713-tile.jpg": {
+      "sha256": "14f24850d0429c3c20bb710231d4bb99f179634977c08a3e634f3e76d3fe95c2",
+      "size": 126834
+    },
+    "houses/house-1797306795713.jpg": {
+      "sha256": "814643824b59ce38f85022497ec5c8bc81f927f88f45a46e7974b75b1461b783",
+      "size": 402372
+    }
+  }
+}

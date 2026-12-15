@@ -52,6 +52,7 @@ async function writeNote(apiKey: string, prompt: string, motif: string) {
 
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
+  saves: [],
   input(body: unknown) {
     const fields = (body ?? {}) as Record<string, unknown>;
     const text = (value: unknown, most: number) => (typeof value === 'string' ? value.trim().slice(0, most) : '');
