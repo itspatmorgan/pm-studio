@@ -31,8 +31,6 @@ const lisbonTime = (now: Date) =>
   now.toLocaleTimeString('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' });
 
 export function lisbonNow(now: Date) {
-  const time = now.getTime();
-  const isRising = sunHeight(time + 60_000) > sunHeight(time);
-  const doing = { day: 'The sun is high.', golden: isRising ? 'The sun is coming up.' : 'The sun is going down.', dusk: 'The street lamps are lit.', night: 'It’s dark, and the windows are lit.' };
-  return { time: lisbonTime(now), note: `It’s ${lisbonTime(now)} in Lisbon. ${doing[lisbonLight(now)]}` };
+  const time = lisbonTime(now);
+  return { time, note: `It’s ${time} in Lisbon` };
 }
