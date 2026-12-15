@@ -263,6 +263,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(START_VOLUME);
   const [showVolume, setShowVolume] = useState(false);
+  const pressedSilentRef = useRef(false);
   const [reticleVisible, setReticleVisible] = useState(false);
 
   // Inspect state
@@ -313,19 +314,23 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     [buildings, activeBuildingId],
   );
 
+  /** False until the browser lets the street be heard. */
+  const [soundPlaying, setSoundPlaying] = useState(false);
   const getAudio = useCallback(() => {
-    if (!audioRef.current) audioRef.current = new StreetSound(START_VOLUME);
+    if (!audioRef.current) audioRef.current = new StreetSound(START_VOLUME, setSoundPlaying);
     return audioRef.current;
   }, []);
 
-  // The street's sound starts with the first click or key, which browsers require, and ends with the view
+  // The street's sound starts with the opening and ends with the view. Where the browser waits for a click, tap or key
+  // first, it starts with that. A still picture of the street is silent.
   useEffect(() => {
     const wake = () => getAudio().wake();
-    window.addEventListener('pointerdown', wake);
-    window.addEventListener('keydown', wake);
+    // A finger counts only once it's lifted, so a tap is tried at both ends.
+    const events = ['pointerdown', 'pointerup', 'keydown'] as const;
+    if (!isEmbedded()) wake();
+    for (const event of events) window.addEventListener(event, wake);
     return () => {
-      window.removeEventListener('pointerdown', wake);
-      window.removeEventListener('keydown', wake);
+      for (const event of events) window.removeEventListener(event, wake);
       audioRef.current?.dispose();
       audioRef.current = null;
     };
@@ -463,21 +468,28 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   }, [arrival, sign]);
 
   const hurriedRef = useRef(false);
+  /** When the first touch asked for sound, since one tap is several events. */
+  const soundAskedRef = useRef<number | null>(null);
   useEffect(() => {
     if (arrival !== 'dark' && arrival !== 'close') return undefined;
-    const hurry = () => {
+    const hurry = (event?: Event) => {
+      // Where the browser held the sound back, the first touch turns it on, and the opening plays on with it.
+      if (event && event.type !== 'wheel') {
+        if (soundAskedRef.current === null && !getAudio().playing) soundAskedRef.current = event.timeStamp;
+        if (soundAskedRef.current !== null && event.timeStamp - soundAskedRef.current < 600) return;
+      }
       hurriedRef.current = true;
       setArrival('leaving');
     };
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     for (const event of events) window.addEventListener(event, hurry, { passive: true });
     // Nobody waits long for a picture that isn't coming.
-    const id = window.setTimeout(hurry, arrival === 'dark' ? 6000 : 9000);
+    const id = window.setTimeout(() => hurry(), arrival === 'dark' ? 6000 : 9000);
     return () => {
       for (const event of events) window.removeEventListener(event, hurry);
       window.clearTimeout(id);
     };
-  }, [arrival]);
+  }, [arrival, getAudio]);
 
   const scrollToBuilding = useCallback(
     (id: string) => {
@@ -1208,6 +1220,14 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         onPointerUp={handleGlPointerUp}
       />
 
+      {/* The browser is holding the sound back until someone touches the street. Any touch will do: this says so. */}
+      {arrival !== 'done' && (
+        <button type="button" className={`${styles.soundHint} ${soundPlaying ? styles.soundHintHidden : ''}`}>
+          <Icon name="volume_up" size={20} />
+          Turn on sound
+        </button>
+      )}
+
       {/* From the first house, the way on to the others */}
       {!isEmbedded() && buildings[0] && (
         <button
@@ -1275,9 +1295,19 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
                 }}
               >
                 <IconButton
-                  icon={muted || volume === 0 ? 'volume_off' : 'volume_up'}
-                  label={muted ? 'Unmute sound' : 'Mute sound (hover for volume)'}
+                  icon={muted || volume === 0 || !soundPlaying ? 'volume_off' : 'volume_up'}
+                  label={muted || !soundPlaying ? 'Turn on sound' : 'Mute sound (hover for volume)'}
+                  onPointerDown={() => {
+                    pressedSilentRef.current = !muted && !soundPlaying;
+                  }}
+                  onKeyDown={() => {
+                    pressedSilentRef.current = !muted && !soundPlaying;
+                  }}
                   onClick={() => {
+                    // That press started the sound, so it isn't also a mute.
+                    const wasSilent = pressedSilentRef.current;
+                    pressedSilentRef.current = false;
+                    if (wasSilent) return;
                     const next = !muted;
                     setMuted(next);
                     getAudio().setMuted(next);

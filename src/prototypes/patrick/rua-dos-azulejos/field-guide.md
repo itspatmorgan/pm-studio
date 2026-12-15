@@ -85,6 +85,7 @@ The server code is in `_functions/`. It runs only in a local studio, with a key 
 
 Sound is most of what makes this a place, and it's the easiest thing to get wrong. It should sit just above silence, so that you'd notice it stopping more than you notice it playing.
 
+- **It starts with the opening.** The street comes up out of the dark and out of silence together. Browsers hold sound back until you've touched a page, so where that happens the opening shows **Turn on sound**, and the first tap starts the street without skipping the rest.
 - **Everything is a real recording.** The street, bells, tram, birds and knife sharpener were all recorded in Lisbon. Nothing is synthesized.
 - **One street underneath.** By day it's a morning beside the cathedral, without the motorbike that went past. At dusk it's an evening in Alfama.
 - **A moment now and then.** Every minute or two something happens a little way off: birdsong, a church striking the quarter, a tram, a knife sharpener's flute, or at dusk the hour. It never repeats the one before, and it stays at its spot as you walk past.

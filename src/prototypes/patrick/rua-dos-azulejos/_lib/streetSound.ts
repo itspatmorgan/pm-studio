@@ -34,8 +34,8 @@ export type Making = 'painting' | 'firing' | 'laying' | null;
 
 const BEDS: Record<Scene, string> = { day: morning, evening };
 const BED_CROSSFADE = 6;
-/** A bed's slow arrival, after the first click. */
-const ARRIVE = 7;
+/** How long the street takes to come up, as the opening does. */
+const ARRIVE = 3;
 
 /** Moments, with how loud each sits against the bed, when it belongs, and whether it carries to the lookout. */
 const MOMENTS: { id: string; urls: string[]; gain: number; scenes: Scene[]; carries?: true }[] = [
@@ -79,12 +79,22 @@ export class StreetSound {
   private stopMaking: (() => void) | null = null;
   private lastBrush = 0;
   private disposed = false;
+  private onPlaying: (playing: boolean) => void;
 
-  constructor(volume: number) {
+  constructor(volume: number, onPlaying: (playing: boolean) => void) {
     this.volume = volume;
+    this.onPlaying = onPlaying;
   }
 
-  /** Browsers allow sound only after a click or key, so the street calls this on each one. */
+  /** Whether the street can be heard. It can't until the browser allows it. */
+  get playing() {
+    return this.ctx?.state === 'running';
+  }
+
+  /**
+   * Starts the sound, if the browser allows it yet. Most allow it once you've clicked on the site, so the street calls
+   * this as it opens and again on each click or key.
+   */
   wake() {
     if (this.muted || this.disposed) return;
     if (this.ctx) {
@@ -93,6 +103,10 @@ export class StreetSound {
     }
     const ctx = new AudioContext();
     this.ctx = ctx;
+    ctx.onstatechange = () => {
+      if (!this.disposed) this.onPlaying(ctx.state === 'running');
+    };
+    if (document.hidden) void ctx.suspend();
     this.master = new GainNode(ctx, { gain: this.level() });
     this.master.connect(ctx.destination);
     this.streetLevel = new GainNode(ctx, { gain: 1 });

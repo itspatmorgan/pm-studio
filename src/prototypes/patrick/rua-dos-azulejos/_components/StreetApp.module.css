@@ -619,6 +619,48 @@
   outline-offset: 2px;
 }
 
+/* Only where the browser holds the sound back, so it waits a moment for the sound to start by itself. */
+.soundHint {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(20, 24, 31, 0.66);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: soundHintArrives 500ms ease 900ms backwards;
+  transition: opacity 300ms ease, visibility 0s;
+}
+
+.soundHint:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.soundHintHidden {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 300ms ease, visibility 0s 300ms;
+}
+
+@keyframes soundHintArrives {
+  from {
+    opacity: 0;
+  }
+}
+
 .exploreHidden {
   visibility: hidden;
   opacity: 0;
