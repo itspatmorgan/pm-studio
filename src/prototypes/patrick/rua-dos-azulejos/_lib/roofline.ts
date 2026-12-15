@@ -4,7 +4,7 @@
 export const ROOF_BAND = 0.09;
 
 /** A mask as wide as the photo and ROOF_BAND of it tall: solid where the photo shows sky, clear from the roof down. */
-export function skyMask(photo: HTMLImageElement): string {
+export function skyMask(photo: HTMLImageElement): HTMLCanvasElement {
   const { naturalWidth: width, naturalHeight } = photo;
   const height = Math.round(naturalHeight * ROOF_BAND);
   const canvas = document.createElement('canvas');
@@ -37,5 +37,5 @@ export function skyMask(photo: HTMLImageElement): string {
     }
   }
   ctx.putImageData(picture, 0, 0);
-  return canvas.toDataURL();
+  return canvas;
 }

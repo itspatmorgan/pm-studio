@@ -1,11 +1,16 @@
 // Draws a house's postcard: 4 × 6 inches, its picture set into the card, its story below, and its own tile as the
 // stamp, canceled with the day it's sent.
 import { type Level, drawLeveled } from './level';
+import { ROOF_BAND, skyMask } from './roofline';
 import { loadImage } from './tiledHouse';
 
 const CARD = { width: 1200, height: 1800 };
 const EDGE = 60;
 const PHOTO = { width: CARD.width - EDGE * 2, height: 1400 };
+/** Every house is drawn at this size, so each card shows the same: roof to pavement, at the same scale. */
+const SIZE = 1.11;
+/** Golden hour, as in StreetApp.module.css. The open scenes' pictures already have it. */
+const GOLDEN = { sky: '#8fb0cf', tint: '#ffe9c8' };
 const INK = '#23407c';
 const GRAY = '#5d6470';
 const SERIF = 'Georgia, "Iowan Old Style", serif';
@@ -21,7 +26,7 @@ export interface Standing {
 }
 
 export interface PostcardStory {
-  /** The house, with what stands to either side when it's too narrow to fill the picture. */
+  /** The house, between its neighbors. An open scene stands alone, and fills the picture. */
   house: Standing;
   before?: Standing;
   after?: Standing;
@@ -37,6 +42,28 @@ export const standing = (photo: HTMLImageElement, level: Level): Standing => ({
   shape: photo.width / photo.height,
   level,
 });
+
+/** A house's photo, and any tiles laid over it, in golden hour under the street's own sky. */
+export function goldenHouse(photo: HTMLImageElement, level: Level, { tiles, crop }: { tiles?: CanvasImageSource; crop?: number } = {}): Standing {
+  const { naturalWidth: width, naturalHeight: height } = photo;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d')!;
+  ctx.drawImage(photo, 0, 0);
+  if (tiles) ctx.drawImage(tiles, 0, 0, width, height);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = GOLDEN.tint;
+  ctx.fillRect(0, 0, width, height);
+  ctx.globalCompositeOperation = 'source-over';
+  const sky = skyMask(photo);
+  const paint = sky.getContext('2d')!;
+  paint.globalCompositeOperation = 'source-in';
+  paint.fillStyle = GOLDEN.sky;
+  paint.fillRect(0, 0, sky.width, sky.height);
+  ctx.drawImage(sky, 0, 0, width, height * ROOF_BAND);
+  return { layers: [canvas], shape: width / height, level, crop };
+}
 
 /** The card, as a JPEG's address. */
 export async function drawPostcard(story: PostcardStory): Promise<string> {
@@ -81,10 +108,9 @@ function picture({ house, before, after }: PostcardStory) {
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = '#3b3835';
   ctx.fillRect(0, 0, PHOTO.width, PHOTO.height);
-  // Alone, a house fills the picture. With neighbors, it's as large as its height allows.
   const natural = drawLeveled(null, house, 0, 1);
   const alone = !before && !after;
-  const size = alone ? Math.max(1.11, PHOTO.width / natural) : 1.11;
+  const size = alone ? Math.max(SIZE, PHOTO.width / natural) : SIZE;
   const width = natural * size;
   const left = (PHOTO.width - width) / 2;
   if (before) drawLeveled(ctx, before, left - drawLeveled(null, before, 0, size), size);

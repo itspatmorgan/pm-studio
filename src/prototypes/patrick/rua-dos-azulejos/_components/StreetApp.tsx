@@ -16,7 +16,7 @@ import type tile from '../_functions/tile';
 import { type Level, leveledEdge, levelStyle, measureLevel } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
 import { lisbonLight, lisbonNow } from '../_lib/lisbon';
-import { drawPostcard, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
+import { drawPostcard, goldenHouse, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
@@ -743,20 +743,30 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     }
   };
 
+  /** What stands at a place on the street, for a postcard: 0 is the first house, -1 the sign, and past the last the lookout. */
+  const standingAt = async (at: number) => {
+    if (at < 0) return standing(await loadImage(WALLS.sign.pictures.golden.painted), WALLS.sign.level);
+    if (at === 0) {
+      const [photo, tiled] = await Promise.all([loadImage(streetEmpty), wallChoice && tiledLayer(wallChoice)]);
+      return goldenHouse(photo, EMPTY_LEVEL, { tiles: tiled?.layer, crop: EMPTY_CROP });
+    }
+    const house = buildings[at - 1];
+    if (!house) return standing(await loadImage(WALLS.end.pictures.golden.painted), WALLS.end.level);
+    return goldenHouse(await loadImage(house.photoUrl), house.level);
+  };
+
+  const framed = async (at: number) => {
+    const [before, house, after] = await Promise.all([at - 1, at, at + 1].map(standingAt));
+    return { before: before!, house: house!, after: after! };
+  };
+
   const storyOf = async (): Promise<PostcardStory> => {
     if ((viewState === 'wall' || place === 'wall') && wallChoice) {
       const name = whose === 'mine' ? ownerName.trim() : (guest?.name ?? '');
-      const [photo, { layer, tile }, sign, next] = await Promise.all([
-        loadImage(streetEmpty),
-        tiledLayer(wallChoice),
-        loadImage(WALLS.sign.pictures.golden.painted),
-        loadImage(buildings[0]!.photoUrl),
-      ]);
+      const [frame, { tile }] = await Promise.all([framed(0), tiledLayer(wallChoice)]);
       const design = houseName(wallChoice);
       return {
-        house: { layers: [photo, layer], shape: photo.width / photo.height, level: EMPTY_LEVEL, crop: EMPTY_CROP },
-        before: standing(sign, WALLS.sign.level),
-        after: standing(next, buildings[0]!.level),
+        ...frame,
         title: name ? `${name}’s house` : design,
         line: name ? design : `Designed ${longDate(new Date())}`,
         about: ERAS.find(era => era.id === wallChoice.styleIds[0])!.inShort,
@@ -773,9 +783,9 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         tile: await tilePicture(SEED_TILES['pombaline-bica']!),
       };
     }
-    const { photoUrl, level, title, period, isRemix, inspiredBy, creatorName: by, id, tileUrl } = activeBuilding;
+    const { title, period, isRemix, inspiredBy, creatorName: by, id, tileUrl } = activeBuilding;
     return {
-      house: standing(await loadImage(photoUrl), level),
+      ...(await framed(buildings.indexOf(activeBuilding) + 1)),
       title,
       line: isRemix ? `${longDate(new Date(Number(id.slice('house-'.length))))}${by ? `, by ${by}` : ''}` : period,
       about: isRemix ? `A new tile for the street, inspired by ${inspiredBy}.` : ERAS.find(era => era.id === id)!.inShort,

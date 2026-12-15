@@ -63,7 +63,7 @@ The blank house is tiled as you choose, with all of it in view beside the form, 
 
 ### Postcards
 
-Every house has one, yours included. It's a 4 × 6 inch card with the house's picture set into it, its name, when it's from and a line about its tradition. The stamp is the house's own tile, canceled with the day you open it. The line comes from `inShort` in `_data/eras.ts`, and `_lib/postcard.ts` draws the card.
+Every house has one, yours included. It's a 4 × 6 inch card with the house's picture set into it, its name, when it's from and a line about its tradition. Every house is shown at the same scale, from roof to pavement and between its neighbors, always at golden hour. The stamp is the house's own tile, canceled with the day you open it. The line comes from `inShort` in `_data/eras.ts`, and `_lib/postcard.ts` draws the card.
 
 ### Built with Nano Banana
 

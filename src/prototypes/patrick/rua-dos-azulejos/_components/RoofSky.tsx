@@ -13,7 +13,7 @@ export function RoofSky({ photoUrl, level, className }: { photoUrl: string; leve
   useEffect(() => {
     let live = true;
     loadImage(photoUrl).then(
-      photo => live && setMask(skyMask(photo)),
+      photo => live && setMask(skyMask(photo).toDataURL()),
       () => {},
     );
     return () => {
