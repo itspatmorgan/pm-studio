@@ -131,3 +131,28 @@ test('imported assets record their bytes on disk, matching the revision endpoint
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+test('an asset over 2 MB is verified by its size and time of change, while source that large is refused', () => {
+  const directory = fs.mkdtempSync(path.join(ROOT, 'src', '.lifecycle-test-'));
+  try {
+    const entry = path.join(directory, 'screen.tsx'),
+      sound = path.join(directory, 'street.m4a'),
+      data = path.join(directory, 'data.json');
+    fs.writeFileSync(entry, 'export default function Screen() {}');
+    fs.writeFileSync(sound, Buffer.alloc(2 * 1024 * 1024 + 1));
+    const importing = file => ({
+      getModulesByFile: () => new Set([{ file: entry, importedModules: new Set([{ file, importedModules: new Set() }]) }]),
+    });
+    const before = sourceInputs(importing(sound), entry);
+    const expected = before.find(([key]) => key.endsWith('/street.m4a'));
+    const [capture, record] = revisions();
+    const compiled = 'export default "/src/street.m4a"';
+    capture.transform.handler(compiled, sound);
+    assert.ok(record.transform.handler(compiled, sound).code.includes(JSON.stringify([expected])));
+    fs.utimesSync(sound, new Date(), new Date(Date.now() + 5000));
+    assert.notEqual(inputDigest(before), inputDigest(sourceInputs(importing(sound), entry)));
+    fs.writeFileSync(data, Buffer.alloc(2 * 1024 * 1024 + 1, ' '));
+    assert.throws(() => sourceInputs(importing(data), entry), /too large/);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});

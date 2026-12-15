@@ -15,6 +15,7 @@ const SRC = path.join(ROOT, 'src');
 const STYLES = path.join(SRC, 'platform/app/styles.css');
 const local = file => file.startsWith(SRC + path.sep);
 const supported = file => local(file) && /\.(?:[cm]?[jt]sx?|md|css|json)$/.test(file);
+const LARGE = 2 * 1024 * 1024;
 const keyOf = file => '/' + path.relative(SRC, file).split(path.sep).join('/');
 const themeFiles = () =>
   [...new Set([PLATFORM_ID, ...Object.keys(PROTOTYPE_SYSTEMS)])].map(id =>
@@ -24,7 +25,12 @@ function pairOf(file) {
   if (!local(file) || !canonicalDirectory(path.dirname(file), ROOT) || fs.lstatSync(file).isSymbolicLink())
     throw new Error('Preview dependency is unavailable.');
   const stat = fs.statSync(file);
-  if (!stat.isFile() || stat.size > 2 * 1024 * 1024) throw new Error('Preview dependency is too large to verify.');
+  if (!stat.isFile()) throw new Error('Preview dependency is unavailable.');
+  if (stat.size > LARGE) {
+    if (supported(file)) throw new Error('Preview dependency is too large to verify.');
+    // A recording or video is too big to read on every check, so its size and time of change stand for its bytes.
+    return [keyOf(file), digest(`${stat.size}:${stat.mtimeMs}`)];
+  }
   return [keyOf(file), digest(fs.readFileSync(file))];
 }
 function cssInputs(file, source, visited = new Set()) {
@@ -73,8 +79,8 @@ export default function artifactRevisions() {
         handler(code, id) {
           const file = id.split('?')[0];
           if (local(file) && !supported(file)) {
-            // An imported asset compiles to a URL, so its evidence is the file on disk. One too large
-            // or unsafe to read stays unrecorded, and so unverified, exactly as the server reports it.
+            // An imported asset compiles to a URL, so its evidence is the file on disk. One
+            // unsafe to read stays unrecorded, and so unverified, exactly as the server reports it.
             try {
               inputs.set(id, [pairOf(file)]);
             } catch {}
