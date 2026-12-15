@@ -985,6 +985,26 @@
   padding: 6px 10px 6px 6px;
 }
 
+/* Opens and closes as you leave the first house and come back, and the bar with it. Hidden, it gives back its gap too. */
+.barDesign {
+  flex: none;
+  max-width: 200px;
+  /* Leaves room for the button's focus ring */
+  overflow: clip;
+  overflow-clip-margin: 6px;
+  border-radius: 9999px;
+  transition:
+    max-width 420ms var(--ease-standard),
+    margin 420ms var(--ease-standard),
+    opacity 260ms var(--ease-standard);
+}
+
+.barDesignHidden {
+  max-width: 0;
+  margin-right: -4px;
+  opacity: 0;
+}
+
 .evenIcon > span {
   transform: translate(var(--shift, 0), var(--lift, 0)) scale(var(--scale, 1));
 }
@@ -1003,6 +1023,10 @@
     flex-wrap: wrap;
     justify-content: center;
     padding: 8px;
+  }
+
+  .barDesignHidden + .houses + .dockDivider {
+    display: none;
   }
 
   .houses {

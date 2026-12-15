@@ -1238,14 +1238,12 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           {/* STATE 1: STROLL BAR */}
           {viewState === 'street' && (
             <nav className={styles.strollBar} aria-label="Houses on the street">
-              {/* At the first house its own button is the one to notice. */}
-              <Button
-                icon="format_paint"
-                variant={place === 'wall' ? 'tonal' : 'filled'}
-                onClick={started ? openFirstHouse : () => openOnStreetComposer()}
-              >
-                {started ? 'Your house' : 'Design a house'}
-              </Button>
+              {/* The way back to the first house, which has its own button, so this waits until you've left it. */}
+              <div className={`${styles.barDesign} ${place === 'wall' ? styles.barDesignHidden : ''}`} inert={place === 'wall'}>
+                <Button icon="format_paint" onClick={started ? openFirstHouse : () => openOnStreetComposer()}>
+                  {started ? 'Your house' : 'Design a house'}
+                </Button>
+              </div>
 
               <StreetNav
                 houses={navHouses}
