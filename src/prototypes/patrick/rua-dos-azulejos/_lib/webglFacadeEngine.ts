@@ -626,6 +626,16 @@ function buildUnitCubeGeometry(): { vertices: Float32Array; indices: Uint16Array
 // WebGL2 Architectural Facade Engine
 // ============================================================================
 
+/** The opened tile's middle and how large it looks, in CSS pixels on the canvas. */
+export interface TileSpot {
+  x: number;
+  y: number;
+  size: number;
+}
+
+/** Where the camera alone puts the opened tile, as shares of the canvas's height: its size, and its middle from the top. */
+export const HERO = { size: 0.51, middle: 0.324 };
+
 export class WebGLFacadeEngine {
   private canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
@@ -712,8 +722,8 @@ export class WebGLFacadeEngine {
   private targetInspectRotY = -0.22;
   private inspectSwayTime = 0;
   private inspectEntrance = 1; // 0..1 smooth physical pop-out scale/glide when pulling a tile from a house
-  private shift = 0; // how far the tile stands from the middle of the canvas, in CSS pixels
-  private targetShift = 0;
+  private spot: TileSpot | null = null; // null where the camera puts it
+  private targetSpot: TileSpot | null = null;
   private vitrified = 1;
   private targetVitrified = 1;
   private kilnTimer = -1;
@@ -1127,10 +1137,10 @@ export class WebGLFacadeEngine {
     }
   }
 
-  /** Moves the tile across the canvas, in CSS pixels from its middle. */
-  setShift(to: number, instant = false) {
-    this.targetShift = to;
-    if (instant) this.shift = to;
+  /** Glides the opened tile to a spot on the canvas, or with null back to where the camera puts it. */
+  setSpot(to: TileSpot | null, instant = false) {
+    this.targetSpot = to;
+    if (instant || !to || !this.spot) this.spot = to && { ...to };
   }
 
   flipInspectedTile() {
@@ -1279,7 +1289,11 @@ export class WebGLFacadeEngine {
     if (this.inspectSwayTime > 0 && this.inspectSwayTime < 2.2) {
       this.inspectSwayTime += dt;
     }
-    this.shift = lerp(this.shift, this.targetShift, damp * 0.85);
+    if (this.spot && this.targetSpot) {
+      for (const part of ['x', 'y', 'size'] as const) {
+        this.spot[part] = lerp(this.spot[part], this.targetSpot[part], damp * 0.85);
+      }
+    }
     if (this.inspectEntrance < 1) {
       this.inspectEntrance = lerp(this.inspectEntrance, 1, 1 - Math.exp(-dt * 8.5));
       if (this.inspectEntrance > 0.998) this.inspectEntrance = 1;
@@ -1372,8 +1386,17 @@ export class WebGLFacadeEngine {
   private render() {
     const { gl } = this;
     this.resize();
-    const shift = Math.round(this.shift * Math.min(window.devicePixelRatio || 1, 2));
-    gl.viewport(shift, 0, this.canvas.width, this.canvas.height);
+    const { width, height } = this.canvas;
+    if (this.spot) {
+      // The whole picture is drawn larger or smaller, and moved, so the tile in it lands on its spot.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const scale = (this.spot.size * dpr) / (height * HERO.size);
+      const left = this.spot.x * dpr - (width * scale) / 2;
+      const top = this.spot.y * dpr - height * scale * HERO.middle;
+      gl.viewport(Math.round(left), Math.round(height - top - height * scale), Math.round(width * scale), Math.round(height * scale));
+    } else {
+      gl.viewport(0, 0, width, height);
+    }
     if (this.transparentBg) {
       gl.clearColor(0, 0, 0, 0);
     } else {

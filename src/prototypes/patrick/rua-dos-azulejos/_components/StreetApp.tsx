@@ -20,7 +20,7 @@ import { lisbonLight, lisbonNow } from '../_lib/lisbon';
 import { drawPostcard, goldenHouse, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
-import { WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
+import { HERO, WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
 import calcadaStrip from '../assets/calcada-strip.jpg';
 import street1500 from '../assets/street-1500.jpg';
 import street1640 from '../assets/street-1640.jpg';
@@ -108,6 +108,9 @@ const EMPTY_CROP = 0.0325;
 /** From this width the form stands beside the house. Below it, it's a sheet that the street shrinks to sit above. */
 const BESIDE_FROM = 900;
 const BESIDE_WIDTH = 480;
+/** Below an opened house's card, as .dockAnchor has it, and around the tile above it. */
+const CARD_BOTTOM = 20;
+const TILE_ROOM = 24;
 
 const longDate = (date: Date) => date.toLocaleDateString('en-US', { dateStyle: 'long' });
 
@@ -864,17 +867,32 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const follows = isDesigning ? 'wall' : isHouseOpen && isBeside ? activeBuildingId : null;
 
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const isTilePlacedRef = useRef(false);
+  /** Puts the tile in the middle of the room above its card, as large as fits. It starts from `from`, or in place. */
+  const placeTile = (left: number, width: number, from: number | null, still: boolean) => {
+    const height = rootRef.current?.clientHeight ?? window.innerHeight;
+    const room = height - CARD_BOTTOM - sheetHeight - TILE_ROOM * 2;
+    const spot = {
+      x: left + width / 2,
+      y: TILE_ROOM + room / 2,
+      size: Math.max(80, Math.min(room, width - TILE_ROOM * 2, height * HERO.size)),
+    };
+    if (!isTilePlacedRef.current) engineRef.current?.setSpot({ ...spot, x: from ?? spot.x }, true);
+    engineRef.current?.setSpot(spot, still);
+    isTilePlacedRef.current = true;
+  };
+
   const followedRef = useRef<{ id: string; until: number } | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new sheet height or window moves the house, so it's followed again.
   useEffect(() => {
-    const engine = engineRef.current;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const opens = follows !== null && followedRef.current?.id !== follows;
     if (follows) followedRef.current = { id: follows, until: Infinity };
     else if (followedRef.current?.until === Infinity) followedRef.current.until = performance.now() + 900;
     const followed = followedRef.current;
     const isTile = follows !== null && follows !== 'wall';
-    if (!isTile) engine?.setShift(0, true);
+    if (!isHouseOpen) isTilePlacedRef.current = false;
+    if (viewState === 'crafting') engineRef.current?.setSpot(null);
+    if (viewState === 'inspect' && !isBeside) placeTile(0, rootRef.current?.clientWidth ?? window.innerWidth, null, still);
     // The street still settles for a moment after the form or the card goes.
     if (!followed || performance.now() > followed.until) {
       followedRef.current = null;
@@ -898,9 +916,8 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         const free = width - (middle + el.clientWidth / 2 - target);
         const beside = Math.max(BESIDE_WIDTH, Math.min(wanted, free));
         root.style.setProperty('--beside', `${beside}px`);
-        // The tile comes out of the house.
-        if (opens && !still && frame === 0) engine?.setShift(middle - container.scrollLeft - width / 2, true);
-        engine?.setShift((width - beside) / 2, still);
+        // The tile comes out of the house. A postcard covers it, and has a card of another height.
+        if (viewState === 'inspect') placeTile(width - beside, beside, middle - container.scrollLeft, still);
       }
       container.scrollTo({ left: Math.abs(target - left) < 1 ? target : left, behavior: 'instant' });
       root.style.setProperty('--house-left', `${el.offsetLeft - container.scrollLeft}px`);
@@ -909,7 +926,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     };
     follow();
     return () => cancelAnimationFrame(frame);
-  }, [follows, sheetHeight, windowSize]);
+  }, [follows, sheetHeight, windowSize, viewState]);
 
   const sunClass = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk }[sunId];
 

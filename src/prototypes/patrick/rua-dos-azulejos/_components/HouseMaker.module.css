@@ -67,6 +67,10 @@
   overflow-y: auto;
 }
 
+.panel > * {
+  flex-shrink: 0;
+}
+
 .question {
   display: flex;
   align-items: center;
@@ -307,7 +311,8 @@
   }
 
   .panel {
-    min-height: 372px;
+    /* Steady between steps, until the window's too short for it and the choices scroll */
+    min-height: min(372px, 100dvh - 290px);
   }
 
   .question {

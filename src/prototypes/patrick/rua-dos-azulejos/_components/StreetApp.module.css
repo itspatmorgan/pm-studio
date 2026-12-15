@@ -28,7 +28,7 @@
   position: relative;
   width: 100%;
   height: 100dvh;
-  min-height: 580px;
+  min-height: 360px;
   overflow: hidden;
   background: #14181f;
   color: var(--color-on-surface);
@@ -717,6 +717,7 @@
     flex-direction: column;
     box-sizing: border-box;
     width: 432px;
+    min-height: 0;
     max-height: 100%;
     transform-origin: right center;
   }
@@ -1001,11 +1002,13 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  /* Leaves the tile room in a short window, where the words scroll */
+  max-height: calc(54dvh - 36px);
 }
 
 .inspectHeader {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
 }
@@ -1047,6 +1050,8 @@
   line-height: 1.55;
   color: var(--color-on-surface-variant);
   margin: 0;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .inspectFooter {

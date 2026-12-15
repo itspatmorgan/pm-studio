@@ -120,7 +120,7 @@ export default defineFunction({
       promptText ? `Visitor motif / spark: "${promptText}".` : '',
       sketchDataUrl ? 'They also drew a loose gestural sketch as the structural seed.' : '',
       'Return ONLY valid JSON (no markdown fences) with this exact shape:',
-      '{"title":"2 to 4 word poetic Portuguese or English tile title","curatorNote":"Exactly 2 concise, evocative sentences clearly framing this as a new contemporary remix — explaining how it reimagines the visitor\'s motif through the chosen Portuguese ceramic tradition.","palette":[{"name":"Mineral name","mineral":"Raw mineral source e.g. Cobalt oxide","hex":"#1B468F"},{"name":"...","mineral":"...","hex":"#..."},{"name":"...","mineral":"...","hex":"#..."}]}',
+      '{"title":"2 to 4 word poetic Portuguese or English tile title","curatorNote":"Exactly 2 short, plain sentences, at most 35 words in all: what the tile shows and which tradition it follows, and that it is a new design. Do not mention AI, today, or who made it.","palette":[{"name":"Mineral name","mineral":"Raw mineral source e.g. Cobalt oxide","hex":"#1B468F"},{"name":"...","mineral":"...","hex":"#..."},{"name":"...","mineral":"...","hex":"#..."}]}',
     ]
       .filter(Boolean)
       .join('\n');
