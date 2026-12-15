@@ -730,112 +730,237 @@
   color: var(--md-sys-color-on-surface);
 }
 
-/* --- CREATE STATE (Google AI On-Street Composer Right Over the Bare Plaster Facade) --- */
-.composerInner {
+/* --- ADD A HOUSE: three labeled choices, then what you'll get --- */
+.maker {
   display: flex;
   flex-direction: column;
+  gap: 16px;
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.makerHeader,
+.makerFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.makerRow {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
   gap: 12px;
 }
 
-.composerTopRow {
+.makerLabel {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.styleSampler {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.samplerThumbBtn {
-  position: relative;
-  padding: 2px;
-  border-radius: 9999px;
-  border: 2px solid transparent;
-  background: transparent;
-  cursor: pointer;
-  transition: transform 160ms var(--md-sys-motion-expressive), border-color 160ms ease;
-}
-
-.samplerThumbBtn:hover {
-  transform: scale(1.08);
-}
-
-.samplerThumbSelected {
-  border-color: var(--md-sys-color-primary);
-  transform: scale(1.08);
-}
-
-.samplerThumbImg {
-  width: 28px;
-  height: 28px;
-  border-radius: 9999px;
-  object-fit: cover;
-  display: block;
-}
-
-.samplerLabel {
-  font-size: 12px;
-  color: var(--md-sys-color-on-surface-variant);
-  margin-left: 4px;
-}
-
-.composerExtrasRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.paletteMoodGroup {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  border-radius: 9999px;
-  background: var(--md-sys-color-surface-container);
-}
-
-.moodSwatchBtn {
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  border: 2px solid #ffffff;
-  box-shadow: 0 0 0 1px rgba(31, 31, 31, 0.16);
-  cursor: pointer;
-  padding: 0;
-  transition: transform 140ms var(--md-sys-motion-expressive), box-shadow 140ms ease;
-}
-
-.moodSwatchBtn:hover {
-  transform: scale(1.12);
-}
-
-.moodSwatchActive {
-  transform: scale(1.16);
-  box-shadow: 0 0 0 2px var(--md-sys-color-primary);
-}
-
-.creatorInput {
-  border: 0;
-  background: var(--md-sys-color-surface-container);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-top: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--md-sys-color-on-surface);
-  font-family: inherit;
-  font-size: 12px;
-  padding: 6px 12px;
+}
+
+.blendToggle {
+  border: 0;
+  padding: 2px 0;
+  background: none;
+  color: var(--md-sys-color-primary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.blendToggle:hover {
+  text-decoration: underline;
+}
+
+.traditionRow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tradition {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 0 0;
+  border: 0;
+  background: none;
+  color: var(--md-sys-color-on-surface-variant);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tradition img {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(31, 31, 31, 0.12);
+  transition: box-shadow 160ms ease, transform 160ms var(--md-sys-motion-expressive);
+}
+
+.tradition:hover img {
+  transform: translateY(-2px);
+}
+
+.tradition[aria-pressed='true'] {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 600;
+}
+
+.tradition[aria-pressed='true'] img {
+  box-shadow: 0 0 0 2px var(--md-sys-color-surface-container-low), 0 0 0 4.5px var(--md-sys-color-primary);
+}
+
+.makerField {
+  min-width: 0;
+}
+
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 7px 15px 0;
+  font-size: 12.5px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.ideas button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--md-sys-color-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ideas button:hover {
+  text-decoration: underline;
+}
+
+.colorRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.colorChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px 0 8px;
+  border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: 9999px;
-  width: 150px;
+  background: none;
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.colorChip:hover {
+  background: var(--md-sys-color-surface-container);
+}
+
+.colorChip[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.colorDot {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px rgba(31, 31, 31, 0.14);
+}
+
+.makerSummary {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  color: var(--md-sys-color-on-surface-variant);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.makerSummary strong {
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+.makerFooter .filledBtn {
+  flex-shrink: 0;
+}
+
+.maker :focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.maker .composerInput:focus-visible {
   outline: none;
 }
 
-.creatorInput:focus {
+/* Asked while the house is being made, when there's time for it */
+.signField {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 4px;
+  font-size: 13px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.signField input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  outline: none;
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+}
+
+.signField input:focus {
+  border-color: var(--md-sys-color-primary);
   background: var(--md-sys-color-surface);
-  box-shadow: 0 0 0 1.5px var(--md-sys-color-primary);
+}
+
+@media (max-width: 640px) {
+  .makerRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .makerLabel {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-top: 0;
+  }
+
+  .traditionRow {
+    grid-template-columns: repeat(7, 78px);
+    margin: 0 -20px;
+    padding: 2px 20px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 }
 
 /* Act 1 Animated Architectural Chalk Blueprint Over the Bare Plaster Townhouse */
@@ -895,24 +1020,6 @@
     stroke-dashoffset: -640;
     opacity: 0.25;
   }
-}
-
-.composerFieldLabel {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--md-sys-color-on-surface-variant);
-  opacity: 0.72;
-  margin-right: 4px;
-}
-
-.composerMetaRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
 }
 
 /* Smooth Ceramic Glaze Progress Bar (replaces blinking dot across all 3 acts) */
@@ -1017,29 +1124,6 @@
 .composerInput::placeholder {
   color: var(--md-sys-color-on-surface-variant);
   opacity: 0.78;
-}
-
-.sparkRow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.sparkChip {
-  border: 0;
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 12px;
-  font-weight: 500;
-  padding: 5px 11px;
-  border-radius: 9999px;
-  cursor: pointer;
-}
-
-.sparkChip:hover {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
 }
 
 /* Floating Charcoal Sketch Popover Above the Composer */

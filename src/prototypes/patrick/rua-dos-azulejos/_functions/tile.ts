@@ -68,12 +68,11 @@ export default defineFunction({
       fusionEraId: text(fields.fusionEraId, 64) || null,
       reliefMode: fields.reliefMode === 'aresta' ? ('aresta' as const) : ('majolica' as const),
       paletteMood: text(fields.paletteMood, 32) || 'match',
-      creatorName: text(fields.creatorName, 32),
       sketchDataUrl: sketchDataUrl as string | null,
     };
   },
   async run({ input, secrets }) {
-    const { prompt: promptText, primaryEraId, fusionEraId, reliefMode, paletteMood, creatorName, sketchDataUrl } = input;
+    const { prompt: promptText, primaryEraId, fusionEraId, reliefMode, paletteMood, sketchDataUrl } = input;
     const primaryStyle = ERA_ART_DIRECTION[primaryEraId] || ERA_ART_DIRECTION['pombaline-bica'];
     const fusionStyle = fusionEraId && fusionEraId !== primaryEraId ? ERA_ART_DIRECTION[fusionEraId] : null;
 
@@ -121,7 +120,6 @@ export default defineFunction({
       styleDirective,
       paletteDirective,
       promptText ? `Visitor motif / spark: "${promptText}".` : '',
-      creatorName ? `Created by: ${creatorName}.` : '',
       sketchDataUrl ? 'They also drew a loose gestural sketch as the structural seed.' : '',
       'Return ONLY valid JSON (no markdown fences) with this exact shape:',
       '{"title":"2 to 4 word poetic Portuguese or English tile title","curatorNote":"Exactly 2 concise, evocative sentences clearly framing this as a new contemporary remix — explaining how it reimagines the visitor\'s motif through the chosen Portuguese ceramic tradition.","palette":[{"name":"Mineral name","mineral":"Raw mineral source e.g. Cobalt oxide","hex":"#1B468F"},{"name":"...","mineral":"...","hex":"#..."},{"name":"...","mineral":"...","hex":"#..."}]}',

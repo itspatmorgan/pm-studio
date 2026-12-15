@@ -55,16 +55,16 @@ interface PendingTilePreview {
   title: string;
   curatorNote: string;
   inspiredBy: string;
-  creatorName: string;
   palette: PigmentSwatch[];
 }
 
-const PALETTE_MOODS: Array<{ id: PaletteMood; label: string; bg: string }> = [
-  { id: 'match', label: 'Match style', bg: 'conic-gradient(#1b4791, #2c8462, #d29327, #5c3b59, #1b4791)' },
-  { id: 'cobalt', label: 'Classic Blue', bg: '#1b4791' },
-  { id: 'emerald', label: 'Emerald', bg: '#1d6e52' },
-  { id: 'ochre', label: 'Sunlit Ochre', bg: '#d29327' },
-  { id: 'polychrome', label: 'Polychrome', bg: 'linear-gradient(135deg, #1b4791 33%, #d29327 33% 66%, #c45335 66%)' },
+// 'match' draws its swatch from the chosen traditions, so it has no color of its own.
+const PALETTE_MOODS: Array<{ id: PaletteMood; label: string; bg?: string }> = [
+  { id: 'match', label: 'Traditional' },
+  { id: 'cobalt', label: 'Blue', bg: '#1b4791' },
+  { id: 'emerald', label: 'Green', bg: '#1d6e52' },
+  { id: 'ochre', label: 'Ochre', bg: '#d29327' },
+  { id: 'polychrome', label: 'Many', bg: 'linear-gradient(135deg, #1b4791 33%, #d29327 33% 66%, #c45335 66%)' },
 ];
 
 interface StreetAppProps {
@@ -267,9 +267,15 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
   const [prompt, setPrompt] = useState('');
   const [selectedStyleIds, setSelectedStyleIds] = useState<string[]>([ERAS[0].id]);
   const [paletteMood, setPaletteMood] = useState<PaletteMood>('match');
+  const [blending, setBlending] = useState(false);
+  // Asked while the house is being made, so it's read when the house arrives, not when the making starts.
   const [creatorName, setCreatorName] = useState('');
+  const creatorNameRef = useRef('');
+  creatorNameRef.current = creatorName.trim();
   const [showSketchPad, setShowSketchPad] = useState(false);
   const [hasSketch, setHasSketch] = useState(false);
+  // The drawing outlives its canvas, which goes away whenever the pad closes.
+  const sketchRef = useRef<string | null>(null);
   const [genError, setGenError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [pendingPreview, setPendingPreview] = useState<PendingTilePreview | null>(null);
@@ -381,14 +387,20 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     if (!ctx) return;
     ctx.fillStyle = '#f4efe2';
     ctx.fillRect(0, 0, SKETCH_SIZE, SKETCH_SIZE);
+    sketchRef.current = null;
     setHasSketch(false);
   }, []);
 
   useEffect(() => {
-    if (showSketchPad && sketchCanvasRef.current && !hasSketch) {
+    const canvas = sketchCanvasRef.current;
+    if (!showSketchPad || viewState !== 'studio' || !canvas) return;
+    const kept = sketchRef.current;
+    if (!kept) {
       clearSketch();
+      return;
     }
-  }, [showSketchPad, hasSketch, clearSketch]);
+    void loadImage(kept).then(image => canvas.getContext('2d')?.drawImage(image, 0, 0));
+  }, [showSketchPad, viewState, clearSketch]);
 
   const scrollToBuilding = useCallback(
     (id: string) => {
@@ -489,6 +501,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
       setViewState('studio');
       if (seedEraId && ERAS.some(e => e.id === seedEraId)) {
         setSelectedStyleIds([seedEraId]);
+        setBlending(false);
       }
       engineRef.current?.setHeroOnly(true);
       engineRef.current?.setMode('wall');
@@ -501,18 +514,20 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     [getAudio],
   );
 
-  // Toggle 1 or 2 street neighbors as visual style references (replaces <select> dropdowns!)
-  const toggleStyleSample = (eraId: string) => {
+  // A click switches tradition. Only while blending does it add a second, or take one away.
+  const pickStyle = (eraId: string) => {
     getAudio().haptic(5);
     setSelectedStyleIds(prev => {
-      if (prev.includes(eraId)) {
-        return prev.length > 1 ? prev.filter(id => id !== eraId) : prev;
-      }
-      if (prev.length >= 2) {
-        return [prev[1], eraId];
-      }
-      return [...prev, eraId];
+      if (!blending) return [eraId];
+      if (prev.includes(eraId)) return prev.length > 1 ? prev.filter(id => id !== eraId) : prev;
+      return [prev[0], eraId];
     });
+  };
+
+  const toggleBlending = () => {
+    getAudio().haptic(5);
+    if (blending) setSelectedStyleIds(prev => prev.slice(0, 1));
+    setBlending(!blending);
   };
 
   const cycleSun = useCallback(() => {
@@ -563,10 +578,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     const primaryEraId = selectedStyleIds[0] ?? ERAS[0].id;
     const fusionEraId = selectedStyleIds[1] ?? null;
 
-    const sketchDataUrl =
-      showSketchPad && hasSketch && sketchCanvasRef.current
-        ? sketchCanvasRef.current.toDataURL('image/png')
-        : null;
+    const sketchDataUrl = hasSketch ? sketchRef.current : null;
 
     setViewState('crafting');
     setPendingPreview(null);
@@ -580,7 +592,6 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
         fusionEraId,
         reliefMode: derivedReliefMode,
         paletteMood,
-        creatorName: creatorName.trim(),
         sketchDataUrl,
       });
 
@@ -596,7 +607,6 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
         title: tileData.title || 'New Azulejo',
         curatorNote: tileData.curatorNote || 'A contemporary azulejo remix crafted for the Lisbon street.',
         inspiredBy,
-        creatorName: creatorName.trim(),
         palette: Array.isArray(tileData.palette) ? tileData.palette : ERAS[0].palette,
       };
       setPendingPreview(previewInfo);
@@ -655,6 +665,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
       const { streetDataUrl: streetPhotoUrl } = await streetPromise;
 
       const newId = `house-${Date.now()}`;
+      const signedBy = creatorNameRef.current;
       const newHouse: StreetBuilding = {
         id: newId,
         houseNumber: buildings.length + 1,
@@ -666,7 +677,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
         photoUrl: streetPhotoUrl,
         isRemix: true,
         inspiredBy: previewInfo.inspiredBy,
-        creatorName: previewInfo.creatorName || undefined,
+        creatorName: signedBy || undefined,
         tileUrl: tileCanvas.toDataURL('image/jpeg', 0.9),
         reliefMode: derivedReliefMode,
       };
@@ -680,7 +691,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
             title: newHouse.title,
             curatorNote: newHouse.meaning,
             inspiredBy: previewInfo.inspiredBy,
-            creatorName: previewInfo.creatorName,
+            creatorName: signedBy,
             palette: newHouse.palette,
             reliefMode: derivedReliefMode,
             photo,
@@ -692,6 +703,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
         );
       setActiveBuildingId(newId);
       setPrompt('');
+      sketchRef.current = null;
       setHasSketch(false);
       setPendingPreview(null);
       setViewState('street');
@@ -867,7 +879,10 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
   const selectedStyleNames = selectedStyleIds
     .map(id => ERAS.find(e => e.id === id)?.name)
     .filter(Boolean)
-    .join(' × ');
+    .join(' with ');
+  const styleColors = selectedStyleIds.flatMap(id => ERAS.find(e => e.id === id)?.palette.map(swatch => swatch.hex) ?? []);
+  const matchSwatch = `conic-gradient(${styleColors.map((hex, i) => `${hex} ${(i * 360) / styleColors.length}deg ${((i + 1) * 360) / styleColors.length}deg`).join(', ')})`;
+  const motif = prompt.trim() || (hasSketch ? 'Your drawing' : 'A surprise');
 
   return (
     <div className={styles.root}>
@@ -1028,6 +1043,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                 onPointerMove={handleSketchMove}
                 onPointerUp={() => {
                   lastSketchPtRef.current = null;
+                  sketchRef.current = sketchCanvasRef.current?.toDataURL('image/png') ?? null;
                 }}
                 onPointerCancel={() => {
                   lastSketchPtRef.current = null;
@@ -1039,7 +1055,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
               </svg>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: 12, color: 'var(--md-sys-color-on-surface-variant)' }}>4× Sketch Seed</span>
+              <span style={{ fontSize: 12, color: 'var(--md-sys-color-on-surface-variant)' }}>Draw your motif</span>
               <button type="button" className={styles.tonalBtn} style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={clearSketch}>
                 Clear
               </button>
@@ -1280,126 +1296,137 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
             </div>
           )}
 
-          {/* STATE 3: SIMPLIFIED ON-STREET GOOGLE AI COMPOSER */}
+          {/* STATE 3: ADD A HOUSE — pick a tradition, say what's on the tile, choose its colors */}
           {viewState === 'studio' && (
-            <div className={styles.composerInner}>
-              <div className={styles.composerTopRow}>
-                <div className={styles.styleSampler} role="group" aria-label="Sample 1 or 2 neighbor styles">
-                  <span className={styles.composerFieldLabel}>Style</span>
-                  {ERAS.map(era => {
-                    const selected = selectedStyleIds.includes(era.id);
-                    return (
-                      <button
-                        key={era.id}
-                        type="button"
-                        className={`${styles.samplerThumbBtn} ${selected ? styles.samplerThumbSelected : ''}`}
-                        onClick={() => toggleStyleSample(era.id)}
-                        title={`${era.name} (${era.period})`}
-                        aria-label={`Style: ${era.name}`}
-                        aria-pressed={selected}
-                      >
-                        <img src={SEED_PHOTOS[era.id]} alt="" className={styles.samplerThumbImg} />
-                      </button>
-                    );
-                  })}
-                  <span className={styles.samplerLabel}>{selectedStyleNames}</span>
-                </div>
+            <form
+              className={styles.maker}
+              onSubmit={e => {
+                e.preventDefault();
+                void handleBuildOnStreet();
+              }}
+            >
+              <div className={styles.makerHeader}>
+                <h2 className={styles.inspectTitle}>Add a house</h2>
+                <button type="button" className={styles.closeBtn} onClick={returnToStreet} aria-label="Close">
+                  ×
+                </button>
+              </div>
 
-                <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <div className={styles.paletteMoodGroup} role="group" aria-label="Color palette">
-                    <span className={styles.composerFieldLabel} style={{ marginLeft: 4 }}>Color</span>
-                    {PALETTE_MOODS.map(m => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        className={`${styles.moodSwatchBtn} ${paletteMood === m.id ? styles.moodSwatchActive : ''}`}
-                        style={{ background: m.bg }}
-                        onClick={() => {
-                          setPaletteMood(m.id);
-                          getAudio().haptic(5);
-                        }}
-                        title={m.label}
-                        aria-label={m.label}
-                        aria-pressed={paletteMood === m.id}
-                      />
-                    ))}
-                  </div>
-
-                  <button type="button" className={styles.closeBtn} onClick={returnToStreet} aria-label="Close">
-                    ×
+              <div className={styles.makerRow} role="group" aria-labelledby="maker-tradition">
+                <div className={styles.makerLabel}>
+                  <span id="maker-tradition">Tradition</span>
+                  <button type="button" className={styles.blendToggle} aria-pressed={blending} onClick={toggleBlending}>
+                    {blending ? 'Use one' : 'Blend two'}
                   </button>
+                </div>
+                <div className={styles.traditionRow}>
+                  {ERAS.map(era => (
+                    <button
+                      key={era.id}
+                      type="button"
+                      className={styles.tradition}
+                      onClick={() => pickStyle(era.id)}
+                      title={era.period}
+                      aria-pressed={selectedStyleIds.includes(era.id)}
+                    >
+                      <img src={SEED_TILES[era.id]} alt="" draggable={false} />
+                      <span>{era.name}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div className={styles.composerInputRow}>
-                <input
-                  type="text"
-                  className={styles.composerInput}
-                  value={prompt}
-                  onChange={e => setPrompt(e.target.value)}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter') handleBuildOnStreet();
-                  }}
-                  placeholder="Describe a motif — swallows, lemons, ocean waves…"
-                />
+              <div className={styles.makerRow}>
+                <label className={styles.makerLabel} htmlFor="maker-motif">
+                  What’s on it
+                </label>
+                <div className={styles.makerField}>
+                  <div className={styles.composerInputRow}>
+                    <input
+                      id="maker-motif"
+                      type="text"
+                      className={styles.composerInput}
+                      value={prompt}
+                      onChange={e => setPrompt(e.target.value)}
+                      placeholder="Anything you like, or leave it to chance"
+                      maxLength={400}
+                      autoComplete="off"
+                    />
+                    <button
+                      type="button"
+                      className={`${styles.tonalBtn} ${showSketchPad || hasSketch ? styles.tonalBtnActive : ''}`}
+                      onClick={() => {
+                        setShowSketchPad(open => !open);
+                        getAudio().haptic(5);
+                      }}
+                      aria-expanded={showSketchPad}
+                    >
+                      {showSketchPad ? 'Done drawing' : hasSketch ? 'Edit drawing' : 'Draw it'}
+                    </button>
+                  </div>
+                  <div className={styles.ideas}>
+                    <span>Try</span>
+                    {SPARK_IDEAS.map(idea => (
+                      <button
+                        key={idea}
+                        type="button"
+                        onClick={() => {
+                          setPrompt(idea);
+                          getAudio().haptic(5);
+                        }}
+                      >
+                        {idea}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
 
-                <button
-                  type="button"
-                  className={`${styles.dockIconBtn} ${showSketchPad || hasSketch ? styles.dockIconBtnActive : ''}`}
-                  onClick={() => {
-                    setShowSketchPad(s => !s);
-                    getAudio().haptic(5);
-                  }}
-                  title="Draw a quick sketch seed"
-                  aria-label="Toggle sketch pad"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-                  </svg>
-                </button>
+              <div className={styles.makerRow} role="group" aria-labelledby="maker-colors">
+                <span className={styles.makerLabel} id="maker-colors">
+                  Colors
+                </span>
+                <div className={styles.colorRow}>
+                  {PALETTE_MOODS.map(mood => (
+                    <button
+                      key={mood.id}
+                      type="button"
+                      className={styles.colorChip}
+                      onClick={() => {
+                        setPaletteMood(mood.id);
+                        getAudio().haptic(5);
+                      }}
+                      aria-pressed={paletteMood === mood.id}
+                    >
+                      <span className={styles.colorDot} style={{ background: mood.bg ?? matchSwatch }} />
+                      {mood.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-                <button type="button" className={styles.filledBtn} onClick={handleBuildOnStreet}>
+              <div className={styles.makerFooter}>
+                <p className={styles.makerSummary}>
+                  <strong>{motif}</strong> in {selectedStyleNames}
+                </p>
+                <button type="submit" className={styles.filledBtn}>
                   <SparkleGlyph />
                   <span>Build House</span>
                 </button>
               </div>
 
-              <div className={styles.composerMetaRow}>
-                <div className={styles.sparkRow}>
-                  {SPARK_IDEAS.map(idea => (
-                    <button
-                      key={idea}
-                      type="button"
-                      className={styles.sparkChip}
-                      onClick={() => {
-                        setPrompt(idea);
-                        getAudio().haptic(5);
-                      }}
-                    >
-                      {idea}
-                    </button>
-                  ))}
-                </div>
-
-                <input
-                  type="text"
-                  className={styles.creatorInput}
-                  value={creatorName}
-                  onChange={e => setCreatorName(e.target.value)}
-                  placeholder="Your name (optional)"
-                  maxLength={28}
-                  aria-label="Your name (optional)"
-                />
-              </div>
-
-              {genError && <p className={styles.errorNote}>{genError}</p>}
-            </div>
+              {genError && (
+                <p role="alert" className={styles.errorNote}>
+                  {genError}
+                </p>
+              )}
+            </form>
           )}
 
           {/* STATE 4: CONTINUOUS 3-ACT GLAZE PROGRESS BAR (NO BLINKING DOTS) */}
           {isWorking && (
-            <div className={styles.craftProgressCard} role="status" aria-live="polite">
-              <div className={styles.craftProgressTop}>
+            <div className={styles.craftProgressCard}>
+              <div className={styles.craftProgressTop} role="status">
                 <span className={styles.craftProgressLabel}>
                   {viewState === 'crafting'
                     ? '1 of 3 · Painting your tile'
@@ -1417,6 +1444,20 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                   style={{ width: `${Math.min(100, Math.round(buildProgress))}%` }}
                 />
               </div>
+              <label className={styles.signField}>
+                Sign your house
+                <input
+                  type="text"
+                  value={creatorName}
+                  onChange={e => setCreatorName(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') e.currentTarget.blur();
+                  }}
+                  placeholder="Your name, if you like"
+                  maxLength={28}
+                  autoComplete="off"
+                />
+              </label>
             </div>
           )}
         </div>

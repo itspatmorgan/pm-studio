@@ -7,7 +7,7 @@ title: Field Guide
 
 A street in Lisbon where every house wears a different tradition of Portuguese tile. You stroll along it, pull a tile off a wall to look at it up close, and add a house of your own, tiled in a pattern you made with Google's models.
 
-The bar is something Google could link to from its homepage on a day that matters to Portugal. It should hold up for someone who arrives knowing nothing about azulejos and has no instructions to read.
+The bar is something Google could link to from its homepage on a day that matters to Portugal, the way it does with a [Doodle](https://doodles.google/). It should hold up for someone who arrives knowing nothing about azulejos and has no instructions to read.
 
 ## What we're after
 
@@ -43,8 +43,8 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 
 ## How a house gets made
 
-1. You pick one or two traditions, a color, and a motif or a sketch.
-2. **Nano Banana 3** paints the tile. **Gemini 3.8 Flash** writes its name, caption and colors.
+1. You pick a tradition, or blend two, then say or draw what goes on the tile and choose its colors. Leave the subject blank for a surprise. While it's being made, you can sign it.
+2. **[Nano Banana 3](https://ai.google.dev/gemini-api/docs/image-generation)** paints the tile. **[Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models)** writes its name, caption and colors.
 3. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it.
 4. The house joins the street and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
@@ -82,7 +82,11 @@ The code is in `_lib/streetSound.ts`, and the clips are in `hosted-media/sounds/
 - **The right level.** The sound was balanced by measurement. It still needs listening to, on laptop speakers and in headphones.
 - **A historian's eye.** The history here comes from published sources, but nobody who studies azulejos has checked our houses or captions.
 
-## Sources
+## Sources and references
+
+Everything here that came from somewhere else. The pictures of houses, tiles and the street sign aren't listed, because we made them with Nano Banana.
+
+### History
 
 - [Azulejos in Portugal, National Azulejo Museum on Google Arts & Culture](https://artsandculture.google.com/exhibit/the-azulejo-in-portugal-an-identitary-art-a-world-heritage-%C2%A0/IAIC70vTvN7aIg): overview of the traditions
 - [Corda-seca tiles with an armillary sphere](https://artsandculture.google.com/asset/corda-seca-tiles-with-an-armillary-sphere-0001/GQHCBYVZrlIM8Q): the Seville tiles at Sintra, about 1508
@@ -92,9 +96,23 @@ The code is in `_lib/streetSound.ts`, and the clips are in `hosted-media/sounds/
 - [170 years of Viúva Lamego, Observador](https://observador.pt/especiais/uma-pequena-fabrica-ou-um-grande-atelier-os-170-anos-da-viuva-lamego): the pottery and its building
 - [Lisbon's subway, Rossio station](https://artsandculture.google.com/asset/lisbon-s-subway-rossio-station/OQGpoJRff1H2Qg): Maria Keil and the Metro
 
+### Google's models and design
+
+- [Image generation with the Gemini API](https://ai.google.dev/gemini-api/docs/image-generation), and Google DeepMind's [prompt guide for Nano Banana](https://deepmind.google/models/nano-banana/prompt-guide/): how tiles and houses are made
+- [Gemini models](https://ai.google.dev/gemini-api/docs/models): what's available, and what each is for
+- [Material Design 3](https://m3.material.io/get-started): the controls use its [color roles](https://m3.material.io/styles/color/roles), [shape](https://m3.material.io/styles/shape/overview-principles) and [motion](https://m3.material.io/styles/motion/overview)
+- [Google Sans](https://fonts.google.com/specimen/Google+Sans), where a computer has it, and [Geist](https://fonts.google.com/specimen/Geist) where it doesn't: the type in the controls
+
+### The company we'd like to keep
+
+- [Google Doodles](https://doodles.google/): the homepage moment we're aiming for
+- [Google Arts & Culture](https://artsandculture.google.com/): where this history already lives
+- [Chrome Music Lab](https://musiclab.chromeexperiments.com/) and [Quick, Draw!](https://quickdraw.withgoogle.com/): you're making something within seconds, with nothing to read first
+- [Experiments with Google](https://experiments.withgoogle.com/): the wider collection
+
 ### Recordings
 
-All are from Freesound and in the public domain (CC0), so no credit is required. We give it anyway.
+All are from [Freesound](https://freesound.org/) and in the public domain ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)), so no credit is required. We give it anyway.
 
 - [Morning by the Sé, Lisbon](https://freesound.org/people/soundandmelodies/sounds/776247/) and [evening in Alfama](https://freesound.org/people/soundandmelodies/sounds/776254/), by soundandmelodies: the street by day and at dusk
 - [Night at São Pedro de Alcântara](https://freesound.org/people/abomfim/sounds/510981/), by abomfim: the church bells and the tram

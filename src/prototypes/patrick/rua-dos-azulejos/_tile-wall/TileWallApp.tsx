@@ -284,7 +284,6 @@ export function TileWallApp({ initialEraId }: TileWallAppProps) {
         reliefMode,
         // Street's later choices, which the wall didn't offer: the tradition's own colors, and no maker's name.
         paletteMood: 'match',
-        creatorName: '',
         sketchDataUrl,
       });
 
