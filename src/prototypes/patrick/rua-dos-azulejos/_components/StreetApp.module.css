@@ -109,7 +109,11 @@
   background: #1c2026;
 }
 
-/* Its words sit a little right of the photo's middle, and a phone has room only for the words. */
+/* Their words sit a little to one side of the photo's middle, and a phone has room only for the words. */
+.startSlot {
+  scroll-margin-right: -5.5vh;
+}
+
 .endSlot {
   scroll-margin-left: -5.5vh;
 }

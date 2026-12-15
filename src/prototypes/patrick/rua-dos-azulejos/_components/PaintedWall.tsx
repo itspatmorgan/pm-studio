@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import endPainted from '../assets/street-end.jpg';
 import endBlank from '../assets/street-end-blank.jpg';
-import signPainted from '../assets/street-sign.jpg';
-import signBlank from '../assets/street-sign-blank.jpg';
+import signPainted from '../assets/street-start.jpg';
+import signBlank from '../assets/street-start-blank.jpg';
 import { type Level, levelStyle } from '../_lib/level';
 import styles from './StreetApp.module.css';
 
@@ -17,18 +17,20 @@ interface Wall {
 }
 
 export const WALLS = {
-  /** The first wall on the street: its name on a tile panel, as Lisbon signs its streets. */
+  /** Before the houses start: the street's name on a low wall, as Lisbon signs its streets, with the castle behind. */
   sign: {
     as: 'h1',
-    alt: 'Rua dos Azulejos',
+    alt: 'Rua dos Azulejos, painted on a low tiled wall, with Lisbon’s castle hill behind',
     painted: signPainted,
     blank: signBlank,
-    level: { roof: 42, ground: 1190 },
-    // The last takes in the flourish.
+    level: { roof: 44, ground: 1200 },
+    // A word at a time, the last with its flourish, then the two swallows.
     strokes: [
-      { d: 'M 335 525 Q 460 505 605 520', width: 170, delay: 0.5, duration: 0.75 },
-      { d: 'M 405 642 Q 480 634 565 642', width: 78, delay: 1.35, duration: 0.45 },
-      { d: 'M 235 768 Q 450 758 725 766', width: 208, delay: 1.9, duration: 1.2 },
+      { d: 'M 240 882 Q 360 876 478 882', width: 108, delay: 0.5, duration: 0.7 },
+      { d: 'M 482 882 Q 560 878 642 882', width: 108, delay: 1.3, duration: 0.45 },
+      { d: 'M 162 1010 Q 440 1004 716 1010', width: 160, delay: 1.85, duration: 1.2 },
+      { d: 'M 98 910 L 194 910', width: 104, delay: 3.25, duration: 0.35 },
+      { d: 'M 690 912 L 792 912', width: 104, delay: 3.65, duration: 0.35 },
     ],
   },
   /** Where the houses stop: a lookout over the river, and "see you tomorrow", when there's a new house. */

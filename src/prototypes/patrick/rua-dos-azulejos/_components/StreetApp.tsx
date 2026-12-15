@@ -880,7 +880,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           setReticleVisible(false);
         }}
       >
-        <div ref={signRef} className={styles.houseSlot}>
+        <div ref={signRef} className={`${styles.houseSlot} ${styles.startSlot}`}>
           <PaintedWall wall="sign" paints={arrivingAtSign} />
           <div className={styles.partyWallJoint} aria-hidden="true">
             <div className={styles.downspoutPipe} />

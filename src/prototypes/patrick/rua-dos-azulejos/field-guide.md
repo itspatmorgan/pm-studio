@@ -15,7 +15,7 @@ The bar is something Google could link to from its homepage on a day that matter
 - **From the street to your hand.** The photograph gives you the place, and the 3D tile lets you hold a piece of it. Moving between the two should feel like one motion.
 - **History you can build on.** The old houses are there to look at, and also to borrow from. Every new tile starts from one or two of them.
 - **One continuous street.** Level ground, matching rooflines and the same light, so a new house looks like it was always going to be next door.
-- **Made by hand.** Azulejos are painted by people, and it should show. The street's name is on a tile panel at its start, the way Lisbon signs its streets, and it gets painted as you arrive.
+- **Made by hand.** Azulejos are painted by people, and it should show. The street's name is on a tiled wall at its start, the way Lisbon signs its streets, and it gets painted as you arrive.
 - **Only what's needed.** If a label, a control or a number doesn't help someone look or make, it goes.
 
 ## The six traditions
@@ -39,6 +39,7 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 - **Give a period, never a year.** Our houses are imagined, so a single year or a street address would be a made-up fact.
 - **Say where the tiles really were.** Covering whole house fronts only became common in the mid-1800s. Putting a 1500s palace tile on a townhouse is our invention, so its caption says where that tile belongs.
 - **Keep old and new apart.** A house someone adds is a "New remix" and names what it was inspired by. Its caption never claims it's historical.
+- **It starts in the open.** The name is on a low garden wall, with the castle of São Jorge on its hill behind. The wall matches the one at the far end, so open sky and Lisbon bookend the row of houses.
 - **Newest first.** After the sign and the blank house come the newest houses, then the traditions from Modernist to Hispano-Moresque. Walking along the street is walking back in time.
 - **It ends in the open.** After the oldest house the street opens onto a *miradouro*, a lookout over Alfama's rooftops and the Tagus. Its tiled wall says *Até amanhã*, "see you tomorrow", because the street keeps growing. The words are brushed on as you arrive, as the sign's are.
 
