@@ -668,6 +668,42 @@
   }
 }
 
+/* Only in a local studio. It fades back while the street is as visitors see it, so a demo shows just the street. */
+.makerButton {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(20, 24, 31, 0.66);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+
+.makerButtonQuiet {
+  opacity: 0;
+}
+
+.makerButton:hover,
+.makerButton:focus-visible {
+  opacity: 1;
+}
+
+.makerButton:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
 .exploreHidden {
   visibility: hidden;
   opacity: 0;
@@ -697,6 +733,7 @@
 
 .wallMore {
   display: flex;
+  flex-wrap: wrap;
   grid-column: 1 / -1;
   justify-content: center;
 }

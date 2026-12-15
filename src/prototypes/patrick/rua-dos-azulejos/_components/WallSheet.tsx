@@ -19,6 +19,8 @@ interface WallSheetProps {
   onEdit: () => void;
   /** Builds it with the model, where that's possible. */
   onBuild: (() => void) | null;
+  /** Puts it in line to be built later. */
+  onQueue: (() => void) | null;
   onClose: () => void;
 }
 
@@ -32,6 +34,7 @@ export function WallSheet({
   onMake,
   onEdit,
   onBuild,
+  onQueue,
   onClose,
 }: WallSheetProps) {
   const { copied, copy, reset } = useCopyLink(link);
@@ -87,6 +90,11 @@ export function WallSheet({
               {onBuild && (
                 <Button variant="text" onClick={onBuild}>
                   Build with Nano Banana
+                </Button>
+              )}
+              {onQueue && (
+                <Button variant="text" onClick={onQueue}>
+                  Add to queue
                 </Button>
               )}
             </div>

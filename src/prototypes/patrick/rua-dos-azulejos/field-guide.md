@@ -77,6 +77,12 @@ The street's own houses are built here, in a local studio. This is the only part
 2. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it. Every house has **three floors**, at the same heights along the street. The width, windows, balconies, trim and door are free to vary. The model gets a plain drawing of those floors (`_lib/elevation.ts`), and **Gemini 3.8 Flash** counts them in the photo. A house with the wrong number is photographed once more, then refused. Every photo is then scaled a little so all the roofs and pavements line up.
 3. The house joins the street beside the blank one and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
+In a local studio, **Maker** at the street's top right has three tools for this:
+
+- **Build with Nano Banana** turns building on or off. Off, the street is as visitors see it, and the Maker button hides until you point at its corner.
+- **Queue** holds several designs and builds them one after another, with the cost on the button. Built houses wait there until you keep or remove them, and a reload doesn't lose them.
+- **Play a build again** shows how a finished house was made. It sends nothing to a model, so it's free and can't fail in a demo.
+
 The seven historical houses, their tiles, the sign, the lookout, the drainpipes and the lamps were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
 
 The server code is in `_functions/`. It runs only in a local studio, with a key in `.env.local`.
