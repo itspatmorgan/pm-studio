@@ -29,7 +29,8 @@ import street1960 from '../assets/street-1960.jpg';
 import streetEmpty from '../assets/street-empty.jpg';
 import meta from '../meta.json';
 import { HouseMaker } from './HouseMaker';
-import { signPainted, StreetSign } from './StreetSign';
+import { type NavHouse, StreetNav } from './StreetNav';
+import { endPainted, PaintedWall, signPainted } from './PaintedWall';
 import { TiledHouse } from './TiledHouse';
 import { WallSheet } from './WallSheet';
 import styles from './StreetApp.module.css';
@@ -195,9 +196,10 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   // A link to one tradition opens on its house. Otherwise the street starts at its sign, before the first house.
   const [guest] = useState(() => decodeHouse(sharedHouse ?? null));
   const [arrivingAtSign] = useState(() => !guest && !ERAS.some(e => e.id === initialEraId));
-  const [place, setPlace] = useState<'sign' | 'wall' | 'house'>(guest ? 'wall' : arrivingAtSign ? 'sign' : 'house');
+  const [place, setPlace] = useState<'sign' | 'wall' | 'house' | 'end'>(guest ? 'wall' : arrivingAtSign ? 'sign' : 'house');
   const atSign = place === 'sign';
   const signRef = useRef<HTMLDivElement | null>(null);
+  const endRef = useRef<HTMLDivElement | null>(null);
   const [viewState, setViewState] = useState<ViewState>(guest ? 'wall' : 'street');
   const [sunId, setSunId] = useState<SunPreset['id']>('golden');
   const [muted, setMuted] = useState(false);
@@ -219,6 +221,21 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
   const isMaking = !['street', 'inspect', 'wall'].includes(viewState);
   const whose = finished ? 'mine' : guest ? 'guest' : 'today';
   const wallChoice = isMaking || finished ? choice : (guest?.choice ?? today.choice);
+  const wallLabel =
+    whose === 'mine'
+      ? 'Your house'
+      : whose === 'today'
+        ? 'Today’s house'
+        : guest!.name
+          ? `${guest!.name}’s house`
+          : 'A house for you';
+  const navHouses: NavHouse[] = buildings.map(house => ({
+    id: house.id,
+    title: house.title,
+    detail: house.creatorName ? `by ${house.creatorName}` : house.period,
+    tileUrl: house.tileUrl ?? SEED_TILES[house.id]!,
+    isNew: house.isRemix,
+  }));
   // Asked while the house is being made, so it's read when the house arrives, not when the making starts.
   const [creatorName, setCreatorName] = useState('');
   const creatorNameRef = useRef('');
@@ -268,6 +285,10 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     audio.setClose(viewState === 'inspect' || making !== null);
     audio.setMaking(making);
   }, [getAudio, viewState]);
+
+  useEffect(() => {
+    getAudio().setOpen(place === 'end');
+  }, [getAudio, place]);
 
   useEffect(() => {
     getAudio().setEvening(sunId === 'dusk');
@@ -340,6 +361,16 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     [getAudio],
   );
 
+  const scrollToPlace = useCallback(
+    (to: 'sign' | 'wall' | 'end') => {
+      setPlace(to);
+      const el = { sign: signRef, wall: emptyLotRef, end: endRef }[to].current;
+      el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      getAudio().haptic(5);
+    },
+    [getAudio],
+  );
+
   const handleStreetScroll = () => {
     const container = streetRef.current;
     if (!container) return;
@@ -376,7 +407,19 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
     const lot = emptyLotRef.current;
     const toLot = lot ? Math.abs(lot.offsetLeft + lot.clientWidth / 2 - center) : Infinity;
     const toSign = sign ? Math.abs(sign.offsetLeft + sign.clientWidth / 2 - center) : Infinity;
-    const next = container.scrollLeft >= 8 && toLot < minDist && toLot < toSign ? 'wall' : signIsClosest ? 'sign' : 'house';
+    // Likewise for the lookout, at the other end.
+    const end = endRef.current;
+    const endIsClosest =
+      !!end &&
+      (container.scrollLeft + container.clientWidth > container.scrollWidth - 8 ||
+        Math.abs(end.offsetLeft + end.clientWidth / 2 - center) < minDist);
+    const next = endIsClosest
+      ? 'end'
+      : container.scrollLeft >= 8 && toLot < minDist && toLot < toSign
+        ? 'wall'
+        : signIsClosest
+          ? 'sign'
+          : 'house';
     if (next !== place) setPlace(next);
     if (closestId !== activeBuildingId) {
       setActiveBuildingId(closestId);
@@ -629,21 +672,15 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
       if (e.key === 'Escape' && (viewState === 'inspect' || viewState === 'studio' || viewState === 'wall')) {
         returnToStreet();
       } else if (viewState === 'street' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-        // The sign and the empty house come before the rest.
-        const at = place === 'sign' ? 0 : place === 'wall' ? 1 : 2 + buildings.findIndex(b => b.id === activeBuildingId);
-        const stops = buildings.length + 2;
-        const next = (at + (e.key === 'ArrowRight' ? 1 : -1) + stops) % stops;
-        if (next > 1) {
-          scrollToBuilding(buildings[next - 2]!.id);
-        } else {
-          setPlace(next ? 'wall' : 'sign');
-          (next ? emptyLotRef : signRef).current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }
+        const stops = ['sign', 'wall', ...buildings.map(b => b.id), 'end'];
+        const next = stops[stops.indexOf(place === 'house' ? activeBuildingId : place) + (e.key === 'ArrowRight' ? 1 : -1)];
+        if (next === 'sign' || next === 'wall' || next === 'end') scrollToPlace(next);
+        else if (next) scrollToBuilding(next);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeBuildingId, buildings, place, returnToStreet, scrollToBuilding, viewState]);
+  }, [activeBuildingId, buildings, place, returnToStreet, scrollToBuilding, scrollToPlace, viewState]);
 
   // Street drag-to-stroll
   const handleStreetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -713,11 +750,13 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         : houseName(wallChoice)
       : atSign
         ? 'Rua dos Azulejos'
-        : activeBuilding.title;
+        : place === 'end'
+          ? 'Até amanhã'
+          : activeBuilding.title;
     getAudio().haptic(5);
     const link = document.createElement('a');
     link.download = `lisboa-${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}.jpg`;
-    link.href = onWall ? await postcardOf(wallChoice, name) : atSign ? signPainted : activeBuilding.photoUrl;
+    link.href = onWall ? await postcardOf(wallChoice, name) : atSign ? signPainted : place === 'end' ? endPainted : activeBuilding.photoUrl;
     link.click();
   };
 
@@ -759,7 +798,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
         }}
       >
         <div ref={signRef} className={styles.houseSlot}>
-          <StreetSign arriving={arrivingAtSign} />
+          <PaintedWall wall="sign" paints={arrivingAtSign} />
           <div className={styles.partyWallJoint} aria-hidden="true">
             <div className={styles.downspoutPipe} />
             <span className={styles.pipeBracket} />
@@ -786,7 +825,7 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
             }}
           />
           <span className={`${styles.emptyLotPill} ${viewState !== 'street' ? styles.emptyLotPillHidden : ''}`}>
-            {whose === 'mine' ? 'Your house' : whose === 'guest' ? (guest!.name ? `${guest!.name}’s house` : 'A house for you') : 'Today’s house'}
+            {wallLabel}
           </span>
           <div className={styles.partyWallJoint} aria-hidden="true">
             <div className={styles.downspoutPipe} />
@@ -835,6 +874,9 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
             </div>
           </article>
         ))}
+        <div ref={endRef} className={`${styles.houseSlot} ${styles.endSlot}`}>
+          <PaintedWall wall="end" paints />
+        </div>
       </div>
 
       {/* Continuous Foreground Atmosphere: Dead-Level Calçada Sidewalk + Tram Wires + Sun Wash */}
@@ -916,40 +958,13 @@ export function StreetApp({ initialEraId, sharedHouse, address }: StreetAppProps
           {/* STATE 1: STROLL BAR */}
           {viewState === 'street' && (
             <nav className={styles.strollBar} aria-label="Houses on the street">
-              <div className={styles.houses}>
-              {buildings.map(house => {
-                const isActive = place === 'house' && activeBuildingId === house.id;
-                return (
-                  <button
-                    key={house.id}
-                    type="button"
-                    className={`${styles.houseNavBtn} ${isActive ? styles.houseNavBtnActive : ''}`}
-                    onClick={() => scrollToBuilding(house.id)}
-                    title={`${house.title} (${house.period})`}
-                    aria-label={`${house.title} (${house.period})`}
-                  >
-                    <span className={styles.houseThumbWrap}>
-                      <img src={house.tileUrl ?? house.photoUrl} alt="" className={styles.houseThumb} />
-                      {house.isRemix && (
-                        <span className={styles.remixSparkBadge} aria-hidden="true">
-                          <svg width="7" height="7" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z" />
-                          </svg>
-                        </span>
-                      )}
-                    </span>
-                    {isActive && (
-                      <span className={styles.houseNavMeta}>
-                        <span className={styles.houseNavName}>{house.title}</span>
-                        <span className={styles.houseNavYear}>
-                          {house.isRemix ? (house.creatorName ? `by ${house.creatorName}` : 'Remix') : house.period}
-                        </span>
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-              </div>
+              <StreetNav
+                houses={navHouses}
+                activeId={place === 'house' ? activeBuildingId : null}
+                wall={{ label: wallLabel, choice: wallChoice, active: place === 'wall' }}
+                onHouse={scrollToBuilding}
+                onWall={() => scrollToPlace('wall')}
+              />
 
               <Button
                 icon="add_home"

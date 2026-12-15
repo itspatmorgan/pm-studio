@@ -40,6 +40,7 @@ The street has seven houses for these six traditions. Facade Tiles has two, one 
 - **Say where the tiles really were.** Covering whole house fronts only became common in the mid-1800s. Putting a 1500s palace tile on a townhouse is our invention, so its caption says where that tile belongs.
 - **Keep old and new apart.** A house someone adds is a "New remix" and names what it was inspired by. Its caption never claims it's historical.
 - **Newest first.** After the sign and today's house come the newest houses, then the traditions from Modernist to Hispano-Moresque. Walking along the street is walking back in time.
+- **It ends in the open.** After the oldest house the street opens onto a *miradouro*, a lookout over Alfama's rooftops and the Tagus. Its tiled wall says *Até amanhã*, "see you tomorrow", because there will be a new house. The words are brushed on as you arrive, as the sign's are.
 
 ## How a house gets made
 
@@ -63,7 +64,7 @@ In a local studio, a house can also be built for good. This is the only part tha
 2. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it. Every photo is then scaled a little so all the roofs and pavements line up.
 3. The house joins the street beside today's house and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
-The seven historical houses and their tiles were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
+The seven historical houses, their tiles, the sign and the lookout were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
 
 The server code is in `_functions/`. It runs only in a local studio, with a key in `.env.local`.
 
@@ -74,6 +75,7 @@ Sound is most of what makes this a place, and it's the easiest thing to get wron
 - **Everything is a real recording.** The street, bells, tram, birds and knife sharpener were all recorded in Lisbon. Nothing is synthesized.
 - **One street underneath.** By day it's a morning beside the cathedral, without the motorbike that went past. At dusk it's an evening in Alfama.
 - **A moment now and then.** Every minute or two something happens a little way off: birdsong, a church striking the quarter, a tram, a knife sharpener's flute, or at dusk the hour. It never repeats the one before, and it stays at its spot as you walk past.
+- **The lookout is open air.** At the end of the street the bed drops back, and only birds and bells carry.
 - **Closeness is quiet.** With a tile in your hands, the street goes soft and distant.
 - **You hear the making.** The tile scrapes out of the wall and knocks back into it. A new one is painted with a brush, fired in a kiln, then laid piece by piece.
 - **Buttons are silent.** Only things you could really touch make a sound.

@@ -37,13 +37,13 @@ const BED_CROSSFADE = 6;
 /** A bed's slow arrival, after the first click. */
 const ARRIVE = 7;
 
-/** Moments, with how loud each sits against the bed and when it belongs. */
-const MOMENTS: { id: string; urls: string[]; gain: number; scenes: Scene[] }[] = [
-  { id: 'birdsong', urls: [bird1, bird2, bird3], gain: 0.32, scenes: ['day'] },
-  { id: 'quarter bells', urls: [quarter], gain: 0.6, scenes: ['day', 'evening'] },
+/** Moments, with how loud each sits against the bed, when it belongs, and whether it carries to the lookout. */
+const MOMENTS: { id: string; urls: string[]; gain: number; scenes: Scene[]; carries?: true }[] = [
+  { id: 'birdsong', urls: [bird1, bird2, bird3], gain: 0.32, scenes: ['day'], carries: true },
+  { id: 'quarter bells', urls: [quarter], gain: 0.6, scenes: ['day', 'evening'], carries: true },
   { id: 'tram', urls: [tram], gain: 0.6, scenes: ['day', 'evening'] },
   { id: 'knife sharpener', urls: [flute], gain: 0.2, scenes: ['day'] },
-  { id: 'hour bells', urls: [hour], gain: 0.55, scenes: ['evening'] },
+  { id: 'hour bells', urls: [hour], gain: 0.55, scenes: ['evening'], carries: true },
 ];
 
 const FIRST_MOMENT: [number, number] = [18, 32];
@@ -73,6 +73,7 @@ export class StreetSound {
   private muted = false;
   private scene: Scene = 'day';
   private close = false;
+  private open = false;
   private position = 0;
   private making: Making = null;
   private stopMaking: (() => void) | null = null;
@@ -130,6 +131,14 @@ export class StreetSound {
     if (close === this.close) return;
     this.close = close;
     this.applyCloseness(close ? 0.35 : 0.8);
+  }
+
+  /** At the lookout the street falls behind you, and what's left is birds and bells. */
+  setOpen(open: boolean) {
+    if (open === this.open) return;
+    this.open = open;
+    this.deck = [];
+    if (this.ctx) this.fadeBeds(5);
   }
 
   /** Where you stand on the street, in houses. Sounds keep their spot, so they pass you as you walk. */
@@ -278,7 +287,7 @@ export class StreetSound {
 
   private fadeBeds(seconds: number) {
     const now = this.ctx!.currentTime;
-    for (const [scene, bed] of this.beds) bed.gain.setTargetAtTime(scene === this.scene ? 1 : 0, now, seconds / 3);
+    for (const [scene, bed] of this.beds) bed.gain.setTargetAtTime(scene !== this.scene ? 0 : this.open ? 0.4 : 1, now, seconds / 3);
   }
 
   /** Plays a bed through, and starts it again under its own last seconds, so the loop has no seam. */
@@ -312,7 +321,7 @@ export class StreetSound {
 
   private async playMoment() {
     if (!this.deck.length) {
-      const ids = MOMENTS.filter(moment => moment.scenes.includes(this.scene)).map(moment => moment.id);
+      const ids = MOMENTS.filter(moment => moment.scenes.includes(this.scene) && (!this.open || moment.carries)).map(moment => moment.id);
       this.deck = ids.sort(() => Math.random() - 0.5);
       if (this.deck[0] === this.lastMoment) this.deck.push(this.deck.shift()!);
     }

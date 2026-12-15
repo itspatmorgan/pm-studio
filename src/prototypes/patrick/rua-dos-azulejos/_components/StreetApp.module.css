@@ -98,6 +98,11 @@
   background: #1c2026;
 }
 
+/* Its words sit a little right of the photo's middle, and a phone has room only for the words. */
+.endSlot {
+  scroll-margin-left: -5.5vh;
+}
+
 .housePhotoFrame {
   position: relative;
   height: 100%;
@@ -295,7 +300,7 @@
   transform: scale(1);
 }
 
-/* The street's name, on a tile panel at its start (StreetSign.tsx) */
+/* The street's name, on a tile panel at its start (PaintedWall.tsx) */
 .signFrame {
   margin: 0;
 }
@@ -415,14 +420,20 @@
   }
 
   .houses {
-    flex-basis: 100%;
+    flex: 0 1 100%;
+    min-width: 0;
     justify-content: safe center;
+    gap: 0;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
-  .houses .houseNavBtnActive {
-    padding: 4px;
+  .houses .houseNavBtn {
+    padding: 2px;
+  }
+
+  .houses .housesDivider {
+    display: none;
   }
 
   .houses .houseNavMeta {
@@ -473,19 +484,38 @@
   display: block;
 }
 
-.remixSparkBadge {
+/* More than one house behind a stop */
+.houseThumbStack {
+  margin-right: 5px;
+}
+
+.houseThumbStack::before,
+.houseThumbStack::after {
+  content: '';
   position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 12px;
-  height: 12px;
+  inset: 0;
   border-radius: 9999px;
-  background: var(--primary);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  background: #c9d3e6;
   border: 1.5px solid #ffffff;
+  transform: translateX(3px);
+}
+
+.houseThumbStack::before {
+  background: #dde4f1;
+  transform: translateX(6px);
+}
+
+.houseThumbStack .houseThumb {
+  position: relative;
+  z-index: 1;
+}
+
+.housesDivider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: rgba(31, 31, 31, 0.16);
 }
 
 .houseNavMeta {
@@ -496,6 +526,9 @@
 }
 
 .houseNavName {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 500;
   color: var(--color-on-primary-container);
 }
