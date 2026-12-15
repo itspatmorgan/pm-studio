@@ -1,0 +1,1255 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { PigmentSwatch } from '../_data/azulejos';
+import { ERAS, SUN_PRESETS, type SunPreset } from '../_data/eras';
+import { ConservationAudio } from '../_lib/sound';
+import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
+import { WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
+import calcadaStrip from '../assets/calcada-strip.jpg';
+import street1640 from '../assets/street-1640.jpg';
+import street1755 from '../assets/street-1755.jpg';
+import street1880 from '../assets/street-1880.jpg';
+import street1895 from '../assets/street-1895.jpg';
+import street1960 from '../assets/street-1960.jpg';
+import streetEmpty from '../assets/street-empty.jpg';
+import tile1640 from '../assets/tile-1640.jpg';
+import tile1755 from '../assets/tile-1755.jpg';
+import tile1880 from '../assets/tile-1880.jpg';
+import tile1895 from '../assets/tile-1895.jpg';
+import tile1960 from '../assets/tile-1960.jpg';
+import styles from './LivingWallApp.module.css';
+
+type ReliefMode = 'majolica' | 'aresta';
+type PaletteMood = 'match' | 'cobalt' | 'emerald' | 'ochre' | 'polychrome';
+type ViewState = 'street' | 'inspect' | 'studio' | 'crafting' | 'kiln' | 'building';
+
+interface StreetBuilding {
+  id: string;
+  houseNumber: number;
+  yearLabel: string;
+  title: string;
+  place: string;
+  meaning: string;
+  palette: PigmentSwatch[];
+  accentHex: string;
+  photoUrl: string;
+  isRemix: boolean;
+  inspiredBy?: string;
+  creatorName?: string;
+  eraId?: string;
+  customCanvas?: HTMLCanvasElement;
+  customThumbUrl?: string;
+  reliefMode?: ReliefMode;
+}
+
+interface PendingTilePreview {
+  title: string;
+  curatorNote: string;
+  inspiredBy: string;
+  creatorName: string;
+  palette: PigmentSwatch[];
+}
+
+const PALETTE_MOODS: Array<{ id: PaletteMood; label: string; bg: string }> = [
+  { id: 'match', label: 'Match style', bg: 'conic-gradient(#1b4791, #2c8462, #d29327, #5c3b59, #1b4791)' },
+  { id: 'cobalt', label: 'Classic Blue', bg: '#1b4791' },
+  { id: 'emerald', label: 'Emerald', bg: '#1d6e52' },
+  { id: 'ochre', label: 'Sunlit Ochre', bg: '#d29327' },
+  { id: 'polychrome', label: 'Polychrome', bg: 'linear-gradient(135deg, #1b4791 33%, #d29327 33% 66%, #c45335 66%)' },
+];
+
+interface LivingWallAppProps {
+  initialEraId?: string | null;
+}
+
+const TILE_SIZE = 512;
+const SKETCH_SIZE = 280;
+
+const SEED_PHOTOS: Record<string, string> = {
+  'ponta-de-diamante-alfama': street1640,
+  'pombaline-bica': street1755,
+  'estampilha-camelia-lapa': street1880,
+  'viuva-lamego-intendente': street1895,
+  'maria-keil-modernist': street1960,
+};
+
+const SEED_TILES: Record<string, string> = {
+  'ponta-de-diamante-alfama': tile1640,
+  'pombaline-bica': tile1755,
+  'estampilha-camelia-lapa': tile1880,
+  'viuva-lamego-intendente': tile1895,
+  'maria-keil-modernist': tile1960,
+};
+
+const SPARK_IDEAS = [
+  'Swallows & figs',
+  'Lemon blossoms',
+  'Compass & waves',
+  'Sardines & nets',
+];
+
+function SunGlyph({ id }: { id: SunPreset['id'] }) {
+  if (id === 'dawn') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2v3" />
+        <path d="m4.93 10.93 1.41 1.41" />
+        <path d="M2 18h20" />
+        <path d="m19.07 10.93-1.41 1.41" />
+        <path d="M16 18a4 4 0 0 0-8 0" />
+      </svg>
+    );
+  }
+  if (id === 'noon') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+      </svg>
+    );
+  }
+  if (id === 'golden') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 10V4" />
+        <path d="m4.93 10.93 1.41 1.41" />
+        <path d="M2 18h20" />
+        <path d="m19.07 10.93-1.41 1.41" />
+        <path d="M16 18a4 4 0 0 0-8 0" />
+        <path d="M8 22h8" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </svg>
+  );
+}
+
+function SparkleGlyph() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z" />
+    </svg>
+  );
+}
+
+export function LivingWallApp({ initialEraId }: LivingWallAppProps) {
+  const streetRef = useRef<HTMLDivElement | null>(null);
+  const emptyLotRef = useRef<HTMLButtonElement | null>(null);
+  const tramSvgRef = useRef<SVGSVGElement | null>(null);
+  const groundRef = useRef<HTMLDivElement | null>(null);
+  const reticleRef = useRef<HTMLDivElement | null>(null);
+  const houseRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const engineRef = useRef<WebGLFacadeEngine | null>(null);
+  const audioRef = useRef<ConservationAudio | null>(null);
+
+  const sketchCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const lastSketchPtRef = useRef<{ x: number; y: number } | null>(null);
+
+  const streetDragRef = useRef<{ active: boolean; startX: number; scrollLeft: number; moved: boolean }>({
+    active: false,
+    startX: 0,
+    scrollLeft: 0,
+    moved: false,
+  });
+
+  const glDragRef = useRef<{ active: boolean; startX: number; startY: number; lastX: number; lastY: number; moved: boolean }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastY: 0,
+    moved: false,
+  });
+
+  const seedBuildings: StreetBuilding[] = useMemo(
+    () =>
+      ERAS.map((era, idx) => ({
+        id: era.id,
+        houseNumber: idx + 1,
+        yearLabel: era.yearLabel,
+        title: era.title,
+        place: era.place.split('·')[0].trim(),
+        meaning: era.meaning,
+        palette: era.facade.palette,
+        accentHex: era.accentHex,
+        photoUrl: SEED_PHOTOS[era.id] ?? street1755,
+        isRemix: false,
+        eraId: era.id,
+      })),
+    [],
+  );
+
+  const [buildings, setBuildings] = useState<StreetBuilding[]>(seedBuildings);
+  const [activeBuildingId, setActiveBuildingId] = useState<string>(
+    initialEraId && ERAS.some(e => e.id === initialEraId) ? initialEraId : ERAS[1].id,
+  );
+  const [viewState, setViewState] = useState<ViewState>('street');
+  const [sunId, setSunId] = useState<SunPreset['id']>('golden');
+  const [reticleVisible, setReticleVisible] = useState(false);
+
+  // Inspect state
+  const [showSymmetry, setShowSymmetry] = useState(false);
+  const [inspectGrid, setInspectGrid] = useState<1 | 2>(1);
+  const [hoveredMineral, setHoveredMineral] = useState<string | null>(null);
+
+  // On-Street Composer state (pick 1 or 2 neighbor styles + optional palette mood + optional creator signature)
+  const [prompt, setPrompt] = useState('');
+  const [selectedStyleIds, setSelectedStyleIds] = useState<string[]>([ERAS[1].id]);
+  const [paletteMood, setPaletteMood] = useState<PaletteMood>('match');
+  const [creatorName, setCreatorName] = useState('');
+  const [showSketchPad, setShowSketchPad] = useState(false);
+  const [hasSketch, setHasSketch] = useState(false);
+  const [genError, setGenError] = useState<string | null>(null);
+  const [pendingPreview, setPendingPreview] = useState<PendingTilePreview | null>(null);
+  const [buildProgress, setBuildProgress] = useState<number>(0);
+
+  // Derive glaze surface naturally from the chosen street neighbors (no ceramics jargon toggle needed)
+  const derivedReliefMode: ReliefMode = useMemo(
+    () =>
+      selectedStyleIds.some(id => (ERAS.find(e => e.id === id)?.reliefStrength ?? 0) > 0.4)
+        ? 'aresta'
+        : 'majolica',
+    [selectedStyleIds],
+  );
+
+  const activeBuilding = useMemo(
+    () => buildings.find(b => b.id === activeBuildingId) ?? buildings[1] ?? buildings[0],
+    [buildings, activeBuildingId],
+  );
+
+  const getAudio = useCallback(() => {
+    if (!audioRef.current) audioRef.current = new ConservationAudio();
+    return audioRef.current;
+  }, []);
+
+  // Initialize transparent WebGL2 engine for floating 3D tile inspection & in-place 1020C kiln firing
+  useEffect(() => {
+    const canvas = glCanvasRef.current;
+    if (!canvas) return;
+    const sun = SUN_PRESETS.find(s => s.id === 'golden') ?? SUN_PRESETS[2];
+    try {
+      const engine = new WebGLFacadeEngine(canvas, ERAS[1].id, sun, {
+        transparentBg: true,
+        heroOnly: true,
+      });
+      engineRef.current = engine;
+
+      // Upgrade all 5 seed eras on the 3D engine to their matching photorealistic Nano Banana 3 tile textures
+      for (const era of ERAS) {
+        const tileUrl = SEED_TILES[era.id];
+        if (!tileUrl) continue;
+        const img = new Image();
+        img.onload = () => {
+          if (engineRef.current !== engine) return;
+          const c = document.createElement('canvas');
+          c.width = TILE_SIZE;
+          c.height = TILE_SIZE;
+          const ctx = c.getContext('2d');
+          if (!ctx) return;
+          const s = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, TILE_SIZE, TILE_SIZE);
+          const relief = era.reliefStrength > 0.4 ? 'aresta' : 'majolica';
+          const norm = buildNormalMapFromPaintCanvas(c, relief);
+          engine.setEraPhotoTexture(era.id, c, norm);
+        };
+        img.src = tileUrl;
+      }
+
+      const onResize = () => engine.resize();
+      window.addEventListener('resize', onResize);
+      return () => {
+        window.removeEventListener('resize', onResize);
+        engine.dispose();
+        engineRef.current = null;
+      };
+    } catch {
+      return undefined;
+    }
+  }, []);
+
+  // Center initial house on mount
+  useEffect(() => {
+    const el = houseRefs.current.get(activeBuildingId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, inline: 'center', block: 'nearest' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const clearSketch = useCallback(() => {
+    const c = sketchCanvasRef.current;
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = '#f4efe2';
+    ctx.fillRect(0, 0, SKETCH_SIZE, SKETCH_SIZE);
+    setHasSketch(false);
+  }, []);
+
+  useEffect(() => {
+    if (showSketchPad && sketchCanvasRef.current && !hasSketch) {
+      clearSketch();
+    }
+  }, [showSketchPad, hasSketch, clearSketch]);
+
+  const scrollToBuilding = useCallback(
+    (id: string) => {
+      setActiveBuildingId(id);
+      const el = houseRefs.current.get(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      getAudio().playTap();
+    },
+    [getAudio],
+  );
+
+  const handleStreetScroll = () => {
+    const container = streetRef.current;
+    if (!container) return;
+
+    if (tramSvgRef.current) {
+      const parallaxOffset = -(container.scrollLeft * 0.12) % 360;
+      tramSvgRef.current.style.transform = `translate3d(${parallaxOffset}px, 0, 0)`;
+    }
+    if (groundRef.current) {
+      groundRef.current.style.backgroundPositionX = `${-container.scrollLeft}px`;
+    }
+
+    if (viewState !== 'street') return;
+    const center = container.scrollLeft + container.clientWidth / 2;
+    let closestId = activeBuildingId;
+    let minDist = Infinity;
+    for (const b of buildings) {
+      const el = houseRefs.current.get(b.id);
+      if (!el) continue;
+      const elCenter = el.offsetLeft + el.clientWidth / 2;
+      const d = Math.abs(elCenter - center);
+      if (d < minDist) {
+        minDist = d;
+        closestId = b.id;
+      }
+    }
+    if (closestId !== activeBuildingId) {
+      setActiveBuildingId(closestId);
+    }
+  };
+
+  // Pull a physical 3D ceramic tile right out of a townhouse while keeping the street recognizable behind it
+  const inspectBuildingTile = useCallback(
+    (building: StreetBuilding) => {
+      const engine = engineRef.current;
+      setReticleVisible(false);
+      setActiveBuildingId(building.id);
+      setHoveredMineral(null);
+      setShowSymmetry(false);
+      setViewState('inspect');
+
+      if (engine) {
+        if (building.customCanvas) {
+          const norm = buildNormalMapFromPaintCanvas(building.customCanvas, building.reliefMode ?? 'majolica');
+          engine.setCustomMode(building.customCanvas, norm, true, false);
+        } else {
+          const era = ERAS.find(e => e.id === building.eraId) ?? ERAS[1];
+          engine.setEra(era, false);
+        }
+        engine.setHeroOnly(true);
+        engine.setMode('inspect');
+      }
+      getAudio().playTilePull();
+    },
+    [getAudio],
+  );
+
+  const returnToStreet = useCallback(() => {
+    setViewState('street');
+    setShowSymmetry(false);
+    setShowSketchPad(false);
+    setHoveredMineral(null);
+    engineRef.current?.setShowSymmetry(false);
+    engineRef.current?.setHeroOnly(true);
+    engineRef.current?.setMode('wall');
+    getAudio().playTileReturn();
+  }, [getAudio]);
+
+  // Stay ON THE STREET — glide smoothly right over to the sunlit bare lime-plaster townhouse and morph the dock into the Composer!
+  const openOnStreetComposer = useCallback(
+    (seedEraId?: string) => {
+      setReticleVisible(false);
+      setGenError(null);
+      setShowSymmetry(false);
+      setViewState('studio');
+      if (seedEraId && ERAS.some(e => e.id === seedEraId)) {
+        setSelectedStyleIds([seedEraId]);
+      }
+      engineRef.current?.setHeroOnly(true);
+      engineRef.current?.setMode('wall');
+      getAudio().playTap();
+
+      window.requestAnimationFrame(() => {
+        emptyLotRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    },
+    [getAudio],
+  );
+
+  // Toggle 1 or 2 street neighbors as visual style references (replaces <select> dropdowns!)
+  const toggleStyleSample = (eraId: string) => {
+    getAudio().playTap();
+    setSelectedStyleIds(prev => {
+      if (prev.includes(eraId)) {
+        return prev.length > 1 ? prev.filter(id => id !== eraId) : prev;
+      }
+      if (prev.length >= 2) {
+        return [prev[1], eraId];
+      }
+      return [...prev, eraId];
+    });
+  };
+
+  const cycleSun = useCallback(() => {
+    const idx = SUN_PRESETS.findIndex(s => s.id === sunId);
+    const next = SUN_PRESETS[(idx + 1) % SUN_PRESETS.length];
+    setSunId(next.id);
+    engineRef.current?.setSunPreset(next);
+    getAudio().playTap();
+  }, [getAudio, sunId]);
+
+  // In-Place Generation:
+  // Synthesize tile -> float & fire the 3D tile at 1020C right over the bare plaster townhouse ->
+  // Nano Banana 3 tiles the new townhouse conditioned on its neighbor -> slides seamlessly into place!
+  // Smooth continuous progress curve across the 3 acts (no blinking dots!)
+  useEffect(() => {
+    if (viewState === 'crafting') {
+      setBuildProgress(10);
+      const id = window.setInterval(() => {
+        setBuildProgress(p => (p < 38 ? p + 2.2 : p));
+      }, 450);
+      return () => window.clearInterval(id);
+    }
+    if (viewState === 'kiln') {
+      setBuildProgress(46);
+      const id = window.setInterval(() => {
+        setBuildProgress(p => (p < 66 ? p + 3.2 : p));
+      }, 350);
+      return () => window.clearInterval(id);
+    }
+    if (viewState === 'building') {
+      setBuildProgress(70);
+      const id = window.setInterval(() => {
+        setBuildProgress(p => (p < 95 ? p + 1.8 : p));
+      }, 450);
+      return () => window.clearInterval(id);
+    }
+    setBuildProgress(0);
+    return undefined;
+  }, [viewState]);
+
+  const handleBuildOnStreet = async () => {
+    if (viewState === 'crafting' || viewState === 'kiln' || viewState === 'building') return;
+    const engine = engineRef.current;
+    setGenError(null);
+    setShowSketchPad(false);
+
+    const primaryEraId = selectedStyleIds[0] ?? ERAS[1].id;
+    const fusionEraId = selectedStyleIds[1] ?? null;
+
+    const sketchDataUrl =
+      showSketchPad && hasSketch && sketchCanvasRef.current
+        ? sketchCanvasRef.current.toDataURL('image/png')
+        : null;
+
+    setViewState('crafting');
+    setPendingPreview(null);
+    getAudio().playTap();
+
+    try {
+      // Stage 1: Synthesize museum-grade ceramic tile + honest contemporary remix note
+      const tileRes = await fetch('/api/azulejo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: prompt.trim(),
+          primaryEraId,
+          fusionEraId,
+          reliefMode: derivedReliefMode,
+          paletteMood,
+          creatorName: creatorName.trim(),
+          sketchDataUrl,
+        }),
+      });
+      const tileData = await tileRes.json();
+      if (!tileRes.ok || !tileData?.imageDataUrl) {
+        throw new Error(tileData?.error || 'Could not synthesize tile.');
+      }
+
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Failed to decode tile texture.'));
+        el.src = tileData.imageDataUrl;
+      });
+
+      const tileCanvas = document.createElement('canvas');
+      tileCanvas.width = TILE_SIZE;
+      tileCanvas.height = TILE_SIZE;
+      const gctx = tileCanvas.getContext('2d');
+      if (gctx) {
+        const s = Math.min(img.width, img.height);
+        gctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, TILE_SIZE, TILE_SIZE);
+      }
+
+      const normalCanvas = buildNormalMapFromPaintCanvas(tileCanvas, derivedReliefMode);
+      const pEra = ERAS.find(e => e.id === primaryEraId);
+      const fEra = fusionEraId ? ERAS.find(e => e.id === fusionEraId) : null;
+      const inspiredBy = fEra && pEra
+        ? `${pEra.facade.shortName} × ${fEra.facade.shortName}`
+        : pEra?.facade.shortName ?? 'Lisboa';
+
+      const previewInfo: PendingTilePreview = {
+        title: tileData.title || 'New Azulejo',
+        curatorNote: tileData.curatorNote || 'A contemporary azulejo remix crafted for the Lisbon street.',
+        inspiredBy,
+        creatorName: creatorName.trim(),
+        palette: Array.isArray(tileData.palette) ? tileData.palette : ERAS[1].facade.palette,
+      };
+      setPendingPreview(previewInfo);
+
+      // Act 2: Float & fire the single 3D tile at 1020C right in front of the sunlit bare plaster townhouse!
+      if (engine) {
+        engine.setHeroOnly(true);
+        engine.setInspectGrid(1);
+        engine.setCustomMode(tileCanvas, normalCanvas, false, false);
+        engine.triggerKilnFire();
+      }
+      setViewState('kiln');
+      getAudio().playKilnFire();
+
+      const kilnWait = new Promise<void>(resolve => window.setTimeout(resolve, 2600));
+
+      // Extract rightmost strip of the current last house for Nano Banana 3 street continuity
+      let neighborEdgeDataUrl: string | null = null;
+      const lastHouse = buildings[buildings.length - 1];
+      if (lastHouse?.photoUrl) {
+        try {
+          const nImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const el = new Image();
+            el.crossOrigin = 'anonymous';
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('Neighbor load failed'));
+            el.src = lastHouse.photoUrl;
+          });
+          const stripW = Math.max(120, Math.round(nImg.width * 0.22));
+          const c = document.createElement('canvas');
+          c.width = stripW;
+          c.height = nImg.height;
+          const nctx = c.getContext('2d');
+          if (nctx) {
+            nctx.drawImage(nImg, nImg.width - stripW, 0, stripW, nImg.height, 0, 0, stripW, nImg.height);
+            neighborEdgeDataUrl = c.toDataURL('image/jpeg', 0.8);
+          }
+        } catch {
+          neighborEdgeDataUrl = null;
+        }
+      }
+
+      // Stage 2: Construct the new photorealistic Lisbon townhouse in parallel with the 3D kiln firing
+      const streetPromise = fetch('/api/azulejo/street', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tileDataUrl: tileCanvas.toDataURL('image/png'),
+          neighborEdgeDataUrl,
+          sunId,
+          title: previewInfo.title,
+        }),
+      }).then(async r => {
+        const d = await r.json();
+        if (!r.ok || !d?.streetDataUrl) throw new Error(d?.error || 'Could not tile facade.');
+        return d.streetDataUrl as string;
+      });
+
+      await kilnWait;
+      // Act 3: Visually lay your newly fired ceramic tiles row-by-row across the facade in 3D while Nano Banana 3 finishes cladding!
+      if (engine) {
+        engine.startCladdingAnimation();
+      }
+      setViewState('building');
+      getAudio().playTileFlipWave();
+      const streetPhotoUrl = await streetPromise;
+
+      const newId = `house-${Date.now()}`;
+      const newHouse: StreetBuilding = {
+        id: newId,
+        houseNumber: buildings.length + 1,
+        yearLabel: 'New',
+        title: previewInfo.title,
+        place: previewInfo.creatorName ? `by ${previewInfo.creatorName}` : 'Studio Remix',
+        meaning: previewInfo.curatorNote,
+        palette: previewInfo.palette,
+        accentHex: '#0b57d0',
+        photoUrl: streetPhotoUrl,
+        isRemix: true,
+        inspiredBy: previewInfo.inspiredBy,
+        creatorName: previewInfo.creatorName || undefined,
+        customCanvas: tileCanvas,
+        customThumbUrl: tileCanvas.toDataURL('image/jpeg', 0.72),
+        reliefMode: derivedReliefMode,
+      };
+
+      setBuildings(prev => [...prev, newHouse]);
+      setActiveBuildingId(newId);
+      setPrompt('');
+      setHasSketch(false);
+      setPendingPreview(null);
+      setViewState('street');
+      engine?.setHeroOnly(true);
+      engine?.setInspectGrid(1);
+      engine?.setMode('wall');
+      getAudio().playTilePull();
+
+      window.requestAnimationFrame(() => {
+        window.setTimeout(() => {
+          const el = houseRefs.current.get(newId);
+          el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }, 80);
+      });
+    } catch (err) {
+      setGenError(err instanceof Error ? err.message : 'Generation failed.');
+      setViewState('studio');
+      engine?.setMode('wall');
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && (viewState === 'inspect' || viewState === 'studio')) {
+        returnToStreet();
+      } else if (viewState === 'street' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        const idx = buildings.findIndex(b => b.id === activeBuildingId);
+        const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + buildings.length) % buildings.length;
+        scrollToBuilding(buildings[nextIdx].id);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeBuildingId, buildings, returnToStreet, scrollToBuilding, viewState]);
+
+  // Street drag-to-stroll
+  const handleStreetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((viewState !== 'street' && viewState !== 'studio') || !streetRef.current) return;
+    streetDragRef.current = {
+      active: true,
+      startX: e.clientX,
+      scrollLeft: streetRef.current.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const handleStreetPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reticleRef.current && viewState === 'street') {
+      reticleRef.current.style.left = `${e.clientX}px`;
+      reticleRef.current.style.top = `${e.clientY}px`;
+    }
+    if (!streetDragRef.current.active || !streetRef.current) return;
+    const dx = e.clientX - streetDragRef.current.startX;
+    if (Math.abs(dx) > 6) streetDragRef.current.moved = true;
+    streetRef.current.scrollLeft = streetDragRef.current.scrollLeft - dx;
+  };
+
+  const handleStreetPointerUp = () => {
+    streetDragRef.current.active = false;
+  };
+
+  // 3D floating tile spin handlers
+  const handleGlPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    glDragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      moved: false,
+    };
+  };
+
+  const handleGlPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!glDragRef.current.active || !engineRef.current) return;
+    const dx = e.clientX - glDragRef.current.lastX;
+    const dy = e.clientY - glDragRef.current.lastY;
+    if (Math.hypot(e.clientX - glDragRef.current.startX, e.clientY - glDragRef.current.startY) > 6) {
+      glDragRef.current.moved = true;
+    }
+    glDragRef.current.lastX = e.clientX;
+    glDragRef.current.lastY = e.clientY;
+    engineRef.current.orbitBy(dx, dy);
+  };
+
+  const handleGlPointerUp = () => {
+    const wasClick = glDragRef.current.active && !glDragRef.current.moved;
+    glDragRef.current.active = false;
+    if (wasClick && viewState === 'inspect') {
+      returnToStreet();
+    }
+  };
+
+  // Sketch pad handlers
+  const getSketchPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * SKETCH_SIZE,
+      y: ((e.clientY - rect.top) / rect.height) * SKETCH_SIZE,
+    };
+  };
+
+  const drawCharcoalStroke = (ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number) => {
+    const half = SKETCH_SIZE / 2;
+    ctx.save();
+    ctx.strokeStyle = '#0b57d0';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const dx0 = x0 - half;
+    const dy0 = y0 - half;
+    const dx1 = x1 - half;
+    const dy1 = y1 - half;
+    for (let k = 0; k < 4; k++) {
+      const ang = (k * Math.PI) / 2;
+      const c = Math.cos(ang);
+      const s = Math.sin(ang);
+      ctx.beginPath();
+      ctx.moveTo(half + dx0 * c - dy0 * s, half + dx0 * s + dy0 * c);
+      ctx.lineTo(half + dx1 * c - dy1 * s, half + dx1 * s + dy1 * c);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  const handleSketchDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const c = sketchCanvasRef.current;
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const pt = getSketchPoint(e);
+    lastSketchPtRef.current = pt;
+    drawCharcoalStroke(ctx, pt.x, pt.y, pt.x + 0.2, pt.y + 0.2);
+    setHasSketch(true);
+    getAudio().playGlazeStroke(8);
+  };
+
+  const handleSketchMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!lastSketchPtRef.current || !sketchCanvasRef.current) return;
+    const ctx = sketchCanvasRef.current.getContext('2d');
+    if (!ctx) return;
+    const pt = getSketchPoint(e);
+    const prev = lastSketchPtRef.current;
+    drawCharcoalStroke(ctx, prev.x, prev.y, pt.x, pt.y);
+    lastSketchPtRef.current = pt;
+    getAudio().playGlazeStroke(Math.hypot(pt.x - prev.x, pt.y - prev.y));
+  };
+
+  const handleSavePostcard = () => {
+    const link = document.createElement('a');
+    link.download = `lisboa-${activeBuilding.title.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+    link.href = activeBuilding.photoUrl;
+    link.click();
+    getAudio().playTap();
+  };
+
+  const sunClass =
+    sunId === 'dawn'
+      ? styles.sunDawn
+      : sunId === 'noon'
+        ? styles.sunNoon
+        : sunId === 'dusk'
+          ? styles.sunDusk
+          : styles.sunGolden;
+
+  const isInspectOrKiln = viewState === 'inspect' || viewState === 'kiln' || viewState === 'building';
+  const isDockExpanded = viewState === 'inspect' || viewState === 'studio';
+  const isWorking = viewState === 'crafting' || viewState === 'kiln' || viewState === 'building';
+
+  const selectedStyleNames = selectedStyleIds
+    .map(id => ERAS.find(e => e.id === id)?.facade.shortName)
+    .filter(Boolean)
+    .join(' × ');
+
+  return (
+    <div className={styles.root}>
+      {/* CONTINUOUS PHOTOREALISTIC LISBON STREET (ALWAYS PRESENT — YOU NEVER LEAVE THE STREET) */}
+      <div
+        ref={streetRef}
+        className={`${styles.streetViewport} ${sunClass} ${isInspectOrKiln ? styles.streetInspectFocus : ''}`}
+        onScroll={handleStreetScroll}
+        onPointerDown={handleStreetPointerDown}
+        onPointerMove={handleStreetPointerMove}
+        onPointerUp={handleStreetPointerUp}
+        onPointerLeave={() => {
+          handleStreetPointerUp();
+          setReticleVisible(false);
+        }}
+      >
+        {buildings.map(house => (
+          <article
+            key={house.id}
+            ref={el => {
+              if (el) houseRefs.current.set(house.id, el);
+              else houseRefs.current.delete(house.id);
+            }}
+            className={styles.houseSlot}
+          >
+            <div className={styles.housePhotoFrame}>
+              <img src={house.photoUrl} alt={`${house.title} — Lisbon`} className={styles.housePhoto} draggable={false} />
+            </div>
+            <button
+              type="button"
+              className={styles.houseHitButton}
+              aria-label={`Inspect tile from ${house.title}`}
+              onPointerEnter={() => {
+                if (viewState === 'street') setReticleVisible(true);
+              }}
+              onPointerLeave={() => setReticleVisible(false)}
+              onClick={() => {
+                if (!streetDragRef.current.moved) {
+                  inspectBuildingTile(house);
+                }
+              }}
+            />
+            <div className={styles.partyWallJoint} aria-hidden="true">
+              <div className={styles.downspoutPipe} />
+              <span className={styles.pipeBracket} />
+              <span className={styles.pipeBracket} />
+              <span className={styles.pipeBracket} />
+              <span className={styles.pipeBracket} />
+              <span className={styles.pipeBracket} />
+            </div>
+          </article>
+        ))}
+
+        {/* Sunlit Untiled Lisbon Townhouse Waiting to Be Tiled Right In Place */}
+        <button
+          ref={emptyLotRef}
+          type="button"
+          className={styles.emptyLot}
+          onClick={() => openOnStreetComposer(activeBuilding.eraId)}
+        >
+          <img src={streetEmpty} alt="Untiled Lisbon townhouse ready for azulejos" className={styles.emptyLotPhoto} draggable={false} />
+          <span className={`${styles.emptyLotPill} ${viewState !== 'street' ? styles.emptyLotPillHidden : ''}`}>
+            <span className={styles.emptyLotSpark}>
+              <SparkleGlyph />
+            </span>
+            <span>Tile this facade</span>
+          </span>
+        </button>
+      </div>
+
+      {/* Continuous Foreground Atmosphere: Dead-Level Calçada Sidewalk + Tram Wires + Sun Wash */}
+      <div className={styles.sunWashOverlay} aria-hidden="true" />
+      <div
+        ref={groundRef}
+        className={`${styles.sharedStreetGround} ${sunClass}`}
+        style={{
+          backgroundImage: `url(${calcadaStrip})`,
+          opacity: isInspectOrKiln ? 0 : 1,
+        }}
+        aria-hidden="true"
+      />
+      <div className={styles.tramWireOverlay} style={{ opacity: isInspectOrKiln ? 0 : 1 }} aria-hidden="true">
+        <svg ref={tramSvgRef} className={styles.tramWireSvg} viewBox="0 0 2400 260" preserveAspectRatio="none">
+          <path d="M 0 38 Q 600 84 1200 44 T 2400 40" fill="none" stroke="rgba(18, 16, 15, 0.34)" strokeWidth="1.4" />
+          <path d="M 0 64 Q 600 108 1200 68 T 2400 62" fill="none" stroke="rgba(18, 16, 15, 0.22)" strokeWidth="1.0" />
+        </svg>
+      </div>
+
+      {/* Google Lens–Style Luminous Tile Viewfinder Reticle */}
+      <div
+        ref={reticleRef}
+        className={`${styles.lensReticle} ${reticleVisible && viewState === 'street' ? styles.lensReticleVisible : ''}`}
+        aria-hidden="true"
+      >
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M4 15V9a5 5 0 0 1 5-5h6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M33 4h6a5 5 0 0 1 5 5v6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M44 33v6a5 5 0 0 1-5 5h-6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M15 44H9a5 5 0 0 1-5-5v-6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" />
+        </svg>
+      </div>
+
+      {/* Act 1 Animated Architectural Chalk Azulejo Blueprint While Nano Banana 3 Synthesizes the Tile */}
+      {viewState === 'crafting' && (
+        <div className={styles.blueprintOverlay} aria-hidden="true">
+          <svg className={styles.blueprintSvg} viewBox="0 0 200 200" fill="none">
+            <rect x="20" y="20" width="160" height="160" rx="6" stroke="rgba(255,250,240,0.65)" strokeWidth="1.2" className={styles.chalkPath} />
+            <circle cx="100" cy="100" r="56" stroke="rgba(255,250,240,0.75)" strokeWidth="1.2" className={styles.chalkPath} />
+            <path
+              d="M100 26 L116 84 L174 100 L116 116 L100 174 L84 116 L26 100 L84 84 Z"
+              stroke="rgba(211,227,253,0.9)"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+              className={styles.chalkPathDelay}
+            />
+            <path
+              d="M44 44 L156 156 M156 44 L44 156 M100 20 L100 180 M20 100 L180 100"
+              stroke="rgba(255,250,240,0.35)"
+              strokeWidth="0.8"
+              strokeDasharray="3 4"
+            />
+          </svg>
+        </div>
+      )}
+
+      {/* 3D FLOATING CERAMIC TILE LAYER (Centered Above Bottom Dock During Inspect, 1020C Kiln & Act 3 Building) */}
+      <canvas
+        ref={glCanvasRef}
+        className={`${styles.glLayer} ${!isInspectOrKiln ? styles.glLayerHidden : ''}`}
+        onPointerDown={handleGlPointerDown}
+        onPointerMove={handleGlPointerMove}
+        onPointerUp={handleGlPointerUp}
+      />
+
+      {/* ONE PERSISTENT MORPHING BOTTOM M3 DOCK (Stroll <-> Inspect <-> Create <-> Status) */}
+      <div className={styles.dockAnchor}>
+        {/* Floating Charcoal Sketch Popover (Only When Toggled Inside Create) */}
+        {viewState === 'studio' && showSketchPad && (
+          <div className={styles.sketchPopover}>
+            <div className={styles.canvasStage}>
+              <canvas
+                ref={sketchCanvasRef}
+                width={SKETCH_SIZE}
+                height={SKETCH_SIZE}
+                className={styles.paintCanvas}
+                onPointerDown={handleSketchDown}
+                onPointerMove={handleSketchMove}
+                onPointerUp={() => {
+                  lastSketchPtRef.current = null;
+                }}
+                onPointerCancel={() => {
+                  lastSketchPtRef.current = null;
+                }}
+              />
+              <svg className={styles.guideOverlay} viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="50" y1="0" x2="50" y2="100" stroke="rgba(11,87,208,0.18)" strokeWidth="0.4" strokeDasharray="2 2" />
+                <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(11,87,208,0.18)" strokeWidth="0.4" strokeDasharray="2 2" />
+              </svg>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: 12, color: 'var(--md-sys-color-on-surface-variant)' }}>4× Sketch Seed</span>
+              <button type="button" className={styles.tonalBtn} style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={clearSketch}>
+                Clear
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div
+          key={isWorking ? 'working' : viewState}
+          className={`${styles.dockSurface} ${isDockExpanded ? styles.dockSurfaceExpanded : ''}`}
+        >
+          {/* STATE 1: STROLL BAR */}
+          {viewState === 'street' && (
+            <nav className={styles.strollBar} aria-label="Houses on the street">
+              {buildings.map(house => {
+                const isActive = activeBuildingId === house.id;
+                return (
+                  <button
+                    key={house.id}
+                    type="button"
+                    className={`${styles.houseNavBtn} ${isActive ? styles.houseNavBtnActive : ''}`}
+                    onClick={() => scrollToBuilding(house.id)}
+                    title={`${house.title} (${house.yearLabel})`}
+                    aria-label={`${house.title} (${house.yearLabel})`}
+                  >
+                    <span className={styles.houseThumbWrap}>
+                      <img src={house.customThumbUrl ?? house.photoUrl} alt="" className={styles.houseThumb} />
+                      {house.isRemix && (
+                        <span className={styles.remixSparkBadge} aria-hidden="true">
+                          <svg width="7" height="7" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z" />
+                          </svg>
+                        </span>
+                      )}
+                    </span>
+                    {isActive && (
+                      <span className={styles.houseNavMeta}>
+                        <span className={styles.houseNavName}>{house.title}</span>
+                        <span className={styles.houseNavYear}>
+                          {house.isRemix ? (house.creatorName ? `by ${house.creatorName}` : 'Remix') : house.yearLabel}
+                        </span>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                className={styles.addHouseInlineBtn}
+                onClick={() => openOnStreetComposer(activeBuilding.eraId)}
+              >
+                <SparkleGlyph />
+                <span>Add House</span>
+              </button>
+
+              <span className={styles.dockDivider} aria-hidden="true" />
+
+              <button
+                type="button"
+                className={styles.dockIconBtn}
+                onClick={cycleSun}
+                aria-label={`Light: ${SUN_PRESETS.find(s => s.id === sunId)?.label ?? 'Golden Hour'}`}
+                title={`Light: ${SUN_PRESETS.find(s => s.id === sunId)?.label ?? 'Golden Hour'}`}
+              >
+                <SunGlyph id={sunId} />
+              </button>
+
+              <button
+                type="button"
+                className={styles.dockIconBtn}
+                onClick={handleSavePostcard}
+                aria-label="Save postcard"
+                title="Save postcard"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+              </button>
+            </nav>
+          )}
+
+          {/* STATE 2: INSPECT SHEET (Anchored Cleanly Below the Centered Floating 3D Tile) */}
+          {viewState === 'inspect' && (
+            <div className={styles.inspectInner}>
+              <div className={styles.inspectHeader}>
+                <div className={styles.inspectTitleGroup}>
+                  <h2 className={styles.inspectTitle}>{activeBuilding.title}</h2>
+                  <span className={`${styles.originBadge} ${activeBuilding.isRemix ? styles.originBadgeRemix : ''}`}>
+                    {activeBuilding.isRemix ? (
+                      <>
+                        <SparkleGlyph />
+                        <span>
+                          New Remix{activeBuilding.inspiredBy ? ` · ${activeBuilding.inspiredBy}` : ''}
+                          {activeBuilding.creatorName ? ` · by ${activeBuilding.creatorName}` : ''}
+                        </span>
+                      </>
+                    ) : (
+                      <span>Historic · {activeBuilding.yearLabel} · {activeBuilding.place}</span>
+                    )}
+                  </span>
+                </div>
+                <button type="button" className={styles.closeBtn} onClick={returnToStreet} aria-label="Back to street">
+                  ×
+                </button>
+              </div>
+
+              <p className={styles.inspectMeaning}>{activeBuilding.meaning}</p>
+
+              <div className={styles.inspectFooter}>
+                <div
+                  className={styles.pigmentStrip}
+                  onMouseLeave={() => setHoveredMineral(null)}
+                >
+                  {activeBuilding.palette.map(swatch => (
+                    <button
+                      key={swatch.name}
+                      type="button"
+                      className={styles.pigmentDotBtn}
+                      style={{ backgroundColor: swatch.hex }}
+                      onMouseEnter={() => setHoveredMineral(swatch.mineral)}
+                      onFocus={() => setHoveredMineral(swatch.mineral)}
+                      onClick={() => setHoveredMineral(swatch.mineral)}
+                      aria-label={swatch.mineral}
+                      title={swatch.mineral}
+                    />
+                  ))}
+                  {hoveredMineral && <span className={styles.pigmentLabel}>{hoveredMineral}</span>}
+                </div>
+
+                <div className={styles.actionGroup}>
+                  <button
+                    type="button"
+                    className={`${styles.tonalBtn} ${inspectGrid === 2 ? styles.tonalBtnActive : ''}`}
+                    onClick={() => {
+                      const next: 1 | 2 = inspectGrid === 1 ? 2 : 1;
+                      setInspectGrid(next);
+                      engineRef.current?.setInspectGrid(next);
+                      getAudio().playTap();
+                    }}
+                  >
+                    {inspectGrid === 1 ? '2×2' : '1×1'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.tonalBtn} ${showSymmetry ? styles.tonalBtnActive : ''}`}
+                    onClick={() => {
+                      const next = !showSymmetry;
+                      setShowSymmetry(next);
+                      engineRef.current?.setShowSymmetry(next);
+                      getAudio().playTap();
+                    }}
+                  >
+                    Axes
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.filledBtn}
+                    onClick={() => openOnStreetComposer(activeBuilding.eraId)}
+                  >
+                    <SparkleGlyph />
+                    <span>Remix on Street</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* STATE 3: SIMPLIFIED ON-STREET GOOGLE AI COMPOSER */}
+          {viewState === 'studio' && (
+            <div className={styles.composerInner}>
+              <div className={styles.composerTopRow}>
+                <div className={styles.styleSampler} role="group" aria-label="Sample 1 or 2 neighbor styles">
+                  <span className={styles.composerFieldLabel}>Style</span>
+                  {ERAS.map(era => {
+                    const selected = selectedStyleIds.includes(era.id);
+                    return (
+                      <button
+                        key={era.id}
+                        type="button"
+                        className={`${styles.samplerThumbBtn} ${selected ? styles.samplerThumbSelected : ''}`}
+                        onClick={() => toggleStyleSample(era.id)}
+                        title={`${era.title} (${era.yearLabel})`}
+                        aria-label={`Style: ${era.title}`}
+                        aria-pressed={selected}
+                      >
+                        <img src={SEED_PHOTOS[era.id]} alt="" className={styles.samplerThumbImg} />
+                      </button>
+                    );
+                  })}
+                  <span className={styles.samplerLabel}>{selectedStyleNames}</span>
+                </div>
+
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <div className={styles.paletteMoodGroup} role="group" aria-label="Color palette">
+                    <span className={styles.composerFieldLabel} style={{ marginLeft: 4 }}>Color</span>
+                    {PALETTE_MOODS.map(m => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className={`${styles.moodSwatchBtn} ${paletteMood === m.id ? styles.moodSwatchActive : ''}`}
+                        style={{ background: m.bg }}
+                        onClick={() => {
+                          setPaletteMood(m.id);
+                          getAudio().playTap();
+                        }}
+                        title={m.label}
+                        aria-label={m.label}
+                        aria-pressed={paletteMood === m.id}
+                      />
+                    ))}
+                  </div>
+
+                  <button type="button" className={styles.closeBtn} onClick={returnToStreet} aria-label="Close">
+                    ×
+                  </button>
+                </div>
+              </div>
+
+              <div className={styles.composerInputRow}>
+                <input
+                  type="text"
+                  className={styles.composerInput}
+                  value={prompt}
+                  onChange={e => setPrompt(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') handleBuildOnStreet();
+                  }}
+                  placeholder="Describe a motif — swallows, lemons, ocean waves…"
+                />
+
+                <button
+                  type="button"
+                  className={`${styles.dockIconBtn} ${showSketchPad || hasSketch ? styles.dockIconBtnActive : ''}`}
+                  onClick={() => {
+                    setShowSketchPad(s => !s);
+                    getAudio().playTap();
+                  }}
+                  title="Draw a quick sketch seed"
+                  aria-label="Toggle sketch pad"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                  </svg>
+                </button>
+
+                <button type="button" className={styles.filledBtn} onClick={handleBuildOnStreet}>
+                  <SparkleGlyph />
+                  <span>Build House</span>
+                </button>
+              </div>
+
+              <div className={styles.composerMetaRow}>
+                <div className={styles.sparkRow}>
+                  {SPARK_IDEAS.map(idea => (
+                    <button
+                      key={idea}
+                      type="button"
+                      className={styles.sparkChip}
+                      onClick={() => {
+                        setPrompt(idea);
+                        getAudio().playTap();
+                      }}
+                    >
+                      {idea}
+                    </button>
+                  ))}
+                </div>
+
+                <input
+                  type="text"
+                  className={styles.creatorInput}
+                  value={creatorName}
+                  onChange={e => setCreatorName(e.target.value)}
+                  placeholder="Your name (optional)"
+                  maxLength={28}
+                  aria-label="Your name (optional)"
+                />
+              </div>
+
+              {genError && <p className={styles.errorNote}>{genError}</p>}
+            </div>
+          )}
+
+          {/* STATE 4: CONTINUOUS 3-ACT GLAZE PROGRESS BAR (NO BLINKING DOTS) */}
+          {isWorking && (
+            <div className={styles.craftProgressCard} role="status" aria-live="polite">
+              <div className={styles.craftProgressTop}>
+                <span className={styles.craftProgressLabel}>
+                  {viewState === 'crafting'
+                    ? '1 of 3 · Painting your tile'
+                    : viewState === 'kiln'
+                      ? '2 of 3 · Firing in the kiln'
+                      : '3 of 3 · Laying tiles onto the facade'}
+                </span>
+                {pendingPreview?.title && (
+                  <span className={styles.craftProgressTitle}>{pendingPreview.title}</span>
+                )}
+              </div>
+              <div className={styles.craftProgressTrack}>
+                <div
+                  className={`${styles.craftProgressFill} ${viewState === 'kiln' ? styles.craftProgressFillKiln : ''}`}
+                  style={{ width: `${Math.min(100, Math.round(buildProgress))}%` }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -291,4 +291,136 @@ export class ConservationAudio {
     osc.stop(t + 0.045);
     this.vibrate(5);
   }
+
+  /** Cascading porcelain clink wave when scrubbing across centuries */
+  playTileFlipWave() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const freqs = [660, 784, 880, 1046.5, 1174.66, 1318.5, 1568];
+    freqs.forEach((freq, i) => {
+      const start = t + i * 0.062;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.012, start + 0.16);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(0.024, start + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.24);
+    });
+    this.vibrate([6, 30, 6]);
+  }
+
+  /** Tactile ceramic lift when pulling a tile out of the facade */
+  playTilePull() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(240, t);
+    osc.frequency.exponentialRampToValueAtTime(520, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.045, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.2);
+    this.vibrate(10);
+  }
+
+  /** Soft ceramic settle when returning a tile to the mortar */
+  playTileReturn() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(420, t);
+    osc.frequency.exponentialRampToValueAtTime(195, t + 0.1);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.04, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.16);
+    this.vibrate(8);
+  }
+
+  /** Wet mineral glaze brushstroke on raw bisque clay */
+  playGlazeStroke(speed: number) {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastScrubAt < 65) return;
+    this.lastScrubAt = nowMs;
+
+    const t = ctx.currentTime;
+    const s = Math.min(1, Math.max(0.15, speed / 22));
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1350 + s * 900, t);
+    filter.Q.setValueAtTime(2.2, t);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.022 * s, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(ctx.destination);
+    src.start(t, Math.random() * 0.8, 0.1);
+  }
+
+  /** 1020C Grande Fogo kiln firing hum + shimmering glass vitrification chord */
+  playKilnFire() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+
+    // Warm low kiln resonance swell
+    const drone = ctx.createOscillator();
+    const dg = ctx.createGain();
+    drone.type = 'sine';
+    drone.frequency.setValueAtTime(110, t);
+    drone.frequency.linearRampToValueAtTime(146.83, t + 1.4);
+    drone.frequency.linearRampToValueAtTime(110, t + 2.3);
+    dg.gain.setValueAtTime(0.0001, t);
+    dg.gain.linearRampToValueAtTime(0.075, t + 0.8);
+    dg.gain.exponentialRampToValueAtTime(0.0001, t + 2.35);
+    drone.connect(dg);
+    dg.connect(ctx.destination);
+    drone.start(t);
+    drone.stop(t + 2.4);
+
+    // Shimmering glazed porcelain harmonic bloom at peak vitrification
+    const chime = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    chime.forEach((freq, idx) => {
+      const start = t + 1.15 + idx * 0.09;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(0.036, start + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.95);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 1.0);
+    });
+    this.vibrate([12, 80, 18, 60, 10]);
+  }
 }

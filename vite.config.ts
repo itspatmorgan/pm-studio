@@ -25,6 +25,7 @@ import spa404 from './src/platform/node/build/vite-spa-404-plugin.js';
 import socialMetadata from './src/platform/node/build/vite-social-metadata-plugin.js';
 import deploymentRecovery from './src/platform/node/build/vite-deployment-recovery-plugin.js';
 import previewTheme from './src/platform/node/build/vite-preview-theme-plugin.js';
+import azulejoApi from './src/prototypes/patrick/restore-the-facade/_node/vite-azulejo-api.js';
 import files from './src/platform/node/build/vite-files-plugin.js';
 import settings from './src/platform/node/build/vite-settings-plugin.js';
 import markdownRefresh from './src/platform/node/build/vite-markdown-refresh-plugin.js';
@@ -182,5 +183,6 @@ export default defineConfig({
     socialMetadata(),
     deploymentRecovery(),
     previewTheme(),
+    azulejoApi(),
   ],
 });
