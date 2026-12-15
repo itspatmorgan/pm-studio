@@ -8,10 +8,19 @@
   "systemId": null,
   "order": [
     "street.tsx",
-    "evolution.excalidraw",
     "tile-wall.tsx",
     "restoration.tsx",
     "tile-atlas.tsx",
-    "field-guide.md"
+    "evolution.excalidraw",
+    "field-guide.md",
+    "meta.json",
+    "_components",
+    "_data",
+    "_functions",
+    "_houses",
+    "_lib",
+    "_tile-wall",
+    "assets",
+    "hosted-media"
   ]
 }

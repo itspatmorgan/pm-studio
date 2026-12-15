@@ -1,17 +1,17 @@
-import { LISBON_FACADES, type FacadeSpec } from './azulejos';
+import { LISBON_FACADES, type FacadeSpec, type PigmentSwatch } from './azulejos';
 
+/** One house on the street: a tradition of Portuguese tile, shown through one pattern. */
 export interface EraStory {
   id: string;
-  facade: FacadeSpec;
-  century: string;
-  yearLabel: string;
-  title: string;
-  subtitle: string;
-  place: string;
-  /** Short poetic explanation of what the pattern means & why it was created */
+  /** The tradition, in plain words. The 19th century has two houses, told apart after the comma. */
+  name: string;
+  /** When the tradition was made. A period, never a year: the houses are imagined and have no date of their own. */
+  period: string;
+  /** Where it came from, what to look for, and where you would really have seen it. */
   meaning: string;
-  /** How the repeating module works mathematically */
-  symmetryNote: string;
+  palette: PigmentSwatch[];
+  /** Draws the pattern until the tile's photograph loads. */
+  drawTile?: FacadeSpec['drawTile'];
   /** Tactile relief depth for 3D normal mapping (0..1) */
   reliefStrength: number;
   /** Base glaze roughness (lower = glossier tin glaze) */
@@ -24,28 +24,39 @@ export interface EraStory {
   accentHex: string;
 }
 
-function requireFacade(id: string): FacadeSpec {
+/** The palette and drawn pattern an earlier iteration made for this tradition. */
+function drawn(id: string): Pick<EraStory, 'id' | 'palette' | 'drawTile'> {
   const found = LISBON_FACADES.find(f => f.id === id);
   if (!found) throw new Error(`Missing facade spec: ${id}`);
-  return found;
+  return { id, palette: found.palette, drawTile: found.drawTile };
 }
 
-/**
- * Chronological Lisbon azulejo eras — ordered across four centuries so scrubbing
- * the timeline lets visitors watch ceramic craft evolve across the living 3D wall.
- */
+/** The six traditions, oldest first, as the street runs. field-guide.md has the history and its sources. */
 export const ERAS: EraStory[] = [
   {
-    id: 'ponta-de-diamante-alfama',
-    facade: requireFacade('ponta-de-diamante-alfama'),
-    century: 'XVII',
-    yearLabel: '1640',
-    title: 'Ponta de Diamante',
-    subtitle: 'Faceted Emerald Relief',
-    place: 'Alfama · Beco do Espírito Santo',
+    id: 'hispano-moresque',
+    name: 'Hispano-Moresque',
+    period: 'Early 1500s',
     meaning:
-      'Molded like cut Venetian diamond stone, these beveled tiles turned humble Lisbon plaster into jeweled palace walls. Every pyramid catches raking Atlantic light from four angles at once, shifting color as the sun crosses the Tagus.',
-    symmetryNote: '1×1 four-way pyramid relief · diagonal corner bosses lock into diamonds where four tiles meet.',
+      'Portugal’s first great tiles came from Seville, made with techniques passed down from Islamic Spain. Raised ridges of clay keep each glaze in its own cell. King Manuel I placed a vast order for his palace at Sintra around 1508, and they still line its rooms.',
+    palette: [
+      { name: 'Copper Green', mineral: 'Copper oxide', hex: '#1f7a4d' },
+      { name: 'Honey Amber', mineral: 'Iron oxide', hex: '#a8691c' },
+      { name: 'Cobalt', mineral: 'Cobalt oxide', hex: '#3d63ad' },
+      { name: 'Manganese', mineral: 'Manganese oxide', hex: '#2b2024' },
+    ],
+    reliefStrength: 0.7,
+    roughness: 0.15,
+    shutterHex: '#4a3326',
+    stoneHex: '#ddd3bf',
+    accentHex: '#1f7a4d',
+  },
+  {
+    ...drawn('ponta-de-diamante-alfama'),
+    name: 'Pattern Carpets',
+    period: '1600s',
+    meaning:
+      'Repeating patterns covered church walls from floor to ceiling, like carpets hung in clay. This one is the diamond point, which imitates cut stone. Painters first faked its facets with light and shadow; later makers molded them in relief, as on this house.',
     reliefStrength: 0.95,
     roughness: 0.14,
     shutterHex: '#234a3c',
@@ -53,16 +64,28 @@ export const ERAS: EraStory[] = [
     accentHex: '#2c8462',
   },
   {
-    id: 'pombaline-bica',
-    facade: requireFacade('pombaline-bica'),
-    century: 'XVIII',
-    yearLabel: '1755',
-    title: 'Padrão Pombalino',
-    subtitle: 'Earthquake Reconstruction Star',
-    place: 'Bica · Rua da Bica de Duarte Belo',
+    id: 'azul-e-branco',
+    name: 'Blue and White',
+    period: '1690–1750',
     meaning:
-      'Born after the catastrophic 1755 earthquake, Pombaline workshops invented rational, modular patterns that masons could lay rapidly in any orientation. Four tiles join at their corners to bloom into an eight-pointed compass star.',
-    symmetryNote: '2×2 rotational carpet (tapete) · corner quadrants interlock into cobalt medallions across the facade.',
+      'Chinese porcelain and Dutch tiles made cobalt on white the height of fashion. Portugal’s best painters filled churches and palaces with vast blue scenes, while plainer rooms got tiles like this one: a single small drawing, and no two quite alike.',
+    palette: [
+      { name: 'Cobalt', mineral: 'Cobalt oxide', hex: '#2f55a0' },
+      { name: 'Cobalt Wash', mineral: 'Cobalt oxide, thinned', hex: '#8ba6d1' },
+      { name: 'Tin White', mineral: 'Tin oxide', hex: '#eaf0ef' },
+    ],
+    reliefStrength: 0.2,
+    roughness: 0.14,
+    shutterHex: '#e6e3da',
+    stoneHex: '#e3dac7',
+    accentHex: '#2f55a0',
+  },
+  {
+    ...drawn('pombaline-bica'),
+    name: 'Pombaline',
+    period: '1755–1800',
+    meaning:
+      'The 1755 earthquake destroyed much of Lisbon, and the rebuilding called for tiles in huge numbers, fast. Simple patterns that repeat in any direction were the answer. They’re named for the Marquis of Pombal, who led the work.',
     reliefStrength: 0.32,
     roughness: 0.17,
     shutterHex: '#22477d',
@@ -70,16 +93,11 @@ export const ERAS: EraStory[] = [
     accentHex: '#26539b',
   },
   {
-    id: 'estampilha-camelia-lapa',
-    facade: requireFacade('estampilha-camelia-lapa'),
-    century: 'XIX',
-    yearLabel: '1880',
-    title: 'Estampilha Camélia',
-    subtitle: 'Oiled-Paper Stencil Botanicals',
-    place: 'Lapa · Rua de São Bernardo',
+    ...drawn('estampilha-camelia-lapa'),
+    name: 'Facade Tiles, Stenciled',
+    period: '1840–1910',
     meaning:
-      'As Lisbon expanded into bourgeois residential avenues, oiled-paper stencils brought ceramic beauty to ordinary apartment facades. Returning emigrants from Brazil favored crisp floral rosettes that kept buildings cool and rain-proof.',
-    symmetryNote: '2×2 mirrored botanical lattice · alternating petal diagonals weave a continuous woven trellis.',
+      'This is when tiles took over the streets. From the mid-1800s, whole house fronts were covered in them, and factories kept up by brushing glaze through cut paper stencils. Look for the crisp edges and small gaps the stencil leaves.',
     reliefStrength: 0.28,
     roughness: 0.16,
     shutterHex: '#5c2c2c',
@@ -87,16 +105,11 @@ export const ERAS: EraStory[] = [
     accentHex: '#2b548f',
   },
   {
-    id: 'viuva-lamego-intendente',
-    facade: requireFacade('viuva-lamego-intendente'),
-    century: 'XIX',
-    yearLabel: '1895',
-    title: 'Viúva Lamego',
-    subtitle: 'Polychrome Leaf & Garland',
-    place: 'Intendente · Largo do Intendente',
+    ...drawn('viuva-lamego-intendente'),
+    name: 'Facade Tiles, Painted',
+    period: '1840–1910',
     meaning:
-      'Inspired by the exuberant polychrome facades of Lisbon’s oldest surviving ceramic factory, golden antimony ochre and cobalt vines frame sunlit medallions — celebrating the city’s return to joyful color after a century of blue-and-white.',
-    symmetryNote: '2×2 medallion carpet · ochre corner scrolls bloom into shared floral frames across tile seams.',
+      'Not every facade was stenciled. Some were painted by hand, with garlands and figures in full color. Viúva Lamego, a Lisbon pottery founded in 1849, covered its own building this way. You can still see it in Largo do Intendente.',
     reliefStrength: 0.42,
     roughness: 0.15,
     shutterHex: '#1f4e52',
@@ -104,16 +117,11 @@ export const ERAS: EraStory[] = [
     accentHex: '#c88d2c',
   },
   {
-    id: 'maria-keil-modernist',
-    facade: requireFacade('maria-keil-modernist'),
-    century: 'XX',
-    yearLabel: '1960',
-    title: 'Modernista',
-    subtitle: 'Maria Keil Geometric Rhythm',
-    place: 'Avenida Infante Santo',
+    ...drawn('maria-keil-modernist'),
+    name: 'Modernist',
+    period: '1950s–1970s',
     meaning:
-      'In the 1950s and 60s, artist Maria Keil rescued the azulejo from nostalgia, stripping away ornament for bold satin geometry across Lisbon’s new Metro stations and modernist viaducts — proving ancient clay belonged to modern public space.',
-    symmetryNote: '2×2 asymmetric geometric rhythm · split half-discs and diagonals create syncopated visual movement.',
+      'By the 1950s tiles seemed old-fashioned. Then Maria Keil filled Lisbon’s first Metro stations with bold, abstract ones, and artists put tile back into public space. This house borrows the flat shapes and offbeat rhythm of that time.',
     reliefStrength: 0.16,
     roughness: 0.28,
     shutterHex: '#334252',

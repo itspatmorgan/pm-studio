@@ -4,8 +4,12 @@ import { defineFunction, FunctionError } from '@module/functions';
 import { generateImage, generateJson, imagePart, type Part } from './_gemini';
 
 const ERA_ART_DIRECTION: Record<string, string> = {
+  'hispano-moresque':
+    'Early 16th-century Hispano-Moresque aresta azulejo of the kind made in Seville for the palace at Sintra: Islamic geometric interlace and eight-pointed stars, copper green, honey amber, cobalt and near-black manganese glazes pooled in cells between fine raised clay ridges on off-white tin glaze.',
   'ponta-de-diamante-alfama':
     '17th-century Lisbon Ponta de Diamante molded relief azulejo: sculpted faceted emerald-green copper glaze pyramids and warm ivory tin-glaze corner bosses, crisp geometric symmetry.',
+  'azul-e-branco':
+    'Early 18th-century Portuguese blue-and-white azulejo: cobalt blue only, brushed freehand in varied washes on milky tin-white glaze, with lively Baroque drawing, open white space and small corner motifs.',
   'pombaline-bica':
     '1755 Pombaline reconstruction Padrão azulejo from Real Fábrica do Rato: luminous Lisbon cobalt blue, subtle manganese plum, and pale antimony yellow hand-brushed on warm tin-white glaze, radial compass star geometry whose corners join seamlessly with adjacent tiles.',
   'estampilha-camelia-lapa':

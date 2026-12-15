@@ -10,13 +10,17 @@ import { ConservationAudio } from '../_lib/sound';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
 import calcadaStrip from '../assets/calcada-strip.jpg';
+import street1500 from '../assets/street-1500.jpg';
 import street1640 from '../assets/street-1640.jpg';
+import street1700 from '../assets/street-1700.jpg';
 import street1755 from '../assets/street-1755.jpg';
 import street1880 from '../assets/street-1880.jpg';
 import street1895 from '../assets/street-1895.jpg';
 import street1960 from '../assets/street-1960.jpg';
 import streetEmpty from '../assets/street-empty.jpg';
+import tile1500 from '../assets/tile-1500.jpg';
 import tile1640 from '../assets/tile-1640.jpg';
+import tile1700 from '../assets/tile-1700.jpg';
 import tile1755 from '../assets/tile-1755.jpg';
 import tile1880 from '../assets/tile-1880.jpg';
 import tile1895 from '../assets/tile-1895.jpg';
@@ -31,9 +35,8 @@ type ViewState = 'street' | 'inspect' | 'studio' | 'crafting' | 'kiln' | 'buildi
 interface StreetBuilding {
   id: string;
   houseNumber: number;
-  yearLabel: string;
+  period: string;
   title: string;
-  place: string;
   meaning: string;
   palette: PigmentSwatch[];
   accentHex: string;
@@ -71,7 +74,9 @@ const TILE_SIZE = 512;
 const SKETCH_SIZE = 280;
 
 const SEED_PHOTOS: Record<string, string> = {
+  'hispano-moresque': street1500,
   'ponta-de-diamante-alfama': street1640,
+  'azul-e-branco': street1700,
   'pombaline-bica': street1755,
   'estampilha-camelia-lapa': street1880,
   'viuva-lamego-intendente': street1895,
@@ -79,7 +84,9 @@ const SEED_PHOTOS: Record<string, string> = {
 };
 
 const SEED_TILES: Record<string, string> = {
+  'hispano-moresque': tile1500,
   'ponta-de-diamante-alfama': tile1640,
+  'azul-e-branco': tile1700,
   'pombaline-bica': tile1755,
   'estampilha-camelia-lapa': tile1880,
   'viuva-lamego-intendente': tile1895,
@@ -205,22 +212,20 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
       ...ERAS.map((era, idx) => ({
         id: era.id,
         houseNumber: idx + 1,
-        yearLabel: era.yearLabel,
-        title: era.title,
-        place: era.place.split('·')[0].trim(),
+        period: era.period,
+        title: era.name,
         meaning: era.meaning,
-        palette: era.facade.palette,
+        palette: era.palette,
         accentHex: era.accentHex,
-        photoUrl: SEED_PHOTOS[era.id] ?? street1755,
+        photoUrl: SEED_PHOTOS[era.id] ?? street1500,
         isRemix: false,
         eraId: era.id,
       })),
       ...SAVED_HOUSES.map((saved, idx) => ({
         id: saved.id,
         houseNumber: ERAS.length + idx + 1,
-        yearLabel: 'New',
+        period: 'New',
         title: saved.title,
-        place: saved.creatorName ? `by ${saved.creatorName}` : 'Studio Remix',
         meaning: saved.curatorNote,
         palette: saved.palette,
         accentHex: '#0b57d0',
@@ -237,7 +242,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
 
   const [buildings, setBuildings] = useState<StreetBuilding[]>(seedBuildings);
   const [activeBuildingId, setActiveBuildingId] = useState<string>(
-    initialEraId && ERAS.some(e => e.id === initialEraId) ? initialEraId : ERAS[1].id,
+    initialEraId && ERAS.some(e => e.id === initialEraId) ? initialEraId : ERAS[0].id,
   );
   const [viewState, setViewState] = useState<ViewState>('street');
   const [sunId, setSunId] = useState<SunPreset['id']>('golden');
@@ -253,7 +258,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
 
   // On-Street Composer state (pick 1 or 2 neighbor styles + optional palette mood + optional creator signature)
   const [prompt, setPrompt] = useState('');
-  const [selectedStyleIds, setSelectedStyleIds] = useState<string[]>([ERAS[1].id]);
+  const [selectedStyleIds, setSelectedStyleIds] = useState<string[]>([ERAS[0].id]);
   const [paletteMood, setPaletteMood] = useState<PaletteMood>('match');
   const [creatorName, setCreatorName] = useState('');
   const [showSketchPad, setShowSketchPad] = useState(false);
@@ -313,13 +318,13 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     if (!canvas) return;
     const sun = SUN_PRESETS.find(s => s.id === 'golden') ?? SUN_PRESETS[2];
     try {
-      const engine = new WebGLFacadeEngine(canvas, ERAS[1].id, sun, {
+      const engine = new WebGLFacadeEngine(canvas, ERAS[0].id, sun, {
         transparentBg: true,
         heroOnly: true,
       });
       engineRef.current = engine;
 
-      // Upgrade all 5 seed eras on the 3D engine to their matching photorealistic Nano Banana 3 tile textures
+      // Upgrade every tradition on the 3D engine to their matching photorealistic Nano Banana 3 tile textures
       for (const era of ERAS) {
         const tileUrl = SEED_TILES[era.id];
         if (!tileUrl) continue;
@@ -436,7 +441,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
           const norm = buildNormalMapFromPaintCanvas(tileCanvas, building.reliefMode ?? 'majolica');
           engine.setCustomMode(tileCanvas, norm, true, false);
         } else {
-          const era = ERAS.find(e => e.id === building.eraId) ?? ERAS[1];
+          const era = ERAS.find(e => e.id === building.eraId) ?? ERAS[0];
           engine.setEra(era, false);
         }
         engine.setHeroOnly(true);
@@ -538,7 +543,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
     setSaveError(null);
     setShowSketchPad(false);
 
-    const primaryEraId = selectedStyleIds[0] ?? ERAS[1].id;
+    const primaryEraId = selectedStyleIds[0] ?? ERAS[0].id;
     const fusionEraId = selectedStyleIds[1] ?? null;
 
     const sketchDataUrl =
@@ -567,15 +572,15 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
       const pEra = ERAS.find(e => e.id === primaryEraId);
       const fEra = fusionEraId ? ERAS.find(e => e.id === fusionEraId) : null;
       const inspiredBy = fEra && pEra
-        ? `${pEra.facade.shortName} × ${fEra.facade.shortName}`
-        : pEra?.facade.shortName ?? 'Lisboa';
+        ? `${pEra.name} × ${fEra.name}`
+        : pEra?.name ?? 'Lisboa';
 
       const previewInfo: PendingTilePreview = {
         title: tileData.title || 'New Azulejo',
         curatorNote: tileData.curatorNote || 'A contemporary azulejo remix crafted for the Lisbon street.',
         inspiredBy,
         creatorName: creatorName.trim(),
-        palette: Array.isArray(tileData.palette) ? tileData.palette : ERAS[1].facade.palette,
+        palette: Array.isArray(tileData.palette) ? tileData.palette : ERAS[0].palette,
       };
       setPendingPreview(previewInfo);
 
@@ -638,9 +643,8 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
       const newHouse: StreetBuilding = {
         id: newId,
         houseNumber: buildings.length + 1,
-        yearLabel: 'New',
+        period: 'New',
         title: previewInfo.title,
-        place: previewInfo.creatorName ? `by ${previewInfo.creatorName}` : 'Studio Remix',
         meaning: previewInfo.curatorNote,
         palette: previewInfo.palette,
         accentHex: '#0b57d0',
@@ -845,7 +849,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
   const isWorking = viewState === 'crafting' || viewState === 'kiln' || viewState === 'building';
 
   const selectedStyleNames = selectedStyleIds
-    .map(id => ERAS.find(e => e.id === id)?.facade.shortName)
+    .map(id => ERAS.find(e => e.id === id)?.name)
     .filter(Boolean)
     .join(' × ');
 
@@ -947,7 +951,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
           </svg>
         </span>
         <span className={styles.streetTitleText}>Rua dos Azulejos</span>
-        <span className={styles.streetTitleSub}>Lisboa</span>
+        <span className={styles.streetTitleSub}>Six azulejo traditions</span>
       </header>
 
       {/* Google Lens–Style Luminous Tile Viewfinder Reticle */}
@@ -1051,8 +1055,8 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                     type="button"
                     className={`${styles.houseNavBtn} ${isActive ? styles.houseNavBtnActive : ''}`}
                     onClick={() => scrollToBuilding(house.id)}
-                    title={`${house.title} (${house.yearLabel})`}
-                    aria-label={`${house.title} (${house.yearLabel})`}
+                    title={`${house.title} (${house.period})`}
+                    aria-label={`${house.title} (${house.period})`}
                   >
                     <span className={styles.houseThumbWrap}>
                       <img src={house.tileUrl ?? house.photoUrl} alt="" className={styles.houseThumb} />
@@ -1068,7 +1072,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                       <span className={styles.houseNavMeta}>
                         <span className={styles.houseNavName}>{house.title}</span>
                         <span className={styles.houseNavYear}>
-                          {house.isRemix ? (house.creatorName ? `by ${house.creatorName}` : 'Remix') : house.yearLabel}
+                          {house.isRemix ? (house.creatorName ? `by ${house.creatorName}` : 'Remix') : house.period}
                         </span>
                       </span>
                     )}
@@ -1190,12 +1194,12 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                       <>
                         <SparkleGlyph />
                         <span>
-                          New Remix{activeBuilding.inspiredBy ? ` · ${activeBuilding.inspiredBy}` : ''}
+                          New remix{activeBuilding.inspiredBy ? ` · Inspired by ${activeBuilding.inspiredBy}` : ''}
                           {activeBuilding.creatorName ? ` · by ${activeBuilding.creatorName}` : ''}
                         </span>
                       </>
                     ) : (
-                      <span>Historic · {activeBuilding.yearLabel} · {activeBuilding.place}</span>
+                      <span>{activeBuilding.period}</span>
                     )}
                   </span>
                 </div>
@@ -1279,8 +1283,8 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                         type="button"
                         className={`${styles.samplerThumbBtn} ${selected ? styles.samplerThumbSelected : ''}`}
                         onClick={() => toggleStyleSample(era.id)}
-                        title={`${era.title} (${era.yearLabel})`}
-                        aria-label={`Style: ${era.title}`}
+                        title={`${era.name} (${era.period})`}
+                        aria-label={`Style: ${era.name}`}
                         aria-pressed={selected}
                       >
                         <img src={SEED_PHOTOS[era.id]} alt="" className={styles.samplerThumbImg} />
@@ -1290,7 +1294,7 @@ export function StreetApp({ initialEraId }: StreetAppProps) {
                   <span className={styles.samplerLabel}>{selectedStyleNames}</span>
                 </div>
 
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                   <div className={styles.paletteMoodGroup} role="group" aria-label="Color palette">
                     <span className={styles.composerFieldLabel} style={{ marginLeft: 4 }}>Color</span>
                     {PALETTE_MOODS.map(m => (

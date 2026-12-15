@@ -3,89 +3,76 @@ studioId: qptsyxrm8nedzj9p
 title: Field Guide
 ---
 
-# Rua dos Azulejos — Field Guide
+# Rua dos Azulejos: Field Guide
 
-A street of tiled Lisbon facades, five centuries of them, where visitors can pull a tile off a wall to look at it up close and add a house of their own, with its tile and facade made by Google's models.
+A street in Lisbon where every house wears a different tradition of Portuguese tile. You stroll along it, pull a tile off a wall to look at it up close, and add a house of your own, tiled in a pattern you made with Google's models.
 
-It began as a smaller idea, kept here as Restoration: a 2-to-3-minute game of cleaning, mending and finishing one weathered facade, ending in a keepsake card. This guide holds the research behind both.
+The bar is something Google could link to from its homepage on a day that matters to Portugal. It should hold up for someone who arrives knowing nothing about azulejos and has no instructions to read.
 
----
+## What we're after
 
-## 1. Portuguese Azulejo Traditions & Methods
+- **A place first.** You land on a street, and it looks real. Controls stay at the edge, and nothing needs explaining before you start.
+- **From the street to your hand.** The photograph gives you the place, and the 3D tile lets you hold a piece of it. Moving between the two should feel like one motion.
+- **History you can build on.** The old houses are there to look at, and also to borrow from. Every new tile starts from one or two of them.
+- **One continuous street.** Level ground, matching rooflines and the same light, so a new house looks like it was always going to be next door.
+- **Only what's needed.** If a label, a control or a number doesn't help someone look or make, it goes.
 
-The word *azulejo* comes from the Arabic *az-zulayj* ("small polished stone"), not *azul* (blue). Over five centuries, Portugal turned glazed ceramic into an architectural language: cooling walls, shedding Atlantic rain, reflecting sunlight, and turning ordinary city streets into open-air galleries. Since **Lei n.º 79/2017** (growing out of the **SOS Azulejo** movement), removing facade tiles in Portugal requires a municipal license.
+## The six traditions
 
-Reading an azulejo facade means looking at three things together: **the module** (the repeating grid unit), **the technique & glaze surface** (flat tin glaze, stencil edge, or molded relief), and **the palette** (which almost always dates the wall).
+*Azulejo* comes from the Arabic *al-zulayj*, a small polished stone. It has nothing to do with *azul*, the Portuguese for blue. Portugal has used tiles for five centuries, and the way they were made, colored and repeated usually tells you when.
 
-| Tradition | Era & Place | Technique | Visual & Tactile Signature | Role in Prototype |
+| Tradition | Period | How it was made | What to look for | Where you'd have seen it |
 | --- | --- | --- | --- | --- |
-| **Hispano-Moresque (*Corda seca* & *Aresta*)** | Late 15th–16th c. · Sintra Palace | Raised clay ridges (*aresta*) or greasy manganese-linseed lines (*corda seca*) keep colored glazes separate during firing. | Crisp geometric cells, honey ochre, emerald green, cobalt, manganese brown; recessed channels trap soot deeply. | Inspires polychrome relief geometry & directional sheen. |
-| **17th-c. *Padrão* & *Ponta de Diamante*** | 1600–1690 · Lisbon workshops | *Majólica* (freehand painting on opaque white tin glaze) or molded *relevo* diamond facets; 2×2 to 12×12 repeating "carpets" (*tapetes*) with borders (*cercaduras*). | Faceted trompe-l'oeil relief or repeating polychrome medallions; beveled edges catch Atlantic light. | **Alfama · Ponta de Diamante** (faceted emerald relief). |
-| **Baroque *Azul e Branco*** | c. 1690–1750 · *Ciclo dos Mestres* | Cobalt oxide brushed onto tin-white glaze at high fire (*grande fogo*). | Luminous blue tonal depth inspired by Chinese porcelain and Delftware. | Informs cobalt pigment & brush glazing feel. |
-| **Pombaline (*Padrão Pombalino*)** | 1755–1800 · Baixa & Real Fábrica do Rato | Serialized, modular pattern tiles designed for speed and coherence while rebuilding Lisbon after the 1755 earthquake. | Rational radial stars, diagonal lattices, cobalt + manganese + pale yellow on warm ivory glaze. | **Rua da Bica · Pombaline Star** (default daily facade). |
-| **19th-c. Facade (*Estampilha* & *Meio-Relevo*)** | 1840–1910 · Viúva Lamego, Sant'Anna, Constância, Sacavém | Oiled-paper stencils (*estampilha*) over white glaze, or mechanical metal-mold pressing (*relevo*), popularized through Lisbon–Brazil urban exchange. | Crisp stencil edges, botanical rosettes (*camélias*), deep blues, ochres, and sculpted leaf reliefs covering entire residential streets. | **Lapa · Estampilha Camélia** & **Intendente · Viúva Lamego**. |
-| **20th-c. Modernist** | 1950s–1970s · Maria Keil, Lisbon Metro, Av. Infante Santo | Industrial satin/gloss ceramic glazes composed in bold abstract geometric modules. | Intersecting diagonals, half-discs, cerulean and slate rhythms turning transit walls into public art. | **Avenida · Maria Keil Modernist**. |
+| **Hispano-Moresque** (*hispano-mourisco*) | Early 1500s | Imported from Seville. Ridges of clay (*aresta*) or greasy lines (*corda seca*) keep the glazes apart | Stars and interlace in green, amber, blue and black | Palaces and churches, above all the palace at Sintra |
+| **Pattern Carpets** (*padrão*, *tapete*) | 1600s | Painted on white tin glaze, in patterns that repeat over a whole wall | Large repeats with borders. The diamond point (*ponta de diamante*) imitates cut stone | Church walls |
+| **Blue and White** (*azul e branco*) | 1690–1750 | Cobalt painted freehand on white | Big painted scenes, or single tiles with one small drawing each (*figura avulsa*) | Churches, palaces and monasteries |
+| **Pombaline** (*pombalino*) | 1755–1800 | Simple patterns, made quickly and in quantity to rebuild Lisbon after the earthquake | Stars, diagonals and flowers that join at the corners | Lisbon's rebuilt buildings |
+| **Facade Tiles** (*azulejo de fachada*) | 1840–1910 | Factory made: stenciled (*estampilha*), molded in relief, or painted by hand | Crisp stencil edges, strong color, one pattern over a whole building | House fronts, on streets across the country |
+| **Modernist** (*modernista*) | 1950s–1970s | Flat glazes in abstract shapes, designed by artists | Arcs, diagonals and an uneven rhythm | Metro stations, stairways and other public places |
 
-### Real Lisbon Conservation Science (Why Our Tools Are What They Are)
+The street has seven houses for these six traditions. Facade Tiles has two, one stenciled and one painted, because that's the period when tiles took over the street.
 
-Real Portuguese conservator-restorers fight four enemies on Lisbon facades: **urban soot**, **Atlantic salt air (*eflorescência*)**, **damp moss/lichen in lime joints**, and **past repairs done with hard Portland cement** (which traps moisture and spalls neighboring glazes).
+### How we talk about them
 
-Our game borrows authentic conservator methods instead of pressure-washer tropes:
+- **Lead with the tradition, in plain words.** "Pombaline" is the name on the house. Pattern names such as *Ponta de Diamante* belong in the caption, if anywhere.
+- **Give a period, never a year.** Our houses are imagined, so a single year or a street address would be a made-up fact.
+- **Say where the tiles really were.** Covering whole house fronts only became common in the mid-1800s. Putting a 1500s palace tile on a townhouse is our invention, so its caption says where that tile belongs.
+- **Keep old and new apart.** A house someone adds is a "New remix" and names what it was inspired by. Its caption never claims it's historical.
+- **Oldest first.** The street runs in order, so walking along it is walking through time.
 
-1. **Dry soft brush** — lifts loose street soot and dust on the first pass.
-2. **Damp cellulose sponge** — works out stubborn mineral stains, salt bloom, and moss across 2–3 gentle passes, bringing back the wet ceramic glaze sheen.
-3. **Breathable lime mortar (*argamassa de cal*)** — seals hairline cracks cleanly.
-4. **Honest tile repainting** — replaces a spalled tile (where rough terracotta *tardoz* shows through) by carrying the module's symmetry across the gap.
-5. **Curatorial judgment** — peeling weathered street paste-ups or deciding which bit of Lisbon street art belongs on the wall.
+## How a house gets made
 
----
+1. You pick one or two traditions, a color, and a motif or a sketch.
+2. **Nano Banana 3** paints the tile. **Gemini 3.8 Flash** writes its name, caption and colors.
+3. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it.
+4. The house joins the street and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
-## 2. Ecosystem Research: Google AI Studio & Creative Lab Experiments
+The seven historical houses and their tiles were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
 
-This experiment is designed to feel native to the ecosystem of public, highly visual interactive work coming out of Google AI Studio and Google Creative Lab — specifically matching the craft bar of **Google AI Studio's 2026 Builder Passport (`ai.studio/wrapped`)** alongside tactile web experiments like **Chrome Music Lab**, **Quick, Draw!**, and **Google Flow Music** artist tools.
+The server code is in `_functions/`. It runs only in a local studio, with a key in `.env.local`.
 
-### Patterns That Make Those Experiments Stick
+## What's in this folder
 
-- **Physical-object metaphor:** Builder Passport turns abstract developer telemetry into a collectible, stampable travel document ("Should we make a physical version?"). Here, the facade + conservation report becomes a **Lisbon Conservation Passport Stamp**.
-- **Zero-friction entry straight to the gesture:** No onboarding wall or login gate. You land directly on a dirty, tangible tiled wall; the very first drag produces sound, texture lift, and visible glaze shine.
-- **Sensory feedback carries the emotion:** Procedural Web Audio (dry bristle friction, wet sponge squeak, harmonic ceramic chimes as tiles clear, mortar spread, paper tear, rubber stamp thud) plus subtle mobile haptics turn a browser canvas into a physical craft table.
-- **Real numbers, spoken playfully:** Never fake metrics. Show exact tiles cleaned, passes made, cracks sealed with lime mortar, paste-ups kept or peeled, and actual restoration time.
-- **Built-in shareable keepsake:** Ends in a clean before-and-after wipe, an auto-captured restoration timelapse (no screen-recording needed), and a one-click downloadable **Restoration Stamp Card** sized cleanly for X.
+- **[Street](./street.tsx)**: the current direction, and what this guide describes.
+- **[Evolution](./evolution.excalidraw)**: the three major iterations side by side, with what led from each to the next.
+- **[Tile Wall](./tile-wall.tsx)**: the second iteration, a 3D wall of tiles. We kept the tile you can hold, and left the wall because it looked like a model of a place.
+- **[Restoration](./restoration.tsx)**: the first iteration, a game about cleaning and mending a facade. We set aside the conservation theme, the steps and the scoring.
+- **[Tile Atlas](./tile-atlas.tsx)**: a reference sheet from the first iteration. It has five patterns and its own older names for them.
 
----
+## Open questions
 
-## 3. Prototype Views in This Folder
+- **Adding houses in public.** Visitors to a published site can't add houses yet. That needs functions that run online, a spending limit, somewhere to keep what people make, and a way to review it.
+- **A street that keeps growing.** Seven houses fit in the bar at the bottom. Fifty won't. How do you find your house again, or a friend's?
+- **The wait.** A new house takes about half a minute. Laying the tiles in 3D helps. Is it enough?
+- **Phones.** The street was designed on a wide screen. What's the right version for a hand?
+- **A historian's eye.** The history here comes from published sources, but nobody who studies azulejos has checked our houses or captions.
 
-- **[Street](./street.tsx)** — A street of five historic facades. Pull out a tile to inspect it in 3D, or add a house of your own. Houses you add are kept: details in `_houses/`, pictures in `hosted-media/houses/`.
-- **[Evolution](./evolution.excalidraw)** — A canvas of the three major iterations, side by side, with what led from each to the next.
-- **[Tile Wall](./tile-wall.tsx)** — The iteration between Restoration and Street: a 3D facade of tiles you can pull out, turn and remix. Kept as it was, in `_tile-wall/`.
-- **[Restoration](./restoration.tsx)** — The playable phone-first & desktop-ready interactive prototype covering all four stages (*Clean → Mend → Decide → Reveal & Keepsake Card*) across 5 historically-grounded Lisbon facades.
-- **[Tile Atlas](./tile-atlas.tsx)** — Interactive reference bench for inspecting the 5 Portuguese tile traditions side-by-side (single tile vs. 2×2 module vs. full wall repeat, movable Atlantic sunlight angle to inspect relief vs. flat maiolica glaze, and mineral pigment swatches).
+## Sources
 
----
-
-## 4. What We Will Need When Connecting Gemini Models (`TASK-208`)
-
-**Street already uses Google's models.** Adding a house paints a tile and photographs the finished house with `Nano Banana 3`, and writes the title and note with `Gemini 3.8 Flash`. The code is in `_functions/` and runs only in a local studio, with a key in `.env.local`.
-
-**Restoration** still runs entirely in the browser. Every facade uses a clean `FacadeSpec` structure, so these ideas can be added to it as functions. Publishing any of them needs hosted functions with spending limits:
-
-1. **Daily Facade Generation (`Gemini 4 Neon` — server/cron once per day)**
-   - Generates a fresh Lisbon street name, historical era/technique metadata, and a clean repeating tile SVG module (`2×2` or `1×1`) for that day's shared facade.
-   - *Cost profile:* 1 call per day cached in Cloudflare KV / R2 — negligible spend regardless of visitor count.
-2. **Weathering & Paste-Up Layers (`Nano Banana 3` — once per day's facade)**
-   - Generates separate transparent PNG/WebP layers over the clean SVG facade: soot/salt grime map, crack overlay, and generic Lisbon wheatpaste posters/stencils.
-   - *Note:* Paid Gemini API key required (`TASK-208`). Cleaning itself still runs purely on-device via Canvas compositing so play stays instant (60fps) and free per player.
-3. **Missing-Tile Symmetry Check (`Gemini 4 Neon` — on demand during Stage 2)**
-   - Takes the player's hand-painted replacement tile next to its neighbors and returns a playful 1-line conservator's note + continuity match check (e.g., *"Cobalt diagonals carry through cleanly — kiln-ready"*).
-   - *Guardrail:* Per-visitor rate limit + daily budget cap in the Cloudflare Worker.
-4. **Optional Golden-Hour Street Pullback (`Gemini Omni Flash`)**
-   - Recorded showpiece or passcode-gated mode that pulls back from the finished facade into a golden-hour Lisbon street clip with ambient tram audio.
-
----
-
-## 5. Open Feel Questions to Test Next
-
-- Does the **2-layer resistance** (soft brush clears soot fast, damp sponge takes 2–3 passes on salt/moss) feel satisfying on a phone touchscreen at 390px, or should the sponge radius be slightly wider for thumb sweeps?
-- Should **Stage 2 (Mend)** allow painting the missing tile with a subtle symmetric mirror toggle (4-way rotational symmetry like real *padrão* stencils) so anyone can make a surprisingly handsome replacement tile in 10 seconds?
-- In **Stage 4 (Reveal)**, does the **Lisbon Restoration Stamp** card hit the playful, collectible tone of the AI Studio Builder Passport, or should we lean even further into passport stamps & street collection progress?
+- [Azulejos in Portugal, National Azulejo Museum on Google Arts & Culture](https://artsandculture.google.com/exhibit/the-azulejo-in-portugal-an-identitary-art-a-world-heritage-%C2%A0/IAIC70vTvN7aIg): overview of the traditions
+- [Corda-seca tiles with an armillary sphere](https://artsandculture.google.com/asset/corda-seca-tiles-with-an-armillary-sphere-0001/GQHCBYVZrlIM8Q): the Seville tiles at Sintra, about 1508
+- [17th-century pattern azulejos](https://artsandculture.google.com/asset/17th-century-pattern-azulejos/8AGGiKI4phHV2w): pattern carpets
+- [How Portugal keeps alive an iconic 500-year-old art form, National Geographic](https://www.nationalgeographic.com/magazine/article/how-portugal-keeps-alive-an-iconic-500-year-old-art-form): the 1755 earthquake and the move outdoors
+- [Pattern azulejos, Fábrica Roseira](https://artsandculture.google.com/asset/pattern-azulejos-fabrica-roseira-fabrica-roseira/kQGgwvTalzg02Q?hl=en): facade tiles from the mid-1800s
+- [170 years of Viúva Lamego, Observador](https://observador.pt/especiais/uma-pequena-fabrica-ou-um-grande-atelier-os-170-anos-da-viuva-lamego): the pottery and its building
+- [Lisbon's subway, Rossio station](https://artsandculture.google.com/asset/lisbon-s-subway-rossio-station/OQGpoJRff1H2Qg): Maria Keil and the Metro

@@ -102,6 +102,8 @@
 .housePhoto {
   height: 100%;
   width: auto;
+  /* Holds each house's width before its photo loads, so the street can open on any of them. */
+  aspect-ratio: auto 3 / 4;
   max-width: none;
   display: block;
   transition: transform 640ms var(--md-sys-motion-expressive);

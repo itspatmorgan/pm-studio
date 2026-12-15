@@ -28,7 +28,11 @@ export function buildEraTextures(era: EraStory): TileTextureBundle {
       for (let col = 0; col < 2; col++) {
         actx.save();
         actx.translate(col * tileSize, row * tileSize);
-        era.facade.drawTile(actx, col, row, tileSize, neutralAngle);
+        if (era.drawTile) era.drawTile(actx, col, row, tileSize, neutralAngle);
+        else {
+          actx.fillStyle = era.palette.at(-1)!.hex;
+          actx.fillRect(0, 0, tileSize, tileSize);
+        }
         actx.restore();
       }
     }

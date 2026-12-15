@@ -677,14 +677,14 @@ export class WebGLFacadeEngine {
   private mode: EngineMode = 'wall';
   private transparentBg = false;
   private heroOnly = false;
-  private activeSourceId: string = ERAS[1].id; // Default: 1755 Pombaline Star
-  private prevSourceId: string = ERAS[1].id;
-  private activeRoughness = ERAS[1].roughness;
-  private prevRoughness = ERAS[1].roughness;
-  private shutterColor: [number, number, number] = hexToRgb01(ERAS[1].shutterHex);
-  private targetShutterColor: [number, number, number] = hexToRgb01(ERAS[1].shutterHex);
-  private stoneColor: [number, number, number] = hexToRgb01(ERAS[1].stoneHex);
-  private targetStoneColor: [number, number, number] = hexToRgb01(ERAS[1].stoneHex);
+  private activeSourceId: string = ERAS[0].id;
+  private prevSourceId: string = ERAS[0].id;
+  private activeRoughness = ERAS[0].roughness;
+  private prevRoughness = ERAS[0].roughness;
+  private shutterColor: [number, number, number] = hexToRgb01(ERAS[0].shutterHex);
+  private targetShutterColor: [number, number, number] = hexToRgb01(ERAS[0].shutterHex);
+  private stoneColor: [number, number, number] = hexToRgb01(ERAS[0].stoneHex);
+  private targetStoneColor: [number, number, number] = hexToRgb01(ERAS[0].stoneHex);
 
   // Sun lighting
   private sunDir: [number, number, number] = [...SUN_PRESETS[2].sunDir];
@@ -819,7 +819,7 @@ export class WebGLFacadeEngine {
     this.buildFacadeLayout();
 
     // Apply initial era & sun
-    const startEra = ERAS.find(e => e.id === initialEraId) ?? ERAS[1];
+    const startEra = ERAS.find(e => e.id === initialEraId) ?? ERAS[0];
     this.activeSourceId = startEra.id;
     this.prevSourceId = startEra.id;
     this.activeRoughness = startEra.roughness;
