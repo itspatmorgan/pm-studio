@@ -15,6 +15,7 @@ import {
 } from '@/platform/app/shell/appPrefs';
 
 import NavigationProgress from './NavigationProgress';
+import { ImmersiveContext, ImmersiveMark, useImmersiveState } from './immersive';
 
 // The root route's layout: the rail (a top bar on a phone), the current page, and the ⌘K palette.
 export default function App() {
@@ -40,6 +41,8 @@ export default function App() {
   const { close } = sectionNav;
   useEffect(close, [pathname, close]);
   const navState = useMemo(() => ({ open: sectionNav.open, close }), [sectionNav.open, close]);
+  // A file shown immersive fills the window: no rail, only the mark that brings the studio back (immersive.tsx).
+  const immersive = useImmersiveState();
 
   return (
     <TooltipProvider>
@@ -47,18 +50,25 @@ export default function App() {
       <ColorModeContext.Provider value={colorModeState}>
         <SectionNavContext.Provider value={navState}>
           <SectionNavPresenceContext.Provider value={registerNav}>
-            <CommandPaletteProvider>
-              <div className={sectionNav.phone ? 'flex h-dvh flex-col overflow-hidden' : 'flex h-dvh overflow-hidden'}>
-                <MainNav
-                  sectionNav={navs > 0 ? sectionNav : null}
-                  phone={sectionNav.phone}
-                  standalone={standaloneApp}
-                />
-                <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain'>
-                  <Outlet />
+            <ImmersiveContext.Provider value={immersive}>
+              <CommandPaletteProvider>
+                <div
+                  className={sectionNav.phone ? 'flex h-dvh flex-col overflow-hidden' : 'flex h-dvh overflow-hidden'}
+                >
+                  {!immersive.on && (
+                    <MainNav
+                      sectionNav={navs > 0 ? sectionNav : null}
+                      phone={sectionNav.phone}
+                      standalone={standaloneApp}
+                    />
+                  )}
+                  <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain'>
+                    <Outlet />
+                  </div>
                 </div>
-              </div>
-            </CommandPaletteProvider>
+                <ImmersiveMark />
+              </CommandPaletteProvider>
+            </ImmersiveContext.Provider>
           </SectionNavPresenceContext.Provider>
         </SectionNavContext.Provider>
       </ColorModeContext.Provider>

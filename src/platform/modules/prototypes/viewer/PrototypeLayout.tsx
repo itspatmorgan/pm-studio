@@ -6,6 +6,7 @@ import type { Prototype } from '@/platform/app/data/types';
 import PrototypeNav from '@/platform/modules/prototypes/viewer/PrototypeNav';
 import { isStandalone } from '@/platform/app/data/modules';
 import { itemTypeExtension } from '@/platform/app/extensions';
+import { useImmersive } from '@/platform/app/shell/immersive';
 
 export default function PrototypeLayout({ proto }: { proto: Prototype }) {
   const params = useParams({ strict: false });
@@ -14,6 +15,8 @@ export default function PrototypeLayout({ proto }: { proto: Prototype }) {
   });
   // The index keeps the currently displayed artifact during an order update.
   // A section with a landing (ModuleApp.itemType) shows it at the item's own address, with nothing in it open yet.
+  // Shown immersive, the open item fills the window. The navigation is left out in place, so the item stays mounted.
+  const immersive = useImmersive().on;
   const landing = Boolean(itemTypeExtension(proto.contributorKey)?.landing);
   const current = params.artifact
     ? proto.artifacts.find(item => item.studioId === params.artifact)
@@ -31,7 +34,7 @@ export default function PrototypeLayout({ proto }: { proto: Prototype }) {
     );
   return (
     <div className='flex min-h-0 flex-1'>
-      <PrototypeNav proto={proto} current={current} />
+      {!immersive && <PrototypeNav proto={proto} current={current} />}
       <Outlet />
     </div>
   );

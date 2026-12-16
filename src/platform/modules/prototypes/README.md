@@ -39,6 +39,7 @@ For agent inspection, run `pnpm studio context src/prototypes/<contributor>/<pro
 | `systemMissing` | `{ systemId, label }` for a deleted assigned system. Preserve source and assignment. System-consuming views and publication wait for a rebuild; independent artifacts remain readable locally. Remove this field after migrating code and assignment together. |
 | `status` | `active` or `archived`. Omission means active. |
 | `cover` | The file its gallery card shows: `"auto"` (the first view or screen in navigation order; creation writes it), a view's or screen's permanent ID (picked with **Use as cover** on the file's menu), or `null` for no cover. See [Covers](#covers). |
+| `immersive` | The files whose links open immersive, filling the window with the studio folded into one mark: a list of their permanent IDs. Creation writes `[]` (none); omission means the same. See [Immersive](#immersive). |
 | `share` | What a link to it shows when it's shared on a chat app or social site: `"auto"` (a picture of its cover, or of its first view without one; omission means the same), a view's or screen's permanent ID, the path of a PNG or JPEG in its folder (best at 1200 × 630), or `null` for the studio's card. See [Share images](#share-images). |
 
 Remaining artifacts sort alphabetically, files before folders. Use `order` to reorder, rather than renaming files.
@@ -83,6 +84,18 @@ A link to a prototype, to any of its files, or to a module section's item (`/vis
 `share` in `meta.json` picks the picture. A picture of a view is taken like a cover and kept with them: at the item's first screen width, at the card's shape (1200 × 630), in light mode, under a key that changes with what it's drawn from, so the dev server and `pnpm studio covers` take it when it's missing and Media keeps it for everyone. The build copies the ones its pages name into `dist/share/`. A screen (a page of the studio itself, which a cover can be) is taken from that page, in light mode, and follows the screen file and the app's shell. An image in the folder is copied there as it is. A link whose picture hasn't been taken yet shows the studio's card.
 
 A module draws its items' own share pictures with `shares` from `ModuleBuild.manifest`, for items whose `share` is `"auto"`: Visuals draws a project's visual at its share card or wide tile format where one has it (`search` opens the view with `?format=`).
+
+## Immersive
+
+A file can fill the window, with the studio folded into one small mark in the top left corner: the studio's logo and name, which settles to the logo after a few seconds and opens again when it's pointed at. Choosing the mark brings the studio back around the same file, without loading it again. It's for showing work to someone who should meet the work first and the studio second, such as a link shared on social media ([`src/platform/core/immersive.ts`](../../core/immersive.ts), [`src/platform/app/shell/immersive.tsx`](../../app/shell/immersive.tsx)).
+
+Only arriving makes a file immersive:
+
+- A file listed in `meta.json` `immersive` opens that way from any link, so its prototype's own share links (a view's `?house=`) carry it too.
+- `?immersive` on any file's address asks for it, and `?immersive=0` asks for the studio around a listed file.
+- **Present** on a file's menu shows that file immersive on purpose, in a local or a published studio.
+
+Going to another file, or choosing the mark, keeps the studio from then on. The rail and the prototype's navigation are left out in place, so the open view stays mounted. A view is drawn in the full window, so a view meant to open immersive keeps its top left corner clear of controls. The build warns when `immersive` isn't a list of IDs, or names a file that isn't there, and links to that file open in the studio.
 
 ## Links and renaming
 

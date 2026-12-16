@@ -31,6 +31,7 @@ export type PrototypeInfo = {
   contributorAvatar?: string; // relative image path in public/, preferred over a GitHub photo
   created: string | null;
   cover?: string; // meta.json "cover": the permanent ID of the file its card shows
+  immersive?: string[]; // meta.json "immersive": the permanent IDs of the files whose links open immersive
   share?: ShareSource; // meta.json "share": what a link to it shows when shared (src/platform/core/share.ts)
   system: string | null; // resolved source key; null means custom styling
   systemId?: string | null; // permanent assignment identity; system is its resolved source selector
