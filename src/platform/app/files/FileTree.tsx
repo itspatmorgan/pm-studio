@@ -692,7 +692,7 @@ export default function FileTree({
             [
               <FileActionItems
                 key='file-actions'
-                path={offersAction(proto.contributorKey, 'copyPath') ? repoPath(proto, node.path) : undefined}
+                path={local && offersAction(proto.contributorKey, 'copyPath') ? repoPath(proto, node.path) : undefined}
                 href={menuItem ? artifactUrl(proto, menuItem) : bundled ? artifactUrl(proto, bundled) : undefined}
                 edit={
                   menuItem && available.source.available
