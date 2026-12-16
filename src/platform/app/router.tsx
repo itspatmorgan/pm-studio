@@ -325,7 +325,6 @@ async function itemLoader(
       artifactPath: item.path,
       filePath: '/' + rootOf(proto.contributorKey, proto.id) + '/' + item.path,
       unavailable: view.view.reason,
-      immersive: listedImmersive(proto, item),
     };
   const props = proto && item && type && view.view.available ? await prepareFile(type, { proto, item }) : undefined;
   if (!proto || !item || !props || !title) throw notFound();
@@ -336,22 +335,8 @@ async function itemLoader(
     artifactId: item.studioId,
     artifactPath: item.path,
     filePath: '/' + rootOf(proto.contributorKey, proto.id) + '/' + item.path,
-    immersive: listedImmersive(proto, item),
   };
 }
-
-// Whether the item's meta.json "immersive" lists the file, so a link to it opens immersive (src/platform/core/immersive.ts).
-const listedImmersive = (proto: Prototype, item: Artifact) =>
-  Boolean(item.studioId && proto.immersive?.includes(item.studioId));
-
-// An item page shows its file immersive when asked (shell/frame.tsx): the file it shows, and whether its item lists it.
-// The Source view and a section's landing show no file of their own.
-const itemFrame = {
-  immersive: (data: unknown) => {
-    const page = data as Partial<ItemData> | undefined;
-    return page?.artifactId && !page.source ? { file: page.artifactId, listed: page.immersive === true } : null;
-  },
-};
 
 // What an item route loads: the item's page props, or the Source view of it.
 type ItemData = {
@@ -361,7 +346,6 @@ type ItemData = {
   unavailable?: string;
   title: string;
   artifactId?: string;
-  immersive?: boolean;
   artifactPath: string;
   filePath: string;
 };
@@ -486,7 +470,6 @@ const prototypeIndexRoute = createRoute({
 });
 // Resolve an artifact only within its identified parent prototype.
 const itemRoute = createRoute({
-  staticData: itemFrame,
   getParentRoute: () => prototypeRoute,
   path: 'artifacts/$artifact',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
@@ -513,7 +496,6 @@ const sectionItemRoute = createRoute({
 // A section whose module has a landing for its items (ModuleApp.itemType) shows that here instead of the first item.
 type LandingData = { landing: true; title: string; path?: string };
 const sectionItemIndexRoute = createRoute({
-  staticData: itemFrame,
   getParentRoute: () => sectionItemRoute,
   path: '/',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
@@ -537,7 +519,6 @@ const sectionItemIndexRoute = createRoute({
 // A file the section's landing shows (ModuleApp.itemType.shows) opens in the landing, unless asked for its source or
 // for the ordinary viewer (?mode=viewer), where the tools of a view's own page, such as DialKit's panel, are.
 const sectionItemSplatRoute = createRoute({
-  staticData: itemFrame,
   getParentRoute: () => sectionItemRoute,
   path: '$',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
@@ -574,7 +555,6 @@ const sectionItemSplatRoute = createRoute({
 // A section item's file by its permanent identity, as a prototype's is. A file the section's landing shows opens in the
 // landing, as above.
 const sectionItemArtifactRoute = createRoute({
-  staticData: itemFrame,
   getParentRoute: () => sectionItemRoute,
   path: 'artifacts/$artifact',
   loaderDeps: ({ search }) => ({ mode: search.mode }),

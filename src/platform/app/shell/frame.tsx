@@ -3,90 +3,41 @@
 // Both stay mounted in the same place in the tree, so the open view isn't loaded again when the frame changes.
 //   studio      the rail and the item's navigation
 //   downloaded  a downloaded prototype: its navigation, and nothing else of the studio, which isn't there
-//   immersive   a file alone, with a mark that brings the studio back (src/platform/core/immersive.ts)
-// A page can be shown immersive when its route says which file it shows (`staticData.immersive`, as router.tsx's item
-// routes do), so the shell knows nothing about prototypes, and a module's page can do the same.
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { useRouterState } from '@tanstack/react-router';
-import {
-  arriveAt,
-  askedImmersive,
-  isImmersive,
-  openFile,
-  toggleImmersive,
-  type ImmersiveState,
-} from '@/platform/core/immersive';
+//   immersive   the page alone, with a mark that brings the studio back
+// Immersive is the address: a page is immersive while its address has ?immersive, so a link says how it opens, Back
+// and Forward go in and out, and a link to another page, which doesn't carry it, lands in the studio.
+import { createContext, useContext, useEffect, useState } from 'react';
+import { useRouter, useRouterState } from '@tanstack/react-router';
 import { APP_NAME } from '@/platform/app/data/config';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { cn } from '#studio/runtime';
 import { Logo } from './Logo';
-import { previewShortcut, shortcutLabel } from './artifactShortcuts';
-
-declare module '@tanstack/react-router' {
-  interface StaticDataRouteOption {
-    /** The file this page shows, from its loader's data, so it can be shown immersive: its permanent ID, and whether its
-     * item lists it in meta.json "immersive". null when it shows none. */
-    immersive?: (loaderData: unknown) => { file: string; listed: boolean } | null;
-  }
-}
 
 export type Frame = 'studio' | 'downloaded' | 'immersive';
 
 type FrameState = {
   frame: Frame;
-  /** The page can be shown immersive now: it shows a file, in the studio's frame or already immersive. */
-  canImmerse: boolean;
-  /** Go in or come out (the rail's Immersive button, ⌘., the mark). */
+  /** Go in or come out (the rail's Immersive button, the mark): adds or removes ?immersive. */
   toggle: () => void;
 };
 
-export const FrameContext = createContext<FrameState>({ frame: 'studio', canImmerse: false, toggle: () => {} });
+export const FrameContext = createContext<FrameState>({ frame: 'studio', toggle: () => {} });
 export const useFrame = () => useContext(FrameContext);
-
-// The address the page loaded with, read once: a link's own ask lasts only as long as the arrival.
-const asked = typeof window === 'undefined' ? null : askedImmersive(window.location.search);
 
 /** The frame App.tsx provides. */
 export function useFrameState(): FrameState {
-  // The file the page shows, as its deepest route that declares one says.
-  const shown = useRouterState({
-    select: s => {
-      for (const match of [...s.matches].reverse()) {
-        const declare = match.staticData?.immersive;
-        if (declare) {
-          const page = declare(match.loaderData);
-          return page ? `${page.listed ? '+' : '-'}${page.file}` : null;
-        }
-      }
-      return null;
-    },
-  });
-  const file = shown && shown.slice(1);
-  const listed = shown?.startsWith('+') ?? false;
-
-  const [state, setState] = useState<ImmersiveState>(() => arriveAt(file));
-  useEffect(() => setState(at => openFile(at, file)), [file]);
-  const on = isImmersive(state, file, { asked, listed });
-
+  const router = useRouter();
+  const immersive = useRouterState({ select: s => new URLSearchParams(s.location.searchStr).has('immersive') });
   // A downloaded prototype has no studio to come back to, so it's never immersive.
-  const frame: Frame = downloaded ? 'downloaded' : on ? 'immersive' : 'studio';
-  const canImmerse = file !== null && (frame === 'studio' || frame === 'immersive');
-  const value = useMemo(
-    () => ({ frame, canImmerse, toggle: () => setState(at => toggleImmersive(at, file, on)) }),
-    [frame, canImmerse, file, on],
-  );
-  // ⌘. (Ctrl+. on Windows) goes in and comes out. A view's page sends it here too (artifactShortcuts.ts).
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (previewShortcut(e) !== 'immersive' || !value.canImmerse) return;
-      e.preventDefault();
-      e.stopPropagation();
-      value.toggle();
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [value]);
-  return value;
+  const frame: Frame = downloaded ? 'downloaded' : immersive ? 'immersive' : 'studio';
+  const toggle = () => {
+    // The history's address keeps a deployment's base path, which the router's location leaves out.
+    const url = new URL(router.history.location.href, window.location.href);
+    if (immersive) url.searchParams.delete('immersive');
+    else url.searchParams.set('immersive', '');
+    router.history.push(url.pathname + url.search.replace(/immersive=(&|$)/, 'immersive$1') + url.hash);
+  };
+  return { frame, toggle };
 }
 
 /** The mark that stands for the studio while a file is immersive: its name at first, then only its logo until it's
@@ -108,7 +59,6 @@ export function ImmersiveMark() {
       type='button'
       onClick={toggle}
       aria-label={`Show ${APP_NAME}`}
-      title={`Show ${APP_NAME} (${shortcutLabel('immersive')})`}
       className={cn(
         'group fixed top-3 left-3 z-50 flex [transform:translateZ(0)] h-9 items-center rounded-full bg-background/85 pr-3.5 pl-[11px] text-foreground shadow-md ring-1 ring-foreground/10 backdrop-blur-xs transition-[padding,background-color] duration-300 ease-out',
         'animate-in fade-in-0 slide-in-from-top-1 hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',

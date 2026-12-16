@@ -190,18 +190,11 @@ export default function PreviewHost({
         });
       if (message.kind === 'shortcut') {
         // Reuse the host's shortcut guards and behavior (source and canvas grid).
-        const key =
-          message.action === 'palette'
-            ? 'k'
-            : message.action === 'navigation'
-              ? ';'
-              : message.action === 'immersive'
-                ? '.'
-                : "'";
+        const key = message.action === 'palette' ? 'k' : message.action === 'navigation' ? ';' : "'";
         window.dispatchEvent(
           new KeyboardEvent('keydown', {
             key,
-            code: key === 'k' ? 'KeyK' : key === ';' ? 'Semicolon' : key === '.' ? 'Period' : 'Quote',
+            code: key === 'k' ? 'KeyK' : key === ';' ? 'Semicolon' : 'Quote',
             ctrlKey: true,
             shiftKey: message.action === 'grid',
             bubbles: true,

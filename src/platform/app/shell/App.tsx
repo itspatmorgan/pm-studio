@@ -44,11 +44,7 @@ export default function App() {
                   className={sectionNav.phone ? 'flex h-dvh flex-col overflow-hidden' : 'flex h-dvh overflow-hidden'}
                 >
                   {frame.frame !== 'immersive' && (
-                    <MainNav
-                      sectionNav={navs > 0 ? sectionNav : null}
-                      phone={sectionNav.phone}
-                      downloaded={frame.frame === 'downloaded'}
-                    />
+                    <MainNav sectionNav={navs > 0 ? sectionNav : null} phone={sectionNav.phone} />
                   )}
                   <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain'>
                     <Outlet />

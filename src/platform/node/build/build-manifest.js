@@ -27,7 +27,6 @@ import {
 import { STATUSES, forDeploy, linksToArchived, parseStatus } from '../../core/archive.ts';
 import { byOrder, parseOrder } from '../../core/order.ts';
 import { isCoverSetting, resolveCover } from '../../core/cover.ts';
-import { isImmersiveSetting, resolveImmersive } from '../../core/immersive.ts';
 import {
   fetchCovers,
   moduleCoverRequest,
@@ -269,14 +268,6 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
       `[manifest] ${metaFile}: "cover" names a file that isn't a view or screen here, so the card shows its first one.`,
     );
   const cover = resolveCover(meta.cover, artifacts);
-  // "immersive" (optional) lists the files whose links open immersive, by permanent ID (src/platform/core/immersive.ts).
-  if (meta.immersive !== undefined && !isImmersiveSetting(meta.immersive))
-    out.warn(
-      `[manifest] ${metaFile}: "immersive" should be a list of its files' permanent IDs; its links open in the studio.`,
-    );
-  const immersive = resolveImmersive(meta.immersive, artifacts);
-  if (isImmersiveSetting(meta.immersive) && immersive.length < meta.immersive.length)
-    out.warn(`[manifest] ${metaFile}: "immersive" names a file that isn't here, so links to it open in the studio.`);
   const share = shareOf(meta.share, artifacts, cover, dir, metaFile, out);
   return {
     errors,
@@ -301,8 +292,6 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
       created: meta.created ?? null,
       // The file its card shows, by permanent ID, resolved from meta.json "cover" (src/platform/core/cover.ts).
       ...(cover && { cover }),
-      // The files whose links open immersive, from meta.json "immersive" (src/platform/core/immersive.ts).
-      ...(immersive.length > 0 && { immersive }),
       // What a link to it shows when it's shared, resolved from meta.json "share" (src/platform/core/share.ts).
       share,
       system,

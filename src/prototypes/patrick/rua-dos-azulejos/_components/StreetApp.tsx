@@ -1780,7 +1780,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 <div className={styles.actionGroup}>
                   {activeBuilding.own && (
                     <OwnActions
-                      link={`${window.location.origin}${address}?house=${encodeURIComponent(encodeHouse(activeBuilding.own))}`}
+                      link={`${window.location.origin}${address}?house=${encodeURIComponent(encodeHouse(activeBuilding.own))}&immersive`}
                       onRemove={() => removeOwn(activeBuilding)}
                     />
                   )}
@@ -1845,7 +1845,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               whose={whose}
               choice={wallChoice}
               name={whose === 'mine' ? ownerName : (guest?.name ?? '')}
-              link={`${window.location.origin}${address}?house=${encodeURIComponent(encodeHouse({ choice, name: ownerName }))}`}
+              link={`${window.location.origin}${address}?house=${encodeURIComponent(encodeHouse({ choice, name: ownerName }))}&immersive`}
               onName={setOwnerName}
               onPostcard={() => void openPostcard()}
               onMake={() => {
