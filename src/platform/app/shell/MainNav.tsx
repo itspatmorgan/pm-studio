@@ -16,7 +16,7 @@ import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 import { Logo } from '@/platform/app/shell/Logo';
 import { inSection, installedModules, sectionPath } from '@/platform/app/extensions';
 import { APP_NAME } from '@/platform/app/data/config';
-import { useImmersive } from '@/platform/app/shell/immersive';
+import { useFrame } from '@/platform/app/shell/frame';
 import { shortcutLabel } from '@/platform/app/shell/artifactShortcuts';
 
 const railShape =
@@ -122,10 +122,10 @@ export default function MainNav({ sectionNav, phone, standalone }: MainNavProps)
       <HugeiconsIcon icon={Settings01Icon} size={16} />
     </RailLink>
   );
-  // With a file open, it can fill the window (immersive.tsx). The mark it leaves brings the rail back.
-  const immersive = useImmersive();
-  const immersiveButton = immersive.available && (
-    <RailButton label={`Immersive (${shortcutLabel('immersive')})`} onClick={immersive.toggle}>
+  // With a file open, it can fill the window (frame.tsx). The mark it leaves brings the rail back.
+  const frame = useFrame();
+  const immersiveButton = frame.canImmerse && (
+    <RailButton label={`Immersive (${shortcutLabel('immersive')})`} onClick={frame.toggle}>
       <HugeiconsIcon icon={FullScreenIcon} size={16} />
     </RailButton>
   );

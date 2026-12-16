@@ -4,8 +4,6 @@ import MainNav from '@/platform/app/shell/MainNav';
 import { TooltipProvider } from '@/platform/systems/studio/components/tooltip';
 import { Toaster } from '@/platform/systems/studio/components/toast';
 import { CommandPaletteProvider } from '@/platform/app/shell/CommandPalette';
-import { MODULES } from '@/platform/app/data/modules';
-import { downloaded } from '@/platform/app/data/downloaded';
 import {
   ColorModeContext,
   SectionNavContext,
@@ -15,7 +13,7 @@ import {
 } from '@/platform/app/shell/appPrefs';
 
 import NavigationProgress from './NavigationProgress';
-import { ImmersiveContext, ImmersiveMark, useImmersiveState } from './immersive';
+import { FrameContext, ImmersiveMark, useFrameState } from './frame';
 
 // The root route's layout: the rail (a top bar on a phone), the current page, and the ⌘K palette.
 export default function App() {
@@ -26,23 +24,13 @@ export default function App() {
   // offers its hide/show toggle exactly when there is one.
   const [navs, setNavs] = useState(0);
   const registerNav = useCallback((present: boolean) => setNavs(n => n + (present ? 1 : -1)), []);
-  // A standalone item (a standalone section item, /examples/<id>) on the deployed site fills the window like an app: no rail,
-  // no navigation. (Locally it keeps them, so you can still edit it.)
-  // A downloaded prototype has no rest of the studio to navigate to.
-  const standaloneApp = useRouterState({
-    select: s =>
-      downloaded ||
-      (!import.meta.env.DEV &&
-        MODULES.some(m => m.section?.items?.standalone && s.location.pathname.startsWith(`/${m.section.key}/`))),
-  });
-
   // Going somewhere closes the phone navigation sheet.
   const pathname = useRouterState({ select: s => s.location.pathname });
   const { close } = sectionNav;
   useEffect(close, [pathname, close]);
   const navState = useMemo(() => ({ open: sectionNav.open, close }), [sectionNav.open, close]);
-  // A file shown immersive fills the window: no rail, only the mark that brings the studio back (immersive.tsx).
-  const immersive = useImmersiveState();
+  // What of the studio is around the page (frame.tsx): the rail, unless it's immersive or there's no studio to show.
+  const frame = useFrameState();
 
   return (
     <TooltipProvider>
@@ -50,16 +38,16 @@ export default function App() {
       <ColorModeContext.Provider value={colorModeState}>
         <SectionNavContext.Provider value={navState}>
           <SectionNavPresenceContext.Provider value={registerNav}>
-            <ImmersiveContext.Provider value={immersive}>
+            <FrameContext.Provider value={frame}>
               <CommandPaletteProvider>
                 <div
                   className={sectionNav.phone ? 'flex h-dvh flex-col overflow-hidden' : 'flex h-dvh overflow-hidden'}
                 >
-                  {!immersive.on && (
+                  {frame.frame !== 'immersive' && (
                     <MainNav
                       sectionNav={navs > 0 ? sectionNav : null}
                       phone={sectionNav.phone}
-                      standalone={standaloneApp}
+                      standalone={frame.frame !== 'studio'}
                     />
                   )}
                   <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain'>
@@ -68,7 +56,7 @@ export default function App() {
                 </div>
                 <ImmersiveMark />
               </CommandPaletteProvider>
-            </ImmersiveContext.Provider>
+            </FrameContext.Provider>
           </SectionNavPresenceContext.Provider>
         </SectionNavContext.Provider>
       </ColorModeContext.Provider>

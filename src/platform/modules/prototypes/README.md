@@ -87,15 +87,16 @@ A module draws its items' own share pictures with `shares` from `ModuleBuild.man
 
 ## Immersive
 
-A file can fill the window, with the studio folded into one small mark in the top left corner: the studio's logo and name, which settles to the logo after a few seconds and opens again when it's pointed at. Choosing the mark brings the studio back around the same file, without loading it again. It's for showing work to someone who should meet the work first and the studio second, such as a link shared on social media ([`src/platform/core/immersive.ts`](../../core/immersive.ts), [`src/platform/app/shell/immersive.tsx`](../../app/shell/immersive.tsx)).
+A file can fill the window, with the studio folded into one small mark in the top left corner: the studio's logo and name, which settles to a circle of the logo after a few seconds and opens again when it's pointed at. Choosing the mark brings the studio back around the same file, without loading it again. It's for showing work to someone who should meet the work first and the studio second, such as a link shared on social media. The rules are in [`src/platform/core/immersive.ts`](../../core/immersive.ts), with their tests.
 
-Only arriving makes a file immersive:
+A file opens immersive when someone arrives at it:
 
-- A file listed in `meta.json` `immersive` opens that way from any link, so its prototype's own share links (a view's `?house=`) carry it too.
-- `?immersive` on any file's address asks for it, and `?immersive=0` asks for the studio around a listed file.
-- **Immersive** on the rail (beside the navigation toggle; in the top bar on a phone), or ⌘. (Ctrl+. on Windows), goes in and comes out for the open file, in a local or a published studio. **Present** on a file's menu does the same for that file. The shortcut reaches the studio from inside a view's page too (`artifactShortcuts.ts`, forwarded like ⌘;).
+- listed in its item's `meta.json` `immersive`, so every link to it opens that way, including links its own view makes (`?house=`);
+- or asked for with `?immersive` on any file's address (`?immersive=0` asks for the studio around a listed file).
 
-Going to another file, or choosing the mark, keeps the studio from then on. The rail and the prototype's navigation are left out in place, so the open view stays mounted. A view is drawn in the full window, so a view meant to open immersive keeps its top left corner clear of controls. The build warns when `immersive` isn't a list of IDs, or names a file that isn't there, and links to that file open in the studio.
+From then on, going to another file keeps the studio. **Immersive** on the rail (in the top bar on a phone) and ⌘. (Ctrl+. on Windows) go in and come out for the open file, in a local or a published studio; the shortcut reaches the studio from inside a view's page too (`artifactShortcuts.ts`, forwarded as ⌘; is). A view is drawn in the full window, so a view meant to open immersive keeps its top left corner clear of controls. The build warns when `immersive` isn't a list of IDs, or names a file that isn't there, and links to that file open in the studio.
+
+Immersive is one of the shell's frames, decided in one place ([`src/platform/app/shell/frame.tsx`](../../app/shell/frame.tsx)): `studio` (the rail and the item's navigation), `downloaded` (a downloaded prototype: its navigation only), `standalone` (a standalone section item on the published site: the item alone) and `immersive`. A downloaded or standalone page has no studio to come back to, so it's never immersive. `App.tsx` draws the rail and `PrototypeLayout.tsx` the item's navigation by the frame, both left out in place, so the open view stays mounted. The shell knows which file a page shows from its route: a route that can be immersive declares `staticData.immersive`, a function from its loader's data to the file's permanent ID and whether its item lists it, as the item routes in `router.tsx` do. A module's page does the same to take part.
 
 ## Links and renaming
 

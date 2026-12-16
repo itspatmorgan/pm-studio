@@ -23,7 +23,6 @@ import {
   CodeIcon,
   Delete02Icon,
   File01Icon,
-  FullScreenIcon,
   Image01Icon,
   ImageRemove01Icon,
   PencilEdit02Icon,
@@ -63,7 +62,6 @@ import { offersAction } from '@/platform/app/data/modules';
 import { DRAG_KIND, DragRow, type Dropped, type Operations } from './DragRow';
 import { FILE_TYPES, fileTypeModules } from '@/platform/app/data/fileTypes';
 import { useShowAllFiles } from '@/platform/app/shell/appPrefs';
-import { useImmersive } from '@/platform/app/shell/immersive';
 import { Button } from '@/platform/systems/studio/components/button';
 import { Input } from '@/platform/systems/studio/components/input';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/platform/systems/studio/components/tooltip';
@@ -355,7 +353,6 @@ export default function FileTree({
   const changeExpanded = navigation?.onExpandedChange ?? setExpanded;
   const me = useMe();
   const navigate = useNavigate();
-  const { present } = useImmersive();
   const live = import.meta.env.DEV && files !== null;
   const editable = live && policy.canChange(proto, me);
   const [creationOpen, setCreationOpen] = useState(false);
@@ -670,9 +667,7 @@ export default function FileTree({
           policy.artifactActions?.(actionContext, manifest),
         )
       : [];
-    // A file can be presented anywhere, so a published studio's rows offer their menu too.
-    const presentable = Boolean(menuItem?.studioId) && !node.dir;
-    if (!local && !presentable && !actions.some(({ action }) => !action.localOnly && !action.mutates))
+    if (!local && !actions.some(({ action }) => !action.localOnly && !action.mutates))
       return <div key={key}>{children}</div>;
     return (
       <ContextMenu key={key}>
@@ -692,7 +687,7 @@ export default function FileTree({
             [
               <FileActionItems
                 key='file-actions'
-                path={local && offersAction(proto.contributorKey, 'copyPath') ? repoPath(proto, node.path) : undefined}
+                path={offersAction(proto.contributorKey, 'copyPath') ? repoPath(proto, node.path) : undefined}
                 href={menuItem ? artifactUrl(proto, menuItem) : bundled ? artifactUrl(proto, bundled) : undefined}
                 edit={
                   menuItem && available.source.available
@@ -710,20 +705,6 @@ export default function FileTree({
                 }
                 reveal={local ? () => revealInFinder(proto, node.path) : undefined}
               />,
-              // Shows the file filling the window, with the studio folded into one mark (shell/immersive.tsx).
-              presentable && (
-                <ContextMenuItem
-                  key='present'
-                  onClick={() =>
-                    setTimeout(() => {
-                      present(menuItem!.studioId!);
-                      void navigate(artifactLink(proto, menuItem!) as never);
-                    })
-                  }
-                >
-                  <HugeiconsIcon icon={FullScreenIcon} /> Present
-                </ContextMenuItem>
-              ),
             ],
             [
               available.fidelity.available && (
