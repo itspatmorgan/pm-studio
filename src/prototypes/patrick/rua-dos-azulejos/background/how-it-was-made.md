@@ -141,7 +141,7 @@ Synthesized sound felt fake, so everything is a recording. We cut a motorbike an
 ## What isn't finished
 
 - Phones work, but the street was designed for a wide screen. Opening a house there still blurs the street behind the tile.
-- The Pattern Carpets and Hispano-Moresque houses are clearly the same building in different tiles.
+- Every house a visitor designs is the same building, so several in a row would look alike apart from their tiles.
 - A link to a house you design shows the street's picture in a message, not your house.
 
 The Design Brief has more [open questions](./design-brief.md#open-questions).
