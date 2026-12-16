@@ -3,7 +3,7 @@
 // light on the plaster. So the tiles sit behind everything in the photo and keep its shadows.
 import { drawingCanvas } from '../_data/drawing';
 import { ERAS } from '../_data/eras';
-import { type HouseChoice, motifOf } from '../_data/houseChoice';
+import { type HouseChoice, motifOf, wearerOf } from '../_data/houseChoice';
 import { paintsPictures } from '../_data/painted';
 import { inColors } from '../_data/patterns';
 import { SEED_TILES } from '../_data/tiles';
@@ -91,36 +91,44 @@ const strongColors = (styleId: string) => {
 const inPairs = (colors: string[]) =>
   colors.length < 3 ? [colors] : [colors.slice(0, 2), colors.length === 3 ? [colors[2]!, colors[0]!] : colors.slice(2)];
 
-/** The tiles a design uses, one or more, which take turns across the wall. */
-export async function tilesOf(choice: HouseChoice): Promise<HTMLCanvasElement[]> {
-  const { styleIds, colors } = choice;
-  const motif = motifOf(choice);
-  const drawing = choice.subject === 'own' ? choice.drawing : null;
-  const own = styleIds.flatMap(id => strongColors(id).slice(0, styleIds.length > 1 ? 1 : 2));
+/** One tradition's own tile, in these colors if there are any. */
+async function traditional(id: string, colors: string[]) {
+  const picture = await loadImage(SEED_TILES[id]!);
+  const side = Math.min(picture.width, picture.height);
+  const tile = canvasOf(picture, side, (picture.width - side) / 2, (picture.height - side) / 2);
+  return colors.length ? reglaze(tile, strongColors(id), colors) : tile;
+}
 
-  if (drawing) return (colors.length ? colors : own.slice(0, 1)).map(hex => drawingCanvas(drawing, SIZE, hex, '#eeeee8'));
-  if (motif && paintsPictures(styleIds)) {
+/** The picture, pattern or drawing as `id` would paint it: more than one when its colors take turns. */
+async function subjectTiles(choice: HouseChoice, id: string): Promise<HTMLCanvasElement[]> {
+  const { colors } = choice;
+  const motif = motifOf(choice);
+  const own = strongColors(id).slice(0, 2);
+  if (choice.subject === 'own' && choice.drawing) {
+    return (colors.length ? colors : own.slice(0, 1)).map(hex => drawingCanvas(choice.drawing!, SIZE, hex, '#eeeee8'));
+  }
+  if (!motif) return [await traditional(id, colors)];
+  if (paintsPictures([id])) {
     const picture = await loadImage(motif.image);
     const side = Math.min(picture.width, picture.height);
-    const blue = styleIds.length === 1 && styleIds[0] === 'azul-e-branco' && !colors.length;
-    if (blue) return [canvasOf(picture, side)];
-    return (colors.length ? colors : own).map(hex => reglaze(canvasOf(picture, side), ['#2f55a0'], [hex]));
+    if (id === 'azul-e-branco' && !colors.length) return [canvasOf(picture, side)];
+    return (colors.length ? colors : own.slice(0, 1)).map(hex => reglaze(canvasOf(picture, side), ['#2f55a0'], [hex]));
   }
-  if (motif) {
-    const pairs = inPairs(colors.length ? colors : own);
-    return Promise.all(
-      pairs.map(async ([ink, wash]) => canvasOf(await loadImage(inColors(motif.image, ink!, wash ?? pale(ink!))), 100)),
-    );
-  }
-  // Traditional: each tradition's own tile.
   return Promise.all(
-    styleIds.map(async id => {
-      const picture = await loadImage(SEED_TILES[id]!);
-      const side = Math.min(picture.width, picture.height);
-      const tile = canvasOf(picture, side, (picture.width - side) / 2, (picture.height - side) / 2);
-      return colors.length ? reglaze(tile, strongColors(id), colors) : tile;
-    }),
+    inPairs(colors.length ? colors : own).map(async ([ink, wash]) =>
+      canvasOf(await loadImage(inColors(motif.image, ink!, wash ?? pale(ink!))), 100),
+    ),
   );
+}
+
+/** The tiles a design uses, which take turns across the wall: in a blend, one tradition's and then the other's. */
+export async function tilesOf(choice: HouseChoice): Promise<HTMLCanvasElement[]> {
+  const { styleIds, colors } = choice;
+  const wearer = wearerOf(choice);
+  const each = await Promise.all(styleIds.map(id => (id === wearer ? subjectTiles(choice, id) : traditional(id, colors).then(tile => [tile]))));
+  if (each.length === 1) return each[0]!;
+  const [a, b] = each as [HTMLCanvasElement[], HTMLCanvasElement[]];
+  return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i % a.length]!, b[i % b.length]!]).flat();
 }
 
 // Every tile comes out of the kiln a little different. The same one each time, so a house doesn't flicker.
@@ -197,5 +205,7 @@ export async function tiledLayer(choice: HouseChoice): Promise<{ layer: HTMLCanv
   const tiles = await tilesOf(choice);
   const layer = document.createElement('canvas');
   await new TiledWall(layer).lay(tiles, true);
-  return { layer, tile: tiles[0]! };
+  // The tile to show on its own is the one with the picture.
+  const wearer = wearerOf(choice);
+  return { layer, tile: tiles[wearer ? choice.styleIds.indexOf(wearer) : 0]! };
 }

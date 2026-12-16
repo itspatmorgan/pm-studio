@@ -31,5 +31,11 @@
   "level": {
     "roof": 59,
     "ground": 1209
+  },
+  "layout": {
+    "across": 3,
+    "width": "regular",
+    "door": "left",
+    "balconies": "each"
   }
 }

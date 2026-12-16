@@ -10,38 +10,9 @@
   margin: 0;
 }
 
-.stop {
-  min-height: 52px;
+.header {
   display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.tile {
-  flex: 0 0 auto;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: 10px;
-  cursor: pointer;
-}
-
-.tile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: scale 200ms var(--ease-standard);
-}
-
-.tile:hover img {
-  scale: 1.06;
-}
-
-.tile:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
+  justify-content: space-between;
 }
 
 .when {
@@ -58,16 +29,25 @@
 }
 
 .close {
-  align-self: flex-start;
-  margin: -4px -8px 0 auto;
+  margin: -4px -8px 0 0;
 }
 
-/* Holds three lines on a phone and two beside, so the card keeps its height from stop to stop. */
+/* Holds its longest text, so the card and the tile above it keep their size from stop to stop. */
 .story {
-  min-height: 44px;
+  min-height: 66px;
   color: var(--color-on-surface-variant);
   font-size: 14.5px;
   line-height: 22px;
+}
+
+.arrives {
+  animation: arrives 500ms var(--ease-standard) both;
+}
+
+@keyframes arrives {
+  from {
+    opacity: 0;
+  }
 }
 
 .controls {
@@ -88,28 +68,15 @@
 
 .progress li {
   flex: 1;
+  max-width: 32px;
   height: 4px;
-  overflow: hidden;
   border-radius: 2px;
   background: color-mix(in srgb, var(--color-on-surface) 14%, transparent);
+  transition: background 400ms var(--ease-standard);
 }
 
 .progress .seen {
   background: var(--primary);
-}
-
-.progress span {
-  display: block;
-  height: 100%;
-  background: var(--primary);
-  transform-origin: left;
-  animation: stay linear both;
-}
-
-@keyframes stay {
-  from {
-    transform: scaleX(0);
-  }
 }
 
 @media (max-width: 599px) {

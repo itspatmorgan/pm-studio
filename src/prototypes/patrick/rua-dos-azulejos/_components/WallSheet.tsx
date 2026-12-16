@@ -54,7 +54,7 @@ export function WallSheet({
       <div className={styles.inspectHeader}>
         <div className={styles.inspectTitleGroup}>
           <h2 className={styles.inspectTitle}>{title}</h2>
-          <span className={styles.originBadge}>{houseName(choice)}</span>
+          <p className={styles.origin}>{houseName(choice)}</p>
         </div>
         <IconButton icon="close" label="Back to street" onClick={onClose} />
       </div>

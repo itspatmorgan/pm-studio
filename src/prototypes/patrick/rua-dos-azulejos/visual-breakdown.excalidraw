@@ -45,7 +45,7 @@
     },
     {
       "fileId": "./hosted-media/pictures/exploded/street-golden.webp",
-      "height": 899,
+      "height": 797,
       "id": "mxp4hlsuh95bsk",
       "scale": [
         1,
@@ -58,7 +58,7 @@
       "versionNonce": 543043,
       "width": 7000,
       "x": 0,
-      "y": 420
+      "y": 522
     },
     {
       "autoResize": false,
@@ -75,7 +75,7 @@
       "version": 1,
       "versionNonce": 1169625320,
       "verticalAlign": "top",
-      "width": 630,
+      "width": 561,
       "x": 24,
       "y": 1379
     },
@@ -83,19 +83,19 @@
       "autoResize": false,
       "fontFamily": 6,
       "fontSize": 36,
-      "height": 45,
+      "height": 90,
       "id": "mxp4hlsufife0d",
       "lineHeight": 1.25,
-      "originalText": "Blank, for visitors to design",
+      "originalText": "Blank, for visitors\nto design",
       "seed": 862037146,
-      "text": "Blank, for visitors to design",
+      "text": "Blank, for visitors\nto design",
       "textAlign": "left",
       "type": "text",
       "version": 1,
       "versionNonce": 1235085493,
       "verticalAlign": "top",
-      "width": 492,
-      "x": 702,
+      "width": 439,
+      "x": 625,
       "y": 1379
     },
     {
@@ -112,7 +112,7 @@
       "version": 1,
       "versionNonce": 1474490003,
       "width": 300,
-      "x": 1242,
+      "x": 1708,
       "y": 1379
     },
     {
@@ -130,8 +130,8 @@
       "version": 1,
       "versionNonce": 716062674,
       "verticalAlign": "top",
-      "width": 633,
-      "x": 1242,
+      "width": 564,
+      "x": 1708,
       "y": 1704
     },
     {
@@ -148,7 +148,7 @@
       "version": 1,
       "versionNonce": 966290053,
       "width": 300,
-      "x": 1923,
+      "x": 2312,
       "y": 1379
     },
     {
@@ -166,8 +166,8 @@
       "version": 1,
       "versionNonce": 577363528,
       "verticalAlign": "top",
-      "width": 561,
-      "x": 1923,
+      "width": 554,
+      "x": 2312,
       "y": 1704
     },
     {
@@ -184,7 +184,7 @@
       "version": 1,
       "versionNonce": 146348502,
       "width": 300,
-      "x": 2533,
+      "x": 2906,
       "y": 1379
     },
     {
@@ -202,8 +202,8 @@
       "version": 1,
       "versionNonce": 1004246938,
       "verticalAlign": "top",
-      "width": 623,
-      "x": 2533,
+      "width": 555,
+      "x": 2906,
       "y": 1704
     },
     {
@@ -220,26 +220,26 @@
       "version": 1,
       "versionNonce": 830546109,
       "width": 300,
-      "x": 3203,
+      "x": 3500,
       "y": 1379
     },
     {
       "autoResize": false,
       "fontFamily": 6,
       "fontSize": 36,
-      "height": 45,
+      "height": 90,
       "id": "mxp4hlsu81z34t",
       "lineHeight": 1.25,
-      "originalText": "Facade Tiles, Stenciled",
+      "originalText": "Facade Tiles,\nStenciled",
       "seed": 1128308825,
-      "text": "Facade Tiles, Stenciled",
+      "text": "Facade Tiles,\nStenciled",
       "textAlign": "left",
       "type": "text",
       "version": 1,
       "versionNonce": 1925587739,
       "verticalAlign": "top",
-      "width": 580,
-      "x": 3203,
+      "width": 408,
+      "x": 3500,
       "y": 1704
     },
     {
@@ -256,7 +256,7 @@
       "version": 1,
       "versionNonce": 1306741290,
       "width": 300,
-      "x": 3831,
+      "x": 3948,
       "y": 1379
     },
     {
@@ -274,8 +274,8 @@
       "version": 1,
       "versionNonce": 1058885416,
       "verticalAlign": "top",
-      "width": 565,
-      "x": 3831,
+      "width": 503,
+      "x": 3948,
       "y": 1704
     },
     {
@@ -292,7 +292,7 @@
       "version": 1,
       "versionNonce": 1048007371,
       "width": 300,
-      "x": 4444,
+      "x": 4491,
       "y": 1379
     },
     {
@@ -310,8 +310,8 @@
       "version": 1,
       "versionNonce": 888691918,
       "verticalAlign": "top",
-      "width": 586,
-      "x": 4444,
+      "width": 522,
+      "x": 4491,
       "y": 1704
     },
     {
@@ -328,7 +328,7 @@
       "version": 1,
       "versionNonce": 324389765,
       "width": 300,
-      "x": 5078,
+      "x": 5053,
       "y": 1379
     },
     {
@@ -346,8 +346,8 @@
       "version": 1,
       "versionNonce": 1213190398,
       "verticalAlign": "top",
-      "width": 586,
-      "x": 5078,
+      "width": 767,
+      "x": 5053,
       "y": 1704
     },
     {
@@ -364,7 +364,7 @@
       "version": 1,
       "versionNonce": 474816719,
       "width": 300,
-      "x": 5712,
+      "x": 5861,
       "y": 1379
     },
     {
@@ -382,8 +382,8 @@
       "version": 1,
       "versionNonce": 50011362,
       "verticalAlign": "top",
-      "width": 586,
-      "x": 5712,
+      "width": 522,
+      "x": 5861,
       "y": 1704
     },
     {
@@ -401,8 +401,8 @@
       "version": 1,
       "versionNonce": 1889106377,
       "verticalAlign": "top",
-      "width": 630,
-      "x": 6346,
+      "width": 561,
+      "x": 6423,
       "y": 1379
     },
     {
@@ -2266,7 +2266,7 @@
     },
     {
       "fileId": "./hosted-media/pictures/exploded/street-day.webp",
-      "height": 416,
+      "height": 369,
       "id": "mxp4hlsv948zep",
       "scale": [
         1,
@@ -2279,7 +2279,7 @@
       "versionNonce": 1097848515,
       "width": 3240,
       "x": 3760,
-      "y": 4330
+      "y": 4353
     },
     {
       "autoResize": true,
@@ -2302,7 +2302,7 @@
     },
     {
       "fileId": "./hosted-media/pictures/exploded/street-dusk.webp",
-      "height": 416,
+      "height": 369,
       "id": "mxp4hlsvsun8p",
       "scale": [
         1,
@@ -2315,7 +2315,7 @@
       "versionNonce": 1928558446,
       "width": 3240,
       "x": 3760,
-      "y": 4856
+      "y": 4879
     },
     {
       "autoResize": true,
@@ -2338,7 +2338,7 @@
     },
     {
       "fileId": "./hosted-media/pictures/exploded/street-night.webp",
-      "height": 416,
+      "height": 369,
       "id": "mxp4hlsvir6b00",
       "scale": [
         1,
@@ -2351,7 +2351,7 @@
       "versionNonce": 978970485,
       "width": 3240,
       "x": 3760,
-      "y": 5382
+      "y": 5405
     },
     {
       "autoResize": true,
@@ -2371,6 +2371,42 @@
       "width": 93.6,
       "x": 3760,
       "y": 5816
+    },
+    {
+      "fileId": "./hosted-media/houses/house-1797379322388-tile.jpg",
+      "height": 300,
+      "id": "mxdiaportugal1",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 876736669,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1474490003,
+      "width": 300,
+      "x": 1104,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 90,
+      "id": "mxdiaportugal2",
+      "lineHeight": 1.25,
+      "originalText": "Dia de Portugal, after a\nGoogle Doodle",
+      "seed": 653926647,
+      "text": "Dia de Portugal, after a\nGoogle Doodle",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 716062674,
+      "verticalAlign": "top",
+      "width": 564,
+      "x": 1104,
+      "y": 1704
     }
   ],
   "appState": {

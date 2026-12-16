@@ -5,6 +5,7 @@ import type { PigmentSwatch } from '../_data/azulejos';
 import { drawingCanvas } from '../_data/drawing';
 import { ERAS } from '../_data/eras';
 import { type HouseChoice, subjectOf } from '../_data/houseChoice';
+import { EMPTY_LAYOUT, type Layout, planBetween } from '../_data/layouts';
 import type house from '../_functions/house';
 import type night from '../_functions/night';
 import type saveHouse from '../_functions/save-house';
@@ -39,6 +40,7 @@ export interface BuiltHouse {
   palette: PigmentSwatch[];
   reliefMode: ReliefMode;
   level: Level;
+  layout: Layout;
   photoUrl: string;
   tileUrl: string;
   /** Its lit windows on their own, for after dark. A house can do without: its windows stay dark. */
@@ -94,8 +96,15 @@ export async function paintTile(choice: HouseChoice): Promise<PaintedTile> {
   };
 }
 
-/** Nano Banana photographs a house wearing the tile. It's matched to the near edge of the house it will stand beside. */
-export async function photographHouse(tile: PaintedTile, beside: { photoUrl: string; level: Level } | undefined): Promise<BuiltHouse> {
+/**
+ * Nano Banana photographs a house wearing the tile. It's matched to the near edge of the house it will stand beside, and
+ * laid out differently from that one and from the blank house on its other side.
+ */
+export async function photographHouse(
+  tile: PaintedTile,
+  beside: { photoUrl: string; level: Level; layout: Layout } | undefined,
+): Promise<BuiltHouse> {
+  const { id: planId, across, width, door, balconies } = planBetween([EMPTY_LAYOUT, ...(beside ? [beside.layout] : [])]);
   const neighborEdgeDataUrl = beside
     ? await loadImage(beside.photoUrl).then(
         photo => leveledEdge(photo, beside.level, 0.22).toDataURL('image/jpeg', 0.8),
@@ -104,7 +113,8 @@ export async function photographHouse(tile: PaintedTile, beside: { photoUrl: str
     : null;
   const { streetDataUrl } = await callFunction<typeof house>(meta, 'house', {
     tileDataUrl: tile.canvas.toDataURL('image/png'),
-    elevationDataUrl: elevationGuide().toDataURL('image/png'),
+    planId,
+    elevationDataUrl: elevationGuide(width).toDataURL('image/png'),
     neighborEdgeDataUrl,
     title: tile.title,
   });
@@ -117,6 +127,7 @@ export async function photographHouse(tile: PaintedTile, beside: { photoUrl: str
     palette: tile.palette,
     reliefMode: tile.reliefMode,
     level: measureLevel(await loadImage(photoUrl)),
+    layout: { across, width, door, balconies },
     photoUrl,
     tileUrl: tile.canvas.toDataURL('image/jpeg', 0.9),
   };

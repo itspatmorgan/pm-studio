@@ -35,6 +35,11 @@ export default defineFunction({
     if (typeof roof !== 'number' || typeof ground !== 'number' || !(roof >= 0 && roof < 200 && ground > 1000 && ground <= 1280)) {
       throw new FunctionError('That house has no roof or pavement line.');
     }
+    const layout = (fields.layout ?? {}) as Record<string, unknown>;
+    const oneOf = <T extends string>(value: unknown, options: readonly T[]) => {
+      if (!options.includes(value as T)) throw new FunctionError('That house doesn’t say how it’s laid out.');
+      return value as T;
+    };
     const house: SavedHouse = {
       id,
       title,
@@ -44,6 +49,12 @@ export default defineFunction({
       palette,
       reliefMode: fields.reliefMode === 'aresta' ? 'aresta' : 'majolica',
       level: { roof, ground },
+      layout: {
+        across: Math.min(9, Math.max(1, Math.round(Number(layout.across)) || 1)),
+        width: oneOf(layout.width, ['narrow', 'regular', 'wide']),
+        door: oneOf(layout.door, ['left', 'center', 'right']),
+        balconies: oneOf(layout.balconies, ['each', 'shared', 'some']),
+      },
     };
     return { ...house, photo: fields.photo as string, tile: fields.tile as string, windows: fields.windows };
   },

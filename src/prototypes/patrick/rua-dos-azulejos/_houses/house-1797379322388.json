@@ -25,6 +25,12 @@
   "reliefMode": "majolica",
   "level": {
     "roof": 59,
-    "ground": 1208
+    "ground": 1209
+  },
+  "layout": {
+    "across": 5,
+    "width": "regular",
+    "door": "right",
+    "balconies": "shared"
   }
 }

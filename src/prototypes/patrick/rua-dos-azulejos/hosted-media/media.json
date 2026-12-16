@@ -18,10 +18,14 @@
       "size": 89715
     },
     "houses/house-1797379322388-windows.webp": {
-      "sha256": "a85b25d9aa7a1bff4f1e6f79569d4f1d237069637bb8d44d6f2f43de591c6f8f",
-      "size": 13386
+      "sha256": "3ec592e2bffbce1941dadcf952e1ebd6194c3f1d0cdf8c797018f65caa639cba",
+      "size": 23240
     },
     "houses/house-1797379322388.jpg": {
+      "sha256": "2515fcdd0f1972daf7a0d53b425d51ec837ab7e40e55f070dc8449f99cae25c8",
+      "size": 507854
+    },
+    "originals/houses/dia-de-portugal-first.jpg": {
       "sha256": "44f5fb2cb8c75bfd12fcda1913d1254e3518364e324a18a8650198eeefbe7acd",
       "size": 493253
     },
@@ -186,7 +190,7 @@
       "size": 2198
     },
     "originals/recipes/exploded-street.mjs.txt": {
-      "sha256": "aa065a3236c8e2b5009458f6216406a6330590d0337f91ea9c01370aec7212ee",
+      "sha256": "1de2745bfd296e0611da485d6f763a9e147c48f1f5be38ba628cf48b8386cfe6",
       "size": 2821
     },
     "originals/recipes/exploded.py": {
@@ -362,20 +366,20 @@
       "size": 59258
     },
     "pictures/exploded/street-day.webp": {
-      "sha256": "7763f60fc3330f7faf6ada89baee894eb789998c7e349a529f0235a2cc9cb1b8",
-      "size": 937874
+      "sha256": "4b2af9b849d81f64745580e46d468dc71348a323b5483baf89a2643e003fe547",
+      "size": 940976
     },
     "pictures/exploded/street-dusk.webp": {
-      "sha256": "3da27d09b57ab8562a0aacc6547e38e651636b1e690b49847744efd2d075e94c",
-      "size": 574732
+      "sha256": "cdde7e19bc8e59be46f1de68a30d710e89efd8f635a4ef23ae43675341a88ce0",
+      "size": 596374
     },
     "pictures/exploded/street-golden.webp": {
-      "sha256": "160346dfeda41a8c61741618def99b9e189d785d3eaf522bf6d0c27efba86f6c",
-      "size": 1745142
+      "sha256": "ebb6d415ca25e421b3753a118df514d8cc07a512f52ed4368320590ffc30d57b",
+      "size": 2228662
     },
     "pictures/exploded/street-night.webp": {
-      "sha256": "6e4676b7fdef7628ca59ccc75b87d7d793de1f07706ac78f6c31b24fa2b79f47",
-      "size": 429234
+      "sha256": "22c553b1677ffedfc6f86e27b11865e3f10e7d5d5a92e0a980cb44799b5b3ad2",
+      "size": 506384
     },
     "pictures/lantern-lit.webp": {
       "sha256": "509289b492c46158456836b31e30021471dcf3ef28729c8190f7274514a7d457",
@@ -421,6 +425,14 @@
       "sha256": "ed0398677413276ebc8b5e969e06f4b9356f42fafc736a82562ba92aa155b06f",
       "size": 425297
     },
+    "pictures/street-1640-wide-windows.webp": {
+      "sha256": "897ffb085deafedf5c2a20c9f59841e58f128c56270c2320a6472af5acc16bb7",
+      "size": 41764
+    },
+    "pictures/street-1640-wide.jpg": {
+      "sha256": "068004037b940e198c1fe9f6ee490e86b5ec77e1a99c5639517010cf7a1d5fa9",
+      "size": 547329
+    },
     "pictures/street-1640-windows.webp": {
       "sha256": "e61748f2b3c72bf66782f9d312cd60c81d9b932d582b7a597d6f5d4db945c23c",
       "size": 26614
@@ -445,6 +457,14 @@
       "sha256": "760b96ab12ca44d2e92d56fca0417c2e5b4abc19671bf2e5a5f5ee9b041b27a8",
       "size": 405944
     },
+    "pictures/street-1880-narrow-windows.webp": {
+      "sha256": "24225cef9ea4500dcd416246e50dd2497257dcf7163c0a1466daef2d59c328b2",
+      "size": 15946
+    },
+    "pictures/street-1880-narrow.jpg": {
+      "sha256": "d7d4ecb7de08666db654e1384b77e378516a57eb093d5637e6f871ba27758bf9",
+      "size": 383723
+    },
     "pictures/street-1880-windows.webp": {
       "sha256": "a55b568cbf4a17e0c91d8371c7336a3de797e4e4f8d2ee0c49ff651851156ef4",
       "size": 22556
@@ -460,6 +480,14 @@
     "pictures/street-1895.jpg": {
       "sha256": "4296ae60fdb4ea5e3a05dec1d0163ea626bc0798759243f3d8045c6ab016337c",
       "size": 430190
+    },
+    "pictures/street-1960-ribbon-windows.webp": {
+      "sha256": "3bb07bd5f339fa74a26c7c6ebd5ab758e87b243a9fef20411e648ff5b1dd2157",
+      "size": 36064
+    },
+    "pictures/street-1960-ribbon.jpg": {
+      "sha256": "0255242424fd655fecfb7386aa70b7c046acc8a39ed2272b7230ab21710c3d3a",
+      "size": 366970
     },
     "pictures/street-1960-windows.webp": {
       "sha256": "27f49bf65422eebd025813434716454a3250ec9a9f12ee3fe94bd739894694dd",

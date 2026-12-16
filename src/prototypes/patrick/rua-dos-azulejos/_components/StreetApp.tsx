@@ -6,6 +6,7 @@ import type { PigmentSwatch } from '../_data/azulejos';
 import { ERAS, SUN_PRESETS, type SunPreset } from '../_data/eras';
 import { colorName } from '../_data/colors';
 import { FIRST_CHOICE, type HouseChoice, houseName } from '../_data/houseChoice';
+import { EMPTY_LAYOUT, ERA_LAYOUTS, type Layout } from '../_data/layouts';
 import { decodeHouse, encodeHouse, type SharedHouse } from '../_data/houseLink';
 import { SAVED_HOUSES } from '../_data/savedHouses';
 import { SEED_TILES } from '../_data/tiles';
@@ -25,18 +26,18 @@ import { HERO, WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
 import calcadaStrip from '../hosted-media/pictures/calcada-strip.jpg';
 import street1500 from '../hosted-media/pictures/street-1500.jpg';
 import street1500Windows from '../hosted-media/pictures/street-1500-windows.webp';
-import street1640 from '../hosted-media/pictures/street-1640.jpg';
-import street1640Windows from '../hosted-media/pictures/street-1640-windows.webp';
+import street1640 from '../hosted-media/pictures/street-1640-wide.jpg';
+import street1640Windows from '../hosted-media/pictures/street-1640-wide-windows.webp';
 import street1700 from '../hosted-media/pictures/street-1700.jpg';
 import street1700Windows from '../hosted-media/pictures/street-1700-windows.webp';
 import street1755 from '../hosted-media/pictures/street-1755.jpg';
 import street1755Windows from '../hosted-media/pictures/street-1755-windows.webp';
-import street1880 from '../hosted-media/pictures/street-1880.jpg';
-import street1880Windows from '../hosted-media/pictures/street-1880-windows.webp';
+import street1880 from '../hosted-media/pictures/street-1880-narrow.jpg';
+import street1880Windows from '../hosted-media/pictures/street-1880-narrow-windows.webp';
 import street1895 from '../hosted-media/pictures/street-1895.jpg';
 import street1895Windows from '../hosted-media/pictures/street-1895-windows.webp';
-import street1960 from '../hosted-media/pictures/street-1960.jpg';
-import street1960Windows from '../hosted-media/pictures/street-1960-windows.webp';
+import street1960 from '../hosted-media/pictures/street-1960-ribbon.jpg';
+import street1960Windows from '../hosted-media/pictures/street-1960-ribbon-windows.webp';
 import streetEmpty from '../hosted-media/pictures/street-empty.jpg';
 import streetEmptyWindows from '../hosted-media/pictures/street-empty-windows.webp';
 import { AboutSheet } from './AboutSheet';
@@ -67,6 +68,7 @@ interface StreetBuilding {
   /** Its photo's width when it's 1280 tall, if it isn't 3:4. */
   width?: number;
   level: Level;
+  layout: Layout;
   /** Its lit windows on their own, the photo's shape, for after dark. */
   windowsUrl?: string;
   isRemix: boolean;
@@ -119,12 +121,12 @@ const START_VOLUME = 0.25;
 /** Each photo is cropped to its own house, so `width` holds its place, for a photo 1280 tall, until it loads. */
 const SEED_PHOTOS: Record<string, { photoUrl: string; windowsUrl: string; width: number; level: Level }> = {
   'hispano-moresque': { photoUrl: street1500, windowsUrl: street1500Windows, width: 892, level: { roof: 42, ground: 1190 } },
-  'ponta-de-diamante-alfama': { photoUrl: street1640, windowsUrl: street1640Windows, width: 892, level: { roof: 42, ground: 1190 } },
+  'ponta-de-diamante-alfama': { photoUrl: street1640, windowsUrl: street1640Windows, width: 1280, level: { roof: 46, ground: 1193 } },
   'azul-e-branco': { photoUrl: street1700, windowsUrl: street1700Windows, width: 892, level: { roof: 42, ground: 1190 } },
   'pombaline-bica': { photoUrl: street1755, windowsUrl: street1755Windows, width: 901, level: { roof: 38, ground: 1238 } },
-  'estampilha-camelia-lapa': { photoUrl: street1880, windowsUrl: street1880Windows, width: 892, level: { roof: 48, ground: 1208 } },
+  'estampilha-camelia-lapa': { photoUrl: street1880, windowsUrl: street1880Windows, width: 720, level: { roof: 49, ground: 1213 } },
   'viuva-lamego-intendente': { photoUrl: street1895, windowsUrl: street1895Windows, width: 960, level: { roof: 28, ground: 1196 } },
-  'maria-keil-modernist': { photoUrl: street1960, windowsUrl: street1960Windows, width: 878, level: { roof: 55, ground: 1231 } },
+  'maria-keil-modernist': { photoUrl: street1960, windowsUrl: street1960Windows, width: 960, level: { roof: 57, ground: 1227 } },
 };
 
 const EMPTY_LEVEL: Level = { roof: 61, ground: 1208 };
@@ -148,6 +150,7 @@ const onTheStreet = (built: BuiltHouse, creatorName: string): StreetBuilding => 
   accentHex: '#0b57d0',
   photoUrl: built.photoUrl,
   level: built.level,
+  layout: built.layout,
   windowsUrl: built.windowsUrl,
   isRemix: true,
   inspiredBy: built.inspiredBy,
@@ -171,6 +174,7 @@ const onYourStreet = (id: string, own: SharedHouse): StreetBuilding => {
     photoUrl: '',
     width: 769,
     level: EMPTY_LEVEL,
+    layout: EMPTY_LAYOUT,
     isRemix: true,
     eraId: era.id,
     reliefMode: era.reliefStrength > 0.4 ? 'aresta' : 'majolica',
@@ -178,17 +182,15 @@ const onYourStreet = (id: string, own: SharedHouse): StreetBuilding => {
   };
 };
 
+/** The traditions in the order you come to them walking along the street: newest first, back to the 1500s. */
+const TOUR = [...ERAS].reverse();
+/** How long the street takes to come back to the middle when a house is closed, in ms. */
+const SETTLES = 1000;
+const eased = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
-
-function SparkleGlyph() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z" />
-    </svg>
-  );
-}
 
 /** What you can do with a house of your own, besides what any house offers. */
 function OwnActions({ link, onRemove }: { link: string; onRemove: () => void }) {
@@ -246,6 +248,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         palette: era.palette,
         accentHex: era.accentHex,
         ...SEED_PHOTOS[era.id]!,
+        layout: ERA_LAYOUTS[era.id]!,
         isRemix: false,
         eraId: era.id,
       })),
@@ -655,7 +658,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       const tileCanvas = building.tileUrl ? await loadTileCanvas(building.tileUrl).catch(() => null) : null;
       setReticleVisible(false);
       cancelAnimationFrame(glideRef.current);
-      setTour(on => on && { ...on, isPlaying: false });
+      window.clearTimeout(homeRef.current);
+      setIsSettling(false);
       setActiveBuildingId(building.id);
       setPlace('house');
       setHoveredMineral(null);
@@ -677,54 +681,121 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     [getAudio],
   );
 
-  const [tour, setTour] = useState<{ at: number; isPlaying: boolean; walk: number } | null>(null);
+  /** Which stop the tour is at: each tradition as you come to it, then the lookout. */
+  const [tour, setTour] = useState<number | null>(null);
   const isTouring = tour !== null;
+  /** The house the street is keeping in place, and for how long after it's closed. */
+  const followedRef = useRef<{ id: string; until: number } | null>(null);
   const glideRef = useRef(0);
+  /** The next thing on the tour, waiting for the walk to end. */
+  const stepRef = useRef(0);
+  /** While a tile goes back into its wall. */
+  const homeRef = useRef(0);
+  /** True while the street comes back to the middle after a house is closed. */
+  const [isSettling, setIsSettling] = useState(false);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(glideRef.current);
+      window.clearTimeout(stepRef.current);
+      window.clearTimeout(homeRef.current);
+    },
+    [],
+  );
 
-  /** Walks the camera to a house at a steady pace, so a long way takes longer. Says how long, in ms. */
-  const walkTo = (el: HTMLElement | null | undefined): number => {
+  /** Where the street stands with a house in the middle of the room that's left when `beside` of it is taken. */
+  const scrollFor = (el: HTMLElement, beside: number) => {
+    const street = streetRef.current!;
+    const middle = el.offsetLeft + el.clientWidth / 2;
+    return Math.max(0, Math.min(street.scrollWidth - street.clientWidth, middle - (street.clientWidth - beside) / 2));
+  };
+
+  /** Walks the camera to a place at a steady pace, so a long way takes longer. Says how long, in ms. */
+  const walkTo = (el: HTMLElement | null | undefined, beside = 0, most = 4200): number => {
     const street = streetRef.current;
     cancelAnimationFrame(glideRef.current);
     if (!street || !el) return 0;
     const from = street.scrollLeft;
-    const to = Math.max(0, Math.min(street.scrollWidth - street.clientWidth, el.offsetLeft + el.clientWidth / 2 - street.clientWidth / 2));
-    const lasts = prefersStill() ? 0 : Math.min(6500, 1300 + (Math.abs(to - from) / el.clientWidth) * 560);
+    const to = scrollFor(el, beside);
+    const lasts = prefersStill() ? 0 : Math.min(most, 1000 + (Math.abs(to - from) / street.clientHeight) * 900);
     const started = performance.now();
     const step = () => {
       const t = lasts ? Math.min(1, (performance.now() - started) / lasts) : 1;
-      const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
-      street.scrollTo({ left: from + (to - from) * eased, behavior: 'instant' });
+      street.scrollTo({ left: from + (to - from) * eased(t), behavior: 'instant' });
       if (t < 1) glideRef.current = requestAnimationFrame(step);
     };
     step();
     return lasts;
   };
-  useEffect(() => () => cancelAnimationFrame(glideRef.current), []);
 
-  const goToStop = (at: number, isPlaying = tour?.isPlaying ?? false) => {
-    const era = ERAS[at];
+  /** Sends the tile in hand back into its house's wall. The canvas fades as it lands. */
+  const putTileBack = useCallback((x: number) => {
+    const engine = engineRef.current;
+    const height = rootRef.current?.clientHeight ?? window.innerHeight;
+    engine?.setSpot({ x, y: height * 0.42, size: height * 0.07 });
+    window.clearTimeout(homeRef.current);
+    homeRef.current = window.setTimeout(() => {
+      engine?.setHeroOnly(true);
+      engine?.setMode('wall');
+    }, 620);
+    getAudio().returnTile();
+  }, [getAudio]);
+
+  /** Where a house's middle is on screen once the street stands at `left`. */
+  const middleOf = (el: HTMLElement | null | undefined, left: number) =>
+    el ? el.offsetLeft + el.clientWidth / 2 - left : (rootRef.current?.clientWidth ?? window.innerWidth) / 2;
+
+  const goToStop = (at: number) => {
+    const era = TOUR[at];
+    const street = streetRef.current;
+    window.clearTimeout(stepRef.current);
     setReticleVisible(false);
+    setHoveredMineral(null);
+    followedRef.current = null;
+    const isOpen = viewState === 'inspect';
+    if (isOpen) putTileBack(middleOf(houseRefs.current.get(activeBuildingId), street?.scrollLeft ?? 0));
+    setTour(at);
     setViewState('tour');
-    setPlace(era ? 'house' : 'wall');
-    if (era) setActiveBuildingId(era.id);
-    setTour({ at, isPlaying, walk: walkTo(era ? houseRefs.current.get(era.id) : emptyLotRef.current) });
-    getAudio().haptic(5);
+    // The tile's home before the walk starts.
+    stepRef.current = window.setTimeout(
+      () => {
+        setPlace(era ? 'house' : 'end');
+        const lasts = walkTo(era ? houseRefs.current.get(era.id) : endRef.current, era && isBeside ? besideWidth() : 0);
+        const house = era && buildings.find(each => each.id === era.id);
+        if (house) stepRef.current = window.setTimeout(() => void inspectBuildingTile(house), Math.max(0, lasts - 120));
+      },
+      isOpen && !prefersStill() ? 420 : 0,
+    );
   };
 
   const endTour = useCallback(() => {
     cancelAnimationFrame(glideRef.current);
+    window.clearTimeout(stepRef.current);
     setTour(null);
     setViewState('street');
   }, []);
 
   const returnToStreet = useCallback(() => {
-    // A tile opened on the tour goes back to it.
-    setViewState(isTouring ? 'tour' : 'street');
+    window.clearTimeout(stepRef.current);
+    cancelAnimationFrame(glideRef.current);
+    setTour(null);
+    setViewState('street');
     setHoveredMineral(null);
-    engineRef.current?.setHeroOnly(true);
-    engineRef.current?.setMode('wall');
-    getAudio().returnTile();
-  }, [getAudio, isTouring]);
+    if (viewState !== 'inspect') {
+      engineRef.current?.setHeroOnly(true);
+      engineRef.current?.setMode('wall');
+      getAudio().returnTile();
+      return;
+    }
+    const el = houseRefs.current.get(activeBuildingId);
+    putTileBack(middleOf(el, el ? scrollFor(el, 0) : 0));
+    setIsSettling(true);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the helpers only read refs.
+  }, [activeBuildingId, getAudio, putTileBack, viewState]);
+  useEffect(() => {
+    if (!isSettling) return undefined;
+    const id = window.setTimeout(() => setIsSettling(false), SETTLES + 100);
+    return () => window.clearTimeout(id);
+  }, [isSettling]);
 
   // Stay ON THE STREET — glide smoothly right over to the sunlit bare lime-plaster townhouse and morph the dock into the Composer!
   const openOnStreetComposer = useCallback(
@@ -971,6 +1042,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const handleStreetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     // Taking hold of the street ends the tour: you know where you're going.
     if (viewState === 'tour') cancelAnimationFrame(glideRef.current);
+    if (viewState === 'street') followedRef.current = null;
     if ((viewState !== 'street' && viewState !== 'studio' && viewState !== 'tour') || !streetRef.current) return;
     streetDragRef.current = {
       // A finger already scrolls the street. Dragging it here too would fight that.
@@ -1045,7 +1117,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const handleGlPointerUp = () => {
     const wasClick = glDragRef.current.active && !glDragRef.current.moved;
     glDragRef.current.active = false;
-    if (wasClick && viewState === 'inspect') {
+    if (wasClick && viewState === 'inspect' && !isTouring) {
       returnToStreet();
     }
   };
@@ -1129,9 +1201,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         returnToStreet();
       } else if (e.key === 'Escape' && viewState === 'tour') {
         endTour();
-      } else if (viewState === 'tour' && tour && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-        const at = tour.at + (e.key === 'ArrowRight' ? 1 : -1);
-        if (at >= 0 && at <= ERAS.length) goToStop(at);
+      } else if (tour !== null && (viewState === 'tour' || viewState === 'inspect') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        const at = tour + (e.key === 'ArrowRight' ? 1 : -1);
+        if (at >= 0 && at <= TOUR.length) goToStop(at);
       } else if (e.key === 'Escape' && (viewState === 'share' || viewState === 'about' || viewState === 'maker')) {
         setViewState('street');
       } else if (viewState === 'street' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
@@ -1175,6 +1247,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const isHouseOpen = viewState === 'inspect' || (viewState === 'postcard' && postcard?.from === 'inspect');
   const follows = isDesigning ? 'wall' : isHouseOpen && isBeside ? activeBuildingId : null;
 
+  /** How much of the window an opened house leaves for its tile and card. */
+  const besideWidth = () => Math.max(BESIDE_WIDTH, (streetRef.current?.clientWidth ?? window.innerWidth) * 0.44);
+
   const isTilePlacedRef = useRef(false);
   /** Puts the tile in the middle of the room above its card, as large as fits. It starts from `from`, or in place. */
   const placeTile = (left: number, width: number, from: number | null, still: boolean) => {
@@ -1190,12 +1265,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     isTilePlacedRef.current = true;
   };
 
-  const followedRef = useRef<{ id: string; until: number } | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new sheet height or window moves the house, so it's followed again.
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (follows) followedRef.current = { id: follows, until: Infinity };
-    else if (followedRef.current?.until === Infinity) followedRef.current.until = performance.now() + 900;
+    else if (followedRef.current?.until === Infinity) followedRef.current.until = performance.now() + SETTLES;
     const followed = followedRef.current;
     const isTile = follows !== null && follows !== 'wall';
     if (!isHouseOpen) isTilePlacedRef.current = false;
@@ -1207,19 +1281,29 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       return undefined;
     }
     const started = performance.now();
+    const from = streetRef.current?.scrollLeft ?? 0;
     let frame = 0;
     const follow = () => {
+      // Someone took hold of the street, or the tour moved on.
+      if (followedRef.current !== followed) return;
       const root = rootRef.current;
       const container = streetRef.current;
       const el = followed.id === 'wall' ? emptyLotRef.current : houseRefs.current.get(followed.id);
       if (!root || !container || !el) return;
       const width = container.clientWidth;
       const middle = el.offsetLeft + el.clientWidth / 2;
-      const wanted = !follows || !isBeside ? 0 : isTile ? Math.max(BESIDE_WIDTH, width * 0.44) : BESIDE_WIDTH;
+      const wanted = !follows || !isBeside ? 0 : isTile ? besideWidth() : BESIDE_WIDTH;
       const target = Math.max(0, Math.min(container.scrollWidth - width, middle - (width - wanted) / 2));
       // However few frames a slow computer draws, it ends on the house.
-      const isLast = performance.now() - started >= 900;
-      const left = container.scrollLeft + (target - container.scrollLeft) * (still || isLast ? 1 : 0.16);
+      const t = (performance.now() - started) / (follows ? 900 : SETTLES);
+      const isLast = t >= 1;
+      // Opening keeps up with a card that's still finding its size. Coming back sets off gently and lands gently.
+      const left =
+        still || isLast
+          ? target
+          : follows
+            ? container.scrollLeft + (target - container.scrollLeft) * 0.16
+            : from + (target - from) * eased(t);
 
       if (isTile) {
         // Near the end of the street the house can't come all the way over, so the tile has what's left beside it.
@@ -1229,7 +1313,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         // The tile comes out of the house. A postcard covers it, and has a card of another height.
         if (viewState === 'inspect') placeTile(width - beside, beside, middle - container.scrollLeft, still);
       }
-      container.scrollTo({ left: Math.abs(target - left) < 1 ? target : left, behavior: 'instant' });
+      container.scrollTo({ left: Math.abs(target - left) < 0.5 ? target : left, behavior: 'instant' });
       root.style.setProperty('--house-left', `${el.offsetLeft - container.scrollLeft}px`);
       root.style.setProperty('--house-right', `${el.offsetLeft + el.clientWidth - container.scrollLeft}px`);
       if (!isLast) frame = requestAnimationFrame(follow);
@@ -1252,7 +1336,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     <button
       type="button"
       className={`${styles.explore} ${viewState === 'street' && place === 'wall' ? '' : styles.exploreHidden}`}
-      onClick={() => goToStop(0, !prefersStill())}
+      onClick={() => goToStop(0)}
     >
       Tour the street
       <Icon name="arrow_forward" size={20} />
@@ -1262,8 +1346,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${viewState === 'tour' ? styles.touring : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
-      style={{ '--sheet': `${sheetHeight}px` } as CSSProperties}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
+      style={{ '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
       <div ref={stageRef} className={styles.stage}>
       {/* CONTINUOUS PHOTOREALISTIC LISBON STREET (ALWAYS PRESENT — YOU NEVER LEAVE THE STREET) */}
@@ -1271,7 +1355,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         ref={streetRef}
         className={`${styles.streetViewport} ${sunClass} ${viewState === 'street' ? styles.strolling : ''} ${isStreetAway ? styles.streetInspectFocus : ''}`}
         onScroll={handleStreetScroll}
-        onWheel={viewState === 'tour' ? endTour : undefined}
+        onWheel={
+          viewState === 'tour'
+            ? endTour
+            : isSettling
+              ? () => {
+                  followedRef.current = null;
+                }
+              : undefined
+        }
         onTouchMove={viewState === 'tour' ? endTour : undefined}
         onPointerDown={handleStreetPointerDown}
         onPointerMove={handleStreetPointerMove}
@@ -1490,7 +1582,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         )}
 
         <div
-          key={isWorking ? 'working' : viewState}
+          key={isWorking ? 'working' : isTouring && viewState !== 'postcard' ? 'tour' : viewState}
           ref={sheetRef}
           className={`${styles.dockSurface} ${isDockExpanded ? styles.dockSurfaceExpanded : ''}`}
         >
@@ -1613,51 +1705,51 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             </nav>
           )}
 
-          {viewState === 'tour' && tour && (
+          {(viewState === 'tour' || viewState === 'inspect') && tour !== null && (
             <TourCard
-              eras={ERAS}
-              tiles={SEED_TILES}
-              {...tour}
+              stops={TOUR}
+              at={tour}
               onGo={goToStop}
-              onPlay={isPlaying => setTour({ ...tour, isPlaying })}
-              onTile={() => void inspectBuildingTile(activeBuilding)}
               designLabel={wallLabel}
               onDesign={() => {
-                setTour(null);
-                openFirstHouse();
+                const lasts = walkTo(emptyLotRef.current, isBeside ? BESIDE_WIDTH : 0, 3600);
+                stepRef.current = window.setTimeout(() => {
+                  setTour(null);
+                  openFirstHouse();
+                }, lasts);
               }}
-              onClose={endTour}
+              onClose={viewState === 'inspect' ? returnToStreet : endTour}
             />
           )}
 
           {/* STATE 2: INSPECT SHEET (Anchored Cleanly Below the Centered Floating 3D Tile) */}
-          {viewState === 'inspect' && (
+          {viewState === 'inspect' && !isTouring && (
             <div className={styles.inspectInner}>
               <div className={styles.inspectHeader}>
                 <div className={styles.inspectTitleGroup}>
                   <h2 className={styles.inspectTitle}>{activeBuilding.title}</h2>
-                  <span className={`${styles.originBadge} ${activeBuilding.isRemix ? styles.originBadgeRemix : ''}`}>
-                    {activeBuilding.own ? (
-                      <span>{activeBuilding.own.name ? houseName(activeBuilding.own.choice) : 'Your design'}</span>
-                    ) : activeBuilding.isRemix ? (
+                  <p className={styles.origin}>
+                    {activeBuilding.own
+                      ? activeBuilding.own.name
+                        ? houseName(activeBuilding.own.choice)
+                        : 'Your design'
+                      : activeBuilding.isRemix
+                        ? activeBuilding.inspiredBy && `Inspired by ${activeBuilding.inspiredBy}`
+                        : activeBuilding.period}
+                    {activeBuilding.creatorName && (
                       <>
-                        <SparkleGlyph />
-                        <span>
-                          New remix{activeBuilding.inspiredBy ? ` · Inspired by ${activeBuilding.inspiredBy}` : ''}
-                          {activeBuilding.creatorName && ' · design by '}
-                          {activeBuilding.creatorUrl ? (
-                            <a href={activeBuilding.creatorUrl} target="_blank" rel="noreferrer" className={styles.originLink}>
-                              {activeBuilding.creatorName}
-                            </a>
-                          ) : (
-                            activeBuilding.creatorName
-                          )}
-                        </span>
+                        {activeBuilding.inspiredBy && ' · '}
+                        {activeBuilding.inspiredBy ? 'design by ' : 'Design by '}
+                        {activeBuilding.creatorUrl ? (
+                          <a href={activeBuilding.creatorUrl} target="_blank" rel="noreferrer">
+                            {activeBuilding.creatorName}
+                          </a>
+                        ) : (
+                          activeBuilding.creatorName
+                        )}
                       </>
-                    ) : (
-                      <span>{activeBuilding.period}</span>
                     )}
-                  </span>
+                  </p>
                 </div>
                 <IconButton icon="close" label="Back to street" onClick={returnToStreet} />
               </div>

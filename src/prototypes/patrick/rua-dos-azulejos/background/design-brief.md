@@ -22,6 +22,7 @@ The bar is something Google could link to from its homepage on a day that matter
 - **It's the same time here as in Lisbon.** The light follows the real sun there: day, golden hour, blue hour and night. After dark, about half the windows are lit.
 - **Walking on is walking back in time.** The newest houses stand near the start and the 1500s are at the far end. The street finishes at a lookout that says *Até amanhã*, "see you tomorrow", because it keeps growing.
 - **The tile never leaves its house.** Open a house and its tile comes out of the wall to sit beside it, so you see the piece and what it makes together.
+- **One street, no two alike.** Height, floors, stone and light are shared. Windows, width, doors and balconies change from each house to the next, so there's always a reason to keep walking.
 - **Keep old and new apart.** The houses are imagined. They get a period, never a year or an address, and a new one is never passed off as historical.
 
 ## A house of your own

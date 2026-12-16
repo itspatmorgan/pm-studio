@@ -85,7 +85,8 @@
 
 .designing .streetViewport,
 .besideHouse .streetViewport,
-.touring .streetViewport {
+.touring .streetViewport,
+.settling .streetViewport {
   scroll-snap-type: none;
 }
 
@@ -103,7 +104,7 @@
   scroll-behavior: smooth;
   scrollbar-width: none;
   cursor: grab;
-  transition: filter 420ms var(--ease-standard), transform 420ms var(--ease-standard);
+  transition: filter 700ms var(--ease-standard), transform 700ms var(--ease-standard);
 }
 
 /* A finger lets go of the street mid-glide, so it comes to rest on a house, never on the pipe between two. */
@@ -343,6 +344,7 @@
   inset: 0;
   opacity: 0;
   visibility: hidden;
+  transition: opacity 700ms var(--ease-standard), visibility 0s 700ms;
   mask-image: linear-gradient(
     90deg,
     #000 calc(var(--left) - var(--far)),
@@ -1025,7 +1027,7 @@
   touch-action: none;
   z-index: 14;
   cursor: grab;
-  transition: opacity 320ms var(--ease-standard);
+  transition: opacity 260ms var(--ease-standard);
 }
 
 .glLayer:active {
@@ -1035,6 +1037,8 @@
 .glLayerHidden {
   opacity: 0;
   pointer-events: none;
+  /* It's back in its wall before it's gone. */
+  transition: opacity 320ms 260ms var(--ease-standard);
 }
 
 /* ============================================================================
@@ -1104,13 +1108,24 @@
   }
 }
 
+/* At the lookout, off to the side of the words on its wall */
+.tourEnd .dockAnchor {
+  align-items: flex-start;
+}
+
+.tourEnd .dockSurface {
+  width: 440px;
+}
+
 /* Under the tile, beside the house it came from */
+.tourBeside .dockAnchor,
 .besideHouse .dockAnchor {
   left: auto;
   width: var(--beside);
   box-sizing: border-box;
 }
 
+.tourBeside .dockSurface,
 .besideHouse .dockSurface {
   box-sizing: border-box;
   width: min(520px, 100%);
@@ -1482,9 +1497,8 @@
 
 .inspectTitleGroup {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .inspectTitle {
@@ -1495,24 +1509,14 @@
   margin: 0;
 }
 
-.originBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  font-weight: 500;
-  padding: 3px 9px;
-  border-radius: 9999px;
-  background: var(--color-surface-container);
+.origin {
+  margin: 0;
   color: var(--color-on-surface-variant);
+  font-size: 13px;
+  line-height: 18px;
 }
 
-.originBadgeRemix {
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
-}
-
-.originLink {
+.origin a {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;

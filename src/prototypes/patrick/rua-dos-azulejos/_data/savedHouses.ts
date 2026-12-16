@@ -1,5 +1,6 @@
 import type { Level } from '../_lib/level';
 import type { PigmentSwatch } from './azulejos';
+import type { Layout } from './layouts';
 
 /** A generated house's details, as _functions/save-house.ts keeps them in _houses/<id>.json. */
 export type SavedHouse = {
@@ -15,6 +16,8 @@ export type SavedHouse = {
   reliefMode: 'majolica' | 'aresta';
   /** Where its photo has the roof and pavement, so it lines up with the street. */
   level: Level;
+  /** How it's laid out, so the next house beside it can differ. */
+  layout: Layout;
 };
 
 const details = import.meta.glob<SavedHouse>('../_houses/*.json', { eager: true, import: 'default' });
