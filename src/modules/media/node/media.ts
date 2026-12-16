@@ -100,10 +100,45 @@ export function readManifest(folder: string): Manifest {
   return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')) as Manifest) : { files: {} };
 }
 
-export function writeManifest(folder: string, manifest: Manifest) {
-  const files = Object.fromEntries(Object.entries(manifest.files).sort(([a], [b]) => a.localeCompare(b)));
-  fs.writeFileSync(path.join(folder, MANIFEST), `${JSON.stringify({ about: ABOUT, files }, null, 2)}\n`);
+// The next manifest is written here, then renamed into place. Only one process can create it, so it's also the lock.
+const LOCK = `.${MANIFEST}.lock`;
+// A lock is held for milliseconds, so one this old was left by a process that stopped while holding it.
+const STALE_LOCK_MS = 5000;
+
+/** Changes a folder's manifest as it stands on disk now, so another process (the dev server, `pnpm media push`) keeps its
+ * entries. `change` edits the entries it's given and returns whether to save them. It runs with the manifest locked, so
+ * do slow work, such as uploading, before calling this. */
+export function updateManifest(folder: string, change: (files: Manifest['files']) => boolean): boolean {
+  const lock = path.join(folder, LOCK);
+  const fd = openLock(lock);
+  let saved = false;
+  try {
+    const { files } = readManifest(folder);
+    if (!change(files)) return false;
+    const sorted = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
+    fs.writeFileSync(fd, `${JSON.stringify({ about: ABOUT, files: sorted }, null, 2)}\n`);
+    fs.renameSync(lock, path.join(folder, MANIFEST));
+    saved = true;
+  } finally {
+    fs.closeSync(fd);
+    // Once renamed, a lock by this name is another process's.
+    if (!saved) fs.rmSync(lock, { force: true });
+  }
   ensureIgnored(folder);
+  return true;
+}
+
+function openLock(lock: string): number {
+  for (;;) {
+    try {
+      return fs.openSync(lock, 'wx');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    }
+    const held = fs.statSync(lock, { throwIfNoEntry: false });
+    if (held && Date.now() - held.mtimeMs > STALE_LOCK_MS) fs.rmSync(lock, { force: true });
+    else Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+  }
 }
 
 function localFiles(folder: string, dir = folder): string[] {
@@ -177,14 +212,12 @@ export async function push(root: string, { gateway, log = console.log }: Options
   let sent = 0;
   for (const folder of hostedFolders(root)) {
     ensureIgnored(folder);
-    const manifest = readManifest(folder);
-    let changed = false;
     for (const name of localFiles(folder)) {
       const full = path.join(folder, name);
       if (only && !only.includes(full)) continue;
-      const { size } = fs.statSync(full);
+      const { size, mtimeMs } = fs.statSync(full);
       const sha256 = await hashFile(full);
-      const known = manifest.files[name];
+      const known = readManifest(folder).files[name];
       if (known?.sha256 === sha256 && known.size === size) continue;
       const url = `${gateway}/files/${sha256}`;
       const auth = await authorization(gateway);
@@ -201,11 +234,16 @@ export async function push(root: string, { gateway, log = console.log }: Options
       } else if (!head.ok) {
         throw new Error(`The media gateway refused ${path.relative(root, full)}: ${head.status}. ${accessHint(head.status)}`);
       }
-      manifest.files[name] = { sha256, size };
-      changed = true;
-      log(`media: hosted ${path.relative(root, full)} (${megabytes(size)})`);
+      // Recorded as each upload finishes, unless the file was deleted or saved again meanwhile: what was sent is old then.
+      const recorded = updateManifest(folder, files => {
+        const now = fs.statSync(full, { throwIfNoEntry: false });
+        if (now?.size !== size || now.mtimeMs !== mtimeMs) return false;
+        files[name] = { sha256, size };
+        return true;
+      });
+      if (recorded) log(`media: hosted ${path.relative(root, full)} (${megabytes(size)})`);
+      else log(`media: ${path.relative(root, full)} changed while it was uploading, so it wasn't recorded`);
     }
-    if (changed) writeManifest(folder, manifest);
   }
   return sent;
 }
@@ -245,12 +283,10 @@ export async function pull(root: string, { gateway, log = console.log }: Options
 export function forget(file: string) {
   const folder = hostedFolderOf(file);
   if (!folder || fs.existsSync(file)) return false;
-  const manifest = readManifest(folder);
   const name = path.relative(folder, file).split(path.sep).join('/');
-  if (!manifest.files[name]) return false;
-  delete manifest.files[name];
-  writeManifest(folder, manifest);
-  return true;
+  // Asked before locking: the dev server calls this for every deletion in the folder, the lock's own included.
+  if (!readManifest(folder).files[name]) return false;
+  return updateManifest(folder, files => !fs.existsSync(file) && delete files[name]);
 }
 
 // The credential this machine already has, so readers take no step: a GitHub Actions OIDC token in CI, a token in the

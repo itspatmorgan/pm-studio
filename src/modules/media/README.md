@@ -102,9 +102,9 @@ Hosted files live only in the bucket, so with Media off a clone without them cou
 
 - `module.ts` declares the module. It has no page.
 - `build.ts` pulls hosted files before the manifest is built for `pnpm dev` and `pnpm build` (`prepare`), so other modules' checks, such as Visuals' Featured clips, find them.
-- `vite.ts` uploads on save while the dev server runs, one file at a time (each upload rewrites its folder's manifest, so two at once would drop an entry), tells the app when a manifest changes, and leaves manifests and `.gitignore` files out of `dist/`. Loaded through the module Vite seam in `vite.config.ts`.
+- `vite.ts` uploads on save while the dev server runs, one file at a time, tells the app when a manifest changes, and leaves manifests and `.gitignore` files out of `dist/`. Loaded through the module Vite seam in `vite.config.ts`.
 - `app.tsx` and `server.ts` give the app each hosted file's state (`useFileStatus`, the `status` route).
-- `node/media.ts` holds settings, manifests, hashing, credentials, push and pull. `node/cli.ts` is `pnpm media`; `node/setup.ts` is its `setup`.
+- `node/media.ts` holds settings, manifests, hashing, credentials, push and pull. Each upload or deletion changes only its own entry in `media.json` as it stands on disk, under a short lock (`updateManifest`), so `pnpm media push` can run beside the dev server. `node/cli.ts` is `pnpm media`; `node/setup.ts` is its `setup`.
 - `node/cache.ts` fetches and keeps cached pictures for the platform's covers (`build.ts`, `covers`).
 - `node/cleanup.ts` keeps the bucket clean: what's still reachable, `prune` and `purge`. `cleanup.test.ts` covers what it keeps.
 - `media.test.ts` and `gateway/worker.test.js` cover the round trip and the gateway's access rules.

@@ -7,8 +7,9 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import http from 'node:http';
+import { spawn } from 'node:child_process';
 import type { AddressInfo } from 'node:net';
-import { configProblems, forget, hostedFolderOf, pull, push, readManifest, status } from './media.ts';
+import { configProblems, forget, hostedFolderOf, pull, push, readManifest, status, updateManifest } from './media.ts';
 
 // The stand-in gateway's credential. A GitHub Actions job that may ask for an OIDC token (the build job, to pull hosted
 // files) would otherwise send that first, which the stand-in doesn't know.
@@ -16,7 +17,7 @@ process.env.GITHUB_TOKEN = 'test-token';
 delete process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
 delete process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
 
-async function gateway(corrupt = false) {
+async function gateway(corrupt = false, onUpload = () => {}) {
   const store = new Map<string, Buffer>();
   const server = http.createServer(async (req, res) => {
     const hash = req.url!.replace('/files/', '');
@@ -27,6 +28,7 @@ async function gateway(corrupt = false) {
       const body = Buffer.concat(chunks);
       if (crypto.createHash('sha256').update(body).digest('hex') !== hash) return res.writeHead(400).end();
       store.set(hash, body);
+      onUpload();
       return res.writeHead(201).end();
     }
     const stored = store.get(hash);
@@ -97,6 +99,55 @@ test('deleting a hosted file drops it from the manifest; the manifest and .gitig
   fs.rmSync(clip);
   assert.equal(forget(clip), true);
   assert.deepEqual(readManifest(folder).files, {});
+});
+
+test('a push keeps what another writer changes in the manifest while it uploads', async t => {
+  const { root, folder, clip } = studio();
+  const gone = path.join(folder, 'gone.mp4');
+  const other = { sha256: 'a'.repeat(64), size: 1 };
+  fs.writeFileSync(path.join(folder, 'media.json'), JSON.stringify({ files: { 'gone.mp4': other } }));
+  const gw = await gateway(false, () => {
+    updateManifest(folder, files => Boolean((files['other.mp4'] = other)));
+    forget(gone);
+  });
+  t.after(gw.close);
+  await push(root, { gateway: gw.url, log: quiet });
+  const { files } = readManifest(folder);
+  assert.deepEqual(Object.keys(files), ['clip.mp4', 'other.mp4']);
+  assert.equal(files['clip.mp4'].size, fs.statSync(clip).size);
+  assert.deepEqual(files['other.mp4'], other);
+});
+
+test('a file deleted while it uploads is not recorded', async t => {
+  const { root, folder, clip } = studio();
+  const gw = await gateway(false, () => fs.rmSync(clip));
+  t.after(gw.close);
+  await push(root, { gateway: gw.url, log: quiet });
+  assert.deepEqual(readManifest(folder).files, {});
+});
+
+test('processes changing one manifest at once keep every entry, and a lock left behind is cleared', async () => {
+  const { folder } = studio();
+  const lock = path.join(folder, '.media.json.lock');
+  fs.writeFileSync(lock, '');
+  fs.utimesSync(lock, new Date(0), new Date(0));
+  assert.equal(updateManifest(folder, files => Boolean((files.first = { sha256: 'a', size: 1 }))), true);
+  const script = `
+    const { updateManifest } = await import(${JSON.stringify(new URL('./media.ts', import.meta.url).href)});
+    const [folder, writer] = process.argv.slice(1);
+    for (let i = 0; i < 50; i++) updateManifest(folder, files => Boolean((files[writer + i] = { sha256: 'a', size: 1 })));
+  `;
+  const codes = await Promise.all(
+    ['a', 'b', 'c'].map(
+      writer =>
+        new Promise(resolve =>
+          spawn(process.execPath, [...process.execArgv.filter(a => !a.startsWith('--test')), '--input-type=module', '-e', script, folder, writer], { stdio: 'inherit' }).on('exit', resolve),
+        ),
+    ),
+  );
+  assert.deepEqual(codes, [0, 0, 0]);
+  assert.equal(Object.keys(readManifest(folder).files).length, 151);
+  assert.equal(fs.existsSync(lock), false);
 });
 
 test('config is validated, with an empty gateway allowed until setup', () => {

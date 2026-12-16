@@ -18,7 +18,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { authorization, FOLDER, hostedFolderOf, hostedFolders, MANIFEST, readManifest, writeManifest, type Manifest } from './media.ts';
+import { authorization, FOLDER, hostedFolderOf, hostedFolders, MANIFEST, readManifest, updateManifest, type Manifest } from './media.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -150,9 +150,8 @@ export async function purge(root: string, file: string, { gateway, repo }: Optio
   const full = path.resolve(root, file);
   const folder = hostedFolderOf(full);
   if (!folder) throw new Error(`${file} isn't in a ${FOLDER}/ folder.`);
-  const manifest = readManifest(folder);
   const name = path.relative(folder, full).split(path.sep).join('/');
-  const entry = manifest.files[name];
+  const entry = readManifest(folder).files[name];
   if (!entry) throw new Error(`${file} isn't listed in its folder's ${MANIFEST}.`);
   const others = hostedFolders(root).flatMap(other =>
     Object.entries(readManifest(other).files)
@@ -165,8 +164,7 @@ export async function purge(root: string, file: string, { gateway, repo }: Optio
   const res = await fetch(`${gateway}/files/${entry.sha256}`, { method: 'DELETE', headers: await authorization(gateway) });
   if (!res.ok) throw new Error(`Deleting it from the bucket failed: ${res.status} ${await res.text()}`);
   fs.rmSync(full, { force: true });
-  delete manifest.files[name];
-  writeManifest(folder, manifest);
+  updateManifest(folder, files => delete files[name]);
   return { entry, done: true };
 }
 
