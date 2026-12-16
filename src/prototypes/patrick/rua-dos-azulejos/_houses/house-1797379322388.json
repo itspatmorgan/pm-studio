@@ -1,0 +1,36 @@
+{
+  "id": "house-1797379322388",
+  "title": "Dia de Portugal",
+  "curatorNote": "In 2023, Google marked Portugal Day with a Doodle of painted tiles. This house wears its pattern, its border and its blue. Under the roof is a line by Camões, the poet the day honors: “over seas never sailed before.”",
+  "inspiredBy": "Portugal Day",
+  "creatorName": "Google Doodles",
+  "creatorUrl": "https://doodles.google/doodle/portugal-national-day-2023/",
+  "palette": [
+    {
+      "name": "Cobalt Blue",
+      "mineral": "Cobalt oxide · CoO",
+      "hex": "#1A3F9C"
+    },
+    {
+      "name": "Golden Yellow",
+      "mineral": "Lead antimonate · Pb₂Sb₂O₇",
+      "hex": "#EEB422"
+    },
+    {
+      "name": "Tin White",
+      "mineral": "Stannic oxide · SnO₂",
+      "hex": "#F6F1E4"
+    }
+  ],
+  "reliefMode": "majolica",
+  "level": {
+    "roof": 59,
+    "ground": 1209
+  },
+  "layout": {
+    "across": 5,
+    "width": "regular",
+    "door": "right",
+    "balconies": "shared"
+  }
+}

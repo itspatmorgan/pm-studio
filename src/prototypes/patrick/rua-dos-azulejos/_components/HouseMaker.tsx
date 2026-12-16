@@ -9,13 +9,15 @@ import { TextField } from '@/systems/material/components/text-field';
 import { colorName, GLAZES, inWords, MOST_COLORS } from '../_data/colors';
 import { ERAS } from '../_data/eras';
 import { drawingCanvas } from '../_data/drawing';
-import { type HouseChoice, motifOf, motifsOf, subjectOf } from '../_data/houseChoice';
+import { type HouseChoice, houseName, motifOf, motifsOf, subjectOf, wearerOf } from '../_data/houseChoice';
 import { paintsPictures } from '../_data/painted';
 import styles from './HouseMaker.module.css';
 import { SketchPad } from './SketchPad';
 
 interface HouseMakerProps {
   choice: HouseChoice;
+  /** Nothing's picked yet, so the house is bare. */
+  isBlank: boolean;
   onChange: (choice: HouseChoice) => void;
   /** Each tradition's tile, by its ID. */
   tiles: Record<string, string>;
@@ -39,6 +41,7 @@ const wheelOf = (colors: string[]): CSSProperties => ({
 
 export function HouseMaker({
   choice,
+  isBlank,
   onChange,
   tiles,
   firstStep,
@@ -76,6 +79,20 @@ export function HouseMaker({
   // Only the model can paint from words.
   const needsModel = Boolean(prompt) && choice.subject === 'own' && !usedDrawing;
   const isTraditional = !prompt && !usedDrawing;
+  const isBlend = traditions.length > 1;
+  /** In a blend, a tile with this on it beside the other tradition's own, as they'll sit on the wall. */
+  const beside = (subject: string, image: string) => {
+    const wearer = wearerOf({ ...choice, subject });
+    return (
+      <i className={styles.ownTiles}>
+        {traditions.map(era => (
+          <img key={era.id} src={era.id === wearer ? image : tiles[era.id]} alt='' draggable={false} />
+        ))}
+      </i>
+    );
+  };
+  /** Whose tiles change, named only when it's the same for every answer. */
+  const painter = isBlend && paints ? traditions.find(era => paintsPictures([era.id]))!.name : null;
 
   // A click switches tradition. Only while blending does it add a second, or take one away.
   const pickTradition = (id: string) => {
@@ -86,11 +103,15 @@ export function HouseMaker({
   };
 
   const tabPictures = [
-    <span key='t' className={styles.tabTiles}>
-      {traditions.map(era => (
-        <img key={era.id} src={tiles[era.id]} alt='' />
-      ))}
-    </span>,
+    isBlank ? (
+      <Icon key='t' name='grid_view' />
+    ) : (
+      <span key='t' className={styles.tabTiles}>
+        {traditions.map(era => (
+          <img key={era.id} src={tiles[era.id]} alt='' />
+        ))}
+      </span>
+    ),
     motif || usedDrawing ? (
       <img key='p' src={motif?.image ?? usedDrawing!} alt='' />
     ) : (
@@ -126,7 +147,21 @@ export function HouseMaker({
     >
       <header className={styles.header}>
         <h2>Design your house</h2>
-        <IconButton icon='close' label='Close' className='-mr-2' onClick={onClose} />
+        <span className={styles.headerActions}>
+          {onStartOver && (
+            <Button
+              variant='text'
+              icon='restart_alt'
+              onClick={() => {
+                onStartOver();
+                goTo(0);
+              }}
+            >
+              Start over
+            </Button>
+          )}
+          <IconButton icon='close' label='Close' className='-mr-2' onClick={onClose} />
+        </span>
       </header>
 
       <Tabs value={step} onValueChange={next => goTo(next as number)} className='min-h-0'>
@@ -159,7 +194,7 @@ export function HouseMaker({
                   key={era.id}
                   type='button'
                   className={styles.choice}
-                  aria-pressed={choice.styleIds.includes(era.id)}
+                  aria-pressed={!isBlank && choice.styleIds.includes(era.id)}
                   onClick={() => pickTradition(era.id)}
                 >
                   <img src={tiles[era.id]} alt='' draggable={false} />
@@ -174,13 +209,16 @@ export function HouseMaker({
         {step === 1 && !drawing && (
           <>
             <div className={styles.question}>
-              <h3>{paints ? 'What should be painted on it?' : 'Which pattern should it have?'}</h3>
+              <h3>
+                {painter ? `What should the ${painter} tiles show?` : paints ? 'What should be painted on it?' : 'Which pattern should it have?'}
+              </h3>
+              {isBlend && <p>{painter ? `The ${traditions.find(era => era.name !== painter)!.name} tiles stay as they are.` : 'It goes on half the tiles. The rest stay as they are.'}</p>}
             </div>
             <div className={`${styles.grid} ${styles.eight}`}>
               <button
                 type='button'
                 className={styles.choice}
-                aria-pressed={isTraditional}
+                aria-pressed={!isBlank && isTraditional}
                 onClick={() => set({ subject: 'traditional' })}
               >
                 <i className={styles.ownTiles}>
@@ -198,7 +236,7 @@ export function HouseMaker({
                   aria-pressed={choice.subject === one.id}
                   onClick={() => set({ subject: one.id })}
                 >
-                  <img src={one.image} alt='' draggable={false} />
+                  {isBlend ? beside(one.id, one.image) : <img src={one.image} alt='' draggable={false} />}
                   <span>{one.name}</span>
                 </button>
               ))}
@@ -261,26 +299,24 @@ export function HouseMaker({
 
       <footer className={styles.footer}>
         <p>
-          {subjectName ? (
+          {isBlank ? (
+            'Pick one to start tiling.'
+          ) : subjectName ? (
             <>
-              <strong>{subjectName}</strong> in {traditionNames}
+              <strong>{subjectName}</strong>
+              {isBlend && !needsModel ? houseName(choice).slice(houseName(choice).indexOf(' in ')) : ` in ${traditionNames}`}
             </>
           ) : (
             <strong>{traditionNames}</strong>
           )}
           {choice.colors.length > 0 && `, ${inWords(choice.colors.map(colorName))}`}
         </p>
-        {step === 0 && onStartOver && (
-          <Button variant='text' onClick={onStartOver}>
-            Start over
-          </Button>
-        )}
         {step > 0 && (
           <Button variant='text' onClick={() => goTo(step - 1)}>
             Back
           </Button>
         )}
-        <Button type='submit'>{step < steps.length - 1 ? 'Next' : needsModel && onBuild ? 'Build house' : 'Finish'}</Button>
+        <Button type='submit' disabled={isBlank}>{step < steps.length - 1 ? 'Next' : needsModel && onBuild ? 'Build house' : 'Finish'}</Button>
       </footer>
     </form>
   );
@@ -323,7 +359,7 @@ function Colors({ choice, ownColors, set }: ColorsProps) {
     <>
       <div className={styles.question}>
         <h3>Which colors should it use?</h3>
-        <p>{full ? `That’s all ${MOST_COLORS}. Take one away to change it.` : `Keep the tradition’s own, or pick up to ${MOST_COLORS}.`}</p>
+        <p>{full ? `That’s all ${MOST_COLORS}. Take one away to change it.` : `Keep the tradition’s own, or pick up to ${MOST_COLORS} for the whole wall.`}</p>
       </div>
       <div className={`${styles.grid} ${styles.eight} ${styles.colors}`}>
         <button

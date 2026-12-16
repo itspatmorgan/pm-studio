@@ -23,8 +23,8 @@ const street = { seconds: 120, tracks: ['street', 'passing', 'guitar'] as Track[
 
 export const TAKES: Take[] = [
   {
-    ...street, id: 'day', label: 'Day', tracks: ['street', 'passing'], strips: ['street', 'passing', 'reverb', 'all'],
-    clips: [bed('day'), moment('bird-1', 'Birdsong 1', 8, 8, -0.5), moment('quarter', 'Quarter bells', 24, 11.5, 0.5), moment('tram', 'Tram', 42, 37, -0.4), moment('flute', 'Knife sharpener', 84, 10, 0.5), moment('bird-2', 'Birdsong 2', 98, 8.6, 0.4), moment('bird-3', 'Birdsong 3', 111, 4.4, -0.4)],
+    ...street, id: 'day', label: 'Day',
+    clips: [bed('day'), phrase(1, 8), moment('bird-1', 'Birdsong 1', 17, 8, -0.5), moment('quarter', 'Quarter bells', 27, 11.5, 0.5), phrase(2, 42), moment('tram', 'Tram', 60, 37, -0.4), moment('bird-2', 'Birdsong 2', 88, 8.6, 0.4), moment('flute', 'Knife sharpener', 98, 10, 0.5), phrase(3, 110), moment('bird-3', 'Birdsong 3', 39, 4.4, -0.4)],
   },
   {
     ...street, id: 'golden', label: 'Golden hour',

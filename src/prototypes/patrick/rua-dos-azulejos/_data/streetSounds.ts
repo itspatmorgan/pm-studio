@@ -1,4 +1,4 @@
-// Every recording the street plays (field-guide.md says where each comes from), and when it belongs.
+// Every recording the street plays (background/tile-history.md says where each comes from), and when it belongs.
 import morning from '../hosted-media/sounds/morning.m4a';
 import evening from '../hosted-media/sounds/evening.m4a';
 import quarter from '../hosted-media/sounds/quarter.m4a';
@@ -43,7 +43,7 @@ export const MOMENTS: { id: string; sounds: SoundId[]; gain: number; scenes: Sce
 ];
 
 /**
- * Someone plays the guitar down the street, from golden hour on. They have one spot, counted in houses as the
+ * Someone plays the guitar down the street, in every light. They have one spot, counted in houses as the
  * street's position is, so you can walk up to them. It's a phrase and then a long rest, never a whole song.
  */
 export const PHRASES: SoundId[] = ['guitar-1', 'guitar-2', 'guitar-3'];

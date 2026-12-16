@@ -76,7 +76,7 @@ export function TileAtlasApp() {
         </div>
 
         <div className={styles.topControls}>
-          <Link to="restoration" className={styles.headerLink}>
+          <Link to="early-versions/restoration" className={styles.headerLink}>
             Open game
             <ArrowRightIcon width={14} height={14} />
           </Link>
@@ -161,7 +161,7 @@ export function TileAtlasApp() {
                 <div className={styles.atlasFooter}>
                   <span className={styles.fieldNoteWorkshop}>{facade.street}</span>
                   <Link
-                    to={`restoration?facade=${facade.id}`}
+                    to={`early-versions/restoration?facade=${facade.id}`}
                     className={styles.miniPill}
                   >
                     Restore

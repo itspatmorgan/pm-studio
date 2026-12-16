@@ -3,7 +3,7 @@ studioId: r1aknvcgepcmsxvj
 title: How It Was Made
 ---
 
-Rua dos Azulejos is a street in Lisbon where every house wears a different tradition of Portuguese tile. This page is for anyone reviewing it: how each part is made, why we chose to do it that way, and what took the most work. The [Field Guide](./field-guide.md) is its companion. It covers the history, the rules the street follows and every source.
+Rua dos Azulejos is a street in Lisbon where every house wears a different tradition of Portuguese tile. This page is for anyone reviewing it: how each part is made, why we chose to do it that way, and what took the most work. The [Design Brief](./design-brief.md) says what we were after, and [Tile History](./tile-history.md) covers the tiles and credits.
 
 ## In short
 
@@ -28,13 +28,7 @@ Rua dos Azulejos is a street in Lisbon where every house wears a different tradi
 
 It's a React view, and the published version is only static files. We made the first versions in Google Antigravity, with Gemini 4 Neon and Claude Opus 5.5, and have developed the street in Claude Code with Opus 5.5 since. All of it lives in Design Studio.
 
-## How we got here
-
-1. **[Restoration](./restoration.tsx)** was a game about repairing one facade. It explained too much and didn't feel like being anywhere.
-2. **[Tile Wall](./tile-wall.tsx)** made the facade a 3D wall. The tile you could pull out and hold was worth keeping, but the building still looked like a model.
-3. **[Street](./street.tsx)** put photographs around that tile. The pictures give you the place, and 3D is kept for the one thing you hold.
-
-The [Evolution canvas](./evolution.excalidraw) shows the three side by side.
+The pictures are taken apart in the [Visual Breakdown](../visual-breakdown.excalidraw), the sound is mixed in [Sound Design](../sound-design.tsx), and the versions that came first are in the [Evolution](../evolution.excalidraw).
 
 ## How a house gets made
 
@@ -85,7 +79,7 @@ The 3D wall taught us this. A whole building in 3D looked like a model, however 
 
 ### Why are the houses imagined?
 
-A real house would bring a real address and owner, and facts we'd have to get right. Each house shows what a tradition looks like instead. Captions give a period, never a year, and say where those tiles were really used. A new house is called a remix and never passes as historical. Nobody who studies azulejos has checked our houses or captions yet, and that should happen before this is public.
+A real house would bring a real address and owner, and facts we'd have to get right. Each house shows what a tradition looks like instead. Captions give a period, never a year, and say where those tiles were really used. A new house is called a remix and never passes as historical. Nobody who studies azulejos has checked our houses or captions yet, and we'd like someone to.
 
 ### Why does the street run backwards in time?
 
@@ -147,7 +141,7 @@ Synthesized sound felt fake, so everything is a recording. We cut a motorbike an
 ## What isn't finished
 
 - Phones work, but the street was designed for a wide screen. Opening a house there still blurs the street behind the tile.
-- The Pattern Carpets and Hispano-Moresque houses are clearly the same building in different tiles.
-- Every page of the studio shares one link preview, so a shared house doesn't show its own picture in a message.
+- Every house a visitor designs is the same building, so several in a row would look alike apart from their tiles.
+- A link to a house you design shows the street's picture in a message, not your house.
 
-The Field Guide has more [open questions](./field-guide.md#open-questions).
+The Design Brief has more [open questions](./design-brief.md#open-questions).

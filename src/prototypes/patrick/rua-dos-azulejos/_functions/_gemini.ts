@@ -28,9 +28,12 @@ export function imagePart(dataUrl: unknown): Part | null {
   return match ? { inlineData: { mimeType: match[1]!, data: match[2]! } } : null;
 }
 
-/** Draws one image, as a data URL. */
-export async function generateImage(apiKey: string, parts: Part[]): Promise<string> {
-  const answer = await generate(apiKey, IMAGE_MODEL, parts, { responseModalities: ['IMAGE'] });
+/** Draws one image, as a data URL. Without a shape, it's the shape of the last image sent. */
+export async function generateImage(apiKey: string, parts: Part[], aspectRatio?: '9:16' | '3:4' | '1:1'): Promise<string> {
+  const answer = await generate(apiKey, IMAGE_MODEL, parts, {
+    responseModalities: ['IMAGE'],
+    ...(aspectRatio && { imageConfig: { aspectRatio } }),
+  });
   for (const candidate of answer.candidates ?? [])
     for (const { inlineData } of candidate.content?.parts ?? [])
       if (inlineData?.data) return `data:${inlineData.mimeType || 'image/png'};base64,${inlineData.data}`;

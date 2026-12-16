@@ -21,7 +21,7 @@ import {
 } from './soundMix';
 
 /**
- * The street's sound, from real recordings (field-guide.md lists them).
+ * The street's sound, from real recordings (background/tile-history.md lists them).
  *
  * It's mixed like a scene in a film: one thing at a time has your ear. A quiet bed of one Lisbon street runs underneath.
  * Now and then something happens a little way off, at a spot on the street, so it moves as you stroll. When the guitar
@@ -39,7 +39,7 @@ const ARRIVE = 3;
 const FIRST_MOMENT: [number, number] = [18, 32];
 const BETWEEN_MOMENTS: [number, number] = [55, 120];
 
-/** The first phrase comes as the opening lands, or soon after the light turns golden. */
+/** The first phrase comes as the opening lands, and soon after each change of light. */
 const FIRST_PHRASE: [number, number] = [6, 8];
 const BETWEEN_PHRASES: [number, number] = [40, 75];
 const between = ([min, max]: [number, number]) => min + Math.random() * (max - min);
@@ -66,7 +66,6 @@ export class StreetSound {
   private timers = new Set<number>();
   private placed = new Set<{ at: number; pan: StereoPannerNode }>();
   private guitar: { source: AudioBufferSourceNode; gain: GainNode; air: BiquadFilterNode; pan: StereoPannerNode; far: GainNode } | null = null;
-  private hasGuitar = false;
   private phrasePlan = 0;
   /** When the last moment is over, by the sound clock. */
   private momentEnds = 0;
@@ -161,24 +160,14 @@ export class StreetSound {
     });
   }
 
-  /** Each light has its own street, its own moments and its own mix. */
+  /** Each light has its own street, its own moments and its own mix, and opens with the guitar. */
   setLight(light: Light) {
     if (light === this.light) return;
     if (LIGHTS[light].scene !== LIGHTS[this.light].scene) this.deck = [];
     this.light = light;
-    if (this.ctx) this.showScene(4);
-  }
-
-  /** Whether the guitar player is out. Sent home mid-phrase, they fade rather than stop. */
-  setGuitar(out: boolean) {
-    if (out && !this.hasGuitar && this.ctx) this.planPhrase(between(FIRST_PHRASE));
-    this.hasGuitar = out;
-    if (out || !this.ctx || !this.guitar) return;
-    const { source, gain, far } = this.guitar;
-    for (const each of [gain, far]) each.gain.setTargetAtTime(0, this.ctx.currentTime, 0.8);
-    source.stop(this.ctx.currentTime + 4);
-    this.guitar = null;
-    this.hush(false);
+    if (!this.ctx) return;
+    this.showScene(4);
+    if (!this.guitar) this.planPhrase(between(FIRST_PHRASE));
   }
 
   /** A tile in your hands: the street drops away behind it. */
@@ -385,7 +374,7 @@ export class StreetSound {
       return;
     }
     this.planPhrase(between(BETWEEN_PHRASES));
-    if (this.ctx?.state !== 'running' || this.muted || !this.hasGuitar || this.guitar) return;
+    if (this.ctx?.state !== 'running' || this.muted || this.guitar) return;
     void this.playPhrase();
   };
 
@@ -393,7 +382,7 @@ export class StreetSound {
     const id = PHRASES[this.phrase++ % PHRASES.length]!;
     const buffer = await this.load(SOUNDS[id]).catch(() => null);
     const ctx = this.ctx;
-    if (!buffer || !ctx || this.disposed || !this.hasGuitar) return;
+    if (!buffer || !ctx || this.disposed) return;
     const starts = ctx.currentTime + BREATH;
     const playing = playGuitar(ctx, buffer, this.position, starts, soundInto(ctx, id, this.desk!.guitar).shape(MIX[this.light]));
     this.guitar = playing;

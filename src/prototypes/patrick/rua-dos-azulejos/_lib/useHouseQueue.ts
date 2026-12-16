@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type HouseChoice, houseName } from '../_data/houseChoice';
 import { type BuiltHouse, lightHouse, paintTile, photographHouse } from './houseBuilder';
+import { EMPTY_LAYOUT, type Layout } from '../_data/layouts';
 import type { Level } from './level';
 
 export interface QueuedHouse {
@@ -30,7 +31,7 @@ function store<T>(mode: IDBTransactionMode, use: (queue: IDBObjectStore) => IDBR
   });
 }
 
-export function useHouseQueue({ enabled, besides }: { enabled: boolean; besides: () => { photoUrl: string; level: Level } | undefined }) {
+export function useHouseQueue({ enabled, besides }: { enabled: boolean; besides: () => { photoUrl: string; level: Level; layout: Layout } | undefined }) {
   const [houses, setHouses] = useState<QueuedHouse[]>([]);
   const housesRef = useRef(houses);
   const runningRef = useRef(false);
@@ -49,6 +50,8 @@ export function useHouseQueue({ enabled, besides }: { enabled: boolean; besides:
     store<QueuedHouse[] | undefined>('readonly', queue => queue.get(KEY)).then(
       saved => {
         if (!saved || housesRef.current.length) return;
+        // One built before houses said how they're laid out.
+        for (const { house } of saved) if (house) house.layout ??= EMPTY_LAYOUT;
         housesRef.current = saved.map(house =>
           house.status !== 'building'
             ? house

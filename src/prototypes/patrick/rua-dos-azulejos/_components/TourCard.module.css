@@ -1,0 +1,86 @@
+/* A stop on the tour. The surface it sits on is the street's dock. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card h2,
+.card p {
+  margin: 0;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.when {
+  color: var(--color-on-surface-variant);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.card h2 {
+  color: var(--color-on-surface);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
+}
+
+.close {
+  margin: -4px -8px 0 0;
+}
+
+/* Holds its longest text, so the card and the tile above it keep their size from stop to stop. */
+.story {
+  min-height: 66px;
+  color: var(--color-on-surface-variant);
+  font-size: 14.5px;
+  line-height: 22px;
+}
+
+.arrives {
+  animation: arrives 500ms var(--ease-standard) both;
+}
+
+@keyframes arrives {
+  from {
+    opacity: 0;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+}
+
+.progress {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  margin: 0 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress li {
+  flex: 1;
+  max-width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-on-surface) 14%, transparent);
+  transition: background 400ms var(--ease-standard);
+}
+
+.progress .seen {
+  background: var(--primary);
+}
+
+@media (max-width: 599px) {
+  .story {
+    min-height: 88px;
+  }
+}
