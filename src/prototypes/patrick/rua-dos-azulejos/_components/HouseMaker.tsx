@@ -16,6 +16,8 @@ import { SketchPad } from './SketchPad';
 
 interface HouseMakerProps {
   choice: HouseChoice;
+  /** Nothing's picked yet, so the house is bare. */
+  isBlank: boolean;
   onChange: (choice: HouseChoice) => void;
   /** Each tradition's tile, by its ID. */
   tiles: Record<string, string>;
@@ -39,6 +41,7 @@ const wheelOf = (colors: string[]): CSSProperties => ({
 
 export function HouseMaker({
   choice,
+  isBlank,
   onChange,
   tiles,
   firstStep,
@@ -86,11 +89,15 @@ export function HouseMaker({
   };
 
   const tabPictures = [
-    <span key='t' className={styles.tabTiles}>
-      {traditions.map(era => (
-        <img key={era.id} src={tiles[era.id]} alt='' />
-      ))}
-    </span>,
+    isBlank ? (
+      <Icon key='t' name='grid_view' />
+    ) : (
+      <span key='t' className={styles.tabTiles}>
+        {traditions.map(era => (
+          <img key={era.id} src={tiles[era.id]} alt='' />
+        ))}
+      </span>
+    ),
     motif || usedDrawing ? (
       <img key='p' src={motif?.image ?? usedDrawing!} alt='' />
     ) : (
@@ -126,7 +133,21 @@ export function HouseMaker({
     >
       <header className={styles.header}>
         <h2>Design your house</h2>
-        <IconButton icon='close' label='Close' className='-mr-2' onClick={onClose} />
+        <span className={styles.headerActions}>
+          {onStartOver && (
+            <Button
+              variant='text'
+              icon='restart_alt'
+              onClick={() => {
+                onStartOver();
+                goTo(0);
+              }}
+            >
+              Start over
+            </Button>
+          )}
+          <IconButton icon='close' label='Close' className='-mr-2' onClick={onClose} />
+        </span>
       </header>
 
       <Tabs value={step} onValueChange={next => goTo(next as number)} className='min-h-0'>
@@ -159,7 +180,7 @@ export function HouseMaker({
                   key={era.id}
                   type='button'
                   className={styles.choice}
-                  aria-pressed={choice.styleIds.includes(era.id)}
+                  aria-pressed={!isBlank && choice.styleIds.includes(era.id)}
                   onClick={() => pickTradition(era.id)}
                 >
                   <img src={tiles[era.id]} alt='' draggable={false} />
@@ -180,7 +201,7 @@ export function HouseMaker({
               <button
                 type='button'
                 className={styles.choice}
-                aria-pressed={isTraditional}
+                aria-pressed={!isBlank && isTraditional}
                 onClick={() => set({ subject: 'traditional' })}
               >
                 <i className={styles.ownTiles}>
@@ -261,7 +282,9 @@ export function HouseMaker({
 
       <footer className={styles.footer}>
         <p>
-          {subjectName ? (
+          {isBlank ? (
+            'Pick one to start tiling.'
+          ) : subjectName ? (
             <>
               <strong>{subjectName}</strong> in {traditionNames}
             </>
@@ -270,17 +293,12 @@ export function HouseMaker({
           )}
           {choice.colors.length > 0 && `, ${inWords(choice.colors.map(colorName))}`}
         </p>
-        {step === 0 && onStartOver && (
-          <Button variant='text' onClick={onStartOver}>
-            Start over
-          </Button>
-        )}
         {step > 0 && (
           <Button variant='text' onClick={() => goTo(step - 1)}>
             Back
           </Button>
         )}
-        <Button type='submit'>{step < steps.length - 1 ? 'Next' : needsModel && onBuild ? 'Build house' : 'Finish'}</Button>
+        <Button type='submit' disabled={isBlank}>{step < steps.length - 1 ? 'Next' : needsModel && onBuild ? 'Build house' : 'Finish'}</Button>
       </footer>
     </form>
   );

@@ -35,7 +35,7 @@ Houses built with Nano Banana cost money, so we build those ourselves and choose
 Just above silence, so you'd notice it stopping more than you notice it playing.
 
 - **Everything is a real recording.** Nothing is synthesized, and nearly all of it was recorded in Lisbon.
-- **One thing at a time has your ear.** Bells, birds and a tram pass now and then. From golden hour on, someone plays guitar down the street, and it should never feel like listening to a song.
+- **One thing at a time has your ear.** Bells, birds and a tram pass now and then. Someone plays guitar down the street, and it should never feel like listening to a song.
 - **Only things you could touch make a sound.** Buttons are silent.
 
 [Sound Design](../sound-design.tsx) is where it's mixed.

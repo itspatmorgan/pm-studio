@@ -1,0 +1,119 @@
+/* A stop on the tour. The surface it sits on is the street's dock. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card h2,
+.card p {
+  margin: 0;
+}
+
+.stop {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tile {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 200ms var(--ease-standard);
+}
+
+.tile:hover img {
+  scale: 1.06;
+}
+
+.tile:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.when {
+  color: var(--color-on-surface-variant);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.card h2 {
+  color: var(--color-on-surface);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
+}
+
+.close {
+  align-self: flex-start;
+  margin: -4px -8px 0 auto;
+}
+
+/* Holds three lines on a phone and two beside, so the card keeps its height from stop to stop. */
+.story {
+  min-height: 44px;
+  color: var(--color-on-surface-variant);
+  font-size: 14.5px;
+  line-height: 22px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+}
+
+.progress {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  margin: 0 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress li {
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-on-surface) 14%, transparent);
+}
+
+.progress .seen {
+  background: var(--primary);
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transform-origin: left;
+  animation: stay linear both;
+}
+
+@keyframes stay {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 599px) {
+  .story {
+    min-height: 88px;
+  }
+}

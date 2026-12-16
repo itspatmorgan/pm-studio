@@ -43,7 +43,7 @@ export const MOMENTS: { id: string; sounds: SoundId[]; gain: number; scenes: Sce
 ];
 
 /**
- * Someone plays the guitar down the street, from golden hour on. They have one spot, counted in houses as the
+ * Someone plays the guitar down the street, in every light. They have one spot, counted in houses as the
  * street's position is, so you can walk up to them. It's a phrase and then a long rest, never a whole song.
  */
 export const PHRASES: SoundId[] = ['guitar-1', 'guitar-2', 'guitar-3'];

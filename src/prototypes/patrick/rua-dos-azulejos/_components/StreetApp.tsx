@@ -4,8 +4,9 @@ import { Icon } from '@/systems/material/components/icon';
 import { IconButton } from '@/systems/material/components/icon-button';
 import type { PigmentSwatch } from '../_data/azulejos';
 import { ERAS, SUN_PRESETS, type SunPreset } from '../_data/eras';
-import { FIRST_CHOICE, houseName } from '../_data/houseChoice';
-import { decodeHouse, encodeHouse } from '../_data/houseLink';
+import { colorName } from '../_data/colors';
+import { FIRST_CHOICE, type HouseChoice, houseName } from '../_data/houseChoice';
+import { decodeHouse, encodeHouse, type SharedHouse } from '../_data/houseLink';
 import { SAVED_HOUSES } from '../_data/savedHouses';
 import { SEED_TILES } from '../_data/tiles';
 import { closeOnSign, isWideStreet, openingScroll, setPast } from '../_lib/arrival';
@@ -13,10 +14,12 @@ import { type BuiltHouse, keepHouse, lightHouse, loadTileCanvas, type PaintedTil
 import { type Level, levelStyle } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
 import { lisbonLight, lisbonNow } from '../_lib/lisbon';
+import { keepOwnHouses, ownHouses, tileOwnHouse } from '../_lib/ownHouses';
 import { drawPanorama, drawPostcard, goldenHouse, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { Windows } from './Windows';
+import { useCopyLink } from '../_lib/useCopyLink';
 import { type QueuedHouse, useHouseQueue } from '../_lib/useHouseQueue';
 import { HERO, WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
 import calcadaStrip from '../hosted-media/pictures/calcada-strip.jpg';
@@ -46,11 +49,12 @@ import { PartyWall } from './PartyWall';
 import { PostcardBar } from './PostcardBar';
 import { RoofSky } from './RoofSky';
 import { TiledHouse } from './TiledHouse';
+import { TourCard } from './TourCard';
 import { WallSheet } from './WallSheet';
 import styles from './StreetApp.module.css';
 
 /** 'wall' is the first house once it's designed, by you or whoever sent its link. */
-type ViewState = 'street' | 'inspect' | 'wall' | 'postcard' | 'share' | 'about' | 'maker' | 'studio' | 'crafting' | 'kiln' | 'building';
+type ViewState = 'street' | 'tour' | 'inspect' | 'wall' | 'postcard' | 'share' | 'about' | 'maker' | 'studio' | 'crafting' | 'kiln' | 'building';
 
 interface StreetBuilding {
   id: string;
@@ -73,6 +77,8 @@ interface StreetBuilding {
   /** Its tile on its own, for a generated house. */
   tileUrl?: string;
   reliefMode?: ReliefMode;
+  /** The design, for a house you added yourself. */
+  own?: SharedHouse;
 }
 
 const SUN_ICONS: Record<SunPreset['id'], string> = {
@@ -150,6 +156,30 @@ const onTheStreet = (built: BuiltHouse, creatorName: string): StreetBuilding => 
   reliefMode: built.reliefMode,
 });
 
+const ownHouseName = ({ choice, name }: SharedHouse) => (name ? `${name}’s house` : houseName(choice));
+
+/** A house you added, before its pictures are ready: it holds its place on the street meanwhile. */
+const onYourStreet = (id: string, own: SharedHouse): StreetBuilding => {
+  const era = ERAS.find(each => each.id === own.choice.styleIds[0])!;
+  return {
+    id,
+    period: 'Yours',
+    title: ownHouseName(own),
+    meaning: era.inShort,
+    palette: own.choice.colors.length ? own.choice.colors.map(hex => ({ name: colorName(hex), mineral: colorName(hex), hex })) : era.palette,
+    accentHex: era.accentHex,
+    photoUrl: '',
+    width: 769,
+    level: EMPTY_LEVEL,
+    isRemix: true,
+    eraId: era.id,
+    reliefMode: era.reliefStrength > 0.4 ? 'aresta' : 'majolica',
+    own,
+  };
+};
+
+const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 
 function SparkleGlyph() {
@@ -157,6 +187,21 @@ function SparkleGlyph() {
     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z" />
     </svg>
+  );
+}
+
+/** What you can do with a house of your own, besides what any house offers. */
+function OwnActions({ link, onRemove }: { link: string; onRemove: () => void }) {
+  const { copied, copy } = useCopyLink(link);
+  return (
+    <>
+      <Button variant="text" onClick={onRemove}>
+        Remove
+      </Button>
+      <Button variant="text" onClick={copy}>
+        {copied === 'yes' ? 'Copied' : copied === 'failed' ? 'Couldn’t copy' : 'Copy link'}
+      </Button>
+    </>
   );
 }
 
@@ -191,6 +236,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   // After the sign and the empty house, newest first: each new house joins beside them, and the far end is the 1500s.
   const seedBuildings: StreetBuilding[] = useMemo(
     () => [
+      ...(isEmbedded() ? [] : ownHouses().map(({ id, ...own }) => onYourStreet(id, own))),
       ...[...SAVED_HOUSES].reverse().map(saved => ({ ...onTheStreet(saved, saved.creatorName), creatorUrl: saved.creatorUrl })),
       ...[...ERAS].reverse().map(era => ({
         id: era.id,
@@ -208,6 +254,23 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   );
 
   const [buildings, setBuildings] = useState<StreetBuilding[]>(seedBuildings);
+  /** Your own houses are tiled here in the browser, each once it's on the street. */
+  const tiledRef = useRef(new Set<string>());
+  useEffect(() => {
+    for (const { id, own } of buildings) {
+      if (!own || tiledRef.current.has(id)) continue;
+      tiledRef.current.add(id);
+      tileOwnHouse(own, EMPTY_CROP).then(
+        pictures => setBuildings(prev => prev.map(house => (house.id === id ? { ...house, ...pictures } : house))),
+        () => tiledRef.current.delete(id),
+      );
+    }
+  }, [buildings]);
+  /** Yours, newest first, which is also their order on the street. */
+  const keepOwn = (houses: StreetBuilding[]) => {
+    setBuildings(houses);
+    keepOwnHouses(houses.flatMap(({ id, own }) => (own ? [{ id, ...own }] : [])));
+  };
   const [activeBuildingId, setActiveBuildingId] = useState<string>(
     initialEraId && ERAS.some(e => e.id === initialEraId) ? initialEraId : seedBuildings[0]!.id,
   );
@@ -270,17 +333,19 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const isWorking = viewState === 'crafting' || viewState === 'kiln' || viewState === 'building';
   const isMaking = viewState === 'studio' || isWorking;
   const whose = started ? 'mine' : guest ? 'guest' : null;
-  const wallChoice = isMaking || started ? choice : (guest?.choice ?? null);
+  // The house is bare in the form until something's picked, however you came to it.
+  const wallChoice = isWorking || started ? choice : isMaking ? null : (guest?.choice ?? null);
+  const blankLabel = buildings.some(house => house.own) ? 'Design another house' : 'Design your house';
   const wallLabel =
-    whose === 'mine' ? 'Your house' : whose === 'guest' ? (guest!.name ? `${guest!.name}’s house` : 'A house for you') : 'Design your house';
+    whose === 'mine' ? 'Your house' : whose === 'guest' ? (guest!.name ? `${guest!.name}’s house` : 'A house for you') : blankLabel;
   // The first house has its own button, so the bar's waits until you've left it. A shared house only says whose it is.
   const isBarDesignHidden = place === 'wall' && whose !== 'guest';
   const [postcard, setPostcard] = useState<{ name: string; url: string | null; from: ViewState } | null>(null);
   const navHouses: NavHouse[] = buildings.map(house => ({
     id: house.id,
     title: house.title,
-    detail: house.creatorName ? `by ${house.creatorName}` : house.period,
-    tileUrl: house.tileUrl ?? SEED_TILES[house.id]!,
+    detail: house.own ? 'Yours' : house.creatorName ? `by ${house.creatorName}` : house.period,
+    tileUrl: house.tileUrl ?? SEED_TILES[house.eraId!]!,
     isNew: house.isRemix,
   }));
   // Asked while the house is being made, so it's read when the house arrives, not when the making starts.
@@ -292,9 +357,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const [pendingPreview, setPendingPreview] = useState<Pick<PaintedTile, 'title'> | null>(null);
   const [buildProgress, setBuildProgress] = useState<number>(0);
 
+  /** The nearest house with a photo of its own, for the model to match. */
+  const builtBeside = buildings.find(house => !house.own);
   /** Whether the model can build here. A local studio can turn it off, to see the street as visitors do. */
   const [isMaker, setIsMaker] = useState(() => HAS_MODEL && localStorage.getItem(MAKER_KEY) !== 'off');
-  const queue = useHouseQueue({ enabled: HAS_MODEL && !isEmbedded(), besides: () => buildings[0] });
+  const queue = useHouseQueue({ enabled: HAS_MODEL && !isEmbedded(), besides: () => builtBeside });
   const [isReplay, setIsReplay] = useState(false);
 
   const activeBuilding = useMemo(
@@ -350,7 +417,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
   useEffect(() => {
     getAudio().setLight(sunId);
-    getAudio().setGuitar(sunId !== 'day');
     engineRef.current?.setSunPreset(SUN_PRESETS.find(s => s.id === sunId)!);
   }, [getAudio, sunId]);
 
@@ -588,6 +654,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       const engine = engineRef.current;
       const tileCanvas = building.tileUrl ? await loadTileCanvas(building.tileUrl).catch(() => null) : null;
       setReticleVisible(false);
+      cancelAnimationFrame(glideRef.current);
+      setTour(on => on && { ...on, isPlaying: false });
       setActiveBuildingId(building.id);
       setPlace('house');
       setHoveredMineral(null);
@@ -609,25 +677,72 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     [getAudio],
   );
 
-  const returnToStreet = useCallback(() => {
+  const [tour, setTour] = useState<{ at: number; isPlaying: boolean; walk: number } | null>(null);
+  const isTouring = tour !== null;
+  const glideRef = useRef(0);
+
+  /** Walks the camera to a house at a steady pace, so a long way takes longer. Says how long, in ms. */
+  const walkTo = (el: HTMLElement | null | undefined): number => {
+    const street = streetRef.current;
+    cancelAnimationFrame(glideRef.current);
+    if (!street || !el) return 0;
+    const from = street.scrollLeft;
+    const to = Math.max(0, Math.min(street.scrollWidth - street.clientWidth, el.offsetLeft + el.clientWidth / 2 - street.clientWidth / 2));
+    const lasts = prefersStill() ? 0 : Math.min(6500, 1300 + (Math.abs(to - from) / el.clientWidth) * 560);
+    const started = performance.now();
+    const step = () => {
+      const t = lasts ? Math.min(1, (performance.now() - started) / lasts) : 1;
+      const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      street.scrollTo({ left: from + (to - from) * eased, behavior: 'instant' });
+      if (t < 1) glideRef.current = requestAnimationFrame(step);
+    };
+    step();
+    return lasts;
+  };
+  useEffect(() => () => cancelAnimationFrame(glideRef.current), []);
+
+  const goToStop = (at: number, isPlaying = tour?.isPlaying ?? false) => {
+    const era = ERAS[at];
+    setReticleVisible(false);
+    setViewState('tour');
+    setPlace(era ? 'house' : 'wall');
+    if (era) setActiveBuildingId(era.id);
+    setTour({ at, isPlaying, walk: walkTo(era ? houseRefs.current.get(era.id) : emptyLotRef.current) });
+    getAudio().haptic(5);
+  };
+
+  const endTour = useCallback(() => {
+    cancelAnimationFrame(glideRef.current);
+    setTour(null);
     setViewState('street');
+  }, []);
+
+  const returnToStreet = useCallback(() => {
+    // A tile opened on the tour goes back to it.
+    setViewState(isTouring ? 'tour' : 'street');
     setHoveredMineral(null);
     engineRef.current?.setHeroOnly(true);
     engineRef.current?.setMode('wall');
     getAudio().returnTile();
-  }, [getAudio]);
+  }, [getAudio, isTouring]);
 
   // Stay ON THE STREET — glide smoothly right over to the sunlit bare lime-plaster townhouse and morph the dock into the Composer!
   const openOnStreetComposer = useCallback(
-    (seedEraId?: string) => {
+    (seedEraId?: string, seedChoice?: HouseChoice) => {
       setPlace('wall');
       setReticleVisible(false);
       setGenError(null);
       setViewState('studio');
+      cancelAnimationFrame(glideRef.current);
+      setTour(null);
       const seeded = ERAS.some(e => e.id === seedEraId);
       // Remixing a house starts from its tradition, so the next question is the picture.
       setFirstStep(seeded ? 1 : 0);
-      if (seedEraId && seeded) {
+      if (seedChoice) {
+        setChoice(seedChoice);
+        setStarted(true);
+        setFinished(false);
+      } else if (seedEraId && seeded) {
         setChoice(prev => ({ ...prev, styleIds: [seedEraId], blending: false }));
         setStarted(true);
       }
@@ -744,7 +859,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const raised = await raiseHouse(
       () => paintTile(choice),
       async tile => {
-        const built = await photographHouse(tile, buildings[0]);
+        const built = await photographHouse(tile, builtBeside);
         const signedBy = creatorNameRef.current;
         void keep(built, signedBy);
         // The house is up and saved already. Its windows light when they're ready, if it's night.
@@ -762,6 +877,49 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     setChoice(FIRST_CHOICE);
     setFinished(false);
     setStarted(false);
+  };
+
+  /** What was just taken away, for a moment, in case it wasn't meant. */
+  const [undo, setUndo] = useState<{ note: string; run: () => void } | null>(null);
+  useEffect(() => {
+    if (!undo) return undefined;
+    const id = window.setTimeout(() => setUndo(null), 7000);
+    return () => window.clearTimeout(id);
+  }, [undo]);
+
+  const blankSlate = () => {
+    setStarted(false);
+    setFinished(false);
+    setChoice(FIRST_CHOICE);
+  };
+
+  const clearDesign = () => {
+    const before = { choice, finished };
+    blankSlate();
+    setUndo({
+      note: 'Design cleared',
+      run: () => {
+        setChoice(before.choice);
+        setFinished(before.finished);
+        setStarted(true);
+      },
+    });
+  };
+
+  /** Your finished house moves in next door, and the blank house is free for another. */
+  const addAnother = () => {
+    keepOwn([onYourStreet(`own-${Date.now()}`, { choice, name: ownerName.trim() }), ...buildings]);
+    blankSlate();
+    setUndo(null);
+    getAudio().houseArrives();
+    openOnStreetComposer();
+  };
+
+  const removeOwn = (house: StreetBuilding) => {
+    const before = buildings;
+    keepOwn(buildings.filter(each => each.id !== house.id));
+    returnToStreet();
+    setUndo({ note: 'House removed', run: () => keepOwn(before) });
   };
 
   /** Plays a finished house's build again, at about the pace it was made. Nothing is sent anywhere. */
@@ -811,7 +969,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
   // Street drag-to-stroll
   const handleStreetPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((viewState !== 'street' && viewState !== 'studio') || !streetRef.current) return;
+    // Taking hold of the street ends the tour: you know where you're going.
+    if (viewState === 'tour') cancelAnimationFrame(glideRef.current);
+    if ((viewState !== 'street' && viewState !== 'studio' && viewState !== 'tour') || !streetRef.current) return;
     streetDragRef.current = {
       // A finger already scrolls the street. Dragging it here too would fight that.
       active: e.pointerType === 'mouse',
@@ -831,7 +991,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     if (viewState === 'street') placeReticle(e);
     if (!streetDragRef.current.active || !streetRef.current) return;
     const dx = e.clientX - streetDragRef.current.startX;
-    if (Math.abs(dx) > 6) streetDragRef.current.moved = true;
+    if (Math.abs(dx) > 6) {
+      streetDragRef.current.moved = true;
+      if (isTouring) endTour();
+    }
     // Snapping would hold the street on a house until the next one is nearer, so it waits for the hand to let go.
     if (streetDragRef.current.moved) streetRef.current.style.scrollSnapType = 'none';
     streetRef.current.scrollTo({ left: streetDragRef.current.scrollLeft - dx, behavior: 'instant' });
@@ -896,6 +1059,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     }
     const house = buildings[at - 1];
     if (!house) return standing(await loadImage(WALLS.end.photo), WALLS.end.level);
+    if (house.own && !house.photoUrl) return goldenHouse(await loadImage(streetEmpty), EMPTY_LEVEL, { crop: EMPTY_CROP });
     return goldenHouse(await loadImage(house.photoUrl), house.level);
   };
 
@@ -920,7 +1084,16 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         tile,
       };
     }
-    const { title, period, isRemix, inspiredBy, creatorName: by, id, tileUrl } = activeBuilding;
+    const { title, period, isRemix, inspiredBy, creatorName: by, id, tileUrl, own } = activeBuilding;
+    if (own) {
+      return {
+        ...(await framed(buildings.indexOf(activeBuilding) + 1)),
+        title,
+        line: own.name ? houseName(own.choice) : `Designed ${longDate(new Date(Number(id.slice('own-'.length))))}`,
+        about: activeBuilding.meaning,
+        tile: await tilePicture(tileUrl!),
+      };
+    }
     return {
       ...(await framed(buildings.indexOf(activeBuilding) + 1)),
       title,
@@ -954,6 +1127,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         closePostcard();
       } else if (e.key === 'Escape' && (viewState === 'inspect' || viewState === 'studio' || viewState === 'wall')) {
         returnToStreet();
+      } else if (e.key === 'Escape' && viewState === 'tour') {
+        endTour();
+      } else if (viewState === 'tour' && tour && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        const at = tour.at + (e.key === 'ArrowRight' ? 1 : -1);
+        if (at >= 0 && at <= ERAS.length) goToStop(at);
       } else if (e.key === 'Escape' && (viewState === 'share' || viewState === 'about' || viewState === 'maker')) {
         setViewState('street');
       } else if (viewState === 'street' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
@@ -965,7 +1143,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeBuildingId, buildings, closePostcard, place, returnToStreet, scrollToBuilding, scrollToPlace, viewState]);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: goToStop changes every render, and only `tour` matters to it.
+  }, [activeBuildingId, buildings, closePostcard, endTour, place, returnToStreet, scrollToBuilding, scrollToPlace, tour, viewState]);
 
   const openWall = () => {
     setReticleVisible(false);
@@ -1066,12 +1245,24 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const isInspectOrKiln = viewState === 'inspect' || viewState === 'postcard' || viewState === 'kiln' || viewState === 'building';
   const isBesideHouse = viewState === 'inspect' && isBeside;
   const isStreetAway = isInspectOrKiln && !isBesideHouse;
-  const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio' || viewState === 'share' || viewState === 'about' || viewState === 'maker';
+  const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio' || viewState === 'share' || viewState === 'about' || viewState === 'maker' || viewState === 'tour';
+
+  /** From the first house, the way on to the others. A phone has room for it only on the house itself. */
+  const tourButton = !isEmbedded() && (
+    <button
+      type="button"
+      className={`${styles.explore} ${viewState === 'street' && place === 'wall' ? '' : styles.exploreHidden}`}
+      onClick={() => goToStop(0, !prefersStill())}
+    >
+      Tour the street
+      <Icon name="arrow_forward" size={20} />
+    </button>
+  );
 
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${viewState === 'tour' ? styles.touring : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
       style={{ '--sheet': `${sheetHeight}px` } as CSSProperties}
     >
       <div ref={stageRef} className={styles.stage}>
@@ -1080,6 +1271,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         ref={streetRef}
         className={`${styles.streetViewport} ${sunClass} ${viewState === 'street' ? styles.strolling : ''} ${isStreetAway ? styles.streetInspectFocus : ''}`}
         onScroll={handleStreetScroll}
+        onWheel={viewState === 'tour' ? endTour : undefined}
+        onTouchMove={viewState === 'tour' ? endTour : undefined}
         onPointerDown={handleStreetPointerDown}
         onPointerMove={handleStreetPointerMove}
         onPointerUp={handleStreetPointerUp}
@@ -1121,6 +1314,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             {!whose && <Icon name="format_paint" size={20} />}
             {wallLabel}
           </span>
+          {!isBeside && tourButton}
           <PartyWall />
         </div>
         {buildings.map(house => (
@@ -1135,7 +1329,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             <div className={styles.housePhotoFrame}>
               <div style={levelStyle(house.level)}>
                 <img
-                  src={arePhotosWanted ? house.photoUrl : undefined}
+                  src={(arePhotosWanted && house.photoUrl) || undefined}
                   alt={`${house.title} — Lisbon`}
                   className={styles.housePhoto}
                   style={house.width ? { aspectRatio: `auto ${house.width} / 1280` } : undefined}
@@ -1144,7 +1338,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               </div>
               {house.windowsUrl && <Windows url={house.windowsUrl} level={house.level} isNight={isNight} />}
             </div>
-            <RoofSky photoUrl={arePhotosWanted ? house.photoUrl : null} level={house.level} className={styles.roofCut} />
+            <RoofSky photoUrl={(arePhotosWanted && house.photoUrl) || null} level={house.level} className={styles.roofCut} />
             <button
               type="button"
               className={styles.houseHitButton}
@@ -1261,18 +1455,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         </button>
       )}
 
-      {/* From the first house, the way on to the others */}
-      {!isEmbedded() && buildings[0] && (
-        <button
-          type="button"
-          className={`${styles.explore} ${viewState === 'street' && place === 'wall' ? '' : styles.exploreHidden}`}
-          aria-label="Explore the street"
-          onClick={() => scrollToBuilding(buildings[0]!.id)}
-        >
-          <span>Explore the street</span>
-          <Icon name="arrow_forward" size={20} />
-        </button>
-      )}
+      {isBeside && tourButton}
 
       {HAS_MODEL && !isEmbedded() && arrival === 'done' && viewState === 'street' && (
         <button type="button" className={`${styles.makerButton} ${isMaker ? '' : styles.makerButtonQuiet}`} onClick={() => setViewState('maker')}>
@@ -1286,6 +1469,20 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         <p role="status" className={`${styles.lightNote} ${lightNote && viewState === 'street' ? styles.lightNoteShown : ''}`}>
           {chosenSun ? sunLabel : lisbonNow(now).note}
         </p>
+        {undo && (viewState === 'street' || viewState === 'studio' || viewState === 'tour') && (
+          <p role="status" className={styles.undoNote}>
+            {undo.note}
+            <button
+              type="button"
+              onClick={() => {
+                undo.run();
+                setUndo(null);
+              }}
+            >
+              Undo
+            </button>
+          </p>
+        )}
         {viewState === 'street' && saveError && (
           <p role="alert" className={styles.errorNote}>
             {saveError}
@@ -1302,7 +1499,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             <nav className={styles.strollBar} aria-label="Houses on the street">
               <div className={`${styles.barDesign} ${isBarDesignHidden ? styles.barDesignHidden : ''}`} inert={isBarDesignHidden}>
                 <Button icon="format_paint" onClick={started ? openFirstHouse : () => openOnStreetComposer()}>
-                  {started ? 'Your house' : 'Design your house'}
+                  {started ? 'Your house' : blankLabel.replace('another house', 'another')}
                 </Button>
               </div>
 
@@ -1416,6 +1613,23 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             </nav>
           )}
 
+          {viewState === 'tour' && tour && (
+            <TourCard
+              eras={ERAS}
+              tiles={SEED_TILES}
+              {...tour}
+              onGo={goToStop}
+              onPlay={isPlaying => setTour({ ...tour, isPlaying })}
+              onTile={() => void inspectBuildingTile(activeBuilding)}
+              designLabel={wallLabel}
+              onDesign={() => {
+                setTour(null);
+                openFirstHouse();
+              }}
+              onClose={endTour}
+            />
+          )}
+
           {/* STATE 2: INSPECT SHEET (Anchored Cleanly Below the Centered Floating 3D Tile) */}
           {viewState === 'inspect' && (
             <div className={styles.inspectInner}>
@@ -1423,7 +1637,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 <div className={styles.inspectTitleGroup}>
                   <h2 className={styles.inspectTitle}>{activeBuilding.title}</h2>
                   <span className={`${styles.originBadge} ${activeBuilding.isRemix ? styles.originBadgeRemix : ''}`}>
-                    {activeBuilding.isRemix ? (
+                    {activeBuilding.own ? (
+                      <span>{activeBuilding.own.name ? houseName(activeBuilding.own.choice) : 'Your design'}</span>
+                    ) : activeBuilding.isRemix ? (
                       <>
                         <SparkleGlyph />
                         <span>
@@ -1470,12 +1686,18 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 </div>
 
                 <div className={styles.actionGroup}>
+                  {activeBuilding.own && (
+                    <OwnActions
+                      link={`${window.location.origin}${address}?house=${encodeURIComponent(encodeHouse(activeBuilding.own))}`}
+                      onRemove={() => removeOwn(activeBuilding)}
+                    />
+                  )}
                   <Button variant="outlined" icon="mail" onClick={() => void openPostcard()}>
                     Postcard
                   </Button>
                   <Button
                     icon="format_paint"
-                    onClick={() => openOnStreetComposer(activeBuilding.eraId)}
+                    onClick={() => openOnStreetComposer(activeBuilding.eraId, activeBuilding.own?.choice)}
                   >
                     Remix it
                   </Button>
@@ -1510,7 +1732,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               onRemove={queue.remove}
               onKeep={keepQueued}
               onDesign={() => openOnStreetComposer()}
-              built={buildings.flatMap(({ id, title, isRemix, tileUrl }) => (isRemix && tileUrl ? [{ id, title, tileUrl }] : []))}
+              built={buildings.flatMap(({ id, title, isRemix, own, tileUrl }) => (isRemix && !own && tileUrl ? [{ id, title, tileUrl }] : []))}
               onReplay={id => void replayBuild(id)}
               onClose={() => setViewState('street')}
             />
@@ -1540,6 +1762,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 openOnStreetComposer();
               }}
               onEdit={() => openOnStreetComposer()}
+              onAnother={addAnother}
+              onStartOver={() => {
+                clearDesign();
+                setViewState('street');
+              }}
               onQueue={
                 isMaker
                   ? () => {
@@ -1560,6 +1787,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
           {viewState === 'studio' && (
             <HouseMaker
               choice={choice}
+              isBlank={!started}
               onChange={next => {
                 setStarted(true);
                 setChoice(next);
@@ -1575,15 +1803,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 openWall();
               }}
               onBuild={isMaker ? () => void handleBuildOnStreet() : null}
-              onStartOver={
-                started
-                  ? () => {
-                      setStarted(false);
-                      setFinished(false);
-                      setChoice(FIRST_CHOICE);
-                    }
-                  : null
-              }
+              onStartOver={started ? clearDesign : null}
               onClose={returnToStreet}
             />
           )}
