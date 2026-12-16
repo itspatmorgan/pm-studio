@@ -1,90 +1,54 @@
-<a href="https://itspatmorgan.com/design-studio">
-  <img src="public/images/design-studio-readme-share.jpg" alt="Design Studio — Design with intent. Build with an agent. Design Studio is an open source, AI prototype sandbox for designers and product managers who build.">
+<a href="https://studio.itspatmorgan.com/">
+  <img src="public/images/pm-studio-share.jpg" alt="PM Studio, Patrick's personal prototype sandbox: Pattern Engine, ADÉ and Rua dos Azulejos.">
 </a>
 
-# Design Studio
+# PM Studio
 
-An open-source, local prototype sandbox for designers and product managers who build with coding agents. Turn ideas into interactive prototypes, keep the thinking behind them close, and shape an environment that fits your team.
+Patrick Morgan's personal studio: where he prototypes, makes the visuals for his work and writing, and tries out what comes next for [Design Studio](https://github.com/itspatmorgan/design-studio). It's an instance of Design Studio, the open-source prototype sandbox he makes, and it's published at **[studio.itspatmorgan.com](https://studio.itspatmorgan.com/)**.
 
-You direct the work in your preferred agent harness. Design Studio gives you a browser preview, reusable design systems, and a place to connect screens, diagrams, canvases, and documents. The code and context live together in a folder you own.
+## What's here
 
-**[View demo](https://itspatmorgan.com/design-studio-demo/) · [Install Design Studio](src/platform/context/installing.md) · [See the product](https://itspatmorgan.com/design-studio)**
+- **Prototypes** in `src/prototypes/`: Pattern Engine, Rua dos Azulejos, the Snapshots board, and maps of Design Studio and itspatmorgan.com.
+- **Visuals** in `src/visuals/`: projects of brand and creative visuals (case study scenes, feature art, project cards, identity), each drawn at the formats it's used in and exported from here.
+- **Systems** in `src/systems/`: Website, the design system of [itspatmorgan.com](https://itspatmorgan.com), is the default; Material is there to test against.
 
-## What you can build
+## A lab for Design Studio
 
-- **Interactive prototypes.** Explore onboarding, dashboards, settings, and other product flows. Build connected screens with states and simulated data that people can try in the browser.
-- **Wireframes and alternatives.** Start with a rough layout, compare approaches, and refine the one you choose with your agent.
-- **Diagrams and canvases.** Map a journey or system with Mermaid diagrams, sketch in Excalidraw, or arrange views, documents, and notes together on a canvas.
-- **The thinking behind the work.** Keep briefs, assumptions, decisions, and open questions in Markdown documents alongside the prototype. You and your agent can read and edit the same files.
-- **A foundation for your team.** Bring React components, theme, assets, product context, and instructions into a design system your agent can reuse across prototypes.
+PM Studio is where Design Studio features are proven before they're offered to everyone else. Bigger or more experimental ideas are built here first, used on real work, and once they hold up, generalized and proposed upstream as a Design Studio pull request. Higher-certainty features and platform bug fixes go straight to Design Studio and arrive here with the next release, which is merged into this repository like any team's copy.
 
-Use one artifact on its own or connect several to explain an idea. The included Product and Marketing systems and sample prototypes give you a starting point to explore, adapt, or replace.
+So this studio differs from Design Studio on purpose. The main differences:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/images/design-studio-product-dark.jpg">
-  <source media="(prefers-color-scheme: light)" srcset="public/images/design-studio-product-light.jpg">
-  <img src="public/images/design-studio-product-light.jpg" alt="Design Studio displaying the Echo app sample, with a working feedback table beside navigation for screens, states, diagrams, and project context.">
-</picture>
+- **Team modules** in `src/modules/`: **Visuals** (brand and creative visuals in projects, with formats, versions and export), **Media** (large files kept in a private bucket instead of Git), **Screens** (live frames of the studio's own pages, for mapping its journeys) and **Functions** (server code for prototypes, such as calling a model with a secret key).
+- **Immersive**: any page can fill the window with the studio folded into one mark, for showing work to people meeting it for the first time.
+- **Share cards**: a link to a prototype or visual shows that item's own title and picture, and the studio has its own card.
+- **Covers**: Prototypes and Systems cards show a picture of the work.
+- **Patrick's mark**: the four-pixel P replaces Design Studio's logo in the rail and the favicons.
+- **Deployment**: a GitHub Actions workflow rather than Cloudflare's Workers Builds, so the build can pull hosted media (below).
 
-The Echo app sample keeps working screens, alternate states, and project context together.
+Every change to Design Studio's own files, why it's here and whether it's meant for upstream is listed in [`AGENTS.team.md`](AGENTS.team.md), which is the record to review when taking a new release.
 
-## Use the agent harness you already use
+## Working in it
 
-Design Studio does not supply its own coding agent. Open your Design Studio folder in an agent harness that can read files and run commands, such as Codex, Claude Code, or Cursor. Your agent follows the repository's `AGENTS.md` and linked instructions to configure the environment and build with you.
+Open the folder in a coding agent and ask for what you want; the agent follows [`AGENTS.md`](AGENTS.md). Node 24 and pnpm are pinned in `mise.toml`.
 
-The working files use familiar formats: React and TypeScript for screens, Markdown for documents, Mermaid for diagrams, and Excalidraw for canvases. The starting stack is React, TypeScript, and Tailwind CSS. Ask your agent to assess your team's components and dependencies before bringing them in.
+```bash
+pnpm install
+pnpm dev      # the studio at localhost
+pnpm build    # checks and the published build in dist/
+```
 
-Design Studio is a front-end prototyping environment. You can simulate data and service behavior; connecting production services requires additional work.
+## Publishing
 
-## Get started
+Pushes to `main` publish to [studio.itspatmorgan.com](https://studio.itspatmorgan.com/) on Cloudflare Workers, and each pull request gets its own preview link. [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) pulls hosted media, builds, and deploys with [`wrangler.jsonc`](wrangler.jsonc); it needs the `CLOUDFLARE_API_TOKEN` secret, described at the top of the workflow.
 
-Install Design Studio in a `design-studio` folder on your computer, then open that folder in your preferred agent harness. A GitHub account is not required for local use.
+## Design Studio
 
-The [installation guide](src/platform/context/installing.md) provides one set of steps you can run yourself or ask your agent to carry out:
+For how the studio itself works, see Design Studio's own documentation rather than a copy here:
 
-> Install Design Studio from release v0.6.1 using https://github.com/itspatmorgan/design-studio/blob/v0.6.1/src/platform/context/installing.md. Use the repository installation guide without a plugin installer. Help me choose a folder, preserve existing files, and verify the running preview. Then help me open the Design Studio folder in my agent harness.
-
-Once the folder is open, ask:
-
-> Read AGENTS.md and help me configure my Design Studio. Start with the included examples and show me the running preview.
-
-Explore the examples, then describe the idea you want to build. You can customize the design system and product context as your work develops.
-
-## Own your copy and work together
-
-Keep Design Studio locally or put it in your own private or company repository. You control access to that repository and decide when to take new Design Studio releases. The project does not need access to your environment. Ask your agent to help connect your repository and review updates; the [installation guide](src/platform/context/installing.md#keep-your-own-repository-and-choose-when-to-update) includes prompts for both.
-
-You have the source code, so you can customize your own studio to fit your needs. Share what you build with the community so others can try it. See [Contributing](CONTRIBUTING.md) for community links and feedback.
-
-Work individually in Personal mode, or use Team mode to register contributors and assign access within the local Design Studio. Teammates share source changes through Git. Engineers can inspect the prototype's code and supporting context when you hand off the work.
-
-## Publish a viewing site
-
-The ongoing public demo is included in the creator’s website deployment on GitHub Pages at [itspatmorgan.com/design-studio-demo](https://itspatmorgan.com/design-studio-demo/). ChatGPT Sites is an optional publishing-workflow demonstration. Teams can publish the same portable static viewing build with hosting services such as [Vercel](https://vercel.com/docs/frameworks/frontend/vite), [Netlify](https://docs.netlify.com/build/configure-builds/javascript-spas/), [Cloudflare](https://developers.cloudflare.com/workers/static-assets/), or another static-site host. Ask your agent to guide you through the host you use:
-
-> Help me publish my Design Studio with [hosting service] so [audience] can explore it. Follow my Design Studio's publishing instructions and guide me through setting up hosting. Review what will be shared and verify the published link.
-
-If you have not chosen a host, your agent can help you choose one. Reviewers can explore interactive prototypes and supporting material through the published link. You keep editing locally and publish again to share updates.
-
-Private viewing access depends on your host's access controls. Design Studio does not provide built-in sign-in for published sites. See [Publishing](src/platform/context/publishing.md) for the build, routing, and visibility requirements your agent should follow.
-
-### This studio's Cloudflare deployment
-
-This copy publishes to [studio.itspatmorgan.com](https://studio.itspatmorgan.com/) with Cloudflare Workers static assets through Workers Builds connected to this repository. [`wrangler.jsonc`](wrangler.jsonc) uploads `dist/` with single-page-app fallback so direct prototype links reload correctly, and [`public/_headers`](public/_headers) sets the cache policy from the publishing contract. In the Worker's build settings, use `pnpm build` as the build command, `npx wrangler deploy` as the deploy command, and set `NODE_VERSION=24`. Set `STUDIO_PUBLIC_URL=https://studio.itspatmorgan.com/` so social previews use absolute image links. Pushes to `main` publish automatically. Pull request builds get a Preview URL because `wrangler.jsonc` sets `preview_urls: true`, while `workers_dev: false` keeps the production workers.dev address off.
-
-## Documentation and feedback
-
-Design Studio is in early beta. Feedback about installation, agent workflows, and prototyping helps improve the starting experience.
-
-- [Manual](src/platform/modules/documentation/pages/index.md) — using and customizing Design Studio.
-- [Modules](src/platform/context/modules.md) — extending its capabilities.
-- [Ownership and updates](src/platform/context/ownership.md) — keeping your work as the platform changes.
-- [Report an issue](https://github.com/itspatmorgan/design-studio/issues) — bugs, questions, and feature requests.
-- [Contributing](CONTRIBUTING.md) — customize locally and share what works.
-- [Changelog](CHANGELOG.md) — what's changed.
-
-Created by **[Patrick Morgan](https://itspatmorgan.com)**. Follow the thinking behind the work at [Unknown Arts](https://www.unknownarts.com/).
+- [Design Studio](https://github.com/itspatmorgan/design-studio) and its [product page](https://itspatmorgan.com/design-studio)
+- [Manual](src/platform/modules/documentation/pages/index.md), [Modules](src/platform/context/modules.md), [Ownership and updates](src/platform/context/ownership.md) and [Publishing](src/platform/context/publishing.md), as of the release this copy is on
+- [Changelog](CHANGELOG.md)
 
 ## License
 
-[MIT](LICENSE). Includes [Flexoki](https://stephango.com/flexoki) by Steph Ango (MIT) and [Pragmatic drag and drop](https://atlassian.design/components/pragmatic-drag-and-drop) by Atlassian (Apache-2.0).
+[MIT](LICENSE), as Design Studio is. Includes [Flexoki](https://stephango.com/flexoki) by Steph Ango (MIT) and [Pragmatic drag and drop](https://atlassian.design/components/pragmatic-drag-and-drop) by Atlassian (Apache-2.0).
