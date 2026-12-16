@@ -105,12 +105,15 @@ export function ImmersiveMark() {
       aria-label={`Show ${APP_NAME}`}
       title={`Show ${APP_NAME} (${shortcutLabel('immersive')})`}
       className={cn(
-        'group fixed top-3 left-3 z-50 flex [transform:translateZ(0)] h-9 items-center rounded-full bg-background/85 pr-3.5 pl-3 text-foreground shadow-md ring-1 ring-foreground/10 backdrop-blur-xs transition-[padding,background-color] duration-300 ease-out',
+        'group fixed top-3 left-3 z-50 flex [transform:translateZ(0)] h-9 items-center rounded-full bg-background/85 pr-3.5 pl-[11px] text-foreground shadow-md ring-1 ring-foreground/10 backdrop-blur-xs transition-[padding,background-color] duration-300 ease-out',
         'animate-in fade-in-0 slide-in-from-top-1 hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        settled && 'pr-3',
+        // Settled, it's a circle: 11 + 14 + 11 = the 36px height (h-9).
+        settled && 'pr-[11px]',
       )}
     >
-      <Logo className='h-3.5 w-auto shrink-0' />
+      <span className='flex w-3.5 shrink-0 justify-center'>
+        <Logo className='h-3.5 w-auto' />
+      </span>
       <span
         className={cn(
           'overflow-hidden text-sm font-medium whitespace-nowrap transition-[max-width,opacity,margin] duration-300 ease-out',
