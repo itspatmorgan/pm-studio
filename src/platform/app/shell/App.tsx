@@ -47,7 +47,7 @@ export default function App() {
                     <MainNav
                       sectionNav={navs > 0 ? sectionNav : null}
                       phone={sectionNav.phone}
-                      standalone={frame.frame !== 'studio'}
+                      downloaded={frame.frame === 'downloaded'}
                     />
                   )}
                   <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain'>

@@ -92,16 +92,15 @@ function RailButton({
 // visibility. Light and dark follow the device, or a choice in search (Appearance). Module entries come from
 // <module folder>/app.tsx, so the rail has exactly the ones installed and on. sectionNav is set only
 // while a page has a section navigation (shell/nav/), to show or hide it.
-// standalone: a page that fills the window without the rest of the studio (a downloaded prototype, a standalone
-// section item on the deployed site). It has no rail; on a phone it keeps only the menu button, if it has a
-// navigation, since that is the only way to reach the navigation sheet.
+// downloaded: a downloaded prototype, which has no rest of the studio to show. It has no rail; on a phone it keeps
+// only the menu button, since that is the only way to reach the navigation sheet.
 type MainNavProps = {
   sectionNav: { open: boolean; toggle: () => void } | null;
   phone: boolean;
-  standalone: boolean;
+  downloaded: boolean;
 };
 
-export default function MainNav({ sectionNav, phone, standalone }: MainNavProps) {
+export default function MainNav({ sectionNav, phone, downloaded }: MainNavProps) {
   const openPalette = useOpenPalette();
   const pathname = useRouterState({ select: s => s.location.pathname });
   const moduleLinks = (place: 'top' | 'bottom') =>
@@ -138,7 +137,7 @@ export default function MainNav({ sectionNav, phone, standalone }: MainNavProps)
       <HugeiconsIcon icon={sectionNav.open ? Cancel01Icon : Menu01Icon} size={18} />
     </RailButton>
   );
-  if (standalone)
+  if (downloaded)
     return phone && menuButton ? (
       <TooltipSide.Provider value='bottom'>
         <nav

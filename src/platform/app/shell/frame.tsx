@@ -3,7 +3,6 @@
 // Both stay mounted in the same place in the tree, so the open view isn't loaded again when the frame changes.
 //   studio      the rail and the item's navigation
 //   downloaded  a downloaded prototype: its navigation, and nothing else of the studio, which isn't there
-//   standalone  a standalone section item on the deployed site (ItemType.standalone): the item alone, like an app
 //   immersive   a file alone, with a mark that brings the studio back (src/platform/core/immersive.ts)
 // A page can be shown immersive when its route says which file it shows (`staticData.immersive`, as router.tsx's item
 // routes do), so the shell knows nothing about prototypes, and a module's page can do the same.
@@ -18,7 +17,6 @@ import {
   type ImmersiveState,
 } from '@/platform/core/immersive';
 import { APP_NAME } from '@/platform/app/data/config';
-import { MODULES } from '@/platform/app/data/modules';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { cn } from '#studio/runtime';
 import { Logo } from './Logo';
@@ -32,7 +30,7 @@ declare module '@tanstack/react-router' {
   }
 }
 
-export type Frame = 'studio' | 'downloaded' | 'standalone' | 'immersive';
+export type Frame = 'studio' | 'downloaded' | 'immersive';
 
 type FrameState = {
   frame: Frame;
@@ -50,12 +48,6 @@ const asked = typeof window === 'undefined' ? null : askedImmersive(window.locat
 
 /** The frame App.tsx provides. */
 export function useFrameState(): FrameState {
-  // A standalone section item, on the deployed site. (Locally it keeps the studio, so it can still be edited.)
-  const standalone = useRouterState({
-    select: s =>
-      !import.meta.env.DEV &&
-      MODULES.some(m => m.section?.items?.standalone && s.location.pathname.startsWith(`/${m.section.key}/`)),
-  });
   // The file the page shows, as its deepest route that declares one says.
   const shown = useRouterState({
     select: s => {
@@ -76,8 +68,8 @@ export function useFrameState(): FrameState {
   useEffect(() => setState(at => openFile(at, file)), [file]);
   const on = isImmersive(state, file, { asked, listed });
 
-  // A downloaded prototype or a standalone item has no studio to come back to, so it's never immersive.
-  const frame: Frame = downloaded ? 'downloaded' : standalone ? 'standalone' : on ? 'immersive' : 'studio';
+  // A downloaded prototype has no studio to come back to, so it's never immersive.
+  const frame: Frame = downloaded ? 'downloaded' : on ? 'immersive' : 'studio';
   const canImmerse = file !== null && (frame === 'studio' || frame === 'immersive');
   const value = useMemo(
     () => ({ frame, canImmerse, toggle: () => setState(at => toggleImmersive(at, file, on)) }),
