@@ -13,6 +13,18 @@
       "sha256": "d6130d071e5b32e01ab57228dbc0a70270fcff54f7955e50fedcb281f76d7c97",
       "size": 384302
     },
+    "houses/house-1797379322388-tile.jpg": {
+      "sha256": "e56c09ac11462a798d730b3bd73ea3b9143c77a645d691aa8d0ade75e9284bd2",
+      "size": 89715
+    },
+    "houses/house-1797379322388-windows.webp": {
+      "sha256": "a85b25d9aa7a1bff4f1e6f79569d4f1d237069637bb8d44d6f2f43de591c6f8f",
+      "size": 13386
+    },
+    "houses/house-1797379322388.jpg": {
+      "sha256": "44f5fb2cb8c75bfd12fcda1913d1254e3518364e324a18a8650198eeefbe7acd",
+      "size": 493253
+    },
     "originals/houses/drainpipe.png": {
       "sha256": "6bbe9ca4674c2ab76abf72e5b25cf61a97c5f8e7d5c80557c9ed4da45c371e1f",
       "size": 437823

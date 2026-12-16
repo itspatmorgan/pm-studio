@@ -9,6 +9,8 @@ export type SavedHouse = {
   curatorNote: string;
   inspiredBy: string;
   creatorName: string;
+  /** Where its credit links, added by hand. */
+  creatorUrl?: string;
   palette: PigmentSwatch[];
   reliefMode: 'majolica' | 'aresta';
   /** Where its photo has the roof and pavement, so it lines up with the street. */

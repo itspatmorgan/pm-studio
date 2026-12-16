@@ -68,6 +68,7 @@ interface StreetBuilding {
   isRemix: boolean;
   inspiredBy?: string;
   creatorName?: string;
+  creatorUrl?: string;
   eraId?: string;
   /** Its tile on its own, for a generated house. */
   tileUrl?: string;
@@ -190,7 +191,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   // After the sign and the empty house, newest first: each new house joins beside them, and the far end is the 1500s.
   const seedBuildings: StreetBuilding[] = useMemo(
     () => [
-      ...[...SAVED_HOUSES].reverse().map(saved => onTheStreet(saved, saved.creatorName)),
+      ...[...SAVED_HOUSES].reverse().map(saved => ({ ...onTheStreet(saved, saved.creatorName), creatorUrl: saved.creatorUrl })),
       ...[...ERAS].reverse().map(era => ({
         id: era.id,
         period: era.period,
@@ -923,7 +924,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return {
       ...(await framed(buildings.indexOf(activeBuilding) + 1)),
       title,
-      line: isRemix ? `${longDate(new Date(Number(id.slice('house-'.length))))}${by ? `, by ${by}` : ''}` : period,
+      line: isRemix ? `${longDate(new Date(Number(id.slice('house-'.length))))}${by ? `, design by ${by}` : ''}` : period,
       about: isRemix ? `A new tile for the street, inspired by ${inspiredBy}.` : ERAS.find(era => era.id === id)!.inShort,
       tile: await tilePicture(tileUrl ?? SEED_TILES[id]!),
     };
@@ -1427,7 +1428,14 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                         <SparkleGlyph />
                         <span>
                           New remix{activeBuilding.inspiredBy ? ` · Inspired by ${activeBuilding.inspiredBy}` : ''}
-                          {activeBuilding.creatorName ? ` · by ${activeBuilding.creatorName}` : ''}
+                          {activeBuilding.creatorName && ' · design by '}
+                          {activeBuilding.creatorUrl ? (
+                            <a href={activeBuilding.creatorUrl} target="_blank" rel="noreferrer" className={styles.originLink}>
+                              {activeBuilding.creatorName}
+                            </a>
+                          ) : (
+                            activeBuilding.creatorName
+                          )}
                         </span>
                       </>
                     ) : (

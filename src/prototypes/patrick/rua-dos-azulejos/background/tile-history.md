@@ -48,6 +48,10 @@ Everything here that came from somewhere else. The pictures of houses, tiles, la
 - [Material Design 3](https://m3.material.io/get-started): the street's controls come from this studio's [Material 3 system](/systems/mjtm3petbytyk4py), with Google's blue in place of its purple. It follows Google's [tabs](https://m3.material.io/components/tabs/overview), [buttons](https://m3.material.io/components/buttons/overview), [switch](https://m3.material.io/components/switch/overview) and [text field](https://m3.material.io/components/text-fields/overview), at the sizes Google publishes in [Material Web](https://github.com/material-components/material-web). Colors, corners and movement follow its [color roles](https://m3.material.io/styles/color/roles), [shape](https://m3.material.io/styles/shape/overview-principles) and [motion](https://m3.material.io/styles/motion/overview)
 - [Google Sans](https://fonts.google.com/specimen/Google+Sans): the type in the controls, open source under the [SIL Open Font License](https://openfontlicense.org)
 
+### Dia de Portugal
+
+- [Portugal National Day 2023, Google Doodles](https://doodles.google/doodle/portugal-national-day-2023/): the tile design behind the Dia de Portugal house. We redrew the pattern, and Nano Banana painted the tile and made the house
+
 ### The company we'd like to keep
 
 - [Google Doodles](https://doodles.google/): the homepage moment we're aiming for

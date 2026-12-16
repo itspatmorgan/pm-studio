@@ -48,6 +48,8 @@ The street's own houses are built here, in a local studio. This is the only part
 2. The tile is fired and laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it. Every house has **three floors**, at the same heights along the street. The width, windows, balconies, trim and door are free to vary. The model gets a plain drawing of those floors (`_lib/elevation.ts`), and **Gemini 3.8 Flash** counts them in the photo. A house with the wrong number is photographed once more, then refused. Every photo is then scaled a little so all the roofs and pavements line up.
 3. The house joins the street beside the blank one and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
+A house is credited to whoever designed it, by `creatorName` in its details. An optional `creatorUrl`, added by hand, makes that name a link on the house's card. Flor de Limão Pombalina is Patrick's. Dia de Portugal is credited to Google Doodles, because the pattern comes from their 2023 Doodle for Portugal Day. Its border, blue shutters and the line by Camões under the roof were added to the finished photo in a second pass. The frieze was lettered by hand first, so the model had the right spelling to paint.
+
 In a local studio, **Maker** at the street's top right has three tools for this:
 
 - **Build with Nano Banana** turns building on or off. Off, the street is as visitors see it, and the Maker button hides until you point at its corner.

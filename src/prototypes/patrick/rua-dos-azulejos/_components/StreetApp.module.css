@@ -1509,6 +1509,12 @@
   color: var(--color-on-primary-container);
 }
 
+.originLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .inspectMeaning {
   font-size: 13.5px;
   line-height: 1.55;
