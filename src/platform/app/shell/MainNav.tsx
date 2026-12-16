@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Cancel01Icon,
+  FullScreenIcon,
   Menu01Icon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
@@ -15,6 +16,8 @@ import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 import { Logo } from '@/platform/app/shell/Logo';
 import { inSection, installedModules, sectionPath } from '@/platform/app/extensions';
 import { APP_NAME } from '@/platform/app/data/config';
+import { useImmersive } from '@/platform/app/shell/immersive';
+import { shortcutLabel } from '@/platform/app/shell/artifactShortcuts';
 
 const railShape =
   'flex size-8 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring';
@@ -119,6 +122,13 @@ export default function MainNav({ sectionNav, phone, standalone }: MainNavProps)
       <HugeiconsIcon icon={Settings01Icon} size={16} />
     </RailLink>
   );
+  // With a file open, it can fill the window (immersive.tsx). The mark it leaves brings the rail back.
+  const immersive = useImmersive();
+  const immersiveButton = immersive.available && (
+    <RailButton label={`Immersive (${shortcutLabel('immersive')})`} onClick={immersive.toggle}>
+      <HugeiconsIcon icon={FullScreenIcon} size={16} />
+    </RailButton>
+  );
   const menuButton = sectionNav && (
     <RailButton
       label={`${sectionNav.open ? 'Hide' : 'Show'} navigation`}
@@ -156,6 +166,7 @@ export default function MainNav({ sectionNav, phone, standalone }: MainNavProps)
             {moduleLinks('bottom')}
             {settingsLink}
           </div>
+          {immersiveButton}
           <RailButton label='Search' onClick={openPalette}>
             <HugeiconsIcon icon={Search01Icon} size={16} />
           </RailButton>
@@ -182,6 +193,7 @@ export default function MainNav({ sectionNav, phone, standalone }: MainNavProps)
       </div>
 
       <div className='mt-auto' />
+      {immersiveButton}
       {sectionNav && (
         <RailButton
           label={`${sectionNav.open ? 'Hide' : 'Show'} navigation (⌘;)`}

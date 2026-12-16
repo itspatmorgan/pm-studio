@@ -247,7 +247,7 @@ function start() {
       | Omit<Extract<PreviewMessage, { kind: 'status' }>, keyof ReturnType<typeof envelope>>
       | { kind: 'hello' }
       | { kind: 'navigate'; href: string; replace: boolean }
-      | { kind: 'shortcut'; action: 'source' | 'grid' | 'palette' | 'navigation' },
+      | { kind: 'shortcut'; action: 'source' | 'grid' | 'palette' | 'navigation' | 'immersive' },
   ) => {
     if (hosted) window.parent.postMessage({ ...envelope(), ...event }, postTarget());
   };

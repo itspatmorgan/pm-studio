@@ -93,7 +93,7 @@ Only arriving makes a file immersive:
 
 - A file listed in `meta.json` `immersive` opens that way from any link, so its prototype's own share links (a view's `?house=`) carry it too.
 - `?immersive` on any file's address asks for it, and `?immersive=0` asks for the studio around a listed file.
-- **Present** on a file's menu shows that file immersive on purpose, in a local or a published studio.
+- **Immersive** on the rail (beside the navigation toggle; in the top bar on a phone), or ⌘. (Ctrl+. on Windows), goes in and comes out for the open file, in a local or a published studio. **Present** on a file's menu does the same for that file. The shortcut reaches the studio from inside a view's page too (`artifactShortcuts.ts`, forwarded like ⌘;).
 
 Going to another file, or choosing the mark, keeps the studio from then on. The rail and the prototype's navigation are left out in place, so the open view stays mounted. A view is drawn in the full window, so a view meant to open immersive keeps its top left corner clear of controls. The build warns when `immersive` isn't a list of IDs, or names a file that isn't there, and links to that file open in the studio.
 

@@ -18,7 +18,7 @@ export type PreviewMessage = Envelope &
     | { kind: 'lifecycle'; sequence: number; lifecycle: ArtifactLifecycle }
     | { kind: 'status'; state: 'loading' | 'ready' | 'error'; render: number; detail: string }
     | { kind: 'navigate'; href: string; replace: boolean }
-    | { kind: 'shortcut'; action: 'source' | 'grid' | 'palette' | 'navigation' }
+    | { kind: 'shortcut'; action: 'source' | 'grid' | 'palette' | 'navigation' | 'immersive' }
   );
 const record = (value: unknown): value is Record<string, unknown> =>
   Boolean(value && typeof value === 'object' && !Array.isArray(value));
@@ -80,7 +80,10 @@ export function isPreviewMessage(value: unknown): value is PreviewMessage {
     return Number.isSafeInteger(value.sequence) && Number(value.sequence) >= 0 && validLifecycle(value.lifecycle);
   if (value.kind === 'navigate') return validHref(value.href) && typeof value.replace === 'boolean';
   if (value.kind === 'shortcut')
-    return typeof value.action === 'string' && ['source', 'grid', 'palette', 'navigation'].includes(value.action);
+    return (
+      typeof value.action === 'string' &&
+      ['source', 'grid', 'palette', 'navigation', 'immersive'].includes(value.action)
+    );
   return (
     value.kind === 'status' &&
     typeof value.state === 'string' &&

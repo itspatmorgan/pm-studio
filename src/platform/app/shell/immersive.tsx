@@ -9,10 +9,15 @@ import type { Prototype } from '@/platform/app/data/types';
 import { APP_NAME } from '@/platform/app/data/config';
 import { cn } from '#studio/runtime';
 import { Logo } from './Logo';
+import { previewShortcut, shortcutLabel } from './artifactShortcuts';
 
 type Immersive = {
   /** The open file fills the window. */
   on: boolean;
+  /** A file is open, so there's something to show immersive. */
+  available: boolean;
+  /** Go in or come out (the rail's button and ⌘.). */
+  toggle: () => void;
   /** Show the file with this permanent ID immersive, once it's open (Present on a file's menu). */
   present: (artifact: string) => void;
   /** Bring the studio back. */
@@ -21,6 +26,8 @@ type Immersive = {
 
 export const ImmersiveContext = createContext<Immersive>({
   on: false,
+  available: false,
+  toggle: () => {},
   present: () => {},
   leave: () => {},
 });
@@ -51,17 +58,31 @@ export function useImmersiveState(): Immersive {
   }, [current]);
 
   const on = current !== null && ((arrival === current && (asked ?? listed)) || presenting === current);
-  return useMemo(
-    () => ({
+  const state = useMemo(() => {
+    const leave = () => {
+      setArrival(null);
+      setPresenting(null);
+    };
+    return {
       on,
+      available: current !== null,
+      toggle: () => (on ? leave() : setPresenting(current)),
       present: setPresenting,
-      leave: () => {
-        setArrival(null);
-        setPresenting(null);
-      },
-    }),
-    [on],
-  );
+      leave,
+    };
+  }, [on, current]);
+  // ⌘. (Ctrl+. on Windows) goes in and comes out. A view's page sends it here too (artifactShortcuts.ts).
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (previewShortcut(e) !== 'immersive' || !state.available) return;
+      e.preventDefault();
+      e.stopPropagation();
+      state.toggle();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [state]);
+  return state;
 }
 
 /** The mark that stands for the studio while a file is immersive: its name at first, then only its logo until it's
@@ -80,7 +101,7 @@ export function ImmersiveMark() {
       type='button'
       onClick={leave}
       aria-label={`Show ${APP_NAME}`}
-      title={`Show ${APP_NAME}`}
+      title={`Show ${APP_NAME} (${shortcutLabel('immersive')})`}
       className={cn(
         'group fixed top-3 left-3 z-50 flex h-9 items-center rounded-full bg-background/85 pr-3.5 pl-3 text-foreground shadow-md ring-1 ring-foreground/10 backdrop-blur-xs transition-[padding,background-color] duration-300 ease-out',
         'animate-in fade-in-0 slide-in-from-top-1 hover:bg-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
