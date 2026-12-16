@@ -39,6 +39,7 @@ For agent inspection, run `pnpm studio context src/prototypes/<contributor>/<pro
 | `systemMissing` | `{ systemId, label }` for a deleted assigned system. Preserve source and assignment. System-consuming views and publication wait for a rebuild; independent artifacts remain readable locally. Remove this field after migrating code and assignment together. |
 | `status` | `active` or `archived`. Omission means active. |
 | `cover` | The file its gallery card shows: `"auto"` (the first view or screen in navigation order; creation writes it), a view's or screen's permanent ID (picked with **Use as cover** on the file's menu), or `null` for no cover. See [Covers](#covers). |
+| `share` | What a link to it shows when it's shared on a chat app or social site: `"auto"` (a picture of its cover, or of its first view without one; omission means the same), a view's or screen's permanent ID, the path of a PNG or JPEG in its folder (best at 1200 × 630), or `null` for the studio's card. See [Share images](#share-images). |
 
 Remaining artifacts sort alphabetically, files before folders. Use `order` to reorder, rather than renaming files.
 
@@ -74,6 +75,22 @@ A view's cover is shown as a picture, taken once and kept, so the gallery costs 
 A module's section asks for pictures of its own items' files the same way (`covers` from `ModuleBuild.manifest`) and shows them with `useCoverPicture` and `CoverPicture` from `#studio/ui`, as Visuals' cards do.
 
 A screen's cover stays live: it shows a page of the studio itself, which no folder stands for. A live cover mounts only near the screen and lets go well off it, plays its entrance for a moment, then holds still until the pointer is on it. Cards inside an embedded page (a screen of the gallery) draw no live covers, so a gallery never shows itself inside itself.
+
+## Share images
+
+A link to a prototype, to any of its files, or to a module section's item (`/visuals/<id>`) shows that item's own title and picture when it's shared ([`src/platform/core/share.ts`](../../core/share.ts)). The published site is one app, and a crawler doesn't run it, so the build writes a copy of the app's page for each of those addresses, as `<address>.html` (`dist/prototypes/<id>.html`, `dist/prototypes/<id>/artifacts/<id>.html`), with the item's card in its head ([`vite-social-metadata-plugin.js`](../../node/build/vite-social-metadata-plugin.js)). A person who opens one gets the app as before. Each system's page (`/systems/<id>`) gets its name the same way, with the studio's card. The studio's card is `share` in `studio.config.json` ([Publishing](../../context/publishing.md#social-link-previews)).
+
+`share` in `meta.json` picks the picture. A picture of a view is taken like a cover and kept with them: at the item's first screen width, at the card's shape (1200 × 630), in light mode, under a key that changes with what it's drawn from, so the dev server and `pnpm studio covers` take it when it's missing and Media keeps it for everyone. The build copies the ones its pages name into `dist/share/`. A screen (a page of the studio itself, which a cover can be) is taken from that page, in light mode, and follows the screen file and the app's shell. An image in the folder is copied there as it is. A link whose picture hasn't been taken yet shows the studio's card.
+
+A module draws its items' own share pictures with `shares` from `ModuleBuild.manifest`, for items whose `share` is `"auto"`: Visuals draws a project's visual at its share card or wide tile format where one has it (`search` opens the view with `?format=`).
+
+## Immersive
+
+Any page can fill the window, with the studio folded into one small mark in the top left corner: the studio's logo and name, which settles to a circle of the logo after a few seconds and opens again when it's pointed at. It's for showing work to someone who should meet the work first and the studio second, such as a prototype's link shared on social media.
+
+A page is immersive while its address has `?immersive`, and that's the whole rule ([`src/platform/app/shell/frame.tsx`](../../app/shell/frame.tsx)). A link says how it opens, so share a file's link with `?immersive` on it to show the file alone; a view that makes its own links (Rua dos Azulejos' `?house=`) adds `&immersive` to them. **Immersive** on the rail (the top bar on a phone) adds it, and the mark removes it, as ordinary navigation: Back and Forward go in and out, and a link to another page, which doesn't carry it, lands in the studio. A view is drawn in the full window, so one meant to be shown immersive keeps its top left corner clear of controls.
+
+`frame.tsx` decides the shell's frame in one place: `studio` (the rail and the item's navigation), `downloaded` (a downloaded prototype: its navigation only, never immersive, since there's no studio to come back to) and `immersive`. `App.tsx` and `MainNav.tsx` draw the rail, and `PrototypeLayout.tsx` the item's navigation, by the frame, leaving them out in place so the open view stays mounted. Immersive replaced `ItemType.standalone`, which no section used.
 
 ## Links and renaming
 

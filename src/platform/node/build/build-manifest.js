@@ -27,7 +27,15 @@ import {
 import { STATUSES, forDeploy, linksToArchived, parseStatus } from '../../core/archive.ts';
 import { byOrder, parseOrder } from '../../core/order.ts';
 import { isCoverSetting, resolveCover } from '../../core/cover.ts';
-import { fetchCovers, moduleCoverRequest, prototypeCoverRequest, readyCovers } from '../lib/covers.ts';
+import {
+  fetchCovers,
+  moduleCoverRequest,
+  moduleShareRequest,
+  prototypeCoverRequest,
+  readyCovers,
+  shareRequest,
+} from '../lib/covers.ts';
+import { isShareSetting, resolveShare } from '../../core/share.ts';
 import { parseMaintainers } from '../../core/permissions.ts';
 import { FILE_TYPES, INSTALLED_FILE_TYPES, fileTypeOf, systemContentTypeOf, isTextFile } from '../lib/file-types.js';
 import { auditResourceIdentities } from '../lib/resource-identity-audit.js';
@@ -260,6 +268,7 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
       `[manifest] ${metaFile}: "cover" names a file that isn't a view or screen here, so the card shows its first one.`,
     );
   const cover = resolveCover(meta.cover, artifacts);
+  const share = shareOf(meta.share, artifacts, cover, dir, metaFile, out);
   return {
     errors,
     entry: {
@@ -283,6 +292,8 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
       created: meta.created ?? null,
       // The file its card shows, by permanent ID, resolved from meta.json "cover" (src/platform/core/cover.ts).
       ...(cover && { cover }),
+      // What a link to it shows when it's shared, resolved from meta.json "share" (src/platform/core/share.ts).
+      share,
       system,
       systemId,
       // The screens its views are laid out at: its system's, or the app's own without one (spec.ts).
@@ -294,6 +305,29 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
       ...(status === 'archived' && { status }),
     },
   };
+}
+
+// "share" (optional) is "auto", a view's permanent ID, an image in the folder, or null (src/platform/core/share.ts). An
+// image is given its path in the studio, which the build copies it from.
+function shareOf(setting, artifacts, cover, dir, metaFile, out) {
+  if (setting !== undefined && !isShareSetting(setting)) {
+    out.warn(
+      `[manifest] ${metaFile}: "share" should be "auto", a view's permanent ID, a PNG or JPEG in its folder, or null; its link shows its first view.`,
+    );
+    return resolveShare('auto', artifacts, cover);
+  }
+  const share = resolveShare(setting, artifacts, cover);
+  if (share && 'image' in share) {
+    const file = path.join(dir, share.image);
+    if (fs.existsSync(file)) return { ...share, file: path.relative(ROOT, file).split(path.sep).join('/') };
+    out.warn(
+      `[manifest] ${metaFile}: "share" names ${share.image}, which isn't in its folder; its link shows its first view.`,
+    );
+    return resolveShare('auto', artifacts, cover);
+  }
+  if (typeof setting === 'string' && setting !== 'auto' && share?.view !== setting)
+    out.warn(`[manifest] ${metaFile}: "share" names a file that isn't a view here, so its link shows its first view.`);
+  return share;
 }
 
 // Writes a file only when its text changes, so a dev server doesn't see files it already has as new. What was last
@@ -442,6 +476,9 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     // Its cover's key is worked out every time, not kept with the entry: it reads its system and the app's styles too.
     const request = hit.entry && prototypeCoverRequest(hit.entry, dir);
     if (request) coverRequests.push(request);
+    // And the picture a link to it shows when it's shared (src/platform/core/share.ts).
+    const shared = hit.entry && shareRequest(hit.entry, dir);
+    if (shared) coverRequests.push(shared);
     return hit.entry;
   };
   for (const contributorKey of dirs(PROTOS)) {
@@ -631,6 +668,16 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
       const entry = section && sections[section]?.find(e => e.id === wanted.item);
       const request = entry && moduleCoverRequest(entry, wanted);
       if (request) coverRequests.push(request);
+    }
+    // Its items' own share pictures, in place of the platform's, where their meta.json leaves "share" as "auto".
+    for (const wanted of result.shares ?? []) {
+      const entry = section && sections[section]?.find(e => e.id === wanted.item);
+      if (!entry?.share?.auto) continue;
+      const request = moduleShareRequest(entry, wanted);
+      if (!request) continue;
+      const replaced = coverRequests.findIndex(r => r.kind === 'share' && r.target.prototypeId === entry.studioId);
+      if (replaced >= 0) coverRequests.splice(replaced, 1);
+      coverRequests.push(request);
     }
   }
 

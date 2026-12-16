@@ -27,7 +27,6 @@ export default {
       noun: { one: 'prototype', many: 'prototypes' },
       authority: 'owner',
       grouping: 'by-person',
-      standalone: false,
       system: 'assigned',
       actions: [
         'openInEditor',

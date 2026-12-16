@@ -31,7 +31,7 @@ export function StreetNav({ houses, activeId, onHouse }: StreetNavProps) {
           <Stop
             label={fresh.length > 1 ? `New houses (${fresh.length})` : `${shown.title} (New)`}
             name={shown.title}
-            detail={fresh.length > 1 ? `${at + 1} of ${fresh.length}` : shown.detail}
+            detail={shown.detail}
             active={at >= 0}
             onClick={() => onHouse(fresh[0]!.id)}
           >

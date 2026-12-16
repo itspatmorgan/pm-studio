@@ -1,4 +1,5 @@
 // The street's floors, drawn as a plain elevation for the model to build a new house to.
+import type { Layout } from '../_data/layouts';
 
 /** How far down from the roof to the pavement each floor ends, as on every house on the street. */
 const FLOORS = [0.39, 0.69];
@@ -7,9 +8,9 @@ const ROOF = 57;
 const GROUND = 1203;
 
 /** Sky, roof, three blank floors between stone bands, and pavement. No windows or door, so it doesn't suggest any. */
-export function elevationGuide(): HTMLCanvasElement {
+export function elevationGuide(width: Layout['width']): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = 960;
+  canvas.width = { narrow: 720, regular: 960, wide: 1280 }[width];
   canvas.height = 1280;
   const ctx = canvas.getContext('2d')!;
   const band = (top: number, height: number, color: string) => {

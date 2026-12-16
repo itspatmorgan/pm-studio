@@ -1,10 +1,10 @@
-import corkOak from '../assets/pictures/cork-oak.jpg';
-import grapes from '../assets/pictures/grapes.jpg';
-import lemons from '../assets/pictures/lemons.jpg';
-import olives from '../assets/pictures/olives.jpg';
-import sardines from '../assets/pictures/sardines.jpg';
-import stork from '../assets/pictures/stork.jpg';
-import swallow from '../assets/pictures/swallow.jpg';
+import corkOak from '../hosted-media/pictures/motifs/cork-oak.jpg';
+import grapes from '../hosted-media/pictures/motifs/grapes.jpg';
+import lemons from '../hosted-media/pictures/motifs/lemons.jpg';
+import olives from '../hosted-media/pictures/motifs/olives.jpg';
+import sardines from '../hosted-media/pictures/motifs/sardines.jpg';
+import stork from '../hosted-media/pictures/motifs/stork.jpg';
+import swallow from '../hosted-media/pictures/motifs/swallow.jpg';
 
 /** Something from Portugal to paint on a tile, and what the model is asked to paint. */
 export type Picture = { id: string; name: string; image: string; prompt: string };

@@ -8,9 +8,10 @@ import styles from './StreetApp.module.css';
  * The street's sky over one house, cut along its roof tiles. It isn't part of the house's photo, so it keeps its own
  * color whatever light falls on the house.
  */
-export function RoofSky({ photoUrl, level, className }: { photoUrl: string; level: Level; className: string }) {
+export function RoofSky({ photoUrl, level, className }: { photoUrl: string | null; level: Level; className: string }) {
   const [mask, setMask] = useState<string | null>(null);
   useEffect(() => {
+    if (!photoUrl) return undefined;
     let live = true;
     loadImage(photoUrl).then(
       photo => live && setMask(skyMask(photo).toDataURL()),

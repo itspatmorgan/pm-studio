@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Cancel01Icon,
+  FullScreenIcon,
   Menu01Icon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
@@ -15,6 +16,7 @@ import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 import { Logo } from '@/platform/app/shell/Logo';
 import { inSection, installedModules, sectionPath } from '@/platform/app/extensions';
 import { APP_NAME } from '@/platform/app/data/config';
+import { useFrame } from '@/platform/app/shell/frame';
 
 const railShape =
   'flex size-8 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring';
@@ -89,16 +91,14 @@ function RailButton({
 // visibility. Light and dark follow the device, or a choice in search (Appearance). Module entries come from
 // <module folder>/app.tsx, so the rail has exactly the ones installed and on. sectionNav is set only
 // while a page has a section navigation (shell/nav/), to show or hide it.
-// standalone: a page that fills the window without the rest of the studio (a downloaded prototype, a standalone
-// section item on the deployed site). It has no rail; on a phone it keeps only the menu button, if it has a
-// navigation, since that is the only way to reach the navigation sheet.
+// A downloaded prototype (frame.tsx) has no rest of the studio to show: no rail, and on a phone only the menu button,
+// since that is the only way to reach the navigation sheet.
 type MainNavProps = {
   sectionNav: { open: boolean; toggle: () => void } | null;
   phone: boolean;
-  standalone: boolean;
 };
 
-export default function MainNav({ sectionNav, phone, standalone }: MainNavProps) {
+export default function MainNav({ sectionNav, phone }: MainNavProps) {
   const openPalette = useOpenPalette();
   const pathname = useRouterState({ select: s => s.location.pathname });
   const moduleLinks = (place: 'top' | 'bottom') =>
@@ -119,6 +119,13 @@ export default function MainNav({ sectionNav, phone, standalone }: MainNavProps)
       <HugeiconsIcon icon={Settings01Icon} size={16} />
     </RailLink>
   );
+  // Fills the window with the page (frame.tsx). The mark it leaves brings the rail back.
+  const frame = useFrame();
+  const immersiveButton = (
+    <RailButton label='Immersive' onClick={frame.toggle}>
+      <HugeiconsIcon icon={FullScreenIcon} size={16} />
+    </RailButton>
+  );
   const menuButton = sectionNav && (
     <RailButton
       label={`${sectionNav.open ? 'Hide' : 'Show'} navigation`}
@@ -128,7 +135,7 @@ export default function MainNav({ sectionNav, phone, standalone }: MainNavProps)
       <HugeiconsIcon icon={sectionNav.open ? Cancel01Icon : Menu01Icon} size={18} />
     </RailButton>
   );
-  if (standalone)
+  if (frame.frame === 'downloaded')
     return phone && menuButton ? (
       <TooltipSide.Provider value='bottom'>
         <nav
@@ -156,6 +163,7 @@ export default function MainNav({ sectionNav, phone, standalone }: MainNavProps)
             {moduleLinks('bottom')}
             {settingsLink}
           </div>
+          {immersiveButton}
           <RailButton label='Search' onClick={openPalette}>
             <HugeiconsIcon icon={Search01Icon} size={16} />
           </RailButton>
@@ -182,6 +190,7 @@ export default function MainNav({ sectionNav, phone, standalone }: MainNavProps)
       </div>
 
       <div className='mt-auto' />
+      {immersiveButton}
       {sectionNav && (
         <RailButton
           label={`${sectionNav.open ? 'Hide' : 'Show'} navigation (⌘;)`}

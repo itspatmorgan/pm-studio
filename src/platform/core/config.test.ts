@@ -50,6 +50,10 @@ test('identity and optional tagline are validated', () => {
   assert.match(problems({ tagline: 'x'.repeat(141) }), /tagline/);
   assert.match(problems({ tagline: 42 }), /tagline/);
   assert.deepEqual(configProblems({ ...config, tagline: 'Our work' }, modules, ['product']), []);
+  const share = { image: 'images/studio-share.jpg', alt: 'Our studio' };
+  assert.deepEqual(configProblems({ ...config, share }, modules, ['product']), []);
+  for (const bad of [null, 'x.jpg', { image: '../x.jpg', alt: 'x' }, { image: 'x.svg', alt: 'x' }, { image: 'x.png' }])
+    assert.match(problems({ share: bad as never }), /share should/);
   assert.match(configProblems(undefined, modules)[0], /must be a JSON object/);
   assert.match(configProblems([], modules)[0], /must be a JSON object/);
   assert.match(

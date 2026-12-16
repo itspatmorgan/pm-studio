@@ -3,7 +3,8 @@
   "title": "Flor de Limão Pombalina",
   "curatorNote": "Lemon blossoms and fruit in the star layout of Lisbon’s Pombaline tiles, painted in cobalt blue, plum and pale yellow. It’s a new design, made to repeat across a whole wall.",
   "inspiredBy": "Pombaline",
-  "creatorName": "",
+  "creatorName": "Patrick Morgan",
+  "creatorUrl": "https://itspatmorgan.com",
   "palette": [
     {
       "name": "Lisbon Cobalt Blue",
@@ -30,5 +31,11 @@
   "level": {
     "roof": 59,
     "ground": 1209
+  },
+  "layout": {
+    "across": 3,
+    "width": "regular",
+    "door": "left",
+    "balconies": "each"
   }
 }

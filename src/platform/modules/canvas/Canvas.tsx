@@ -38,6 +38,7 @@ import { useCanvasOpening, CanvasOpeningSurface } from './CanvasOpening';
 import { CanvasMenu, UI_OPTIONS } from './menu';
 import { useCanvasShortcuts } from './shortcuts';
 import { useCanvasFile } from './useCanvasFile';
+import { usePictures } from './usePictures';
 import { useCanvasDark } from './theme';
 import { Button } from '@/platform/systems/studio/components/button';
 import {
@@ -143,6 +144,7 @@ function Editor({
     editable,
     initial: { text, version, elements: loaded.elements, sceneVersion: loaded.sceneVersion },
   });
+  usePictures(api, proto, item);
   const onScrollChange = useRememberCamera(cameraKey(file));
   const { controlsHidden, toggleControls } = useCanvasShortcuts(api, container);
   const [itemsOnly, setItemsOnly] = useState(false);

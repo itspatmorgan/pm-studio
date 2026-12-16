@@ -725,7 +725,7 @@ export function RestorationApp({ initialFacadeId }: RestorationAppProps) {
         </div>
 
         <div className={styles.topControls}>
-          <Link to="tile-atlas" className={styles.headerLink}>
+          <Link to="early-versions/tile-atlas" className={styles.headerLink}>
             <AtlasIcon width={14} height={14} />
             Tile atlas
           </Link>

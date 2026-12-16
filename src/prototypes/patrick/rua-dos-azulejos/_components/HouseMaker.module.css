@@ -21,10 +21,23 @@
   justify-content: space-between;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+}
+
 .header h2 {
   font-size: 24px;
   font-weight: 400;
   line-height: 32px;
+}
+
+/* Beside Start over, on one line */
+@media (max-width: 599px) {
+  .header h2 {
+    font-size: 20px;
+    white-space: nowrap;
+  }
 }
 
 .choice:focus-visible {

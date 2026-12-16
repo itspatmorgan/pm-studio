@@ -17,8 +17,13 @@ interface WallSheetProps {
   onPostcard: () => void;
   onMake: () => void;
   onEdit: () => void;
+  /** Moves it along the street, so the blank house is free for the next. */
+  onAnother: () => void;
+  onStartOver: () => void;
   /** Builds it with the model, where that's possible. */
   onBuild: (() => void) | null;
+  /** Puts it in line to be built later. */
+  onQueue: (() => void) | null;
   onClose: () => void;
 }
 
@@ -31,7 +36,10 @@ export function WallSheet({
   onPostcard,
   onMake,
   onEdit,
+  onAnother,
+  onStartOver,
   onBuild,
+  onQueue,
   onClose,
 }: WallSheetProps) {
   const { copied, copy, reset } = useCopyLink(link);
@@ -46,7 +54,7 @@ export function WallSheet({
       <div className={styles.inspectHeader}>
         <div className={styles.inspectTitleGroup}>
           <h2 className={styles.inspectTitle}>{title}</h2>
-          <span className={styles.originBadge}>{houseName(choice)}</span>
+          <p className={styles.origin}>{houseName(choice)}</p>
         </div>
         <IconButton icon="close" label="Back to street" onClick={onClose} />
       </div>
@@ -80,13 +88,24 @@ export function WallSheet({
             >
               {copied === 'yes' ? 'Copied' : 'Copy link'}
             </Button>
+            <Button variant="tonal" icon="add" className={styles.wallWide} onClick={onAnother}>
+              Add another house
+            </Button>
             <div className={styles.wallMore}>
               <Button variant="text" onClick={onEdit}>
                 Edit
               </Button>
+              <Button variant="text" onClick={onStartOver}>
+                Start over
+              </Button>
               {onBuild && (
                 <Button variant="text" onClick={onBuild}>
                   Build with Nano Banana
+                </Button>
+              )}
+              {onQueue && (
+                <Button variant="text" onClick={onQueue}>
+                  Add to queue
                 </Button>
               )}
             </div>

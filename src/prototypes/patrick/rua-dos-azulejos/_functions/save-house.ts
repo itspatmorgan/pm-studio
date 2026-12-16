@@ -9,6 +9,12 @@ const jpeg = (value: unknown, what: string) => {
   if (typeof value !== 'string' || !value.startsWith(JPEG)) throw new FunctionError(`Send the ${what} as a JPEG.`);
   return Uint8Array.from(atob(value.slice(JPEG.length)), character => character.charCodeAt(0));
 };
+const webp = (value: unknown) => {
+  const start = 'data:image/webp;base64,';
+  return typeof value === 'string' && value.startsWith(start)
+    ? Uint8Array.from(atob(value.slice(start.length)), character => character.charCodeAt(0))
+    : null;
+};
 const text = (value: unknown, most: number) => (typeof value === 'string' ? value.trim().slice(0, most) : '');
 
 export default defineFunction({
@@ -29,6 +35,11 @@ export default defineFunction({
     if (typeof roof !== 'number' || typeof ground !== 'number' || !(roof >= 0 && roof < 200 && ground > 1000 && ground <= 1280)) {
       throw new FunctionError('That house has no roof or pavement line.');
     }
+    const layout = (fields.layout ?? {}) as Record<string, unknown>;
+    const oneOf = <T extends string>(value: unknown, options: readonly T[]) => {
+      if (!options.includes(value as T)) throw new FunctionError('That house doesn’t say how it’s laid out.');
+      return value as T;
+    };
     const house: SavedHouse = {
       id,
       title,
@@ -38,13 +49,21 @@ export default defineFunction({
       palette,
       reliefMode: fields.reliefMode === 'aresta' ? 'aresta' : 'majolica',
       level: { roof, ground },
+      layout: {
+        across: Math.min(9, Math.max(1, Math.round(Number(layout.across)) || 1)),
+        width: oneOf(layout.width, ['narrow', 'regular', 'wide']),
+        door: oneOf(layout.door, ['left', 'center', 'right']),
+        balconies: oneOf(layout.balconies, ['each', 'shared', 'some']),
+      },
     };
-    return { ...house, photo: fields.photo as string, tile: fields.tile as string };
+    return { ...house, photo: fields.photo as string, tile: fields.tile as string, windows: fields.windows };
   },
-  async run({ input: { photo, tile, ...house }, save }) {
+  async run({ input: { photo, tile, windows, ...house }, save }) {
     const pictures = { photo: jpeg(photo, 'house'), tile: jpeg(tile, 'tile') };
     await save(`hosted-media/houses/${house.id}.jpg`, pictures.photo);
     await save(`hosted-media/houses/${house.id}-tile.jpg`, pictures.tile);
+    const lit = webp(windows);
+    if (lit) await save(`hosted-media/houses/${house.id}-windows.webp`, lit);
     // Last, so a house is listed only once its pictures are there.
     await save(`_houses/${house.id}.json`, `${JSON.stringify(house, null, 2)}\n`);
     return { id: house.id };

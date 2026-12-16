@@ -47,13 +47,17 @@ export function drawLeveled(
   return width;
 }
 
-/** The left-hand edge of a house as it stands on the street, for the house that will stand beside it. */
+/**
+ * The left-hand edge of a house as it stands on the street, for the house that will stand beside it. It's gray and soft:
+ * its lines still show, but the model can't copy its tiles.
+ */
 export function leveledEdge(photo: HTMLImageElement, level: Level, share: number): HTMLCanvasElement {
   const standing = { layers: [photo], shape: photo.width / photo.height, level };
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(drawLeveled(null, standing, 0, 1) * share);
   canvas.height = TALL;
   const ctx = canvas.getContext('2d')!;
+  ctx.filter = 'grayscale(1) blur(5px)';
   // The road runs on below a photo that ends early.
   ctx.drawImage(photo, 0, photo.height - 2, photo.width * share, 2, 0, TALL / 2, canvas.width, TALL / 2);
   drawLeveled(ctx, standing, 0, 1);

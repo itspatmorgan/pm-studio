@@ -91,6 +91,8 @@ Right-click an item for file actions. Shared links use permanent prototype and a
 
 A prototype's card in the gallery shows its cover: its first view or screen, or one you pick with **Use as cover** on a file's menu. A view's cover is a picture, taken again a few seconds after the view changes while Studio runs; until then the card draws the view itself. Ask your agent to run `pnpm studio covers` if cards are missing pictures.
 
+To show the open file on its own, without the studio around it, choose **Immersive** on the rail. It fills the window, and a small mark in the top left corner with your studio's name brings the studio back. The address gets `?immersive` at the end: share that link, and it opens the same way for whoever follows it.
+
 Imports, relative document links, and assets still depend on file locations. Studio repairs known source references and embeds when files move within a prototype. Moves in your editor or Finder need Studio running for repair. Deleted targets, moves while Studio is closed, and dynamically built links may need the agent's help.
 
 ## How do supporting artifacts connect?

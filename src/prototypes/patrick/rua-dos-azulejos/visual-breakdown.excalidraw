@@ -1,0 +1,2416 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "studioVersion": 1,
+  "studioId": "pkggwn6fjpkafgaz",
+  "elements": [
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 140,
+      "height": 175,
+      "id": "mxp4hlsunbtx4d",
+      "lineHeight": 1.25,
+      "originalText": "The street, taken apart",
+      "seed": 2122009216,
+      "text": "The street, taken apart",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1779328635,
+      "verticalAlign": "top",
+      "width": 3600,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 48,
+      "height": 60,
+      "id": "mxp4hlsuhstf3c",
+      "lineHeight": 1.25,
+      "originalText": "Every picture that makes Rua dos Azulejos, and how they fit together. Nano Banana made the pictures. Code stacks, lights and moves them.",
+      "seed": 533745160,
+      "strokeColor": "#868e96",
+      "text": "Every picture that makes Rua dos Azulejos, and how they fit together. Nano Banana made the pictures. Code stacks, lights and moves them.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1539078347,
+      "verticalAlign": "top",
+      "width": 3600,
+      "x": 0,
+      "y": 200
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/street-golden.webp",
+      "height": 797,
+      "id": "mxp4hlsuh95bsk",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1104921343,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 543043,
+      "width": 7000,
+      "x": 0,
+      "y": 522
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsuv39ug3",
+      "lineHeight": 1.25,
+      "originalText": "The sign",
+      "seed": 614054178,
+      "text": "The sign",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1169625320,
+      "verticalAlign": "top",
+      "width": 561,
+      "x": 24,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 90,
+      "id": "mxp4hlsufife0d",
+      "lineHeight": 1.25,
+      "originalText": "Blank, for visitors\nto design",
+      "seed": 862037146,
+      "text": "Blank, for visitors\nto design",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1235085493,
+      "verticalAlign": "top",
+      "width": 439,
+      "x": 625,
+      "y": 1379
+    },
+    {
+      "fileId": "./hosted-media/houses/house-1797306795713-tile.jpg",
+      "height": 300,
+      "id": "mxp4hlsucj69pr",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 876736669,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1474490003,
+      "width": 300,
+      "x": 1708,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 90,
+      "id": "mxp4hlsux9y6nc",
+      "lineHeight": 1.25,
+      "originalText": "Flor de Limão Pombalina, made in the studio",
+      "seed": 653926647,
+      "text": "Flor de Limão Pombalina, made in\nthe studio",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 716062674,
+      "verticalAlign": "top",
+      "width": 564,
+      "x": 1708,
+      "y": 1704
+    },
+    {
+      "fileId": "./hosted-media/pictures/tile-1960.jpg",
+      "height": 300,
+      "id": "mxp4hlsupz2sgz",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1706095107,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 966290053,
+      "width": 300,
+      "x": 2312,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsurm8wan",
+      "lineHeight": 1.25,
+      "originalText": "Modernist",
+      "seed": 1197742093,
+      "text": "Modernist",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 577363528,
+      "verticalAlign": "top",
+      "width": 554,
+      "x": 2312,
+      "y": 1704
+    },
+    {
+      "fileId": "./hosted-media/pictures/tile-1895.jpg",
+      "height": 300,
+      "id": "mxp4hlsua4y8ar",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 410849640,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 146348502,
+      "width": 300,
+      "x": 2906,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsuus9vcs",
+      "lineHeight": 1.25,
+      "originalText": "Facade Tiles, Painted",
+      "seed": 1759647611,
+      "text": "Facade Tiles, Painted",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1004246938,
+      "verticalAlign": "top",
+      "width": 555,
+      "x": 2906,
+      "y": 1704
+    },
+    {
+      "fileId": "./hosted-media/pictures/tile-1880.jpg",
+      "height": 300,
+      "id": "mxp4hlsu24odd5",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1644351656,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 830546109,
+      "width": 300,
+      "x": 3500,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 90,
+      "id": "mxp4hlsu81z34t",
+      "lineHeight": 1.25,
+      "originalText": "Facade Tiles,\nStenciled",
+      "seed": 1128308825,
+      "text": "Facade Tiles,\nStenciled",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1925587739,
+      "verticalAlign": "top",
+      "width": 408,
+      "x": 3500,
+      "y": 1704
+    },
+    {
+      "fileId": "./hosted-media/pictures/tile-1755.jpg",
+      "height": 300,
+      "id": "mxp4hlsu7pupuc",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 428956575,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1306741290,
+      "width": 300,
+      "x": 3948,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsue2nn4d",
+      "lineHeight": 1.25,
+      "originalText": "Pombaline",
+      "seed": 847641214,
+      "text": "Pombaline",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1058885416,
+      "verticalAlign": "top",
+      "width": 503,
+      "x": 3948,
+      "y": 1704
+    },
+    {
+      "fileId": "./hosted-media/pictures/tile-1700.jpg",
+      "height": 300,
+      "id": "mxp4hlsut5tc5l",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 440471706,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1048007371,
+      "width": 300,
+      "x": 4491,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsukipckb",
+      "lineHeight": 1.25,
+      "originalText": "Blue and White",
+      "seed": 1443993174,
+      "text": "Blue and White",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 888691918,
+      "verticalAlign": "top",
+      "width": 522,
+      "x": 4491,
+      "y": 1704
+    },
+    {
+      "fileId": "./hosted-media/pictures/tile-1640.jpg",
+      "height": 300,
+      "id": "mxp4hlsu24y7ka",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 573447789,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 324389765,
+      "width": 300,
+      "x": 5053,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsu5vudl4",
+      "lineHeight": 1.25,
+      "originalText": "Pattern Carpets",
+      "seed": 1398851868,
+      "text": "Pattern Carpets",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1213190398,
+      "verticalAlign": "top",
+      "width": 767,
+      "x": 5053,
+      "y": 1704
+    },
+    {
+      "fileId": "./hosted-media/pictures/tile-1500.jpg",
+      "height": 300,
+      "id": "mxp4hlsubd76uf",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1015420176,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 474816719,
+      "width": 300,
+      "x": 5861,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsum10nvj",
+      "lineHeight": 1.25,
+      "originalText": "Hispano-Moresque",
+      "seed": 1652875614,
+      "text": "Hispano-Moresque",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 50011362,
+      "verticalAlign": "top",
+      "width": 522,
+      "x": 5861,
+      "y": 1704
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsur3gr2b",
+      "lineHeight": 1.25,
+      "originalText": "The lookout",
+      "seed": 1582001189,
+      "text": "The lookout",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1889106377,
+      "verticalAlign": "top",
+      "width": 561,
+      "x": 6423,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 84,
+      "height": 105,
+      "id": "mxp4hlsu3ao3t6",
+      "lineHeight": 1.25,
+      "originalText": "The opening is five layers deep",
+      "seed": 953982725,
+      "text": "The opening is five layers deep",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 830911432,
+      "verticalAlign": "top",
+      "width": 2900,
+      "x": 0,
+      "y": 2030
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 40,
+      "height": 50,
+      "id": "mxp4hlsvtx3rut",
+      "lineHeight": 1.25,
+      "originalText": "One painting, cut into parts, with what each part hid filled in. They move at their own speeds as you walk past.",
+      "seed": 1454214808,
+      "strokeColor": "#868e96",
+      "text": "One painting, cut into parts, with what each part hid filled in. They move at their own speeds as you walk past.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1896228676,
+      "verticalAlign": "top",
+      "width": 2900,
+      "x": 0,
+      "y": 2155
+    },
+    {
+      "fileId": "./hosted-media/originals/signs/name1.png",
+      "height": 640,
+      "id": "mxp4hlsvtd63rw",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1590359425,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 2008481937,
+      "width": 480,
+      "x": 0,
+      "y": 2760
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvnqawvt",
+      "lineHeight": 1.25,
+      "originalText": "The painting",
+      "seed": 945455437,
+      "text": "The painting",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1258388352,
+      "verticalAlign": "top",
+      "width": 211.91,
+      "x": 0,
+      "y": 3424
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 37.5,
+      "id": "mxp4hlsv84vcv0",
+      "lineHeight": 1.25,
+      "originalText": "As Nano Banana made it",
+      "seed": 1452619024,
+      "strokeColor": "#868e96",
+      "text": "As Nano Banana made it",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1140278733,
+      "verticalAlign": "top",
+      "width": 440,
+      "x": 0,
+      "y": 3476
+    },
+    {
+      "height": 300,
+      "id": "mxp4hlsv66vbpi",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1560,
+          300
+        ]
+      ],
+      "polygon": false,
+      "seed": 559993208,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 192136343,
+      "width": 1560,
+      "x": 650.7,
+      "y": 2572.76
+    },
+    {
+      "height": 300,
+      "id": "mxp4hlsvigfk5t",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1560,
+          300
+        ]
+      ],
+      "polygon": false,
+      "seed": 264940514,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1007204287,
+      "width": 1560,
+      "x": 1141.91,
+      "y": 2428.99
+    },
+    {
+      "height": 300,
+      "id": "mxp4hlsvhc3b4r",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1560,
+          300
+        ]
+      ],
+      "polygon": false,
+      "seed": 861981378,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1815334075,
+      "width": 1560,
+      "x": 1141.91,
+      "y": 3227.71
+    },
+    {
+      "height": 300,
+      "id": "mxp4hlsvxuvjnu",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1560,
+          300
+        ]
+      ],
+      "polygon": false,
+      "seed": 1576368791,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1818190922,
+      "width": 1560,
+      "x": 650.7,
+      "y": 3371.48
+    },
+    {
+      "height": 942.49,
+      "id": "mxp4hlsv7cbadz",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          491.21,
+          -143.77
+        ],
+        [
+          491.21,
+          654.95
+        ],
+        [
+          0,
+          798.72
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 471620016,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1581415987,
+      "width": 491.21,
+      "x": 650.7,
+      "y": 2572.76,
+      "groupIds": [
+        "layer-1"
+      ]
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/opening-1-sky.webp",
+      "height": 960,
+      "id": "mxp4hlsv6zzph",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 576152534,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1239789994,
+      "width": 552,
+      "x": 620,
+      "y": 2420,
+      "groupIds": [
+        "layer-1"
+      ]
+    },
+    {
+      "height": 942.49,
+      "id": "mxp4hlsvtfxfk3",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          491.21,
+          -143.77
+        ],
+        [
+          491.21,
+          654.95
+        ],
+        [
+          0,
+          798.72
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 1817808412,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 137778048,
+      "width": 491.21,
+      "x": 1040.7,
+      "y": 2647.76,
+      "groupIds": [
+        "layer-2"
+      ]
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/opening-2-city.webp",
+      "height": 960,
+      "id": "mxp4hlsve6zvzi",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 483112625,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 2002074192,
+      "width": 552,
+      "x": 1010,
+      "y": 2495,
+      "groupIds": [
+        "layer-2"
+      ]
+    },
+    {
+      "height": 942.49,
+      "id": "mxp4hlsv8w2jrr",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          491.21,
+          -143.77
+        ],
+        [
+          491.21,
+          654.95
+        ],
+        [
+          0,
+          798.72
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 1837979114,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 954860552,
+      "width": 491.21,
+      "x": 1430.7,
+      "y": 2722.76,
+      "groupIds": [
+        "layer-3"
+      ]
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/opening-3-haze.webp",
+      "height": 960,
+      "id": "mxp4hlsvid40tq",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 509138850,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 220333893,
+      "width": 552,
+      "x": 1400,
+      "y": 2570,
+      "groupIds": [
+        "layer-3"
+      ]
+    },
+    {
+      "height": 942.49,
+      "id": "mxp4hlsvtwkgz5",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          491.21,
+          -143.77
+        ],
+        [
+          491.21,
+          654.95
+        ],
+        [
+          0,
+          798.72
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 1737049334,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1997461509,
+      "width": 491.21,
+      "x": 1820.7,
+      "y": 2797.76,
+      "groupIds": [
+        "layer-4"
+      ]
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/opening-4-wall.webp",
+      "height": 960,
+      "id": "mxp4hlsvjhr5il",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 31474307,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 107116879,
+      "width": 552,
+      "x": 1790,
+      "y": 2645,
+      "groupIds": [
+        "layer-4"
+      ]
+    },
+    {
+      "height": 942.49,
+      "id": "mxp4hlsvoe6g80",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          491.21,
+          -143.77
+        ],
+        [
+          491.21,
+          654.95
+        ],
+        [
+          0,
+          798.72
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 1343122950,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 76607397,
+      "width": 491.21,
+      "x": 2210.7,
+      "y": 2872.76,
+      "groupIds": [
+        "layer-5"
+      ]
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/opening-5-branch.webp",
+      "height": 960,
+      "id": "mxp4hlsvld750z",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 194199547,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 997677132,
+      "width": 552,
+      "x": 2180,
+      "y": 2720,
+      "groupIds": [
+        "layer-5"
+      ]
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvz405uk",
+      "lineHeight": 1.25,
+      "originalText": "1. Sky",
+      "seed": 1253915907,
+      "text": "1. Sky",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 901475457,
+      "verticalAlign": "top",
+      "width": 102.59,
+      "x": 650.7,
+      "y": 3408
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxp4hlsv98fh6k",
+      "lineHeight": 1.25,
+      "originalText": "Drifts slowly behind everything",
+      "seed": 1506279606,
+      "strokeColor": "#868e96",
+      "text": "Drifts slowly behind\neverything",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 61839312,
+      "verticalAlign": "top",
+      "width": 354,
+      "x": 650.7,
+      "y": 3460
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvkt0gm6",
+      "lineHeight": 1.25,
+      "originalText": "2. City",
+      "seed": 412529664,
+      "text": "2. City",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1380097154,
+      "verticalAlign": "top",
+      "width": 108.2,
+      "x": 1040.7,
+      "y": 3483
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 37.5,
+      "id": "mxp4hlsv5pkx4s",
+      "lineHeight": 1.25,
+      "originalText": "Lags behind as you walk",
+      "seed": 1148974466,
+      "strokeColor": "#868e96",
+      "text": "Lags behind as you walk",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 297266747,
+      "verticalAlign": "top",
+      "width": 354,
+      "x": 1040.7,
+      "y": 3535
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvxg9opm",
+      "lineHeight": 1.25,
+      "originalText": "3. Haze",
+      "seed": 1796258231,
+      "text": "3. Haze",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1214225897,
+      "verticalAlign": "top",
+      "width": 126.55,
+      "x": 1430.7,
+      "y": 3558
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxp4hlsvcmbzto",
+      "lineHeight": 1.25,
+      "originalText": "Drawn in code, for distance",
+      "seed": 587916091,
+      "strokeColor": "#868e96",
+      "text": "Drawn in code, for\ndistance",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 330214827,
+      "verticalAlign": "top",
+      "width": 354,
+      "x": 1430.7,
+      "y": 3610
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvn6941y",
+      "lineHeight": 1.25,
+      "originalText": "4. Wall",
+      "seed": 1541377514,
+      "text": "4. Wall",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2098616347,
+      "verticalAlign": "top",
+      "width": 124.3,
+      "x": 1820.7,
+      "y": 3633
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxp4hlsva0l5ad",
+      "lineHeight": 1.25,
+      "originalText": "The sign is painted on as you arrive",
+      "seed": 1461150828,
+      "strokeColor": "#868e96",
+      "text": "The sign is painted on as\nyou arrive",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1160726389,
+      "verticalAlign": "top",
+      "width": 354,
+      "x": 1820.7,
+      "y": 3685
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvayqu0b",
+      "lineHeight": 1.25,
+      "originalText": "5. Branch",
+      "seed": 1776905627,
+      "text": "5. Branch",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 63913702,
+      "verticalAlign": "top",
+      "width": 160.24,
+      "x": 2210.7,
+      "y": 3708
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxp4hlsvnztsoo",
+      "lineHeight": 1.25,
+      "originalText": "Closest, so it moves fastest",
+      "seed": 758048974,
+      "strokeColor": "#868e96",
+      "text": "Closest, so it moves\nfastest",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 472793159,
+      "verticalAlign": "top",
+      "width": 354,
+      "x": 2210.7,
+      "y": 3760
+    },
+    {
+      "fileId": "./hosted-media/originals/opening/street-start-wide-golden.jpg",
+      "height": 640,
+      "id": "mxp4hlsvh1mjo8",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 2093508749,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 121603118,
+      "width": 480,
+      "x": 2780,
+      "y": 2760
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsv4mgfkm",
+      "lineHeight": 1.25,
+      "originalText": "Together",
+      "seed": 1546250902,
+      "text": "Together",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 128890071,
+      "verticalAlign": "top",
+      "width": 154.25,
+      "x": 2780,
+      "y": 3424
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 84,
+      "height": 105,
+      "id": "mxp4hlsvhy4n5i",
+      "lineHeight": 1.25,
+      "originalText": "A house you design",
+      "seed": 235092640,
+      "text": "A house you design",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 512160772,
+      "verticalAlign": "top",
+      "width": 2900,
+      "x": 3760,
+      "y": 2030
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 40,
+      "height": 50,
+      "id": "mxp4hlsvntoo7e",
+      "lineHeight": 1.25,
+      "originalText": "Tiles laid by code on a blank house, behind its windows and balconies. No model is involved, so it’s instant and free.",
+      "seed": 1106926759,
+      "strokeColor": "#868e96",
+      "text": "Tiles laid by code on a blank house, behind its windows and balconies. No model is involved, so it’s instant and free.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1205215544,
+      "verticalAlign": "top",
+      "width": 2900,
+      "x": 3760,
+      "y": 2155
+    },
+    {
+      "fileId": "./hosted-media/pictures/tile-1500.jpg",
+      "height": 320,
+      "id": "mxp4hlsvidbqtk",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 849051937,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1610844871,
+      "width": 320,
+      "x": 3760,
+      "y": 2900
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvrucpkd",
+      "lineHeight": 1.25,
+      "originalText": "One tile",
+      "seed": 1813784258,
+      "text": "One tile",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1769392255,
+      "verticalAlign": "top",
+      "width": 133.29,
+      "x": 3760,
+      "y": 3244
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxp4hlsv176zuq",
+      "lineHeight": 1.25,
+      "originalText": "Repeated across the wall",
+      "seed": 472963880,
+      "strokeColor": "#868e96",
+      "text": "Repeated across the\nwall",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 208050632,
+      "verticalAlign": "top",
+      "width": 320,
+      "x": 3760,
+      "y": 3296
+    },
+    {
+      "height": 310,
+      "id": "mxp4hlsv8zjk2o",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1610,
+          310
+        ]
+      ],
+      "polygon": false,
+      "seed": 1205788898,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 384382037,
+      "width": 1610,
+      "x": 4231.49,
+      "y": 2573.02
+    },
+    {
+      "height": 310,
+      "id": "mxp4hlsvcyexa7",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1610,
+          310
+        ]
+      ],
+      "polygon": false,
+      "seed": 538976362,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1003771557,
+      "width": 1610,
+      "x": 4654.48,
+      "y": 2449.22
+    },
+    {
+      "height": 310,
+      "id": "mxp4hlsvz5c3pm",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1610,
+          310
+        ]
+      ],
+      "polygon": false,
+      "seed": 1212538571,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1395884571,
+      "width": 1610,
+      "x": 4654.48,
+      "y": 3268.42
+    },
+    {
+      "height": 310,
+      "id": "mxp4hlsvry0qgv",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1610,
+          310
+        ]
+      ],
+      "polygon": false,
+      "seed": 993917075,
+      "strokeColor": "#adb5bd",
+      "strokeStyle": "dashed",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 377065077,
+      "width": 1610,
+      "x": 4231.49,
+      "y": 3392.22
+    },
+    {
+      "height": 943,
+      "id": "mxp4hlsvuijt6p",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          422.99,
+          -123.8
+        ],
+        [
+          422.99,
+          695.4
+        ],
+        [
+          0,
+          819.2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 394312068,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 945562077,
+      "width": 422.99,
+      "x": 4231.49,
+      "y": 2573.02,
+      "groupIds": [
+        "layer-6"
+      ]
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/house-1-house.webp",
+      "height": 962,
+      "id": "mxp4hlsvu1w3uv",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1007845872,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 673895591,
+      "width": 486,
+      "x": 4200,
+      "y": 2440,
+      "groupIds": [
+        "layer-6"
+      ]
+    },
+    {
+      "height": 943,
+      "id": "mxp4hlsvwy5732",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          422.99,
+          -123.8
+        ],
+        [
+          422.99,
+          695.4
+        ],
+        [
+          0,
+          819.2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 1743208223,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 512584868,
+      "width": 422.99,
+      "x": 4553.49,
+      "y": 2635.02,
+      "groupIds": [
+        "layer-7"
+      ]
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/house-2-tiles.webp",
+      "height": 962,
+      "id": "mxp4hlsvxedt6q",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1971534942,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 580084346,
+      "width": 486,
+      "x": 4522,
+      "y": 2502,
+      "groupIds": [
+        "layer-7"
+      ]
+    },
+    {
+      "height": 943,
+      "id": "mxp4hlsv42bnw3",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          422.99,
+          -123.8
+        ],
+        [
+          422.99,
+          695.4
+        ],
+        [
+          0,
+          819.2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 868930169,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 25648373,
+      "width": 422.99,
+      "x": 4875.49,
+      "y": 2697.02,
+      "groupIds": [
+        "layer-8"
+      ]
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/house-3-windows.webp",
+      "height": 962,
+      "id": "mxp4hlsv5ezj9",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 918904267,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1408688065,
+      "width": 486,
+      "x": 4844,
+      "y": 2564,
+      "groupIds": [
+        "layer-8"
+      ]
+    },
+    {
+      "height": 943,
+      "id": "mxp4hlsvrtf2f6",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          422.99,
+          -123.8
+        ],
+        [
+          422.99,
+          695.4
+        ],
+        [
+          0,
+          819.2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 1738289070,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1417900812,
+      "width": 422.99,
+      "x": 5197.49,
+      "y": 2759.02,
+      "groupIds": [
+        "layer-9"
+      ]
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/house-4-sky.webp",
+      "height": 962,
+      "id": "mxp4hlsvsvniye",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 880572010,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1767972557,
+      "width": 486,
+      "x": 5166,
+      "y": 2626,
+      "groupIds": [
+        "layer-9"
+      ]
+    },
+    {
+      "height": 943,
+      "id": "mxp4hlsvy5wkzw",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          422.99,
+          -123.8
+        ],
+        [
+          422.99,
+          695.4
+        ],
+        [
+          0,
+          819.2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 323318889,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1555502887,
+      "width": 422.99,
+      "x": 5519.49,
+      "y": 2821.02,
+      "groupIds": [
+        "layer-10"
+      ]
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/house-5-pavement.webp",
+      "height": 962,
+      "id": "mxp4hlsv6igw4x",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 982813065,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1769360346,
+      "width": 486,
+      "x": 5488,
+      "y": 2688,
+      "groupIds": [
+        "layer-10"
+      ]
+    },
+    {
+      "height": 943,
+      "id": "mxp4hlsvqr9k6f",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          422.99,
+          -123.8
+        ],
+        [
+          422.99,
+          695.4
+        ],
+        [
+          0,
+          819.2
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "polygon": false,
+      "seed": 935749758,
+      "strokeColor": "#adb5bd",
+      "type": "line",
+      "version": 1,
+      "versionNonce": 1757613668,
+      "width": 422.99,
+      "x": 5841.49,
+      "y": 2883.02,
+      "groupIds": [
+        "layer-11"
+      ]
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/house-6-lamp.webp",
+      "height": 962,
+      "id": "mxp4hlsviljk1k",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1767640971,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1873203254,
+      "width": 486,
+      "x": 5810,
+      "y": 2750,
+      "groupIds": [
+        "layer-11"
+      ]
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvexxxeu",
+      "lineHeight": 1.25,
+      "originalText": "1. House",
+      "seed": 617874861,
+      "text": "1. House",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1203759414,
+      "verticalAlign": "top",
+      "width": 149.39,
+      "x": 4231.49,
+      "y": 3430
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 37.5,
+      "id": "mxp4hlsvwyul9n",
+      "lineHeight": 1.25,
+      "originalText": "Blank plaster",
+      "seed": 827561245,
+      "strokeColor": "#868e96",
+      "text": "Blank plaster",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1229592374,
+      "verticalAlign": "top",
+      "width": 286,
+      "x": 4231.49,
+      "y": 3482
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvwcjlll",
+      "lineHeight": 1.25,
+      "originalText": "2. Tiles",
+      "seed": 356119937,
+      "text": "2. Tiles",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 561046473,
+      "verticalAlign": "top",
+      "width": 121.68,
+      "x": 4553.49,
+      "y": 3492
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 112.5,
+      "id": "mxp4hlsvfbplhi",
+      "lineHeight": 1.25,
+      "originalText": "Cut to the wall, keeping its shadows",
+      "seed": 1372230182,
+      "strokeColor": "#868e96",
+      "text": "Cut to the wall,\nkeeping its\nshadows",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1975537327,
+      "verticalAlign": "top",
+      "width": 286,
+      "x": 4553.49,
+      "y": 3544
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvds8l63",
+      "lineHeight": 1.25,
+      "originalText": "3. Windows",
+      "seed": 176768697,
+      "text": "3. Windows",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1739070479,
+      "verticalAlign": "top",
+      "width": 204.8,
+      "x": 4875.49,
+      "y": 3554
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 37.5,
+      "id": "mxp4hlsvpcg964",
+      "lineHeight": 1.25,
+      "originalText": "Lit at night",
+      "seed": 252650085,
+      "strokeColor": "#868e96",
+      "text": "Lit at night",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1727688814,
+      "verticalAlign": "top",
+      "width": 286,
+      "x": 4875.49,
+      "y": 3606
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsv3esq17",
+      "lineHeight": 1.25,
+      "originalText": "4. Sky",
+      "seed": 1870630156,
+      "text": "4. Sky",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1698287052,
+      "verticalAlign": "top",
+      "width": 102.59,
+      "x": 5197.49,
+      "y": 3616
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxp4hlsv4rvzg6",
+      "lineHeight": 1.25,
+      "originalText": "One color, cut along the roof tiles",
+      "seed": 835368757,
+      "strokeColor": "#868e96",
+      "text": "One color, cut along\nthe roof tiles",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 981271432,
+      "verticalAlign": "top",
+      "width": 286,
+      "x": 5197.49,
+      "y": 3668
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvlb8ia6",
+      "lineHeight": 1.25,
+      "originalText": "5. Pavement",
+      "seed": 1336902447,
+      "text": "5. Pavement",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 348286675,
+      "verticalAlign": "top",
+      "width": 210.79,
+      "x": 5519.49,
+      "y": 3678
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxp4hlsvfwvmpw",
+      "lineHeight": 1.25,
+      "originalText": "One strip, the whole street",
+      "seed": 635526751,
+      "strokeColor": "#868e96",
+      "text": "One strip, the\nwhole street",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 863681419,
+      "verticalAlign": "top",
+      "width": 286,
+      "x": 5519.49,
+      "y": 3730
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvessvgn",
+      "lineHeight": 1.25,
+      "originalText": "6. Lamp",
+      "seed": 514404918,
+      "text": "6. Lamp",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 817868608,
+      "verticalAlign": "top",
+      "width": 135.53,
+      "x": 5841.49,
+      "y": 3740
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxp4hlsv7tr6uc",
+      "lineHeight": 1.25,
+      "originalText": "Hides the join with next door",
+      "seed": 115112350,
+      "strokeColor": "#868e96",
+      "text": "Hides the join with\nnext door",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1539428539,
+      "verticalAlign": "top",
+      "width": 286,
+      "x": 5841.49,
+      "y": 3792
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/house-together.webp",
+      "height": 650,
+      "id": "mxp4hlsvpxc2yo",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1955763656,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1301023020,
+      "width": 440,
+      "x": 6440,
+      "y": 2760
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvyn4fij",
+      "lineHeight": 1.25,
+      "originalText": "Together",
+      "seed": 663520893,
+      "text": "Together",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1710115035,
+      "verticalAlign": "top",
+      "width": 154.25,
+      "x": 6440,
+      "y": 3434
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 84,
+      "height": 105,
+      "id": "mxp4hlsvfvtddi",
+      "lineHeight": 1.25,
+      "originalText": "Painted on one sheet, then cut apart",
+      "seed": 303367967,
+      "text": "Painted on one sheet, then cut apart",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 614061428,
+      "verticalAlign": "top",
+      "width": 2900,
+      "x": 0,
+      "y": 4080
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 40,
+      "height": 50,
+      "id": "mxp4hlsv8czy35",
+      "lineHeight": 1.25,
+      "originalText": "Asking for several things in one picture keeps them in the same hand.",
+      "seed": 1143943727,
+      "strokeColor": "#868e96",
+      "text": "Asking for several things in one picture keeps them in the same hand.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1307560835,
+      "verticalAlign": "top",
+      "width": 2900,
+      "x": 0,
+      "y": 4205
+    },
+    {
+      "fileId": "./hosted-media/originals/houses/motifs.jpg",
+      "height": 960,
+      "id": "mxp4hlsvk9fypt",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 641752790,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 74476050,
+      "width": 960,
+      "x": 0,
+      "y": 4330
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvu6xi1p",
+      "lineHeight": 1.25,
+      "originalText": "Pictures for the tiles",
+      "seed": 816161090,
+      "text": "Pictures for the tiles",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2100176495,
+      "verticalAlign": "top",
+      "width": 339.96,
+      "x": 0,
+      "y": 5314
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 37.5,
+      "id": "mxp4hlsvh9j27b",
+      "lineHeight": 1.25,
+      "originalText": "Seven of the nine are offered to visitors. Code recolors them.",
+      "seed": 1573141681,
+      "strokeColor": "#868e96",
+      "text": "Seven of the nine are offered to visitors. Code recolors them.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 996173163,
+      "verticalAlign": "top",
+      "width": 900,
+      "x": 0,
+      "y": 5366
+    },
+    {
+      "fileId": "./hosted-media/originals/houses/drainpipe.png",
+      "height": 960,
+      "id": "mxp4hlsv7czcoo",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1001733143,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 713248219,
+      "width": 1280,
+      "x": 1060,
+      "y": 4330
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvq69c4e",
+      "lineHeight": 1.25,
+      "originalText": "Lamp and drainpipe",
+      "seed": 702876493,
+      "text": "Lamp and drainpipe",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1359009129,
+      "verticalAlign": "top",
+      "width": 336.59,
+      "x": 1060,
+      "y": 5314
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxp4hlsvshzl18",
+      "lineHeight": 1.25,
+      "originalText": "On green, so they cut out cleanly. The pipe was then made long enough to reach the roof.",
+      "seed": 444638821,
+      "strokeColor": "#868e96",
+      "text": "On green, so they cut out cleanly. The pipe was then made long enough to reach the\nroof.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1318201859,
+      "verticalAlign": "top",
+      "width": 1200,
+      "x": 1060,
+      "y": 5366
+    },
+    {
+      "fileId": "./hosted-media/pictures/lantern.webp",
+      "height": 685,
+      "id": "mxp4hlsvu96sfm",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 973896525,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1905955084,
+      "width": 360,
+      "x": 2460,
+      "y": 4450
+    },
+    {
+      "fileId": "./hosted-media/pictures/lantern-lit.webp",
+      "height": 685,
+      "id": "mxp4hlsvw3lt2o",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1075804230,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 282681522,
+      "width": 360,
+      "x": 2880,
+      "y": 4450
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvlavb5k",
+      "lineHeight": 1.25,
+      "originalText": "Lamp",
+      "seed": 1284711629,
+      "text": "Lamp",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1725452244,
+      "verticalAlign": "top",
+      "width": 94.72,
+      "x": 2460,
+      "y": 5314
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvv5bees",
+      "lineHeight": 1.25,
+      "originalText": "Its glass, lit",
+      "seed": 2028953981,
+      "text": "Its glass, lit",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 906744341,
+      "verticalAlign": "top",
+      "width": 192.07,
+      "x": 2880,
+      "y": 5314
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 84,
+      "height": 105,
+      "id": "mxp4hlsvgsdjvo",
+      "lineHeight": 1.25,
+      "originalText": "One street, four lights",
+      "seed": 1234045339,
+      "text": "One street, four lights",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 955228665,
+      "verticalAlign": "top",
+      "width": 3000,
+      "x": 3760,
+      "y": 4080
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 40,
+      "height": 50,
+      "id": "mxp4hlsvwsp6ha",
+      "lineHeight": 1.25,
+      "originalText": "The light follows the sun over Lisbon. Golden hour is at the top. These are day, blue hour and night.",
+      "seed": 5822700,
+      "strokeColor": "#868e96",
+      "text": "The light follows the sun over Lisbon. Golden hour is at the top. These are day, blue hour and night.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 7199103,
+      "verticalAlign": "top",
+      "width": 3000,
+      "x": 3760,
+      "y": 4205
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/street-day.webp",
+      "height": 369,
+      "id": "mxp4hlsv948zep",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 558570625,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1097848515,
+      "width": 3240,
+      "x": 3760,
+      "y": 4353
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsvvp69lw",
+      "lineHeight": 1.25,
+      "originalText": "Day",
+      "seed": 1195059912,
+      "text": "Day",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1366808836,
+      "verticalAlign": "top",
+      "width": 67.39,
+      "x": 3760,
+      "y": 4764
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/street-dusk.webp",
+      "height": 369,
+      "id": "mxp4hlsvsun8p",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 51175398,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1928558446,
+      "width": 3240,
+      "x": 3760,
+      "y": 4879
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsved9f2c",
+      "lineHeight": 1.25,
+      "originalText": "Blue hour",
+      "seed": 1129890512,
+      "text": "Blue hour",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 416772688,
+      "verticalAlign": "top",
+      "width": 165.11,
+      "x": 3760,
+      "y": 5290
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/street-night.webp",
+      "height": 369,
+      "id": "mxp4hlsvir6b00",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1249652648,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 978970485,
+      "width": 3240,
+      "x": 3760,
+      "y": 5405
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxp4hlsweio14r",
+      "lineHeight": 1.25,
+      "originalText": "Night",
+      "seed": 38825009,
+      "text": "Night",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 786254753,
+      "verticalAlign": "top",
+      "width": 93.6,
+      "x": 3760,
+      "y": 5816
+    },
+    {
+      "fileId": "./hosted-media/houses/house-1797379322388-tile.jpg",
+      "height": 300,
+      "id": "mxdiaportugal1",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 876736669,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1474490003,
+      "width": 300,
+      "x": 1104,
+      "y": 1379
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 90,
+      "id": "mxdiaportugal2",
+      "lineHeight": 1.25,
+      "originalText": "Dia de Portugal, after a\nGoogle Doodle",
+      "seed": 653926647,
+      "text": "Dia de Portugal, after a\nGoogle Doodle",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 716062674,
+      "verticalAlign": "top",
+      "width": 564,
+      "x": 1104,
+      "y": 1704
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

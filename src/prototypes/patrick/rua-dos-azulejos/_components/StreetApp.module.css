@@ -84,7 +84,9 @@
 }
 
 .designing .streetViewport,
-.besideHouse .streetViewport {
+.besideHouse .streetViewport,
+.touring .streetViewport,
+.settling .streetViewport {
   scroll-snap-type: none;
 }
 
@@ -102,7 +104,14 @@
   scroll-behavior: smooth;
   scrollbar-width: none;
   cursor: grab;
-  transition: filter 420ms var(--ease-standard), transform 420ms var(--ease-standard);
+  transition: filter 700ms var(--ease-standard), transform 700ms var(--ease-standard);
+}
+
+/* A finger lets go of the street mid-glide, so it comes to rest on a house, never on the pipe between two. */
+@media (pointer: coarse) {
+  .strolling {
+    scroll-snap-type: x mandatory;
+  }
 }
 
 .streetViewport::-webkit-scrollbar {
@@ -114,7 +123,7 @@
 }
 
 /* Each light is one sky and one grade, for the whole street. The two open scenes' photographs have the same ones baked in
-   (assets/street-start-*.jpg and street-end-*.jpg), so a change here means making those again.
+   (hosted-media/pictures/street-start-*.jpg and street-end-*.jpg), so a change here means making those again.
    --sky is the sky's color at the very top, --tint is multiplied over a photo, and --light follows it. The light falls
    on each house, not the street as a whole, so one can catch more of it than its neighbors. Every --light lists the same
    functions, so one fades into the next. */
@@ -140,6 +149,16 @@
   --light: brightness(0.72) contrast(1.08) saturate(0.82);
   --light-lit: brightness(0.9) contrast(1.08) saturate(0.98);
   --light-shade: brightness(0.6) contrast(1.06) saturate(0.78);
+}
+
+/* Night is dusk with the sky gone and people home. The house is dark but for the lamps, whose pools are .lit's
+   gradient, so the grade itself stays near full light. */
+.sunNight {
+  --sky: #060a16;
+  --tint: #ffffff;
+  --light: brightness(1) contrast(1.02) saturate(0.94);
+  --light-lit: brightness(1.3) contrast(1.02) saturate(1);
+  --light-shade: brightness(0.82) contrast(1.02) saturate(0.9);
 }
 
 .housePhotoFrame,
@@ -200,9 +219,49 @@
   /* From the lamp at each corner */
   --glow: rgba(255, 190, 96, 1) 0%, rgba(255, 168, 78, 0.62) 34%, rgba(255, 150, 60, 0) 100%;
   background:
-    radial-gradient(66% 46% at 0% 68%, var(--glow)),
-    radial-gradient(66% 46% at 100% 68%, var(--glow));
+    radial-gradient(66% 50% at 0% 54%, var(--glow)),
+    radial-gradient(66% 50% at 100% 54%, var(--glow));
   opacity: 0.8;
+}
+
+/* After dark the house takes its light from the lamp at each corner, so each pool shows its tiles in their own color. */
+.sunNight .lit > div:first-child::after {
+  background:
+    radial-gradient(66% 48% at 0% 54%, rgb(214, 160, 96), rgb(118, 90, 66) 42%, transparent 100%),
+    radial-gradient(66% 48% at 100% 54%, rgb(214, 160, 96), rgb(118, 90, 66) 42%, transparent 100%),
+    rgb(46, 53, 80);
+  background-blend-mode: screen;
+  mix-blend-mode: multiply;
+  opacity: 1;
+}
+
+.sunNight .partyWallJoint,
+.sunNight .lanternFrame {
+  filter: brightness(0.4) contrast(1.02) saturate(0.8);
+}
+
+.sunNight.sharedStreetGround {
+  filter: brightness(0.3) contrast(1.02) saturate(0.7);
+}
+
+/* Over the night's shade, which falls on the wall and not on the light inside */
+.windows {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-standard);
+  pointer-events: none;
+}
+
+.windowsLit {
+  opacity: 1;
+}
+
+.windowsPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* The sky over a roof, which keeps its own light whatever falls on the house below it */
@@ -285,6 +344,7 @@
   inset: 0;
   opacity: 0;
   visibility: hidden;
+  transition: opacity 700ms var(--ease-standard), visibility 0s 700ms;
   mask-image: linear-gradient(
     90deg,
     #000 calc(var(--left) - var(--far)),
@@ -370,6 +430,128 @@
   overflow: hidden;
 }
 
+/* The opening has depth: sky, city and haze behind the wall, and a branch in front of it. Each part is cut from the same
+   picture, and what it hid is filled in, so together at rest they are that picture. `--past` is how far you've walked by
+   it, in street heights. The far parts lag behind the wall and the near one runs ahead. */
+.depth {
+  height: 100%;
+}
+
+.farSky,
+.farCity,
+.haze,
+.nearBranch {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* 48 pixels of 1280 wider than the wall on each side, for the room to move */
+.farSky,
+.farCity {
+  left: 0;
+  width: auto;
+  translate: calc(-4.545% + var(--past, 0) * 1.5%) 0;
+}
+
+.farSky {
+  top: 0;
+  height: 62.5%;
+  animation: cloudsPass 150s ease-in-out infinite alternate;
+}
+
+.farCity {
+  top: 41.875%;
+  height: 17.734%;
+}
+
+.haze {
+  inset: 38% 0 40%;
+  animation: hazeBreathes 34s ease-in-out infinite alternate;
+}
+
+.hazeDay {
+  background: linear-gradient(to top, rgba(219, 233, 241, 0.26), rgba(219, 233, 241, 0.12) 55%, transparent);
+}
+
+.hazeGolden {
+  background: linear-gradient(to top, rgba(255, 206, 140, 0.26), rgba(255, 206, 140, 0.12) 55%, transparent);
+}
+
+.hazeDusk {
+  background: linear-gradient(to top, rgba(120, 106, 156, 0.22), rgba(120, 106, 156, 0.1) 55%, transparent);
+}
+
+.hazeNight {
+  background: linear-gradient(to top, rgba(96, 66, 52, 0.2), rgba(60, 48, 52, 0.1) 55%, transparent);
+}
+
+.nearWall {
+  position: relative;
+  height: 100%;
+}
+
+.nearBranch {
+  top: 0;
+  left: 0;
+  height: 41.875%;
+  width: auto;
+  transform-origin: 0 0;
+  translate: calc(-3% + var(--past, 0) * -11%) -1%;
+  scale: 1.08;
+  transition: scale 3600ms cubic-bezier(0.6, 0, 0.16, 1);
+  animation:
+    branchSways 11s ease-in-out infinite alternate,
+    leavesStir 4.7s ease-in-out infinite alternate;
+}
+
+/* Close to the sign the branch is closer still, so it falls away fastest as the camera pulls back. */
+.upClose .nearBranch {
+  scale: 1.34;
+}
+
+@keyframes cloudsPass {
+  from {
+    transform: translateX(-2.2%);
+  }
+  to {
+    transform: translateX(2.2%);
+  }
+}
+
+@keyframes hazeBreathes {
+  from {
+    opacity: 0.6;
+  }
+}
+
+@keyframes branchSways {
+  from {
+    rotate: -0.5deg;
+  }
+  to {
+    rotate: 0.55deg;
+  }
+}
+
+@keyframes leavesStir {
+  from {
+    transform: skewX(-0.35deg);
+  }
+  to {
+    transform: skewX(0.4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .farSky,
+  .haze,
+  .nearBranch {
+    animation: none;
+    transition: none;
+  }
+}
+
 .housePhoto {
   height: 100%;
   width: auto;
@@ -406,15 +588,15 @@
 }
 
 .drainpipe {
-  --photo: url('../assets/drainpipe-1.webp');
+  --photo: url('../hosted-media/pictures/drainpipe-1.webp');
 }
 
 .houseSlot:nth-child(even) .drainpipe {
-  --photo: url('../assets/drainpipe-2.webp');
+  --photo: url('../hosted-media/pictures/drainpipe-2.webp');
 }
 
 .lantern {
-  --photo: url('../assets/lantern.webp');
+  --photo: url('../hosted-media/pictures/lantern.webp');
 }
 
 .drainpipe,
@@ -445,13 +627,13 @@
   background: radial-gradient(closest-side, rgba(38, 24, 12, 0.46), rgba(38, 24, 12, 0.22) 55%, transparent);
 }
 
-/* The lamp over each drainpipe, with its light at the same height as the glow on the houses beside it */
+/* The lamp over each drainpipe, between the ground floor and the balconies, where Lisbon hangs them. Its light is at the same height as the glow on the houses beside it */
 .lamp {
   position: absolute;
-  top: 57%;
+  top: 45%;
   right: 0;
   z-index: 10;
-  height: 14%;
+  height: 12%;
   aspect-ratio: 408 / 776;
   transform: translateX(50%);
   pointer-events: none;
@@ -480,7 +662,7 @@
   position: absolute;
   top: 68%;
   left: 50%;
-  width: 560%;
+  width: 640%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(
@@ -500,10 +682,10 @@
 .lamp::after {
   content: '';
   position: absolute;
-  top: 259%;
+  top: 402%;
   left: 50%;
-  width: 780%;
-  height: 62%;
+  width: 960%;
+  height: 74%;
   background: radial-gradient(closest-side, rgba(255, 190, 104, 0.5), rgba(255, 168, 80, 0.2) 48%, rgba(255, 150, 60, 0));
   mix-blend-mode: screen;
   opacity: 0;
@@ -661,6 +843,42 @@
   }
 }
 
+/* Only in a local studio. It fades back while the street is as visitors see it, so a demo shows just the street. */
+.makerButton {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 9999px;
+  background: rgba(20, 24, 31, 0.66);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+
+.makerButtonQuiet {
+  opacity: 0;
+}
+
+.makerButton:hover,
+.makerButton:focus-visible {
+  opacity: 1;
+}
+
+.makerButton:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
 .exploreHidden {
   visibility: hidden;
   opacity: 0;
@@ -671,14 +889,12 @@
   pointer-events: none;
 }
 
+/* Under the button, where there's no room beside it */
 @media (max-width: 899px) {
   .explore {
-    right: 12px;
-    padding: 0 10px;
-  }
-
-  .explore span:first-child {
-    display: none;
+    top: calc(43.1% + 54px);
+    right: 50%;
+    transform: translate(50%, -50%);
   }
 }
 
@@ -688,8 +904,13 @@
   gap: 8px;
 }
 
+.wallWide {
+  grid-column: 1 / -1;
+}
+
 .wallMore {
   display: flex;
+  flex-wrap: wrap;
   grid-column: 1 / -1;
   justify-content: center;
 }
@@ -806,7 +1027,7 @@
   touch-action: none;
   z-index: 14;
   cursor: grab;
-  transition: opacity 320ms var(--ease-standard);
+  transition: opacity 260ms var(--ease-standard);
 }
 
 .glLayer:active {
@@ -816,6 +1037,8 @@
 .glLayerHidden {
   opacity: 0;
   pointer-events: none;
+  /* It's back in its wall before it's gone. */
+  transition: opacity 320ms 260ms var(--ease-standard);
 }
 
 /* ============================================================================
@@ -885,13 +1108,24 @@
   }
 }
 
+/* At the lookout, off to the side of the words on its wall */
+.tourEnd .dockAnchor {
+  align-items: flex-start;
+}
+
+.tourEnd .dockSurface {
+  width: 440px;
+}
+
 /* Under the tile, beside the house it came from */
+.tourBeside .dockAnchor,
 .besideHouse .dockAnchor {
   left: auto;
   width: var(--beside);
   box-sizing: border-box;
 }
 
+.tourBeside .dockSurface,
 .besideHouse .dockSurface {
   box-sizing: border-box;
   width: min(520px, 100%);
@@ -1067,8 +1301,14 @@
     padding: 8px;
   }
 
-  .barDesignHidden + .houses + .dockDivider {
+  /* One row for the button and all four controls */
+  .barDesign + .houses + .dockDivider,
+  .barDesign button > span[aria-hidden] {
     display: none;
+  }
+
+  .barDesign button {
+    padding-inline: 18px;
   }
 
   .houses {
@@ -1257,34 +1497,29 @@
 
 .inspectTitleGroup {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .inspectTitle {
-  font-family: Georgia, 'Iowan Old Style', serif;
-  font-size: 22px;
+  font-size: var(--text-title-large);
+  line-height: var(--text-title-large--line-height);
   font-weight: 400;
   color: var(--color-on-surface);
   margin: 0;
 }
 
-.originBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  font-weight: 500;
-  padding: 3px 9px;
-  border-radius: 9999px;
-  background: var(--color-surface-container);
+.origin {
+  margin: 0;
   color: var(--color-on-surface-variant);
+  font-size: 13px;
+  line-height: 18px;
 }
 
-.originBadgeRemix {
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
+.origin a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .inspectMeaning {
@@ -1333,6 +1568,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 /* --- ADD A HOUSE: three labeled choices, then what you'll get --- */
@@ -1445,7 +1682,6 @@
 }
 
 .craftProgressTitle {
-  font-family: Georgia, 'Iowan Old Style', serif;
   font-size: 13.5px;
   color: var(--primary);
 }
@@ -1479,22 +1715,48 @@
   font-size: 14px;
   line-height: 20px;
   opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 500ms ease, transform 500ms var(--ease-standard);
+  transition: opacity 500ms ease;
+  white-space: nowrap;
 }
 
 .lightNoteShown {
   opacity: 1;
-  transform: none;
 }
 
-/* On a phone it goes in the sky, clear of the name being painted. */
-@media (max-width: 599px) {
-  .lightNote {
-    position: fixed;
-    top: 104px;
-    white-space: nowrap;
-  }
+.undoNote {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 4px 4px 4px 18px;
+  border-radius: 9999px;
+  background: #2d3138;
+  box-shadow: var(--shadow-2);
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.undoNote button {
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: #a8c7fa;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.undoNote button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.undoNote button:focus-visible {
+  outline: 2px solid #a8c7fa;
+  outline-offset: -2px;
 }
 
 .errorNote {

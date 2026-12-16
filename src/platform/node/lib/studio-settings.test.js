@@ -48,7 +48,6 @@ function fixture(t) {
             noun: { one: 'note', many: 'notes' },
             authority: 'maintainers',
             grouping: 'none',
-            standalone: false,
             system: 'none',
             actions: ['copyLink'],
             files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
