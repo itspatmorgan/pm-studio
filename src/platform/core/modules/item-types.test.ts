@@ -27,7 +27,6 @@ const notes: ModuleSpec = {
       noun: { one: 'note', many: 'notes' },
       authority: 'maintainers',
       grouping: 'none',
-      standalone: true,
       system: 'none',
       actions: ['copyLink', 'rename', 'delete'],
       files: { offer: ['document', 'folder'], last: ['archive'], heading: 'Pages', data: ['agenda.json'] },

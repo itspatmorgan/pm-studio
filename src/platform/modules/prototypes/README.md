@@ -84,6 +84,14 @@ A link to a prototype, to any of its files, or to a module section's item (`/vis
 
 A module draws its items' own share pictures with `shares` from `ModuleBuild.manifest`, for items whose `share` is `"auto"`: Visuals draws a project's visual at its share card or wide tile format where one has it (`search` opens the view with `?format=`).
 
+## Immersive
+
+Any page can fill the window, with the studio folded into one small mark in the top left corner: the studio's logo and name, which settles to a circle of the logo after a few seconds and opens again when it's pointed at. It's for showing work to someone who should meet the work first and the studio second, such as a prototype's link shared on social media.
+
+A page is immersive while its address has `?immersive`, and that's the whole rule ([`src/platform/app/shell/frame.tsx`](../../app/shell/frame.tsx)). A link says how it opens, so share a file's link with `?immersive` on it to show the file alone; a view that makes its own links (Rua dos Azulejos' `?house=`) adds `&immersive` to them. **Immersive** on the rail (the top bar on a phone) adds it, and the mark removes it, as ordinary navigation: Back and Forward go in and out, and a link to another page, which doesn't carry it, lands in the studio. A view is drawn in the full window, so one meant to be shown immersive keeps its top left corner clear of controls.
+
+`frame.tsx` decides the shell's frame in one place: `studio` (the rail and the item's navigation), `downloaded` (a downloaded prototype: its navigation only, never immersive, since there's no studio to come back to) and `immersive`. `App.tsx` and `MainNav.tsx` draw the rail, and `PrototypeLayout.tsx` the item's navigation, by the frame, leaving them out in place so the open view stays mounted. Immersive replaced `ItemType.standalone`, which no section used.
+
 ## Links and renaming
 
 `/prototypes/<prototype-id>` redirects to the first available artifact’s permanent address in navigation order, replacing the entry in browser history. An empty prototype remains at its prototype address. `/prototypes/<prototype-id>/artifacts/<artifact-id>` opens a specific artifact within that prototype. Source mode uses `?mode=source`. IDs come from source metadata described in [Resource identity](../../context/maintainers/resource-identity.md). There are no readable-route compatibility aliases.

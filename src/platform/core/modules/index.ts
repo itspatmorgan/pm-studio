@@ -53,8 +53,6 @@ export type ItemType = {
   // "by-person" groups items in their owners' folders (src/prototypes/<person>/<id>/, opening at
   // /prototypes/<person>/<id>); "none" keeps one folder per item (src/examples/<id>/, opening by its permanent ID).
   grouping: 'by-person' | 'none';
-  // Whether an item opens on its own on the deployed site, filling the window with no rail or navigation (an app).
-  standalone: boolean;
   // Whether an item is drawn with a design system it's assigned ("assigned", shown and chosen like a prototype's), or
   // uses none ("none": no system to show or choose).
   system: 'assigned' | 'none';
@@ -326,8 +324,8 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
       problems.push(
         `${where}: section.policy is "open", and only for a section without items; an item section declares items.authority.`,
       );
-    for (const old of ['byPerson', 'standalone'])
-      if (old in m.section) problems.push(`${where}: section.${old} is now declared in section.items (ItemType).`);
+    if ('byPerson' in m.section)
+      problems.push(`${where}: section.byPerson is now declared in section.items (ItemType).`);
     if (items !== undefined) {
       problems.push(...itemTypeProblems(items, `${where}: section.items`));
       if (dir === undefined)
@@ -361,7 +359,7 @@ const TYPE_ID = /^[a-z][a-z0-9-]*$/;
 // What is wrong with an item type (ItemType), each as a sentence that says what to fix. Every field is required.
 export function itemTypeProblems(value: unknown, where: string): string[] {
   if (!value || typeof value !== 'object' || Array.isArray(value))
-    return [`${where} declares the item type: { noun, authority, grouping, standalone, system, actions, files }.`];
+    return [`${where} declares the item type: { noun, authority, grouping, system, actions, files }.`];
   const t = value as Record<string, unknown>;
   const problems: string[] = [];
   const noun = t.noun as { one?: unknown; many?: unknown } | undefined;
@@ -382,7 +380,10 @@ export function itemTypeProblems(value: unknown, where: string): string[] {
     problems.push(
       `${where}: an item's owner is the person whose folder holds it, so "owner" needs grouping "by-person".`,
     );
-  if (typeof t.standalone !== 'boolean') problems.push(`${where}.standalone is true or false.`);
+  if ('standalone' in t)
+    problems.push(
+      `${where}.standalone was removed: a file opens on its own when its item lists it in meta.json "immersive".`,
+    );
   if (t.system !== 'assigned' && t.system !== 'none') problems.push(`${where}.system is "assigned" or "none".`);
   if (
     !Array.isArray(t.actions) ||

@@ -113,7 +113,7 @@ These source contracts are 0.x. Review release guidance when updating them.
 
 Every module declares `optional` and `lib` as booleans. Omission cannot silently determine removability or expose a public library.
 
-A section can declare a content folder, prototype-shaped items, contributor grouping, editing policy, standalone published views, and the studio-wide files it keeps at its top (`owns`, changed only by Admins).
+A section can declare a content folder, prototype-shaped items, contributor grouping, editing policy, and the studio-wide files it keeps at its top (`owns`, changed only by Admins).
 
 The core page key `settings` is reserved. Modules and contributors cannot use it as a section or contributor key.
 
@@ -128,7 +128,6 @@ A section of items declares its item type in `module.ts` (`section.items`, `Item
 - `noun`: what one item is called and many, which menus and dialogs say ("Rename board").
 - `authority`: who changes an item. `maintainers` are the people its `meta.json` lists, as it was before the change. `owner` is the person whose folder holds it, only for the section grouped by person. Admins aren't an item's maintainers: in the app and in routes an item is its maintainers', though CI lets Admins change any file.
 - `grouping`: `none` keeps one folder per item, opening by its permanent ID; `by-person` is the Prototypes section's.
-- `standalone`: whether an item opens on its own on the published site.
 - `system`: `assigned` when each item is drawn with a design system it's assigned, shown and chosen like a prototype's; `none` when items use no system, so none is shown.
 - `actions`: the platform's item actions its menus offer, listed in full so a new one never appears unasked.
 - `files`: what an item's "+" offers (`"all"`, or file type IDs and `"folder"`), the folders kept last and fixed, the heading over its files, and `data`: the files beside each item's `meta.json` that the module's `build.ts` reads (a board's `references.json`). An edit to one rebuilds the manifest in the dev server, as an edit to `meta.json` does, so the app shows it at once.

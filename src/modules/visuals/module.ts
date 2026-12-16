@@ -20,7 +20,6 @@ export default {
       noun: { one: 'project', many: 'projects' },
       authority: 'maintainers',
       grouping: 'none',
-      standalone: false,
       system: 'assigned',
       // Reveal in Finder stays, so a project's files are always a click away; its items hide nothing (no Show all files),
       // and a project isn't downloaded or duplicated as one file.

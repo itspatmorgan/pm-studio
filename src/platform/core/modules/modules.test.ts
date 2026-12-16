@@ -129,6 +129,10 @@ test('an item type writes out every field, in a folder under src named for its k
   assert.match(moduleProblems(section({ items: missing }), 'examples').join(' '), /files says/);
   assert.match(moduleProblems(section({ byPerson: true }), 'examples').join(' '), /byPerson is now declared/);
   assert.match(
+    moduleProblems(section({ items: { ...items(), standalone: true } as ItemType }), 'examples').join(' '),
+    /standalone was removed/,
+  );
+  assert.match(
     moduleProblems(
       { ...examples, section: { key: 'examples', folder: 'src/platform/examples', items: items() } },
       'examples',
@@ -212,7 +216,6 @@ const items = (over: Partial<ItemType> = {}): ItemType => ({
   noun: { one: 'example', many: 'examples' },
   authority: 'maintainers',
   grouping: 'none',
-  standalone: false,
   system: 'assigned',
   actions: ['reveal', 'copyLink', 'rename', 'archive', 'delete'],
   files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
