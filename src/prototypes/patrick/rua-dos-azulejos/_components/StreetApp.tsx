@@ -19,6 +19,10 @@ import { keepOwnHouses, ownHouses, tileOwnHouse } from '../_lib/ownHouses';
 import { drawPanorama, drawPostcard, goldenHouse, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { drawForeground, type Foreground } from '../_lib/foreground';
+import { tintCutout } from '../_lib/tinted';
+import drainpipe1 from '../hosted-media/pictures/drainpipe-1.webp';
+import drainpipe2 from '../hosted-media/pictures/drainpipe-2.webp';
+import lantern from '../hosted-media/pictures/lantern.webp';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { Windows } from './Windows';
 import { useCopyLink } from '../_lib/useCopyLink';
@@ -144,8 +148,8 @@ const TILE_ROOM = 24;
  * whole house and a little of each neighbor fill the width, with the sky over it and the road in front for the controls.
  */
 const UPRIGHT_UNDER = 0.8;
-/** Where the tile is held in front of its house when the house is all there's room for, as shares of the street. */
-const IN_FRONT = { y: 0.48, height: 0.46, width: 0.7 };
+/** How large the tile is held in front of its house, when the house is all there's room for: at most these shares of it. */
+const IN_FRONT = { height: 0.38, width: 0.52, room: 0.72 };
 
 const longDate = (date: Date) => date.toLocaleDateString('en-US', { dateStyle: 'long' });
 
@@ -305,6 +309,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const arePhotosWanted = arrival !== 'dark';
   const rootRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  /** The street and, on an upright window, its sky and road: everything the camera moves as one. */
+  const worldRef = useRef<HTMLDivElement | null>(null);
   const signRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const [viewState, setViewState] = useState<ViewState>(guest ? 'wall' : 'street');
@@ -503,32 +509,33 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   }, []);
 
   // Holds the camera on the sign, at any window size, until it leaves. The street stays at its beginning for this shot,
-  // and the stage is wider than the window by as far as the camera will travel along it.
+  // and its world is wider than the window by as far as the camera will travel along it.
   useLayoutEffect(() => {
     const root = rootRef.current;
     const stage = stageRef.current;
+    const world = worldRef.current;
     const signSlot = signRef.current;
     const lot = emptyLotRef.current;
     const street = streetRef.current;
-    if (arrival === 'done' || !root || !stage || !signSlot || !lot || !street) return undefined;
+    if (arrival === 'done' || !root || !stage || !world || !signSlot || !lot || !street) return undefined;
     let pull: Animation | undefined;
     const frame = () => {
       // The street's own height, which on an upright window is less than the window's.
-      const { clientWidth: width } = root;
+      const { clientWidth: width, clientHeight: tall } = root;
       const height = stage.clientHeight;
       const along = openingScroll(lot, width);
-      stage.style.right = `${-along}px`;
+      world.style.right = `${-along}px`;
       // From where it will end, so nothing shifts as the opening lands.
       setPast(signSlot, along, width, height);
-      return { close: closeOnSign(signSlot.offsetLeft, SIGN_WORDS[sign], width, height), along };
+      return { close: closeOnSign(signSlot.offsetLeft, SIGN_WORDS[sign], width, height, stage.offsetTop, tall), along };
     };
     const release = () => {
-      stage.style.transform = '';
-      stage.style.right = '';
+      world.style.transform = '';
+      world.style.right = '';
     };
     if (arrival === 'leaving') {
       const { close, along } = frame();
-      pull = stage.animate([{ transform: close }, { transform: `translate(${-along}px, 0px) scale(1)` }], {
+      pull = world.animate([{ transform: close }, { transform: `translate(${-along}px, 0px) scale(1)` }], {
         duration: hurriedRef.current ? 1100 : 3600,
         easing: 'cubic-bezier(0.6, 0, 0.16, 1)',
         fill: 'forwards',
@@ -546,7 +553,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       };
     }
     const hold = () => {
-      stage.style.transform = frame().close;
+      world.style.transform = frame().close;
     };
     hold();
     const size = new ResizeObserver(hold);
@@ -615,7 +622,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     if (groundRef.current) {
       groundRef.current.style.backgroundPositionX = `${-container.scrollLeft}px`;
     }
-    // The road in front is nearer than the houses' pavement, so it passes a little faster.
+    // The road in front moves with the street, as the opening's camera moves them together.
     if (roadRef.current) roadRef.current.style.setProperty('--along', `${-container.scrollLeft}px`);
 
     // The opening's near and far parts move by different amounts, as they would past a camera.
@@ -1276,6 +1283,29 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const isBeside = windowSize.width >= BESIDE_FROM;
   const isUpright = !isBeside && windowSize.width / windowSize.height < UPRIGHT_UNDER;
   const [foreground, setForeground] = useState<Foreground | null>(null);
+
+  // The drainpipes and lamps in this light's color (_lib/tinted.ts), from the color the street's styles give it.
+  const [cutouts, setCutouts] = useState<{ light: string; style: CSSProperties } | null>(null);
+  useEffect(() => {
+    const street = streetRef.current;
+    const tint = street && getComputedStyle(street).getPropertyValue('--tint').trim();
+    if (!tint) return undefined;
+    let live = true;
+    Promise.all([tintCutout(drainpipe1, tint, 1600), tintCutout(drainpipe2, tint, 1600), tintCutout(lantern, tint, 320)]).then(
+      ([pipe1, pipe2, lamp]) => {
+        if (live) {
+          setCutouts({
+            light: sunId,
+            style: { '--pipe-1': `url(${pipe1})`, '--pipe-2': `url(${pipe2})`, '--lantern-cut': `url(${lamp})` } as CSSProperties,
+          });
+        }
+      },
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [sunId]);
   useEffect(() => {
     if (!isUpright || foreground) return undefined;
     let live = true;
@@ -1308,13 +1338,19 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     isTilePlacedRef.current = true;
   };
 
-  /** Holds the tile in front of the house it came from, out of its wall, where the house is all there's room for. */
+  /**
+   * Holds the tile in front of the house it came from, out of its wall, where the house is all there's room for. The
+   * card covers the foot of the house, so the tile stands in the middle of what's left of it.
+   */
   const placeTileInFront = (middle: number, houseWidth: number, still: boolean) => {
     const { top, height } = streetBox();
+    const rootHeight = rootRef.current?.clientHeight ?? window.innerHeight;
+    const bottom = Math.min(top + height, rootHeight - CARD_BOTTOM - sheetHeight);
+    const room = bottom - Math.max(0, top) - TILE_ROOM * 2;
     const spot = {
       x: middle,
-      y: top + height * IN_FRONT.y,
-      size: Math.max(80, Math.min(houseWidth * IN_FRONT.width, height * IN_FRONT.height)),
+      y: (Math.max(0, top) + bottom) / 2,
+      size: Math.max(80, Math.min(houseWidth * IN_FRONT.width, room * IN_FRONT.room, height * IN_FRONT.height)),
     };
     if (!isTilePlacedRef.current) engineRef.current?.setSpot(inWall(middle), true);
     engineRef.current?.setSpot(spot, still);
@@ -1406,10 +1442,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
-      style={{ '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts?.light === sunId ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
+      style={{ ...cutouts?.style, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
       {/* Held upright, the street is a band across the window: its sky above, and the road in front, where the controls are. */}
+      <div ref={worldRef} className={styles.world}>
       {isUpright && <div className={`${styles.uprightSky} ${sunClass}`} aria-hidden="true" />}
       {isUpright && (
         <div className={`${styles.road} ${sunClass}`} aria-hidden="true">
@@ -1550,6 +1587,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         <span />
         <span />
         <span />
+      </div>
       </div>
       </div>
 
