@@ -107,6 +107,60 @@
   transition: filter 700ms var(--ease-standard), transform 700ms var(--ease-standard);
 }
 
+/* Held upright, the street stands as tall as a whole house and a little of each neighbor fill the width (UPRIGHT_UNDER
+   in StreetApp.tsx), and the room that leaves is the sky over it and the road in front of it. The controls stand on the
+   road, so nothing covers a house but its own button. Whatever card is up, the street stands just above it, and an open
+   house keeps its tile in front of it. */
+.upright {
+  --below: calc(var(--sheet) + 36px);
+}
+
+.upright.designing {
+  --below: calc(var(--sheet) - 24px);
+}
+
+.upright .stage {
+  top: auto;
+  bottom: var(--below);
+  height: min(calc(100% - var(--below)), 145vw);
+  transition: bottom 420ms var(--ease-standard), height 420ms var(--ease-standard);
+}
+
+.uprightSky {
+  position: absolute;
+  inset: 0;
+  background-color: var(--sky);
+  transition: background-color 700ms var(--ease-standard);
+}
+
+/* The asphalt at the foot of the pavement's photo (calcada-strip.jpg), coming closer and darker */
+.road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--below) + 2px);
+  background: linear-gradient(rgba(10, 8, 6, 0) 0, rgba(10, 8, 6, 0.5) 100%), rgb(73, 69, 63);
+  filter: var(--light);
+  transition: height 420ms var(--ease-standard), filter 700ms var(--ease-standard);
+}
+
+.road::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--tint);
+  mix-blend-mode: multiply;
+  transition: background-color 700ms var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upright .stage,
+  .road {
+    transition: none;
+  }
+}
+
 /* A finger lets go of the street mid-glide, so it comes to rest on a house, never on the pipe between two. */
 @media (pointer: coarse) {
   .strolling {
@@ -384,7 +438,7 @@
   -webkit-backdrop-filter: blur(9px);
 }
 
-.besideHouse .houseShade span {
+.houseKept .houseShade span {
   opacity: 1;
   visibility: visible;
   transition: opacity 900ms var(--ease-standard);

@@ -138,6 +138,13 @@ const BESIDE_WIDTH = 480;
 /** Below an opened house's card, as .dockAnchor has it, and around the tile above it. */
 const CARD_BOTTOM = 20;
 const TILE_ROOM = 24;
+/**
+ * A window at least this much taller than wide is upright, as a phone is held. The street then stands as tall as a
+ * whole house and a little of each neighbor fill the width, with the sky over it and the road in front for the controls.
+ */
+const UPRIGHT_UNDER = 0.8;
+/** Where the tile is held in front of its house when the house is all there's room for, as shares of the street. */
+const IN_FRONT = { y: 0.48, height: 0.46, width: 0.7 };
 
 const longDate = (date: Date) => date.toLocaleDateString('en-US', { dateStyle: 'long' });
 
@@ -498,7 +505,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     if (arrival === 'done' || !root || !stage || !signSlot || !lot || !street) return undefined;
     let pull: Animation | undefined;
     const frame = () => {
-      const { clientWidth: width, clientHeight: height } = root;
+      // The street's own height, which on an upright window is less than the window's.
+      const { clientWidth: width } = root;
+      const height = stage.clientHeight;
       const along = openingScroll(lot, width);
       stage.style.right = `${-along}px`;
       // From where it will end, so nothing shifts as the opening lands.
@@ -715,11 +724,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     cancelAnimationFrame(glideRef.current);
     if (!street || !el) return 0;
     const from = street.scrollLeft;
-    const to = scrollFor(el, beside);
-    const lasts = prefersStill() ? 0 : Math.min(most, 1000 + (Math.abs(to - from) / street.clientHeight) * 900);
+    const lasts = prefersStill() ? 0 : Math.min(most, 1000 + (Math.abs(scrollFor(el, beside) - from) / street.clientHeight) * 900);
     const started = performance.now();
     const step = () => {
       const t = lasts ? Math.min(1, (performance.now() - started) / lasts) : 1;
+      // Asked each frame: on an upright window the street changes size as a card comes or goes.
+      const to = scrollFor(el, beside);
       street.scrollTo({ left: from + (to - from) * eased(t), behavior: 'instant' });
       if (t < 1) glideRef.current = requestAnimationFrame(step);
     };
@@ -727,18 +737,34 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return lasts;
   };
 
+  /** Where the street stands in the window. It fills it, except on an upright one, where it's a band across it. */
+  const streetBox = useCallback(() => {
+    const stage = stageRef.current;
+    const root = rootRef.current;
+    if (!stage || !root) return { top: 0, height: window.innerHeight };
+    return { top: stage.getBoundingClientRect().top - root.getBoundingClientRect().top, height: stage.clientHeight };
+  }, []);
+
+  /** The tile's place in its house's wall, `x` along the window. */
+  const inWall = useCallback(
+    (x: number) => {
+      const { top, height } = streetBox();
+      return { x, y: top + height * 0.42, size: height * 0.07 };
+    },
+    [streetBox],
+  );
+
   /** Sends the tile in hand back into its house's wall. The canvas fades as it lands. */
   const putTileBack = useCallback((x: number) => {
     const engine = engineRef.current;
-    const height = rootRef.current?.clientHeight ?? window.innerHeight;
-    engine?.setSpot({ x, y: height * 0.42, size: height * 0.07 });
+    engine?.setSpot(inWall(x));
     window.clearTimeout(homeRef.current);
     homeRef.current = window.setTimeout(() => {
       engine?.setHeroOnly(true);
       engine?.setMode('wall');
     }, 620);
     getAudio().returnTile();
-  }, [getAudio]);
+  }, [getAudio, inWall]);
 
   /** Where a house's middle is on screen once the street stands at `left`. */
   const middleOf = (el: HTMLElement | null | undefined, left: number) =>
@@ -1244,8 +1270,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
   // With room for both, an opened house stays in view with its tile and its card beside it.
   const isBeside = windowSize.width >= BESIDE_FROM;
+  const isUpright = !isBeside && windowSize.width / windowSize.height < UPRIGHT_UNDER;
   const isHouseOpen = viewState === 'inspect' || (viewState === 'postcard' && postcard?.from === 'inspect');
-  const follows = isDesigning ? 'wall' : isHouseOpen && isBeside ? activeBuildingId : null;
+  const follows = isDesigning ? 'wall' : isHouseOpen && (isBeside || isUpright) ? activeBuildingId : null;
 
   /** How much of the window an opened house leaves for its tile and card. */
   const besideWidth = () => Math.max(BESIDE_WIDTH, (streetRef.current?.clientWidth ?? window.innerWidth) * 0.44);
@@ -1265,6 +1292,19 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     isTilePlacedRef.current = true;
   };
 
+  /** Holds the tile in front of the house it came from, out of its wall, where the house is all there's room for. */
+  const placeTileInFront = (middle: number, houseWidth: number, still: boolean) => {
+    const { top, height } = streetBox();
+    const spot = {
+      x: middle,
+      y: top + height * IN_FRONT.y,
+      size: Math.max(80, Math.min(houseWidth * IN_FRONT.width, height * IN_FRONT.height)),
+    };
+    if (!isTilePlacedRef.current) engineRef.current?.setSpot(inWall(middle), true);
+    engineRef.current?.setSpot(spot, still);
+    isTilePlacedRef.current = true;
+  };
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new sheet height or window moves the house, so it's followed again.
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1274,7 +1314,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const isTile = follows !== null && follows !== 'wall';
     if (!isHouseOpen) isTilePlacedRef.current = false;
     if (viewState === 'crafting') engineRef.current?.setSpot(null);
-    if (viewState === 'inspect' && !isBeside) placeTile(0, rootRef.current?.clientWidth ?? window.innerWidth, null, still);
+    if (viewState === 'inspect' && !isBeside && !isUpright) placeTile(0, rootRef.current?.clientWidth ?? window.innerWidth, null, still);
     // The street still settles for a moment after the form or the card goes.
     if (!followed || performance.now() > followed.until) {
       followedRef.current = null;
@@ -1305,7 +1345,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             ? container.scrollLeft + (target - container.scrollLeft) * 0.16
             : from + (target - from) * eased(t);
 
-      if (isTile) {
+      if (isTile && !isBeside) {
+        if (viewState === 'inspect') placeTileInFront(middle - left, el.clientWidth, still);
+      } else if (isTile) {
         // Near the end of the street the house can't come all the way over, so the tile has what's left beside it.
         const free = width - (middle + el.clientWidth / 2 - target);
         const beside = Math.max(BESIDE_WIDTH, Math.min(wanted, free));
@@ -1320,7 +1362,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     };
     follow();
     return () => cancelAnimationFrame(frame);
-  }, [follows, sheetHeight, windowSize, viewState]);
+  }, [follows, sheetHeight, windowSize, viewState, isUpright]);
 
   const sunClass = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk, night: `${styles.sunDusk} ${styles.sunNight}` }[sunId];
 
@@ -1328,7 +1370,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
   const isInspectOrKiln = viewState === 'inspect' || viewState === 'postcard' || viewState === 'kiln' || viewState === 'building';
   const isBesideHouse = viewState === 'inspect' && isBeside;
-  const isStreetAway = isInspectOrKiln && !isBesideHouse;
+  /** The house stays in view, sharp and lit, while its tile is out: beside it, or in front of it on an upright window. */
+  const isHouseKept = viewState === 'inspect' && (isBeside || isUpright);
+  const isStreetAway = isInspectOrKiln && !isHouseKept;
   const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio' || viewState === 'share' || viewState === 'about' || viewState === 'maker' || viewState === 'tour';
 
   /** From the first house, the way on to the others. A phone has room for it only on the house itself. */
@@ -1346,9 +1390,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
       style={{ '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
+      {/* Held upright, the street is a band across the window: its sky above, and the road in front, where the controls are. */}
+      {isUpright && <div className={`${styles.uprightSky} ${sunClass}`} aria-hidden="true" />}
+      {isUpright && <div className={`${styles.road} ${sunClass}`} aria-hidden="true" />}
       <div ref={stageRef} className={styles.stage}>
       {/* CONTINUOUS PHOTOREALISTIC LISBON STREET (ALWAYS PRESENT — YOU NEVER LEAVE THE STREET) */}
       <div
@@ -1416,7 +1463,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               if (el) houseRefs.current.set(house.id, el);
               else houseRefs.current.delete(house.id);
             }}
-            className={`${styles.houseSlot} ${styles.lit} ${isBesideHouse && house.id === activeBuildingId ? styles.openHouse : ''}`}
+            className={`${styles.houseSlot} ${styles.lit} ${isHouseKept && house.id === activeBuildingId ? styles.openHouse : ''}`}
           >
             <div className={styles.housePhotoFrame}>
               <div style={levelStyle(house.level)}>
