@@ -11,7 +11,7 @@ export interface SignWords {
  * A window wider than this needs the longer sign, or the street begins too late to put the first house in the middle. In
  * a narrower one the longer sign would lose the start of its name.
  */
-export const isWideStreet = (width: number, height: number) => width / height >= 1.85;
+export const isWideStreet = (width: number, height: number) => width / height >= 1.72;
 
 /** How far along the street to stand: always with the first house in the middle, as near as the street's beginning allows. */
 export const openingScroll = (house: HTMLElement, width: number) =>
