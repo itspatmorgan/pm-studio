@@ -484,9 +484,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       arrivingAtSign && street && emptyLotRef.current
         ? openingScroll(emptyLotRef.current, street.clientWidth)
         : 0;
-    // On arrival the camera ends there instead.
-    if (opening && arrival !== 'done') street!.scrollTo({ left: 0, behavior: 'instant' });
-    else if (opening) street!.scrollTo({ left: opening, behavior: 'instant' });
+    // On arrival the camera ends there instead. In a window wide enough to hold the sign and the first house, the street
+    // has nowhere to scroll, and scrolling the house into view would move the whole view sideways, out of the shot.
+    if (arrivingAtSign && street) street.scrollTo({ left: arrival === 'done' ? opening : 0, behavior: 'instant' });
     else if (el) {
       el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, inline: 'center', block: 'nearest' });
     }
