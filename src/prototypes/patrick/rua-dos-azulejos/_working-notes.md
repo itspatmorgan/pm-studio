@@ -70,7 +70,7 @@ The server code is in `_functions/`. It runs only in a local studio, with a key 
 Sound is most of what makes this a place, and it's the easiest thing to get wrong. It should sit just above silence, so that you'd notice it stopping more than you notice it playing.
 
 - **It starts with the opening.** The street comes up out of the dark and out of silence together. Browsers hold sound back until you've touched a page, so where that happens the opening shows **Turn on sound**, and the first tap starts the street without skipping the rest.
-- **On a phone, you ask for it.** Safari never starts sound from a swipe, and an iPhone on silent mutes web pages. So a tap during the opening, or **Turn on sound** in the bar, plays it out loud, and nothing else does.
+- **Sound is on unless you turn it off** (Patrick, 2026-12-17: off by default made the experience smaller). Safari never starts sound from a swipe, and an iPhone on silent mutes web pages, so the first tap anywhere plays it out loud, even on silent. Once it's been turned off, only turning it on again brings it back.
 - **Everything is a real recording.** The street, bells, tram, birds and knife sharpener were all recorded in Lisbon. The guitar wasn't. Nothing is synthesized.
 - **It's mixed like a film.** One thing at a time has your ear. The street sits low, and when the guitar plays it drops back further, a breath before the first note. Trams and bells wait their turn. Music and bells come back softly off the houses, which is the one part worked out in the browser.
 - **One street underneath.** By day it's a morning beside the cathedral, without the motorbike that went past. At dusk it's an evening in Alfama, and late at night the same street, much quieter.

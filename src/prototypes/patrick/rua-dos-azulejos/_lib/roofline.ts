@@ -4,8 +4,8 @@
 export const ROOF_BAND = 0.09;
 
 /** A mask as wide as the photo and ROOF_BAND of it tall: solid where the photo shows sky, clear from the roof down. */
-export function skyMask(photo: HTMLImageElement): HTMLCanvasElement {
-  const { naturalWidth: width, naturalHeight } = photo;
+export function skyMask(photo: HTMLImageElement | ImageBitmap): HTMLCanvasElement {
+  const [width, naturalHeight] = photo instanceof HTMLImageElement ? [photo.naturalWidth, photo.naturalHeight] : [photo.width, photo.height];
   const height = Math.round(naturalHeight * ROOF_BAND);
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -38,4 +38,21 @@ export function skyMask(photo: HTMLImageElement): HTMLCanvasElement {
   }
   ctx.putImageData(picture, 0, 0);
   return canvas;
+}
+
+/**
+ * A photo to cut a sky mask from, decoded away from the page's main thread where the browser can. The street asks for
+ * one per house while its opening plays, and decoding them all on the main thread stalls the opening on a phone.
+ */
+export async function photoAside(url: string): Promise<ImageBitmap> {
+  // Once the house's own picture has it, so the photo is downloaded once and then read from the cache.
+  const loading = new Image();
+  loading.src = url;
+  await new Promise((resolve, reject) => {
+    loading.onload = resolve;
+    loading.onerror = reject;
+  });
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return createImageBitmap(await response.blob());
 }
