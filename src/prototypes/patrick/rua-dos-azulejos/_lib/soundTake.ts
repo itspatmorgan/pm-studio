@@ -1,6 +1,6 @@
 // The Sound view's takes. The street decides when things happen at random, so a moment heard there never comes again.
 // A take is the same street with its sounds at set times, so 0:42 means the same instant to everyone.
-import { BEDS, MOMENTS, SOUNDS, TOUCH } from '../_data/streetSounds';
+import { BEDS, FILLS, MOMENTS, SOUNDS, TOUCH } from '../_data/streetSounds';
 import { BREATH, LIGHTS, hush, playBedOnce, playGuitar, playMoment, type Bed, type Light, type Mix, type SoundId, type Strip, type Track } from './soundMix';
 
 export type Clip = { track: Track; id: SoundId | Bed; label: string; at: number; seconds: number; gain?: number; side?: number; from?: number };
@@ -15,6 +15,11 @@ const moment = (id: SoundId, label: string, at: number, seconds: number, side: n
   track: 'passing', id, label, at, seconds, side, gain: MOMENTS.find(each => each.sounds.includes(id))!.gain * 0.875,
 });
 const phrase = (n: 1 | 2 | 3, at: number): Clip => ({ track: 'guitar', id: `guitar-${n}`, label: `Phrase ${n}`, at, seconds: [7.1, 16.2, 8.6][n - 1]! });
+/** A fill is a stretch of a phrase, so it's that phrase's recording, from where the stretch starts. */
+const fill = (n: 1 | 2 | 3 | 4, at: number): Clip => {
+  const { id, from, seconds } = FILLS[n - 1]!;
+  return { track: 'guitar', id, label: `Fill ${n}`, at, seconds, from };
+};
 const bed = (light: Light): Clip => ({ track: 'street', id: LIGHTS[light].bed, label: LIGHTS[light].bed === 'morning' ? 'Morning street' : 'Evening street', at: 0, seconds: 120 });
 
 const touches = ['Tile scrapes', 'Tile lifts', 'Tile set down 1', 'Tile set down 2', 'Clink 1', 'Clink 2', 'Brush 1', 'Brush 2', 'Brush 3', 'Brush 4', 'Brush 5'];
@@ -28,7 +33,7 @@ export const TAKES: Take[] = [
   },
   {
     ...street, id: 'golden', label: 'Golden hour',
-    clips: [bed('golden'), phrase(1, 8), moment('bird-1', 'Birdsong 1', 22, 8, 0.5), phrase(2, 40), moment('quarter', 'Quarter bells', 64, 11.5, -0.5), phrase(3, 88), moment('bird-2', 'Birdsong 2', 104, 8.6, 0.4)],
+    clips: [bed('golden'), phrase(1, 8), moment('bird-1', 'Birdsong 1', 22, 8, 0.5), fill(3, 31.5), phrase(2, 40), moment('quarter', 'Quarter bells', 64, 11.5, -0.5), fill(1, 78), phrase(3, 88), moment('bird-2', 'Birdsong 2', 104, 8.6, 0.4)],
   },
   {
     ...street, id: 'dusk', label: 'Blue hour',
@@ -36,7 +41,7 @@ export const TAKES: Take[] = [
   },
   {
     ...street, id: 'night', label: 'Night',
-    clips: [bed('night'), phrase(2, 8), moment('hour', 'Hour bells', 32, 21.4, -0.5), phrase(3, 60), moment('quarter', 'Quarter bells', 78, 11.5, 0.5), phrase(1, 102)],
+    clips: [bed('night'), phrase(2, 8), moment('hour', 'Hour bells', 32, 21.4, -0.5), phrase(3, 60), moment('quarter', 'Quarter bells', 78, 11.5, 0.5), fill(2, 92), phrase(1, 102)],
   },
   {
     id: 'touch', label: 'Tiles and kiln', tracks: ['touch'], strips: ['touch'], seconds: 26,
@@ -91,11 +96,14 @@ export async function prepare(take: Take, load: (url: string) => Promise<AudioBu
         const bedLevel = new GainNode(ctx);
         bedLevel.connect(level);
         for (let at = 0; at < take.seconds; ) at = playBedOnce(ctx, buffer, bedLevel, at, 0);
-        for (const { at, id } of take.clips.filter(each => each.track === 'guitar')) {
+        // Only a phrase quiets the street; a fill plays over it.
+        for (const { at, id } of take.clips.filter(each => each.track === 'guitar' && each.from === undefined)) {
           hush(bedLevel.gain, true, at - BREATH);
           hush(bedLevel.gain, false, at + (await load(urlOf(id))).duration - 3);
         }
-      } else if (clip.track === 'guitar') playGuitar(ctx, buffer, 0, 0, { dry, wet });
+      } else if (clip.track === 'guitar') {
+        playGuitar(ctx, buffer, 0, 0, { dry, wet }, clip.from === undefined ? undefined : { from: clip.from, seconds: clip.seconds });
+      }
       else if (clip.track === 'passing') playMoment(ctx, buffer, { gain: clip.gain!, pan: clip.side! }, 0, { dry, wet });
       else {
         const source = new AudioBufferSourceNode(ctx, { buffer });

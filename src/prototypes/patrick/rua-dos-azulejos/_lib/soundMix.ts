@@ -86,20 +86,36 @@ export function guitarFrom(position: number) {
 /** Two ways in: what's heard straight, and what's sent to the reverb. */
 export type Into = { dry: AudioNode; wet: AudioNode };
 
+/** A stretch of a phrase played on its own, between phrases: where it starts in the recording, and how long it rings. */
+export type Fill = { from: number; seconds: number };
+/** How a fill sits against a phrase: this much of its strings, and this much in the reverb. */
+const FILL_DRY = 0.45;
+const FILL_WET = 0.75;
+/** A fill's last fraction of a second fades, in case a string is still ringing. */
+const FILL_FADE = 0.6;
+
 /** One phrase on the guitar, starting at `starts`. The reverb is as loud wherever you stand, so from far off you hear
- *  more of the street and less of the strings. */
-export function playGuitar(ctx: BaseAudioContext, buffer: AudioBuffer, position: number, starts: number, into: Into) {
+ *  more of the street and less of the strings. With `fill`, a quiet stretch of one, mostly in the reverb. */
+export function playGuitar(ctx: BaseAudioContext, buffer: AudioBuffer, position: number, starts: number, into: Into, fill?: Fill) {
   const from = guitarFrom(position);
   const source = new AudioBufferSourceNode(ctx, { buffer });
   const ease = new GainNode(ctx, { gain: 0.35 });
   const air = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: from.air, Q: 0.3 });
   const gain = new GainNode(ctx, { gain: from.gain });
   const pan = new StereoPannerNode(ctx, { pan: from.pan });
-  source.connect(ease).connect(air).connect(gain).connect(pan).connect(into.dry);
-  const far = new GainNode(ctx, { gain: 1 });
+  const dry = new GainNode(ctx, { gain: fill ? FILL_DRY : 1 });
+  source.connect(ease).connect(air).connect(gain).connect(pan).connect(dry).connect(into.dry);
+  const far = new GainNode(ctx, { gain: fill ? FILL_WET : 1 });
   air.connect(far).connect(into.wet);
-  ease.gain.setValueAtTime(0.35, starts).linearRampToValueAtTime(1, starts + EASE);
-  source.start(starts);
+  if (fill) {
+    const ends = starts + fill.seconds;
+    ease.gain.setValueAtTime(0, starts).linearRampToValueAtTime(1, starts + 0.03);
+    ease.gain.setValueAtTime(1, ends - FILL_FADE).linearRampToValueAtTime(0, ends);
+    source.start(starts, fill.from, fill.seconds);
+  } else {
+    ease.gain.setValueAtTime(0.35, starts).linearRampToValueAtTime(1, starts + EASE);
+    source.start(starts);
+  }
   return { source, gain, air, pan, far };
 }
 

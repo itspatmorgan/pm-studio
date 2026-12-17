@@ -44,9 +44,21 @@ export const MOMENTS: { id: string; sounds: SoundId[]; gain: number; scenes: Sce
 
 /**
  * Someone plays the guitar down the street, in every light. They have one spot, counted in houses as the
- * street's position is, so you can walk up to them. It's a phrase and then a long rest, never a whole song.
+ * street's position is, so you can walk up to them. It's a phrase and then a rest, never a whole song.
  */
 export const PHRASES: SoundId[] = ['guitar-1', 'guitar-2', 'guitar-3'];
+
+/**
+ * Between phrases the player keeps a hand on the strings: a chord or a short run, let ring, quieter and further into the
+ * reverb than a phrase, with the street still up around it. Each is a stretch of a phrase that starts on its own
+ * note and rings out before the next, measured from the recordings, in seconds.
+ */
+export const FILLS: { id: SoundId; from: number; seconds: number }[] = [
+  { id: 'guitar-3', from: 0, seconds: 4.3 },
+  { id: 'guitar-3', from: 4.35, seconds: 4.3 },
+  { id: 'guitar-2', from: 5.35, seconds: 2.7 },
+  { id: 'guitar-2', from: 13.48, seconds: 2.75 },
+];
 
 export const BRUSHES: SoundId[] = ['brush-1', 'brush-2', 'brush-3', 'brush-4', 'brush-5'];
 export const SETS: SoundId[] = ['tile-set-1', 'tile-set-2'];

@@ -1,4 +1,4 @@
-import { BEDS, BRUSHES, CLINKS, MOMENTS, PHRASES, SETS, SOUNDS, TOUCH } from '../_data/streetSounds';
+import { BEDS, BRUSHES, CLINKS, FILLS, MOMENTS, PHRASES, SETS, SOUNDS, TOUCH } from '../_data/streetSounds';
 import mix from '../_sound/mix.json';
 import {
   BREATH,
@@ -41,7 +41,10 @@ const BETWEEN_MOMENTS: [number, number] = [55, 120];
 
 /** The first phrase comes as the opening lands, and soon after each change of light. */
 const FIRST_PHRASE: [number, number] = [6, 8];
-const BETWEEN_PHRASES: [number, number] = [40, 75];
+const BETWEEN_PHRASES: [number, number] = [36, 64];
+/** Fills keep this far from a phrase on either side, and one more fits in a rest for each this many seconds. */
+const FILL_CLEAR = 7;
+const FILL_EVERY = 16;
 const between = ([min, max]: [number, number]) => min + Math.random() * (max - min);
 const pick = <T,>(from: T[]) => from[Math.floor(Math.random() * from.length)];
 
@@ -70,6 +73,7 @@ export class StreetSound {
   /** When the last moment is over, by the sound clock. */
   private momentEnds = 0;
   private phrase = Math.floor(Math.random() * PHRASES.length);
+  private fill = Math.floor(Math.random() * FILLS.length);
   private deck: string[] = [];
   private lastMoment = '';
   private volume: number;
@@ -373,17 +377,19 @@ export class StreetSound {
       this.planPhrase(busy + 3);
       return;
     }
-    this.planPhrase(between(BETWEEN_PHRASES));
+    const rest = between(BETWEEN_PHRASES);
+    this.planPhrase(rest);
     if (this.ctx?.state !== 'running' || this.muted || this.guitar) return;
-    void this.playPhrase();
+    void this.playPhrase(this.phrasePlan, rest);
   };
 
-  private async playPhrase() {
+  private async playPhrase(plan: number, rest: number) {
     const id = PHRASES[this.phrase++ % PHRASES.length]!;
     const buffer = await this.load(SOUNDS[id]).catch(() => null);
     const ctx = this.ctx;
     if (!buffer || !ctx || this.disposed) return;
     const starts = ctx.currentTime + BREATH;
+    this.planFills(plan, BREATH + buffer.duration, rest);
     const playing = playGuitar(ctx, buffer, this.position, starts, soundInto(ctx, id, this.desk!.guitar).shape(MIX[this.light]));
     this.guitar = playing;
     playing.source.onended = () => {
@@ -393,6 +399,33 @@ export class StreetSound {
     this.hush(true);
     // Coming up again under the last notes, so they don't leave a hole.
     this.hush(false, starts + buffer.duration - 3);
+  }
+
+  /**
+   * Spreads a fill or two through the rest after a phrase, between `from` and `to` seconds from now. A new plan for
+   * the next phrase, as a change of light makes, drops them.
+   */
+  private planFills(plan: number, from: number, to: number) {
+    const room = to - from - 2 * FILL_CLEAR;
+    if (room < 4) return;
+    const count = Math.max(1, Math.round(room / FILL_EVERY));
+    for (let i = 0; i < count; i++) {
+      const at = from + FILL_CLEAR + (room * (i + 0.25 + Math.random() * 0.5)) / count;
+      this.after(at, () => {
+        if (plan === this.phrasePlan) void this.playFill();
+      });
+    }
+  }
+
+  /** A fill waits for nothing: if the street is busy, quiet, or a tile is in your hands, it's skipped. */
+  private async playFill() {
+    const ctx = this.ctx;
+    if (ctx?.state !== 'running' || this.muted || this.close || this.guitar || this.momentEnds > ctx.currentTime) return;
+    const fill = FILLS[this.fill++ % FILLS.length]!;
+    const buffer = await this.load(SOUNDS[fill.id]).catch(() => null);
+    if (!buffer || this.disposed || this.guitar) return;
+    const playing = playGuitar(ctx, buffer, this.position, ctx.currentTime + 0.05, soundInto(ctx, fill.id, this.desk!.guitar).shape(MIX[this.light]), fill);
+    playing.source.onended = () => playing.pan.disconnect();
   }
 
   private hush(quiet: boolean, at = this.ctx?.currentTime ?? 0) {
