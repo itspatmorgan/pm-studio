@@ -73,7 +73,7 @@ export class StreetSound {
   private deck: string[] = [];
   private lastMoment = '';
   private volume: number;
-  private muted = false;
+  private silenced = false;
   private light: Light = 'day';
   private close = false;
   private open = false;
@@ -89,6 +89,11 @@ export class StreetSound {
     this.onPlaying = onPlaying;
   }
 
+  /** Whether it's been turned off, so nothing but turning it on again starts it. */
+  get muted() {
+    return this.silenced;
+  }
+
   /** Whether the street can be heard. It can't until the browser allows it. */
   get playing() {
     return this.ctx?.state === 'running';
@@ -99,7 +104,7 @@ export class StreetSound {
    * this as it opens and again on each click or key.
    */
   wake() {
-    if (this.muted || this.disposed) return;
+    if (this.silenced || this.disposed) return;
     if (this.ctx) {
       if (this.ctx.state !== 'running' && !document.hidden) void this.ctx.resume();
       return;
@@ -146,7 +151,7 @@ export class StreetSound {
   }
 
   setMuted(muted: boolean) {
-    this.muted = muted;
+    this.silenced = muted;
     this.applyLevel();
     if (!muted) {
       this.wake();
@@ -154,7 +159,7 @@ export class StreetSound {
     }
     // Once it has faded, the phone gets its speaker back.
     this.after(0.8, () => {
-      if (!this.muted) return;
+      if (!this.silenced) return;
       void this.ctx?.suspend();
       setAudioSession('auto');
     });
@@ -220,7 +225,7 @@ export class StreetSound {
   }
 
   haptic(length: number) {
-    if (this.muted || !navigator.userActivation?.hasBeenActive) return;
+    if (this.silenced || !navigator.userActivation?.hasBeenActive) return;
     navigator.vibrate?.(length);
   }
 
@@ -266,12 +271,12 @@ export class StreetSound {
   private onVisibility = () => {
     if (!this.ctx) return;
     if (document.hidden) void this.ctx.suspend();
-    else if (!this.muted) void this.ctx.resume();
+    else if (!this.silenced) void this.ctx.resume();
   };
 
   /** The ear hears level unevenly, so the slider's lower half gets most of the quiet. */
   private level() {
-    return this.muted ? 0 : this.volume ** 1.6;
+    return this.silenced ? 0 : this.volume ** 1.6;
   }
 
   private applyLevel() {
@@ -355,7 +360,7 @@ export class StreetSound {
     }
     this.after(between(BETWEEN_MOMENTS), this.nextMoment);
     // Nothing happens down the street while you're looking closely at a tile, or while no one can hear it.
-    if (this.ctx?.state !== 'running' || this.muted || this.close) return;
+    if (this.ctx?.state !== 'running' || this.silenced || this.close) return;
     void this.playMoment();
   };
 
@@ -374,7 +379,7 @@ export class StreetSound {
       return;
     }
     this.planPhrase(between(BETWEEN_PHRASES));
-    if (this.ctx?.state !== 'running' || this.muted || this.guitar) return;
+    if (this.ctx?.state !== 'running' || this.silenced || this.guitar) return;
     void this.playPhrase();
   };
 
@@ -437,7 +442,7 @@ export class StreetSound {
   }
 
   private async touch(id: SoundId | undefined, gain: number, delay = 0) {
-    if (!this.ctx || this.muted || !id) return;
+    if (!this.ctx || this.silenced || !id) return;
     const asked = performance.now();
     const buffer = await this.load(SOUNDS[id]).catch(() => null);
     const ctx = this.ctx;

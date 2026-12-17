@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { type Level, levelStyle } from '../_lib/level';
-import { ROOF_BAND, skyMask } from '../_lib/roofline';
-import { loadImage } from '../_lib/tiledHouse';
+import { photoAside, ROOF_BAND, skyMask } from '../_lib/roofline';
 import styles from './StreetApp.module.css';
 
 /**
@@ -13,12 +12,20 @@ export function RoofSky({ photoUrl, level, className }: { photoUrl: string | nul
   useEffect(() => {
     if (!photoUrl) return undefined;
     let live = true;
-    loadImage(photoUrl).then(
-      photo => live && setMask(skyMask(photo).toDataURL()),
-      () => {},
-    );
+    let made: string | null = null;
+    void (async () => {
+      const photo = await photoAside(photoUrl);
+      const canvas = skyMask(photo);
+      photo.close();
+      // Encoded off the main thread too, where toDataURL would hold it.
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve));
+      if (!blob || !live) return;
+      made = URL.createObjectURL(blob);
+      setMask(made);
+    })().catch(() => {});
     return () => {
       live = false;
+      if (made) URL.revokeObjectURL(made);
     };
   }, [photoUrl]);
 

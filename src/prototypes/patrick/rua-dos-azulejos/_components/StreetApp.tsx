@@ -381,15 +381,25 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return audioRef.current;
   }, []);
 
-  // The street's sound starts with the opening and ends with the view. Where the browser waits for a click, tap or key
-  // first, it starts with that. A still picture of the street is silent.
+  // Before the sound starts, so its street is built once, in this light.
   useEffect(() => {
-    // A finger doesn't start it by itself (turnOnSound does): Safari ignores a swipe, and a phone on silent would play
-    // the street without anyone hearing it.
+    getAudio().setLight(sunId);
+    engineRef.current?.setSunPreset(SUN_PRESETS.find(s => s.id === sunId)!);
+  }, [getAudio, sunId]);
+
+  // The street's sound is on unless it's been turned off. It starts with the opening and ends with the view. Where the
+  // browser waits for a click, tap or key first, it starts with that. A still picture of the street is silent.
+  useEffect(() => {
     const wake = (event?: Event) => {
-      if ((event as PointerEvent | undefined)?.pointerType !== 'touch') getAudio().wake();
+      const audio = getAudio();
+      if (audio.muted) return;
+      // A tap asks for it out loud, so it's heard on a phone set to silent too. Safari only counts a tap once the finger
+      // has lifted, never a swipe, so a finger waits for its click.
+      if (event?.type === 'click') {
+        if (!audio.playing) audio.turnOn();
+      } else if ((event as PointerEvent | undefined)?.pointerType !== 'touch') audio.wake();
     };
-    const events = ['pointerdown', 'pointerup', 'keydown'] as const;
+    const events = ['pointerdown', 'pointerup', 'keydown', 'click'] as const;
     if (!isEmbedded()) wake();
     for (const event of events) window.addEventListener(event, wake);
     return () => {
@@ -418,10 +428,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     getAudio().setOpen(place === 'end');
   }, [getAudio, place]);
 
-  useEffect(() => {
-    getAudio().setLight(sunId);
-    engineRef.current?.setSunPreset(SUN_PRESETS.find(s => s.id === sunId)!);
-  }, [getAudio, sunId]);
 
   // Initialize transparent WebGL2 engine for floating 3D tile inspection & in-place 1020C kiln firing
   useEffect(() => {
@@ -478,9 +484,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       arrivingAtSign && street && emptyLotRef.current
         ? openingScroll(emptyLotRef.current, street.clientWidth)
         : 0;
-    // On arrival the camera ends there instead.
-    if (opening && arrival !== 'done') street!.scrollTo({ left: 0, behavior: 'instant' });
-    else if (opening) street!.scrollTo({ left: opening, behavior: 'instant' });
+    // On arrival the camera ends there instead. In a window wide enough to hold the sign and the first house, the street
+    // has nowhere to scroll, and scrolling the house into view would move the whole view sideways, out of the shot.
+    if (arrivingAtSign && street) street.scrollTo({ left: arrival === 'done' ? opening : 0, behavior: 'instant' });
     else if (el) {
       el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, inline: 'center', block: 'nearest' });
     }
@@ -556,16 +562,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     };
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     for (const event of events) window.addEventListener(event, hurry, { passive: true });
-    // Safari counts a tap only once the finger has lifted, and never a swipe.
-    const tapped = () => {
-      if (!getAudio().playing) getAudio().turnOn();
-    };
-    window.addEventListener('click', tapped);
     // Nobody waits long for a picture that isn't coming.
     const id = window.setTimeout(() => hurry(), arrival === 'dark' ? 6000 : 9000);
     return () => {
       for (const event of events) window.removeEventListener(event, hurry);
-      window.removeEventListener('click', tapped);
       window.clearTimeout(id);
     };
   }, [arrival, getAudio]);
@@ -1422,6 +1422,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               <div style={levelStyle(house.level)}>
                 <img
                   src={(arePhotosWanted && house.photoUrl) || undefined}
+                  decoding="async"
                   alt={`${house.title} — Lisbon`}
                   className={styles.housePhoto}
                   style={house.width ? { aspectRatio: `auto ${house.width} / 1280` } : undefined}
