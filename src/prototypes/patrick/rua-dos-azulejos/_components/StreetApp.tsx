@@ -18,6 +18,7 @@ import { lisbonLight, lisbonNow } from '../_lib/lisbon';
 import { keepOwnHouses, ownHouses, tileOwnHouse } from '../_lib/ownHouses';
 import { drawPanorama, drawPostcard, goldenHouse, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
+import { drawForeground, type Foreground } from '../_lib/foreground';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { Windows } from './Windows';
 import { useCopyLink } from '../_lib/useCopyLink';
@@ -219,6 +220,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const emptyLotRef = useRef<HTMLDivElement | null>(null);
   const tramSvgRef = useRef<SVGSVGElement | null>(null);
   const groundRef = useRef<HTMLDivElement | null>(null);
+  const roadRef = useRef<HTMLDivElement | null>(null);
   const reticleRef = useRef<HTMLDivElement | null>(null);
   const houseRefs = useRef<Map<string, HTMLElement>>(new Map());
   const glCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -613,6 +615,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     if (groundRef.current) {
       groundRef.current.style.backgroundPositionX = `${-container.scrollLeft}px`;
     }
+    // The road in front is nearer than the houses' pavement, so it passes a little faster.
+    if (roadRef.current) roadRef.current.style.setProperty('--along', `${-container.scrollLeft}px`);
 
     // The opening's near and far parts move by different amounts, as they would past a camera.
     if (signRef.current) setPast(signRef.current, container.scrollLeft, container.clientWidth, container.clientHeight);
@@ -1271,6 +1275,18 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   // With room for both, an opened house stays in view with its tile and its card beside it.
   const isBeside = windowSize.width >= BESIDE_FROM;
   const isUpright = !isBeside && windowSize.width / windowSize.height < UPRIGHT_UNDER;
+  const [foreground, setForeground] = useState<Foreground | null>(null);
+  useEffect(() => {
+    if (!isUpright || foreground) return undefined;
+    let live = true;
+    loadImage(calcadaStrip).then(
+      strip => live && setForeground(drawForeground(strip)),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [isUpright, foreground]);
   const isHouseOpen = viewState === 'inspect' || (viewState === 'postcard' && postcard?.from === 'inspect');
   const follows = isDesigning ? 'wall' : isHouseOpen && (isBeside || isUpright) ? activeBuildingId : null;
 
@@ -1395,7 +1411,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     >
       {/* Held upright, the street is a band across the window: its sky above, and the road in front, where the controls are. */}
       {isUpright && <div className={`${styles.uprightSky} ${sunClass}`} aria-hidden="true" />}
-      {isUpright && <div className={`${styles.road} ${sunClass}`} aria-hidden="true" />}
+      {isUpright && (
+        <div className={`${styles.road} ${sunClass}`} aria-hidden="true">
+          <div ref={roadRef} className={styles.roadParts}>
+            <div className={styles.roadAsphalt} style={foreground ? { backgroundImage: `url(${foreground.asphalt})` } : undefined} />
+            <div className={styles.roadCurb} style={foreground ? { backgroundImage: `url(${foreground.curb})` } : undefined} />
+            <div className={styles.roadPavement} style={foreground ? { backgroundImage: `url(${foreground.pavement})` } : undefined} />
+          </div>
+        </div>
+      )}
       <div ref={stageRef} className={styles.stage}>
       {/* CONTINUOUS PHOTOREALISTIC LISBON STREET (ALWAYS PRESENT — YOU NEVER LEAVE THE STREET) */}
       <div

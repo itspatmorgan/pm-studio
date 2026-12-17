@@ -133,18 +133,54 @@
   transition: background-color 700ms var(--ease-standard);
 }
 
-/* The asphalt at the foot of the pavement's photo (calcada-strip.jpg), coming closer and darker */
+/* The road in front of the houses, the near curb and the pavement under your feet, cut from the pavement's own photo
+   (_lib/foreground.ts). The pavement along the houses shows that photo's 80 rows in 7.1% of the street's height, so one
+   of its rows is --row here. Each part is nearer than the last, so it's drawn larger and passes a little faster. */
 .road {
+  --street-height: min(calc(100dvh - var(--below)), 145vw);
+  --row: calc(var(--street-height) * 0.071 / 80);
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: calc(var(--below) + 2px);
-  background: linear-gradient(rgba(10, 8, 6, 0) 0, rgba(10, 8, 6, 0.5) 100%), rgb(73, 69, 63);
+  overflow: hidden;
+  background: rgb(73, 69, 63);
   filter: var(--light);
   transition: height 420ms var(--ease-standard), filter 700ms var(--ease-standard);
 }
 
+.roadParts {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.roadParts > div {
+  flex: 0 0 auto;
+  background-repeat: repeat;
+}
+
+/* Its photo's 16 rows twice, at 1.3 times */
+.roadAsphalt {
+  height: calc(var(--row) * 1.3 * 32 * 1.5);
+  background-size: auto calc(var(--row) * 1.3 * 32);
+  background-position: calc(var(--along, 0px) * 1.3) 0;
+}
+
+.roadCurb {
+  height: calc(var(--row) * 1.6 * 20);
+  background-size: auto 100%;
+  background-position: calc(var(--along, 0px) * 1.6) 0;
+}
+
+.roadParts > .roadPavement {
+  flex: 1 1 auto;
+  background-size: auto calc(var(--row) * 2 * 84);
+  background-position: calc(var(--along, 0px) * 2) 0;
+}
+
+/* The same color of light as the street, and nearer is a little darker, out of the lamps' reach */
 .road::after {
   content: '';
   position: absolute;
@@ -152,6 +188,14 @@
   background: var(--tint);
   mix-blend-mode: multiply;
   transition: background-color 700ms var(--ease-standard);
+}
+
+.road::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(rgba(10, 8, 6, 0) 30%, rgba(10, 8, 6, 0.35) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
