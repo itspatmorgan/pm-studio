@@ -184,7 +184,10 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   Admins change it, in the app and in CI, in board order: each entry names its
   visual by one of its versions' IDs (the board draws the visual's current pick, so a rename or move keeps it featured),
   and everything else is optional. Without words of its own, the peek shows the project's line and title and links to
-  the project; add `line`, `title`, `summary`, `links` or a `clip` to the entry to say more. The build fills in the
+  the project; add `line`, `title`, `summary`, `links` or a `clip` to the entry to say more. A link to a prototype's
+  view may end in `?immersive`, so the piece opens filling the window, from the board and from a website's feed alike:
+  use it for an experience meant to be met on its own (Rua dos Azulejos), not for a tool or a component page, whose
+  studio around it is part of what's shown. The build fills in the
   defaults and publishes every entry in one shape (`FeaturedVisual` in `featured.ts`), which the board and a website
   read. Removing a visual drops its entry, words included. An Admin edits the words in the peek itself: **Edit** turns
   them into a form (`PeekEditor.tsx`) for the line, title, summary and up to four links, checked as you type and saved
