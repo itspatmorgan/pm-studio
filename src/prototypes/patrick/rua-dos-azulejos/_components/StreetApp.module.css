@@ -1625,7 +1625,8 @@
   flex-shrink: 0;
   width: 30px;
   height: 30px;
-  margin-right: 11px;
+  /* Room for the tiles peeking out behind, and no more. */
+  margin-right: calc(var(--behind) * 4px);
 }
 
 /* The houses behind, peeking out to the right. A light edge keeps them apart from the bar in the dark. */
@@ -1639,7 +1640,7 @@
   border: 1.5px solid color-mix(in srgb, var(--color-on-surface) 38%, var(--color-surface));
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   filter: brightness(0.82);
-  transform: translateX(calc(var(--i) * 5px)) scale(calc(1 - var(--i) * 0.07));
+  transform: translateX(calc(var(--i) * 4px)) scale(calc(1 - var(--i) * 0.07));
   transition: transform 280ms var(--ease-standard), filter 280ms var(--ease-standard);
 }
 
@@ -1653,7 +1654,7 @@
 .houseStackCount {
   position: absolute;
   z-index: 2;
-  right: -6px;
+  right: -5px;
   bottom: -4px;
   min-width: 16px;
   height: 16px;
@@ -1754,17 +1755,27 @@
 
 .houseTrayHead {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 6px 8px;
+  margin: -6px -4px 4px 6px;
   font-size: 13px;
   font-weight: 500;
 }
 
+.houseTrayHead p {
+  margin: 0;
+}
+
 .houseTrayCount {
+  margin-left: 4px;
   font-weight: 400;
   color: var(--color-on-surface-variant);
+}
+
+.houseTrayClose {
+  width: 32px;
+  height: 32px;
 }
 
 .houseTrayGrid {

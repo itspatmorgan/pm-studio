@@ -1,8 +1,9 @@
 // The houses, in the bar. However long the street gets, it has at most three stops: the visitor's own houses, the new
-// ones built from visitors' designs, and the street's own. Each is a stack, showing the house in view when you're
+// ones built from visitors' designs, and the historic tiles the street began with. Each is a stack, showing the house in view when you're
 // among them. A stack of one goes straight to its house; a bigger one opens a tray of its houses above the bar.
 // Walking the street, or the arrow keys, still goes house by house.
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { IconButton } from '@/systems/material/components/icon-button';
 import styles from './StreetApp.module.css';
 
 export type NavGroup = 'yours' | 'new' | 'street';
@@ -15,7 +16,7 @@ export interface NavHouse {
   group: NavGroup;
 }
 
-const NAMES: Record<NavGroup, string> = { yours: 'Your houses', new: 'New houses', street: 'The street' };
+const NAMES: Record<NavGroup, string> = { yours: 'Your houses', new: 'New houses', street: 'Historic tiles' };
 /** The most houses a row of the tray holds, in a wide window and on a phone. */
 const ROW = { wide: 8, narrow: 4 };
 /** As many to a row as keeps the rows even: seven is one row, nine is five and four. */
@@ -51,25 +52,34 @@ export function StreetNav({ houses, activeId, onHouse }: StreetNavProps) {
   // Opening moves into the tray, onto the house in view if it's there.
   useEffect(() => {
     if (!open) return;
-    const items = [...(trayRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+    const items = [...(trayRef.current?.querySelectorAll<HTMLButtonElement>('[data-house]') ?? [])];
     (items.find(item => item.getAttribute('aria-current')) ?? items[0])?.focus({ preventScroll: true });
   }, [open]);
 
-  // A tap anywhere else puts it away.
+  // A tap anywhere else only puts it away: that tap presses nothing underneath, so it's safe to tap anywhere.
   useEffect(() => {
     if (!open) return undefined;
     const away = (event: PointerEvent) => {
       const target = event.target as Node;
       if (trayRef.current?.contains(target) || stopRefs.current.get(open)?.contains(target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const swallow = (click: Event) => {
+        click.preventDefault();
+        click.stopPropagation();
+      };
+      document.addEventListener('click', swallow, { capture: true, once: true });
+      // A tap that never becomes a click (a scroll, a drag) mustn't swallow the next one.
+      window.setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 600);
       setOpen(null);
     };
-    document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
+    document.addEventListener('pointerdown', away, { capture: true });
+    return () => document.removeEventListener('pointerdown', away, { capture: true });
   }, [open]);
 
   // The tray's own keys stay in it, so the arrows don't walk the street underneath.
   const onTrayKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const items = [...(trayRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+    const items = [...(trayRef.current?.querySelectorAll<HTMLButtonElement>('[data-house]') ?? [])];
     const at = items.indexOf(document.activeElement as HTMLButtonElement);
     const row = across(items.length, window.matchMedia('(max-width: 599px)').matches ? ROW.narrow : ROW.wide);
     const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: row, ArrowUp: -row, Home: -Infinity, End: Infinity }[event.key];
@@ -115,7 +125,7 @@ export function StreetNav({ houses, activeId, onHouse }: StreetNavProps) {
             >
               {many ? (
                 // The next two houses' own tiles behind the one in front, so it reads as a stack, and fans out on hover.
-                <span className={styles.houseStack}>
+                <span className={styles.houseStack} style={{ '--behind': Math.min(group.houses.length - 1, 2) } as CSSProperties}>
                   {group.houses
                     .filter(house => house !== shown)
                     .slice(0, 2)
@@ -144,16 +154,19 @@ export function StreetNav({ houses, activeId, onHouse }: StreetNavProps) {
           style={{ '--tray-wide': across(tray.houses.length, ROW.wide), '--tray-narrow': across(tray.houses.length, ROW.narrow) } as CSSProperties}
           onKeyDown={onTrayKey}
         >
-          <p className={styles.houseTrayHead}>
-            <span>{NAMES[tray.id]}</span>
-            <span className={styles.houseTrayCount}>{tray.houses.length} houses</span>
-          </p>
+          <div className={styles.houseTrayHead}>
+            <p>
+              {NAMES[tray.id]} <span className={styles.houseTrayCount}>{tray.houses.length}</span>
+            </p>
+            <IconButton icon="close" label="Close" className={styles.houseTrayClose} onClick={() => close(true)} />
+          </div>
           <div className={styles.houseTrayGrid}>
             {tray.houses.map((house, k) => (
               <button
                 key={house.id}
                 type="button"
                 style={{ '--k': Math.min(k, 12) } as CSSProperties}
+                data-house
                 className={`${styles.houseTrayItem} ${house.id === activeId ? styles.houseTrayItemActive : ''}`}
                 aria-current={house.id === activeId ? 'true' : undefined}
                 onClick={() => {
