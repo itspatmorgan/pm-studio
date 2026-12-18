@@ -1,18 +1,13 @@
 /** @studio-id vy0xnczyp64qr5fw */
-import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { FormatContext, type Format } from '@/systems/website/components/case-study';
-import { HugeiconsIcon, Moon02Icon, Sun03Icon } from '@/systems/website/libraries/icons';
-import { JobReview } from '@/systems/website/components/sublime';
-import { QueryBuilderDemo } from '@/systems/website/components/query-builder';
-import { Workspace } from '@/systems/website/components/studio-case';
-import { AgentFlow } from '@/systems/website/components/expansion';
+import { useCallback, useState, type ReactNode } from 'react';
 import { PatternArt } from '@/systems/website/components/pattern-engine';
 import { PrintPhoto } from '@/systems/website/components/print-photo';
 import { Logo } from '@/systems/website/components/logo';
 import { social } from '@/systems/website/components/site-shell';
-import { useDark, usePhone, useReduced } from '@/systems/website/components/theme-hooks';
-import { about, closing, CurrentWork, epigraph, essays, features, hero, inlineLink, newsletter, roles, studioUrl, work, workYears } from './_components/content';
+import { about, closing, CurrentWork, epigraph, essays, features, hero, inlineLink, newsletter, roles, studioUrl } from './_components/content';
 import { GatherMark, Highlight, IntroMark } from './_components/marks';
+import { ThemeToggle, UAMark, useLocalTime } from './_components/chrome';
+import { StackedWork } from './_components/work';
 import artPath from './assets/art/path.webp';
 import artUnknownArts from './assets/art/unknown-arts.webp';
 import artConversations from './assets/art/conversations.webp';
@@ -30,54 +25,6 @@ import styles from './_components/wow.module.css';
 
 const W = 'mx-auto w-full max-w-[1136px] px-6 sm:px-8 lg:px-14';
 const serif = `${styles.newsreader} ${styles.balance}`;
-
-type Demo = { slug: (typeof work)[number]['slug']; product: string; Scene: ComponentType };
-const demos: Demo[] = [
-  { slug: 'sublime-agents', product: 'sb', Scene: JobReview },
-  { slug: 'design-studio', product: 'sc', Scene: Workspace },
-  { slug: 'query-language', product: '', Scene: QueryBuilderDemo },
-  { slug: 'expansion', product: 'xp', Scene: AgentFlow },
-];
-const WIDE: Format = { width: 1600, height: 960, inset: 112, top: 80, ring: 16 };
-const SQUARE: Format = { width: 1080, height: 1080, inset: 56, top: 56, ring: 14 };
-
-function useLocalTime() {
-  const [time, setTime] = useState('');
-  useEffect(() => {
-    const update = () => setTime(new Date().toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' }));
-    update();
-    const id = window.setInterval(update, 15_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return time;
-}
-
-/** The element that scrolls this page: the window on the site, a wrapper inside Studio's preview. */
-function scrollParent(node: HTMLElement | null): HTMLElement | Window {
-  for (let el = node?.parentElement; el; el = el.parentElement) {
-    const { overflowY } = getComputedStyle(el);
-    if (/(auto|scroll)/.test(overflowY) && el.scrollHeight > el.clientHeight) return el;
-  }
-  return window;
-}
-
-function ThemeToggle() {
-  const ref = useRef<HTMLButtonElement>(null);
-  const dark = useDark(ref);
-  const label = `Switch to ${dark ? 'light' : 'dark'} mode`;
-  const toggle = () => {
-    const el = ref.current?.closest<HTMLElement>('[data-color-mode]');
-    if (!el) return;
-    const next = el.dataset.colorMode === 'dark' ? 'light' : 'dark';
-    el.dataset.colorMode = next;
-    el.style.colorScheme = next;
-  };
-  return (
-    <button ref={ref} type="button" onClick={toggle} aria-label={label} title={label} className="-mr-2 inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground">
-      <HugeiconsIcon icon={dark ? Sun03Icon : Moon02Icon} size={17} />
-    </button>
-  );
-}
 
 function Top({ landed }: { landed: boolean }) {
   const time = useLocalTime();
@@ -143,80 +90,6 @@ function Opening() {
   );
 }
 
-/** One case study: its live demo, laid out for the card, with its caption above. */
-function WorkCard({ demo, index, total }: { demo: Demo; index: number; total: number }) {
-  const phone = usePhone();
-  const w = work.find(x => x.slug === demo.slug)!;
-  const Scene = demo.Scene;
-  return (
-    <article className="overflow-hidden rounded-2xl border border-foreground/10 bg-card shadow-[0_-12px_40px_-24px_rgb(0_0_0/0.35)]">
-      <div className="flex flex-col gap-3 px-5 pt-5 pb-4 sm:flex-row sm:items-end sm:justify-between sm:px-7 sm:pt-6">
-        <div>
-          <p className="font-mono text-xs text-muted-foreground">
-            {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')} · {w.company} · {workYears[w.slug]}
-          </p>
-          <h3 className={`${serif} mt-2 max-w-[28ch] text-[1.6rem] leading-[1.08] tracking-[-0.015em] sm:text-[2rem]`}>{w.title}</h3>
-        </div>
-        <a href={`https://itspatmorgan.com/work/${w.slug}`} className="shrink-0 text-sm text-muted-foreground transition-colors hover:text-foreground">
-          Read the case study →
-        </a>
-      </div>
-      <div className={`cs-page ${demo.product} [&_.cs-tour]:!hidden`} style={{ padding: 0, maxWidth: 'none', margin: 0 }}>
-        <FormatContext.Provider value={phone ? SQUARE : WIDE}>
-          <Scene />
-        </FormatContext.Provider>
-      </div>
-    </article>
-  );
-}
-
-/** The work as a stack: each card holds near the top while the next slides up over it, and steps back as it's covered. */
-function StackedWork() {
-  const list = useRef<HTMLOListElement>(null);
-  const reduced = useReduced();
-  useEffect(() => {
-    const root = list.current;
-    if (!root || reduced) return;
-    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
-    const scroller = scrollParent(root);
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      cards.forEach((card, i) => {
-        const next = cards[i + 1];
-        if (!next) return;
-        const a = card.getBoundingClientRect();
-        const b = next.getBoundingClientRect();
-        const covered = Math.min(1, Math.max(0, (a.bottom - b.top) / a.height));
-        card.style.transform = `scale(${1 - covered * 0.06})`;
-        card.style.filter = `brightness(${1 - covered * 0.12})`;
-      });
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    scroller.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      cancelAnimationFrame(raf);
-      scroller.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [reduced]);
-  return (
-    <ol ref={list} className="relative" aria-label="Case studies">
-      {demos.map((demo, i) => (
-        <li key={demo.slug} className="sticky mb-[12vh] last:mb-0" style={{ top: `${24 + i * 14}px` }}>
-          <div data-card className={styles.stackCard}>
-            <WorkCard demo={demo} index={i} total={demos.length} />
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 function Essay({ essay }: { essay: (typeof essays)[keyof typeof essays] }) {
   const [on, setOn] = useState(false);
   return (
@@ -228,16 +101,6 @@ function Essay({ essay }: { essay: (typeof essays)[keyof typeof essays] }) {
       <p className={`${serif} mt-4 text-[1.35rem] leading-[1.15] tracking-[-0.01em]`}>{essay.title}</p>
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{essay.description}</p>
     </a>
-  );
-}
-
-function UAMark() {
-  return (
-    <svg viewBox="0 0 40 40" className="size-9 shrink-0 rounded-[7px]" aria-hidden="true">
-      <rect width="40" height="40" fill="#141311" />
-      <path d="M9 12h9v10a4.5 4.5 0 0 1-9 0z" fill="#f1cfb0" />
-      <path d="M26.5 12.5 33 27.5H20z" fill="none" stroke="#f1cfb0" strokeWidth="1.3" />
-    </svg>
   );
 }
 
