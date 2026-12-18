@@ -47,6 +47,23 @@ interface SolidBox {
 // Minimal 3D Matrix Math (column-major Float32Array for WebGL2)
 // ============================================================================
 
+/** How far back the camera stands while the front is laid. */
+const CLAD_CAMERA_DIST = 6.9;
+/** Seconds for the fired tile to fly into the wall, before the rest begin around it. */
+const CLAD_LANDS = 1.1;
+/** When the rest begin, as the fired tile settles. */
+const CLAD_SPREADS = 0.8;
+/** The longest the laying takes to fill the frame; any longer wait is spent sealing it. */
+const CLAD_LAYS = 8;
+/** Seconds for one sealing pass across the front. */
+const CLAD_SEALS = 2.8;
+/** Seconds for one tile to be set in place. */
+const CLAD_SETS = 0.55;
+/** How far the laying spreads, a little past the wall's corners. */
+const CLAD_FULL = 1.12;
+/** Seconds the hurried laying takes to cross the whole wall. */
+const CLAD_RUSH = 0.9;
+
 function mat4Perspective(fovRad: number, aspect: number, near: number, far: number): Float32Array {
   const f = 1 / Math.tan(fovRad / 2);
   const nf = 1 / (near - far);
@@ -292,6 +309,7 @@ uniform float uRoughness;
 uniform float uVitrified;      // 0 = raw matte bisque clay, 1 = fired glossy tin glaze
 uniform float uKilnHeat;       // 0..1 dramatic 1020C kiln glow wave (per-tile localized)
 uniform float uHighlight;      // subtle hover/inspect glow
+uniform float uGleam;          // wet glaze catching the light as the joints are sealed
 uniform float uDimFactor;      // dims background wall gently during inspection
 uniform float uKilnTint;       // -1..1 organic per-tile firing warmth variation
 uniform float uTime;           // elapsed seconds for gentle swaying dappled shadows
@@ -411,6 +429,8 @@ void main() {
 
   // Subtle hover lift luminance & background dimming during inspection
   color *= (1.0 + uHighlight * 0.1);
+  color += vec3(1.0, 0.95, 0.86) * uGleam * 0.16;
+  color *= 1.0 + uGleam * 0.12;
   color *= mix(1.0, 0.62, uDimFactor);
 
   // Filmic ACES-like tone mapping + gamma
@@ -735,7 +755,19 @@ export class WebGLFacadeEngine {
   private kilnTimer = -1;
   private kilnHeat = 0;
   private kilnWaveProgress = -1; // -1 inactive; 0..1 sweeps diagonally across the facade
-  private claddingTimer = -1;    // >= 0 lays newly fired tiles row-by-row onto the facade in 3D
+  private claddingTimer = -1;
+  /** The fired tile, landing first in the middle of the wall; the rest spread out from it. */
+  private cladSeed = -1;
+  /** Where the fired tile was when laying began, so it flies from there into its place. */
+  private cladFrom = { x: 0, y: 0.44, z: 2.95, rx: 0.08, ry: -0.22, s: 1.24 };
+  /** How long the laying should take to reach the wall's edges, if nothing hurries it. */
+  private cladEase = 5;
+  /** When the house was ready and the laying was hurried to finish, and how far it had spread then. */
+  private cladRush: { at: number; front: number } | null = null;
+  /** Half the wall the camera sees while laying, so the laying is paced to what's on screen, not the whole wall. */
+  private cladSeen = { w: 4, h: 2.6 };
+  /** When the frame is whole, after which the front is sealed, pass after pass, until the house is ready. */
+  private cladLaidAt = Infinity;    // >= 0 lays newly fired tiles row-by-row onto the facade in 3D
 
   // Cached camera position for ray picking
   private lastCamPos: [number, number, number] = [0, 0, 7.6];
@@ -1072,7 +1104,38 @@ export class WebGLFacadeEngine {
     }
   }
 
-  startCladdingAnimation() {
+  /**
+   * Lays the fired tile into the middle of the wall, then the rest outward from it. The laying fills about
+   * `expectedSeconds`, slowing as it nears the edges so it's never finished and waiting; `finishCladding` hurries it.
+   */
+  startCladdingAnimation(expectedSeconds = 12) {
+    const hero = this.tiles[this.inspectedTileIndex];
+    this.cladFrom = {
+      x: 0,
+      y: 0.44,
+      z: 2.95,
+      rx: this.inspectRotX,
+      ry: this.inspectRotY,
+      s: hero ? lerp(0.52, 1.24, smoothstep(0, 1, this.inspectEntrance)) : 1.24,
+    };
+    // The tile nearest the middle of the frame.
+    let best = Infinity;
+    for (const tile of this.tiles) {
+      const d = tile.x * tile.x + tile.y * tile.y;
+      if (d < best) {
+        best = d;
+        this.cladSeed = tile.index;
+      }
+    }
+    // Laid at a pace that reads as careful work, never slower; a longer wait is spent sealing what's laid.
+    this.cladEase = Math.max(1.5, (Math.min(expectedSeconds, CLAD_LAYS) - CLAD_SPREADS) / 2.2);
+    const seenH = CLAD_CAMERA_DIST * Math.tan((21 * Math.PI) / 180);
+    this.cladSeen = { w: seenH * (this.canvas.width / Math.max(1, this.canvas.height)), h: seenH };
+    this.cladRush = null;
+    this.cladLaidAt = this.cladReaches(1) + CLAD_SETS;
+    // The fired tile is drawn as the seed now, so no other tile is still out of the wall.
+    for (const tile of this.tiles) tile.pull = 0;
+    this.cladRush = null;
     this.heroOnly = false;
     this.mode = 'cladding';
     this.claddingTimer = 0;
@@ -1084,9 +1147,32 @@ export class WebGLFacadeEngine {
     this.inspectedTileIndex = -1;
     this.targetCamYaw = 0.05;
     this.targetCamPitch = -0.02;
-    this.targetCamDist = 6.9;
+    this.targetCamDist = CLAD_CAMERA_DIST;
     this.targetCamTargetX = 0;
     this.targetCamTargetY = 0;
+  }
+
+  /** The house is ready: the laying finishes quickly. Returns about how many milliseconds until the wall is whole. */
+  finishCladding(): number {
+    if (this.mode !== 'cladding' || this.claddingTimer < 0) return 0;
+    if (!this.cladRush) this.cladRush = { at: this.claddingTimer, front: this.cladFront(this.claddingTimer) };
+    return Math.max(0, (CLAD_FULL - this.cladRush.front) * CLAD_RUSH + CLAD_SETS) * 1000;
+  }
+
+  /** How far the laying has spread from the middle, 0 to CLAD_FULL, at a time since it began. */
+  private cladFront(t: number): number {
+    const since = Math.max(0, t - CLAD_SPREADS);
+    const natural = CLAD_FULL * (1 - Math.exp(-since / this.cladEase));
+    if (!this.cladRush) return natural;
+    return Math.max(natural, this.cladRush.front + (t - this.cladRush.at) / CLAD_RUSH);
+  }
+
+  /** When the laying reaches a tile that far from the middle. */
+  private cladReaches(d: number): number {
+    const rush = this.cladRush;
+    if (rush && d > rush.front) return rush.at + (d - rush.front) * CLAD_RUSH;
+    if (d >= CLAD_FULL) return Infinity;
+    return CLAD_SPREADS - this.cladEase * Math.log(1 - d / CLAD_FULL);
   }
 
   setSunPreset(preset: SunPreset, instant = false) {
@@ -1523,6 +1609,7 @@ export class WebGLFacadeEngine {
     const uQuadScale = gl.getUniformLocation(this.tileProg, 'uQuadScale');
     const uRough = gl.getUniformLocation(this.tileProg, 'uRoughness');
     const uHighlight = gl.getUniformLocation(this.tileProg, 'uHighlight');
+    const uGleam = gl.getUniformLocation(this.tileProg, 'uGleam');
     const uDim = gl.getUniformLocation(this.tileProg, 'uDimFactor');
     const uKilnTint = gl.getUniformLocation(this.tileProg, 'uKilnTint');
 
@@ -1580,24 +1667,48 @@ export class WebGLFacadeEngine {
         tileVitrified = smoothstep(0.02, 0.24, distFromFront);
       }
 
-      // Act 3 Cladding: lay newly fired tiles row-by-row from bottom to top, snapping into the mortar in 3D!
+      // Act 3 Cladding: the fired tile lands in the middle, and the rest are laid outward from it.
       let cladProgress = 1;
+      let landing = -1;
+      let gleam = 0;
       if (this.mode === 'cladding' && this.claddingTimer >= 0) {
-        const rowFromBottom = (this.rows - 1) - tile.row;
-        const tileDelay = rowFromBottom * 0.68 + tile.col * 0.055;
-        cladProgress = smoothstep(0, 0.52, this.claddingTimer - tileDelay);
-        if (cladProgress <= 0.001) continue;
+        if (tile.index === this.cladSeed) {
+          landing = smoothstep(0, CLAD_LANDS, this.claddingTimer);
+        } else {
+          const seed = this.tiles[this.cladSeed]!;
+          // 0 in the middle, 1 at the corners of the frame, with a little unevenness so it reads as hands at work.
+          const d =
+            Math.hypot((tile.x - seed.x) / this.cladSeen.w, (tile.y - seed.y) / this.cladSeen.h) / Math.SQRT2 +
+            (tile.kilnTint + 3) * 0.006;
+          cladProgress = smoothstep(0, CLAD_SETS, this.claddingTimer - this.cladReaches(d));
+          if (cladProgress <= 0.001) continue;
+        }
+        // Sealing: a gleam of glaze crosses the laid front, corner to corner, again and again, pressing each tile home.
+        const sealing = this.claddingTimer - this.cladLaidAt;
+        if (sealing > 0) {
+          const across =
+            ((tile.x / this.cladSeen.w) - (tile.y / this.cladSeen.h)) * 0.25 + 0.5;
+          const pass = ((sealing % CLAD_SEALS) / CLAD_SEALS) * 1.6 - 0.3;
+          gleam = Math.exp(-(((across - pass) * 5.5) ** 2)) * smoothstep(0, 0.8, sealing);
+        }
       }
 
       const baseX = tile.x;
       const baseY = tile.y - (1 - cladProgress) * 0.45;
-      const baseZ = tile.jitterZ + flipArc * 0.42 + tile.hover * 0.14 + craftWave * 0.13 + tileKilnHeat * 0.1 + (1 - cladProgress) * 2.1;
+      const baseZ = tile.jitterZ - gleam * 0.035 + flipArc * 0.42 + tile.hover * 0.14 + craftWave * 0.13 + tileKilnHeat * 0.1 + (1 - cladProgress) * 2.1;
 
       const p = tile.pull;
       const ent = this.heroOnly && isHeroTile ? smoothstep(0, 1, this.inspectEntrance) : 1;
-      const tx = this.heroOnly && isHeroTile ? lerp(0.0, inspectX, ent) : lerp(baseX, inspectX, p);
-      const ty = this.heroOnly && isHeroTile ? lerp(0.12, inspectY, ent) : lerp(baseY, inspectY, p);
-      const tz = this.heroOnly && isHeroTile ? lerp(1.1, inspectZ, ent) : lerp(baseZ, inspectZ, p);
+      let tx = this.heroOnly && isHeroTile ? lerp(0.0, inspectX, ent) : lerp(baseX, inspectX, p);
+      let ty = this.heroOnly && isHeroTile ? lerp(0.12, inspectY, ent) : lerp(baseY, inspectY, p);
+      let tz = this.heroOnly && isHeroTile ? lerp(1.1, inspectZ, ent) : lerp(baseZ, inspectZ, p);
+      const from = this.cladFrom;
+      if (landing >= 0) {
+        // An arc rather than a straight line: forward a little, then in.
+        tx = lerp(from.x, baseX, landing);
+        ty = lerp(from.y, baseY, landing);
+        tz = lerp(from.z, baseZ, landing) + Math.sin(landing * Math.PI) * 0.35;
+      }
 
       // Gentle physical arrival sway on inspected tile — communicates 3D turnability without text
       const arrivalSway =
@@ -1607,9 +1718,11 @@ export class WebGLFacadeEngine {
 
       const rx = lerp(tile.jitterRotX - tile.hover * 0.04 + (craftWave - 0.5) * 0.09 + (1 - cladProgress) * 0.45, this.inspectRotX, p);
       const ry = lerp(tile.jitterRotY + flipAngleY + tile.hover * 0.05 + (craftWave - 0.5) * 0.12 + (1 - cladProgress) * 0.35, this.inspectRotY + arrivalSway, p);
-      const sc = this.heroOnly && isHeroTile ? lerp(0.52, 1.24, ent) : lerp(cladProgress < 1 ? lerp(0.65, 1.0, cladProgress) : 1.0, 1.32, p);
-
-      const model = mat4Compose(tx, ty, tz, rx, ry, sc, sc, sc);
+      let sc = this.heroOnly && isHeroTile ? lerp(0.52, 1.24, ent) : lerp(cladProgress < 1 ? lerp(0.65, 1.0, cladProgress) : 1.0, 1.32, p);
+      const model =
+        landing >= 0
+          ? mat4Compose(tx, ty, tz, lerp(from.rx, tile.jitterRotX, landing), lerp(from.ry, tile.jitterRotY, landing), (sc = lerp(from.s, 1, landing)), sc, sc)
+          : mat4Compose(tx, ty, tz, rx, ry, sc, sc, sc);
       gl.uniformMatrix4fv(uTileModel, false, model);
       gl.uniform1f(uKilnTint, tile.kilnTint);
       gl.uniform1f(uTileVitrified, tileVitrified);
@@ -1623,8 +1736,10 @@ export class WebGLFacadeEngine {
         gl.uniform1f(uQuadScale, 0.5);
       }
 
-      gl.uniform1f(uHighlight, tile.hover * 0.9 + (isHeroTile ? 0.25 : 0));
-      gl.uniform1f(uDim, isHeroTile ? 0.0 : wallDim);
+      const lit = isHeroTile ? 1 : landing >= 0 ? 1 - landing : 0;
+      gl.uniform1f(uHighlight, tile.hover * 0.9 + lit * 0.25);
+      gl.uniform1f(uGleam, gleam);
+      gl.uniform1f(uDim, lerp(wallDim, 0, lit));
 
       gl.drawElements(gl.TRIANGLES, this.tileIndexCount, gl.UNSIGNED_SHORT, 0);
     }

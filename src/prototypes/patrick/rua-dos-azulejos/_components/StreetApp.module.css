@@ -594,6 +594,11 @@
   pointer-events: none;
 }
 
+/* While a tile is painted the street is readied to go soft when it's fired, so that doesn't stall a frame. */
+.streetBlurReady {
+  will-change: filter, transform;
+}
+
 /* Blue Hour is dark enough already */
 .sunDusk.streetInspectFocus {
   filter: blur(8px) brightness(0.96) saturate(0.94);
@@ -1278,6 +1283,84 @@
   pointer-events: none;
   /* It's back in its wall before it's gone. */
   transition: opacity 320ms 260ms var(--ease-standard);
+}
+
+/* A finished front gives way slowly to the house it became. */
+.glLayerHidden.glLayerGivesWay {
+  transition: opacity 900ms var(--ease-standard);
+}
+
+/*
+ * A new house arriving: a focus pull. The street is soft and dim, as it was behind the tiles. The house comes sharp
+ * first, then the street around it, and the dark at the edges lifts, leaving the house in the middle of an ordinary
+ * street. Two layers over the street blur what's behind them, one over the house and one around it, each fading in
+ * its turn, so the street itself (its lamps hung across two houses) is drawn exactly as it always is.
+ */
+.revealing {
+  scroll-snap-type: none;
+  /* The street takes the soft look over from these at once, rather than clearing under them. */
+  transition: none;
+}
+
+.revealFocus {
+  --focus-x: 50%;
+  --focus-w: 30%;
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  pointer-events: none;
+}
+
+.revealFocus::before,
+.revealFocus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(8px) brightness(0.76);
+  backdrop-filter: blur(8px) brightness(0.76);
+}
+
+/* Over the house: it sharpens first. */
+.revealFocus::before {
+  -webkit-mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, black 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, black 62%, transparent 100%);
+  animation: revealHouse 2800ms var(--ease-standard) both;
+}
+
+/* Around it, with the dark at the edges: it follows. */
+.revealFocus::after {
+  background: radial-gradient(ellipse 60% 70% at var(--focus-x) 48%, transparent 45%, rgba(8, 10, 14, 0.45) 100%);
+  -webkit-mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, transparent 62%, black 100%);
+  mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, transparent 62%, black 100%);
+  animation: revealAround 2800ms var(--ease-standard) both;
+}
+
+@keyframes revealHouse {
+  0%,
+  8% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes revealAround {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revealFocus::before,
+  .revealFocus::after {
+    animation-duration: 1ms;
+  }
 }
 
 /* ============================================================================

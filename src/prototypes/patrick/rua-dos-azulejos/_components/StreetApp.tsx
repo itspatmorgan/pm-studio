@@ -212,6 +212,29 @@ const eased = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
+/** Waits for the browser to draw a few frames. */
+const nextFrames = async (count: number) => {
+  for (let i = 0; i < count; i++) await new Promise(resolve => requestAnimationFrame(resolve));
+};
+/** How long the kiln burns, as the engine fires it (webglFacadeEngine's kilnTimer). */
+const FIRES = 2850;
+/** How long a new house takes to come into focus on the street, from the tiles giving way to everything sharp. */
+const REVEALS = 2800;
+/** The last few photographs' times, in seconds, so the laying is paced to the wait that's likely. */
+const PHOTO_TIMES_KEY = 'rua-dos-azulejos:photo-seconds';
+const expectedPhotoSeconds = () => {
+  try {
+    const times = (JSON.parse(localStorage.getItem(PHOTO_TIMES_KEY) ?? '[]') as number[]).filter(Number.isFinite);
+    if (times.length) return times.reduce((a, b) => a + b, 0) / times.length;
+  } catch {}
+  return 20;
+};
+const notePhotoSeconds = (seconds: number) => {
+  try {
+    const times = (JSON.parse(localStorage.getItem(PHOTO_TIMES_KEY) ?? '[]') as number[]).filter(Number.isFinite);
+    localStorage.setItem(PHOTO_TIMES_KEY, JSON.stringify([...times, seconds].slice(-5)));
+  } catch {}
+};
 
 /** What you can do with a house of your own, besides what any house offers. */
 function OwnActions({ onRemove }: { onRemove: () => void }) {
@@ -318,6 +341,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const signRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const [viewState, setViewState] = useState<ViewState>(guest ? 'wall' : 'street');
+  /** The house coming into focus on the street after it's made. */
+  const [revealing, setRevealing] = useState<string | null>(null);
+  const revealRef = useRef<HTMLDivElement | null>(null);
   // The light follows the time in Lisbon until another is chosen. A still picture of the street is always golden.
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -930,7 +956,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     if (viewState === 'building') {
       setBuildProgress(70);
       const id = window.setInterval(() => {
-        setBuildProgress(p => (p < 95 ? p + 1.8 : p));
+        // Slowing as it nears the end, as the laying does, so it never stops while the house is still coming.
+        setBuildProgress(p => p + (98 - p) * 0.06);
       }, 450);
       return () => window.clearInterval(id);
     }
@@ -942,6 +969,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const raiseHouse = async (
     paint: () => Promise<PaintedTile>,
     photograph: (tile: PaintedTile) => Promise<StreetBuilding>,
+    /** How long the photograph should take from when it starts; a real build learns it from the last few. */
+    photoSeconds?: number,
   ): Promise<StreetBuilding | null> => {
     if (isWorking) return null;
     const engine = engineRef.current;
@@ -964,23 +993,35 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         engine.triggerKilnFire();
       }
       setViewState('kiln');
-      const photographed = photograph(tile);
+      const photoStarted = performance.now();
+      const expected = photoSeconds ?? expectedPhotoSeconds();
+      const photographed = photograph(tile).then(async raised => {
+        // Its photo is here before it is, so it doesn't arrive blank.
+        if (raised.photoUrl) await loadImage(raised.photoUrl).catch(() => {});
+        return raised;
+      });
       // It's awaited below. Until then a failure isn't an unhandled one.
       photographed.catch(() => {});
-      await wait(2600);
+      await wait(FIRES);
 
-      // Then tiles are laid across the front, row by row, until the photo is here.
-      engine?.startCladdingAnimation();
+      // The fired tile goes into the middle of the front, and the rest are laid out from it until the photo is here.
+      engine?.startCladdingAnimation(Math.max(4, expected - FIRES / 1000));
       setViewState('building');
       const raised = await photographed;
-      // Its photo is here before it is, so it doesn't arrive blank.
-      if (raised.photoUrl) await loadImage(raised.photoUrl).catch(() => {});
+      if (photoSeconds === undefined) notePhotoSeconds((performance.now() - photoStarted) / 1000);
+      // The last tiles go in quickly, so the front is whole before it gives way to the house.
+      await wait(engine?.finishCladding() ?? 0);
 
+      // The house goes up behind the finished front, a few frames before it's seen, so the browser has laid it out
+      // and drawn it already when the front gives way, rather than all at once as it does.
+      moveInNextDoor(raised, () => setBuildings(prev => [raised, ...prev]));
+      await nextFrames(3);
       setPendingPreview(null);
+      setRevealing(raised.id);
+      window.setTimeout(() => setRevealing(id => (id === raised.id ? null : id)), REVEALS);
       setViewState('street');
       engine?.setHeroOnly(true);
       engine?.setMode('wall');
-      moveInNextDoor(raised, () => setBuildings(prev => [raised, ...prev]));
       getAudio().houseArrives();
       return raised;
     } catch (err) {
@@ -1050,6 +1091,16 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     street.scrollTo({ left: street.scrollLeft + box.left + box.width / 2 - hold.center, behavior: 'instant' });
     window.setTimeout(() => street.style.removeProperty('scroll-snap-type'), SETTLES + 150);
   }, [buildings]);
+  // The clear part of the focus pull is the new house, wherever it's been held on screen.
+  useLayoutEffect(() => {
+    const focus = revealRef.current;
+    const house = revealing && houseRefs.current.get(revealing);
+    if (!focus || !house) return;
+    const box = house.getBoundingClientRect();
+    const frame = focus.getBoundingClientRect();
+    focus.style.setProperty('--focus-x', `${box.left + box.width / 2 - frame.left}px`);
+    focus.style.setProperty('--focus-w', `${box.width * 0.62}px`);
+  }, [revealing, buildings]);
 
   /** The end of making a house: it settles in, and its postcard is handed over. Closing that leaves the street. */
   const handOverPostcard = () => {
@@ -1133,7 +1184,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     setUndo({ note: 'House removed', run: () => keepOwn(before) });
   };
 
-  /** Plays a finished house's build again, at about the pace it was made. Nothing is sent anywhere. */
+  /** Plays a finished house's build again, at the pace a build takes now. Nothing is sent anywhere. */
   const replayBuild = async (id: string) => {
     const again = buildings.find(b => b.id === id);
     if (!again?.tileUrl || isWorking) return;
@@ -1156,7 +1207,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
           canvas,
         };
       },
-      () => wait(12_000).then(() => again),
+      // As long as a real house's photograph takes, so the replay is paced as a build is.
+      () => wait(expectedPhotoSeconds() * 1000).then(() => again),
+      expectedPhotoSeconds(),
     );
     // Back in its own place among the others.
     setBuildings(standing);
@@ -1624,7 +1677,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       {/* CONTINUOUS PHOTOREALISTIC LISBON STREET (ALWAYS PRESENT — YOU NEVER LEAVE THE STREET) */}
       <div
         ref={streetRef}
-        className={`${styles.streetViewport} ${sunClass} ${viewState === 'street' ? styles.strolling : ''} ${isStreetAway ? styles.streetInspectFocus : ''}`}
+        className={`${styles.streetViewport} ${sunClass} ${viewState === 'street' ? styles.strolling : ''} ${isStreetAway ? styles.streetInspectFocus : ''} ${revealing ? styles.revealing : ''} ${viewState === 'crafting' ? styles.streetBlurReady : ''}`}
         onScroll={handleStreetScroll}
         onWheel={
           viewState === 'tour'
@@ -1846,10 +1899,14 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         </div>
       )}
 
+      {/* A new house comes into focus first, then the street around it, as this lifts. One layer over the whole street,
+          so nothing on it (the lamps between houses) changes places while it happens. */}
+      {revealing && <div key={revealing} ref={revealRef} className={styles.revealFocus} aria-hidden="true" />}
+
       {/* 3D FLOATING CERAMIC TILE LAYER (Centered Above Bottom Dock During Inspect, 1020C Kiln & Act 3 Building) */}
       <canvas
         ref={glCanvasRef}
-        className={`${styles.glLayer} ${!isInspectOrKiln || viewState === 'postcard' ? styles.glLayerHidden : ''}`}
+        className={`${styles.glLayer} ${!isInspectOrKiln || viewState === 'postcard' ? styles.glLayerHidden : ''} ${revealing ? styles.glLayerGivesWay : ''}`}
         onPointerDown={handleGlPointerDown}
         onPointerMove={handleGlPointerMove}
         onPointerUp={handleGlPointerUp}
