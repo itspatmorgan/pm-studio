@@ -1306,6 +1306,11 @@
   animation-fill-mode: both;
 }
 
+.brushWaits .signBrush,
+.brushWaits .signHeld {
+  animation-play-state: paused;
+}
+
 .signBrush {
   /* The brush's leading edge, soft as a wet one */
   mask-image: linear-gradient(to right, #000 calc(100% - var(--edge)), transparent);

@@ -346,8 +346,9 @@ export function PaintedWall({ wall, paints, holds = false, keepsBrush = false, l
             />
           </div>
         ))}
-        {(stage === 'painting' || isBrushKept) && (
-          <div className={styles.signPaint} aria-hidden="true">
+        {/* The opening's brush is laid out in the dark, still, so the street has drawn it before the first stroke */}
+        {(stage === 'painting' || isBrushKept || (stage === 'waiting' && onPainting)) && (
+          <div className={`${styles.signPaint} ${stage === 'waiting' ? styles.brushWaits : ''}`} aria-hidden="true">
             {strokes.map((stroke, i) => {
               const box = sweepBox(stroke);
               // The brush and what it uncovers are wider than the box by the soft edge, which leaves the box last.
