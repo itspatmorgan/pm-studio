@@ -58,8 +58,3 @@ export function useFrameState(): FrameState {
   // A downloaded prototype has no studio to come back to, so it has one frame.
   return { frame: downloaded ? 'downloaded' : own, toggle };
 }
-
-// The item open on the page, which the immersive bar names beside its step back up to the item's section.
-// PrototypeLayout tells the shell, as a SectionNav tells it that it's there.
-export type OpenItem = { label: string };
-export const OpenItemContext = createContext<(item: OpenItem | null) => void>(() => {});

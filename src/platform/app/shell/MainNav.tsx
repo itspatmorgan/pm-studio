@@ -27,7 +27,7 @@ import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 import { Logo } from '@/platform/app/shell/Logo';
 import { inSection, installedModules, sectionPath } from '@/platform/app/extensions';
 import { APP_NAME } from '@/platform/app/data/config';
-import { type OpenItem, useFrame } from '@/platform/app/shell/frame';
+import { useFrame } from '@/platform/app/shell/frame';
 
 const railShape =
   'flex size-8 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring';
@@ -161,7 +161,7 @@ function PlaceMenu({
 // The immersive frame's whole navigation (frame.tsx): a small bar floating at the top left, over the page.
 // On Home or a section's index it holds the logo (Home), the menu of places named after this one, search, the
 // section's navigation if it has one, and Show studio. Inside an item, as a design tool opens one file, the item is
-// all there is: a step back up to its section and the item's name, which opens its navigation as a panel over the
+// all there is: a step back up to its section, and a button for its navigation, which opens as a panel over the
 // page. There the bar settles to the logo after a few seconds, so the work has the window, and comes back when
 // pointed at, focused or tapped.
 const SETTLE_AFTER = 4000;
@@ -170,13 +170,11 @@ function ImmersiveBar({
   places,
   pathname,
   sectionNav,
-  openItem,
   phone,
 }: {
   places: Place[];
   pathname: string;
   sectionNav: { open: boolean; toggle: () => void } | null;
-  openItem: OpenItem | null;
   phone: boolean;
 }) {
   const openPalette = useOpenPalette();
@@ -235,30 +233,7 @@ function ImmersiveBar({
               <RailLink to={place.to as never} label={`Back to ${place.label}`} className={control}>
                 <HugeiconsIcon icon={ArrowLeft01Icon} size={16} />
               </RailLink>
-              {openItem && sectionNav ? (
-                <button
-                  type='button'
-                  onClick={sectionNav.toggle}
-                  aria-expanded={sectionNav.open}
-                  aria-label={`${openItem.label}, ${sectionNav.open ? 'hide' : 'show'} its navigation`}
-                  className={cn(
-                    railShape,
-                    'h-9 w-auto min-w-0 gap-1.5 rounded-full px-3 text-sm font-medium text-sidebar-accent-foreground hover:bg-sidebar-foreground/5 aria-expanded:bg-sidebar-foreground/10',
-                  )}
-                >
-                  <span className='truncate'>{openItem.label}</span>
-                  <HugeiconsIcon
-                    icon={ArrowDown01Icon}
-                    size={14}
-                    className={cn(
-                      'shrink-0 text-sidebar-foreground transition-transform motion-reduce:transition-none',
-                      sectionNav.open && 'rotate-180',
-                    )}
-                  />
-                </button>
-              ) : openItem ? (
-                <span className='truncate px-2 text-sm font-medium'>{openItem.label}</span>
-              ) : sectionNav ? (
+              {sectionNav && (
                 <RailButton
                   label={`${sectionNav.open ? 'Hide' : 'Show'} navigation`}
                   onClick={sectionNav.toggle}
@@ -267,7 +242,7 @@ function ImmersiveBar({
                 >
                   <HugeiconsIcon icon={sectionNav.open ? Cancel01Icon : Menu01Icon} size={16} />
                 </RailButton>
-              ) : null}
+              )}
             </>
           ) : (
             <>
@@ -308,10 +283,9 @@ function ImmersiveBar({
 type MainNavProps = {
   sectionNav: { open: boolean; toggle: () => void } | null;
   phone: boolean;
-  openItem: OpenItem | null;
 };
 
-export default function MainNav({ sectionNav, phone, openItem }: MainNavProps) {
+export default function MainNav({ sectionNav, phone }: MainNavProps) {
   const openPalette = useOpenPalette();
   const pathname = useRouterState({ select: s => s.location.pathname });
   const moduleLinks = (place: 'top' | 'bottom') =>
@@ -366,9 +340,7 @@ export default function MainNav({ sectionNav, phone, openItem }: MainNavProps) {
   // Gives the page the whole window (frame.tsx), for the rest of the visit. The immersive bar's Show studio comes back.
   const frame = useFrame();
   if (frame.frame === 'immersive')
-    return (
-      <ImmersiveBar places={places} pathname={pathname} sectionNav={sectionNav} openItem={openItem} phone={phone} />
-    );
+    return <ImmersiveBar places={places} pathname={pathname} sectionNav={sectionNav} phone={phone} />;
   const immersiveButton = (
     <RailButton label='Immersive' onClick={frame.toggle}>
       <HugeiconsIcon icon={FullScreenIcon} size={16} />

@@ -91,7 +91,7 @@ Right-click an item for file actions. Shared links use permanent prototype and a
 
 A prototype's card in the gallery shows its cover: its first view or screen, or one you pick with **Use as cover** on a file's menu. A view's cover is a picture, taken again a few seconds after the view changes while Studio runs; until then the card draws the view itself. Ask your agent to run `pnpm studio covers` if cards are missing pictures.
 
-To give the open file the whole window, choose **Immersive** on the rail. A small bar at the top left takes you back up to the prototype's section, opens its navigation under its name, and searches; it shrinks to your studio's logo while you look, and comes back when you point at it or tap it. **Show studio** on the bar brings the rail back. The choice lasts for your visit in that tab.
+To give the open file the whole window, choose **Immersive** on the rail. A small bar at the top left takes you back up to the prototype's section, opens its navigation, and searches; it shrinks to your studio's logo while you look, and comes back when you point at it or tap it. **Show studio** on the bar brings the rail back. The choice lasts for your visit in that tab.
 
 Your published studio opens immersive for visitors, and a local one with the rail, unless an Admin changes **How pages open** in Studio settings. Links don't carry the choice, so share a page's ordinary link.
 

@@ -14,7 +14,7 @@ import {
 } from '@/platform/app/shell/appPrefs';
 
 import NavigationProgress from './NavigationProgress';
-import { FrameContext, OpenItemContext, type OpenItem, useFrameState } from './frame';
+import { FrameContext, useFrameState } from './frame';
 
 // The root route's layout: the rail (a top bar on a phone) or the immersive bar, the current page, and the ⌘K palette.
 export default function App() {
@@ -37,8 +37,6 @@ export default function App() {
     () => ({ open: sectionNav.open, close, overlay: sectionNav.overlay }),
     [sectionNav.open, close, sectionNav.overlay],
   );
-  // The item open on the page, which the immersive bar names (PrototypeLayout.tsx tells it).
-  const [openItem, setOpenItem] = useState<OpenItem | null>(null);
 
   return (
     <TooltipProvider>
@@ -47,16 +45,14 @@ export default function App() {
         <SectionNavContext.Provider value={navState}>
           <SectionNavPresenceContext.Provider value={registerNav}>
             <FrameContext.Provider value={frame}>
-              <OpenItemContext.Provider value={setOpenItem}>
-                <CommandPaletteProvider>
-                  <div className={phone ? 'flex h-dvh flex-col overflow-hidden' : 'flex h-dvh overflow-hidden'}>
-                    <MainNav sectionNav={navs > 0 ? sectionNav : null} phone={phone} openItem={openItem} />
-                    <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain'>
-                      <Outlet />
-                    </div>
+              <CommandPaletteProvider>
+                <div className={phone ? 'flex h-dvh flex-col overflow-hidden' : 'flex h-dvh overflow-hidden'}>
+                  <MainNav sectionNav={navs > 0 ? sectionNav : null} phone={phone} />
+                  <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain'>
+                    <Outlet />
                   </div>
-                </CommandPaletteProvider>
-              </OpenItemContext.Provider>
+                </div>
+              </CommandPaletteProvider>
             </FrameContext.Provider>
           </SectionNavPresenceContext.Provider>
         </SectionNavContext.Provider>
