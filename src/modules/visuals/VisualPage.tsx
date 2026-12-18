@@ -281,7 +281,7 @@ function DirectionSheet({
       ref={sheet}
       role='dialog'
       aria-label={`Direction for ${name}`}
-      className='absolute bottom-full left-1/2 z-20 mb-3 w-[min(400px,calc(100vw-32px))] -translate-x-1/2 origin-bottom overflow-hidden rounded-xl border border-border bg-popover shadow-lg animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
+      className='absolute bottom-full left-1/2 z-20 mb-3 w-[min(400px,calc(100vw-32px))] -translate-x-1/2 origin-bottom overflow-hidden rounded-xl surface-overlay animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
     >
       <Textarea
         autoFocus
