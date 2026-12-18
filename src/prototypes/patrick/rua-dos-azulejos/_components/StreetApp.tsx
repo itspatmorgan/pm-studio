@@ -223,8 +223,9 @@ const nextFrames = async (count: number) => {
 const FIRES = 2850;
 /** How long a new house takes to come into focus on the street, from the tiles giving way to everything sharp. */
 const REVEALS = 2800;
-/** A design that's sent is mailed: a snapshot's flash, then its card rises, and is stamped and postmarked. In ms, from the click. */
-const MAILING = { flash: 110, stamp: 1050, postmark: 1380 };
+/** A design that's sent is mailed: a snapshot's soft glow, then its card rises, and is stamped and postmarked. In ms, from the
+ * click. The house is swapped at the glow's height. */
+const MAILING = { flash: 240, stamp: 1180, postmark: 1510 };
 /** A card fades as it's put away. */
 const PUTS_AWAY = 320;
 /** The last few photographs' times, in seconds, so the laying is paced to the wait that's likely. */

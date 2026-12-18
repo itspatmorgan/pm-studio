@@ -1605,16 +1605,25 @@
   inset: 0;
   z-index: 21;
   pointer-events: none;
-  background: radial-gradient(ellipse 55% 75% at var(--flash-x) 45%, #fff 0%, rgba(255, 252, 244, 0.75) 45%, rgba(255, 250, 240, 0.35) 100%);
-  animation: snapFlash 700ms ease-out both;
+  /* A warm glow that swells over the house and fades, not a white pop across the screen: it rises over a quarter of a
+     second, stays well short of white, and falls away at the edges, so the page's light never jumps. */
+  background: radial-gradient(
+    ellipse 32% 62% at var(--flash-x) 46%,
+    rgba(255, 248, 232, 0.85) 0%,
+    rgba(255, 246, 226, 0.5) 50%,
+    rgba(255, 244, 222, 0) 100%
+  );
+  animation: snapFlash 1100ms both;
 }
 
 @keyframes snapFlash {
   0% {
     opacity: 0;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
-  12% {
-    opacity: 1;
+  22% {
+    opacity: 0.8;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
   }
   100% {
     opacity: 0;
