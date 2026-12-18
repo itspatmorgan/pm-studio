@@ -415,6 +415,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     getAudio().setLight(sunId);
     engineRef.current?.setSunPreset(SUN_PRESETS.find(s => s.id === sunId)!);
   }, [getAudio, sunId]);
+  useEffect(() => {
+    getAudio().setRain(isRaining);
+  }, [getAudio, isRaining]);
 
   // The street's sound is on unless it's been turned off. It starts with the opening and ends with the view. Where the
   // browser waits for a click, tap or key first, it starts with that. A still picture of the street is silent.
