@@ -4,6 +4,7 @@
 // Walking the street, or the arrow keys, still goes house by house.
 import { type CSSProperties, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { IconButton } from '@/systems/material/components/icon-button';
+import { Tooltip } from '@/systems/material/components/tooltip';
 import styles from './StreetApp.module.css';
 
 export type NavGroup = 'yours' | 'new' | 'street';
@@ -112,6 +113,7 @@ export function StreetNav({ houses, activeId, onHouse }: StreetNavProps) {
                 else stopRefs.current.delete(group.id);
               }}
               label={many ? `${name}, ${group.houses.length} houses` : `${shown.title} (${shown.detail})`}
+              tip={many ? name : shown.title}
               name={shown.title}
               detail={shown.detail}
               active={at >= 0}
@@ -189,6 +191,8 @@ export function StreetNav({ houses, activeId, onHouse }: StreetNavProps) {
 interface StopProps {
   ref: (button: HTMLButtonElement | null) => void;
   label: string;
+  /** Its tooltip, shorter than the label: the count is on the stack already. */
+  tip: string;
   name: string;
   detail: string;
   active: boolean;
@@ -198,26 +202,31 @@ interface StopProps {
   children: ReactNode;
 }
 
-function Stop({ ref, label, name, detail, active, expanded, onClick, children }: StopProps) {
-  return (
+function Stop({ ref, label, tip, name, detail, active, expanded, onClick, children }: StopProps) {
+  const button = (
     <button
-        ref={ref}
-        type="button"
-        className={`${styles.houseNavBtn} ${active ? styles.houseNavBtnActive : ''} ${expanded ? styles.houseNavBtnOpen : ''}`}
-        onClick={onClick}
-        title={label}
-        aria-label={label}
-        aria-current={active ? 'true' : undefined}
-        aria-expanded={expanded}
-        aria-haspopup={expanded === undefined ? undefined : 'dialog'}
-      >
-        {children}
-        {active && (
-          <span className={styles.houseNavMeta}>
-            <span className={styles.houseNavName}>{name}</span>
-            <span className={styles.houseNavYear}>{detail}</span>
-          </span>
-        )}
+      ref={ref}
+      type="button"
+      className={`${styles.houseNavBtn} ${active ? styles.houseNavBtnActive : ''} ${expanded ? styles.houseNavBtnOpen : ''}`}
+      onClick={onClick}
+      aria-label={label}
+      aria-current={active ? 'true' : undefined}
+      aria-expanded={expanded}
+      aria-haspopup={expanded === undefined ? undefined : 'dialog'}
+    >
+      {children}
+      {active && (
+        <span className={styles.houseNavMeta}>
+          <span className={styles.houseNavName}>{name}</span>
+          <span className={styles.houseNavYear}>{detail}</span>
+        </span>
+      )}
     </button>
+  );
+  // Not while its tray is open, which names it above. The house you're at shows its name already.
+  return (
+    <Tooltip label={tip} disabled={expanded || active}>
+      {button}
+    </Tooltip>
   );
 }

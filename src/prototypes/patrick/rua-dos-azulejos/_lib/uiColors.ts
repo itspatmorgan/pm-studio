@@ -23,6 +23,8 @@ const COLORS = [
   ['--color-on-surface-variant', '#444746'],
   ['--color-outline', '#747775'],
   ['--color-outline-variant', '#c4c7c5'],
+  ['--color-inverse-surface', '#303030'],
+  ['--color-inverse-on-surface', '#f2f2f2'],
 ] as const;
 
 export function registerUiColors() {

@@ -23,7 +23,7 @@ export default {
       version: '2.5.0',
       description: "Google's published values for color, type, shape, motion and component sizes",
       docs: 'https://github.com/material-components/material-web',
-      components: ['button', 'icon-button', 'tabs', 'switch', 'text-field'],
+      components: ['button', 'icon-button', 'tabs', 'switch', 'text-field', 'tooltip'],
     },
     {
       kind: 'source',
@@ -37,9 +37,9 @@ export default {
       id: 'base-ui',
       label: 'Base UI',
       package: '@base-ui/react',
-      description: 'Accessible behavior for tabs and switches',
+      description: 'Accessible behavior for tabs, switches and tooltips',
       docs: 'https://base-ui.com/react/overview/quick-start',
-      components: ['tabs', 'switch'],
+      components: ['tabs', 'switch', 'tooltip'],
     },
     {
       kind: 'package',

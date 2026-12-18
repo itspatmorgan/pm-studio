@@ -27,6 +27,9 @@
   --color-on-surface-variant: #444746;
   --color-outline: #747775;
   --color-outline-variant: #c4c7c5;
+  /* Tooltips are the inverse of the controls they name. */
+  --color-inverse-surface: #303030;
+  --color-inverse-on-surface: #f2f2f2;
   transition:
     --primary 700ms var(--ease-standard),
     --color-on-primary 700ms var(--ease-standard),
@@ -48,7 +51,9 @@
     --color-on-surface 700ms var(--ease-standard),
     --color-on-surface-variant 700ms var(--ease-standard),
     --color-outline 700ms var(--ease-standard),
-    --color-outline-variant 700ms var(--ease-standard);
+    --color-outline-variant 700ms var(--ease-standard),
+    --color-inverse-surface 700ms var(--ease-standard),
+    --color-inverse-on-surface 700ms var(--ease-standard);
 
   position: relative;
   width: 100%;
@@ -64,6 +69,8 @@
 
 /* Google's dark scheme, for the blue hour and the night */
 .root.uiDark {
+  --color-inverse-surface: #e3e3e3;
+  --color-inverse-on-surface: #303030;
   --primary: #a8c7fa;
   --color-on-primary: #062e6f;
   --color-primary-container: #0842a0;
@@ -1989,7 +1996,8 @@
   position: absolute;
   bottom: calc(100% + 12px);
   left: 50%;
-  transform: translateX(-50%);
+  /* Centered with translate, which its opening animation (a transform) leaves alone, so it doesn't jump when that ends. */
+  translate: -50% 0;
   padding: 10px 14px;
   border-radius: 9999px;
   background: color-mix(in srgb, var(--color-surface-container-low) 96%, transparent);

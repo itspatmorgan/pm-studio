@@ -2,6 +2,7 @@ import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, u
 import { Button } from '@/systems/material/components/button';
 import { Icon } from '@/systems/material/components/icon';
 import { IconButton } from '@/systems/material/components/icon-button';
+import { Tooltip, TooltipGroup } from '@/systems/material/components/tooltip';
 import type { PigmentSwatch } from '../_data/azulejos';
 import { ERAS, SUN_PRESETS, type SunPreset } from '../_data/eras';
 import { colorName } from '../_data/colors';
@@ -1667,6 +1668,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   return (
     <div
       ref={rootRef}
+      // Its controls have their own colors by the light (.uiDark), so their tooltips open here, in the inverse of them.
+      data-tooltips=""
       className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${sunId === 'dusk' || sunId === 'night' ? styles.uiDark : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
       style={{ ...cutouts?.style, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
@@ -1970,6 +1973,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         >
           {/* STATE 1: STROLL BAR */}
           {viewState === 'street' && (
+            <TooltipGroup>
             <nav className={styles.strollBar} aria-label="Houses on the street">
               <div className={`${styles.barDesign} ${isBarDesignHidden ? styles.barDesignHidden : ''}`} inert={isBarDesignHidden}>
                 <Button icon="format_paint" onClick={started ? openFirstHouse : () => openOnStreetComposer()}>
@@ -1985,20 +1989,24 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
               <span className={styles.dockDivider} aria-hidden="true" />
 
-              <IconButton
-                icon={SUN_ICONS[sunId]}
-                label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonNow(now).time}`}
-                className={styles.evenIcon}
-                style={EVEN[SUN_ICONS[sunId]]}
-                onClick={cycleSun}
-              />
+              <Tooltip label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonNow(now).time}`}>
+                <IconButton
+                  icon={SUN_ICONS[sunId]}
+                  label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonNow(now).time}`}
+                  className={styles.evenIcon}
+                  style={EVEN[SUN_ICONS[sunId]]}
+                  onClick={cycleSun}
+                />
+              </Tooltip>
 
-              <IconButton
-                icon={isRaining ? 'rainy' : 'cloud'}
-                label={`${chosenRain === null ? 'Weather: Lisbon now' : 'Weather'}, ${isRaining ? 'raining' : 'dry'}`}
-                className={styles.evenIcon}
-                onClick={toggleRain}
-              />
+              <Tooltip label={`${chosenRain === null ? 'Weather: Lisbon now' : 'Weather'}, ${isRaining ? 'raining' : 'dry'}`}>
+                <IconButton
+                  icon={isRaining ? 'rainy' : 'cloud'}
+                  label={`${chosenRain === null ? 'Weather: Lisbon now' : 'Weather'}, ${isRaining ? 'raining' : 'dry'}`}
+                  className={styles.evenIcon}
+                  onClick={toggleRain}
+                />
+              </Tooltip>
 
               <div
                 className={styles.soundControlWrap}
@@ -2025,6 +2033,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                   <IconButton
                     icon={muted || volume === 0 || !soundPlaying ? 'volume_off' : 'volume_up'}
                     label={muted || !soundPlaying ? 'Turn on sound' : 'Mute sound (hover for volume)'}
+                    // Hovering it opens the volume, in the same place a tooltip would be.
+                    title={undefined}
                     onPointerDown={() => {
                       pressedSilentRef.current = !muted && !soundPlaying;
                     }}
@@ -2071,27 +2081,32 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 )}
               </div>
 
-              <IconButton
-                icon="ios_share"
-                label="Share the street"
-                className={styles.evenIcon}
-                style={EVEN.ios_share}
-                onClick={() => {
-                  setReticleVisible(false);
-                  setViewState('share');
-                }}
-              />
-              <IconButton
-                icon="info"
-                label="About the street"
-                className={styles.evenIcon}
-                style={EVEN.info}
-                onClick={() => {
-                  setReticleVisible(false);
-                  setViewState('about');
-                }}
-              />
+              <Tooltip label="Share the street">
+                <IconButton
+                  icon="ios_share"
+                  label="Share the street"
+                  className={styles.evenIcon}
+                  style={EVEN.ios_share}
+                  onClick={() => {
+                    setReticleVisible(false);
+                    setViewState('share');
+                  }}
+                />
+              </Tooltip>
+              <Tooltip label="About the street">
+                <IconButton
+                  icon="info"
+                  label="About the street"
+                  className={styles.evenIcon}
+                  style={EVEN.info}
+                  onClick={() => {
+                    setReticleVisible(false);
+                    setViewState('about');
+                  }}
+                />
+              </Tooltip>
             </nav>
+            </TooltipGroup>
           )}
 
           {(viewState === 'tour' || viewState === 'inspect') && tour !== null && (
