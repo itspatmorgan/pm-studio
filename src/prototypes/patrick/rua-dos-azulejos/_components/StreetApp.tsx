@@ -221,8 +221,10 @@ const nextFrames = async (count: number) => {
 };
 /** How long the kiln burns, as the engine fires it (webglFacadeEngine's kilnTimer). */
 const FIRES = 2850;
-/** How long a new house takes to come into focus on the street, from the tiles giving way to everything sharp. */
-const REVEALS = 2800;
+/** How long the finished front takes to give way to the house it became (.glLayerGivesWay). */
+const GIVES_WAY = 900;
+/** How long a new house has to itself, from when the tiles start to give way until its snapshot. The street is clear by 700. */
+const MOMENT = 2400;
 /** A design that's sent is mailed: a snapshot's soft glow, then its card rises, and is stamped and postmarked. In ms, from the
  * click. The house is swapped at the glow's height. */
 const MAILING = { flash: 240, stamp: 1180, postmark: 1510 };
@@ -348,9 +350,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const signRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
   const [viewState, setViewState] = useState<ViewState>(guest ? 'wall' : 'street');
-  /** The house coming into focus on the street after it's made. */
-  const [revealing, setRevealing] = useState<string | null>(null);
-  const revealRef = useRef<HTMLDivElement | null>(null);
+  /** Whether a finished front is giving way to the house it became. */
+  const [isGivingWay, setIsGivingWay] = useState(false);
   // The light follows the time in Lisbon until another is chosen. A still picture of the street is always golden.
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -1033,11 +1034,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       moveInNextDoor(raised, () => setBuildings(prev => [raised, ...prev]));
       await nextFrames(3);
       setPendingPreview(null);
-      setRevealing(raised.id);
-      window.setTimeout(() => setRevealing(id => (id === raised.id ? null : id)), REVEALS);
+      setIsGivingWay(true);
+      window.setTimeout(() => {
+        setIsGivingWay(false);
+        engine?.clearCladding();
+      }, GIVES_WAY + 100);
       setViewState('street');
-      engine?.setHeroOnly(true);
-      engine?.setMode('wall');
       getAudio().houseArrives();
       return raised;
     } catch (err) {
@@ -1082,12 +1084,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   };
 
   /**
-   * How a build ends, and a replay of one. The house comes into focus and has a moment to itself, then its postcard is
-   * taken. If you've already gone to look at something else, nothing interrupts you, and the card is there if you'd
-   * like one.
+   * How a build ends, and a replay of one. The street clears, as it does behind a card, and the house has a moment to
+   * itself, then its postcard is taken. If you've already gone to look at something else, nothing interrupts you, and
+   * the card is there if you'd like one.
    */
   const endWithCard = async (raised: StreetBuilding) => {
-    await wait(prefersStill() ? 600 : REVEALS);
+    await wait(prefersStill() ? 600 : MOMENT);
     const card = await drawCardRef.current(raised, [raised, ...buildings.filter(each => each.id !== raised.id)]);
     const front = houseRefs.current.get(raised.id);
     if (card && front && isLookingAt(front)) {
@@ -1180,16 +1182,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     street.scrollTo({ left: street.scrollLeft + box.left + box.width / 2 - hold.center, behavior: 'instant' });
     window.setTimeout(() => street.style.removeProperty('scroll-snap-type'), SETTLES + 150);
   }, [buildings]);
-  // The clear part of the focus pull is the new house, wherever it's been held on screen.
-  useLayoutEffect(() => {
-    const focus = revealRef.current;
-    const house = revealing && houseRefs.current.get(revealing);
-    if (!focus || !house) return;
-    const box = house.getBoundingClientRect();
-    const frame = focus.getBoundingClientRect();
-    focus.style.setProperty('--focus-x', `${box.left + box.width / 2 - frame.left}px`);
-    focus.style.setProperty('--focus-w', `${box.width * 0.62}px`);
-  }, [revealing, buildings]);
 
   /**
    * Your design is mailed: a snapshot is taken of it where it stands, and its postcard rises, is stamped and postmarked.
@@ -1843,7 +1835,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       {/* CONTINUOUS PHOTOREALISTIC LISBON STREET (ALWAYS PRESENT — YOU NEVER LEAVE THE STREET) */}
       <div
         ref={streetRef}
-        className={`${styles.streetViewport} ${sunClass} ${viewState === 'street' ? styles.strolling : ''} ${isStreetAway ? styles.streetInspectFocus : ''} ${revealing ? styles.revealing : ''} ${viewState === 'crafting' ? styles.streetBlurReady : ''}`}
+        className={`${styles.streetViewport} ${sunClass} ${viewState === 'street' ? styles.strolling : ''} ${isStreetAway ? styles.streetInspectFocus : ''} ${viewState === 'crafting' ? styles.streetBlurReady : ''}`}
         onScroll={handleStreetScroll}
         onWheel={
           viewState === 'tour'
@@ -2081,14 +2073,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         </div>
       )}
 
-      {/* A new house comes into focus first, then the street around it, as this lifts. One layer over the whole street,
-          so nothing on it (the lamps between houses) changes places while it happens. */}
-      {revealing && <div key={revealing} ref={revealRef} className={styles.revealFocus} aria-hidden="true" />}
-
       {/* 3D FLOATING CERAMIC TILE LAYER (Centered Above Bottom Dock During Inspect, 1020C Kiln & Act 3 Building) */}
       <canvas
         ref={glCanvasRef}
-        className={`${styles.glLayer} ${!isInspectOrKiln || viewState === 'postcard' ? styles.glLayerHidden : ''} ${revealing ? styles.glLayerGivesWay : ''}`}
+        className={`${styles.glLayer} ${!isInspectOrKiln || viewState === 'postcard' ? styles.glLayerHidden : ''} ${isGivingWay ? styles.glLayerGivesWay : ''}`}
         onPointerDown={handleGlPointerDown}
         onPointerMove={handleGlPointerMove}
         onPointerUp={handleGlPointerUp}
