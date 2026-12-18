@@ -1,12 +1,11 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowDown01Icon,
-  ArrowLeft01Icon,
-  FullScreenIcon,
+  ArrowExpand01Icon,
+  ArrowLeft02Icon,
+  ArrowShrink01Icon,
   Home01Icon,
-  MinimizeScreenIcon,
-  PanelLeftCloseIcon,
-  PanelLeftOpenIcon,
+  LeftToRightListBulletIcon,
   Search01Icon,
   Settings01Icon,
 } from '@hugeicons/core-free-icons';
@@ -32,6 +31,12 @@ const railButton = cn(
   railShape,
   'text-sidebar-foreground transition-colors hover:bg-sidebar-foreground/5 hover:text-sidebar-accent-foreground',
 );
+
+// The page's navigation (a section's list, an item's files) has one icon wherever it's opened, on the rail, the phone
+// top bar or the immersive bar, and whatever it opens as (a column, a sheet, a panel): a list, not a hamburger, since
+// it lists this page's things. Where it opens over the page, its button looks pressed while it's open, rather than
+// turning into another icon; the rail's stays plain, so it isn't read as a second current place.
+const NAV_ICON = LeftToRightListBulletIcon;
 
 // Where the rail's tooltips open: beside a rail, below a phone's top bar.
 const TooltipSide = createContext<'right' | 'bottom'>('right');
@@ -120,7 +125,7 @@ function PlaceMenu({ places, className }: { places: Place[]; className?: string 
       >
         {current && <HugeiconsIcon icon={current.icon} size={16} className='shrink-0' />}
         <span className='truncate'>{current?.label ?? 'Places'}</span>
-        <HugeiconsIcon icon={ArrowDown01Icon} size={14} className='shrink-0 text-sidebar-foreground' />
+        <HugeiconsIcon icon={ArrowDown01Icon} size={14} className='shrink-0' />
       </DropdownMenuTrigger>
       <DropdownMenuContent align='start' className='w-auto min-w-48'>
         {places.map(p => (
@@ -185,7 +190,7 @@ function ImmersiveBar({
         onPointerLeave={e => e.pointerType === 'mouse' && setHeld(false)}
         onFocus={() => setHeld(true)}
         onBlur={e => !e.currentTarget.contains(e.relatedTarget) && setHeld(false)}
-        className='fixed top-3 left-3 z-50 flex h-11 max-w-[calc(100vw-1.5rem)] [transform:translateZ(0)] items-center rounded-full bg-background/85 p-1 text-foreground shadow-md ring-1 ring-foreground/10 backdrop-blur-xs animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none'
+        className='fixed top-3 left-3 z-50 flex h-11 max-w-[calc(100vw-1.5rem)] [transform:translateZ(0)] items-center rounded-full bg-background/85 p-1 text-foreground shadow-md [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10 ring-1 ring-foreground/10 backdrop-blur-xs animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none'
       >
         {settled ? (
           <button
@@ -211,7 +216,7 @@ function ImmersiveBar({
           {inside ? (
             <>
               <RailLink to={place.to as never} label={`Back to ${place.label}`} className={control}>
-                <HugeiconsIcon icon={ArrowLeft01Icon} size={16} />
+                <HugeiconsIcon icon={ArrowLeft02Icon} size={16} />
               </RailLink>
               {sectionNav && (
                 <RailButton
@@ -220,7 +225,7 @@ function ImmersiveBar({
                   expanded={sectionNav.open}
                   className={control}
                 >
-                  <HugeiconsIcon icon={sectionNav.open ? PanelLeftCloseIcon : PanelLeftOpenIcon} size={16} />
+                  <HugeiconsIcon icon={NAV_ICON} size={16} />
                 </RailButton>
               )}
             </>
@@ -234,7 +239,7 @@ function ImmersiveBar({
                   expanded={sectionNav.open}
                   className={control}
                 >
-                  <HugeiconsIcon icon={sectionNav.open ? PanelLeftCloseIcon : PanelLeftOpenIcon} size={16} />
+                  <HugeiconsIcon icon={NAV_ICON} size={16} />
                 </RailButton>
               )}
             </>
@@ -243,7 +248,7 @@ function ImmersiveBar({
             <HugeiconsIcon icon={Search01Icon} size={16} />
           </RailButton>
           <RailButton label='Exit immersive' onClick={frame.toggle} className={control}>
-            <HugeiconsIcon icon={MinimizeScreenIcon} size={16} />
+            <HugeiconsIcon icon={ArrowShrink01Icon} size={16} />
           </RailButton>
         </div>
       </nav>
@@ -323,7 +328,7 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
     return <ImmersiveBar places={places} pathname={pathname} sectionNav={sectionNav} phone={phone} />;
   const immersiveButton = (
     <RailButton label='Immersive' onClick={frame.toggle}>
-      <HugeiconsIcon icon={FullScreenIcon} size={16} />
+      <HugeiconsIcon icon={ArrowExpand01Icon} size={16} />
     </RailButton>
   );
   const menuButton = sectionNav && (
@@ -332,7 +337,7 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
       onClick={sectionNav.toggle}
       expanded={sectionNav.open}
     >
-      <HugeiconsIcon icon={sectionNav.open ? PanelLeftCloseIcon : PanelLeftOpenIcon} size={18} />
+      <HugeiconsIcon icon={NAV_ICON} size={16} />
     </RailButton>
   );
   if (frame.frame === 'downloaded')
@@ -353,7 +358,7 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
         <nav
           aria-label='Main'
           data-testid='main-nav'
-          className='flex h-12 shrink-0 items-center gap-1 border-b border-sidebar-border bg-sidebar px-2 [&>a]:size-10 [&>button]:size-10'
+          className='flex h-12 shrink-0 items-center gap-1 border-b border-sidebar-border bg-sidebar px-2 [&>a]:size-10 [&>button]:size-10 [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10'
         >
           <RailLink to='/' label={APP_NAME} className='active:scale-95'>
             <Logo className='h-3.5 w-auto' />
@@ -396,7 +401,7 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
           onClick={sectionNav.toggle}
           expanded={sectionNav.open}
         >
-          <HugeiconsIcon icon={sectionNav.open ? PanelLeftCloseIcon : PanelLeftOpenIcon} size={16} />
+          <HugeiconsIcon icon={NAV_ICON} size={16} />
         </RailButton>
       )}
       {moduleLinks('bottom')}
