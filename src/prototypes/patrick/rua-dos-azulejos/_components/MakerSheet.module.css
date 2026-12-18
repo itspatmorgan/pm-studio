@@ -78,7 +78,7 @@
   width: 54px;
   height: 72px;
   border-radius: 8px;
-  background: rgba(68, 71, 70, 0.12);
+  background: color-mix(in srgb, var(--color-on-surface-variant) 12%, transparent);
   object-fit: cover;
 }
 
@@ -92,7 +92,7 @@
 
 @keyframes building {
   to {
-    background: rgba(11, 87, 208, 0.28);
+    background: color-mix(in srgb, var(--primary) 28%, transparent);
   }
 }
 

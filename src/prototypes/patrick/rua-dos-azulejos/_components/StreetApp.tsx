@@ -20,6 +20,7 @@ import { drawPanorama, drawPostcard, goldenHouse, type PostcardStory, standing, 
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { drawForeground, type Foreground } from '../_lib/foreground';
 import { tintCutout } from '../_lib/tinted';
+import { registerUiColors } from '../_lib/uiColors';
 import drainpipe1 from '../hosted-media/pictures/drainpipe-1.webp';
 import drainpipe2 from '../hosted-media/pictures/drainpipe-2.webp';
 import lantern from '../hosted-media/pictures/lantern.webp';
@@ -60,6 +61,8 @@ import { TiledHouse } from './TiledHouse';
 import { TourCard } from './TourCard';
 import { WallSheet } from './WallSheet';
 import styles from './StreetApp.module.css';
+
+registerUiColors();
 
 /** 'wall' is the first house once it's designed, by you or whoever sent its link. */
 type ViewState = 'street' | 'tour' | 'inspect' | 'wall' | 'postcard' | 'share' | 'about' | 'maker' | 'studio' | 'crafting' | 'kiln' | 'building';
@@ -1529,7 +1532,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${sunId === 'dusk' || sunId === 'night' ? styles.uiDark : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
       style={{ ...cutouts?.style, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
       {/* Held upright, the street is a band across the window, with its sky above. The road in front scrolls with it. */}
