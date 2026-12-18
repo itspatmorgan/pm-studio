@@ -279,21 +279,51 @@ function space(ctx: BaseAudioContext, out: AudioNode) {
   eq.output.connect(level).connect(out);
   let now: { size: number; room: ConvolverNode; fade: GainNode } | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  // Each length of room is made once and kept: making one takes the page a tenth of a second or more, which would
+  // stall a change of light halfway through its fade. The ones not heard are left unconnected.
+  const rooms = new Map<number, { size: number; room: ConvolverNode; fade: GainNode }>();
+  const roomOf = (size: number) => {
+    let made = rooms.get(size);
+    if (!made) {
+      const room = new ConvolverNode(ctx, { buffer: stoneStreet(ctx.sampleRate, size) });
+      const fade = new GainNode(ctx, { gain: 0 });
+      room.connect(fade).connect(eq.input);
+      made = { size, room, fade };
+      rooms.set(size, made);
+    }
+    return made;
+  };
+  const unheard = new Map<number, ReturnType<typeof setTimeout>>();
   const build = (size: number) => {
     if (now?.size === size) return;
-    const room = new ConvolverNode(ctx, { buffer: stoneStreet(ctx.sampleRate, size) });
-    const fade = new GainNode(ctx, { gain: now ? 0 : 1 });
-    pause.connect(room).connect(fade).connect(eq.input);
+    const next = roomOf(size);
+    clearTimeout(unheard.get(size));
+    if (now?.room !== next.room) pause.connect(next.room);
     const old = now;
-    now = { size, room, fade };
-    if (!old) return;
+    now = next;
+    if (!old) {
+      next.fade.gain.value = 1;
+      return;
+    }
     // One length gives way to the other, since changing it in place would click.
-    fade.gain.setTargetAtTime(1, ctx.currentTime, 0.06);
+    next.fade.gain.setTargetAtTime(1, ctx.currentTime, 0.06);
     old.fade.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
-    setTimeout(() => {
-      pause.disconnect(old.room);
-      old.fade.disconnect();
-    }, 600);
+    unheard.set(
+      old.size,
+      setTimeout(() => {
+        if (now !== old) pause.disconnect(old.room);
+      }, 600),
+    );
+  };
+  /** Makes the rooms for these lengths ahead, one at a time while the page is quiet. */
+  const prepare = (sizes: number[]) => {
+    const soon = globalThis.requestIdleCallback ?? ((then: () => void) => setTimeout(then, 1200));
+    const left = sizes.filter(size => !rooms.has(size));
+    if (!left.length) return;
+    soon(() => {
+      roomOf(left[0]!);
+      prepare(left.slice(1));
+    });
   };
   return {
     dry: input as AudioNode,
@@ -310,15 +340,18 @@ function space(ctx: BaseAudioContext, out: AudioNode) {
       if (!now) build(get('size'));
       else if (now.size !== get('size')) timer = setTimeout(() => build(get('size')), 120);
     },
+    prepare,
   };
 }
 
 export type Channel = ReturnType<typeof channel>;
 
 /** Every track's way to `street`, through the reverb and the scene's own settings. Touch goes straight to `near`. */
-export function mixer(ctx: BaseAudioContext, street: AudioNode, near: AudioNode): Record<Strip, Channel> {
+export function mixer(ctx: BaseAudioContext, street: AudioNode, near: AudioNode, scenes: (SceneMix | undefined)[] = []): Record<Strip, Channel> {
   const all = channel(ctx, 'all', street);
   const reverb = space(ctx, all.dry);
+  // The rooms these scenes will ask for, made ahead so a change of scene never waits for one
+  reverb.prepare(scenes.map(scene => setting(scene, 'reverb', 'size')));
   const track = (id: Track) => channel(ctx, id, all.dry, reverb.dry);
   return { street: track('street'), passing: track('passing'), guitar: track('guitar'), touch: channel(ctx, 'touch', near), reverb, all };
 }

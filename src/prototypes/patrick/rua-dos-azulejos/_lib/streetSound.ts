@@ -123,7 +123,7 @@ export class StreetSound {
     this.street = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: OPEN_AIR, Q: 0.3 });
     this.street.connect(this.streetLevel);
     this.bedLevel = new GainNode(ctx, { gain: 1 });
-    this.desk = mixer(ctx, this.street, this.master);
+    this.desk = mixer(ctx, this.street, this.master, Object.keys(LIGHTS).map(light => MIX[light as Light]));
     this.bedLevel.connect(this.desk.street.dry);
     this.bedLevel.connect(this.desk.street.wet);
     for (const each of Object.values(this.desk)) each.shape(MIX[this.light], 0);

@@ -2014,6 +2014,16 @@
   opacity: 0;
 }
 
+/* Held upright, the sky above the street is in the mist the street's top is in, so the two meet without a line */
+.upright.raining .sunWashOverlay {
+  top: -100vh;
+  mask: linear-gradient(
+    rgba(0, 0, 0, 0.26) 100vh,
+    rgba(0, 0, 0, 0.1) calc(100vh + (100% - 100vh) * 0.55),
+    rgba(0, 0, 0, 0.04)
+  );
+}
+
 /* Glazed tiles in the rain hold the sky: brightest under the eaves, where the wall faces most of it */
 .wetSheen {
   position: absolute;

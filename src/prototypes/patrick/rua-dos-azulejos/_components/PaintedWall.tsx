@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import endDay from '../hosted-media/pictures/street-end-day.jpg';
 import endDayBlank from '../hosted-media/pictures/street-end-day-blank.jpg';
 import endDusk from '../hosted-media/pictures/street-end-dusk.jpg';
@@ -205,8 +205,19 @@ export const SIGN_WORDS = {
 // A canvas, document or cover holds a view still, so there the words are already painted.
 export const isEmbedded = () => document.documentElement.dataset.previewSurface === 'embed';
 
+const sources = (pictures: { painted: string; blank: string }, depth?: Depth) => [...Object.values(pictures), ...Object.values(depth ?? {})];
+/** Pictures already decoded, so a light whose pictures are all here fades in on the same frame as the street's. */
+const ready = new Set<string>();
 const decoded = (pictures: { painted: string; blank: string }, depth?: Depth) =>
-  Promise.all([...Object.values(pictures), ...Object.values(depth ?? {})].map(src => Object.assign(new Image(), { src }).decode()));
+  Promise.all(
+    sources(pictures, depth).map(src =>
+      Object.assign(new Image(), { src })
+        .decode()
+        .then(() => {
+          ready.add(src);
+        }),
+    ),
+  );
 
 interface PaintedWallProps {
   wall: keyof typeof WALLS;
@@ -241,14 +252,13 @@ export function PaintedWall({ wall, paints, light, raining = false, onPainting, 
   const [layers, setLayers] = useState<{ look: Look; id: number }[]>([{ look, id: 0 }]);
   const over = layers.at(-1)!.look;
   const settle = (id: number) => setLayers(all => all.slice(Math.max(0, all.findIndex(layer => layer.id === id))));
-  useEffect(() => {
+  // Before the frame is drawn when the pictures are here, so the fade starts with the houses' sky, not a few frames after.
+  useLayoutEffect(() => {
     let live = true;
-    decoded(pictures[look], depth?.[look]).then(
-      () =>
-        live &&
-        setLayers(all => (all.at(-1)!.look === look ? all : [...all, { look, id: all.at(-1)!.id + 1 }])),
-      () => {},
-    );
+    const arrive = () =>
+      live && setLayers(all => (all.at(-1)!.look === look ? all : [...all, { look, id: all.at(-1)!.id + 1 }]));
+    if (sources(pictures[look], depth?.[look]).every(src => ready.has(src))) arrive();
+    else decoded(pictures[look], depth?.[look]).then(arrive, () => {});
     return () => {
       live = false;
     };

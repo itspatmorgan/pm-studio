@@ -1320,18 +1320,25 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
   // The drainpipes and lamps in this light's color (_lib/tinted.ts), from the color the street's styles give it. Every
   // light's are drawn ahead, in this weather, so a new light crossfades from the last one's and never shows them untinted.
+  // Each light's color is read once: reading one makes the page work out all its styles again, which would stall a fade.
   const cutoutCache = useRef(new Map<string, Promise<CSSProperties>>());
+  const tintCache = useRef(new Map<string, string>());
   const [cutouts, setCutouts] = useState<{ light: string; style: CSSProperties } | null>(null);
   useEffect(() => {
     const street = streetRef.current;
     if (!street) return undefined;
     const tintOf = (light: SunPreset['id']) => {
-      const probe = document.createElement('div');
-      probe.className = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk, night: `${styles.sunDusk} ${styles.sunNight}` }[light]!;
-      probe.hidden = true;
-      street.parentElement?.appendChild(probe);
-      const tint = getComputedStyle(probe).getPropertyValue('--tint').trim();
-      probe.remove();
+      const key = `${light}-${isRaining}`;
+      let tint = tintCache.current.get(key);
+      if (tint === undefined) {
+        const probe = document.createElement('div');
+        probe.className = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk, night: `${styles.sunDusk} ${styles.sunNight}` }[light]!;
+        probe.hidden = true;
+        street.parentElement?.appendChild(probe);
+        tint = getComputedStyle(probe).getPropertyValue('--tint').trim();
+        probe.remove();
+        tintCache.current.set(key, tint);
+      }
       return tint;
     };
     const drawn = (tint: string) => {
@@ -1351,10 +1358,16 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       style => live && setCutouts({ light: sunId, style }),
       () => {},
     );
+    const others = SUN_PRESETS.map(preset => preset.id).filter(light => !tintCache.current.has(`${light}-${isRaining}`));
+    if (!others.length) {
+      return () => {
+        live = false;
+      };
+    }
     const soon = window.requestIdleCallback ?? ((then: () => void) => window.setTimeout(then, 1200));
     const cancel = window.cancelIdleCallback ?? window.clearTimeout;
     const waiting = soon(() => {
-      for (const light of SUN_PRESETS.map(preset => preset.id)) {
+      for (const light of others) {
         const other = tintOf(light);
         if (other) drawn(other).catch(() => {});
       }
