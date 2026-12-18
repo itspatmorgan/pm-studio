@@ -5,7 +5,6 @@ import {
   ArrowLeft02Icon,
   ArrowShrink01Icon,
   Home01Icon,
-  LeftToRightListBulletIcon,
   SidebarLeftIcon,
   Search01Icon,
   Settings01Icon,
@@ -33,12 +32,11 @@ const railButton = cn(
   'text-sidebar-foreground transition-colors hover:bg-sidebar-foreground/5 hover:text-sidebar-accent-foreground',
 );
 
-// The page's navigation (a section's list, an item's files) is drawn as where it opens: a sidebar where it's a column
-// or panel at the left (the rail, the immersive bar on a wider screen), and a list on a phone, where it's a sheet
-// below the bar. Never a hamburger, which reads as the site's menu. Where it opens over the page, its button looks
-// pressed while it's open, rather than turning into another icon; the rail's stays plain, so it isn't read as a
-// second current place.
-const navIcon = (phone: boolean) => (phone ? LeftToRightListBulletIcon : SidebarLeftIcon);
+// The page's navigation (a section's list, an item's files) has one button everywhere: the standard sidebar icon,
+// on the rail, the immersive bar and a phone's top bar alike. Never a hamburger, which reads as the site's menu.
+// Where it opens over the page, its button looks pressed while it's open, rather than turning into another icon;
+// the rail's stays plain, so it isn't read as a second current place.
+const NAV_ICON = SidebarLeftIcon;
 
 // Where the rail's tooltips open: beside a rail, below a phone's top bar.
 const TooltipSide = createContext<'right' | 'bottom'>('right');
@@ -227,7 +225,7 @@ function ImmersiveBar({
                   expanded={sectionNav.open}
                   className={control}
                 >
-                  <HugeiconsIcon icon={navIcon(phone)} size={16} />
+                  <HugeiconsIcon icon={NAV_ICON} size={16} />
                 </RailButton>
               )}
             </>
@@ -241,7 +239,7 @@ function ImmersiveBar({
                   expanded={sectionNav.open}
                   className={control}
                 >
-                  <HugeiconsIcon icon={navIcon(phone)} size={16} />
+                  <HugeiconsIcon icon={NAV_ICON} size={16} />
                 </RailButton>
               )}
             </>
@@ -339,7 +337,7 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
       onClick={sectionNav.toggle}
       expanded={sectionNav.open}
     >
-      <HugeiconsIcon icon={navIcon(phone)} size={16} />
+      <HugeiconsIcon icon={NAV_ICON} size={16} />
     </RailButton>
   );
   if (frame.frame === 'downloaded')
@@ -403,7 +401,7 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
           onClick={sectionNav.toggle}
           expanded={sectionNav.open}
         >
-          <HugeiconsIcon icon={navIcon(phone)} size={16} />
+          <HugeiconsIcon icon={NAV_ICON} size={16} />
         </RailButton>
       )}
       {moduleLinks('bottom')}
