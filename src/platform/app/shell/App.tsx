@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { HeadContent, Outlet, useRouterState } from '@tanstack/react-router';
 import MainNav from '@/platform/app/shell/MainNav';
+import { cn } from '#studio/runtime';
 import { TooltipProvider } from '@/platform/systems/studio/components/tooltip';
 import { Toaster } from '@/platform/systems/studio/components/toast';
 import { CommandPaletteProvider } from '@/platform/app/shell/CommandPalette';
@@ -48,7 +49,14 @@ export default function App() {
               <CommandPaletteProvider>
                 <div className={phone ? 'flex h-dvh flex-col overflow-hidden' : 'flex h-dvh overflow-hidden'}>
                   <MainNav sectionNav={navs > 0 ? sectionNav : null} phone={phone} />
-                  <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain'>
+                  {/* Immersive, the bar floats over the page's top left, so a page starts below it; a view's page
+                      (PreviewHost's page surface) has the whole window and keeps its corner clear itself. */}
+                  <div
+                    className={cn(
+                      'flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain',
+                      frame.frame === 'immersive' && 'pt-16 has-[[data-preview-surface=page]]:pt-0',
+                    )}
+                  >
                     <Outlet />
                   </div>
                 </div>

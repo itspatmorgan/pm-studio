@@ -224,6 +224,7 @@ export default function PreviewHost({
       ref={boundary}
       {...lifecycleAttributes(lifecycle)}
       data-artifact-identity={identity}
+      data-preview-surface={surface}
       className='relative flex min-h-0 min-w-0 flex-1 flex-col'
       data-preview-state={state}
       data-preview-identity={identity}
