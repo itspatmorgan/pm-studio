@@ -12,7 +12,12 @@ type LogoProps = SVGProps<SVGSVGElement> & { toggle?: 'collapse' | 'expand' };
 
 // One pixel's resting place and, for each direction, where it moves (in the mark's 7-unit grid) or whether it fades.
 const PIXELS = [
-  { x: 8, y: 4.5, collapse: 'group-hover/mark:translate-x-[7px] group-focus-visible/mark:translate-x-[7px]', expand: '' },
+  {
+    x: 8,
+    y: 4.5,
+    collapse: 'group-hover/mark:translate-x-[7px] group-focus-visible/mark:translate-x-[7px]',
+    expand: '',
+  },
   {
     x: 15,
     y: 4.5,
