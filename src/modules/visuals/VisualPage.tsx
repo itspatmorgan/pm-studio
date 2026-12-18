@@ -1093,9 +1093,11 @@ function VisualDetail({
     height: size.height - padY * 2 - (comparing ? 24 : 0) - pillRoom,
   };
   return (
-    <main className='flex min-h-0 min-w-0 flex-1 flex-col'>
+    // The stage fills the window, immersive too, and its header sits beside the studio's floating bar rather than below
+    // it (--studio-bar-inset, the bar's right edge; App.tsx, MainNav.tsx), as a canvas's menu does.
+    <main data-full-bleed='' className='flex min-h-0 min-w-0 flex-1 flex-col'>
       {canExport() && <ExportDialog />}
-      <header className='flex shrink-0 items-center gap-3 px-5 pt-3'>
+      <header className='flex shrink-0 items-center gap-3 pt-3 pr-5 pl-[max(1.25rem,calc(var(--studio-bar-inset,0px)+0.75rem))]'>
         <div className='min-w-0'>
           {/* Its name, then what visual type it is and its size. */}
           <h1 className='truncate text-base font-semibold tracking-tight text-foreground'>
