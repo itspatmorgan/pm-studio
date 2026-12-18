@@ -23,6 +23,14 @@ const SCALE = (CELL * ACROSS) / WALL.width;
 const DOWN = Math.ceil((WALL.height * SCALE) / CELL);
 
 const HOUSE_SIZE = { width: Math.round(PHOTO.width * SCALE), height: Math.round(PHOTO.height * SCALE) };
+/**
+ * Where the tiles stop at each side, in the photo. The house itself runs from 26 to 780 (the rest is its neighbors), and
+ * a strip of stone is left bare inside each edge, as the street's other houses have their corner stones. Without it, two
+ * of these side by side read as one long tiled wall with a pipe down it.
+ */
+const STONE = { left: 84, right: 722 };
+/** How far the pillars' shade falls across the tiles beside them, in the photo. */
+const SHADE = 14;
 
 const images = new Map<string, Promise<HTMLImageElement>>();
 export function loadImage(url: string) {
@@ -196,6 +204,21 @@ export class TiledWall {
     ctx.drawImage(light, 0, 0, width, height);
     // Only where tiles are laid so far: the light would otherwise cover the bare wall.
     ctx.drawImage(this.wall, 0, 0);
+    // The corner stones stay bare.
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillRect(0, 0, Math.round(STONE.left * SCALE), height);
+    ctx.fillRect(Math.round(STONE.right * SCALE), 0, width, height);
+    // The pillars stand proud of the tiles: a shade falls from each onto them, darkest at the joint. Only on the tiles.
+    ctx.globalCompositeOperation = 'source-atop';
+    const [left, right, shade] = [STONE.left * SCALE, STONE.right * SCALE, SHADE * SCALE];
+    for (const [from, to] of [[left, left + shade], [right, right - shade]] as const) {
+      const fall = ctx.createLinearGradient(from, 0, to, 0);
+      fall.addColorStop(0, 'rgba(45, 32, 20, 0.42)');
+      fall.addColorStop(0.25, 'rgba(45, 32, 20, 0.16)');
+      fall.addColorStop(1, 'rgba(45, 32, 20, 0)');
+      ctx.fillStyle = fall;
+      ctx.fillRect(Math.min(from, to), 0, shade, height);
+    }
     ctx.globalCompositeOperation = 'source-over';
   }
 }
