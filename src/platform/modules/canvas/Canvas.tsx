@@ -377,6 +377,8 @@ function Editor({
         container.current?.querySelector<HTMLElement>('.excalidraw-container')?.focus({ preventScroll: true })
       }
       className='canvas relative min-h-0 min-w-0 flex-1 overflow-hidden bg-muted/30'
+      // A canvas fills the window, immersive too (App.tsx); its top left moves clear of the bar (canvas.css).
+      data-full-bleed=''
       data-items-only={itemsOnly ? '' : undefined}
       data-controls-hidden={controlsHidden ? '' : undefined}
       data-canvas-opening={revealed ? 'ready' : 'loading'}

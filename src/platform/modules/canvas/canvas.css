@@ -280,6 +280,13 @@
   display: none !important;
 }
 
+/* Immersive, the studio's bar floats at the window's top left (MainNav.tsx), so the canvas's menu sits just to its
+   right (Excalidraw already insets it 16px), following it as it opens and settles. --studio-bar-inset, the bar's right
+   edge, is set only while the bar is there. */
+.canvas .App-menu_top__left {
+  margin-left: max(0px, calc(var(--studio-bar-inset, 0px) - 8px));
+}
+
 /* Help is in the main menu (and on "?"); no corner button. */
 .canvas .excalidraw .help-icon {
   display: none !important;
