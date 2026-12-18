@@ -67,3 +67,41 @@ export function Masthead({ inverse = false }: { inverse?: boolean }) {
     </header>
   );
 }
+
+/** Four Unknown Arts essays and the Pattern Engine art the site draws for each (src/content/writing frontmatter `visual`). */
+export const essays = [
+  {
+    id: '50-principles-of-unknown-arts',
+    title: '50 Principles of Unknown Arts',
+    description: 'A compass for creative builders navigating the frontier of technology and creativity.',
+    publishedDate: '2025-03-30',
+    url: 'https://www.unknownarts.com/p/50-principles-of-unknown-arts',
+    visual: { pattern: 'ridgelines', seed: 246 },
+  },
+  {
+    id: '8-design-breakthroughs-defining-ais-future',
+    title: "8 Design Breakthroughs Defining AI's Future",
+    description: 'How key interface decisions are shaping the next era of human-computer interaction',
+    publishedDate: '2025-02-02',
+    url: 'https://www.unknownarts.com/p/8-design-breakthroughs-defining-ais',
+    visual: { pattern: 'subdivision', seed: 676 },
+  },
+  {
+    id: 'surviving-the-taste-gap',
+    title: 'Surviving the Taste Gap',
+    description: 'Learning to coexist with the tension between your taste and skills.',
+    publishedDate: '2024-03-24',
+    url: 'https://www.unknownarts.com/p/surviving-the-taste-gap',
+    visual: { pattern: 'streamlines', seed: 476 },
+  },
+] as const;
+
+/** The newsletter's own line and numbers, as the site's homepage card shows them. */
+export const newsletter = {
+  name: 'Unknown Arts',
+  line: 'Essays on how design, craft and building are changing with AI.',
+  stats: '200+ published · 7,700+ readers',
+};
+
+export const closing = "Let's craft a better future, together.";
+export const studioUrl = 'https://studio.itspatmorgan.com';

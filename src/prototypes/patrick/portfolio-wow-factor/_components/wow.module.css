@@ -33,3 +33,55 @@
     transition: opacity 180ms linear;
   }
 }
+
+/* The homepage's quiet dot field, under the mark: the site's halo, faded at the edges. */
+.dots {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 16%, transparent) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}
+
+/* The reel's progress: fills over the slide's time, paused with the reel. */
+.progress {
+  width: 0;
+  animation-name: fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes fill {
+  to {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress {
+    animation: none;
+    width: 100%;
+  }
+}
+
+/* Demos that draw their own stage sit on the reel's card without a second frame. */
+.reelScene figure {
+  margin: 0;
+}
+
+/* The playground's live light: a slow breath. */
+.pulse {
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+/* The Unknown Arts wordmark: the serif in small caps, opened up a little. */
+.wordmark {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.02em;
+}
