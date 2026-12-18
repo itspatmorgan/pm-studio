@@ -351,7 +351,8 @@ void main() {
     specStrength = 0.06;
   } else {
     // --- Terracotta tardoz back with workshop stamp ---
-    baseCol = texture(uBackTex, vec2(1.0 - vTileUv.x, vTileUv.y)).rgb;
+    // The back's own UVs already read left to right once the tile has turned over.
+    baseCol = texture(uBackTex, vTileUv).rgb;
     rough = 0.88;
     specStrength = 0.08;
   }
