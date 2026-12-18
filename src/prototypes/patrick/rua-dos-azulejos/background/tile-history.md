@@ -70,3 +70,9 @@ All are from [Freesound](https://freesound.org/). The guitar is shared under [CC
 - Birdsong in Alfama, [one](https://freesound.org/people/Refrain/sounds/271358/) and [two](https://freesound.org/people/Refrain/sounds/272212/), by Refrain
 - [Tile set down](https://freesound.org/people/moxobna/sounds/133893/) by moxobna, [tile scraping](https://freesound.org/people/231372/sounds/708905/) by 231372, and [tiles clinking](https://freesound.org/people/mannhawks/sounds/148356/) by mannhawks
 - [Brush strokes](https://freesound.org/people/krokoi63/sounds/415518/) by krokoi63, and [a wood-fired kiln](https://freesound.org/people/nicotep/sounds/761354/) by nicotep
+
+The rain isn't a recording. It's made in code, in the browser, so it needs no credit.
+
+### Weather
+
+Whether it's raining in Lisbon comes from [Open-Meteo](https://open-meteo.com/), shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The browser asks it at most every fifteen minutes.

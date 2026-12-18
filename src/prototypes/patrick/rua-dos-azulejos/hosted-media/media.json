@@ -221,6 +221,10 @@
       "sha256": "1fddb3a48512953d88cc4f55ab0308f2afb25ef1d61c7ca2e5b41a7f1437803f",
       "size": 2198
     },
+    "originals/recipes/exploded-rain.py": {
+      "sha256": "7e7c1d2827b23dbf644ea2da7cb1df147245dc651038bb249c7d9c491dd3b4d8",
+      "size": 1660
+    },
     "originals/recipes/exploded-street.mjs.txt": {
       "sha256": "1de2745bfd296e0611da485d6f763a9e147c48f1f5be38ba628cf48b8386cfe6",
       "size": 2821
@@ -389,21 +393,37 @@
       "sha256": "26521f6d14380bbcffd7ca3e205facd260e41ac7fc3a60ca2233fc7d50a6c283",
       "size": 95458
     },
-    "pictures/evolution/night-sound.jpg": {
-      "sha256": "c0686b7b5c2ce1d0c86a5628f941807b5245f63a1f527e5a2b5302711fed86cf",
-      "size": 137816
-    },
     "pictures/evolution/night.jpg": {
       "sha256": "2021b06b626ff2aa4be32179aa4f7c96770ece96b3614a99afbac44464bbcd93",
       "size": 89230
     },
-    "pictures/evolution/skies-first.jpg": {
-      "sha256": "5f2f9f580eac0ee752d8d0e1474a98c18ee5b7d0c727967fafd9127048be0346",
-      "size": 150877
+    "pictures/evolution/rain-end.jpg": {
+      "sha256": "2072a4b80ce8b0464614e0f63d365b9e23023e341eb462d291602f70762968c9",
+      "size": 177705
+    },
+    "pictures/evolution/rain-lookout-pair.jpg": {
+      "sha256": "c31f40de544c520494155880ef7dedb7d9718966e84fc15bd538eb199cac8c74",
+      "size": 217052
+    },
+    "pictures/evolution/skies-arrived.jpg": {
+      "sha256": "32b39c116a0a6b5cf109252d4e45b5cf0b3af200838e735b2fa20f5225520160",
+      "size": 224475
     },
     "pictures/evolution/skies-one.jpg": {
       "sha256": "53f728ff214de3e97862c624078dacf3d98ca794f51dcecade38278c0c01629f",
       "size": 130603
+    },
+    "pictures/evolution/sound-rain.jpg": {
+      "sha256": "f5d65bb5172601c0e81ff76600e90f5fe6bb29eab934c3ae6af1ba5a13275e83",
+      "size": 121890
+    },
+    "pictures/evolution/sound-timeline.jpg": {
+      "sha256": "eef3628dcf6dca044da20cfa085c2b700b81204563c57f00fe8e48a85a92a450",
+      "size": 47488
+    },
+    "pictures/evolution/sound-view.jpg": {
+      "sha256": "c1559a80084c25ac22442ec85603ed1e32a1f753c6d1c10532790c9d89d4c14c",
+      "size": 112666
     },
     "pictures/evolution/today-doodle.jpg": {
       "sha256": "137c8916d11d9446f0466e57cae3ac79496cd156bf9e05a97b0e007c529e2175",
@@ -468,6 +488,50 @@
     "pictures/exploded/opening-5-branch.webp": {
       "sha256": "138058d397f21d2e091c0cf94d6bd0ced80bd353c9795a1a14a7f9bd224cdc09",
       "size": 59258
+    },
+    "pictures/exploded/opening-rain-1-sky.webp": {
+      "sha256": "e380974f61cc72146e3c1aaff8bb41417e9d0c0254b4ed4beeb285d4d0a8ce3b",
+      "size": 10738
+    },
+    "pictures/exploded/opening-rain-2-city.webp": {
+      "sha256": "06b36d33e700de7eb849d278329f81fbf3f063e9d4ac4b6e4037be9e4db72da4",
+      "size": 34370
+    },
+    "pictures/exploded/opening-rain-3-wall.webp": {
+      "sha256": "4591cba59ac236f4f31d70a51b0de707d3ba203f749dcf294e92a71284b05c4f",
+      "size": 90318
+    },
+    "pictures/exploded/opening-rain-4-branch.webp": {
+      "sha256": "6f3c0381115d46b0921ee2dda8697f44b3d509c99a968f80cbc85cb954dc4f10",
+      "size": 55352
+    },
+    "pictures/exploded/opening-rain-relit.webp": {
+      "sha256": "e620ee0a9710aa80360fecb1312d2bc51eee5fde2516f4cb292365f7d81c0b5e",
+      "size": 222934
+    },
+    "pictures/exploded/opening-rain-together.webp": {
+      "sha256": "3ce36f9b7136f2cf37d0fac74afafb2576595e9302263be899589d695ffebe7b",
+      "size": 198934
+    },
+    "pictures/exploded/rain-1-dry.webp": {
+      "sha256": "1bab1eb820fe87ca0cf07e73551ba3b2cf679f7e9c81b71573d56346d6c20291",
+      "size": 72104
+    },
+    "pictures/exploded/rain-2-grade.webp": {
+      "sha256": "f811fd0457eb52a4de50aae00f765ec33f9c2b612f120e86533e39c2bceab88a",
+      "size": 56022
+    },
+    "pictures/exploded/rain-3-mist.webp": {
+      "sha256": "3f22efdb6fc30c7f86531a56a5b81c39b50b71e9fecc12fecbff748dc1232a4b",
+      "size": 49542
+    },
+    "pictures/exploded/rain-4-wet.webp": {
+      "sha256": "281bc1b4533dbe1910255ad527f71f63133fdbfe309949310434cb4aa250b6ff",
+      "size": 45338
+    },
+    "pictures/exploded/rain-5-rain.webp": {
+      "sha256": "6e8054d4a3059849e1443cfbd82469867a4ad2167f1164ab2017a18f01fff1ae",
+      "size": 50772
     },
     "pictures/exploded/street-day.webp": {
       "sha256": "4b2af9b849d81f64745580e46d468dc71348a323b5483baf89a2643e003fe547",

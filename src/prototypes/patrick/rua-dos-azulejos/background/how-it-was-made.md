@@ -8,7 +8,7 @@ Rua dos Azulejos is a street in Lisbon where every house wears a different tradi
 ## In short
 
 - **Nano Banana makes the place.** The houses, tiles, sign, lookout, drainpipes and lamps are all pictures it made. None of them is a photograph of a real building.
-- **Code makes it one street.** The browser lines up the pictures, gives them one sky and one light, and adds the movement, sound and 3D tile.
+- **Code makes it one street.** The browser lines up the pictures, gives them one sky, one light and one weather, and adds the movement, sound and 3D tile.
 - **Designing a house is free.** Visitors tile the blank house in their own browser, with no model involved.
 - **Building a house costs money, so we do that ourselves.** Nano Banana builds new houses in a local studio, where we choose what joins the street.
 
@@ -23,7 +23,8 @@ Rua dos Azulejos is a street in Lisbon where every house wears a different tradi
 | The tile in your hand | WebGL, with our own small 3D engine | You can turn it over and see light move across the glaze, which a picture can't do |
 | The sign being painted | A moving mask over two pictures | The lettering stays exactly as designed, and spelled correctly |
 | Time of day | The sun's height over Lisbon, worked out in the browser | It's true to the place and needs no outside service |
-| Sound | Freely licensed recordings. The street, bells, tram and birds were recorded in Lisbon. The guitar is a separate solo | Nothing synthesized sounded like being there |
+| Rain | Lisbon's weather from Open-Meteo, and rain drawn in the browser over the pictures we already have | It rains when Lisbon does, and no house has to be made again for it |
+| Sound | Freely licensed recordings. The street, bells, tram and birds were recorded in Lisbon. The guitar is a separate solo. The rain is made in code | Nothing else we synthesized sounded like being there |
 | Controls | Material 3, rebuilt from Google's published sizes, in Google Sans | Familiar, quiet, and at home among Google's own products |
 
 It's a React view, and the published version is only static files. We made the first versions in Google Antigravity, with Gemini 4 Neon and Claude Opus 5.5, and have developed the street in Claude Code with Opus 5.5 since. All of it lives in Design Studio.
@@ -85,6 +86,12 @@ A real house would bring a real address and owner, and facts we'd have to get ri
 
 New houses join at the start, beside the blank one, so there's always something new near the door. From there you walk back from Modernist to the early 1500s, and the street ends at a lookout with *Até amanhã*, "see you tomorrow".
 
+### Why doesn't the rain change the houses?
+
+Every house would need a rainy version in every light. That's four more pictures for each of ours, and visitors' houses, made in the browser, could never have them. So the rain is drawn over the street as it is: a grey sky, an overcast grade for each light, mist, a sheen on the walls, falling rain with splashes, and each house reflected in the wet stones. Any house anyone makes is rained on the same way, with nothing added to it.
+
+Only the two open scenes, the sign and the lookout, needed new pictures, because their sky and city are part of the picture. That's eight, made once by us.
+
 ### Why is there so little explanation?
 
 It should work for someone who knows nothing about azulejos. You arrive somewhere and look around, and the history is there when you open a house. Whenever a label or control wasn't helping someone look or make, we took it out.
@@ -126,9 +133,20 @@ It began with swatches, a text box and buttons all at once, and it was hard to t
 
 The tile used to appear over a blurred street, which cut you off from the house it came from. Now the street slides over, and the house stays sharp beside its tile. The blur first had a hard edge that looked like frosted glass over half the street. It now falls away gradually.
 
+### Rain
+
+Rain was the first weather, and it had to arrive without touching the houses (see [above](#why-doesnt-the-rain-change-the-houses)). Most of the work was making it feel like one wet evening rather than an effect laid on top.
+
+- **One sky, again.** The houses' sky is a color in code, and the two open scenes' sky is in a picture. Nano Banana relit each scene for rain, but never lined up with ours, so we take only its sky and its change of light, and keep our own picture for everything else. The painted words still line up with the brush to the pixel.
+- **Seams and smears.** Grey edges between the scenes and the houses, a dark column above a pillar, and a grey streak under the lookout's jacaranda each took their own fix. The streak came from sampling the sky across one row of pixels that ran through the tree's lowest leaves.
+- **Changing the light while it rains.** Each change briefly flickered: the scenes' skies started fading a fifth of a second after the houses', and the page stalled for up to 170 ms as it recolored the lamps. Now everything starts on the same frame, with every picture made ready first, and the lamps' colors are kept once made. The guitar went briefly out of tune at each change too, because the reverb's delay glided. Now one delay gives way to the next instead.
+- **The controls follow the light.** At blue hour and night the controls turn dark with the street, and back again as day comes, over the same fade.
+- **Its sound.** There's no recording of rain on this street, so it's made in code: a filtered hiss that swells with the wind and the ticks of near drops, in a 19-second loop. The first version had drops that rang as they landed and drips from the gutters. They sounded made, so we took them out. The street's own sound drops back under the rain, as fewer people are out.
+- **Mixing it in.** At first the rain was 9 to 14 dB louder than the street, and far brighter. In the Sound view it's now its own track in every light. It sits about level with the street, a little under it by day and over it at night. It's warmer, darker as the light goes, and more of it comes back off the houses in the bigger night street.
+
 ### Sound
 
-Synthesized sound felt fake, so everything is a recording. We cut a motorbike and some shouting, and held back honks and squeaks at their own pitch so footsteps and voices stay natural. It starts with the opening, at 25% volume. Browsers can hold sound back until the first tap, so the opening offers that tap. Buttons are silent.
+Apart from the rain, synthesized sound felt fake, so everything is a recording. We cut a motorbike and some shouting, and held back honks and squeaks at their own pitch so footsteps and voices stay natural. It starts with the opening, at 25% volume. Browsers can hold sound back until the first tap, so the opening offers that tap. Buttons are silent.
 
 ## What we learned about working with Nano Banana
 
@@ -143,5 +161,6 @@ Synthesized sound felt fake, so everything is a recording. We cut a motorbike an
 - Phones work, but the street was designed for a wide screen. Opening a house there still blurs the street behind the tile.
 - Every house a visitor designs is the same building, so several in a row would look alike apart from their tiles.
 - A link to a house you design shows the street's picture in a message, not your house.
+- The rain hasn't been tried on a real phone yet, where its extra layers cost the most.
 
 The Design Brief has more [open questions](./design-brief.md#open-questions).

@@ -93,6 +93,11 @@ export function AboutSheet({ howItWasMade, sources, onClose }: AboutSheetProps) 
             <Out href="https://freesound.org/people/ValentinSosnitskiy/sounds/568316/">guitar</Out> by ValentinSosnitskiy (
             <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out>, edited)
           </dd>
+          <dt className="text-title-small text-on-surface">Weather</dt>
+          <dd>
+            Lisbon’s, from <Out href="https://open-meteo.com/">Open-Meteo</Out> (
+            <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out>)
+          </dd>
           <dt className="text-title-small text-on-surface">More</dt>
           <dd>
             <Out href={howItWasMade}>How it was made</Out>, <Out href={sources}>tile history and sources</Out>
