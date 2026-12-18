@@ -7,6 +7,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useRouterState } from '@tanstack/react-router';
 import { appPage, messageOrigin, postTarget } from '@/platform/app/data/downloaded';
+import { useFrame } from '@/platform/app/shell/frame';
 import {
   CHANNEL,
   VERSION,
@@ -48,6 +49,14 @@ export default function PreviewHost({
   const session = useRef(crypto.randomUUID());
   const runtime = useRef<string | null>(null);
   const interactive = useRef(false);
+  // Immersive, the view is the whole page, so it takes the keyboard as a page would: keys walk it, and a key counts as
+  // the visitor's first touch, which the browser asks for before a view may play sound.
+  const immersive = useFrame().frame === 'immersive' && surface === 'page';
+  const takeKeyboard = () => {
+    if (immersive && (!document.activeElement || document.activeElement === document.body)) frame.current?.focus();
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on going immersive, once loaded.
+  useEffect(takeKeyboard, [immersive]);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   const [state, setState] = useState('loading');
   const [lifecycle, setLifecycle] = useState<ArtifactLifecycle>(initialLifecycle);
@@ -229,7 +238,10 @@ export default function PreviewHost({
         ref={frame}
         src={src}
         title={title + ' preview'}
-        onLoad={send}
+        onLoad={() => {
+          send();
+          takeKeyboard();
+        }}
         tabIndex={surface === 'embed' && !takesPointer ? -1 : undefined}
         aria-hidden={(surface === 'embed' && !takesPointer) || undefined}
         className={
