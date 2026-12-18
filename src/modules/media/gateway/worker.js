@@ -21,6 +21,8 @@
 // - A GitHub Actions OIDC token whose `repository` is REPO may read, so the studio's own CI can build with its media.
 //   A fork's pull request gets no such token.
 // With VISIBILITY "public", anyone may read; writing still needs push access.
+// The studio's deploy workflow (DEPLOY_WORKFLOW) running from its default branch may also keep cached pictures (not
+// files), so the pictures it takes of what was missing reach everyone, as a contributor's do.
 // Deleting and listing are for keeping the bucket clean (`pnpm media prune` and `purge`), so they're narrower: an Admin
 // of the repository, or the studio's cleanup workflow (CLEANUP_WORKFLOW) running from its default branch (BRANCH).
 
@@ -28,6 +30,7 @@ const HASH = /^\/files\/([0-9a-f]{64})$/;
 const ACCESS_TTL = 300; // seconds an answer from GitHub is reused
 const OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
 const CLEANUP_WORKFLOW = '.github/workflows/media-cleanup.yml';
+const DEPLOY_WORKFLOW = '.github/workflows/deploy.yml';
 const PREFIX = 'sha256/';
 const CACHE = 'cache/';
 // A cached picture's name: a 64-character key, a variant, and an image type.
@@ -116,7 +119,7 @@ async function cache(request, env, caller, name) {
     return new Response(request.method === 'HEAD' ? null : object.body, { headers });
   }
   if (request.method === 'PUT') {
-    if (!caller.write) return denied(caller);
+    if (!caller.cache) return denied(caller);
     const size = Number(request.headers.get('content-length'));
     if (!size) return text(411, 'Send a Content-Length.');
     if (size > CACHE_LIMIT) return text(413, 'A cached picture is at most 4 MB.');
@@ -133,19 +136,25 @@ async function cache(request, env, caller, name) {
 
 async function access(request, env, audience) {
   const isPublic = env.VISIBILITY === 'public';
-  const none = { read: isPublic, write: false, remove: false, public: isPublic };
+  const none = { read: isPublic, write: false, cache: false, remove: false, public: isPublic };
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) return none;
   try {
     if (token.split('.').length === 3) {
       const claims = await actionsToken(token, env.REPO, audience);
       if (!claims) return none;
-      return { ...none, read: true, remove: cleanupRun(claims, env.REPO, env.BRANCH || 'main') };
+      const branch = env.BRANCH || 'main';
+      return {
+        ...none,
+        read: true,
+        cache: defaultBranchRun(claims, env.REPO, branch, DEPLOY_WORKFLOW),
+        remove: defaultBranchRun(claims, env.REPO, branch, CLEANUP_WORKFLOW),
+      };
     }
     const repo = await githubRepo(token, env.REPO);
     if (!repo) return none;
     const { pull, push, admin } = repo.permissions || {};
-    return { read: isPublic || (repo.private ? !!pull : !!push), write: !!push, remove: !!admin, public: isPublic };
+    return { read: isPublic || (repo.private ? !!pull : !!push), write: !!push, cache: !!push, remove: !!admin, public: isPublic };
   } catch {
     return none;
   }
@@ -194,11 +203,11 @@ async function actionsToken(token, repo, audience) {
   return valid ? claims : null;
 }
 
-// Whether a token is the cleanup workflow's, run from the default branch (BRANCH, `main` unless set): a branch can't
-// rewrite the workflow to delete what it likes, since only what's merged runs as the default branch's.
-function cleanupRun(claims, repo, branch) {
+// Whether a token is a given workflow's, run from the default branch (BRANCH, `main` unless set): a branch can't rewrite
+// the workflow to do what it likes, since only what's merged runs as the default branch's.
+function defaultBranchRun(claims, repo, branch, workflow) {
   const ref = `refs/heads/${branch}`;
-  return claims.ref === ref && claims.workflow_ref === `${repo}/${CLEANUP_WORKFLOW}@${ref}`;
+  return claims.ref === ref && claims.workflow_ref === `${repo}/${workflow}@${ref}`;
 }
 
 function decode(part, raw = false) {

@@ -68,7 +68,8 @@ jobs:
           STUDIO_PUBLIC_URL: https://studio.itspatmorgan.com/
       # Every card and Featured tile shows its picture first and its live view after (Live in src/modules/visuals), so
       # one without a picture pops in on the front page. Take what's missing on the built site, and build again only if
-      # any were taken. The deploy can read Media's pictures but not save to it, so this run's own cache keeps them.
+      # any were taken. The default branch's deploy saves them to Media for everyone (the gateway lets it keep cached
+      # pictures); a pull request's can't, so this workflow's own cache keeps them too.
       - name: Take missing cover pictures
         env:
           STUDIO_PUBLIC_URL: https://studio.itspatmorgan.com/
