@@ -247,6 +247,20 @@ export function PaintedWall({ wall, paints, light, raining = false, onPainting, 
       live = false;
     };
   }, [look, pictures, depth]);
+
+  // The other lights in this weather, and this light in the other, are fetched while the street is quiet, so a new one
+  // fades in as the houses' sky changes, not once its pictures arrive.
+  useEffect(() => {
+    const ahead = (Object.keys(pictures) as Look[]).filter(
+      other => other !== look && (other.endsWith('-rain') === raining || lightOf(other) === light),
+    );
+    const soon = window.requestIdleCallback ?? ((then: () => void) => window.setTimeout(then, 1200));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const waiting = soon(() => {
+      for (const other of ahead) decoded(pictures[other], depth?.[other]).catch(() => {});
+    });
+    return () => cancel(waiting);
+  }, [look, light, raining, pictures, depth]);
   const { painted, blank } = pictures[over];
   const behind = depth?.[over];
 
@@ -312,6 +326,14 @@ export function PaintedWall({ wall, paints, light, raining = false, onPainting, 
   );
 }
 
+/** After the sun has gone, the sign's pillar keeps the light it had in the picture; these take it to the houses'. */
+const PILLAR: Partial<Record<Look, string>> = {
+  dusk: styles.pillarDusk,
+  'dusk-rain': styles.pillarDuskRain,
+  night: styles.pillarNight,
+  'night-rain': styles.pillarNight,
+};
+
 const HAZE = { day: styles.hazeDay, golden: styles.hazeGolden, dusk: styles.hazeDusk, night: styles.hazeNight };
 
 /** One light's picture: all of it, or the wall with the sky and city behind it and a branch in front. */
@@ -325,7 +347,7 @@ function Scene({ picture, depth, light, alt, width }: { picture: string; depth?:
       <div className={`${styles.haze} ${HAZE[lightOf(light)]}`} />
       <div className={styles.nearWall} style={{ '--pillar': width === 960 ? '88.75%' : '90.6%' } as CSSProperties}>
         {wall}
-        {lightOf(light) === 'night' && <span className={styles.pillarShade} />}
+        {PILLAR[light] && <span className={`${styles.pillarShade} ${PILLAR[light]}`} />}
       </div>
       <img src={depth.branch} alt="" className={styles.nearBranch} draggable={false} />
     </div>

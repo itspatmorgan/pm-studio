@@ -254,8 +254,8 @@
       "size": 1132
     },
     "originals/recipes/rain.py": {
-      "sha256": "cdb87144738a3969b35328a51ac93dca653003c111b8f880f3db32a91d6d937a",
-      "size": 11476
+      "sha256": "9b2f1ec78ce9ee39a525f314c15be7415c833b8ffdbb8d02894f3fe592a1381b",
+      "size": 11591
     },
     "originals/recipes/smooth.py": {
       "sha256": "c9f74137251b7ac7a4df936cfca692b123eab21cd4380c31ed52528fbeb88638",
@@ -618,12 +618,12 @@
       "size": 254900
     },
     "pictures/street-end-day-rain-blank.jpg": {
-      "sha256": "3ea38c1c27031a815d1f7cac49a6343bdd8d80426c78ad8ac6176475fe00a404",
-      "size": 259786
+      "sha256": "5bc7f6289c7855da424c1a90c6949f4243b9057ab44576a2fbacd6591eaeca52",
+      "size": 259758
     },
     "pictures/street-end-day-rain.jpg": {
-      "sha256": "3b4a7c2722d7b198dee561865fe6758a6be13f7087a9a5edc4370316c85ab2d1",
-      "size": 268797
+      "sha256": "39ae282d1b96bfe130c4a2b265392c4807775a0d898418735c06bb5c4a04aae9",
+      "size": 268749
     },
     "pictures/street-end-day.jpg": {
       "sha256": "0ec70044f3e32756330ddb89a2ea740514e44c650dafb0739604710bec827f63",
@@ -634,12 +634,12 @@
       "size": 227079
     },
     "pictures/street-end-dusk-rain-blank.jpg": {
-      "sha256": "d446869f4c630b12d4ff117cbb56637b2d55859b15176bfc4e98ca724acda4e2",
-      "size": 192198
+      "sha256": "5446419be89b6cb79809f6ac2d4a290cf0f06f2c59f341a09e217956fd15bd63",
+      "size": 192149
     },
     "pictures/street-end-dusk-rain.jpg": {
-      "sha256": "f9e6beb8bd23695f41c37006fbedf479ef3faab560b69732ac8cf9743da2fed6",
-      "size": 199127
+      "sha256": "43a075c03a31e887055d9ae73961e36f81974071f861aab9326b8b3dc7f0663b",
+      "size": 199115
     },
     "pictures/street-end-dusk.jpg": {
       "sha256": "5c4191f26937d95adae1571aa6a661de45a6fb7a112c1658e788f5f2d899c3e0",
@@ -650,12 +650,12 @@
       "size": 247610
     },
     "pictures/street-end-golden-rain-blank.jpg": {
-      "sha256": "95af8e926f9f74cf10b46743dc7574e8e13235d1748bc05f66defb623d3626da",
-      "size": 251072
+      "sha256": "f2040cdaf35d2b3b222bb8adc906a0e06e0bbed8f5db9d0b68c1ef91cd640ade",
+      "size": 251103
     },
     "pictures/street-end-golden-rain.jpg": {
-      "sha256": "87a2b492841e9fe94af21aceec8bd6e7ffe3c7c60a328848afd913d2a8c69838",
-      "size": 260596
+      "sha256": "a26770f2d83bef82c9eff875b5992ce22008c7bf833b642c27d3a17d7c44d876",
+      "size": 260629
     },
     "pictures/street-end-golden.jpg": {
       "sha256": "292139cd24d9278aaf506809d37541f272c4781fa293f2c51bc1cb5f09e588e9",
@@ -666,12 +666,12 @@
       "size": 176912
     },
     "pictures/street-end-night-rain-blank.jpg": {
-      "sha256": "eda97297d80520bde3c171a837cd8f541bebfe7f2cb5d91e57c97ae8978b593c",
-      "size": 154155
+      "sha256": "14a44bf24c2b6d5eefbe7d1f52421275db7a5ba9f79165f5fbd8f305e54cc414",
+      "size": 154108
     },
     "pictures/street-end-night-rain.jpg": {
-      "sha256": "1ac3db3b1e5914a0c61db701fdddb7de2a75f3cc21369bd0caaf5220f8ab911e",
-      "size": 162530
+      "sha256": "cb91b9a96b84fab6f0ca42ddc934e0bd95b36423cdde56a8cde676d959993a24",
+      "size": 162481
     },
     "pictures/street-end-night.jpg": {
       "sha256": "8650f0c831afde4210f570220555901465582f74436ad1a38f86b7d781d8a6ae",

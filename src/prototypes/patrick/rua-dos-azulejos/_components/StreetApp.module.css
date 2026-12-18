@@ -624,14 +624,27 @@
   height: 100%;
 }
 
-/* At night the picture's pillar keeps its lamp's light from top to bottom, where the houses' fades away from the lamp,
-   so it is shaded to match them above and below it. --pillar is where it starts across the picture. */
+/* After sunset the picture's pillar keeps the light it was painted in, where the houses' takes the hour's color and
+   fades away from the lamp. These shade it to match them. --pillar is where it starts across the picture. */
 .pillarShade {
   position: absolute;
   inset: 0 0 0 var(--pillar);
-  background: linear-gradient(#d0d0d0, #c8c8c8 26%, #b8b8b8 38%, #fff 50%, #fff 55%, #a6a6a6 66%, #c4c4c4);
   mix-blend-mode: multiply;
   pointer-events: none;
+}
+
+/* Blue hour leaves it the sunset's orange: cooled to the houses' color, and greyer in the rain */
+.pillarDusk {
+  background: linear-gradient(rgb(214, 222, 246), rgb(222, 230, 252) 50%, rgb(212, 220, 244));
+}
+
+.pillarDuskRain {
+  background: linear-gradient(rgb(196, 206, 234), rgb(208, 216, 242) 50%, rgb(194, 204, 232));
+}
+
+/* At night its lamp's light runs top to bottom, so it is shaded above and below the lamp, as the houses are */
+.pillarNight {
+  background: linear-gradient(#d0d0d0, #c8c8c8 26%, #b8b8b8 38%, #fff 50%, #fff 55%, #a6a6a6 66%, #c4c4c4);
 }
 
 .nearBranch {
