@@ -1138,9 +1138,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const house = { ...onYourStreet(`own-${Date.now()}`, { ...own, sent: sent === null }), ...pictures };
     if (pictures) tiledRef.current.add(house.id);
     const street = [house, ...buildings];
-    // The card is drawn and decoded before the snapshot, so it rises as the flash fades, whole. The design has moved
-    // next door by then, so the blank house beside it is blank again.
-    const story = await storyOf(house, street, null).catch(() => null);
+    // The card is drawn and decoded before the snapshot, so it rises as the flash fades, whole. It's taken where the
+    // house was designed, beside the sign's pillar, before the blank house comes back beside it.
+    const story = await Promise.all([storyOf(house, street, null), standingAt(-1)])
+      .then(([story, sign]) => ({ ...story, before: sign }))
+      .catch(() => null);
     const parts = story && (await drawPostcardParts(story).catch(() => null));
     if (parts) await Promise.all([parts.card, parts.photo, parts.stamp, parts.postmark].map(each => loadImage(each.src).catch(() => {})));
 
