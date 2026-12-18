@@ -382,7 +382,7 @@ export function itemTypeProblems(value: unknown, where: string): string[] {
     );
   if ('standalone' in t)
     problems.push(
-      `${where}.standalone was removed: a file opens on its own when its item lists it in meta.json "immersive".`,
+      `${where}.standalone was removed: a page opens on its own in the immersive frame, which studio.config.json "frame" declares.`,
     );
   if (t.system !== 'assigned' && t.system !== 'none') problems.push(`${where}.system is "assigned" or "none".`);
   if (

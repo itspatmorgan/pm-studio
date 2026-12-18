@@ -4,6 +4,10 @@
   "name": "PM Studio",
   "usage": "personal",
   "tagline": "Patrick's personal prototype sandbox",
+  "frame": {
+    "local": "studio",
+    "published": "immersive"
+  },
   "share": {
     "image": "images/pm-studio-share.jpg",
     "alt": "PM Studio, Patrick's personal prototype sandbox: Pattern Engine, ADÉ and Rua dos Azulejos."
