@@ -12,8 +12,7 @@ export type Strip = Track | 'reverb' | 'all';
 
 /** Each recording that can be set on its own, by its file's name. The two street beds have their track to themselves. */
 export const SOUND_IDS = [
-  'bird-1', 'bird-2', 'bird-3', 'quarter', 'hour', 'tram', 'flute', 'guitar-1', 'guitar-2', 'guitar-3',
-  'guitarra-1', 'guitarra-2', 'guitarra-3',
+  'bird-1', 'bird-2', 'bird-3', 'quarter', 'hour', 'tram', 'flute', 'guitar-1', 'guitar-2', 'guitar-3', 'guitar-4',
   'tile-scrape', 'tile-lift', 'tile-set-1', 'tile-set-2', 'clink-1', 'clink-2', 'brush-1', 'brush-2', 'brush-3', 'brush-4', 'brush-5', 'kiln',
 ] as const;
 export type SoundId = (typeof SOUND_IDS)[number];

@@ -61,12 +61,11 @@ Everything here that came from somewhere else. The pictures of houses, tiles, la
 
 ### Recordings
 
-All are from [Freesound](https://freesound.org/). The guitar and the guitarra are shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), which asks for credit and a note of what we changed. The rest are in the public domain ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)), and we credit them anyway.
+All are from [Freesound](https://freesound.org/). The guitar is shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), which asks for credit and a note of what we changed. The rest are in the public domain ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)), and we credit them anyway.
 
 - [Morning by the Sé, Lisbon](https://freesound.org/people/soundandmelodies/sounds/776247/) and [evening in Alfama](https://freesound.org/people/soundandmelodies/sounds/776254/), by soundandmelodies: the street by day and at dusk, the evening without a long run of a child's cries
 - [Night at São Pedro de Alcântara](https://freesound.org/people/abomfim/sounds/510981/), by abomfim: the church bells and the tram
-- [Classical guitar sweet español melody](https://freesound.org/people/ValentinSosnitskiy/sounds/568316/), by ValentinSosnitskiy: the guitar, cut into three parts, with its clicks taken out and the top end softened
-- [Portuguese guitar, fado, Porto streets](https://freesound.org/people/lmartins/sounds/544006/), by lmartins: the guitarra, three phrases cut from it, with the noise lowered and the level brought down to the guitar's
+- [Classical guitar sweet español melody](https://freesound.org/people/ValentinSosnitskiy/sounds/568316/), by ValentinSosnitskiy: the guitar, cut into four phrases, with its clicks taken out and the top end softened
 - [Knife sharpener's flute](https://freesound.org/people/hcv242/sounds/581728/), by hcv242
 - Birdsong in Alfama, [one](https://freesound.org/people/Refrain/sounds/271358/) and [two](https://freesound.org/people/Refrain/sounds/272212/), by Refrain
 - [Tile set down](https://freesound.org/people/moxobna/sounds/133893/) by moxobna, [tile scraping](https://freesound.org/people/231372/sounds/708905/) by 231372, and [tiles clinking](https://freesound.org/people/mannhawks/sounds/148356/) by mannhawks

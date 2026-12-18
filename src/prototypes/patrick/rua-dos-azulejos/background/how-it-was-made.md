@@ -24,7 +24,7 @@ Rua dos Azulejos is a street in Lisbon where every house wears a different tradi
 | The sign being painted | A moving mask over two pictures | The lettering stays exactly as designed, and spelled correctly |
 | Time of day | The sun's height over Lisbon, worked out in the browser | It's true to the place and needs no outside service |
 | Rain | Lisbon's weather from Open-Meteo, and rain drawn in the browser over the pictures we already have | It rains when Lisbon does, and no house has to be made again for it |
-| Sound | Freely licensed recordings. The street, bells, tram and birds were recorded in Lisbon. The guitar and the Portuguese guitarra are separate solos. The rain is made in code | Nothing else we synthesized sounded like being there |
+| Sound | Freely licensed recordings. The street, bells, tram and birds were recorded in Lisbon. The guitar is a separate solo. The rain is made in code | Nothing else we synthesized sounded like being there |
 | Controls | Material 3, rebuilt from Google's published sizes, in Google Sans | Familiar, quiet, and at home among Google's own products |
 
 It's a React view, and the published version is only static files. We made the first versions in Google Antigravity, with Gemini 4 Neon and Claude Opus 5.5, and have developed the street in Claude Code with Opus 5.5 since. All of it lives in Design Studio.

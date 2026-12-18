@@ -11,9 +11,7 @@ import bird3 from '../hosted-media/sounds/bird-3.m4a';
 import guitar1 from '../hosted-media/sounds/guitar-1.m4a';
 import guitar2 from '../hosted-media/sounds/guitar-2.m4a';
 import guitar3 from '../hosted-media/sounds/guitar-3.m4a';
-import guitarra1 from '../hosted-media/sounds/guitarra-1.m4a';
-import guitarra2 from '../hosted-media/sounds/guitarra-2.m4a';
-import guitarra3 from '../hosted-media/sounds/guitarra-3.m4a';
+import guitar4 from '../hosted-media/sounds/guitar-4.m4a';
 import kiln from '../hosted-media/sounds/kiln.m4a';
 import tileScrape from '../hosted-media/sounds/tile-scrape.wav';
 import tileLift from '../hosted-media/sounds/tile-lift.wav';
@@ -31,8 +29,7 @@ import type { Bed, Scene, SoundId } from '../_lib/soundMix';
 export const BEDS: Record<Bed, string> = { morning, evening };
 
 export const SOUNDS: Record<SoundId, string> = {
-  'bird-1': bird1, 'bird-2': bird2, 'bird-3': bird3, quarter, hour, tram, flute, 'guitar-1': guitar1, 'guitar-2': guitar2, 'guitar-3': guitar3,
-  'guitarra-1': guitarra1, 'guitarra-2': guitarra2, 'guitarra-3': guitarra3,
+  'bird-1': bird1, 'bird-2': bird2, 'bird-3': bird3, quarter, hour, tram, flute, 'guitar-1': guitar1, 'guitar-2': guitar2, 'guitar-3': guitar3, 'guitar-4': guitar4,
   'tile-scrape': tileScrape, 'tile-lift': tileLift, 'tile-set-1': tileSet1, 'tile-set-2': tileSet2, 'clink-1': clink1, 'clink-2': clink2,
   'brush-1': brush1, 'brush-2': brush2, 'brush-3': brush3, 'brush-4': brush4, 'brush-5': brush5, kiln,
 };
@@ -47,11 +44,12 @@ export const MOMENTS: { id: string; sounds: SoundId[]; gain: number; scenes: Sce
 ];
 
 /**
- * Someone plays down the street, in every light. They have one spot, counted in houses as the street's position is,
- * so you can walk up to them. It's a phrase and then a long rest, never a whole song. They take turns between a
- * classical guitar and a Portuguese guitarra, so no motif comes round too soon.
+ * Someone plays the guitar down the street, in every light. They have one spot, counted in houses as the
+ * street's position is, so you can walk up to them. It's a phrase and then a long rest, never a whole song.
  */
-export const PHRASES: SoundId[] = ['guitar-1', 'guitarra-1', 'guitar-2', 'guitarra-2', 'guitar-3', 'guitarra-3'];
+// Four phrases from one solo, each opening on a different figure. The solo's second phrase is left out: it opens
+// as the first does, so it sounded like the same clip again.
+export const PHRASES: SoundId[] = ['guitar-1', 'guitar-3', 'guitar-2', 'guitar-4'];
 
 export const BRUSHES: SoundId[] = ['brush-1', 'brush-2', 'brush-3', 'brush-4', 'brush-5'];
 export const SETS: SoundId[] = ['tile-set-1', 'tile-set-2'];

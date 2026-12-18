@@ -90,8 +90,7 @@ export function AboutSheet({ howItWasMade, sources, onClose }: AboutSheetProps) 
           <dt className="text-title-small text-on-surface">Sound</dt>
           <dd>
             <Out href="https://freesound.org">Freesound</Out>, with{' '}
-            <Out href="https://freesound.org/people/ValentinSosnitskiy/sounds/568316/">guitar</Out> by ValentinSosnitskiy and{' '}
-            <Out href="https://freesound.org/people/lmartins/sounds/544006/">guitarra</Out> by lmartins (
+            <Out href="https://freesound.org/people/ValentinSosnitskiy/sounds/568316/">guitar</Out> by ValentinSosnitskiy (
             <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out>, edited)
           </dd>
           <dt className="text-title-small text-on-surface">Weather</dt>
