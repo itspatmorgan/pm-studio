@@ -19,6 +19,8 @@ interface WallSheetProps {
   onPostcard: () => void;
   onMake: () => void;
   onEdit: () => void;
+  /** Clears the design and leaves the blank house, with a moment to undo it. */
+  onStartOver: () => void;
   next: NextStep;
   onClose: () => void;
 }
@@ -31,6 +33,7 @@ export function WallSheet({
   onPostcard,
   onMake,
   onEdit,
+  onStartOver,
   next,
   onClose,
 }: WallSheetProps) {
@@ -83,6 +86,9 @@ export function WallSheet({
           <div className={styles.wallMore}>
             <Button variant="text" onClick={onEdit}>
               Keep editing
+            </Button>
+            <Button variant="text" onClick={onStartOver}>
+              Start over
             </Button>
           </div>
         </div>

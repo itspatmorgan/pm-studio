@@ -2209,6 +2209,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 openOnStreetComposer();
               }}
               onEdit={() => openOnStreetComposer()}
+              onStartOver={() => {
+                clearDesign();
+                returnToStreet();
+              }}
               next={
                 canBuild
                   ? { kind: 'build', onBuild: () => void handleBuildOnStreet(), left: null }
