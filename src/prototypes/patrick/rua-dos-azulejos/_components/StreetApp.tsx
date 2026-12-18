@@ -646,9 +646,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         release();
         street.scrollTo({ left: along, behavior: 'instant' });
         pull?.cancel();
-        setArrival('done');
-        setIsLanding(true);
-        setLightNote(true);
+        // The street is drawn again where it stopped, at its own size, which can take a frame or two. The controls come
+        // in after that, so none of their fade is lost to it.
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            setArrival('done');
+            setIsLanding(true);
+            setLightNote(true);
+          }),
+        );
       };
       return () => {
         pull?.cancel();

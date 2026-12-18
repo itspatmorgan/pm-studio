@@ -136,13 +136,12 @@ export const WALLS = {
     photo: signPhoto,
     level: { roof: 44, ground: 1200 },
     width: 720,
-    // A word at a time, the last with its flourish, then the two swallows.
+    // A line at a time, as a hand writes, the second with its flourish, then the two swallows.
     strokes: [
-      { d: 'M 234 896 Q 320 893 404 896', width: 82, delay: 0.5, duration: 0.7 },
-      { d: 'M 404 896 Q 455 893 514 896', width: 82, delay: 1.3, duration: 0.45 },
-      { d: 'M 184 1030 Q 372 960 566 1030', width: 138, delay: 1.85, duration: 1.2 },
-      { d: 'M 150 908 L 234 908', width: 96, delay: 3.25, duration: 0.35 },
-      { d: 'M 520 910 L 610 910', width: 100, delay: 3.65, duration: 0.35 },
+      { d: 'M 234 896 Q 374 892 514 896', width: 82, delay: 0.5, duration: 1.15 },
+      { d: 'M 184 1030 Q 372 960 566 1030', width: 138, delay: 1.75, duration: 1.2 },
+      { d: 'M 150 908 L 234 908', width: 96, delay: 3.05, duration: 0.4 },
+      { d: 'M 520 910 L 610 910', width: 100, delay: 3.3, duration: 0.4 },
     ],
   },
   /** The same sign for a wide window, where it has the room to be longer. */
@@ -164,11 +163,10 @@ export const WALLS = {
     level: { roof: 44, ground: 1200 },
     width: 960,
     strokes: [
-      { d: 'M 240 882 Q 360 876 478 882', width: 108, delay: 0.5, duration: 0.7 },
-      { d: 'M 482 882 Q 560 878 642 882', width: 108, delay: 1.3, duration: 0.45 },
-      { d: 'M 162 1010 Q 440 1004 716 1010', width: 160, delay: 1.85, duration: 1.2 },
-      { d: 'M 98 910 L 194 910', width: 104, delay: 3.25, duration: 0.35 },
-      { d: 'M 690 912 L 792 912', width: 104, delay: 3.65, duration: 0.35 },
+      { d: 'M 240 882 Q 441 876 642 882', width: 108, delay: 0.5, duration: 1.15 },
+      { d: 'M 162 1010 Q 440 1004 716 1010', width: 160, delay: 1.75, duration: 1.2 },
+      { d: 'M 98 910 L 194 910', width: 104, delay: 3.05, duration: 0.4 },
+      { d: 'M 690 912 L 792 912', width: 104, delay: 3.3, duration: 0.4 },
     ],
   },
   /** Where the houses stop: a lookout over the river, and "see you tomorrow", when there's a new house. */
@@ -206,7 +204,7 @@ export const SIGN_WORDS = {
 export const isEmbedded = () => document.documentElement.dataset.previewSurface === 'embed';
 
 /** How soft the brush is: its leading edge, and its sides, in the photograph's pixels. */
-const EDGE = 56;
+const EDGE = 80;
 const SIDE = 14;
 
 /**
@@ -387,6 +385,15 @@ export function PaintedWall({ wall, paints, holds = false, light, raining = fals
               );
             })}
           </div>
+        )}
+        {/* After dark the lamp beside the sign comes on as the street comes up, and lights the words as they're written. Over
+            them, so they're lit too */}
+        {depth && lightOf(over) === 'night' && (
+          <span
+            className={`${styles.lampOnSign} ${stage === 'waiting' ? styles.lampOff : ''}`}
+            style={{ '--wall': `url(${pictures[over].blank})` } as CSSProperties}
+            aria-hidden="true"
+          />
         )}
       </Frame>
     </div>

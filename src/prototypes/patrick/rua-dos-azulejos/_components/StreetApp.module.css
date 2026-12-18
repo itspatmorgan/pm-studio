@@ -1250,6 +1250,27 @@
 /* The street's name, on a tile panel at its start (PaintedWall.tsx) */
 .signFrame {
   margin: 0;
+  /* The lamp's light blends with the sign alone */
+  isolation: isolate;
+}
+
+/* The lamp's light on the sign after dark: warmer and brighter where it falls, as a dodge brightens a print, so the
+   tiles keep their contrast rather than going grey. Cut to the wall, so the sky and city behind stay night. */
+.lampOnSign {
+  position: absolute;
+  inset: 0;
+  background: rgb(84, 79, 69);
+  mix-blend-mode: color-dodge;
+  mask-image: var(--wall), radial-gradient(105% 55% at 85% 68%, #000, transparent);
+  mask-size: 100% 100%;
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+  pointer-events: none;
+  transition: opacity 1800ms var(--ease-standard) 300ms;
+}
+
+.lampOff {
+  opacity: 0;
 }
 
 /* The words, brushed on. Each sweep slides a window across its word while the picture inside slides back the same
@@ -1275,7 +1296,8 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  animation-timing-function: cubic-bezier(0.45, 0.1, 0.4, 1);
+  /* Steady across a line, as a hand writes, slowing only at its end */
+  animation-timing-function: cubic-bezier(0.3, 0.12, 0.45, 1);
   animation-fill-mode: both;
 }
 
