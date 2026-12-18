@@ -46,7 +46,7 @@ export function WallSheet({
         ? `Build it and it joins the street for everyone${words ? ', painted from your words' : ''}.${
             next.left === null ? '' : ` You can build ${next.left} more.`
           }`
-        : `Send it to the street, and Patrick builds it with Nano Banana${words ? ' from your words' : ''}, with your name on it.`;
+        : 'Send it to Patrick, to be considered as a house on the street.';
 
   return (
     <div className={styles.inspectInner}>
@@ -60,7 +60,8 @@ export function WallSheet({
       <p className={styles.inspectMeaning}>{about}</p>
       {whose === 'mine' && (
         <TextField
-          label="Your name, for the street"
+          label="Your name"
+          supportingText={next.kind === 'build' ? 'Optional. Shown on your house.' : 'Optional. Shown on your house if it joins the street.'}
           value={name}
           maxLength={MOST_NAME}
           autoComplete="off"

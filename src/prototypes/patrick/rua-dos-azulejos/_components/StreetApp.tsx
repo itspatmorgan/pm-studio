@@ -2092,7 +2092,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                   {!activeBuilding.own
                     ? 'Yours, built with Nano Banana. It’s on the street for everyone now.'
                     : activeBuilding.own.sent
-                      ? 'Sent to the street. Patrick builds the ones he picks with Nano Banana, with your name on it.'
+                      ? 'Sent to Patrick, to be considered for the street. Only you can see it here for now.'
                       : 'Only you can see this one, in this browser.'}
                   {sending.error && activeBuilding.own && !activeBuilding.own.sent && ` ${sending.error}`}
                 </p>

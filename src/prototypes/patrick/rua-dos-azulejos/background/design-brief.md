@@ -30,7 +30,7 @@ The bar is something Google could link to from its homepage on a day that matter
 
 You answer three questions, one at a time: which tradition, what goes on it, and which colors. The blank house is tiled as you choose. It's instant and free because no model is involved, and the whole design is in its link, so nothing is stored.
 
-Then there's one next step. Where building is allowed, **Build with Nano Banana** paints, fires and photographs it, and it joins the street for everyone. Everywhere else, **Send to the street** passes the design to Patrick to build, with your name on it. Either way it moves in next door, and the blank house is free for the next.
+Then there's one next step. Where building is allowed, **Build with Nano Banana** paints, fires and photographs it, and it joins the street for everyone. Everywhere else, **Send to the street** passes the design to Patrick, to be considered as a house on the street. Either way it moves in next door, and the blank house is free for the next.
 
 Houses built with Nano Banana cost money, about 14¢ each, so building will be by invitation: a personal link, five houses each, and a house goes live as soon as it's built.
 
