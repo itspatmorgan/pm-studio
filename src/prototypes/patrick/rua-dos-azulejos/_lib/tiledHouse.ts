@@ -28,7 +28,7 @@ const HOUSE_SIZE = { width: Math.round(PHOTO.width * SCALE), height: Math.round(
  * a strip of stone is left bare inside each edge, as the street's other houses have their corner stones. Without it, two
  * of these side by side read as one long tiled wall with a pipe down it.
  */
-const STONE = { left: 84, right: 722 };
+const STONE = { left: 66, right: 740 };
 /** How far the pillars' shade falls across the tiles beside them, in the photo. */
 const SHADE = 14;
 
