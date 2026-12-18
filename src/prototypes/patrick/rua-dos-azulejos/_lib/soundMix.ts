@@ -5,8 +5,8 @@ export type Light = 'day' | 'golden' | 'dusk' | 'night';
 /** Which sounds belong: golden hour is still the day's street. */
 export type Scene = 'day' | 'evening' | 'night';
 export type Bed = 'morning' | 'evening';
-/** What a listener can tell apart. `touch` is the tiles, the brush and the kiln. */
-export type Track = 'street' | 'passing' | 'guitar' | 'touch';
+/** What a listener can tell apart. `rain` is made in code (rainSound.ts); `touch` is the tiles, the brush and the kiln. */
+export type Track = 'street' | 'rain' | 'passing' | 'guitar' | 'touch';
 /** Everything with settings of its own: the tracks, the reverb they share, and the scene as a whole. */
 export type Strip = Track | 'reverb' | 'all';
 
@@ -16,7 +16,7 @@ export const SOUND_IDS = [
   'tile-scrape', 'tile-lift', 'tile-set-1', 'tile-set-2', 'clink-1', 'clink-2', 'brush-1', 'brush-2', 'brush-3', 'brush-4', 'brush-5', 'kiln',
 ] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
-export const STRIPS: Strip[] = ['street', 'passing', 'guitar', 'touch', 'reverb', 'all'];
+export const STRIPS: Strip[] = ['street', 'rain', 'passing', 'guitar', 'touch', 'reverb', 'all'];
 
 /** What can be set, the least and most it goes to, and where it changes nothing. Pitches are in Hz, levels in dB. */
 export const PARAMS = {
@@ -47,10 +47,11 @@ export type SceneMix = Partial<Record<Strip | SoundId, Settings>>;
 /** Only what differs from plain is kept (_sound/mix.json). */
 export type Mix = Record<Light | 'touch', SceneMix>;
 
-/** Bells, trams and music come back off the houses unless they're told not to. */
+/** Bells, trams and music come back off the houses unless they're told not to, and a little of the rain does. */
 const HOUSES = 40;
+const RAIN_OFF_HOUSES = 30;
 export const plain = (id: Strip | SoundId, param: Param): number =>
-  param === 'reverb' && (id === 'passing' || id === 'guitar') ? HOUSES : PARAMS[param].plain;
+  param === 'reverb' && (id === 'passing' || id === 'guitar') ? HOUSES : param === 'reverb' && id === 'rain' ? RAIN_OFF_HOUSES : PARAMS[param].plain;
 export const setting = (mix: SceneMix | undefined, id: Strip | SoundId, param: Param) => mix?.[id]?.[param] ?? plain(id, param);
 
 /** Which sounds each light has, and how loud its street is. Late at night the same street has mostly gone in. */
@@ -61,6 +62,11 @@ export const LIGHTS: Record<Light, { scene: Scene; bed: Bed; gain: number }> = {
   night: { scene: 'night', bed: 'evening', gain: 0.3 },
 };
 export const BED_CROSSFADE = 6;
+
+/** How loud the rain is in each light: the quieter the street, the more of it you hear. */
+export const RAIN_AT: Record<Light, number> = { day: 0.75, golden: 0.75, dusk: 0.85, night: 0.95 };
+/** What's left of the street's bed while it rains, with fewer people out. */
+export const BEDS_IN_RAIN = 0.55;
 
 /** Where the guitar player sits, counted in houses as the street's position is. */
 export const GUITAR_AT = 6.5;
@@ -353,7 +359,7 @@ export function mixer(ctx: BaseAudioContext, street: AudioNode, near: AudioNode,
   // The rooms these scenes will ask for, made ahead so a change of scene never waits for one
   reverb.prepare(scenes.map(scene => setting(scene, 'reverb', 'size')));
   const track = (id: Track) => channel(ctx, id, all.dry, reverb.dry);
-  return { street: track('street'), passing: track('passing'), guitar: track('guitar'), touch: channel(ctx, 'touch', near), reverb, all };
+  return { street: track('street'), rain: track('rain'), passing: track('passing'), guitar: track('guitar'), touch: channel(ctx, 'touch', near), reverb, all };
 }
 
 /** One recording's way into its track, with its own level, tone and share of the reverb. */

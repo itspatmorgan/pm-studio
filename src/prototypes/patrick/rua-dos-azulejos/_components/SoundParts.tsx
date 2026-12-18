@@ -6,7 +6,7 @@ import { PARAMS, plain, setting, type Mix, type Param, type SceneMix, type Sound
 import { NAMES } from '../_lib/soundTake';
 import styles from './SoundApp.module.css';
 
-export const COLORS: Record<Strip, string> = { street: '#7fcfff', passing: '#fdd663', guitar: '#ffb59d', touch: '#81c995', reverb: '#c58af9', all: '#e3e3e3' };
+export const COLORS: Record<Strip, string> = { street: '#7fcfff', rain: '#80cbc4', passing: '#fdd663', guitar: '#ffb59d', touch: '#81c995', reverb: '#c58af9', all: '#e3e3e3' };
 export type Selection = Range & { layer: Track | 'mix' };
 
 export const clock = (seconds: number, places = 1) =>

@@ -118,7 +118,7 @@ export function Timeline({ take, stems, view, look, picture, notes, openNote, on
       if (from.layer === 'mix') return;
       const clip = take.clips.find(each => each.track === from.layer && from.at >= each.at && from.at < each.at + each.seconds);
       onStrip(from.layer);
-      onSound(clip && clip.track !== 'street' ? (clip.id as SoundId) : null);
+      onSound(clip && clip.track !== 'street' && clip.track !== 'rain' ? (clip.id as SoundId) : null);
     },
     onPointerCancel: () => {
       drag.current = null;
@@ -133,7 +133,7 @@ export function Timeline({ take, stems, view, look, picture, notes, openNote, on
   const height = beside ? Math.max(88, Math.min(320, Math.floor((room - 72) / take.tracks.length) - 8)) : 96;
 
   const loudnessOf = (track: Track) => {
-    const clips = take.clips.filter(clip => clip.track === track).map(clip => ({ ...clip, dB: track === 'street' ? 0 : setting(mix, clip.id as SoundId, 'level') }));
+    const clips = take.clips.filter(clip => clip.track === track).map(clip => ({ ...clip, dB: track === 'street' || track === 'rain' ? 0 : setting(mix, clip.id as SoundId, 'level') }));
     const level = setting(mix, track, 'level');
     return [level, ...clips.flatMap(clip => (clip.dB ? [clip.at, clip.at + clip.seconds, clip.dB] : []))].join(' ');
   };

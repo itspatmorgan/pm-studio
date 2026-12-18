@@ -89,7 +89,7 @@ export function Rack({ take, strip, onStrip, sound, onSound }: { take: Take; str
         {strip !== 'reverb' && strip !== 'all' && strip !== 'touch' && (
           <Card title="Reverb" about="How much of this track comes back off the houses" className={styles.small} action={<IconButton icon="tune" label="Shape the reverb itself" onClick={() => { onStrip('reverb'); onSound(null); }} className="-mr-1 size-8" />}>
             <Setting id={strip} param="reverb" label="Amount" of={`${name} reverb`} />
-            {!clip && strip !== 'street' && <p className="text-body-small text-on-surface-variant">Click a sound above to set it on its own.</p>}
+            {!clip && strip !== 'street' && strip !== 'rain' && <p className="text-body-small text-on-surface-variant">Click a sound above to set it on its own.</p>}
           </Card>
         )}
         <Level strip={strip} />

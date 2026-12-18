@@ -2,6 +2,7 @@ import { BEDS, BRUSHES, CLINKS, MOMENTS, PHRASES, SETS, SOUNDS, TOUCH } from '..
 import mix from '../_sound/mix.json';
 import { rainSound } from './rainSound';
 import {
+  BEDS_IN_RAIN,
   BREATH,
   LIGHTS,
   OPEN_AIR,
@@ -12,6 +13,7 @@ import {
   playBedOnce,
   playGuitar,
   playMoment,
+  RAIN_AT,
   soundInto,
   type Bed,
   type Channel,
@@ -40,10 +42,6 @@ const ARRIVE = 3;
 const FIRST_MOMENT: [number, number] = [18, 32];
 const BETWEEN_MOMENTS: [number, number] = [55, 120];
 
-/** How loud the rain is in each light: the quieter the street, the more of it you hear. */
-const RAIN_AT: Record<Light, number> = { day: 0.75, golden: 0.75, dusk: 0.85, night: 0.95 };
-/** What's left of the street's beds while it rains, with fewer people out. */
-const BEDS_IN_RAIN = 0.55;
 /** Seconds the rain takes to come or go, a little longer than the picture, as rain does. */
 const RAIN_FADE = 3;
 
@@ -329,9 +327,9 @@ export class StreetSound {
     this.rain = level;
     void rainSound(ctx).then(fall => {
       if (this.disposed) return;
-      // Mostly as it is, with a little in the street's echo, so it falls on this street.
-      level.connect(desk.street.dry);
-      level.connect(new GainNode(ctx, { gain: 0.3 })).connect(desk.street.wet);
+      // Through its own track, set in the Sound view.
+      level.connect(desk.rain.dry);
+      level.connect(desk.rain.wet);
       const source = new AudioBufferSourceNode(ctx, { buffer: fall, loop: true });
       source.connect(level);
       source.start(ctx.currentTime + 0.05, Math.random() * fall.duration);

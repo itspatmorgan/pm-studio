@@ -14,7 +14,7 @@ import { sharedMix, useSharedMix } from '../_lib/sharedMix';
 import { soundDesk, type Range, type ReadyTake } from '../_lib/soundDesk';
 import type { Mix, SoundId, Strip, Track } from '../_lib/soundMix';
 import { measure } from '../_lib/soundPicture';
-import { TAKES, prepare, soundsAt, urlOf } from '../_lib/soundTake';
+import { TAKES, prepare, soundsAt, urlOf, withRain } from '../_lib/soundTake';
 import meta from '../meta.json';
 import { NoteCard, NoteForm, Versions } from './SoundPanel';
 import { Choice, MixScene, clock, inView, useFrames, type Selection } from './SoundParts';
@@ -31,7 +31,10 @@ export function SoundApp() {
   const desk = soundDesk();
   const shared = useSharedMix();
   const [takeId, setTakeId] = useState<keyof Mix>('golden');
-  const take = TAKES.find(each => each.id === takeId)!;
+  const [raining, setRaining] = useState(false);
+  const dry = TAKES.find(each => each.id === takeId)!;
+  const take = useMemo(() => (raining ? withRain(dry) : dry), [dry, raining]);
+  const canRain = withRain(dry) !== dry;
   const [ready, setReady] = useState<ReadyTake | null>(null);
   const [problem, setProblem] = useState('');
   const [view, setView] = useState<Range>({ from: 0, to: take.seconds });
@@ -131,6 +134,16 @@ export function SoundApp() {
     setSolo(null);
     setSound(null);
     if (!next.strips.includes(strip)) setStrip(next.strips[0]!);
+  };
+  const toggleRain = () => {
+    desk.pause();
+    setRaining(!raining);
+    clear();
+    if (raining) {
+      if (solo === 'rain') setSolo(null);
+      setMuted(all => all.filter(each => each !== 'rain'));
+      if (strip === 'rain') setStrip('street');
+    }
   };
 
   const look = useCallback(
@@ -256,6 +269,11 @@ export function SoundApp() {
         <header className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 pt-4 pb-3">
           <h1 className="text-title-large">Sound Design</h1>
           <Choice label="Light" options={TAKES} value={takeId} onChange={chooseTake} />
+          {canRain && (
+            <Button variant={raining ? 'tonal' : 'text'} icon="rainy" aria-pressed={raining} onClick={toggleRain} title="The same take while it rains: the rain, and the street quieter under it">
+              Rain
+            </Button>
+          )}
           <div className="ml-auto flex items-center">
             <IconButton icon="undo" label="Undo" onClick={sharedMix.undo} disabled={!shared.undo || Boolean(comparing)} />
             <IconButton icon="redo" label="Redo" onClick={sharedMix.redo} disabled={!shared.redo || Boolean(comparing)} />
