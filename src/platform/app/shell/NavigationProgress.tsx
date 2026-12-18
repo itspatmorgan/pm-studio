@@ -22,7 +22,7 @@ export default function NavigationProgress() {
     <div
       role='status'
       aria-live='polite'
-      className='pointer-events-none fixed right-3 bottom-3 z-50 flex items-center gap-2 rounded-full surface-floating px-3 py-2 text-xs text-muted-foreground shadow-md'
+      className='pointer-events-none fixed right-3 bottom-3 z-50 flex items-center gap-2 rounded-xl surface-floating px-3 py-2 text-xs text-muted-foreground shadow-md'
     >
       <HugeiconsIcon icon={Loading03Icon} aria-hidden className='size-3.5 animate-spin motion-reduce:animate-none' />
       Opening page

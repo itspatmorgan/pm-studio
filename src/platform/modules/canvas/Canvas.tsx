@@ -415,7 +415,7 @@ function Editor({
           <div
             role='status'
             // Drawn as the canvas's other floating controls (canvas.css): a pill on the chrome's surface.
-            className='absolute right-3 bottom-3 z-10 flex h-11 items-center gap-2 rounded-full surface-floating px-4 text-xs text-muted-foreground shadow-md'
+            className='absolute right-3 bottom-3 z-10 flex h-11 items-center gap-2 rounded-xl surface-floating px-4 text-xs text-muted-foreground shadow-md'
           >
             {saveState === 'saved'
               ? 'Saved'

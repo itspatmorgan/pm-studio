@@ -242,7 +242,7 @@ function ImmersiveBar({
       root.style.removeProperty('--studio-bar-inset');
     };
   }, []);
-  const control = 'size-9 rounded-full';
+  const control = 'size-9 rounded-lg';
   const navButton = sectionNav && (
     <RailButton
       label={`${sectionNav.open ? 'Hide' : 'Show'} navigation`}
@@ -274,7 +274,7 @@ function ImmersiveBar({
         onFocus={e => setKeyboard(e.target.matches(':focus-visible'))}
         onBlur={e => !e.currentTarget.contains(e.relatedTarget) && setKeyboard(false)}
         className={cn(
-          'fixed top-3 left-3 z-50 flex h-11 max-w-[calc(100vw-1.5rem)] [transform:translateZ(0)] items-center rounded-full p-1 [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10 animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none',
+          'fixed top-3 left-3 z-50 flex h-11 max-w-[calc(100vw-1.5rem)] [transform:translateZ(0)] items-center rounded-xl p-1 [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10 animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none',
           'surface-floating transition-shadow duration-200',
           'data-raised:shadow-md has-[[data-popup-open]]:shadow-md',
         )}
@@ -311,7 +311,7 @@ function ImmersiveBar({
                 <HugeiconsIcon icon={ArrowLeft02Icon} size={16} />
               </RailLink>
             ) : (
-              <PlaceMenu places={places} className='h-9 rounded-full' />
+              <PlaceMenu places={places} className='h-9 rounded-lg' />
             )}
             {navButton}
             {!pageSearch && (

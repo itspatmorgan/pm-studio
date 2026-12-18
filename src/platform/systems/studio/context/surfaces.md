@@ -20,8 +20,11 @@ Floating chrome rests flat where nothing is under it (Home, an index) and is rai
 
 ## Shape is the surface's own
 
-- A bar of controls is `rounded-full`, and its controls are round (`rounded-full`, 36px in a 44px bar).
-- A panel, a dialog or the palette is `rounded-xl`; a menu is `rounded-lg`, its rows `rounded-md`.
+One family of rounded rectangles, as Figma draws its own chrome; nothing is a pill or a circle.
+
+- A surface that floats (a bar of controls, a panel, a dialog, the palette, a canvas's controls, a status chip) is `rounded-xl` (14px).
+- A menu is `rounded-lg`, its rows `rounded-md`.
+- A control inside a surface is nested to fit it: its radius is the surface's less the padding around it. The immersive bar's 36px controls sit 4px in, so they're `rounded-lg` (10px); a canvas's 32px tools sit 6px in, so they're `rounded-md` (8px).
 - Docked chrome has no radius; its controls are `rounded-md` squares, matching the navigation rows beside them.
 - Floating chrome keeps 12px from the window's edges.
 

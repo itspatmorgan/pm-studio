@@ -40,7 +40,8 @@
  * surfaces (src/platform/systems/studio/context/surfaces.md; the utilities in src/platform/app/styles.css): floating
  * controls as floating chrome raised over the work (the sidebar color at 90%, the hairline, shadow-md), 12px from the
  * window's edges, and its menus as overlays (the popover color, the hairline, shadow-lg). A row of controls (the menu,
- * the tools, zoom) is a 44px pill of round buttons; a panel or menu keeps the app's radius. Hover tints a control with
+ * the tools, zoom) is 44px high at the chrome's radius (--radius-xl), its buttons nested inside it (--radius-md); a panel
+ * or menu keeps the app's radius. Hover tints a control with
  * the foreground at 5%, as on the bar. Tokens come from the app (--primary, --sidebar, --popover, --foreground,
  * --radius); they're resolved here because Excalidraw redefines --background inside its own buttons.
  */
@@ -129,14 +130,14 @@
   box-shadow: var(--shadow-overlay);
 }
 
-/* Standalone buttons (menu, help) default to a lavender fill; draw them as the bar's round buttons. */
+/* Standalone buttons (menu, help) default to a lavender fill; draw them at the bar's height and radius. */
 .canvas .excalidraw .main-menu-trigger,
 .canvas .excalidraw .help-icon {
   width: 44px;
   height: 44px;
   min-width: 44px;
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--radius-xl);
   background: var(--chrome-surface);
   backdrop-filter: blur(var(--blur-xs));
   box-shadow: var(--shadow-island);
@@ -154,17 +155,17 @@
   padding: 0 var(--editor-container-padding);
 }
 
-/* Toolbar: a 44px pill, 32px round tools in 6px of padding, as the bar's controls sit in it. */
+/* Toolbar: 44px high at the chrome's radius, 32px tools in 6px of padding, as the bar's controls sit in it. */
 .canvas .excalidraw .App-toolbar {
   --default-button-size: 2rem;
   --lg-button-size: 2rem;
   padding: 6px;
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--radius-xl);
 }
 
 .canvas .excalidraw .App-toolbar .ToolIcon__icon {
-  border-radius: 9999px;
+  border-radius: var(--radius-md);
 }
 
 .canvas .excalidraw .App-toolbar .App-toolbar__extra-tools-trigger {
@@ -178,7 +179,7 @@
 .canvas .excalidraw .undo-redo-buttons {
   height: 44px;
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-island);
 }
 
@@ -228,7 +229,7 @@
   display: none !important;
 }
 
-/* Zoom + undo/redo groups: match the toolbar (6px padding, round 32px buttons that
+/* Zoom + undo/redo groups: match the toolbar (6px padding, 32px buttons that
    tint on hover) instead of grey edge-to-edge buttons. */
 .canvas .excalidraw .zoom-actions,
 .canvas .excalidraw .undo-redo-buttons {
@@ -248,7 +249,7 @@
 .canvas .excalidraw .undo-redo-buttons .ToolIcon {
   height: 2rem;
   min-width: 2rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--foreground);
 }
