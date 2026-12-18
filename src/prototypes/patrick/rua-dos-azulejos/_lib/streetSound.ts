@@ -69,7 +69,7 @@ export class StreetSound {
   private bedLevel: GainNode | null = null;
   /** The beds' share of the street in this weather. */
   private bedWeather: GainNode | null = null;
-  private rain: readonly [GainNode, GainNode] | null = null;
+  private rain: GainNode | null = null;
   private raining = false;
   /** Each track's way out, with the settings made in the Sound view (_sound/mix.json). */
   private desk: Record<Strip, Channel> | null = null;
@@ -319,31 +319,22 @@ export class StreetSound {
     const now = ctx.currentTime;
     this.bedWeather?.gain.setTargetAtTime(this.raining ? BEDS_IN_RAIN : 1, now, seconds / 3);
     if (this.rain) {
-      for (const level of this.rain) level.gain.setTargetAtTime(this.raining ? RAIN_AT[this.light] : 0, now, seconds / 3);
+      this.rain.gain.setTargetAtTime(this.raining ? RAIN_AT[this.light] : 0, now, seconds / 3);
       return;
     }
     if (!this.raining) return;
-    // Made once, away from the page (_lib/rainWorker.ts), since making it takes a moment and the street may be mid-fade.
+    // Made once, away from the page, since making it takes a moment and the street may be mid-fade.
     const desk = this.desk;
-    const levels = [new GainNode(ctx, { gain: 0 }), new GainNode(ctx, { gain: 0 })] as const;
-    this.rain = levels;
-    void rainSound(ctx).then(({ fall, drips }) => {
+    const level = new GainNode(ctx, { gain: 0 });
+    this.rain = level;
+    void rainSound(ctx).then(fall => {
       if (this.disposed) return;
-      // The fall mostly as it is, the drips well into the street's echo, so each lands somewhere along it.
-      const [fallLevel, dripLevel] = levels;
-      fallLevel.connect(desk.street.dry);
-      fallLevel.connect(new GainNode(ctx, { gain: 0.3 })).connect(desk.street.wet);
-      dripLevel.connect(desk.street.dry);
-      dripLevel.connect(desk.street.wet);
-      const start = ctx.currentTime + 0.05;
-      for (const [buffer, level] of [
-        [fall, fallLevel],
-        [drips, dripLevel],
-      ] as const) {
-        const source = new AudioBufferSourceNode(ctx, { buffer, loop: true });
-        source.connect(level);
-        source.start(start, Math.random() * buffer.duration);
-      }
+      // Mostly as it is, with a little in the street's echo, so it falls on this street.
+      level.connect(desk.street.dry);
+      level.connect(new GainNode(ctx, { gain: 0.3 })).connect(desk.street.wet);
+      const source = new AudioBufferSourceNode(ctx, { buffer: fall, loop: true });
+      source.connect(level);
+      source.start(ctx.currentTime + 0.05, Math.random() * fall.duration);
       this.showRain(seconds);
     });
   }
