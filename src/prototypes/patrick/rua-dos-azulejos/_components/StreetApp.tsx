@@ -53,7 +53,7 @@ import { HouseMaker } from './HouseMaker';
 import { MakerSheet } from './MakerSheet';
 import { ShareSheet } from './ShareSheet';
 import { type NavHouse, StreetNav } from './StreetNav';
-import { isEmbedded, PaintedWall, SIGN_WORDS, WALLS } from './PaintedWall';
+import { isEmbedded, PaintedWall, SIGN_WORDS, WALLS, WRITES } from './PaintedWall';
 import { PartyWall } from './PartyWall';
 import { PostcardBar } from './PostcardBar';
 import { RoofSky } from './RoofSky';
@@ -115,6 +115,8 @@ interface StreetAppProps {
   initialEraId?: string | null;
   /** A house from a link (_data/houseLink.ts). */
   sharedHouse?: string | null;
+  /** How the street's name is written, from a link (`?title=ink|fade|brush`), to compare them. */
+  title?: string | null;
   /** This view's own address, for links to a house. */
   address: string;
   /** The document about how it was made. */
@@ -269,7 +271,7 @@ function OwnActions({ onRemove }: { onRemove: () => void }) {
   );
 }
 
-export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, sources }: StreetAppProps) {
+export function StreetApp({ initialEraId, sharedHouse, title, address, howItWasMade, sources }: StreetAppProps) {
   const streetRef = useRef<HTMLDivElement | null>(null);
   const emptyLotRef = useRef<HTMLDivElement | null>(null);
   const tramSvgRef = useRef<SVGSVGElement | null>(null);
@@ -1927,6 +1929,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             paints={arrivingAtSign}
             holds={holdsForWeather}
             keepsBrush={arrival !== 'done' || isLanding}
+            writes={WRITES.find(way => way === title)}
             light={sunId}
             raining={isRaining}
             onPainting={arrivingAtSign ? () => setArrival(at => (at === 'dark' ? 'close' : at)) : undefined}

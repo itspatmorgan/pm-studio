@@ -1307,7 +1307,8 @@
 }
 
 .brushWaits .signBrush,
-.brushWaits .signHeld {
+.brushWaits .signHeld,
+.brushWaits .signInk {
   animation-play-state: paused;
 }
 
@@ -1324,6 +1325,31 @@
 .signHeld img {
   position: absolute;
   max-width: none;
+}
+
+/* Ink soaking into the tiles: each band of a line only fades in, which the compositor does alone */
+.signInk {
+  position: absolute;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent);
+  animation-name: inkSoaks;
+  animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+  animation-fill-mode: both;
+  will-change: opacity;
+}
+
+.signInk img {
+  position: absolute;
+  max-width: none;
+}
+
+@keyframes inkSoaks {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes brushSweeps {
