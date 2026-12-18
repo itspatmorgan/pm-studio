@@ -20,7 +20,7 @@ export const work = [
     slug: 'query-language',
     title: 'Making a complex query language approachable',
     summary: 'Designed a visual query builder that taught a complex query language as customers used it.',
-    company: 'Sublime Security',
+    company: 'JupiterOne',
   },
   {
     slug: 'design-studio',
@@ -32,7 +32,7 @@ export const work = [
     slug: 'expansion',
     title: 'Expanding a security platform for a new use case',
     summary: 'Shaped how a new SKU came to market by extending the platform, not rebuilding it.',
-    company: 'Sublime Security',
+    company: 'Signal Sciences / Fastly',
   },
 ] as const;
 
@@ -68,33 +68,80 @@ export function Masthead({ inverse = false }: { inverse?: boolean }) {
   );
 }
 
-/** Four Unknown Arts essays and the Pattern Engine art the site draws for each (src/content/writing frontmatter `visual`). */
-export const essays = [
-  {
-    id: '50-principles-of-unknown-arts',
+/** Unknown Arts essays and the Pattern Engine art the site draws for each (src/content/writing frontmatter `visual`). */
+export const essays = {
+  pathless: {
+    title: 'My Pathless Path Into Technology, Design and Beyond',
+    description: "How a liberal arts kid becomes a brand strategist, an engineer, a designer and whatever's next",
+    publishedDate: '2023-04-17',
+    url: 'https://www.unknownarts.com/p/my-pathless-path-into-technology',
+    visual: { pattern: 'ridgelines', seed: 801 },
+  },
+  nextChapter: {
+    title: 'The Next Chapter - Introducing Unknown Arts',
+    description: "Retiring 'Better by Design' and revealing the mission driving this evolution.",
+    publishedDate: '2024-09-15',
+    url: 'https://www.unknownarts.com/p/the-next-chapter-introducing-unknown',
+    visual: { pattern: 'streamlines', seed: 806 },
+  },
+  principles: {
     title: '50 Principles of Unknown Arts',
     description: 'A compass for creative builders navigating the frontier of technology and creativity.',
     publishedDate: '2025-03-30',
     url: 'https://www.unknownarts.com/p/50-principles-of-unknown-arts',
     visual: { pattern: 'ridgelines', seed: 246 },
   },
-  {
-    id: '8-design-breakthroughs-defining-ais-future',
-    title: "8 Design Breakthroughs Defining AI's Future",
-    description: 'How key interface decisions are shaping the next era of human-computer interaction',
-    publishedDate: '2025-02-02',
-    url: 'https://www.unknownarts.com/p/8-design-breakthroughs-defining-ais',
-    visual: { pattern: 'subdivision', seed: 676 },
-  },
-  {
-    id: 'surviving-the-taste-gap',
+  tasteGap: {
     title: 'Surviving the Taste Gap',
     description: 'Learning to coexist with the tension between your taste and skills.',
     publishedDate: '2024-03-24',
     url: 'https://www.unknownarts.com/p/surviving-the-taste-gap',
     visual: { pattern: 'streamlines', seed: 476 },
   },
-] as const;
+} as const;
+
+/** Where each case study sits in the career, from the site's Work page (src/data/experience.ts). */
+export const workYears: Record<(typeof work)[number]['slug'], string> = {
+  'sublime-agents': '2025–Now',
+  'query-language': '2022–2023',
+  'design-studio': '2025–Now',
+  expansion: '2019–2021',
+};
+
+/** The path, from the site's About and Work pages. */
+export const about = {
+  lead: "I'm a liberal arts kid who found his way through music, theater, advertising, code, design, writing, and a long-running fascination with making things.",
+  turns:
+    "Since then, my life has been less of a straight line and more of a series of intuitive turns. I went into advertising because I was curious about creativity and business. I left it because I wanted to be closer to building things. I learned to code because I wanted a practical craft that could open doors. I moved into design because I cared more about the outcome than how it was built.",
+  rooms: 'From the outside, that might look like a bunch of pivots. From the inside, it felt more like following the energy from one room to the next.',
+  now: 'These days, I live in Los Angeles. I design software, write about creativity and technology, and keep trying to build a life where the different parts of me get to talk to each other.',
+  daedalus:
+    "The name comes from the ancient story of Daedalus, who used his creativity to invent a way out of the labyrinth. I like that image because it feels close to the work I'm trying to do: looking for paths through today's creative maze and paying attention to what those paths reveal about the future.",
+};
+
+/** The roles, newest first (src/data/experience.ts), with each one's first sentence. */
+export const roles = [
+  { company: 'Sublime Security', role: 'Staff Product Designer', years: '2025–Now', line: 'Sublime makes agentic email security.' },
+  { company: 'JupiterOne', role: 'Lead Product Designer', years: '2022–2023', line: 'JupiterOne helps security teams search everything in their cloud.' },
+  { company: 'Signal Sciences / Fastly', role: 'Senior Product Designer', years: '2019–2021', line: 'Signal Sciences, bought by Fastly in 2020, protects websites and APIs from attacks.' },
+  { company: 'Tenable', role: 'Product Designer', years: '2017–2018', line: 'Tenable helps companies measure their exposure to cyber attacks.' },
+  { company: 'American Express', role: 'Design Engineer', years: '2013–2016', line: 'At American Express, I worked on the Serve platform, which powered three products: Amex Serve, Walmart Bluebird and Target REDcard.' },
+  { company: 'Leo Burnett', role: 'Brand Strategist', years: '2012–2013', line: "At the ad agency Leo Burnett, I wrote brand strategy for Allstate, MillerCoors and Sprint, grounded in consumer research." },
+];
+
+/** Ovid, Metamorphoses VIII.188: Daedalus turns to the craft that will get him out. */
+export const epigraph = {
+  latin: 'Et ignotas animum dimittit in artes, naturamque novat.',
+  english: 'He sets his mind to unknown arts, and alters nature.',
+  source: 'Ovid, Metamorphoses VIII.188',
+};
+
+/** Conversations and features, as the site's Community page lists them. */
+export const features = [
+  { title: 'Dive Club interview', sub: 'Podcast · Aug 2026', href: 'https://www.youtube.com/watch?v=628c4YuxAEM', image: 'https://i.ytimg.com/vi/628c4YuxAEM/maxresdefault.jpg', alt: 'Dive Club episode cover: building an agent-agnostic prototyping platform' },
+  { title: 'Maven Lightning Lesson', sub: 'With Xinran Ma · 600+ registered', href: 'https://maven.com/p/0e87f2/build-your-own-ai-design-sandbox', image: 'https://d2426xcxuh3ht5.cloudfront.net/f9OPHTgQSIKMI3CQ7KfX_Duo%20Instructor%20-%20theme%20a.jpg', alt: 'Maven lesson cover: Build your own AI design sandbox, with Patrick Morgan and Xinran Ma' },
+  { title: 'Design with AI article', sub: 'By Xinran Ma · Oct 2026', href: 'https://designwithai.substack.com/p/design-studio', image: 'https://substackcdn.com/image/fetch/$s_!U9Xk!,w_1200,h_675,c_fill,f_jpg,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F486da4eb-32cf-4981-92f0-3a13033f8f53_1350x1080.jpeg', alt: "Cover of Xinran Ma's Design with AI article on Design Studio" },
+];
 
 /** The newsletter's own line and numbers, as the site's homepage card shows them. */
 export const newsletter = {

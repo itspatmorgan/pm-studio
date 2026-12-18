@@ -8,6 +8,7 @@
   "systemId": "v4576ka1mbpbqdp1",
   "order": [
     "home.tsx",
+    "art-brief.md",
     "hero-toy.tsx",
     "hero-reel.tsx",
     "type-directions.tsx",
