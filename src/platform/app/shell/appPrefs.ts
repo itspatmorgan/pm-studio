@@ -88,11 +88,10 @@ export function usePhone() {
 }
 
 // The section navigation's open/closed state, shared by every section (Prototypes, the system content,
-// Systems, and any module's section). ⌘; (Ctrl+; on Windows) and the rail's toggle change it. On a phone it
-// is a sheet over the page instead: closed until asked for, not saved, and closed again by Escape or by
-// going somewhere (App.tsx, SectionNav.tsx).
-export function useSectionNav() {
-  const phone = usePhone();
+// Systems, and any module's section). ⌘; (Ctrl+; on Windows) and the rail's toggle change it. Over the page
+// instead (`overlay`: on a phone, and in the immersive frame, frame.tsx) it is closed until asked for, not saved,
+// and closed again by Escape or by going somewhere (App.tsx, SectionNav.tsx).
+export function useSectionNav(overlay: boolean) {
   const [open, setOpen] = useState(() => localStorage.getItem(SECTION_NAV_KEY) !== 'closed');
   const [sheet, setSheet] = useState(false);
 
@@ -100,12 +99,12 @@ export function useSectionNav() {
     localStorage.setItem(SECTION_NAV_KEY, open ? 'open' : 'closed');
   }, [open]);
 
-  const toggle = useCallback(() => (phone ? setSheet(o => !o) : setOpen(o => !o)), [phone]);
+  const toggle = useCallback(() => (overlay ? setSheet(o => !o) : setOpen(o => !o)), [overlay]);
   const close = useCallback(() => setSheet(false), []);
-  // Leaving phone width closes the sheet, so it doesn't reappear by itself on the way back.
+  // Leaving the overlay (a wider window, or the studio frame) closes it, so it doesn't reappear by itself.
   useEffect(() => {
-    if (!phone) setSheet(false);
-  }, [phone]);
+    if (!overlay) setSheet(false);
+  }, [overlay]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -130,13 +129,13 @@ export function useSectionNav() {
   }, [toggle]);
 
   useEffect(() => {
-    if (!phone || !sheet) return;
+    if (!overlay || !sheet) return;
     const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && setSheet(false);
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [phone, sheet]);
+  }, [overlay, sheet]);
 
-  return { open: phone ? sheet : open, toggle, close, phone };
+  return { open: overlay ? sheet : open, toggle, close, overlay };
 }
 
 // Whether the prototype navigation lists every file, not just what the app opens (dev only). Shared
@@ -159,9 +158,13 @@ export function useShowAllFiles() {
   return [showAll, toggle] as const;
 }
 
-// Whether the section navigation is showing, and how to close its phone sheet. Each SectionNav (shell/nav/)
-// reads it and hides itself.
-export const SectionNavContext = createContext<{ open: boolean; close: () => void }>({ open: true, close: () => {} });
+// Whether the section navigation is showing, whether it opens over the page, and how to close it there. Each
+// SectionNav (shell/nav/) reads it and hides itself.
+export const SectionNavContext = createContext<{ open: boolean; close: () => void; overlay: boolean }>({
+  open: true,
+  close: () => {},
+  overlay: false,
+});
 export const useSectionNavState = () => useContext(SectionNavContext);
 
 // A SectionNav tells the shell it is on the page, hidden or not, so the rail shows the toggle

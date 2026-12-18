@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { HeadContent, Outlet, useRouterState } from '@tanstack/react-router';
 import MainNav from '@/platform/app/shell/MainNav';
+import { cn } from '#studio/runtime';
 import { TooltipProvider } from '@/platform/systems/studio/components/tooltip';
 import { Toaster } from '@/platform/systems/studio/components/toast';
 import { CommandPaletteProvider } from '@/platform/app/shell/CommandPalette';
@@ -9,17 +10,22 @@ import {
   SectionNavContext,
   SectionNavPresenceContext,
   useColorMode,
+  usePhone,
   useSectionNav,
 } from '@/platform/app/shell/appPrefs';
 
 import NavigationProgress from './NavigationProgress';
-import { FrameContext, ImmersiveMark, useFrameState } from './frame';
+import { FrameContext, useFrameState } from './frame';
 
-// The root route's layout: the rail (a top bar on a phone), the current page, and the ⌘K palette.
+// The root route's layout: the rail (a top bar on a phone) or the immersive bar, the current page, and the ⌘K palette.
 export default function App() {
   const { preference, setPreference } = useColorMode();
   const colorModeState = useMemo(() => ({ preference, setPreference }), [preference, setPreference]);
-  const sectionNav = useSectionNav();
+  // What of the studio is around the page (frame.tsx): the rail, the immersive bar, or a downloaded prototype's menu.
+  const frame = useFrameState();
+  const phone = usePhone();
+  // The section navigation opens over the page on a phone and in the immersive frame.
+  const sectionNav = useSectionNav(phone || frame.frame === 'immersive');
   // How many section navigations are on the page (each SectionNav registers itself), so the rail
   // offers its hide/show toggle exactly when there is one.
   const [navs, setNavs] = useState(0);
@@ -28,9 +34,10 @@ export default function App() {
   const pathname = useRouterState({ select: s => s.location.pathname });
   const { close } = sectionNav;
   useEffect(close, [pathname, close]);
-  const navState = useMemo(() => ({ open: sectionNav.open, close }), [sectionNav.open, close]);
-  // What of the studio is around the page (frame.tsx): the rail, unless it's immersive or there's no studio to show.
-  const frame = useFrameState();
+  const navState = useMemo(
+    () => ({ open: sectionNav.open, close, overlay: sectionNav.overlay }),
+    [sectionNav.open, close, sectionNav.overlay],
+  );
 
   return (
     <TooltipProvider>
@@ -40,17 +47,19 @@ export default function App() {
           <SectionNavPresenceContext.Provider value={registerNav}>
             <FrameContext.Provider value={frame}>
               <CommandPaletteProvider>
-                <div
-                  className={sectionNav.phone ? 'flex h-dvh flex-col overflow-hidden' : 'flex h-dvh overflow-hidden'}
-                >
-                  {frame.frame !== 'immersive' && (
-                    <MainNav sectionNav={navs > 0 ? sectionNav : null} phone={sectionNav.phone} />
-                  )}
-                  <div className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain'>
+                <div className={phone ? 'flex h-dvh flex-col overflow-hidden' : 'flex h-dvh overflow-hidden'}>
+                  <MainNav sectionNav={navs > 0 ? sectionNav : null} phone={phone} />
+                  {/* Immersive, the bar floats over the page's top left, so a page starts below it; a view's page
+                      (PreviewHost's page surface) has the whole window and keeps its corner clear itself. */}
+                  <div
+                    className={cn(
+                      'flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain',
+                      frame.frame === 'immersive' && 'pt-16 has-[[data-preview-surface=page]]:pt-0',
+                    )}
+                  >
                     <Outlet />
                   </div>
                 </div>
-                <ImmersiveMark />
               </CommandPaletteProvider>
             </FrameContext.Provider>
           </SectionNavPresenceContext.Provider>

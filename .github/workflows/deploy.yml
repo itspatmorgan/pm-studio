@@ -54,10 +54,49 @@ jobs:
       # and stop on a refusal.
       - name: Pull hosted media
         run: pnpm media pull
+      # Cover pictures (src/platform/node/lib/covers.ts) taken by earlier deploys, besides the ones Media keeps for
+      # everyone, which the build fetches itself.
+      - name: Restore cover pictures
+        uses: actions/cache/restore@v6
+        with:
+          path: node_modules/.cache/studio-covers
+          key: covers-${{ github.run_id }}
+          restore-keys: covers-
       - run: pnpm build
         env:
           # Absolute image addresses for social cards (src/platform/context/publishing.md).
           STUDIO_PUBLIC_URL: https://studio.itspatmorgan.com/
+      # Every card and Featured tile shows its picture first and its live view after (Live in src/modules/visuals), so
+      # one without a picture pops in on the front page. Take what's missing on the built site, and build again only if
+      # any were taken. The default branch's deploy saves them to Media for everyone (the gateway lets it keep cached
+      # pictures); a pull request's can't, so this workflow's own cache keeps them too.
+      - name: Take missing cover pictures
+        env:
+          STUDIO_PUBLIC_URL: https://studio.itspatmorgan.com/
+        run: |
+          mkdir -p node_modules/.cache/studio-covers
+          count() { ls node_modules/.cache/studio-covers | wc -l; }
+          before=$(count)
+          pnpm preview --port 4173 --strictPort > preview.log 2>&1 &
+          preview=$!
+          for _ in $(seq 30); do curl -sf http://localhost:4173/prototypes/manifest.json > /dev/null && break; sleep 1; done
+          # A browser only when there's something to take: the first try stops at "No browser" if there is.
+          if ! pnpm studio covers --url http://localhost:4173/; then
+            pnpm exec playwright install --with-deps chromium
+            pnpm studio covers --url http://localhost:4173/
+          fi
+          kill "$preview" || true
+          # The covers command writes the manifest for a local studio; the deploy's leaves out what's archived.
+          if [ "$(count)" -gt "$before" ]; then
+            node src/platform/node/build/build-manifest.js --deploy
+            pnpm exec vite build
+          fi
+      - name: Keep cover pictures
+        if: always() && hashFiles('node_modules/.cache/studio-covers/*') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules/.cache/studio-covers
+          key: covers-${{ github.run_id }}
       - name: Deploy
         if: github.event_name != 'pull_request'
         env:

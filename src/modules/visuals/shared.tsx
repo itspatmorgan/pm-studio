@@ -171,8 +171,11 @@ export function Live({
     const timer = setTimeout(() => setReached(true), settle * 1000);
     return () => clearTimeout(timer);
   }, [settle, reached]);
-  // Until the preview has drawn, a quiet placeholder at the visual's shape shows instead of a blank page, and the preview
-  // fades in over it once it reports it's ready (or failed, so an error shows).
+  // Until the preview has drawn, its picture shows (the cover taken of this version at its own format, build.ts `covers`),
+  // or without one a quiet placeholder at the visual's shape, and the preview fades in over it once it reports it's ready
+  // (or failed, so an error shows). Either stays underneath, so the fade never passes through an empty frame. The picture
+  // arrives long before the preview can: the front page shows the work at once and the live view takes over in place.
+  const picture = useCoverPicture(at === version.format ? version.studioId : undefined);
   const frame = useRef<HTMLDivElement>(null);
   const [drawn, setDrawn] = useState(false);
   const live = Boolean(origin && width);
@@ -187,9 +190,20 @@ export function Live({
   }, [live, drawn]);
   return (
     <div ref={frame} className='relative h-full w-full'>
-      {!drawn && <div aria-hidden className='absolute inset-0 bg-muted' />}
+      {picture ? (
+        <CoverPicture coverKey={picture} className='absolute inset-0 h-full w-full' />
+      ) : (
+        <div aria-hidden className='absolute inset-0 bg-muted' />
+      )}
       {live && (
-        <div className={cn('relative h-full w-full transition-opacity duration-150 ease-out motion-reduce:transition-none', drawn ? 'opacity-100' : 'opacity-0')}>
+        <div
+          className={cn(
+            // Slow enough that the swap from its picture doesn't read as a change, and that a visual with no picture yet
+            // arrives rather than appears.
+            'relative h-full w-full transition-opacity duration-500 ease-out motion-reduce:transition-none',
+            drawn ? 'opacity-100' : 'opacity-0',
+          )}
+        >
           <ArtifactHost
             request={{ reference: version.path.split('/').at(-1)!, origin: origin!, surface: 'visuals/board' }}
             width={width}

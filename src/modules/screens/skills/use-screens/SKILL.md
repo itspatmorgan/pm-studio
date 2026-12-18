@@ -10,7 +10,7 @@ Read this module's [README](../../README.md).
 2. Reuse the page's screen if the prototype has one. Otherwise write it in the folder of the area that owns the page,
    such as `<area>/screens/<page-name>.screen`, as `{ "address": "/…", "width": 1440 }`, named for the page. For a
    state, name it `<page>-<state>.screen` and reach it, in this order of preference, by address (`?mode=source`),
-   real content, `width` (390 for a phone), `theme` (`"dark"`), or `scene`. A scene the page doesn't declare yet is
+   real content, `width` (390 for a phone), `theme` (`"dark"`), `frame` (`"immersive"` for the page as a visitor to the published studio meets it), or `scene`. A scene the page doesn't declare yet is
    added to the component that owns the state: `useState(() => isScene('<id>'))`, or `defaultOpen={isScene('<id>')}`. Order
    screens with the prototype's `meta.json` `order`, rather than numbering their names. Run `pnpm studio identify <prototype folder> --yes`
    if the dev server isn't running.

@@ -51,7 +51,7 @@ Studio has no built-in sign-in. Restricted access depends on the hosting service
 
 ## What does Home show?
 
-Select the Design Studio logo to return to **Home**. It offers search and links supplied by enabled modules.
+Select **Home** on the rail, or the logo above it, to return to it. On a phone, Home is in the menu at the top. In the immersive frame, which the published site opens in, the logo in the small bar at the top left goes Home, and the menu beside it lists the other places. It offers search and links supplied by enabled modules.
 
 Locally, Home greets you and puts your prototypes first, alongside recent team work and systems. On the published site, it shows the studio name, optional tagline, and links to available work without identifying the viewer.
 
@@ -59,7 +59,7 @@ An item missing from Home may still be available in its collection or through se
 
 ## How do I customize Home?
 
-Use **Studio settings → General** to change the studio name and tagline. The tagline appears on published Home after you publish the update.
+Use **Studio settings → General** to change the studio name and tagline, and **How pages open**: immersive, the page alone with a small bar, or with the studio's rail beside it, set separately for the published site and a local studio. The tagline appears on published Home after you publish the update.
 
 Home's sections follow enabled modules and available content. There is no separate Home layout editor or featured-item setting. Ask your agent to change the code or add a module if you want a different introduction, arrangement, or selection of work.
 

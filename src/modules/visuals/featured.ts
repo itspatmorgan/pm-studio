@@ -60,10 +60,10 @@ export const featuredDefaults = (project: { studioId: string; title: string; lin
 });
 
 // A link a peek may hold: a permanent Studio address (a prototype's view, a system's component, Visuals or a project or
-// file in it) or an https URL. A prototype's view may open immersive (`?immersive`), for a piece that should fill the
-// window when people meet it, such as an interactive experience; the board and a website's feed both follow the link.
+// file in it) or an https URL. How the page is framed is the studio's declaration (studio.config.json `frame`), not
+// the link's, so a link is only the address; the board and a website's feed both follow it.
 const STUDIO_LINK =
-  /^\/(prototypes\/[a-z0-9]{16}\/artifacts\/[a-z0-9]{16}(\?immersive)?|systems\/[a-z0-9]+\/components\/[a-z0-9-]+|visuals|visuals\/[a-z0-9]{16}(\/artifacts\/[a-z0-9]{16})?)$/;
+  /^\/(prototypes\/[a-z0-9]{16}\/artifacts\/[a-z0-9]{16}|systems\/[a-z0-9]+\/components\/[a-z0-9-]+|visuals|visuals\/[a-z0-9]{16}(\/artifacts\/[a-z0-9]{16})?)$/;
 const WEB_LINK = /^https:\/\/[^\s]+$/;
 export const isFeaturedLink = (href: string) => STUDIO_LINK.test(href) || WEB_LINK.test(href);
 

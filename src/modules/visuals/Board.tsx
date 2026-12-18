@@ -41,6 +41,8 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 const DRAW_WAIT = 800;
 // A tile's corner radius in pixels (rounded-2xl), which the peek keeps as it grows from and returns to a tile.
 const TILE_RADIUS = 18;
+// The longest the board waits, hidden, for its pictures before its tiles rise in anyway.
+const ENTRANCE_WAIT = 600;
 
 // Resolves once the live view inside `el` has drawn (its frame shows the visual), or after DRAW_WAIT, so a peek never
 // moves or fades in a blank frame, and never waits long.
@@ -460,20 +462,44 @@ export function Board({ manifest }: { manifest: Manifest }) {
       return null;
     });
   }, []);
-  // The tiles rise in, one after another, the first time the board appears.
+  // The tiles rise in, one after another, the first time the board appears, showing the work rather than empty frames: the
+  // board waits, hidden, for the pictures on screen to decode (Live shows each tile's picture until its live view draws),
+  // though never longer than ENTRANCE_WAIT, so a slow network still gets its entrance.
+  const grid = useRef<HTMLDivElement>(null);
   const entered = useRef(false);
-  useEffect(() => {
-    if (entered.current || !tiles.length || reducedMotion()) return;
+  useLayoutEffect(() => {
+    if (entered.current || !tiles.length || reducedMotion() || !grid.current) return;
     entered.current = true;
-    const { ease, ms } = motionOf();
-    tileEls.current.forEach((el, i) =>
-      el?.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], {
-        duration: ms('slower'),
-        delay: 120 + i * 70,
-        easing: ease,
-        fill: 'backwards',
-      }),
-    );
+    const board = grid.current;
+    board.style.opacity = '0';
+    let cancelled = false;
+    const onScreen = [...board.querySelectorAll('img')].filter(img => {
+      const rect = img.getBoundingClientRect();
+      return rect.width > 0 && rect.top < window.innerHeight;
+    });
+    const pictures = Promise.all(onScreen.map(img => img.decode().catch(() => undefined)));
+    const wait = new Promise(resolve => setTimeout(resolve, ENTRANCE_WAIT));
+    let started = false;
+    void Promise.race([pictures, wait]).then(() => {
+      if (cancelled) return;
+      started = true;
+      const { ease, ms } = motionOf();
+      tileEls.current.forEach((el, i) =>
+        el?.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], {
+          duration: ms('slower'),
+          delay: i * 70,
+          easing: ease,
+          fill: 'backwards',
+        }),
+      );
+      board.style.opacity = '';
+    });
+    return () => {
+      cancelled = true;
+      // Undone before it started (React runs effects twice in development): the next run waits again.
+      if (!started) entered.current = false;
+      board.style.opacity = '';
+    };
   }, [tiles.length]);
   if (!tiles.length) return null;
   return (
@@ -492,7 +518,7 @@ export function Board({ manifest }: { manifest: Manifest }) {
           />
         </Link>
       </div>
-      <div className='flex flex-col gap-3 sm:gap-4'>
+      <div ref={grid} className='flex flex-col gap-3 sm:gap-4'>
         {rowsOf(tiles).map(row => (
           <div key={row[0]!.tile.visual.id} className='flex flex-col gap-3 sm:gap-4 lg:flex-row'>
             {row.map(({ tile, index: i }) => (

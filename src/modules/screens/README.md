@@ -7,7 +7,8 @@ A screen is a live frame of a page in this studio, at a screen width. It's a sma
 { "address": "/prototypes", "width": 1440, "scene": "new-prototype", "theme": "dark", "studioId": "…" }
 ```
 
-`scene` and `theme` are optional. Without them, the page opens as it loads, in the viewer's own mode. `"local": true`
+`scene`, `theme` and `frame` are optional. Without them, the page opens as it loads: in the viewer's own mode, and in
+the frame the studio declares where it runs (`studio.config.json` `frame`). `"local": true`
 marks a state only a local studio has, such as the New prototype dialog, source editing or the DialKit panel. A
 published studio shows "Only in a local studio" in its place, since its page would load without the state.
 
@@ -24,7 +25,9 @@ changes.
   view, a view that uses DialKit), by `width` (a phone at 390), by `theme`, or by `scene`. A scene is a state a
   component declares with `isScene('<id>')` (`src/platform/app/shell/scenes.ts`, a lab change): the frame opens with
   `?studio-scene=<id>`, and the component starts in that state, such as `useState(() => isScene('new-prototype'))`.
-  `theme` adds `?studio-theme=light|dark`, which sets the mode for that page load and saves nothing. A state none of
+  `theme` adds `?studio-theme=light|dark`, which sets the mode for that page load and saves nothing, and `frame` adds
+  `?studio-frame=studio|immersive`, which shows the page with the rail or alone with the immersive bar
+  (`src/platform/app/shell/frame.tsx`) and changes no one's choice. A state none of
   these reach gets a scene before it is drawn.
 - **Still on a canvas.** As with views, the canvas asks every item but the selected one to hold still. A screen holds
   once its page has settled: at least 6 seconds after it loads, nothing marked busy (`aria-busy`, a preview not
