@@ -140,79 +140,95 @@
   transition: background-color 700ms var(--ease-standard);
 }
 
-/* The road in front of the houses, the near curb and the pavement under your feet, cut from the pavement's own photo
-   (_lib/foreground.ts). The pavement along the houses shows that photo's 80 rows in 7.1% of the street's height, so one
-   of its rows is --row here. Each part is nearer than the last, so it's drawn larger. */
+/* The scroller reaches down over the road, so the road scrolls with the houses, on the same layer: kept in step by
+   script, it lagged a frame behind them on a phone and wobbled. The houses keep the street's height. */
+.upright .stage {
+  overflow: visible;
+}
+
+.upright .streetViewport {
+  bottom: calc(-1 * var(--below));
+  align-items: flex-start;
+}
+
+.upright .houseSlot,
+.upright .emptyLot {
+  height: calc(100% - var(--below));
+}
+
+/* Its own pavement takes over from the one laid over the street, which is kept in step by script */
+.upright .sharedStreetGround {
+  display: none;
+}
+
+/* The pavement along the houses, then the road in front of them, the near curb and the pavement under your feet, cut
+   from the pavement's own photo (_lib/foreground.ts). The pavement along the houses shows that photo's 80 rows in 7.1%
+   of the street's height (STREET.ground in _lib/level.ts), so one of its rows is --row. Each part is nearer than the
+   last, so it's drawn larger. Its width is the street's length, set by script. */
 .road {
-  --street-height: min(calc(100dvh - var(--below)), 145vw);
-  --row: calc(var(--street-height) * 0.071 / 80);
+  /* .upright .stage's height, as a length its parts can use */
+  --row: calc(min(calc(100dvh - var(--below)), 145vw) * 0.071 / 80);
   position: absolute;
   left: 0;
-  right: 0;
+  top: calc((100% - var(--below)) * 0.929);
   bottom: 0;
-  height: calc(var(--below) + 2px);
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   background: rgb(73, 69, 63);
   filter: var(--light);
-  transition: height 420ms var(--ease-standard), filter 700ms var(--ease-standard);
+  pointer-events: none;
+  transition: filter 700ms var(--ease-standard);
 }
 
-.roadParts {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.roadParts > div {
+/* The light's color, multiplied into each part's own picture rather than blended over what's behind */
+.road > div {
   flex: 0 0 auto;
+  background-color: var(--tint);
+  background-blend-mode: multiply;
   background-repeat: repeat;
+  transition: background-color 700ms var(--ease-standard);
 }
 
-/* Its photo's 16 rows twice, at 1.3 times */
+.roadKerb {
+  height: calc(var(--row) * 80);
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  box-shadow: inset 0 6px 8px -4px rgba(18, 14, 10, 0.55);
+}
+
+/* Its photo's 13 rows twice, at 1.3 times, three times over */
 .roadAsphalt {
-  height: calc(var(--row) * 1.3 * 32 * 1.5);
-  background-size: auto calc(var(--row) * 1.3 * 32);
-  background-position: var(--along, 0px) 0;
+  height: calc(var(--row) * 1.3 * 26 * 1.8);
+  background-size: auto calc(var(--row) * 1.3 * 26);
 }
 
 .roadCurb {
   height: calc(var(--row) * 1.6 * 20);
   background-size: auto 100%;
-  background-position: var(--along, 0px) 0;
 }
 
-.roadParts > .roadPavement {
+.road > .roadPavement {
   flex: 1 1 auto;
   background-size: auto calc(var(--row) * 2 * 84);
-  background-position: var(--along, 0px) 0;
 }
 
-/* The same color of light as the street, and nearer is a little darker, out of the lamps' reach */
+/* As dark as the pavement along the houses after dark (.sunNight.sharedStreetGround): the lamps don't reach this far. */
+.sunNight .road {
+  filter: brightness(0.3) contrast(1.02) saturate(0.7);
+}
+
+/* Nearer is a little darker, out of the lamps' reach */
 .road::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--tint);
-  mix-blend-mode: multiply;
-  transition: background-color 700ms var(--ease-standard);
-}
-
-/* As dark as the pavement along the houses after dark (.sunNight.sharedStreetGround): the lamps don't reach this far. */
-.sunNight.road {
-  filter: brightness(0.3) contrast(1.02) saturate(0.7);
-}
-
-.road::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
   background: linear-gradient(rgba(10, 8, 6, 0) 30%, rgba(10, 8, 6, 0.35) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .upright .stage,
-  .road {
+  .upright .stage {
     transition: none;
   }
 }
@@ -492,6 +508,12 @@
   --far: 40vh;
   backdrop-filter: blur(9px);
   -webkit-backdrop-filter: blur(9px);
+}
+
+/* Held upright, the open house is most of the window, so its neighbors are only shaded: blurring them, behind a tile
+   that's moving, costs a phone frames. */
+.upright .houseShade span:not(:first-child) {
+  display: none;
 }
 
 .houseKept .houseShade span {
