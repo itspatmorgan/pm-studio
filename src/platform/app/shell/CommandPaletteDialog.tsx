@@ -217,7 +217,7 @@ export function InlineSearch({ className, placeholder }: { className: string; pl
         </div>
         <div
           className={cn(
-            'absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl bg-popover p-1 text-left text-popover-foreground shadow-lg ring-1 ring-foreground/10',
+            'absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl surface-overlay p-1 text-left',
             !open && 'hidden',
           )}
         >

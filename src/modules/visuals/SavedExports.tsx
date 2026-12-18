@@ -420,7 +420,7 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
           <div
             role='toolbar'
             aria-label='Selected files'
-            className='pointer-events-auto flex items-center gap-1.5 rounded-xl border border-border bg-popover py-1.5 pr-1.5 pl-3 shadow-lg animate-in fade-in-0 slide-in-from-bottom-2 duration-150 motion-reduce:animate-none'
+            className='pointer-events-auto flex items-center gap-1.5 rounded-xl surface-overlay py-1.5 pr-1.5 pl-3 animate-in fade-in-0 slide-in-from-bottom-2 duration-150 motion-reduce:animate-none'
           >
             <span className='mr-1 text-sm text-foreground'>
               {chosen.length} selected · {fileSize(chosen.reduce((sum, row) => sum + row.entry.bytes, 0))}

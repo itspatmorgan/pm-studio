@@ -242,7 +242,7 @@ function ImmersiveBar({
       root.style.removeProperty('--studio-bar-inset');
     };
   }, []);
-  const control = 'size-9 rounded-full';
+  const control = 'size-9 rounded-lg';
   const navButton = sectionNav && (
     <RailButton
       label={`${sectionNav.open ? 'Hide' : 'Show'} navigation`}
@@ -274,8 +274,8 @@ function ImmersiveBar({
         onFocus={e => setKeyboard(e.target.matches(':focus-visible'))}
         onBlur={e => !e.currentTarget.contains(e.relatedTarget) && setKeyboard(false)}
         className={cn(
-          'fixed top-3 left-3 z-50 flex h-11 max-w-[calc(100vw-1.5rem)] [transform:translateZ(0)] items-center rounded-full p-1 text-foreground [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10 animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none',
-          'bg-background/90 ring-1 ring-foreground/10 backdrop-blur-xs transition-shadow duration-200',
+          'fixed top-3 left-3 z-50 flex h-11 max-w-[calc(100vw-1.5rem)] [transform:translateZ(0)] items-center rounded-xl p-1 [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10 animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none',
+          'surface-floating transition-shadow duration-200',
           'data-raised:shadow-md has-[[data-popup-open]]:shadow-md',
         )}
       >
@@ -311,7 +311,7 @@ function ImmersiveBar({
                 <HugeiconsIcon icon={ArrowLeft02Icon} size={16} />
               </RailLink>
             ) : (
-              <PlaceMenu places={places} className='h-9 rounded-full' />
+              <PlaceMenu places={places} className='h-9 rounded-lg' />
             )}
             {navButton}
             {!pageSearch && (
@@ -398,7 +398,7 @@ export default function MainNav({ sectionNav, phone, where }: MainNavProps) {
         <nav
           aria-label='Main'
           data-testid='main-nav'
-          className='flex h-12 shrink-0 items-center justify-end border-b border-sidebar-border bg-sidebar px-2 [&_button]:size-10'
+          className='flex h-12 shrink-0 items-center justify-end border-b border-sidebar-border surface-docked px-2 [&_button]:size-10'
         >
           {menuButton}
         </nav>
@@ -410,7 +410,7 @@ export default function MainNav({ sectionNav, phone, where }: MainNavProps) {
         <nav
           aria-label='Main'
           data-testid='main-nav'
-          className='flex h-12 shrink-0 items-center gap-1 border-b border-sidebar-border bg-sidebar px-2 [&>a]:size-10 [&>button]:size-10 [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10'
+          className='flex h-12 shrink-0 items-center gap-1 border-b border-sidebar-border surface-docked px-2 [&>a]:size-10 [&>button]:size-10 [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10'
         >
           <RailLink to='/' label={APP_NAME} className='active:scale-95'>
             <Logo className='h-3.5 w-auto' />
@@ -432,7 +432,7 @@ export default function MainNav({ sectionNav, phone, where }: MainNavProps) {
     <nav
       aria-label='Main'
       data-testid='main-nav'
-      className='flex w-12 shrink-0 flex-col items-center gap-1 border-r border-sidebar-border bg-sidebar py-3'
+      className='flex w-12 shrink-0 flex-col items-center gap-1 border-r border-sidebar-border surface-docked py-3'
     >
       <RailLink to='/' label={APP_NAME} className='active:scale-95'>
         <Logo className='h-3.5 w-auto' />

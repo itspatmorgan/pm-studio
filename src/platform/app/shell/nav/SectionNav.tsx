@@ -38,7 +38,7 @@ export function SectionNav({ label, children }: { label: string; children: React
         aria-label={label}
         onClick={closeOnLink}
         className={cn(
-          'fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-hidden bg-sidebar text-sidebar-foreground',
+          'fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-hidden surface-docked',
           // Below the top bar; the immersive bar floats over the sheet's top instead.
           immersive ? 'top-0 pt-16' : 'top-12 border-t border-sidebar-border',
         )}
@@ -56,7 +56,7 @@ export function SectionNav({ label, children }: { label: string; children: React
           aria-label={label}
           onClick={closeOnLink}
           style={{ width }}
-          className='fixed top-16 bottom-3 left-3 z-40 flex flex-col overflow-hidden rounded-xl bg-sidebar text-sidebar-foreground shadow-lg ring-1 ring-foreground/10 animate-in fade-in-0 slide-in-from-top-1 duration-200 motion-reduce:animate-none'
+          className='fixed top-16 bottom-3 left-3 z-40 flex flex-col overflow-hidden rounded-xl surface-panel animate-in fade-in-0 slide-in-from-top-1 duration-200 motion-reduce:animate-none'
         >
           {children}
         </aside>
@@ -66,7 +66,7 @@ export function SectionNav({ label, children }: { label: string; children: React
     <aside
       aria-label={label}
       style={{ width }}
-      className='relative flex shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground'
+      className='relative flex shrink-0 flex-col overflow-hidden border-r border-sidebar-border surface-docked'
     >
       {children}
       {/* The resize handle: a thin strip over the right border that highlights on hover. */}
