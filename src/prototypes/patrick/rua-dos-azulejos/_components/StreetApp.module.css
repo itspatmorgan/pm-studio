@@ -970,20 +970,22 @@
   background: #23201b;
 }
 
-/* The photo shows a sliver of its neighbors on each side, which are cropped here: 769 of 806 across, from 25. */
+/* The photo shows a sliver of its neighbors on each side, which are cropped here as a house you design is
+   (EMPTY_CROP, 3.25% of each side), so its corner stones are as wide on both sides, and it's as wide as it will be:
+   753.6 across, drawn 1.013 times as large to stand on the street's lines (EMPTY_LEVEL in StreetApp.tsx). */
 .emptyLotFrame {
   position: relative;
   height: 100%;
-  aspect-ratio: 769 / 1280;
+  aspect-ratio: 763.4 / 1280;
   overflow: hidden;
 }
 
 .emptyLotPhoto {
   position: absolute;
   top: 0;
-  left: -3.25%;
+  left: calc(-100% * 0.0325 / 0.935);
   height: 100%;
-  width: 104.8%;
+  width: calc(100% / 0.935);
   max-width: none;
 }
 

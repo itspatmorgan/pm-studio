@@ -45,6 +45,14 @@
       "sha256": "2dd58cd96a2d7d8879a46c19e75566d2e03f2e941b0febd1fe273112b7c5399c",
       "size": 858639
     },
+    "originals/houses/street-empty-sloped.jpg": {
+      "sha256": "c7b0a62fda676071502eac4a12586d6393dd012fcad6691e693033ca84060821",
+      "size": 264317
+    },
+    "originals/houses/street-empty-windows-sloped.webp": {
+      "sha256": "8e1a2a3a4e6c5b228734bd8f9272b2f7d0d403e55f37766fdc9ab287c8d3ec70",
+      "size": 21796
+    },
     "originals/houses/tile-1500.jpg": {
       "sha256": "aa7477b1bb848388da9882084fce0916be4c6d95401261b138fc1fa50c20a297",
       "size": 1000157
@@ -670,12 +678,12 @@
       "size": 51738
     },
     "pictures/street-empty-windows.webp": {
-      "sha256": "8e1a2a3a4e6c5b228734bd8f9272b2f7d0d403e55f37766fdc9ab287c8d3ec70",
-      "size": 21796
+      "sha256": "973cf4559bc820465ca6a117dda47f7993d4d9c6256d605d5519097f4cc0044d",
+      "size": 22962
     },
     "pictures/street-empty.jpg": {
-      "sha256": "c7b0a62fda676071502eac4a12586d6393dd012fcad6691e693033ca84060821",
-      "size": 264317
+      "sha256": "20a10f23c576435f33e52b1284705422b1d36a119a5fdc0110d70777f8d657fe",
+      "size": 337315
     },
     "pictures/street-end-day-blank.jpg": {
       "sha256": "d4932b06e8594f6a2fddba407c0f9ed0fa509aeda6fd14aac8136f220f968ac6",

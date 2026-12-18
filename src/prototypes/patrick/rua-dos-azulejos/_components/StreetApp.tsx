@@ -194,7 +194,7 @@ const onYourStreet = (id: string, own: SharedHouse & { sent?: boolean }): Street
     palette: own.choice.colors.length ? own.choice.colors.map(hex => ({ name: colorName(hex), mineral: colorName(hex), hex })) : era.palette,
     accentHex: era.accentHex,
     photoUrl: '',
-    width: 769,
+    width: Math.round(806 * (1 - EMPTY_CROP * 2)),
     level: EMPTY_LEVEL,
     layout: EMPTY_LAYOUT,
     isRemix: true,
