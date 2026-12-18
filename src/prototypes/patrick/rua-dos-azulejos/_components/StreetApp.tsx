@@ -17,7 +17,7 @@ import { type Level, levelStyle } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
 import { lisbonLight, lisbonNow } from '../_lib/lisbon';
 import { keepOwnHouses, ownHouses, sendToStreet, tileOwnHouse } from '../_lib/ownHouses';
-import { drawPanorama, drawPostcard, goldenHouse, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
+import { drawPanorama, drawPostcard, drawPostcardParts, goldenHouse, POSTMARK_INK, type PostcardParts, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { drawForeground, type Foreground } from '../_lib/foreground';
 import { tintCutout } from '../_lib/tinted';
@@ -223,6 +223,10 @@ const nextFrames = async (count: number) => {
 const FIRES = 2850;
 /** How long a new house takes to come into focus on the street, from the tiles giving way to everything sharp. */
 const REVEALS = 2800;
+/** A design that's sent is mailed: a snapshot's flash, then its card rises, and is stamped and postmarked. In ms, from the click. */
+const MAILING = { flash: 110, stamp: 1050, postmark: 1380 };
+/** A card fades as it's put away. */
+const PUTS_AWAY = 320;
 /** The last few photographs' times, in seconds, so the laying is paced to the wait that's likely. */
 const PHOTO_TIMES_KEY = 'rua-dos-azulejos:photo-seconds';
 const expectedPhotoSeconds = () => {
@@ -396,7 +400,19 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     whose === 'mine' ? 'Your house' : whose === 'guest' ? (guest!.name ? `${guest!.name}’s house` : 'A house for you') : blankLabel;
   // The first house has its own button, so the bar's waits until you've left it. A shared house only says whose it is.
   const isBarDesignHidden = place === 'wall' && whose !== 'guest';
-  const [postcard, setPostcard] = useState<{ name: string; url: string | null; from: ViewState } | null>(null);
+  const [postcard, setPostcard] = useState<{
+    name: string;
+    url: string | null;
+    from: ViewState;
+    /** A card that's just been mailed comes in its layers, to be put together in front of you. */
+    parts?: PostcardParts;
+    /** The house it was mailed for, which comes into focus as the card is put away. */
+    mailedFor?: string;
+    leaving?: boolean;
+  } | null>(null);
+  /** A snapshot's flash, over where it's taken. */
+  const [flash, setFlash] = useState<{ key: number; x: number } | null>(null);
+  const mailRef = useRef<number[]>([]);
   const navHouses: NavHouse[] = buildings.map(house => ({
     id: house.id,
     title: house.title,
@@ -1061,7 +1077,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     setFinished(false);
     setStarted(false);
     setJustMade(raised.id);
-    handOverPostcard();
+    // Once it's come into focus, a postcard is there if you'd like one.
+    window.setTimeout(() => setUndo({ note: 'Your house is on the street', action: 'Postcard', run: () => void openPostcardRef.current(raised) }), REVEALS - 600);
   };
 
   /**
@@ -1101,19 +1118,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     focus.style.setProperty('--focus-w', `${box.width * 0.62}px`);
   }, [revealing, buildings]);
 
-  /** The end of making a house: it settles in, and its postcard is handed over. Closing that leaves the street. */
-  const handOverPostcard = () => {
-    window.clearTimeout(stepRef.current);
-    // Once the street has settled on it, and a breath after.
-    stepRef.current = window.setTimeout(() => void openPostcardRef.current(), SETTLES + 500);
-  };
-
-  /** Your design moves in next door and goes to Patrick's inbox, and the blank house is free for another. */
+  /**
+   * Your design is mailed: a snapshot is taken of it where it stands, and its postcard rises, is stamped and postmarked.
+   * Behind the card it moves in next door and goes to Patrick's inbox, so putting the card away leaves you looking at it.
+   */
   const handleSend = async () => {
     if (sending.isSending) return;
     const own = { choice, name: ownerName.trim() };
     setSending({ isSending: true, error: null });
-    // Tiled meanwhile, so its card opens with its tile.
+    // Tiled meanwhile, so its card has its tile.
     const [sent, pictures] = await Promise.all([
       sendToStreet(own).then(
         () => null,
@@ -1122,18 +1135,45 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       tileOwnHouse(own, EMPTY_CROP).catch(() => null),
     ]);
     // Either way it moves in next door, so nothing designed is lost. One that wasn't sent can be sent from its card.
-    setSending({ isSending: false, error: sent });
     const house = { ...onYourStreet(`own-${Date.now()}`, { ...own, sent: sent === null }), ...pictures };
     if (pictures) tiledRef.current.add(house.id);
-    setViewState('street');
+    const street = [house, ...buildings];
+    // The card is drawn and decoded before the snapshot, so it rises as the flash fades, whole.
+    const story = await storyOf(house, street).catch(() => null);
+    const parts = story && (await drawPostcardParts(story).catch(() => null));
+    if (parts) await Promise.all([parts.card, parts.photo, parts.stamp, parts.postmark].map(each => loadImage(each.src).catch(() => {})));
+
+    const still = prefersStill();
+    const lot = emptyLotRef.current?.getBoundingClientRect();
+    const root = rootRef.current?.getBoundingClientRect();
+    if (!still) setFlash({ key: Date.now(), x: lot && root ? lot.left + lot.width / 2 - root.left : (root?.width ?? 0) / 2 });
+    getAudio().shutter();
+    // The house takes the design's place under the flash.
+    if (!still) await wait(MAILING.flash);
+
     engineRef.current?.setHeroOnly(true);
     engineRef.current?.setMode('wall');
-    moveInNextDoor(house, () => keepOwn([house, ...buildings]));
+    setSending({ isSending: false, error: sent });
+    moveInNextDoor(house, () => keepOwn(street));
     blankSlate();
     setUndo(null);
     setJustMade(house.id);
-    getAudio().houseArrives();
-    handOverPostcard();
+    if (!parts || !story) {
+      setViewState('street');
+      getAudio().houseArrives();
+      return;
+    }
+    setReticleVisible(false);
+    setPostcard({ name: story.title, url: parts.url, from: 'street', parts, mailedFor: house.id });
+    setViewState('postcard');
+    for (const id of mailRef.current) window.clearTimeout(id);
+    mailRef.current = still
+      ? [window.setTimeout(() => getAudio().stampDown(), 200)]
+      : [
+          window.setTimeout(() => getAudio().stampDown(), MAILING.stamp - MAILING.flash),
+          ...(sent === null ? [window.setTimeout(() => getAudio().stampDown(true), MAILING.postmark - MAILING.flash)] : []),
+        ];
+    window.setTimeout(() => setFlash(null), 900);
   };
 
   /** Sends a house that's already next door, from its card. */
@@ -1150,7 +1190,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   };
 
   /** What was just taken away, for a moment, in case it wasn't meant. */
-  const [undo, setUndo] = useState<{ note: string; run: () => void } | null>(null);
+  const [undo, setUndo] = useState<{ note: string; action?: string; run: () => void } | null>(null);
   useEffect(() => {
     if (!undo) return undefined;
     const id = window.setTimeout(() => setUndo(null), 7000);
@@ -1313,28 +1353,29 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   };
 
   /** What stands at a place on the street, for a postcard: 0 is the first house, -1 the sign, and past the last the lookout. */
-  const standingAt = async (at: number) => {
+  const standingAt = async (at: number, street = buildings) => {
     if (at < 0) return standing(await loadImage(WALLS.sign.photo), WALLS.sign.level);
     if (at === 0) {
       const [photo, tiled] = await Promise.all([loadImage(streetEmpty), wallChoice && tiledLayer(wallChoice)]);
       return goldenHouse(photo, EMPTY_LEVEL, { tiles: tiled?.layer, crop: EMPTY_CROP });
     }
-    const house = buildings[at - 1];
+    const house = street[at - 1];
     if (!house) return standing(await loadImage(WALLS.end.photo), WALLS.end.level);
     if (house.own && !house.photoUrl) return goldenHouse(await loadImage(streetEmpty), EMPTY_LEVEL, { crop: EMPTY_CROP });
     return goldenHouse(await loadImage(house.photoUrl), house.level);
   };
 
-  const framed = async (at: number) => {
-    const [before, house, after] = await Promise.all([at - 1, at, at + 1].map(standingAt));
+  const framed = async (at: number, street = buildings) => {
+    const [before, house, after] = await Promise.all([at - 1, at, at + 1].map(each => standingAt(each, street)));
     return { before: before!, house: house!, after: after! };
   };
 
   const drawStreet = async () =>
     drawPanorama(await Promise.all(Array.from({ length: buildings.length + 3 }, (_, i) => standingAt(i - 1))));
 
-  const storyOf = async (): Promise<PostcardStory> => {
-    if (viewState === 'wall' && wallChoice) {
+  /** A house's card. It can be one that isn't on the street yet, with the street as it will be. */
+  const storyOf = async (house = activeBuilding, street = buildings): Promise<PostcardStory> => {
+    if (viewState === 'wall' && wallChoice && house === activeBuilding) {
       const name = whose === 'mine' ? ownerName.trim() : (guest?.name ?? '');
       const [frame, { tile }] = await Promise.all([framed(0), tiledLayer(wallChoice)]);
       const design = houseName(wallChoice);
@@ -1346,18 +1387,18 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         tile,
       };
     }
-    const { title, period, isRemix, inspiredBy, creatorName: by, id, tileUrl, own } = activeBuilding;
+    const { title, period, isRemix, inspiredBy, creatorName: by, id, tileUrl, own } = house;
     if (own) {
       return {
-        ...(await framed(buildings.indexOf(activeBuilding) + 1)),
+        ...(await framed(street.findIndex(each => each.id === house.id) + 1, street)),
         title,
         line: own.name ? houseName(own.choice) : `Designed ${longDate(new Date(Number(id.slice('own-'.length))))}`,
-        about: activeBuilding.meaning,
+        about: house.meaning,
         tile: await tilePicture(tileUrl!),
       };
     }
     return {
-      ...(await framed(buildings.indexOf(activeBuilding) + 1)),
+      ...(await framed(street.findIndex(each => each.id === house.id) + 1, street)),
       title,
       line: isRemix ? `${longDate(new Date(Number(id.slice('house-'.length))))}${by ? `, design by ${by}` : ''}` : period,
       about: isRemix ? `A new tile for the street, inspired by ${inspiredBy}.` : ERAS.find(era => era.id === id)!.inShort,
@@ -1365,14 +1406,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     };
   };
 
-  const openPostcardRef = useRef(async () => {});
-  const openPostcard = async () => {
+  const openPostcardRef = useRef(async (_house?: StreetBuilding) => {});
+  /** Opens a house's card: the one open or in view, unless another is named. */
+  const openPostcard = async (house?: StreetBuilding) => {
     const from = viewState;
     getAudio().haptic(5);
     setReticleVisible(false);
     setPostcard({ name: '', url: null, from });
     setViewState('postcard');
-    const story = await storyOf();
+    const story = await storyOf(house);
     const url = await drawPostcard(story);
     setPostcard(open => open && { ...open, name: story.title, url });
   };
@@ -1380,11 +1422,20 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   openPostcardRef.current = openPostcard;
 
   // Back to the street in one step, wherever the postcard was opened from. A house's card stays open behind it.
+  // It fades as it goes. A card that was mailed leaves its house coming into focus, where the street has settled on it.
   const closePostcard = useCallback(() => {
-    if (postcard?.from === 'street') setViewState('street');
-    else if (postcard?.from === 'inspect') setViewState('inspect');
+    if (!postcard || postcard.leaving) return;
+    for (const id of mailRef.current) window.clearTimeout(id);
+    if (postcard.from === 'street') setViewState('street');
+    else if (postcard.from === 'inspect') setViewState('inspect');
     else returnToStreet();
-    setPostcard(null);
+    const house = postcard.mailedFor;
+    if (house && !prefersStill()) {
+      setRevealing(house);
+      window.setTimeout(() => setRevealing(id => (id === house ? null : id)), REVEALS);
+    }
+    setPostcard(open => open && { ...open, leaving: true });
+    window.setTimeout(() => setPostcard(open => (open?.leaving ? null : open)), PUTS_AWAY);
   }, [postcard, returnToStreet]);
 
   // Share and About open above the bar. Closing puts focus back on the button that opened it.
@@ -1943,10 +1994,38 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         </div>
       )}
 
-      {viewState === 'postcard' && (
+      {flash && <div key={flash.key} className={styles.snapFlash} style={{ '--flash-x': `${flash.x}px` } as CSSProperties} aria-hidden="true" />}
+
+      {postcard && (viewState === 'postcard' || postcard.leaving) && (
         // biome-ignore lint/a11y: Close and Escape do the same.
-        <div className={styles.postcard} onClick={closePostcard}>
-          {postcard?.url && <img src={postcard.url} alt={`Postcard: ${postcard.name}`} draggable={false} />}
+        <div className={`${styles.postcard} ${postcard.leaving ? styles.postcardLeaving : ''}`} onClick={closePostcard}>
+          {postcard.parts ? (
+            <div className={styles.postcardFrame}>
+              <div
+                className={`${styles.postcardCard} ${styles.postcardMailed}`}
+                role="img"
+                aria-label={`Postcard: ${postcard.name}`}
+                style={{ '--postmark-ink': POSTMARK_INK, '--stamp-at': `${MAILING.stamp - MAILING.flash}ms`, '--postmark-at': `${MAILING.postmark - MAILING.flash}ms` } as CSSProperties}
+              >
+                {(['card', 'photo', 'stamp', 'postmark'] as const).map(part => {
+                  const { src, box } = postcard.parts![part];
+                  if (part === 'postmark' && sending.error) return null;
+                  return (
+                    <img
+                      key={part}
+                      src={src}
+                      alt=""
+                      draggable={false}
+                      className={styles[`postcard_${part}`]}
+                      style={{ left: `${box.left}%`, top: `${box.top}%`, width: `${box.width}%`, height: `${box.height}%` }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            postcard.url && <img src={postcard.url} alt={`Postcard: ${postcard.name}`} draggable={false} />
+          )}
         </div>
       )}
 
@@ -2004,7 +2083,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 setUndo(null);
               }}
             >
-              Undo
+              {undo.action ?? 'Undo'}
             </button>
           </p>
         )}

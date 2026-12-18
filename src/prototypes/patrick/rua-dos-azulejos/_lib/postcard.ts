@@ -105,44 +105,101 @@ async function loadJoint() {
   };
 }
 
+/** Where each layer of a card sits on it, in percent of the card, so a page can lay them over each other. */
+export interface PostcardLayer {
+  src: string;
+  box: { left: number; top: number; width: number; height: number };
+}
+
+/** A card whole, to save, and in its layers, to be put together in front of you: the card and its words, the photo, the stamp and the postmark. */
+export interface PostcardParts {
+  url: string;
+  card: PostcardLayer;
+  photo: PostcardLayer;
+  stamp: PostcardLayer;
+  postmark: PostcardLayer;
+}
+
+const TOP = EDGE + PHOTO.height;
+/** How dark the postmark's ink is. The page draws it at this opacity too. */
+export const POSTMARK_INK = 0.72;
+
+/** The stamp's middle, and the postmark's, on the card. Each layer is drawn around it, with room for its shadow or its ink. */
+const STAMP = { x: 1002, y: TOP + 78, width: 360, height: 400 };
+const POSTMARK = { x: 902, y: TOP + 176, width: 400, height: 280, left: 100 };
+
+const layer = (canvas: HTMLCanvasElement, x: number, y: number, type = 'image/png'): PostcardLayer => ({
+  src: canvas.toDataURL(type, 0.92),
+  box: {
+    left: (x / CARD.width) * 100,
+    top: (y / CARD.height) * 100,
+    width: (canvas.width / CARD.width) * 100,
+    height: (canvas.height / CARD.height) * 100,
+  },
+});
+
+const blank = (width: number, height: number) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return [canvas, canvas.getContext('2d')!] as const;
+};
+
 /** The card, as a JPEG's address. */
 export async function drawPostcard(story: PostcardStory): Promise<string> {
+  return (await drawPostcardParts(story)).url;
+}
+
+export async function drawPostcardParts(story: PostcardStory): Promise<PostcardParts> {
   const [drawJoint] = await Promise.all([
     loadJoint(),
     document.fonts.load(`400 32px ${SANS}`),
     document.fonts.load(`500 32px ${SANS}`),
   ]);
-  const card = document.createElement('canvas');
-  card.width = CARD.width;
-  card.height = CARD.height;
-  const ctx = card.getContext('2d')!;
+  const [card, ctx] = blank(CARD.width, CARD.height);
   ctx.fillStyle = '#fbf8f1';
   ctx.fillRect(0, 0, CARD.width, CARD.height);
-  ctx.drawImage(picture(story, drawJoint), EDGE, EDGE);
 
-  const top = EDGE + PHOTO.height;
   ctx.fillStyle = INK;
   let size = 66;
   do ctx.font = `400 ${size--}px ${SERIF}`;
   while (ctx.measureText(story.title).width > 770 && size > 36);
-  ctx.fillText(story.title, EDGE, top + 92);
+  ctx.fillText(story.title, EDGE, TOP + 92);
   ctx.fillStyle = INK;
   ctx.font = `500 29px ${SANS}`;
-  ctx.fillText(story.line, EDGE, top + 144, 740);
+  ctx.fillText(story.line, EDGE, TOP + 144, 740);
   ctx.fillStyle = GRAY;
   ctx.font = `400 29px ${SANS}`;
-  wrap(ctx, story.about, 740).slice(0, 3).forEach((words, i) => ctx.fillText(words, EDGE, top + 194 + i * 40));
+  wrap(ctx, story.about, 740).slice(0, 3).forEach((words, i) => ctx.fillText(words, EDGE, TOP + 194 + i * 40));
+  const words = layer(card, 0, 0, 'image/jpeg');
 
-  ctx.save();
-  ctx.translate(1002, top + 78);
-  ctx.rotate(0.045);
-  ctx.shadowColor = 'rgba(40, 28, 16, 0.35)';
-  ctx.shadowBlur = 12;
-  ctx.shadowOffsetY = 3;
-  ctx.drawImage(stamp(story.tile), -140, -160);
-  ctx.restore();
-  cancel(ctx, 902, top + 176);
-  return card.toDataURL('image/jpeg', 0.92);
+  const photo = picture(story, drawJoint);
+
+  const [stamped, stampCtx] = blank(STAMP.width, STAMP.height);
+  stampCtx.translate(STAMP.width / 2, STAMP.height / 2);
+  stampCtx.rotate(0.045);
+  stampCtx.shadowColor = 'rgba(40, 28, 16, 0.35)';
+  stampCtx.shadowBlur = 12;
+  stampCtx.shadowOffsetY = 3;
+  stampCtx.drawImage(stamp(story.tile), -140, -160);
+
+  const [canceled, cancelCtx] = blank(POSTMARK.width, POSTMARK.height);
+  cancel(cancelCtx, POSTMARK.left, POSTMARK.height / 2);
+
+  // The whole card, as the layers are put together on the page: the postmark's ink is multiplied over what's under it.
+  ctx.drawImage(photo, EDGE, EDGE);
+  ctx.drawImage(stamped, STAMP.x - STAMP.width / 2, STAMP.y - STAMP.height / 2);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = POSTMARK_INK;
+  ctx.drawImage(canceled, POSTMARK.x - POSTMARK.left, POSTMARK.y - POSTMARK.height / 2);
+
+  return {
+    url: card.toDataURL('image/jpeg', 0.92),
+    card: words,
+    photo: layer(photo, EDGE, EDGE, 'image/jpeg'),
+    stamp: layer(stamped, STAMP.x - STAMP.width / 2, STAMP.y - STAMP.height / 2),
+    postmark: layer(canceled, POSTMARK.x - POSTMARK.left, POSTMARK.y - POSTMARK.height / 2),
+  };
 }
 
 /** The whole street in one long picture, as a JPEG's address. */
@@ -218,8 +275,6 @@ function cancel(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(-0.16);
-  ctx.globalCompositeOperation = 'multiply';
-  ctx.globalAlpha = 0.72;
   ctx.strokeStyle = ctx.fillStyle = '#2c2f3a';
   ctx.lineWidth = 3;
   for (const radius of [80, 52]) {
