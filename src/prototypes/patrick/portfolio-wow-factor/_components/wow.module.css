@@ -1,0 +1,35 @@
+.serif {
+  font-family: 'Wow Instrument Serif', Georgia, serif;
+  font-weight: 400;
+}
+.newsreader {
+  font-family: 'Wow Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+}
+.bricolage {
+  font-family: 'Wow Bricolage', var(--font-sans);
+  font-optical-sizing: auto;
+}
+
+.balance {
+  text-wrap: balance;
+}
+
+/* The reel: slides dealt from a tilted deck. */
+.deck {
+  position: relative;
+  perspective: 1600px;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: opacity 180ms linear;
+  }
+}
