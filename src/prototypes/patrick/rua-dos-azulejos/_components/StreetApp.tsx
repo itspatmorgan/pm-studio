@@ -407,8 +407,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     from: ViewState;
     /** A card that's just been mailed comes in its layers, to be put together in front of you. */
     parts?: PostcardParts;
-    /** The house it was mailed for, which comes into focus as the card is put away. */
-    mailedFor?: string;
+    /** Its house couldn't be sent, so it isn't postmarked. */
+    isUnsent?: boolean;
     leaving?: boolean;
   } | null>(null);
   /** A snapshot's flash, over where it's taken. */
@@ -1078,8 +1078,73 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     setFinished(false);
     setStarted(false);
     setJustMade(raised.id);
-    // Once it's come into focus, a postcard is there if you'd like one.
-    window.setTimeout(() => setUndo({ note: 'Your house is on the street', action: 'Postcard', run: () => void openPostcardRef.current(raised) }), REVEALS - 600);
+    // It comes into focus and has a moment to itself, then its postcard is taken. If you've already gone to look at
+    // something else, nothing interrupts you, and the card is there if you'd like one.
+    await wait(prefersStill() ? 600 : REVEALS);
+    const card = await drawCardRef.current(raised, [raised, ...buildings.filter(each => each.id !== raised.id)]);
+    const front = houseRefs.current.get(raised.id);
+    if (card && front && isLookingAt(front)) {
+      await snap(front);
+      if (viewStateRef.current === 'street') {
+        mailCard(card);
+        return;
+      }
+    }
+    setUndo({ note: 'Your house is on the street', action: 'Postcard', run: () => void openPostcardRef.current(raised) });
+  };
+
+  const viewStateRef = useRef(viewState);
+  viewStateRef.current = viewState;
+  /** Whether the street is at rest with this house in the middle of it. */
+  const isLookingAt = (front: HTMLElement) => {
+    const root = rootRef.current?.getBoundingClientRect();
+    if (!root || viewStateRef.current !== 'street') return false;
+    const box = front.getBoundingClientRect();
+    return Math.abs(box.left + box.width / 2 - root.left - root.width / 2) < box.width / 2;
+  };
+
+  /**
+   * A new house's card, drawn and decoded before its snapshot, so it rises as the glow fades, whole. It's taken beside
+   * the sign's pillar, as if the blank house weren't there.
+   */
+  const drawCard = async (house: StreetBuilding, street: StreetBuilding[]) => {
+    try {
+      const [story, before] = await Promise.all([storyOf(house, street, null), standingAt(-1)]);
+      const parts = await drawPostcardParts({ ...story, before });
+      await Promise.all([parts.card, parts.photo, parts.stamp, parts.postmark].map(each => loadImage(each.src).catch(() => {})));
+      return { name: story.title, parts };
+    } catch {
+      return null;
+    }
+  };
+  const drawCardRef = useRef(drawCard);
+  drawCardRef.current = drawCard;
+
+  /** Takes a snapshot of a front: a soft glow over it, until the glow's height. */
+  const snap = async (front: HTMLElement | null) => {
+    getAudio().shutter();
+    if (prefersStill()) return;
+    const box = front?.getBoundingClientRect();
+    const root = rootRef.current?.getBoundingClientRect();
+    const key = Date.now();
+    setFlash({ key, x: box && root ? box.left + box.width / 2 - root.left : (root?.width ?? 0) / 2 });
+    window.setTimeout(() => setFlash(glow => (glow?.key === key ? null : glow)), 1200);
+    await wait(MAILING.flash);
+  };
+
+  /** A new house's card rises over the street, and is stamped, and postmarked if it went. */
+  const mailCard = ({ name, parts }: { name: string; parts: PostcardParts }, isUnsent = false) => {
+    setUndo(null);
+    setReticleVisible(false);
+    setPostcard({ name, url: parts.url, from: 'street', parts, isUnsent });
+    setViewState('postcard');
+    for (const id of mailRef.current) window.clearTimeout(id);
+    mailRef.current = prefersStill()
+      ? [window.setTimeout(() => getAudio().stampDown(), 200)]
+      : [
+          window.setTimeout(() => getAudio().stampDown(), MAILING.stamp - MAILING.flash),
+          ...(isUnsent ? [] : [window.setTimeout(() => getAudio().stampDown(true), MAILING.postmark - MAILING.flash)]),
+        ];
   };
 
   /**
@@ -1139,21 +1204,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const house = { ...onYourStreet(`own-${Date.now()}`, { ...own, sent: sent === null }), ...pictures };
     if (pictures) tiledRef.current.add(house.id);
     const street = [house, ...buildings];
-    // The card is drawn and decoded before the snapshot, so it rises as the flash fades, whole. It's taken where the
-    // house was designed, beside the sign's pillar, before the blank house comes back beside it.
-    const story = await Promise.all([storyOf(house, street, null), standingAt(-1)])
-      .then(([story, sign]) => ({ ...story, before: sign }))
-      .catch(() => null);
-    const parts = story && (await drawPostcardParts(story).catch(() => null));
-    if (parts) await Promise.all([parts.card, parts.photo, parts.stamp, parts.postmark].map(each => loadImage(each.src).catch(() => {})));
-
-    const still = prefersStill();
-    const lot = emptyLotRef.current?.getBoundingClientRect();
-    const root = rootRef.current?.getBoundingClientRect();
-    if (!still) setFlash({ key: Date.now(), x: lot && root ? lot.left + lot.width / 2 - root.left : (root?.width ?? 0) / 2 });
-    getAudio().shutter();
-    // The house takes the design's place under the flash.
-    if (!still) await wait(MAILING.flash);
+    const card = await drawCard(house, street);
+    // The house takes the design's place under the glow.
+    await snap(emptyLotRef.current);
 
     engineRef.current?.setHeroOnly(true);
     engineRef.current?.setMode('wall');
@@ -1162,22 +1215,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     blankSlate();
     setUndo(null);
     setJustMade(house.id);
-    if (!parts || !story) {
-      setViewState('street');
-      getAudio().houseArrives();
+    if (card) {
+      mailCard(card, sent !== null);
       return;
     }
-    setReticleVisible(false);
-    setPostcard({ name: story.title, url: parts.url, from: 'street', parts, mailedFor: house.id });
-    setViewState('postcard');
-    for (const id of mailRef.current) window.clearTimeout(id);
-    mailRef.current = still
-      ? [window.setTimeout(() => getAudio().stampDown(), 200)]
-      : [
-          window.setTimeout(() => getAudio().stampDown(), MAILING.stamp - MAILING.flash),
-          ...(sent === null ? [window.setTimeout(() => getAudio().stampDown(true), MAILING.postmark - MAILING.flash)] : []),
-        ];
-    window.setTimeout(() => setFlash(null), 900);
+    setViewState('street');
+    getAudio().houseArrives();
   };
 
   /** Sends a house that's already next door, from its card. */
@@ -1427,18 +1470,13 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   openPostcardRef.current = openPostcard;
 
   // Back to the street in one step, wherever the postcard was opened from. A house's card stays open behind it.
-  // It fades as it goes. A card that was mailed leaves its house coming into focus, where the street has settled on it.
+  // It fades as it goes, and the street behind it clears, settled on the house.
   const closePostcard = useCallback(() => {
     if (!postcard || postcard.leaving) return;
     for (const id of mailRef.current) window.clearTimeout(id);
     if (postcard.from === 'street') setViewState('street');
     else if (postcard.from === 'inspect') setViewState('inspect');
     else returnToStreet();
-    const house = postcard.mailedFor;
-    if (house && !prefersStill()) {
-      setRevealing(house);
-      window.setTimeout(() => setRevealing(id => (id === house ? null : id)), REVEALS);
-    }
     setPostcard(open => open && { ...open, leaving: true });
     window.setTimeout(() => setPostcard(open => (open?.leaving ? null : open)), PUTS_AWAY);
   }, [postcard, returnToStreet]);
@@ -2014,7 +2052,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               >
                 {(['card', 'photo', 'stamp', 'postmark'] as const).map(part => {
                   const { src, box } = postcard.parts![part];
-                  if (part === 'postmark' && sending.error) return null;
+                  if (part === 'postmark' && postcard.isUnsent) return null;
                   return (
                     <img
                       key={part}
