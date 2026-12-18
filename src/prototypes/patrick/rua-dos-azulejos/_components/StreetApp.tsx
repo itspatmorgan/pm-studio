@@ -973,19 +973,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       engine?.startCladdingAnimation();
       setViewState('building');
       const raised = await photographed;
+      // Its photo is here before it is, so it doesn't arrive blank.
+      if (raised.photoUrl) await loadImage(raised.photoUrl).catch(() => {});
 
-      setBuildings(prev => [raised, ...prev]);
-      setActiveBuildingId(raised.id);
       setPendingPreview(null);
       setViewState('street');
       engine?.setHeroOnly(true);
       engine?.setMode('wall');
+      moveInNextDoor(raised, () => setBuildings(prev => [raised, ...prev]));
       getAudio().houseArrives();
-      window.requestAnimationFrame(() => {
-        window.setTimeout(() => {
-          houseRefs.current.get(raised.id)?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }, 80);
-      });
       return raised;
     } catch (err) {
       setGenError(err instanceof Error ? err.message : 'The house couldn’t be made. Try again.');
@@ -1025,22 +1021,41 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     setFinished(false);
     setStarted(false);
     setJustMade(raised.id);
-    showMade(raised, 900);
+    handOverPostcard();
   };
 
-  /** Walks to a house you just made and opens it, as the tour does, so its tile comes out beside it. */
-  const showMade = (house: StreetBuilding, after: number) => {
+  /**
+   * A house you just made takes the blank house's place on screen in the frame it joins the street, so it seems to stay
+   * put while the blank house beside it is freed. Then the street settles on it as it does when any card closes. The
+   * layout effect below reads where it should stand.
+   */
+  const holdRef = useRef<{ id: string; center: number } | null>(null);
+  const moveInNextDoor = (house: StreetBuilding, join: () => void) => {
+    const lot = emptyLotRef.current?.getBoundingClientRect();
+    if (lot) holdRef.current = { id: house.id, center: lot.left + lot.width / 2 };
+    join();
+    setActiveBuildingId(house.id);
+    setPlace('house');
+    followedRef.current = { id: house.id, until: performance.now() + SETTLES };
+  };
+  useLayoutEffect(() => {
+    const hold = holdRef.current;
+    const el = hold && houseRefs.current.get(hold.id);
+    const street = streetRef.current;
+    if (!hold || !el || !street) return;
+    holdRef.current = null;
+    const box = el.getBoundingClientRect();
+    // The street snaps to the nearest house, which would jump straight to this one. It snaps again once it's settled here.
+    street.style.scrollSnapType = 'none';
+    street.scrollTo({ left: street.scrollLeft + box.left + box.width / 2 - hold.center, behavior: 'instant' });
+    window.setTimeout(() => street.style.removeProperty('scroll-snap-type'), SETTLES + 150);
+  }, [buildings]);
+
+  /** The end of making a house: it settles in, and its postcard is handed over. Closing that leaves the street. */
+  const handOverPostcard = () => {
     window.clearTimeout(stepRef.current);
-    setViewState('street');
-    stepRef.current = window.setTimeout(() => {
-      setPlace('house');
-      const lasts = walkTo(houseRefs.current.get(house.id), isBeside ? besideWidth() : 0);
-      stepRef.current = window.setTimeout(() => {
-        void inspectBuildingTile(house);
-        // Then its postcard, handed over: closing it leaves the house's card, with Design another.
-        stepRef.current = window.setTimeout(() => void openPostcardRef.current(), 1600);
-      }, Math.max(0, lasts - 120));
-    }, after);
+    // Once the street has settled on it, and a breath after.
+    stepRef.current = window.setTimeout(() => void openPostcardRef.current(), SETTLES + 500);
   };
 
   /** Your design moves in next door and goes to Patrick's inbox, and the blank house is free for another. */
@@ -1060,12 +1075,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     setSending({ isSending: false, error: sent });
     const house = { ...onYourStreet(`own-${Date.now()}`, { ...own, sent: sent === null }), ...pictures };
     if (pictures) tiledRef.current.add(house.id);
-    keepOwn([house, ...buildings]);
+    setViewState('street');
+    engineRef.current?.setHeroOnly(true);
+    engineRef.current?.setMode('wall');
+    moveInNextDoor(house, () => keepOwn([house, ...buildings]));
     blankSlate();
     setUndo(null);
     setJustMade(house.id);
     getAudio().houseArrives();
-    showMade(house, 150);
+    handOverPostcard();
   };
 
   /** Sends a house that's already next door, from its card. */
