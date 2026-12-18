@@ -242,6 +242,12 @@ interface PaintedWallProps {
   paints: boolean;
   /** Keeps the brush waiting, while what the wall will look like is still being found out. */
   holds?: boolean;
+  /**
+   * Keeps the brushed words as they are once they're done, over the blank wall, rather than putting the painted
+   * picture in their place, which draws the wall again. The camera can leave on the brush's last frame that way, and
+   * the picture is swapped once it has stopped.
+   */
+  keepsBrush?: boolean;
   light: SunPreset['id'];
   raining?: boolean;
   /** Its pictures are here, and the brush has started. */
@@ -250,7 +256,7 @@ interface PaintedWallProps {
 }
 
 /** A wall with words painted on its tiles. */
-export function PaintedWall({ wall, paints, holds = false, light, raining = false, onPainting, onPainted }: PaintedWallProps) {
+export function PaintedWall({ wall, paints, holds = false, keepsBrush = false, light, raining = false, onPainting, onPainted }: PaintedWallProps) {
   const look: Look = raining ? `${light}-rain` : light;
   const { as: Frame, alt, pictures, depth, level, width, strokes }: Wall = WALLS[wall];
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -320,7 +326,8 @@ export function PaintedWall({ wall, paints, holds = false, light, raining = fals
     };
   }, [stage, holds, blank, painted, behind]);
 
-  const picture = stage === 'painted' ? 'painted' : 'blank';
+  const isBrushKept = stage === 'painted' && keepsBrush;
+  const picture = stage === 'painted' && !isBrushKept ? 'painted' : 'blank';
   return (
     <div ref={frameRef} className={styles.housePhotoFrame}>
       <Frame className={styles.signFrame} style={levelStyle(level)}>
@@ -339,7 +346,7 @@ export function PaintedWall({ wall, paints, holds = false, light, raining = fals
             />
           </div>
         ))}
-        {stage === 'painting' && (
+        {(stage === 'painting' || isBrushKept) && (
           <div className={styles.signPaint} aria-hidden="true">
             {strokes.map((stroke, i) => {
               const box = sweepBox(stroke);

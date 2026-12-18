@@ -214,11 +214,14 @@ const PULL_HURRIED = 1100;
 /** How long the street's controls take to come in once the camera has stopped, in ms. */
 const LANDS = 1000;
 /**
- * After the last word, how long the sign is held before the camera leaves it, and the longest it waits for the houses
- * it will end on, in ms. The weather is waited for too, for as long, before the first word.
+ * The longest the camera waits, after the last word, for the houses it will end on, in ms. The weather is waited for
+ * as long before the first word.
  */
-const HOLD = 450;
 const WAITS = 1500;
+/** The camera's pull: it gathers pace soon after the brush lifts, and comes to rest slowly. */
+const PULL_EASING = 'cubic-bezier(0.45, 0, 0.18, 1)';
+/** Once the sign is up, how long until the houses' photos are asked for, so they don't load with the first stroke. */
+const PHOTOS_AFTER = 900;
 /** How quickly the street follows a house being opened: it closes about two thirds of the distance left in this many ms. */
 const FOLLOWS = 96;
 const eased = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
@@ -353,7 +356,13 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     arrivingAtSign && !isEmbedded() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'dark' : 'done',
   );
   // The sign is the first thing anyone sees, so the houses' photos wait until it's here.
-  const arePhotosWanted = arrival !== 'dark';
+  const [arePhotosDue, setArePhotosDue] = useState(false);
+  useEffect(() => {
+    if (arrival === 'dark') return undefined;
+    const id = window.setTimeout(() => setArePhotosDue(true), arrival === 'close' ? PHOTOS_AFTER : 0);
+    return () => window.clearTimeout(id);
+  }, [arrival]);
+  const arePhotosWanted = arrival !== 'dark' && (arePhotosDue || arrival === 'done');
   // The controls come in together once the camera has stopped, and nothing else starts until they have.
   const [isLanding, setIsLanding] = useState(false);
   useEffect(() => {
@@ -639,7 +648,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       const { close, along } = frame();
       pull = world.animate([{ transform: close }, { transform: `translate(${-along}px, 0px) scale(1)` }], {
         duration: hurriedRef.current ? PULL_HURRIED : PULL,
-        easing: 'cubic-bezier(0.6, 0, 0.16, 1)',
+        easing: PULL_EASING,
         fill: 'forwards',
       });
       pull.onfinish = () => {
@@ -686,10 +695,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       urls.flatMap(src => (src ? [Object.assign(new Image(), { src }).decode().catch(() => {})] : [])),
     );
   }, [arePhotosWanted]);
-  /** Once the words are painted: a moment with them, and the houses ready, before the camera leaves. */
+  /** Once the words are painted, the camera leaves, as soon as the houses it ends on are ready. */
   const leaveSign = useCallback(() => {
     const wait = (ms: number) => new Promise(resolve => window.setTimeout(resolve, ms));
-    void Promise.race([Promise.all([wait(HOLD), housesReadyRef.current]), wait(WAITS)]).then(() =>
+    void Promise.race([housesReadyRef.current ?? wait(WAITS), wait(WAITS)]).then(() =>
       setArrival(at => (at === 'close' || at === 'dark' ? 'leaving' : at)),
     );
   }, []);
@@ -1910,13 +1919,14 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         <div
           ref={signRef}
           className={`${styles.houseSlot} ${sign === 'sign' ? styles.startSlot : styles.startSlotWide} ${arrival === 'dark' || arrival === 'close' ? styles.upClose : ''}`}
-          style={{ '--pull': `${hurriedRef.current ? PULL_HURRIED : PULL}ms` } as CSSProperties}
+          style={{ '--pull': `${hurriedRef.current ? PULL_HURRIED : PULL}ms`, '--pull-easing': PULL_EASING } as CSSProperties}
         >
           <PaintedWall
             key={sign}
             wall={sign}
             paints={arrivingAtSign}
             holds={holdsForWeather}
+            keepsBrush={arrival !== 'done' || isLanding}
             light={sunId}
             raining={isRaining}
             onPainting={arrivingAtSign ? () => setArrival(at => (at === 'dark' ? 'close' : at)) : undefined}
