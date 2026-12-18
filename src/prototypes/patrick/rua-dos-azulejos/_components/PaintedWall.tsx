@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import endDay from '../hosted-media/pictures/street-end-day.jpg';
 import endDayBlank from '../hosted-media/pictures/street-end-day-blank.jpg';
 import endDusk from '../hosted-media/pictures/street-end-dusk.jpg';
@@ -113,7 +113,7 @@ interface Wall {
   level: Level;
   /** The photograph's width, for a height of 1280. */
   width: number;
-  /** One sweep of the brush per word, in the photograph's own pixels. */
+  /** One sweep of the brush per word, left to right, in the photograph's own pixels. */
   strokes: { d: string; width: number; delay: number; duration: number }[];
 }
 
@@ -205,6 +205,25 @@ export const SIGN_WORDS = {
 // A canvas, document or cover holds a view still, so there the words are already painted.
 export const isEmbedded = () => document.documentElement.dataset.previewSurface === 'embed';
 
+/** How soft the brush is: its leading edge, and its sides, in the photograph's pixels. */
+const EDGE = 56;
+const SIDE = 14;
+
+/**
+ * The part of the wall one sweep of the brush paints: its path's extent, as wide as the brush. Outside the words the
+ * painted and blank pictures are the same, so the box shows only the words its brush passes over.
+ */
+function sweepBox({ d, width }: { d: string; width: number }) {
+  const n = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
+  const xs = n.filter((_, i) => i % 2 === 0);
+  const ys = n.filter((_, i) => i % 2 === 1);
+  // A quadratic curve reaches halfway to its control point, not all the way.
+  if (ys.length === 3) ys[1] = (ys[0]! + 2 * ys[1]! + ys[2]!) / 4;
+  const left = Math.min(...xs);
+  const top = Math.min(...ys) - width / 2;
+  return { left, top, width: Math.max(...xs) + SIDE - left, height: Math.max(...ys) + width / 2 - top };
+}
+
 const sources = (pictures: { painted: string; blank: string }, depth?: Depth) => [...Object.values(pictures), ...Object.values(depth ?? {})];
 /** Pictures already decoded, so a light whose pictures are all here fades in on the same frame as the street's. */
 const ready = new Set<string>();
@@ -223,6 +242,8 @@ interface PaintedWallProps {
   wall: keyof typeof WALLS;
   /** Brushes the words on when the wall first comes into view. */
   paints: boolean;
+  /** Keeps the brush waiting, while what the wall will look like is still being found out. */
+  holds?: boolean;
   light: SunPreset['id'];
   raining?: boolean;
   /** Its pictures are here, and the brush has started. */
@@ -231,10 +252,9 @@ interface PaintedWallProps {
 }
 
 /** A wall with words painted on its tiles. */
-export function PaintedWall({ wall, paints, light, raining = false, onPainting, onPainted }: PaintedWallProps) {
+export function PaintedWall({ wall, paints, holds = false, light, raining = false, onPainting, onPainted }: PaintedWallProps) {
   const look: Look = raining ? `${light}-rain` : light;
   const { as: Frame, alt, pictures, depth, level, width, strokes }: Wall = WALLS[wall];
-  const id = useId();
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<'waiting' | 'painting' | 'painted'>(() =>
     paints && !isEmbedded() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'waiting' : 'painted',
@@ -281,7 +301,7 @@ export function PaintedWall({ wall, paints, light, raining = false, onPainting, 
   const behind = depth?.[over];
 
   useEffect(() => {
-    if (stage !== 'waiting') return undefined;
+    if (stage !== 'waiting' || holds) return undefined;
     let live = true;
     const seen = new IntersectionObserver(
       ([entry]) => {
@@ -300,7 +320,7 @@ export function PaintedWall({ wall, paints, light, raining = false, onPainting, 
       live = false;
       seen.disconnect();
     };
-  }, [stage, blank, painted, behind]);
+  }, [stage, holds, blank, painted, behind]);
 
   const picture = stage === 'painted' ? 'painted' : 'blank';
   return (
@@ -322,29 +342,51 @@ export function PaintedWall({ wall, paints, light, raining = false, onPainting, 
           </div>
         ))}
         {stage === 'painting' && (
-          <svg className={styles.signPaint} viewBox={`0 0 ${width} 1280`} aria-hidden="true">
-            <defs>
-              <filter id={`${id}-edge`} filterUnits="userSpaceOnUse" x="0" y="0" width={width} height="1280">
-                <feGaussianBlur stdDeviation="7" />
-              </filter>
-              <mask id={`${id}-brush`} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height="1280">
-                <g filter={`url(#${id}-edge)`} fill="none" stroke="#fff">
-                  {strokes.map((stroke, i) => (
-                    <path
-                      key={stroke.d}
-                      d={stroke.d}
-                      strokeWidth={stroke.width}
-                      pathLength={1}
-                      className={styles.signStroke}
-                      style={{ animationDelay: `${stroke.delay}s`, animationDuration: `${stroke.duration}s` }}
-                      onAnimationEnd={i === strokes.length - 1 ? () => setStage('painted') : undefined}
-                    />
-                  ))}
-                </g>
-              </mask>
-            </defs>
-            <image href={painted} width={width} height="1280" mask={`url(#${id}-brush)`} />
-          </svg>
+          <div className={styles.signPaint} aria-hidden="true">
+            {strokes.map((stroke, i) => {
+              const box = sweepBox(stroke);
+              // The brush and what it uncovers are wider than the box by the soft edge, which leaves the box last.
+              const reach = box.width + EDGE;
+              const timing = { animationDelay: `${stroke.delay}s`, animationDuration: `${stroke.duration}s` };
+              return (
+                <div
+                  key={stroke.d}
+                  className={styles.signSweep}
+                  style={
+                    {
+                      left: `${(box.left / width) * 100}%`,
+                      top: `${(box.top / 1280) * 100}%`,
+                      width: `${(box.width / width) * 100}%`,
+                      height: `${(box.height / 1280) * 100}%`,
+                      '--side': `${(SIDE / box.height) * 100}%`,
+                    } as CSSProperties
+                  }
+                >
+                  <div
+                    className={styles.signBrush}
+                    style={{ ...timing, width: `${(reach / box.width) * 100}%`, '--edge': `${(EDGE / reach) * 100}%` } as CSSProperties}
+                    onAnimationEnd={
+                      i === strokes.length - 1 ? event => event.target === event.currentTarget && setStage('painted') : undefined
+                    }
+                  >
+                    <div className={styles.signHeld} style={timing}>
+                      <img
+                        src={painted}
+                        alt=""
+                        draggable={false}
+                        style={{
+                          left: `${(-box.left / reach) * 100}%`,
+                          top: `${(-box.top / box.height) * 100}%`,
+                          width: `${(width / reach) * 100}%`,
+                          height: `${(1280 / box.height) * 100}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
       </Frame>
     </div>

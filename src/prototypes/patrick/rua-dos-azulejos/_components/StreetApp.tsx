@@ -208,6 +208,17 @@ const onYourStreet = (id: string, own: SharedHouse & { sent?: boolean }): Street
 const TOUR = [...ERAS].reverse();
 /** How long the street takes to come back to the middle when a house is closed, in ms. */
 const SETTLES = 1000;
+/** How long the camera takes to pull back from the sign to the first house, and when it's hurried, in ms. */
+const PULL = 3600;
+const PULL_HURRIED = 1100;
+/** How long the street's controls take to come in once the camera has stopped, in ms. */
+const LANDS = 1000;
+/**
+ * After the last word, how long the sign is held before the camera leaves it, and the longest it waits for the houses
+ * it will end on, in ms. The weather is waited for too, for as long, before the first word.
+ */
+const HOLD = 450;
+const WAITS = 1500;
 /** How quickly the street follows a house being opened: it closes about two thirds of the distance left in this many ms. */
 const FOLLOWS = 96;
 const eased = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
@@ -343,6 +354,13 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   );
   // The sign is the first thing anyone sees, so the houses' photos wait until it's here.
   const arePhotosWanted = arrival !== 'dark';
+  // The controls come in together once the camera has stopped, and nothing else starts until they have.
+  const [isLanding, setIsLanding] = useState(false);
+  useEffect(() => {
+    if (!isLanding) return undefined;
+    const id = window.setTimeout(() => setIsLanding(false), LANDS);
+    return () => window.clearTimeout(id);
+  }, [isLanding]);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   /** The street and, on an upright window, its sky and road: everything the camera moves as one. */
@@ -364,7 +382,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const sunLabel = SUN_PRESETS.find(s => s.id === sunId)!.label;
   // Says what the light is doing, on arrival and whenever it's changed, and then leaves.
   // The rain follows Lisbon's too, until it's turned on or off here. A still picture of the street is always dry.
-  const lisbonRain = useLisbonRain(!isEmbedded());
+  const { rain: lisbonRain, known: isWeatherKnown } = useLisbonRain(!isEmbedded());
+  // The sign is painted in the weather the street will have, so it isn't repainted in the rain halfway through. Not
+  // for long, though: the dark is the only thing on screen meanwhile.
+  const [hasWaitedForWeather, setHasWaitedForWeather] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setHasWaitedForWeather(true), WAITS);
+    return () => window.clearTimeout(id);
+  }, []);
+  const holdsForWeather = !isWeatherKnown && !hasWaitedForWeather;
   const [chosenRain, setChosenRain] = useState<boolean | null>(null);
   const isRaining = chosenRain ?? lisbonRain;
   const [lightNote, setLightNote] = useState(() => !isEmbedded() && arrival === 'done');
@@ -544,10 +570,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     }
   }, []);
 
-  // Every tradition's photographed tile, for the 3D engine. One at a time and after the opening, which needs the phone
-  // to itself. A tile opened sooner loads its own.
+  // Every tradition's photographed tile, for the 3D engine. One at a time and after the opening and its controls have
+  // landed, which need the phone to themselves. A tile opened sooner loads its own.
   useEffect(() => {
-    if (arrival !== 'done') return undefined;
+    if (arrival !== 'done' || isLanding) return undefined;
     let live = true;
     void (async () => {
       for (const era of ERAS) {
@@ -565,7 +591,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return () => {
       live = false;
     };
-  }, [arrival]);
+  }, [arrival, isLanding]);
 
   // Center the first house, or the linked one, on mount
   useEffect(() => {
@@ -612,7 +638,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     if (arrival === 'leaving') {
       const { close, along } = frame();
       pull = world.animate([{ transform: close }, { transform: `translate(${-along}px, 0px) scale(1)` }], {
-        duration: hurriedRef.current ? 1100 : 3600,
+        duration: hurriedRef.current ? PULL_HURRIED : PULL,
         easing: 'cubic-bezier(0.6, 0, 0.16, 1)',
         fill: 'forwards',
       });
@@ -621,6 +647,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         street.scrollTo({ left: along, behavior: 'instant' });
         pull?.cancel();
         setArrival('done');
+        setIsLanding(true);
         setLightNote(true);
       };
       return () => {
@@ -641,6 +668,25 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   }, [arrival, sign]);
 
   const hurriedRef = useRef(false);
+
+  // The houses the camera ends on, decoded while the sign is painted, so none of them arrives during the pull.
+  const housesReadyRef = useRef<Promise<unknown> | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: asked once, as the sign is shown.
+  useEffect(() => {
+    if (!arrivingAtSign || !arePhotosWanted || housesReadyRef.current) return;
+    const night = sunId === 'night';
+    const urls = [night && streetEmptyWindows, ...buildings.slice(0, 3).flatMap(house => [house.photoUrl, night && house.windowsUrl])];
+    housesReadyRef.current = Promise.all(
+      urls.flatMap(src => (src ? [Object.assign(new Image(), { src }).decode().catch(() => {})] : [])),
+    );
+  }, [arePhotosWanted]);
+  /** Once the words are painted: a moment with them, and the houses ready, before the camera leaves. */
+  const leaveSign = useCallback(() => {
+    const wait = (ms: number) => new Promise(resolve => window.setTimeout(resolve, ms));
+    void Promise.race([Promise.all([wait(HOLD), housesReadyRef.current]), wait(WAITS)]).then(() =>
+      setArrival(at => (at === 'close' || at === 'dark' ? 'leaving' : at)),
+    );
+  }, []);
   /** When the first touch asked for sound, since one tap is several events. */
   const soundAskedRef = useRef<number | null>(null);
   useEffect(() => {
@@ -1825,7 +1871,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       ref={rootRef}
       // Its controls have their own colors by the light (.uiDark), so their tooltips open here, in the inverse of them.
       data-tooltips=""
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${sunId === 'dusk' || sunId === 'night' ? styles.uiDark : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${sunId === 'dusk' || sunId === 'night' ? styles.uiDark : ''} ${arrival === 'done' ? '' : styles.arriving} ${isLanding ? styles.landing : ''} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
       style={{ ...cutouts?.style, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
       {/* Held upright, the street is a band across the window, with its sky above. The road in front scrolls with it. */}
@@ -1855,15 +1901,20 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
           setReticleVisible(false);
         }}
       >
-        <div ref={signRef} className={`${styles.houseSlot} ${sign === 'sign' ? styles.startSlot : styles.startSlotWide} ${arrival === 'dark' || arrival === 'close' ? styles.upClose : ''}`}>
+        <div
+          ref={signRef}
+          className={`${styles.houseSlot} ${sign === 'sign' ? styles.startSlot : styles.startSlotWide} ${arrival === 'dark' || arrival === 'close' ? styles.upClose : ''}`}
+          style={{ '--pull': `${hurriedRef.current ? PULL_HURRIED : PULL}ms` } as CSSProperties}
+        >
           <PaintedWall
             key={sign}
             wall={sign}
             paints={arrivingAtSign}
+            holds={holdsForWeather}
             light={sunId}
             raining={isRaining}
             onPainting={arrivingAtSign ? () => setArrival(at => (at === 'dark' ? 'close' : at)) : undefined}
-            onPainted={() => setArrival(at => (at === 'done' ? at : 'leaving'))}
+            onPainted={leaveSign}
           />
           <PartyWall />
         </div>
@@ -2083,10 +2134,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       />
 
       {/* The browser is holding the sound back until someone touches the street. Any tap will do: this says so. */}
-      {arrival !== 'done' && (
+      {(arrival !== 'done' || isLanding) && (
         <button
           type="button"
-          className={`${styles.soundHint} ${soundPlaying ? styles.soundHintHidden : ''}`}
+          className={`${styles.soundHint} ${soundPlaying || arrival === 'done' ? styles.soundHintHidden : ''}`}
         >
           <Icon name="volume_up" size={20} />
           Turn on sound
