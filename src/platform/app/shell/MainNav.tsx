@@ -2,9 +2,8 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Cancel01Icon,
   FullScreenIcon,
+  Home01Icon,
   Menu01Icon,
-  PanelLeftCloseIcon,
-  PanelLeftOpenIcon,
   Search01Icon,
   Settings01Icon,
 } from '@hugeicons/core-free-icons';
@@ -15,7 +14,6 @@ import { Link, useRouterState, type LinkProps } from '@tanstack/react-router';
 import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 import { Logo } from '@/platform/app/shell/Logo';
 import { inSection, installedModules, sectionPath } from '@/platform/app/extensions';
-import { APP_NAME } from '@/platform/app/data/config';
 import { useFrame } from '@/platform/app/shell/frame';
 
 const railShape =
@@ -63,18 +61,26 @@ function RailButton({
   label,
   onClick,
   expanded,
+  className,
   children,
 }: {
   label: string;
   onClick: () => void;
   expanded?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   return (
     <Tooltip>
       <TooltipTrigger
         render={
-          <button type='button' onClick={onClick} aria-label={label} aria-expanded={expanded} className={railButton} />
+          <button
+            type='button'
+            onClick={onClick}
+            aria-label={label}
+            aria-expanded={expanded}
+            className={cn(railButton, className)}
+          />
         }
       >
         {children}
@@ -85,10 +91,11 @@ function RailButton({
 }
 
 // Main navigation: a narrow icon rail, visible on every page. On a phone it is a top bar with the same
-// buttons: the logo and places on the left, actions on the right, ending in the menu button that opens
+// buttons: Home and places on the left, actions on the right, ending in the menu button that opens
 // the navigation sheet below it, where a thumb reaches.
-// Top: the logo (the front page), search, Prototypes, Systems, and Documentation. Bottom: navigation
-// visibility. Light and dark follow the device, or a choice in search (Appearance). Module entries come from
+// Top: the logo, Home (the front page), search, Prototypes, Systems, and Documentation. The logo shows or hides
+// the section navigation (⌘;) while a page has one, its pixels previewing which way on hover, as on
+// itspatmorgan.com; otherwise it is only the mark. Light and dark follow the device, or a choice in search (Appearance). Module entries come from
 // <module folder>/app.tsx, so the rail has exactly the ones installed and on. sectionNav is set only
 // while a page has a section navigation (shell/nav/), to show or hide it.
 // A downloaded prototype (frame.tsx) has no rest of the studio to show: no rail, and on a phone only the menu button,
@@ -114,6 +121,11 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
           <HugeiconsIcon icon={app.icon} size={16} />
         </RailLink>
       ));
+  const homeLink = (
+    <RailLink to='/' label='Home' active={pathname === '/'}>
+      <HugeiconsIcon icon={Home01Icon} size={16} />
+    </RailLink>
+  );
   const settingsLink = import.meta.env.DEV && (
     <RailLink to={'/settings' as never} label='Studio settings' active={pathname === '/settings'}>
       <HugeiconsIcon icon={Settings01Icon} size={16} />
@@ -155,9 +167,7 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
           data-testid='main-nav'
           className='flex h-12 shrink-0 items-center gap-1 border-b border-sidebar-border bg-sidebar px-2 [&_a]:size-10 [&_button]:size-10'
         >
-          <RailLink to='/' label={APP_NAME} className='active:scale-95'>
-            <Logo className='h-3.5 w-auto' />
-          </RailLink>
+          {homeLink}
           <div className='flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
             {moduleLinks('top')}
             {moduleLinks('bottom')}
@@ -177,9 +187,22 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
       data-testid='main-nav'
       className='flex w-12 shrink-0 flex-col items-center gap-1 border-r border-sidebar-border bg-sidebar py-3'
     >
-      <RailLink to='/' label={APP_NAME} className='active:scale-95'>
-        <Logo className='h-3.5 w-auto' />
-      </RailLink>
+      {sectionNav ? (
+        <RailButton
+          label={`${sectionNav.open ? 'Hide' : 'Show'} navigation (⌘;)`}
+          onClick={sectionNav.toggle}
+          expanded={sectionNav.open}
+          className='group/mark active:scale-95'
+        >
+          <Logo className='h-3.5 w-auto' toggle={sectionNav.open ? 'collapse' : 'expand'} />
+        </RailButton>
+      ) : (
+        <span className={cn(railShape, 'text-sidebar-foreground')}>
+          <Logo className='h-3.5 w-auto' />
+        </span>
+      )}
+      <div className='h-2' />
+      {homeLink}
       <RailButton label='Search (⌘K)' onClick={openPalette}>
         <HugeiconsIcon icon={Search01Icon} size={16} />
       </RailButton>
@@ -191,15 +214,6 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
 
       <div className='mt-auto' />
       {immersiveButton}
-      {sectionNav && (
-        <RailButton
-          label={`${sectionNav.open ? 'Hide' : 'Show'} navigation (⌘;)`}
-          onClick={sectionNav.toggle}
-          expanded={sectionNav.open}
-        >
-          <HugeiconsIcon icon={sectionNav.open ? PanelLeftCloseIcon : PanelLeftOpenIcon} size={16} />
-        </RailButton>
-      )}
       {moduleLinks('bottom')}
       {settingsLink}
     </nav>

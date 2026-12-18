@@ -51,7 +51,7 @@ Studio has no built-in sign-in. Restricted access depends on the hosting service
 
 ## What does Home show?
 
-Select the Design Studio logo to return to **Home**. It offers search and links supplied by enabled modules.
+Select **Home**, the house at the top of the rail, to return to it. It offers search and links supplied by enabled modules.
 
 Locally, Home greets you and puts your prototypes first, alongside recent team work and systems. On the published site, it shows the studio name, optional tagline, and links to available work without identifying the viewer.
 
