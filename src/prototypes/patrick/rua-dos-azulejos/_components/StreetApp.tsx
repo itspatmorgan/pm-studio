@@ -1138,8 +1138,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const house = { ...onYourStreet(`own-${Date.now()}`, { ...own, sent: sent === null }), ...pictures };
     if (pictures) tiledRef.current.add(house.id);
     const street = [house, ...buildings];
-    // The card is drawn and decoded before the snapshot, so it rises as the flash fades, whole.
-    const story = await storyOf(house, street).catch(() => null);
+    // The card is drawn and decoded before the snapshot, so it rises as the flash fades, whole. The design has moved
+    // next door by then, so the blank house beside it is blank again.
+    const story = await storyOf(house, street, null).catch(() => null);
     const parts = story && (await drawPostcardParts(story).catch(() => null));
     if (parts) await Promise.all([parts.card, parts.photo, parts.stamp, parts.postmark].map(each => loadImage(each.src).catch(() => {})));
 
@@ -1353,10 +1354,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   };
 
   /** What stands at a place on the street, for a postcard: 0 is the first house, -1 the sign, and past the last the lookout. */
-  const standingAt = async (at: number, street = buildings) => {
+  /** `lot` is the design on the blank house, if it has one. */
+  const standingAt = async (at: number, street = buildings, lot = wallChoice) => {
     if (at < 0) return standing(await loadImage(WALLS.sign.photo), WALLS.sign.level);
     if (at === 0) {
-      const [photo, tiled] = await Promise.all([loadImage(streetEmpty), wallChoice && tiledLayer(wallChoice)]);
+      const [photo, tiled] = await Promise.all([loadImage(streetEmpty), lot && tiledLayer(lot)]);
       return goldenHouse(photo, EMPTY_LEVEL, { tiles: tiled?.layer, crop: EMPTY_CROP });
     }
     const house = street[at - 1];
@@ -1365,16 +1367,16 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return goldenHouse(await loadImage(house.photoUrl), house.level);
   };
 
-  const framed = async (at: number, street = buildings) => {
-    const [before, house, after] = await Promise.all([at - 1, at, at + 1].map(each => standingAt(each, street)));
+  const framed = async (at: number, street = buildings, lot = wallChoice) => {
+    const [before, house, after] = await Promise.all([at - 1, at, at + 1].map(each => standingAt(each, street, lot)));
     return { before: before!, house: house!, after: after! };
   };
 
   const drawStreet = async () =>
     drawPanorama(await Promise.all(Array.from({ length: buildings.length + 3 }, (_, i) => standingAt(i - 1))));
 
-  /** A house's card. It can be one that isn't on the street yet, with the street as it will be. */
-  const storyOf = async (house = activeBuilding, street = buildings): Promise<PostcardStory> => {
+  /** A house's card. It can be one that isn't on the street yet, with the street as it will be: `lot` is what the blank house will show. */
+  const storyOf = async (house = activeBuilding, street = buildings, lot = wallChoice): Promise<PostcardStory> => {
     if (viewState === 'wall' && wallChoice && house === activeBuilding) {
       const name = whose === 'mine' ? ownerName.trim() : (guest?.name ?? '');
       const [frame, { tile }] = await Promise.all([framed(0), tiledLayer(wallChoice)]);
@@ -1390,7 +1392,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const { title, period, isRemix, inspiredBy, creatorName: by, id, tileUrl, own } = house;
     if (own) {
       return {
-        ...(await framed(street.findIndex(each => each.id === house.id) + 1, street)),
+        ...(await framed(street.findIndex(each => each.id === house.id) + 1, street, lot)),
         title,
         line: own.name ? houseName(own.choice) : `Designed ${longDate(new Date(Number(id.slice('own-'.length))))}`,
         about: house.meaning,
@@ -1398,7 +1400,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       };
     }
     return {
-      ...(await framed(street.findIndex(each => each.id === house.id) + 1, street)),
+      ...(await framed(street.findIndex(each => each.id === house.id) + 1, street, lot)),
       title,
       line: isRemix ? `${longDate(new Date(Number(id.slice('house-'.length))))}${by ? `, design by ${by}` : ''}` : period,
       about: isRemix ? `A new tile for the street, inspired by ${inspiredBy}.` : ERAS.find(era => era.id === id)!.inShort,
