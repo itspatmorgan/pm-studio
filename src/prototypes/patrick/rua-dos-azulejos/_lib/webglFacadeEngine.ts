@@ -640,6 +640,11 @@ export class WebGLFacadeEngine {
   private canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
   private rafId = 0;
+  /** Whether it draws: only while some of it is on screen (setRunning). */
+  private running = true;
+  /** The canvas changed size since it was last measured. Measuring every frame would make the page lay itself out. */
+  private sizeDirty = true;
+  private sizeWatch: ResizeObserver | null = null;
   private lastTime = 0;
   private elapsedTime = 0;
   private disposed = false;
@@ -827,8 +832,28 @@ export class WebGLFacadeEngine {
     this.setSunPreset(initialSun, true);
 
     this.resize();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.sizeWatch = new ResizeObserver(() => {
+        this.sizeDirty = true;
+      });
+      this.sizeWatch.observe(canvas);
+    }
     this.lastTime = performance.now();
     this.loop(this.lastTime);
+  }
+
+  /**
+   * Draws only while some of it is on screen. A hidden canvas drawing every frame takes a phone's GPU from the street as
+   * it scrolls. It picks up where it left off, since its spot and mode keep moving toward their targets once it runs.
+   */
+  setRunning(running: boolean) {
+    if (running === this.running || this.disposed) return;
+    this.running = running;
+    cancelAnimationFrame(this.rafId);
+    if (running) {
+      this.lastTime = performance.now();
+      this.rafId = requestAnimationFrame(this.loop);
+    }
   }
 
   private createShader(type: number, source: string): WebGLShader {
@@ -941,6 +966,7 @@ export class WebGLFacadeEngine {
   // ============================================================================
 
   resize() {
+    this.sizeDirty = false;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = this.canvas.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width * dpr));
@@ -1242,6 +1268,7 @@ export class WebGLFacadeEngine {
   dispose() {
     this.disposed = true;
     cancelAnimationFrame(this.rafId);
+    this.sizeWatch?.disconnect();
   }
 
   // ============================================================================
@@ -1249,7 +1276,7 @@ export class WebGLFacadeEngine {
   // ============================================================================
 
   private loop = (now: number) => {
-    if (this.disposed) return;
+    if (this.disposed || !this.running) return;
     const dt = Math.min(0.05, (now - this.lastTime) / 1000);
     this.lastTime = now;
 
@@ -1385,7 +1412,7 @@ export class WebGLFacadeEngine {
 
   private render() {
     const { gl } = this;
-    this.resize();
+    if (this.sizeDirty) this.resize();
     const { width, height } = this.canvas;
     if (this.spot) {
       // The whole picture is drawn larger or smaller, and moved, so the tile in it lands on its spot.

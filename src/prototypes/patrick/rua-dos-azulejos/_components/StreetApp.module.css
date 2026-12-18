@@ -56,7 +56,12 @@
   opacity: 1;
 }
 
-.arriving .stage {
+.world {
+  position: absolute;
+  inset: 0;
+}
+
+.arriving .world {
   transform-origin: 0 0;
   pointer-events: none;
 }
@@ -105,6 +110,127 @@
   scrollbar-width: none;
   cursor: grab;
   transition: filter 700ms var(--ease-standard), transform 700ms var(--ease-standard);
+}
+
+/* Held upright, the street stands as tall as a whole house and a little of each neighbor fill the width (UPRIGHT_UNDER
+   in StreetApp.tsx), and the room that leaves is the sky over it and the road in front of it. The controls stand on the
+   road, so nothing covers a house but its own button, and an open house keeps its tile in front of it. The street only
+   changes size for the form, which needs all of the house in view above it. */
+.upright {
+  /* Room for the bar of controls, which on a phone is two rows. It holds whatever card comes up, so the street never
+     changes size or moves: the card covers the foot of the house for a while instead. */
+  --below: 136px;
+}
+
+.upright.designing {
+  --below: calc(var(--sheet) - 24px);
+}
+
+.upright .stage {
+  top: auto;
+  bottom: var(--below);
+  height: min(calc(100% - var(--below)), 145vw);
+  transition: bottom 420ms var(--ease-standard), height 420ms var(--ease-standard);
+}
+
+.uprightSky {
+  position: absolute;
+  inset: 0;
+  background-color: var(--sky);
+  transition: background-color 700ms var(--ease-standard);
+}
+
+/* The scroller reaches down over the road, so the road scrolls with the houses, on the same layer: kept in step by
+   script, it lagged a frame behind them on a phone and wobbled. The houses keep the street's height. */
+.upright .stage {
+  overflow: visible;
+}
+
+.upright .streetViewport {
+  bottom: calc(-1 * var(--below));
+  align-items: flex-start;
+}
+
+.upright .houseSlot,
+.upright .emptyLot {
+  height: calc(100% - var(--below));
+}
+
+/* Its own pavement takes over from the one laid over the street, which is kept in step by script */
+.upright .sharedStreetGround {
+  display: none;
+}
+
+/* The pavement along the houses, then the road in front of them, the near curb and the pavement under your feet, cut
+   from the pavement's own photo (_lib/foreground.ts). The pavement along the houses shows that photo's 80 rows in 7.1%
+   of the street's height (STREET.ground in _lib/level.ts), so one of its rows is --row. Each part is nearer than the
+   last, so it's drawn larger. Its width is the street's length, set by script. */
+.road {
+  /* .upright .stage's height, as a length its parts can use */
+  --row: calc(min(calc(100dvh - var(--below)), 145vw) * 0.071 / 80);
+  position: absolute;
+  left: 0;
+  top: calc((100% - var(--below)) * 0.929);
+  bottom: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgb(73, 69, 63);
+  filter: var(--light);
+  pointer-events: none;
+  transition: filter 700ms var(--ease-standard);
+}
+
+/* The light's color, multiplied into each part's own picture rather than blended over what's behind */
+.road > div {
+  flex: 0 0 auto;
+  background-color: var(--tint);
+  background-blend-mode: multiply;
+  background-repeat: repeat;
+  transition: background-color 700ms var(--ease-standard);
+}
+
+.roadKerb {
+  height: calc(var(--row) * 80);
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  box-shadow: inset 0 6px 8px -4px rgba(18, 14, 10, 0.55);
+}
+
+/* Its photo's 13 rows twice, at 1.3 times, three times over */
+.roadAsphalt {
+  height: calc(var(--row) * 1.3 * 26 * 1.8);
+  background-size: auto calc(var(--row) * 1.3 * 26);
+}
+
+.roadCurb {
+  height: calc(var(--row) * 1.6 * 20);
+  background-size: auto 100%;
+}
+
+.road > .roadPavement {
+  flex: 1 1 auto;
+  background-size: auto calc(var(--row) * 2 * 84);
+}
+
+/* As dark as the pavement along the houses after dark (.sunNight.sharedStreetGround): the lamps don't reach this far. */
+.sunNight .road {
+  filter: brightness(0.3) contrast(1.02) saturate(0.7);
+}
+
+/* Nearer is a little darker, out of the lamps' reach */
+.road::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(10, 8, 6, 0) 30%, rgba(10, 8, 6, 0.35) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .upright .stage {
+    transition: none;
+  }
 }
 
 /* A finger lets go of the street mid-glide, so it comes to rest on a house, never on the pipe between two. */
@@ -384,7 +510,13 @@
   -webkit-backdrop-filter: blur(9px);
 }
 
-.besideHouse .houseShade span {
+/* Held upright, the open house is most of the window, so its neighbors are only shaded: blurring them, behind a tile
+   that's moving, costs a phone frames. */
+.upright .houseShade span:not(:first-child) {
+  display: none;
+}
+
+.houseKept .houseShade span {
   opacity: 1;
   visibility: visible;
   transition: opacity 900ms var(--ease-standard);
@@ -589,14 +721,17 @@
 
 .drainpipe {
   --photo: url('../hosted-media/pictures/drainpipe-1.webp');
+  --cut: var(--pipe-1);
 }
 
 .houseSlot:nth-child(even) .drainpipe {
   --photo: url('../hosted-media/pictures/drainpipe-2.webp');
+  --cut: var(--pipe-2);
 }
 
 .lantern {
   --photo: url('../hosted-media/pictures/lantern.webp');
+  --cut: var(--lantern-cut);
 }
 
 .drainpipe,
@@ -606,6 +741,14 @@
   background-blend-mode: multiply;
   mask: var(--photo) 0 0 / 100% 100%;
   transition: background-color 700ms var(--ease-standard);
+}
+
+/* Once this light's own pictures are drawn (_lib/tinted.ts), they replace the tint and mask, which Safari can drop for
+   a frame while the street moves. */
+.cutouts .drainpipe,
+.cutouts .lantern {
+  background: var(--cut) 0 0 / 100% 100% no-repeat;
+  mask: none;
 }
 
 /* Their shadows on the wall: close behind the pipe, and wider under the lamp, which stands out from it */

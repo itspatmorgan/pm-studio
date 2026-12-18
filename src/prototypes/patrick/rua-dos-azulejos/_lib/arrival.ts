@@ -17,14 +17,17 @@ export const isWideStreet = (width: number, height: number) => width / height >=
 export const openingScroll = (house: HTMLElement, width: number) =>
   Math.max(0, house.offsetLeft + house.clientWidth / 2 - width / 2);
 
-/** The transform, from the street's top left corner, that puts the sign's words in the middle of the window. */
-export function closeOnSign(left: number, words: SignWords, width: number, height: number): string {
+/**
+ * The transform that puts the sign's words in the middle of the window. It moves the street's world: the street, `top`
+ * down it and `height` tall, and on an upright window the sky over it and the road in front, `world` tall in all.
+ */
+export function closeOnSign(left: number, words: SignWords, width: number, height: number, top = 0, world = height): string {
   const x = left + words.x * height;
-  const y = words.y * height;
+  const y = top + words.y * height;
   // Just close enough that the street's beginning stays out of the frame.
   const scale = Math.max(1.12, width / 2 / x);
-  const top = Math.min(0, Math.max(height - height * scale, height / 2 - y * scale));
-  return `translate(${width / 2 - x * scale}px, ${top}px) scale(${scale})`;
+  const shift = Math.min(0, Math.max(world - world * scale, world / 2 - y * scale));
+  return `translate(${width / 2 - x * scale}px, ${shift}px) scale(${scale})`;
 }
 
 /** Tells the opening how far past it the camera is, in street heights, which is how its near and far parts move apart. */
