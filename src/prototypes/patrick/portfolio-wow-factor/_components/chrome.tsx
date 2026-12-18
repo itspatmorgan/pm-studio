@@ -66,19 +66,20 @@ export function UAMark({ className = 'size-9 rounded-[7px]' }: { className?: str
 }
 
 /** One quiet row: the mark and name, then the places, the playground, the time in Los Angeles and the theme. */
-export function TopBar({ className = '' }: { className?: string }) {
+export function TopBar({ className = '', inverse = false }: { className?: string; inverse?: boolean }) {
   const time = useLocalTime();
+  const muted = inverse ? 'text-background/60' : 'text-muted-foreground';
   return (
     <header className={`flex items-center justify-between gap-6 text-[13px] ${className}`}>
       <a href="https://itspatmorgan.com" className="flex items-center gap-2 font-medium">
         <Logo className="size-5" />
         Patrick Morgan
       </a>
-      <nav aria-label="Main" className="flex items-center gap-5 text-muted-foreground">
+      <nav aria-label="Main" className={`flex items-center gap-5 ${muted} [&_a:hover]:text-current`}>
         <a href="https://itspatmorgan.com/work" className="transition-colors hover:text-foreground">Work</a>
         <a href="https://itspatmorgan.com/writing" className="transition-colors hover:text-foreground">Writing</a>
-        <a href="https://itspatmorgan.com/about" className="hidden transition-colors hover:text-foreground sm:inline">About</a>
-        <a href={studioUrl} target="_blank" rel="noopener" className="hidden transition-colors hover:text-foreground md:inline">Playground ↗</a>
+        <a href="https://itspatmorgan.com/about" className="hidden transition-colors sm:inline">About</a>
+        <a href={studioUrl} target="_blank" rel="noopener" className="hidden transition-colors md:inline">Playground ↗</a>
         <span className="hidden font-mono text-[11px] tabular-nums md:inline">Los Angeles {time || '—'}</span>
         <ThemeToggle className="-mr-2 size-8" />
       </nav>

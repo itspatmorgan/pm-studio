@@ -4,7 +4,7 @@ import { roles } from './content';
 // above and below in turn so nothing collides. On phones it becomes a short list with dotted leaders.
 
 const START = 2012;
-const END = 2026;
+const END = 2027;
 const NOW = 2026;
 
 function span(years: string) {

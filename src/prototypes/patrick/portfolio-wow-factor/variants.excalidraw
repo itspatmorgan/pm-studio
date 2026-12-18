@@ -190,6 +190,43 @@
       "width": 460,
       "x": 1680,
       "y": 522
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mxtljh5et7xxz9",
+      "link": "/prototypes/6zxdpnxyasz9sy90/artifacts/dkmrnt5b6trzswyt",
+      "seed": 879034706,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1948099660,
+      "width": 480,
+      "x": 0,
+      "y": -620
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 175,
+      "id": "mxtljh5fwumbfw",
+      "lineHeight": 1.25,
+      "originalText": "D. Book, expanded (newest)\nA technical book that turns like pages: arrow keys, scroll or swipe turn them through an ink transition made of the mark's pixels. Cover, contents, five plates (Rua dos Azulejos and Studio live, so you can step inside), the mark constructed, small multiples, colophon.",
+      "seed": 2081504717,
+      "text": "D. Book, expanded (newest)\nA technical book that turns like pages: arrow keys,\nscroll or swipe turn them through an ink transition\nmade of the mark's pixels. Cover, contents, five plates\n(Rua dos Azulejos and Studio live, so you can step\ninside), the mark constructed, small multiples,\ncolophon.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1826573149,
+      "verticalAlign": "top",
+      "width": 520,
+      "x": 560,
+      "y": -620
     }
   ],
   "appState": {
