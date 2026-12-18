@@ -227,6 +227,43 @@
       "width": 520,
       "x": 560,
       "y": -620
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mxtlzprggqiwv8",
+      "link": "/prototypes/6zxdpnxyasz9sy90/artifacts/nxka8hg11xsxmm9x",
+      "seed": 974906032,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1581603467,
+      "width": 480,
+      "x": 0,
+      "y": -1240
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 150,
+      "id": "mxtlzprhbzj82m",
+      "lineHeight": 1.25,
+      "originalText": "E. Book, scrolled (newest)\nThe same pages as Book, expanded, read top to bottom with ordinary scrolling. One thing per screen; figures settle and lines draw as each page arrives; the paper darkens for the street at night; a bottom bar names the page.",
+      "seed": 1393488127,
+      "text": "E. Book, scrolled (newest)\nThe same pages as Book, expanded, read top to\nbottom with ordinary scrolling. One thing per screen;\nfigures settle and lines draw as each page arrives; the\npaper darkens for the street at night; a bottom bar\nnames the page.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 129311277,
+      "verticalAlign": "top",
+      "width": 520,
+      "x": 560,
+      "y": -1240
     }
   ],
   "appState": {
