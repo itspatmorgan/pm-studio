@@ -1815,7 +1815,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               />
 
               <IconButton
-                icon={isRaining ? 'rainy' : 'water_drop'}
+                icon={isRaining ? 'rainy' : 'cloud'}
                 label={`${chosenRain === null ? 'Weather: Lisbon now' : 'Weather'}, ${isRaining ? 'raining' : 'dry'}`}
                 className={styles.evenIcon}
                 onClick={toggleRain}
