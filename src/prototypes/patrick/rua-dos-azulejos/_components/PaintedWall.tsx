@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import endDay from '../hosted-media/pictures/street-end-day.jpg';
 import endDayBlank from '../hosted-media/pictures/street-end-day-blank.jpg';
 import endDusk from '../hosted-media/pictures/street-end-dusk.jpg';
@@ -113,7 +113,7 @@ interface Wall {
   level: Level;
   /** The photograph's width, for a height of 1280. */
   width: number;
-  /** One sweep of the brush per word, in the photograph's own pixels. */
+  /** One sweep of the brush per word, left to right, in the photograph's own pixels. */
   strokes: { d: string; width: number; delay: number; duration: number }[];
 }
 
@@ -136,13 +136,12 @@ export const WALLS = {
     photo: signPhoto,
     level: { roof: 44, ground: 1200 },
     width: 720,
-    // A word at a time, the last with its flourish, then the two swallows.
+    // A line at a time, as a hand writes, the second with its flourish, then the two swallows.
     strokes: [
-      { d: 'M 234 896 Q 320 893 404 896', width: 82, delay: 0.5, duration: 0.7 },
-      { d: 'M 404 896 Q 455 893 514 896', width: 82, delay: 1.3, duration: 0.45 },
-      { d: 'M 184 1030 Q 372 960 566 1030', width: 138, delay: 1.85, duration: 1.2 },
-      { d: 'M 150 908 L 234 908', width: 96, delay: 3.25, duration: 0.35 },
-      { d: 'M 520 910 L 610 910', width: 100, delay: 3.65, duration: 0.35 },
+      { d: 'M 234 896 Q 374 892 514 896', width: 82, delay: 0.5, duration: 1.15 },
+      { d: 'M 184 1030 Q 372 960 566 1030', width: 138, delay: 1.75, duration: 1.2 },
+      { d: 'M 150 908 L 234 908', width: 96, delay: 3.05, duration: 0.4 },
+      { d: 'M 520 910 L 610 910', width: 100, delay: 3.3, duration: 0.4 },
     ],
   },
   /** The same sign for a wide window, where it has the room to be longer. */
@@ -164,11 +163,10 @@ export const WALLS = {
     level: { roof: 44, ground: 1200 },
     width: 960,
     strokes: [
-      { d: 'M 240 882 Q 360 876 478 882', width: 108, delay: 0.5, duration: 0.7 },
-      { d: 'M 482 882 Q 560 878 642 882', width: 108, delay: 1.3, duration: 0.45 },
-      { d: 'M 162 1010 Q 440 1004 716 1010', width: 160, delay: 1.85, duration: 1.2 },
-      { d: 'M 98 910 L 194 910', width: 104, delay: 3.25, duration: 0.35 },
-      { d: 'M 690 912 L 792 912', width: 104, delay: 3.65, duration: 0.35 },
+      { d: 'M 240 882 Q 441 876 642 882', width: 108, delay: 0.5, duration: 1.15 },
+      { d: 'M 162 1010 Q 440 1004 716 1010', width: 160, delay: 1.75, duration: 1.2 },
+      { d: 'M 98 910 L 194 910', width: 104, delay: 3.05, duration: 0.4 },
+      { d: 'M 690 912 L 792 912', width: 104, delay: 3.3, duration: 0.4 },
     ],
   },
   /** Where the houses stop: a lookout over the river, and "see you tomorrow", when there's a new house. */
@@ -205,6 +203,76 @@ export const SIGN_WORDS = {
 // A canvas, document or cover holds a view still, so there the words are already painted.
 export const isEmbedded = () => document.documentElement.dataset.previewSurface === 'embed';
 
+/** How soft the brush is: its leading edge, and its sides, in the photograph's pixels. */
+const EDGE = 80;
+const SIDE = 14;
+/** How the ink writes: one narrow band of the line at a time, in the photograph's pixels, each soaking in this long. */
+const BAND = 24;
+const SOAKS = 0.55;
+
+/** The ways the words can be written, picked with `?title=` to compare them. */
+export const WRITES = ['ink', 'fade', 'brush'] as const;
+export type Writes = (typeof WRITES)[number];
+
+/**
+ * The part of the wall one sweep of the brush paints: its path's extent, as wide as the brush. Outside the words the
+ * painted and blank pictures are the same, so the box shows only the words its brush passes over.
+ */
+function sweepBox({ d, width }: { d: string; width: number }) {
+  const n = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
+  const xs = n.filter((_, i) => i % 2 === 0);
+  const ys = n.filter((_, i) => i % 2 === 1);
+  // A quadratic curve reaches halfway to its control point, not all the way.
+  if (ys.length === 3) ys[1] = (ys[0]! + 2 * ys[1]! + ys[2]!) / 4;
+  const left = Math.min(...xs);
+  const top = Math.min(...ys) - width / 2;
+  return { left, top, width: Math.max(...xs) + SIDE - left, height: Math.max(...ys) + width / 2 - top };
+}
+
+type Stroke = Wall['strokes'][number];
+
+/** One stroke of a brush sliding across its line, uncovering the painted words under its soft leading edge. */
+function BrushSweep({ stroke, painted, width, onDone }: { stroke: Stroke; painted: string; width: number; onDone?: () => void }) {
+  const box = sweepBox(stroke);
+  // The brush and what it uncovers are wider than the box by the soft edge, which leaves the box last.
+  const reach = box.width + EDGE;
+  const timing = { animationDelay: `${stroke.delay}s`, animationDuration: `${stroke.duration}s` };
+  return (
+    <div
+      className={styles.signSweep}
+      style={
+        {
+          left: `${(box.left / width) * 100}%`,
+          top: `${(box.top / 1280) * 100}%`,
+          width: `${(box.width / width) * 100}%`,
+          height: `${(box.height / 1280) * 100}%`,
+          '--side': `${(SIDE / box.height) * 100}%`,
+        } as CSSProperties
+      }
+    >
+      <div
+        className={styles.signBrush}
+        style={{ ...timing, width: `${(reach / box.width) * 100}%`, '--edge': `${(EDGE / reach) * 100}%` } as CSSProperties}
+        onAnimationEnd={onDone ? event => event.target === event.currentTarget && onDone() : undefined}
+      >
+        <div className={styles.signHeld} style={timing}>
+          <img
+            src={painted}
+            alt=""
+            draggable={false}
+            style={{
+              left: `${(-box.left / reach) * 100}%`,
+              top: `${(-box.top / box.height) * 100}%`,
+              width: `${(width / reach) * 100}%`,
+              height: `${(1280 / box.height) * 100}%`,
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const sources = (pictures: { painted: string; blank: string }, depth?: Depth) => [...Object.values(pictures), ...Object.values(depth ?? {})];
 /** Pictures already decoded, so a light whose pictures are all here fades in on the same frame as the street's. */
 const ready = new Set<string>();
@@ -223,6 +291,16 @@ interface PaintedWallProps {
   wall: keyof typeof WALLS;
   /** Brushes the words on when the wall first comes into view. */
   paints: boolean;
+  /** Keeps the brush waiting, while what the wall will look like is still being found out. */
+  holds?: boolean;
+  /**
+   * Keeps the brushed words as they are once they're done, over the blank wall, rather than putting the painted
+   * picture in their place, which draws the wall again. The camera can leave on the brush's last frame that way, and
+   * the picture is swapped once it has stopped.
+   */
+  keepsBrush?: boolean;
+  /** How the words are written: soaking in along each line, each line fading in whole, or a brush sliding across. */
+  writes?: Writes;
   light: SunPreset['id'];
   raining?: boolean;
   /** Its pictures are here, and the brush has started. */
@@ -231,10 +309,9 @@ interface PaintedWallProps {
 }
 
 /** A wall with words painted on its tiles. */
-export function PaintedWall({ wall, paints, light, raining = false, onPainting, onPainted }: PaintedWallProps) {
+export function PaintedWall({ wall, paints, holds = false, keepsBrush = false, writes = 'ink', light, raining = false, onPainting, onPainted }: PaintedWallProps) {
   const look: Look = raining ? `${light}-rain` : light;
   const { as: Frame, alt, pictures, depth, level, width, strokes }: Wall = WALLS[wall];
-  const id = useId();
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [stage, setStage] = useState<'waiting' | 'painting' | 'painted'>(() =>
     paints && !isEmbedded() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'waiting' : 'painted',
@@ -281,7 +358,7 @@ export function PaintedWall({ wall, paints, light, raining = false, onPainting, 
   const behind = depth?.[over];
 
   useEffect(() => {
-    if (stage !== 'waiting') return undefined;
+    if (stage !== 'waiting' || holds) return undefined;
     let live = true;
     const seen = new IntersectionObserver(
       ([entry]) => {
@@ -300,9 +377,10 @@ export function PaintedWall({ wall, paints, light, raining = false, onPainting, 
       live = false;
       seen.disconnect();
     };
-  }, [stage, blank, painted, behind]);
+  }, [stage, holds, blank, painted, behind]);
 
-  const picture = stage === 'painted' ? 'painted' : 'blank';
+  const isBrushKept = stage === 'painted' && keepsBrush;
+  const picture = stage === 'painted' && !isBrushKept ? 'painted' : 'blank';
   return (
     <div ref={frameRef} className={styles.housePhotoFrame}>
       <Frame className={styles.signFrame} style={levelStyle(level)}>
@@ -321,30 +399,71 @@ export function PaintedWall({ wall, paints, light, raining = false, onPainting, 
             />
           </div>
         ))}
-        {stage === 'painting' && (
-          <svg className={styles.signPaint} viewBox={`0 0 ${width} 1280`} aria-hidden="true">
-            <defs>
-              <filter id={`${id}-edge`} filterUnits="userSpaceOnUse" x="0" y="0" width={width} height="1280">
-                <feGaussianBlur stdDeviation="7" />
-              </filter>
-              <mask id={`${id}-brush`} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height="1280">
-                <g filter={`url(#${id}-edge)`} fill="none" stroke="#fff">
-                  {strokes.map((stroke, i) => (
-                    <path
-                      key={stroke.d}
-                      d={stroke.d}
-                      strokeWidth={stroke.width}
-                      pathLength={1}
-                      className={styles.signStroke}
-                      style={{ animationDelay: `${stroke.delay}s`, animationDuration: `${stroke.duration}s` }}
-                      onAnimationEnd={i === strokes.length - 1 ? () => setStage('painted') : undefined}
-                    />
-                  ))}
-                </g>
-              </mask>
-            </defs>
-            <image href={painted} width={width} height="1280" mask={`url(#${id}-brush)`} />
-          </svg>
+        {/* The opening's brush is laid out in the dark, still, so the street has drawn it before the first stroke */}
+        {(stage === 'painting' || isBrushKept || (stage === 'waiting' && onPainting)) && (
+          <div className={`${styles.signPaint} ${stage === 'waiting' ? styles.brushWaits : ''}`} aria-hidden="true">
+            {writes === 'brush'
+              ? strokes.map((stroke, i) => (
+                  <BrushSweep
+                    key={stroke.d}
+                    stroke={stroke}
+                    painted={painted}
+                    width={width}
+                    onDone={i === strokes.length - 1 ? () => setStage('painted') : undefined}
+                  />
+                ))
+              : strokes.flatMap((stroke, i) => {
+                  const box = sweepBox(stroke);
+                  // Ink soaks into the tiles across the line, a narrow band at a time, each one only fading in. A fade
+                  // asks nothing of the page but to blend, so it keeps pace anywhere.
+                  const bands = writes === 'fade' ? 1 : Math.max(4, Math.round(box.width / BAND));
+                  return Array.from({ length: bands }, (_, b) => {
+                    const left = box.left + (box.width * b) / bands;
+                    const wide = box.width / bands;
+                    const along = bands === 1 ? 0 : b / (bands - 1);
+                    const last = i === strokes.length - 1 && b === bands - 1;
+                    return (
+                      <div
+                        key={`${stroke.d}-${b}`}
+                        className={styles.signInk}
+                        style={
+                          {
+                            left: `${(left / width) * 100}%`,
+                            top: `${(box.top / 1280) * 100}%`,
+                            width: `${(wide / width) * 100}%`,
+                            height: `${(box.height / 1280) * 100}%`,
+                            '--side': `${(SIDE / box.height) * 100}%`,
+                            animationDelay: `${stroke.delay + along * stroke.duration * (bands === 1 ? 0 : 0.8)}s`,
+                            animationDuration: `${bands === 1 ? stroke.duration + 0.3 : SOAKS}s`,
+                          } as CSSProperties
+                        }
+                        onAnimationEnd={last ? event => event.target === event.currentTarget && setStage('painted') : undefined}
+                      >
+                        <img
+                          src={painted}
+                          alt=""
+                          draggable={false}
+                          style={{
+                            left: `${(-left / wide) * 100}%`,
+                            top: `${(-box.top / box.height) * 100}%`,
+                            width: `${(width / wide) * 100}%`,
+                            height: `${(1280 / box.height) * 100}%`,
+                          }}
+                        />
+                      </div>
+                    );
+                  });
+                })}
+          </div>
+        )}
+        {/* After dark the lamp beside the sign comes on as the street comes up, and lights the words as they're written. Over
+            them, so they're lit too */}
+        {depth && lightOf(over) === 'night' && (
+          <span
+            className={`${styles.lampOnSign} ${stage === 'waiting' ? styles.lampOff : ''}`}
+            style={{ '--wall': `url(${pictures[over].blank})` } as CSSProperties}
+            aria-hidden="true"
+          />
         )}
       </Frame>
     </div>
