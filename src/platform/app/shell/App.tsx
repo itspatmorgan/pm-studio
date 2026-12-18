@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { HeadContent, Outlet, useRouterState } from '@tanstack/react-router';
+import { HeadContent, Outlet } from '@tanstack/react-router';
 import MainNav from '@/platform/app/shell/MainNav';
 import { cn } from '#studio/runtime';
 import { TooltipProvider } from '@/platform/systems/studio/components/tooltip';
@@ -16,13 +16,15 @@ import {
 
 import NavigationProgress from './NavigationProgress';
 import { FrameContext, useFrameState } from './frame';
+import { useWhere } from './places';
 
 // The root route's layout: the rail (a top bar on a phone) or the immersive bar, the current page, and the ⌘K palette.
 export default function App() {
   const { preference, setPreference } = useColorMode();
   const colorModeState = useMemo(() => ({ preference, setPreference }), [preference, setPreference]);
   // What of the studio is around the page (frame.tsx): the rail, the immersive bar, or a downloaded prototype's menu.
-  const frame = useFrameState();
+  const where = useWhere();
+  const frame = useFrameState(where.deep);
   const phone = usePhone();
   // The section navigation opens over the page on a phone and in the immersive frame.
   const sectionNav = useSectionNav(phone || frame.frame === 'immersive');
@@ -31,7 +33,7 @@ export default function App() {
   const [navs, setNavs] = useState(0);
   const registerNav = useCallback((present: boolean) => setNavs(n => n + (present ? 1 : -1)), []);
   // Going somewhere closes the phone navigation sheet.
-  const pathname = useRouterState({ select: s => s.location.pathname });
+  const { pathname } = where;
   const { close } = sectionNav;
   useEffect(close, [pathname, close]);
   const navState = useMemo(
@@ -48,13 +50,14 @@ export default function App() {
             <FrameContext.Provider value={frame}>
               <CommandPaletteProvider>
                 <div className={phone ? 'flex h-dvh flex-col overflow-hidden' : 'flex h-dvh overflow-hidden'}>
-                  <MainNav sectionNav={navs > 0 ? sectionNav : null} phone={phone} />
-                  {/* Immersive, the bar floats over the page's top left, so a page starts below it; a view's page
-                      (PreviewHost's page surface) has the whole window and keeps its corner clear itself. */}
+                  <MainNav sectionNav={navs > 0 ? sectionNav : null} phone={phone} where={where} />
+                  {/* Immersive, the bar floats over the page's top left, so a page starts below it. A page that fills
+                      the window itself (data-full-bleed: a view's own page, a canvas) gets all of it, and keeps its
+                      top left clear of the bar by --studio-bar-inset (MainNav.tsx). */}
                   <div
                     className={cn(
                       'flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain',
-                      frame.frame === 'immersive' && 'pt-16 has-[[data-preview-surface=page]]:pt-0',
+                      frame.frame === 'immersive' && 'pt-16 has-[[data-full-bleed]]:pt-0',
                     )}
                   >
                     <Outlet />

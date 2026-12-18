@@ -17,11 +17,13 @@ import {
   DropdownMenuTrigger,
 } from '@/platform/systems/studio/components/dropdown-menu';
 import { cn } from '#studio/runtime';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useRouterState, type LinkProps } from '@tanstack/react-router';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useNavigate, type LinkProps } from '@tanstack/react-router';
 import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 import { Logo } from '@/platform/app/shell/Logo';
 import { inSection, installedModules, sectionPath } from '@/platform/app/extensions';
+import { usePageHasSearch } from '@/platform/app/shell/pageSearch';
+import type { Place, Where } from '@/platform/app/shell/places';
 import { APP_NAME } from '@/platform/app/data/config';
 import { useFrame } from '@/platform/app/shell/frame';
 
@@ -105,9 +107,6 @@ function RailButton({
   );
 }
 
-// One place the main navigation goes to: Home, a module's section, or Studio settings.
-type Place = { key: string; to: string; label: string; icon: typeof Home01Icon; active: boolean };
-
 // On a phone, the places live in one menu named after the current one, so the top bar stays the same four
 // controls however many modules are on.
 function PlaceMenu({ places, className }: { places: Place[]; className?: string }) {
@@ -146,27 +145,29 @@ function PlaceMenu({ places, className }: { places: Place[]; className?: string 
 // The immersive frame's whole navigation (frame.tsx): a small bar floating at the top left, over the page.
 // It keeps the phone top bar's order, so a control is where it was in either frame: the logo (Home), where you are
 // (the menu of places named after this one; inside an item, as a design tool opens one file, only a step back up to
-// its section), the page's navigation if it has one (a panel over the page), search, and last Exit immersive, in
-// the spot where the top bar has Immersive. There the bar settles to the logo after a few seconds, so the work has the window, and comes back when
-// pointed at, focused or tapped.
+// its section's index, where it has one), the page's navigation if it has one (a panel over the page), search, and
+// last Exit immersive, in the spot where the top bar has Immersive. Each is there only where it helps: no search on a
+// page that shows the search itself (Home), and Exit immersive only where switching is offered (frame.tsx). Deeper
+// than a place, the bar settles to the logo after a few seconds, so the work has the window, and comes back when
+// pointed at, focused or tapped. It always has its surface and a hairline edge. Over the work (deeper than a place: a
+// prototype, a canvas) it stays raised, with a shadow, so it never blends into the page; on Home and an index it rests
+// flat, and rises when pointed at, focused or open. Its right edge is --studio-bar-inset on
+// the document while it's there, so a page that fills the window (a canvas) keeps its own top left controls beside it.
 const SETTLE_AFTER = 4000;
 
 function ImmersiveBar({
-  places,
-  pathname,
+  where,
   sectionNav,
   phone,
 }: {
-  places: Place[];
-  pathname: string;
+  where: Where;
   sectionNav: { open: boolean; toggle: () => void } | null;
   phone: boolean;
 }) {
   const openPalette = useOpenPalette();
   const frame = useFrame();
-  const place = places.find(p => p.active);
-  // Deeper than a place: an item, or a page in one.
-  const inside = place && place.key !== 'home' && pathname.replace(/\/$/, '') !== place.to.replace(/\/$/, '');
+  const pageSearch = usePageHasSearch();
+  const { places, place, deep, up, pathname } = where;
   const navOpen = Boolean(sectionNav?.open);
   const [held, setHeld] = useState(false);
   const [settled, setSettled] = useState(false);
@@ -174,23 +175,54 @@ function ImmersiveBar({
   // biome-ignore lint/correctness/useExhaustiveDependencies: settles again after a new page, or after a tap woke it.
   useEffect(() => {
     setSettled(false);
-    if (held || !inside || navOpen) return;
+    if (held || !deep || navOpen) return;
     const timer = setTimeout(() => setSettled(true), SETTLE_AFTER);
     return () => clearTimeout(timer);
-  }, [held, inside, navOpen, pathname, woken]);
+  }, [held, deep, navOpen, pathname, woken]);
+  const bar = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const measure = () =>
+      root.style.setProperty('--studio-bar-inset', `${Math.round(el.getBoundingClientRect().right)}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--studio-bar-inset');
+    };
+  }, []);
   const control = 'size-9 rounded-full';
+  const navButton = sectionNav && (
+    <RailButton
+      label={`${sectionNav.open ? 'Hide' : 'Show'} navigation`}
+      onClick={sectionNav.toggle}
+      expanded={sectionNav.open}
+      className={control}
+    >
+      <HugeiconsIcon icon={NAV_ICON} size={16} />
+    </RailButton>
+  );
   return (
     <TooltipSide.Provider value='bottom'>
       {/* Its own compositing layer: iOS Safari can otherwise paint a view's frame, in the page's scroll area, over a
           fixed element. */}
       <nav
+        ref={bar}
         aria-label='Main'
         data-testid='main-nav'
+        data-raised={deep || held || navOpen ? '' : undefined}
         onPointerEnter={e => e.pointerType === 'mouse' && setHeld(true)}
         onPointerLeave={e => e.pointerType === 'mouse' && setHeld(false)}
         onFocus={() => setHeld(true)}
         onBlur={e => !e.currentTarget.contains(e.relatedTarget) && setHeld(false)}
-        className='fixed top-3 left-3 z-50 flex h-11 max-w-[calc(100vw-1.5rem)] [transform:translateZ(0)] items-center rounded-full bg-background/85 p-1 text-foreground shadow-md [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10 ring-1 ring-foreground/10 backdrop-blur-xs animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none'
+        className={cn(
+          'fixed top-3 left-3 z-50 flex h-11 max-w-[calc(100vw-1.5rem)] [transform:translateZ(0)] items-center rounded-full p-1 text-foreground [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10 animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none',
+          'bg-background/90 ring-1 ring-foreground/10 backdrop-blur-xs transition-shadow duration-200',
+          'data-raised:shadow-md has-[[data-popup-open]]:shadow-md',
+        )}
       >
         {settled ? (
           <button
@@ -213,43 +245,24 @@ function ImmersiveBar({
             settled ? 'max-w-0 opacity-0' : 'max-w-[40rem] opacity-100',
           )}
         >
-          {inside ? (
-            <>
-              <RailLink to={place.to as never} label={`Back to ${place.label}`} className={control}>
-                <HugeiconsIcon icon={ArrowLeft02Icon} size={16} />
-              </RailLink>
-              {sectionNav && (
-                <RailButton
-                  label={`${sectionNav.open ? 'Hide' : 'Show'} navigation`}
-                  onClick={sectionNav.toggle}
-                  expanded={sectionNav.open}
-                  className={control}
-                >
-                  <HugeiconsIcon icon={NAV_ICON} size={16} />
-                </RailButton>
-              )}
-            </>
+          {up && place ? (
+            <RailLink to={up as never} label={`Back to ${place.label}`} className={control}>
+              <HugeiconsIcon icon={ArrowLeft02Icon} size={16} />
+            </RailLink>
           ) : (
-            <>
-              <PlaceMenu places={places} className='h-9 rounded-full' />
-              {sectionNav && (
-                <RailButton
-                  label={`${sectionNav.open ? 'Hide' : 'Show'} navigation`}
-                  onClick={sectionNav.toggle}
-                  expanded={sectionNav.open}
-                  className={control}
-                >
-                  <HugeiconsIcon icon={NAV_ICON} size={16} />
-                </RailButton>
-              )}
-            </>
+            <PlaceMenu places={places} className='h-9 rounded-full' />
           )}
-          <RailButton label={phone ? 'Search' : 'Search (⌘K)'} onClick={openPalette} className={control}>
-            <HugeiconsIcon icon={Search01Icon} size={16} />
-          </RailButton>
-          <RailButton label='Exit immersive' onClick={frame.toggle} className={control}>
-            <HugeiconsIcon icon={ArrowShrink01Icon} size={16} />
-          </RailButton>
+          {navButton}
+          {!pageSearch && (
+            <RailButton label={phone ? 'Search' : 'Search (⌘K)'} onClick={openPalette} className={control}>
+              <HugeiconsIcon icon={Search01Icon} size={16} />
+            </RailButton>
+          )}
+          {frame.switchable && (
+            <RailButton label='Exit immersive' onClick={frame.toggle} className={control}>
+              <HugeiconsIcon icon={ArrowShrink01Icon} size={16} />
+            </RailButton>
+          )}
         </div>
       </nav>
     </TooltipSide.Provider>
@@ -268,11 +281,13 @@ function ImmersiveBar({
 type MainNavProps = {
   sectionNav: { open: boolean; toggle: () => void } | null;
   phone: boolean;
+  where: Where;
 };
 
-export default function MainNav({ sectionNav, phone }: MainNavProps) {
+export default function MainNav({ sectionNav, phone, where }: MainNavProps) {
   const openPalette = useOpenPalette();
-  const pathname = useRouterState({ select: s => s.location.pathname });
+  const pageSearch = usePageHasSearch();
+  const { pathname, places } = where;
   const moduleLinks = (place: 'top' | 'bottom') =>
     installedModules()
       .filter(({ app }) => app.rail === place)
@@ -292,41 +307,16 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
       <HugeiconsIcon icon={Home01Icon} size={16} />
     </RailLink>
   );
-  const places: Place[] = [
-    { key: 'home', to: '/', label: 'Home', icon: Home01Icon, active: pathname === '/' },
-    ...(['top', 'bottom'] as const).flatMap(rail =>
-      installedModules()
-        .filter(({ app }) => app.rail === rail)
-        .map(({ spec, app }) => ({
-          key: spec.id,
-          to: sectionPath(spec),
-          label: app.navLabel ?? spec.label,
-          icon: app.icon,
-          active: inSection(spec, pathname),
-        })),
-    ),
-    ...(import.meta.env.DEV
-      ? [
-          {
-            key: 'settings',
-            to: '/settings',
-            label: 'Studio settings',
-            icon: Settings01Icon,
-            active: pathname === '/settings',
-          },
-        ]
-      : []),
-  ];
   const settingsLink = import.meta.env.DEV && (
     <RailLink to={'/settings' as never} label='Studio settings' active={pathname === '/settings'}>
       <HugeiconsIcon icon={Settings01Icon} size={16} />
     </RailLink>
   );
-  // Gives the page the whole window (frame.tsx), for the rest of the visit. The immersive bar's Exit immersive comes back.
+  // Gives an item the whole window (frame.tsx), for the rest of the visit, where switching is offered. The immersive
+  // bar's Exit immersive comes back.
   const frame = useFrame();
-  if (frame.frame === 'immersive')
-    return <ImmersiveBar places={places} pathname={pathname} sectionNav={sectionNav} phone={phone} />;
-  const immersiveButton = (
+  if (frame.frame === 'immersive') return <ImmersiveBar where={where} sectionNav={sectionNav} phone={phone} />;
+  const immersiveButton = frame.switchable && (
     <RailButton label='Immersive' onClick={frame.toggle}>
       <HugeiconsIcon icon={ArrowExpand01Icon} size={16} />
     </RailButton>
@@ -367,9 +357,11 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
             <PlaceMenu places={places} />
           </div>
           {menuButton}
-          <RailButton label='Search' onClick={openPalette}>
-            <HugeiconsIcon icon={Search01Icon} size={16} />
-          </RailButton>
+          {!pageSearch && (
+            <RailButton label='Search' onClick={openPalette}>
+              <HugeiconsIcon icon={Search01Icon} size={16} />
+            </RailButton>
+          )}
           {immersiveButton}
         </nav>
       </TooltipSide.Provider>

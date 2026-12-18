@@ -17,6 +17,7 @@ import { APP_NAME, TAGLINE } from '@/platform/app/data/config';
 import { homeExtensions, installedModules, sectionPath } from '@/platform/app/extensions';
 import { useMyName } from '@/platform/app/data/files';
 import { useOpenPalette } from '@/platform/app/shell/paletteContext';
+import { useOwnSearch } from '@/platform/app/shell/pageSearch';
 
 const rootApi = getRouteApi('__root__');
 // The front page's search works in place (CommandPaletteDialog.tsx), loaded with the palette's list as the page opens.
@@ -26,6 +27,8 @@ const InlineSearch = lazy(() => loadSearch().then(m => ({ default: m.InlineSearc
 export default function Home() {
   const manifest = rootApi.useLoaderData();
   const openPalette = useOpenPalette();
+  // The search field is right here, so the bars don't add a search button beside it (pageSearch.ts).
+  useOwnSearch();
   const local = import.meta.env.DEV;
   // Until the dev server says who you are the heading is blank, so it doesn't change under you.
   const name = useMyName();
