@@ -2176,7 +2176,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               </Tooltip>
 
               <div
-                className={styles.soundControlWrap}
+                className={`${styles.soundControlWrap} ${isSoundOffered ? styles.soundOffered : ''}`}
                 // A phone has its own volume buttons, and Safari drops a first tap that opens something on hover.
                 onPointerEnter={e => {
                   if (e.pointerType === 'mouse') setShowVolume(true);
