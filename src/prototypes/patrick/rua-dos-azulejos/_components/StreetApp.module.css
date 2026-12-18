@@ -690,11 +690,18 @@
 
 /* After sunset the picture's pillar keeps the light it was painted in, where the houses' takes the hour's color and
    fades away from the lamp. These shade it to match them. --pillar is where it starts across the picture. */
+/* Cut to the wall's own shape, so the shade falls on the stone and never on the sky above it */
+.pillarMask {
+  position: absolute;
+  inset: 0;
+  mask-size: 100% 100%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
 .pillarShade {
   position: absolute;
   inset: 0 0 0 var(--pillar);
-  mix-blend-mode: multiply;
-  pointer-events: none;
 }
 
 /* Blue hour leaves it the sunset's orange: cooled to the houses' color, and greyer in the rain */

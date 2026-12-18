@@ -372,7 +372,11 @@ function Scene({ picture, depth, light, alt, width }: { picture: string; depth?:
       <div className={`${styles.haze} ${HAZE[lightOf(light)]}`} />
       <div className={styles.nearWall} style={{ '--pillar': width === 960 ? '88.75%' : '90.6%' } as CSSProperties}>
         {wall}
-        {PILLAR[light] && <span className={`${styles.pillarShade} ${PILLAR[light]}`} />}
+        {PILLAR[light] && (
+          <span className={styles.pillarMask} style={{ maskImage: `url(${picture})` }}>
+            <span className={`${styles.pillarShade} ${PILLAR[light]}`} />
+          </span>
+        )}
       </div>
       <img src={depth.branch} alt="" className={styles.nearBranch} draggable={false} />
     </div>
