@@ -1924,40 +1924,42 @@
 
 /* Rain (Rain.tsx). Only drawn here, over the photos the street already has: an overcast grade, a wet sheen on each house,
    its reflection in the ground in front of it, and the lamps' light on the wet stones. A house's own photo is never made
-   again for it. Each light keeps the same functions in --light, so dry fades into wet. */
+   again for it. Each light keeps the same functions in --light, so dry fades into wet. The open scenes' rainy pictures
+   are made to match: --sky is the top of their skies, and --light with --tint darkens a wall as much as theirs, against
+   the same light dry (SKY and RAIN_LIGHT in hosted-media/originals/recipes/rain.py). Change one, change both. */
 .raining .sunDay {
-  --sky: #8d98a5;
-  --tint: #d2dae4;
-  --light: brightness(0.84) contrast(0.97) saturate(1.08);
-  --light-lit: brightness(0.9) contrast(0.98) saturate(1.12);
-  --light-shade: brightness(0.76) contrast(0.96) saturate(1);
+  --sky: #c4cbd3;
+  --tint: #deecff;
+  --light: brightness(0.9) contrast(0.98) saturate(1.06);
+  --light-lit: brightness(0.96) contrast(0.99) saturate(1.1);
+  --light-shade: brightness(0.82) contrast(0.97) saturate(1);
   --sheen: 214, 224, 236;
   --mist: 172, 182, 194;
 }
 
 .raining .sunGolden {
-  --sky: #9a9496;
-  --tint: #e0d6cc;
-  --light: brightness(0.8) contrast(0.98) saturate(1.06);
-  --light-lit: brightness(0.86) contrast(1) saturate(1.1);
-  --light-shade: brightness(0.72) contrast(0.96) saturate(0.98);
+  --sky: #a9a8ad;
+  --tint: #f8eedb;
+  --light: brightness(0.84) contrast(0.99) saturate(1.04);
+  --light-lit: brightness(0.9) contrast(1) saturate(1.08);
+  --light-shade: brightness(0.76) contrast(0.97) saturate(0.98);
   --sheen: 232, 222, 210;
   --mist: 186, 180, 178;
 }
 
 .raining .sunDusk {
-  --sky: #344158;
-  --tint: #8a98bf;
-  --light: brightness(0.66) contrast(1.1) saturate(0.86);
-  --light-lit: brightness(0.82) contrast(1.1) saturate(1);
-  --light-shade: brightness(0.56) contrast(1.06) saturate(0.8);
+  --sky: #34435c;
+  --tint: #90a7ee;
+  --light: brightness(0.66) contrast(1.06) saturate(0.84);
+  --light-lit: brightness(0.82) contrast(1.06) saturate(0.98);
+  --light-shade: brightness(0.55) contrast(1.04) saturate(0.78);
   --sheen: 150, 168, 210;
   --mist: 70, 84, 110;
 }
 
 .raining .sunDusk.sunNight,
 .raining .sunNight {
-  --sky: #0a0d14;
+  --sky: #121010;
   --tint: #ffffff;
   --light: brightness(0.94) contrast(1.04) saturate(0.92);
   --light-lit: brightness(1.2) contrast(1.04) saturate(1);
