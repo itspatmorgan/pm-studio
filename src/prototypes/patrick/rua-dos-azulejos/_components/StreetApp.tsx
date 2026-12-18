@@ -1078,8 +1078,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     setFinished(false);
     setStarted(false);
     setJustMade(raised.id);
-    // It comes into focus and has a moment to itself, then its postcard is taken. If you've already gone to look at
-    // something else, nothing interrupts you, and the card is there if you'd like one.
+    await endWithCard(raised);
+  };
+
+  /**
+   * How a build ends, and a replay of one. The house comes into focus and has a moment to itself, then its postcard is
+   * taken. If you've already gone to look at something else, nothing interrupts you, and the card is there if you'd
+   * like one.
+   */
+  const endWithCard = async (raised: StreetBuilding) => {
     await wait(prefersStill() ? 600 : REVEALS);
     const card = await drawCardRef.current(raised, [raised, ...buildings.filter(each => each.id !== raised.id)]);
     const front = houseRefs.current.get(raised.id);
@@ -1281,7 +1288,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     // The blank house shows the tradition it started from, as it would have on the day.
     const styleIds = ERAS.filter(era => again.inspiredBy?.includes(era.name)).map(era => era.id);
     if (styleIds.length) setChoice({ ...FIRST_CHOICE, styleIds });
-    await raiseHouse(
+    const raised = await raiseHouse(
       async () => {
         const [canvas] = await Promise.all([loadTileCanvas(tileUrl), wait(4500)]);
         return {
@@ -1297,10 +1304,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       () => wait(expectedPhotoSeconds() * 1000).then(() => again),
       expectedPhotoSeconds(),
     );
-    // Back in its own place among the others.
-    setBuildings(standing);
     setChoice(before.choice);
     setStarted(before.started);
+    // It stays where it was built, beside the blank house, so the street doesn't shift under its ending. It's back in its
+    // own place the next time the street is opened.
+    if (raised) await endWithCard(raised);
+    else setBuildings(standing);
   };
 
   const keepQueued = ({ id, house, creatorName: by = '' }: QueuedHouse) => {
