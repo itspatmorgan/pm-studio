@@ -34,7 +34,7 @@
    dialog) is the popover color. Elevation says where it sits: docked chrome has an edge and no shadow, floating chrome
    rests flat and is raised over the work (shadow-md), and what opens over chrome is above it (shadow-lg). Anything
    detached from a window edge has the same hairline, drawn as a ring so it never adds to its size. In dark mode, where
-   shadows barely show, the sidebar and popover colors are lighter than the page, so height still reads. Shape is the
+   shadows barely show, each level is a step lighter (page, then sidebar, then popover), so height still reads. Shape is the
    surface's own, from one family of rounded rectangles: rounded-xl for a bar, a panel or a dialog, rounded-lg for a
    menu, and a control inside a surface nested to fit it (its radius less the padding around it). */
 @utility surface-docked {

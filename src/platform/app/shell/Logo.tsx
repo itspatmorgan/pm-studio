@@ -6,7 +6,9 @@ import type { SVGProps } from 'react';
 
 export function Logo(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox='8 4.5 12 19' fill='currentColor' aria-hidden='true' {...props}>
+    // overflow visible: its box is about 8.8px wide, and inside a composited layer (the immersive bar) the browser
+    // snaps the clip to whole pixels, which cut the right-hand square short. The shapes stay inside the viewBox.
+    <svg viewBox='8 4.5 12 19' fill='currentColor' overflow='visible' aria-hidden='true' {...props}>
       <rect x='8' y='4.5' width='5' height='5' rx='0.6' />
       <rect x='15' y='4.5' width='5' height='5' rx='0.6' />
       <rect x='8' y='11.5' width='5' height='5' rx='0.6' />

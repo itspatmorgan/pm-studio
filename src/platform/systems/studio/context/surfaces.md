@@ -16,7 +16,7 @@ Every piece of Studio's chrome (the rail, a phone's top bar, the immersive bar, 
 | Floating | `surface-floating` (sidebar at 90%, `backdrop-blur-xs`) | hairline ring, `ring-foreground/10` | none at rest; `shadow-md` raised over the work | the immersive bar, canvas controls, the canvas save chip, "Opening page" |
 | Over chrome | `surface-panel` (navigation) or `surface-overlay` (choices) | the same hairline | `shadow-lg` | the immersive navigation panel; menus, selects, context menus, dialogs, the palette's results |
 
-Floating chrome rests flat where nothing is under it (Home, an index) and is raised over the work (inside an item, or while it's being used). What opens from chrome is a level above it, so a menu from a raised bar never sits on the same plane. In dark mode shadows barely show, so height reads from color: the sidebar and popover colors are lighter than the page. The hairline is a ring, never a border, so it adds nothing to a control's size.
+Floating chrome rests flat where nothing is under it (Home, an index) and is raised over the work (inside an item, or while it's being used). What opens from chrome is a level above it, so a menu from a raised bar never sits on the same plane. In dark mode shadows barely show, so height reads from color, one step lighter per level: the page (`--background`, 0.145), navigation (`--sidebar`, 0.205), and what opens over it (`--popover`, 0.24), so a menu stands off the rail or bar it opens from. The hairline is a ring, never a border, so it adds nothing to a control's size.
 
 ## Shape is the surface's own
 
