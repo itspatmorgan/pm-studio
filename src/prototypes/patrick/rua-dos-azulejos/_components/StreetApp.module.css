@@ -3,8 +3,9 @@
    ============================================================================ */
 
 .root {
-  /* Google's blue in place of Material's baseline purple. The street is always daylight or dusk, so these hold in
-     dark mode too: every role the street or its components use is set here. */
+  /* Google's blue in place of Material's baseline purple, set here for every role the street or its components use. The
+     controls take the street's light, not the app's: light by day, dark in the blue hour and at night (.uiDark). Each
+     color is registered (_lib/uiColors.ts), so it fades to the next light's with the sky rather than jumping. */
   --primary: #0b57d0;
   --color-on-primary: #ffffff;
   --color-primary-container: #d3e3fd;
@@ -13,9 +14,11 @@
   --color-secondary-container: #c2e7ff;
   --color-on-secondary-container: #001d35;
   --color-error: #b3261e;
+  --color-on-error: #ffffff;
   --color-error-container: #f9dedc;
   --color-on-error-container: #410e0b;
   --color-surface: #ffffff;
+  --color-surface-container-lowest: #ffffff;
   --color-surface-container-low: #f8fafd;
   --color-surface-container: #f0f4f9;
   --color-surface-container-high: #e9eef6;
@@ -24,6 +27,28 @@
   --color-on-surface-variant: #444746;
   --color-outline: #747775;
   --color-outline-variant: #c4c7c5;
+  transition:
+    --primary 700ms var(--ease-standard),
+    --color-on-primary 700ms var(--ease-standard),
+    --color-primary-container 700ms var(--ease-standard),
+    --color-on-primary-container 700ms var(--ease-standard),
+    --secondary 700ms var(--ease-standard),
+    --color-secondary-container 700ms var(--ease-standard),
+    --color-on-secondary-container 700ms var(--ease-standard),
+    --color-error 700ms var(--ease-standard),
+    --color-on-error 700ms var(--ease-standard),
+    --color-error-container 700ms var(--ease-standard),
+    --color-on-error-container 700ms var(--ease-standard),
+    --color-surface 700ms var(--ease-standard),
+    --color-surface-container-lowest 700ms var(--ease-standard),
+    --color-surface-container-low 700ms var(--ease-standard),
+    --color-surface-container 700ms var(--ease-standard),
+    --color-surface-container-high 700ms var(--ease-standard),
+    --color-surface-container-highest 700ms var(--ease-standard),
+    --color-on-surface 700ms var(--ease-standard),
+    --color-on-surface-variant 700ms var(--ease-standard),
+    --color-outline 700ms var(--ease-standard),
+    --color-outline-variant 700ms var(--ease-standard);
 
   position: relative;
   width: 100%;
@@ -35,6 +60,40 @@
   font-family: var(--font-plain);
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Google's dark scheme, for the blue hour and the night */
+.root.uiDark {
+  --primary: #a8c7fa;
+  --color-on-primary: #062e6f;
+  --color-primary-container: #0842a0;
+  --color-on-primary-container: #d3e3fd;
+  --secondary: #7fcfff;
+  --color-secondary-container: #004a77;
+  --color-on-secondary-container: #c2e7ff;
+  --color-error: #f2b8b5;
+  --color-on-error: #601410;
+  --color-error-container: #8c1d18;
+  --color-on-error-container: #f9dedc;
+  --color-surface: #131314;
+  --color-surface-container-lowest: #0e0e0e;
+  --color-surface-container-low: #1b1b1b;
+  --color-surface-container: #1e1f20;
+  --color-surface-container-high: #282a2c;
+  --color-surface-container-highest: #333537;
+  --color-on-surface: #e3e3e3;
+  --color-on-surface-variant: #c4c7c5;
+  --color-outline: #8e918f;
+  --color-outline-variant: #444746;
+}
+
+/* The signature is dark ink, written in light ink on a dark sheet */
+.signature {
+  transition: filter 700ms var(--ease-standard);
+}
+
+.uiDark .signature {
+  filter: invert(0.9);
 }
 
 /* ============================================================================
@@ -272,9 +331,10 @@
 .sunDusk {
   --sky: #2f5a97;
   --tint: #8fa6e6;
-  --light: brightness(0.72) contrast(1.08) saturate(0.82);
-  --light-lit: brightness(0.9) contrast(1.08) saturate(0.98);
-  --light-shade: brightness(0.6) contrast(1.06) saturate(0.78);
+  /* As dark as the open scenes' walls in the same light, so the street meets them evenly */
+  --light: brightness(0.65) contrast(1.08) saturate(0.82);
+  --light-lit: brightness(0.81) contrast(1.08) saturate(0.98);
+  --light-shade: brightness(0.54) contrast(1.06) saturate(0.78);
 }
 
 /* Night is dusk with the sky gone and people home. The house is dark but for the lamps, whose pools are .lit's
@@ -302,6 +362,11 @@
 }
 
 /* An open scene's next light, over its last one */
+/* The light that has arrived, in the frame's flow, so the frame keeps its picture's size */
+.settledLight {
+  display: contents;
+}
+
 .newLight {
   position: absolute;
   inset: 0;
@@ -623,6 +688,36 @@
   height: 100%;
 }
 
+/* After sunset the picture's pillar keeps the light it was painted in, where the houses' takes the hour's color and
+   fades away from the lamp. These shade it to match them. --pillar is where it starts across the picture. */
+/* Cut to the wall's own shape, so the shade falls on the stone and never on the sky above it */
+.pillarMask {
+  position: absolute;
+  inset: 0;
+  mask-size: 100% 100%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.pillarShade {
+  position: absolute;
+  inset: 0 0 0 var(--pillar);
+}
+
+/* Blue hour leaves it the sunset's orange: cooled to the houses' color, and greyer in the rain */
+.pillarDusk {
+  background: linear-gradient(rgb(214, 222, 246), rgb(222, 230, 252) 50%, rgb(212, 220, 244));
+}
+
+.pillarDuskRain {
+  background: linear-gradient(rgb(196, 206, 234), rgb(208, 216, 242) 50%, rgb(194, 204, 232));
+}
+
+/* At night its lamp's light runs top to bottom, so it is shaded above and below the lamp, as the houses are */
+.pillarNight {
+  background: linear-gradient(#d0d0d0, #c8c8c8 26%, #b8b8b8 38%, #fff 50%, #fff 55%, #a6a6a6 66%, #c4c4c4);
+}
+
 .nearBranch {
   top: 0;
   left: 0;
@@ -749,6 +844,7 @@
 .cutouts .lantern {
   background: var(--cut) 0 0 / 100% 100% no-repeat;
   mask: none;
+  transition: background-image 700ms var(--ease-standard);
 }
 
 /* Their shadows on the wall: close behind the pipe, and wider under the lamp, which stands out from it */
@@ -1204,7 +1300,7 @@
 
 .dockSurface {
   pointer-events: auto;
-  background: rgba(248, 250, 253, 0.96);
+  background: color-mix(in srgb, var(--color-surface-container-low) 96%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--shadow-3);
@@ -1494,7 +1590,7 @@
 }
 
 .houseNavBtn:hover {
-  background: rgba(31, 31, 31, 0.08);
+  background: color-mix(in srgb, var(--color-on-surface) 8%, transparent);
 }
 
 .houseNavBtnActive {
@@ -1515,7 +1611,7 @@
   height: 30px;
   border-radius: 9999px;
   object-fit: cover;
-  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border: 1.5px solid color-mix(in srgb, var(--color-surface) 92%, transparent);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
   flex-shrink: 0;
   display: block;
@@ -1532,13 +1628,13 @@
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  background: #c9d3e6;
-  border: 1.5px solid #ffffff;
+  background: var(--color-surface-container-highest);
+  border: 1.5px solid var(--color-surface);
   transform: translateX(3px);
 }
 
 .houseThumbStack::before {
-  background: #dde4f1;
+  background: var(--color-surface-container-high);
   transform: translateX(6px);
 }
 
@@ -1552,7 +1648,7 @@
   width: 1px;
   height: 20px;
   margin: 0 4px;
-  background: rgba(31, 31, 31, 0.16);
+  background: color-mix(in srgb, var(--color-on-surface) 16%, transparent);
 }
 
 .houseNavMeta {
@@ -1596,7 +1692,7 @@
   transform: translateX(-50%);
   padding: 10px 14px;
   border-radius: 9999px;
-  background: rgba(248, 250, 253, 0.96);
+  background: color-mix(in srgb, var(--color-surface-container-low) 96%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--shadow-3);
@@ -1696,7 +1792,7 @@
   height: 18px;
   border-radius: 9999px;
   border: 1.5px solid var(--color-surface);
-  box-shadow: 0 0 0 1px rgba(31, 31, 31, 0.14);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-on-surface) 14%, transparent);
   cursor: pointer;
   padding: 0;
 }
@@ -1920,4 +2016,242 @@
     transform: scale(1.25);
     opacity: 1;
   }
+}
+
+/* Rain (Rain.tsx). Only drawn here, over the photos the street already has: an overcast grade, a wet sheen on each house,
+   its reflection in the ground in front of it, and the lamps' light on the wet stones. A house's own photo is never made
+   again for it. Each light keeps the same functions in --light, so dry fades into wet. The open scenes' rainy pictures
+   are made to match: --sky is the top of their skies, and --light with --tint darkens a wall as much as theirs, against
+   the same light dry (SKY and RAIN_LIGHT in hosted-media/originals/recipes/rain.py). Change one, change both. */
+.raining .sunDay {
+  --sky: #c4cbd3;
+  --tint: #deecff;
+  --light: brightness(0.9) contrast(0.98) saturate(1.06);
+  --light-lit: brightness(0.96) contrast(0.99) saturate(1.1);
+  --light-shade: brightness(0.82) contrast(0.97) saturate(1);
+  --sheen: 214, 224, 236;
+  --mist: 172, 182, 194;
+}
+
+.raining .sunGolden {
+  --sky: #a9a8ad;
+  --tint: #f8eedb;
+  --light: brightness(0.84) contrast(0.99) saturate(1.04);
+  --light-lit: brightness(0.9) contrast(1) saturate(1.08);
+  --light-shade: brightness(0.76) contrast(0.97) saturate(0.98);
+  --sheen: 232, 222, 210;
+  --mist: 186, 180, 178;
+}
+
+.raining .sunDusk {
+  --sky: #34435c;
+  --tint: #90a7ee;
+  --light: brightness(0.52) contrast(1.06) saturate(0.84);
+  --light-lit: brightness(0.66) contrast(1.06) saturate(0.98);
+  --light-shade: brightness(0.44) contrast(1.04) saturate(0.78);
+  --sheen: 150, 168, 210;
+  --mist: 70, 84, 110;
+}
+
+.raining .sunDusk.sunNight,
+.raining .sunNight {
+  --sky: #121010;
+  --tint: #ffffff;
+  --light: brightness(0.94) contrast(1.04) saturate(0.92);
+  --light-lit: brightness(1.2) contrast(1.04) saturate(1);
+  --light-shade: brightness(0.78) contrast(1.03) saturate(0.88);
+  --sheen: 90, 104, 140;
+}
+
+/* No sun breaks through the cloud: a low mist instead, thickest far up the street */
+.sunWashOverlay {
+  transition: opacity 700ms var(--ease-standard), background-color 700ms var(--ease-standard);
+}
+
+/* A color and a shape apart, since a color fades into the next light's and a gradient only jumps */
+.raining .sunWashOverlay {
+  background: rgb(var(--mist));
+  mask: linear-gradient(rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.04));
+  mix-blend-mode: normal;
+  animation: wetArrives 1400ms var(--ease-standard);
+}
+
+.raining .sunNight.sunWashOverlay {
+  opacity: 0;
+}
+
+/* Held upright, the sky above the street is in the mist the street's top is in, so the two meet without a line */
+.upright.raining .sunWashOverlay {
+  top: -100vh;
+  mask: linear-gradient(
+    rgba(0, 0, 0, 0.26) 100vh,
+    rgba(0, 0, 0, 0.1) calc(100vh + (100% - 100vh) * 0.55),
+    rgba(0, 0, 0, 0.04)
+  );
+}
+
+/* Glazed tiles in the rain hold the sky: brightest under the eaves, where the wall faces most of it */
+.wetSheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(var(--sheen));
+  mask:
+    linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.05) 42%, rgba(0, 0, 0, 0.1) 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 23px,
+      rgba(0, 0, 0, 0.05) 24px,
+      transparent 26px 61px,
+      rgba(0, 0, 0, 0.04) 62px,
+      transparent 63px 97px
+    );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition: background-color 700ms var(--ease-standard);
+  animation: wetArrives 1400ms var(--ease-standard);
+}
+
+@keyframes wetArrives {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The street the house is reflected in: from where it meets the pavement down, as tall again as the house, faded and
+   broken by the stones. .puddleMirror is the house's box flipped about that line. */
+.puddle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(1190 / 1280 * 100%);
+  height: 100%;
+  z-index: 9;
+  overflow: hidden;
+  opacity: 0.72;
+  pointer-events: none;
+  /* Strong by the wall and gone a house's height away, in uneven bands where the stones are wetter */
+  mask-image:
+    linear-gradient(rgb(0 0 0 / 0.95), rgb(0 0 0 / 0.62) 18%, rgb(0 0 0 / 0.3) 42%, transparent 72%),
+    repeating-linear-gradient(rgb(0 0 0) 0, rgb(0 0 0 / 0.7) 7px, rgb(0 0 0) 13px),
+    repeating-linear-gradient(rgb(0 0 0 / 0.75) 0, rgb(0 0 0) 9px, rgb(0 0 0 / 0.75) 23px);
+  mask-composite: intersect;
+  animation: wetArrives 1400ms var(--ease-standard);
+}
+
+.puddleMirror {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-90 / 1280 * 100%);
+  height: 100%;
+  transform: scaleY(-1);
+  filter: blur(1.6px) brightness(1);
+  transition: filter 700ms var(--ease-standard);
+}
+
+.puddleMirror > div {
+  isolation: isolate;
+}
+
+/* After dark, what's lit is most of what shows in the wet */
+.sunNight .puddleMirror {
+  filter: blur(1.6px) brightness(1.35);
+}
+
+.puddleMirror > div::before,
+.puddleMirror > div::after,
+.puddleMirror::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  transition: opacity 700ms var(--ease-standard), background-color 700ms var(--ease-standard);
+}
+
+.puddleMirror > div::before {
+  background-color: var(--tint);
+}
+
+/* Each light's grade is its own layer, faded in and out with the houses' */
+.puddleMirror > div::after {
+  background: rgb(60, 66, 96);
+  opacity: 0;
+}
+
+.sunDusk:not(.sunNight) .puddleMirror > div::after {
+  opacity: 0.5;
+}
+
+.puddleMirror::after {
+  z-index: 2;
+  background:
+    radial-gradient(66% 48% at 0% 54%, rgb(214, 160, 96), rgb(118, 90, 66) 42%, transparent 100%),
+    radial-gradient(66% 48% at 100% 54%, rgb(214, 160, 96), rgb(118, 90, 66) 42%, transparent 100%),
+    rgb(46, 53, 80);
+  background-blend-mode: screen;
+  opacity: 0;
+}
+
+.sunNight .puddleMirror::after {
+  opacity: 1;
+}
+
+/* Wet stones are darker, and shine where they catch the light */
+.road,
+.sharedStreetGround {
+  transition: filter 700ms var(--ease-standard), opacity 700ms var(--ease-standard);
+}
+
+.raining .road {
+  z-index: 8;
+}
+
+.raining .sunDay .road,
+.raining .sunGolden .road,
+.raining .sunDay.sharedStreetGround,
+.raining .sunGolden.sharedStreetGround {
+  filter: brightness(0.72) contrast(1.12) saturate(0.92);
+}
+
+.raining .sunDusk:not(.sunNight) .road,
+.raining .sunDusk.sharedStreetGround:not(.sunNight) {
+  filter: brightness(0.5) contrast(1.12) saturate(0.8);
+}
+
+/* A street lamp's light, long and broken on the wet stones under it */
+.lampWet {
+  position: absolute;
+  top: 400%;
+  left: 50%;
+  width: 150%;
+  height: 340%;
+  background: radial-gradient(closest-side, rgba(255, 200, 120, 0.7), rgba(255, 172, 84, 0.26) 46%, rgba(255, 160, 70, 0));
+  mix-blend-mode: screen;
+  filter: blur(2px);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 900ms var(--ease-standard);
+}
+
+.raining .sunDusk .lampWet {
+  opacity: 0.85;
+}
+
+/* In front of everything on the street, under the controls */
+.rainFall {
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 700ms var(--ease-standard);
+  animation: wetArrives 1400ms var(--ease-standard);
+}
+
+.rainAway {
+  opacity: 0.35;
 }

@@ -15,24 +15,29 @@ export function skyMask(photo: HTMLImageElement | ImageBitmap): HTMLCanvasElemen
   const picture = ctx.getImageData(0, 0, width, height);
   const { data } = picture;
 
-  // The sky's own color, from the top few rows, where there is nothing else.
+  // The sky's own color, from the top few rows, where there is nothing else. A sky lightens toward the roofs, so each
+  // column follows its own sky down as it goes, and only a sudden change is a roof.
   const sky = [0, 0, 0];
   const sampled = width * 8;
   for (let at = 0; at < sampled * 4; at += 4) for (let i = 0; i < 3; i++) sky[i]! += data[at + i]! / sampled;
-  const unlike = (x: number, y: number) => {
+  const unlike = (x: number, y: number, from = sky) => {
     const at = (y * width + x) * 4;
-    return Math.hypot(data[at]! - sky[0]!, data[at + 1]! - sky[1]!, data[at + 2]! - sky[2]!);
+    return Math.hypot(data[at]! - from[0]!, data[at + 1]! - from[1]!, data[at + 2]! - from[2]!);
   };
 
   // A roof tile is solid for several pixels down. A bird or a stray wire isn't, and goes with the sky.
   const solid = Math.max(4, Math.round(naturalHeight / 180));
   for (let x = 0; x < width; x++) {
+    const above = [...sky];
     let roof = 0;
-    for (let run = 0; roof < height && run < solid; roof++) run = unlike(x, roof) > 42 ? run + 1 : 0;
+    for (let run = 0; roof < height && run < solid; roof++) {
+      run = unlike(x, roof, above) > 42 ? run + 1 : 0;
+      if (run === 0) for (let i = 0; i < 3; i++) above[i] = above[i]! * 0.8 + data[(roof * width + x) * 4 + i]! * 0.2;
+    }
     if (roof < height) roof -= solid;
     for (let y = 0; y < height; y++) {
       // The tile's outermost pixels are part sky, so the cut softens over them.
-      const alpha = y < roof ? 1 : y < roof + 2 ? Math.max(0, 1 - unlike(x, y) / 110) : 0;
+      const alpha = y < roof ? 1 : y < roof + 2 ? Math.max(0, 1 - unlike(x, y, above) / 110) : 0;
       data[(y * width + x) * 4 + 3] = alpha * 255;
     }
   }

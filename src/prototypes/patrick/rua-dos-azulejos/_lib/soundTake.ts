@@ -1,15 +1,28 @@
 // The Sound view's takes. The street decides when things happen at random, so a moment heard there never comes again.
 // A take is the same street with its sounds at set times, so 0:42 means the same instant to everyone.
 import { BEDS, MOMENTS, SOUNDS, TOUCH } from '../_data/streetSounds';
-import { BREATH, LIGHTS, hush, playBedOnce, playGuitar, playMoment, type Bed, type Light, type Mix, type SoundId, type Strip, type Track } from './soundMix';
+import { rainSound } from './rainSound';
+import { BEDS_IN_RAIN, BREATH, LIGHTS, RAIN_AT, hush, playBedOnce, playGuitar, playMoment, type Bed, type Light, type Mix, type SoundId, type Strip, type Track } from './soundMix';
 
-export type Clip = { track: Track; id: SoundId | Bed; label: string; at: number; seconds: number; gain?: number; side?: number; from?: number };
+export type Clip = { track: Track; id: SoundId | Bed | 'rain'; label: string; at: number; seconds: number; gain?: number; side?: number; from?: number };
 export type Take = { id: keyof Mix; label: string; tracks: Track[]; strips: Strip[]; seconds: number; clips: Clip[] };
 /** A clip made ready to play: what's heard straight on the first two channels, and what the reverb gets on the next two. `recording` is how long the whole file is. */
 export type Part = { clip: Clip; buffer: AudioBuffer; recording: number };
 
 const RATE = 44100;
-export const urlOf = (id: Clip['id']) => (id in SOUNDS ? SOUNDS[id as SoundId] : BEDS[id as Bed]);
+/** The rain has no file: it's made in code (rainSound.ts), so it's named for what it is. */
+export const urlOf = (id: Clip['id']) => (id === 'rain' ? 'rain' : id in SOUNDS ? SOUNDS[id as SoundId] : BEDS[id as Bed]);
+/** A light's take with rain falling through it, as the street plays it while it rains. */
+export const withRain = (take: Take): Take =>
+  take.id in LIGHTS && !take.clips.some(clip => clip.track === 'rain')
+    ? {
+        ...take,
+        tracks: ['street', 'rain', ...take.tracks.filter(track => track !== 'street')],
+        strips: ['street', 'rain', ...take.strips.filter(strip => strip !== 'street')],
+        clips: [...take.clips, { track: 'rain', id: 'rain', label: 'Rain', at: 0, seconds: take.seconds }],
+      }
+    : take;
+let rain: Promise<AudioBuffer> | null = null;
 const moment = (id: SoundId, label: string, at: number, seconds: number, side: number): Clip => ({
   // Halfway between the quietest and loudest the street plays it.
   track: 'passing', id, label, at, seconds, side, gain: MOMENTS.find(each => each.sounds.includes(id))!.gain * 0.875,
@@ -49,6 +62,7 @@ export const TAKES: Take[] = [
 
 export const NAMES: Record<Strip, { label: string; about: string }> = {
   street: { label: 'Street', about: 'The recording underneath' },
+  rain: { label: 'Rain', about: 'Made in code, heard while it rains' },
   passing: { label: 'Passing by', about: 'Bells, tram, birds' },
   guitar: { label: 'Guitar', about: 'One player, down the street' },
   touch: { label: 'Touch', about: 'Tiles, brush, kiln' },
@@ -62,7 +76,8 @@ export function soundsAt(take: Take, track: Track | 'mix', at: number, parts: Pa
     .filter(clip => (track === 'mix' || clip.track === track) && at >= clip.at && at < clip.at + clip.seconds)
     .map(clip => {
       // A bed starts again under its own last seconds.
-      const loop = clip.track === 'street' ? (parts.find(part => part.clip === clip)?.recording ?? Infinity) - 6 : Infinity;
+      const recording = parts.find(part => part.clip === clip)?.recording ?? Infinity;
+      const loop = clip.track === 'street' ? recording - 6 : clip.track === 'rain' ? recording : Infinity;
       return { sound: urlOf(clip.id).split('/').pop()!.split('?')[0]!, at: Math.round((((at - clip.at) % loop) + (clip.from ?? 0)) * 1000) / 1000 };
     });
 }
@@ -71,7 +86,7 @@ export function soundsAt(take: Take, track: Track | 'mix', at: number, parts: Pa
 export async function prepare(take: Take, load: (url: string) => Promise<AudioBuffer>): Promise<Part[]> {
   return Promise.all(
     take.clips.map(async clip => {
-      const buffer = await load(urlOf(clip.id));
+      const buffer = clip.track === 'rain' ? await (rain ??= rainSound(new OfflineAudioContext(2, 1, RATE))) : await load(urlOf(clip.id));
       const ctx = new OfflineAudioContext(4, Math.ceil(Math.min(clip.seconds, take.seconds - clip.at) * RATE), RATE);
       const merger = new ChannelMergerNode(ctx, { numberOfInputs: 4 });
       merger.connect(ctx.destination);
@@ -85,7 +100,8 @@ export async function prepare(take: Take, load: (url: string) => Promise<AudioBu
       };
       const [dry, wet] = [into(0), into(2)];
       if (clip.track === 'street') {
-        const level = new GainNode(ctx, { gain: LIGHTS[take.id as Light].gain });
+        const raining = take.clips.some(each => each.track === 'rain');
+        const level = new GainNode(ctx, { gain: LIGHTS[take.id as Light].gain * (raining ? BEDS_IN_RAIN : 1) });
         level.connect(dry);
         level.connect(wet);
         const bedLevel = new GainNode(ctx);
@@ -95,6 +111,13 @@ export async function prepare(take: Take, load: (url: string) => Promise<AudioBu
           hush(bedLevel.gain, true, at - BREATH);
           hush(bedLevel.gain, false, at + (await load(urlOf(id))).duration - 3);
         }
+      } else if (clip.track === 'rain') {
+        const source = new AudioBufferSourceNode(ctx, { buffer, loop: true });
+        const level = new GainNode(ctx, { gain: RAIN_AT[take.id as Light] });
+        source.connect(level);
+        level.connect(dry);
+        level.connect(wet);
+        source.start(0);
       } else if (clip.track === 'guitar') playGuitar(ctx, buffer, 0, 0, { dry, wet });
       else if (clip.track === 'passing') playMoment(ctx, buffer, { gain: clip.gain!, pan: clip.side! }, 0, { dry, wet });
       else {

@@ -1,6 +1,8 @@
 import { BEDS, BRUSHES, CLINKS, MOMENTS, PHRASES, SETS, SOUNDS, TOUCH } from '../_data/streetSounds';
 import mix from '../_sound/mix.json';
+import { rainSound } from './rainSound';
 import {
+  BEDS_IN_RAIN,
   BREATH,
   LIGHTS,
   OPEN_AIR,
@@ -11,6 +13,7 @@ import {
   playBedOnce,
   playGuitar,
   playMoment,
+  RAIN_AT,
   soundInto,
   type Bed,
   type Channel,
@@ -39,6 +42,9 @@ const ARRIVE = 3;
 const FIRST_MOMENT: [number, number] = [18, 32];
 const BETWEEN_MOMENTS: [number, number] = [55, 120];
 
+/** Seconds the rain takes to come or go, a little longer than the picture, as rain does. */
+const RAIN_FADE = 3;
+
 /** The first phrase comes as the opening lands, and soon after each change of light. */
 const FIRST_PHRASE: [number, number] = [6, 8];
 const BETWEEN_PHRASES: [number, number] = [40, 75];
@@ -59,6 +65,10 @@ export class StreetSound {
   private streetLevel: GainNode | null = null;
   /** The beds together, so they can drop back for the guitar. */
   private bedLevel: GainNode | null = null;
+  /** The beds' share of the street in this weather. */
+  private bedWeather: GainNode | null = null;
+  private rain: GainNode | null = null;
+  private raining = false;
   /** Each track's way out, with the settings made in the Sound view (_sound/mix.json). */
   private desk: Record<Strip, Channel> | null = null;
   private buffers = new Map<string, Promise<AudioBuffer>>();
@@ -123,15 +133,18 @@ export class StreetSound {
     this.street = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: OPEN_AIR, Q: 0.3 });
     this.street.connect(this.streetLevel);
     this.bedLevel = new GainNode(ctx, { gain: 1 });
-    this.desk = mixer(ctx, this.street, this.master);
-    this.bedLevel.connect(this.desk.street.dry);
-    this.bedLevel.connect(this.desk.street.wet);
+    this.desk = mixer(ctx, this.street, this.master, Object.keys(LIGHTS).map(light => MIX[light as Light]));
+    this.bedWeather = new GainNode(ctx, { gain: this.raining ? BEDS_IN_RAIN : 1 });
+    this.bedLevel.connect(this.bedWeather);
+    this.bedWeather.connect(this.desk.street.dry);
+    this.bedWeather.connect(this.desk.street.wet);
     for (const each of Object.values(this.desk)) each.shape(MIX[this.light], 0);
     this.desk.touch.shape(MIX.touch, 0);
     this.applyCloseness(0.1);
     document.addEventListener('visibilitychange', this.onVisibility);
     for (const id of TOUCH) void this.load(SOUNDS[id]).catch(() => {});
     this.showScene(ARRIVE);
+    if (this.raining) this.showRain(ARRIVE);
     this.after(between(FIRST_MOMENT), this.nextMoment);
     this.planPhrase(between(FIRST_PHRASE));
   }
@@ -172,7 +185,15 @@ export class StreetSound {
     this.light = light;
     if (!this.ctx) return;
     this.showScene(4);
+    if (this.raining) this.showRain(4);
     if (!this.guitar) this.planPhrase(between(FIRST_PHRASE));
+  }
+
+  /** Rain falls on the street, or stops. The street's own sounds thin out under it. */
+  setRain(raining: boolean) {
+    if (raining === this.raining) return;
+    this.raining = raining;
+    if (this.ctx) this.showRain(RAIN_FADE);
   }
 
   /** A tile in your hands: the street drops away behind it. */
@@ -288,6 +309,32 @@ export class StreetSound {
     const now = this.ctx.currentTime;
     this.street?.frequency.setTargetAtTime(this.close ? 520 : OPEN_AIR, now, seconds);
     this.streetLevel?.gain.setTargetAtTime(this.close ? 0.5 : 1, now, seconds);
+  }
+
+  private showRain(seconds: number) {
+    const ctx = this.ctx;
+    if (!ctx || !this.desk) return;
+    const now = ctx.currentTime;
+    this.bedWeather?.gain.setTargetAtTime(this.raining ? BEDS_IN_RAIN : 1, now, seconds / 3);
+    if (this.rain) {
+      this.rain.gain.setTargetAtTime(this.raining ? RAIN_AT[this.light] : 0, now, seconds / 3);
+      return;
+    }
+    if (!this.raining) return;
+    // Made once, away from the page, since making it takes a moment and the street may be mid-fade.
+    const desk = this.desk;
+    const level = new GainNode(ctx, { gain: 0 });
+    this.rain = level;
+    void rainSound(ctx).then(fall => {
+      if (this.disposed) return;
+      // Through its own track, set in the Sound view.
+      level.connect(desk.rain.dry);
+      level.connect(desk.rain.wet);
+      const source = new AudioBufferSourceNode(ctx, { buffer: fall, loop: true });
+      source.connect(level);
+      source.start(ctx.currentTime + 0.05, Math.random() * fall.duration);
+      this.showRain(seconds);
+    });
   }
 
   private after(seconds: number, run: () => void) {

@@ -13,6 +13,8 @@ export function PartyWall() {
           <div className={styles.lantern} />
         </div>
         <img src={lanternLit} alt="" className={styles.flame} draggable={false} />
+        {/* Its light on the wet stones below, when it rains after dark */}
+        <span className={styles.lampWet} />
       </div>
     </>
   );

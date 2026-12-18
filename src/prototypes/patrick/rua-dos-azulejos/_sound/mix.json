@@ -11,6 +11,20 @@
       "release": 500,
       "level": 1.5
     },
+    "rain": {
+      "lowCut": 90,
+      "low": 4,
+      "mid": 5,
+      "midAt": 450,
+      "high": -5,
+      "highCut": 9000,
+      "threshold": -34,
+      "ratio": 1.5,
+      "attack": 3,
+      "release": 200,
+      "reverb": 32,
+      "level": -4
+    },
     "passing": {
       "lowCut": 60,
       "threshold": -32,
@@ -77,6 +91,20 @@
       "attack": 40,
       "release": 500,
       "level": 0.5
+    },
+    "rain": {
+      "lowCut": 90,
+      "low": 4,
+      "mid": 5,
+      "midAt": 450,
+      "high": -6,
+      "highCut": 7500,
+      "threshold": -34,
+      "ratio": 1.5,
+      "attack": 3,
+      "release": 200,
+      "reverb": 38,
+      "level": -4
     },
     "passing": {
       "lowCut": 80,
@@ -148,6 +176,20 @@
       "release": 500,
       "level": 0.5
     },
+    "rain": {
+      "lowCut": 80,
+      "low": 5,
+      "mid": 5.5,
+      "midAt": 420,
+      "high": -9,
+      "highCut": 5200,
+      "threshold": -34,
+      "ratio": 1.5,
+      "attack": 3,
+      "release": 200,
+      "reverb": 45,
+      "level": -3.5
+    },
     "passing": {
       "lowCut": 70,
       "high": -2,
@@ -204,6 +246,20 @@
       "attack": 60,
       "release": 700,
       "level": 3.5
+    },
+    "rain": {
+      "lowCut": 70,
+      "low": 5,
+      "mid": 6,
+      "midAt": 400,
+      "high": -10,
+      "highCut": 4200,
+      "threshold": -34,
+      "ratio": 1.5,
+      "attack": 3,
+      "release": 200,
+      "reverb": 52,
+      "level": -5
     },
     "passing": {
       "lowCut": 90,

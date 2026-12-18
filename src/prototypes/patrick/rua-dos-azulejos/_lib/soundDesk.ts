@@ -23,6 +23,7 @@ class SoundDesk {
   private samples = new Float32Array(2048);
   private sounds = new Map<SoundId, { path: ReturnType<typeof soundInto>; into: AudioNode }>();
   private streetInto: AudioNode;
+  private rainInto: AudioNode;
   private buffers = new Map<string, Promise<AudioBuffer>>();
   private parts: Part[] = [];
   private round: { sources: AudioBufferSourceNode[]; fades: GainNode[]; starts: number; from: number; to: number } | null = null;
@@ -47,6 +48,7 @@ class SoundDesk {
       this.listeners.set(strip, listener);
     }
     this.streetInto = this.split(this.strips.street);
+    this.rainInto = this.split(this.strips.rain);
   }
 
   /** One way in for a clip's four channels: the first two are heard straight, and the reverb gets the next two. */
@@ -63,6 +65,7 @@ class SoundDesk {
 
   private into({ track, id }: Part['clip']) {
     if (track === 'street') return this.streetInto;
+    if (track === 'rain') return this.rainInto;
     const sound = id as SoundId;
     let way = this.sounds.get(sound);
     if (!way) {

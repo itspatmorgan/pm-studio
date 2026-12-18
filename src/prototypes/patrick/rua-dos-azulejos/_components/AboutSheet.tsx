@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { IconButton } from '@/systems/material/components/icon-button';
 import portrait from '../assets/patrick.jpg';
 import signature from '../assets/patrick-signature.webp';
+import styles from './StreetApp.module.css';
 
 const Out = ({ href, children }: { href: string; children: ReactNode }) => (
   <a href={href} target="_blank" rel="noreferrer" className="whitespace-nowrap text-primary hover:underline">
@@ -61,7 +62,7 @@ export function AboutSheet({ howItWasMade, sources, onClose }: AboutSheetProps) 
               side by side, some freshly restored and some falling apart.
             </p>
             <p>I wanted to bring that feeling here, and give you a playful way to explore the styles and remix them.</p>
-            <img src={signature} alt="Patrick" width="382" height="188" className="mt-1 h-auto w-28" draggable={false} />
+            <img src={signature} alt="Patrick" width="382" height="188" className={`mt-1 h-auto w-28 ${styles.signature}`} draggable={false} />
           </div>
           <img
             src={portrait}
@@ -91,6 +92,11 @@ export function AboutSheet({ howItWasMade, sources, onClose }: AboutSheetProps) 
             <Out href="https://freesound.org">Freesound</Out>, with{' '}
             <Out href="https://freesound.org/people/ValentinSosnitskiy/sounds/568316/">guitar</Out> by ValentinSosnitskiy (
             <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out>, edited)
+          </dd>
+          <dt className="text-title-small text-on-surface">Weather</dt>
+          <dd>
+            Lisbon’s, from <Out href="https://open-meteo.com/">Open-Meteo</Out> (
+            <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out>)
           </dd>
           <dt className="text-title-small text-on-surface">More</dt>
           <dd>

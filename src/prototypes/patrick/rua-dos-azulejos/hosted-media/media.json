@@ -177,6 +177,38 @@
       "sha256": "01699a5ac3d41e3b665cf60d0b5b6cd1ea79c979b3b9bb66dba2277878373673",
       "size": 205840
     },
+    "originals/rain/end-day.jpg": {
+      "sha256": "a8b187168beed4ef40faec31c0b1c580c27820ae756bc4be28308de2cbb626c9",
+      "size": 723546
+    },
+    "originals/rain/end-dusk.jpg": {
+      "sha256": "606c765b68e2bb54349ba695925e8b90070273f4ae360c7ee113893d89cf9cea",
+      "size": 670213
+    },
+    "originals/rain/end-golden.jpg": {
+      "sha256": "9c6195cb015694487a3a6043043e14d1b7c0a47520db41feee6581f0aeb048d2",
+      "size": 725597
+    },
+    "originals/rain/end-night.jpg": {
+      "sha256": "5394cd215e0d5302e403e287c05057545509e95a2547a0e41d9ac817af21054a",
+      "size": 642736
+    },
+    "originals/rain/start-day.jpg": {
+      "sha256": "9cb089e755c444b21445edfdde4736611530b0ad631d1ebe94613cab330ddbe3",
+      "size": 729829
+    },
+    "originals/rain/start-dusk.jpg": {
+      "sha256": "6d4eaa7277c39c52977a4bb2508a37134685eb46f0797a9eaf2c2d751942f8e2",
+      "size": 680534
+    },
+    "originals/rain/start-golden.jpg": {
+      "sha256": "b3d8b663e44eecc3059531364a5b23602fcadaada771b940462a896685f9f77b",
+      "size": 754872
+    },
+    "originals/rain/start-night.jpg": {
+      "sha256": "4258facc2a2d9913357d73685b04dd26ecf3e6f92cdc3aceeaeb24b5fb4ac27c",
+      "size": 673394
+    },
     "originals/recipes/clean.py": {
       "sha256": "fe015d57d4e1b0ffff9ed56ef593005baff343d3d110b1f53c4e18c490608da0",
       "size": 3266
@@ -188,6 +220,10 @@
     "originals/recipes/declick.py": {
       "sha256": "1fddb3a48512953d88cc4f55ab0308f2afb25ef1d61c7ca2e5b41a7f1437803f",
       "size": 2198
+    },
+    "originals/recipes/exploded-rain.py": {
+      "sha256": "7e7c1d2827b23dbf644ea2da7cb1df147245dc651038bb249c7d9c491dd3b4d8",
+      "size": 1660
     },
     "originals/recipes/exploded-street.mjs.txt": {
       "sha256": "1de2745bfd296e0611da485d6f763a9e147c48f1f5be38ba628cf48b8386cfe6",
@@ -220,6 +256,10 @@
     "originals/recipes/pops.py": {
       "sha256": "7c7dfd76f25ca8da5d9fadaffebb151d6ecbc874b74df7bcf9dabcdee2b77770",
       "size": 1132
+    },
+    "originals/recipes/rain.py": {
+      "sha256": "a4642bca391e3187dbd98ffae82cad25024cf63b44221bb45defc60d06c254e8",
+      "size": 12649
     },
     "originals/recipes/smooth.py": {
       "sha256": "c9f74137251b7ac7a4df936cfca692b123eab21cd4380c31ed52528fbeb88638",
@@ -353,21 +393,37 @@
       "sha256": "26521f6d14380bbcffd7ca3e205facd260e41ac7fc3a60ca2233fc7d50a6c283",
       "size": 95458
     },
-    "pictures/evolution/night-sound.jpg": {
-      "sha256": "c0686b7b5c2ce1d0c86a5628f941807b5245f63a1f527e5a2b5302711fed86cf",
-      "size": 137816
-    },
     "pictures/evolution/night.jpg": {
       "sha256": "2021b06b626ff2aa4be32179aa4f7c96770ece96b3614a99afbac44464bbcd93",
       "size": 89230
     },
-    "pictures/evolution/skies-first.jpg": {
-      "sha256": "5f2f9f580eac0ee752d8d0e1474a98c18ee5b7d0c727967fafd9127048be0346",
-      "size": 150877
+    "pictures/evolution/rain-end.jpg": {
+      "sha256": "2072a4b80ce8b0464614e0f63d365b9e23023e341eb462d291602f70762968c9",
+      "size": 177705
+    },
+    "pictures/evolution/rain-lookout-pair.jpg": {
+      "sha256": "c31f40de544c520494155880ef7dedb7d9718966e84fc15bd538eb199cac8c74",
+      "size": 217052
+    },
+    "pictures/evolution/skies-arrived.jpg": {
+      "sha256": "32b39c116a0a6b5cf109252d4e45b5cf0b3af200838e735b2fa20f5225520160",
+      "size": 224475
     },
     "pictures/evolution/skies-one.jpg": {
       "sha256": "53f728ff214de3e97862c624078dacf3d98ca794f51dcecade38278c0c01629f",
       "size": 130603
+    },
+    "pictures/evolution/sound-rain.jpg": {
+      "sha256": "f5d65bb5172601c0e81ff76600e90f5fe6bb29eab934c3ae6af1ba5a13275e83",
+      "size": 121890
+    },
+    "pictures/evolution/sound-timeline.jpg": {
+      "sha256": "eef3628dcf6dca044da20cfa085c2b700b81204563c57f00fe8e48a85a92a450",
+      "size": 47488
+    },
+    "pictures/evolution/sound-view.jpg": {
+      "sha256": "c1559a80084c25ac22442ec85603ed1e32a1f753c6d1c10532790c9d89d4c14c",
+      "size": 112666
     },
     "pictures/evolution/today-doodle.jpg": {
       "sha256": "137c8916d11d9446f0466e57cae3ac79496cd156bf9e05a97b0e007c529e2175",
@@ -432,6 +488,50 @@
     "pictures/exploded/opening-5-branch.webp": {
       "sha256": "138058d397f21d2e091c0cf94d6bd0ced80bd353c9795a1a14a7f9bd224cdc09",
       "size": 59258
+    },
+    "pictures/exploded/opening-rain-1-sky.webp": {
+      "sha256": "e380974f61cc72146e3c1aaff8bb41417e9d0c0254b4ed4beeb285d4d0a8ce3b",
+      "size": 10738
+    },
+    "pictures/exploded/opening-rain-2-city.webp": {
+      "sha256": "06b36d33e700de7eb849d278329f81fbf3f063e9d4ac4b6e4037be9e4db72da4",
+      "size": 34370
+    },
+    "pictures/exploded/opening-rain-3-wall.webp": {
+      "sha256": "4591cba59ac236f4f31d70a51b0de707d3ba203f749dcf294e92a71284b05c4f",
+      "size": 90318
+    },
+    "pictures/exploded/opening-rain-4-branch.webp": {
+      "sha256": "6f3c0381115d46b0921ee2dda8697f44b3d509c99a968f80cbc85cb954dc4f10",
+      "size": 55352
+    },
+    "pictures/exploded/opening-rain-relit.webp": {
+      "sha256": "e620ee0a9710aa80360fecb1312d2bc51eee5fde2516f4cb292365f7d81c0b5e",
+      "size": 222934
+    },
+    "pictures/exploded/opening-rain-together.webp": {
+      "sha256": "3ce36f9b7136f2cf37d0fac74afafb2576595e9302263be899589d695ffebe7b",
+      "size": 198934
+    },
+    "pictures/exploded/rain-1-dry.webp": {
+      "sha256": "1bab1eb820fe87ca0cf07e73551ba3b2cf679f7e9c81b71573d56346d6c20291",
+      "size": 72104
+    },
+    "pictures/exploded/rain-2-grade.webp": {
+      "sha256": "f811fd0457eb52a4de50aae00f765ec33f9c2b612f120e86533e39c2bceab88a",
+      "size": 56022
+    },
+    "pictures/exploded/rain-3-mist.webp": {
+      "sha256": "3f22efdb6fc30c7f86531a56a5b81c39b50b71e9fecc12fecbff748dc1232a4b",
+      "size": 49542
+    },
+    "pictures/exploded/rain-4-wet.webp": {
+      "sha256": "281bc1b4533dbe1910255ad527f71f63133fdbfe309949310434cb4aa250b6ff",
+      "size": 45338
+    },
+    "pictures/exploded/rain-5-rain.webp": {
+      "sha256": "6e8054d4a3059849e1443cfbd82469867a4ad2167f1164ab2017a18f01fff1ae",
+      "size": 50772
     },
     "pictures/exploded/street-day.webp": {
       "sha256": "4b2af9b849d81f64745580e46d468dc71348a323b5483baf89a2643e003fe547",
@@ -581,6 +681,14 @@
       "sha256": "d4932b06e8594f6a2fddba407c0f9ed0fa509aeda6fd14aac8136f220f968ac6",
       "size": 254900
     },
+    "pictures/street-end-day-rain-blank.jpg": {
+      "sha256": "5f393cd5cbb9f3f2297e95fcdbd8fc60a5135d93374ae8a97cb0e7ef7c232b6e",
+      "size": 263257
+    },
+    "pictures/street-end-day-rain.jpg": {
+      "sha256": "9a18c8400309322fa8cc834372aafdee6f77aa97f51ffd40f0fe162dc8683ba2",
+      "size": 271854
+    },
     "pictures/street-end-day.jpg": {
       "sha256": "0ec70044f3e32756330ddb89a2ea740514e44c650dafb0739604710bec827f63",
       "size": 264688
@@ -588,6 +696,14 @@
     "pictures/street-end-dusk-blank.jpg": {
       "sha256": "fdbdd197c045803e2374d0f939eda53b5e871cfe3437b807ad22a1721e720c0e",
       "size": 227079
+    },
+    "pictures/street-end-dusk-rain-blank.jpg": {
+      "sha256": "3924336735f5d8061c27bf86528cdb633c08a738f641f4a10629df1a6691b86c",
+      "size": 192498
+    },
+    "pictures/street-end-dusk-rain.jpg": {
+      "sha256": "4c4ca9a05190031ea7837437e6ffcd27464c9f09b7b6475248b71c4e9070f9a6",
+      "size": 199388
     },
     "pictures/street-end-dusk.jpg": {
       "sha256": "5c4191f26937d95adae1571aa6a661de45a6fb7a112c1658e788f5f2d899c3e0",
@@ -597,6 +713,14 @@
       "sha256": "9849fa504a287c16b7e41752eb3bef55416680cb4edbba18ffd57e14ffc215e2",
       "size": 247610
     },
+    "pictures/street-end-golden-rain-blank.jpg": {
+      "sha256": "6eb0af7dfa9d25581964f17982ee65d743b47aad3daebc1779c18bbf5ed472c5",
+      "size": 255021
+    },
+    "pictures/street-end-golden-rain.jpg": {
+      "sha256": "7a91e03747c0a528ebd44e82ebfc1645524e3d8468390bf420dd1da9f49868ec",
+      "size": 263959
+    },
     "pictures/street-end-golden.jpg": {
       "sha256": "292139cd24d9278aaf506809d37541f272c4781fa293f2c51bc1cb5f09e588e9",
       "size": 257943
@@ -604,6 +728,14 @@
     "pictures/street-end-night-blank.jpg": {
       "sha256": "a607dfcaa13c60cfaf580fa9b7e2ce08279c1963473cabfa755c6a0d4a469e2d",
       "size": 176912
+    },
+    "pictures/street-end-night-rain-blank.jpg": {
+      "sha256": "05a2851bb3b2dca4c37737d93c9fa54cc2890845bc475e343dc11bfbbcaed52c",
+      "size": 156681
+    },
+    "pictures/street-end-night-rain.jpg": {
+      "sha256": "8950169e41c2f58385b0bb0b5601a9f4667fb6d6b7f4d680590a8b3997a24950",
+      "size": 165033
     },
     "pictures/street-end-night.jpg": {
       "sha256": "8650f0c831afde4210f570220555901465582f74436ad1a38f86b7d781d8a6ae",
@@ -616,6 +748,26 @@
     "pictures/street-start-day-city.webp": {
       "sha256": "20ca2883bb78f15920bd8d9eed4b0172e8ec84b9e606b6bb8605712aeff7057b",
       "size": 47048
+    },
+    "pictures/street-start-day-rain-branch.webp": {
+      "sha256": "bdbdcf71ce2b3208976c659c6987e3a73cf55cdb622a1451b3cecfc8451c436c",
+      "size": 62492
+    },
+    "pictures/street-start-day-rain-city.webp": {
+      "sha256": "bb0e93d671939b8e36d9f6c86c6ed73eaf98916b3c39724386d6ea0e5dd1fb3c",
+      "size": 38222
+    },
+    "pictures/street-start-day-rain-sky.webp": {
+      "sha256": "acc3258f6ac5e2da702964c4a07e5f19939494a3faa437ad02231c014021bb7f",
+      "size": 6262
+    },
+    "pictures/street-start-day-rain-wall-blank.webp": {
+      "sha256": "b128d3b3ea2f44392f692c7e4dfc0a50e8f75a7ac3e6488cfd5d5409c4a87215",
+      "size": 68180
+    },
+    "pictures/street-start-day-rain-wall.webp": {
+      "sha256": "c68c37b93fec3efffc2308fb1e268d05be4df5d62436d4a2e5e19099326417b7",
+      "size": 78312
     },
     "pictures/street-start-day-sky.webp": {
       "sha256": "ecf5dec31cdd4ea8835d704f84f1d421df72ed2bc8b38e1f3888210e62b1472b",
@@ -637,6 +789,26 @@
       "sha256": "f0b83d8e9f8ead3d2dcd67b14289fb5c447f12e57f5f5a5a9b4053c36e41d31b",
       "size": 35394
     },
+    "pictures/street-start-dusk-rain-branch.webp": {
+      "sha256": "c1e1a41a3e4f0934483a935d367a40efb1d6d29359ff3371933609f53884c002",
+      "size": 55448
+    },
+    "pictures/street-start-dusk-rain-city.webp": {
+      "sha256": "2a97c5dd2ca98f8acc46567c91bfc6f9d658690c97a2a8a99497bfb0706bea1e",
+      "size": 31120
+    },
+    "pictures/street-start-dusk-rain-sky.webp": {
+      "sha256": "1047d8b6aa6df2001b60cdf3326d2577811e2439de4dc5b187d0f9044ea345ae",
+      "size": 5250
+    },
+    "pictures/street-start-dusk-rain-wall-blank.webp": {
+      "sha256": "50f27e121955033271c93aae995aceda846ad6a47eb0259eed3cc7d7fee2708d",
+      "size": 38930
+    },
+    "pictures/street-start-dusk-rain-wall.webp": {
+      "sha256": "e2a0ce47405950c1293d3c6255b2e737f67cdbcec9f0f86c81cc0ae42fb0a251",
+      "size": 44496
+    },
     "pictures/street-start-dusk-sky.webp": {
       "sha256": "50edbd7bfc93bee89cfc52b8bba1d61d93e5f38b70698e91b139108d0a290c12",
       "size": 16412
@@ -656,6 +828,26 @@
     "pictures/street-start-golden-city.webp": {
       "sha256": "dcfe21cc2b24f7492eb31ad8a6cc03670200e749df0339229fa61c83e895ddba",
       "size": 46448
+    },
+    "pictures/street-start-golden-rain-branch.webp": {
+      "sha256": "a0fbce3efd79e09ba8ac469e381f7a286bb3749d3378f0561848978a5f5ea578",
+      "size": 62768
+    },
+    "pictures/street-start-golden-rain-city.webp": {
+      "sha256": "80b75b68053d3f941d6c499aa1252759e852785d2b8ef72ec96e84bfba18c602",
+      "size": 38740
+    },
+    "pictures/street-start-golden-rain-sky.webp": {
+      "sha256": "9fdac7859f7e4bc9baba57b47e4a6f57b379d3aaa23d3f77c340a9a0ddb75c62",
+      "size": 9964
+    },
+    "pictures/street-start-golden-rain-wall-blank.webp": {
+      "sha256": "02fb56fca0f457f4f452ed184386acc0f8a85a01c750a9b78040c43b73877c6f",
+      "size": 67560
+    },
+    "pictures/street-start-golden-rain-wall.webp": {
+      "sha256": "ba1f05ce6231a59cff976ab1227d822e025f8c212a34c1102b2efe216da6bc9a",
+      "size": 78794
     },
     "pictures/street-start-golden-sky.webp": {
       "sha256": "701b3b8bf89bf8238edd59f1458ba5962ff1ebab21d0925780694990cbd4ecbd",
@@ -681,6 +873,26 @@
       "sha256": "35c038b824963760bf3f36abaece5692471bc48829d9c81217c22525f94a876a",
       "size": 42196
     },
+    "pictures/street-start-night-rain-branch.webp": {
+      "sha256": "157a70263db03dfec731d4d0452d8c42bc88295a92b91d8d98821c9bee523311",
+      "size": 44326
+    },
+    "pictures/street-start-night-rain-city.webp": {
+      "sha256": "2d601882ca6c0a160db5e6828e73602074a385c82f827d34b45aeb5a7af5185c",
+      "size": 39406
+    },
+    "pictures/street-start-night-rain-sky.webp": {
+      "sha256": "e1e8f00e9fefbfd91d67f8aec712c0eca52ccb495c36cfb12031915ac0f2db49",
+      "size": 4326
+    },
+    "pictures/street-start-night-rain-wall-blank.webp": {
+      "sha256": "4c953a2adb74f67604c9e1fd38b25537ed09d4c18cb385f4ad9766e74957043e",
+      "size": 40222
+    },
+    "pictures/street-start-night-rain-wall.webp": {
+      "sha256": "5c4645fec10333a4d789b5fe7f0268e38231ed6a874f8305676218a09e0413db",
+      "size": 47586
+    },
     "pictures/street-start-night-sky.webp": {
       "sha256": "9787c8392fd1eb9c8d0b7f142cf8b25f0f864544d0a6d66e1acae44866312b3f",
       "size": 9548
@@ -693,6 +905,14 @@
       "sha256": "b1e5dd6803bcc7b60e4fb5c2c13888241317aa26af074088a03718b406d85a49",
       "size": 49602
     },
+    "pictures/street-start-wide-day-rain-wall-blank.webp": {
+      "sha256": "6cc2fe6753c50a6a17b87b7a419fad0ded33243ef4c05c992f9e69cdff90e648",
+      "size": 83852
+    },
+    "pictures/street-start-wide-day-rain-wall.webp": {
+      "sha256": "50396ed7e294af5f9ba402e017b999e8c22b6413e74c4ba8d6e524d95843d673",
+      "size": 92300
+    },
     "pictures/street-start-wide-day-wall-blank.webp": {
       "sha256": "e8e38eb2f5861f6a473a6e13acabe76aa3009d654c3f26e3d9954111d0fa9c13",
       "size": 90292
@@ -700,6 +920,14 @@
     "pictures/street-start-wide-day-wall.webp": {
       "sha256": "9457e9dcc64cc080cdd3ed54854728ef44d6a80712e507b5a673b82f71fd91b1",
       "size": 101378
+    },
+    "pictures/street-start-wide-dusk-rain-wall-blank.webp": {
+      "sha256": "0b52feca51d5b488c05d40a1e2ca68c147c9aa5345a3034d68afb6def66df1cd",
+      "size": 53962
+    },
+    "pictures/street-start-wide-dusk-rain-wall.webp": {
+      "sha256": "6463e1ecbd62c5b0b7face6c58bb194e028922ab064bc13eec9566ab8c38d4e9",
+      "size": 59956
     },
     "pictures/street-start-wide-dusk-wall-blank.webp": {
       "sha256": "2aefbd60e5332588b518da07b08d56083a64d210c7c3b902ce658e9006503b23",
@@ -709,6 +937,14 @@
       "sha256": "ff1a15c4c49136e758ac4eb4561e390448f67fd139e1484724c44d0991e42599",
       "size": 64506
     },
+    "pictures/street-start-wide-golden-rain-wall-blank.webp": {
+      "sha256": "93822e4f6ae2d474de11f26dd109409f0f63ca5e7b337c1b6c06c37bc5513071",
+      "size": 83122
+    },
+    "pictures/street-start-wide-golden-rain-wall.webp": {
+      "sha256": "e14e9363549e48c55e16a537523fc2266e9332cddfd3e4bd219fd7aa0eb4634c",
+      "size": 93448
+    },
     "pictures/street-start-wide-golden-wall-blank.webp": {
       "sha256": "53d27cfaee6dd30663768fec08dd81aabd2d6909eeecaea4836156be159abf62",
       "size": 86886
@@ -716,6 +952,14 @@
     "pictures/street-start-wide-golden-wall.webp": {
       "sha256": "e722b72d4404f25862cc05744457ad6cfecb8e0233a89d59d1261106959c70db",
       "size": 99380
+    },
+    "pictures/street-start-wide-night-rain-wall-blank.webp": {
+      "sha256": "9a2c1c6eb6c3693884dffaedb051f0b1e8bc598295a2cf12d7765c4b9d4c45d6",
+      "size": 47850
+    },
+    "pictures/street-start-wide-night-rain-wall.webp": {
+      "sha256": "5cd8e2ea4a66fe6ecb535170d9f5c32e225d44dd346fde06a0efc4479bba5e1d",
+      "size": 55520
     },
     "pictures/street-start-wide-night-wall-blank.webp": {
       "sha256": "2087043edcf541d2d588e4fb5d42c69460fc776fd14f3b24746ed6b92dacdfa5",

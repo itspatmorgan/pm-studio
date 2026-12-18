@@ -613,6 +613,9 @@
       "y": 3371.48
     },
     {
+      "groupIds": [
+        "layer-1"
+      ],
       "height": 942.49,
       "id": "mxp4hlsv7cbadz",
       "points": [
@@ -649,13 +652,13 @@
       "versionNonce": 1581415987,
       "width": 491.21,
       "x": 650.7,
-      "y": 2572.76,
-      "groupIds": [
-        "layer-1"
-      ]
+      "y": 2572.76
     },
     {
       "fileId": "./hosted-media/pictures/exploded/opening-1-sky.webp",
+      "groupIds": [
+        "layer-1"
+      ],
       "height": 960,
       "id": "mxp4hlsv6zzph",
       "scale": [
@@ -669,12 +672,12 @@
       "versionNonce": 1239789994,
       "width": 552,
       "x": 620,
-      "y": 2420,
-      "groupIds": [
-        "layer-1"
-      ]
+      "y": 2420
     },
     {
+      "groupIds": [
+        "layer-2"
+      ],
       "height": 942.49,
       "id": "mxp4hlsvtfxfk3",
       "points": [
@@ -711,13 +714,13 @@
       "versionNonce": 137778048,
       "width": 491.21,
       "x": 1040.7,
-      "y": 2647.76,
-      "groupIds": [
-        "layer-2"
-      ]
+      "y": 2647.76
     },
     {
       "fileId": "./hosted-media/pictures/exploded/opening-2-city.webp",
+      "groupIds": [
+        "layer-2"
+      ],
       "height": 960,
       "id": "mxp4hlsve6zvzi",
       "scale": [
@@ -731,12 +734,12 @@
       "versionNonce": 2002074192,
       "width": 552,
       "x": 1010,
-      "y": 2495,
-      "groupIds": [
-        "layer-2"
-      ]
+      "y": 2495
     },
     {
+      "groupIds": [
+        "layer-3"
+      ],
       "height": 942.49,
       "id": "mxp4hlsv8w2jrr",
       "points": [
@@ -773,13 +776,13 @@
       "versionNonce": 954860552,
       "width": 491.21,
       "x": 1430.7,
-      "y": 2722.76,
-      "groupIds": [
-        "layer-3"
-      ]
+      "y": 2722.76
     },
     {
       "fileId": "./hosted-media/pictures/exploded/opening-3-haze.webp",
+      "groupIds": [
+        "layer-3"
+      ],
       "height": 960,
       "id": "mxp4hlsvid40tq",
       "scale": [
@@ -793,12 +796,12 @@
       "versionNonce": 220333893,
       "width": 552,
       "x": 1400,
-      "y": 2570,
-      "groupIds": [
-        "layer-3"
-      ]
+      "y": 2570
     },
     {
+      "groupIds": [
+        "layer-4"
+      ],
       "height": 942.49,
       "id": "mxp4hlsvtwkgz5",
       "points": [
@@ -835,13 +838,13 @@
       "versionNonce": 1997461509,
       "width": 491.21,
       "x": 1820.7,
-      "y": 2797.76,
-      "groupIds": [
-        "layer-4"
-      ]
+      "y": 2797.76
     },
     {
       "fileId": "./hosted-media/pictures/exploded/opening-4-wall.webp",
+      "groupIds": [
+        "layer-4"
+      ],
       "height": 960,
       "id": "mxp4hlsvjhr5il",
       "scale": [
@@ -855,12 +858,12 @@
       "versionNonce": 107116879,
       "width": 552,
       "x": 1790,
-      "y": 2645,
-      "groupIds": [
-        "layer-4"
-      ]
+      "y": 2645
     },
     {
+      "groupIds": [
+        "layer-5"
+      ],
       "height": 942.49,
       "id": "mxp4hlsvoe6g80",
       "points": [
@@ -897,13 +900,13 @@
       "versionNonce": 76607397,
       "width": 491.21,
       "x": 2210.7,
-      "y": 2872.76,
-      "groupIds": [
-        "layer-5"
-      ]
+      "y": 2872.76
     },
     {
       "fileId": "./hosted-media/pictures/exploded/opening-5-branch.webp",
+      "groupIds": [
+        "layer-5"
+      ],
       "height": 960,
       "id": "mxp4hlsvld750z",
       "scale": [
@@ -917,10 +920,7 @@
       "versionNonce": 997677132,
       "width": 552,
       "x": 2180,
-      "y": 2720,
-      "groupIds": [
-        "layer-5"
-      ]
+      "y": 2720
     },
     {
       "autoResize": true,
@@ -1361,6 +1361,9 @@
       "y": 3392.22
     },
     {
+      "groupIds": [
+        "layer-6"
+      ],
       "height": 943,
       "id": "mxp4hlsvuijt6p",
       "points": [
@@ -1397,13 +1400,13 @@
       "versionNonce": 945562077,
       "width": 422.99,
       "x": 4231.49,
-      "y": 2573.02,
-      "groupIds": [
-        "layer-6"
-      ]
+      "y": 2573.02
     },
     {
       "fileId": "./hosted-media/pictures/exploded/house-1-house.webp",
+      "groupIds": [
+        "layer-6"
+      ],
       "height": 962,
       "id": "mxp4hlsvu1w3uv",
       "scale": [
@@ -1417,12 +1420,12 @@
       "versionNonce": 673895591,
       "width": 486,
       "x": 4200,
-      "y": 2440,
-      "groupIds": [
-        "layer-6"
-      ]
+      "y": 2440
     },
     {
+      "groupIds": [
+        "layer-7"
+      ],
       "height": 943,
       "id": "mxp4hlsvwy5732",
       "points": [
@@ -1459,13 +1462,13 @@
       "versionNonce": 512584868,
       "width": 422.99,
       "x": 4553.49,
-      "y": 2635.02,
-      "groupIds": [
-        "layer-7"
-      ]
+      "y": 2635.02
     },
     {
       "fileId": "./hosted-media/pictures/exploded/house-2-tiles.webp",
+      "groupIds": [
+        "layer-7"
+      ],
       "height": 962,
       "id": "mxp4hlsvxedt6q",
       "scale": [
@@ -1479,12 +1482,12 @@
       "versionNonce": 580084346,
       "width": 486,
       "x": 4522,
-      "y": 2502,
-      "groupIds": [
-        "layer-7"
-      ]
+      "y": 2502
     },
     {
+      "groupIds": [
+        "layer-8"
+      ],
       "height": 943,
       "id": "mxp4hlsv42bnw3",
       "points": [
@@ -1521,13 +1524,13 @@
       "versionNonce": 25648373,
       "width": 422.99,
       "x": 4875.49,
-      "y": 2697.02,
-      "groupIds": [
-        "layer-8"
-      ]
+      "y": 2697.02
     },
     {
       "fileId": "./hosted-media/pictures/exploded/house-3-windows.webp",
+      "groupIds": [
+        "layer-8"
+      ],
       "height": 962,
       "id": "mxp4hlsv5ezj9",
       "scale": [
@@ -1541,12 +1544,12 @@
       "versionNonce": 1408688065,
       "width": 486,
       "x": 4844,
-      "y": 2564,
-      "groupIds": [
-        "layer-8"
-      ]
+      "y": 2564
     },
     {
+      "groupIds": [
+        "layer-9"
+      ],
       "height": 943,
       "id": "mxp4hlsvrtf2f6",
       "points": [
@@ -1583,13 +1586,13 @@
       "versionNonce": 1417900812,
       "width": 422.99,
       "x": 5197.49,
-      "y": 2759.02,
-      "groupIds": [
-        "layer-9"
-      ]
+      "y": 2759.02
     },
     {
       "fileId": "./hosted-media/pictures/exploded/house-4-sky.webp",
+      "groupIds": [
+        "layer-9"
+      ],
       "height": 962,
       "id": "mxp4hlsvsvniye",
       "scale": [
@@ -1603,12 +1606,12 @@
       "versionNonce": 1767972557,
       "width": 486,
       "x": 5166,
-      "y": 2626,
-      "groupIds": [
-        "layer-9"
-      ]
+      "y": 2626
     },
     {
+      "groupIds": [
+        "layer-10"
+      ],
       "height": 943,
       "id": "mxp4hlsvy5wkzw",
       "points": [
@@ -1645,13 +1648,13 @@
       "versionNonce": 1555502887,
       "width": 422.99,
       "x": 5519.49,
-      "y": 2821.02,
-      "groupIds": [
-        "layer-10"
-      ]
+      "y": 2821.02
     },
     {
       "fileId": "./hosted-media/pictures/exploded/house-5-pavement.webp",
+      "groupIds": [
+        "layer-10"
+      ],
       "height": 962,
       "id": "mxp4hlsv6igw4x",
       "scale": [
@@ -1665,12 +1668,12 @@
       "versionNonce": 1769360346,
       "width": 486,
       "x": 5488,
-      "y": 2688,
-      "groupIds": [
-        "layer-10"
-      ]
+      "y": 2688
     },
     {
+      "groupIds": [
+        "layer-11"
+      ],
       "height": 943,
       "id": "mxp4hlsvqr9k6f",
       "points": [
@@ -1707,13 +1710,13 @@
       "versionNonce": 1757613668,
       "width": 422.99,
       "x": 5841.49,
-      "y": 2883.02,
-      "groupIds": [
-        "layer-11"
-      ]
+      "y": 2883.02
     },
     {
       "fileId": "./hosted-media/pictures/exploded/house-6-lamp.webp",
+      "groupIds": [
+        "layer-11"
+      ],
       "height": 962,
       "id": "mxp4hlsviljk1k",
       "scale": [
@@ -1727,10 +1730,7 @@
       "versionNonce": 1873203254,
       "width": 486,
       "x": 5810,
-      "y": 2750,
-      "groupIds": [
-        "layer-11"
-      ]
+      "y": 2750
     },
     {
       "autoResize": true,
@@ -2407,6 +2407,700 @@
       "width": 564,
       "x": 1104,
       "y": 1704
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 84,
+      "height": 105,
+      "id": "mxsggtrdciv04w",
+      "lineHeight": 1.25,
+      "originalText": "The street in the rain",
+      "seed": 452602568,
+      "text": "The street in the rain",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1405824772,
+      "verticalAlign": "top",
+      "width": 2900,
+      "x": 0,
+      "y": 6300
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 40,
+      "height": 50,
+      "id": "mxsggtrdrx9t97",
+      "lineHeight": 1.25,
+      "originalText": "Nothing new is made for a house. The rain is drawn over the street it already has, so any house anyone designs is rained on too.",
+      "seed": 1372984199,
+      "strokeColor": "#868e96",
+      "text": "Nothing new is made for a house. The rain is drawn over the street it already has, so any house anyone designs is rained on too.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1199471579,
+      "verticalAlign": "top",
+      "width": 2900,
+      "x": 0,
+      "y": 6425
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/rain-1-dry.webp",
+      "height": 926,
+      "id": "mxsggtrdc81jiu",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1299342202,
+      "status": "saved",
+      "type": "image",
+      "version": 2,
+      "versionNonce": 1290830791,
+      "width": 540,
+      "x": 0,
+      "y": 6560
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxsggtrd8t7ml9",
+      "lineHeight": 1.25,
+      "originalText": "1. Dry",
+      "seed": 1207387029,
+      "text": "1. Dry",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1568967683,
+      "verticalAlign": "top",
+      "width": 102.21,
+      "x": 0,
+      "y": 7520
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 37.5,
+      "id": "mxsggtrdynqc0j",
+      "lineHeight": 1.25,
+      "originalText": "As the houses were made",
+      "seed": 1664452123,
+      "strokeColor": "#868e96",
+      "text": "As the houses were made",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 1195317417,
+      "verticalAlign": "top",
+      "width": 540,
+      "x": 0,
+      "y": 7572
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/rain-2-grade.webp",
+      "height": 926,
+      "id": "mxsggtrdtyk5dh",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1313914772,
+      "status": "saved",
+      "type": "image",
+      "version": 2,
+      "versionNonce": 557581887,
+      "width": 540,
+      "x": 590,
+      "y": 6560
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxsggtrdgtbgg",
+      "lineHeight": 1.25,
+      "originalText": "2. Grey sky",
+      "seed": 1490496696,
+      "text": "2. Grey sky",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 785577345,
+      "verticalAlign": "top",
+      "width": 187.57,
+      "x": 590,
+      "y": 7520
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxsggtrdjno5di",
+      "lineHeight": 1.25,
+      "originalText": "An overcast grade for each light",
+      "seed": 162352969,
+      "strokeColor": "#868e96",
+      "text": "An overcast grade for each\nlight",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 1645638238,
+      "verticalAlign": "top",
+      "width": 540,
+      "x": 590,
+      "y": 7572
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/rain-3-mist.webp",
+      "height": 926,
+      "id": "mxsggtrdjkatzd",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1933584833,
+      "status": "saved",
+      "type": "image",
+      "version": 2,
+      "versionNonce": 202973825,
+      "width": 540,
+      "x": 1180,
+      "y": 6560
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxsggtrdu0ax04",
+      "lineHeight": 1.25,
+      "originalText": "3. Mist",
+      "seed": 1417291391,
+      "text": "3. Mist",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 485900454,
+      "verticalAlign": "top",
+      "width": 113.44,
+      "x": 1180,
+      "y": 7520
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxsggtrdnxaivf",
+      "lineHeight": 1.25,
+      "originalText": "Thickest high up, with a sheen on the walls",
+      "seed": 375205655,
+      "strokeColor": "#868e96",
+      "text": "Thickest high up, with a\nsheen on the walls",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 621276346,
+      "verticalAlign": "top",
+      "width": 540,
+      "x": 1180,
+      "y": 7572
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/rain-4-wet.webp",
+      "height": 926,
+      "id": "mxsggtrdyuh3y8",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 619902809,
+      "status": "saved",
+      "type": "image",
+      "version": 2,
+      "versionNonce": 1747475687,
+      "width": 540,
+      "x": 1770,
+      "y": 6560
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxsggtrdgj9ln9",
+      "lineHeight": 1.25,
+      "originalText": "4. Wet stones",
+      "seed": 1911182676,
+      "text": "4. Wet stones",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 2005734843,
+      "verticalAlign": "top",
+      "width": 236.62,
+      "x": 1770,
+      "y": 7520
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxsggtrd9zwup7",
+      "lineHeight": 1.25,
+      "originalText": "Each house and its lamps, mirrored",
+      "seed": 1891701193,
+      "strokeColor": "#868e96",
+      "text": "Each house and its lamps,\nmirrored",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 627695929,
+      "verticalAlign": "top",
+      "width": 540,
+      "x": 1770,
+      "y": 7572
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/rain-5-rain.webp",
+      "height": 926,
+      "id": "mxsggtrdix0ow9",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1715456180,
+      "status": "saved",
+      "type": "image",
+      "version": 2,
+      "versionNonce": 1293186414,
+      "width": 540,
+      "x": 2360,
+      "y": 6560
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxsggtrdyjbkjo",
+      "lineHeight": 1.25,
+      "originalText": "5. Rain",
+      "seed": 1830799722,
+      "text": "5. Rain",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1701443491,
+      "verticalAlign": "top",
+      "width": 116.06,
+      "x": 2360,
+      "y": 7520
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxsggtreyl0for",
+      "lineHeight": 1.25,
+      "originalText": "Near drops fall longer and faster, and splash",
+      "seed": 1849226643,
+      "strokeColor": "#868e96",
+      "text": "Near drops fall longer and\nfaster, and splash",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 1347248867,
+      "verticalAlign": "top",
+      "width": 540,
+      "x": 2360,
+      "y": 7572
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 84,
+      "height": 105,
+      "id": "mxsggtrekf8yk9",
+      "lineHeight": 1.25,
+      "originalText": "The opening, relit for rain",
+      "seed": 663958909,
+      "text": "The opening, relit for rain",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1350654702,
+      "verticalAlign": "top",
+      "width": 3000,
+      "x": 3760,
+      "y": 6300
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 40,
+      "height": 50,
+      "id": "mxsggtrebtgu",
+      "lineHeight": 1.25,
+      "originalText": "Nano Banana relit the scene for rain. We keep only its sky and its change of light, so the words still line up for the brush.",
+      "seed": 454783668,
+      "strokeColor": "#868e96",
+      "text": "Nano Banana relit the scene for rain. We keep only its sky and its change of light, so the words still line up for the brush.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 813918052,
+      "verticalAlign": "top",
+      "width": 3000,
+      "x": 3760,
+      "y": 6425
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/opening-rain-relit.webp",
+      "height": 640,
+      "id": "mxsggtrep39a80",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 651196221,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1652236358,
+      "width": 480,
+      "x": 3760,
+      "y": 6840
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxsggtrel4atch",
+      "lineHeight": 1.25,
+      "originalText": "As Nano Banana relit it",
+      "seed": 1188120545,
+      "text": "As Nano Banana relit it",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2054765601,
+      "verticalAlign": "top",
+      "width": 391.62,
+      "x": 3760,
+      "y": 7520
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxsggtrevnbl3x",
+      "lineHeight": 1.25,
+      "originalText": "It never lines up with ours exactly",
+      "seed": 1210177724,
+      "strokeColor": "#868e96",
+      "text": "It never lines up with ours\nexactly",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1859430446,
+      "verticalAlign": "top",
+      "width": 440,
+      "x": 3760,
+      "y": 7572
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/opening-rain-1-sky.webp",
+      "height": 960,
+      "id": "mxsggtree0cd0j",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 271389411,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1404984659,
+      "width": 552,
+      "x": 4380,
+      "y": 6520
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxsggtre9z091c",
+      "lineHeight": 1.25,
+      "originalText": "1. Sky",
+      "seed": 1772511475,
+      "text": "1. Sky",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 865284352,
+      "verticalAlign": "top",
+      "width": 102.59,
+      "x": 4411,
+      "y": 7510
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxsggtredpadhy",
+      "lineHeight": 1.25,
+      "originalText": "Its rainy sky, toned to the houses’",
+      "seed": 148604035,
+      "strokeColor": "#868e96",
+      "text": "Its rainy sky, toned to\nthe houses’",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1001085899,
+      "verticalAlign": "top",
+      "width": 354,
+      "x": 4411,
+      "y": 7562
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/opening-rain-2-city.webp",
+      "height": 960,
+      "id": "mxsggtrexjesr4",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 2010854470,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 744038328,
+      "width": 552,
+      "x": 4770,
+      "y": 6595
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxsggtre6ua4cm",
+      "lineHeight": 1.25,
+      "originalText": "2. City",
+      "seed": 1899481612,
+      "text": "2. City",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1875814145,
+      "verticalAlign": "top",
+      "width": 108.2,
+      "x": 4801,
+      "y": 7585
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 37.5,
+      "id": "mxsggtreqyddk",
+      "lineHeight": 1.25,
+      "originalText": "Ours, in the rain’s light",
+      "seed": 1441731596,
+      "strokeColor": "#868e96",
+      "text": "Ours, in the rain’s light",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 30295465,
+      "verticalAlign": "top",
+      "width": 354,
+      "x": 4801,
+      "y": 7637
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/opening-rain-3-wall.webp",
+      "height": 960,
+      "id": "mxsggtre9168g8",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1106290667,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 349344451,
+      "width": 552,
+      "x": 5160,
+      "y": 6670
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxsggtreu6eooj",
+      "lineHeight": 1.25,
+      "originalText": "3. Wall",
+      "seed": 2059566625,
+      "text": "3. Wall",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 111713367,
+      "verticalAlign": "top",
+      "width": 124.3,
+      "x": 5191,
+      "y": 7660
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxsggtrefynpfv",
+      "lineHeight": 1.25,
+      "originalText": "Ours, so the brush still fits",
+      "seed": 1067262256,
+      "strokeColor": "#868e96",
+      "text": "Ours, so the brush still\nfits",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1676949683,
+      "verticalAlign": "top",
+      "width": 354,
+      "x": 5191,
+      "y": 7712
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/opening-rain-4-branch.webp",
+      "height": 960,
+      "id": "mxsggtresxph1v",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1972176208,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 903469508,
+      "width": 552,
+      "x": 5550,
+      "y": 6745
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxsggtre2phuhf",
+      "lineHeight": 1.25,
+      "originalText": "4. Branch",
+      "seed": 564104614,
+      "text": "4. Branch",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2069473550,
+      "verticalAlign": "top",
+      "width": 160.24,
+      "x": 5581,
+      "y": 7735
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 37.5,
+      "id": "mxsggtrekfnkme",
+      "lineHeight": 1.25,
+      "originalText": "Ours, in the rain’s light",
+      "seed": 326345501,
+      "strokeColor": "#868e96",
+      "text": "Ours, in the rain’s light",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 452955121,
+      "verticalAlign": "top",
+      "width": 354,
+      "x": 5581,
+      "y": 7787
+    },
+    {
+      "fileId": "./hosted-media/pictures/exploded/opening-rain-together.webp",
+      "height": 640,
+      "id": "mxsggtremv0l62",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1361692937,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 132580237,
+      "width": 480,
+      "x": 6540,
+      "y": 6840
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxsggtretcx1fi",
+      "lineHeight": 1.25,
+      "originalText": "Together",
+      "seed": 223549801,
+      "text": "Together",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1348355537,
+      "verticalAlign": "top",
+      "width": 154.25,
+      "x": 6540,
+      "y": 7520
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 30,
+      "height": 75,
+      "id": "mxsggtre7yh4eb",
+      "lineHeight": 1.25,
+      "originalText": "Then the mist and the rain fall in front",
+      "seed": 11441573,
+      "strokeColor": "#868e96",
+      "text": "Then the mist and the rain fall\nin front",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 443118278,
+      "verticalAlign": "top",
+      "width": 440,
+      "x": 6540,
+      "y": 7572
     }
   ],
   "appState": {
