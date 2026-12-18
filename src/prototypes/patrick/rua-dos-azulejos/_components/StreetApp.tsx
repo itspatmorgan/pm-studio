@@ -1318,28 +1318,52 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return () => size.disconnect();
   }, [isUpright, buildings.length]);
 
-  // The drainpipes and lamps in this light's color (_lib/tinted.ts), from the color the street's styles give it.
+  // The drainpipes and lamps in this light's color (_lib/tinted.ts), from the color the street's styles give it. Every
+  // light's are drawn ahead, in this weather, so a new light crossfades from the last one's and never shows them untinted.
+  const cutoutCache = useRef(new Map<string, Promise<CSSProperties>>());
   const [cutouts, setCutouts] = useState<{ light: string; style: CSSProperties } | null>(null);
   useEffect(() => {
     const street = streetRef.current;
-    const tint = street && getComputedStyle(street).getPropertyValue('--tint').trim();
+    if (!street) return undefined;
+    const tintOf = (light: SunPreset['id']) => {
+      const probe = document.createElement('div');
+      probe.className = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk, night: `${styles.sunDusk} ${styles.sunNight}` }[light]!;
+      probe.hidden = true;
+      street.parentElement?.appendChild(probe);
+      const tint = getComputedStyle(probe).getPropertyValue('--tint').trim();
+      probe.remove();
+      return tint;
+    };
+    const drawn = (tint: string) => {
+      let style = cutoutCache.current.get(tint);
+      if (!style) {
+        style = Promise.all([tintCutout(drainpipe1, tint, 1600), tintCutout(drainpipe2, tint, 1600), tintCutout(lantern, tint, 320)]).then(
+          ([pipe1, pipe2, lamp]) => ({ '--pipe-1': `url(${pipe1})`, '--pipe-2': `url(${pipe2})`, '--lantern-cut': `url(${lamp})` }) as CSSProperties,
+        );
+        cutoutCache.current.set(tint, style);
+      }
+      return style;
+    };
+    const tint = tintOf(sunId);
     if (!tint) return undefined;
     let live = true;
-    Promise.all([tintCutout(drainpipe1, tint, 1600), tintCutout(drainpipe2, tint, 1600), tintCutout(lantern, tint, 320)]).then(
-      ([pipe1, pipe2, lamp]) => {
-        if (live) {
-          setCutouts({
-            light: sunId,
-            style: { '--pipe-1': `url(${pipe1})`, '--pipe-2': `url(${pipe2})`, '--lantern-cut': `url(${lamp})` } as CSSProperties,
-          });
-        }
-      },
+    drawn(tint).then(
+      style => live && setCutouts({ light: sunId, style }),
       () => {},
     );
+    const soon = window.requestIdleCallback ?? ((then: () => void) => window.setTimeout(then, 1200));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const waiting = soon(() => {
+      for (const light of SUN_PRESETS.map(preset => preset.id)) {
+        const other = tintOf(light);
+        if (other) drawn(other).catch(() => {});
+      }
+    });
     return () => {
       live = false;
+      cancel(waiting);
     };
-  }, [sunId]);
+  }, [sunId, isRaining]);
   useEffect(() => {
     if (!isUpright || foreground) return undefined;
     let live = true;
@@ -1492,7 +1516,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts?.light === sunId ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
       style={{ ...cutouts?.style, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
       {/* Held upright, the street is a band across the window, with its sky above. The road in front scrolls with it. */}

@@ -303,6 +303,11 @@
 }
 
 /* An open scene's next light, over its last one */
+/* The light that has arrived, in the frame's flow, so the frame keeps its picture's size */
+.settledLight {
+  display: contents;
+}
+
 .newLight {
   position: absolute;
   inset: 0;
@@ -773,6 +778,7 @@
 .cutouts .lantern {
   background: var(--cut) 0 0 / 100% 100% no-repeat;
   mask: none;
+  transition: background-image 700ms var(--ease-standard);
 }
 
 /* Their shadows on the wall: close behind the pipe, and wider under the lamp, which stands out from it */
@@ -1993,11 +1999,13 @@
 
 /* No sun breaks through the cloud: a low mist instead, thickest far up the street */
 .sunWashOverlay {
-  transition: opacity 700ms var(--ease-standard);
+  transition: opacity 700ms var(--ease-standard), background-color 700ms var(--ease-standard);
 }
 
+/* A color and a shape apart, since a color fades into the next light's and a gradient only jumps */
 .raining .sunWashOverlay {
-  background: linear-gradient(rgba(var(--mist), 0.26), rgba(var(--mist), 0.1) 55%, rgba(var(--mist), 0.04));
+  background: rgb(var(--mist));
+  mask: linear-gradient(rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.1) 55%, rgba(0, 0, 0, 0.04));
   mix-blend-mode: normal;
   animation: wetArrives 1400ms var(--ease-standard);
 }
@@ -2011,18 +2019,20 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background:
-    linear-gradient(rgba(var(--sheen), 0.2), rgba(var(--sheen), 0.05) 42%, rgba(var(--sheen), 0.1) 100%),
+  background: rgb(var(--sheen));
+  mask:
+    linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.05) 42%, rgba(0, 0, 0, 0.1) 100%),
     repeating-linear-gradient(
       90deg,
       transparent 0 23px,
-      rgba(var(--sheen), 0.05) 24px,
+      rgba(0, 0, 0, 0.05) 24px,
       transparent 26px 61px,
-      rgba(var(--sheen), 0.04) 62px,
+      rgba(0, 0, 0, 0.04) 62px,
       transparent 63px 97px
     );
   mix-blend-mode: screen;
   pointer-events: none;
+  transition: background-color 700ms var(--ease-standard);
   animation: wetArrives 1400ms var(--ease-standard);
 }
 
@@ -2060,7 +2070,8 @@
   top: calc(-90 / 1280 * 100%);
   height: 100%;
   transform: scaleY(-1);
-  filter: blur(1.6px);
+  filter: blur(1.6px) brightness(1);
+  transition: filter 700ms var(--ease-standard);
 }
 
 .puddleMirror > div {
@@ -2073,31 +2084,42 @@
 }
 
 .puddleMirror > div::before,
-.puddleMirror > div::after {
+.puddleMirror > div::after,
+.puddleMirror::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  mix-blend-mode: multiply;
+  transition: opacity 700ms var(--ease-standard), background-color 700ms var(--ease-standard);
 }
 
 .puddleMirror > div::before {
   background-color: var(--tint);
-  mix-blend-mode: multiply;
 }
 
-.sunDusk .puddleMirror > div::after {
+/* Each light's grade is its own layer, faded in and out with the houses' */
+.puddleMirror > div::after {
   background: rgb(60, 66, 96);
-  mix-blend-mode: multiply;
+  opacity: 0;
+}
+
+.sunDusk:not(.sunNight) .puddleMirror > div::after {
   opacity: 0.5;
 }
 
-.sunNight .puddleMirror > div::after {
+.puddleMirror::after {
+  z-index: 2;
   background:
     radial-gradient(66% 48% at 0% 54%, rgb(214, 160, 96), rgb(118, 90, 66) 42%, transparent 100%),
     radial-gradient(66% 48% at 100% 54%, rgb(214, 160, 96), rgb(118, 90, 66) 42%, transparent 100%),
     rgb(46, 53, 80);
   background-blend-mode: screen;
+  opacity: 0;
+}
+
+.sunNight .puddleMirror::after {
   opacity: 1;
 }
 

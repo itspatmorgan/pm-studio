@@ -254,8 +254,8 @@
       "size": 1132
     },
     "originals/recipes/rain.py": {
-      "sha256": "926686df9de2b55e63ec10290e0f6670d353a074ce001e498049f7c5686c822e",
-      "size": 11929
+      "sha256": "781309e1ee249b8f6dfcaa3d836faaacdc36f9ec1cbb17a947a8f947689db0cb",
+      "size": 11941
     },
     "originals/recipes/smooth.py": {
       "sha256": "c9f74137251b7ac7a4df936cfca692b123eab21cd4380c31ed52528fbeb88638",
@@ -618,12 +618,12 @@
       "size": 254900
     },
     "pictures/street-end-day-rain-blank.jpg": {
-      "sha256": "a800e7294bb92dad354930719ba35cffb56b128b1687384e4c81029814047330",
-      "size": 260220
+      "sha256": "b751f7e8ad2d6169f952fda2a20becaeca05211c95becd8c1289a8000c04cb05",
+      "size": 263359
     },
     "pictures/street-end-day-rain.jpg": {
-      "sha256": "8716dd156008161474970e99e82eb4aced8285d85f7595d553360034d7a97069",
-      "size": 269162
+      "sha256": "b7f7a6faab044f3419cbc039f1a41acbfb8cbf3b7b021fcb634dc61855ee3a58",
+      "size": 271939
     },
     "pictures/street-end-day.jpg": {
       "sha256": "0ec70044f3e32756330ddb89a2ea740514e44c650dafb0739604710bec827f63",
@@ -650,12 +650,12 @@
       "size": 247610
     },
     "pictures/street-end-golden-rain-blank.jpg": {
-      "sha256": "7affb4bba4f48e043a59dc9243314e2e9e59a16f8d611ef26aa922287b511244",
-      "size": 251494
+      "sha256": "103628a5a2caba044916d49b22435bf8a5ac9e68d259a5fbb07317ce49392678",
+      "size": 255279
     },
     "pictures/street-end-golden-rain.jpg": {
-      "sha256": "3d4695d73d6a48cf8527f7c89e8507567572c4bc3bd5fcbc806932f56c305ca0",
-      "size": 261233
+      "sha256": "c1b58bc6131ca0cf66e77cf04567476d68068a4068ce3f537b5b5d3ff46180aa",
+      "size": 263940
     },
     "pictures/street-end-golden.jpg": {
       "sha256": "292139cd24d9278aaf506809d37541f272c4781fa293f2c51bc1cb5f09e588e9",
@@ -686,24 +686,24 @@
       "size": 47048
     },
     "pictures/street-start-day-rain-branch.webp": {
-      "sha256": "e9859ae6b30b7f0b33380fa74d8a613c83de94ed6c7c1d205a315fb82a1725fb",
-      "size": 59218
+      "sha256": "bdbdcf71ce2b3208976c659c6987e3a73cf55cdb622a1451b3cecfc8451c436c",
+      "size": 62492
     },
     "pictures/street-start-day-rain-city.webp": {
-      "sha256": "fe87952507a52df3322d3411e7e2ac31c04078f3a97cf554e958deb644a6073d",
-      "size": 43078
+      "sha256": "bb0e93d671939b8e36d9f6c86c6ed73eaf98916b3c39724386d6ea0e5dd1fb3c",
+      "size": 38222
     },
     "pictures/street-start-day-rain-sky.webp": {
       "sha256": "acc3258f6ac5e2da702964c4a07e5f19939494a3faa437ad02231c014021bb7f",
       "size": 6262
     },
     "pictures/street-start-day-rain-wall-blank.webp": {
-      "sha256": "7b983468cd466de256b3958da889c89c287a574142c98746b9718cc0c1970e61",
-      "size": 61416
+      "sha256": "b128d3b3ea2f44392f692c7e4dfc0a50e8f75a7ac3e6488cfd5d5409c4a87215",
+      "size": 68180
     },
     "pictures/street-start-day-rain-wall.webp": {
-      "sha256": "25a5ea1f603df1a506f25cfe2caad3f59c8b049d2adbd8b6b2a44d8e73e0de30",
-      "size": 70678
+      "sha256": "c68c37b93fec3efffc2308fb1e268d05be4df5d62436d4a2e5e19099326417b7",
+      "size": 78312
     },
     "pictures/street-start-day-sky.webp": {
       "sha256": "ecf5dec31cdd4ea8835d704f84f1d421df72ed2bc8b38e1f3888210e62b1472b",
@@ -766,24 +766,24 @@
       "size": 46448
     },
     "pictures/street-start-golden-rain-branch.webp": {
-      "sha256": "0da470a0777ebb32e5f7b16a15ee85d39662358101f2d86d4b02b830606b84dd",
-      "size": 58734
+      "sha256": "a0fbce3efd79e09ba8ac469e381f7a286bb3749d3378f0561848978a5f5ea578",
+      "size": 62768
     },
     "pictures/street-start-golden-rain-city.webp": {
-      "sha256": "b631d7fad68f7439810c0b71228fa3850c4d4b534d604253b96a5bcc0b81a29a",
-      "size": 42380
+      "sha256": "80b75b68053d3f941d6c499aa1252759e852785d2b8ef72ec96e84bfba18c602",
+      "size": 38740
     },
     "pictures/street-start-golden-rain-sky.webp": {
       "sha256": "9fdac7859f7e4bc9baba57b47e4a6f57b379d3aaa23d3f77c340a9a0ddb75c62",
       "size": 9964
     },
     "pictures/street-start-golden-rain-wall-blank.webp": {
-      "sha256": "03f9febf80ab71a6a00ce9802cdfde2871c0d3c323c9c94f00056103918b0d8d",
-      "size": 61956
+      "sha256": "02fb56fca0f457f4f452ed184386acc0f8a85a01c750a9b78040c43b73877c6f",
+      "size": 67560
     },
     "pictures/street-start-golden-rain-wall.webp": {
-      "sha256": "67a95352d2f3b3bb39fb4c3376e94cc2b127ab99aa459b1c6d37aa4d03dd0a0a",
-      "size": 71946
+      "sha256": "ba1f05ce6231a59cff976ab1227d822e025f8c212a34c1102b2efe216da6bc9a",
+      "size": 78794
     },
     "pictures/street-start-golden-sky.webp": {
       "sha256": "701b3b8bf89bf8238edd59f1458ba5962ff1ebab21d0925780694990cbd4ecbd",
@@ -842,12 +842,12 @@
       "size": 49602
     },
     "pictures/street-start-wide-day-rain-wall-blank.webp": {
-      "sha256": "e8ca4f166f4f6e364be882043608b623138c21f582807057ef52ef308325e436",
-      "size": 74400
+      "sha256": "6cc2fe6753c50a6a17b87b7a419fad0ded33243ef4c05c992f9e69cdff90e648",
+      "size": 83852
     },
     "pictures/street-start-wide-day-rain-wall.webp": {
-      "sha256": "36941a4adb43172bddf239c7805f4c05f2a724b77a2bfac0982e395b252569e0",
-      "size": 84778
+      "sha256": "50396ed7e294af5f9ba402e017b999e8c22b6413e74c4ba8d6e524d95843d673",
+      "size": 92300
     },
     "pictures/street-start-wide-day-wall-blank.webp": {
       "sha256": "e8e38eb2f5861f6a473a6e13acabe76aa3009d654c3f26e3d9954111d0fa9c13",
@@ -874,12 +874,12 @@
       "size": 64506
     },
     "pictures/street-start-wide-golden-rain-wall-blank.webp": {
-      "sha256": "c1989b4b6d1ccb6ca0f45b60fbfddccd1c64f01b59b57d56069069122ec17e8c",
-      "size": 75178
+      "sha256": "93822e4f6ae2d474de11f26dd109409f0f63ca5e7b337c1b6c06c37bc5513071",
+      "size": 83122
     },
     "pictures/street-start-wide-golden-rain-wall.webp": {
-      "sha256": "f932774f1a697614d4eb51ca1197e3b2894b7d11917f750718f67bca4d7aebb7",
-      "size": 87472
+      "sha256": "e14e9363549e48c55e16a537523fc2266e9332cddfd3e4bd219fd7aa0eb4634c",
+      "size": 93448
     },
     "pictures/street-start-wide-golden-wall-blank.webp": {
       "sha256": "53d27cfaee6dd30663768fec08dd81aabd2d6909eeecaea4836156be159abf62",

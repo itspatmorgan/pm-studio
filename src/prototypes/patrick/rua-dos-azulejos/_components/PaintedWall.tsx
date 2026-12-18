@@ -235,12 +235,18 @@ export function PaintedWall({ wall, paints, light, raining = false, onPainting, 
     if (stage === 'painted') onPainted?.();
   }, [stage]);
 
-  // A new light fades in over the last one once its pictures are here.
-  const [{ under, over }, setLights] = useState({ under: look, over: look });
+  // A new light fades in over the last ones once its pictures are here. Each light is one layer that stays where it is,
+  // so nothing is drawn again as it settles, and a light picked mid-fade fades in over the one still arriving. Once a
+  // layer has faded in, the ones under it go.
+  const [layers, setLayers] = useState<{ look: Look; id: number }[]>([{ look, id: 0 }]);
+  const over = layers.at(-1)!.look;
+  const settle = (id: number) => setLayers(all => all.slice(Math.max(0, all.findIndex(layer => layer.id === id))));
   useEffect(() => {
     let live = true;
     decoded(pictures[look], depth?.[look]).then(
-      () => live && setLights(lights => (lights.over === look ? lights : { under: lights.over, over: look })),
+      () =>
+        live &&
+        setLayers(all => (all.at(-1)!.look === look ? all : [...all, { look, id: all.at(-1)!.id + 1 }])),
       () => {},
     );
     return () => {
@@ -290,12 +296,21 @@ export function PaintedWall({ wall, paints, light, raining = false, onPainting, 
   return (
     <div ref={frameRef} className={styles.housePhotoFrame}>
       <Frame className={styles.signFrame} style={levelStyle(level)}>
-        <Scene picture={pictures[under][picture]} depth={depth?.[under]} light={under} alt={alt} width={width} />
-        {over !== under && (
-          <div key={over} className={styles.newLight}>
-            <Scene picture={pictures[over][picture]} depth={depth?.[over]} light={over} alt="" width={width} />
+        {layers.map((layer, i) => (
+          <div
+            key={layer.id}
+            className={i === 0 ? styles.settledLight : styles.newLight}
+            onAnimationEnd={event => event.target === event.currentTarget && settle(layer.id)}
+          >
+            <Scene
+              picture={pictures[layer.look][picture]}
+              depth={depth?.[layer.look]}
+              light={layer.look}
+              alt={i === 0 ? alt : ''}
+              width={width}
+            />
           </div>
-        )}
+        ))}
         {stage === 'painting' && (
           <svg className={styles.signPaint} viewBox={`0 0 ${width} 1280`} aria-hidden="true">
             <defs>
