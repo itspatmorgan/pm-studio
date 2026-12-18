@@ -624,6 +624,16 @@
   height: 100%;
 }
 
+/* At night the picture's pillar keeps its lamp's light from top to bottom, where the houses' fades away from the lamp,
+   so it is shaded to match them above and below it. --pillar is where it starts across the picture. */
+.pillarShade {
+  position: absolute;
+  inset: 0 0 0 var(--pillar);
+  background: linear-gradient(#d0d0d0, #c8c8c8 26%, #b8b8b8 38%, #fff 50%, #fff 55%, #a6a6a6 66%, #c4c4c4);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
 .nearBranch {
   top: 0;
   left: 0;

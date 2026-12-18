@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 import endDay from '../hosted-media/pictures/street-end-day.jpg';
 import endDayBlank from '../hosted-media/pictures/street-end-day-blank.jpg';
 import endDusk from '../hosted-media/pictures/street-end-dusk.jpg';
@@ -323,7 +323,10 @@ function Scene({ picture, depth, light, alt, width }: { picture: string; depth?:
       <img src={depth.sky} alt="" className={styles.farSky} draggable={false} />
       <img src={depth.city} alt="" className={styles.farCity} draggable={false} />
       <div className={`${styles.haze} ${HAZE[lightOf(light)]}`} />
-      <div className={styles.nearWall}>{wall}</div>
+      <div className={styles.nearWall} style={{ '--pillar': width === 960 ? '88.75%' : '90.6%' } as CSSProperties}>
+        {wall}
+        {lightOf(light) === 'night' && <span className={styles.pillarShade} />}
+      </div>
       <img src={depth.branch} alt="" className={styles.nearBranch} draggable={false} />
     </div>
   );
