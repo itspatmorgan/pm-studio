@@ -266,7 +266,7 @@ export function HouseMaker({
             />
             <div>
               <h3>Draw on the tile</h3>
-              <p>Each stroke repeats around the middle, the way tile patterns do. It only needs to be a rough idea.</p>
+              <p>Each stroke repeats around the middle, as on a tile. A rough idea is enough.</p>
               <div className={styles.buttons}>
                 <Button variant='tonal' onClick={() => setDrawing(false)}>
                   Done
