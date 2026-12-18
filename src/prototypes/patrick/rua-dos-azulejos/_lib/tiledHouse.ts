@@ -204,8 +204,9 @@ export class TiledWall {
     ctx.drawImage(light, 0, 0, width, height);
     // Only where tiles are laid so far: the light would otherwise cover the bare wall.
     ctx.drawImage(this.wall, 0, 0);
-    // The corner stones stay bare.
+    // The corner stones stay bare. Cleared in solid black: the fill left from the last shade would clear only some.
     ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, Math.round(STONE.left * SCALE), height);
     ctx.fillRect(Math.round(STONE.right * SCALE), 0, width, height);
     // The pillars stand proud of the tiles: a shade falls from each onto them, darkest at the joint. Only on the tiles.
