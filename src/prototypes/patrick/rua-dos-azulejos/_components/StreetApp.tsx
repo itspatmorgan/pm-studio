@@ -1389,6 +1389,56 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     setPostcard(null);
   }, [postcard, returnToStreet]);
 
+  // Share and About open above the bar. Closing puts focus back on the button that opened it.
+  const shareButtonRef = useRef<HTMLButtonElement>(null);
+  const aboutButtonRef = useRef<HTMLButtonElement>(null);
+  const barPanelRef = useRef<HTMLDivElement>(null);
+  const closeBarPanel = () => {
+    const opener = viewState === 'share' ? shareButtonRef.current : viewState === 'about' ? aboutButtonRef.current : null;
+    setViewState('street');
+    opener?.focus({ preventScroll: true });
+  };
+  const toggleBarPanel = (panel: 'share' | 'about') => {
+    setReticleVisible(false);
+    setViewState(viewState === panel ? 'street' : panel);
+  };
+
+  // As with a stack's tray, a tap anywhere else only puts it away, and presses nothing underneath.
+  useEffect(() => {
+    if (viewState !== 'share' && viewState !== 'about') return undefined;
+    const opener = viewState === 'share' ? shareButtonRef.current : aboutButtonRef.current;
+    const away = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (barPanelRef.current?.contains(target) || opener?.contains(target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const swallow = (click: Event) => {
+        click.preventDefault();
+        click.stopPropagation();
+      };
+      document.addEventListener('click', swallow, { capture: true, once: true });
+      // A tap that never becomes a click (a scroll, a drag) mustn't swallow the next one.
+      window.setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 600);
+      setViewState('street');
+    };
+    document.addEventListener('pointerdown', away, { capture: true });
+    return () => document.removeEventListener('pointerdown', away, { capture: true });
+  }, [viewState]);
+
+  // Opening one moves focus to it, and it's never taller than the room above the bar: past that, it scrolls.
+  useLayoutEffect(() => {
+    const panel = barPanelRef.current;
+    if (!panel) return undefined;
+    panel.focus({ preventScroll: true });
+    const fit = () => {
+      const bar = panel.parentElement?.getBoundingClientRect();
+      if (bar) panel.style.maxHeight = `${Math.max(160, bar.top - 22)}px`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [viewState]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && viewState === 'postcard') {
@@ -1400,7 +1450,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       } else if (tour !== null && (viewState === 'tour' || viewState === 'inspect') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         const at = tour + (e.key === 'ArrowRight' ? 1 : -1);
         if (at >= 0 && at <= TOUR.length) goToStop(at);
-      } else if (e.key === 'Escape' && (viewState === 'share' || viewState === 'about' || viewState === 'maker')) {
+      } else if (e.key === 'Escape' && (viewState === 'share' || viewState === 'about')) {
+        closeBarPanel();
+      } else if (e.key === 'Escape' && viewState === 'maker') {
         setViewState('street');
       } else if (viewState === 'street' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         const stops = ['sign', 'wall', ...buildings.map(b => b.id), 'end'];
@@ -1651,7 +1703,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   /** The house stays in view, sharp and lit, while its tile is out: beside it, or in front of it on an upright window. */
   const isHouseKept = viewState === 'inspect' && (isBeside || isUpright);
   const isStreetAway = isInspectOrKiln && !isHouseKept;
-  const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio' || viewState === 'share' || viewState === 'about' || viewState === 'maker' || viewState === 'tour';
+  const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio' || viewState === 'maker' || viewState === 'tour';
+  // Share and About open above the bar, as a stack's tray does, and the bar stays.
+  const barPanel = viewState === 'share' || viewState === 'about' ? viewState : null;
 
   /** From the first house, the way on to the others. A phone has room for it only on the house itself. */
   const tourButton = !isEmbedded() && (
@@ -1967,12 +2021,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         )}
 
         <div
-          key={isWorking ? 'working' : isTouring && viewState !== 'postcard' ? 'tour' : viewState}
+          key={isWorking ? 'working' : isTouring && viewState !== 'postcard' ? 'tour' : barPanel ? 'street' : viewState}
           ref={sheetRef}
           className={`${styles.dockSurface} ${isDockExpanded ? styles.dockSurfaceExpanded : ''}`}
         >
           {/* STATE 1: STROLL BAR */}
-          {viewState === 'street' && (
+          {(viewState === 'street' || barPanel) && (
             <TooltipGroup>
             <nav className={styles.strollBar} aria-label="Houses on the street">
               <div className={`${styles.barDesign} ${isBarDesignHidden ? styles.barDesignHidden : ''}`} inert={isBarDesignHidden}>
@@ -2081,28 +2135,28 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 )}
               </div>
 
-              <Tooltip label="Share">
+              <Tooltip label="Share" disabled={barPanel === 'share'}>
                 <IconButton
+                  ref={shareButtonRef}
                   icon="ios_share"
                   label="Share the street"
-                  className={styles.evenIcon}
+                  aria-expanded={barPanel === 'share'}
+                  aria-haspopup="dialog"
+                  className={`${styles.evenIcon} ${barPanel === 'share' ? styles.barPanelOpener : ''}`}
                   style={EVEN.ios_share}
-                  onClick={() => {
-                    setReticleVisible(false);
-                    setViewState('share');
-                  }}
+                  onClick={() => toggleBarPanel('share')}
                 />
               </Tooltip>
-              <Tooltip label="About">
+              <Tooltip label="About" disabled={barPanel === 'about'}>
                 <IconButton
+                  ref={aboutButtonRef}
                   icon="info"
                   label="About the street"
-                  className={styles.evenIcon}
+                  aria-expanded={barPanel === 'about'}
+                  aria-haspopup="dialog"
+                  className={`${styles.evenIcon} ${barPanel === 'about' ? styles.barPanelOpener : ''}`}
                   style={EVEN.info}
-                  onClick={() => {
-                    setReticleVisible(false);
-                    setViewState('about');
-                  }}
+                  onClick={() => toggleBarPanel('about')}
                 />
               </Tooltip>
             </nav>
@@ -2212,16 +2266,23 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             </div>
           )}
 
-          {/* THE WHOLE STREET, TO SEND */}
-          {viewState === 'share' && (
-            <ShareSheet
-              link={`${window.location.origin}${address}`}
-              drawStreet={drawStreet}
-              onClose={() => setViewState('street')}
-            />
+          {/* THE WHOLE STREET TO SEND, AND WHO MADE IT: ABOVE THE BAR */}
+          {barPanel && (
+            <div
+              key={barPanel}
+              ref={barPanelRef}
+              role="dialog"
+              tabIndex={-1}
+              aria-label={barPanel === 'share' ? 'Share the street' : 'About the street'}
+              className={styles.barPanel}
+            >
+              {barPanel === 'share' ? (
+                <ShareSheet link={`${window.location.origin}${address}`} drawStreet={drawStreet} onClose={closeBarPanel} />
+              ) : (
+                <AboutSheet howItWasMade={howItWasMade} sources={sources} onClose={closeBarPanel} />
+              )}
+            </div>
           )}
-
-          {viewState === 'about' && <AboutSheet howItWasMade={howItWasMade} sources={sources} onClose={() => setViewState('street')} />}
 
           {/* THE MAKER'S TOOLS, IN A LOCAL STUDIO */}
           {HAS_MODEL && viewState === 'maker' && (

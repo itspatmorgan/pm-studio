@@ -1808,6 +1808,29 @@
 }
 
 /* A stack's tray: its houses, above the bar. Solid rather than blurred, since a blur inside the bar's own blur shows nothing. */
+.barPanel {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  width: min(700px, calc(100vw - 24px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px;
+  border-radius: 28px;
+  outline: none;
+  background: var(--color-surface-container-low);
+  box-shadow: var(--shadow-3);
+  color: var(--color-on-surface);
+  transform-origin: bottom center;
+  animation: houseTrayIn 220ms var(--ease-standard);
+}
+/* The button whose panel is open reads as pressed, as an open stack does. */
+.barPanelOpener {
+  background: color-mix(in srgb, var(--color-on-surface) 10%, transparent);
+}
+
 .houseTray {
   --tray-cell: 84px;
   position: absolute;
@@ -1838,6 +1861,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .houseTray,
+  .barPanel,
   .houseTrayItem {
     animation: none;
   }
