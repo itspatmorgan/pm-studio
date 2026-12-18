@@ -13,6 +13,7 @@ export type Strip = Track | 'reverb' | 'all';
 /** Each recording that can be set on its own, by its file's name. The two street beds have their track to themselves. */
 export const SOUND_IDS = [
   'bird-1', 'bird-2', 'bird-3', 'quarter', 'hour', 'tram', 'flute', 'guitar-1', 'guitar-2', 'guitar-3',
+  'guitarra-1', 'guitarra-2', 'guitarra-3',
   'tile-scrape', 'tile-lift', 'tile-set-1', 'tile-set-2', 'clink-1', 'clink-2', 'brush-1', 'brush-2', 'brush-3', 'brush-4', 'brush-5', 'kiln',
 ] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
@@ -62,6 +63,8 @@ export const LIGHTS: Record<Light, { scene: Scene; bed: Bed; gain: number }> = {
   night: { scene: 'night', bed: 'evening', gain: 0.3 },
 };
 export const BED_CROSSFADE = 6;
+/** Each street recording fades in over its first seconds, for the loop's crossfade. A street that's just starting begins past it. */
+export const BED_HEAD = 9;
 
 /** How loud the rain is in each light: the quieter the street, the more of it you hear. */
 export const RAIN_AT: Record<Light, number> = { day: 0.75, golden: 0.75, dusk: 0.85, night: 0.95 };
@@ -126,13 +129,13 @@ export function hush(bed: AudioParam, quiet: boolean, at: number) {
 }
 
 /** Plays a bed through once, rising and falling so the next can start under its last seconds. Returns when that is. */
-export function playBedOnce(ctx: BaseAudioContext, buffer: AudioBuffer, out: AudioNode, start: number, offset: number) {
+export function playBedOnce(ctx: BaseAudioContext, buffer: AudioBuffer, out: AudioNode, start: number, offset: number, fadeIn = BED_CROSSFADE) {
   const length = buffer.duration - offset;
   const source = new AudioBufferSourceNode(ctx, { buffer });
   const fade = new GainNode(ctx, { gain: 0 });
   const curve = (rising: boolean) =>
     Float32Array.from({ length: 33 }, (_, i) => Math.sin(((rising ? i : 32 - i) / 32) * (Math.PI / 2)));
-  fade.gain.setValueCurveAtTime(curve(true), start, BED_CROSSFADE);
+  fade.gain.setValueCurveAtTime(curve(true), start, fadeIn);
   fade.gain.setValueCurveAtTime(curve(false), start + length - BED_CROSSFADE, BED_CROSSFADE);
   source.connect(fade).connect(out);
   source.start(start, offset);

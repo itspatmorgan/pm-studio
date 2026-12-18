@@ -27,7 +27,10 @@ const moment = (id: SoundId, label: string, at: number, seconds: number, side: n
   // Halfway between the quietest and loudest the street plays it.
   track: 'passing', id, label, at, seconds, side, gain: MOMENTS.find(each => each.sounds.includes(id))!.gain * 0.875,
 });
-const phrase = (n: 1 | 2 | 3, at: number): Clip => ({ track: 'guitar', id: `guitar-${n}`, label: `Phrase ${n}`, at, seconds: [7.1, 16.2, 8.6][n - 1]! });
+const PHRASE_SECONDS = { 'guitar-1': 7.1, 'guitar-2': 16.2, 'guitar-3': 8.6, 'guitarra-1': 15.4, 'guitarra-2': 13.4, 'guitarra-3': 15.6 };
+const phrase = (id: keyof typeof PHRASE_SECONDS, at: number): Clip => ({
+  track: 'guitar', id, label: `${id.startsWith('guitarra') ? 'Guitarra' : 'Guitar'} ${id.slice(-1)}`, at, seconds: PHRASE_SECONDS[id],
+});
 const bed = (light: Light): Clip => ({ track: 'street', id: LIGHTS[light].bed, label: LIGHTS[light].bed === 'morning' ? 'Morning street' : 'Evening street', at: 0, seconds: 120 });
 
 const touches = ['Tile scrapes', 'Tile lifts', 'Tile set down 1', 'Tile set down 2', 'Clink 1', 'Clink 2', 'Brush 1', 'Brush 2', 'Brush 3', 'Brush 4', 'Brush 5'];
@@ -37,19 +40,19 @@ const street = { seconds: 120, tracks: ['street', 'passing', 'guitar'] as Track[
 export const TAKES: Take[] = [
   {
     ...street, id: 'day', label: 'Day',
-    clips: [bed('day'), phrase(1, 8), moment('bird-1', 'Birdsong 1', 17, 8, -0.5), moment('quarter', 'Quarter bells', 27, 11.5, 0.5), phrase(2, 42), moment('tram', 'Tram', 60, 37, -0.4), moment('bird-2', 'Birdsong 2', 88, 8.6, 0.4), moment('flute', 'Knife sharpener', 98, 10, 0.5), phrase(3, 110), moment('bird-3', 'Birdsong 3', 39, 4.4, -0.4)],
+    clips: [bed('day'), phrase('guitar-1', 8), moment('bird-1', 'Birdsong 1', 17, 8, -0.5), moment('quarter', 'Quarter bells', 27, 11.5, 0.5), phrase('guitarra-3', 42), moment('tram', 'Tram', 60, 37, -0.4), moment('bird-2', 'Birdsong 2', 88, 8.6, 0.4), moment('flute', 'Knife sharpener', 98, 10, 0.5), phrase('guitar-3', 110), moment('bird-3', 'Birdsong 3', 39, 4.4, -0.4)],
   },
   {
     ...street, id: 'golden', label: 'Golden hour',
-    clips: [bed('golden'), phrase(1, 8), moment('bird-1', 'Birdsong 1', 22, 8, 0.5), phrase(2, 40), moment('quarter', 'Quarter bells', 64, 11.5, -0.5), phrase(3, 88), moment('bird-2', 'Birdsong 2', 104, 8.6, 0.4)],
+    clips: [bed('golden'), phrase('guitarra-2', 8), moment('bird-1', 'Birdsong 1', 22, 8, 0.5), phrase('guitar-2', 40), moment('quarter', 'Quarter bells', 64, 11.5, -0.5), phrase('guitarra-1', 88), moment('bird-2', 'Birdsong 2', 104, 8.6, 0.4)],
   },
   {
     ...street, id: 'dusk', label: 'Blue hour',
-    clips: [bed('dusk'), phrase(1, 8), moment('hour', 'Hour bells', 20, 21.4, 0.5), phrase(2, 46), moment('tram', 'Tram', 66, 37, -0.4), phrase(3, 107)],
+    clips: [bed('dusk'), phrase('guitar-1', 8), moment('hour', 'Hour bells', 20, 21.4, 0.5), phrase('guitarra-1', 46), moment('tram', 'Tram', 66, 37, -0.4), phrase('guitar-3', 107)],
   },
   {
     ...street, id: 'night', label: 'Night',
-    clips: [bed('night'), phrase(2, 8), moment('hour', 'Hour bells', 32, 21.4, -0.5), phrase(3, 60), moment('quarter', 'Quarter bells', 78, 11.5, 0.5), phrase(1, 102)],
+    clips: [bed('night'), phrase('guitarra-2', 8), moment('hour', 'Hour bells', 32, 21.4, -0.5), phrase('guitarra-3', 60), moment('quarter', 'Quarter bells', 78, 11.5, 0.5), phrase('guitar-1', 102)],
   },
   {
     id: 'touch', label: 'Tiles and kiln', tracks: ['touch'], strips: ['touch'], seconds: 26,

@@ -1038,8 +1038,8 @@
       "size": 34002
     },
     "sounds/evening.m4a": {
-      "sha256": "be0478c3f26ceb2c00ff794e62e2b4492dccc34f1caf293f1d5c6e21d46f2f5e",
-      "size": 1891928
+      "sha256": "39c2d80de314a47647f545bc5b24213cb182b8aaff9de33502fb27d8f832a63a",
+      "size": 1781564
     },
     "sounds/flute.m4a": {
       "sha256": "4f3947b474920c06e02b13d217970193e6ed481b5e077fcbb0c96aa3c3644c07",
@@ -1056,6 +1056,18 @@
     "sounds/guitar-3.m4a": {
       "sha256": "aed4d5c60f9bfaa17e135320ec7091648a65d0d0d1cd0efae2b538a362cccf9e",
       "size": 211746
+    },
+    "sounds/guitarra-1.m4a": {
+      "sha256": "7a2884cc0a0f6b50c7a2aa3afb26b8aa956237ab37cd63cecb6bb1d39a5a9fb5",
+      "size": 313194
+    },
+    "sounds/guitarra-2.m4a": {
+      "sha256": "1322b4d5c4cdc5050308dbaa21c600a7740a52b8d749c7c3908c87fb7f8facd7",
+      "size": 272912
+    },
+    "sounds/guitarra-3.m4a": {
+      "sha256": "01f0228687201f4e20186d27d45af343bd5d3cb9df2c1cf28a2337cb721d9b04",
+      "size": 316941
     },
     "sounds/hour.m4a": {
       "sha256": "556007e4c29dfb7683d023516832b32cc4a4b1fb066ac140600ee0416b748d3f",

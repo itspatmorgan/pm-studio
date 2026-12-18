@@ -3,6 +3,7 @@ import mix from '../_sound/mix.json';
 import { rainSound } from './rainSound';
 import {
   BEDS_IN_RAIN,
+  BED_HEAD,
   BREATH,
   LIGHTS,
   OPEN_AIR,
@@ -36,8 +37,8 @@ import {
 export type Making = 'painting' | 'firing' | 'laying' | null;
 
 const MIX = mix as Mix;
-/** How long the street takes to come up, as the opening does. */
-const ARRIVE = 3;
+/** How long the street takes to come up: right away, with the title, but not with a jolt. */
+const ARRIVE = 1.2;
 
 const FIRST_MOMENT: [number, number] = [18, 32];
 const BETWEEN_MOMENTS: [number, number] = [55, 120];
@@ -372,7 +373,9 @@ export class StreetSound {
       void this.load(BEDS[name]).then(
         buffer => {
           if (this.disposed) return;
-          this.playBed(buffer, bed, ctx.currentTime + 0.05, Math.random() * buffer.duration * 0.6);
+          // Somewhere past the recording's own fade-in, which is only there for the loop, so it's heard at once.
+          const offset = BED_HEAD + Math.random() * (buffer.duration * 0.6 - BED_HEAD);
+          this.playBed(buffer, bed, ctx.currentTime + 0.05, offset, seconds);
           this.fadeBeds(seconds);
         },
         () => this.beds.delete(name),
@@ -388,10 +391,10 @@ export class StreetSound {
   }
 
   /** Plays a bed through, and starts it again under its own last seconds, so the loop has no seam. */
-  private playBed(buffer: AudioBuffer, bed: GainNode, start: number, offset: number) {
+  private playBed(buffer: AudioBuffer, bed: GainNode, start: number, offset: number, fadeIn?: number) {
     const ctx = this.ctx;
     if (!ctx || this.disposed) return;
-    const next = playBedOnce(ctx, buffer, bed, start, offset);
+    const next = playBedOnce(ctx, buffer, bed, start, offset, fadeIn);
     // Timed by the sound clock, which stops while the tab is hidden, not by a timer, which doesn't.
     const marker = new ConstantSourceNode(ctx, { offset: 0 });
     marker.connect(bed);
