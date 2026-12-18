@@ -38,15 +38,12 @@ export function WallSheet({
   onClose,
 }: WallSheetProps) {
   const title = whose === 'mine' ? 'Your house' : name ? `${name}’s house` : 'A house for you';
-  const words = choice.subject === 'own' && !choice.drawing && choice.words.trim();
   const about =
     whose === 'guest'
-      ? 'Someone tiled this house and sent it to you.'
+      ? 'Someone designed this house for you.'
       : next.kind === 'build'
-        ? `Build it and it joins the street for everyone${words ? ', painted from your words' : ''}.${
-            next.left === null ? '' : ` You can build ${next.left} more.`
-          }`
-        : 'Send it to Patrick, to be considered as a house on the street.';
+        ? `Build it, and it joins the street for everyone.${next.left === null ? '' : ` You can build ${next.left} more.`}`
+        : 'Send it in, and it could join the street.';
 
   return (
     <div className={styles.inspectInner}>
@@ -61,7 +58,7 @@ export function WallSheet({
       {whose === 'mine' && (
         <TextField
           label="Your name"
-          supportingText={next.kind === 'build' ? 'Optional. Shown on your house.' : 'Optional. Shown on your house if it joins the street.'}
+          supportingText="Optional. Shown on your house."
           value={name}
           maxLength={MOST_NAME}
           autoComplete="off"

@@ -1050,8 +1050,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
   /** The house stands either way; a failed save only means it goes with the page. */
   const keep = (built: BuiltHouse, creatorName: string) =>
-    keepHouse(built, creatorName).catch(err =>
-      setSaveError(`This house isn’t saved, so it goes when you reload. ${err instanceof Error ? err.message : ''}`),
+    keepHouse(built, creatorName).catch(() =>
+      setSaveError('This house couldn’t be saved, so it won’t be here next time.'),
     );
 
   const handleBuildOnStreet = async () => {
@@ -1130,7 +1130,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const [sent, pictures] = await Promise.all([
       sendToStreet(own).then(
         () => null,
-        (err: unknown) => `It couldn’t be sent. ${err instanceof Error ? err.message : 'Try again in a moment.'}`,
+        () => 'It couldn’t be sent. Try again in a moment.',
       ),
       tileOwnHouse(own, EMPTY_CROP).catch(() => null),
     ]);
@@ -1185,8 +1185,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       await sendToStreet(house.own);
       setSending({ isSending: false, error: null });
       keepOwn(buildings.map(each => (each.id === house.id ? { ...each, own: { ...house.own!, sent: true } } : each)));
-    } catch (err) {
-      setSending({ isSending: false, error: `It couldn’t be sent. ${err instanceof Error ? err.message : ''}` });
+    } catch {
+      setSending({ isSending: false, error: 'It couldn’t be sent. Try again in a moment.' });
     }
   };
 
@@ -2161,7 +2161,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 ) : (
                   <IconButton
                     icon={muted || volume === 0 || !soundPlaying ? 'volume_off' : 'volume_up'}
-                    label={muted || !soundPlaying ? 'Turn on sound' : 'Mute sound (hover for volume)'}
+                    label={muted || !soundPlaying ? 'Turn on sound' : 'Mute sound'}
                     // Hovering it opens the volume, in the same place a tooltip would be.
                     title={undefined}
                     onPointerDown={() => {
@@ -2291,10 +2291,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               {(activeBuilding.own || activeBuilding.id === justMade) && (
                 <p role="status" className={styles.madeNote}>
                   {!activeBuilding.own
-                    ? 'Yours, built with Nano Banana. It’s on the street for everyone now.'
+                    ? 'Yours, and on the street for everyone.'
                     : activeBuilding.own.sent
-                      ? 'Sent to Patrick, to be considered for the street. Only you can see it here for now.'
-                      : 'Only you can see this one, in this browser.'}
+                      ? 'Sent. Only you can see it here for now.'
+                      : 'Only you can see this one.'}
                   {sending.error && activeBuilding.own && !activeBuilding.own.sent && ` ${sending.error}`}
                 </p>
               )}
