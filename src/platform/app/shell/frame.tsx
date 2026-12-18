@@ -6,8 +6,8 @@
 //               navigation, which opens over the page when asked for: for viewing
 //   downloaded  a downloaded prototype: its navigation, and nothing else of the studio, which isn't there
 // The studio declares which of studio and immersive a page opens in, in a local studio and on the published site
-// (studio.config.json `frame`). A person can switch for the rest of their visit (the rail's Immersive, the bar's Show
-// studio); the choice is kept for the tab, never in an address, so every link opens as the studio declares.
+// (studio.config.json `frame`). A person can switch for the rest of their visit (the rail's Immersive, the bar's Exit
+// immersive); the choice is kept for the tab, never in an address, so every link opens as the studio declares.
 import { createContext, useCallback, useContext, useState } from 'react';
 import { CONFIG } from '@/platform/app/data/config';
 import { downloaded } from '@/platform/app/data/downloaded';

@@ -2,22 +2,19 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowDown01Icon,
   ArrowLeft01Icon,
-  Cancel01Icon,
   FullScreenIcon,
   Home01Icon,
-  Menu01Icon,
+  MinimizeScreenIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
   Search01Icon,
   Settings01Icon,
-  SidebarLeftIcon,
 } from '@hugeicons/core-free-icons';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/platform/systems/studio/components/tooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/platform/systems/studio/components/dropdown-menu';
 import { cn } from '#studio/runtime';
@@ -108,15 +105,7 @@ type Place = { key: string; to: string; label: string; icon: typeof Home01Icon; 
 
 // On a phone, the places live in one menu named after the current one, so the top bar stays the same four
 // controls however many modules are on.
-function PlaceMenu({
-  places,
-  extra,
-  className,
-}: {
-  places: Place[];
-  extra?: { label: string; icon: typeof Home01Icon; onSelect: () => void };
-  className?: string;
-}) {
+function PlaceMenu({ places, className }: { places: Place[]; className?: string }) {
   const navigate = useNavigate();
   const current = places.find(p => p.active);
   return (
@@ -144,25 +133,16 @@ function PlaceMenu({
             {p.label}
           </DropdownMenuItem>
         ))}
-        {extra && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={extra.onSelect} className='py-2'>
-              <HugeiconsIcon icon={extra.icon} size={16} />
-              {extra.label}
-            </DropdownMenuItem>
-          </>
-        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
 // The immersive frame's whole navigation (frame.tsx): a small bar floating at the top left, over the page.
-// On Home or a section's index it holds the logo (Home), the menu of places named after this one, search, the
-// section's navigation if it has one, and Show studio. Inside an item, as a design tool opens one file, the item is
-// all there is: a step back up to its section, and a button for its navigation, which opens as a panel over the
-// page. There the bar settles to the logo after a few seconds, so the work has the window, and comes back when
+// It keeps the phone top bar's order, so a control is where it was in either frame: the logo (Home), where you are
+// (the menu of places named after this one; inside an item, as a design tool opens one file, only a step back up to
+// its section), the page's navigation if it has one (a panel over the page), search, and last Exit immersive, in
+// the spot where the top bar has Immersive. There the bar settles to the logo after a few seconds, so the work has the window, and comes back when
 // pointed at, focused or tapped.
 const SETTLE_AFTER = 4000;
 
@@ -240,7 +220,7 @@ function ImmersiveBar({
                   expanded={sectionNav.open}
                   className={control}
                 >
-                  <HugeiconsIcon icon={sectionNav.open ? Cancel01Icon : Menu01Icon} size={16} />
+                  <HugeiconsIcon icon={sectionNav.open ? PanelLeftCloseIcon : PanelLeftOpenIcon} size={16} />
                 </RailButton>
               )}
             </>
@@ -254,7 +234,7 @@ function ImmersiveBar({
                   expanded={sectionNav.open}
                   className={control}
                 >
-                  <HugeiconsIcon icon={sectionNav.open ? Cancel01Icon : Menu01Icon} size={16} />
+                  <HugeiconsIcon icon={sectionNav.open ? PanelLeftCloseIcon : PanelLeftOpenIcon} size={16} />
                 </RailButton>
               )}
             </>
@@ -262,8 +242,8 @@ function ImmersiveBar({
           <RailButton label={phone ? 'Search' : 'Search (⌘K)'} onClick={openPalette} className={control}>
             <HugeiconsIcon icon={Search01Icon} size={16} />
           </RailButton>
-          <RailButton label='Show studio' onClick={frame.toggle} className={control}>
-            <HugeiconsIcon icon={SidebarLeftIcon} size={16} />
+          <RailButton label='Exit immersive' onClick={frame.toggle} className={control}>
+            <HugeiconsIcon icon={MinimizeScreenIcon} size={16} />
           </RailButton>
         </div>
       </nav>
@@ -272,8 +252,8 @@ function ImmersiveBar({
 }
 
 // Main navigation: a narrow icon rail, visible on every page. On a phone it is a top bar: the logo, a menu of
-// the places named after the current one, then search and the menu button that opens the navigation sheet
-// below it, where a thumb reaches.
+// the places named after the current one, the button that opens the page's navigation as a sheet below it, search,
+// and last Immersive, in the spot where the immersive bar has Exit immersive.
 // Top: the logo (the front page), search, then the places: Home, Prototypes, Visuals, Systems, and
 // Documentation. Bottom: Immersive and navigation visibility. Light and dark follow the device, or a choice in search (Appearance). Module entries come from
 // <module folder>/app.tsx, so the rail has exactly the ones installed and on. sectionNav is set only
@@ -337,7 +317,7 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
       <HugeiconsIcon icon={Settings01Icon} size={16} />
     </RailLink>
   );
-  // Gives the page the whole window (frame.tsx), for the rest of the visit. The immersive bar's Show studio comes back.
+  // Gives the page the whole window (frame.tsx), for the rest of the visit. The immersive bar's Exit immersive comes back.
   const frame = useFrame();
   if (frame.frame === 'immersive')
     return <ImmersiveBar places={places} pathname={pathname} sectionNav={sectionNav} phone={phone} />;
@@ -352,7 +332,7 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
       onClick={sectionNav.toggle}
       expanded={sectionNav.open}
     >
-      <HugeiconsIcon icon={sectionNav.open ? Cancel01Icon : Menu01Icon} size={18} />
+      <HugeiconsIcon icon={sectionNav.open ? PanelLeftCloseIcon : PanelLeftOpenIcon} size={18} />
     </RailButton>
   );
   if (frame.frame === 'downloaded')
@@ -379,12 +359,13 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
             <Logo className='h-3.5 w-auto' />
           </RailLink>
           <div className='flex min-w-0 flex-1 items-center'>
-            <PlaceMenu places={places} extra={{ label: 'Immersive', icon: FullScreenIcon, onSelect: frame.toggle }} />
+            <PlaceMenu places={places} />
           </div>
+          {menuButton}
           <RailButton label='Search' onClick={openPalette}>
             <HugeiconsIcon icon={Search01Icon} size={16} />
           </RailButton>
-          {menuButton}
+          {immersiveButton}
         </nav>
       </TooltipSide.Provider>
     );

@@ -27,7 +27,7 @@ export type StudioConfig = {
   // How the studio frames a page where it runs: `local` in a local studio (pnpm dev), `published` on the deployed
   // site. `studio` puts the rail and each section's navigation beside the page, for building; `immersive` gives the
   // page the whole window, with a small floating bar for the places, search and the page's navigation, for viewing.
-  // A person can switch for the rest of their visit (the rail's Immersive, or the bar's Show studio). Required, so
+  // A person can switch for the rest of their visit (the rail's Immersive, or the bar's Exit immersive). Required, so
   // what visitors meet is a choice the team made.
   frame: { local: FrameName; published: FrameName };
   // The card a link to the studio shows when it's shared, and any link to something without its own picture: an image
