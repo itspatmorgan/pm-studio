@@ -254,7 +254,26 @@ function channel(ctx: BaseAudioContext, id: Strip, out: AudioNode, reverb?: Audi
 
 /** The one street every track sounds in. */
 function space(ctx: BaseAudioContext, out: AudioNode) {
-  const input = new DelayNode(ctx, { maxDelayTime: PARAMS.delay.max / 1000, delayTime: PARAMS.delay.plain / 1000 });
+  const input = new GainNode(ctx, { gain: 1 });
+  // The pause before the room answers. Gliding a delay's time bends the pitch of everything passing through it, so a
+  // new pause is a second line that takes over, as a new room does below.
+  const pause = new GainNode(ctx, { gain: 1 });
+  let line: { seconds: number; delay: DelayNode; fade: GainNode } | null = null;
+  const wait = (seconds: number) => {
+    if (line && Math.abs(line.seconds - seconds) < 0.0005) return;
+    const delay = new DelayNode(ctx, { maxDelayTime: PARAMS.delay.max / 1000, delayTime: seconds });
+    const fade = new GainNode(ctx, { gain: line ? 0 : 1 });
+    input.connect(delay).connect(fade).connect(pause);
+    const old = line;
+    line = { seconds, delay, fade };
+    if (!old) return;
+    fade.gain.setTargetAtTime(1, ctx.currentTime, 0.04);
+    old.fade.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+    setTimeout(() => {
+      input.disconnect(old.delay);
+      old.fade.disconnect();
+    }, 600);
+  };
   const eq = equalizer(ctx);
   const level = new GainNode(ctx, { gain: 1 });
   eq.output.connect(level).connect(out);
@@ -264,7 +283,7 @@ function space(ctx: BaseAudioContext, out: AudioNode) {
     if (now?.size === size) return;
     const room = new ConvolverNode(ctx, { buffer: stoneStreet(ctx.sampleRate, size) });
     const fade = new GainNode(ctx, { gain: now ? 0 : 1 });
-    input.connect(room).connect(fade).connect(eq.input);
+    pause.connect(room).connect(fade).connect(eq.input);
     const old = now;
     now = { size, room, fade };
     if (!old) return;
@@ -272,7 +291,7 @@ function space(ctx: BaseAudioContext, out: AudioNode) {
     fade.gain.setTargetAtTime(1, ctx.currentTime, 0.06);
     old.fade.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
     setTimeout(() => {
-      input.disconnect(old.room);
+      pause.disconnect(old.room);
       old.fade.disconnect();
     }, 600);
   };
@@ -285,7 +304,7 @@ function space(ctx: BaseAudioContext, out: AudioNode) {
       const to = mover(ctx, seconds);
       const get = (param: Param) => setting(mix, 'reverb', param);
       eq.shape(get, to);
-      to(input.delayTime, get('delay') / 1000);
+      wait(get('delay') / 1000);
       to(level.gain, heard.dry ? loudness(get('level')) : 0);
       clearTimeout(timer);
       if (!now) build(get('size'));
