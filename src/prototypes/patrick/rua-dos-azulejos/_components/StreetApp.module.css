@@ -2131,12 +2131,3 @@
 .rainAway {
   opacity: 0.35;
 }
-
-/* The two painted scenes at the ends have their light in their photos, so the rain only greys them until they have
-   their own wet pictures. */
-.raining .startSlot > .housePhotoFrame,
-.raining .startSlotWide > .housePhotoFrame,
-.raining .endSlot > .housePhotoFrame {
-  filter: saturate(0.72) brightness(0.9) contrast(0.96);
-  transition: filter 700ms var(--ease-standard);
-}

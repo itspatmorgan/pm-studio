@@ -1528,6 +1528,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             wall={sign}
             paints={arrivingAtSign}
             light={sunId}
+            raining={isRaining}
             onPainting={arrivingAtSign ? () => setArrival(at => (at === 'dark' ? 'close' : at)) : undefined}
             onPainted={() => setArrival(at => (at === 'done' ? at : 'leaving'))}
           />
@@ -1625,7 +1626,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
           </article>
         ))}
         <div ref={endRef} className={`${styles.houseSlot} ${styles.endSlot}`}>
-          <PaintedWall wall="end" paints light={sunId} />
+          <PaintedWall wall="end" paints light={sunId} raining={isRaining} />
         </div>
         {/* Held upright, the pavement along the houses and the road in front of them scroll with the houses, as one. */}
         {isUpright && (

@@ -36,10 +36,51 @@ import signNight from '../hosted-media/pictures/street-start-night-wall.webp';
 import signNightBlank from '../hosted-media/pictures/street-start-night-wall-blank.webp';
 import signWideNight from '../hosted-media/pictures/street-start-wide-night-wall.webp';
 import signWideNightBlank from '../hosted-media/pictures/street-start-wide-night-wall-blank.webp';
+import endDayRain from '../hosted-media/pictures/street-end-day-rain.jpg';
+import endDayRainBlank from '../hosted-media/pictures/street-end-day-rain-blank.jpg';
+import startDayRainBranch from '../hosted-media/pictures/street-start-day-rain-branch.webp';
+import startDayRainCity from '../hosted-media/pictures/street-start-day-rain-city.webp';
+import startDayRainSky from '../hosted-media/pictures/street-start-day-rain-sky.webp';
+import signDayRain from '../hosted-media/pictures/street-start-day-rain-wall.webp';
+import signDayRainBlank from '../hosted-media/pictures/street-start-day-rain-wall-blank.webp';
+import signWideDayRain from '../hosted-media/pictures/street-start-wide-day-rain-wall.webp';
+import signWideDayRainBlank from '../hosted-media/pictures/street-start-wide-day-rain-wall-blank.webp';
+import endGoldenRain from '../hosted-media/pictures/street-end-golden-rain.jpg';
+import endGoldenRainBlank from '../hosted-media/pictures/street-end-golden-rain-blank.jpg';
+import startGoldenRainBranch from '../hosted-media/pictures/street-start-golden-rain-branch.webp';
+import startGoldenRainCity from '../hosted-media/pictures/street-start-golden-rain-city.webp';
+import startGoldenRainSky from '../hosted-media/pictures/street-start-golden-rain-sky.webp';
+import signGoldenRain from '../hosted-media/pictures/street-start-golden-rain-wall.webp';
+import signGoldenRainBlank from '../hosted-media/pictures/street-start-golden-rain-wall-blank.webp';
+import signWideGoldenRain from '../hosted-media/pictures/street-start-wide-golden-rain-wall.webp';
+import signWideGoldenRainBlank from '../hosted-media/pictures/street-start-wide-golden-rain-wall-blank.webp';
+import endDuskRain from '../hosted-media/pictures/street-end-dusk-rain.jpg';
+import endDuskRainBlank from '../hosted-media/pictures/street-end-dusk-rain-blank.jpg';
+import startDuskRainBranch from '../hosted-media/pictures/street-start-dusk-rain-branch.webp';
+import startDuskRainCity from '../hosted-media/pictures/street-start-dusk-rain-city.webp';
+import startDuskRainSky from '../hosted-media/pictures/street-start-dusk-rain-sky.webp';
+import signDuskRain from '../hosted-media/pictures/street-start-dusk-rain-wall.webp';
+import signDuskRainBlank from '../hosted-media/pictures/street-start-dusk-rain-wall-blank.webp';
+import signWideDuskRain from '../hosted-media/pictures/street-start-wide-dusk-rain-wall.webp';
+import signWideDuskRainBlank from '../hosted-media/pictures/street-start-wide-dusk-rain-wall-blank.webp';
+import endNightRain from '../hosted-media/pictures/street-end-night-rain.jpg';
+import endNightRainBlank from '../hosted-media/pictures/street-end-night-rain-blank.jpg';
+import startNightRainBranch from '../hosted-media/pictures/street-start-night-rain-branch.webp';
+import startNightRainCity from '../hosted-media/pictures/street-start-night-rain-city.webp';
+import startNightRainSky from '../hosted-media/pictures/street-start-night-rain-sky.webp';
+import signNightRain from '../hosted-media/pictures/street-start-night-rain-wall.webp';
+import signNightRainBlank from '../hosted-media/pictures/street-start-night-rain-wall-blank.webp';
+import signWideNightRain from '../hosted-media/pictures/street-start-wide-night-rain-wall.webp';
+import signWideNightRainBlank from '../hosted-media/pictures/street-start-wide-night-rain-wall-blank.webp';
 import type { SunPreset } from '../_data/eras';
 import type { SignWords } from '../_lib/arrival';
 import { type Level, levelStyle } from '../_lib/level';
 import styles from './StreetApp.module.css';
+
+/** A light, dry or in the rain (hosted-media/originals/recipes/rain.py). */
+export type Look = SunPreset['id'] | `${SunPreset['id']}-rain`;
+
+const lightOf = (look: Look) => look.replace('-rain', '') as SunPreset['id'];
 
 /** The same for both signs. Their skies are the houses' at the top. */
 interface Depth {
@@ -49,20 +90,24 @@ interface Depth {
   branch: string;
 }
 
-const START_DEPTH: Record<SunPreset['id'], Depth> = {
+const START_DEPTH: Record<Look, Depth> = {
   day: { sky: startDaySky, city: startDayCity, branch: startDayBranch },
   golden: { sky: startGoldenSky, city: startGoldenCity, branch: startGoldenBranch },
   dusk: { sky: startDuskSky, city: startDuskCity, branch: startDuskBranch },
   night: { sky: startNightSky, city: startNightCity, branch: startNightBranch },
+  'day-rain': { sky: startDayRainSky, city: startDayRainCity, branch: startDayRainBranch },
+  'golden-rain': { sky: startGoldenRainSky, city: startGoldenRainCity, branch: startGoldenRainBranch },
+  'dusk-rain': { sky: startDuskRainSky, city: startDuskRainCity, branch: startDuskRainBranch },
+  'night-rain': { sky: startNightRainSky, city: startNightRainCity, branch: startNightRainBranch },
 };
 
 interface Wall {
   as: 'h1' | 'div';
   alt: string;
   /** The wall in each light, with its words and before them. The lookout's has its scene in it, sky and all. */
-  pictures: Record<SunPreset['id'], { painted: string; blank: string }>;
+  pictures: Record<Look, { painted: string; blank: string }>;
   /** What's behind the wall and in front of it, when they're apart, so they can move as the camera does. */
-  depth?: Record<SunPreset['id'], Depth>;
+  depth?: Record<Look, Depth>;
   /** The whole scene in one picture, for a postcard. */
   photo: string;
   level: Level;
@@ -82,6 +127,10 @@ export const WALLS = {
       golden: { painted: signGolden, blank: signGoldenBlank },
       dusk: { painted: signDusk, blank: signDuskBlank },
       night: { painted: signNight, blank: signNightBlank },
+      'day-rain': { painted: signDayRain, blank: signDayRainBlank },
+      'golden-rain': { painted: signGoldenRain, blank: signGoldenRainBlank },
+      'dusk-rain': { painted: signDuskRain, blank: signDuskRainBlank },
+      'night-rain': { painted: signNightRain, blank: signNightRainBlank },
     },
     depth: START_DEPTH,
     photo: signPhoto,
@@ -105,6 +154,10 @@ export const WALLS = {
       golden: { painted: signWideGolden, blank: signWideGoldenBlank },
       dusk: { painted: signWideDusk, blank: signWideDuskBlank },
       night: { painted: signWideNight, blank: signWideNightBlank },
+      'day-rain': { painted: signWideDayRain, blank: signWideDayRainBlank },
+      'golden-rain': { painted: signWideGoldenRain, blank: signWideGoldenRainBlank },
+      'dusk-rain': { painted: signWideDuskRain, blank: signWideDuskRainBlank },
+      'night-rain': { painted: signWideNightRain, blank: signWideNightRainBlank },
     },
     depth: START_DEPTH,
     photo: signPhoto,
@@ -127,6 +180,10 @@ export const WALLS = {
       golden: { painted: endGolden, blank: endGoldenBlank },
       dusk: { painted: endDusk, blank: endDuskBlank },
       night: { painted: endNight, blank: endNightBlank },
+      'day-rain': { painted: endDayRain, blank: endDayRainBlank },
+      'golden-rain': { painted: endGoldenRain, blank: endGoldenRainBlank },
+      'dusk-rain': { painted: endDuskRain, blank: endDuskRainBlank },
+      'night-rain': { painted: endNightRain, blank: endNightRainBlank },
     },
     photo: endGolden,
     level: { roof: 44, ground: 1200 },
@@ -156,13 +213,15 @@ interface PaintedWallProps {
   /** Brushes the words on when the wall first comes into view. */
   paints: boolean;
   light: SunPreset['id'];
+  raining?: boolean;
   /** Its pictures are here, and the brush has started. */
   onPainting?: () => void;
   onPainted?: () => void;
 }
 
 /** A wall with words painted on its tiles. */
-export function PaintedWall({ wall, paints, light, onPainting, onPainted }: PaintedWallProps) {
+export function PaintedWall({ wall, paints, light, raining = false, onPainting, onPainted }: PaintedWallProps) {
+  const look: Look = raining ? `${light}-rain` : light;
   const { as: Frame, alt, pictures, depth, level, width, strokes }: Wall = WALLS[wall];
   const id = useId();
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -177,17 +236,17 @@ export function PaintedWall({ wall, paints, light, onPainting, onPainted }: Pain
   }, [stage]);
 
   // A new light fades in over the last one once its pictures are here.
-  const [{ under, over }, setLights] = useState({ under: light, over: light });
+  const [{ under, over }, setLights] = useState({ under: look, over: look });
   useEffect(() => {
     let live = true;
-    decoded(pictures[light], depth?.[light]).then(
-      () => live && setLights(lights => (lights.over === light ? lights : { under: lights.over, over: light })),
+    decoded(pictures[look], depth?.[look]).then(
+      () => live && setLights(lights => (lights.over === look ? lights : { under: lights.over, over: look })),
       () => {},
     );
     return () => {
       live = false;
     };
-  }, [light, pictures, depth]);
+  }, [look, pictures, depth]);
   const { painted, blank } = pictures[over];
   const behind = depth?.[over];
 
@@ -256,14 +315,14 @@ export function PaintedWall({ wall, paints, light, onPainting, onPainted }: Pain
 const HAZE = { day: styles.hazeDay, golden: styles.hazeGolden, dusk: styles.hazeDusk, night: styles.hazeNight };
 
 /** One light's picture: all of it, or the wall with the sky and city behind it and a branch in front. */
-function Scene({ picture, depth, light, alt, width }: { picture: string; depth?: Depth; light: SunPreset['id']; alt: string; width: number }) {
+function Scene({ picture, depth, light, alt, width }: { picture: string; depth?: Depth; light: Look; alt: string; width: number }) {
   const wall = <img src={picture} alt={alt} className={styles.housePhoto} style={{ aspectRatio: `auto ${width} / 1280` }} draggable={false} />;
   if (!depth) return wall;
   return (
     <div ref={keepTime} className={styles.depth}>
       <img src={depth.sky} alt="" className={styles.farSky} draggable={false} />
       <img src={depth.city} alt="" className={styles.farCity} draggable={false} />
-      <div className={`${styles.haze} ${HAZE[light]}`} />
+      <div className={`${styles.haze} ${HAZE[lightOf(light)]}`} />
       <div className={styles.nearWall}>{wall}</div>
       <img src={depth.branch} alt="" className={styles.nearBranch} draggable={false} />
     </div>
