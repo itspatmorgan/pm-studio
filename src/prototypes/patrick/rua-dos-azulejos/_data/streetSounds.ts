@@ -11,6 +11,7 @@ import bird3 from '../hosted-media/sounds/bird-3.m4a';
 import guitar1 from '../hosted-media/sounds/guitar-1.m4a';
 import guitar2 from '../hosted-media/sounds/guitar-2.m4a';
 import guitar3 from '../hosted-media/sounds/guitar-3.m4a';
+import guitar4 from '../hosted-media/sounds/guitar-4.m4a';
 import kiln from '../hosted-media/sounds/kiln.m4a';
 import tileScrape from '../hosted-media/sounds/tile-scrape.wav';
 import tileLift from '../hosted-media/sounds/tile-lift.wav';
@@ -28,25 +29,27 @@ import type { Bed, Scene, SoundId } from '../_lib/soundMix';
 export const BEDS: Record<Bed, string> = { morning, evening };
 
 export const SOUNDS: Record<SoundId, string> = {
-  'bird-1': bird1, 'bird-2': bird2, 'bird-3': bird3, quarter, hour, tram, flute, 'guitar-1': guitar1, 'guitar-2': guitar2, 'guitar-3': guitar3,
+  'bird-1': bird1, 'bird-2': bird2, 'bird-3': bird3, quarter, hour, tram, flute, 'guitar-1': guitar1, 'guitar-2': guitar2, 'guitar-3': guitar3, 'guitar-4': guitar4,
   'tile-scrape': tileScrape, 'tile-lift': tileLift, 'tile-set-1': tileSet1, 'tile-set-2': tileSet2, 'clink-1': clink1, 'clink-2': clink2,
   'brush-1': brush1, 'brush-2': brush2, 'brush-3': brush3, 'brush-4': brush4, 'brush-5': brush5, kiln,
 };
 
-/** Moments, with how loud each sits against the bed, when it belongs, and whether it carries to the lookout. */
-export const MOMENTS: { id: string; sounds: SoundId[]; gain: number; scenes: Scene[]; carries?: true }[] = [
-  { id: 'birdsong', sounds: ['bird-1', 'bird-2', 'bird-3'], gain: 0.32, scenes: ['day'], carries: true },
-  { id: 'quarter bells', sounds: ['quarter'], gain: 0.6, scenes: ['day', 'evening', 'night'], carries: true },
-  { id: 'tram', sounds: ['tram'], gain: 0.6, scenes: ['day', 'evening'] },
-  { id: 'knife sharpener', sounds: ['flute'], gain: 0.12, scenes: ['day'] },
-  { id: 'hour bells', sounds: ['hour'], gain: 0.55, scenes: ['evening', 'night'], carries: true },
+/** Moments: when each belongs, and whether it carries to the lookout. How loud each is lives in the mix. */
+export const MOMENTS: { id: string; sounds: SoundId[]; scenes: Scene[]; carries?: true }[] = [
+  { id: 'birdsong', sounds: ['bird-1', 'bird-2', 'bird-3'], scenes: ['day'], carries: true },
+  { id: 'quarter bells', sounds: ['quarter'], scenes: ['day', 'evening', 'night'], carries: true },
+  { id: 'tram', sounds: ['tram'], scenes: ['day', 'evening'] },
+  { id: 'knife sharpener', sounds: ['flute'], scenes: ['day'] },
+  { id: 'hour bells', sounds: ['hour'], scenes: ['evening', 'night'], carries: true },
 ];
 
 /**
  * Someone plays the guitar down the street, in every light. They have one spot, counted in houses as the
  * street's position is, so you can walk up to them. It's a phrase and then a long rest, never a whole song.
  */
-export const PHRASES: SoundId[] = ['guitar-1', 'guitar-2', 'guitar-3'];
+// Four phrases from one solo, each opening on a different figure. The solo's second phrase is left out: it opens
+// as the first does, so it sounded like the same clip again.
+export const PHRASES: SoundId[] = ['guitar-1', 'guitar-3', 'guitar-2', 'guitar-4'];
 
 export const BRUSHES: SoundId[] = ['brush-1', 'brush-2', 'brush-3', 'brush-4', 'brush-5'];
 export const SETS: SoundId[] = ['tile-set-1', 'tile-set-2'];

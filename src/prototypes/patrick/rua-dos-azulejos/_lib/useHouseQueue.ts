@@ -10,6 +10,10 @@ export interface QueuedHouse {
   id: string;
   name: string;
   choice: HouseChoice;
+  /** Who it's credited to: whoever sent it, when it came from the inbox. */
+  creatorName?: string;
+  /** The sent design it came from (_data/inbox.ts), so the inbox knows it's in hand. */
+  from?: string;
   status: 'waiting' | 'building' | 'built' | 'failed';
   error?: string;
   house?: BuiltHouse;
@@ -65,8 +69,8 @@ export function useHouseQueue({ enabled, besides }: { enabled: boolean; besides:
     );
   }, [enabled]);
 
-  const add = (choice: HouseChoice) =>
-    change(all => [...all, { id: crypto.randomUUID(), name: houseName(choice), choice, status: 'waiting' }]);
+  const add = (choice: HouseChoice, sent?: { creatorName: string; from: string }) =>
+    change(all => [...all, { id: crypto.randomUUID(), name: houseName(choice), choice, status: 'waiting', ...sent }]);
   const remove = (id: string) => change(all => all.filter(house => house.id !== id));
   const retry = (id: string) => update(id, { status: 'waiting', error: undefined });
 

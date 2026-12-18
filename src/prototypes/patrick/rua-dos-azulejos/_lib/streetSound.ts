@@ -3,6 +3,7 @@ import mix from '../_sound/mix.json';
 import { rainSound } from './rainSound';
 import {
   BEDS_IN_RAIN,
+  BED_HEAD,
   BREATH,
   LIGHTS,
   OPEN_AIR,
@@ -13,7 +14,6 @@ import {
   playBedOnce,
   playGuitar,
   playMoment,
-  RAIN_AT,
   soundInto,
   type Bed,
   type Channel,
@@ -36,8 +36,8 @@ import {
 export type Making = 'painting' | 'firing' | 'laying' | null;
 
 const MIX = mix as Mix;
-/** How long the street takes to come up, as the opening does. */
-const ARRIVE = 3;
+/** How long the street takes to come up: right away, with the title, but not with a jolt. */
+const ARRIVE = 1.2;
 
 const FIRST_MOMENT: [number, number] = [18, 32];
 const BETWEEN_MOMENTS: [number, number] = [55, 120];
@@ -317,7 +317,7 @@ export class StreetSound {
     const now = ctx.currentTime;
     this.bedWeather?.gain.setTargetAtTime(this.raining ? BEDS_IN_RAIN : 1, now, seconds / 3);
     if (this.rain) {
-      this.rain.gain.setTargetAtTime(this.raining ? RAIN_AT[this.light] : 0, now, seconds / 3);
+      this.rain.gain.setTargetAtTime(this.raining ? 1 : 0, now, seconds / 3);
       return;
     }
     if (!this.raining) return;
@@ -372,7 +372,9 @@ export class StreetSound {
       void this.load(BEDS[name]).then(
         buffer => {
           if (this.disposed) return;
-          this.playBed(buffer, bed, ctx.currentTime + 0.05, Math.random() * buffer.duration * 0.6);
+          // Somewhere past the recording's own fade-in, which is only there for the loop, so it's heard at once.
+          const offset = BED_HEAD + Math.random() * (buffer.duration * 0.6 - BED_HEAD);
+          this.playBed(buffer, bed, ctx.currentTime + 0.05, offset, seconds);
           this.fadeBeds(seconds);
         },
         () => this.beds.delete(name),
@@ -383,15 +385,15 @@ export class StreetSound {
 
   private fadeBeds(seconds: number) {
     const now = this.ctx!.currentTime;
-    const { bed: name, gain } = LIGHTS[this.light];
-    for (const [each, bed] of this.beds) bed.gain.setTargetAtTime(each !== name ? 0 : this.open ? gain * 0.4 : gain, now, seconds / 3);
+    const { bed: name } = LIGHTS[this.light];
+    for (const [each, bed] of this.beds) bed.gain.setTargetAtTime(each !== name ? 0 : this.open ? 0.4 : 1, now, seconds / 3);
   }
 
   /** Plays a bed through, and starts it again under its own last seconds, so the loop has no seam. */
-  private playBed(buffer: AudioBuffer, bed: GainNode, start: number, offset: number) {
+  private playBed(buffer: AudioBuffer, bed: GainNode, start: number, offset: number, fadeIn?: number) {
     const ctx = this.ctx;
     if (!ctx || this.disposed) return;
-    const next = playBedOnce(ctx, buffer, bed, start, offset);
+    const next = playBedOnce(ctx, buffer, bed, start, offset, fadeIn);
     // Timed by the sound clock, which stops while the tab is hidden, not by a timer, which doesn't.
     const marker = new ConstantSourceNode(ctx, { offset: 0 });
     marker.connect(bed);
@@ -477,7 +479,8 @@ export class StreetSound {
     if (!buffer || !ctx || this.disposed) return;
     // Somewhere up to two houses away, on either side.
     const at = this.position + between([0.6, 2]) * (Math.random() < 0.5 ? -1 : 1);
-    const heard = { gain: moment.gain * between([0.75, 1]), pan: panAt(at, this.position), rate: between([0.98, 1.02]) };
+    // A little softer or louder than its level in the mix, as no two trams are the same.
+    const heard = { gain: between([0.86, 1.14]), pan: panAt(at, this.position), rate: between([0.98, 1.02]) };
     const { source, pan } = playMoment(ctx, buffer, heard, ctx.currentTime, soundInto(ctx, id, this.desk!.passing).shape(MIX[this.light]));
     this.momentEnds = ctx.currentTime + buffer.duration;
     const sound = { at, pan };

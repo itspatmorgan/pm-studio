@@ -1,11 +1,16 @@
 // The maker's side of the street, in a local studio only: switches between what visitors see and building with Nano
-// Banana, works through a queue of houses, and plays a finished house's build again.
+// Banana, takes in designs visitors sent, works through a queue of houses, and plays a finished house's build again.
 import { Button } from '@/systems/material/components/button';
 import { IconButton } from '@/systems/material/components/icon-button';
 import { Switch } from '@/systems/material/components/switch';
+import { houseName } from '../_data/houseChoice';
+// Read here, not in the street: a design sent while the studio runs adds a file, and only this sheet reloads for it.
+import { INBOX } from '../_data/inbox';
 import { CENTS_A_HOUSE } from '../_lib/houseBuilder';
 import type { QueuedHouse } from '../_lib/useHouseQueue';
 import styles from './MakerSheet.module.css';
+
+type SentDesign = (typeof INBOX)[number];
 
 interface MakerSheetProps {
   isMaker: boolean;
@@ -17,6 +22,12 @@ interface MakerSheetProps {
   onRemove: (id: string) => void;
   onKeep: (queued: QueuedHouse) => void;
   onDesign: () => void;
+  /** Queues the house designed on the blank house, while there is one. */
+  onQueueDesign: (() => void) | null;
+  /** Sent designs already queued or declined. */
+  taken: string[];
+  onTake: (sent: SentDesign) => void;
+  onDecline: (id: string) => void;
   /** Generated houses already on the street. */
   built: { id: string; title: string; tileUrl: string }[];
   onReplay: (id: string) => void;
@@ -27,6 +38,7 @@ const cost = (houses: number) => {
   const cents = houses * CENTS_A_HOUSE;
   return cents < 100 ? `${cents}¢` : `$${(cents / 100).toFixed(2)}`;
 };
+const SENT_ON = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
 const STATUS = { waiting: 'Waiting', building: 'Building, about 30 seconds', built: 'Ready to look at', failed: 'Not built' };
 
 export function MakerSheet({
@@ -39,10 +51,15 @@ export function MakerSheet({
   onRemove,
   onKeep,
   onDesign,
+  onQueueDesign,
+  taken,
+  onTake,
+  onDecline,
   built,
   onReplay,
   onClose,
 }: MakerSheetProps) {
+  const sent = INBOX.filter(each => !taken.includes(each.id));
   const waiting = queue.filter(house => house.status === 'waiting').length;
   return (
     <div className={styles.sheet}>
@@ -59,11 +76,35 @@ export function MakerSheet({
         <Switch checked={isMaker} onCheckedChange={onMaker} />
       </label>
 
+      {isMaker && sent.length > 0 && (
+        <section>
+          <h3>Sent to the street</h3>
+          <p className={styles.empty}>Designs visitors sent. Queue one to build it, credited to them.</p>
+          <ul>
+            {sent.map(each => (
+              <li key={each.id} className={styles.row}>
+                <span className={styles.words}>
+                  <strong>{houseName(each.choice)}</strong>
+                  <small>
+                    {each.name ? `From ${each.name}` : 'No name given'}, {SENT_ON.format(each.sentAt)}
+                    {each.words && ` · “${each.words}”`}
+                  </small>
+                </span>
+                <Button variant="tonal" onClick={() => onTake(each)}>
+                  Queue
+                </Button>
+                <IconButton icon="close" label={`Decline ${houseName(each.choice)}`} onClick={() => onDecline(each.id)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {isMaker && (
         <section>
           <h3>Queue</h3>
           {queue.length === 0 && (
-            <p className={styles.empty}>Design a house and choose Add to queue, then build several at once.</p>
+            <p className={styles.empty}>Design a house on the blank house, queue it here, then build several at once.</p>
           )}
           <ul>
             {queue.map(queued => (
@@ -90,9 +131,15 @@ export function MakerSheet({
             ))}
           </ul>
           <div className={styles.actions}>
-            <Button variant="outlined" icon="format_paint" onClick={onDesign}>
-              Design a house
-            </Button>
+            {onQueueDesign ? (
+              <Button variant="outlined" icon="add" onClick={onQueueDesign}>
+                Queue the blank house’s design
+              </Button>
+            ) : (
+              <Button variant="outlined" icon="format_paint" onClick={onDesign}>
+                Design a house
+              </Button>
+            )}
             {(waiting > 0 || isRunning) && (
               <Button disabled={isRunning} onClick={onRun}>
                 {isRunning ? 'Building…' : `Build ${waiting} for about ${cost(waiting)}`}

@@ -594,6 +594,11 @@
   pointer-events: none;
 }
 
+/* While a tile is painted the street is readied to go soft when it's fired, so that doesn't stall a frame. */
+.streetBlurReady {
+  will-change: filter, transform;
+}
+
 /* Blue Hour is dark enough already */
 .sunDusk.streetInspectFocus {
   filter: blur(8px) brightness(0.96) saturate(0.94);
@@ -1280,6 +1285,84 @@
   transition: opacity 320ms 260ms var(--ease-standard);
 }
 
+/* A finished front gives way slowly to the house it became. */
+.glLayerHidden.glLayerGivesWay {
+  transition: opacity 900ms var(--ease-standard);
+}
+
+/*
+ * A new house arriving: a focus pull. The street is soft and dim, as it was behind the tiles. The house comes sharp
+ * first, then the street around it, and the dark at the edges lifts, leaving the house in the middle of an ordinary
+ * street. Two layers over the street blur what's behind them, one over the house and one around it, each fading in
+ * its turn, so the street itself (its lamps hung across two houses) is drawn exactly as it always is.
+ */
+.revealing {
+  scroll-snap-type: none;
+  /* The street takes the soft look over from these at once, rather than clearing under them. */
+  transition: none;
+}
+
+.revealFocus {
+  --focus-x: 50%;
+  --focus-w: 30%;
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  pointer-events: none;
+}
+
+.revealFocus::before,
+.revealFocus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(8px) brightness(0.76);
+  backdrop-filter: blur(8px) brightness(0.76);
+}
+
+/* Over the house: it sharpens first. */
+.revealFocus::before {
+  -webkit-mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, black 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, black 62%, transparent 100%);
+  animation: revealHouse 2800ms var(--ease-standard) both;
+}
+
+/* Around it, with the dark at the edges: it follows. */
+.revealFocus::after {
+  background: radial-gradient(ellipse 60% 70% at var(--focus-x) 48%, transparent 45%, rgba(8, 10, 14, 0.45) 100%);
+  -webkit-mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, transparent 62%, black 100%);
+  mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, transparent 62%, black 100%);
+  animation: revealAround 2800ms var(--ease-standard) both;
+}
+
+@keyframes revealHouse {
+  0%,
+  8% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes revealAround {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revealFocus::before,
+  .revealFocus::after {
+    animation-duration: 1ms;
+  }
+}
+
 /* ============================================================================
    Unified Bottom M3 Container-Transform Dock (Stroll <-> Inspect <-> Create)
    ============================================================================ */
@@ -1299,6 +1382,7 @@
 }
 
 .dockSurface {
+  position: relative;
   pointer-events: auto;
   background: color-mix(in srgb, var(--color-surface-container-low) 96%, transparent);
   backdrop-filter: blur(16px);
@@ -1541,7 +1625,7 @@
   }
 
   /* One row for the button and all four controls */
-  .barDesign + .houses + .dockDivider,
+  .barDesign ~ .dockDivider,
   .barDesign button > span[aria-hidden] {
     display: none;
   }
@@ -1618,29 +1702,94 @@
 }
 
 /* More than one house behind a stop */
-.houseThumbStack {
-  margin-right: 5px;
+.houseStack {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  /* Room for the tiles peeking out behind, and no more. */
+  margin-right: calc(var(--behind) * 4px);
 }
 
-.houseThumbStack::before,
-.houseThumbStack::after {
-  content: '';
+/* The houses behind, peeking out to the right. A light edge keeps them apart from the bar in the dark. */
+.houseStackBack {
   position: absolute;
   inset: 0;
+  width: 30px;
+  height: 30px;
   border-radius: 9999px;
-  background: var(--color-surface-container-highest);
-  border: 1.5px solid var(--color-surface);
-  transform: translateX(3px);
+  object-fit: cover;
+  border: 1.5px solid color-mix(in srgb, var(--color-on-surface) 38%, var(--color-surface));
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  filter: brightness(0.82);
+  transform: translateX(calc(var(--i) * 4px)) scale(calc(1 - var(--i) * 0.07));
+  transition: transform 280ms var(--ease-standard), filter 280ms var(--ease-standard);
 }
 
-.houseThumbStack::before {
-  background: var(--color-surface-container-high);
-  transform: translateX(6px);
-}
-
-.houseThumbStack .houseThumb {
+.houseStackFront {
   position: relative;
   z-index: 1;
+  transition: transform 280ms var(--ease-standard);
+}
+
+/* How many, on the front tile's corner. */
+.houseStackCount {
+  position: absolute;
+  z-index: 2;
+  right: -5px;
+  bottom: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: var(--color-surface-container-highest);
+  color: var(--color-on-surface);
+  box-shadow: 0 0 0 1.5px var(--color-surface-container-low);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: transform 280ms var(--ease-standard), opacity 200ms var(--ease-standard);
+}
+
+/* Fanned out when it's about to open, and while it's open. */
+.houseNavBtnOpen .houseStackBack {
+  filter: brightness(1);
+  transform: translateX(calc(var(--i) * 10px)) translateY(calc(var(--i) * -1px)) rotate(calc(var(--i) * 9deg)) scale(calc(1 - var(--i) * 0.05));
+}
+
+.houseNavBtnOpen .houseStackFront {
+  transform: translateY(-2px) rotate(-4deg);
+}
+
+.houseNavBtnOpen .houseStackCount {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+@media (hover: hover) {
+  .houseNavBtn:hover .houseStackBack {
+    filter: brightness(1);
+    transform: translateX(calc(var(--i) * 10px)) translateY(calc(var(--i) * -1px)) rotate(calc(var(--i) * 9deg)) scale(calc(1 - var(--i) * 0.05));
+  }
+
+  .houseNavBtn:hover .houseStackFront {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+}
+
+.houseNavBtn:active .houseStackFront {
+  transform: scale(0.94);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .houseStackBack,
+  .houseStackFront,
+  .houseStackCount {
+    transition: none;
+  }
 }
 
 .housesDivider {
@@ -1649,6 +1798,157 @@
   height: 20px;
   margin: 0 4px;
   background: color-mix(in srgb, var(--color-on-surface) 16%, transparent);
+}
+
+/* A stack's tray: its houses, above the bar. Solid rather than blurred, since a blur inside the bar's own blur shows nothing. */
+.houseTray {
+  --tray-cell: 84px;
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  max-height: min(52vh, 380px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 10px 10px;
+  border-radius: 24px;
+  background: var(--color-surface-container-low);
+  box-shadow: var(--shadow-3);
+  color: var(--color-on-surface);
+  transform-origin: bottom center;
+  animation: houseTrayIn 220ms var(--ease-standard);
+}
+
+@keyframes houseTrayIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .houseTray,
+  .houseTrayItem {
+    animation: none;
+  }
+}
+
+.houseTrayHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -6px -4px 4px 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.houseTrayHead p {
+  margin: 0;
+}
+
+.houseTrayCount {
+  margin-left: 4px;
+  font-weight: 400;
+  color: var(--color-on-surface-variant);
+}
+
+.houseTrayClose {
+  width: 32px;
+  height: 32px;
+}
+
+.houseTrayGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--tray-wide), var(--tray-cell));
+  gap: 2px;
+}
+
+.houseTrayItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--color-on-surface);
+  text-align: center;
+  cursor: pointer;
+  transition: background 180ms var(--ease-standard);
+  /* The houses deal out of the stack one after another. */
+  animation: houseTrayDeal 320ms var(--ease-standard) both;
+  animation-delay: calc(var(--k) * 22ms);
+}
+
+@keyframes houseTrayDeal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+}
+
+.houseTrayItem:hover {
+  background: color-mix(in srgb, var(--color-on-surface) 8%, transparent);
+}
+
+.houseTrayItem:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.houseTrayItemActive {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.houseTrayItemActive:hover {
+  background: var(--color-primary-container);
+}
+
+.houseTrayTile {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 1.5px solid color-mix(in srgb, var(--color-surface) 92%, transparent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+.houseTrayName {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.houseTrayDetail {
+  font-size: 11px;
+  line-height: 1.3;
+  opacity: 0.75;
+}
+
+/* A stack whose tray is open. */
+.houseNavBtnOpen {
+  background: color-mix(in srgb, var(--color-on-surface) 10%, transparent);
+}
+
+@media (max-width: 599px) {
+  .houseTray {
+    --tray-cell: 76px;
+  }
+
+  .houseTrayGrid {
+    grid-template-columns: repeat(var(--tray-narrow), var(--tray-cell));
+  }
 }
 
 .houseNavMeta {
@@ -2254,4 +2554,12 @@
 
 .rainAway {
   opacity: 0.35;
+}
+
+/* What became of a house you made: built, sent, or only in this browser. */
+.madeNote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-on-surface);
 }

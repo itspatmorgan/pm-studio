@@ -12,7 +12,7 @@ export type Strip = Track | 'reverb' | 'all';
 
 /** Each recording that can be set on its own, by its file's name. The two street beds have their track to themselves. */
 export const SOUND_IDS = [
-  'bird-1', 'bird-2', 'bird-3', 'quarter', 'hour', 'tram', 'flute', 'guitar-1', 'guitar-2', 'guitar-3',
+  'bird-1', 'bird-2', 'bird-3', 'quarter', 'hour', 'tram', 'flute', 'guitar-1', 'guitar-2', 'guitar-3', 'guitar-4',
   'tile-scrape', 'tile-lift', 'tile-set-1', 'tile-set-2', 'clink-1', 'clink-2', 'brush-1', 'brush-2', 'brush-3', 'brush-4', 'brush-5', 'kiln',
 ] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
@@ -54,17 +54,20 @@ export const plain = (id: Strip | SoundId, param: Param): number =>
   param === 'reverb' && (id === 'passing' || id === 'guitar') ? HOUSES : param === 'reverb' && id === 'rain' ? RAIN_OFF_HOUSES : PARAMS[param].plain;
 export const setting = (mix: SceneMix | undefined, id: Strip | SoundId, param: Param) => mix?.[id]?.[param] ?? plain(id, param);
 
-/** Which sounds each light has, and how loud its street is. Late at night the same street has mostly gone in. */
-export const LIGHTS: Record<Light, { scene: Scene; bed: Bed; gain: number }> = {
-  day: { scene: 'day', bed: 'morning', gain: 0.7 },
-  golden: { scene: 'day', bed: 'morning', gain: 0.7 },
-  dusk: { scene: 'evening', bed: 'evening', gain: 0.6 },
-  night: { scene: 'night', bed: 'evening', gain: 0.3 },
+/**
+ * Which sounds each light has. How loud each is lives in the mix (_sound/mix.json), and only there, so the Sound view
+ * shows what's heard.
+ */
+export const LIGHTS: Record<Light, { scene: Scene; bed: Bed }> = {
+  day: { scene: 'day', bed: 'morning' },
+  golden: { scene: 'day', bed: 'morning' },
+  dusk: { scene: 'evening', bed: 'evening' },
+  night: { scene: 'night', bed: 'evening' },
 };
 export const BED_CROSSFADE = 6;
+/** Each street recording fades in over its first seconds, for the loop's crossfade. A street that's just starting begins past it. */
+export const BED_HEAD = 9;
 
-/** How loud the rain is in each light: the quieter the street, the more of it you hear. */
-export const RAIN_AT: Record<Light, number> = { day: 0.75, golden: 0.75, dusk: 0.85, night: 0.95 };
 /** What's left of the street's bed while it rains, with fewer people out. */
 export const BEDS_IN_RAIN = 0.55;
 
@@ -126,13 +129,13 @@ export function hush(bed: AudioParam, quiet: boolean, at: number) {
 }
 
 /** Plays a bed through once, rising and falling so the next can start under its last seconds. Returns when that is. */
-export function playBedOnce(ctx: BaseAudioContext, buffer: AudioBuffer, out: AudioNode, start: number, offset: number) {
+export function playBedOnce(ctx: BaseAudioContext, buffer: AudioBuffer, out: AudioNode, start: number, offset: number, fadeIn = BED_CROSSFADE) {
   const length = buffer.duration - offset;
   const source = new AudioBufferSourceNode(ctx, { buffer });
   const fade = new GainNode(ctx, { gain: 0 });
   const curve = (rising: boolean) =>
     Float32Array.from({ length: 33 }, (_, i) => Math.sin(((rising ? i : 32 - i) / 32) * (Math.PI / 2)));
-  fade.gain.setValueCurveAtTime(curve(true), start, BED_CROSSFADE);
+  fade.gain.setValueCurveAtTime(curve(true), start, fadeIn);
   fade.gain.setValueCurveAtTime(curve(false), start + length - BED_CROSSFADE, BED_CROSSFADE);
   source.connect(fade).connect(out);
   source.start(start, offset);

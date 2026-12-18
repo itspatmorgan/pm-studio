@@ -1,8 +1,8 @@
 // The Sound view's takes. The street decides when things happen at random, so a moment heard there never comes again.
 // A take is the same street with its sounds at set times, so 0:42 means the same instant to everyone.
-import { BEDS, MOMENTS, SOUNDS, TOUCH } from '../_data/streetSounds';
+import { BEDS, SOUNDS, TOUCH } from '../_data/streetSounds';
 import { rainSound } from './rainSound';
-import { BEDS_IN_RAIN, BREATH, LIGHTS, RAIN_AT, hush, playBedOnce, playGuitar, playMoment, type Bed, type Light, type Mix, type SoundId, type Strip, type Track } from './soundMix';
+import { BEDS_IN_RAIN, BREATH, LIGHTS, hush, playBedOnce, playGuitar, playMoment, type Bed, type Light, type Mix, type SoundId, type Strip, type Track } from './soundMix';
 
 export type Clip = { track: Track; id: SoundId | Bed | 'rain'; label: string; at: number; seconds: number; gain?: number; side?: number; from?: number };
 export type Take = { id: keyof Mix; label: string; tracks: Track[]; strips: Strip[]; seconds: number; clips: Clip[] };
@@ -24,10 +24,10 @@ export const withRain = (take: Take): Take =>
     : take;
 let rain: Promise<AudioBuffer> | null = null;
 const moment = (id: SoundId, label: string, at: number, seconds: number, side: number): Clip => ({
-  // Halfway between the quietest and loudest the street plays it.
-  track: 'passing', id, label, at, seconds, side, gain: MOMENTS.find(each => each.sounds.includes(id))!.gain * 0.875,
+  // At its usual level: the street plays each a little softer or louder than this, at random.
+  track: 'passing', id, label, at, seconds, side, gain: 1,
 });
-const phrase = (n: 1 | 2 | 3, at: number): Clip => ({ track: 'guitar', id: `guitar-${n}`, label: `Phrase ${n}`, at, seconds: [7.1, 16.2, 8.6][n - 1]! });
+const phrase = (n: 1 | 2 | 3 | 4, at: number): Clip => ({ track: 'guitar', id: `guitar-${n}`, label: `Phrase ${n}`, at, seconds: [7.1, 8.2, 8.6, 4.3][n - 1]! });
 const bed = (light: Light): Clip => ({ track: 'street', id: LIGHTS[light].bed, label: LIGHTS[light].bed === 'morning' ? 'Morning street' : 'Evening street', at: 0, seconds: 120 });
 
 const touches = ['Tile scrapes', 'Tile lifts', 'Tile set down 1', 'Tile set down 2', 'Clink 1', 'Clink 2', 'Brush 1', 'Brush 2', 'Brush 3', 'Brush 4', 'Brush 5'];
@@ -37,19 +37,19 @@ const street = { seconds: 120, tracks: ['street', 'passing', 'guitar'] as Track[
 export const TAKES: Take[] = [
   {
     ...street, id: 'day', label: 'Day',
-    clips: [bed('day'), phrase(1, 8), moment('bird-1', 'Birdsong 1', 17, 8, -0.5), moment('quarter', 'Quarter bells', 27, 11.5, 0.5), phrase(2, 42), moment('tram', 'Tram', 60, 37, -0.4), moment('bird-2', 'Birdsong 2', 88, 8.6, 0.4), moment('flute', 'Knife sharpener', 98, 10, 0.5), phrase(3, 110), moment('bird-3', 'Birdsong 3', 39, 4.4, -0.4)],
+    clips: [bed('day'), phrase(1, 8), moment('bird-1', 'Birdsong 1', 17, 8, -0.5), moment('quarter', 'Quarter bells', 27, 11.5, 0.5), phrase(2, 42), moment('tram', 'Tram', 60, 37, -0.4), moment('bird-2', 'Birdsong 2', 88, 8.6, 0.4), moment('flute', 'Knife sharpener', 98, 10, 0.5), phrase(4, 52), phrase(3, 110), moment('bird-3', 'Birdsong 3', 39, 4.4, -0.4)],
   },
   {
     ...street, id: 'golden', label: 'Golden hour',
-    clips: [bed('golden'), phrase(1, 8), moment('bird-1', 'Birdsong 1', 22, 8, 0.5), phrase(2, 40), moment('quarter', 'Quarter bells', 64, 11.5, -0.5), phrase(3, 88), moment('bird-2', 'Birdsong 2', 104, 8.6, 0.4)],
+    clips: [bed('golden'), phrase(1, 8), moment('bird-1', 'Birdsong 1', 22, 8, 0.5), phrase(2, 40), moment('quarter', 'Quarter bells', 64, 11.5, -0.5), phrase(4, 54), phrase(3, 88), moment('bird-2', 'Birdsong 2', 104, 8.6, 0.4)],
   },
   {
     ...street, id: 'dusk', label: 'Blue hour',
-    clips: [bed('dusk'), phrase(1, 8), moment('hour', 'Hour bells', 20, 21.4, 0.5), phrase(2, 46), moment('tram', 'Tram', 66, 37, -0.4), phrase(3, 107)],
+    clips: [bed('dusk'), phrase(1, 8), moment('hour', 'Hour bells', 20, 21.4, 0.5), phrase(2, 46), moment('tram', 'Tram', 66, 37, -0.4), phrase(4, 57), phrase(3, 107)],
   },
   {
     ...street, id: 'night', label: 'Night',
-    clips: [bed('night'), phrase(2, 8), moment('hour', 'Hour bells', 32, 21.4, -0.5), phrase(3, 60), moment('quarter', 'Quarter bells', 78, 11.5, 0.5), phrase(1, 102)],
+    clips: [bed('night'), phrase(2, 8), moment('hour', 'Hour bells', 32, 21.4, -0.5), phrase(3, 60), moment('quarter', 'Quarter bells', 78, 11.5, 0.5), phrase(4, 22), phrase(1, 102)],
   },
   {
     id: 'touch', label: 'Tiles and kiln', tracks: ['touch'], strips: ['touch'], seconds: 26,
@@ -101,7 +101,7 @@ export async function prepare(take: Take, load: (url: string) => Promise<AudioBu
       const [dry, wet] = [into(0), into(2)];
       if (clip.track === 'street') {
         const raining = take.clips.some(each => each.track === 'rain');
-        const level = new GainNode(ctx, { gain: LIGHTS[take.id as Light].gain * (raining ? BEDS_IN_RAIN : 1) });
+        const level = new GainNode(ctx, { gain: raining ? BEDS_IN_RAIN : 1 });
         level.connect(dry);
         level.connect(wet);
         const bedLevel = new GainNode(ctx);
@@ -113,7 +113,7 @@ export async function prepare(take: Take, load: (url: string) => Promise<AudioBu
         }
       } else if (clip.track === 'rain') {
         const source = new AudioBufferSourceNode(ctx, { buffer, loop: true });
-        const level = new GainNode(ctx, { gain: RAIN_AT[take.id as Light] });
+        const level = new GainNode(ctx, { gain: 1 });
         source.connect(level);
         level.connect(dry);
         level.connect(wet);

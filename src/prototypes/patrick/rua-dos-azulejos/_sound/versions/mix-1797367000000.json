@@ -15,11 +15,11 @@
         "mid": -1.5,
         "midAt": 450,
         "high": 2,
-        "threshold": -36,
+        "threshold": -32.9,
         "ratio": 2,
         "attack": 40,
         "release": 500,
-        "level": 1.5
+        "level": -1.6
       },
       "passing": {
         "lowCut": 60,
@@ -29,27 +29,28 @@
         "release": 400
       },
       "bird-1": {
-        "send": 150
+        "send": 150,
+        "level": -11.1
       },
       "bird-2": {
-        "level": 5,
+        "level": -6.1,
         "send": 150
       },
       "bird-3": {
-        "level": 6,
+        "level": -5.1,
         "send": 150
       },
       "quarter": {
-        "level": -2,
+        "level": -7.6,
         "highCut": 5000,
         "send": 150
       },
       "tram": {
-        "level": 1.5,
+        "level": -4.1,
         "send": 50
       },
       "flute": {
-        "level": 8.5,
+        "level": -11.1,
         "send": 130
       },
       "reverb": {
@@ -61,6 +62,9 @@
       },
       "all": {
         "level": 2
+      },
+      "rain": {
+        "level": -2.5
       }
     },
     "golden": {
@@ -69,11 +73,11 @@
         "low": 1,
         "high": -1,
         "highCut": 11000,
-        "threshold": -36,
+        "threshold": -32.9,
         "ratio": 2,
         "attack": 40,
         "release": 500,
-        "level": 0.5
+        "level": -2.6
       },
       "passing": {
         "lowCut": 80,
@@ -85,27 +89,28 @@
         "reverb": 45
       },
       "bird-1": {
-        "level": -1,
+        "level": -12.1,
         "send": 170
       },
       "bird-2": {
-        "level": 4,
+        "level": -7.1,
         "send": 170
       },
       "bird-3": {
-        "level": 5,
+        "level": -6.1,
         "send": 170
       },
       "quarter": {
-        "level": -4.5,
+        "level": -10.1,
         "highCut": 3500,
         "send": 170
       },
       "tram": {
-        "send": 60
+        "send": 60,
+        "level": -5.6
       },
       "flute": {
-        "level": 6,
+        "level": -13.6,
         "send": 150
       },
       "guitar": {
@@ -129,6 +134,9 @@
       },
       "all": {
         "level": 2.5
+      },
+      "rain": {
+        "level": -2.5
       }
     },
     "dusk": {
@@ -139,11 +147,11 @@
         "midAt": 700,
         "high": -2,
         "highCut": 8000,
-        "threshold": -38,
+        "threshold": -33.6,
         "ratio": 2,
         "attack": 40,
         "release": 500,
-        "level": 0.5
+        "level": -3.9
       },
       "passing": {
         "lowCut": 70,
@@ -155,17 +163,17 @@
         "reverb": 55
       },
       "hour": {
-        "level": -3.5,
+        "level": -9.9,
         "highCut": 3200,
         "send": 150
       },
       "quarter": {
-        "level": -4,
+        "level": -9.6,
         "highCut": 3200,
         "send": 150
       },
       "tram": {
-        "level": -1.5,
+        "level": -7.1,
         "send": 60
       },
       "guitar": {
@@ -188,6 +196,9 @@
       },
       "all": {
         "level": 2
+      },
+      "rain": {
+        "level": -1.4
       }
     },
     "night": {
@@ -196,11 +207,11 @@
         "low": 2,
         "high": -3,
         "highCut": 5500,
-        "threshold": -42,
+        "threshold": -31.5,
         "ratio": 2,
         "attack": 60,
         "release": 700,
-        "level": 3.5
+        "level": -7.0
       },
       "passing": {
         "lowCut": 90,
@@ -213,12 +224,12 @@
         "level": -0.5
       },
       "hour": {
-        "level": -1,
+        "level": -7.4,
         "highCut": 2500,
         "send": 140
       },
       "quarter": {
-        "level": -2,
+        "level": -7.6,
         "highCut": 2500,
         "send": 140
       },
@@ -242,6 +253,9 @@
       },
       "all": {
         "level": 1.5
+      },
+      "rain": {
+        "level": -0.4
       }
     },
     "touch": {

@@ -1,0 +1,17 @@
+{
+  "id": "note-1797569474383",
+  "take": "night",
+  "layer": "street",
+  "from": 118.127,
+  "to": 119.627,
+  "tags": [],
+  "text": "",
+  "status": "done",
+  "reply": "Cut from the evening street, which plays at dusk and night: the run of cries from 11 to 27 seconds is gone, and one faint call is left.",
+  "sounds": [
+    {
+      "sound": "evening.m4a",
+      "at": 20.125
+    }
+  ]
+}
