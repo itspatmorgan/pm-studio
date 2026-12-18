@@ -21,7 +21,7 @@ import styles from './wow.module.css';
 export const serif = `${styles.newsreader} ${styles.balance}`;
 export const measure = 'mx-auto w-full max-w-[1120px] px-6 sm:px-10';
 
-function useInView<T extends Element>(ref: RefObject<T | null>, margin = '0px 0px -20% 0px') {
+export function useInView<T extends Element>(ref: RefObject<T | null>, margin = '0px 0px -20% 0px') {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const el = ref.current;
@@ -41,7 +41,7 @@ function useInView<T extends Element>(ref: RefObject<T | null>, margin = '0px 0p
 }
 
 /** Settles onto the page the first time it comes into view. */
-function Settle({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
+export function Settle({ children, className = '', style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null);
   const on = useInView(ref, '0px 0px -15% 0px');
   return (
@@ -52,7 +52,7 @@ function Settle({ children, className = '', style }: { children: ReactNode; clas
 }
 
 /** A printer's crop marks at the four corners of a figure. */
-function CropMarks({ inverse = false }: { inverse?: boolean }) {
+export function CropMarks({ inverse = false }: { inverse?: boolean }) {
   const line = inverse ? 'bg-background/40' : 'bg-foreground/35';
   const corner = (pos: string, h: string, v: string) => (
     <span key={pos} className={`pointer-events-none absolute ${pos}`} aria-hidden="true">
@@ -201,7 +201,7 @@ function FacingPlate({ plate }: { plate: (typeof plates)[number] }) {
 
 /** A live window onto something running in Studio: its poster until it loads, then the real thing, which you step
  * into to use (so the page keeps turning until you do). */
-function LiveWindow({ src, poster, label, enter, aspect = '16 / 10', inverse = false }: { src: string; poster: string; label: string; enter: string; aspect?: string; inverse?: boolean }) {
+export function LiveWindow({ src, poster, label, enter, aspect = '16 / 10', inverse = false }: { src: string; poster: string; label: string; enter: string; aspect?: string; inverse?: boolean }) {
   const [inside, setInside] = useState(false);
   const [loaded, setLoaded] = useState(false);
   return (
@@ -243,7 +243,7 @@ function LivePlate({ n, title, note, children, ratio = 1.6 }: { n?: string; titl
   );
 }
 
-const STUDIO = 'https://studio.itspatmorgan.com';
+export const STUDIO = 'https://studio.itspatmorgan.com';
 
 /** A wide plate, as large as the page allows without leaving it. */
 function WidePlate({ plate, inverse = false }: { plate: (typeof plates)[number]; inverse?: boolean }) {
