@@ -5,11 +5,11 @@
       "mid": -1.5,
       "midAt": 450,
       "high": 2,
-      "threshold": -36,
+      "threshold": -32.9,
       "ratio": 2,
       "attack": 40,
       "release": 500,
-      "level": 1.5
+      "level": -1.6
     },
     "rain": {
       "lowCut": 90,
@@ -18,12 +18,12 @@
       "midAt": 450,
       "high": -5,
       "highCut": 9000,
-      "threshold": -34,
+      "threshold": -31.5,
       "ratio": 1.5,
       "attack": 3,
       "release": 200,
       "reverb": 32,
-      "level": -4
+      "level": -6.5
     },
     "passing": {
       "lowCut": 60,
@@ -33,27 +33,28 @@
       "release": 400
     },
     "bird-1": {
-      "send": 150
+      "send": 150,
+      "level": -9.1
     },
     "bird-2": {
-      "level": 5,
+      "level": -5.1,
       "send": 150
     },
     "bird-3": {
-      "level": 6,
+      "level": 1.9,
       "send": 150
     },
     "quarter": {
-      "level": -2,
+      "level": -7.6,
       "highCut": 5000,
       "send": 150
     },
     "tram": {
-      "level": 1.5,
+      "level": -7.6,
       "send": 50
     },
     "flute": {
-      "level": 8.5,
+      "level": -9.1,
       "send": 130
     },
     "guitar": {
@@ -78,6 +79,9 @@
     },
     "all": {
       "level": 2
+    },
+    "guitar-4": {
+      "level": 2.5
     }
   },
   "golden": {
@@ -86,11 +90,11 @@
       "low": 1,
       "high": -1,
       "highCut": 11000,
-      "threshold": -36,
+      "threshold": -32.9,
       "ratio": 2,
       "attack": 40,
       "release": 500,
-      "level": 0.5
+      "level": -2.6
     },
     "rain": {
       "lowCut": 90,
@@ -99,12 +103,12 @@
       "midAt": 450,
       "high": -6,
       "highCut": 7500,
-      "threshold": -34,
+      "threshold": -31.5,
       "ratio": 1.5,
       "attack": 3,
       "release": 200,
       "reverb": 38,
-      "level": -4
+      "level": -6.5
     },
     "passing": {
       "lowCut": 80,
@@ -116,27 +120,28 @@
       "reverb": 45
     },
     "bird-1": {
-      "level": -1,
+      "level": -10.1,
       "send": 170
     },
     "bird-2": {
-      "level": 4,
+      "level": -3.6,
       "send": 170
     },
     "bird-3": {
-      "level": 5,
+      "level": -6.1,
       "send": 170
     },
     "quarter": {
-      "level": -4.5,
+      "level": -9.6,
       "highCut": 3500,
       "send": 170
     },
     "tram": {
-      "send": 60
+      "send": 60,
+      "level": -5.6
     },
     "flute": {
-      "level": 6,
+      "level": -13.6,
       "send": 150
     },
     "guitar": {
@@ -160,6 +165,9 @@
     },
     "all": {
       "level": 2.5
+    },
+    "guitar-4": {
+      "level": 3.5
     }
   },
   "dusk": {
@@ -170,11 +178,11 @@
       "midAt": 700,
       "high": -2,
       "highCut": 8000,
-      "threshold": -38,
+      "threshold": -33.6,
       "ratio": 2,
       "attack": 40,
       "release": 500,
-      "level": 0.5
+      "level": -3.9
     },
     "rain": {
       "lowCut": 80,
@@ -183,12 +191,12 @@
       "midAt": 420,
       "high": -9,
       "highCut": 5200,
-      "threshold": -34,
+      "threshold": -32.6,
       "ratio": 1.5,
       "attack": 3,
       "release": 200,
       "reverb": 45,
-      "level": -3.5
+      "level": -4.9
     },
     "passing": {
       "lowCut": 70,
@@ -200,17 +208,17 @@
       "reverb": 55
     },
     "hour": {
-      "level": -3.5,
+      "level": -11.4,
       "highCut": 3200,
       "send": 150
     },
     "quarter": {
-      "level": -4,
+      "level": -9.6,
       "highCut": 3200,
       "send": 150
     },
     "tram": {
-      "level": -1.5,
+      "level": -10.6,
       "send": 60
     },
     "guitar": {
@@ -233,6 +241,9 @@
     },
     "all": {
       "level": 2
+    },
+    "guitar-4": {
+      "level": 3.0
     }
   },
   "night": {
@@ -241,11 +252,11 @@
       "low": 2,
       "high": -3,
       "highCut": 5500,
-      "threshold": -42,
+      "threshold": -31.5,
       "ratio": 2,
       "attack": 60,
       "release": 700,
-      "level": 3.5
+      "level": -7.0
     },
     "rain": {
       "lowCut": 70,
@@ -254,12 +265,12 @@
       "midAt": 400,
       "high": -10,
       "highCut": 4200,
-      "threshold": -34,
+      "threshold": -33.6,
       "ratio": 1.5,
       "attack": 3,
       "release": 200,
       "reverb": 52,
-      "level": -5
+      "level": -5.4
     },
     "passing": {
       "lowCut": 90,
@@ -272,12 +283,12 @@
       "level": -0.5
     },
     "hour": {
-      "level": -1,
+      "level": -9.4,
       "highCut": 2500,
       "send": 140
     },
     "quarter": {
-      "level": -2,
+      "level": -8.6,
       "highCut": 2500,
       "send": 140
     },
@@ -301,6 +312,9 @@
     },
     "all": {
       "level": 1.5
+    },
+    "guitar-4": {
+      "level": 5.0
     }
   },
   "touch": {

@@ -1,8 +1,8 @@
 // The Sound view's takes. The street decides when things happen at random, so a moment heard there never comes again.
 // A take is the same street with its sounds at set times, so 0:42 means the same instant to everyone.
-import { BEDS, MOMENTS, SOUNDS, TOUCH } from '../_data/streetSounds';
+import { BEDS, SOUNDS, TOUCH } from '../_data/streetSounds';
 import { rainSound } from './rainSound';
-import { BEDS_IN_RAIN, BREATH, LIGHTS, RAIN_AT, hush, playBedOnce, playGuitar, playMoment, type Bed, type Light, type Mix, type SoundId, type Strip, type Track } from './soundMix';
+import { BEDS_IN_RAIN, BREATH, LIGHTS, hush, playBedOnce, playGuitar, playMoment, type Bed, type Light, type Mix, type SoundId, type Strip, type Track } from './soundMix';
 
 export type Clip = { track: Track; id: SoundId | Bed | 'rain'; label: string; at: number; seconds: number; gain?: number; side?: number; from?: number };
 export type Take = { id: keyof Mix; label: string; tracks: Track[]; strips: Strip[]; seconds: number; clips: Clip[] };
@@ -24,8 +24,8 @@ export const withRain = (take: Take): Take =>
     : take;
 let rain: Promise<AudioBuffer> | null = null;
 const moment = (id: SoundId, label: string, at: number, seconds: number, side: number): Clip => ({
-  // Halfway between the quietest and loudest the street plays it.
-  track: 'passing', id, label, at, seconds, side, gain: MOMENTS.find(each => each.sounds.includes(id))!.gain * 0.875,
+  // At its usual level: the street plays each a little softer or louder than this, at random.
+  track: 'passing', id, label, at, seconds, side, gain: 1,
 });
 const phrase = (n: 1 | 2 | 3 | 4, at: number): Clip => ({ track: 'guitar', id: `guitar-${n}`, label: `Phrase ${n}`, at, seconds: [7.1, 8.2, 8.6, 4.3][n - 1]! });
 const bed = (light: Light): Clip => ({ track: 'street', id: LIGHTS[light].bed, label: LIGHTS[light].bed === 'morning' ? 'Morning street' : 'Evening street', at: 0, seconds: 120 });
@@ -101,7 +101,7 @@ export async function prepare(take: Take, load: (url: string) => Promise<AudioBu
       const [dry, wet] = [into(0), into(2)];
       if (clip.track === 'street') {
         const raining = take.clips.some(each => each.track === 'rain');
-        const level = new GainNode(ctx, { gain: LIGHTS[take.id as Light].gain * (raining ? BEDS_IN_RAIN : 1) });
+        const level = new GainNode(ctx, { gain: raining ? BEDS_IN_RAIN : 1 });
         level.connect(dry);
         level.connect(wet);
         const bedLevel = new GainNode(ctx);
@@ -113,7 +113,7 @@ export async function prepare(take: Take, load: (url: string) => Promise<AudioBu
         }
       } else if (clip.track === 'rain') {
         const source = new AudioBufferSourceNode(ctx, { buffer, loop: true });
-        const level = new GainNode(ctx, { gain: RAIN_AT[take.id as Light] });
+        const level = new GainNode(ctx, { gain: 1 });
         source.connect(level);
         level.connect(dry);
         level.connect(wet);

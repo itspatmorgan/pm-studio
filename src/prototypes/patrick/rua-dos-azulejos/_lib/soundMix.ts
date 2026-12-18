@@ -54,19 +54,20 @@ export const plain = (id: Strip | SoundId, param: Param): number =>
   param === 'reverb' && (id === 'passing' || id === 'guitar') ? HOUSES : param === 'reverb' && id === 'rain' ? RAIN_OFF_HOUSES : PARAMS[param].plain;
 export const setting = (mix: SceneMix | undefined, id: Strip | SoundId, param: Param) => mix?.[id]?.[param] ?? plain(id, param);
 
-/** Which sounds each light has, and how loud its street is. Late at night the same street has mostly gone in. */
-export const LIGHTS: Record<Light, { scene: Scene; bed: Bed; gain: number }> = {
-  day: { scene: 'day', bed: 'morning', gain: 0.7 },
-  golden: { scene: 'day', bed: 'morning', gain: 0.7 },
-  dusk: { scene: 'evening', bed: 'evening', gain: 0.6 },
-  night: { scene: 'night', bed: 'evening', gain: 0.3 },
+/**
+ * Which sounds each light has. How loud each is lives in the mix (_sound/mix.json), and only there, so the Sound view
+ * shows what's heard.
+ */
+export const LIGHTS: Record<Light, { scene: Scene; bed: Bed }> = {
+  day: { scene: 'day', bed: 'morning' },
+  golden: { scene: 'day', bed: 'morning' },
+  dusk: { scene: 'evening', bed: 'evening' },
+  night: { scene: 'night', bed: 'evening' },
 };
 export const BED_CROSSFADE = 6;
 /** Each street recording fades in over its first seconds, for the loop's crossfade. A street that's just starting begins past it. */
 export const BED_HEAD = 9;
 
-/** How loud the rain is in each light: the quieter the street, the more of it you hear. */
-export const RAIN_AT: Record<Light, number> = { day: 0.75, golden: 0.75, dusk: 0.85, night: 0.95 };
 /** What's left of the street's bed while it rains, with fewer people out. */
 export const BEDS_IN_RAIN = 0.55;
 

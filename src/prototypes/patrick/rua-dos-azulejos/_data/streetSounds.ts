@@ -34,13 +34,13 @@ export const SOUNDS: Record<SoundId, string> = {
   'brush-1': brush1, 'brush-2': brush2, 'brush-3': brush3, 'brush-4': brush4, 'brush-5': brush5, kiln,
 };
 
-/** Moments, with how loud each sits against the bed, when it belongs, and whether it carries to the lookout. */
-export const MOMENTS: { id: string; sounds: SoundId[]; gain: number; scenes: Scene[]; carries?: true }[] = [
-  { id: 'birdsong', sounds: ['bird-1', 'bird-2', 'bird-3'], gain: 0.32, scenes: ['day'], carries: true },
-  { id: 'quarter bells', sounds: ['quarter'], gain: 0.6, scenes: ['day', 'evening', 'night'], carries: true },
-  { id: 'tram', sounds: ['tram'], gain: 0.6, scenes: ['day', 'evening'] },
-  { id: 'knife sharpener', sounds: ['flute'], gain: 0.12, scenes: ['day'] },
-  { id: 'hour bells', sounds: ['hour'], gain: 0.55, scenes: ['evening', 'night'], carries: true },
+/** Moments: when each belongs, and whether it carries to the lookout. How loud each is lives in the mix. */
+export const MOMENTS: { id: string; sounds: SoundId[]; scenes: Scene[]; carries?: true }[] = [
+  { id: 'birdsong', sounds: ['bird-1', 'bird-2', 'bird-3'], scenes: ['day'], carries: true },
+  { id: 'quarter bells', sounds: ['quarter'], scenes: ['day', 'evening', 'night'], carries: true },
+  { id: 'tram', sounds: ['tram'], scenes: ['day', 'evening'] },
+  { id: 'knife sharpener', sounds: ['flute'], scenes: ['day'] },
+  { id: 'hour bells', sounds: ['hour'], scenes: ['evening', 'night'], carries: true },
 ];
 
 /**

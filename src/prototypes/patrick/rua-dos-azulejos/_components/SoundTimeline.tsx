@@ -185,6 +185,7 @@ export function Timeline({ take, stems, view, look, picture, notes, openNote, on
               <Lane shown={stems.shown.get(layer)} view={view} width={width} height={height} picture={picture} color={COLORS[layer]} louder={loudnessOf(layer)} faint={!heard(layer)} />
               {take.clips
                 .filter(clip => clip.track === layer && clip.at < view.to && clip.at + clip.seconds > view.from)
+                .sort((a, b) => a.at - b.at)
                 .map((clip, i, all) => (
                   <span
                     key={clip.at}
