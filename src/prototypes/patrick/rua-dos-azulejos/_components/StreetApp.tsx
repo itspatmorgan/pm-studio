@@ -1989,7 +1989,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
               <span className={styles.dockDivider} aria-hidden="true" />
 
-              <Tooltip label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonNow(now).time}`}>
+              <Tooltip label={`Light: ${sunLabel}`}>
                 <IconButton
                   icon={SUN_ICONS[sunId]}
                   label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonNow(now).time}`}
@@ -1999,7 +1999,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 />
               </Tooltip>
 
-              <Tooltip label={`${chosenRain === null ? 'Weather: Lisbon now' : 'Weather'}, ${isRaining ? 'raining' : 'dry'}`}>
+              <Tooltip label={isRaining ? 'Weather: Rain' : 'Weather: Clear'}>
                 <IconButton
                   icon={isRaining ? 'rainy' : 'cloud'}
                   label={`${chosenRain === null ? 'Weather: Lisbon now' : 'Weather'}, ${isRaining ? 'raining' : 'dry'}`}
@@ -2081,7 +2081,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 )}
               </div>
 
-              <Tooltip label="Share the street">
+              <Tooltip label="Share">
                 <IconButton
                   icon="ios_share"
                   label="Share the street"
@@ -2093,7 +2093,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                   }}
                 />
               </Tooltip>
-              <Tooltip label="About the street">
+              <Tooltip label="About">
                 <IconButton
                   icon="info"
                   label="About the street"
