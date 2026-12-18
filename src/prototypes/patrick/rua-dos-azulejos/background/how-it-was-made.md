@@ -146,7 +146,7 @@ Rain was the first weather, and it had to arrive without touching the houses (se
 
 ### Sound
 
-Apart from the rain, synthesized sound felt fake, so everything is a recording. We cut a motorbike and some shouting, and held back honks and squeaks at their own pitch so footsteps and voices stay natural. It starts with the opening, at 25% volume. Browsers can hold sound back until the first tap, so the opening offers that tap. Buttons are silent.
+Apart from the rain, synthesized sound felt fake, so everything is a recording. We cut a motorbike and some shouting, and held back honks and squeaks at their own pitch so footsteps and voices stay natural. It starts with the opening, at 35% volume. Browsers can hold sound back until the first tap, so the opening offers that tap. Buttons are silent.
 
 ## What we learned about working with Nano Banana
 

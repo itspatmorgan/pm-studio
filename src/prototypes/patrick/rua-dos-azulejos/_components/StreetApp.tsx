@@ -127,8 +127,8 @@ const HAS_MODEL = import.meta.env.DEV;
 const MAKER_KEY = 'rua-dos-azulejos:maker';
 /** Sent designs the maker has queued or declined, so the inbox shows only what's still waiting. */
 const TAKEN_KEY = 'rua-dos-azulejos:taken';
-/** Quiet on purpose: the street should be felt more than heard. */
-const START_VOLUME = 0.25;
+/** Low on purpose, so the street is felt more than heard, but there at night on a laptop's speakers. */
+const START_VOLUME = 0.35;
 /** Where every house meets the pavement, as a share of the street's height (STREET.ground in _lib/level.ts). */
 const GROUND_LINE = 1190 / 1280;
 
