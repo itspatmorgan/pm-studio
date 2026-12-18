@@ -25,6 +25,8 @@ import drainpipe2 from '../hosted-media/pictures/drainpipe-2.webp';
 import lantern from '../hosted-media/pictures/lantern.webp';
 import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { Windows } from './Windows';
+import { Puddle, RainFall } from './Rain';
+import { useLisbonRain } from '../_lib/weather';
 import { useCopyLink } from '../_lib/useCopyLink';
 import { type QueuedHouse, useHouseQueue } from '../_lib/useHouseQueue';
 import { HERO, WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
@@ -122,6 +124,8 @@ const HAS_MODEL = import.meta.env.DEV;
 const MAKER_KEY = 'rua-dos-azulejos:maker';
 /** Quiet on purpose: the street should be felt more than heard. */
 const START_VOLUME = 0.25;
+/** Where every house meets the pavement, as a share of the street's height (STREET.ground in _lib/level.ts). */
+const GROUND_LINE = 1190 / 1280;
 
 /** Each photo is cropped to its own house, so `width` holds its place, for a photo 1280 tall, until it loads. */
 const SEED_PHOTOS: Record<string, { photoUrl: string; windowsUrl: string; width: number; level: Level }> = {
@@ -326,7 +330,13 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const sunId = chosenSun ?? lisbonSun;
   const sunLabel = SUN_PRESETS.find(s => s.id === sunId)!.label;
   // Says what the light is doing, on arrival and whenever it's changed, and then leaves.
+  // The rain follows Lisbon's too, until it's turned on or off here. A still picture of the street is always dry.
+  const lisbonRain = useLisbonRain(!isEmbedded());
+  const [chosenRain, setChosenRain] = useState<boolean | null>(null);
+  const isRaining = chosenRain ?? lisbonRain;
   const [lightNote, setLightNote] = useState(() => !isEmbedded() && arrival === 'done');
+  /** What the note says: the light, or the rain when that was the last thing changed. */
+  const [noteOf, setNoteOf] = useState<'light' | 'rain'>('light');
   // biome-ignore lint/correctness/useExhaustiveDependencies: another choice gets its full time on screen.
   useEffect(() => {
     if (!lightNote) return undefined;
@@ -866,9 +876,18 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     // Lisbon's own light, then each of the others, and back.
     const stops = [null, ...SUN_PRESETS.map(s => s.id).filter(id => id !== lisbonSun)];
     setChosenSun(stops[(stops.indexOf(chosenSun) + 1) % stops.length]!);
+    setNoteOf('light');
     setLightNote(true);
     getAudio().haptic(5);
   }, [getAudio, chosenSun, lisbonSun]);
+
+  const toggleRain = useCallback(() => {
+    // Lisbon's own weather, then the other, and back.
+    setChosenRain(chosen => (chosen === null ? !lisbonRain : null));
+    setNoteOf('rain');
+    setLightNote(true);
+    getAudio().haptic(5);
+  }, [getAudio, lisbonRain]);
 
   // In-Place Generation:
   // Synthesize tile -> float & fire the 3D tile at 1020C right over the bare plaster townhouse ->
@@ -1473,7 +1492,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   return (
     <div
       ref={rootRef}
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts?.light === sunId ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts?.light === sunId ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
       style={{ ...cutouts?.style, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
       {/* Held upright, the street is a band across the window, with its sky above. The road in front scrolls with it. */}
@@ -1521,8 +1540,20 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               <img src={streetEmpty} alt="" className={styles.emptyLotPhoto} draggable={false} />
               {wallChoice && <TiledHouse choice={wallChoice} className={styles.emptyLotPhoto} />}
             </div>
+            {isRaining && <span className={styles.wetSheen} aria-hidden="true" />}
             <Windows url={streetEmptyWindows} level={EMPTY_LEVEL} isNight={isNight} className={styles.emptyLotPhoto} />
           </div>
+          {isRaining && (
+            <Puddle>
+              <div className={styles.emptyLotFrame}>
+                <div style={levelStyle(EMPTY_LEVEL)}>
+                  <img src={streetEmpty} alt="" className={styles.emptyLotPhoto} draggable={false} />
+                  {wallChoice && <TiledHouse choice={wallChoice} className={styles.emptyLotPhoto} />}
+                </div>
+                <Windows url={streetEmptyWindows} level={EMPTY_LEVEL} isNight={isNight} className={styles.emptyLotPhoto} />
+              </div>
+            </Puddle>
+          )}
           <RoofSky photoUrl={streetEmpty} level={EMPTY_LEVEL} className={`${styles.roofCut} ${styles.emptyLotPhoto}`} />
           <button
             type="button"
@@ -1559,8 +1590,19 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                   draggable={false}
                 />
               </div>
+              {isRaining && <span className={styles.wetSheen} aria-hidden="true" />}
               {house.windowsUrl && <Windows url={house.windowsUrl} level={house.level} isNight={isNight} />}
             </div>
+            {isRaining && arePhotosWanted && house.photoUrl && (
+              <Puddle>
+                <div className={styles.housePhotoFrame}>
+                  <div style={levelStyle(house.level)}>
+                    <img src={house.photoUrl} alt="" className={styles.housePhoto} draggable={false} />
+                  </div>
+                  {house.windowsUrl && <Windows url={house.windowsUrl} level={house.level} isNight={isNight} />}
+                </div>
+              </Puddle>
+            )}
             <RoofSky photoUrl={(arePhotosWanted && house.photoUrl) || null} level={house.level} className={styles.roofCut} />
             <button
               type="button"
@@ -1597,13 +1639,14 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       </div>
 
       {/* Continuous Foreground Atmosphere: Dead-Level Calçada Sidewalk + Tram Wires + Sun Wash */}
-      <div className={styles.sunWashOverlay} aria-hidden="true" />
+      <div className={`${styles.sunWashOverlay} ${sunClass}`} aria-hidden="true" />
       <div
         ref={groundRef}
         className={`${styles.sharedStreetGround} ${sunClass}`}
         style={{
           backgroundImage: `url(${calcadaStrip})`,
-          opacity: isStreetAway ? 0 : 1,
+          // Wet, the stones let the houses' reflections through.
+          opacity: isStreetAway ? 0 : isRaining ? 0.62 : 1,
         }}
         aria-hidden="true"
       />
@@ -1620,6 +1663,18 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         <span />
       </div>
       </div>
+      {isRaining && arePhotosWanted && (
+        <RainFall
+          light={sunId}
+          className={isStreetAway ? styles.rainAway : undefined}
+          groundAt={() => {
+            const world = worldRef.current?.getBoundingClientRect();
+            const stage = stageRef.current?.getBoundingClientRect();
+            if (!world || !stage || !world.height) return 0.93;
+            return (stage.top + stage.height * GROUND_LINE - world.top) / world.height;
+          }}
+        />
+      )}
       </div>
 
       <div className={styles.dawn} aria-hidden="true" />
@@ -1700,7 +1755,13 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       {/* ONE PERSISTENT MORPHING BOTTOM M3 DOCK (Stroll <-> Inspect <-> Create <-> Status) */}
       <div className={styles.dockAnchor}>
         <p role="status" className={`${styles.lightNote} ${lightNote && viewState === 'street' ? styles.lightNoteShown : ''}`}>
-          {chosenSun ? sunLabel : lisbonNow(now).note}
+          {noteOf === 'rain'
+            ? chosenRain === null
+              ? `${isRaining ? 'Raining' : 'Dry'} in Lisbon now`
+              : isRaining
+                ? 'Rain'
+                : 'No rain'
+            : `${chosenSun ? sunLabel : lisbonNow(now).note}${chosenRain === null && isRaining ? ', and raining' : ''}`}
         </p>
         {undo && (viewState === 'street' || viewState === 'studio' || viewState === 'tour') && (
           <p role="status" className={styles.undoNote}>
@@ -1750,6 +1811,13 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 className={styles.evenIcon}
                 style={EVEN[SUN_ICONS[sunId]]}
                 onClick={cycleSun}
+              />
+
+              <IconButton
+                icon={isRaining ? 'rainy' : 'water_drop'}
+                label={`${chosenRain === null ? 'Weather: Lisbon now' : 'Weather'}, ${isRaining ? 'raining' : 'dry'}`}
+                className={styles.evenIcon}
+                onClick={toggleRain}
               />
 
               <div

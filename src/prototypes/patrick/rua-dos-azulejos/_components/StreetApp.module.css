@@ -1921,3 +1921,222 @@
     opacity: 1;
   }
 }
+
+/* Rain (Rain.tsx). Only drawn here, over the photos the street already has: an overcast grade, a wet sheen on each house,
+   its reflection in the ground in front of it, and the lamps' light on the wet stones. A house's own photo is never made
+   again for it. Each light keeps the same functions in --light, so dry fades into wet. */
+.raining .sunDay {
+  --sky: #8d98a5;
+  --tint: #d2dae4;
+  --light: brightness(0.84) contrast(0.97) saturate(1.08);
+  --light-lit: brightness(0.9) contrast(0.98) saturate(1.12);
+  --light-shade: brightness(0.76) contrast(0.96) saturate(1);
+  --sheen: 214, 224, 236;
+  --mist: 172, 182, 194;
+}
+
+.raining .sunGolden {
+  --sky: #9a9496;
+  --tint: #e0d6cc;
+  --light: brightness(0.8) contrast(0.98) saturate(1.06);
+  --light-lit: brightness(0.86) contrast(1) saturate(1.1);
+  --light-shade: brightness(0.72) contrast(0.96) saturate(0.98);
+  --sheen: 232, 222, 210;
+  --mist: 186, 180, 178;
+}
+
+.raining .sunDusk {
+  --sky: #344158;
+  --tint: #8a98bf;
+  --light: brightness(0.66) contrast(1.1) saturate(0.86);
+  --light-lit: brightness(0.82) contrast(1.1) saturate(1);
+  --light-shade: brightness(0.56) contrast(1.06) saturate(0.8);
+  --sheen: 150, 168, 210;
+  --mist: 70, 84, 110;
+}
+
+.raining .sunDusk.sunNight,
+.raining .sunNight {
+  --sky: #0a0d14;
+  --tint: #ffffff;
+  --light: brightness(0.94) contrast(1.04) saturate(0.92);
+  --light-lit: brightness(1.2) contrast(1.04) saturate(1);
+  --light-shade: brightness(0.78) contrast(1.03) saturate(0.88);
+  --sheen: 90, 104, 140;
+}
+
+/* No sun breaks through the cloud: a low mist instead, thickest far up the street */
+.sunWashOverlay {
+  transition: opacity 700ms var(--ease-standard);
+}
+
+.raining .sunWashOverlay {
+  background: linear-gradient(rgba(var(--mist), 0.26), rgba(var(--mist), 0.1) 55%, rgba(var(--mist), 0.04));
+  mix-blend-mode: normal;
+  animation: wetArrives 1400ms var(--ease-standard);
+}
+
+.raining .sunNight.sunWashOverlay {
+  opacity: 0;
+}
+
+/* Glazed tiles in the rain hold the sky: brightest under the eaves, where the wall faces most of it */
+.wetSheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(rgba(var(--sheen), 0.2), rgba(var(--sheen), 0.05) 42%, rgba(var(--sheen), 0.1) 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 23px,
+      rgba(var(--sheen), 0.05) 24px,
+      transparent 26px 61px,
+      rgba(var(--sheen), 0.04) 62px,
+      transparent 63px 97px
+    );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: wetArrives 1400ms var(--ease-standard);
+}
+
+@keyframes wetArrives {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The street the house is reflected in: from where it meets the pavement down, as tall again as the house, faded and
+   broken by the stones. .puddleMirror is the house's box flipped about that line. */
+.puddle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(1190 / 1280 * 100%);
+  height: 100%;
+  z-index: 9;
+  overflow: hidden;
+  opacity: 0.72;
+  pointer-events: none;
+  /* Strong by the wall and gone a house's height away, in uneven bands where the stones are wetter */
+  mask-image:
+    linear-gradient(rgb(0 0 0 / 0.95), rgb(0 0 0 / 0.62) 18%, rgb(0 0 0 / 0.3) 42%, transparent 72%),
+    repeating-linear-gradient(rgb(0 0 0) 0, rgb(0 0 0 / 0.7) 7px, rgb(0 0 0) 13px),
+    repeating-linear-gradient(rgb(0 0 0 / 0.75) 0, rgb(0 0 0) 9px, rgb(0 0 0 / 0.75) 23px);
+  mask-composite: intersect;
+  animation: wetArrives 1400ms var(--ease-standard);
+}
+
+.puddleMirror {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-90 / 1280 * 100%);
+  height: 100%;
+  transform: scaleY(-1);
+  filter: blur(1.6px);
+}
+
+.puddleMirror > div {
+  isolation: isolate;
+}
+
+/* After dark, what's lit is most of what shows in the wet */
+.sunNight .puddleMirror {
+  filter: blur(1.6px) brightness(1.35);
+}
+
+.puddleMirror > div::before,
+.puddleMirror > div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.puddleMirror > div::before {
+  background-color: var(--tint);
+  mix-blend-mode: multiply;
+}
+
+.sunDusk .puddleMirror > div::after {
+  background: rgb(60, 66, 96);
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+
+.sunNight .puddleMirror > div::after {
+  background:
+    radial-gradient(66% 48% at 0% 54%, rgb(214, 160, 96), rgb(118, 90, 66) 42%, transparent 100%),
+    radial-gradient(66% 48% at 100% 54%, rgb(214, 160, 96), rgb(118, 90, 66) 42%, transparent 100%),
+    rgb(46, 53, 80);
+  background-blend-mode: screen;
+  opacity: 1;
+}
+
+/* Wet stones are darker, and shine where they catch the light */
+.road,
+.sharedStreetGround {
+  transition: filter 700ms var(--ease-standard), opacity 700ms var(--ease-standard);
+}
+
+.raining .road {
+  z-index: 8;
+}
+
+.raining .sunDay .road,
+.raining .sunGolden .road,
+.raining .sunDay.sharedStreetGround,
+.raining .sunGolden.sharedStreetGround {
+  filter: brightness(0.72) contrast(1.12) saturate(0.92);
+}
+
+.raining .sunDusk:not(.sunNight) .road,
+.raining .sunDusk.sharedStreetGround:not(.sunNight) {
+  filter: brightness(0.5) contrast(1.12) saturate(0.8);
+}
+
+/* A street lamp's light, long and broken on the wet stones under it */
+.lampWet {
+  position: absolute;
+  top: 400%;
+  left: 50%;
+  width: 150%;
+  height: 340%;
+  background: radial-gradient(closest-side, rgba(255, 200, 120, 0.7), rgba(255, 172, 84, 0.26) 46%, rgba(255, 160, 70, 0));
+  mix-blend-mode: screen;
+  filter: blur(2px);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 900ms var(--ease-standard);
+}
+
+.raining .sunDusk .lampWet {
+  opacity: 0.85;
+}
+
+/* In front of everything on the street, under the controls */
+.rainFall {
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 700ms var(--ease-standard);
+  animation: wetArrives 1400ms var(--ease-standard);
+}
+
+.rainAway {
+  opacity: 0.35;
+}
+
+/* The two painted scenes at the ends have their light in their photos, so the rain only greys them until they have
+   their own wet pictures. */
+.raining .startSlot > .housePhotoFrame,
+.raining .startSlotWide > .housePhotoFrame,
+.raining .endSlot > .housePhotoFrame {
+  filter: saturate(0.72) brightness(0.9) contrast(0.96);
+  transition: filter 700ms var(--ease-standard);
+}
