@@ -1036,6 +1036,12 @@
   transition: opacity 500ms ease 500ms, translate 900ms var(--ease-standard) 500ms, background-color 200ms ease;
 }
 
+/* In a wide window it stands on the page rather than the house, so it's 43.1% down the street, which ends --below the
+   window's foot, not 43.1% down the window: level with Design your house. */
+.root > .explore {
+  top: calc((100% - var(--below)) * 0.431);
+}
+
 .explore:hover {
   background: rgba(20, 24, 31, 0.82);
 }

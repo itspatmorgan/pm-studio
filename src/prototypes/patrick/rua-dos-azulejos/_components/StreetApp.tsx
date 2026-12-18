@@ -208,6 +208,8 @@ const onYourStreet = (id: string, own: SharedHouse & { sent?: boolean }): Street
 const TOUR = [...ERAS].reverse();
 /** How long the street takes to come back to the middle when a house is closed, in ms. */
 const SETTLES = 1000;
+/** How quickly the street follows a house being opened: it closes about two thirds of the distance left in this many ms. */
+const FOLLOWS = 96;
 const eased = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1632,6 +1634,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     }
     const started = performance.now();
     const from = streetRef.current?.scrollLeft ?? 0;
+    // Where the street is, kept exactly: the browser rounds scrollLeft to whole pixels, so a step of less than one read
+    // back from it would stall short of the house and land with a jump at the end.
+    let at = from;
+    let last = started;
     let frame = 0;
     const follow = () => {
       // Someone took hold of the street, or the tour moved on.
@@ -1645,15 +1651,19 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       const wanted = !follows || !isBeside ? 0 : isTile ? besideWidth() : BESIDE_WIDTH;
       const target = Math.max(0, Math.min(container.scrollWidth - width, middle - (width - wanted) / 2));
       // However few frames a slow computer draws, it ends on the house.
-      const t = (performance.now() - started) / (follows ? 900 : SETTLES);
+      const now = performance.now();
+      const t = (now - started) / (follows ? 900 : SETTLES);
       const isLast = t >= 1;
-      // Opening keeps up with a card that's still finding its size. Coming back sets off gently and lands gently.
+      // Opening keeps up with a card that's still finding its size, closing a share of the distance each frame by how
+      // long the frame took (by the end, too little to see). Coming back sets off gently and lands gently.
       const left =
         still || isLast
           ? target
           : follows
-            ? container.scrollLeft + (target - container.scrollLeft) * 0.16
+            ? at + (target - at) * (1 - Math.exp(-(now - last) / FOLLOWS))
             : from + (target - from) * eased(t);
+      at = left;
+      last = now;
 
       if (isTile && !isBeside) {
         if (viewState === 'inspect') placeTileInFront(middle - left, el.clientWidth, still);
