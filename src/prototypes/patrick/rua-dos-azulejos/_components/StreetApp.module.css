@@ -27,6 +27,9 @@
   --color-on-surface-variant: #444746;
   --color-outline: #747775;
   --color-outline-variant: #c4c7c5;
+  /* Tooltips are the inverse of the controls they name. */
+  --color-inverse-surface: #303030;
+  --color-inverse-on-surface: #f2f2f2;
   transition:
     --primary 700ms var(--ease-standard),
     --color-on-primary 700ms var(--ease-standard),
@@ -48,7 +51,9 @@
     --color-on-surface 700ms var(--ease-standard),
     --color-on-surface-variant 700ms var(--ease-standard),
     --color-outline 700ms var(--ease-standard),
-    --color-outline-variant 700ms var(--ease-standard);
+    --color-outline-variant 700ms var(--ease-standard),
+    --color-inverse-surface 700ms var(--ease-standard),
+    --color-inverse-on-surface 700ms var(--ease-standard);
 
   position: relative;
   width: 100%;
@@ -64,6 +69,8 @@
 
 /* Google's dark scheme, for the blue hour and the night */
 .root.uiDark {
+  --color-inverse-surface: #e3e3e3;
+  --color-inverse-on-surface: #303030;
   --primary: #a8c7fa;
   --color-on-primary: #062e6f;
   --color-primary-container: #0842a0;
@@ -171,10 +178,17 @@
   transition: filter 700ms var(--ease-standard), transform 700ms var(--ease-standard);
 }
 
-/* Held upright, the street stands as tall as a whole house and a little of each neighbor fill the width (UPRIGHT_UNDER
-   in StreetApp.tsx), and the room that leaves is the sky over it and the road in front of it. The controls stand on the
-   road, so nothing covers a house but its own button, and an open house keeps its tile in front of it. The street only
-   changes size for the form, which needs all of the house in view above it. */
+/* The controls stand in front of the houses, so nothing covers a house but its own button. In a wide window the houses
+   lift only as far as that needs: the bar's top is 72px up (20px from the bottom, 52px tall), so the walls end 8px over
+   it at 80px, and the pavement in front of them, 7.1% of the street's height, already makes up most of that. What's
+   left is road, and in a tall window there's none. Held upright, the street stands as tall as a whole house and a
+   little of each neighbor fill the width (UPRIGHT_UNDER in StreetApp.tsx), and the room that leaves is the sky over it
+   and the road in front of it, and an open house keeps its tile in front of it. The street only changes size for the
+   form, which needs all of the house in view above it. */
+.root {
+  --below: max(0px, calc((80px - 7.1dvh) / 0.929));
+}
+
 .upright {
   /* Room for the bar of controls, which on a phone is two rows. It holds whatever card comes up, so the street never
      changes size or moves: the card covers the foot of the house for a while instead. */
@@ -185,7 +199,7 @@
   --below: calc(var(--sheet) - 24px);
 }
 
-.upright .stage {
+.stage {
   top: auto;
   bottom: var(--below);
   height: min(calc(100% - var(--below)), 145vw);
@@ -201,23 +215,13 @@
 
 /* The scroller reaches down over the road, so the road scrolls with the houses, on the same layer: kept in step by
    script, it lagged a frame behind them on a phone and wobbled. The houses keep the street's height. */
-.upright .stage {
+.stage {
   overflow: visible;
 }
 
-.upright .streetViewport {
+.streetViewport {
   bottom: calc(-1 * var(--below));
   align-items: flex-start;
-}
-
-.upright .houseSlot,
-.upright .emptyLot {
-  height: calc(100% - var(--below));
-}
-
-/* Its own pavement takes over from the one laid over the street, which is kept in step by script */
-.upright .sharedStreetGround {
-  display: none;
 }
 
 /* The pavement along the houses, then the road in front of them, the near curb and the pavement under your feet, cut
@@ -225,7 +229,7 @@
    of the street's height (STREET.ground in _lib/level.ts), so one of its rows is --row. Each part is nearer than the
    last, so it's drawn larger. Its width is the street's length, set by script. */
 .road {
-  /* .upright .stage's height, as a length its parts can use */
+  /* .stage's height, as a length its parts can use */
   --row: calc(min(calc(100dvh - var(--below)), 145vw) * 0.071 / 80);
   position: absolute;
   left: 0;
@@ -273,7 +277,7 @@
   background-size: auto calc(var(--row) * 2 * 84);
 }
 
-/* As dark as the pavement along the houses after dark (.sunNight.sharedStreetGround): the lamps don't reach this far. */
+/* As dark as the pavement along the houses after dark: the lamps don't reach this far. */
 .sunNight .road {
   filter: brightness(0.3) contrast(1.02) saturate(0.7);
 }
@@ -287,7 +291,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .upright .stage {
+  .stage {
     transition: none;
   }
 }
@@ -349,8 +353,7 @@
 
 .housePhotoFrame,
 .emptyLotFrame,
-.partyWallJoint,
-.sharedStreetGround {
+.partyWallJoint {
   filter: var(--light);
   transition: filter 700ms var(--ease-standard);
 }
@@ -429,10 +432,6 @@
 .sunNight .partyWallJoint,
 .sunNight .lanternFrame {
   filter: brightness(0.4) contrast(1.02) saturate(0.8);
-}
-
-.sunNight.sharedStreetGround {
-  filter: brightness(0.3) contrast(1.02) saturate(0.7);
 }
 
 /* Over the night's shade, which falls on the wall and not on the light inside */
@@ -607,7 +606,8 @@
 .houseSlot {
   position: relative;
   flex: 0 0 auto;
-  height: 100%;
+  /* The street's height: the scroller reaches down over the road (--below) */
+  height: calc(100% - var(--below));
   scroll-snap-align: center;
   overflow: visible;
   background: #1c2026;
@@ -965,7 +965,7 @@
 .emptyLot {
   position: relative;
   flex: 0 0 auto;
-  height: 100%;
+  height: calc(100% - var(--below));
   scroll-snap-align: center;
   background: #23201b;
 }
@@ -1034,6 +1034,12 @@
   cursor: pointer;
   transform: translateY(-50%);
   transition: opacity 500ms ease 500ms, translate 900ms var(--ease-standard) 500ms, background-color 200ms ease;
+}
+
+/* In a wide window it stands on the page rather than the house, so it's 43.1% down the street, which ends --below the
+   window's foot, not 43.1% down the window: level with Design your house. */
+.root > .explore {
+  top: calc((100% - var(--below)) * 0.431);
 }
 
 .explore:hover {
@@ -1178,23 +1184,6 @@
     rgba(20, 16, 14, 0.14) 100%
   );
   mix-blend-mode: soft-light;
-}
-
-.sharedStreetGround {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  /* From where the walls meet the pavement (STREET.ground in _lib/level.ts) */
-  height: 7.1%;
-  z-index: 9;
-  pointer-events: none;
-  background-repeat: repeat-x;
-  background-size: auto 100%;
-  background-color: var(--tint);
-  background-blend-mode: multiply;
-  box-shadow: inset 0 6px 8px -4px rgba(18, 14, 10, 0.55);
-  transition: opacity 300ms ease, filter 700ms var(--ease-standard);
 }
 
 .tramWireOverlay {
@@ -1801,6 +1790,29 @@
 }
 
 /* A stack's tray: its houses, above the bar. Solid rather than blurred, since a blur inside the bar's own blur shows nothing. */
+.barPanel {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 2;
+  width: min(700px, calc(100vw - 24px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px;
+  border-radius: 28px;
+  outline: none;
+  background: var(--color-surface-container-low);
+  box-shadow: var(--shadow-3);
+  color: var(--color-on-surface);
+  transform-origin: bottom center;
+  animation: houseTrayIn 220ms var(--ease-standard);
+}
+/* The button whose panel is open reads as pressed, as an open stack does. */
+.barPanelOpener {
+  background: color-mix(in srgb, var(--color-on-surface) 10%, transparent);
+}
+
 .houseTray {
   --tray-cell: 84px;
   position: absolute;
@@ -1831,6 +1843,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .houseTray,
+  .barPanel,
   .houseTrayItem {
     animation: none;
   }
@@ -1989,7 +2002,8 @@
   position: absolute;
   bottom: calc(100% + 12px);
   left: 50%;
-  transform: translateX(-50%);
+  /* Centered with translate, which its opening animation (a transform) leaves alone, so it doesn't jump when that ends. */
+  translate: -50% 0;
   padding: 10px 14px;
   border-radius: 9999px;
   background: color-mix(in srgb, var(--color-surface-container-low) 96%, transparent);
@@ -2500,8 +2514,7 @@
 }
 
 /* Wet stones are darker, and shine where they catch the light */
-.road,
-.sharedStreetGround {
+.road {
   transition: filter 700ms var(--ease-standard), opacity 700ms var(--ease-standard);
 }
 
@@ -2510,14 +2523,11 @@
 }
 
 .raining .sunDay .road,
-.raining .sunGolden .road,
-.raining .sunDay.sharedStreetGround,
-.raining .sunGolden.sharedStreetGround {
+.raining .sunGolden .road {
   filter: brightness(0.72) contrast(1.12) saturate(0.92);
 }
 
-.raining .sunDusk:not(.sunNight) .road,
-.raining .sunDusk.sharedStreetGround:not(.sunNight) {
+.raining .sunDusk:not(.sunNight) .road {
   filter: brightness(0.5) contrast(1.12) saturate(0.8);
 }
 

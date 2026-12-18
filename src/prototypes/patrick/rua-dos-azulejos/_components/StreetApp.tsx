@@ -2,6 +2,7 @@ import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, u
 import { Button } from '@/systems/material/components/button';
 import { Icon } from '@/systems/material/components/icon';
 import { IconButton } from '@/systems/material/components/icon-button';
+import { Tooltip, TooltipGroup } from '@/systems/material/components/tooltip';
 import type { PigmentSwatch } from '../_data/azulejos';
 import { ERAS, SUN_PRESETS, type SunPreset } from '../_data/eras';
 import { colorName } from '../_data/colors';
@@ -207,6 +208,8 @@ const onYourStreet = (id: string, own: SharedHouse & { sent?: boolean }): Street
 const TOUR = [...ERAS].reverse();
 /** How long the street takes to come back to the middle when a house is closed, in ms. */
 const SETTLES = 1000;
+/** How quickly the street follows a house being opened: it closes about two thirds of the distance left in this many ms. */
+const FOLLOWS = 96;
 const eased = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
 const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -249,7 +252,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const streetRef = useRef<HTMLDivElement | null>(null);
   const emptyLotRef = useRef<HTMLDivElement | null>(null);
   const tramSvgRef = useRef<SVGSVGElement | null>(null);
-  const groundRef = useRef<HTMLDivElement | null>(null);
   const roadRef = useRef<HTMLDivElement | null>(null);
   const shadeRef = useRef<HTMLDivElement | null>(null);
   const reticleRef = useRef<HTMLDivElement | null>(null);
@@ -674,9 +676,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     if (tramSvgRef.current) {
       const parallaxOffset = -(container.scrollLeft * 0.12) % 360;
       tramSvgRef.current.style.transform = `translate3d(${parallaxOffset}px, 0, 0)`;
-    }
-    if (groundRef.current) {
-      groundRef.current.style.backgroundPositionX = `${-container.scrollLeft}px`;
     }
 
     // The opening's near and far parts move by different amounts, as they would past a camera.
@@ -1388,6 +1387,56 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     setPostcard(null);
   }, [postcard, returnToStreet]);
 
+  // Share and About open above the bar. Closing puts focus back on the button that opened it.
+  const shareButtonRef = useRef<HTMLButtonElement>(null);
+  const aboutButtonRef = useRef<HTMLButtonElement>(null);
+  const barPanelRef = useRef<HTMLDivElement>(null);
+  const closeBarPanel = () => {
+    const opener = viewState === 'share' ? shareButtonRef.current : viewState === 'about' ? aboutButtonRef.current : null;
+    setViewState('street');
+    opener?.focus({ preventScroll: true });
+  };
+  const toggleBarPanel = (panel: 'share' | 'about') => {
+    setReticleVisible(false);
+    setViewState(viewState === panel ? 'street' : panel);
+  };
+
+  // As with a stack's tray, a tap anywhere else only puts it away, and presses nothing underneath.
+  useEffect(() => {
+    if (viewState !== 'share' && viewState !== 'about') return undefined;
+    const opener = viewState === 'share' ? shareButtonRef.current : aboutButtonRef.current;
+    const away = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (barPanelRef.current?.contains(target) || opener?.contains(target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const swallow = (click: Event) => {
+        click.preventDefault();
+        click.stopPropagation();
+      };
+      document.addEventListener('click', swallow, { capture: true, once: true });
+      // A tap that never becomes a click (a scroll, a drag) mustn't swallow the next one.
+      window.setTimeout(() => document.removeEventListener('click', swallow, { capture: true }), 600);
+      setViewState('street');
+    };
+    document.addEventListener('pointerdown', away, { capture: true });
+    return () => document.removeEventListener('pointerdown', away, { capture: true });
+  }, [viewState]);
+
+  // Opening one moves focus to it, and it's never taller than the room above the bar: past that, it scrolls.
+  useLayoutEffect(() => {
+    const panel = barPanelRef.current;
+    if (!panel) return undefined;
+    panel.focus({ preventScroll: true });
+    const fit = () => {
+      const bar = panel.parentElement?.getBoundingClientRect();
+      if (bar) panel.style.maxHeight = `${Math.max(160, bar.top - 22)}px`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [viewState]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && viewState === 'postcard') {
@@ -1399,7 +1448,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       } else if (tour !== null && (viewState === 'tour' || viewState === 'inspect') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         const at = tour + (e.key === 'ArrowRight' ? 1 : -1);
         if (at >= 0 && at <= TOUR.length) goToStop(at);
-      } else if (e.key === 'Escape' && (viewState === 'share' || viewState === 'about' || viewState === 'maker')) {
+      } else if (e.key === 'Escape' && (viewState === 'share' || viewState === 'about')) {
+        closeBarPanel();
+      } else if (e.key === 'Escape' && viewState === 'maker') {
         setViewState('street');
       } else if (viewState === 'street' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         const stops = ['sign', 'wall', ...buildings.map(b => b.id), 'end'];
@@ -1447,14 +1498,14 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const street = streetRef.current;
     const road = roadRef.current;
     const end = endRef.current;
-    if (!isUpright || !street || !road || !end) return undefined;
+    if (!street || !road || !end) return undefined;
     const measure = () => road.style.setProperty('width', `${end.offsetLeft + end.offsetWidth}px`);
     measure();
     const size = new ResizeObserver(measure);
     size.observe(street);
     size.observe(end);
     return () => size.disconnect();
-  }, [isUpright, buildings.length]);
+  }, [buildings.length]);
 
   // The drainpipes and lamps in this light's color (_lib/tinted.ts), from the color the street's styles give it. Every
   // light's are drawn ahead, in this weather, so a new light crossfades from the last one's and never shows them untinted.
@@ -1516,7 +1567,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     };
   }, [sunId, isRaining]);
   useEffect(() => {
-    if (!isUpright || foreground) return undefined;
+    if (foreground) return undefined;
     let live = true;
     loadImage(calcadaStrip).then(
       strip => live && setForeground(drawForeground(strip)),
@@ -1525,7 +1576,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return () => {
       live = false;
     };
-  }, [isUpright, foreground]);
+  }, [foreground]);
   const isHouseOpen = viewState === 'inspect' || (viewState === 'postcard' && postcard?.from === 'inspect');
   const follows = isDesigning ? 'wall' : isHouseOpen && (isBeside || isUpright) ? activeBuildingId : null;
 
@@ -1583,6 +1634,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     }
     const started = performance.now();
     const from = streetRef.current?.scrollLeft ?? 0;
+    // Where the street is, kept exactly: the browser rounds scrollLeft to whole pixels, so a step of less than one read
+    // back from it would stall short of the house and land with a jump at the end.
+    let at = from;
+    let last = started;
     let frame = 0;
     const follow = () => {
       // Someone took hold of the street, or the tour moved on.
@@ -1596,15 +1651,19 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       const wanted = !follows || !isBeside ? 0 : isTile ? besideWidth() : BESIDE_WIDTH;
       const target = Math.max(0, Math.min(container.scrollWidth - width, middle - (width - wanted) / 2));
       // However few frames a slow computer draws, it ends on the house.
-      const t = (performance.now() - started) / (follows ? 900 : SETTLES);
+      const now = performance.now();
+      const t = (now - started) / (follows ? 900 : SETTLES);
       const isLast = t >= 1;
-      // Opening keeps up with a card that's still finding its size. Coming back sets off gently and lands gently.
+      // Opening keeps up with a card that's still finding its size, closing a share of the distance each frame by how
+      // long the frame took (by the end, too little to see). Coming back sets off gently and lands gently.
       const left =
         still || isLast
           ? target
           : follows
-            ? container.scrollLeft + (target - container.scrollLeft) * 0.16
+            ? at + (target - at) * (1 - Math.exp(-(now - last) / FOLLOWS))
             : from + (target - from) * eased(t);
+      at = left;
+      last = now;
 
       if (isTile && !isBeside) {
         if (viewState === 'inspect') placeTileInFront(middle - left, el.clientWidth, still);
@@ -1650,7 +1709,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   /** The house stays in view, sharp and lit, while its tile is out: beside it, or in front of it on an upright window. */
   const isHouseKept = viewState === 'inspect' && (isBeside || isUpright);
   const isStreetAway = isInspectOrKiln && !isHouseKept;
-  const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio' || viewState === 'share' || viewState === 'about' || viewState === 'maker' || viewState === 'tour';
+  const isDockExpanded = viewState === 'inspect' || viewState === 'wall' || viewState === 'studio' || viewState === 'maker' || viewState === 'tour';
+  // Share and About open above the bar, as a stack's tray does, and the bar stays.
+  const barPanel = viewState === 'share' || viewState === 'about' ? viewState : null;
 
   /** From the first house, the way on to the others. A phone has room for it only on the house itself. */
   const tourButton = !isEmbedded() && (
@@ -1667,6 +1728,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   return (
     <div
       ref={rootRef}
+      // Its controls have their own colors by the light (.uiDark), so their tooltips open here, in the inverse of them.
+      data-tooltips=""
       className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${sunId === 'dusk' || sunId === 'night' ? styles.uiDark : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
       style={{ ...cutouts?.style, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
@@ -1803,29 +1866,17 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         <div ref={endRef} className={`${styles.houseSlot} ${styles.endSlot}`}>
           <PaintedWall wall="end" paints light={sunId} raining={isRaining} />
         </div>
-        {/* Held upright, the pavement along the houses and the road in front of them scroll with the houses, as one. */}
-        {isUpright && (
-          <div ref={roadRef} className={styles.road} aria-hidden="true">
-            <div className={styles.roadKerb} style={{ backgroundImage: `url(${calcadaStrip})` }} />
-            <div className={styles.roadAsphalt} style={foreground ? { backgroundImage: `url(${foreground.asphalt})` } : undefined} />
-            <div className={styles.roadCurb} style={foreground ? { backgroundImage: `url(${foreground.curb})` } : undefined} />
-            <div className={styles.roadPavement} style={foreground ? { backgroundImage: `url(${foreground.pavement})` } : undefined} />
-          </div>
-        )}
+        {/* The pavement along the houses and the road in front of them scroll with the houses, as one. */}
+        <div ref={roadRef} className={styles.road} aria-hidden="true">
+          <div className={styles.roadKerb} style={{ backgroundImage: `url(${calcadaStrip})` }} />
+          <div className={styles.roadAsphalt} style={foreground ? { backgroundImage: `url(${foreground.asphalt})` } : undefined} />
+          <div className={styles.roadCurb} style={foreground ? { backgroundImage: `url(${foreground.curb})` } : undefined} />
+          <div className={styles.roadPavement} style={foreground ? { backgroundImage: `url(${foreground.pavement})` } : undefined} />
+        </div>
       </div>
 
-      {/* Continuous Foreground Atmosphere: Dead-Level Calçada Sidewalk + Tram Wires + Sun Wash */}
+      {/* Continuous foreground atmosphere: tram wires and sun wash */}
       <div className={`${styles.sunWashOverlay} ${sunClass}`} aria-hidden="true" />
-      <div
-        ref={groundRef}
-        className={`${styles.sharedStreetGround} ${sunClass}`}
-        style={{
-          backgroundImage: `url(${calcadaStrip})`,
-          // Wet, the stones let the houses' reflections through.
-          opacity: isStreetAway ? 0 : isRaining ? 0.62 : 1,
-        }}
-        aria-hidden="true"
-      />
       <div className={styles.tramWireOverlay} style={{ opacity: isStreetAway ? 0 : 1 }} aria-hidden="true">
         <svg ref={tramSvgRef} className={styles.tramWireSvg} viewBox="0 0 2400 260" preserveAspectRatio="none">
           <path d="M 0 38 Q 600 84 1200 44 T 2400 40" fill="none" stroke="rgba(18, 16, 15, 0.34)" strokeWidth="1.4" />
@@ -1964,12 +2015,13 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         )}
 
         <div
-          key={isWorking ? 'working' : isTouring && viewState !== 'postcard' ? 'tour' : viewState}
+          key={isWorking ? 'working' : isTouring && viewState !== 'postcard' ? 'tour' : barPanel ? 'street' : viewState}
           ref={sheetRef}
           className={`${styles.dockSurface} ${isDockExpanded ? styles.dockSurfaceExpanded : ''}`}
         >
           {/* STATE 1: STROLL BAR */}
-          {viewState === 'street' && (
+          {(viewState === 'street' || barPanel) && (
+            <TooltipGroup>
             <nav className={styles.strollBar} aria-label="Houses on the street">
               <div className={`${styles.barDesign} ${isBarDesignHidden ? styles.barDesignHidden : ''}`} inert={isBarDesignHidden}>
                 <Button icon="format_paint" onClick={started ? openFirstHouse : () => openOnStreetComposer()}>
@@ -1985,20 +2037,24 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
               <span className={styles.dockDivider} aria-hidden="true" />
 
-              <IconButton
-                icon={SUN_ICONS[sunId]}
-                label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonNow(now).time}`}
-                className={styles.evenIcon}
-                style={EVEN[SUN_ICONS[sunId]]}
-                onClick={cycleSun}
-              />
+              <Tooltip label={`Light: ${sunLabel}`}>
+                <IconButton
+                  icon={SUN_ICONS[sunId]}
+                  label={chosenSun ? `Light: ${sunLabel}` : `Light: Lisbon now, ${lisbonNow(now).time}`}
+                  className={styles.evenIcon}
+                  style={EVEN[SUN_ICONS[sunId]]}
+                  onClick={cycleSun}
+                />
+              </Tooltip>
 
-              <IconButton
-                icon={isRaining ? 'rainy' : 'cloud'}
-                label={`${chosenRain === null ? 'Weather: Lisbon now' : 'Weather'}, ${isRaining ? 'raining' : 'dry'}`}
-                className={styles.evenIcon}
-                onClick={toggleRain}
-              />
+              <Tooltip label={isRaining ? 'Weather: Rain' : 'Weather: Clear'}>
+                <IconButton
+                  icon={isRaining ? 'rainy' : 'cloud'}
+                  label={`${chosenRain === null ? 'Weather: Lisbon now' : 'Weather'}, ${isRaining ? 'raining' : 'dry'}`}
+                  className={styles.evenIcon}
+                  onClick={toggleRain}
+                />
+              </Tooltip>
 
               <div
                 className={styles.soundControlWrap}
@@ -2025,6 +2081,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                   <IconButton
                     icon={muted || volume === 0 || !soundPlaying ? 'volume_off' : 'volume_up'}
                     label={muted || !soundPlaying ? 'Turn on sound' : 'Mute sound (hover for volume)'}
+                    // Hovering it opens the volume, in the same place a tooltip would be.
+                    title={undefined}
                     onPointerDown={() => {
                       pressedSilentRef.current = !muted && !soundPlaying;
                     }}
@@ -2071,27 +2129,32 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 )}
               </div>
 
-              <IconButton
-                icon="ios_share"
-                label="Share the street"
-                className={styles.evenIcon}
-                style={EVEN.ios_share}
-                onClick={() => {
-                  setReticleVisible(false);
-                  setViewState('share');
-                }}
-              />
-              <IconButton
-                icon="info"
-                label="About the street"
-                className={styles.evenIcon}
-                style={EVEN.info}
-                onClick={() => {
-                  setReticleVisible(false);
-                  setViewState('about');
-                }}
-              />
+              <Tooltip label="Share" disabled={barPanel === 'share'}>
+                <IconButton
+                  ref={shareButtonRef}
+                  icon="ios_share"
+                  label="Share the street"
+                  aria-expanded={barPanel === 'share'}
+                  aria-haspopup="dialog"
+                  className={`${styles.evenIcon} ${barPanel === 'share' ? styles.barPanelOpener : ''}`}
+                  style={EVEN.ios_share}
+                  onClick={() => toggleBarPanel('share')}
+                />
+              </Tooltip>
+              <Tooltip label="About" disabled={barPanel === 'about'}>
+                <IconButton
+                  ref={aboutButtonRef}
+                  icon="info"
+                  label="About the street"
+                  aria-expanded={barPanel === 'about'}
+                  aria-haspopup="dialog"
+                  className={`${styles.evenIcon} ${barPanel === 'about' ? styles.barPanelOpener : ''}`}
+                  style={EVEN.info}
+                  onClick={() => toggleBarPanel('about')}
+                />
+              </Tooltip>
             </nav>
+            </TooltipGroup>
           )}
 
           {(viewState === 'tour' || viewState === 'inspect') && tour !== null && (
@@ -2197,16 +2260,23 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             </div>
           )}
 
-          {/* THE WHOLE STREET, TO SEND */}
-          {viewState === 'share' && (
-            <ShareSheet
-              link={`${window.location.origin}${address}`}
-              drawStreet={drawStreet}
-              onClose={() => setViewState('street')}
-            />
+          {/* THE WHOLE STREET TO SEND, AND WHO MADE IT: ABOVE THE BAR */}
+          {barPanel && (
+            <div
+              key={barPanel}
+              ref={barPanelRef}
+              role="dialog"
+              tabIndex={-1}
+              aria-label={barPanel === 'share' ? 'Share the street' : 'About the street'}
+              className={styles.barPanel}
+            >
+              {barPanel === 'share' ? (
+                <ShareSheet link={`${window.location.origin}${address}`} drawStreet={drawStreet} onClose={closeBarPanel} />
+              ) : (
+                <AboutSheet howItWasMade={howItWasMade} sources={sources} onClose={closeBarPanel} />
+              )}
+            </div>
           )}
-
-          {viewState === 'about' && <AboutSheet howItWasMade={howItWasMade} sources={sources} onClose={() => setViewState('street')} />}
 
           {/* THE MAKER'S TOOLS, IN A LOCAL STUDIO */}
           {HAS_MODEL && viewState === 'maker' && (
