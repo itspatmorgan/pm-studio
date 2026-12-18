@@ -272,9 +272,10 @@
 .sunDusk {
   --sky: #2f5a97;
   --tint: #8fa6e6;
-  --light: brightness(0.72) contrast(1.08) saturate(0.82);
-  --light-lit: brightness(0.9) contrast(1.08) saturate(0.98);
-  --light-shade: brightness(0.6) contrast(1.06) saturate(0.78);
+  /* As dark as the open scenes' walls in the same light, so the street meets them evenly */
+  --light: brightness(0.65) contrast(1.08) saturate(0.82);
+  --light-lit: brightness(0.81) contrast(1.08) saturate(0.98);
+  --light-shade: brightness(0.54) contrast(1.06) saturate(0.78);
 }
 
 /* Night is dusk with the sky gone and people home. The house is dark but for the lamps, whose pools are .lit's
@@ -1950,9 +1951,9 @@
 .raining .sunDusk {
   --sky: #34435c;
   --tint: #90a7ee;
-  --light: brightness(0.66) contrast(1.06) saturate(0.84);
-  --light-lit: brightness(0.82) contrast(1.06) saturate(0.98);
-  --light-shade: brightness(0.55) contrast(1.04) saturate(0.78);
+  --light: brightness(0.52) contrast(1.06) saturate(0.84);
+  --light-lit: brightness(0.66) contrast(1.06) saturate(0.98);
+  --light-shade: brightness(0.44) contrast(1.04) saturate(0.78);
   --sheen: 150, 168, 210;
   --mist: 70, 84, 110;
 }
