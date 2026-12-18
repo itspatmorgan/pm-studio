@@ -22,6 +22,8 @@ interface MakerSheetProps {
   onRemove: (id: string) => void;
   onKeep: (queued: QueuedHouse) => void;
   onDesign: () => void;
+  /** Queues the house designed on the blank house, while there is one. */
+  onQueueDesign: (() => void) | null;
   /** Sent designs already queued or declined. */
   taken: string[];
   onTake: (sent: SentDesign) => void;
@@ -49,6 +51,7 @@ export function MakerSheet({
   onRemove,
   onKeep,
   onDesign,
+  onQueueDesign,
   taken,
   onTake,
   onDecline,
@@ -101,7 +104,7 @@ export function MakerSheet({
         <section>
           <h3>Queue</h3>
           {queue.length === 0 && (
-            <p className={styles.empty}>Design a house and choose Add to queue, then build several at once.</p>
+            <p className={styles.empty}>Design a house on the blank house, queue it here, then build several at once.</p>
           )}
           <ul>
             {queue.map(queued => (
@@ -128,9 +131,15 @@ export function MakerSheet({
             ))}
           </ul>
           <div className={styles.actions}>
-            <Button variant="outlined" icon="format_paint" onClick={onDesign}>
-              Design a house
-            </Button>
+            {onQueueDesign ? (
+              <Button variant="outlined" icon="add" onClick={onQueueDesign}>
+                Queue the blank house’s design
+              </Button>
+            ) : (
+              <Button variant="outlined" icon="format_paint" onClick={onDesign}>
+                Design a house
+              </Button>
+            )}
             {(waiting > 0 || isRunning) && (
               <Button disabled={isRunning} onClick={onRun}>
                 {isRunning ? 'Building…' : `Build ${waiting} for about ${cost(waiting)}`}

@@ -39,12 +39,12 @@ You answer three questions, one at a time:
 
 The blank house is tiled as you choose, with all of it in view beside the form, right in the browser. No model is involved, so it's instant, free and works for everyone. The tiles go behind the windows and balconies in the photo, and keep its shadows. The house is bare until you pick something, and **Start over** makes it bare again from any step, with an undo.
 
-When it's finished, its card has one next step (`_components/WallSheet.tsx`), and a name to sign it with:
+When it's finished, its card has a name to sign it with and one next step, and nothing else, so nothing unfinished goes out (`_components/WallSheet.tsx`). **Keep editing** goes back to the form, which has **Start over**.
 
-- **Build with Nano Banana,** where building is allowed. Today that's only the maker's local studio; invites come next. The house is painted, fired and photographed in front of you, joins the street for everyone, and its card opens with **Design another**.
-- **Send to the street,** for everyone else. The design goes to Patrick's inbox (`_functions/send-house.ts`, kept in `_inbox/`, with any words, which a link can't carry), and moves in next door, marked as sent, with **Design another**. If it can't be sent, as on the published street until it has functions, it still moves in next door and can be sent again from its card.
+- **Build with Nano Banana,** where building is allowed. Today that's only the maker's local studio; invites come next. The house is painted, fired and photographed in front of you and joins the street for everyone.
+- **Send to the street,** for everyone else. The design goes to Patrick's inbox (`_functions/send-house.ts`, kept in `_inbox/`, with any words, which a link can't carry). If it can't be sent, as on the published street until it has functions, it's kept anyway and can be sent again from its card.
 
-**Copy link** and **Postcard** are beside it, and **Edit** and **Start over** below. Houses next door are kept in the visitor's own browser (`_lib/ownHouses.ts`), each with its tile, postcard and link, and can be removed. Describing a tile in words is offered to everyone now, since only Nano Banana paints from words and a sent design reaches it too.
+Either way the house moves in next door, its tile comes out beside it, and its postcard is handed over. Closing the postcard leaves the house's card, with **Design another**. Houses next door are kept in the visitor's own browser (`_lib/ownHouses.ts`) and can be removed. Describing a tile in words is offered to everyone now, since only Nano Banana paints from words and a sent design reaches it too.
 
 ### Postcards
 
@@ -66,7 +66,7 @@ In a local studio, **Maker** at the street's top right has three tools for this:
 
 - **Build with Nano Banana** turns building on or off. Off, the street is as visitors see it, and the Maker button hides until you point at its corner.
 - **Sent to the street** lists designs visitors sent. **Queue** one to build it, credited to whoever sent it, or decline it. What's been handled is remembered in this browser.
-- **Queue** holds several designs and builds them one after another, with the cost on the button. Built houses wait there until you keep or remove them, and a reload doesn't lose them.
+- **Queue** holds several designs and builds them one after another, with the cost on the button. A design on the blank house is queued from here, not from its card, which is the same for everyone. Built houses wait there until you keep or remove them, and a reload doesn't lose them.
 - **Play a build again** shows how a finished house was made. It sends nothing to a model, so it's free and can't fail in a demo.
 
 The seven historical houses, their tiles, the sign, the lookout, the drainpipes and the lamps were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.

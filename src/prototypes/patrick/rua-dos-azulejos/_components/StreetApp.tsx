@@ -7,7 +7,7 @@ import { ERAS, SUN_PRESETS, type SunPreset } from '../_data/eras';
 import { colorName } from '../_data/colors';
 import { FIRST_CHOICE, type HouseChoice, houseName } from '../_data/houseChoice';
 import { EMPTY_LAYOUT, ERA_LAYOUTS, type Layout } from '../_data/layouts';
-import { decodeHouse, encodeHouse, type SharedHouse } from '../_data/houseLink';
+import { decodeHouse, type SharedHouse } from '../_data/houseLink';
 import { SAVED_HOUSES } from '../_data/savedHouses';
 import { SEED_TILES } from '../_data/tiles';
 import { closeOnSign, isWideStreet, openingScroll, setPast } from '../_lib/arrival';
@@ -28,7 +28,6 @@ import { buildNormalMapFromPaintCanvas } from '../_lib/tileTextures';
 import { Windows } from './Windows';
 import { Puddle, RainFall } from './Rain';
 import { useLisbonRain } from '../_lib/weather';
-import { useCopyLink } from '../_lib/useCopyLink';
 import { type QueuedHouse, useHouseQueue } from '../_lib/useHouseQueue';
 import { HERO, WebGLFacadeEngine } from '../_lib/webglFacadeEngine';
 import calcadaStrip from '../hosted-media/pictures/calcada-strip.jpg';
@@ -215,17 +214,11 @@ const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)')
 const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
 
 /** What you can do with a house of your own, besides what any house offers. */
-function OwnActions({ link, onRemove }: { link: string; onRemove: () => void }) {
-  const { copied, copy } = useCopyLink(link);
+function OwnActions({ onRemove }: { onRemove: () => void }) {
   return (
-    <>
-      <Button variant="text" onClick={onRemove}>
-        Remove
-      </Button>
-      <Button variant="text" onClick={copy}>
-        {copied === 'yes' ? 'Copied' : copied === 'failed' ? 'Couldn’t copy' : 'Copy link'}
-      </Button>
-    </>
+    <Button variant="text" onClick={onRemove}>
+      Remove
+    </Button>
   );
 }
 
@@ -1042,7 +1035,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     stepRef.current = window.setTimeout(() => {
       setPlace('house');
       const lasts = walkTo(houseRefs.current.get(house.id), isBeside ? besideWidth() : 0);
-      stepRef.current = window.setTimeout(() => void inspectBuildingTile(house), Math.max(0, lasts - 120));
+      stepRef.current = window.setTimeout(() => {
+        void inspectBuildingTile(house);
+        // Then its postcard, handed over: closing it leaves the house's card, with Design another.
+        stepRef.current = window.setTimeout(() => void openPostcardRef.current(), 1600);
+      }, Math.max(0, lasts - 120));
     }, after);
   };
 
@@ -1298,6 +1295,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     };
   };
 
+  const openPostcardRef = useRef(async () => {});
   const openPostcard = async () => {
     const from = viewState;
     getAudio().haptic(5);
@@ -1309,9 +1307,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     setPostcard(open => open && { ...open, name: story.title, url });
   };
 
-  // Back to the street in one step, wherever the postcard was opened from.
+  openPostcardRef.current = openPostcard;
+
+  // Back to the street in one step, wherever the postcard was opened from. A house's card stays open behind it.
   const closePostcard = useCallback(() => {
     if (postcard?.from === 'street') setViewState('street');
+    else if (postcard?.from === 'inspect') setViewState('inspect');
     else returnToStreet();
     setPostcard(null);
   }, [postcard, returnToStreet]);
@@ -2102,10 +2103,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
                 <div className={styles.actionGroup}>
                   {activeBuilding.own && (
-                    <OwnActions
-                      link={`${window.location.origin}${address}?house=${encodeURIComponent(encodeHouse(activeBuilding.own))}&immersive`}
-                      onRemove={() => removeOwn(activeBuilding)}
-                    />
+                    <OwnActions onRemove={() => removeOwn(activeBuilding)} />
                   )}
                   <Button variant="outlined" icon="mail" onClick={() => void openPostcard()}>
                     Postcard
@@ -2158,6 +2156,14 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               onRemove={queue.remove}
               onKeep={keepQueued}
               onDesign={() => openOnStreetComposer()}
+              onQueueDesign={
+                started && finished
+                  ? () => {
+                      queue.add(choice, { creatorName: ownerName.trim(), from: '' });
+                      blankSlate();
+                    }
+                  : null
+              }
               taken={taken}
               onTake={each => {
                 queue.add(each.choice, { creatorName: each.name, from: each.id });
@@ -2185,7 +2191,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               whose={whose}
               choice={wallChoice}
               name={whose === 'mine' ? ownerName : (guest?.name ?? '')}
-              link={`${window.location.origin}${address}?house=${encodeURIComponent(encodeHouse({ choice, name: ownerName }))}&immersive`}
               onName={setOwnerName}
               onPostcard={() => void openPostcard()}
               onMake={() => {
@@ -2194,23 +2199,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 openOnStreetComposer();
               }}
               onEdit={() => openOnStreetComposer()}
-              onStartOver={() => {
-                clearDesign();
-                setViewState('street');
-              }}
               next={
                 canBuild
                   ? { kind: 'build', onBuild: () => void handleBuildOnStreet(), left: null }
                   : { kind: 'send', onSend: () => void handleSend(), ...sending }
-              }
-              onQueue={
-                isMaker
-                  ? () => {
-                      queue.add(choice, { creatorName: ownerName.trim(), from: '' });
-                      blankSlate();
-                      setViewState('maker');
-                    }
-                  : null
               }
               onClose={returnToStreet}
             />
