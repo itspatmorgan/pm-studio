@@ -970,20 +970,22 @@
   background: #23201b;
 }
 
-/* The photo shows a sliver of its neighbors on each side, which are cropped here: 769 of 806 across, from 25. */
+/* The photo shows a sliver of its neighbors on each side, which are cropped here as a house you design is
+   (EMPTY_CROP, 3.25% of each side), so its corner stones are as wide on both sides, and it's as wide as it will be:
+   753.6 across, drawn 1.013 times as large to stand on the street's lines (EMPTY_LEVEL in StreetApp.tsx). */
 .emptyLotFrame {
   position: relative;
   height: 100%;
-  aspect-ratio: 769 / 1280;
+  aspect-ratio: 763.4 / 1280;
   overflow: hidden;
 }
 
 .emptyLotPhoto {
   position: absolute;
   top: 0;
-  left: -3.25%;
+  left: calc(-100% * 0.0325 / 0.935);
   height: 100%;
-  width: 104.8%;
+  width: calc(100% / 0.935);
   max-width: none;
 }
 
@@ -1279,79 +1281,6 @@
   transition: opacity 900ms var(--ease-standard);
 }
 
-/*
- * A new house arriving: a focus pull. The street is soft and dim, as it was behind the tiles. The house comes sharp
- * first, then the street around it, and the dark at the edges lifts, leaving the house in the middle of an ordinary
- * street. Two layers over the street blur what's behind them, one over the house and one around it, each fading in
- * its turn, so the street itself (its lamps hung across two houses) is drawn exactly as it always is.
- */
-.revealing {
-  scroll-snap-type: none;
-  /* The street takes the soft look over from these at once, rather than clearing under them. */
-  transition: none;
-}
-
-.revealFocus {
-  --focus-x: 50%;
-  --focus-w: 30%;
-  position: absolute;
-  inset: 0;
-  z-index: 13;
-  pointer-events: none;
-}
-
-.revealFocus::before,
-.revealFocus::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  -webkit-backdrop-filter: blur(8px) brightness(0.76);
-  backdrop-filter: blur(8px) brightness(0.76);
-}
-
-/* Over the house: it sharpens first. */
-.revealFocus::before {
-  -webkit-mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, black 62%, transparent 100%);
-  mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, black 62%, transparent 100%);
-  animation: revealHouse 2800ms var(--ease-standard) both;
-}
-
-/* Around it, with the dark at the edges: it follows. */
-.revealFocus::after {
-  background: radial-gradient(ellipse 60% 70% at var(--focus-x) 48%, transparent 45%, rgba(8, 10, 14, 0.45) 100%);
-  -webkit-mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, transparent 62%, black 100%);
-  mask-image: radial-gradient(ellipse var(--focus-w) 80% at var(--focus-x) 48%, transparent 62%, black 100%);
-  animation: revealAround 2800ms var(--ease-standard) both;
-}
-
-@keyframes revealHouse {
-  0%,
-  8% {
-    opacity: 1;
-  }
-  45%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes revealAround {
-  0%,
-  35% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .revealFocus::before,
-  .revealFocus::after {
-    animation-duration: 1ms;
-  }
-}
-
 /* ============================================================================
    Unified Bottom M3 Container-Transform Dock (Stroll <-> Inspect <-> Create)
    ============================================================================ */
@@ -1509,6 +1438,133 @@
   }
 }
 
+/* It fades as it's put away. */
+.postcardLeaving {
+  pointer-events: none;
+  animation: postcardLeaves 320ms ease both;
+}
+
+@keyframes postcardLeaves {
+  to {
+    opacity: 0;
+  }
+}
+
+/* A mailed card, put together in front of you: as large as the space allows, at a postcard's shape. */
+.postcardFrame {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.postcardCard {
+  position: relative;
+  width: min(100cqw, 100cqh * 2 / 3);
+  aspect-ratio: 2 / 3;
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 24px 60px rgba(0, 0, 0, 0.42);
+  animation: postcardArrives 520ms var(--ease-standard) both;
+}
+
+.postcardCard img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+
+.postcardCard .postcard_card {
+  border-radius: 3px;
+}
+
+/* The snapshot develops on the card, out of the flash's white. */
+.postcardMailed .postcard_photo {
+  animation: photoDevelops 900ms 220ms ease-out both;
+}
+
+@keyframes photoDevelops {
+  from {
+    filter: brightness(2.4) contrast(0.5) saturate(0.2);
+  }
+  to {
+    filter: none;
+  }
+}
+
+/* The stamp is pressed on, and the postmark inked over it. */
+.postcardMailed .postcard_stamp {
+  animation: stampPressed 220ms var(--stamp-at) cubic-bezier(0.3, 0, 0.2, 1.3) both;
+}
+
+@keyframes stampPressed {
+  from {
+    opacity: 0;
+    transform: scale(1.35) rotate(-4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.postcardMailed .postcard_postmark {
+  mix-blend-mode: multiply;
+  opacity: var(--postmark-ink);
+  animation: postmarkInked 200ms var(--postmark-at) ease-out both;
+}
+
+@keyframes postmarkInked {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+/* A snapshot is taken: a camera's flash, brightest over the house. */
+.snapFlash {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+  /* A warm glow that swells over the house and fades, not a white pop across the screen: it rises over a quarter of a
+     second, stays well short of white, and falls away at the edges, so the page's light never jumps. */
+  background: radial-gradient(
+    ellipse 32% 62% at var(--flash-x) 46%,
+    rgba(255, 248, 232, 0.85) 0%,
+    rgba(255, 246, 226, 0.5) 50%,
+    rgba(255, 244, 222, 0) 100%
+  );
+  animation: snapFlash 1100ms both;
+}
+
+@keyframes snapFlash {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  22% {
+    opacity: 0.8;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postcardCard,
+  .postcardCard.postcardMailed img,
+  .postcardLeaving {
+    animation: none;
+  }
+}
+
 /* The street from end to end, along the top of the card */
 .wholeStreet {
   flex-shrink: 0;
@@ -1604,19 +1660,31 @@
   margin: 0 4px;
 }
 
-/* On a phone the houses get a row of their own, without the open house's name. */
+/* On a phone the button and the houses have one row, without the open house's name, and the controls one of their own:
+   together they're wider than a phone. */
 @media (max-width: 599px) {
   .strollBar {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    row-gap: 4px;
     padding: 8px;
   }
 
-  /* One row for the button and all four controls */
-  .barDesign ~ .dockDivider,
+  /* Where the second row starts */
+  .barDesign ~ .dockDivider {
+    flex: 0 0 100%;
+    height: 0;
+    margin: 0;
+  }
+
   .barDesign button > span[aria-hidden] {
     display: none;
+  }
+
+  /* Sound is offered only while the button is hidden, so it stands in its place. */
+  .soundOffered {
+    order: -1;
   }
 
   .barDesign button {
@@ -1624,14 +1692,8 @@
   }
 
   .houses {
-    order: -1;
     margin: 0;
-    flex: 0 1 100%;
-    min-width: 0;
-    justify-content: safe center;
     gap: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 
   .houses .houseNavBtn {

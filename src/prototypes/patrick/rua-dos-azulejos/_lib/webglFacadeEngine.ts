@@ -1159,6 +1159,13 @@ export class WebGLFacadeEngine {
     return Math.max(0, (CLAD_FULL - this.cladRush.front) * CLAD_RUSH + CLAD_SETS) * 1000;
   }
 
+  /** Takes the finished wall down once it's out of sight, unless something else is being shown by then. */
+  clearCladding() {
+    if (this.mode !== 'cladding') return;
+    this.setHeroOnly(true);
+    this.setMode('wall');
+  }
+
   /** How far the laying has spread from the middle, 0 to CLAD_FULL, at a time since it began. */
   private cladFront(t: number): number {
     const since = Math.max(0, t - CLAD_SPREADS);

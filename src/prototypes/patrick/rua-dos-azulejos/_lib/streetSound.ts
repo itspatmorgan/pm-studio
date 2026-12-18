@@ -237,6 +237,49 @@ export class StreetSound {
     this.haptic(12);
   }
 
+  /** A snapshot is taken: a camera's shutter, open and shut. */
+  shutter() {
+    this.tick(0, 0.05, 3200, 0.5);
+    this.tick(0.07, 0.04, 2400, 0.32);
+    this.haptic(6);
+  }
+
+  /** A rubber stamp pressed onto card. `soft` is the postmark, after the stamp. */
+  stampDown(soft = false) {
+    const ctx = this.ctx;
+    if (!ctx || this.silenced) return;
+    const at = ctx.currentTime;
+    const body = new OscillatorNode(ctx, { type: 'sine', frequency: soft ? 120 : 96 });
+    body.frequency.exponentialRampToValueAtTime(soft ? 70 : 52, at + 0.12);
+    const level = new GainNode(ctx, { gain: 0 });
+    level.gain.setValueAtTime(0, at);
+    level.gain.linearRampToValueAtTime(soft ? 0.22 : 0.4, at + 0.006);
+    level.gain.exponentialRampToValueAtTime(0.0001, at + 0.16);
+    body.connect(level).connect(this.touchOut());
+    body.start(at);
+    body.stop(at + 0.2);
+    this.tick(0, 0.03, soft ? 900 : 700, soft ? 0.18 : 0.3);
+    this.haptic(soft ? 8 : 14);
+  }
+
+  /** A short burst of filtered noise: a click, or the paper's slap under a stamp. */
+  private tick(delay: number, length: number, frequency: number, gain: number) {
+    const ctx = this.ctx;
+    if (!ctx || this.silenced) return;
+    const buffer = new AudioBuffer({ length: Math.ceil(ctx.sampleRate * length), sampleRate: ctx.sampleRate });
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
+    const source = new AudioBufferSourceNode(ctx, { buffer });
+    const band = new BiquadFilterNode(ctx, { type: 'bandpass', frequency, Q: 1.1 });
+    source.connect(band).connect(new GainNode(ctx, { gain })).connect(this.touchOut());
+    source.start(ctx.currentTime + delay);
+  }
+
+  /** Where a made sound goes: in with the touches, as loud as a tile set down. */
+  private touchOut() {
+    return soundInto(this.ctx!, 'tile-set-2', this.desk!.touch).shape(MIX.touch).dry;
+  }
+
   /** One stroke of the brush while you draw. Faster strokes are a little louder. */
   brush(speed: number) {
     const now = performance.now();
