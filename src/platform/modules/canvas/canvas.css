@@ -287,6 +287,30 @@
   margin-left: max(0px, calc(var(--studio-bar-inset, 0px) - 8px));
 }
 
+/* Beside the bar, the menu button is drawn as one of the bar's own: its height and top (44px from 12px), its round
+   shape, surface, hairline and raised shadow (MainNav.tsx), so the two read as one family over the canvas. The app's
+   colors are taken on the canvas, since Excalidraw's buttons define their own --background. */
+:root[data-studio-bar] .canvas {
+  --studio-bar-surface: color-mix(in oklab, var(--background) 90%, transparent);
+  --studio-bar-edge: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+:root[data-studio-bar] .canvas .App-menu_top__left {
+  margin-top: -4px;
+}
+
+:root[data-studio-bar] .canvas .excalidraw .main-menu-trigger {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--studio-bar-surface);
+  backdrop-filter: blur(var(--blur-xs));
+  box-shadow:
+    0 0 0 1px var(--studio-bar-edge),
+    var(--shadow-md);
+}
+
 /* Help is in the main menu (and on "?"); no corner button. */
 .canvas .excalidraw .help-icon {
   display: none !important;

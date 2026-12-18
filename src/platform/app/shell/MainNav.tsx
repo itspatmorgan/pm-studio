@@ -152,7 +152,8 @@ function PlaceMenu({ places, className }: { places: Place[]; className?: string 
 // pointed at, focused or tapped. It always has its surface and a hairline edge. Over the work (deeper than a place: a
 // prototype, a canvas) it stays raised, with a shadow, so it never blends into the page; on Home and an index it rests
 // flat, and rises when pointed at, focused or open. Its right edge is --studio-bar-inset on
-// the document, so a page that fills the window (a canvas) keeps its own top left controls beside it.
+// the document, which also carries data-studio-bar while it's there, so a page that fills the window (a canvas) keeps
+// its own top left controls beside it, drawn to match.
 const SETTLE_AFTER = 4000;
 
 function ImmersiveBar({
@@ -189,9 +190,11 @@ function ImmersiveBar({
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
+    root.dataset.studioBar = '';
     return () => {
       observer.disconnect();
       root.style.removeProperty('--studio-bar-inset');
+      delete root.dataset.studioBar;
     };
   }, []);
   const control = 'size-9 rounded-full';
