@@ -51,7 +51,7 @@ Studio has no built-in sign-in. Restricted access depends on the hosting service
 
 ## What does Home show?
 
-Select **Home**, the house at the top of the rail, to return to it. It offers search and links supplied by enabled modules.
+Select **Home** on the rail, or the logo above it, to return to it. On a phone, Home is in the menu at the top. It offers search and links supplied by enabled modules.
 
 Locally, Home greets you and puts your prototypes first, alongside recent team work and systems. On the published site, it shows the studio name, optional tagline, and links to available work without identifying the viewer.
 

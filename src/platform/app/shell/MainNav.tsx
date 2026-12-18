@@ -1,19 +1,30 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
+  ArrowDown01Icon,
   Cancel01Icon,
   FullScreenIcon,
   Home01Icon,
   Menu01Icon,
+  PanelLeftCloseIcon,
+  PanelLeftOpenIcon,
   Search01Icon,
   Settings01Icon,
 } from '@hugeicons/core-free-icons';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/platform/systems/studio/components/tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/platform/systems/studio/components/dropdown-menu';
 import { cn } from '#studio/runtime';
 import { createContext, useContext, type ReactNode } from 'react';
-import { Link, useRouterState, type LinkProps } from '@tanstack/react-router';
+import { Link, useNavigate, useRouterState, type LinkProps } from '@tanstack/react-router';
 import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 import { Logo } from '@/platform/app/shell/Logo';
 import { inSection, installedModules, sectionPath } from '@/platform/app/extensions';
+import { APP_NAME } from '@/platform/app/data/config';
 import { useFrame } from '@/platform/app/shell/frame';
 
 const railShape =
@@ -61,26 +72,18 @@ function RailButton({
   label,
   onClick,
   expanded,
-  className,
   children,
 }: {
   label: string;
   onClick: () => void;
   expanded?: boolean;
-  className?: string;
   children: ReactNode;
 }) {
   return (
     <Tooltip>
       <TooltipTrigger
         render={
-          <button
-            type='button'
-            onClick={onClick}
-            aria-label={label}
-            aria-expanded={expanded}
-            className={cn(railButton, className)}
-          />
+          <button type='button' onClick={onClick} aria-label={label} aria-expanded={expanded} className={railButton} />
         }
       >
         {children}
@@ -90,12 +93,59 @@ function RailButton({
   );
 }
 
-// Main navigation: a narrow icon rail, visible on every page. On a phone it is a top bar with the same
-// buttons: Home and places on the left, actions on the right, ending in the menu button that opens
-// the navigation sheet below it, where a thumb reaches.
-// Top: the logo, Home (the front page), search, Prototypes, Systems, and Documentation. The logo shows or hides
-// the section navigation (⌘;) while a page has one, its pixels previewing which way on hover, as on
-// itspatmorgan.com; otherwise it is only the mark. Light and dark follow the device, or a choice in search (Appearance). Module entries come from
+// One place the main navigation goes to: Home, a module's section, or Studio settings.
+type Place = { key: string; to: string; label: string; icon: typeof Home01Icon; active: boolean };
+
+// On a phone, the places live in one menu named after the current one, so the top bar stays the same four
+// controls however many modules are on.
+function PlaceMenu({
+  places,
+  extra,
+}: {
+  places: Place[];
+  extra: { label: string; icon: typeof Home01Icon; onSelect: () => void };
+}) {
+  const navigate = useNavigate();
+  const current = places.find(p => p.active);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={current ? `${current.label}, go to another place` : 'Go to a place'}
+        className={cn(
+          railShape,
+          'h-10 w-auto min-w-0 gap-1.5 px-2.5 text-sm font-medium text-sidebar-accent-foreground hover:bg-sidebar-foreground/5 data-popup-open:bg-sidebar-foreground/10',
+        )}
+      >
+        {current && <HugeiconsIcon icon={current.icon} size={16} className='shrink-0' />}
+        <span className='truncate'>{current?.label ?? 'Places'}</span>
+        <HugeiconsIcon icon={ArrowDown01Icon} size={14} className='shrink-0 text-sidebar-foreground' />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align='start' className='w-auto min-w-48'>
+        {places.map(p => (
+          <DropdownMenuItem
+            key={p.key}
+            onClick={() => navigate({ to: p.to as never })}
+            className={cn('py-2', p.active && 'bg-accent/60 font-medium')}
+          >
+            <HugeiconsIcon icon={p.icon} size={16} />
+            {p.label}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={extra.onSelect} className='py-2'>
+          <HugeiconsIcon icon={extra.icon} size={16} />
+          {extra.label}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+// Main navigation: a narrow icon rail, visible on every page. On a phone it is a top bar: the logo, a menu of
+// the places named after the current one, then search and the menu button that opens the navigation sheet
+// below it, where a thumb reaches.
+// Top: the logo (the front page), search, then the places: Home, Prototypes, Visuals, Systems, and
+// Documentation. Bottom: Immersive and navigation visibility. Light and dark follow the device, or a choice in search (Appearance). Module entries come from
 // <module folder>/app.tsx, so the rail has exactly the ones installed and on. sectionNav is set only
 // while a page has a section navigation (shell/nav/), to show or hide it.
 // A downloaded prototype (frame.tsx) has no rest of the studio to show: no rail, and on a phone only the menu button,
@@ -121,11 +171,37 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
           <HugeiconsIcon icon={app.icon} size={16} />
         </RailLink>
       ));
+  // Home is the first place, ahead of the modules' sections, though it belongs to the platform.
   const homeLink = (
     <RailLink to='/' label='Home' active={pathname === '/'}>
       <HugeiconsIcon icon={Home01Icon} size={16} />
     </RailLink>
   );
+  const places: Place[] = [
+    { key: 'home', to: '/', label: 'Home', icon: Home01Icon, active: pathname === '/' },
+    ...(['top', 'bottom'] as const).flatMap(rail =>
+      installedModules()
+        .filter(({ app }) => app.rail === rail)
+        .map(({ spec, app }) => ({
+          key: spec.id,
+          to: sectionPath(spec),
+          label: app.navLabel ?? spec.label,
+          icon: app.icon,
+          active: inSection(spec, pathname),
+        })),
+    ),
+    ...(import.meta.env.DEV
+      ? [
+          {
+            key: 'settings',
+            to: '/settings',
+            label: 'Studio settings',
+            icon: Settings01Icon,
+            active: pathname === '/settings',
+          },
+        ]
+      : []),
+  ];
   const settingsLink = import.meta.env.DEV && (
     <RailLink to={'/settings' as never} label='Studio settings' active={pathname === '/settings'}>
       <HugeiconsIcon icon={Settings01Icon} size={16} />
@@ -165,15 +241,14 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
         <nav
           aria-label='Main'
           data-testid='main-nav'
-          className='flex h-12 shrink-0 items-center gap-1 border-b border-sidebar-border bg-sidebar px-2 [&_a]:size-10 [&_button]:size-10'
+          className='flex h-12 shrink-0 items-center gap-1 border-b border-sidebar-border bg-sidebar px-2 [&>a]:size-10 [&>button]:size-10'
         >
-          {homeLink}
-          <div className='flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
-            {moduleLinks('top')}
-            {moduleLinks('bottom')}
-            {settingsLink}
+          <RailLink to='/' label={APP_NAME} className='active:scale-95'>
+            <Logo className='h-3.5 w-auto' />
+          </RailLink>
+          <div className='flex min-w-0 flex-1 items-center'>
+            <PlaceMenu places={places} extra={{ label: 'Immersive', icon: FullScreenIcon, onSelect: frame.toggle }} />
           </div>
-          {immersiveButton}
           <RailButton label='Search' onClick={openPalette}>
             <HugeiconsIcon icon={Search01Icon} size={16} />
           </RailButton>
@@ -187,33 +262,30 @@ export default function MainNav({ sectionNav, phone }: MainNavProps) {
       data-testid='main-nav'
       className='flex w-12 shrink-0 flex-col items-center gap-1 border-r border-sidebar-border bg-sidebar py-3'
     >
-      {sectionNav ? (
-        <RailButton
-          label={`${sectionNav.open ? 'Hide' : 'Show'} navigation (⌘;)`}
-          onClick={sectionNav.toggle}
-          expanded={sectionNav.open}
-          className='group/mark active:scale-95'
-        >
-          <Logo className='h-3.5 w-auto' toggle={sectionNav.open ? 'collapse' : 'expand'} />
-        </RailButton>
-      ) : (
-        <span className={cn(railShape, 'text-sidebar-foreground')}>
-          <Logo className='h-3.5 w-auto' />
-        </span>
-      )}
-      <div className='h-2' />
-      {homeLink}
+      <RailLink to='/' label={APP_NAME} className='active:scale-95'>
+        <Logo className='h-3.5 w-auto' />
+      </RailLink>
       <RailButton label='Search (⌘K)' onClick={openPalette}>
         <HugeiconsIcon icon={Search01Icon} size={16} />
       </RailButton>
       <div className='h-2' />
       {/* With many modules the top group scrolls, so none is ever out of reach. */}
       <div className='flex min-h-0 flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'>
+        {homeLink}
         {moduleLinks('top')}
       </div>
 
       <div className='mt-auto' />
       {immersiveButton}
+      {sectionNav && (
+        <RailButton
+          label={`${sectionNav.open ? 'Hide' : 'Show'} navigation (⌘;)`}
+          onClick={sectionNav.toggle}
+          expanded={sectionNav.open}
+        >
+          <HugeiconsIcon icon={sectionNav.open ? PanelLeftCloseIcon : PanelLeftOpenIcon} size={16} />
+        </RailButton>
+      )}
       {moduleLinks('bottom')}
       {settingsLink}
     </nav>
