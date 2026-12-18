@@ -149,8 +149,9 @@ function PlaceMenu({ places, className }: { places: Place[]; className?: string 
 // last Exit immersive, in the spot where the top bar has Immersive. Each is there only where it helps: no search on a
 // page that shows the search itself (Home), and Exit immersive only where switching is offered (frame.tsx). Deeper
 // than a place, the bar settles to the logo after a few seconds, so the work has the window, and comes back when
-// pointed at, focused or tapped. At rest it is only its controls on a faint glass, so it doesn't draw the eye on a
-// plain page; pointed at, focused or open, it takes its surface and shadow. Its right edge is --studio-bar-inset on
+// pointed at, focused or tapped. It always has its surface and a hairline edge. Over the work (deeper than a place: a
+// prototype, a canvas) it stays raised, with a shadow, so it never blends into the page; on Home and an index it rests
+// flat, and rises when pointed at, focused or open. Its right edge is --studio-bar-inset on
 // the document, so a page that fills the window (a canvas) keeps its own top left controls beside it.
 const SETTLE_AFTER = 4000;
 
@@ -212,15 +213,15 @@ function ImmersiveBar({
         ref={bar}
         aria-label='Main'
         data-testid='main-nav'
-        data-held={held || navOpen ? '' : undefined}
+        data-raised={deep || held || navOpen ? '' : undefined}
         onPointerEnter={e => e.pointerType === 'mouse' && setHeld(true)}
         onPointerLeave={e => e.pointerType === 'mouse' && setHeld(false)}
         onFocus={() => setHeld(true)}
         onBlur={e => !e.currentTarget.contains(e.relatedTarget) && setHeld(false)}
         className={cn(
           'fixed top-3 left-3 z-50 flex h-11 max-w-[calc(100vw-1.5rem)] [transform:translateZ(0)] items-center rounded-full p-1 text-foreground [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10 animate-in fade-in-0 slide-in-from-top-1 motion-reduce:animate-none',
-          'bg-background/60 ring-1 ring-transparent backdrop-blur-xs transition-[background-color,box-shadow] duration-200',
-          'data-held:bg-background/90 data-held:shadow-md data-held:ring-foreground/10 has-[[data-popup-open]]:bg-background/90 has-[[data-popup-open]]:shadow-md has-[[data-popup-open]]:ring-foreground/10',
+          'bg-background/90 ring-1 ring-foreground/10 backdrop-blur-xs transition-shadow duration-200',
+          'data-raised:shadow-md has-[[data-popup-open]]:shadow-md',
         )}
       >
         {settled ? (
