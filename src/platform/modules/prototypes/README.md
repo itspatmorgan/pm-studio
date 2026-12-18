@@ -92,6 +92,8 @@ A page is immersive while its address has `?immersive`, and that's the whole rul
 
 `frame.tsx` decides the shell's frame in one place: `studio` (the rail and the item's navigation), `downloaded` (a downloaded prototype: its navigation only, never immersive, since there's no studio to come back to) and `immersive`. `App.tsx` and `MainNav.tsx` draw the rail, and `PrototypeLayout.tsx` the item's navigation, by the frame, leaving them out in place so the open view stays mounted. Immersive replaced `ItemType.standalone`, which no section used.
 
+An immersive view takes the keyboard as it loads, unless something else on the page already has it (`PreviewHost.tsx`), as a page of its own would: its keys work without a click first, and a key counts as the visitor's first touch, which browsers ask for before a page may play sound.
+
 ## Links and renaming
 
 `/prototypes/<prototype-id>` redirects to the first available artifact’s permanent address in navigation order, replacing the entry in browser history. An empty prototype remains at its prototype address. `/prototypes/<prototype-id>/artifacts/<artifact-id>` opens a specific artifact within that prototype. Source mode uses `?mode=source`. IDs come from source metadata described in [Resource identity](../../context/maintainers/resource-identity.md). There are no readable-route compatibility aliases.
