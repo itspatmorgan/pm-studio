@@ -2120,29 +2120,21 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 </div>
 
                 <div className={styles.actionGroup}>
-                  {activeBuilding.own && (
-                    <OwnActions onRemove={() => removeOwn(activeBuilding)} />
-                  )}
-                  <Button variant="outlined" icon="mail" onClick={() => void openPostcard()}>
-                    Postcard
+                  <Button
+                    icon="format_paint"
+                    onClick={() => openOnStreetComposer(activeBuilding.eraId, activeBuilding.own?.choice)}
+                  >
+                    Remix it
                   </Button>
                   {activeBuilding.own && !activeBuilding.own.sent && (
                     <Button variant="tonal" icon="send" disabled={sending.isSending} onClick={() => void sendOwn(activeBuilding)}>
                       {sending.isSending ? 'Sending…' : 'Send to the street'}
                     </Button>
                   )}
-                  {activeBuilding.id === justMade ? (
-                    <Button icon="add" onClick={() => openOnStreetComposer()}>
-                      Design another
-                    </Button>
-                  ) : (
-                    <Button
-                      icon="format_paint"
-                      onClick={() => openOnStreetComposer(activeBuilding.eraId, activeBuilding.own?.choice)}
-                    >
-                      Remix it
-                    </Button>
-                  )}
+                  <Button variant="outlined" icon="mail" onClick={() => void openPostcard()}>
+                    Postcard
+                  </Button>
+                  {activeBuilding.own && <OwnActions onRemove={() => removeOwn(activeBuilding)} />}
                 </div>
               </div>
             </div>
