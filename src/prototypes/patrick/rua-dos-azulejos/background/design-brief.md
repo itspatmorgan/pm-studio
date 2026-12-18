@@ -30,7 +30,9 @@ The bar is something Google could link to from its homepage on a day that matter
 
 You answer three questions, one at a time: which tradition, what goes on it, and which colors. The blank house is tiled as you choose. It's instant and free because no model is involved, and the whole design is in its link, so nothing is stored.
 
-Houses built with Nano Banana cost money, so we build those ourselves and choose what joins the street.
+Then there's one next step. Where building is allowed, **Build with Nano Banana** paints, fires and photographs it, and it joins the street for everyone. Everywhere else, **Send to the street** passes the design to Patrick to build, with your name on it. Either way it moves in next door, and the blank house is free for the next.
+
+Houses built with Nano Banana cost money, about 14¢ each, so building will be by invitation: a personal link, five houses each, and a house goes live as soon as it's built.
 
 ## How it should sound
 
@@ -44,7 +46,7 @@ Just above silence, so you'd notice it stopping more than you notice it playing.
 
 ## Open questions
 
-- **Adding houses in public.** Visitors to a published site can't add houses yet. That needs functions that run online, a spending limit, somewhere to keep what people make, and a way to review it.
+- **Building in public.** The published site can't build or send houses yet. Invites need functions that run online, a spending limit, and somewhere to keep what people make and send.
 - **A street that keeps growing.** Seven houses fit in the bar at the bottom. Fifty won't. How do you find your house again, or a friend's?
 - **The wait.** A new house takes about half a minute. Laying the tiles in 3D helps. Is it enough?
 - **Phones.** The street was designed on a wide screen. What's the right version for a hand?

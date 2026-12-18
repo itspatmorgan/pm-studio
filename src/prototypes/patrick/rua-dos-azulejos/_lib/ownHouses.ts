@@ -1,6 +1,9 @@
 // The houses you've added to your own street. Each is kept in this browser as the end of its link (_data/houseLink.ts)
 // and tiled again when the street opens, so nothing is sent anywhere.
+import { callFunction } from '@module/functions';
+import type send from '../_functions/send-house';
 import { decodeHouse, encodeHouse, type SharedHouse } from '../_data/houseLink';
+import meta from '../meta.json';
 import streetEmpty from '../hosted-media/pictures/street-empty.jpg';
 import streetEmptyWindows from '../hosted-media/pictures/street-empty-windows.webp';
 import { loadImage, tiledLayer } from './tiledHouse';
@@ -9,6 +12,8 @@ const KEY = 'rua-dos-azulejos:houses';
 
 export interface OwnHouse extends SharedHouse {
   id: string;
+  /** Sent to the street (_functions/send-house.ts), to be built with Nano Banana. */
+  sent?: boolean;
 }
 
 /** Newest first. */
@@ -18,7 +23,7 @@ export function ownHouses(): OwnHouse[] {
     if (!Array.isArray(kept)) return [];
     return kept.flatMap(each => {
       const house = typeof each?.id === 'string' && typeof each.house === 'string' ? decodeHouse(each.house) : null;
-      return house ? [{ id: each.id as string, ...house }] : [];
+      return house ? [{ id: each.id as string, ...house, sent: each.sent === true }] : [];
     });
   } catch {
     return [];
@@ -28,7 +33,7 @@ export function ownHouses(): OwnHouse[] {
 /** Where the browser won't keep anything, they last as long as the page. */
 export function keepOwnHouses(houses: OwnHouse[]) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(houses.map(house => ({ id: house.id, house: encodeHouse(house) }))));
+    localStorage.setItem(KEY, JSON.stringify(houses.map(house => ({ id: house.id, house: encodeHouse(house), sent: house.sent === true }))));
   } catch {}
 }
 
@@ -57,4 +62,10 @@ export async function tileOwnHouse({ choice }: SharedHouse, crop: number) {
     urlOf(tile, 'image/png'),
   ]);
   return { photoUrl, windowsUrl, tileUrl };
+}
+
+/** Sends a design to the street, for Patrick to build with Nano Banana. Words go too, since a link can't hold them. */
+export async function sendToStreet({ choice, name }: SharedHouse) {
+  const words = choice.subject === 'own' && !choice.drawing ? choice.words.trim() : '';
+  await callFunction<typeof send>(meta, 'send-house', { house: encodeHouse({ choice, name }), words, name: name.trim() });
 }

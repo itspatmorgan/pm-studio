@@ -1,4 +1,4 @@
-// About the first house once it's designed: your own, finished and ready to send, or one from a link.
+// About the first house once it's designed: your own, ready to build or send to the street, or one from a link.
 import { Button } from '@/systems/material/components/button';
 import { IconButton } from '@/systems/material/components/icon-button';
 import { TextField } from '@/systems/material/components/text-field';
@@ -6,6 +6,11 @@ import { type HouseChoice, houseName } from '../_data/houseChoice';
 import { MOST_NAME } from '../_data/houseLink';
 import { useCopyLink } from '../_lib/useCopyLink';
 import styles from './StreetApp.module.css';
+
+/** How a design gets onto the street: built here with Nano Banana, or sent for Patrick to build. */
+export type NextStep =
+  | { kind: 'build'; onBuild: () => void; /** Houses this person can still build, or null for no limit. */ left: number | null }
+  | { kind: 'send'; onSend: () => void; isSending: boolean; error: string | null };
 
 interface WallSheetProps {
   whose: 'guest' | 'mine';
@@ -17,12 +22,9 @@ interface WallSheetProps {
   onPostcard: () => void;
   onMake: () => void;
   onEdit: () => void;
-  /** Moves it along the street, so the blank house is free for the next. */
-  onAnother: () => void;
   onStartOver: () => void;
-  /** Builds it with the model, where that's possible. */
-  onBuild: (() => void) | null;
-  /** Puts it in line to be built later. */
+  next: NextStep;
+  /** Puts it in line to be built later, in the maker's studio. */
   onQueue: (() => void) | null;
   onClose: () => void;
 }
@@ -36,18 +38,22 @@ export function WallSheet({
   onPostcard,
   onMake,
   onEdit,
-  onAnother,
   onStartOver,
-  onBuild,
+  next,
   onQueue,
   onClose,
 }: WallSheetProps) {
   const { copied, copy, reset } = useCopyLink(link);
   const title = whose === 'mine' ? 'Your house' : name ? `${name}’s house` : 'A house for you';
+  const words = choice.subject === 'own' && !choice.drawing && choice.words.trim();
   const about =
-    whose === 'mine'
-      ? 'Send it to someone, and they’ll find it here on the street.'
-      : 'Someone tiled this house and sent it to you.';
+    whose === 'guest'
+      ? 'Someone tiled this house and sent it to you.'
+      : next.kind === 'build'
+        ? `Build it and it joins the street for everyone${words ? ', painted from your words' : ''}.${
+            next.left === null ? '' : ` You can build ${next.left} more.`
+          }`
+        : `Send it to the street, and Patrick builds it with Nano Banana${words ? ' from your words' : ''}, with your name on it.`;
 
   return (
     <div className={styles.inspectInner}>
@@ -61,7 +67,7 @@ export function WallSheet({
       <p className={styles.inspectMeaning}>{about}</p>
       {whose === 'mine' && (
         <TextField
-          label="Your name, if you like"
+          label="Your name, for the street"
           value={name}
           maxLength={MOST_NAME}
           autoComplete="off"
@@ -76,20 +82,28 @@ export function WallSheet({
           The link couldn’t be copied. Here it is: <a href={link}>{link}</a>
         </p>
       )}
+      {whose === 'mine' && next.kind === 'send' && next.error && (
+        <p role="alert" className={styles.wallLink}>
+          {next.error}
+        </p>
+      )}
       <div className={styles.wallActions}>
         {whose === 'mine' ? (
           <>
-            <Button variant="outlined" icon="mail" onClick={onPostcard}>
-              Postcard
-            </Button>
-            <Button
-              icon={copied === 'yes' ? 'check' : 'link'}
-              onClick={copy}
-            >
+            {next.kind === 'build' ? (
+              <Button icon="construction" className={styles.wallWide} disabled={next.left === 0} onClick={next.onBuild}>
+                Build with Nano Banana
+              </Button>
+            ) : (
+              <Button icon="send" className={styles.wallWide} disabled={next.isSending} onClick={next.onSend}>
+                {next.isSending ? 'Sending…' : 'Send to the street'}
+              </Button>
+            )}
+            <Button variant="outlined" icon={copied === 'yes' ? 'check' : 'link'} onClick={copy}>
               {copied === 'yes' ? 'Copied' : 'Copy link'}
             </Button>
-            <Button variant="tonal" icon="add" className={styles.wallWide} onClick={onAnother}>
-              Add another house
+            <Button variant="outlined" icon="mail" onClick={onPostcard}>
+              Postcard
             </Button>
             <div className={styles.wallMore}>
               <Button variant="text" onClick={onEdit}>
@@ -98,11 +112,6 @@ export function WallSheet({
               <Button variant="text" onClick={onStartOver}>
                 Start over
               </Button>
-              {onBuild && (
-                <Button variant="text" onClick={onBuild}>
-                  Build with Nano Banana
-                </Button>
-              )}
               {onQueue && (
                 <Button variant="text" onClick={onQueue}>
                   Add to queue

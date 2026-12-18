@@ -37,9 +37,14 @@ You answer three questions, one at a time:
 2. **What goes on it?** Blue and White and the painted facades offer pictures from Portugal, such as a swallow or sardines. The other traditions rarely showed things, so they offer patterns, such as a star, a lattice or a diamond point. You can also keep the tradition's own tile, or draw your own. In a blend, the picture goes on one tradition's tiles and the other's stay as they are, and each choice is shown as that pair.
 3. **Which colors?** The tradition's own, or up to four of any you like.
 
-The blank house is tiled as you choose, with all of it in view beside the form, right in the browser. No model is involved, so it's instant, free and works for everyone. The tiles go behind the windows and balconies in the photo, and keep its shadows. When it's finished, you can send a link or save a postcard. The whole design is in the link, so nothing is sent or stored anywhere else.
+The blank house is tiled as you choose, with all of it in view beside the form, right in the browser. No model is involved, so it's instant, free and works for everyone. The tiles go behind the windows and balconies in the photo, and keep its shadows. The house is bare until you pick something, and **Start over** makes it bare again from any step, with an undo.
 
-The house is bare until you pick something, and **Start over** makes it bare again from any step, with an undo. **Add another house** moves the finished one in next door and frees the blank house for the next. Those houses are kept in the visitor's own browser (`_lib/ownHouses.ts`). Each has its tile, postcard and link like any other, and can be removed.
+When it's finished, its card has one next step (`_components/WallSheet.tsx`), and a name to sign it with:
+
+- **Build with Nano Banana,** where building is allowed. Today that's only the maker's local studio; invites come next. The house is painted, fired and photographed in front of you, joins the street for everyone, and its card opens with **Design another**.
+- **Send to the street,** for everyone else. The design goes to Patrick's inbox (`_functions/send-house.ts`, kept in `_inbox/`, with any words, which a link can't carry), and moves in next door, marked as sent, with **Design another**. If it can't be sent, as on the published street until it has functions, it still moves in next door and can be sent again from its card.
+
+**Copy link** and **Postcard** are beside it, and **Edit** and **Start over** below. Houses next door are kept in the visitor's own browser (`_lib/ownHouses.ts`), each with its tile, postcard and link, and can be removed. Describing a tile in words is offered to everyone now, since only Nano Banana paints from words and a sent design reaches it too.
 
 ### Postcards
 
@@ -60,6 +65,7 @@ A house is credited to whoever designed it, by `creatorName` in its details. An 
 In a local studio, **Maker** at the street's top right has three tools for this:
 
 - **Build with Nano Banana** turns building on or off. Off, the street is as visitors see it, and the Maker button hides until you point at its corner.
+- **Sent to the street** lists designs visitors sent. **Queue** one to build it, credited to whoever sent it, or decline it. What's been handled is remembered in this browser.
 - **Queue** holds several designs and builds them one after another, with the cost on the button. Built houses wait there until you keep or remove them, and a reload doesn't lose them.
 - **Play a build again** shows how a finished house was made. It sends nothing to a model, so it's free and can't fail in a demo.
 

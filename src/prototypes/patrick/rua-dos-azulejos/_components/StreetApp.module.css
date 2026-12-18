@@ -2255,3 +2255,11 @@
 .rainAway {
   opacity: 0.35;
 }
+
+/* What became of a house you made: built, sent, or only in this browser. */
+.madeNote {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-on-surface);
+}

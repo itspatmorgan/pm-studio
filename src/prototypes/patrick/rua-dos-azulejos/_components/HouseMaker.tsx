@@ -27,8 +27,8 @@ interface HouseMakerProps {
   onStroke: () => void;
   /** Puts the house on the street as it's drawn here. */
   onFinish: () => void;
-  /** Has the model build it. Null where there's no model, which is everywhere but a local studio. */
-  onBuild: (() => void) | null;
+  /** Offers describing a tile in words, which only Nano Banana can paint: built here, or sent to the street. */
+  canDescribe: boolean;
   /** Clears the house. Null while there's nothing to clear. */
   onStartOver: (() => void) | null;
   onClose: () => void;
@@ -49,7 +49,7 @@ export function HouseMaker({
   onTouch,
   onStroke,
   onFinish,
-  onBuild,
+  canDescribe,
   onStartOver,
   onClose,
 }: HouseMakerProps) {
@@ -141,7 +141,6 @@ export function HouseMaker({
       onSubmit={event => {
         event.preventDefault();
         if (step < steps.length - 1) goTo(step + 1);
-        else if (needsModel && onBuild) onBuild();
         else onFinish();
       }}
     >
@@ -241,7 +240,7 @@ export function HouseMaker({
                 </button>
               ))}
             </div>
-            {onBuild ? (
+            {canDescribe ? (
               <TextField
                 label='Or describe your own'
                 value={choice.subject === 'own' ? choice.words : ''}
@@ -316,7 +315,7 @@ export function HouseMaker({
             Back
           </Button>
         )}
-        <Button type='submit' disabled={isBlank}>{step < steps.length - 1 ? 'Next' : needsModel && onBuild ? 'Build house' : 'Finish'}</Button>
+        <Button type='submit' disabled={isBlank}>{step < steps.length - 1 ? 'Next' : 'Finish'}</Button>
       </footer>
     </form>
   );
