@@ -374,7 +374,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     title: house.title,
     detail: house.own ? (house.own.sent ? 'Yours, sent' : 'Yours') : house.creatorName ? `by ${house.creatorName}` : house.period,
     tileUrl: house.tileUrl ?? SEED_TILES[house.eraId!]!,
-    isNew: house.isRemix,
+    group: house.own ? 'yours' : house.isRemix ? 'new' : 'street',
   }));
   // Read when the house arrives, not when the making starts.
   const ownerNameRef = useRef('');

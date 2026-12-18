@@ -50,6 +50,8 @@ Either way, that's where making a house ends. The card goes, and the house stays
 
 Every house has one, yours included. It's a 4 × 6 inch card with the house's picture set into it, its name, when it's from and a line about its tradition. Every house is shown at the same scale, from roof to pavement and between its neighbors, always at golden hour. The stamp is the house's own tile, canceled with the day you open it. The line comes from `inShort` in `_data/eras.ts`, and `_lib/postcard.ts` draws the card.
 
+The bar's houses come in at most three stacks, so it stays the same size however long the street gets: **Your houses** (only once you have one), **New houses** from visitors' designs, and **The street**'s own traditions. A stack shows the house you're at when you're among them, and its next houses' tiles behind, with a count, so it reads as a stack in the dark. Hovering fans it out. Tapping opens a tray of its houses above the bar, dealt out one after another; choosing one walks there. A stack of one goes straight to its house. Walking and the arrow keys still go house by house.
+
 A house's postcard is on the house's own card. The bar along the street is for the street as a whole, so it has **Share** instead: a picture of the whole street from end to end, and its link to copy.
 
 ### Built with Nano Banana
