@@ -250,7 +250,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const streetRef = useRef<HTMLDivElement | null>(null);
   const emptyLotRef = useRef<HTMLDivElement | null>(null);
   const tramSvgRef = useRef<SVGSVGElement | null>(null);
-  const groundRef = useRef<HTMLDivElement | null>(null);
   const roadRef = useRef<HTMLDivElement | null>(null);
   const shadeRef = useRef<HTMLDivElement | null>(null);
   const reticleRef = useRef<HTMLDivElement | null>(null);
@@ -675,9 +674,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     if (tramSvgRef.current) {
       const parallaxOffset = -(container.scrollLeft * 0.12) % 360;
       tramSvgRef.current.style.transform = `translate3d(${parallaxOffset}px, 0, 0)`;
-    }
-    if (groundRef.current) {
-      groundRef.current.style.backgroundPositionX = `${-container.scrollLeft}px`;
     }
 
     // The opening's near and far parts move by different amounts, as they would past a camera.
@@ -1500,14 +1496,14 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const street = streetRef.current;
     const road = roadRef.current;
     const end = endRef.current;
-    if (!isUpright || !street || !road || !end) return undefined;
+    if (!street || !road || !end) return undefined;
     const measure = () => road.style.setProperty('width', `${end.offsetLeft + end.offsetWidth}px`);
     measure();
     const size = new ResizeObserver(measure);
     size.observe(street);
     size.observe(end);
     return () => size.disconnect();
-  }, [isUpright, buildings.length]);
+  }, [buildings.length]);
 
   // The drainpipes and lamps in this light's color (_lib/tinted.ts), from the color the street's styles give it. Every
   // light's are drawn ahead, in this weather, so a new light crossfades from the last one's and never shows them untinted.
@@ -1569,7 +1565,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     };
   }, [sunId, isRaining]);
   useEffect(() => {
-    if (!isUpright || foreground) return undefined;
+    if (foreground) return undefined;
     let live = true;
     loadImage(calcadaStrip).then(
       strip => live && setForeground(drawForeground(strip)),
@@ -1578,7 +1574,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return () => {
       live = false;
     };
-  }, [isUpright, foreground]);
+  }, [foreground]);
   const isHouseOpen = viewState === 'inspect' || (viewState === 'postcard' && postcard?.from === 'inspect');
   const follows = isDesigning ? 'wall' : isHouseOpen && (isBeside || isUpright) ? activeBuildingId : null;
 
@@ -1860,29 +1856,17 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         <div ref={endRef} className={`${styles.houseSlot} ${styles.endSlot}`}>
           <PaintedWall wall="end" paints light={sunId} raining={isRaining} />
         </div>
-        {/* Held upright, the pavement along the houses and the road in front of them scroll with the houses, as one. */}
-        {isUpright && (
-          <div ref={roadRef} className={styles.road} aria-hidden="true">
-            <div className={styles.roadKerb} style={{ backgroundImage: `url(${calcadaStrip})` }} />
-            <div className={styles.roadAsphalt} style={foreground ? { backgroundImage: `url(${foreground.asphalt})` } : undefined} />
-            <div className={styles.roadCurb} style={foreground ? { backgroundImage: `url(${foreground.curb})` } : undefined} />
-            <div className={styles.roadPavement} style={foreground ? { backgroundImage: `url(${foreground.pavement})` } : undefined} />
-          </div>
-        )}
+        {/* The pavement along the houses and the road in front of them scroll with the houses, as one. */}
+        <div ref={roadRef} className={styles.road} aria-hidden="true">
+          <div className={styles.roadKerb} style={{ backgroundImage: `url(${calcadaStrip})` }} />
+          <div className={styles.roadAsphalt} style={foreground ? { backgroundImage: `url(${foreground.asphalt})` } : undefined} />
+          <div className={styles.roadCurb} style={foreground ? { backgroundImage: `url(${foreground.curb})` } : undefined} />
+          <div className={styles.roadPavement} style={foreground ? { backgroundImage: `url(${foreground.pavement})` } : undefined} />
+        </div>
       </div>
 
-      {/* Continuous Foreground Atmosphere: Dead-Level Calçada Sidewalk + Tram Wires + Sun Wash */}
+      {/* Continuous foreground atmosphere: tram wires and sun wash */}
       <div className={`${styles.sunWashOverlay} ${sunClass}`} aria-hidden="true" />
-      <div
-        ref={groundRef}
-        className={`${styles.sharedStreetGround} ${sunClass}`}
-        style={{
-          backgroundImage: `url(${calcadaStrip})`,
-          // Wet, the stones let the houses' reflections through.
-          opacity: isStreetAway ? 0 : isRaining ? 0.62 : 1,
-        }}
-        aria-hidden="true"
-      />
       <div className={styles.tramWireOverlay} style={{ opacity: isStreetAway ? 0 : 1 }} aria-hidden="true">
         <svg ref={tramSvgRef} className={styles.tramWireSvg} viewBox="0 0 2400 260" preserveAspectRatio="none">
           <path d="M 0 38 Q 600 84 1200 44 T 2400 40" fill="none" stroke="rgba(18, 16, 15, 0.34)" strokeWidth="1.4" />
