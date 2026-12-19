@@ -3,19 +3,19 @@ import { ProjectVisual } from '@/systems/website/components/project-card';
 import { measure, serif } from './book';
 import { nameLink, Plate } from './grid';
 
-// The work: four projects, two by two. Each is one link: its name and company, a line on what came of it, and its own card
+// The work: four projects, two by two. Each is one link: a plain name for what it is, a line on what came of it and where, and its own card
 // from the site's Work page, which makes its point at a glance. The card plays once as it arrives and again when pointed at.
 
 const SITE = 'https://itspatmorgan.com';
 
 const projects = [
-  { slug: 'sublime-agents', name: 'ADÉ', company: 'Sublime Security', says: 'An agent that answers a missed threat in under 2 hours, not days.' },
-  { slug: 'design-studio', name: 'Design Studio', company: 'Sublime Security', says: 'Where about 12 people have made hundreds of prototypes.' },
-  { slug: 'query-language', name: 'Query builder', company: 'JupiterOne', says: 'A first query used to take 21 days. With this, it took 1.' },
-  { slug: 'expansion', name: 'Bot defense', company: 'Signal Sciences', says: 'A new product, made from the platform customers already had.' },
+  { slug: 'sublime-agents', name: 'Email security agent', says: 'Sublime’s agent answers a missed attack in under 2 hours, not days.' },
+  { slug: 'design-studio', name: 'Prototyping at Sublime', says: 'About 12 people have made hundreds of prototypes in a tool I built.' },
+  { slug: 'query-language', name: 'Query builder', says: 'At JupiterOne, it cut the time to a first query from 21 days to 1.' },
+  { slug: 'expansion', name: 'Bot defense', says: 'A new Signal Sciences product, made from its existing platform.' },
 ];
 
-function Project({ slug, name, company, says }: (typeof projects)[number]) {
+function Project({ slug, name, says }: (typeof projects)[number]) {
   const ref = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -34,12 +34,9 @@ function Project({ slug, name, company, says }: (typeof projects)[number]) {
   }, []);
   return (
     <a ref={ref} href={`${SITE}/work/${slug}`} data-project-card className="group block">
-      <div className="flex items-baseline justify-between gap-4">
-        <h3 className={`${serif} text-[1.625rem] leading-[1.15] tracking-[-0.01em]`}>
-          <span className={nameLink}>{name}</span>
-        </h3>
-        <span className="text-[14px] text-muted-foreground">{company}</span>
-      </div>
+      <h3 className={`${serif} text-[1.625rem] leading-[1.15] tracking-[-0.01em]`}>
+        <span className={nameLink}>{name}</span>
+      </h3>
       <p className="mt-2.5 mb-6 text-[15px] leading-relaxed text-pretty text-muted-foreground">{says}</p>
       <Plate>
         <div className="texture-bg relative aspect-[16/9] overflow-hidden">
