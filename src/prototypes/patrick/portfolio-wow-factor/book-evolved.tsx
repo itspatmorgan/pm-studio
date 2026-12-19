@@ -2,8 +2,9 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Art } from './_components/art';
 import { PixelWaveText, enablePixelHover } from '@/systems/website/components/pixel-wave-text';
+import { useReduced } from '@/systems/website/components/theme-hooks';
 import { social } from '@/systems/website/components/site-shell';
-import { CurrentWork, epigraph, hero, newsletter, work, workYears } from './_components/content';
+import { epigraph, hero, newsletter, work, workYears } from './_components/content';
 import { demos, TopBar, type Demo } from './_components/chrome';
 import { CropMarks, LiveWindow, measure, serif, STUDIO } from './_components/book';
 import { Develop } from './_components/develop';
@@ -12,7 +13,7 @@ import portrait from './assets/about/profile-living-room.jpg';
 import ruaPoster from './assets/live/rua.webp';
 import styles from './_components/wow.module.css';
 
-// The book, evolved: the live homepage's content (hero, work, the studio, writing, community, the closing line) set
+// The book, evolved: the live homepage's content (hero, work, open source, experiments, writing, community, the closing line) set
 // in the book's style. One thing at a time, top to bottom, on one vertical rhythm. Frames carry crop marks and
 // develop pixel by pixel as they arrive; the essays show as small multiples of their Pattern Engine art; a column
 // of pixels on the right says where you are; the closing line answers the pointer in Geist Pixel.
@@ -125,14 +126,15 @@ const commendation = {
 const sections = [
   { id: 'top', name: 'Patrick Morgan' },
   { id: 'work', name: 'Work' },
-  { id: 'studio', name: 'From the studio' },
+  { id: 'open-source', name: 'Open source' },
+  { id: 'experiments', name: 'Experiments' },
   { id: 'writing', name: 'Writing' },
   { id: 'community', name: 'Community' },
   { id: 'closing', name: 'Get in touch' },
 ];
 
 /** Where you are: a column of pixels at the right edge, one for each part of the page, the current one filled. */
-function Pixels({ root }: { root: RefObject<HTMLDivElement | null> }) {
+function Pixels({ root, go }: { root: RefObject<HTMLDivElement | null>; go: (id: string) => void }) {
   const [at, setAt] = useState(0);
   useEffect(() => {
     const el = root.current;
@@ -159,7 +161,6 @@ function Pixels({ root }: { root: RefObject<HTMLDivElement | null> }) {
       scroller.removeEventListener('scroll', onScroll);
     };
   }, [root]);
-  const go = (id: string) => root.current?.querySelector(`[data-part="${id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   return (
     <nav aria-label="Sections" className="fixed top-1/2 right-5 z-20 hidden -translate-y-1/2 flex-col items-end gap-[6px] lg:flex">
       {sections.map((s, i) => (
@@ -172,6 +173,49 @@ function Pixels({ root }: { root: RefObject<HTMLDivElement | null> }) {
   );
 }
 
+// What people should know, in the order the page shows it: each name goes to its section.
+function Intro({ go }: { go: (id: string) => void }) {
+  const to = (id: string, name: string) => (
+    <button type="button" onClick={() => go(id)} className="cursor-pointer underline decoration-foreground/25 decoration-1 underline-offset-[5px] transition-colors hover:decoration-foreground">
+      {name}
+    </button>
+  );
+  return (
+    <div className={`${styles.newsreader} mt-10 max-w-[34rem] space-y-4 text-[1.3125rem] leading-[1.45] text-pretty md:mt-12 lg:text-[1.4375rem]`}>
+      <p>I'm a product designer working on agentic email security at {to('work', 'Sublime')}.</p>
+      <p>
+        I'm also building {to('open-source', 'Design Studio')}, an open-source prototyping environment, making {to('experiments', 'experiments')}, and writing my newsletter, {to('writing', 'Unknown Arts')}.
+      </p>
+    </div>
+  );
+}
+
+// The kinds of drawing the Pattern Engine steps through here, each with a seed.
+const drawings = [
+  { pattern: 'harmonograph', seed: 164, name: 'Harmonograph' },
+  { pattern: 'ridgelines', seed: 801, name: 'Ridgelines' },
+  { pattern: 'attractor-3d', seed: 12, name: '3D attractor' },
+  { pattern: 'ripples', seed: 21, name: 'Ripples' },
+  { pattern: 'field', seed: 7, name: 'Field' },
+] as const;
+
+/** The Pattern Engine, to play with: a press draws the next pattern. */
+function PatternPlay() {
+  const [at, setAt] = useState(0);
+  const drawing = drawings[at % drawings.length];
+  // Each time round, every pattern comes back with a new seed.
+  const seed = drawing.seed + Math.floor(at / drawings.length);
+  return (
+    <button type="button" onClick={() => setAt(n => n + 1)} className="relative block aspect-[16/10] w-full cursor-pointer" aria-label={`${drawing.name}, seed ${seed}. Draw another`}>
+      <Art visual={{ pattern: drawing.pattern, seed }} fps={30} />
+      <span className="absolute bottom-4 left-4 bg-background/85 px-2 py-1 font-mono text-[11px] text-muted-foreground sm:bottom-5 sm:left-5">
+        {drawing.name}, seed {seed}
+      </span>
+      <span className="absolute right-4 bottom-4 rounded-full bg-black/55 px-3.5 py-1.5 text-[13px] text-white backdrop-blur-sm sm:right-5 sm:bottom-5">Draw another →</span>
+    </button>
+  );
+}
+
 function Closing() {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => (ref.current ? enablePixelHover(ref.current) : undefined), []);
@@ -180,22 +224,21 @@ function Closing() {
 
 export default function BookEvolved() {
   const root = useRef<HTMLDivElement>(null);
-  const [sublime, studio, query] = [demos[0], demos[1], demos[2]];
+  const reduced = useReduced();
+  const [sublime, studio, query, expansion] = demos;
+  const go = (id: string) => root.current?.querySelector(`[data-part="${id}"]`)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   return (
     <div ref={root} className="relative min-h-screen bg-background text-foreground">
       <TopBar className={`${measure} py-5`} />
 
       <main>
-        {/* The hero: the name, who he is in two sentences beside his portrait, and the subdivision drawing. */}
+        {/* The hero: the name, what he does now beside his portrait, and the subdivision drawing. */}
         <section data-part="top" className={`${measure} pt-14 pb-24 md:pt-20 md:pb-36`}>
           <div className="grid gap-y-10 md:grid-cols-[minmax(0,1fr)_clamp(220px,26vw,300px)] md:items-end md:gap-x-10 lg:gap-x-14">
             <div>
               <h1 className={`${serif} text-[3.25rem] leading-[0.95] font-[360] tracking-[-0.025em] md:text-[clamp(3.25rem,7vw,5.5rem)]`}>Patrick Morgan</h1>
               <p className={`${serif} mt-3 text-[1.5rem] text-muted-foreground italic sm:text-[2rem]`}>A designer {hero.headlineTail}</p>
-              <p className={`${styles.newsreader} mt-10 max-w-[33rem] text-[1.3125rem] leading-[1.45] text-pretty md:mt-12 lg:text-[1.4375rem]`}>{hero.intro}</p>
-              <p className="mt-5 max-w-[33rem] text-[15px] leading-relaxed text-pretty text-muted-foreground [&_a]:decoration-foreground/25 [&_a]:underline-offset-[3px]">
-                <CurrentWork />
-              </p>
+              <Intro go={go} />
             </div>
             <Frame className="order-first w-44 md:order-none md:w-auto">
               <img src={portrait} alt="Patrick Morgan" className="block aspect-[4/5] w-full origin-[38%_50%] scale-[1.95] object-cover object-[43%_54%]" />
@@ -208,7 +251,7 @@ export default function BookEvolved() {
           </Frame>
         </section>
 
-        {/* Work: one project at a time, each the product itself. */}
+        {/* Work: the professional projects, one at a time, each the product itself. */}
         <section data-part="work" className={`${measure} ${SECTION}`}>
           <Label href={`${SITE}/work`} more="All work">
             Work
@@ -216,19 +259,35 @@ export default function BookEvolved() {
           <div className="flex flex-col gap-24 md:gap-36">
             <WorkFigure demo={sublime} />
             <WorkFigure demo={query} />
-            <WorkFigure demo={studio} />
+            <WorkFigure demo={expansion} />
           </div>
         </section>
 
-        {/* From the studio: Rua dos Azulejos, live, to step into. */}
-        <section data-part="studio" className={`${measure} ${SECTION}`}>
-          <Label href={`${SITE}/studio`} more="Studio feed">
-            From the studio
+        {/* Open source: Design Studio. */}
+        <section data-part="open-source" className={`${measure} ${SECTION}`}>
+          <Label href={`${SITE}/design-studio`} more="Design Studio">
+            Open source
           </Label>
-          <figure className="mx-auto w-full" style={{ maxWidth: 'calc((100svh - 220px) * 1.6)' }}>
-            <LiveWindow src={`${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6`} poster={ruaPoster} label="Rua dos Azulejos, live" enter="Walk the street" />
-            <Caption title="Rua dos Azulejos" meta="A street in Lisbon where every house wears a different Portuguese tile tradition" />
-          </figure>
+          <WorkFigure demo={studio} />
+        </section>
+
+        {/* Experiments: Rua dos Azulejos, live, to step into, and the Pattern Engine, to draw with. */}
+        <section data-part="experiments" className={`${measure} ${SECTION}`}>
+          <Label href={`${SITE}/studio`} more="Studio feed">
+            Experiments
+          </Label>
+          <div className="flex flex-col gap-24 md:gap-36">
+            <figure className="mx-auto w-full" style={{ maxWidth: 'calc((100svh - 220px) * 1.6)' }}>
+              <LiveWindow src={`${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6`} poster={ruaPoster} label="Rua dos Azulejos, live" enter="Walk the street" />
+              <Caption title="Rua dos Azulejos" meta="A street in Lisbon where every house wears a different Portuguese tile tradition" />
+            </figure>
+            <figure className="mx-auto w-full" style={{ maxWidth: 'calc((100svh - 220px) * 1.6)' }}>
+              <Frame>
+                <PatternPlay />
+              </Frame>
+              <Caption title="Pattern Engine" meta="It draws the art for every Unknown Arts essay" href={`${STUDIO}/prototypes/vjwrvf5t8z1cbwy3`} action="Open it" />
+            </figure>
+          </div>
         </section>
 
         {/* Writing: the newsletter's line from Ovid, then the essays as small multiples of their art. */}
@@ -298,7 +357,7 @@ export default function BookEvolved() {
         <span className="font-mono text-[11px]">Los Angeles</span>
       </footer>
 
-      <Pixels root={root} />
+      <Pixels root={root} go={go} />
     </div>
   );
 }
