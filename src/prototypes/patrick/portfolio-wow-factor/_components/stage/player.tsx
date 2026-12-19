@@ -1,10 +1,10 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as Click } from 'react';
 import { useReduced } from '@/systems/website/components/theme-hooks';
-import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon, HugeiconsIcon, PauseIcon, PlayIcon, ReplayIcon } from '@/systems/website/libraries/icons';
+import { ArrowLeft01Icon, ArrowRight01Icon, HugeiconsIcon, PauseIcon, PlayIcon, ReplayIcon } from '@/systems/website/libraries/icons';
 import { serif } from '../book';
-import { link, Out } from '../grid';
 import wow from '../wow.module.css';
-import { rest, type Ctl, type Film, type Knobs } from './knobs';
+import { Bar } from './page';
+import { rest, type Chapter, type Ctl, type Film, type Knobs } from './knobs';
 import styles from './stage.module.css';
 
 // A film, seen whole: one frame in the middle of the page, its sentence on top of it, and its steps underneath, by name. Each
@@ -17,14 +17,12 @@ const OPEN = 640;
 const LEAD = 1100;
 const turn = 'grid size-14 shrink-0 cursor-pointer place-items-center border border-foreground/25 bg-background transition-colors hover:border-foreground hover:bg-foreground hover:text-background disabled:pointer-events-none disabled:opacity-25';
 
-export function Player({ film, next, from, home, tour, phone, at: start = 0, to, onLeave, onClose, onNext, onVisit }: { onLeave: () => void; film: Film; at?: number; to?: Partial<Knobs>; onVisit: Ctl['visit']; next: Film; from: Box | null; home: () => Box | null; tour: boolean; phone: boolean; onClose: () => void; onNext: () => void }) {
+export function Player({ film, chapters, next, from, home, phone, at: start = 0, to, onLeave, onClose, onNext, onVisit }: { onLeave: () => void; film: Film; chapters: Chapter[]; at?: number; to?: Partial<Knobs>; onVisit: Ctl['visit']; next: Film; from: Box | null; home: () => Box | null; phone: boolean; onClose: () => void; onNext: () => void }) {
   const still = useReduced();
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const outline = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  /** Whether it's the article that's being read, and the film is out of sight above. */
-  const reading = () => !!film.article && (scroller.current?.scrollTop ?? 0) > window.innerHeight * 0.45;
   const fills = useRef<(HTMLElement | null)[]>([]);
   const clock = useRef(0);
   const [at, setAt] = useState(start);
@@ -35,24 +33,24 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
   const [beat, setBeat] = useState(0);
   // Whether the picture is moving yet.
   const [rolling, setRolling] = useState(false);
-  const begin = film.chapters[start].auto?.(still ? 1 : 0);
+  const begin = chapters[start].auto?.(still ? 1 : 0);
   const [now, setNow] = useState<Knobs>({ ...rest, ...begin, ...to });
-  const chapter = film.chapters[at];
-  const last = film.chapters.length - 1;
+  const chapter = chapters[at];
+  const last = chapters.length - 1;
 
   const go = useCallback(
     (i: number, run = !still) => {
       clock.current = 0;
-      const beats = film.chapters[i].beats;
+      const beats = chapters[i].beats;
       setBeat(still && beats ? beats.length - 1 : 0);
       setRolling(false);
-      setNow(k => ({ ...k, ...film.chapters[i].auto?.(still ? 1 : 0) }));
+      setNow(k => ({ ...k, ...chapters[i].auto?.(still ? 1 : 0) }));
       setAt(i);
       setRound(r => r + 1);
       setEnded(false);
       setPlaying(run);
     },
-    [film, still],
+    [chapters, still],
   );
 
   // Asked to keep still, a chapter is its last picture, and turns only when it's turned.
@@ -61,10 +59,6 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when that's known
   }, [still]);
 
-  const onEnd = useRef(onNext);
-  useEffect(() => {
-    onEnd.current = onNext;
-  });
   useEffect(() => {
     fills.current.forEach((el, i) => el && (el.style.transform = `scaleX(${i < at ? 1 : i > at ? 0 : Math.min(1, clock.current / chapter.ms)})`));
     if (!playing) return;
@@ -94,12 +88,11 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
       else {
         setPlaying(false);
         setEnded(true);
-        if (tour) onEnd.current();
       }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [at, chapter, go, last, playing, round, tour]);
+  }, [at, chapter, go, last, playing, round]);
 
   // It opens out of the thing on the table that was picked, and goes back into it.
   const leaving = useRef(false);
@@ -114,9 +107,8 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
     if (!el || still) return;
     el.animate({ opacity: [0, 1] }, { duration: from ? 260 : 380, easing: 'ease' });
     // What's drawn is measured as it opens, so it has to be its own size from the start. Only an empty frame flies out of the
-    // thing that was picked, and the picture comes up in it as it lands. A page just rises into place.
-    if (film.page) frame.current?.animate({ transform: ['translateY(28px)', 'none'] }, { duration: OPEN, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-    else if (from) {
+    // thing that was picked, and the picture comes up in it as it lands.
+    if (from) {
       outline.current?.animate({ transform: [over(from), 'none'], opacity: [1, 1] }, { duration: OPEN, easing: 'cubic-bezier(0.5, 0, 0.1, 1)' });
       frame.current?.animate({ opacity: [0, 0, 1] }, { duration: OPEN + 160, easing: 'ease' });
     }
@@ -130,9 +122,9 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
     setPlaying(false);
     onLeave();
     if (!el || !to || still) return onClose();
-    if (!film.page) frame.current?.animate({ transform: ['none', over(to)] }, { duration: 440, easing: 'cubic-bezier(0.4, 0, 0.1, 1)', fill: 'forwards' });
+    frame.current?.animate({ transform: ['none', over(to)] }, { duration: 440, easing: 'cubic-bezier(0.4, 0, 0.1, 1)', fill: 'forwards' });
     el.animate({ opacity: [1, 1, 0] }, { duration: 460, easing: 'ease', fill: 'forwards' }).onfinish = onClose;
-  }, [film, home, onClose, onLeave, still]);
+  }, [home, onClose, onLeave, still]);
 
   const toggle = useCallback(() => (ended ? go(0, true) : setPlaying(p => !p)), [ended, go]);
   const forward = useCallback(() => (at < last ? go(at + 1) : onNext()), [at, go, last, onNext]);
@@ -144,7 +136,6 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
       const on = e.target as HTMLElement;
       const busy = on.closest?.('[role="slider"], input, textarea');
       if (e.key === 'Escape') close();
-      else if (film.page || reading()) return;
       else if (e.key === ' ' && !on.closest?.('button, a, [role="slider"]')) toggle();
       else if (e.key === 'ArrowRight' && !busy) forward();
       else if (e.key === 'ArrowLeft' && !busy) back();
@@ -196,18 +187,15 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
   const whole = still && !playing && !!chapter.beats;
   const lines = chapter.beats?.flatMap(b => b.say ?? []) ?? [];
   const said = whole ? [chapter.say(c), ...lines.filter((l, i) => lines.indexOf(l) === i)].map((l, i) => <Fragment key={i}>{l} </Fragment>) : (chapter.beats?.[beat]?.say ?? chapter.say(c));
-  const way = 'flex h-full shrink-0 cursor-pointer items-center gap-2.5 px-4 text-[14px] whitespace-nowrap transition-colors lg:px-5';
 
-  const article = useRef<HTMLDivElement>(null);
-  const read = () => article.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-  const steps = film.chapters.length;
+  const steps = chapters.length;
   const later = (
-    <button type="button" className={turn} onClick={forward} aria-label={at < last ? `Forward to ${film.chapters[at + 1].name}` : `Next: ${next.name}`}>
+    <button type="button" className={turn} onClick={forward} aria-label={at < last ? `Forward to ${chapters[at + 1].name}` : `Next: ${next.name}`}>
       <HugeiconsIcon icon={ArrowRight01Icon} size={24} />
     </button>
   );
   const earlier = (
-    <button type="button" className={turn} onClick={back} disabled={at === 0} aria-label={at ? `Back to ${film.chapters[at - 1].name}` : 'Back'}>
+    <button type="button" className={turn} onClick={back} disabled={at === 0} aria-label={at ? `Back to ${chapters[at - 1].name}` : 'Back'}>
       <HugeiconsIcon icon={ArrowLeft01Icon} size={24} />
     </button>
   );
@@ -219,41 +207,9 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
 
   return (
     <div ref={stage} tabIndex={-1} role="region" aria-label={film.name} className={styles.stage}>
-      <header className="relative z-10 flex h-[52px] !max-w-none shrink-0 items-center justify-between border-b border-foreground/15 bg-background">
-        <button type="button" onClick={close} className={`${way} hover:bg-foreground/[0.05]`}>
-          {/* The table, seen from above. */}
-          <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2">
-            <path d="M.6.6h6v5h-6zM8.6.6h8.8v7H8.6zM.6 7.6h6v5.8h-6zM8.6 9.6h3.6v3.8H8.6zM14.2 9.6h3.2v3.8h-3.2z" />
-          </svg>
-          {phone ? 'Back' : 'Table'}
-        </button>
-        {!phone && (
-          <p className="flex min-w-0 flex-1 items-baseline justify-center gap-x-3 px-3 text-[14px] text-muted-foreground">
-            <span className="truncate">
-              <span className="text-foreground">{film.name}</span>
-              {film.facts && <span className="max-xl:hidden"> · {film.facts}</span>}
-            </span>
-            {film.link && (
-              <a href={film.link.href} {...(film.link.out ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`${link} inline-flex shrink-0 items-center gap-1 !text-muted-foreground hover:!text-foreground`}>
-                {film.link.label}
-                {film.link.out && <Out size={12} />}
-              </a>
-            )}
-
-          </p>
-        )}
-        <button type="button" onClick={onNext} aria-label={`Next: ${next.name}`} className={`${way} duration-500 ${ended && !film.page ? 'bg-foreground text-background' : 'hover:bg-foreground/[0.05]'}`}>
-          {phone ? 'Next' : `Next: ${next.name}`}
-          <HugeiconsIcon icon={ArrowRight01Icon} size={18} className="shrink-0" />
-        </button>
-      </header>
-      {film.page ? (
-        <div ref={scroller} tabIndex={-1} className={styles.page} data-own onPointerDown={hold} onWheel={hold}>
-          <div ref={frame}>{chapter.show(c)}</div>
-        </div>
-      ) : (
-        <div ref={scroller} tabIndex={-1} className={styles.page} onScroll={() => playing && reading() && hold()}>
-        <div className={styles.view} data-more={!!film.article || undefined}>
+      <Bar film={film} next={next} phone={phone} lit={ended} onBack={close} onNext={onNext} />
+      <div ref={scroller} tabIndex={-1} className={styles.page}>
+        <div className={styles.view}>
           <div className={styles.words}>
             <div key={`${at}-${typeof said === 'string' ? said : beat}`} className={`${serif} ${styles.said} leading-[1.25] tracking-[-0.012em] text-balance ${whole ? 'text-[1.0625rem] lg:text-[1.375rem]' : 'text-[1.375rem] lg:text-[clamp(1.5rem,2.1vw,2rem)]'}`}>
               {said}
@@ -283,7 +239,7 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
                 </p>
               )}
               <ol className={styles.steps} aria-label="Steps">
-                {film.chapters.map((ch, i) => (
+                {chapters.map((ch, i) => (
                   <li key={ch.name}>
                     <button type="button" onClick={() => go(i)} aria-label={`${i + 1}. ${ch.name}`} aria-current={i === at ? 'step' : undefined}>
                       <i>
@@ -304,17 +260,7 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
             {phone && later}
           </div>
         </div>
-        {film.article && (
-          <div className="border-t border-foreground/20">
-            <button type="button" onClick={read} className={`${styles.more} ${serif} group`}>
-              Read the article
-              <HugeiconsIcon icon={ArrowDown01Icon} size={20} className="shrink-0 transition-transform group-hover:translate-y-0.5" />
-            </button>
-            <div ref={article}>{film.article(c)}</div>
-          </div>
-        )}
-        </div>
-      )}
+      </div>
     </div>
   );
 }

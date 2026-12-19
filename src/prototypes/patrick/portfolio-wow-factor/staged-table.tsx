@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Logo } from '@/systems/website/components/logo';
 import { useReduced } from '@/systems/website/components/theme-hooks';
-import { HugeiconsIcon, PlayIcon } from '@/systems/website/libraries/icons';
 import { ThemeToggle } from './_components/chrome';
 import { Press } from './_components/living/words';
 import living from './_components/living/living.module.css';
@@ -11,12 +10,12 @@ import type { Knobs } from './_components/stage/knobs';
 import { desk, groups, pieces, type Place } from './_components/stage/pieces';
 import { Hint } from './_components/stage/hint';
 import { List } from './_components/stage/list';
+import { Page } from './_components/stage/page';
 import { Player } from './_components/stage/player';
 import { Thing, type Nudge } from './_components/stage/thing';
 
 // The drafting table, with a stage behind every piece. The table is the whole picture and never asks for anything: you see
-// what he makes, and pick something. It opens to fill the screen and plays, start to finish, with the parts worth touching
-// there to be touched. Until then the desk is a place to play: anything on it can be picked up and moved, some things do
+// what he makes, and pick something. It opens to fill the screen, on something to do or something playing. Until then the desk is a place to play: anything on it can be picked up and moved, some things do
 // something when you run along them, and the bar will straighten it all again. One slim bar runs along the
 // top for getting around. What a thing is gets said where you're looking: beside the pointer here, right over the picture there.
 
@@ -35,7 +34,6 @@ export default function StagedTable() {
   const [group, setGroup] = useState<string | null>(null);
   const [open, setOpen] = useState<Open | null>(null);
   const [leaving, setLeaving] = useState(false);
-  const [tour, setTour] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [nudges, setNudges] = useState<Record<string, Nudge>>({});
   const [fit, setFit] = useState({ z: 0, x: 0, y: 0 });
@@ -67,25 +65,23 @@ export default function StagedTable() {
     },
     [fit, narrow, nudges],
   );
-  const watch = useCallback((film: string, all = false) => {
-    setTour(all);
+  const watch = useCallback((film: string) => {
     setOver(null);
     setNote(null);
     setGroup(null);
     setOpen(o => ({ id: film, from: o ? null : whereIs(film), take: (o?.take ?? 0) + 1 }));
   }, [whereIs]);
+  const showing = open && filmOf(open.id);
   const after = open ? films[(films.findIndex(f => f.id === open.id) + 1) % films.length] : films[0];
   const onNext = useCallback(() => {
     setOpen(o => (o ? { id: films[(films.findIndex(f => f.id === o.id) + 1) % films.length].id, from: null, take: o.take + 1 } : o));
   }, []);
   const onVisit = useCallback((id: string, at?: number, to?: Partial<Knobs>) => {
-    setTour(false);
     setOpen(o => ({ id, at, to, from: null, take: (o?.take ?? 0) + 1 }));
   }, []);
   const onClose = useCallback(() => {
     setOpen(null);
     setLeaving(false);
-    setTour(false);
   }, []);
   // Back on the table, the keyboard is where it was: on the thing that was just watched.
   const watched = useRef<string | null>(null);
@@ -177,7 +173,11 @@ export default function StagedTable() {
 
       {open ? (
         <div className={`${living.book} !static`}>
-          <Player key={`${open.id}-${open.take}`} film={filmOf(open.id)} next={after} from={open.from} home={home} tour={tour} phone={narrow} onLeave={onLeave} onClose={onClose} onNext={onNext} onVisit={onVisit} at={open.at} to={open.to} />
+          {showing?.page ? (
+            <Page key={`${open.id}-${open.take}`} film={showing} show={showing.page} next={after} phone={narrow} onLeave={onLeave} onClose={onClose} onNext={onNext} onVisit={onVisit} to={open.to} />
+          ) : (
+            <Player key={`${open.id}-${open.take}`} film={showing ?? films[0]} chapters={showing?.chapters ?? []} next={after} from={open.from} home={home} phone={narrow} onLeave={onLeave} onClose={onClose} onNext={onNext} onVisit={onVisit} at={open.at} to={open.to} />
+          )}
         </div>
       ) : narrow ? null : (
         <header className="absolute inset-x-0 top-0 z-10 flex h-[52px] items-stretch border-b border-foreground/15 bg-background text-[14px]">
@@ -202,10 +202,9 @@ export default function StagedTable() {
             ))}
           </nav>
           <ThemeToggle className="size-11 self-center" />
-          <button type="button" onClick={() => watch(films[0].id, true)} className="flex shrink-0 cursor-pointer items-center gap-2.5 px-4 whitespace-nowrap transition-colors hover:bg-foreground hover:text-background lg:px-5">
-            Play it all
-            <HugeiconsIcon icon={PlayIcon} size={17} />
-          </button>
+          <a href="mailto:pm@itspatmorgan.com" className="flex shrink-0 items-center bg-foreground px-5 whitespace-nowrap text-background transition-opacity hover:opacity-80 lg:px-6">
+            Email me
+          </a>
         </header>
       )}
     </div>

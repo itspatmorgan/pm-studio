@@ -14,7 +14,7 @@ import { Fit } from './scenes';
 // The same things on a phone: one under another, as large as it allows, each a press from its film. The desk's play needs a
 // pointer and room, so it stays on the desk.
 
-const order = ['sublime-agents', 'design-studio', 'query-language', 'expansion', 'studio', 'rua', 'patterns', 'writing', 'mark', 'community'];
+const order = ['sublime-agents', 'design-studio', 'query-language', 'expansion', 'studio', 'rua', 'patterns', 'writing', 'mark', 'principles'];
 const press = 'absolute inset-0 cursor-pointer outline-offset-4';
 const small = { w: 203, h: 338 };
 

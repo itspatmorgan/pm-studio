@@ -46,30 +46,14 @@
 
 /* One column, as wide as the frame, so it's all taken in at once: the sentence, the picture, the steps. */
 .view {
-  --foot: 0px;
-  --wide: min(calc(100vw - 208px), calc((100dvh - 264px - var(--foot)) * 1.6), 1200px);
+  --wide: min(calc(100vw - 208px), calc((100dvh - 264px) * 1.6), 1200px);
   display: flex;
   flex-direction: column;
   width: var(--wide);
-  min-height: calc(100% - var(--foot));
+  min-height: calc(100%);
   margin: 0 auto;
   padding-bottom: 12px;
   justify-content: center;
-}
-/* Where there's more to read, its title shows under the film. */
-.view[data-more] {
-  --foot: 56px;
-}
-.more {
-  display: flex;
-  width: 100%;
-  height: 56px;
-  gap: 10px;
-  padding: 0 20px;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1875rem;
-  cursor: pointer;
 }
 .words {
   display: flex;
@@ -178,7 +162,7 @@
     height: 106px;
   }
   .frame {
-    height: min(calc(100dvh - 268px - var(--foot)), calc(var(--wide) * 1.32));
+    height: min(calc(100dvh - 268px), calc(var(--wide) * 1.32));
     aspect-ratio: auto;
   }
   .foot {
@@ -196,64 +180,9 @@
   outline: none;
 }
 
-/* The rule as the product shows it, less the parts the sentence has taken out. */
-.rule {
-  counter-reset: days var(--days);
-}
-.rule [class~='sb-code-line'] {
-  transition: opacity 240ms;
-}
-.rule[data-qr='false'] [class~='sb-code-line']:nth-child(n + 2):nth-child(-n + 8),
-.rule[data-payroll='false'] [class~='sb-code-line']:nth-child(n + 9):nth-child(-n + 12) {
-  opacity: 0.18;
-}
-.rule [class~='sb-code-line']:nth-child(13) [class='d'] {
-  font-size: 0;
-}
-.rule [class~='sb-code-line']:nth-child(13) [class='d']::after {
-  font-size: 13px;
-  content: counter(days);
-}
-
 .hatched {
   background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--foreground) 55%, transparent) 0 1px, transparent 1px 6px);
   border: 1px solid color-mix(in oklab, var(--foreground) 55%, transparent);
-}
-
-/* An essay to read. */
-.essay {
-  font-family: 'Wow Newsreader', Georgia, serif;
-  font-size: 1.1875rem;
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-.essay p,
-.essay ul,
-.essay ol {
-  margin-top: 1.1em;
-}
-.essay h2,
-.essay h3 {
-  margin-top: 1.8em;
-  font-size: 1.5rem;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-}
-.essay ol {
-  padding-left: 1.6em;
-  list-style: decimal;
-}
-.essay ul {
-  padding-left: 1.2em;
-  list-style: disc;
-}
-.essay li {
-  margin-top: 0.5em;
-}
-.essay a {
-  text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--foreground) 30%, transparent);
-  text-underline-offset: 4px;
 }
 
 /* On the table. */
@@ -270,4 +199,74 @@
   .over {
     transition: none;
   }
+}
+
+/* A point and its picture, sized so both are seen at once. */
+.point {
+  width: 100%;
+  max-width: max(680px, calc((100dvh - 300px) * 1.6));
+  margin: 0 auto;
+}
+/* The product's own demo, with its words and steps under it, squared to this page. */
+.proof[class] {
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
+}
+.proof [class~='cs-stage'],
+.proof [class~='cs-tour'] {
+  max-width: none;
+  margin-inline: 0;
+}
+.proof [class~='cs-stage'] {
+  margin-top: 0;
+  border-radius: 0;
+}
+
+/* What a visitor has asked for, going by. */
+.runs {
+  animation: run var(--in) linear infinite;
+}
+@keyframes run {
+  to {
+    transform: translateX(var(--by));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .runs {
+    animation: none;
+  }
+}
+
+/* The page whose own parts can be changed: its type, its ink and its corners. The product's demos keep theirs. */
+.remade {
+  transition: color 300ms;
+}
+.remade[data-type='sans'] :is(h2, h3, p, button, span) {
+  font-family: var(--font-sans, sans-serif);
+}
+.remade[data-type='mono'] :is(h2, h3, p, button, span, dd, dt) {
+  font-family: var(--font-mono, monospace);
+  letter-spacing: -0.05em;
+}
+.remade[data-inked] {
+  --foreground: var(--ink);
+  --primary: var(--ink);
+  --pen: var(--ink);
+  color: var(--ink);
+}
+[data-color-mode='dark'] .remade[data-inked] {
+  --foreground: var(--ink-dark);
+  --primary: var(--ink-dark);
+  --pen: var(--ink-dark);
+  color: var(--ink-dark);
+}
+.remade .frame,
+.remade .point > div:not(:first-child),
+.remade .proof [class~='cs-stage'],
+.remade section :is(button, [role='slider']) {
+  border-radius: var(--round);
+}
+.remade .frame::after {
+  border-radius: inherit;
 }

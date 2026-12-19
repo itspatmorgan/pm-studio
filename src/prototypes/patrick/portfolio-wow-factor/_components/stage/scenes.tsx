@@ -2,24 +2,20 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { PatternCanvas } from '@/systems/website/components/pattern-engine';
 import { NativeBuilder } from '@/systems/website/components/query-builder';
 import { social } from '@/systems/website/components/site-shell';
-import { RuleCode, ruleName } from '@/systems/website/components/sublime';
 import { useDark } from '@/systems/website/components/theme-hooks';
 import { serif } from '../book';
 import { roles } from '../content';
-import { Out } from '../grid';
-import { lightAt, Limit } from '../living/figures';
+import { link, Out } from '../grid';
+import { lightAt } from '../living/figures';
 import living from '../living/living.module.css';
-import { ATTACKS, judge, Sieve } from '../living/sieve';
-import { start } from '../living/words';
-import { Portrait } from '../portrait';
-import wow from '../wow.module.css';
 import day from '../../hosted-media/rua/street-day.webp';
 import dusk from '../../hosted-media/rua/street-dusk.webp';
 import golden from '../../hosted-media/rua/street-golden.webp';
 import night from '../../hosted-media/rua/street-night.webp';
 import { Computer } from './computer';
-import { everyEssay, principles } from './essays';
+import { everyEssay } from './essays';
 import type { Ctl } from './knobs';
+import { Sheet } from './guide';
 import styles from './stage.module.css';
 
 // What plays on the stage. Each fills whatever it's given, from a phone to a wall.
@@ -153,55 +149,6 @@ export function Race({ t, days, every, long, short, part }: { t: number; days: n
   );
 }
 
-/** The rule as the product shows it, beside what it would do to two weeks of email. */
-export function RuleBench({ c }: { c: Ctl }) {
-  const reading = { ...start, ...c.now, bar: 99, ruled: 'open' as const };
-  const { caught, wrong, right } = judge(reading);
-  const score = (
-    <dl className="flex gap-8 text-[13px] text-muted-foreground lg:gap-12">
-      {[
-        [`${caught}/${ATTACKS}`, 'attacks stopped'],
-        [wrong, 'good emails with them'],
-        [`${right}%`, 'right'],
-      ].map(([n, what]) => (
-        <div key={what} className="flex flex-col-reverse justify-end gap-1">
-          <dt>{what}</dt>
-          <dd className={`${serif} text-[2rem] leading-none text-foreground tabular-nums lg:text-[2.75rem]`}>{n}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-  return (
-    <div className="absolute inset-0 grid gap-6 p-6 max-lg:grid-rows-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <div className="texture-bg -m-6 mr-0 overflow-hidden p-6 max-lg:hidden lg:p-10">
-        <Fit w={560} h={520} most={1.25}>
-          <div className="cs-page sb" style={{ padding: 0, margin: 0, maxWidth: 'none' }}>
-            <div className="cs-native" style={{ position: 'static', transform: 'none' }}>
-              <div className={`${styles.rule} sb-page`} data-qr={c.now.qr} data-payroll={c.now.payroll} style={{ '--days': c.now.days, padding: 28, borderRadius: 16, background: 'var(--cs-card)', boxShadow: '0 0 0 12px var(--cs-ring), var(--cs-drop)' } as CSSProperties}>
-                <p className="sb-body" style={{ fontWeight: 600 }}>
-                  ADÉ Recommended Rule
-                </p>
-                <p className="sb-body" style={{ marginTop: 4, marginBottom: 18 }}>
-                  {ruleName}
-                </p>
-                <RuleCode />
-              </div>
-            </div>
-          </div>
-        </Fit>
-      </div>
-      <div className={`${styles.ruled} flex min-h-0 flex-col gap-6 lg:px-8 lg:py-4`}>
-        {score}
-        <div className="min-h-0 flex-1">
-          <Fit w={c.phone ? 342 : 640} h={c.phone ? 390 : 560} most={1.3}>
-            <Sieve reading={reading} />
-          </Fit>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** One question as the language has it, and as the builder I designed does. */
 export function Ask({ c }: { c: Ctl }) {
   const { production, reach } = c.now;
@@ -237,16 +184,6 @@ export function Ask({ c }: { c: Ctl }) {
           </div>
         </Fit>
       </div>
-    </div>
-  );
-}
-
-export function Threshold({ c }: { c: Ctl }) {
-  return (
-    <div className={`${styles.ruled} absolute inset-0 p-6 lg:p-14`}>
-      <Fit w={c.phone ? 342 : 820} h={c.phone ? 250 : 220} most={2.2}>
-        <Limit limit={c.now.limit} block={c.now.block} />
-      </Fit>
     </div>
   );
 }
@@ -309,22 +246,30 @@ const through = (date: string) => {
 };
 const monthOf = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-/** Unknown Arts, to look through at your own pace: everything he's written, then the principles that run through it. */
-export function WritingPage({ c, children }: { c: Ctl; children: ReactNode }) {
+/** Unknown Arts: everything he's written to run along, and the way on to what it all comes down to. */
+export function WritingPage({ c, art }: { c: Ctl; art: () => void }) {
+  const way = `${link} cursor-pointer whitespace-nowrap`;
   return (
-    <div className="mx-auto max-w-[1200px] px-5 lg:px-12">
-      <section className="relative h-[calc(100dvh-52px-230px)] min-h-[480px]">
+    <div className="mx-auto max-w-[1320px] px-5 lg:px-12">
+      <section className="relative h-[calc(100dvh-52px-72px)] min-h-[520px]">
         <ReadingRoom c={c} />
       </section>
-      <p className={`${serif} text-[1.1875rem] text-muted-foreground lg:text-[1.375rem]`}>{children}</p>
-      <article className="mt-12 grid gap-x-16 gap-y-8 border-t border-foreground/25 pt-8 pb-32 lg:mt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:pt-12">
-        <header className="self-start lg:sticky lg:top-12">
-          <h3 className={`${serif} text-[2.5rem] leading-[1.03] font-[380] tracking-[-0.025em] text-balance lg:text-[3.5rem]`}>50 Principles of Unknown Arts</h3>
-          <p className={`${serif} mt-4 text-[1.1875rem] leading-snug text-muted-foreground italic`}>The ones I keep coming back to.</p>
-        </header>
-        {/* His own essay, copied from his site into this prototype. */}
-        <div className={styles.essay} dangerouslySetInnerHTML={{ __html: principles }} />
-      </article>
+      <p className="flex flex-wrap gap-x-7 gap-y-2 pt-2 text-[16px] text-muted-foreground">
+        <a href={`https://itspatmorgan.com/writing/${everyEssay[c.now.essay].slug}`} className={link}>Read this one →</a>
+        {everyEssay[c.now.essay].pattern && <button type="button" onClick={art} className={way}>Play with its art →</button>}
+        <a href={social.newsletter} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1`}>Join 7,700+ readers <Out /></a>
+      </p>
+      <section className="pt-24 lg:pt-36">
+        <button type="button" onClick={() => c.visit('principles')} className="group block w-full cursor-pointer text-left">
+          <span className={`${serif} block max-w-[20ch] text-[2.25rem] leading-[1.02] font-[380] tracking-[-0.025em] text-balance lg:text-[clamp(3rem,5vw,4.75rem)]`}>It all comes down to 50 principles, so I drew them</span>
+          <span className="mt-10 grid grid-cols-3 gap-4 lg:mt-14 lg:grid-cols-6 lg:gap-6">
+            {[7, 10, 31, 32, 41, 49].map(i => (
+              <Sheet key={i} i={i} t={0.8} className="w-full border border-foreground/20 p-2" />
+            ))}
+          </span>
+          <span className="mt-8 inline-block text-[17px] underline decoration-foreground/30 underline-offset-4 group-hover:decoration-foreground">See all 50 →</span>
+        </button>
+      </section>
     </div>
   );
 }
@@ -393,12 +338,19 @@ const span = (years: string) => {
 const place = (y: number) => `${((y - FIRST) / (2027 - FIRST)) * 100}%`;
 
 /** Every room he's worked in, on one line of years, with the writing alongside. */
-export function Rooms() {
-  const [over, setOver] = useState<string | null>(null);
-  const said = roles.find(r => r.company === over);
+export function Rooms({ year, onYear }: { year: number; onYear: (y: number) => void }) {
+  const over = [...roles].find(r => span(r.years)[0] <= year && year < span(r.years)[1])?.company;
   return (
     <div className="absolute inset-0 flex flex-col justify-center">
-      <div className="relative">
+      <div
+        className="relative touch-pan-y"
+        onPointerMove={e => {
+          const box = e.currentTarget.getBoundingClientRect();
+          const at = FIRST + Math.floor(((e.clientX - box.left) / box.width) * (2027 - FIRST));
+          if (at !== year) onYear(at);
+        }}
+      >
+        <i aria-hidden="true" className="absolute -top-8 -bottom-2 bg-foreground/[0.07] transition-[left] duration-300 motion-reduce:transition-none" style={{ left: place(year), width: place(FIRST + 1) }} />
         {Array.from({ length: 15 }, (_, i) => FIRST + i).map(y => (
           <span key={y} aria-hidden="true" className="absolute -top-8 -bottom-2 border-l border-foreground/10 text-[12px] text-muted-foreground tabular-nums" style={{ left: place(y) }}>
             <span className={`absolute -top-1 left-1 ${y % 2 ? 'max-lg:hidden' : ''}`}>{y}</span>
@@ -409,7 +361,7 @@ export function Rooms() {
             const [a, b] = span(r.years);
             const late = i > 2;
             return (
-              <li key={r.company} className="relative h-12 lg:h-[clamp(44px,8vh,66px)]" onPointerEnter={() => setOver(r.company)} onPointerLeave={() => setOver(null)}>
+              <li key={r.company} className="relative h-12 lg:h-[clamp(44px,8vh,66px)]">
                 <div className={`${over === r.company ? 'bg-foreground' : styles.hatched} absolute inset-y-0 transition-colors`} style={{ left: place(a), width: `${((b - a) / (2027 - FIRST)) * 100}%` }} />
                 <p className={`absolute inset-y-0 flex flex-col justify-center px-3 leading-tight whitespace-nowrap ${late ? 'items-end text-right' : ''}`} style={late ? { right: `calc(100% - ${place(a)})` } : { left: place(b) }}>
                   <span className={`${serif} text-[1.0625rem] lg:text-[1.5rem]`}>{r.role}</span>
@@ -428,21 +380,7 @@ export function Rooms() {
             </p>
           </li>
         </ol>
-        <p className="mt-8 h-6 text-[15px] text-muted-foreground max-lg:hidden">{said?.line}</p>
       </div>
-    </div>
-  );
-}
-
-/** Four gatherings in the line his portrait is drawn in, each turning into the photo it was as the film reaches it. */
-export function Prints({ c, shots }: { c: Ctl; shots: { src: string; alt: string }[] }) {
-  return (
-    <div className="absolute inset-0 grid auto-rows-fr gap-3 p-5 sm:grid-cols-2 lg:gap-6 lg:px-12 lg:py-10" data-own>
-      {shots.map((s, i) => (
-        <div key={s.src} className={`${wow.frame} relative min-h-0 overflow-hidden`}>
-          <Portrait src={s.src} alt={s.alt} fine shown={c.now.seen > i} className="h-full" />
-        </div>
-      ))}
     </div>
   );
 }
@@ -450,9 +388,9 @@ export function Prints({ c, shots }: { c: Ctl; shots: { src: string; alt: string
 /** A recording he's in. It plays here, once it's asked to. */
 export function Talk({ c, image, alt, video, href }: { c: Ctl; image: string; alt: string; video?: string; href: string }) {
   const [on, setOn] = useState(false);
-  const frame = 'relative aspect-video max-h-full w-full max-w-[calc((100dvh-220px)*16/9)] overflow-hidden border border-foreground/20 bg-black';
+  const frame = 'relative aspect-video max-h-full w-full overflow-hidden border border-foreground/20 bg-black';
   return (
-    <div className="texture-bg absolute inset-0 grid place-items-center p-6 lg:p-12" data-own>
+    <div className="absolute inset-0 grid place-items-center" data-own>
       {video && on ? (
         <div className={frame}>
           <iframe src={`https://www.youtube-nocookie.com/embed/${video}?autoplay=1&rel=0`} title={alt} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen className="absolute inset-0 size-full" />
@@ -519,22 +457,3 @@ export function Cell({ c }: { c: Ctl }) {
 }
 
 /** How to reach him, at the end of his story. */
-export function Hello() {
-  return (
-    <div className="absolute inset-0 flex flex-col justify-center" data-own>
-      <a href="mailto:pm@itspatmorgan.com" className={`${serif} w-fit text-[clamp(1.75rem,7vw,7rem)] leading-none font-[380] tracking-[-0.03em] decoration-foreground/30 decoration-1 underline-offset-[0.12em] hover:underline`}>
-        pm@itspatmorgan.com
-      </a>
-      <ul className={`${serif} mt-8 flex flex-wrap gap-x-8 gap-y-2 text-[1.25rem] lg:mt-12 lg:gap-x-12 lg:text-[2rem]`}>
-        {([['LinkedIn', social.linkedin], ['X', social.x], ['GitHub', social.github], ['Substack', social.newsletter]] as const).map(([name, href]) => (
-          <li key={name}>
-            <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 decoration-foreground/30 decoration-1 underline-offset-[6px] hover:underline">
-              {name}
-              <Out size={20} className="text-muted-foreground" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}

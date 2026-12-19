@@ -11,10 +11,6 @@ import { clock, lightAt, skyAt } from '../living/figures';
 import { Portrait } from '../portrait';
 import wow from '../wow.module.css';
 import portrait from '../../assets/about/portrait.jpg';
-import backyard from '../../assets/community/backyard-host.jpg';
-import evening from '../../assets/community/night-gathering.jpg';
-import park from '../../assets/community/park-group-selfie.jpg';
-import patio from '../../assets/community/patio-selfie.jpg';
 import day from '../../hosted-media/rua/street-day.webp';
 import dusk from '../../hosted-media/rua/street-dusk.webp';
 import golden from '../../hosted-media/rua/street-golden.webp';
@@ -24,6 +20,8 @@ import studioDarkStill from '../../hosted-media/studio-tour-dark.jpg';
 import studio from '../../hosted-media/studio-tour.mp4';
 import studioStill from '../../hosted-media/studio-tour.jpg';
 import { everyEssay } from './essays';
+import { Sheet } from './guide';
+import { principles } from './principles';
 import { dotsOf } from './scenes';
 
 // What lies on the table. Each is the thing itself at rest, square to the others, and stirs when it's pointed at. The work has the
@@ -167,22 +165,17 @@ function Mark({ on }: { on: boolean }) {
   );
 }
 
-const gatherings = [
-  { src: backyard, alt: 'A backyard conversation circle' },
-  { src: evening, alt: 'An evening gathering in Los Angeles' },
-  { src: patio, alt: 'A small gathering around a patio table' },
-  { src: park, alt: 'A creative picnic in Los Angeles' },
-];
-const gatheringAt = (across: number) => Math.min(gatherings.length - 1, Math.floor(across * gatherings.length));
-/** People he's brought together, drawn in line like his portrait. Run along them for each gathering, as it was. */
-function Photos({ across }: { across: number | null }) {
-  const at = across === null ? 0 : gatheringAt(across);
+const principleAt = (across: number) => Math.min(principles.length - 1, Math.floor(across * principles.length));
+/** One principle's drawing, large. Run along it and all fifty go by. */
+function Principles({ across }: { across: number | null }) {
+  const at = across === null ? 10 : principleAt(across);
   return (
-    <div className="relative size-full overflow-hidden">
-      <Portrait src={gatherings[0].src} alt={gatherings[0].alt} fine shown={across !== null} className="h-full" />
-      {gatherings.map(
-        (g, i) => i > 0 && <img key={g.src} src={g.src} alt="" className="absolute inset-0 size-full object-cover transition-opacity duration-300" style={{ opacity: i === at ? 1 : 0 }} />,
-      )}
+    <div className="flex size-full flex-col justify-between bg-background p-4">
+      <Sheet i={at} t={across === null ? 0.9 : 1} className="mx-auto h-[205px]" />
+      <p className={`${serif} flex items-baseline gap-2.5 text-[19px] leading-[1.1] tracking-[-0.01em]`}>
+        <span className="text-[13px] text-muted-foreground tabular-nums">{at + 1}</span>
+        <span className="truncate">{principles[at].title}</span>
+      </p>
     </div>
   );
 }
@@ -224,7 +217,7 @@ export const pieces: Piece[] = [
       </blockquote>
     ),
   },
-  { id: 'community', film: 'community', tag: 'Community', native: 317, show: (_on, across) => <Photos across={across} />, says: x => `${gatherings[gatheringAt(x)].alt}.` },
+  { id: 'principles', film: 'principles', tag: '50 principles', native: 317, show: (_on, across) => <Principles across={across} /> },
   {
     id: 'contact',
     native: 317,
@@ -248,8 +241,8 @@ export const groups = [
   { id: 'work', name: 'Work', pieces: ['sublime-agents', 'design-studio', 'query-language', 'expansion'] },
   { id: 'open', name: 'Design Studio', pieces: ['studio'] },
   { id: 'own', name: 'Projects', pieces: ['rua', 'patterns', 'mark'] },
-  { id: 'words', name: 'Writing', pieces: ['writing'] },
-  { id: 'me', name: 'About', pieces: ['portrait', 'epigraph', 'community'] },
+  { id: 'words', name: 'Writing', pieces: ['writing', 'principles'] },
+  { id: 'me', name: 'About', pieces: ['portrait', 'epigraph'] },
 ];
 
 /** Where things lie on the desk. `y` is where a piece starts, under its name. */
@@ -260,7 +253,7 @@ export const desk: { w: number; h: number; places: Record<string, Place> } = {
     name: { x: 44, y: 40, w: 317, h: 82 },
     portrait: { x: 44, y: 160, w: 173, h: 216 },
     epigraph: { x: 241, y: 160, w: 120, h: 216 },
-    community: { x: 44, y: 426, w: 317, h: 282 },
+    principles: { x: 44, y: 426, w: 317, h: 282 },
     contact: { x: 44, y: 736, w: 317, h: 28 },
     'sublime-agents': { x: 389, y: 66, w: 547, h: 310 },
     studio: { x: 964, y: 66, w: 432, h: 310 },

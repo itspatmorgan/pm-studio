@@ -57,11 +57,13 @@ export type Film = {
   /** The facts beside its name once it's open. */
   facts?: string;
   link?: { label: string; href: string; out?: boolean };
-  chapters: Chapter[];
-  /** What there is to read under the film. */
-  article?: (c: Ctl) => ReactNode;
-  /** A page to look through at your own pace, in place of a film. */
-  page?: boolean;
+  /** What it asks, to bring someone in from the page before. */
+  ask: string;
+  /** What it plays, a step at a time. */
+  chapters?: Chapter[];
+  /** A page to go through at your own pace, in place of steps, and how its figures are set to begin with. */
+  page?: (c: Ctl) => ReactNode;
+  begin?: Partial<Knobs>;
 };
 
 export const ramp = (t: number, a: number, b: number, from: number, to: number) => {

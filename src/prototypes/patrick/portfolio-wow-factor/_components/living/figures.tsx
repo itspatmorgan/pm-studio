@@ -52,7 +52,8 @@ export function Query({ production, reach }: { production: boolean; reach: boole
   );
 }
 
-const traffic = (() => {
+/** Sample visitors to a website, by requests a minute. The ones that aren't people are far over the rest. */
+export const traffic = (() => {
   const r = random(5);
   const bots = [3, 4, 11, 12, 13, 19];
   return Array.from({ length: 24 }, (_, i) => (bots.includes(i) ? 88 + r() * 86 : 8 + r() * 34));
