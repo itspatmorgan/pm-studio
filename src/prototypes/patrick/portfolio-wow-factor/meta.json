@@ -1,0 +1,26 @@
+{
+  "formatVersion": 1,
+  "title": "Portfolio wow factor",
+  "created": "2026-12-18",
+  "cover": "auto",
+  "studioId": "6zxdpnxyasz9sy90",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "v4576ka1mbpbqdp1",
+  "order": [
+    "variants.excalidraw",
+    "book-evolved.tsx",
+    "book-scrolled.tsx",
+    "book-expanded.tsx",
+    "slides.tsx",
+    "book.tsx",
+    "editorial.tsx",
+    "story.tsx",
+    "art-brief.md",
+    "hero-toy.tsx",
+    "hero-reel.tsx",
+    "type-directions.tsx",
+    "meta.json",
+    "_components",
+    "assets"
+  ]
+}

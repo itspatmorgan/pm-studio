@@ -1,0 +1,213 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "mixer.jpg": {
+      "sha256": "20c4530f798eed32a3151a2f6b1989190b14ec555a09027c07dccfcf38ee1573",
+      "size": 116380
+    },
+    "mixer.mp4": {
+      "sha256": "ec638e45cd08c3252b1bfd1fa7aafd2e91c2cd4d4e2c5207a77c56743744c670",
+      "size": 296467
+    },
+    "patterns/cells-dark.webp": {
+      "sha256": "4afbbca94994d3f51d7ca0e33d0b2e016bd7a478f34a6e00adec2d5ebf68fbcf",
+      "size": 77424
+    },
+    "patterns/cells-light.webp": {
+      "sha256": "a7936c85e671de39e8a449679fec52b3e673428ccbdb419931307e8a56fbede0",
+      "size": 96582
+    },
+    "patterns/contours-dark.webp": {
+      "sha256": "17aa36b9c6cac7384ecde3ecd6ec6ce37ca7ab2f0f896a59258ec58170d7f39c",
+      "size": 39780
+    },
+    "patterns/contours-light.webp": {
+      "sha256": "177de1bc2c082896b753f8777a14219f9a5ea1ae2867d05f8fb55af1a292c733",
+      "size": 48228
+    },
+    "patterns/field-dark.webp": {
+      "sha256": "373aaecbe83b2ce59e5cf10ce26c8cfff51ca9361329fa02db04e6d181bd0d03",
+      "size": 118184
+    },
+    "patterns/field-light.webp": {
+      "sha256": "5ed7815cbdd8b3a009309f5bb851a5752bd41a9db0c595290ffc143316cd409c",
+      "size": 120904
+    },
+    "patterns/harmonograph-dark.webp": {
+      "sha256": "e41b6b1e8cf395506c0f2c4eef5c89a92ac51301a126cb2dcbca104da040f12f",
+      "size": 54398
+    },
+    "patterns/harmonograph-light.webp": {
+      "sha256": "da96d0b47cddd13657807ef5b5f4eba8ed84945da8394c1559fb47c3345c827e",
+      "size": 56858
+    },
+    "patterns/reaction-diffusion-dark.webp": {
+      "sha256": "4b55d9b6b22c8d677f7989a34fbaffab1b576f74eb6f55cca0592b9f253132ce",
+      "size": 68908
+    },
+    "patterns/reaction-diffusion-light.webp": {
+      "sha256": "7b0a868df8b571acfb2472d4d5ab0b5017b28a14dc579572b971d009ab9fd2ca",
+      "size": 81518
+    },
+    "patterns/ridgelines-dark.webp": {
+      "sha256": "3dd669c46725c3012f2d6dba52ecc3dda2f60d61004fa0107004bfc3f5addbfb",
+      "size": 49126
+    },
+    "patterns/ridgelines-light.webp": {
+      "sha256": "cc6f4661d470a00b78aa7c53e93b177ce26a6044cd6ee6679028ff0d0afe6a1c",
+      "size": 57630
+    },
+    "patterns/ripples-dark.webp": {
+      "sha256": "152c1faaf3c9fadc154b6d720b5e78f52323ae861a6bf0a2ee8bbed7547f5a0f",
+      "size": 59492
+    },
+    "patterns/ripples-light.webp": {
+      "sha256": "843a17b37993bfc6a524e5180fb85dc7a80b9f4916172d9eef9a75da6423c18a",
+      "size": 73946
+    },
+    "patterns/streamlines-dark.webp": {
+      "sha256": "92a85d6c99c4e88e5fb0fd24b054948e62ada67e8fcae24e5aa1e2fbcb7eebb7",
+      "size": 15868
+    },
+    "patterns/streamlines-light.webp": {
+      "sha256": "7c5b02430d66e7e1923223556c0c4a93ca1f3d676a50e92bad42b98e3f9b63c1",
+      "size": 19620
+    },
+    "rua.jpg": {
+      "sha256": "fa1bb39a0557041627407ebc02541262514c07aab6394caa9ab572560d1a2253",
+      "size": 323434
+    },
+    "rua.mp4": {
+      "sha256": "41f59f2e8850d0da535a3ac79385aba0165513c70761325f1f8aee42df53e752",
+      "size": 4957457
+    },
+    "rua/house-1-house.webp": {
+      "sha256": "f69f1527a29e592cfbb220e08ee836a470888a2e7b9abfb2c2038644b5bb609b",
+      "size": 134980
+    },
+    "rua/house-2-tiles.webp": {
+      "sha256": "8831daa2f7c6ddce670ca89258929b43050fffd4c5aa75990a37664a94153a5a",
+      "size": 170288
+    },
+    "rua/house-3-windows.webp": {
+      "sha256": "dd001d3264c319dbd39d43086f9cf341c004831d0fdb09bb538636294aa10ecd",
+      "size": 21848
+    },
+    "rua/house-4-sky.webp": {
+      "sha256": "3752c1f242bd265d0871f01ea84b6cb77734d96f9a8849b2af9e75350a536644",
+      "size": 7636
+    },
+    "rua/house-5-pavement.webp": {
+      "sha256": "08c9f3fe0dad8538bc4355846a6f035fe8866d1107e8c3aaeed523c3cb34d6bb",
+      "size": 16592
+    },
+    "rua/house-6-lamp.webp": {
+      "sha256": "53c33aa45c33f02c0ad507359eeb3b5e436568a913d7c9fce75a304d9eb53827",
+      "size": 12384
+    },
+    "rua/phone-design.webp": {
+      "sha256": "225879fac215f8c24811f7712965d686bf44e71b783db7231a50945026068f96",
+      "size": 250496
+    },
+    "rua/phone-rain.webp": {
+      "sha256": "3ee7ca767f0a1eff77a23be4d4ea14c2e84a08a95ee8b8ad81572fbbfddc58f2",
+      "size": 54320
+    },
+    "rua/phone-tile.webp": {
+      "sha256": "c8d23b9fa10afffab30eaf31900c801e71d33d0682e4bbe6983c185f8f729325",
+      "size": 151182
+    },
+    "rua/street-day.webp": {
+      "sha256": "4b2af9b849d81f64745580e46d468dc71348a323b5483baf89a2643e003fe547",
+      "size": 940976
+    },
+    "rua/street-dusk.webp": {
+      "sha256": "cdde7e19bc8e59be46f1de68a30d710e89efd8f635a4ef23ae43675341a88ce0",
+      "size": 596374
+    },
+    "rua/street-golden.webp": {
+      "sha256": "ebb6d415ca25e421b3753a118df514d8cc07a512f52ed4368320590ffc30d57b",
+      "size": 2228662
+    },
+    "rua/street-night.webp": {
+      "sha256": "22c553b1677ffedfc6f86e27b11865e3f10e7d5d5a92e0a980cb44799b5b3ad2",
+      "size": 506384
+    },
+    "rua/strip-day.webp": {
+      "sha256": "6e6ffb998f25de89cffad415cdd31a50d0ef651288d1e76bc453b3d2428aff9c",
+      "size": 178124
+    },
+    "rua/strip-dusk.webp": {
+      "sha256": "55b993f9e8fe6dd72eab6de0058e4cc700330a7c636291652ac5f0a58534b578",
+      "size": 130444
+    },
+    "rua/strip-golden.webp": {
+      "sha256": "5faac3f4b490a06a78db6cef0f0327580d39b59dc53ffdc93cddb309ab72ee7e",
+      "size": 201324
+    },
+    "rua/strip-night.webp": {
+      "sha256": "0e269f4561417672b415b3e5cc6350860733501fd7251ef58ad2ca115ddaf234",
+      "size": 108356
+    },
+    "rua/tile-1500.jpg": {
+      "sha256": "8cc4d4c4556f4d4cfe1b1a796e962f87e2b6052f3194794179c70c0f885eff20",
+      "size": 154613
+    },
+    "rua/tile-1640.jpg": {
+      "sha256": "a8470fc2ae13e3bd5ff58406428867d11c303601343a80cea911e4893a5dfe0b",
+      "size": 103708
+    },
+    "rua/tile-1700.jpg": {
+      "sha256": "98f638c24801b14a83769826210b8c0a763fecac7bfc6dc27ae2657fed9cffbd",
+      "size": 67076
+    },
+    "rua/tile-1755.jpg": {
+      "sha256": "7c4e4fd1b11d912f1564a7d3c7b2a8e044e512eeb18dab176f4fd2b5d08b437c",
+      "size": 148388
+    },
+    "rua/tile-1880.jpg": {
+      "sha256": "f884e48d8518428f3ee309c65e79cf33e8029e86f46178fb47063796dbb80218",
+      "size": 155529
+    },
+    "rua/tile-1895.jpg": {
+      "sha256": "f53c666ce356476a258d825ce49176372e73fe26bfc719bfb9db9b620ad7492e",
+      "size": 151001
+    },
+    "rua/tile-1960.jpg": {
+      "sha256": "87fa1f13ea2e19f7adb293e74a35d73a7739f9665a875338d25a615f0bdd579e",
+      "size": 92903
+    },
+    "rua/tile-limao.jpg": {
+      "sha256": "14f24850d0429c3c20bb710231d4bb99f179634977c08a3e634f3e76d3fe95c2",
+      "size": 126834
+    },
+    "rua/tile-portugal.jpg": {
+      "sha256": "e56c09ac11462a798d730b3bd73ea3b9143c77a645d691aa8d0ade75e9284bd2",
+      "size": 89715
+    },
+    "rua/wide-night.webp": {
+      "sha256": "d5c8e657cebc2b9449dbd2a987e325e5c511c527915cf4b307203aef34947e14",
+      "size": 203170
+    },
+    "rua/wide-rain.webp": {
+      "sha256": "33c909add6862ea1da6bdce65878b523185d0900e240e5a0be1d39001ab494c9",
+      "size": 166126
+    },
+    "studio-dark.jpg": {
+      "sha256": "d1eeff8fbbc896ce8bad3811f8274565606759b7591e3cfec8d6193abf190bf4",
+      "size": 71414
+    },
+    "studio-dark.mp4": {
+      "sha256": "5273a17351ff0db46ea6dff815b54606e69e8b0e4244650de336e19e4df28e7b",
+      "size": 3867921
+    },
+    "studio.jpg": {
+      "sha256": "941e7bf29145d16d9454775a9c542cb2e75632372c64e12ca87969b27b816c67",
+      "size": 69251
+    },
+    "studio.mp4": {
+      "sha256": "c76afdf6ea27b03d2cedf2d1f0f071b46fc008bd80f8c7bd2a9fbac27feed906",
+      "size": 3902912
+    }
+  }
+}

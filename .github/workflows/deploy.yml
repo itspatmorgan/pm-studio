@@ -5,6 +5,8 @@ name: Deploy to Cloudflare
 # build pulls hosted media (src/modules/media) first, and a GitHub Actions job can show the media gateway a token naming
 # this repository (id-token: write) where Cloudflare's builder has no GitHub credential at all.
 #
+# A pull request's deploy also comments its preview link on the pull request, with a link to each prototype it changes.
+#
 # Needs the CLOUDFLARE_API_TOKEN secret: a Cloudflare API token from the "Edit Cloudflare Workers" template, for this
 # account. A fork's pull request gets neither the secret nor a token for the gateway, so it isn't deployed.
 
@@ -29,6 +31,8 @@ jobs:
       contents: read
       # Lets the build show the media gateway a token naming this repository, to pull hosted files.
       id-token: write
+      # Lets a pull request's deploy comment its preview link.
+      pull-requests: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -109,6 +113,54 @@ jobs:
           BRANCH: ${{ github.head_ref }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: |
+          set -o pipefail
           pnpm exec wrangler preview --name "$BRANCH" --message "Pull request #$NUMBER" | tee preview.log
           echo "### Preview" >> "$GITHUB_STEP_SUMMARY"
           grep -Eo 'https://[^ ]+\.workers\.dev[^ ]*' preview.log | sort -u >> "$GITHUB_STEP_SUMMARY" || true
+      # One comment per pull request, updated on each push: the preview that stays the same for the whole pull request
+      # (named after the branch), a link straight to each prototype the pull request touches, and this commit's own.
+      - name: Comment the preview link
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          urls=$(grep -Eo 'https://[^ ]+\.workers\.dev' preview.log | sort -u)
+          [ -n "$urls" ] || { echo "::warning::Wrangler did not report a preview URL."; exit 0; }
+          # The version's own address starts with an 8-character hex ID; the other is the branch's alias.
+          version=$(echo "$urls" | grep -E '^https://[0-9a-f]{8}-' | head -n 1)
+          alias=$(echo "$urls" | grep -vxF "$version" | head -n 1)
+          base=${alias:-$version}
+          marker='<!-- studio-preview -->'
+          {
+            echo "$marker"
+            echo "### Preview"
+            echo "$base"
+            echo
+            echo "This link stays the same for the whole pull request."
+            links=""
+            for folder in $(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files?per_page=100" --jq '.[].filename' |
+              grep -Eo '^src/prototypes/[^/]+/[^/]+/' | sort -u); do
+              [ -f "$folder/meta.json" ] || continue
+              title=$(jq -r '.title // empty' "$folder/meta.json")
+              id=$(jq -r '.studioId // empty' "$folder/meta.json")
+              if [ -n "$id" ]; then links="$links- [${title:-$id}]($base/prototypes/$id)"$'\n'; fi
+            done
+            if [ -n "$links" ]; then
+              echo
+              echo "**Changed in this pull request**"
+              printf '%s' "$links"
+            fi
+            if [ -n "$version" ] && [ -n "$alias" ]; then
+              echo
+              echo "This commit (${SHA::7}) only: $version"
+            fi
+          } > comment.md
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments?per_page=100" \
+            --jq "[.[] | select(.user.type == \"Bot\" and (.body | contains(\"$marker\")))][0].id // empty")
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing" -F body=@comment.md > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -F body=@comment.md > /dev/null
+          fi
