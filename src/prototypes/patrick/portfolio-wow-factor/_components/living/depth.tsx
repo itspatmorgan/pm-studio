@@ -10,7 +10,7 @@ import styles from './living.module.css';
 
 const FRAME: Format = { width: 1200, height: 900, inset: 64, top: 56, ring: 12 };
 
-function Scene({ product, children }: { product: string; children: ReactNode }) {
+export function Scene({ product, height = 480, pad = 0, children }: { product: string; /** How high it is, where it's 640 wide. */ height?: number; pad?: number; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   useEffect(() => {
@@ -21,9 +21,9 @@ function Scene({ product, children }: { product: string; children: ReactNode }) 
     return () => watch.disconnect();
   }, []);
   return (
-    <div ref={ref} className="texture-bg relative aspect-[4/3] overflow-hidden border border-foreground/20">
+    <div ref={ref} className="texture-bg relative overflow-hidden border border-foreground/20" style={{ aspectRatio: `640 / ${height}` }}>
       {scale > 0 && (
-        <div className={`cs-page ${product} absolute top-0 left-0 origin-top-left [&_.cs-tour]:!hidden`} style={{ padding: 0, margin: 0, maxWidth: 'none', width: 640, height: 480, transform: `scale(${scale})` }}>
+        <div className={`cs-page ${product} absolute top-0 left-0 origin-top-left [&_.cs-tour]:!hidden`} style={{ padding: 0, margin: 0, maxWidth: 'none', width: 640 - pad * 2, height: height - pad * 2, top: pad * scale, left: pad * scale, transform: `scale(${scale})` }}>
           <FormatContext.Provider value={FRAME}>{children}</FormatContext.Provider>
         </div>
       )}

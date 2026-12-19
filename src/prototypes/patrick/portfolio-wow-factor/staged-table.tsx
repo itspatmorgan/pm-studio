@@ -126,7 +126,7 @@ export default function StagedTable() {
   const place = open && fit.z ? desk.places[open.id] : null;
 
   return (
-    <div className="relative h-[100dvh] overflow-hidden bg-background text-foreground" style={{ '--top': narrow ? '164px' : '160px' } as CSSProperties}>
+    <div className="relative h-[100dvh] overflow-hidden bg-background text-foreground" >
       {narrow ? (
         <List onOpen={watch} hidden={!!open} button={(id, el) => void (buttons.current[id] = el)} />
       ) : (
@@ -183,7 +183,7 @@ export default function StagedTable() {
         <header className="absolute inset-x-0 top-0 z-10 flex h-[52px] items-stretch border-b border-foreground/15 bg-background text-[14px]">
           <div className={`${living.book} !static flex min-w-0 flex-1 items-center gap-3.5 px-4 lg:px-5`}>
             <Logo className="size-7 shrink-0" />
-            <p className="truncate text-muted-foreground max-lg:hidden">{moved ? <Press onClick={() => setNudges({})}>Straighten it all up</Press> : 'Pick anything up, or press it and it plays.'}</p>
+            <p className="truncate text-muted-foreground max-lg:hidden">{moved ? <Press onClick={() => setNudges({})}>Straighten it all up</Press> : 'Pick anything up, or press it to open it.'}</p>
           </div>
           <nav aria-label="On the table" className="flex items-center gap-5 px-4 text-muted-foreground lg:gap-7 lg:px-6">
             {groups.map(g => (

@@ -46,7 +46,6 @@ export type Piece = {
 
 const hourAt = (across: number) => 6 + across * 16;
 /** The newest is on top, so running along it goes back in time. */
-const essayAt = (across: number) => everyEssay.length - 1 - Math.round(across * (everyEssay.length - 1));
 
 /** A project's own card. It plays its moment again when it's pointed at. */
 function Work({ slug, on }: { slug: string; on: boolean }) {
@@ -96,35 +95,38 @@ const thisYear = Number(everyEssay[everyEssay.length - 1].date.slice(0, 4));
 /** Where an essay falls on its year's line. */
 const dayOf = (date: string) => (Date.parse(date) - Date.parse(`${date.slice(0, 4)}-01-01`)) / (366 * 864e5);
 const ticks = everyEssay.map(e => ({ x: dayOf(e.date) * 163, y: (thisYear - Number(e.date.slice(0, 4))) * 11 }));
-const cover = everyEssay.findIndex(e => e.slug === 'the-rhythm-of-creative-progress');
 
-/** The essays as a stack of covers, each with the art that was drawn for it, over a line for every one he's written. Run along
- * it and the stack flips back through them all. */
-function Stack({ across }: { across: number | null }) {
+/** The top few covers, each with the art that was drawn for it. */
+const stack = ['the-rhythm-of-creative-progress', 'build-a-design-os', 'ai-needs-a-plan', 'how-i-rebuilt-my-portfolio-with-claude-code'].map(slug => everyEssay.findIndex(e => e.slug === slug)).filter(i => i >= 0);
+
+/** The essays as a stack of covers, over a line for every one he's written. It fans open when you come to it. */
+function Stack({ on }: { on: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const dark = useDark(ref);
-  const at = across === null ? cover : essayAt(across);
-  const e = everyEssay[at];
-  const under = [3, 2, 1];
   return (
     <div ref={ref} className="relative size-full">
-      {under.map(i => (
-        <div key={i} className={`${wow.frame} absolute inset-0 bg-background transition-transform duration-500`} style={{ transform: across === null ? `translate(${i * 3}px, ${i * 3}px)` : `translate(${i * 3}px, ${i * 3}px) rotate(${i * (0.6 + across)}deg)` }} />
-      ))}
-      <div className={`${wow.frame} absolute inset-0 flex flex-col bg-background`}>
-        <div className="relative h-[164px] shrink-0 overflow-hidden border-b border-foreground/15">
-          {/* The earliest ones came before the engine. They get a drawing from it all the same. */}
-          <PatternCanvas pattern={e.pattern ?? 'contours'} seed={e.seed ?? at + 1} theme={dark ? 'dark' : 'light'} motion={false} pointer={false} />
-        </div>
-        <p className={`${serif} min-h-0 flex-1 overflow-hidden px-5 pt-3.5 leading-[1.08] tracking-[-0.015em] text-balance`} style={{ fontSize: e.title.length > 52 ? 16 : e.title.length > 34 ? 19 : 25 }}>
-          {e.title}
-        </p>
-        <svg viewBox={`0 0 163 ${(thisYear - firstYear + 1) * 11}`} className="mx-5 mb-4 block shrink-0 overflow-visible" aria-hidden="true">
-          {ticks.map((t, i) => (
-            <path key={i} d={`M${t.x} ${t.y + (i === at ? 0 : 3)}v${i === at ? 10 : 6}`} stroke="currentColor" strokeWidth={i === at ? 2.2 : 0.6} opacity={i === at ? 1 : 0.5} />
-          ))}
-        </svg>
-      </div>
+      {stack.map((at, i) => {
+        const e = everyEssay[at];
+        return (
+          <div
+            key={e.slug}
+            className={`${wow.frame} absolute inset-0 flex flex-col bg-background transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none`}
+            style={{ zIndex: stack.length - i, transformOrigin: '60% 115%', transform: on ? `translate(${i * -13 + 4}px, ${i * -3}px) rotate(${i * -3.5 + 1.5}deg)` : `translate(${i * 3}px, ${i * 3}px)` }}
+          >
+            <div className="relative h-[164px] shrink-0 overflow-hidden border-b border-foreground/15">
+              <PatternCanvas pattern={e.pattern ?? 'contours'} seed={e.seed ?? 1} theme={dark ? 'dark' : 'light'} motion={false} pointer={false} />
+            </div>
+            <p className={`${serif} min-h-0 flex-1 overflow-hidden px-5 pt-3.5 leading-[1.08] tracking-[-0.015em] text-balance`} style={{ fontSize: e.title.length > 34 ? 19 : 25 }}>
+              {e.title}
+            </p>
+            <svg viewBox={`0 0 163 ${(thisYear - firstYear + 1) * 11}`} className="mx-5 mb-4 block shrink-0 overflow-visible" aria-hidden="true">
+              {ticks.map((t, n) => (
+                <path key={n} d={`M${t.x} ${t.y + (n === at ? 0 : 3)}v${n === at ? 10 : 6}`} stroke="currentColor" strokeWidth={n === at ? 2.2 : 0.6} opacity={n === at ? 1 : 0.5} />
+              ))}
+            </svg>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -207,7 +209,7 @@ export const pieces: Piece[] = [
   { id: 'studio', film: 'studio', tag: 'Design Studio', native: 432, show: on => <Studio on={on} /> },
   { id: 'rua', film: 'rua', tag: 'Rua dos Azulejos', native: 370, show: (_on, across) => <Street across={across} />, says: x => `${clock(hourAt(x))}, and ${skyAt(hourAt(x))}.` },
   { id: 'patterns', film: 'patterns', tag: 'Pattern Engine', native: 240, show: on => <Engine on={on} /> },
-  { id: 'writing', film: 'writing', tag: 'Unknown Arts', native: 203, bare: true, show: (_on, across) => <Stack across={across} />, says: x => `Essay ${essayAt(x) + 1} of ${everyEssay.length}` },
+  { id: 'writing', film: 'writing', tag: 'Unknown Arts', native: 203, bare: true, show: on => <Stack on={on} /> },
   { id: 'mark', film: 'mark', tag: 'Pixel Mark', native: 110, show: on => <Mark on={on} /> },
   { id: 'portrait', film: 'portrait', native: 190, show: on => <Portrait shown={on} src={portrait} alt="Patrick Morgan" className="h-full" /> },
   {
@@ -222,7 +224,7 @@ export const pieces: Piece[] = [
       </blockquote>
     ),
   },
-  { id: 'community', film: 'community', tag: 'Showing up', native: 317, show: (_on, across) => <Photos across={across} />, says: x => `${gatherings[gatheringAt(x)].alt}.` },
+  { id: 'community', film: 'community', tag: 'Community', native: 317, show: (_on, across) => <Photos across={across} />, says: x => `${gatherings[gatheringAt(x)].alt}.` },
   {
     id: 'contact',
     native: 317,

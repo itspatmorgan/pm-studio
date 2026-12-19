@@ -32,7 +32,8 @@ export function Thing({ piece: p, name, i, at, z, on, dim, arrive, nudge, button
         translate: nudge ? `${nudge.x}px ${nudge.y}px` : '0px 0px',
         rotate: `${nudge ? nudge.turn : 0}deg`,
         scale: holding ? '1.025' : '1',
-        zIndex: nudge?.top,
+        // What's under the pointer is over its neighbors.
+        zIndex: on ? 9999 : nudge?.top,
         // It follows the hand exactly, and goes home one after another.
         transition: holding ? 'scale 160ms ease, rotate 260ms ease, opacity 320ms ease' : `translate 620ms cubic-bezier(0.22, 1, 0.36, 1) ${i * 28}ms, rotate 620ms cubic-bezier(0.22, 1, 0.36, 1) ${i * 28}ms, scale 260ms ease, opacity 320ms ease`,
       }}
@@ -50,7 +51,7 @@ export function Thing({ piece: p, name, i, at, z, on, dim, arrive, nudge, button
           type="button"
           ref={button}
           tabIndex={p.id === 'epigraph' ? -1 : undefined}
-          aria-label={`Watch: ${name}`}
+          aria-label={`Open: ${name}`}
           className={`absolute inset-0 touch-none outline-offset-4 ${holding ? 'cursor-grabbing' : 'cursor-pointer'}`}
           onClick={() => {
             if (!dropped.current) onOpen();

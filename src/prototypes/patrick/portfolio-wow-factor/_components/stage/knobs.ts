@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { start, type Reading } from '../living/words';
+import type { Pose } from './computer';
 
 /** Everything a film can set by itself, and the visitor can take hold of. */
 export type Knobs = Pick<Reading, 'qr' | 'payroll' | 'days' | 'bar' | 'ruled' | 'production' | 'reach' | 'limit' | 'block' | 'make' | 'corner'> & {
@@ -14,25 +15,25 @@ export type Knobs = Pick<Reading, 'qr' | 'payroll' | 'days' | 'bar' | 'ruled' | 
   weight: number;
   letters: boolean;
   essay: number;
-  /** How far down an essay it has read, 0 to 1. */
-  read: number;
   /** How many photos have turned from line into photo. */
   seen: number;
-  wound: boolean;
   dots: string;
 };
-export const rest: Knobs = { ...start, bar: 99, limit: 60, hour: 6, walk: 0, race: 0, pattern: 'ridgelines', seed: 801, scale: 1, weight: 1, letters: false, essay: 0, read: 0, seen: 0, wound: false, dots: '1234' };
+export const rest: Knobs = { ...start, bar: 99, limit: 60, hour: 6, walk: 0, race: 0, pattern: 'ridgelines', seed: 801, scale: 1, weight: 1, letters: false, essay: 0, seen: 0, dots: '1234' };
 
 /** What a chapter is given to draw itself with. `set` is the visitor's hand: it stops the film and keeps what they chose. */
 export type Ctl = {
   cam?: Cam;
+  /** Where the computer it's on is seen from. */
+  pose: Pose;
   /** Goes through to another film, at one of its chapters, with the stage set as given. */
   visit: (film: string, chapter?: number, to?: Partial<Knobs>) => void; now: Knobs; set: (next: Partial<Knobs>) => void; hold: () => void; playing: boolean; still: boolean; phone: boolean };
 
 /** Where the camera is on a demo: the middle of what it sees, and how much of the width, all as parts of the whole. A phone
  * sees a narrower part of it, so it says where the middle of that is. */
 export type Cam = [x: number, y: number, w: number, phone: number];
-export type Beat = { at: number; say?: ReactNode; cam?: Cam };
+/** `desk` sees the work on the computer it was made for, before going in to it. */
+export type Beat = { at: number; say?: ReactNode; cam?: Cam; desk?: boolean };
 
 export type Chapter = {
   /** Chapters with the same scene keep it on stage, so a film carries on from one into the next. */
@@ -57,6 +58,10 @@ export type Film = {
   facts?: string;
   link?: { label: string; href: string; out?: boolean };
   chapters: Chapter[];
+  /** What there is to read under the film. */
+  article?: (c: Ctl) => ReactNode;
+  /** A page to look through at your own pace, in place of a film. */
+  page?: boolean;
 };
 
 export const ramp = (t: number, a: number, b: number, from: number, to: number) => {

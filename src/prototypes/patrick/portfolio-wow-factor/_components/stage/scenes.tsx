@@ -17,6 +17,7 @@ import day from '../../hosted-media/rua/street-day.webp';
 import dusk from '../../hosted-media/rua/street-dusk.webp';
 import golden from '../../hosted-media/rua/street-golden.webp';
 import night from '../../hosted-media/rua/street-night.webp';
+import { Computer } from './computer';
 import { everyEssay, principles } from './essays';
 import type { Ctl } from './knobs';
 import styles from './stage.module.css';
@@ -39,16 +40,17 @@ function useSize<T extends HTMLElement>() {
   return [ref, size] as const;
 }
 
-/** A case study's own demo. It keeps time with the film, and the camera moves in on the part that's being talked about. */
-export function Demo({ c, product = '', wide, children }: { c: Ctl; product?: string; wide?: boolean; children: ReactNode }) {
+/** A case study's own demo. It keeps time with the film, and it's always seen whole. On a phone,
+ * where whole is too small to read, the camera moves in on the part that's being talked about. */
+export function Demo({ c, product = '', wide, computer, children }: { c: Ctl; product?: string; wide?: boolean; /** It's first seen on the computer it was made for. */ computer?: boolean; children: ReactNode }) {
   const { playing } = c;
   const [room, { w, h }] = useSize<HTMLDivElement>();
   const [demo, natural] = useSize<HTMLDivElement>();
   const phone = w > 0 && w < 761;
   const width = phone && !c.cam ? w : wide ? 1240 : 1010;
   const whole = natural.h ? Math.min(w / width, h / natural.h) : 0;
-  const [wideX, wideY, part, phoneX] = c.cam ?? [0.5, 0.5, 0, 0.5];
-  const across = part && phone ? 0.52 : part;
+  const [, wideY, part, phoneX] = c.cam ?? [0.5, 0.5, 0, 0.5];
+  const across = part && phone ? 0.52 : 0;
   const measured = whole > 0;
   // Until it's measured it keeps its own size, unseen. A demo plays only while it's on screen, and at no size it never is.
   const scale = !measured ? 1 : across ? w / (across * width) : whole;
@@ -59,7 +61,7 @@ export function Demo({ c, product = '', wide, children }: { c: Ctl; product?: st
     const t = window.setTimeout(() => setPlaced(true), 100);
     return () => window.clearTimeout(t);
   }, [measured]);
-  const x = phone ? phoneX : wideX;
+  const x = phone ? phoneX : 0.5;
   // Shorter than its room, it sits in the middle of it.
   const y = natural.h * scale < h ? 0.5 : wideY;
   useEffect(() => {
@@ -71,7 +73,7 @@ export function Demo({ c, product = '', wide, children }: { c: Ctl; product?: st
     const t = window.setTimeout(keep, 60);
     return () => window.clearTimeout(t);
   }, [playing, demo]);
-  return (
+  const screen = (
     <div ref={room} inert className="texture-bg absolute inset-0 overflow-hidden">
       <div
         ref={demo}
@@ -82,6 +84,7 @@ export function Demo({ c, product = '', wide, children }: { c: Ctl; product?: st
       </div>
     </div>
   );
+  return computer && !c.phone ? <Computer pose={c.pose} still={c.still}>{screen}</Computer> : screen;
 }
 
 /** Something drawn at a size of its own, as large as fits. */
@@ -122,7 +125,7 @@ export function Reel({ src, poster, from, to, playing, label, phone }: { src: st
     if (playing) void el?.play().catch(() => {});
     else el?.pause();
   }, [playing, src]);
-  return <video ref={video} src={src} poster={poster} muted loop playsInline preload="auto" aria-label={label} className="absolute inset-0 size-full object-cover object-top portrait:top-1/2 portrait:h-auto portrait:aspect-[4/5] portrait:-translate-y-1/2 portrait:object-(--look)" style={{ '--look': `${phone} 0%` } as CSSProperties} />;
+  return <video ref={video} src={src} poster={poster} muted loop playsInline preload="auto" aria-label={label} className="absolute inset-0 size-full object-cover object-top portrait:object-(--look)" style={{ '--look': `${phone} 0%` } as CSSProperties} />;
 }
 
 /** Two lengths of time, drawn to the same scale. The short one is over before the long one has begun. */
@@ -306,6 +309,26 @@ const through = (date: string) => {
 };
 const monthOf = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
+/** Unknown Arts, to look through at your own pace: everything he's written, then the principles that run through it. */
+export function WritingPage({ c, children }: { c: Ctl; children: ReactNode }) {
+  return (
+    <div className="mx-auto max-w-[1200px] px-5 lg:px-12">
+      <section className="relative h-[calc(100dvh-52px-230px)] min-h-[480px]">
+        <ReadingRoom c={c} />
+      </section>
+      <p className={`${serif} text-[1.1875rem] text-muted-foreground lg:text-[1.375rem]`}>{children}</p>
+      <article className="mt-12 grid gap-x-16 gap-y-8 border-t border-foreground/25 pt-8 pb-32 lg:mt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:pt-12">
+        <header className="self-start lg:sticky lg:top-12">
+          <h3 className={`${serif} text-[2.5rem] leading-[1.03] font-[380] tracking-[-0.025em] text-balance lg:text-[3.5rem]`}>50 Principles of Unknown Arts</h3>
+          <p className={`${serif} mt-4 text-[1.1875rem] leading-snug text-muted-foreground italic`}>The ones I keep coming back to.</p>
+        </header>
+        {/* His own essay, copied from his site into this prototype. */}
+        <div className={styles.essay} dangerouslySetInnerHTML={{ __html: principles }} />
+      </article>
+    </div>
+  );
+}
+
 /** Everything he's written, a mark for each on the day it came out, and the one that's picked out set large. */
 export function ReadingRoom({ c }: { c: Ctl }) {
   const root = useRef<HTMLDivElement>(null);
@@ -313,17 +336,17 @@ export function ReadingRoom({ c }: { c: Ctl }) {
   const e = everyEssay[c.now.essay];
   const rows = useMemo(() => years.map(y => everyEssay.map((x, i) => ({ ...x, i })).filter(x => x.date.startsWith(String(y)))), []);
   return (
-    <div ref={root} className="absolute inset-0 flex flex-col justify-between gap-6 p-6 lg:px-[6%] lg:py-12">
-      <div className="flex min-h-0 flex-1 items-center gap-10 lg:gap-16">
+    <div ref={root} className="absolute inset-0 flex flex-col justify-between gap-6 pt-8 pb-5 lg:pt-12">
+      <div className="flex min-h-0 flex-1 items-start gap-10 lg:gap-16">
         <div className="min-w-0 flex-1">
           <p className="text-[13px] text-muted-foreground tabular-nums lg:text-[15px]">{monthOf(e.date)}</p>
           <a href={`https://itspatmorgan.com/writing/${e.slug}`} className="group block">
-            <h3 className={`${serif} mt-3 max-w-[18ch] text-[2.25rem] leading-[1.02] font-[380] tracking-[-0.025em] text-balance decoration-foreground/30 decoration-1 underline-offset-[0.12em] group-hover:underline lg:text-[clamp(3rem,5.6vw,6rem)]`}>{e.title}</h3>
+            <h3 className={`${serif} mt-3 max-w-[24ch] text-[2.25rem] leading-[1.02] font-[380] tracking-[-0.025em] text-balance decoration-foreground/30 decoration-1 underline-offset-[0.12em] group-hover:underline lg:text-[clamp(2.25rem,4vw,4.5rem)]`}>{e.title}</h3>
           </a>
           <p className={`${serif} mt-4 max-w-[44ch] text-[1.0625rem] leading-snug text-pretty text-muted-foreground italic lg:mt-6 lg:text-[1.375rem]`}>{e.about}</p>
         </div>
         {e.pattern && (
-          <div className="aspect-[4/5] w-[clamp(180px,21vw,330px)] shrink-0 border border-foreground/20 max-lg:hidden">
+          <div className="aspect-[4/5] w-[clamp(170px,18vw,290px)] shrink-0 border border-foreground/20 max-lg:hidden">
             <PatternCanvas pattern={e.pattern} seed={e.seed} theme={dark ? 'dark' : 'light'} motion={false} pointer={false} />
           </div>
         )}
@@ -361,25 +384,6 @@ export function ReadingRoom({ c }: { c: Ctl }) {
   );
 }
 
-/** One essay, whole, to read where you are. It turns its own pages until someone scrolls. */
-export function ReadOne({ c }: { c: Ctl }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (el && c.playing) el.scrollTop = c.now.read * 900;
-  }, [c.now.read, c.playing]);
-  return (
-    <div ref={ref} data-own tabIndex={0} onWheel={c.hold} onPointerDown={c.hold} className="absolute inset-0 overflow-y-auto overscroll-contain outline-none">
-      <article className="mx-auto max-w-[42rem] px-6 py-12 lg:py-20">
-        <p className="text-[14px] text-muted-foreground">March 30, 2025</p>
-        <h3 className={`${serif} mt-3 text-[2.5rem] leading-[1.03] font-[380] tracking-[-0.025em] text-balance lg:text-[4rem]`}>50 Principles of Unknown Arts</h3>
-        {/* His own essay, copied from his site into this prototype. */}
-        <div className={`${styles.essay} mt-8`} dangerouslySetInnerHTML={{ __html: principles }} />
-      </article>
-    </div>
-  );
-}
-
 const FIRST = 2012;
 const NOW = 2026.97;
 const span = (years: string) => {
@@ -393,7 +397,7 @@ export function Rooms() {
   const [over, setOver] = useState<string | null>(null);
   const said = roles.find(r => r.company === over);
   return (
-    <div className="absolute inset-0 flex flex-col justify-center px-6 lg:px-[7%]">
+    <div className="absolute inset-0 flex flex-col justify-center">
       <div className="relative">
         {Array.from({ length: 15 }, (_, i) => FIRST + i).map(y => (
           <span key={y} aria-hidden="true" className="absolute -top-8 -bottom-2 border-l border-foreground/10 text-[12px] text-muted-foreground tabular-nums" style={{ left: place(y) }}>
@@ -517,7 +521,7 @@ export function Cell({ c }: { c: Ctl }) {
 /** How to reach him, at the end of his story. */
 export function Hello() {
   return (
-    <div className="absolute inset-0 flex flex-col justify-center px-6 lg:px-[9%]" data-own>
+    <div className="absolute inset-0 flex flex-col justify-center" data-own>
       <a href="mailto:pm@itspatmorgan.com" className={`${serif} w-fit text-[clamp(1.75rem,7vw,7rem)] leading-none font-[380] tracking-[-0.03em] decoration-foreground/30 decoration-1 underline-offset-[0.12em] hover:underline`}>
         pm@itspatmorgan.com
       </a>

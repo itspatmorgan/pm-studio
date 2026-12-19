@@ -12,10 +12,6 @@ import { Press, Scrub, Toggle } from '../living/words';
 import { useMark } from '../mark';
 import { RUA } from '../rua';
 import wow from '../wow.module.css';
-import dinner from '../../assets/about/personal-dinner.jpg';
-import airport from '../../assets/about/personal-airport.jpg';
-import hollywood from '../../assets/about/personal-hollywood.jpg';
-import living from '../../assets/about/living-room.jpg';
 import backyard from '../../assets/community/backyard-host.jpg';
 import evening from '../../assets/community/night-gathering.jpg';
 import park from '../../assets/community/park-group-selfie.jpg';
@@ -32,8 +28,9 @@ import { STUDIO } from '../book';
 import { link } from '../grid';
 import { everyEssay } from './essays';
 import { ramp, type Ctl, type Film } from './knobs';
-import { Ask, Cell, Demo, dotsOf, Engine, Fit, Hello, letterOf, Prints, Race, ReadingRoom, ReadOne, Reel, Rooms, RuleBench, Talk, Threshold, Walk } from './scenes';
-import { Wind } from './wind';
+import { Ask, Cell, Demo, dotsOf, Engine, Fit, letterOf, Prints, Race, Reel, RuleBench, Talk, Threshold, Walk, WritingPage } from './scenes';
+import { Computer } from './computer';
+import { AboutPage, BotArticle, EmailArticle, QueryArticle, StudioArticle } from './article';
 
 // What each thing on the table has to show, in order. A film plays the real thing, says one sentence at a time, and is whole: nobody
 // has to go anywhere else to get it. Words that are lit up in a sentence work what's on stage.
@@ -48,15 +45,15 @@ function Door({ to, children }: { to: () => void; children: ReactNode }) {
 }
 
 const SITE = 'https://itspatmorgan.com';
-const study = (slug: string) => ({ label: 'Written up', href: `${SITE}/work/${slug}` });
 const ENGINE = `${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`;
 
 function StudioReel({ c }: { c: Ctl }) {
   const ref = useRef<HTMLDivElement>(null);
   const dark = useDark(ref);
+  const film = <Reel key={String(dark)} src={dark ? studioDark : studio} poster={dark ? studioDarkStill : studioStill} from={0} to={21} playing={c.playing} label="Design Studio, in use" phone="27%" />;
   return (
     <div ref={ref} className="absolute inset-0">
-      <Reel key={String(dark)} src={dark ? studioDark : studio} poster={dark ? studioDarkStill : studioStill} from={0} to={21} playing={c.playing} label="Design Studio, in use" phone="27%" />
+      {c.phone ? film : <Computer pose={c.pose} still={c.still}>{film}</Computer>}
     </div>
   );
 }
@@ -70,27 +67,24 @@ const nextIn = (id: string) => patternsIn[(patternsIn.indexOf(id) + 1) % pattern
 /** The essays the engine drew for that make the strongest pictures. */
 const drawn = ['build-a-design-os', 'ai-needs-a-plan', 'how-i-rebuilt-my-portfolio-with-claude-code', 'prototype-code-is-not-production-code-and-thats-okay', 'the-rhythm-of-creative-progress'].map(s => everyEssay.findIndex(e => e.slug === s)).filter(i => i >= 0);
 const drawing = (i: number) => ({ essay: i, pattern: everyEssay[i].pattern ?? 'contours', seed: everyEssay[i].seed ?? 1, scale: 1, weight: 1 });
-/** A walk back through the archive, from the newest. */
-const shelf = ['build-a-design-os', 'designers-are-a-rare-breed', 'the-rhythm-of-creative-progress', 'power-law-careers', 'picassos-bull-the-art-of-earning-simplicity', 'mac-miller-the-hollow-promise-of-success', 'be-a-skill-surfer', 'ai-is-a-prism-not-a-source', 'voice-in-interface-out'].map(s => everyEssay.findIndex(e => e.slug === s)).filter(i => i >= 0);
-
 export const films: Film[] = [
   {
     id: 'sublime-agents',
     name: 'AI agent for email security',
     says: 'Missed attacks now get a fix in under 2 hours, not days.',
     facts: 'Staff Product Designer at Sublime Security, 2025 to now',
-    link: study('sublime-agents'),
+    article: c => <EmailArticle c={c} />,
     chapters: [
       {
         name: 'The problem',
         ms: 8600,
         say: () => 'This attack got through. No rule had caught it.',
         beats: [
-          { at: 0, cam: [0.37, 0.56, 0.7, 0.31] },
+          { at: 0, desk: true, cam: [0.5, 0.5, 1, 0.31] },
           { at: 2100, say: 'So an engineer had to write one, by hand.', cam: [0.7, 0.4, 0.72, 0.66] },
           { at: 4300, say: 'That took days or weeks, for every attack.', cam: [0.31, 0.3, 0.6, 0.31] },
         ],
-        show: c => <Demo c={c} wide product="sb"><MessageDetail variant="gap" /></Demo>,
+        show: c => <Demo c={c} computer wide product="sb"><MessageDetail variant="gap" /></Demo>,
       },
       {
         name: 'One click',
@@ -134,14 +128,14 @@ export const films: Film[] = [
     name: 'Prototyping at Sublime',
     says: 'About 12 people have made hundreds of prototypes in the tool I built.',
     facts: 'Sole designer and builder, 2026 to now',
-    link: study('design-studio'),
+    article: () => <StudioArticle />,
     chapters: [
       {
         name: 'One place',
         ms: 7200,
         say: () => 'Our AI prototypes were scattered all over.',
         beats: [
-          { at: 0, cam: [0.5, 0.5, 0.94, 0.36] },
+          { at: 0, cam: [0.5, 0.5, 1, 0.36] },
           { at: 2300, say: 'I built a studio for them. About 12 people have made hundreds.', cam: [0.52, 0.5, 0.86, 0.34] },
         ],
         show: c => <Demo c={c} wide product="sc"><GalleryGrowth /></Demo>,
@@ -166,7 +160,7 @@ export const films: Film[] = [
     name: 'Visual query builder',
     says: 'New customers ran their first query in 1 day, not 21.',
     facts: 'Lead Product Designer at JupiterOne, 2022',
-    link: study('query-language'),
+    article: c => <QueryArticle c={c} />,
     chapters: [
       { name: 'A blank box', ms: 7600, say: () => 'New customers got a blank box, and a language they’d never seen.', show: c => <Demo c={c}><QuerySearchBlank /></Demo> },
       { name: 'Browse it', ms: 7800, say: () => 'I turned what they could ask for into something to browse.', show: c => <Demo c={c}><FigmaFlow sequence="select" /></Demo> },
@@ -191,9 +185,9 @@ export const films: Film[] = [
     name: 'Bot defense product',
     says: 'I found a new product in the pieces we already had.',
     facts: 'Senior Product Designer at Signal Sciences, 2019',
-    link: study('expansion'),
+    article: c => <BotArticle c={c} />,
     chapters: [
-      { name: 'The clue', ms: 8200, say: () => 'Customers were fighting bots with our firewall, one handmade rule at a time.', show: c => <Demo c={{ ...c, cam: [0.5, 0.4, 0.84, 0.35] }} product="xp"><RuleEditor /></Demo> },
+      { name: 'The clue', ms: 8200, say: () => 'Customers were fighting bots with our firewall, one handmade rule at a time.', beats: [{ at: 0, cam: [0.5, 0.5, 1, 0.35] }, { at: 3000, cam: [0.5, 0.4, 0.84, 0.35] }], show: c => <Demo c={c} product="xp"><RuleEditor /></Demo> },
       {
         name: 'Ready-made',
         ms: 13200,
@@ -234,7 +228,7 @@ export const films: Film[] = [
         ms: 20600,
         say: () => 'I designed this site in a studio I built.',
         beats: [
-          { at: 0 },
+          { at: 0, desk: true },
           { at: 3000, say: 'Every version sits side by side, and they all run.' },
           { at: 13600, say: 'And they’re all made from the same set of real parts.' },
         ],
@@ -353,14 +347,20 @@ export const films: Film[] = [
     says: 'Essays on design, craft and AI, for 7,700+ readers.',
     facts: 'Writing since 2022',
     link: { label: 'Subscribe', href: social.newsletter, out: true },
+    page: true,
     chapters: [
-      { name: 'The shelf', ms: 20000, live: true, auto: t => ({ essay: shelf[Math.min(shelf.length - 1, Math.floor(t * shelf.length))] }), say: c => (
-          <>
+      {
+        name: 'Everything so far',
+        ms: 16000,
+        live: true,
+        say: () => null,
+        show: c => (
+          <WritingPage c={c}>
             193 essays since 2022, each on the day it came out. Run along them
             {everyEssay[c.now.essay].pattern ? <>, or <Door to={() => c.visit('patterns', 3, drawing(c.now.essay))}>play with its art</Door></> : '.'}
-          </>
-        ), show: c => <ReadingRoom c={c} /> },
-      { name: 'Read one', ms: 20000, live: true, auto: t => ({ read: ramp(t, 0.14, 1, 0, 1) }), say: () => 'Start here: fifty principles I keep coming back to.', show: c => <ReadOne c={c} /> },
+          </WritingPage>
+        ),
+      },
     ],
   },
   {
@@ -379,32 +379,14 @@ export const films: Film[] = [
   {
     id: 'portrait',
     name: 'Patrick Morgan',
-    says: 'I’ve never been easy to put in a box.',
+    says: 'Where I’m from, and every room I’ve worked in since.',
     facts: 'Los Angeles',
-    link: { label: 'More about me', href: `${SITE}/about` },
-    chapters: [
-      { scene: 'room', name: 'Hello', ms: 6500, live: true, say: () => 'I design software, I build it, and I write about it.', show: c => <Room c={c} /> },
-      {
-        name: 'Where I’m from',
-        ms: 8500,
-        live: true,
-        say: () => 'I grew up singing in musicals in Hollidaysburg, Pennsylvania. Yes, it’s real.',
-        show: c => (
-          <div className="absolute inset-0 grid gap-2 bg-background max-lg:grid-rows-3 lg:grid-cols-3">
-            {([[hollywood, 'Patrick below the Hollywood sign', [0.25, 0.4]], [dinner, 'Patrick at dinner with chopsticks', [0.55, 0.4]], [airport, 'Patrick at an airport', [0.5, 0.6]]] as const).map(([src, alt, keep]) => (
-              <Wind key={src} src={src} alt={alt} keep={[...keep]} onHold={c.hold} className="min-h-0" />
-            ))}
-          </div>
-        ),
-      },
-      { name: 'One room to the next', ms: 12000, live: true, say: () => 'It looks like pivots. It felt like following the energy from one room to the next.', show: () => <Rooms /> },
-      { scene: 'room', name: 'The labyrinth', ms: 12000, live: true, auto: t => ({ wound: t > 0.06 && t < 0.9 }), say: c => <>Daedalus invented his way out of a labyrinth, by <Door to={() => c.visit('writing')}>unknown arts</Door>. Press and hold to wind your own.</>, show: c => <Room c={c} /> },
-      { name: 'Say hello', ms: 5000, live: true, say: () => 'I live in Los Angeles. Come say hello.', show: () => <Hello /> },
-    ],
+    page: true,
+    chapters: [{ name: 'About', ms: 16000, live: true, say: () => null, show: c => <AboutPage c={c}  /> }],
   },
   {
     id: 'community',
-    name: 'Showing up',
+    name: 'Community',
     says: 'Gatherings, talks and interviews with people who make things.',
     facts: 'Los Angeles, and online',
     chapters: [
@@ -431,8 +413,3 @@ export const films: Film[] = [
     ],
   },
 ];
-
-/** His living room. It's the same photo at the start of his story and at the end. */
-function Room({ c }: { c: Ctl }) {
-  return <Wind src={living} alt="Patrick at home on his sofa, with a guitar on the wall" keep={[0.5, c.phone ? 0.5 : 0.52]} self={c.now.wound} from={c.phone ? [0.43, 0.42] : [0.418, 0.32]} hint onHold={c.hold} className="!absolute inset-0" />;
-}

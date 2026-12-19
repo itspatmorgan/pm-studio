@@ -1,10 +1,12 @@
-/* The stage and its bar. Figures here are in the page's own ink. */
+/* A film and everything around it. Figures here are in the page's own ink. */
 .stage {
   --pen: var(--foreground);
   --wash: color-mix(in oklab, var(--foreground) 9%, transparent);
   position: absolute;
   z-index: 20;
-  inset: var(--top) 0 0;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   background: var(--background);
   outline: none;
@@ -31,14 +33,6 @@
   border-top: 1.5px solid var(--pen);
 }
 
-.bar {
-  --pen: var(--foreground);
-  --wash: color-mix(in oklab, var(--foreground) 9%, transparent);
-}
-[data-color-mode='dark'] .bar {
-  --wash: color-mix(in oklab, var(--foreground) 16%, transparent);
-}
-
 /* A sentence arrives a little before its picture does. */
 .said {
   animation: say 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -50,74 +44,156 @@
   }
 }
 
-/* The film's length between its words and its picture, in its chapters. */
-.reel {
-  position: absolute;
-  z-index: 2;
-  inset: auto 0 -9px;
+/* One column, as wide as the frame, so it's all taken in at once: the sentence, the picture, the steps. */
+.view {
+  --foot: 0px;
+  --wide: min(calc(100vw - 208px), calc((100dvh - 264px - var(--foot)) * 1.6), 1200px);
   display: flex;
-  gap: 3px;
+  flex-direction: column;
+  width: var(--wide);
+  min-height: calc(100% - var(--foot));
+  margin: 0 auto;
+  padding-bottom: 12px;
+  justify-content: center;
 }
-.reel button {
+/* Where there's more to read, its title shows under the film. */
+.view[data-more] {
+  --foot: 56px;
+}
+.more {
+  display: flex;
+  width: 100%;
+  height: 56px;
+  gap: 10px;
+  padding: 0 20px;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1875rem;
+  cursor: pointer;
+}
+.words {
+  display: flex;
+  flex: none;
+  height: 100px;
+  padding-bottom: 16px;
+  align-items: flex-end;
+}
+.row {
   position: relative;
+  flex: none;
+}
+/* The shape of the screens and recordings it shows, so they fill it and nothing's cut. */
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--background);
+}
+.frame::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
+  content: '';
+  pointer-events: none;
+}
+.before,
+.after {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.before {
+  right: calc(100% + 24px);
+}
+.after {
+  left: calc(100% + 24px);
+}
+.foot {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  height: 78px;
+  padding-top: 14px;
+  align-items: flex-start;
+}
+.steps {
+  display: flex;
+  gap: 8px;
+}
+.steps li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.steps button {
   display: block;
   width: 100%;
-  height: 18px;
+  padding: 8px 0;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: left;
   cursor: pointer;
-  outline: none;
+  transition: color 160ms;
 }
-.reel i {
-  position: absolute;
-  top: 8px;
-  right: 0;
-  left: 0;
-  height: 3px;
+.steps button:hover,
+.steps button[aria-current] {
+  color: var(--foreground);
+}
+.steps i {
+  position: relative;
+  display: block;
+  height: 4px;
   overflow: hidden;
-  background: color-mix(in oklab, var(--foreground) 20%, var(--background));
-  transition: transform 160ms;
+  background: color-mix(in oklab, var(--foreground) 18%, var(--background));
+  transition: background-color 160ms;
 }
-.reel button:hover i,
-.reel button:focus-visible i {
-  transform: scaleY(2.4);
+.steps button:hover i {
+  background: color-mix(in oklab, var(--foreground) 42%, var(--background));
 }
-.reel b {
+.steps b {
   position: absolute;
   inset: 0;
   background: var(--foreground);
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
-.reel span {
-  position: absolute;
-  top: 22px;
-  left: 50%;
-  padding: 5px 9px;
-  background: var(--foreground);
-  color: var(--background);
-  font-size: 12px;
-  line-height: 1.3;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(-50%);
-  transition: opacity 120ms;
+.steps span {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
 }
-.reel li:first-child span {
-  left: 12px;
-  transform: none;
+.steps small {
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
 }
-.reel li:last-child span {
-  right: 12px;
-  left: auto;
-  transform: none;
-}
-@media (hover: hover) {
-  .reel button:hover span {
-    opacity: 1;
+/* Upright, the frame is too, and the way through it is at the thumb. */
+@media (max-width: 719px), (max-aspect-ratio: 9 / 10) {
+  .view {
+    --wide: min(calc(100vw - 32px), 640px);
+  }
+  .words {
+    height: 106px;
+  }
+  .frame {
+    height: min(calc(100dvh - 268px - var(--foot)), calc(var(--wide) * 1.32));
+    aspect-ratio: auto;
+  }
+  .foot {
+    height: 84px;
+    padding-top: 14px;
   }
 }
-.reel button:focus-visible span {
-  opacity: 1;
+
+/* A page to look through, in place of a film. */
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
 }
 
 /* The rule as the product shows it, less the parts the sentence has taken out. */

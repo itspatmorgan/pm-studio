@@ -34,7 +34,7 @@ export function List({ onOpen, hidden, button }: { onOpen: (film: string) => voi
           <div className={`${wow.frame} w-[104px] shrink-0`} inert>
             <Portrait src={portrait} alt="" className="aspect-[4/5]" />
           </div>
-          <button type="button" ref={el => button('portrait', el)} onClick={() => onOpen('portrait')} aria-label="Watch: Patrick Morgan" className={press} />
+          <button type="button" ref={el => button('portrait', el)} onClick={() => onOpen('portrait')} aria-label="Open: Patrick Morgan" className={press} />
         </div>
         <ul className="mt-9 grid grid-cols-2 gap-x-4 gap-y-8">
           {order.map(id => {
@@ -53,7 +53,7 @@ export function List({ onOpen, hidden, button }: { onOpen: (film: string) => voi
                 </div>
                   <span className={`${serif} mt-3 block text-[1.25rem] leading-tight`}>{film.name}</span>
                   <span className="mt-1 block text-[14px] leading-snug text-pretty text-muted-foreground">{film.says}</span>
-                <button type="button" ref={el => button(id, el)} onClick={() => onOpen(id)} aria-label={`Watch: ${film.name}`} className={press} />
+                <button type="button" ref={el => button(id, el)} onClick={() => onOpen(id)} aria-label={`Open: ${film.name}`} className={press} />
               </li>
             );
           })}
