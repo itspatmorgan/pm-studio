@@ -23,11 +23,11 @@ const shelves: { name: string; has: (e: Essay) => boolean }[] = [
   ...themes.map(t => ({ name: t, has: (e: Essay) => e.theme === t })),
 ];
 
-const Plate = memo(function Plate({ i, dark, onPoint }: { i: number; dark: boolean; onPoint: (i: number) => void }) {
+const Plate = memo(function Plate({ i, dark, onPoint }: { i: number; dark: boolean; onPoint: (i: number | null) => void }) {
   const e = everyEssay[i];
   return (
     <li>
-      <a href={`${SITE}/writing/${e.slug}`} onPointerEnter={p => p.pointerType === 'mouse' && onPoint(i)} onFocus={() => onPoint(i)} className="group block">
+      <a href={`${SITE}/writing/${e.slug}`} onPointerEnter={p => p.pointerType === 'mouse' && onPoint(i)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(i)} onBlur={() => onPoint(null)} className="group block">
         <EssayArt essay={e} dark={dark} plays className="border border-foreground/20 transition-colors group-hover:border-(--pen)" />
         <span className="mt-3 block text-[13px] text-muted-foreground tabular-nums">{day(e.date)}</span>
         <span className={`${serif} mt-1 block text-[1.125rem] leading-[1.2] text-pretty decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline`}>{e.title}</span>
@@ -42,12 +42,12 @@ export default function Writing() {
   const still = useReduced();
   const archive = useRef<HTMLDivElement>(null);
   const [shelf, setShelf] = useState(shelves[0]);
-  const [at, setAt] = useState(0);
-  const point = useCallback((i: number) => setAt(i), []);
+  const [at, setAt] = useState<number | null>(null);
+  const point = useCallback((i: number | null) => setAt(i), []);
 
   const pick = (s: (typeof shelves)[number]) => {
     setShelf(s);
-    setAt(everyEssay.findIndex(s.has));
+    setAt(null);
     // From further down, back to the first of them.
     if (archive.current && archive.current.getBoundingClientRect().top < 0) archive.current.scrollIntoView();
   };
@@ -68,7 +68,7 @@ export default function Writing() {
           </div>
         </header>
         <div className="mt-28 md:mt-16">
-          <EssayTimeline lit={at} onLit={i => i !== null && setAt(i)} only={shelf.has} onYear={go} art={e => <EssayArt essay={e} dark={dark} className="w-16 shrink-0 self-start border-r border-foreground/20" />} />
+          <EssayTimeline lit={at} only={shelf.has} onYear={go} art={e => <EssayArt essay={e} dark={dark} className="w-16 shrink-0 self-start border-r border-foreground/20" />} />
         </div>
       </section>
 

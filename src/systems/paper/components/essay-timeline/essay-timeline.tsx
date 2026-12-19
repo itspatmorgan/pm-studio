@@ -2,12 +2,12 @@ import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 're
 import { serif } from '../type';
 import { everyEssay, monthOf, through, years, type Essay } from './essays';
 
-// Everything he's written, a line for each on the day it came out. One is always named, so it's plain what a line is. Pointing
+// Everything he's written, a line for each on the day it came out. Nothing is named until somebody asks. Pointing
 // anywhere along a year names the nearest one right there, and a press reads it. A finger names it first, and the name is the link.
 
 const SITE = 'https://itspatmorgan.com';
 
-export function EssayTimeline({ picks = [], lit, onLit, named: says = true, only, art, onYear }: { /** Set taller than the rest. */ picks?: number[]; /** The one named while nothing here is pointed at. */ lit: number; /** Told what's pointed at, or nothing. */ onLit?: (i: number | null) => void; /** Names it over its line. Not where the page names it already. */ named?: boolean; /** Leaves the rest faint and passes over them. */ only?: (essay: Essay) => boolean; /** Set beside the name, such as the essay's art. */ art?: (essay: Essay) => ReactNode; /** Makes each year a way to it. */ onYear?: (year: number) => void }) {
+export function EssayTimeline({ picks = [], lit = null, onLit, named: says = true, only, art, onYear }: { /** Set taller than the rest. */ picks?: number[]; /** One to name from elsewhere on the page, while nothing here is pointed at. */ lit?: number | null; /** Told what's pointed at, or nothing. */ onLit?: (i: number | null) => void; /** Names it over its line. Not where the page names it already. */ named?: boolean; /** Leaves the rest faint and passes over them. */ only?: (essay: Essay) => boolean; /** Set beside the name, such as the essay's art. */ art?: (essay: Essay) => ReactNode; /** Makes each year a way to it. */ onYear?: (year: number) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const rows = useMemo(() => years.map(y => everyEssay.map((e, i) => ({ i, at: through(e.date), date: e.date })).filter(e => e.date.startsWith(String(y)))), []);
   const [on, put] = useState<number | null>(null);
@@ -25,9 +25,11 @@ export function EssayTimeline({ picks = [], lit, onLit, named: says = true, only
   };
   const read = (i: number) => window.location.assign(`${SITE}/writing/${everyEssay[i].slug}`);
   const shown = on ?? lit;
-  const named = everyEssay[shown];
+  const named = shown === null ? null : everyEssay[shown];
   const year = rows.findIndex(r => r.some(e => e.i === shown));
-  const x = through(named.date) * 100;
+  const x = named ? through(named.date) * 100 : 0;
+  /** Where the keys begin. */
+  const first = Math.max(0, only ? everyEssay.findIndex(only) : 0);
   return (
     <div className="grid grid-cols-[2.75rem_minmax(0,1fr)] lg:grid-cols-[3.5rem_minmax(0,1fr)]">
       <div aria-hidden={onYear ? undefined : true} className="text-[12px] text-muted-foreground tabular-nums">
@@ -42,8 +44,8 @@ export function EssayTimeline({ picks = [], lit, onLit, named: says = true, only
         aria-label="Every essay, by date. Enter reads the one you’re on."
         aria-valuemin={1}
         aria-valuemax={everyEssay.length}
-        aria-valuenow={everyEssay.length - shown}
-        aria-valuetext={`${named.title}, ${monthOf(named.date)}`}
+        aria-valuenow={everyEssay.length - (shown ?? first)}
+        aria-valuetext={named ? `${named.title}, ${monthOf(named.date)}` : 'None yet'}
         className="relative cursor-pointer touch-pan-y outline-offset-8"
         onPointerMove={p => setOn(near(p))}
         onPointerDown={p => !(p.target as HTMLElement).closest('a') && setOn(near(p))}
@@ -52,13 +54,13 @@ export function EssayTimeline({ picks = [], lit, onLit, named: says = true, only
           const touch = (e.nativeEvent as globalThis.PointerEvent).pointerType !== 'mouse';
           if (on !== null && !touch) read(on);
         }}
-        onFocus={e => e.currentTarget.matches(':focus-visible') && setOn(on ?? lit)}
+        onFocus={e => e.currentTarget.matches(':focus-visible') && setOn(shown ?? first)}
         onBlur={() => setOn(null)}
         onKeyDown={k => {
           const by = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[k.key];
           if (k.key === 'Enter' && on !== null) read(on);
           else if (by) {
-            let to = shown + by;
+            let to = shown === null ? first : shown + by;
             while (only && everyEssay[to] && !only(everyEssay[to])) to += by;
             if (everyEssay[to]) setOn(to);
           }
@@ -74,7 +76,7 @@ export function EssayTimeline({ picks = [], lit, onLit, named: says = true, only
             })}
           </div>
         ))}
-        {says && /* Slid along by as much as the line is, so it never runs off either end. */
+        {says && named && /* Slid along by as much as the line is, so it never runs off either end. */
           <a
             href={`${SITE}/writing/${named.slug}`}
             tabIndex={-1}

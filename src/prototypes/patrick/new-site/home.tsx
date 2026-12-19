@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from '@module/prototypes';
 import { Button, button } from '@/systems/paper/components/button';
-import { DividingField } from '@/systems/paper/components/dividing-field';
 import { EssayTimeline, everyEssay, monthOf } from '@/systems/paper/components/essay-timeline';
 import { Detail, Details } from '@/systems/paper/components/figure';
+import { FirstFeather } from '@/systems/paper/components/first-feather';
 import { Films, Loop } from '@/systems/paper/components/film';
 import { Cast, trim } from '@/systems/paper/components/hatch';
 import { Passage } from '@/systems/paper/components/ovid';
@@ -26,7 +26,7 @@ import styles from './_components/site.module.css';
 import mixer from './hosted-media/mixer.mp4';
 import mixerStill from './hosted-media/mixer.jpg';
 
-// Who he is beside his portrait, a drawing that divides as you pass it and the line from Ovid, then a title block for each part of what
+// Who he is beside his portrait, a drawing that divides as you pass it and turns into a feather beside the line from Ovid, then a title block for each part of what
 // he does, with every thing named on the left before it's shown on the right. Every project is there to be used where it stands. It ends
 // on the wings that the line from Ovid is about.
 
@@ -52,13 +52,12 @@ function Hero() {
           </div>
         </div>
       </div>
-      <DividingField />
-      <div className={`${styles.field} mt-(--section)`}>
+      <FirstFeather>
         <blockquote className={wide}>
           <p className={`${serif} ${trim} max-w-[24ch] text-[2rem] leading-[1.08]! tracking-[-0.015em] italic md:text-[3.25rem]`}>{epigraph.english}</p>
           <footer className={`${caption} ${trim} mt-(--beat) not-italic`}>{epigraph.source}</footer>
         </blockquote>
-      </div>
+      </FirstFeather>
     </section>
   );
 }
@@ -190,7 +189,7 @@ const picks = beginWith.map(slug => everyEssay.findIndex(e => e.slug === slug)).
 
 /** Every essay on a timeline, and under it the ones to begin with. Pointing at one of those shows where it falls. */
 function Essays() {
-  const [lit, setLit] = useState(picks[0]);
+  const [lit, setLit] = useState<number | null>(null);
   return (
     <div>
       <figure>
@@ -200,7 +199,7 @@ function Essays() {
       <ul className="mt-10 border-b border-foreground/20">
         {picks.map(i => (
           <li key={i} className="border-t border-foreground/20">
-            <a href={`${SITE}/writing/${everyEssay[i].slug}`} onPointerEnter={p => p.pointerType === 'mouse' && setLit(i)} onFocus={() => setLit(i)} className="group flex items-baseline justify-between gap-x-8 py-4">
+            <a href={`${SITE}/writing/${everyEssay[i].slug}`} onPointerEnter={p => p.pointerType === 'mouse' && setLit(i)} onPointerLeave={() => setLit(null)} onFocus={() => setLit(i)} onBlur={() => setLit(null)} className="group flex items-baseline justify-between gap-x-8 py-4">
               <span className={`${serif} text-[1.25rem] leading-[1.2] text-balance decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline`}>{everyEssay[i].title}</span>
               <span className="shrink-0 text-[14px] text-muted-foreground tabular-nums">{monthOf(everyEssay[i].date)}</span>
             </a>

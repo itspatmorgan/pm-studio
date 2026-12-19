@@ -1,17 +1,19 @@
 import { useEffect, useRef } from 'react';
 import { random } from '../dividing-field';
 import { useInk } from '../ink';
-import { scrollParent, useDark, usePhone, useReduced } from '../theme-hooks';
+import { useDark, usePhone, useReduced } from '../theme-hooks';
 import { bone, drawn, lay, make, pose } from './feathers';
 
 // What Daedalus does in the line after the one the page opens with: he lays feathers in order, the smallest first, and makes wings.
-// They start as that row, along a ruled line. Coming to them lifts them off it, smallest first, each to its place on one wing or the
-// other, and then the wings beat. They bank toward the pointer, and a press scatters them. Each feather is drawn once and only moved.
+// They're laid in that row as it comes into view, along a ruled line, and left there long enough to be seen. Then they lift off it,
+// smallest first, each to its place on one wing or the other, and the wings beat. They bank toward the pointer, and a press scatters them. Each feather is drawn once and only moved.
 
 const embedded = document.documentElement.dataset.previewSurface === 'embed';
 /** Paper over and under the drawing, for feathers that fly off it. */
 const ROOM = 96;
 const TAU = Math.PI * 2;
+/** Seconds to lay the row, to leave it, and to make the wings from it. */
+const [LAY, HOLD, MAKE] = [1.5, 2, 2.8];
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -30,11 +32,12 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
     if (!canvas || !ctx) return;
     const feathers = make(phone);
     const rand = random(5);
-    const scroller = scrollParent(canvas);
     const pointer = { x: 0, y: 0, on: false };
     let [bank, lift] = [0, 0];
-    let want = still ? (at ?? 1) : 0;
-    let made = want;
+    // How long it's been since the row came into view, and how much of it there is.
+    let clock = 0;
+    let begun = false;
+    let made = still ? (at ?? 1) : 0;
     let size = 0;
     let raf = 0;
     let seen = false;
@@ -43,9 +46,10 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
     const read = () => {
       if (still) return;
       const box = canvas.getBoundingClientRect();
-      // The whole row shows before the first one lifts, and the wings are made by the time all of it has come in.
       const tall = box.height - ROOM * 2;
-      want = clamp((window.innerHeight - box.top - ROOM - tall * 0.86) / (tall * 0.16));
+      if (window.innerHeight - box.top - ROOM > tall * 0.8) begun = true;
+      // Gone by below, it's a row again for the next time.
+      else if (box.top + ROOM > window.innerHeight) [begun, clock] = [false, 0];
     };
 
     const render = (now: number) => {
@@ -59,15 +63,15 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(full * dpr);
       }
-      const span = Math.min(w / 2 / 1.27, h * 0.92);
+      const span = Math.min(w / 2 / 1.27, h * 1.25);
       if (span !== size) {
         size = span;
         feathers.forEach(f => drawn(f, size));
       }
       if (!still) {
-        // It takes a moment however fast the page is thrown.
-        const most = dt * 0.55;
-        made += Math.max(-most * 1.6, Math.min(most, want - made));
+        read();
+        if (begun) clock += dt;
+        made = clamp((clock - LAY - HOLD) / MAKE);
         const ease = 1 - Math.exp(-dt * 3.5);
         bank += ((pointer.on ? (pointer.x / w - 0.5) * 0.3 : 0) - bank) * ease;
         lift += ((pointer.on ? ((pointer.y - ROOM) / h - 0.5) * 0.5 : 0) - lift) * ease;
@@ -78,7 +82,7 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
       ctx.lineJoin = 'round';
 
       // The line they're laid along.
-      const ground = ROOM + h * 0.8;
+      const ground = ROOM + h * 0.9;
       const reach = Math.min(w - (phone ? 48 : 80), 1096);
       const left = (w - reach) / 2;
       const flat = 1 - clamp(made * 1.6);
@@ -93,13 +97,15 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
       }
 
       const cx = w / 2;
-      const cy = ROOM + h * 0.56;
+      const cy = ROOM + h * 0.54;
       const t = still ? 0 : now / 1000;
       const aloft = smooth(clamp((made - 0.6) / 0.4));
       const beat = (u: number) => (still ? -0.1 : (-0.08 + 0.17 * Math.sin(t * 1.5 - u * 1.1)) * aloft) + lift * aloft;
       const bob = still ? 0 : Math.sin(t * 1.5 - 0.6) * size * 0.022 * aloft;
 
       for (const f of feathers) {
+        const laid = still ? 1 : smooth(clamp(((clock / LAY) * 1.25 - f.nth) * 4));
+        if (!laid) continue;
         const k = smooth(clamp(made * 1.75 - f.nth * 0.75));
         const on = pose(f, size, beat);
         const wx = on.x;
@@ -127,7 +133,7 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
         const slim = mix(0.32, 1, k);
         const turn = mix(up, a, k) + f.da;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.translate(mix(rx, px, k) + f.dx, mix(ground, py, k) - arc + f.dy);
+        ctx.translate(mix(rx, px, k) + f.dx, mix(ground - (1 - laid) * 26, py, k) - arc + f.dy);
         ctx.rotate(turn);
         // The broad side of the vane is always the trailing one.
         ctx.scale(1, slim * f.side);
@@ -150,7 +156,7 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
       if (made < 0.9) return;
       const box = canvas.getBoundingClientRect();
       const x = e.clientX - box.left - box.width / 2;
-      const y = e.clientY - box.top - ROOM - (box.height - ROOM * 2) * 0.56;
+      const y = e.clientY - box.top - ROOM - (box.height - ROOM * 2) * 0.54;
       for (const f of feathers) {
         // Away from the press, hardest for the nearest and the lightest.
         const [bx, by] = bone(f.u);
@@ -179,7 +185,6 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
     watch.observe(canvas);
     box.observe(canvas);
     if (!still) {
-      scroller.addEventListener('scroll', read, { passive: true });
       canvas.addEventListener('pointermove', point);
       canvas.addEventListener('pointerleave', leave);
       canvas.addEventListener('click', scatter);
@@ -188,7 +193,6 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
       cancelAnimationFrame(raf);
       watch.disconnect();
       box.disconnect();
-      scroller.removeEventListener('scroll', read);
       canvas.removeEventListener('pointermove', point);
       canvas.removeEventListener('pointerleave', leave);
       canvas.removeEventListener('click', scatter);

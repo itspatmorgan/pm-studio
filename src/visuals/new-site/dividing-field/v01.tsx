@@ -4,8 +4,8 @@ import { DividingField } from '@/systems/paper/components/dividing-field';
 import { Frame as Box } from '@/systems/paper/components/figure';
 import { Sheet } from '../_components/Sheet';
 
-// As the home page opens: large cells that have divided about halfway.
-export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure', status: 'selected' });
+// How the home page opened before the first feather (v04), kept for reference: large cells that have divided about halfway.
+export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure' });
 
 export default function Version() {
   return (
