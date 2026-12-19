@@ -186,7 +186,7 @@ export function Knoll() {
     };
   }, [reduced]);
   return (
-    <Plate dots>
+    <Plate dots marks>
       <div className="[container-type:inline-size]">
         <ul ref={ref} data-state={state} className={`${styles.knoll} grid grid-cols-2 gap-x-4 gap-y-6 p-4`}>
           {parts.map(({ name, at: [c, cs, r, rs], phone: [pc, ph], loose: [turn, x, y], show }, i) => (

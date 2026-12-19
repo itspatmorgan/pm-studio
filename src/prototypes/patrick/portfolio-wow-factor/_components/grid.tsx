@@ -74,11 +74,12 @@ export function Item({ name, href, children, action, index, figure, first = fals
   );
 }
 
-/** A figure's frame: square corners, a hairline and crop marks. `dots` lays it on the sheet's dot grid. */
-export function Plate({ children, dots = false, className = '' }: { children: ReactNode; dots?: boolean; className?: string }) {
+/** A figure's frame: square corners and a hairline. `dots` lays it on the sheet's dot grid. `marks` adds crop marks, kept
+ *  for the two full-width sheets that are compositions of their own: the hero's drawing and Design Studio's plate. */
+export function Plate({ children, dots = false, marks = false, className = '' }: { children: ReactNode; dots?: boolean; marks?: boolean; className?: string }) {
   return (
     <div className={`relative border border-foreground/20 bg-background ${dots ? styles.dots : ''} ${className}`}>
-      <CropMarks />
+      {marks && <CropMarks />}
       {children}
     </div>
   );

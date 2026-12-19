@@ -37,7 +37,7 @@ function Project({ slug, name, says }: (typeof projects)[number]) {
       <h3 className={`${serif} text-[1.625rem] leading-[1.15] tracking-[-0.01em]`}>
         <span className={nameLink}>{name}</span>
       </h3>
-      <p className="mt-2.5 mb-6 text-[15px] leading-relaxed text-pretty text-muted-foreground">{says}</p>
+      <p className="mt-2.5 mb-5 text-[15px] leading-relaxed text-pretty text-muted-foreground">{says}</p>
       <Plate>
         <div className="texture-bg relative aspect-[16/9] overflow-hidden">
           <ProjectVisual slug={slug} />

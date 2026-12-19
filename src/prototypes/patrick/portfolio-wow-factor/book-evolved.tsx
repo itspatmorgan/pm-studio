@@ -5,7 +5,7 @@ import { social } from '@/systems/website/components/site-shell';
 import { Art } from './_components/art';
 import { epigraph, features, hero, newsletter } from './_components/content';
 import { Nav } from './_components/nav';
-import { CropMarks, measure, serif, STUDIO } from './_components/book';
+import { measure, serif, STUDIO } from './_components/book';
 import { Develop } from './_components/develop';
 import { Divide } from './_components/divide';
 import { COLUMNS, Item, link, Section } from './_components/grid';
@@ -24,11 +24,10 @@ import styles from './_components/wow.module.css';
 
 const SITE = 'https://itspatmorgan.com';
 
-/** A framed figure: crop marks at its corners, and it develops as it arrives. */
+/** A framed figure that develops as it arrives. */
 function Frame({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`relative ${className}`}>
-      <CropMarks />
+    <div className={className}>
       <Develop className="overflow-hidden border border-foreground/15">{children}</Develop>
     </div>
   );
