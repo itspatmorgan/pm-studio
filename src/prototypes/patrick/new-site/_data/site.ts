@@ -18,6 +18,8 @@ export const epigraph = {
   latin: 'Et ignotas animum dimittit in artes, naturamque novat.',
   english: 'He sets his mind to unknown arts, and alters nature.',
   source: 'Ovid, Metamorphoses VIII.188',
+  /** What the line after it says, VIII.189: “nam ponit in ordine pennas, a minima coeptas”. */
+  next: 'Ovid’s next line: he lays feathers in order, the smallest first, to make wings',
 };
 
 /** Conversations and features, as the site's Community page lists them. */

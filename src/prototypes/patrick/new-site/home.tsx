@@ -16,6 +16,7 @@ import { social } from '@/systems/paper/components/site-shell';
 import { House, Street, Wall } from '@/systems/paper/components/street';
 import { useReduced } from '@/systems/paper/components/theme-hooks';
 import { caption, nameLink, Out, serif, statement } from '@/systems/paper/components/type';
+import { Wings } from '@/systems/paper/components/wings';
 import { WorkCard } from '@/systems/paper/components/work-card';
 import { places } from './_data/films';
 import { beginWith, ENGINE, epigraph, features, REPOSITORY, RUA, SITE } from './_data/site';
@@ -26,7 +27,8 @@ import mixer from './hosted-media/mixer.mp4';
 import mixerStill from './hosted-media/mixer.jpg';
 
 // Who he is beside his portrait, a drawing that divides as you pass it and the line from Ovid, then a title block for each part of what
-// he does, with every thing named on the left before it's shown on the right. Every project is there to be used where it stands.
+// he does, with every thing named on the left before it's shown on the right. Every project is there to be used where it stands. It ends
+// on the wings that the line from Ovid is about.
 
 const way = 'underline decoration-foreground/30 decoration-2 underline-offset-[6px] transition-colors hover:decoration-(--pen)';
 
@@ -154,12 +156,12 @@ function All({ to, children }: { to: string; children: string }) {
   return <p className="mt-7"><Link to={to} className={more}>{children} →</Link></p>;
 }
 
-/** Eight of the fifty principles. Each draws itself as it's come to, and runs along under the pointer. */
+/** Eight of the fifty principles, the ones about making things well. Each draws itself as it's come to, and runs along under the pointer. */
 function Fifty() {
   return (
     <>
       <ul className="grid grid-cols-2 gap-x-2.5 gap-y-8 sm:grid-cols-4 md:gap-x-3">
-      {[10, 5, 31, 32, 41, 24, 49, 14].map(i => (
+      {[34, 5, 27, 22, 13, 29, 11, 45].map(i => (
         <li key={i}>
           <PrincipleDrawing i={i} className="grid aspect-square place-items-center border border-foreground/20" />
           <p className={`${caption} mt-3 leading-[1.3]!`}>{principles[i].title}</p>
@@ -171,9 +173,8 @@ function Fifty() {
   );
 }
 
-// The ones to begin with, which the timeline sets taller.
+// The ones to begin with.
 const picks = beginWith.map(slug => everyEssay.findIndex(e => e.slug === slug)).filter(i => i >= 0);
-const tick = 'inline-block w-[3px] bg-(--pen)';
 
 /** Every essay on a timeline, and under it the ones to begin with. Pointing at one of those shows where it falls. */
 function Essays() {
@@ -181,11 +182,8 @@ function Essays() {
   return (
     <div>
       <figure>
-        <div className="pt-16"><EssayTimeline picks={picks} lit={lit} /></div>
-        <figcaption className={`${caption} mt-3 flex gap-x-6 pl-11 lg:pl-14`}>
-          <span><i aria-hidden="true" className={`${tick} mr-2 h-2.5 w-px!`} />{everyEssay.length} essays since 2022</span>
-          <span><i aria-hidden="true" className={`${tick} mr-2 h-3.5`} />The ones below</span>
-        </figcaption>
+        <div className="pt-16"><EssayTimeline lit={lit} /></div>
+        <figcaption className={`${caption} mt-3 pl-11 lg:pl-14`}>{everyEssay.length} essays, each on the day it came out</figcaption>
       </figure>
       <ul className="mt-10 border-b border-foreground/20">
         {picks.map(i => (
@@ -239,6 +237,16 @@ function Writing() {
   );
 }
 
+/** The page opens with Ovid on Daedalus, and ends with what he does in the very next line. */
+function Ending() {
+  return (
+    <figure className="mt-(--section)">
+      <div className="h-[clamp(240px,66vw,420px)] md:h-[clamp(440px,74svh,700px)]"><Wings /></div>
+      <figcaption className={`${wide} ${caption} mt-4`}>{epigraph.next}</figcaption>
+    </figure>
+  );
+}
+
 export default function Home() {
   return (
     <Site in="home">
@@ -251,6 +259,7 @@ export default function Home() {
         <Mark />
       </Section>
       <Section part="writing" title="Writing" hatch="ruled"><Writing /></Section>
+      <Ending />
     </Site>
   );
 }

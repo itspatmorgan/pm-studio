@@ -104,7 +104,7 @@ export default function Writing() {
         <Link to="principles" className="group block">
           <h2 className={`${statement} max-w-[20ch] text-[2.25rem] leading-[1.05] md:text-[clamp(2.75rem,4.6vw,4.25rem)]`}>It all comes down to 50 principles, so I drew them</h2>
           <span className="mt-10 grid grid-cols-3 gap-2.5 md:mt-14 md:grid-cols-6 md:gap-3">
-            {[7, 10, 31, 32, 41, 49].map(i => <PrincipleSheet key={i} i={i} t={0.8} className="w-full border border-foreground/20 p-2 text-(--pen)" />)}
+            {[34, 5, 27, 13, 29, 45].map(i => <PrincipleSheet key={i} i={i} t={0.8} className="w-full border border-foreground/20 p-2 text-(--pen)" />)}
           </span>
           <span className={`${more} mt-7 inline-block`}>All 50 principles →</span>
         </Link>
