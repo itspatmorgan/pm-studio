@@ -222,3 +222,19 @@
     --brand-item: 6rem;
   }
 }
+
+/* A job on the career line draws itself in, from when it began. */
+.bar {
+  transform-origin: 0 50%;
+  animation: draw 620ms cubic-bezier(0.3, 0, 0.1, 1) both;
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}
