@@ -1,100 +1,170 @@
 import { useEffect, useRef, useState } from 'react';
-import { useReduced } from '../theme-hooks';
-import { Caption, Press, Range } from '../figure';
-import { serif } from '../type';
-import { dotsOf, letterOf } from './braille';
+import { Caption, Press } from '../figure';
+import { useInk } from '../ink';
+import { useDark, useReduced } from '../theme-hooks';
+import { manners, PIXELS, tiles, WIDE, type Colors, type Manner } from './manners';
 
-// The mark, laid out as Pattern Engine is: the drawing, large, and beside it what it's made from. Here that's the six dots of a braille
-// cell. It spells his name until somebody presses a dot or types a word of their own, and then it's theirs.
+// The logo, large, and beside it every way it's drawn. It's always the same four pixels: one way turns into the next a pixel at a time,
+// and they give way to the pointer. It goes through them by itself until somebody picks one.
 
-const PADS = ['1', '4', '2', '5', '3', '6'];
-const PLACE = ['row-start-5 col-start-1', 'row-start-5 col-start-2', 'row-start-6 col-start-1', 'row-start-6 col-start-2', 'row-start-7 col-start-1', 'row-start-7 col-start-2'];
-const WIDE = ['sm:row-start-1 sm:col-start-5', 'sm:row-start-1 sm:col-start-6', 'sm:row-start-2 sm:col-start-5', 'sm:row-start-2 sm:col-start-6', 'sm:row-start-3 sm:col-start-5', 'sm:row-start-3 sm:col-start-6'];
-const BEAT = 1500;
-const TURN = 420;
+const BEAT = 2800;
+const TURN = 620;
+const AFTER = 90;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** The same letter over and over, its raised dots swelling and the flat ones barely there. A new letter spreads out from the middle. */
-function Field({ dots, repeat, swell, moving }: { dots: string; repeat: number; swell: number; moving: boolean }) {
+type Moment = { from: Manner; to: Manner; /** Since it began to turn. */ since: number; clock: number; lean: { x: number; y: number; on: number }; tall: number };
+
+/** The mark at one moment, filling a square. */
+function paint(canvas: HTMLCanvasElement, colors: Colors, m: Moment, images: HTMLImageElement[]) {
+  const ctx = canvas.getContext('2d');
+  const size = canvas.offsetWidth;
+  if (!ctx || !size) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(size * dpr)) canvas.width = canvas.height = Math.round(size * dpr);
+  const whole = ease(clamp(m.since / (TURN + AFTER * 3)));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+  const sand = (m.from.stock ? 1 - whole : 0) + (m.to.stock ? whole : 0);
+  if (sand > 0) {
+    ctx.globalAlpha = sand;
+    ctx.fillStyle = colors.stock;
+    ctx.fillRect(0, 0, size, size);
+    ctx.globalAlpha = 1;
+  }
+  // Going from one to many is only standing further back.
+  const count = Math.exp(mix(Math.log(m.from.count ?? 1), Math.log(m.to.count ?? 1), whole));
+  const cell = size / count;
+  const unit = cell / mix(m.tall, 28, clamp(count - 1));
+  const swell = m.clock ? mix(m.from.swell ?? 0, m.to.swell ?? 0, whole) : 0;
+  const reach = Math.ceil(count / 2 - 0.5 + 0.001);
+  // An even number has no middle one, so the rest slide half a place over as they come in.
+  const shift = clamp(count - 1) * (Math.max(m.from.count ?? 1, m.to.count ?? 1) % 2 ? 0 : 0.5);
+  for (let row = -reach - 1; row <= reach; row++)
+    for (let col = -reach - 1; col <= reach; col++) {
+      const cx = size / 2 + (col + shift) * cell;
+      const cy = size / 2 + (row + shift) * cell;
+      if (cx < -cell / 2 || cy < -cell / 2 || cx > size + cell / 2 || cy > size + cell / 2) continue;
+      PIXELS.forEach(([px, py], i) => {
+        const t = clamp((m.since - i * AFTER) / TURN);
+        const turned = t >= 0.5;
+        const manner = turned ? m.to : m.from;
+        const k = m.from === m.to && t >= 1 ? 1 : ease(Math.abs(t - 0.5) * 2);
+        let x = cx + px * unit;
+        let y = cy + py * unit;
+        // Away from the pointer, the nearest the furthest.
+        const [dx, dy] = [x / size - 0.5 - m.lean.x / 2, y / size - 0.5 - m.lean.y / 2];
+        const near = m.lean.on * Math.exp(-(dx * dx + dy * dy) / 0.05);
+        const far = Math.hypot(dx, dy) || 1;
+        x += (dx / far) * near * size * 0.035;
+        y += (dy / far) * near * size * 0.035;
+        const wave = 1 - swell * (0.5 + 0.5 * Math.sin(m.clock / 620 - (x + y) / (size / 7)));
+        const s = WIDE * unit * k * wave * (1 + near * 0.12);
+        if (s < 0.4) return;
+        ctx.save();
+        ctx.translate(x - s / 2, y - s / 2);
+        manner.draw(ctx, i, s, colors, { x: m.lean.x * m.lean.on, y: m.lean.y * m.lean.on }, images);
+        ctx.restore();
+      });
+    }
+}
+
+const held = (manner: Manner, tall: number): Moment => ({ from: manner, to: manner, since: 1e6, clock: 0, lean: { x: 0, y: 0, on: 0 }, tall });
+
+function useColors(dark: boolean): Colors {
+  const { ink, stock, bg } = useInk(dark);
+  return { ink: dark ? '#f4eee4' : '#1b1510', line: ink, stock, onStock: '#1b1510', paper: bg };
+}
+
+/** One way to draw it, small and still. */
+function Still({ manner, dark }: { manner: Manner; dark: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const turn = useRef({ from: dots, to: dots, at: -1e6 });
+  const colors = useColors(dark);
+  const { ink, line, stock, onStock, paper } = colors;
+  useEffect(() => {
+    const el = canvas.current!;
+    let live = true;
+    const draw = () => live && paint(el, { ink, line, stock, onStock, paper }, held(manner, 34), images);
+    const images = tiles(draw);
+    const size = new ResizeObserver(draw);
+    size.observe(el);
+    draw();
+    return () => {
+      live = false;
+      size.disconnect();
+    };
+  }, [manner, ink, line, stock, onStock, paper]);
+  return <canvas ref={canvas} aria-hidden="true" className="block size-full" />;
+}
+
+function Stage({ manner, moving, colors, onNext }: { manner: Manner; moving: boolean; colors: Colors; onNext: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const turn = useRef({ from: manner, to: manner, at: -1e6 });
+  const lean = useRef({ x: 0, y: 0, on: 0, tx: 0, ty: 0, over: false });
   const clock = useRef(0);
+  const { ink, line, stock, onStock, paper } = colors;
   useEffect(() => {
-    if (turn.current.to === dots) return;
-    turn.current = { from: turn.current.to, to: dots, at: performance.now() };
-  }, [dots]);
+    if (turn.current.to !== manner) turn.current = { from: turn.current.to, to: manner, at: performance.now() };
+  }, [manner]);
   useEffect(() => {
-    const el = canvas.current;
-    const ctx = el?.getContext('2d');
-    if (!el || !ctx) return;
+    const el = canvas.current!;
     let raf = 0;
     let last = 0;
     const draw = (now: number) => {
-      const size = el.offsetWidth;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      if (el.width !== Math.round(size * dpr)) el.width = el.height = Math.round(size * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, size, size);
-      ctx.fillStyle = getComputedStyle(el).color;
-      // A pixel is 5 units wide on a pitch of 7, as the mark is drawn. `repeat` is how many go down; as many go across as fit whole.
-      const unit = size / (24 * repeat);
-      const cols = Math.floor((24 * repeat) / 17);
       const { from, to, at } = turn.current;
-      for (let r = 0; r < repeat; r++) {
-        for (let c = 0; c < cols; c++) {
-          const mx = ((c + 0.5) * size) / cols;
-          const my = ((r + 0.5) * size) / repeat;
-          const k = moving ? ease(clamp((now - at - (Math.hypot(mx - size / 2, my - size / 2) / size) * 620) / TURN)) : 1;
-          for (let n = 1; n <= 6; n++) {
-            const x = mx + (n > 3 ? 3.5 : -3.5) * unit;
-            const y = my + (((n - 1) % 3) - 1) * 7 * unit;
-            const on = (from.includes(`${n}`) ? 1 - k : 0) + (to.includes(`${n}`) ? k : 0);
-            const wave = 1 - swell * 0.6 * (0.5 + 0.5 * Math.sin(clock.current / 620 - (x + y) / (size / 7)));
-            const s = unit * 5 * (0.14 + (wave - 0.14) * on);
-            ctx.globalAlpha = 0.3 + 0.7 * on;
-            ctx.beginPath();
-            ctx.roundRect(x - s / 2, y - s / 2, s, s, s * 0.12);
-            ctx.fill();
-          }
-        }
-      }
+      const { x, y, on } = lean.current;
+      paint(el, { ink, line, stock, onStock, paper }, { from, to, since: moving ? now - at : 1e6, clock: clock.current, lean: { x, y, on }, tall: 27 }, images);
     };
+    const images = tiles(() => !moving && draw(performance.now()));
     const frame = (now: number) => {
-      clock.current += last ? Math.min(50, now - last) : 0;
+      const dt = last ? Math.min(50, now - last) : 0;
       last = now;
+      clock.current += dt;
+      const l = lean.current;
+      const k = 1 - Math.exp(-dt / 110);
+      l.x += (l.tx - l.x) * k;
+      l.y += (l.ty - l.y) * k;
+      l.on += ((l.over ? 1 : 0) - l.on) * k;
       draw(now);
       raf = requestAnimationFrame(frame);
     };
     if (moving) raf = requestAnimationFrame(frame);
     else draw(performance.now());
-    const again = () => draw(performance.now());
-    const size = new ResizeObserver(again);
+    const size = new ResizeObserver(() => draw(performance.now()));
     size.observe(el);
-    const theme = new MutationObserver(again);
-    const themed = el.closest('[data-color-mode]');
-    if (themed) theme.observe(themed, { attributes: true });
     return () => {
       cancelAnimationFrame(raf);
       size.disconnect();
-      theme.disconnect();
     };
-  }, [dots, repeat, swell, moving]);
-  return <canvas ref={canvas} aria-hidden="true" className="block size-full" />;
+  }, [manner, moving, ink, line, stock, onStock, paper]);
+  return (
+    <button
+      type="button"
+      aria-label={`The logo, ${manner.name}. Draw it another way`}
+      className="block size-full cursor-pointer touch-pan-y"
+      onClick={onNext}
+      onPointerMove={e => {
+        if (e.pointerType !== 'mouse') return;
+        const box = e.currentTarget.getBoundingClientRect();
+        Object.assign(lean.current, { tx: ((e.clientX - box.left) / box.width) * 2 - 1, ty: ((e.clientY - box.top) / box.height) * 2 - 1, over: true });
+      }}
+      onPointerLeave={() => void (lean.current.over = false)}
+    >
+      <canvas ref={canvas} aria-hidden="true" className="block size-full" />
+    </button>
+  );
 }
 
 export function PixelField() {
   const root = useRef<HTMLElement>(null);
+  const dark = useDark(root);
   const reduced = useReduced();
-  const [word, setWord] = useState('Patrick');
+  const colors = useColors(dark);
   const [at, setAt] = useState(0);
-  // Dots somebody pressed, which stand in place of the word.
-  const [own, setOwn] = useState<string | null>(null);
-  const [repeat, setRepeat] = useState(3);
-  const [swell, setSwell] = useState(0.6);
   const [seen, setSeen] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const moving = seen && !reduced && !paused;
+  // It stops for good once somebody has picked one, and for as long as it's asked to.
+  const [goes, setGoes] = useState(true);
   useEffect(() => {
     const el = root.current;
     if (!el || document.documentElement.dataset.previewSurface === 'embed') return;
@@ -102,66 +172,37 @@ export function PixelField() {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
+  const moving = seen && !reduced;
   useEffect(() => {
-    if (!moving || own !== null || word.length < 2) return;
-    const t = window.setInterval(() => setAt(i => (i + 1) % word.length), BEAT);
+    if (!moving || !goes) return;
+    const t = window.setInterval(() => setAt(i => (i + 1) % manners.length), BEAT);
     return () => window.clearInterval(t);
-  }, [moving, own, word]);
-  const dots = own ?? dotsOf((word[at] ?? '').toLowerCase());
-  const letter = letterOf(dots);
+  }, [moving, goes]);
+  const pick = (i: number) => {
+    setGoes(false);
+    setAt(i % manners.length);
+  };
   return (
     <figure ref={root}>
       <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:grid-rows-4 md:gap-3">
-        <div role="img" aria-label={letter ? `The letter ${letter.toUpperCase()} in braille, repeated` : 'Braille dots, repeated'} className="relative col-span-4 row-span-4 aspect-square overflow-hidden border border-foreground/20">
-          <Field dots={dots} repeat={repeat} swell={swell} moving={moving} />
+        <div className="relative col-span-4 row-span-4 aspect-square overflow-hidden border border-foreground/20">
+          <Stage manner={manners[at]} moving={moving} colors={colors} onNext={() => pick(at + 1)} />
         </div>
-        {PADS.map((d, i) => {
-          const on = dots.includes(d);
-          return (
-            <button
-              key={d}
-              type="button"
-              aria-label={`Dot ${d}`}
-              aria-pressed={on}
-              onClick={() => {
-                const next = [...(on ? dots.replace(d, '') : dots + d)].sort().join('');
-                setOwn(next);
-                setWord(letterOf(next)?.toUpperCase() ?? '');
-                setAt(0);
-              }}
-              className={`${PLACE[i]} ${WIDE[i]} group grid aspect-square cursor-pointer place-items-center border border-foreground/20 transition-colors hover:border-(--pen)`}
-            >
-              <i className={`size-[46%] rounded-[12%] bg-foreground transition-[scale,opacity] duration-300 ${on ? '' : 'scale-[0.14] opacity-40 group-hover:opacity-100'}`} />
-            </button>
-          );
-        })}
-        <label className="col-span-2 col-start-3 row-span-3 row-start-5 grid cursor-text place-items-center border border-foreground/20 transition-colors focus-within:border-(--pen) hover:border-(--pen) sm:col-start-5 sm:row-span-1 sm:row-start-4">
-          <input
-            aria-label="Write a word in braille"
-            value={word}
-            placeholder="Type"
-            maxLength={10}
-            spellCheck={false}
-            autoComplete="off"
-            onChange={e => {
-              setWord(e.target.value.replace(/[^a-z]/gi, ''));
-              setOwn(null);
-              setAt(0);
-            }}
-            className={`${serif} w-full bg-transparent text-center text-[1.75rem] leading-none outline-none placeholder:text-muted-foreground/50`}
-          />
-        </label>
+        {manners.map((m, i) => (
+          <button
+            key={m.id}
+            type="button"
+            aria-label={`Draw it ${m.name}`}
+            aria-pressed={i === at}
+            onClick={() => pick(i)}
+            className="relative aspect-square cursor-pointer overflow-hidden border border-foreground/20 transition-colors hover:border-(--pen) aria-pressed:border-(--pen) aria-pressed:outline aria-pressed:outline-(--pen)"
+          >
+            <Still manner={m} dark={dark} />
+          </button>
+        ))}
       </div>
-      <Caption
-        controls={
-          <>
-            <Range name="Repeat" value={repeat} min={1} max={9} step={1} onChange={setRepeat} />
-            <Range name="Swell" value={swell} min={0} max={1} step={0.02} onChange={setSwell} />
-            {!reduced && <Press onClick={() => setPaused(!paused)} className="w-20 px-0">{paused ? 'Play' : 'Pause'}</Press>}
-          </>
-        }
-      >
-        {dots ? `${letter ? letter.toUpperCase() : 'No letter'}, ${dots.length > 1 ? 'dots' : 'dot'} ${[...dots].join(' ')}` : '\u00a0'}
+      <Caption controls={!reduced && <Press onClick={() => setGoes(!goes)} className="w-20 px-0">{goes ? 'Pause' : 'Play'}</Press>}>
+        The same four pixels, {manners[at].name}
       </Caption>
     </figure>
   );

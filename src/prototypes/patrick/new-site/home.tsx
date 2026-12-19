@@ -8,7 +8,7 @@ import { Detail, Details } from '@/systems/paper/components/figure';
 import { Films, Loop } from '@/systems/paper/components/film';
 import { Cast, trim } from '@/systems/paper/components/hatch';
 import { PatternField } from '@/systems/paper/components/pattern-field';
-import { PixelField } from '@/systems/paper/components/pixel-field';
+import { InLockup, InRail, InTab, PixelField } from '@/systems/paper/components/pixel-field';
 import { patrick, Portrait } from '@/systems/paper/components/portrait';
 import { PrincipleDrawing, principles } from '@/systems/paper/components/principle-drawing';
 import { COLUMNS, Item, Section, wide } from '@/systems/paper/components/section';
@@ -145,8 +145,20 @@ function Patterns() {
 
 function Mark() {
   return (
-    <Item name={<a href={`${SITE}/lab/pixel-mark`} className={nameLink}>Pixel Mark</a>} figure={<PixelField />}>
-      My own identity, which I designed and animated. It can write the rest of the alphabet, too.
+    <Item
+      name={<a href={`${SITE}/lab/pixel-mark`} className={nameLink}>Pixel Mark</a>}
+      figure={
+        <>
+          <PixelField />
+          <Details>
+            <Detail name="In a browser’s tab"><InTab /></Detail>
+            <Detail name="Beside my name"><InLockup /></Detail>
+            <Detail name="As a sidebar’s control"><InRail /></Detail>
+          </Details>
+        </>
+      }
+    >
+      My own logo, which I designed and animated. Four pixels that hold together at any size, in any style.
     </Item>
   );
 }
