@@ -73,8 +73,8 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
         if (begun) clock += dt;
         made = clamp((clock - LAY - HOLD) / MAKE);
         const ease = 1 - Math.exp(-dt * 3.5);
-        bank += ((pointer.on ? (pointer.x / w - 0.5) * 0.3 : 0) - bank) * ease;
-        lift += ((pointer.on ? ((pointer.y - ROOM) / h - 0.5) * 0.5 : 0) - lift) * ease;
+        bank += ((pointer.on ? (pointer.x / w - 0.5) * 0.16 : 0) - bank) * ease;
+        lift += ((pointer.on ? ((pointer.y - ROOM) / h - 0.5) * 0.12 : 0) - lift) * ease;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, full);
@@ -100,7 +100,8 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
       const cy = ROOM + h * 0.54;
       const t = still ? 0 : now / 1000;
       const aloft = smooth(clamp((made - 0.6) / 0.4));
-      const beat = (u: number) => (still ? -0.1 : (-0.08 + 0.17 * Math.sin(t * 1.5 - u * 1.1)) * aloft) + lift * aloft;
+      // Gentle enough that the tips stay on the canvas at the top of a beat, with the pointer lifting them too.
+      const beat = (u: number) => (still ? -0.1 : (-0.05 + 0.11 * Math.sin(t * 1.5 - u * 1.1)) * aloft) + lift * aloft;
       const bob = still ? 0 : Math.sin(t * 1.5 - 0.6) * size * 0.022 * aloft;
 
       for (const f of feathers) {

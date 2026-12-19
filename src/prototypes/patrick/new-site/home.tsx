@@ -158,7 +158,7 @@ function Mark() {
         </>
       }
     >
-      My own logo, which I designed and animated. Four pixels that hold together at any size, in any style.
+      My own logo, which I designed and animated. It began as the letter P in braille: four dots that hold together at any size, in any style.
     </Item>
   );
 }
@@ -188,20 +188,19 @@ function Fifty() {
 // The ones to begin with.
 const picks = beginWith.map(slug => everyEssay.findIndex(e => e.slug === slug)).filter(i => i >= 0);
 
-/** Every essay on a timeline, and under it the ones to begin with. Pointing at one of those shows where it falls. */
+/** Every essay on a timeline, and under it the ones to begin with. */
 function Essays() {
-  const [lit, setLit] = useState<number | null>(null);
   return (
     <div>
       <figure>
         {/* The first year’s line is on the baseline of the title beside it. A phone leaves room over them for the name. */}
-        <div className="max-md:pt-10 md:-mt-[23px]"><EssayTimeline lit={lit} /></div>
+        <div className="max-md:pt-10 md:-mt-[23px]"><EssayTimeline /></div>
         <figcaption className={`${caption} mt-3 pl-11 lg:pl-14`}>{everyEssay.length} essays, each on the day it came out</figcaption>
       </figure>
       <ul className="mt-10 border-b border-foreground/20">
         {picks.map(i => (
           <li key={i} className="border-t border-foreground/20">
-            <a href={`${SITE}/writing/${everyEssay[i].slug}`} onPointerEnter={p => p.pointerType === 'mouse' && setLit(i)} onPointerLeave={() => setLit(null)} onFocus={() => setLit(i)} onBlur={() => setLit(null)} className="group flex items-baseline justify-between gap-x-8 py-4">
+            <a href={`${SITE}/writing/${everyEssay[i].slug}`} className="group flex items-baseline justify-between gap-x-8 py-4">
               <span className={`${serif} text-[1.25rem] leading-[1.2] text-balance decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline`}>{everyEssay[i].title}</span>
               <span className="shrink-0 text-[14px] text-muted-foreground tabular-nums">{monthOf(everyEssay[i].date)}</span>
             </a>

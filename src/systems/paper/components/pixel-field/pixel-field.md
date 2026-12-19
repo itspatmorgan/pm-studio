@@ -9,4 +9,4 @@ It shows what the mark can be: solid, in line, hatched, on sand, repeated, made 
 
 `InTab`, `InLockup` and `InRail` are the mark at work: at sixteen pixels in a browser’s tab, beside his name, and as the control that opens and closes a sidebar, where its pixels turn into the arrow.
 
-It’s always the P. The letter it makes in braille isn’t the point, so nothing here spells anything else.
+It’s always the P. Braille is where the mark comes from, which the words beside it say once. Nothing here spells anything else.
