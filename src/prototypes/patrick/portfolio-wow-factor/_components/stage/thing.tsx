@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import type { Piece, Place } from './pieces';
+import { Cast, hatchOf } from './hatch';
 import styles from './stage.module.css';
 import wow from '../wow.module.css';
 
@@ -38,9 +39,15 @@ export function Thing({ piece: p, name, i, at, z, on, dim, arrive, nudge, button
         transition: holding ? 'scale 160ms ease, rotate 260ms ease, opacity 320ms ease' : `translate 620ms cubic-bezier(0.22, 1, 0.36, 1) ${i * 28}ms, rotate 620ms cubic-bezier(0.22, 1, 0.36, 1) ${i * 28}ms, scale 260ms ease, opacity 320ms ease`,
       }}
     >
-      {p.tag && <p className={`${wow.tag} truncate text-[12px] leading-4 transition-colors ${on ? 'text-foreground' : 'text-muted-foreground'}`}>{p.tag}</p>}
+      {p.tag && (
+        <p className={`${wow.tag} flex items-baseline justify-between gap-2 text-[13px] leading-4 text-foreground`}>
+          <span className={`truncate bg-background underline decoration-1 underline-offset-[3px] transition-colors ${on ? 'decoration-foreground' : 'decoration-foreground/30'}`}>{p.tag}</span>
+          <span aria-hidden="true" className={`shrink-0 bg-background transition-[translate,opacity] duration-200 motion-reduce:transition-none ${on ? '' : '-translate-x-1 opacity-50'}`}>→</span>
+        </p>
+      )}
       <div className={`size-full ${arrive ? wow.arrive : ''}`} style={{ '--turn': `${[-3, 2, -1.5, 4, -2, 2.5][i % 6]}deg`, '--dx': `${[10, -12, 8, -7][i % 4]}px`, '--dy': `${[12, 8, -9][i % 3]}px`, '--after': `${120 + i * 45}ms` } as CSSProperties}>
-        <div className={`relative size-full ${p.bare ? '' : `${wow.frame} overflow-hidden bg-background`} ${holding && !p.bare ? 'shadow-[0_18px_40px_-16px_rgb(45_28_12/0.45)]' : ''}`}>
+        {p.film && !p.bare && <Cast hatch={hatchOf(p.film)} up={on || holding} />}
+        <div data-up={!!p.film && (on || holding)} className={`relative size-full ${styles.held} ${p.bare ? (p.tag ? '' : styles.clear) : `${wow.frame} overflow-hidden bg-background`}`}>
           <div inert={!!p.film} className="absolute top-0 left-0 origin-top-left" style={{ width: native, height: (at.h * native) / at.w, transform: `scale(${at.w / native})` }}>
             {p.show(on, on ? across : null)}
           </div>

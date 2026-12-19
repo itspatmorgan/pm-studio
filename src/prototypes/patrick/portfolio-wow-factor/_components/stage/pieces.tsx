@@ -95,7 +95,7 @@ const dayOf = (date: string) => (Date.parse(date) - Date.parse(`${date.slice(0, 
 const ticks = everyEssay.map(e => ({ x: dayOf(e.date) * 163, y: (thisYear - Number(e.date.slice(0, 4))) * 11 }));
 
 /** The top few covers, each with the art that was drawn for it. */
-const stack = ['the-rhythm-of-creative-progress', 'build-a-design-os', 'ai-needs-a-plan', 'how-i-rebuilt-my-portfolio-with-claude-code'].map(slug => everyEssay.findIndex(e => e.slug === slug)).filter(i => i >= 0);
+const stack = ['build-a-design-os', 'the-rhythm-of-creative-progress', 'ai-needs-a-plan', 'how-i-rebuilt-my-portfolio-with-claude-code'].map(slug => everyEssay.findIndex(e => e.slug === slug)).filter(i => i >= 0);
 
 /** The essays as a stack of covers, over a line for every one he's written. It fans open when you come to it. */
 function Stack({ on }: { on: boolean }) {
@@ -119,7 +119,7 @@ function Stack({ on }: { on: boolean }) {
             </p>
             <svg viewBox={`0 0 163 ${(thisYear - firstYear + 1) * 11}`} className="mx-5 mb-4 block shrink-0 overflow-visible" aria-hidden="true">
               {ticks.map((t, n) => (
-                <path key={n} d={`M${t.x} ${t.y + (n === at ? 0 : 3)}v${n === at ? 10 : 6}`} stroke="currentColor" strokeWidth={n === at ? 2.2 : 0.6} opacity={n === at ? 1 : 0.5} />
+                <path key={n} d={`M${t.x} ${t.y + (n === at ? 0 : 3)}v${n === at ? 10 : 6}`} stroke="var(--pen)" strokeWidth={n === at ? 2.2 : 0.6} opacity={n === at ? 1 : 0.5} />
               ))}
             </svg>
           </div>
@@ -171,7 +171,7 @@ function Principles({ across }: { across: number | null }) {
   const at = across === null ? 10 : principleAt(across);
   return (
     <div className="flex size-full flex-col justify-between bg-background p-4">
-      <Sheet i={at} t={across === null ? 0.9 : 1} className="mx-auto h-[205px]" />
+      <Sheet i={at} t={across === null ? 0.9 : 1} className="mx-auto h-[205px] text-(--pen)" />
       <p className={`${serif} flex items-baseline gap-2.5 text-[19px] leading-[1.1] tracking-[-0.01em]`}>
         <span className="text-[13px] text-muted-foreground tabular-nums">{at + 1}</span>
         <span className="truncate">{principles[at].title}</span>
@@ -204,7 +204,7 @@ export const pieces: Piece[] = [
   { id: 'patterns', film: 'patterns', tag: 'Pattern Engine', native: 240, show: on => <Engine on={on} /> },
   { id: 'writing', film: 'writing', tag: 'Unknown Arts', native: 203, bare: true, show: on => <Stack on={on} /> },
   { id: 'mark', film: 'mark', tag: 'Pixel Mark', native: 110, show: on => <Mark on={on} /> },
-  { id: 'portrait', film: 'portrait', native: 190, show: on => <Portrait shown={on} src={portrait} alt="Patrick Morgan" className="h-full" /> },
+  { id: 'portrait', film: 'portrait', tag: 'About me', native: 190, show: on => <Portrait shown={on} src={portrait} alt="Patrick Morgan" className="h-full" /> },
   {
     id: 'epigraph',
     film: 'portrait',
@@ -250,9 +250,9 @@ export const desk: { w: number; h: number; places: Record<string, Place> } = {
   w: 1440,
   h: 800,
   places: {
-    name: { x: 44, y: 40, w: 317, h: 82 },
-    portrait: { x: 44, y: 160, w: 173, h: 216 },
-    epigraph: { x: 241, y: 160, w: 120, h: 216 },
+    name: { x: 44, y: 28, w: 317, h: 82 },
+    portrait: { x: 44, y: 166, w: 168, h: 210 },
+    epigraph: { x: 241, y: 166, w: 120, h: 210 },
     principles: { x: 44, y: 426, w: 317, h: 282 },
     contact: { x: 44, y: 736, w: 317, h: 28 },
     'sublime-agents': { x: 389, y: 66, w: 547, h: 310 },

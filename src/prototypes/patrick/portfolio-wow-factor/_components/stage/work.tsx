@@ -10,13 +10,14 @@ import studioDarkStill from '../../hosted-media/studio-tour-dark.jpg';
 import studio from '../../hosted-media/studio-tour.mp4';
 import studioStill from '../../hosted-media/studio-tour.jpg';
 import { serif } from '../book';
-import { link, Out } from '../grid';
+import { link, Out, type Hatch } from '../grid';
 import { Limit } from '../living/figures';
 import { makes, Parts } from '../living/parts';
 import { ATTACKS, isLive, judge, Sieve } from '../living/sieve';
 import { Press, Scrub, start, Toggle } from '../living/words';
 import book from '../living/living.module.css';
 import wow from '../wow.module.css';
+import { Block, Cast } from './hatch';
 import { Computer } from './computer';
 import { BotHook, EmailHook, inks, QueryHook, StudioHook, TeamHook, type Parts as PageParts } from './hooks';
 import type { Ctl, Knobs } from './knobs';
@@ -45,7 +46,7 @@ function useSeen<T extends HTMLElement>(part = 0.35) {
 
 const SHOT = 4600;
 /** The thing itself, shot after shot, round and round. There's nothing to read. A press holds it. */
-function Sizzle({ c, shots }: { c: Ctl; shots: ((c: Ctl) => ReactNode)[] }) {
+function Sizzle({ c, hatch, shots }: { c: Ctl; hatch: Hatch; shots: ((c: Ctl) => ReactNode)[] }) {
   const [ref, seen] = useSeen<HTMLDivElement>();
   const [at, setAt] = useState(0);
   const [held, setHeld] = useState(false);
@@ -61,13 +62,16 @@ function Sizzle({ c, shots }: { c: Ctl; shots: ((c: Ctl) => ReactNode)[] }) {
     return () => window.clearInterval(next);
   }, [playing, shots.length]);
   return (
-    <div ref={ref} className={`${wow.frame} ${styles.frame}`}>
+    <div ref={ref} className="relative">
+      <Cast hatch={hatch} />
+      <div className={`${wow.frame} ${styles.frame}`}>
       <div key={at} className={styles.scene} inert>
         {shots[at]({ ...c, playing, cam: undefined, pose: near || at > 0 ? 'front' : 'side' })}
       </div>
       <button type="button" aria-label={held ? 'Play' : 'Pause'} onClick={() => setHeld(h => !h)} className="absolute inset-0 z-10 flex cursor-pointer items-end p-4 text-[13px]">
         {held && <span className="bg-background px-3 py-1.5">Paused</span>}
       </button>
+      </div>
     </div>
   );
 }
@@ -116,7 +120,7 @@ function Proof({ c, p, product }: { c: Ctl; p: Point; product: string }) {
   );
 }
 
-export function Case({ c, hook, tryit, title, about, result, facts, shots, product = '', points, links }: { c: Ctl; /** The first thing met: something to do. */ hook: ReactNode; /** What the hook leads to, worked by hand. */ tryit?: Point; title: string; about: string; /** How it came out, large. */ result: [big: string, small: string]; facts: Facts; shots: ((c: Ctl) => ReactNode)[]; product?: string; points: Point[]; links?: ReactNode }) {
+export function Case({ c, hatch = 'diagonal', hook, tryit, title, about, result, facts, shots, product = '', points, links }: { c: Ctl; hatch?: Hatch; /** The first thing met: something to do. */ hook: ReactNode; /** What the hook leads to, worked by hand. */ tryit?: Point; title: string; about: string; /** How it came out, large. */ result: [big: string, small: string]; facts: Facts; shots: ((c: Ctl) => ReactNode)[]; product?: string; points: Point[]; links?: ReactNode }) {
   return (
     <article className={`${styles.ruled} mx-auto max-w-[1320px] px-5 lg:px-12`}>
       {hook}
@@ -125,12 +129,12 @@ export function Case({ c, hook, tryit, title, about, result, facts, shots, produ
           <Proof c={c} p={tryit} product={product} />
         </section>
       )}
-      <header className="grid items-center gap-x-14 gap-y-10 border-t border-foreground/25 py-14 lg:min-h-[calc(100dvh-52px)] lg:grid-cols-12 lg:py-10">
+      <Block as="h2" hatch={hatch} title={title} />
+      <header className="grid items-center gap-x-14 gap-y-10 py-14 lg:min-h-[calc(100dvh-52px)] lg:grid-cols-12 lg:py-10">
         <div className="lg:col-span-5">
           <p className={`${serif} text-[3rem] leading-[0.95] font-[380] tracking-[-0.035em] text-balance lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>{result[0]}</p>
           <p className="mt-4 text-[17px] text-muted-foreground lg:text-[19px]">{result[1]}</p>
-          <h2 className="mt-9 border-t border-foreground/25 pt-5 text-[17px] font-medium text-balance">{title}</h2>
-          <p className="mt-2 max-w-[48ch] text-[16px] leading-relaxed text-pretty text-muted-foreground">{about}</p>
+          <p className="mt-8 max-w-[48ch] text-[16px] leading-relaxed text-pretty text-muted-foreground">{about}</p>
           <dl className="mt-6 grid grid-cols-3 gap-x-5 border-t border-foreground/25 pt-4 text-[14px] leading-snug">
             {facts.map(f => (
               <div key={f.what}>
@@ -142,7 +146,7 @@ export function Case({ c, hook, tryit, title, about, result, facts, shots, produ
           {links && <p className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">{links}</p>}
         </div>
         <div className="lg:col-span-7">
-          <Sizzle c={c} shots={shots} />
+          <Sizzle c={c} hatch={hatch} shots={shots} />
         </div>
       </header>
       <ol>
@@ -380,6 +384,7 @@ export function StudioCase({ c }: { c: Ctl }) {
     <div className={styles.remade} data-type={parts.type} data-inked={parts.ink > 0 || undefined} style={{ '--round': `${parts.corner}px`, '--ink': ink.light, '--ink-dark': ink.dark } as CSSProperties}>
     <Case
       c={c}
+      hatch="dots"
       hook={<StudioHook parts={parts} onParts={setParts} />}
       title="Design Studio"
       about="A place to prototype with your product’s real parts, for designers and product managers who build. I made one for my team at Sublime, then rebuilt it as open source for any team."

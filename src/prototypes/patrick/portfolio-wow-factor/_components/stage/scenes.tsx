@@ -15,6 +15,7 @@ import night from '../../hosted-media/rua/street-night.webp';
 import { Computer } from './computer';
 import { everyEssay } from './essays';
 import type { Ctl } from './knobs';
+import { Cast } from './hatch';
 import { Sheet } from './guide';
 import styles from './stage.module.css';
 
@@ -264,7 +265,7 @@ export function WritingPage({ c, art }: { c: Ctl; art: () => void }) {
           <span className={`${serif} block max-w-[20ch] text-[2.25rem] leading-[1.02] font-[380] tracking-[-0.025em] text-balance lg:text-[clamp(3rem,5vw,4.75rem)]`}>It all comes down to 50 principles, so I drew them</span>
           <span className="mt-10 grid grid-cols-3 gap-4 lg:mt-14 lg:grid-cols-6 lg:gap-6">
             {[7, 10, 31, 32, 41, 49].map(i => (
-              <Sheet key={i} i={i} t={0.8} className="w-full border border-foreground/20 p-2" />
+              <Sheet key={i} i={i} t={0.8} className="w-full border border-foreground/20 p-2 text-(--pen)" />
             ))}
           </span>
           <span className="mt-8 inline-block text-[17px] underline decoration-foreground/30 underline-offset-4 group-hover:decoration-foreground">See all 50 →</span>
@@ -291,8 +292,11 @@ export function ReadingRoom({ c }: { c: Ctl }) {
           <p className={`${serif} mt-4 max-w-[44ch] text-[1.0625rem] leading-snug text-pretty text-muted-foreground italic lg:mt-6 lg:text-[1.375rem]`}>{e.about}</p>
         </div>
         {e.pattern && (
-          <div className="aspect-[4/5] w-[clamp(170px,18vw,290px)] shrink-0 border border-foreground/20 max-lg:hidden">
-            <PatternCanvas pattern={e.pattern} seed={e.seed} theme={dark ? 'dark' : 'light'} motion={false} pointer={false} />
+          <div className="relative mr-3 aspect-[4/5] w-[clamp(170px,18vw,290px)] shrink-0 max-lg:hidden">
+            <Cast hatch="ruled" />
+            <div className="relative size-full border border-foreground/20 bg-background">
+              <PatternCanvas pattern={e.pattern} seed={e.seed} theme={dark ? 'dark' : 'light'} motion={false} pointer={false} />
+            </div>
           </div>
         )}
       </div>
@@ -319,7 +323,7 @@ export function ReadingRoom({ c }: { c: Ctl }) {
                 className="group absolute inset-y-0 w-[9px] -translate-x-1/2 cursor-pointer"
                 style={{ left: `${through(x.date) * 100}%` }}
               >
-                <i className={`absolute bottom-0 left-1/2 -translate-x-1/2 bg-foreground ${x.i === c.now.essay ? 'h-[calc(100%+6px)] w-[3px]' : 'h-[58%] w-px opacity-55'}`} />
+                <i className={`absolute bottom-0 left-1/2 -translate-x-1/2 bg-(--pen) ${x.i === c.now.essay ? 'h-[calc(100%+6px)] w-[3px]' : 'h-[58%] w-px opacity-55'}`} />
               </button>
             ))}
           </div>
@@ -362,7 +366,7 @@ export function Rooms({ year, onYear }: { year: number; onYear: (y: number) => v
             const late = i > 2;
             return (
               <li key={r.company} className="relative h-12 lg:h-[clamp(44px,8vh,66px)]">
-                <div className={`${over === r.company ? 'bg-foreground' : styles.hatched} absolute inset-y-0 transition-colors`} style={{ left: place(a), width: `${((b - a) / (2027 - FIRST)) * 100}%` }} />
+                <div className={`${over === r.company ? 'bg-(--pen)' : styles.hatched} absolute inset-y-0 transition-colors`} style={{ left: place(a), width: `${((b - a) / (2027 - FIRST)) * 100}%` }} />
                 <p className={`absolute inset-y-0 flex flex-col justify-center px-3 leading-tight whitespace-nowrap ${late ? 'items-end text-right' : ''}`} style={late ? { right: `calc(100% - ${place(a)})` } : { left: place(b) }}>
                   <span className={`${serif} text-[1.0625rem] lg:text-[1.5rem]`}>{r.role}</span>
                   <span className="text-[12px] text-muted-foreground lg:text-[14px]">{r.company}</span>
@@ -372,7 +376,7 @@ export function Rooms({ year, onYear }: { year: number; onYear: (y: number) => v
           })}
           <li className="relative mt-3 h-9">
             {everyEssay.map(e => (
-              <i key={e.slug} className="absolute inset-y-0 w-px bg-foreground/60" style={{ left: place(Number(e.date.slice(0, 4)) + through(e.date)) }} />
+              <i key={e.slug} className="absolute inset-y-0 w-px bg-(--pen)" style={{ left: place(Number(e.date.slice(0, 4)) + through(e.date)) }} />
             ))}
             <p className="absolute inset-y-0 flex flex-col items-end justify-center px-3 text-right leading-tight whitespace-nowrap" style={{ right: `calc(100% - ${place(2022.08)})` }}>
               <span className={`${serif} text-[1.0625rem] lg:text-[1.5rem]`}>Writer</span>

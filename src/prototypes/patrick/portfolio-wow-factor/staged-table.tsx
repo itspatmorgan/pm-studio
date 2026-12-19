@@ -8,10 +8,12 @@ import living from './_components/living/living.module.css';
 import { films } from './_components/stage/films';
 import type { Knobs } from './_components/stage/knobs';
 import { desk, groups, pieces, type Place } from './_components/stage/pieces';
+import { Field, hatchOf } from './_components/stage/hatch';
 import { Hint } from './_components/stage/hint';
 import { List } from './_components/stage/list';
 import { Page } from './_components/stage/page';
 import { Player } from './_components/stage/player';
+import stage from './_components/stage/stage.module.css';
 import { Thing, type Nudge } from './_components/stage/thing';
 
 // The drafting table, with a stage behind every piece. The table is the whole picture and never asks for anything: you see
@@ -122,11 +124,11 @@ export default function StagedTable() {
   const place = open && fit.z ? desk.places[open.id] : null;
 
   return (
-    <div className="relative h-[100dvh] overflow-hidden bg-background text-foreground" >
+    <div className={`${stage.ink} relative h-[100dvh] overflow-hidden bg-background text-foreground`}>
       {narrow ? (
         <List onOpen={watch} hidden={!!open} button={(id, el) => void (buttons.current[id] = el)} />
       ) : (
-      <main ref={room} inert={!!open} className="absolute inset-x-0 bottom-0 overflow-hidden" style={{ top: BAR }}>
+      <main ref={room} inert={!!open} className={`${stage.sheet} absolute inset-x-0 bottom-0 overflow-hidden`} style={{ top: BAR }}>
         <div
           className="absolute top-0 left-0"
           style={{
@@ -181,11 +183,19 @@ export default function StagedTable() {
         </div>
       ) : narrow ? null : (
         <header className="absolute inset-x-0 top-0 z-10 flex h-[52px] items-stretch border-b border-foreground/15 bg-background text-[14px]">
-          <div className={`${living.book} !static flex min-w-0 flex-1 items-center gap-3.5 px-4 lg:px-5`}>
-            <Logo className="size-7 shrink-0" />
-            <p className="truncate text-muted-foreground max-lg:hidden">{moved ? <Press onClick={() => setNudges({})}>Straighten it all up</Press> : 'Pick anything up, or press it to open it.'}</p>
+          <span className="flex shrink-0 items-center px-4 lg:px-5">
+            <Logo className="size-7" />
+          </span>
+          {/* The sheet's own hatch, until something's pointed at. Then it's that thing's. */}
+          <div className="relative min-w-0 flex-1 border-x border-foreground/15">
+            <Field hatch={hatchOf(pointed ?? set?.pieces[0])} className="absolute inset-0" />
+            {moved && (
+              <span className={`${living.book} !absolute inset-y-0 left-0 flex items-center border-r border-foreground/15 bg-background px-5 whitespace-nowrap`}>
+                <Press onClick={() => setNudges({})}>Straighten it all up</Press>
+              </span>
+            )}
           </div>
-          <nav aria-label="On the table" className="flex items-center gap-5 px-4 text-muted-foreground lg:gap-7 lg:px-6">
+          <nav aria-label="On the table" className="flex items-center gap-5 px-4 lg:gap-6 lg:px-6">
             {groups.map(g => (
               <button
                 key={g.id}
@@ -195,8 +205,9 @@ export default function StagedTable() {
                 onPointerLeave={() => setGroup(null)}
                 onFocus={e => e.currentTarget.matches(':focus-visible') && setGroup(g.id)}
                 onBlur={() => setGroup(null)}
-                className="h-full cursor-pointer whitespace-nowrap transition-colors hover:text-foreground"
+                className="flex h-full cursor-pointer items-center gap-2 whitespace-nowrap text-foreground underline-offset-4 hover:underline"
               >
+                <Field hatch={hatchOf(g.pieces[0])} fine className="size-3.5 border border-(--pen) max-lg:hidden" />
                 {g.name}
               </button>
             ))}

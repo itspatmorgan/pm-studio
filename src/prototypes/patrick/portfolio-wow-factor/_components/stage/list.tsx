@@ -7,6 +7,7 @@ import { hero } from '../content';
 import { link } from '../grid';
 import { Portrait } from '../portrait';
 import wow from '../wow.module.css';
+import { Cast, hatchOf } from './hatch';
 import { films } from './films';
 import { desk, pieces, ways } from './pieces';
 import { Fit } from './scenes';
@@ -46,12 +47,15 @@ export function List({ onOpen, hidden, button }: { onOpen: (film: string) => voi
             const h = (at.h * (half ? small.w : p.native)) / at.w;
             return (
               <li key={id} className={`relative ${half ? '' : 'col-span-2'}`}>
+                <div className="relative">
+                <Cast hatch={hatchOf(id)} />
                 <div inert className={`relative w-full ${p.bare ? '' : `${wow.frame} overflow-hidden bg-background`}`} style={{ aspectRatio: `${at.w} / ${at.h}` }}>
                     <Fit w={half ? small.w : p.native} h={h}>
                       {p.show(false, null)}
                     </Fit>
                 </div>
-                  <span className={`${serif} mt-3 block text-[1.25rem] leading-tight`}>{film.name}</span>
+                </div>
+                  <span className={`${serif} mt-5 block text-[1.25rem] leading-tight`}>{film.name}</span>
                   <span className="mt-1 block text-[14px] leading-snug text-pretty text-muted-foreground">{film.says}</span>
                 <button type="button" ref={el => button(id, el)} onClick={() => onOpen(id)} aria-label={`Open: ${film.name}`} className={press} />
               </li>

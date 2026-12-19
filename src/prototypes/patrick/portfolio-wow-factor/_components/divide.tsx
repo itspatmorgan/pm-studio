@@ -50,8 +50,8 @@ function parts(node: Node, r: Rect): [Rect, Rect] {
 }
 
 /** The whole drawing, planned ahead: always the largest cell next, each division given its place along the scroll. */
-function plan(aspect: number, count: number): Node {
-  const rand = random(31);
+function plan(aspect: number, count: number, seed: number): Node {
+  const rand = random(seed);
   const root = leaf(rand);
   root.fill = 'blank';
   const open: { node: Node; r: Rect }[] = [{ node: root, r: { x: 0, y: 0, w: aspect, h: 1 } }];
@@ -130,7 +130,8 @@ function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect, paper: str
   drawFill(ctx, node.fill, node.pitch, x, y, w, h);
 }
 
-export function Divide() {
+/** `wide` runs it from edge to edge, without its frame. */
+export function Divide({ wide = false, seed = 31 }: { wide?: boolean; seed?: number }) {
   const root = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dark = useDark(root);
@@ -143,8 +144,10 @@ export function Divide() {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!el || !canvas || !ctx) return;
-    const { bg, ink } = palettes[dark ? 'dark' : 'light'];
-    const tree = plan(phone ? 1 : 2.5, phone ? 40 : 84);
+    const { bg: sheet, ink } = palettes[dark ? 'dark' : 'light'];
+    // Edge to edge it's drawn on the page itself.
+    const bg = wide ? getComputedStyle(el).backgroundColor : sheet;
+    const tree = plan(phone ? 1 : wide ? 4 : 2.5, phone ? 40 : wide ? 110 : 84, seed);
     const rand = random(7);
     const scroller = scrollParent(el);
     const pointer = { x: 0, y: 0, on: false };
@@ -261,12 +264,12 @@ export function Divide() {
       canvas.removeEventListener('pointerleave', leave);
       canvas.removeEventListener('click', press);
     };
-  }, [dark, phone, still]);
+  }, [dark, phone, still, wide, seed]);
 
   return (
-    <div ref={root} className={measure}>
-      <div className="relative h-[clamp(300px,46svh,440px)] border border-foreground/20">
-        <CropMarks />
+    <div ref={root} className={wide ? 'bg-background' : measure}>
+      <div className={`relative ${wide ? 'h-[clamp(280px,42svh,460px)] border-t border-foreground/25' : 'h-[clamp(300px,46svh,440px)] border border-foreground/20'}`}>
+        {!wide && <CropMarks />}
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
       </div>
     </div>

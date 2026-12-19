@@ -3,6 +3,7 @@ import { useReduced } from '@/systems/website/components/theme-hooks';
 import { ArrowRight01Icon, HugeiconsIcon } from '@/systems/website/libraries/icons';
 import { serif } from '../book';
 import { link, Out } from '../grid';
+import { Divide } from '../divide';
 import { solid } from './hooks';
 import { rest, type Ctl, type Film, type Knobs } from './knobs';
 import styles from './stage.module.css';
@@ -43,7 +44,7 @@ export function Bar({ film, next, phone, lit, onBack, onNext }: { film: Film; ne
 }
 
 /** Where every page ends: him, and then the next thing's own question. */
-function End({ next, onNext }: { next: Film; onNext: () => void }) {
+function End({ next, seed, onNext }: { next: Film; seed: number; onNext: () => void }) {
   return (
     <footer className="mt-24 border-t border-foreground/25 lg:mt-40">
       <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-x-12 gap-y-6 px-5 py-12 lg:px-12 lg:py-16">
@@ -52,6 +53,8 @@ function End({ next, onNext }: { next: Film; onNext: () => void }) {
           Email me
         </a>
       </div>
+      {/* His own drawing: it divides as it's scrolled to, makes room for the pointer, and a press divides a cell again. */}
+      <Divide wide seed={seed} />
       <button type="button" onClick={onNext} className="group block w-full cursor-pointer bg-foreground text-left text-background">
         <span className="mx-auto flex max-w-[1320px] flex-col justify-between gap-16 px-5 py-10 lg:min-h-[56vh] lg:px-12 lg:py-14">
           <span className="text-[16px] opacity-70">Next: {next.name}</span>
@@ -97,7 +100,7 @@ export function Page({ film, next, to, phone, onLeave, onClose, onNext, onVisit,
       <Bar film={film} next={next} phone={phone} onBack={close} onNext={onNext} />
       <div ref={scroller} tabIndex={-1} className={styles.page}>
         <div ref={body}>{show(c)}</div>
-        <End next={next} onNext={onNext} />
+        <End next={next} seed={film.id.length * 7 + film.id.charCodeAt(0)} onNext={onNext} />
       </div>
     </div>
   );

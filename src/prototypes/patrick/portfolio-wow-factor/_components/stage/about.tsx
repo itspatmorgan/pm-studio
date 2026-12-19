@@ -14,6 +14,7 @@ import book from '../living/living.module.css';
 import { Scrub } from '../living/words';
 import { Portrait } from '../portrait';
 import wow from '../wow.module.css';
+import { Cast } from './hatch';
 import type { Ctl } from './knobs';
 import { Rooms, Talk } from './scenes';
 import { Wind } from './wind';
@@ -81,8 +82,11 @@ export function AboutPage({ c }: { c: Ctl }) {
       </section>
 
       <section className="grid items-center gap-x-16 gap-y-10 pt-24 lg:grid-cols-12 lg:pt-36">
-        <div className={`${wow.frame} aspect-[4/3] lg:col-span-7`}>
-          <Wind src={living} alt="Patrick at home on his sofa, with a guitar on the wall" keep={[0.5, 0.52]} hint onHold={c.hold} className="size-full" />
+        <div className="relative aspect-[4/3] lg:col-span-7">
+          <Cast hatch="cross" />
+          <div className={`${wow.frame} relative size-full`}>
+            <Wind src={living} alt="Patrick at home on his sofa, with a guitar on the wall" keep={[0.5, 0.52]} hint onHold={c.hold} className="size-full" />
+          </div>
         </div>
         <div className={`${say} space-y-6 lg:col-span-5`}>
           <p>I grew up in a small town in central Pennsylvania called Hollidaysburg. Yes, it’s real.</p>
@@ -95,10 +99,13 @@ export function AboutPage({ c }: { c: Ctl }) {
           <p>I went into advertising because I was curious about creativity and business. I left it to be closer to building things. I moved into design because I cared more about the outcome than how it was built.</p>
           <p>From the outside, that might look like a bunch of pivots. From the inside, it felt more like following the energy from one room to the next.</p>
         </div>
-        <div className="grid grid-cols-3 gap-3 lg:col-span-7 lg:gap-5">
+        <div className="grid grid-cols-3 gap-4 lg:col-span-7 lg:gap-7">
           {([[hollywood, 'Patrick below the Hollywood sign', [0.25, 0.4]], [dinner, 'Patrick at dinner with chopsticks', [0.55, 0.4]], [airport, 'Patrick at an airport', [0.5, 0.6]]] as const).map(([src, alt, keep]) => (
-            <div key={src} className={`${wow.frame} aspect-[3/4]`}>
-              <Wind src={src} alt={alt} keep={[...keep]} onHold={c.hold} className="size-full" />
+            <div key={src} className="relative aspect-[3/4]">
+              <Cast hatch="cross" />
+              <div className={`${wow.frame} relative size-full`}>
+                <Wind src={src} alt={alt} keep={[...keep]} onHold={c.hold} className="size-full" />
+              </div>
             </div>
           ))}
         </div>
@@ -106,10 +113,13 @@ export function AboutPage({ c }: { c: Ctl }) {
 
       <section className="pt-24 lg:pt-40">
         <h3 className={`${serif} max-w-[22ch] text-[2rem] leading-[1.04] font-[380] tracking-[-0.025em] text-balance lg:text-[3.25rem]`}>In Los Angeles, I bring people together who make things</h3>
-        <div className="mt-8 grid grid-cols-2 gap-3 lg:mt-12 lg:gap-5">
+        <div className="mt-8 grid grid-cols-2 gap-5 lg:mt-12 lg:gap-9">
           {people.map(p => (
-            <div key={p.src} className={`${wow.frame} aspect-[4/3] overflow-hidden`}>
-              <Portrait {...p} fine className="h-full" />
+            <div key={p.src} className="relative aspect-[4/3]">
+              <Cast hatch="cross" />
+              <div className={`${wow.frame} relative size-full overflow-hidden`}>
+                <Portrait {...p} fine className="h-full" />
+              </div>
             </div>
           ))}
         </div>

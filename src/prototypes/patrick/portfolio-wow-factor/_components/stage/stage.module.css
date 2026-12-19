@@ -1,7 +1,65 @@
-/* A film and everything around it. Figures here are in the page's own ink. */
+/* Two inks, as a book has: black for the words, and this brown for everything that's drawn. */
+.ink,
 .stage {
-  --pen: var(--foreground);
-  --wash: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --pen: #6d4a30;
+  --wash: color-mix(in oklab, var(--pen) 11%, transparent);
+}
+[data-color-mode='dark'] .ink,
+[data-color-mode='dark'] .stage {
+  --pen: #c3ab8d;
+  --wash: color-mix(in oklab, var(--pen) 17%, transparent);
+}
+.field[class] {
+  background: color-mix(in oklab, var(--pen) 46%, transparent);
+}
+/* Drawn at the size of the screen, however far in the table is. */
+.fine[class] {
+  background: color-mix(in oklab, var(--pen) 85%, transparent);
+  mask-size: calc(6px / var(--z, 1)) calc(6px / var(--z, 1));
+}
+.cast {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  box-shadow: 0 0 0 calc(1px / var(--z, 1)) color-mix(in oklab, var(--pen) 42%, transparent);
+  transform: translate(9px, 9px);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.up {
+  transform: translate(12px, 13px);
+}
+/* Held off its shadow while it's pointed at. */
+.held {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.held[data-up='true'] {
+  transform: translate(-3px, -4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cast,
+  .held {
+    transition: none;
+  }
+}
+/* Clears the dots from behind words. */
+.clear {
+  background: var(--background);
+  box-shadow: 0 0 0 6px var(--background);
+}
+/* The sheet under the table. */
+.sheet {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--pen) 34%, transparent) 0.75px, transparent 1.1px);
+  background-position: center top;
+  background-size: 16px 16px;
+}
+/* From edge to edge of the page, whatever column it's in. */
+.bleed {
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
+}
+
+/* A film and everything around it. */
+.stage {
   position: absolute;
   z-index: 20;
   inset: 0;
@@ -10,10 +68,6 @@
   overflow: hidden;
   background: var(--background);
   outline: none;
-}
-[data-color-mode='dark'] .stage {
-  --pen: color-mix(in oklab, var(--foreground) 88%, transparent);
-  --wash: color-mix(in oklab, var(--foreground) 15%, transparent);
 }
 .stage figure canvas {
   color: var(--pen);
@@ -178,11 +232,12 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   outline: none;
+  container-type: inline-size;
 }
 
 .hatched {
-  background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--foreground) 55%, transparent) 0 1px, transparent 1px 6px);
-  border: 1px solid color-mix(in oklab, var(--foreground) 55%, transparent);
+  background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--pen) 70%, transparent) 0 1px, transparent 1px 6px);
+  border: 1px solid color-mix(in oklab, var(--pen) 70%, transparent);
 }
 
 /* On the table. */
@@ -239,7 +294,10 @@
 }
 
 /* The page whose own parts can be changed: its type, its ink and its corners. The product's demos keep theirs. */
+/* It says it's in black, so it is. */
 .remade {
+  --pen: var(--foreground);
+  --wash: color-mix(in oklab, var(--foreground) 9%, transparent);
   transition: color 300ms;
 }
 .remade[data-type='sans'] :is(h2, h3, p, button, span) {

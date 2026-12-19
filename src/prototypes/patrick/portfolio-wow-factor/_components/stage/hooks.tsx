@@ -4,6 +4,7 @@ import { random } from '../divide';
 import { traffic } from '../living/figures';
 import { Press, Scrub } from '../living/words';
 import wow from '../wow.module.css';
+import { Cast } from './hatch';
 import type { Ctl } from './knobs';
 import styles from './stage.module.css';
 
@@ -83,7 +84,9 @@ export function EmailHook() {
         )
       }
     >
-      <div className={`${wow.frame} mx-auto max-w-[540px] border border-foreground/25 bg-background p-6 shadow-[0_24px_60px_-30px_rgb(45_28_12/0.45)] lg:p-9`}>
+      <div className="relative mx-auto max-w-[540px]">
+      <Cast hatch="diagonal" up />
+      <div className={`${wow.frame} relative border border-foreground/25 bg-background p-6 lg:p-9`}>
         <p className="text-[15px] font-medium">Payroll Operations</p>
         <p className="mt-0.5 text-[14px] break-words text-muted-foreground">
           payroll-verify@<Clue n={1} shown={shown}>employee-benefits.co</Clue>
@@ -102,6 +105,7 @@ export function EmailHook() {
             <li>3. A code, where a filter would read a link</li>
           </ol>
         </div>
+      </div>
       </div>
     </Hook>
   );
@@ -219,7 +223,7 @@ export function BotHook({ c }: { c: Ctl }) {
                 aria-pressed={on}
                 aria-label={`Visitor ${i + 1}, ${rate} requests a minute${on ? (bot ? ', a bot' : ', a person') : ''}`}
                 onClick={() => setPicked(p => (p.includes(i) ? p : [...p, i]))}
-                className={`flex h-9 w-full cursor-pointer items-center gap-3 border px-3 transition-colors lg:h-10 ${on ? (bot ? 'border-foreground bg-foreground text-background' : 'border-foreground/15 text-muted-foreground/50') : 'border-foreground/25 hover:border-foreground'}`}
+                className={`flex h-9 w-full cursor-pointer items-center gap-3 border px-3 transition-colors lg:h-10 ${on ? (bot ? 'border-(--pen) bg-(--pen) text-background' : 'border-foreground/15 text-muted-foreground/50') : 'border-foreground/25 text-(--pen) hover:border-(--pen)'}`}
               >
                 <span className="w-11 shrink-0 text-left text-[12px]">{on ? (bot ? 'Bot' : 'Person') : i + 1}</span>
                 <Track rate={rate} still={c.still} />

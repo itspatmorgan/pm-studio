@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as Move } from 'react';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { serif } from '../book';
 import { link, Out } from '../grid';
+import { Block } from './hatch';
 import { drawings } from './drawings';
 import { principles, sections } from './principles';
 
@@ -61,9 +62,9 @@ export function Plate({ i, className = '' }: { i: number; className?: string }) 
   };
   return (
     <div ref={ref} onPointerMove={along} onPointerDown={along} className={`relative touch-pan-y ${className}`}>
-      <Sheet i={i} t={t} className="w-full" />
+      <Sheet i={i} t={t} className="w-full text-(--pen)" />
       <i aria-hidden="true" className="absolute bottom-0 left-0 h-px w-full bg-foreground/15" />
-      <i aria-hidden="true" className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-foreground" style={{ transform: `scaleX(${t})` }} />
+      <i aria-hidden="true" className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-(--pen)" style={{ transform: `scaleX(${t})` }} />
     </div>
   );
 }
@@ -127,7 +128,7 @@ export function GuidePage({ still, phone }: { still: boolean; phone: boolean }) 
                   setAt(i);
                   setAcross(Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)));
                 }}
-                className={`block w-full cursor-pointer border p-1 transition-[background-color,color,border-color] duration-150 ${at === i ? 'border-foreground bg-foreground text-background' : 'border-foreground/20'}`}
+                className={`block w-full cursor-pointer border p-1 transition-[background-color,color,border-color] duration-150 ${at === i ? 'border-(--pen) bg-(--pen) text-background' : 'border-foreground/20 text-(--pen)'}`}
               >
                 <Sheet i={i} t={at === i ? across : 0.85} className="w-full" />
               </button>
@@ -141,13 +142,8 @@ export function GuidePage({ still, phone }: { still: boolean; phone: boolean }) 
         const rest = s.items.length - 1;
         const spare = rest % 3;
         return (
-          <section key={s.name} className="border-t border-foreground/25 pt-5 pb-20 lg:pb-32">
-            <h3 className="flex items-baseline justify-between gap-6 text-[15px]">
-              <span>{s.name}</span>
-              <span className="text-muted-foreground tabular-nums">
-                {first + 1} to {first + s.items.length}
-              </span>
-            </h3>
+          <section key={s.name} className="pb-20 lg:pb-32">
+            <Block hatch="ruled" title={s.name} side={`${first + 1} to ${first + s.items.length}`} />
             <ol className="mt-10 grid gap-x-12 gap-y-16 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-y-24">
               {s.items.map((p, k) => (
                 <Entry key={p.title} i={first + k} wide={k === 0 || k > rest - spare} />
