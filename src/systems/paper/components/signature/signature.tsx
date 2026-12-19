@@ -114,7 +114,7 @@ export function Signature() {
         hand.current = null;
         write();
       }}
-      className="-ml-3 block w-64 cursor-crosshair md:w-[20rem]"
+      className="-ml-[5px] block w-[8.5rem] cursor-crosshair"
     >
       <svg viewBox="10 60 680 240" className="block w-full" aria-hidden="true">
         <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="764" height="376">
