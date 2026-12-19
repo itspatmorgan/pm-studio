@@ -208,6 +208,94 @@
     "studio.mp4": {
       "sha256": "c76afdf6ea27b03d2cedf2d1f0f071b46fc008bd80f8c7bd2a9fbac27feed906",
       "size": 3902912
+    },
+    "walls/design-studio-card.webp": {
+      "sha256": "4b7cbf4beda5c92f316dc184e8bbc121cb24d3c15164ca1c7527c60a44913276",
+      "size": 28798
+    },
+    "walls/design-studio-growth.webp": {
+      "sha256": "5e9dfe56e5819571ae5d6d98c5455c26ddfec2e8867041d95e4d6a851661e4ec",
+      "size": 64022
+    },
+    "walls/design-studio-scope.webp": {
+      "sha256": "1fba5ca70e92ec769df0ab3f0bd5ace747dfef7880bb84e6535d36d1363fecf4",
+      "size": 38500
+    },
+    "walls/essay-ai-needs-a-plan.webp": {
+      "sha256": "0c21d7831ce4b04621aece24f0a5f48d4592bfdb5de60d31df902d7545eefc42",
+      "size": 70666
+    },
+    "walls/essay-build-a-design-os.webp": {
+      "sha256": "e4ece63d654b6596bef1221afda1a5c2dbfa04aedc0c8922f7cbea8df6c68fb3",
+      "size": 82662
+    },
+    "walls/essay-curate-your-context.webp": {
+      "sha256": "8c044a2c7b643f2176fdc125d5d3a6bcb146e1e7364f1861972eb98b5a917605",
+      "size": 120922
+    },
+    "walls/essay-how-i-rebuilt-my-portfolio-with-claude-code.webp": {
+      "sha256": "8b15deaf830ddd5395846b82fcd9ce5d3e5effd67ad2a0aa85cd703cad850706",
+      "size": 38448
+    },
+    "walls/essay-prototype-code-is-not-production-code-and-thats-okay.webp": {
+      "sha256": "1d9cf89283068d0b6fa27733c54df8325ff78e10fbe3fe934c6f20471d363724",
+      "size": 58816
+    },
+    "walls/essay-the-rhythm-of-creative-progress.webp": {
+      "sha256": "f7242f98289a8e667b272b5dda58159acde1d512b0e6ba130df86144634a4128",
+      "size": 62634
+    },
+    "walls/essay-turn-your-portfolio-into-a-laboratory.webp": {
+      "sha256": "6ca04e6817f7735b91d7d0e990593b6efdd6e84c3b63298a591f8fd80c2a6312",
+      "size": 69692
+    },
+    "walls/essay-your-instructions-now-run-like-code.webp": {
+      "sha256": "154672315faa5391c8f3f277501f9b42017613691855dda638d064fb27259719",
+      "size": 217408
+    },
+    "walls/expansion-card.webp": {
+      "sha256": "255ddae50d5ddfeb4f079f4483c469134c4723c39bf79a1e2d65dc6653cd2d8e",
+      "size": 17016
+    },
+    "walls/expansion-dashboards.webp": {
+      "sha256": "92bfa36cde9cabc149e281a8562df38749366bbd3b9b3a8097667c03bd252416",
+      "size": 51242
+    },
+    "walls/expansion-rules.webp": {
+      "sha256": "0c0eacf970e42b4e43c5ee59f5e8a999fc9f436ef271c3482706344d463d70a8",
+      "size": 24758
+    },
+    "walls/portrait.webp": {
+      "sha256": "0455c020a4172fbaf5518911e7702b55509b7cf5a49defa61b4f80f26441139a",
+      "size": 206836
+    },
+    "walls/query-language-builder.webp": {
+      "sha256": "6e3ccb771cf686cde55664ab52ef9a93b4d7e6996c13d902a7a93adb27426fc2",
+      "size": 21462
+    },
+    "walls/query-language-card.webp": {
+      "sha256": "6d4edb0985cb009ceaf2906d7eab0a2e7eb7ac83cf8291f9078a32eebe50fa60",
+      "size": 15736
+    },
+    "walls/query-language-today.webp": {
+      "sha256": "7b118be0d725e6fec983cf12e515239923cca2d1b34d83a32ad91582a9164f3a",
+      "size": 20692
+    },
+    "walls/studio-plate.webp": {
+      "sha256": "019f4209baec1d1b86112d658f0047f25647b51551fdad42f9424117e0c38281",
+      "size": 84738
+    },
+    "walls/sublime-agents-card.webp": {
+      "sha256": "a8ce3ba43c6eca87649874fb235aa568f8748e1221e1aeb87a5a72e46aacf4b4",
+      "size": 17892
+    },
+    "walls/sublime-agents-job.webp": {
+      "sha256": "891dc1e3dac58742f8e4818d432ea5155d02ee09954ed3b549e0b6cd72129f98",
+      "size": 68192
+    },
+    "walls/sublime-agents-limits.webp": {
+      "sha256": "b97e9a78a562bec8365fc94d6a12ae560cd326029a94065214178f157f4a3378",
+      "size": 30064
     }
   }
 }
