@@ -29,11 +29,11 @@ import tile1960 from '../hosted-media/rua/tile-1960.jpg';
 // Rua dos Azulejos on one sheet: a film of it in use, the street through a day, and three details of how it's made. The
 // rest of the story belongs to its own case study.
 
-const RUA = `${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts`;
+export const RUA = `${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts`;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
 // `houses` is how much of the street each picture holds. They're cut between houses, so the light changes at a wall.
-const lights = [
+export const lights = [
   { name: 'Day', src: day, houses: 1269 },
   { name: 'Golden hour', src: golden, houses: 1334 },
   { name: 'Blue hour', src: dusk, houses: 1149 },
@@ -65,7 +65,7 @@ const TURN = 260;
 const SIDE = 5;
 
 /** A wall laid in one tradition after another, a tile at a time. Tiles also turn over under the pointer. */
-function Wall() {
+export function Wall() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReduced();
   useEffect(() => {

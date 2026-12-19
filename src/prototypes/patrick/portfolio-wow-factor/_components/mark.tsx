@@ -45,7 +45,8 @@ function spots(scene: number, w: number, h: number): Spot[] {
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-export function MarkItem() {
+/** The mark's canvas, which fills what holds it, and where it is in its story. */
+export function useMark(shape: string) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReduced();
   const [at, setAt] = useState(0);
@@ -152,16 +153,22 @@ export function MarkItem() {
     };
   }, [at, running, still, go]);
 
+  return {
+    drawing: <canvas ref={canvas} role="img" aria-label="Four squares make the letter P in braille. They spell Patrick, become a pattern, and return as an icon." className={`block w-full ${shape}`} />,
+    story: <Story label="Pixel Mark" lines={scenes.map(s => s.say)} at={at} running={running} through={() => (still ? 0 : clock.current / scenes[at].ms)} onPick={go} />,
+  };
+}
+
+export function MarkItem() {
+  const { drawing, story } = useMark('aspect-square md:aspect-[2/1]');
   return (
     <Item
       name="Pixel Mark"
       href="https://itspatmorgan.com/lab/pixel-mark"
       figure={
-        <Plate dots>
-          <canvas ref={canvas} role="img" aria-label="Four squares make the letter P in braille. They spell Patrick, become a pattern, and return as an icon." className="block aspect-square w-full md:aspect-[2/1]" />
-        </Plate>
+        <Plate dots>{drawing}</Plate>
       }
-      index={<Story label="Pixel Mark" lines={scenes.map(s => s.say)} at={at} running={running} through={() => (still ? 0 : clock.current / scenes[at].ms)} onPick={go} />}
+      index={story}
     >
       An identity I designed from four pixels: the letter P in braille. Personal but not literal, clear at small sizes, and made to move.
     </Item>

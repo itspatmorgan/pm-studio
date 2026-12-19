@@ -7,9 +7,9 @@ import { MarkItem } from './mark';
 
 // The smaller projects: the engine that draws every essay's art, as a sheet of what it draws, and the mark.
 
-const stills = import.meta.glob<string>('../hosted-media/patterns/*.webp', { eager: true, import: 'default', query: '?url' });
+export const stills = import.meta.glob<string>('../hosted-media/patterns/*.webp', { eager: true, import: 'default', query: '?url' });
 
-const drawings = [
+export const drawings = [
   { pattern: 'harmonograph', seed: 164, name: 'Harmonograph' },
   { pattern: 'ridgelines', seed: 801, name: 'Ridgelines' },
   { pattern: 'streamlines', seed: 42, name: 'Streamlines' },

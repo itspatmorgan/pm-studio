@@ -8,7 +8,7 @@ import { nameLink, Plate } from './grid';
 
 const SITE = 'https://itspatmorgan.com';
 
-const projects = [
+export const projects = [
   { slug: 'sublime-agents', name: 'AI agent for email security', says: 'At Sublime, missed attacks now get a fix in under 2 hours, not days.' },
   { slug: 'design-studio', name: 'Prototyping at Sublime', says: 'About 12 people have made hundreds of prototypes in the tool I built.' },
   { slug: 'query-language', name: 'Visual query builder', says: 'At JupiterOne, new customers ran their first query in 1 day, not 21.' },

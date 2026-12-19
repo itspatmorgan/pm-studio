@@ -199,6 +199,10 @@ function FacingPlate({ plate }: { plate: (typeof plates)[number] }) {
 
 
 
+// A canvas holds its views still, but that can't reach a page inside a view: the street kept playing, with its sound. So there
+// a live window is only its picture, and the page in it never loads.
+const embedded = document.documentElement.dataset.previewSurface === 'embed';
+
 /** A live window onto something running in Studio: its poster until it loads, then the real thing, which you step
  * into to use (so the page keeps turning until you do). */
 export function LiveWindow({ src, poster, label, enter, aspect = '16 / 10', inverse = false }: { src: string; poster: string; label: string; enter: string; aspect?: string; inverse?: boolean }) {
@@ -209,8 +213,10 @@ export function LiveWindow({ src, poster, label, enter, aspect = '16 / 10', inve
       <CropMarks inverse={inverse} />
       <div className={`absolute inset-0 overflow-hidden ${inverse ? '' : 'border border-foreground/15'}`}>
         <img src={poster} alt="" className="absolute inset-0 size-full object-cover" />
-        <iframe src={src} title={label} loading="lazy" onLoad={() => setLoaded(true)} className={`absolute inset-0 size-full border-0 transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'} ${inside ? '' : 'pointer-events-none'}`} />
-        {!inside && (
+        {!embedded && (
+          <iframe src={src} title={label} loading="lazy" onLoad={() => setLoaded(true)} className={`absolute inset-0 size-full border-0 transition-opacity duration-700 ${loaded ? 'opacity-100' : 'opacity-0'} ${inside ? '' : 'pointer-events-none'}`} />
+        )}
+        {!embedded && !inside && (
           <button type="button" onClick={() => setInside(true)} className="absolute inset-0 flex items-end justify-end p-4 sm:p-5" aria-label={enter}>
             <span className="rounded-full bg-black/55 px-3.5 py-1.5 text-[13px] text-white backdrop-blur-sm transition-colors hover:bg-black/70">{enter} →</span>
           </button>

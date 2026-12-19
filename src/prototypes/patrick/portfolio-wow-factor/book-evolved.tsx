@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { social } from '@/systems/website/components/site-shell';
 import { Art } from './_components/art';
-import { epigraph, features, hero, newsletter } from './_components/content';
+import { epigraph, featured, features, hero, newsletter } from './_components/content';
 import { Nav } from './_components/nav';
 import { measure, serif, STUDIO } from './_components/book';
 import { Divide } from './_components/divide';
@@ -23,19 +23,7 @@ import styles from './_components/wow.module.css';
 
 const SITE = 'https://itspatmorgan.com';
 
-// The writing the homepage features, newest first, each with the art the Pattern Engine draws for it.
-const essays = [
-  { slug: 'build-a-design-os', title: 'Build a Design OS', date: 'Aug 2026', pattern: 'subdivision', seed: 915 },
-  { slug: 'ai-needs-a-plan', title: 'AI Needs a Plan', date: 'Jun 2026', pattern: 'sphere', seed: 997 },
-  { slug: 'turn-your-portfolio-into-a-laboratory', title: 'Turn Your Portfolio Into a Laboratory', date: 'May 2026', pattern: 'subdivision', seed: 481 },
-  { slug: 'how-i-rebuilt-my-portfolio-with-claude-code', title: 'How I Rebuilt My Portfolio With Claude Code', date: 'May 2026', pattern: 'attractor-3d', seed: 218 },
-  { slug: 'prototype-code-is-not-production-code-and-thats-okay', title: 'Prototype Code Is Not Production Code', date: 'Mar 2026', pattern: 'iso-cells', seed: 809 },
-  { slug: 'your-instructions-now-run-like-code', title: 'Your Instructions Now Run Like Code', date: 'Feb 2026', pattern: 'attractor', seed: 900 },
-  { slug: 'curate-your-context', title: 'Curate Your Context', date: 'Feb 2026', pattern: 'planet', seed: 76 },
-  { slug: 'the-rhythm-of-creative-progress', title: 'The Rhythm of Creative Progress', date: 'Nov 2025', pattern: 'cracks', seed: 297 },
-] as const;
-
-function Essay({ essay }: { essay: (typeof essays)[number] }) {
+function Essay({ essay }: { essay: (typeof featured)[number] }) {
   const [on, setOn] = useState(false);
   return (
     <a href={`${SITE}/writing/${essay.slug}`} className="group block" onPointerEnter={() => setOn(true)} onPointerLeave={() => setOn(false)} onFocus={() => setOn(true)} onBlur={() => setOn(false)}>
@@ -117,7 +105,7 @@ export default function BookEvolved() {
             }
             figure={
               <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 md:gap-x-5">
-                {essays.map(e => (
+                {featured.map(e => (
                   <Essay key={e.slug} essay={e} />
                 ))}
               </div>

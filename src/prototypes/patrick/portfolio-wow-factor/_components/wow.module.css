@@ -201,7 +201,8 @@
   height: var(--tall);
   grid-column: var(--phone);
 }
-@media (min-width: 768px) {
+/* By its own width, not the window's: a plate lies on the drafting table at full size on a phone too. */
+@container (min-width: 660px) {
   .knoll {
     --gap: 24px;
     --edge: 40px;
@@ -317,4 +318,43 @@
 }
 .rows:has([data-popup-open]) > li:not(:has([data-popup-open])) {
   opacity: 0.28;
+}
+
+/* The drafting table. `--z` is how far in the camera is, so lines and names keep their size on screen at any zoom. */
+.frame {
+  box-shadow: 0 0 0 calc(1px / var(--z)) color-mix(in oklab, var(--foreground) 20%, transparent);
+}
+.tag {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: calc(100% * var(--z));
+  padding-bottom: 7px;
+  transform: scale(calc(1 / var(--z)));
+  transform-origin: 0 100%;
+}
+/* The parts start a little out of place and are squared up once, one after another. */
+.arrive {
+  animation: square-up 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--after) backwards;
+}
+@keyframes square-up {
+  from {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrive {
+    animation: none;
+  }
+}
+/* The table's own dot grid, running past its edges so there's always more table. */
+.ground {
+  inset: -1200px;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 22%, transparent) calc(0.75px / var(--z)), transparent calc(1.1px / var(--z)));
+  background-position: 4px 4px;
+  background-size: 16px 16px;
+}
+/* Clears the dots from under something that has no sheet of its own. */
+.clear {
+  box-shadow: 0 0 0 5px var(--background);
 }
