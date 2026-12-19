@@ -10,6 +10,7 @@
 @import "@itspatmorgan/kit/design-studio/linework.css";
 @import "@itspatmorgan/kit/design-studio/studio-shapes.css";
 @import "@itspatmorgan/kit/studio-case/studio-case.css";
+@import "./design-studio.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 @font-face {

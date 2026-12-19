@@ -54,13 +54,3 @@ export const roles: Role[] = [
       "At the ad agency Leo Burnett, I wrote brand strategy for Allstate, MillerCoors and Sprint, grounded in consumer research. It’s where I learned to start from the audience.",
   },
 ];
-
-export const toolkit = [
-  { label: 'Design', skills: ['Product design', 'Interaction design', 'Systems design', 'Design systems', 'Prototyping in code', 'User research', 'Figma'] },
-  { label: 'Coding agents', skills: ['Claude Code', 'Codex', 'Cursor'] },
-  { label: 'This site', skills: ['Astro', 'React', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'Cloudflare'] },
-  {
-    label: 'Design Studio',
-    skills: ['React', 'TypeScript', 'Vite', 'TanStack Router', 'Tailwind CSS', 'shadcn/ui and Base UI', 'Mermaid', 'Excalidraw', 'CodeMirror', 'MDX', 'Playwright'],
-  },
-];

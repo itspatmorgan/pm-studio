@@ -8,7 +8,11 @@
   "order": [
     "home.tsx",
     "work.tsx",
-    "case-study.tsx",
+    "case-studies",
+    "case-studies/sublime-agents.tsx",
+    "case-studies/query-language.tsx",
+    "case-studies/design-studio.tsx",
+    "case-studies/expansion.tsx",
     "design-studio.tsx",
     "writing.tsx",
     "principles.tsx",

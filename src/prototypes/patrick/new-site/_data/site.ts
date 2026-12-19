@@ -5,11 +5,12 @@ export const RUA = `${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8
 export const ENGINE = `${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`;
 export const REPOSITORY = 'https://github.com/itspatmorgan/design-studio';
 
+/** The case studies, by the slug the live site gives each, and where each is here. */
 export const work = [
-  { slug: 'sublime-agents', title: 'Giving a security agent the right amount of control' },
-  { slug: 'query-language', title: 'Making a complex query language approachable' },
-  { slug: 'design-studio', title: 'Building a design environment for people and agents' },
-  { slug: 'expansion', title: 'Expanding a security platform for a new use case' },
+  { slug: 'sublime-agents', to: 'case-studies/sublime-agents' },
+  { slug: 'query-language', to: 'case-studies/query-language' },
+  { slug: 'design-studio', to: 'case-studies/design-studio' },
+  { slug: 'expansion', to: 'case-studies/expansion' },
 ] as const;
 
 /** Ovid, Metamorphoses VIII.188: Daedalus turns to the craft that will get him out. */

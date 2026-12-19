@@ -30,7 +30,7 @@ export default {
       package: '@itspatmorgan/kit',
       description: 'Code shared with the live site: the case study demos, the pattern engine and the theme hooks, at the same pinned commit as the Website system',
       docs: 'https://github.com/itspatmorgan/itspatmorgan.com/tree/main/packages/kit',
-      components: ['theme-hooks', 'pattern-engine', 'case-study', 'sublime', 'work-card'],
+      components: ['theme-hooks', 'pattern-engine', 'case-study', 'sublime', 'query-builder', 'expansion', 'studio-case', 'design-studio', 'work-card'],
     },
     {
       kind: 'package',

@@ -15,3 +15,5 @@ A figure goes round in that order:
 3. Use the component on the page. Visuals then draws from the same component, so the two can’t drift apart.
 
 A page can’t import a visual directly, which is why step 2 is there. A picture that stays a picture, such as the share card, needs no component: export it from Visuals.
+
+Some pages keep the live site’s layout and words, and take only their style from Paper: Design Studio one to one, the case studies’ words, order and demos, and Work below its opening timeline. When the live page changes, change these with it.

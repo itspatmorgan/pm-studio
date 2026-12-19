@@ -62,23 +62,20 @@ function Hero() {
 }
 
 const work = [
-  { slug: 'sublime-agents', to: 'case-study', name: 'AI agent for email security', says: 'At Sublime, a missed attack now gets a fix in under 2 hours, not days.' },
-  { slug: 'query-language', href: `${SITE}/work/query-language`, name: 'Visual query builder', says: 'At JupiterOne, new customers ran their first query in 1 day, not 21.' },
+  { slug: 'sublime-agents', to: 'case-studies/sublime-agents', name: 'AI agent for email security', says: 'At Sublime, a missed attack now gets a fix in under 2 hours, not days.' },
+  { slug: 'query-language', to: 'case-studies/query-language', name: 'Visual query builder', says: 'At JupiterOne, new customers ran their first query in 1 day, not 21.' },
 ] as const;
 
 function Work() {
   return (
     <div className={`${wide} mt-(--section) grid gap-x-14 gap-y-16 md:mt-20 md:grid-cols-2`}>
-      {work.map(w => {
-        const inside = (
-          <>
-            <h3 className={`${serif} text-[1.75rem] leading-[1.12] tracking-[-0.015em] md:text-[2rem]`}><span className={nameLink}>{w.name}</span></h3>
-            <p className="mt-2.5 mb-6 text-[16px] leading-relaxed text-pretty text-muted-foreground">{w.says}</p>
-            <WorkCard of={w.slug} />
-          </>
-        );
-        return 'to' in w ? <Link key={w.slug} to={w.to} className="group block">{inside}</Link> : <a key={w.slug} href={w.href} className="group block">{inside}</a>;
-      })}
+      {work.map(w => (
+        <Link key={w.slug} to={w.to} className="group block">
+          <h3 className={`${serif} text-[1.75rem] leading-[1.12] tracking-[-0.015em] md:text-[2rem]`}><span className={nameLink}>{w.name}</span></h3>
+          <p className="mt-2.5 mb-6 text-[16px] leading-relaxed text-pretty text-muted-foreground">{w.says}</p>
+          <WorkCard of={w.slug} />
+        </Link>
+      ))}
     </div>
   );
 }

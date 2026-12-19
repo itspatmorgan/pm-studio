@@ -4,19 +4,20 @@ import { Link } from '@module/prototypes';
 import { everyEssay, through } from '@/systems/paper/components/essay-timeline';
 import { Caption } from '@/systems/paper/components/figure';
 import { Field as HatchField } from '@/systems/paper/components/hatch';
-import { COLUMNS, Section, wide } from '@/systems/paper/components/section';
+import { MediaRow } from '@/systems/paper/components/media-card';
+import { wide } from '@/systems/paper/components/section';
 import { social } from '@/systems/paper/components/site-shell';
-import { nameLink, Out, serif, statement } from '@/systems/paper/components/type';
+import { nameLink, serif, statement } from '@/systems/paper/components/type';
 import { WorkCard } from '@/systems/paper/components/work-card';
-import { roles, toolkit, type Role } from './_data/career';
-import { features, SITE, work } from './_data/site';
+import { roles, type Role } from './_data/career';
+import { caseStudies } from './_data/case-studies';
+import { features, work } from './_data/site';
 import { Site } from './_components/site';
 import styles from './_components/site.module.css';
 import banner from './assets/unknown-arts.webp';
 
-// The Work page itspatmorgan.com has, in the same order and words: a career timeline with the case studies under the job they came from,
-// then writing and talks, then the toolkit. What's new is that the timeline is drawn to scale. It opens the page as a way in to any job,
-// and every job under it carries its own piece of the same line.
+// Work, as itspatmorgan.com/work has it: one column down a line, each job with its case studies under it, then writing and talks in rows.
+// Over it is a drawing of the same career to scale, which is the way in to any job.
 
 const FIRST = 2012;
 const END = 2027;
@@ -84,48 +85,38 @@ function Career() {
   );
 }
 
+/** One job on the line: when, where and as what, what it was, then its case studies. The one he has now is filled in. */
 function Job({ role }: { role: Role }) {
   const shown = (role.projects ?? []).flatMap(slug => work.filter(w => w.slug === slug));
   return (
-    <article id={idOf(role)} tabIndex={-1} className="scroll-mt-24 outline-none">
-      <div className={`${COLUMNS} border-t border-foreground/20 pt-6 md:pt-7`}>
-        <div className="md:col-span-4">
-          <p className="text-[15px] text-muted-foreground tabular-nums">{role.dateRange}</p>
-          <h3 className={`${serif} mt-2 text-[1.75rem] leading-[1.12] tracking-[-0.015em] md:text-[2rem]`}><a href={role.url} target="_blank" rel="noopener noreferrer" className={nameLink}>{role.company}</a></h3>
-          <p className="mt-2 text-[16px]">{role.role}</p>
-        </div>
-        <div className="md:col-span-8">
-          <p className="max-w-[62ch] text-[17px] leading-relaxed text-pretty md:pt-8">{role.summary}</p>
-          {shown.length > 0 && (
-            <ul className="mt-9 grid gap-x-9 gap-y-12 sm:grid-cols-2">
-              {shown.map(w => {
-                const inside = (
-                  <>
-                    <WorkCard of={w.slug} />
-                    <p className={`${serif} mt-6 text-[1.3125rem] leading-[1.2] text-balance`}><span className={nameLink}>{w.title}</span></p>
-                  </>
-                );
-                return <li key={w.slug}>{w.slug === 'sublime-agents' ? <Link to="case-study" className="group block">{inside}</Link> : <a href={`${SITE}/work/${w.slug}`} className="group block">{inside}</a>}</li>;
-              })}
-            </ul>
-          )}
-        </div>
+    <li id={idOf(role)} tabIndex={-1} className="relative scroll-mt-28 pb-16 pl-8 outline-none last:pb-0 md:pb-20 md:pl-12">
+      <i aria-hidden="true" className={`absolute top-1 left-0 size-[13px] border border-(--pen) ${role.dateRange.endsWith('Now') ? 'bg-(--stock)' : 'bg-background'}`} />
+      <p className="text-[15px] leading-snug text-muted-foreground tabular-nums">{role.dateRange}</p>
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+        <h2 className={`${serif} text-[1.75rem] leading-[1.12] tracking-[-0.015em] md:text-[2rem]`}><a href={role.url} target="_blank" rel="noopener noreferrer" className={nameLink}>{role.company}</a></h2>
+        <span className="text-[16px] text-muted-foreground">{role.role}</span>
       </div>
-    </article>
+      <p className="mt-4 text-[17px] leading-relaxed text-pretty">{role.summary}</p>
+      {shown.length > 0 && (
+        <ul className="mt-8 grid gap-x-9 gap-y-12 sm:grid-cols-2">
+          {shown.map(w => (
+            <li key={w.slug}>
+              <Link to={w.to} className="group block">
+                <WorkCard of={w.slug} />
+                <span className={`${serif} mt-6 block text-[1.25rem] leading-[1.25] text-balance`}><span className={nameLink}>{caseStudies[w.slug].title}</span></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }
 
-const talks = [{ title: 'Unknown Arts newsletter', sub: `${everyEssay.length} essays · 7,700+ subscribers · 800k views`, href: social.newsletter, image: banner, alt: 'Unknown Arts collage: a figure on a mountain ridge pointing toward a bird in flight' }, ...features];
+const talks = [{ title: 'Unknown Arts newsletter', sub: '200+ essays · 7,700+ subscribers · 800k views', href: social.newsletter, image: banner, alt: 'Unknown Arts collage: a figure on a mountain ridge pointing toward a bird in flight' }, ...features];
 
-/** A cover, or its name if the picture can't be had. */
-function Cover({ image, alt, title }: { image: string; alt: string; title: string }) {
-  const [gone, setGone] = useState(false);
-  return (
-    <span className="relative grid aspect-video place-items-center overflow-hidden border border-foreground/20">
-      {gone ? <span className={`${serif} text-[1.25rem] text-muted-foreground`}>{title}</span> : <img src={image} alt={alt} loading="lazy" onError={() => setGone(true)} className="absolute inset-0 size-full object-cover" />}
-    </span>
-  );
-}
+/** The column everything under the drawing is read in. */
+const column = 'mx-auto w-full max-w-[calc(52rem+3rem)] px-6';
 
 export default function Work() {
   return (
@@ -135,32 +126,16 @@ export default function Work() {
         <p className={`${serif} mt-3 text-[1.375rem] leading-tight text-balance italic md:mt-4 md:text-[1.75rem]`}>14+ years moving between strategy, design, and code.</p>
       </div>
       <div className={`${wide} mt-12 md:mt-16`}><Career /></div>
-      <div className={`${wide} mt-(--section) space-y-16 md:space-y-24`}>
-        {roles.map(r => <Job key={r.company} role={r} />)}
+      <div className={`${column} mt-24 md:mt-32`}>
+        <div className="relative">
+          <i aria-hidden="true" className="absolute top-2 bottom-0 left-[6px] w-px bg-foreground/20" />
+          <ol>{roles.map(r => <Job key={r.company} role={r} />)}</ol>
+        </div>
       </div>
-      <Section part="talks" title="Writing and talks" hatch="ruled">
-        <ul className={`${wide} mt-(--section) grid gap-x-9 gap-y-14 sm:grid-cols-2`}>
-          {talks.map(t => (
-            <li key={t.title}>
-              <a href={t.href} target="_blank" rel="noopener noreferrer" className="group block">
-                <Cover image={t.image} alt={t.alt} title={t.title} />
-                <span className={`${serif} mt-5 flex items-center gap-2 text-[1.5rem] leading-[1.15]`}><span className={nameLink}>{t.title}</span><Out size={18} className="text-muted-foreground" /></span>
-                <span className="mt-2 block text-[15px] text-muted-foreground">{t.sub}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Section>
-      <Section part="toolkit" title="Toolkit" hatch="grid">
-        <dl className={`${wide} mt-(--section)`}>
-          {toolkit.map(t => (
-            <div key={t.label} className={`${COLUMNS} gap-y-2! border-t border-foreground/20 py-5 last:border-b`}>
-              <dt className={`${serif} text-[1.375rem] leading-tight md:col-span-4`}>{t.label}</dt>
-              <dd className="text-[16px] leading-relaxed text-pretty text-muted-foreground md:col-span-8">{t.skills.join(', ')}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
+      <section data-part="talks" className={`${column} mt-24 scroll-mt-28 md:mt-32`}>
+        <h2 className={`${statement} text-[2rem] leading-[1.08] md:text-[2.75rem]`}>Writing and talks</h2>
+        <ul className="mt-8 border-b border-foreground/20 md:mt-10">{talks.map(t => <li key={t.title} className="border-t border-foreground/20"><MediaRow {...t} /></li>)}</ul>
+      </section>
     </Site>
   );
 }
