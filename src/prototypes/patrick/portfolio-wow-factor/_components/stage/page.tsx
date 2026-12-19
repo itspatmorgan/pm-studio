@@ -12,16 +12,17 @@ import styles from './stage.module.css';
 // ends on the next page's own question, so there's always somewhere good to go that isn't away.
 
 /** Back to the table, what this is, and what's next. */
-export function Bar({ film, next, phone, lit, onBack, onNext }: { film: Film; next: Film; phone: boolean; lit?: boolean; onBack: () => void; onNext: () => void }) {
+export function Bar({ film, next, phone, lit, back = 'Table', onBack, onNext }: { /** Where it goes back to. */ back?: string; film: Film; next: Film; phone: boolean; lit?: boolean; onBack: () => void; onNext: () => void }) {
   const way = 'flex h-full shrink-0 cursor-pointer items-center gap-2.5 px-4 text-[14px] whitespace-nowrap transition-colors lg:px-5';
   return (
     <header className="relative z-10 flex h-[52px] !max-w-none shrink-0 items-center justify-between border-b border-foreground/15 bg-background">
       <button type="button" onClick={onBack} className={`${way} hover:bg-foreground/[0.05]`}>
         {/* The table, seen from above. */}
-        <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2">
+        {back !== 'Table' && <span aria-hidden="true">←</span>}
+        {back === 'Table' && <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2">
           <path d="M.6.6h6v5h-6zM8.6.6h8.8v7H8.6zM.6 7.6h6v5.8h-6zM8.6 9.6h3.6v3.8H8.6zM14.2 9.6h3.2v3.8h-3.2z" />
-        </svg>
-        {phone ? 'Back' : 'Table'}
+        </svg>}
+        {phone ? 'Back' : back}
       </button>
       <p className="flex min-w-0 flex-1 items-baseline justify-center gap-x-3 px-2 text-[14px] text-muted-foreground">
         <span className="truncate">

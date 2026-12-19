@@ -3,12 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Logo } from '@/systems/website/components/logo';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { ArrowLeft01Icon, ArrowRight01Icon, HugeiconsIcon, Moon02Icon, Sun03Icon } from '@/systems/website/libraries/icons';
-import { serif } from './_components/book';
-import { createBuilding, sunAt, type Look } from './_components/building';
-import { hero } from './_components/content';
-import { Out } from './_components/grid';
-import { rooms } from './_components/plan';
-import styles from './_components/wow.module.css';
+import { serif } from '../_components/book';
+import { createBuilding, sunAt, type Look } from '../_components/building';
+import { hero } from '../_components/content';
+import { Out } from '../_components/grid';
+import { rooms } from '../_components/plan';
+import styles from '../_components/wow.module.css';
 
 // The building: the subdivision drawing was a floor plan all along. It opens flat, then its lines rise into walls and it's a
 // place, with a room for everything he's made. The sun is where it is for whoever is visiting, and casts real shadows; drag

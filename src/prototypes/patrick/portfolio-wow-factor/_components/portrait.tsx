@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { palettes } from '@/systems/website/components/pattern-engine';
 import { useDark } from '@/systems/website/components/theme-hooks';
+import { useInk } from './inks';
 import styles from './wow.module.css';
 
 // A photo drawn as a fine diagonal hatch, the line the subdivision drawings are made of. On the light page it's ink on
@@ -78,7 +79,7 @@ export function readTones(img: HTMLImageElement): Tones | null {
   return { w, h, tone, wall };
 }
 
-function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: boolean, fine: boolean) {
+function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: boolean, fine: boolean, color = dark ? SCRATCH : palettes.light.ink) {
   const ctx = canvas.getContext('2d');
   // Layout size, not the box on screen: a canvas preview scales the page down.
   const cssW = canvas.offsetWidth;
@@ -92,7 +93,7 @@ function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: b
   // It fills the frame, as the photo does.
   const k = Math.min(w / W, h / H);
   const [left, top] = [(w - W * k) / 2, (h - H * k) / 2];
-  const ink = parseInt((dark ? SCRATCH : palettes.light.ink).slice(1), 16);
+  const ink = parseInt(color.slice(1), 16);
   const out = ctx.createImageData(W, H);
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
@@ -123,6 +124,7 @@ export function Portrait({ src, alt, className = '', shown, fine = false }: { sr
   const [photo, setPhoto] = useState(false);
   const [over, setOver] = useState(false);
   const dark = useDark(root);
+  const color = useInk(dark)?.ink;
 
   useEffect(() => {
     let live = true;
@@ -142,10 +144,10 @@ export function Portrait({ src, alt, className = '', shown, fine = false }: { sr
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !tones) return;
-    const resize = new ResizeObserver(() => engrave(canvas, tones, dark, fine));
+    const resize = new ResizeObserver(() => engrave(canvas, tones, dark, fine, color));
     resize.observe(canvas);
     return () => resize.disconnect();
-  }, [tones, dark, fine]);
+  }, [tones, dark, fine, color]);
 
   return (
     <button

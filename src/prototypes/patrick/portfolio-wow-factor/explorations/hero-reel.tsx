@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { ArrowLeft01Icon, ArrowRight01Icon, HugeiconsIcon } from '@/systems/website/libraries/icons';
 import { ProjectVisual } from '@/systems/website/components/project-card';
 import { useReduced } from '@/systems/website/components/theme-hooks';
-import { CurrentWork, Masthead, hero, work } from './_components/content';
-import styles from './_components/wow.module.css';
+import { CurrentWork, Masthead, hero, work } from '../_components/content';
+import styles from '../_components/wow.module.css';
 
 // Concept A from the mood board: one sentence, then the work itself, dealt from a tilted deck like McLane Teitel's
 // slides. Every slide is a live case study demo from the site. Arrow keys move through it when the deck has focus;

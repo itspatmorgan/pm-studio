@@ -1,7 +1,7 @@
 /* The living book. One ink for the line, the figures and the words that work. */
 .book {
-  --pen: #6d4a30;
-  --wash: color-mix(in oklab, var(--pen) 11%, transparent);
+  --pen: var(--brand-pen, #6d4a30);
+  --wash: var(--brand-wash, color-mix(in oklab, var(--pen) 11%, transparent));
   position: relative;
   isolation: isolate;
   overflow-x: clip;
@@ -11,8 +11,8 @@
   max-width: 1240px;
 }
 [data-color-mode='dark'] .book {
-  --pen: #c3ab8d;
-  --wash: color-mix(in oklab, var(--pen) 17%, transparent);
+  --pen: var(--brand-pen, #c3ab8d);
+  --wash: var(--brand-wash, color-mix(in oklab, var(--pen) 17%, transparent));
 }
 .book canvas,
 .book figure svg {

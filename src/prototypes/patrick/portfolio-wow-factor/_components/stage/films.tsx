@@ -42,7 +42,8 @@ const name = (id: string) => id.replace('-', ' ');
 const nextIn = (id: string) => patternsIn[(patternsIn.indexOf(id) + 1) % patternsIn.length];
 /** The essays the engine drew for that make the strongest pictures. */
 const drawn = ['build-a-design-os', 'ai-needs-a-plan', 'how-i-rebuilt-my-portfolio-with-claude-code', 'prototype-code-is-not-production-code-and-thats-okay', 'the-rhythm-of-creative-progress'].map(s => everyEssay.findIndex(e => e.slug === s)).filter(i => i >= 0);
-const drawing = (i: number) => ({ essay: i, pattern: everyEssay[i].pattern ?? 'contours', seed: everyEssay[i].seed ?? 1, scale: 1, weight: 1 });
+/** The stage set to draw an essay's own art. */
+export const drawing = (i: number) => ({ essay: i, pattern: everyEssay[i].pattern ?? 'contours', seed: everyEssay[i].seed ?? 1, scale: 1, weight: 1 });
 export const films: Film[] = [
   {
     id: 'sublime-agents',

@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { ProjectVisual } from '@/systems/website/components/project-card';
 import { useDark, useReduced } from '@/systems/website/components/theme-hooks';
-import { CurrentWork, Masthead, hero, work } from './_components/content';
-import styles from './_components/wow.module.css';
+import { CurrentWork, Masthead, hero, work } from '../_components/content';
+import styles from '../_components/wow.module.css';
 
 // Concept B from the mood board: the braille P as a toy. Each of the mark's four pixels is built from smaller cells
 // that move away from the pointer and spring home, over the dot field the homepage already has. Scatter throws them

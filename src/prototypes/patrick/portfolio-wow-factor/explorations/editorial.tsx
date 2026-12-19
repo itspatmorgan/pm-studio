@@ -2,12 +2,12 @@
 import type { ReactNode } from 'react';
 import { Logo } from '@/systems/website/components/logo';
 import { social } from '@/systems/website/components/site-shell';
-import { CurrentWork, epigraph, hero, newsletter, studioUrl, work, workYears } from './_components/content';
-import { GatherMark, Highlight } from './_components/marks';
-import { demos, ThemeToggle, UAMark, useLocalTime, type Demo } from './_components/chrome';
-import { DemoStage } from './_components/work';
-import { Timeline } from './_components/timeline';
-import styles from './_components/wow.module.css';
+import { CurrentWork, epigraph, hero, newsletter, studioUrl, work, workYears } from '../_components/content';
+import { GatherMark, Highlight } from '../_components/marks';
+import { demos, ThemeToggle, UAMark, useLocalTime, type Demo } from '../_components/chrome';
+import { DemoStage } from '../_components/work';
+import { Timeline } from '../_components/timeline';
+import styles from '../_components/wow.module.css';
 
 // Editorial minimal (after Andrew Aquino's site): small type in one narrow column, the work at a wider measure as a
 // run of live demos on quiet panels, each with a small caption, and the brand only in small places: the braille P

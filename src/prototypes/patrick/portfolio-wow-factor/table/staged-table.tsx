@@ -2,19 +2,19 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Logo } from '@/systems/website/components/logo';
 import { useReduced } from '@/systems/website/components/theme-hooks';
-import { ThemeToggle } from './_components/chrome';
-import { Press } from './_components/living/words';
-import living from './_components/living/living.module.css';
-import { films } from './_components/stage/films';
-import type { Knobs } from './_components/stage/knobs';
-import { desk, groups, pieces, type Place } from './_components/stage/pieces';
-import { Field, hatchOf } from './_components/stage/hatch';
-import { Hint } from './_components/stage/hint';
-import { List } from './_components/stage/list';
-import { Page } from './_components/stage/page';
-import { Player } from './_components/stage/player';
-import stage from './_components/stage/stage.module.css';
-import { Thing, type Nudge } from './_components/stage/thing';
+import { ThemeToggle } from '../_components/chrome';
+import { Press } from '../_components/living/words';
+import living from '../_components/living/living.module.css';
+import { films } from '../_components/stage/films';
+import type { Knobs } from '../_components/stage/knobs';
+import { desk, groups, pieces, type Place } from '../_components/stage/pieces';
+import { Field, hatchOf } from '../_components/stage/hatch';
+import { Hint } from '../_components/stage/hint';
+import { List } from '../_components/stage/list';
+import { Page } from '../_components/stage/page';
+import { Player } from '../_components/stage/player';
+import stage from '../_components/stage/stage.module.css';
+import { Thing, type Nudge } from '../_components/stage/thing';
 
 // The drafting table, with a stage behind every piece. The table is the whole picture and never asks for anything: you see
 // what he makes, and pick something. It opens to fill the screen, on something to do or something playing. Until then the desk is a place to play: anything on it can be picked up and moved, some things do

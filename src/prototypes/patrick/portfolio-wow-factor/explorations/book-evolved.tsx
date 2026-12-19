@@ -2,20 +2,20 @@
 import { useRef, useState } from 'react';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { social } from '@/systems/website/components/site-shell';
-import { Art } from './_components/art';
-import { epigraph, featured, features, hero, newsletter } from './_components/content';
-import { Nav } from './_components/nav';
-import { measure, serif, STUDIO } from './_components/book';
-import { Divide } from './_components/divide';
-import { COLUMNS, Item, link, Out, Section } from './_components/grid';
-import { Experiments } from './_components/experiments';
-import { Intro } from './_components/intro';
-import { DesignStudio } from './_components/my-studio';
-import { Portrait } from './_components/portrait';
-import { Work } from './_components/projects';
-import { Rua } from './_components/rua';
-import portrait from './assets/about/portrait.jpg';
-import styles from './_components/wow.module.css';
+import { Art } from '../_components/art';
+import { epigraph, featured, features, hero, newsletter } from '../_components/content';
+import { Nav } from '../_components/nav';
+import { measure, serif, STUDIO } from '../_components/book';
+import { Divide } from '../_components/divide';
+import { COLUMNS, Item, link, Out, Section } from '../_components/grid';
+import { Experiments } from '../_components/experiments';
+import { Intro } from '../_components/intro';
+import { DesignStudio } from '../_components/my-studio';
+import { Portrait } from '../_components/portrait';
+import { Work } from '../_components/projects';
+import { Rua } from '../_components/rua';
+import portrait from '../assets/about/portrait.jpg';
+import styles from '../_components/wow.module.css';
 
 // The book, evolved: the homepage as one editorial page, set on a drafting sheet. It opens on who he is, beside a drawing
 // that divides as you pass it, and the line from Ovid that named his newsletter. Every section then opens with a title block, and everything in it is named on the left

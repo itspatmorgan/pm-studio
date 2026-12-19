@@ -2,22 +2,22 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { social } from '@/systems/website/components/site-shell';
 import { useReduced } from '@/systems/website/components/theme-hooks';
-import { Art } from './_components/art';
-import { serif, STUDIO } from './_components/book';
-import { epigraph, featured, features } from './_components/content';
-import { link, Out } from './_components/grid';
-import { Nav } from './_components/nav';
-import { RUA } from './_components/rua';
-import { Depth, emailStory, studioStory } from './_components/living/depth';
-import { Edition } from './_components/living/edition';
-import { clock, Limit, Query, skyAt, Street, tiles, useLisbon } from './_components/living/figures';
-import { makes, Parts } from './_components/living/parts';
-import { Pen } from './_components/living/pen';
-import { ATTACKS, isLive, judge, Sieve } from './_components/living/sieve';
-import { Spiral, TURNS } from './_components/living/spiral';
-import { Press, ReadingContext, Scrub, start, Toggle, type Reading } from './_components/living/words';
-import styles from './_components/living/living.module.css';
-import wow from './_components/wow.module.css';
+import { Art } from '../_components/art';
+import { serif, STUDIO } from '../_components/book';
+import { epigraph, featured, features } from '../_components/content';
+import { link, Out } from '../_components/grid';
+import { Nav } from '../_components/nav';
+import { RUA } from '../_components/rua';
+import { Depth, emailStory, studioStory } from '../_components/living/depth';
+import { Edition } from '../_components/living/edition';
+import { clock, Limit, Query, skyAt, Street, tiles, useLisbon } from '../_components/living/figures';
+import { makes, Parts } from '../_components/living/parts';
+import { Pen } from '../_components/living/pen';
+import { ATTACKS, isLive, judge, Sieve } from '../_components/living/sieve';
+import { Spiral, TURNS } from '../_components/living/spiral';
+import { Press, ReadingContext, Scrub, start, Toggle, type Reading } from '../_components/living/words';
+import styles from '../_components/living/living.module.css';
+import wow from '../_components/wow.module.css';
 
 // The living book: the homepage as a short technical book whose sentences work. The marked words are the controls, and each
 // moves the figure beside it, so a project is explained by using it. One pen line runs through all of it, from the portrait

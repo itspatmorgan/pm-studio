@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { palettes } from '@/systems/website/components/pattern-engine';
 import { useDark, usePhone, useReduced } from '@/systems/website/components/theme-hooks';
+import { useInk } from './inks';
 import { CropMarks, measure } from './book';
 import { scrollParent } from './work';
 
@@ -73,8 +74,13 @@ function plan(aspect: number, count: number, seed: number): Node {
 }
 
 /** The line patterns a cell can hold, in the current ink, inside its own edge. */
-export function drawFill(ctx: CanvasRenderingContext2D, fill: Fill, pitch: number, x: number, y: number, w: number, h: number) {
-  if (fill === 'solid') {
+export function drawFill(ctx: CanvasRenderingContext2D, fill: Fill, pitch: number, x: number, y: number, w: number, h: number, gold?: string) {
+  if (fill === 'solid' && gold) {
+    const ink = ctx.fillStyle;
+    ctx.fillStyle = gold;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = ink;
+  } else if (fill === 'solid') {
     ctx.globalAlpha = 0.24;
     ctx.fillRect(x, y, w, h);
     ctx.globalAlpha = 1;
@@ -104,7 +110,7 @@ export function drawFill(ctx: CanvasRenderingContext2D, fill: Fill, pitch: numbe
 }
 
 /** One cell, a card `node.rise` pixels off the paper: its shadow stays down while the card moves up toward the light. */
-function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect, paper: string, dark: boolean) {
+function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect, paper: string, dark: boolean, gold?: string) {
   const z = node.rise;
   const x = r.x + GAP / 2 - z * 0.25;
   const y = r.y + GAP / 2 - z * 0.6;
@@ -127,7 +133,7 @@ function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect, paper: str
     ctx.fillRect(x, y, w, h);
     ctx.globalAlpha = 1;
   }
-  drawFill(ctx, node.fill, node.pitch, x, y, w, h);
+  drawFill(ctx, node.fill, node.pitch, x, y, w, h, gold);
 }
 
 /** `wide` runs it from edge to edge, without its frame. */
@@ -138,13 +144,14 @@ export function Divide({ wide = false, seed = 31 }: { wide?: boolean; seed?: num
   const phone = usePhone();
   const reduced = useReduced();
   const still = reduced || embedded;
+  const brand = useInk(dark);
 
   useEffect(() => {
     const el = root.current;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!el || !canvas || !ctx) return;
-    const { bg: sheet, ink } = palettes[dark ? 'dark' : 'light'];
+    const { bg: sheet, ink } = brand ?? palettes[dark ? 'dark' : 'light'];
     // Edge to edge it's drawn on the page itself.
     const bg = wide ? getComputedStyle(el).backgroundColor : sheet;
     const tree = plan(phone ? 1 : wide ? 4 : 2.5, phone ? 40 : wide ? 110 : 84, seed);
@@ -206,7 +213,7 @@ export function Divide({ wide = false, seed = 31 }: { wide?: boolean; seed?: num
       };
       const pad = phone ? 10 : 22;
       walk(tree, { x: pad, y: pad, w: w - pad * 2, h: h - pad * 2 }, 0);
-      cells.sort((a, b) => a[0].rise - b[0].rise).forEach(([node, r]) => drawCell(ctx, node, r, bg, dark));
+      cells.sort((a, b) => a[0].rise - b[0].rise).forEach(([node, r]) => drawCell(ctx, node, r, bg, dark, brand?.gold));
       first = false;
       if (seen && !still) raf = requestAnimationFrame(render);
     };
@@ -264,7 +271,7 @@ export function Divide({ wide = false, seed = 31 }: { wide?: boolean; seed?: num
       canvas.removeEventListener('pointerleave', leave);
       canvas.removeEventListener('click', press);
     };
-  }, [dark, phone, still, wide, seed]);
+  }, [dark, phone, still, wide, seed, brand]);
 
   return (
     <div ref={root} className={wide ? 'bg-background' : measure}>

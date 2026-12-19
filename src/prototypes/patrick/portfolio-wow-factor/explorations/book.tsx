@@ -1,13 +1,13 @@
 /** @studio-id q2v0d3q052pfe96k */
 import { useState, type ReactNode } from 'react';
-import { Art } from './_components/art';
+import { Art } from '../_components/art';
 import { social } from '@/systems/website/components/site-shell';
-import { epigraph, hero, newsletter, work, workYears } from './_components/content';
-import { GatherMark } from './_components/marks';
-import { demos, TopBar, UAMark } from './_components/chrome';
-import { DemoStage } from './_components/work';
-import { Timeline } from './_components/timeline';
-import styles from './_components/wow.module.css';
+import { epigraph, hero, newsletter, work, workYears } from '../_components/content';
+import { GatherMark } from '../_components/marks';
+import { demos, TopBar, UAMark } from '../_components/chrome';
+import { DemoStage } from '../_components/work';
+import { Timeline } from '../_components/timeline';
+import styles from '../_components/wow.module.css';
 
 // The book: the homepage as a well-made book in Edward Tufte's manner, from the architect's desk. A cover, then a few
 // plates you'd open to: each project as a numbered figure with a note in the margin, four Pattern Engine drawings as

@@ -3,13 +3,13 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { Logo } from '@/systems/website/components/logo';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { ArrowLeft01Icon, ArrowRight01Icon, HugeiconsIcon } from '@/systems/website/libraries/icons';
-import { serif } from './_components/book';
-import { useCamera } from './_components/camera';
-import { ThemeToggle } from './_components/chrome';
-import { hero } from './_components/content';
-import { link, Out } from './_components/grid';
-import { groups, parts, tables, type Place } from './_components/table';
-import styles from './_components/wow.module.css';
+import { serif } from '../_components/book';
+import { useCamera } from '../_components/camera';
+import { ThemeToggle } from '../_components/chrome';
+import { hero } from '../_components/content';
+import { link, Out } from '../_components/grid';
+import { groups, parts, tables, type Place } from '../_components/table';
+import styles from '../_components/wow.module.css';
 
 // The drafting table: the portfolio as an app rather than a page. Everything he's made is knolled on one table that fits
 // the screen, so there's nothing to scroll: you see all of it, pick something, and the table comes closer, as a map

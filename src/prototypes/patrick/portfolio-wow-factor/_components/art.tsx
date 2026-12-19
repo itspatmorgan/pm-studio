@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { PatternArt } from '@/systems/website/components/pattern-engine';
+import { usePatternInks } from './inks';
 import { scrollParent } from './work';
 
 // Pattern Engine art that starts drawing only once it comes near the view, and then stays. Each drawing holds a
@@ -11,6 +12,7 @@ const embedded = document.documentElement.dataset.previewSurface === 'embed';
 export function Art(props: ComponentProps<typeof PatternArt>) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
+  const inks = usePatternInks();
   useEffect(() => {
     const el = ref.current;
     if (!el || near) return;
@@ -24,7 +26,7 @@ export function Art(props: ComponentProps<typeof PatternArt>) {
   }, [near]);
   return (
     <div ref={ref} className="absolute inset-0">
-      {near && <PatternArt {...props} motion={embedded ? false : props.motion} />}
+      {near && <PatternArt colors={inks} {...props} motion={embedded ? false : props.motion} />}
     </div>
   );
 }

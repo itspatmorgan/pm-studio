@@ -1,13 +1,13 @@
 /** @studio-id gj85h8cpyhf18y3r */
 import type { ReactNode } from 'react';
 import { social } from '@/systems/website/components/site-shell';
-import { about, closing, epigraph, hero, newsletter, work, workYears } from './_components/content';
-import { GatherMark, Highlight } from './_components/marks';
-import { TopBar, UAMark, type Demo } from './_components/chrome';
-import { DemoStage, StackedWork } from './_components/work';
-import { Plate } from './_components/plates';
-import { Timeline } from './_components/timeline';
-import styles from './_components/wow.module.css';
+import { about, closing, epigraph, hero, newsletter, work, workYears } from '../_components/content';
+import { GatherMark, Highlight } from '../_components/marks';
+import { TopBar, UAMark, type Demo } from '../_components/chrome';
+import { DemoStage, StackedWork } from '../_components/work';
+import { Plate } from '../_components/plates';
+import { Timeline } from '../_components/timeline';
+import styles from '../_components/wow.module.css';
 
 // Slides: the homepage as a deck, one idea per screen, read top to bottom. A cover, the four projects as live demos
 // that stack as you scroll, one sentence about the path with the career drawn as a line, Ovid's line for Unknown

@@ -1,10 +1,10 @@
 /** @studio-id dkmrnt5b6trzswyt */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { TopBar } from './_components/chrome';
-import { hero } from './_components/content';
-import { InkTurn, type InkTurnHandle } from './_components/ink';
-import { measure, pages } from './_components/book';
-import styles from './_components/wow.module.css';
+import { TopBar } from '../_components/chrome';
+import { hero } from '../_components/content';
+import { InkTurn, type InkTurnHandle } from '../_components/ink';
+import { measure, pages } from '../_components/book';
+import styles from '../_components/wow.module.css';
 
 // The book, turned page by page: arrow keys, scroll or swipe turn it through an ink wipe in the mark's pixels.
 // Its pages live in _components/book.tsx, shared with Book, scrolled.

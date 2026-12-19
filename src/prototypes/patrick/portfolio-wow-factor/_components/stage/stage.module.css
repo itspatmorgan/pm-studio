@@ -1,13 +1,15 @@
 /* Two inks, as a book has: black for the words, and this brown for everything that's drawn. */
 .ink,
 .stage {
-  --pen: #6d4a30;
-  --wash: color-mix(in oklab, var(--pen) 11%, transparent);
+  --pen: var(--brand-pen, #6d4a30);
+  --wash: var(--brand-wash, color-mix(in oklab, var(--pen) 11%, transparent));
+  --mark: var(--brand-gold, var(--pen));
+  --on-mark: var(--brand-on-gold, var(--background));
 }
 [data-color-mode='dark'] .ink,
 [data-color-mode='dark'] .stage {
-  --pen: #c3ab8d;
-  --wash: color-mix(in oklab, var(--pen) 17%, transparent);
+  --pen: var(--brand-pen, #c3ab8d);
+  --wash: var(--brand-wash, color-mix(in oklab, var(--pen) 17%, transparent));
 }
 .field[class] {
   background: color-mix(in oklab, var(--pen) 46%, transparent);

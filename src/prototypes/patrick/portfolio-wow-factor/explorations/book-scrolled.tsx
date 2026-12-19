@@ -1,10 +1,10 @@
 /** @studio-id nxka8hg11xsxmm9x */
 import { useEffect, useRef, useState } from 'react';
-import { TopBar } from './_components/chrome';
-import { hero } from './_components/content';
-import { measure, pages } from './_components/book';
-import { scrollParent } from './_components/work';
-import styles from './_components/wow.module.css';
+import { TopBar } from '../_components/chrome';
+import { hero } from '../_components/content';
+import { measure, pages } from '../_components/book';
+import { scrollParent } from '../_components/work';
+import styles from '../_components/wow.module.css';
 
 // The book, scrolled: the same pages as Book, expanded, read top to bottom like an ordinary page. Each page still
 // holds one thing and fills the screen; its figures settle and its lines draw themselves as it arrives. The paper

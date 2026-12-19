@@ -4,6 +4,7 @@ import { NativeBuilder } from '@/systems/website/components/query-builder';
 import { social } from '@/systems/website/components/site-shell';
 import { useDark } from '@/systems/website/components/theme-hooks';
 import { serif } from '../book';
+import { useInk } from '../inks';
 import { roles } from '../content';
 import { link, Out } from '../grid';
 import { lightAt } from '../living/figures';
@@ -223,6 +224,7 @@ export function Walk({ c }: { c: Ctl }) {
 export function Engine({ c }: { c: Ctl }) {
   const root = useRef<HTMLDivElement>(null);
   const dark = useDark(root);
+  const ink = useInk(dark) ?? undefined;
   return (
     <div
       ref={root}
@@ -235,7 +237,7 @@ export function Engine({ c }: { c: Ctl }) {
       onPointerUp={() => c.set({ letters: false })}
       onPointerCancel={() => c.set({ letters: false })}
     >
-      <PatternCanvas pattern={c.now.pattern} seed={c.now.seed} theme={dark ? 'dark' : 'light'} mode={c.now.letters ? 'ascii' : 'standard'} settings={{ scale: c.now.scale, weight: c.now.weight }} motion={!c.still} label="Generative art, drawn live" />
+      <PatternCanvas pattern={c.now.pattern} seed={c.now.seed} theme={dark ? 'dark' : 'light'} colors={ink} mode={c.now.letters ? 'ascii' : 'standard'} settings={{ scale: c.now.scale, weight: c.now.weight }} motion={!c.still} label="Generative art, drawn live" />
     </div>
   );
 }
@@ -279,6 +281,7 @@ export function WritingPage({ c, art }: { c: Ctl; art: () => void }) {
 export function ReadingRoom({ c }: { c: Ctl }) {
   const root = useRef<HTMLDivElement>(null);
   const dark = useDark(root);
+  const ink = useInk(dark) ?? undefined;
   const e = everyEssay[c.now.essay];
   const rows = useMemo(() => years.map(y => everyEssay.map((x, i) => ({ ...x, i })).filter(x => x.date.startsWith(String(y)))), []);
   return (
@@ -295,7 +298,7 @@ export function ReadingRoom({ c }: { c: Ctl }) {
           <div className="relative mr-3 aspect-[4/5] w-[clamp(170px,18vw,290px)] shrink-0 max-lg:hidden">
             <Cast hatch="ruled" />
             <div className="relative size-full border border-foreground/20 bg-background">
-              <PatternCanvas pattern={e.pattern} seed={e.seed} theme={dark ? 'dark' : 'light'} motion={false} pointer={false} />
+              <PatternCanvas pattern={e.pattern} seed={e.seed} theme={dark ? 'dark' : 'light'} colors={ink} motion={false} pointer={false} />
             </div>
           </div>
         )}
@@ -366,7 +369,7 @@ export function Rooms({ year, onYear }: { year: number; onYear: (y: number) => v
             const late = i > 2;
             return (
               <li key={r.company} className="relative h-12 lg:h-[clamp(44px,8vh,66px)]">
-                <div className={`${over === r.company ? 'bg-(--pen)' : styles.hatched} absolute inset-y-0 transition-colors`} style={{ left: place(a), width: `${((b - a) / (2027 - FIRST)) * 100}%` }} />
+                <div className={`${over === r.company ? 'bg-(--mark)' : styles.hatched} absolute inset-y-0 transition-colors`} style={{ left: place(a), width: `${((b - a) / (2027 - FIRST)) * 100}%` }} />
                 <p className={`absolute inset-y-0 flex flex-col justify-center px-3 leading-tight whitespace-nowrap ${late ? 'items-end text-right' : ''}`} style={late ? { right: `calc(100% - ${place(a)})` } : { left: place(b) }}>
                   <span className={`${serif} text-[1.0625rem] lg:text-[1.5rem]`}>{r.role}</span>
                   <span className="text-[12px] text-muted-foreground lg:text-[14px]">{r.company}</span>

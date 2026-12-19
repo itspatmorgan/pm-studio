@@ -64,7 +64,7 @@ export function Plate({ i, className = '' }: { i: number; className?: string }) 
     <div ref={ref} onPointerMove={along} onPointerDown={along} className={`relative touch-pan-y ${className}`}>
       <Sheet i={i} t={t} className="w-full text-(--pen)" />
       <i aria-hidden="true" className="absolute bottom-0 left-0 h-px w-full bg-foreground/15" />
-      <i aria-hidden="true" className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-(--pen)" style={{ transform: `scaleX(${t})` }} />
+      <i aria-hidden="true" className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-(--mark)" style={{ transform: `scaleX(${t})` }} />
     </div>
   );
 }
@@ -128,7 +128,7 @@ export function GuidePage({ still, phone }: { still: boolean; phone: boolean }) 
                   setAt(i);
                   setAcross(Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)));
                 }}
-                className={`block w-full cursor-pointer border p-1 transition-[background-color,color,border-color] duration-150 ${at === i ? 'border-(--pen) bg-(--pen) text-background' : 'border-foreground/20 text-(--pen)'}`}
+                className={`block w-full cursor-pointer border p-1 transition-[background-color,color,border-color] duration-150 ${at === i ? 'border-(--pen) bg-(--mark) text-(--on-mark)' : 'border-foreground/20 text-(--pen)'}`}
               >
                 <Sheet i={i} t={at === i ? across : 0.85} className="w-full" />
               </button>

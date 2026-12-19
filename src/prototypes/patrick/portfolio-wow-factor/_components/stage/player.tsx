@@ -17,7 +17,7 @@ const OPEN = 640;
 const LEAD = 1100;
 const turn = 'grid size-14 shrink-0 cursor-pointer place-items-center border border-foreground/25 bg-background transition-colors hover:border-foreground hover:bg-foreground hover:text-background disabled:pointer-events-none disabled:opacity-25';
 
-export function Player({ film, chapters, next, from, home, phone, at: start = 0, to, onLeave, onClose, onNext, onVisit }: { onLeave: () => void; film: Film; chapters: Chapter[]; at?: number; to?: Partial<Knobs>; onVisit: Ctl['visit']; next: Film; from: Box | null; home: () => Box | null; phone: boolean; onClose: () => void; onNext: () => void }) {
+export function Player({ back: backTo, film, chapters, next, from, home, phone, at: start = 0, to, onLeave, onClose, onNext, onVisit }: { back?: string; onLeave: () => void; film: Film; chapters: Chapter[]; at?: number; to?: Partial<Knobs>; onVisit: Ctl['visit']; next: Film; from: Box | null; home: () => Box | null; phone: boolean; onClose: () => void; onNext: () => void }) {
   const still = useReduced();
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -207,7 +207,7 @@ export function Player({ film, chapters, next, from, home, phone, at: start = 0,
 
   return (
     <div ref={stage} tabIndex={-1} role="region" aria-label={film.name} className={styles.stage}>
-      <Bar film={film} next={next} phone={phone} lit={ended} onBack={close} onNext={onNext} />
+      <Bar back={backTo} film={film} next={next} phone={phone} lit={ended} onBack={close} onNext={onNext} />
       <div ref={scroller} tabIndex={-1} className={styles.page}>
         <div className={styles.view}>
           <div className={styles.words}>

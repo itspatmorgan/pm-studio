@@ -3,12 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Logo } from '@/systems/website/components/logo';
 import { useDark, useReduced } from '@/systems/website/components/theme-hooks';
 import { Cancel01Icon, HugeiconsIcon, RefreshIcon } from '@/systems/website/libraries/icons';
-import { serif } from './_components/book';
-import { cells, groups } from './_components/cells';
-import { ThemeToggle } from './_components/chrome';
-import { useDrawing, type Focus } from './_components/drawing';
-import { Out } from './_components/grid';
-import styles from './_components/wow.module.css';
+import { serif } from '../_components/book';
+import { cells, groups } from '../_components/cells';
+import { ThemeToggle } from '../_components/chrome';
+import { useDrawing, type Focus } from '../_components/drawing';
+import { Out } from '../_components/grid';
+import styles from '../_components/wow.module.css';
 
 // One drawing: the portfolio as a single sheet that divides itself. It starts as his name; lines sweep in and cut it into
 // everything he's made. Open a part and it grows and divides again, into the moments that mattered in that project, while

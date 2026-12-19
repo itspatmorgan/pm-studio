@@ -1,21 +1,21 @@
 /** @studio-id vy0xnczyp64qr5fw */
 import { useCallback, useState, type ReactNode } from 'react';
-import { Art } from './_components/art';
+import { Art } from '../_components/art';
 import { PrintPhoto } from '@/systems/website/components/print-photo';
 import { Logo } from '@/systems/website/components/logo';
 import { social } from '@/systems/website/components/site-shell';
-import { about, closing, CurrentWork, epigraph, essays, features, hero, inlineLink, newsletter, roles, studioUrl } from './_components/content';
-import { GatherMark, Highlight, IntroMark } from './_components/marks';
-import { ThemeToggle, UAMark, useLocalTime } from './_components/chrome';
-import { StackedWork } from './_components/work';
-import artPath from './assets/art/path.webp';
-import artUnknownArts from './assets/art/unknown-arts.webp';
-import artConversations from './assets/art/conversations.webp';
-import artClosing from './assets/art/closing.webp';
-import airport from './assets/about/personal-airport.jpg';
-import dinner from './assets/about/personal-dinner.jpg';
-import hollywood from './assets/about/personal-hollywood.jpg';
-import styles from './_components/wow.module.css';
+import { about, closing, CurrentWork, epigraph, essays, features, hero, inlineLink, newsletter, roles, studioUrl } from '../_components/content';
+import { GatherMark, Highlight, IntroMark } from '../_components/marks';
+import { ThemeToggle, UAMark, useLocalTime } from '../_components/chrome';
+import { StackedWork } from '../_components/work';
+import artPath from '../assets/art/path.webp';
+import artUnknownArts from '../assets/art/unknown-arts.webp';
+import artConversations from '../assets/art/conversations.webp';
+import artClosing from '../assets/art/closing.webp';
+import airport from '../assets/about/personal-airport.jpg';
+import dinner from '../assets/about/personal-dinner.jpg';
+import hollywood from '../assets/about/personal-hollywood.jpg';
+import styles from '../_components/wow.module.css';
 
 // The homepage as one story, read top to bottom like a presentation: who Patrick is, the work (stacked cards of live
 // demos that move as you scroll), the path that led here, Unknown Arts and the myth it's named for, conversations

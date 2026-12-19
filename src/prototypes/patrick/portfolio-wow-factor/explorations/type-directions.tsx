@@ -1,8 +1,8 @@
 /** @studio-id 59ayr6x6g9s7zx04 */
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from '@module/prototypes';
-import { CurrentWork, Masthead, hero, work } from './_components/content';
-import styles from './_components/wow.module.css';
+import { CurrentWork, Masthead, hero, work } from '../_components/content';
+import styles from '../_components/wow.module.css';
 
 // The homepage's first screen and Work headings, set in each of the four type directions from the mood board.
 // Geist stays for reading in all four; only the display voice changes. Open with ?type=a|b|c|d to share one.

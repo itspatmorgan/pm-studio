@@ -1,0 +1,166 @@
+/* The brand, as the site wears it. Two inks. On paper the drawing is black and gold is laid in as a solid, so it stays gold; on
+   black the drawing itself is gold. */
+.site {
+  --brand-gold: #d9a53a;
+  --brand-on-gold: #14110d;
+  --brand-pen: #14110d;
+  --brand-wash: color-mix(in oklab, #d9a53a 38%, transparent);
+  --pen: var(--brand-pen);
+  --wash: var(--brand-wash);
+  --mark: var(--brand-gold);
+  --on-mark: var(--brand-on-gold);
+  --accent: var(--brand-gold);
+  position: relative;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+}
+[data-color-mode='dark'] .site {
+  --brand-gold: #e0b563;
+  --brand-pen: #e0b563;
+  --brand-wash: color-mix(in oklab, #e0b563 24%, transparent);
+}
+/* What the width of the page is measured by, so a band can run off both its edges. */
+.body {
+  container-type: inline-size;
+}
+/* A plate printed with the second ink first. */
+.gold {
+  background: var(--brand-gold);
+  color: var(--brand-on-gold);
+}
+[data-color-mode='dark'] .plate {
+  background: var(--background);
+  color: var(--brand-gold);
+}
+
+/* A case study keeps its words, its order and its demos. Only the setting changes. */
+.study [class~='cs-page'] {
+  max-width: 1320px;
+  padding: 0 48px;
+}
+.study [class~='cs-nav'] {
+  display: none;
+}
+.study [class~='cs-slide'] {
+  display: grid;
+  padding-top: 144px;
+  text-align: left;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 56px;
+  align-items: end;
+}
+.study [class~='cs-slide'] > * {
+  grid-column: 1 / -1;
+}
+.study [class~='cs-slide'] > :is(h1, h2) {
+  max-width: none;
+  margin: 0;
+  font-family: 'Wow Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 380;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.study [class~='cs-slide'] > h2 {
+  font-size: clamp(2.5rem, 4vw, 3.75rem);
+  line-height: 1.02;
+  grid-column: 1 / span 7;
+}
+.study [class~='cs-slide'] > h2 + p {
+  margin: 0 0 0.35em;
+  font-size: 17px;
+  line-height: 1.5;
+  grid-column: 8 / -1;
+}
+.study [class~='cs-hero'] {
+  padding-top: 72px;
+}
+.study [class~='cs-hero'] > h1 {
+  font-size: clamp(3.25rem, 7vw, 6.75rem);
+  line-height: 0.96;
+}
+.study [class~='cs-hero'] > p {
+  max-width: 34ch;
+  margin: 28px 0 0;
+  font-family: 'Wow Newsreader', Georgia, serif;
+  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.study [class~='cs-hero'] > [class~='cs-company'] {
+  margin: 0 0 24px;
+  font-family: inherit;
+  font-size: 16px;
+}
+.study [class~='cs-brief'] {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  margin: 56px 0 0;
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 25%, transparent);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.study [class~='cs-brief'] > div {
+  padding: 14px 20px 0 0;
+  border: 0;
+  text-align: left;
+}
+/* Square, and casting the shadow everything else on the site does. */
+.study [class~='cs-stage'] {
+  max-width: none;
+  border: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
+  border-radius: 0;
+  box-shadow: 10px 10px 0 -1px var(--background), 10px 10px 0 0 color-mix(in oklab, var(--pen) 45%, transparent);
+}
+.study [class~='cs-tour'] {
+  margin-top: 24px;
+}
+@media (max-width: 900px) {
+  .study [class~='cs-page'] {
+    padding-inline: 20px;
+  }
+  .study [class~='cs-slide'] {
+    padding-top: 88px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study [class~='cs-slide'] > :is(h2, h2 + p) {
+    grid-column: 1 / -1;
+  }
+  .study [class~='cs-slide'] > h2 + p {
+    margin-top: 14px;
+  }
+  .study [class~='cs-hero'] {
+    padding-top: 36px;
+  }
+  .study [class~='cs-brief'] {
+    margin-top: 36px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The brand sheet shows both modes at once, whichever one the page is in, so each half says what it's printed on. */
+.onPaper,
+[data-color-mode='dark'] .onPaper {
+  --background: #faf8f4;
+  --foreground: #14110d;
+  --muted-foreground: #6b655c;
+  --brand-gold: #d9a53a;
+  --brand-pen: #14110d;
+  --pen: #14110d;
+  --mark: #d9a53a;
+  background: #faf8f4;
+  color: #14110d;
+}
+.onBlack,
+[data-color-mode='dark'] .onBlack {
+  --background: #0b0806;
+  --foreground: #f6f3ec;
+  --muted-foreground: #a39c90;
+  --brand-gold: #e0b563;
+  --brand-pen: #e0b563;
+  --pen: #e0b563;
+  --mark: #e0b563;
+  background: #0b0806;
+  color: #f6f3ec;
+}
