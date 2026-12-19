@@ -125,44 +125,103 @@
   }
 }
 
-/* The work: each frame as large as the window can show whole. */
-.workColumn {
-  width: min(90vw, 1280px, calc((100svh - 150px) * 5 / 3));
-  margin-inline: auto;
+/* Texture, the way a drawing has it: the paper's grain, and a hatch for each part of the page. */
+.paper {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .34 0 0 0 .9 -.28'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
 }
-@media (max-width: 767px) {
-  .workColumn {
-    width: calc(100vw - 40px);
-  }
+.hatch {
+  --line: color-mix(in oklab, var(--foreground) 15%, transparent);
+}
+.dots {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 26%, transparent) 0.75px, transparent 1.1px);
+  background-position: 8px 8px;
+  background-size: 16px 16px;
+}
+.diagonal {
+  background-image: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 9px);
+}
+.cross {
+  background-image: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 12px), repeating-linear-gradient(45deg, var(--line) 0 1px, transparent 1px 12px);
+}
+.grid {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.ruled {
+  background-image: repeating-linear-gradient(transparent 0 6px, var(--line) 6px 7px);
+}
+/* A dot field that fades out before it reaches anything. */
+.field {
+  position: relative;
+  isolation: isolate;
+}
+.field::before {
+  position: absolute;
+  z-index: -1;
+  inset: -3rem 0;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 30%, transparent) 0.75px, transparent 1.1px);
+  background-size: 16px 16px;
+  content: '';
+  mask-image: linear-gradient(90deg, transparent 25%, black 90%), linear-gradient(transparent, black 30% 70%, transparent);
+  mask-composite: intersect;
 }
 
-/* One house, taken apart: its layers leave each other along the line they were drawn on. */
+/* One house, taken apart along the line it was drawn on. Pointing at it brings its layers back together. */
 .house {
-  --w: 23.2%;
   position: relative;
-  aspect-ratio: 2096 / 1272;
+  aspect-ratio: 1;
 }
 .house > img {
   position: absolute;
-  top: calc(var(--i) * 4.874% * var(--apart, 1) + 12.2% * (1 - var(--apart, 1)));
-  left: calc(var(--i) * 15.36% * var(--apart, 1) + 38.4% * (1 - var(--apart, 1)));
-  width: var(--w);
+  top: calc(4% + var(--i) * 5%);
+  left: calc(5% + var(--i) * 11.2%);
+  width: 34%;
   max-width: none;
+  transition:
+    top 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .house:hover > img {
+    top: 16.5%;
+    left: 33%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .house > img {
+    transition: none;
+  }
 }
 
-/* Depth: the page is paper in layers, lit from above. Things you can use are lifted off it, and a sheet slides over
-   the one before it. */
+/* Depth: the page is paper in layers, lit from above. Things you can use are lifted off it. */
 .lift {
   box-shadow:
     0 1px 2px rgb(var(--shade, 45 28 12) / 0.06),
     0 10px 20px -8px rgb(var(--shade, 45 28 12) / 0.12),
     0 44px 70px -28px rgb(var(--shade, 45 28 12) / 0.3);
 }
-.sheet {
-  background: color-mix(in oklab, var(--foreground) 3.5%, var(--background));
-  box-shadow: 0 -24px 60px -20px rgb(var(--shade, 45 28 12) / 0.22);
-}
-[data-color-mode='dark'] .lift,
-[data-color-mode='dark'] .sheet {
+[data-color-mode='dark'] .lift {
   --shade: 0 0 0;
+}
+
+/* A card held above the page: its own lighter surface and a deep shadow, while the rows it came from step back. */
+.card {
+  background: color-mix(in oklab, var(--foreground) 3%, var(--background));
+  box-shadow:
+    0 2px 6px rgb(var(--shade, 45 28 12) / 0.14),
+    0 24px 48px -8px rgb(var(--shade, 45 28 12) / 0.32),
+    0 60px 100px -20px rgb(var(--shade, 45 28 12) / 0.4);
+}
+[data-color-mode='dark'] .card {
+  --shade: 0 0 0;
+  background: color-mix(in oklab, var(--foreground) 13%, var(--background));
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.5),
+    0 24px 56px rgb(0 0 0 / 0.85);
+}
+.rows > li {
+  transition: opacity 0.2s ease;
+}
+.rows:has([data-popup-open]) > li:not(:has([data-popup-open])) {
+  opacity: 0.28;
 }

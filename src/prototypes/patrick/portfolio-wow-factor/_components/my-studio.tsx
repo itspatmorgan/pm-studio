@@ -1,28 +1,41 @@
-import { useRef, useState } from 'react';
-import { installationPrompt } from '@/systems/website/components/design-studio';
-import { useDark } from '@/systems/website/components/theme-hooks';
-import { Clip, type Beat } from './clip';
-import dayStill from '../hosted-media/studio.jpg';
-import day from '../hosted-media/studio.mp4';
-import nightStill from '../hosted-media/studio-dark.jpg';
-import night from '../hosted-media/studio-dark.mp4';
+import { useState, type ComponentType } from 'react';
+import { installationPrompt, StudioDocs, StudioSystems } from '@/systems/website/components/design-studio';
+import { GalleryGrowth } from '@/systems/website/components/studio-case';
+import { measure } from './book';
+import { Detail, Details, link } from './grid';
+import { Reel, Scene } from './reel';
+import { studio } from './reels';
 
-// Design Studio in use: a short tour of Patrick's own, following one experiment from the shelf to its versions.
+// Design Studio by what it does: you and your agent at work in it, then three things it keeps for you. The demos are the
+// product page's own, drawn live.
 
-const beats: Beat[] = [
-  { at: 0, say: 'Every idea in one place' },
-  { at: 3.3, say: 'Prototypes you can use' },
-  { at: 10.15, say: 'Canvases to think on' },
-  { at: 16.75, say: 'Every version, kept' },
-];
+const SITE = 'https://itspatmorgan.com';
 
-export function StudioTour() {
-  const root = useRef<HTMLDivElement>(null);
-  const dark = useDark(root);
-  return (
-    <div ref={root}>
-      <Clip key={dark ? 'night' : 'day'} src={dark ? night : day} poster={dark ? nightStill : dayStill} beats={beats} label="A tour of my Design Studio" />
+const square = (show: ComponentType) => (
+  <div className="relative aspect-square overflow-hidden">
+    <div className="absolute inset-0 [container-type:inline-size]">
+      <Scene show={show} product="sc ds-landing" square />
     </div>
+  </div>
+);
+
+export function StudioFeatures() {
+  return (
+    <>
+      <Reel first name="Design with your agent" steps={studio} product="sc ds-landing" href={`${SITE}/design-studio`}>
+        Design Studio is an open source place to prototype in code. I built it for Sublime's product team.{' '}
+        <a href={`${SITE}/work/design-studio`} className={`${link} whitespace-nowrap`}>
+          Case study →
+        </a>
+      </Reel>
+      <div className={measure}>
+        <Details>
+          <Detail name="Build with your own system">{square(StudioSystems)}</Detail>
+          <Detail name="Keep the thinking with the work">{square(StudioDocs)}</Detail>
+          <Detail name="See the whole team’s work">{square(GalleryGrowth)}</Detail>
+        </Details>
+      </div>
+    </>
   );
 }
 

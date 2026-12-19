@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { palettes } from '@/systems/website/components/pattern-engine';
 import { useDark, usePhone, useReduced } from '@/systems/website/components/theme-hooks';
-import { CropMarks, STUDIO } from './book';
+import { CropMarks, measure } from './book';
 import { scrollParent } from './work';
 
-// The subdivision drawing, driven by the reader. It opens as a few large cells; scrolling divides them, each new cell
-// pushing in from an edge while the frame widens toward the window, and scrolling back folds them up again. The cells
+// The subdivision drawing, driven by the reader. It opens as a few large cells; scrolling past divides them, each new cell
+// pushing in from an edge, and scrolling back folds them up again. The cells
 // make room around the pointer and rise to meet it, and a press divides the one under it. The line, the fills and the ink are the
 // Pattern Engine's. Reduced motion and embeds get the finished drawing.
 
@@ -127,7 +127,6 @@ function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect, paper: str
 
 export function Divide() {
   const root = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dark = useDark(root);
   const phone = usePhone();
@@ -136,12 +135,11 @@ export function Divide() {
 
   useEffect(() => {
     const el = root.current;
-    const box = frame.current;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
-    if (!el || !box || !canvas || !ctx) return;
+    if (!el || !canvas || !ctx) return;
     const { bg, ink } = palettes[dark ? 'dark' : 'light'];
-    const tree = plan(phone ? 1 : 2.1, phone ? 54 : 130);
+    const tree = plan(phone ? 1 : 2.5, phone ? 40 : 84);
     const rand = random(7);
     const scroller = scrollParent(el);
     const pointer = { x: 0, y: 0, on: false };
@@ -153,12 +151,8 @@ export function Divide() {
 
     const read = () => {
       if (still) return;
-      const top = el.getBoundingClientRect().top;
-      const run = el.offsetHeight - window.innerHeight;
-      // It starts dividing while it's still coming up, and is done a little before it lets go.
-      progress = Math.max(0, Math.min(1, (window.innerHeight * 0.55 - top) / (run * 0.9 + window.innerHeight * 0.55)));
-      const open = Math.max(0, Math.min(1, -top / (run * 0.8)));
-      box.style.setProperty('--open', String(open * open * (3 - 2 * open)));
+      const screen = window.innerHeight;
+      progress = Math.max(0, Math.min(1, (screen * 0.75 - el.getBoundingClientRect().top) / (screen * 0.7)));
     };
 
     const render = (now: number) => {
@@ -265,17 +259,10 @@ export function Divide() {
   }, [dark, phone, still]);
 
   return (
-    <div ref={root} className={still ? '' : 'h-[125svh] md:h-[135svh]'}>
-      <div className={still ? 'px-6 sm:px-10' : 'sticky top-[8svh] px-6 sm:px-10'}>
-        <div ref={frame} className="relative mx-auto" style={{ width: 'calc(min(100%, 1040px) + (100% - min(100%, 1040px)) * var(--open, 0))' }}>
-          <CropMarks />
-          <div className="relative h-[62svh] max-h-[1000px] border border-foreground/15 md:h-[74svh]">
-            <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
-          </div>
-        </div>
-        <p className="mx-auto mt-5 max-w-[1040px] text-[13px] text-muted-foreground">
-          From my <a href={`${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`} className="text-foreground underline decoration-foreground/25 underline-offset-[3px] transition-colors hover:decoration-foreground">Pattern Engine</a>{still ? '' : '. Scroll, or press a cell.'}
-        </p>
+    <div ref={root} className={measure}>
+      <div className="relative h-[clamp(300px,46svh,440px)] border border-foreground/20">
+        <CropMarks />
+        <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
       </div>
     </div>
   );

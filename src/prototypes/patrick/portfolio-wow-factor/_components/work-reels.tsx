@@ -1,18 +1,31 @@
-import { projects } from './reels';
+import { ProjectVisual } from '@/systems/website/components/project-card';
+import { link } from './grid';
+import { projects, type Project, type Step } from './reels';
 import { Reel } from './reel';
-import styles from './wow.module.css';
 
-// The work: one large picture per project, one after another, down the page. Each is as wide as the window allows
-// while still fitting in it whole, so there's only ever one thing to look at.
+/** A project's own card from the site's Work page, as its first step. */
+const cover = ({ slug, cover: say }: Project): Step => ({
+  say,
+  ms: 5200,
+  Scene: () => (
+    <div className="texture-bg absolute inset-0 flex items-center">
+      <div className="relative aspect-[16/9] w-full md:h-full md:aspect-auto">
+        <ProjectVisual slug={slug} />
+      </div>
+    </div>
+  ),
+});
 
+const told = projects.map(p => ({ ...p, steps: [cover(p), ...p.steps], href: `https://itspatmorgan.com/work/${p.slug}` }));
+
+/** The work: one project after another down the page. */
 export function WorkReels() {
-  return (
-    <ol className={`${styles.workColumn} flex flex-col gap-20 md:gap-32`}>
-      {projects.map(p => (
-        <li key={p.slug}>
-          <Reel project={p} />
-        </li>
-      ))}
-    </ol>
-  );
+  return told.map((p, i) => (
+    <Reel key={p.slug} name={p.name} steps={p.steps} product={p.product} href={p.href} first={i === 0}>
+      {p.title}.{' '}
+      <a href={p.href} className={`${link} whitespace-nowrap`}>
+        Case study →
+      </a>
+    </Reel>
+  ));
 }
