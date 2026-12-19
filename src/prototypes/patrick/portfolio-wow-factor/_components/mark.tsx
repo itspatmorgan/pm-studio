@@ -163,7 +163,7 @@ export function MarkItem() {
       }
       index={<Story label="Pixel Mark" lines={scenes.map(s => s.say)} at={at} running={running} through={() => (still ? 0 : clock.current / scenes[at].ms)} onPick={go} />}
     >
-      My logo is the letter P in braille, drawn with four pixels.
+      An identity I designed from four pixels: the letter P in braille. Personal but not literal, clear at small sizes, and made to move.
     </Item>
   );
 }

@@ -9,10 +9,10 @@ import { nameLink, Plate } from './grid';
 const SITE = 'https://itspatmorgan.com';
 
 const projects = [
-  { slug: 'sublime-agents', name: 'Email security agent', says: 'Sublime’s agent answers a missed attack in under 2 hours, not days.' },
-  { slug: 'design-studio', name: 'Prototyping at Sublime', says: 'About 12 people have made hundreds of prototypes in a tool I built.' },
-  { slug: 'query-language', name: 'Query builder', says: 'At JupiterOne, it cut the time to a first query from 21 days to 1.' },
-  { slug: 'expansion', name: 'Bot defense', says: 'A new Signal Sciences product, made from its existing platform.' },
+  { slug: 'sublime-agents', name: 'AI agent for email security', says: 'At Sublime, missed attacks now get a fix in under 2 hours, not days.' },
+  { slug: 'design-studio', name: 'Prototyping at Sublime', says: 'About 12 people have made hundreds of prototypes in the tool I built.' },
+  { slug: 'query-language', name: 'Visual query builder', says: 'At JupiterOne, new customers ran their first query in 1 day, not 21.' },
+  { slug: 'expansion', name: 'Bot defense product', says: 'At Signal Sciences, I extended the platform instead of starting over.' },
 ];
 
 function Project({ slug, name, says }: (typeof projects)[number]) {

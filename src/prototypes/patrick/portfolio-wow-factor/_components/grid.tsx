@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ArrowUpRight01Icon, HugeiconsIcon } from '@/systems/website/libraries/icons';
 import { CropMarks, measure, serif } from './book';
 import styles from './wow.module.css';
 
@@ -14,6 +15,11 @@ export const link = 'text-foreground underline decoration-foreground/25 underlin
 
 /** A name that's a link, as the rows at the top of the page set it. */
 export const nameLink = 'underline decoration-foreground/30 decoration-1 underline-offset-[6px] transition-colors hover:decoration-foreground group-hover:decoration-foreground';
+
+/** Marks a link that leaves Patrick's own sites, which opens in a new tab. A link that stays gets a plain arrow. */
+export function Out({ size = 14, className = '' }: { size?: number; className?: string }) {
+  return <HugeiconsIcon icon={ArrowUpRight01Icon} size={size} strokeWidth={1.8} aria-hidden="true" className={`inline-block shrink-0 ${className}`} />;
+}
 
 /** Where a section goes next: the one worded link in its bar. Everything else is linked by its own underlined name. */
 export type Action = { label: string; href: string };

@@ -45,7 +45,7 @@ export function Experiments() {
   return (
     <>
       <Item name="Pattern Engine" figure={<Drawings />} href={`${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`}>
-        A drawing tool I designed and built. It makes the art for my essays.
+        A generative art engine I designed and built. It draws an original piece for every essay on my site.
       </Item>
       <MarkItem />
     </>

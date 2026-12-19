@@ -7,7 +7,7 @@ import { epigraph, features, hero, newsletter } from './_components/content';
 import { Nav } from './_components/nav';
 import { measure, serif, STUDIO } from './_components/book';
 import { Divide } from './_components/divide';
-import { COLUMNS, Item, link, Section } from './_components/grid';
+import { COLUMNS, Item, link, Out, Section } from './_components/grid';
 import { Experiments } from './_components/experiments';
 import { Intro } from './_components/intro';
 import { DesignStudio } from './_components/my-studio';
@@ -96,7 +96,7 @@ export default function BookEvolved() {
         </Section>
 
         {/* Design Studio, the open-source project. Building it at Sublime is in Work. */}
-        <Section part="design-studio" title="Design Studio" hatch="dots" more={{ label: 'About Design Studio', href: `${SITE}/design-studio` }}>
+        <Section part="design-studio" title="Design Studio" hatch="dots">
           <DesignStudio />
         </Section>
 
@@ -110,8 +110,9 @@ export default function BookEvolved() {
             first
             name={newsletter.name}
             action={
-              <a href={social.newsletter} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full bg-foreground px-5 py-2.5 text-[14px] text-background transition-opacity hover:opacity-85">
+              <a href={social.newsletter} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-5 py-2.5 text-[14px] text-background transition-opacity hover:opacity-85">
                 Subscribe
+                <Out />
               </a>
             }
             figure={
@@ -130,9 +131,12 @@ export default function BookEvolved() {
               <ul>
                 {features.map(f => (
                   <li key={f.href} className="border-t border-foreground/20 last:border-b">
-                    <a href={f.href} target="_blank" rel="noopener noreferrer" className="group flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-3.5">
-                      <span className={`${serif} text-[1.1875rem] transition-colors group-hover:text-muted-foreground`}>{f.title}</span>
-                      <span className="text-[13px] text-muted-foreground">{f.sub}</span>
+                    <a href={f.href} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 py-3.5">
+                      <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+                        <span className={`${serif} text-[1.1875rem] transition-colors group-hover:text-muted-foreground`}>{f.title}</span>
+                        <span className="text-[13px] text-muted-foreground">{f.sub}</span>
+                      </span>
+                      <Out size={16} className="text-muted-foreground transition-colors group-hover:text-foreground" />
                     </a>
                   </li>
                 ))}
@@ -147,9 +151,16 @@ export default function BookEvolved() {
           <ul className={`${measure} ${styles.newsreader} mt-12 flex flex-wrap gap-x-10 gap-y-3 text-[1.625rem] md:mt-20`}>
             {elsewhere.map(([name, href]) => (
               <li key={name}>
-                <a href={href} className={link}>
-                  {name}
-                </a>
+                {href.startsWith('mailto:') ? (
+                  <a href={href} className={link}>
+                    {name}
+                  </a>
+                ) : (
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1.5">
+                    <span className={link}>{name}</span>
+                    <Out size={18} className="text-muted-foreground transition-colors group-hover:text-foreground" />
+                  </a>
+                )}
               </li>
             ))}
           </ul>
