@@ -74,7 +74,7 @@ function Entry({ i, wide }: { i: number; wide?: boolean }) {
   const words = (
     <>
       <p className="text-[14px] text-muted-foreground tabular-nums">{i + 1}</p>
-      <h4 className={`${serif} mt-2 tracking-[-0.02em] text-balance ${wide ? 'text-[2.25rem] leading-[1.02] font-[380] lg:text-[clamp(2.75rem,4.4vw,4rem)]' : 'text-[1.625rem] leading-[1.08]'}`}>{p.title}</h4>
+      <h4 className={`${serif} mt-2 tracking-[-0.02em] text-balance ${wide ? 'text-[2.25rem] leading-[1.05] font-[380] lg:text-[clamp(2.75rem,4.4vw,4rem)]' : 'text-[1.625rem] leading-[1.08]'}`}>{p.title}</h4>
       <p className={`${serif} mt-3 leading-[1.45] text-pretty text-muted-foreground ${wide ? 'max-w-[34ch] text-[1.25rem] lg:mt-5' : 'max-w-[38ch] text-[1.125rem]'}`}>{p.text}</p>
       {p.href && (
         <a href={p.href} target="_blank" rel="noopener noreferrer" aria-label={`Where I first wrote about “${p.title}”`} className={`${link} mt-3 inline-flex items-center gap-1 text-[14px] !text-muted-foreground hover:!text-foreground`}>
@@ -108,7 +108,7 @@ export function GuidePage({ still, phone }: { still: boolean; phone: boolean }) 
     <article className="mx-auto max-w-(--sheet) px-6 sm:px-10 lg:px-12">
       <section className="flex flex-col justify-center gap-8 pt-8 pb-10 lg:min-h-[calc(100dvh-52px)] lg:gap-10 lg:py-8">
         <header className="grid items-end gap-x-14 gap-y-5 lg:grid-cols-12">
-          <h2 className={`${serif} text-[2.5rem] leading-[0.98] font-[380] tracking-[-0.03em] text-balance lg:col-span-7 lg:text-[clamp(2.75rem,min(5.4vw,8dvh),5rem)]`}>What I believe about making things</h2>
+          <h2 className={`${serif} text-[2.5rem] leading-[1.05] font-[380] tracking-[-0.02em] text-balance lg:col-span-7 lg:text-[clamp(2.75rem,min(5.4vw,8dvh),5rem)]`}>What I believe about making things</h2>
           <div className="lg:col-span-5">
             <p className="text-[14px] text-muted-foreground tabular-nums">{at + 1}</p>
             <p className={`${serif} mt-1 text-[1.625rem] leading-[1.08] tracking-[-0.015em] text-balance lg:text-[2rem]`}>{principles[at].title}</p>

@@ -80,7 +80,7 @@ function Foot() {
     <footer className="mt-28 border-t border-foreground/20 md:mt-44">
       <div className={`${wide} pt-16 pb-8 md:pt-24`}>
         <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-10">
-          <p className={`${serif} text-[3rem] leading-[0.98] font-[380] tracking-[-0.03em] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
+          <p className={`${serif} text-[3rem] leading-[1.05] font-[380] tracking-[-0.02em] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
           <a href="mailto:pm@itspatmorgan.com" className={`${styles.button} inline-flex h-14 items-center px-8 text-[17px] transition-opacity hover:opacity-85`}>Email me</a>
         </div>
         <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-t border-foreground/20 pt-5 text-[15px] md:mt-16">
@@ -89,7 +89,7 @@ function Foot() {
               <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1`}>{name} <Out /></a>
             </li>
           ))}
-          <li className="text-muted-foreground sm:ml-auto">Los Angeles</li>
+          <li className="text-pretty text-muted-foreground lg:ml-auto">Set in Newsreader and Geist. Made with <a href="https://itspatmorgan.com/design-studio" className={link}>Design Studio</a> in Los Angeles.</li>
         </ul>
       </div>
     </footer>

@@ -34,7 +34,7 @@ const cases = [
 export function Work() {
   return (
     <div className={`${wide} pt-12 lg:pt-20`}>
-      <h1 className={`${statement} max-w-[14ch] text-[3.25rem] leading-[0.94] lg:text-[clamp(4.5rem,8vw,7.5rem)]`}>Hard products, made easy to use</h1>
+      <h1 className={`${statement} max-w-[14ch] text-[3.25rem] leading-[1.05] lg:text-[clamp(4.5rem,8vw,7.5rem)]`}>Hard products, made easy to use</h1>
       <div className="mt-14 lg:mt-20"><Block as="h2" hatch="diagonal" title="Work" side="2019 to now" /></div>
       <ul className="grid gap-x-16 gap-y-20 pt-14 lg:grid-cols-2 lg:gap-y-28 lg:pt-20">
         {cases.map(c => {

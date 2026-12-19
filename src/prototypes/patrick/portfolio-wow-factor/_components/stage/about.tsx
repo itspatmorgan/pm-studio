@@ -73,7 +73,7 @@ export function AboutPage({ c }: { c: Ctl }) {
   return (
     <article className="mx-auto max-w-(--sheet) px-6 sm:px-10 lg:px-12">
       <section className="flex flex-col gap-10 pt-10 lg:min-h-[calc(100dvh-72px)] lg:justify-between lg:gap-6 lg:pt-12 lg:pb-6">
-        <h2 className={`${serif} min-h-[4.4em] max-w-[21ch] text-[2.5rem] leading-[1.06] font-[380] tracking-[-0.03em] lg:min-h-[2.2em] lg:max-w-none lg:text-[clamp(2.75rem,min(5vw,8.4dvh),5rem)]`}>
+        <h2 className={`${serif} min-h-[4.4em] max-w-[21ch] text-[2.5rem] leading-[1.05] font-[380] tracking-[-0.02em] lg:min-h-[2.2em] lg:max-w-none lg:text-[clamp(2.75rem,min(5vw,8.4dvh),5rem)]`}>
           In <Scrub value={year} min={FIRST} max={LAST} travel={14} room={4.2} label="The year" onChange={take} />, I {was(year)}
         </h2>
         <div className="relative h-[560px] lg:mt-10 lg:h-[min(600px,calc(100dvh-340px))] lg:min-h-[490px]">
@@ -112,7 +112,7 @@ export function AboutPage({ c }: { c: Ctl }) {
       </section>
 
       <section className="pt-24 lg:pt-40">
-        <h3 className={`${serif} max-w-[22ch] text-[2rem] leading-[1.04] font-[380] tracking-[-0.025em] text-balance lg:text-[3.25rem]`}>In Los Angeles, I bring people together who make things</h3>
+        <h3 className={`${serif} max-w-[22ch] text-[2rem] leading-[1.05] font-[380] tracking-[-0.02em] text-balance lg:text-[3.25rem]`}>In Los Angeles, I bring people together who make things</h3>
         <div className="mt-8 grid grid-cols-2 gap-5 lg:mt-12 lg:gap-9">
           {people.map(p => (
             <div key={p.src} className="relative aspect-[4/3]">
@@ -127,7 +127,7 @@ export function AboutPage({ c }: { c: Ctl }) {
 
       <section className="grid items-center gap-x-16 gap-y-8 pt-24 lg:grid-cols-12 lg:pt-40">
         <div className="lg:col-span-4">
-          <h3 className={`${serif} text-[2rem] leading-[1.04] font-[380] tracking-[-0.025em] text-balance lg:text-[3.25rem]`}>Hear how I think</h3>
+          <h3 className={`${serif} text-[2rem] leading-[1.05] font-[380] tracking-[-0.02em] text-balance lg:text-[3.25rem]`}>Hear how I think</h3>
           <p className="mt-5 max-w-[36ch] text-[17px] leading-relaxed text-pretty text-muted-foreground">I went on Dive Club to talk about Design Studio, the prototyping tool I built.</p>
           <p className="mt-6 flex flex-col items-start gap-3 text-[16px]">
             <a href={features[1].href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1`}>

@@ -37,7 +37,7 @@ import styles from './site.module.css';
 // His own projects open on their stages, and the street keeps Lisbon's hours.
 
 const SITE = 'https://itspatmorgan.com';
-export const statement = `${serif} font-[380] tracking-[-0.03em] text-balance`;
+export const statement = `${serif} font-[380] tracking-[-0.02em] text-balance`;
 export const way = 'underline decoration-foreground/30 underline-offset-[6px] transition-colors hover:decoration-(--pen) group-hover:decoration-(--pen) decoration-2';
 const more = 'text-[14px] underline decoration-foreground/25 underline-offset-[5px] hover:decoration-foreground';
 
@@ -48,7 +48,7 @@ function Hero() {
     <section>
       <div className={wow.sheet}>
         <div className={`${wide} pt-12 pb-16 md:pt-20 md:pb-24`}>
-          <h1 className={`${statement} -ml-[0.04em] text-[3.25rem] leading-[0.95] tracking-[-0.035em] md:text-[clamp(4.5rem,7.6vw,7rem)]`}>Patrick Morgan</h1>
+          <h1 className={`${statement} -ml-[0.04em] text-[3.25rem] leading-[1.05] md:text-[clamp(4.5rem,7.6vw,7rem)]`}>Patrick Morgan</h1>
           <p className={`${serif} mt-4 text-[1.375rem] leading-tight italic md:mt-5 md:text-[2rem]`}>A staff product designer who builds.</p>
           <div className={`${COLUMNS} mt-10 gap-y-10! md:mt-14`}>
             <div className="md:col-span-7"><Intro go={go} /></div>
@@ -123,7 +123,7 @@ function Studio() {
     <div className={`${wide} mt-12 md:mt-20`}>
       <div className={`${COLUMNS} items-end`}>
         <div className="md:col-span-7">
-          <p className={`${statement} text-[2.25rem] leading-[1.02] md:text-[3.25rem]`}>The prototyping tool I built for my team, now open source</p>
+          <p className={`${statement} text-[2.25rem] leading-[1.05] md:text-[3.25rem]`}>The prototyping tool I built for my team, now open source</p>
         </div>
         <div className="md:col-span-4 md:col-start-9">
           <p className="text-[15px] leading-relaxed text-pretty text-muted-foreground">It began at Sublime, where about a dozen people have made hundreds of prototypes in it.</p>
@@ -270,7 +270,7 @@ export function Fifty() {
   return (
     <Link to="site/principles" className={`${styles.stock} group block border-y border-(--pen)`}>
       <div className={`${wide} py-16 md:py-24`}>
-        <p className={`${statement} text-[2.5rem] leading-none md:text-[3.25rem]`}>What I believe about making things</p>
+        <p className={`${statement} text-[2.5rem] leading-[1.05] md:text-[3.25rem]`}>What I believe about making things</p>
         <p className="mt-4 text-[17px]"><span className="underline decoration-current/40 underline-offset-[6px] group-hover:decoration-current">50 principles, each with a drawing you can play with →</span></p>
         <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-5 md:mt-16 md:gap-y-10">
           {some.map((i, k) => (

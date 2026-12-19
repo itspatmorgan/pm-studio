@@ -38,7 +38,7 @@ function Part({ title, hatch, says, children }: { title: string; hatch: Hatch; s
   return (
     <section className="pt-24 lg:pt-36">
       <Block as="h2" hatch={hatch} title={title} />
-      <p className={`${statement} max-w-[24ch] pt-10 text-[2.25rem] leading-[1.02] lg:pt-16 lg:text-[clamp(2.75rem,4.4vw,4.25rem)]`}>{says}</p>
+      <p className={`${statement} max-w-[24ch] pt-10 text-[2.25rem] leading-[1.05] lg:pt-16 lg:text-[clamp(2.75rem,4.4vw,4.25rem)]`}>{says}</p>
       <div className="pt-10 lg:pt-16">{children}</div>
     </section>
   );
@@ -91,8 +91,8 @@ function Rule({ dark }: { dark?: boolean }) {
 }
 
 const sizes = [
-  ['Title', 'Newsreader 380', '104 / 97', `${statement} text-[3rem] lg:text-[6.5rem] leading-[0.93]`, 'I design and build'],
-  ['Statement', 'Newsreader 380', '76 / 74', `${statement} text-[2.5rem] lg:text-[4.75rem] leading-[0.98]`, 'Under 2 hours, not days'],
+  ['Title', 'Newsreader 380', '104 / 109', `${statement} text-[3rem] lg:text-[6.5rem] leading-[1.05]`, 'I design and build'],
+  ['Statement', 'Newsreader 380', '76 / 80', `${statement} text-[2.5rem] lg:text-[4.75rem] leading-[1.05]`, 'Under 2 hours, not days'],
   ['Heading', 'Newsreader 400', '36 / 39', `${serif} text-[1.75rem] lg:text-[2.25rem] leading-[1.08] tracking-[-0.015em]`, 'AI agent for email security'],
   ['Aside', 'Newsreader Italic', '22 / 30', `${serif} text-[1.25rem] lg:text-[1.375rem] leading-snug italic`, 'He sets his mind to unknown arts, and alters nature.'],
   ['Reading', 'Geist 400', '17 / 28', 'text-[17px] leading-relaxed', 'A generative art engine I designed and built. It draws an original piece for every essay I publish.'],
@@ -155,7 +155,7 @@ export function BrandSheet() {
   return (
     <article className={wide}>
       <header className="grid items-end gap-x-14 gap-y-10 pt-10 lg:grid-cols-12 lg:pt-16">
-        <h1 className={`${statement} text-[3.25rem] leading-[0.93] tracking-[-0.038em] lg:col-span-8 lg:text-[clamp(4.5rem,7.6vw,7rem)]`}>Two papers, one line, and a pixel</h1>
+        <h1 className={`${statement} text-[3.25rem] leading-[1.05] lg:col-span-8 lg:text-[clamp(4.5rem,7.6vw,7rem)]`}><span className="tracking-[0.015em]">T</span>wo papers, one line, and a pixel</h1>
         <p className={`${note} max-w-[38ch] !text-[17px] lg:col-span-4`}>The brand on one sheet. It should feel like a well-made magazine with technical drawings in it: confident type, fine line art, and a lot of open paper.</p>
       </header>
       <div className="-mx-6 pt-10 sm:-mx-10 lg:pt-16"><Divide wide seed={12} /></div>
@@ -211,7 +211,7 @@ export function BrandSheet() {
           <div>
             <div className="flex h-20 items-end gap-6">{['size-5', 'size-8', 'size-12', 'size-20'].map(s => <BrandMark key={s} className={s} />)}</div>
             <p className={`${name} mt-5`}>On a tile</p>
-            <p className={`${note} mt-1`}>For the top bar and the browser tab. Sand and black, with square corners like everything else.</p>
+            <p className={`${note} mt-1`}>For the top bar and the browser tab. A hairline and four pixels, with no fill, so it sits on any of the papers.</p>
           </div>
           <div>
             <div className="flex h-20 items-end"><Spelled className="h-9 max-w-full" /></div>

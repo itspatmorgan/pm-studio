@@ -264,7 +264,7 @@ export function WritingPage({ c, art }: { c: Ctl; art: () => void }) {
       </p>
       <section className="pt-24 lg:pt-36">
         <button type="button" onClick={() => c.visit('principles')} className="group block w-full cursor-pointer text-left">
-          <span className={`${serif} block max-w-[20ch] text-[2.25rem] leading-[1.02] font-[380] tracking-[-0.025em] text-balance lg:text-[clamp(3rem,5vw,4.75rem)]`}>It all comes down to 50 principles, so I drew them</span>
+          <span className={`${serif} block max-w-[20ch] text-[2.25rem] leading-[1.05] font-[380] tracking-[-0.02em] text-balance lg:text-[clamp(3rem,5vw,4.75rem)]`}>It all comes down to 50 principles, so I drew them</span>
           <span className="mt-10 grid grid-cols-3 gap-4 lg:mt-14 lg:grid-cols-6 lg:gap-6">
             {[7, 10, 31, 32, 41, 49].map(i => (
               <Sheet key={i} i={i} t={0.8} className="w-full border border-foreground/20 p-2 text-(--pen)" />
@@ -290,7 +290,7 @@ export function ReadingRoom({ c }: { c: Ctl }) {
         <div className="min-w-0 flex-1">
           <p className="text-[13px] text-muted-foreground tabular-nums lg:text-[15px]">{monthOf(e.date)}</p>
           <a href={`https://itspatmorgan.com/writing/${e.slug}`} className="group block">
-            <h3 className={`${serif} mt-3 max-w-[24ch] text-[2.25rem] leading-[1.02] font-[380] tracking-[-0.025em] text-balance decoration-foreground/30 decoration-1 underline-offset-[0.12em] group-hover:underline lg:text-[clamp(2.25rem,4vw,4.5rem)]`}>{e.title}</h3>
+            <h3 className={`${serif} mt-3 max-w-[24ch] text-[2.25rem] leading-[1.05] font-[380] tracking-[-0.02em] text-balance decoration-foreground/30 decoration-1 underline-offset-[0.12em] group-hover:underline lg:text-[clamp(2.25rem,4vw,4.5rem)]`}>{e.title}</h3>
           </a>
           <p className={`${serif} mt-4 max-w-[44ch] text-[1.0625rem] leading-snug text-pretty text-muted-foreground italic lg:mt-6 lg:text-[1.375rem]`}>{e.about}</p>
         </div>

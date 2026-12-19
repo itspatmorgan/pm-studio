@@ -51,7 +51,7 @@ function Opening({ tone, dark }: { tone: Tone; dark?: boolean }) {
   return (
     <Printed tone={tone} dark={dark} className="min-w-0 p-6 lg:p-10">
       <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-end gap-6 lg:gap-9">
-        <p className={`${statement} text-[1.75rem] leading-[0.95] lg:text-[clamp(2.25rem,3.3vw,3.25rem)]`}>Patrick Morgan is a staff product designer who builds</p>
+        <p className={`${statement} text-[1.75rem] leading-[1.05] lg:text-[clamp(2.25rem,3.3vw,3.25rem)]`}>Patrick Morgan is a staff product designer who builds</p>
         <div className="relative mr-2">
           <Cast hatch="cross" />
           <div className="relative border border-(--pen)" style={{ background: dark ? NIGHT : tone.stock }}><Portrait src={portrait} alt="Patrick Morgan" className="aspect-[4/5]" /></div>
@@ -73,7 +73,7 @@ function Spread({ tone }: { tone: Tone }) {
     <>
       <Printed tone={tone} on={tone.stock} className="px-5 py-12 lg:px-12 lg:py-20">
         <div className="mx-auto grid max-w-[1224px] gap-x-10 gap-y-10 lg:grid-cols-12">
-          <h2 className={`${statement} text-[3rem] leading-[0.94] lg:col-span-9 lg:text-[clamp(4rem,7.4vw,7rem)]`}>Following the energy from one room to the next</h2>
+          <h2 className={`${statement} text-[3rem] leading-[1.05] lg:col-span-9 lg:text-[clamp(4rem,7.4vw,7rem)]`}>Following the energy from one room to the next</h2>
           <div className="max-lg:hidden lg:col-span-3 lg:self-end"><Sheet i={32} t={0.85} className="w-full text-(--pen)" /></div>
           <figure className="lg:col-span-8">
             <img src={living} alt="Patrick at home on his sofa, with a guitar on the wall" className="aspect-[3/2] w-full object-cover" />
