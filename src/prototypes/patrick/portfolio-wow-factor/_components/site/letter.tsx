@@ -3,7 +3,6 @@ import airport from '../../assets/about/personal-airport.jpg';
 import dinner from '../../assets/about/personal-dinner.jpg';
 import hollywood from '../../assets/about/personal-hollywood.jpg';
 import living from '../../assets/about/living-room.jpg';
-import signature from '../../assets/about/signature.png';
 import backyard from '../../assets/community/backyard-host.jpg';
 import evening from '../../assets/community/night-gathering.jpg';
 import park from '../../assets/community/park-group-selfie.jpg';
@@ -13,8 +12,9 @@ import { serif } from '../book';
 import { link } from '../grid';
 import { statement } from './home';
 import { wide } from './shell';
+import { Signature } from './signature';
 
-// About, as itspatmorgan.com/about has it: a letter from him, read top to bottom and signed, word for word. The two paragraphs on community are
+// About, as itspatmorgan.com/about has it: a letter from him, read top to bottom and signed. The letter is word for word; the line over it is shorter than his. The two paragraphs on community are
 // his own from itspatmorgan.com/community. It's set as a feature in a paper is, in one column, and the photos are photos, whole and untouched.
 
 /** A run of the letter. */
@@ -41,7 +41,7 @@ export function About() {
     <article className={`${wide} pt-10 md:pt-16`}>
       <header>
         <h1 className={`${statement} -ml-[0.03em] text-[3.25rem] leading-[1.02] md:text-[clamp(4.5rem,8.2vw,7.5rem)]`}>I’ve never been easy to put in a box.</h1>
-        <p className={`${serif} mt-6 max-w-[46ch] text-[1.375rem] leading-[1.3] text-pretty italic md:mt-8 md:text-[1.75rem]`}>I’m a liberal arts kid who found his way through music, theater, advertising, code, design, writing, and a long-running fascination with making things.</p>
+        <p className={`${serif} mt-6 max-w-[46ch] text-[1.375rem] leading-[1.3] text-pretty italic md:mt-8 md:text-[1.75rem]`}>I came to design by way of music, theater, advertising and code.</p>
       </header>
       <img src={living} alt="Patrick sitting in a living room" className="mt-10 block aspect-[4/3] w-full object-cover object-[50%_62%] md:mt-14 md:aspect-[2/1]" />
 
@@ -65,8 +65,7 @@ export function About() {
         <Says>
           <p>Through Unknown Arts and in-person events, I try to support designers, builders, writers, and entrepreneurs who want to learn from each other without the pressure of the online hustle or oversized industry events.</p>
           <p>So, thanks for stopping by to my little corner of the Internet. I hope you find something here that sparks your curiosity.</p>
-          <img src={signature} alt="Patrick" width={764} height={376} className="mt-10! h-auto w-40 dark:invert" />
-          <p className="pt-8 text-[1.125rem] text-muted-foreground md:text-[1.25rem]">PS. If you want the longer version of my career story, I wrote about my <a href="https://www.unknownarts.com/p/my-pathless-path-into-technology" target="_blank" rel="noopener noreferrer" className={link}>pathless path into technology</a>.</p>
+          <div className="pt-6"><Signature /></div>
         </Says>
       </div>
     </article>

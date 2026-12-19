@@ -19,11 +19,11 @@ import { Cast } from '../stage/hatch';
 import { principles } from '../stage/principles';
 import { everyEssay } from '../stage/essays';
 import { films } from '../stage/films';
-import { Player } from '../stage/player';
 import { monthOf } from '../stage/scenes';
 import wow from '../wow.module.css';
-import { useCtl, wide } from './shell';
+import { wide } from './shell';
 import { Engine, Street } from './play';
+import { Pixel } from './pixel';
 import { InUse } from './use';
 import { Timeline } from './timeline';
 import styles from './site.module.css';
@@ -178,30 +178,33 @@ function Patterns() {
 }
 
 const mark = films.find(f => f.id === 'mark')!;
-/** Plays right here: it's short, and it says what the mark is better than a still of it would. */
 function Mark() {
-  const { phone, visit } = useCtl();
   return (
-    <Item
-      name={<a href={mark.link?.href} className={nameLink}>Pixel Mark</a>}
-      figure={<Player inline film={mark} chapters={mark.chapters!} next={mark} from={null} home={() => null} phone={phone} onLeave={() => {}} onClose={() => {}} onNext={() => {}} onVisit={visit} />}
-    >
+    <Item name={<a href={mark.link?.href} className={nameLink}>Pixel Mark</a>} figure={<Pixel />}>
       My own identity, which I designed and animated. It can write the rest of the alphabet, too.
     </Item>
   );
 }
 
+/** Where all of what's above it is. */
+function All({ to, children }: { to: string; children: string }) {
+  return <p className="mt-7"><Link to={to} className={more}>{children} →</Link></p>;
+}
+
 /** Eight of the fifty principles. Each draws itself as it's come to, and runs along under the pointer. */
 function Fifty() {
   return (
-    <ul className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-4">
+    <>
+    <ul className="grid grid-cols-2 gap-x-2.5 gap-y-8 sm:grid-cols-4 md:gap-x-3">
       {[10, 5, 31, 32, 41, 24, 49, 14].map(i => (
         <li key={i}>
-          <Plate i={i} />
-          <p className={`${serif} mt-3 text-[1.0625rem] leading-[1.2] text-balance`}>{principles[i].title}</p>
+          <Plate i={i} ruled={false} className="grid aspect-square place-items-center border border-foreground/20" />
+          <p className="mt-3 text-[14px] leading-[1.35] text-balance">{principles[i].title}</p>
         </li>
       ))}
     </ul>
+    <All to="site/principles">All 50 principles</All>
+    </>
   );
 }
 
@@ -221,8 +224,7 @@ function Essays() {
           <span><i aria-hidden="true" className={`${tick} mr-2 h-3.5`} />The ones below</span>
         </figcaption>
       </figure>
-      <h4 className={`${serif} mt-12 text-[1.25rem] leading-none`}>Start here</h4>
-      <ul className="mt-5 border-b border-foreground/20">
+      <ul className="mt-10 border-b border-foreground/20">
         {picks.map(i => (
           <li key={i} className="border-t border-foreground/20">
             <a href={`${SITE}/writing/${everyEssay[i].slug}`} onPointerEnter={p => p.pointerType === 'mouse' && setLit(i)} onFocus={() => setLit(i)} className="group flex items-baseline justify-between gap-x-8 py-4">
@@ -232,6 +234,7 @@ function Essays() {
           </li>
         ))}
       </ul>
+      <All to="site/writing">{`All ${everyEssay.length} essays`}</All>
     </div>
   );
 }
@@ -241,15 +244,14 @@ function Writing() {
     <>
       <Item
         first
-        name={<Link to="site/writing" className={nameLink}>Unknown Arts</Link>}
+        name="Unknown Arts"
         action={<a href={social.newsletter} target="_blank" rel="noopener noreferrer" className={`${styles.button} inline-flex h-11 items-center gap-1.5 px-5 text-[15px] transition-opacity hover:opacity-85`}>Subscribe <Out /></a>}
         figure={<Essays />}
       >
         I write a newsletter about how AI is changing design. 7,700+ people read it.
       </Item>
       <Item
-        name={<Link to="site/principles" className={nameLink}>50 principles of Unknown Arts</Link>}
-        action={<Link to="site/principles" className={more}>See all 50 →</Link>}
+        name="50 principles of Unknown Arts"
         figure={<Fifty />}
       />
       <Item
@@ -285,7 +287,7 @@ export function HomePage() {
         <Patterns />
         <Mark />
       </Section>
-      <Section part="writing" title="Writing" hatch="ruled" side={<Link to="site/writing" className={more}>All writing →</Link>}><Writing /></Section>
+      <Section part="writing" title="Writing" hatch="ruled"><Writing /></Section>
     </>
   );
 }

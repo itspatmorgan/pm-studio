@@ -21,7 +21,7 @@ export function Sheet({ i, t, className = '' }: { i: number; t: number; classNam
 }
 
 /** A drawing that draws itself as it's come to, and is then the visitor's to run along. */
-export function Plate({ i, className = '' }: { i: number; className?: string }) {
+export function Plate({ i, className = '', ruled = true }: { i: number; className?: string; /** The line along its foot that fills as it's drawn. Not for a drawing in a box. */ ruled?: boolean }) {
   const still = useReduced();
   const ref = useRef<HTMLDivElement>(null);
   const [t, setT] = useState(0);
@@ -63,8 +63,8 @@ export function Plate({ i, className = '' }: { i: number; className?: string }) 
   return (
     <div ref={ref} onPointerMove={along} onPointerDown={along} className={`relative touch-pan-y ${className}`}>
       <Sheet i={i} t={t} className="w-full text-(--pen)" />
-      <i aria-hidden="true" className="absolute bottom-0 left-0 h-px w-full bg-foreground/15" />
-      <i aria-hidden="true" className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-(--pen)" style={{ transform: `scaleX(${t})` }} />
+      {ruled && <i aria-hidden="true" className="absolute bottom-0 left-0 h-px w-full bg-foreground/15" />}
+      {ruled && <i aria-hidden="true" className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-(--pen)" style={{ transform: `scaleX(${t})` }} />}
     </div>
   );
 }

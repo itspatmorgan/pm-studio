@@ -1,6 +1,54 @@
 {
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
   "files": {
+    "in-home-dark.jpg": {
+      "sha256": "7268924cd86c414f23a783333a7887dcad783d5617fa784180beb04b4144e855",
+      "size": 92337
+    },
+    "in-home-dark.mp4": {
+      "sha256": "8d8044d3a488221518d4b83eb29781dc17b2bf18666795b1fef59e45e677280a",
+      "size": 1290991
+    },
+    "in-home.jpg": {
+      "sha256": "71175d595732a54aa36bb0b87c242584ee87c0b463d9d3626bb19a9606b7492b",
+      "size": 108180
+    },
+    "in-home.mp4": {
+      "sha256": "38f7915b618de8111dcf6e9738ab0c6b3f4bb3074ec93576b28794d47b989385",
+      "size": 1510544
+    },
+    "in-systems-dark.jpg": {
+      "sha256": "f6ed30c2430105f9ec803fde2aec45d082d1b7311c6661566c9d2ead19981e9b",
+      "size": 64202
+    },
+    "in-systems-dark.mp4": {
+      "sha256": "5c70295bf63a0bfb6d6cbbc6998c9313bd7983593247111ef6c9fb6611bb6554",
+      "size": 1146998
+    },
+    "in-systems.jpg": {
+      "sha256": "ac5201478537b87faaf20211350cc0145330f2af40d0243ef4fea24d75b689ac",
+      "size": 62454
+    },
+    "in-systems.mp4": {
+      "sha256": "c1c8e6a88096da8e33a8b217b7659405f1561b681665120909ae5fb25b2bdf04",
+      "size": 1165219
+    },
+    "in-visuals-dark.jpg": {
+      "sha256": "ed188ff8ceabf9ea2942cae316b449ae8b74ee28c26adfd6bb11106a41fab13b",
+      "size": 88240
+    },
+    "in-visuals-dark.mp4": {
+      "sha256": "89c286db70004d7009882fee9fd7e730a9d2d0d53406e38886dd116c53a85a1f",
+      "size": 1042135
+    },
+    "in-visuals.jpg": {
+      "sha256": "10fb540bf5a8ea0e097d8fb0fba377352af42db4f055803cfb0d45c91f3e733f",
+      "size": 89381
+    },
+    "in-visuals.mp4": {
+      "sha256": "050c83b9ced6cea92adb16fc8869357b3eb7ac6b9e3fd180691defd2ebf51a9a",
+      "size": 1134727
+    },
     "mixer.jpg": {
       "sha256": "20c4530f798eed32a3151a2f6b1989190b14ec555a09027c07dccfcf38ee1573",
       "size": 116380

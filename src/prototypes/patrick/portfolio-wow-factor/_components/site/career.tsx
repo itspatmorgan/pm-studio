@@ -81,15 +81,10 @@ function Timeline() {
 }
 
 function Job({ role }: { role: Role }) {
-  const [a, b] = span(role);
   const shown = (role.projects ?? []).flatMap(slug => work.filter(w => w.slug === slug));
   return (
     <article id={idOf(role)} tabIndex={-1} className="scroll-mt-24 outline-none">
-      {/* Its own piece of the line at the top of the page. */}
-      <div aria-hidden="true" className="relative h-2.5 border-b border-foreground/20">
-        <i className="absolute inset-y-0 bg-(--brand-stock)" style={{ left: place(a), width: `${((b - a) / (END - FIRST)) * 100}%` }} />
-      </div>
-      <div className={`${COLUMNS} pt-6 md:pt-7`}>
+      <div className={`${COLUMNS} border-t border-foreground/20 pt-6 md:pt-7`}>
         <div className="md:col-span-4">
           <p className="text-[15px] text-muted-foreground tabular-nums">{role.dateRange}</p>
           <h3 className={`${serif} mt-2 text-[1.75rem] leading-[1.12] tracking-[-0.015em] md:text-[2rem]`}><a href={role.url} target="_blank" rel="noopener noreferrer" className={nameLink}>{role.company}</a></h3>
