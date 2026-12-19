@@ -78,7 +78,7 @@ export function readTones(img: HTMLImageElement): Tones | null {
   return { w, h, tone, wall };
 }
 
-function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: boolean) {
+function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: boolean, fine: boolean) {
   const ctx = canvas.getContext('2d');
   // Layout size, not the box on screen: a canvas preview scales the page down.
   const cssW = canvas.offsetWidth;
@@ -88,7 +88,10 @@ function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: b
   const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
   const W = (canvas.width = Math.round(cssW * dpr));
   const H = (canvas.height = Math.round(cssH * dpr));
-  const pitch = Math.max(1.8, Math.min(2.4, cssW / 125)) * dpr;
+  const pitch = (fine ? 1.9 : Math.max(1.8, Math.min(2.4, cssW / 125))) * dpr;
+  // It fills the frame, as the photo does.
+  const k = Math.min(w / W, h / H);
+  const [left, top] = [(w - W * k) / 2, (h - H * k) / 2];
   const ink = parseInt((dark ? SCRATCH : palettes.light.ink).slice(1), 16);
   const out = ctx.createImageData(W, H);
   for (let y = 0; y < H; y++)
@@ -96,12 +99,12 @@ function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: b
       // Distance across the lines, and the point on the nearest line's center, where the photo is read.
       const across = (x + y) * Math.SQRT1_2;
       const off = across - Math.round(across / pitch) * pitch;
-      const px = Math.max(0, Math.min(w - 1, Math.floor(((x - off * Math.SQRT1_2) / W) * w)));
-      const py = Math.max(0, Math.min(h - 1, Math.floor(((y - off * Math.SQRT1_2) / H) * h)));
+      const px = Math.max(0, Math.min(w - 1, Math.floor(left + (x - off * Math.SQRT1_2) * k)));
+      const py = Math.max(0, Math.min(h - 1, Math.floor(top + (y - off * Math.SQRT1_2) * k)));
       const i = py * w + px;
       const l = tone[i];
       // Scraped out, a little light stays in the darkest parts, so the shirt and hair keep their outline.
-      const amount = (dark ? 0.1 + 0.62 * clamp((l - 0.12) / 0.78) ** 1.25 : Math.min(0.6, clamp((0.8 - l) / 0.72) ** 1.15)) * (1 - wall[i]);
+      const amount = (dark ? 0.1 + 0.62 * clamp((l - 0.12) / 0.78) ** 1.25 : Math.min(0.6, clamp((0.8 - l) / 0.72) ** 1.15)) * (fine ? 1 : 1 - wall[i]);
       if (amount < 0.04) continue;
       const o = (y * W + x) * 4;
       out.data[o] = ink >> 16;
@@ -112,7 +115,7 @@ function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: b
   ctx.putImageData(out, 0, 0);
 }
 
-export function Portrait({ src, alt, className = '', shown }: { src: string; alt: string; className?: string; /** Sweeps the photo in from outside. */ shown?: boolean }) {
+export function Portrait({ src, alt, className = '', shown, fine = false }: { src: string; alt: string; className?: string; /** Sweeps the photo in from outside. */ shown?: boolean; /** A whole scene, in finer lines, with nothing left out. */ fine?: boolean }) {
   const root = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [tones, setTones] = useState<Tones | null>(null);
@@ -139,10 +142,10 @@ export function Portrait({ src, alt, className = '', shown }: { src: string; alt
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !tones) return;
-    const resize = new ResizeObserver(() => engrave(canvas, tones, dark));
+    const resize = new ResizeObserver(() => engrave(canvas, tones, dark, fine));
     resize.observe(canvas);
     return () => resize.disconnect();
-  }, [tones, dark]);
+  }, [tones, dark, fine]);
 
   return (
     <button

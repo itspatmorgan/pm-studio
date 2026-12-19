@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as Click } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as Click } from 'react';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { ArrowLeft01Icon, ArrowRight01Icon, HugeiconsIcon, PauseIcon, PlayIcon, ReplayIcon } from '@/systems/website/libraries/icons';
 import { serif } from '../book';
@@ -6,11 +6,13 @@ import { link, Out } from '../grid';
 import { rest, type Ctl, type Film, type Knobs } from './knobs';
 import styles from './stage.module.css';
 
-// A film and the bar that plays it. It starts by itself, says one sentence at a time along the bottom, and ends on its last
-// picture. Taking hold of anything, on the stage or in the sentence, stops it there; play carries on.
+// A film, its words and its player. Each sentence stands right over its picture and comes first, then the picture moves, so
+// there's never something to read and something to watch at once. It ends on its last picture. Taking hold of anything, on the stage or in the sentence, stops it there; play carries on.
 
 type Box = { x: number; y: number; w: number; h: number };
 const OPEN = 640;
+/** How long a sentence has to itself before its picture moves. */
+const LEAD = 1100;
 const icon = 'inline-grid size-9 cursor-pointer place-items-center text-foreground transition-colors hover:bg-foreground/[0.08] disabled:cursor-default disabled:opacity-25';
 
 export function Player({ film, next, from, home, tour, phone, at: start = 0, to, onLeave, onClose, onNext, onVisit }: { onLeave: () => void; film: Film; at?: number; to?: Partial<Knobs>; onVisit: Ctl['visit']; next: Film; from: Box | null; home: () => Box | null; tour: boolean; phone: boolean; onClose: () => void; onNext: () => void }) {
@@ -23,6 +25,9 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
   const [playing, setPlaying] = useState(!still && !to);
   const [ended, setEnded] = useState(false);
   const [round, setRound] = useState(0);
+  const [beat, setBeat] = useState(0);
+  // Whether the picture is moving yet.
+  const [rolling, setRolling] = useState(false);
   const begin = film.chapters[start].auto?.(still ? 1 : 0);
   const [now, setNow] = useState<Knobs>({ ...rest, ...begin, ...to });
   const chapter = film.chapters[at];
@@ -31,6 +36,9 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
   const go = useCallback(
     (i: number, run = !still) => {
       clock.current = 0;
+      const beats = film.chapters[i].beats;
+      setBeat(still && beats ? beats.length - 1 : 0);
+      setRolling(false);
       setNow(k => ({ ...k, ...film.chapters[i].auto?.(still ? 1 : 0) }));
       setAt(i);
       setRound(r => r + 1);
@@ -55,17 +63,20 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
     if (!playing) return;
     let raf = 0;
     let before = 0;
-    // It waits for the stage to open before it starts.
-    let wait = at === start && round === 0 && clock.current === 0 ? OPEN : 0;
+    let wait = clock.current > 0 ? 0 : LEAD + (at === start && round === 0 ? OPEN : 0);
     let set: Partial<Knobs> = {};
     const frame = (t: number) => {
       const dt = before ? Math.min(60, t - before) : 0;
       before = t;
       if (wait > 0) wait -= dt;
-      else clock.current += dt;
+      else {
+        if (clock.current === 0) setRolling(true);
+        clock.current += dt;
+      }
       const part = Math.min(1, clock.current / chapter.ms);
       const el = fills.current[at];
       if (el) el.style.transform = `scaleX(${part})`;
+      if (chapter.beats) setBeat(Math.max(0, chapter.beats.findLastIndex(b => b.at <= clock.current)));
       const want = chapter.auto?.(part);
       if (want && Object.entries(want).some(([k, v]) => set[k as keyof Knobs] !== v)) {
         set = want;
@@ -87,7 +98,8 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
   const leaving = useRef(false);
   const cut = (b: Box) => {
     const el = stage.current;
-    return el ? `inset(${b.y}px ${el.offsetWidth - b.x - b.w}px ${el.offsetHeight - b.y - b.h}px ${b.x}px)` : 'inset(0)';
+    const y = b.y - (el?.offsetTop ?? 0);
+    return el ? `inset(${y}px ${el.offsetWidth - b.x - b.w}px ${el.offsetHeight - y - b.h}px ${b.x}px)` : 'inset(0)';
   };
   useLayoutEffect(() => {
     const el = stage.current;
@@ -154,7 +166,8 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
     },
     hold,
     visit: onVisit,
-    playing,
+    playing: playing && rolling,
+    cam: chapter.beats?.[beat]?.cam,
     still,
     phone,
   };
@@ -177,24 +190,11 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
       </button>
     </div>
   );
-  const table = (
-    <button type="button" onClick={close} className="group flex shrink-0 cursor-pointer items-center gap-2.5 text-[14px] whitespace-nowrap max-lg:px-4 lg:border-r lg:border-foreground/20 lg:px-6 lg:hover:bg-foreground/[0.05]">
-      {/* The table, seen from above. */}
-      <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2">
-        <path d="M.6.6h6v5h-6zM8.6.6h8.8v7H8.6zM.6 7.6h6v5.8h-6zM8.6 9.6h3.6v3.8H8.6zM14.2 9.6h3.2v3.8h-3.2z" />
-      </svg>
-      Table
-    </button>
-  );
-  const onward = (
-    <button type="button" onClick={onNext} aria-label={`Next: ${next.name}`} className={`flex shrink-0 cursor-pointer items-center justify-between gap-4 text-left text-[14px] transition-colors duration-500 max-lg:px-4 lg:w-[232px] lg:border-l lg:border-foreground/20 lg:px-6 ${ended ? 'bg-foreground text-background' : 'lg:hover:bg-foreground/[0.05]'}`}>
-      <span className="min-w-0 leading-snug">
-        <span className={`block text-[12px] max-lg:hidden ${ended ? 'text-background/70' : 'text-muted-foreground'}`}>Next</span>
-        <span className="block">{phone ? 'Next' : next.name}</span>
-      </span>
-      <HugeiconsIcon icon={ArrowRight01Icon} size={18} className="shrink-0" />
-    </button>
-  );
+  // Without motion there's one picture, so everything said over it is there at once.
+  const whole = still && !playing && !!chapter.beats;
+  const lines = chapter.beats?.flatMap(b => b.say ?? []) ?? [];
+  const said = whole ? [chapter.say(c), ...lines.filter((l, i) => lines.indexOf(l) === i)].map((l, i) => <Fragment key={i}>{l} </Fragment>) : (chapter.beats?.[beat]?.say ?? chapter.say(c));
+  const way = 'flex h-full shrink-0 cursor-pointer items-center gap-2.5 px-4 text-[14px] whitespace-nowrap transition-colors lg:px-5';
 
   return (
     <>
@@ -203,7 +203,43 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
           {chapter.show(c)}
         </div>
       </div>
-      <footer className={`${styles.bar} absolute inset-x-0 bottom-0 z-30 flex border-t border-foreground/20 bg-background max-lg:flex-col`} style={{ height: 'var(--bar)' }}>
+      <header className={`${styles.bar} absolute inset-x-0 top-0 z-30 flex flex-col bg-background`} style={{ height: 'var(--top)' }}>
+        <div className="flex h-[52px] !max-w-none shrink-0 items-center justify-between border-b border-foreground/15">
+          <button type="button" onClick={close} className={`${way} hover:bg-foreground/[0.05]`}>
+            {/* The table, seen from above. */}
+            <svg viewBox="0 0 18 14" width="18" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2">
+              <path d="M.6.6h6v5h-6zM8.6.6h8.8v7H8.6zM.6 7.6h6v5.8h-6zM8.6 9.6h3.6v3.8H8.6zM14.2 9.6h3.2v3.8h-3.2z" />
+            </svg>
+            {phone ? 'Back' : 'Table'}
+          </button>
+          {!phone && (
+            <p className="flex min-w-0 flex-1 items-baseline gap-x-3 px-3 text-[14px] text-muted-foreground">
+              <span className="truncate">
+                <span className="text-foreground">{film.name}</span>
+                {film.facts && <span className="max-xl:hidden"> · {film.facts}</span>}
+              </span>
+              {film.link && (
+                <a href={film.link.href} {...(film.link.out ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`${link} inline-flex shrink-0 items-center gap-1 !text-muted-foreground hover:!text-foreground`}>
+                  {film.link.label}
+                  {film.link.out && <Out size={12} />}
+                </a>
+              )}
+            </p>
+          )}
+          <div className="flex shrink-0 items-center lg:px-4">{play}</div>
+          <button type="button" onClick={onNext} aria-label={`Next: ${next.name}`} className={`${way} duration-500 ${ended ? 'bg-foreground text-background' : 'hover:bg-foreground/[0.05]'}`}>
+            {phone ? 'Next' : next.name}
+            <HugeiconsIcon icon={ArrowRight01Icon} size={18} className="shrink-0" />
+          </button>
+        </div>
+        <div className="flex min-h-0 !max-w-none flex-1 items-center justify-center px-5 lg:px-10">
+          <div key={`${at}-${typeof said === 'string' ? said : beat}`} className={`${serif} ${styles.said} max-w-[62rem] text-center leading-[1.28] tracking-[-0.01em] text-balance ${whole ? 'text-[1.0625rem] lg:text-[1.375rem]' : 'text-[1.3125rem] lg:text-[clamp(1.5rem,2.1vw,2.125rem)]'}`}>
+            {said}
+          </div>
+          <span className="sr-only" aria-live="polite">
+            {chapter.name}
+          </span>
+        </div>
         <ol className={styles.reel} aria-label="Chapters">
           {film.chapters.map((ch, i) => (
             <li key={ch.name} style={{ flex: `${Math.max(ch.ms, 6000)} 1 0` } as CSSProperties}>
@@ -216,40 +252,7 @@ export function Player({ film, next, from, home, tour, phone, at: start = 0, to,
             </li>
           ))}
         </ol>
-        {!phone && table}
-        <div className="flex min-w-0 flex-1 flex-col justify-center px-4 lg:px-7">
-          <p className="flex items-baseline gap-x-3 text-[13px] leading-5 text-muted-foreground">
-            <span className="truncate">
-              <span className="text-foreground">{film.name}</span>
-              {film.facts && <span className="max-lg:hidden"> · {film.facts}</span>}
-            </span>
-            {film.link && (
-              <a href={film.link.href} {...(film.link.out ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`${link} inline-flex shrink-0 items-center gap-1 !text-muted-foreground hover:!text-foreground`}>
-                {film.link.label}
-                {film.link.out && <Out size={12} />}
-              </a>
-            )}
-          </p>
-          <div key={at} className={`${serif} mt-1 max-w-[74ch] text-[1.125rem] leading-[1.34] text-pretty lg:text-[1.375rem]`}>
-            {chapter.say(c)}
-          </div>
-          <span className="sr-only" aria-live="polite">
-            {chapter.name}
-          </span>
-        </div>
-        {phone ? (
-          <div className="flex h-12 shrink-0 items-stretch justify-between border-t border-foreground/20">
-            {table}
-            <div className="flex items-center">{play}</div>
-            {onward}
-          </div>
-        ) : (
-          <>
-            <div className="flex shrink-0 items-center px-5">{play}</div>
-            {onward}
-          </>
-        )}
-      </footer>
+      </header>
     </>
   );
 }

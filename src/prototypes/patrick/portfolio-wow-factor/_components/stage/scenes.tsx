@@ -11,6 +11,8 @@ import { lightAt, Limit } from '../living/figures';
 import living from '../living/living.module.css';
 import { ATTACKS, judge, Sieve } from '../living/sieve';
 import { start } from '../living/words';
+import { Portrait } from '../portrait';
+import wow from '../wow.module.css';
 import day from '../../hosted-media/rua/street-day.webp';
 import dusk from '../../hosted-media/rua/street-dusk.webp';
 import golden from '../../hosted-media/rua/street-golden.webp';
@@ -37,14 +39,20 @@ function useSize<T extends HTMLElement>() {
   return [ref, size] as const;
 }
 
-/** A case study's own demo, playing as large as the stage allows. It keeps time with the film. */
-export function Demo({ product = '', wide, playing, children }: { product?: string; wide?: boolean; playing: boolean; children: ReactNode }) {
+/** A case study's own demo. It keeps time with the film, and the camera moves in on the part that's being talked about. */
+export function Demo({ c, product = '', wide, children }: { c: Ctl; product?: string; wide?: boolean; children: ReactNode }) {
+  const { playing } = c;
   const [room, { w, h }] = useSize<HTMLDivElement>();
   const [demo, natural] = useSize<HTMLDivElement>();
   const phone = w > 0 && w < 761;
-  const width = phone ? w : wide ? 1240 : 1010;
-  // A screen that runs off the bottom of its frame can lose a little more of it to fill the width.
-  const scale = natural.h ? Math.min(w / width, (h / natural.h) * (wide && !phone ? 1.14 : 1)) : 0;
+  const width = phone && !c.cam ? w : wide ? 1240 : 1010;
+  const whole = natural.h ? Math.min(w / width, h / natural.h) : 0;
+  const [wideX, wideY, part, phoneX] = c.cam ?? [0.5, 0.5, 0, 0.5];
+  const across = part && phone ? 0.52 : part;
+  const scale = across && whole ? w / (across * width) : whole;
+  const x = phone ? phoneX : wideX;
+  // Shorter than its room, it sits in the middle of it.
+  const y = natural.h * scale < h ? 0.5 : wideY;
   useEffect(() => {
     const keep = () => {
       const button = demo.current?.querySelector<HTMLButtonElement>('.cs-tour-play');
@@ -58,8 +66,8 @@ export function Demo({ product = '', wide, playing, children }: { product?: stri
     <div ref={room} inert className="texture-bg absolute inset-0 overflow-hidden">
       <div
         ref={demo}
-        className={`cs-page ${product} absolute left-1/2 origin-top [&_.cs-stage]:!m-0 [&_.cs-stage]:!max-w-none [&_.cs-stage]:!rounded-none [&_.cs-stage]:!bg-none [&_.cs-tour]:!hidden`}
-        style={{ width, maxWidth: 'none', margin: 0, padding: 0, top: Math.max(0, (h - natural.h * scale) / 2), transform: `translateX(-50%) scale(${scale})`, opacity: scale ? 1 : 0 }}
+        className={`cs-page ${product} absolute top-0 left-0 origin-top-left [&_.cs-stage]:!m-0 [&_.cs-stage]:!max-w-none [&_.cs-stage]:!rounded-none [&_.cs-stage]:!bg-none [&_.cs-tour]:!hidden`}
+        style={{ width, maxWidth: 'none', margin: 0, padding: 0, transform: `translate(${w / 2 - x * width * scale}px, ${h / 2 - y * natural.h * scale}px) scale(${scale})`, opacity: scale ? 1 : 0, transition: c.still || !scale ? 'none' : 'transform 1100ms cubic-bezier(0.6, 0, 0.1, 1)' }}
       >
         {children}
       </div>
@@ -80,7 +88,7 @@ export function Fit({ w, h, most = 3, children }: { w: number; h: number; most?:
 }
 
 /** A stretch of one film, filling the stage. */
-export function Reel({ src, poster, from, to, playing, label }: { src: string; poster: string; from: number; to: number; playing: boolean; label: string }) {
+export function Reel({ src, poster, from, to, playing, label, phone }: { src: string; poster: string; from: number; to: number; playing: boolean; label: string; /** Where a phone looks, across the picture. */ phone: string }) {
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const el = video.current;
@@ -105,7 +113,7 @@ export function Reel({ src, poster, from, to, playing, label }: { src: string; p
     if (playing) void el?.play().catch(() => {});
     else el?.pause();
   }, [playing, src]);
-  return <video ref={video} src={src} poster={poster} muted loop playsInline preload="auto" aria-label={label} className="absolute inset-0 size-full object-cover object-top max-lg:object-contain max-lg:object-center" />;
+  return <video ref={video} src={src} poster={poster} muted loop playsInline preload="auto" aria-label={label} className="absolute inset-0 size-full object-cover object-top portrait:top-1/2 portrait:h-auto portrait:aspect-[4/5] portrait:-translate-y-1/2 portrait:object-(--look)" style={{ '--look': `${phone} 0%` } as CSSProperties} />;
 }
 
 /** Two lengths of time, drawn to the same scale. The short one is over before the long one has begun. */
@@ -144,7 +152,7 @@ export function RuleBench({ c }: { c: Ctl }) {
         [wrong, 'good emails with them'],
         [`${right}%`, 'right'],
       ].map(([n, what]) => (
-        <div key={what} className="flex flex-col-reverse gap-1">
+        <div key={what} className="flex flex-col-reverse justify-end gap-1">
           <dt>{what}</dt>
           <dd className={`${serif} text-[2rem] leading-none text-foreground tabular-nums lg:text-[2.75rem]`}>{n}</dd>
         </div>
@@ -386,7 +394,7 @@ export function Rooms() {
         <ol className="relative flex flex-col gap-3 pt-4 lg:gap-4">
           {[...roles].reverse().map((r, i) => {
             const [a, b] = span(r.years);
-            const late = i > 3;
+            const late = i > 2;
             return (
               <li key={r.company} className="relative h-12 lg:h-[clamp(44px,8vh,66px)]" onPointerEnter={() => setOver(r.company)} onPointerLeave={() => setOver(null)}>
                 <div className={`${over === r.company ? 'bg-foreground' : styles.hatched} absolute inset-y-0 transition-colors`} style={{ left: place(a), width: `${((b - a) / (2027 - FIRST)) * 100}%` }} />
@@ -413,35 +421,13 @@ export function Rooms() {
   );
 }
 
-export type Shot = { src: string; alt: string; x: number; y: number; w: number; turn: number };
-/** Prints on a table, to push around. The one you touch comes to the top. */
-export function Prints({ c, shots }: { c: Ctl; shots: Shot[] }) {
-  const top = useRef(10);
+/** Four gatherings in the line his portrait is drawn in, each turning into the photo it was as the film reaches it. */
+export function Prints({ c, shots }: { c: Ctl; shots: { src: string; alt: string }[] }) {
   return (
-    <div className="texture-bg absolute inset-0 overflow-hidden" data-own>
+    <div className="absolute inset-0 grid auto-rows-fr gap-3 p-5 sm:grid-cols-2 lg:gap-6 lg:px-12 lg:py-10" data-own>
       {shots.map((s, i) => (
-        <div
-          key={s.src}
-          className={styles.print}
-          style={{ left: c.phone ? `${[5, 22, 8, 26][i % 4]}%` : `${s.x}%`, top: c.phone ? `${3 + i * 23.5}%` : `${s.y}%`, width: c.phone ? '66%' : `min(${s.w}%, ${s.w * 1.75}vh)`, rotate: `${s.turn}deg`, '--after': `${i * 260}ms` } as CSSProperties}
-          onPointerDown={e => {
-            const el = e.currentTarget;
-            c.hold();
-            el.setPointerCapture(e.pointerId);
-            el.style.zIndex = String(top.current++);
-            const [x, y] = [e.clientX - Number(el.dataset.dx ?? 0), e.clientY - Number(el.dataset.dy ?? 0)];
-            const move = (m: PointerEvent) => {
-              el.dataset.dx = String(m.clientX - x);
-              el.dataset.dy = String(m.clientY - y);
-              el.style.transform = `translate(${m.clientX - x}px, ${m.clientY - y}px)`;
-            };
-            el.addEventListener('pointermove', move);
-            const done = () => el.removeEventListener('pointermove', move);
-            el.addEventListener('pointerup', done, { once: true });
-            el.addEventListener('pointercancel', done, { once: true });
-          }}
-        >
-          <img src={s.src} alt={s.alt} draggable={false} />
+        <div key={s.src} className={`${wow.frame} relative min-h-0 overflow-hidden`}>
+          <Portrait src={s.src} alt={s.alt} fine shown={c.now.seen > i} className="h-full" />
         </div>
       ))}
     </div>

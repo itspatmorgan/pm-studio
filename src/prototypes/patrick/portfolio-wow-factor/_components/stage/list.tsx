@@ -16,7 +16,7 @@ import { Fit } from './scenes';
 
 const order = ['sublime-agents', 'design-studio', 'query-language', 'expansion', 'studio', 'rua', 'patterns', 'writing', 'mark', 'community'];
 const press = 'absolute inset-0 cursor-pointer outline-offset-4';
-const small = { w: 203, h: 290 };
+const small = { w: 203, h: 338 };
 
 export function List({ onOpen, hidden, button }: { onOpen: (film: string) => void; hidden: boolean; button: (id: string, el: HTMLButtonElement | null) => void }) {
   return (

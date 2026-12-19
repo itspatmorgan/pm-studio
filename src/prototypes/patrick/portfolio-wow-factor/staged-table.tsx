@@ -3,13 +3,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { Logo } from '@/systems/website/components/logo';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { HugeiconsIcon, PlayIcon } from '@/systems/website/libraries/icons';
-import { serif } from './_components/book';
 import { ThemeToggle } from './_components/chrome';
 import { Press } from './_components/living/words';
 import living from './_components/living/living.module.css';
 import { films } from './_components/stage/films';
 import type { Knobs } from './_components/stage/knobs';
 import { desk, groups, pieces, type Place } from './_components/stage/pieces';
+import { Hint } from './_components/stage/hint';
 import { List } from './_components/stage/list';
 import { Player } from './_components/stage/player';
 import { Thing, type Nudge } from './_components/stage/thing';
@@ -17,11 +17,12 @@ import { Thing, type Nudge } from './_components/stage/thing';
 // The drafting table, with a stage behind every piece. The table is the whole picture and never asks for anything: you see
 // what he makes, and pick something. It opens to fill the screen and plays, start to finish, with the parts worth touching
 // there to be touched. Until then the desk is a place to play: anything on it can be picked up and moved, some things do
-// something when you run along them, and the bar will straighten it all again. One bar runs along the bottom throughout. On the table it names what you point at; on a stage it's the
-// player, and what it says is the story.
+// something when you run along them, and the bar will straighten it all again. One slim bar runs along the
+// top for getting around. What a thing is gets said where you're looking: beside the pointer here, right over the picture there.
 
 /** A desk needs room around it. A phone, or a tablet held upright, gets a list of the same things instead. */
 const tall = () => window.innerWidth < 720 || window.innerWidth < window.innerHeight * 0.9;
+const BAR = 52;
 const filmOf = (id: string) => films.find(f => f.id === id) ?? films[0];
 
 type Open = { id: string; from: Place | null; take: number; at?: number; to?: Partial<Knobs> };
@@ -62,7 +63,7 @@ export default function StagedTable() {
       if (it) return { x: it.x, y: it.y, w: it.width, h: it.height };
       const p = desk.places[film];
       const by = nudges[film] ?? { x: 0, y: 0 };
-      return p ? { x: fit.x + (p.x + by.x) * fit.z, y: fit.y + (p.y + by.y) * fit.z, w: p.w * fit.z, h: p.h * fit.z } : null;
+      return p ? { x: fit.x + (p.x + by.x) * fit.z, y: BAR + fit.y + (p.y + by.y) * fit.z, w: p.w * fit.z, h: p.h * fit.z } : null;
     },
     [fit, narrow, nudges],
   );
@@ -121,16 +122,15 @@ export default function StagedTable() {
   const named = pointed ? filmOf(pointed) : null;
   const set = groups.find(g => g.id === group);
   const lit = set?.pieces ?? null;
-  const says = named ?? set;
   const moved = Object.keys(nudges).length > 0;
   const place = open && fit.z ? desk.places[open.id] : null;
 
   return (
-    <div className="relative h-[100dvh] overflow-hidden bg-background text-foreground" style={{ '--bar': narrow ? '176px' : '112px' } as CSSProperties}>
+    <div className="relative h-[100dvh] overflow-hidden bg-background text-foreground" style={{ '--top': narrow ? '164px' : '160px' } as CSSProperties}>
       {narrow ? (
         <List onOpen={watch} hidden={!!open} button={(id, el) => void (buttons.current[id] = el)} />
       ) : (
-      <main ref={room} inert={!!open} className="absolute inset-x-0 top-0 overflow-hidden" style={{ bottom: 'var(--bar)' }}>
+      <main ref={room} inert={!!open} className="absolute inset-x-0 bottom-0 overflow-hidden" style={{ top: BAR }}>
         <div
           className="absolute top-0 left-0"
           style={{
@@ -173,61 +173,40 @@ export default function StagedTable() {
       </main>
       )}
 
+      {!narrow && !open && <Hint says={named ? (note ?? named.says) : null} by={() => (over ? buttons.current[over]?.getBoundingClientRect() : undefined)} />}
+
       {open ? (
         <div className={`${living.book} !static`}>
           <Player key={`${open.id}-${open.take}`} film={filmOf(open.id)} next={after} from={open.from} home={home} tour={tour} phone={narrow} onLeave={onLeave} onClose={onClose} onNext={onNext} onVisit={onVisit} at={open.at} to={open.to} />
         </div>
       ) : narrow ? null : (
-        <footer className="absolute inset-x-0 bottom-0 z-10 flex border-t border-foreground/20 bg-background" style={{ height: 'var(--bar)' }}>
-          <div className={`${living.book} !static flex min-w-0 flex-1 items-center gap-5 px-4 lg:px-7`}>
-            <Logo className="size-9 shrink-0" />
-            <p className={`${serif} text-[1.125rem] leading-[1.3] text-pretty xl:text-[1.5rem]`}>
-              {says ? (
-                <>
-                  {says.name}
-                  <span className="block text-[0.9375rem] text-muted-foreground xl:text-[1.1875rem]">{(named && note) || says.says}</span>
-                </>
-              ) : moved ? (
-                <>
-                  Make yourself at home.
-                  <span className="block text-[0.9375rem] text-muted-foreground xl:text-[1.1875rem]">
-                    <Press onClick={() => setNudges({})}>Straighten it up</Press> when you’re done.
-                  </span>
-                </>
-              ) : (
-                <>
-                  I design AI products, and I build.
-                  <span className="block text-[0.9375rem] text-muted-foreground xl:text-[1.1875rem]">Pick anything up, or press it and it plays.</span>
-                </>
-              )}
-            </p>
+        <header className="absolute inset-x-0 top-0 z-10 flex h-[52px] items-stretch border-b border-foreground/15 bg-background text-[14px]">
+          <div className={`${living.book} !static flex min-w-0 flex-1 items-center gap-3.5 px-4 lg:px-5`}>
+            <Logo className="size-7 shrink-0" />
+            <p className="truncate text-muted-foreground max-lg:hidden">{moved ? <Press onClick={() => setNudges({})}>Straighten it all up</Press> : 'Pick anything up, or press it and it plays.'}</p>
           </div>
-          <div className="flex items-stretch">
-            <nav aria-label="On the table" className="flex items-center gap-4 px-4 text-[13px] text-muted-foreground xl:gap-7 xl:px-7 xl:text-[14px]">
-              {groups.map(g => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => watch(g.pieces[0])}
-                    onPointerEnter={e => e.pointerType === 'mouse' && setGroup(g.id)}
-                    onPointerLeave={() => setGroup(null)}
-                    onFocus={e => e.currentTarget.matches(':focus-visible') && setGroup(g.id)}
-                    onBlur={() => setGroup(null)}
-                    className="cursor-pointer whitespace-nowrap transition-colors hover:text-foreground"
-                  >
-                    {g.name}
-                  </button>
-              ))}
-            </nav>
-            <div className="flex items-center border-foreground/20 px-3 lg:border-l">
-              <ThemeToggle className="size-9" />
-            </div>
-            <button type="button" onClick={() => watch(films[0].id, true)} className="flex shrink-0 cursor-pointer items-center justify-between gap-3 border-l border-foreground/20 px-4 text-[14px] whitespace-nowrap transition-colors hover:bg-foreground hover:text-background lg:w-[168px] lg:px-6">
-              Play it all
-              <HugeiconsIcon icon={PlayIcon} size={18} />
-            </button>
-          </div>
-        </footer>
+          <nav aria-label="On the table" className="flex items-center gap-5 px-4 text-muted-foreground lg:gap-7 lg:px-6">
+            {groups.map(g => (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => watch(g.pieces[0])}
+                onPointerEnter={e => e.pointerType === 'mouse' && setGroup(g.id)}
+                onPointerLeave={() => setGroup(null)}
+                onFocus={e => e.currentTarget.matches(':focus-visible') && setGroup(g.id)}
+                onBlur={() => setGroup(null)}
+                className="h-full cursor-pointer whitespace-nowrap transition-colors hover:text-foreground"
+              >
+                {g.name}
+              </button>
+            ))}
+          </nav>
+          <ThemeToggle className="size-11 self-center" />
+          <button type="button" onClick={() => watch(films[0].id, true)} className="flex shrink-0 cursor-pointer items-center gap-2.5 px-4 whitespace-nowrap transition-colors hover:bg-foreground hover:text-background lg:px-5">
+            Play it all
+            <HugeiconsIcon icon={PlayIcon} size={17} />
+          </button>
+        </header>
       )}
     </div>
   );

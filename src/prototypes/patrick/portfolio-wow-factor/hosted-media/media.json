@@ -201,6 +201,22 @@
       "sha256": "5273a17351ff0db46ea6dff815b54606e69e8b0e4244650de336e19e4df28e7b",
       "size": 3867921
     },
+    "studio-tour-dark.jpg": {
+      "sha256": "b6a6697218066db82ed6141052ca1cbfb3eab1cb0ef04d280b43ae38113850de",
+      "size": 138960
+    },
+    "studio-tour-dark.mp4": {
+      "sha256": "7834ca03a02cbbb19bb447ecd98ae181d8c2f729d791030468795e8bf855cadb",
+      "size": 4540763
+    },
+    "studio-tour.jpg": {
+      "sha256": "786b52b93d111506de4a075763d95efdd02335ef387090a726a12963a56c8ca7",
+      "size": 140625
+    },
+    "studio-tour.mp4": {
+      "sha256": "f06a2069cf813c7d9262d8dfb9c436ab4fe332d8cdca2d54588e97a88eb775f8",
+      "size": 4825981
+    },
     "studio.jpg": {
       "sha256": "941e7bf29145d16d9454775a9c542cb2e75632372c64e12ca87969b27b816c67",
       "size": 69251
