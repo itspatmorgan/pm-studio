@@ -1,20 +1,47 @@
-import { useState } from 'react';
-import { installationPrompt } from '@/systems/website/components/design-studio';
-import { OpenStudio } from '@/systems/website/components/studio-case';
-import { serif } from './book';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Doc, Flow, Inbox, installationPrompt, StudioAsk } from '@/systems/website/components/design-studio';
+import { measure, serif } from './book';
 import { Go, Item, Plate } from './grid';
-import { Reel, Scene } from './reel';
-import { studio } from './reels';
+import { Scene } from './scene';
 
-// Design Studio in three parts, in the order a visitor asks: whose work it is and what came of it, how it works, and how to
-// have one. Each has one thing to look at. The facts are the case study's, and the demos are the product's own, drawn live.
+// Design Studio, shown: ask for something and watch it appear, then one idea as it goes from a brief to a working
+// prototype, then how to have one. The demo and the four pictures are the product's own, drawn live.
 
 const SITE = 'https://itspatmorgan.com';
 
-const facts = [
-  ['My role', 'Sole designer and builder'],
-  ['Who uses it', 'Sublime’s product team, about 12 people'],
-  ['What they’ve made', 'Hundreds of prototypes, and more each week'],
+/** A close crop of a real screen: `width` of it, scaled to fill a square, so it reads at a glance. */
+function Piece({ width = 320, children }: { width?: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.5);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const size = new ResizeObserver(() => setScale(el.clientWidth / width));
+    size.observe(el);
+    return () => size.disconnect();
+  }, [width]);
+  return (
+    <div ref={ref} inert aria-hidden="true" className="relative aspect-square overflow-hidden border border-foreground/20">
+      <div className="cs-page sc ds-landing absolute top-0 left-0 origin-top-left" style={{ width, height: width, maxWidth: 'none', margin: 0, padding: 0, transform: `scale(${scale})` }}>
+        <div className="sc-os ss-os" style={{ display: 'block', width: '100%', height: '100%', border: 0, borderRadius: 0, boxShadow: 'none' }}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const screen = (lofi: boolean) => (
+  <div className={`ss-app ${lofi ? 'is-lofi' : ''}`} style={{ width: 900 }}>
+    <Inbox />
+  </div>
+);
+
+const stages = [
+  { name: 'Brief', show: <Doc /> },
+  { name: 'Flow', show: <div style={{ position: 'absolute', left: -190, top: -166, width: 900, height: 640 }}><Flow /></div> },
+  { name: 'Wireframe', show: screen(true) },
+  { name: 'Prototype', show: screen(false) },
 ];
 
 export function DesignStudio() {
@@ -22,8 +49,36 @@ export function DesignStudio() {
     <>
       <Item
         first
-        name="I designed and built it on my own"
+        name="Ask, and watch it appear"
         action={{ label: 'Read the case study', href: `${SITE}/work/design-studio` }}
+        figure={
+          <Plate>
+            <div className="texture-bg relative aspect-square overflow-hidden md:aspect-[5/3]">
+              <div className="absolute inset-x-[5%] -top-[5%] bottom-0 [container-type:inline-size]">
+                <Scene show={StudioAsk} product="sc ds-landing" />
+              </div>
+            </div>
+          </Plate>
+        }
+      >
+        I designed and built the place where Sublime’s product team prototypes. About 12 people have made hundreds of prototypes in it.
+      </Item>
+      <ul className={`${measure} mt-12 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-16 md:grid-cols-4 md:gap-x-10`}>
+        {stages.map(s => (
+          <li key={s.name}>
+            <p className="mb-3 text-[14px]">{s.name}</p>
+            <Piece>{s.show}</Piece>
+          </li>
+        ))}
+      </ul>
+      <Item
+        name="Make one of your own"
+        action={
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <CopyPrompt />
+            <Go label="View on GitHub" href="https://github.com/itspatmorgan/design-studio" />
+          </div>
+        }
         figure={
           <div>
             <p className={`${serif} max-w-[24ch] text-[1.75rem] leading-[1.15] tracking-[-0.01em] md:text-[2.125rem]`}>“We have essentially replaced Figma with this at Sublime.”</p>
@@ -34,39 +89,10 @@ export function DesignStudio() {
                 <span className="block text-muted-foreground">Product Designer at Sublime</span>
               </span>
             </a>
-            <dl className="mt-10 md:mt-12">
-              {facts.map(([what, is]) => (
-                <div key={what} className="grid gap-x-10 gap-y-1 border-t border-foreground/20 py-3.5 last:border-b md:grid-cols-8 md:items-baseline">
-                  <dt className="text-[14px] text-muted-foreground md:col-span-3">{what}</dt>
-                  <dd className={`${serif} text-[1.1875rem] leading-snug md:col-span-5`}>{is}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         }
       >
-        Design Studio is where Sublime’s product team and their AI agents prototype together, in code.
-      </Item>
-      <Reel name="How it works" steps={studio} product="sc ds-landing" href={`${SITE}/design-studio`}>
-        AI prototypes were cut off from the product, and product code was slow to try ideas in. This sits between them.
-      </Reel>
-      <Item
-        name="Now it’s open source"
-        action={
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <CopyPrompt />
-            <Go label="See the code" href="https://github.com/itspatmorgan/design-studio" />
-          </div>
-        }
-        figure={
-          <Plate>
-            <div className="relative aspect-square overflow-hidden [container-type:inline-size] md:aspect-[5/3]">
-              <Scene show={OpenStudio} product="sc ds-landing" square={false} />
-            </div>
-          </Plate>
-        }
-      >
-        I rebuilt it from scratch so any team can have one. Give your coding agent this prompt and it sets one up.
+        It’s open source. Give this prompt to your agent and it sets one up.
       </Item>
     </>
   );
@@ -80,7 +106,7 @@ export function CopyPrompt() {
       await navigator.clipboard.writeText(installationPrompt);
       setSaid('Copied. Paste it into your agent');
     } catch {
-      setSaid("Couldn't copy. Try See the code");
+      setSaid("Couldn't copy. Try GitHub");
     }
     window.setTimeout(() => setSaid(''), 2600);
   };

@@ -13,8 +13,8 @@ import { Experiments } from './_components/experiments';
 import { Intro } from './_components/intro';
 import { DesignStudio } from './_components/my-studio';
 import { Portrait } from './_components/portrait';
+import { Work } from './_components/projects';
 import { Rua } from './_components/rua';
-import { WorkReels } from './_components/work-reels';
 import portrait from './assets/about/portrait.jpg';
 import styles from './_components/wow.module.css';
 
@@ -103,10 +103,10 @@ export default function BookEvolved() {
         </section>
 
         <Section part="work" title="Work" hatch="diagonal" more={{ label: 'All work', href: `${SITE}/work` }}>
-          <WorkReels />
+          <Work />
         </Section>
 
-        {/* Design Studio: his part in it, how it works, and how to have one. */}
+        {/* Design Studio: what it does, one idea going through it, and how to have one. */}
         <Section part="design-studio" title="Design Studio" hatch="dots" more={{ label: 'About Design Studio', href: `${SITE}/design-studio` }}>
           <DesignStudio />
         </Section>

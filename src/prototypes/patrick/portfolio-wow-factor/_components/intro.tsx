@@ -25,14 +25,14 @@ const lines: Line[] = [
   {
     id: 'design-studio',
     name: 'Design Studio',
-    says: 'I built an open-source tool for prototyping with AI agents.',
+    says: 'I designed and built an open-source prototyping tool.',
     note: 'Prototype with your agent. Open source.',
     picture: <StudioCard size="card" />,
   },
   {
     id: 'projects',
     name: 'Independent projects',
-    says: 'I design and code my own products from start to finish.',
+    says: 'I design and build my own products from start to finish.',
     note: 'An interactive street in Lisbon, a drawing tool and a logo that moves.',
     picture: (
       <div className="grid size-full grid-cols-[1.7fr_1fr] gap-px bg-foreground/15">
