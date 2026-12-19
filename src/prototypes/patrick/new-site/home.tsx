@@ -69,11 +69,12 @@ const work = [
 
 function Work() {
   return (
-    <div className={`${wide} mt-(--section) grid gap-x-14 gap-y-16 md:mt-20 md:grid-cols-2`}>
+    <div className={`${wide} mt-(--section) grid gap-x-14 max-md:gap-y-(--item) md:grid-cols-2`}>
       {work.map(w => (
-        <Link key={w.slug} to={w.to} className="group block">
+        // Name, result and card share their rows, so the two cards stay level when one result runs longer.
+        <Link key={w.slug} to={w.to} className="group block md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0">
           <h3 className={`${serif} text-[1.75rem] leading-[1.12] tracking-[-0.015em] md:text-[2rem]`}><span className={nameLink}>{w.name}</span></h3>
-          <p className="mt-2.5 mb-6 text-[16px] leading-relaxed text-pretty text-muted-foreground">{w.says}</p>
+          <p className="mt-2.5 mb-7 text-[16px] leading-[1.5] text-pretty">{w.says}</p>
           <WorkCard of={w.slug} />
         </Link>
       ))}
@@ -194,7 +195,7 @@ function Essays() {
     <div>
       <figure>
         {/* The first year’s line is on the baseline of the title beside it. A phone leaves room over them for the name. */}
-        <div className="max-md:pt-16 md:-mt-[17px]"><EssayTimeline lit={lit} /></div>
+        <div className="max-md:pt-10 md:-mt-[23px]"><EssayTimeline lit={lit} /></div>
         <figcaption className={`${caption} mt-3 pl-11 lg:pl-14`}>{everyEssay.length} essays, each on the day it came out</figcaption>
       </figure>
       <ul className="mt-10 border-b border-foreground/20">

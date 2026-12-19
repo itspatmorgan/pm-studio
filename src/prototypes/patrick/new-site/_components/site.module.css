@@ -1,7 +1,11 @@
-/* The hero's dot grid: the sheet showing through wherever there are no words. The top of the page is spaced in beats, four to the space
-   between sections, and measured from the letters themselves. */
+/* The hero's dot grid: the sheet showing through wherever there are no words. The top of the page is spaced in beats, and measured from the letters themselves. */
 .beat {
-  --beat: calc(var(--section) / 4);
+  --beat: 1rem;
+}
+@media (min-width: 768px) {
+  .beat {
+    --beat: 1.625rem;
+  }
 }
 .sheet {
   position: relative;

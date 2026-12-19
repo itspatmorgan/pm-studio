@@ -143,7 +143,7 @@ export function Street({ now, hour, onHour }: { now: number; hour: number | null
         </svg>
         <i aria-hidden="true" className={`absolute size-5 -translate-1/2 rounded-full border border-(--pen) ${sun(at) > 0 ? 'bg-(--stock)' : 'bg-background'}`} style={{ left: `${(at / 24) * 100}%`, top: `${(yAt(at) / H) * 100}%` }} />
       </div>
-      <Caption className="mt-2!" controls={hour !== null && <button type="button" onClick={() => onHour(null)} className="underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">Back to now</button>}>
+      <Caption className="mt-4!" controls={hour !== null && <button type="button" onClick={() => onHour(null)} className="underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">Back to now</button>}>
         {clock(at)}, {skyAt(at)}
       </Caption>
     </figure>

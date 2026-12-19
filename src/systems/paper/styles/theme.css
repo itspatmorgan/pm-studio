@@ -41,8 +41,8 @@
   /* The sheet: one column on every page, and the same space above what is in a section as below it. */
   --sheet: 1180px;
   --block: 1148px;
-  --section: 4rem;
-  --item: 4rem;
+  --section: 4.5rem;
+  --item: 3.5rem;
 
   /* Black and white for color utilities; the palette comes from the kit tokens. */
   --color-black: #000;
@@ -164,8 +164,8 @@
 }
 @media (min-width: 768px) {
   .paper-theme {
-    --section: 6.5rem;
-    --item: 6rem;
+    --section: 7.5rem;
+    --item: 5rem;
   }
 }
 @layer base {

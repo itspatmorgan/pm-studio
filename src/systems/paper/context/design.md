@@ -31,7 +31,9 @@ A moving figure runs only while it’s on screen. With less motion asked for it 
 
 ## Space
 
-One column, `--sheet`, on every page. The space above what’s in a section, `--section`, is the same as below it, and the things in one are `--item` apart. Leave room rather than adding a rule or a box.
+One column, `--sheet`, on every page. The space above what’s in a section, `--section`, is the same as below it. The things in one are `--item` apart, two thirds as much, so a wider gap always means something new begins. Inside a thing it’s 40px to a closer look and 16px to a caption.
+
+Everything in a row hangs from one line: the top of a name’s capitals is level with the top of its figure. A name stays beside a figure taller than itself as the page goes by, so the paper around it is never empty. Leave room rather than adding a rule or a box.
 
 ## Words
 

@@ -45,9 +45,9 @@ export function Press({ onClick, className = '', children }: { onClick: () => vo
   return <button type="button" onClick={onClick} className={`border border-foreground/25 px-3.5 py-2 transition-colors hover:border-foreground ${className}`}>{children}</button>;
 }
 
-/** Closer looks at the figure above them, three across, each with its own caption. */
+/** Closer looks at the figure above them, three across, each with its own caption. On a phone the first leads and the rest go in pairs. */
 export function Details({ children }: { children: ReactNode }) {
-  return <div className="mt-10 grid gap-x-5 gap-y-8 sm:grid-cols-3">{children}</div>;
+  return <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-6 max-sm:gap-x-3 max-sm:*:first:col-span-2 sm:grid-cols-3">{children}</div>;
 }
 export function Detail({ name, children }: { name: string; children: ReactNode }) {
   return (
