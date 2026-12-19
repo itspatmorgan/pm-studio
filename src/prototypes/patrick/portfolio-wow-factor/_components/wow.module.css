@@ -131,7 +131,7 @@
   --reel: 84vw;
 }
 .work[data-pinned] {
-  --reel: min(80vw, 1240px, calc((100svh - 326px) * 5 / 3));
+  --reel: min(86vw, 1320px, calc((100svh - 260px) * 5 / 3 + 352px));
 }
 .workHead {
   width: var(--reel);
@@ -148,12 +148,6 @@
 }
 @media (min-width: 768px) {
   .work:not([data-pinned]) {
-    --reel: min(80vw, 900px);
+    --reel: min(86vw, 760px);
   }
-}
-
-/* Design Studio's own product demo, set in the page rather than on its landing page. */
-.product {
-  padding: 0;
-  max-width: none;
 }

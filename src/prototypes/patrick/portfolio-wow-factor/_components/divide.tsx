@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { palettes } from '@/systems/website/components/pattern-engine';
 import { useDark, usePhone, useReduced } from '@/systems/website/components/theme-hooks';
-import { CropMarks } from './book';
+import { CropMarks, STUDIO } from './book';
 import { scrollParent } from './work';
 
 // The subdivision drawing, driven by the reader. It opens as a few large cells; scrolling divides them, each new cell
@@ -238,14 +238,17 @@ export function Divide() {
   }, [dark, phone, still]);
 
   return (
-    <div ref={root} className={still ? '' : 'h-[150svh] md:h-[190svh]'}>
-      <div className={still ? 'px-6 sm:px-10' : 'sticky top-[10svh] px-6 sm:px-10'}>
+    <div ref={root} className={still ? '' : 'h-[125svh] md:h-[135svh]'}>
+      <div className={still ? 'px-6 sm:px-10' : 'sticky top-[8svh] px-6 sm:px-10'}>
         <div ref={frame} className="relative mx-auto" style={{ width: 'calc(min(100%, 1040px) + (100% - min(100%, 1040px)) * var(--open, 0))' }}>
           <CropMarks />
-          <div className="relative h-[70svh] max-h-[1000px] border border-foreground/15 md:h-[80svh]">
+          <div className="relative h-[62svh] max-h-[1000px] border border-foreground/15 md:h-[74svh]">
             <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
           </div>
         </div>
+        <p className="mx-auto mt-5 max-w-[1040px] text-[13px] text-muted-foreground">
+          From my <a href={`${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`} className="text-foreground underline decoration-foreground/25 underline-offset-[3px] transition-colors hover:decoration-foreground">Pattern Engine</a>{still ? '' : '. Scroll, or press a cell.'}
+        </p>
       </div>
     </div>
   );

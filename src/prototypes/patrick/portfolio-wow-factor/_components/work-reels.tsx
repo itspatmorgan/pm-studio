@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePhone, useReduced } from '@/systems/website/components/theme-hooks';
 import { serif } from './book';
-import { projects } from './reels';
+import { projects, type Project } from './reels';
 import { Reel } from './reel';
 import { scrollParent } from './work';
 import styles from './wow.module.css';
 
 // The work, turned on its side. Scrolling down arrives at the first reel and it grows into place; from there the same
 // scroll carries the page sideways, one project at a time, and each one rests long enough to watch before the next.
-// After the last, the page goes on down. Phones, short windows and reduced motion get the same row to swipe instead.
+// After the last, the page goes on down. Phones, small windows and reduced motion get the same row to swipe instead.
 
 // In screens of scroll: how long a project rests, and how long the move to the next one takes.
 const REST = 0.6;
@@ -17,6 +17,31 @@ const TURN = REST + MOVE;
 const last = projects.length - 1;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
+
+/** The project beside its reel: whose it is, what it's called, and what changed, drawn to scale. */
+function Story({ project }: { project: Project }) {
+  const { says, squares, filled, drawn } = project.result;
+  return (
+    <div className="flex flex-col justify-between gap-7 lg:pb-[7.5rem]">
+      <div>
+        <p className="text-[13px] text-muted-foreground">{project.name}</p>
+        <h3 className={`${serif} mt-2 text-[2rem] leading-[1.04] tracking-[-0.02em] lg:text-[2.5rem]`}>{project.title}</h3>
+        <p className="mt-4 text-[13px] text-muted-foreground">{project.role}</p>
+      </div>
+      <div>
+        <div role="img" aria-label={drawn} className="grid w-fit grid-cols-12 gap-[5px]">
+          {Array.from({ length: squares }, (_, i) => (
+            <span key={i} className={`size-[13px] rounded-[2px] ${i < filled ? 'bg-foreground' : 'bg-foreground/12'}`} />
+          ))}
+        </div>
+        <p className={`${serif} mt-4 text-[1.375rem] leading-tight`}>{says}</p>
+        <a href={`https://itspatmorgan.com/work/${project.slug}`} className="mt-5 inline-block text-[14px] underline decoration-foreground/30 underline-offset-[5px] transition-colors hover:decoration-foreground">
+          Case study
+        </a>
+      </div>
+    </div>
+  );
+}
 
 export function WorkReels({ allWork }: { allWork: string }) {
   const phone = usePhone();
@@ -28,7 +53,7 @@ export function WorkReels({ allWork }: { allWork: string }) {
   const pinned = !phone && !reduced && tall;
 
   useEffect(() => {
-    const measure = () => setTall(window.innerHeight >= 620);
+    const measure = () => setTall(window.innerHeight >= 620 && window.innerWidth >= 1024);
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
@@ -111,8 +136,12 @@ export function WorkReels({ allWork }: { allWork: string }) {
         <ol ref={row} className={`${styles.workRow} ${pinned ? 'flex-1 items-center' : 'snap-x snap-mandatory items-start overflow-x-auto py-8'} flex`}>
           {projects.map((p, i) => (
             <li key={p.slug} inert={pinned && i !== at} className={`shrink-0 snap-center transition-opacity duration-500 ${pinned && i !== at ? 'opacity-40' : ''}`}>
-              <h3 className={`${serif} sr-only`}>{p.title}</h3>
-              <Reel project={p} />
+              <div className="grid gap-8 lg:grid-cols-[18.5rem_minmax(0,1fr)] lg:gap-14">
+                <Story project={p} />
+                <div className="min-w-0">
+                  <Reel project={p} />
+                </div>
+              </div>
             </li>
           ))}
         </ol>

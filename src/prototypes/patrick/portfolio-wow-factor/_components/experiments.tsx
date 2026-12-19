@@ -3,33 +3,33 @@ import { Logo } from '@/systems/website/components/logo';
 import { PixelWaveText, enablePixelHover, pixelWave } from '@/systems/website/components/pixel-wave-text';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { Art } from './art';
-import { CropMarks, LiveWindow, serif, STUDIO } from './book';
+import { LiveWindow, serif, STUDIO } from './book';
 import { Develop } from './develop';
 import ruaPoster from '../assets/live/rua.webp';
 
 // The experiments, each one working where it stands: a street to walk, patterns to draw, type to brush, the mark to
 // wake. An uneven page, like a spread in a sketchbook: the street takes most of it, and the small ones sit off its grid.
 
-function Note({ title, children, href, action, large = false }: { title: string; children: ReactNode; href?: string; action?: string; large?: boolean }) {
+function Note({ title, children, href, large = false }: { title: string; children?: ReactNode; href?: string; large?: boolean }) {
   return (
-    <figcaption>
-      <p className={`${serif} ${large ? 'text-[1.75rem] leading-[1.1] md:text-[2.25rem]' : 'text-[1.3125rem] leading-snug'}`}>{title}</p>
-      <p className="mt-2 max-w-[44ch] text-[14px] leading-relaxed text-pretty text-muted-foreground">{children}</p>
-      {href && (
-        <a href={href} className="mt-3 inline-block text-[13px] underline decoration-foreground/25 underline-offset-[3px] transition-colors hover:decoration-foreground">
-          {action}
-        </a>
-      )}
+    <figcaption className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+      <p className={`${serif} ${large ? 'text-[1.75rem] leading-[1.1] md:text-[2.25rem]' : 'text-[1.3125rem] leading-snug'}`}>
+        {href ? (
+          <a href={href} className="group">
+            {title} <span aria-hidden="true" className="font-sans text-[0.65em] text-muted-foreground transition-colors group-hover:text-foreground">↗</span>
+          </a>
+        ) : (
+          title
+        )}
+      </p>
+      {children && <p className="text-[14px] text-muted-foreground">{children}</p>}
     </figcaption>
   );
 }
 
 function Framed({ children }: { children: ReactNode }) {
   return (
-    <div className="relative">
-      <CropMarks />
-      <Develop className="overflow-hidden border border-foreground/15">{children}</Develop>
-    </div>
+    <Develop className="overflow-hidden border border-foreground/15">{children}</Develop>
   );
 }
 
@@ -99,8 +99,8 @@ export function Experiments() {
     <div className="grid grid-cols-12 gap-x-6 gap-y-20 md:gap-x-10 md:gap-y-28">
       <figure className="col-span-12 flex flex-col gap-7">
         <LiveWindow src={`${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6`} poster={ruaPoster} label="Rua dos Azulejos, live" enter="Walk the street" />
-        <Note title="Rua dos Azulejos" large href={`${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/r1aknvcgepcmsxvj`} action="See how it was made">
-          A street in Lisbon where every house wears a different Portuguese tile tradition. Walk along it, lift a tile off a wall, and design a house of your own.
+        <Note title="Rua dos Azulejos" large href={`${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/r1aknvcgepcmsxvj`}>
+          Walk a Lisbon street, then tile a house of your own
         </Note>
       </figure>
 
@@ -108,8 +108,8 @@ export function Experiments() {
         <Framed>
           <PatternPlay />
         </Framed>
-        <Note title="Pattern Engine" href={`${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`} action="Open it in my studio">
-          Draws the feature art for each Unknown Arts article from settings it keeps.
+        <Note title="Pattern Engine" href={`${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`}>
+          Art for every essay
         </Note>
       </figure>
 
@@ -118,14 +118,13 @@ export function Experiments() {
           <Framed>
             <PixelWords />
           </Framed>
-          <Note title="Pixel Wave" href={`${STUDIO}/systems/v4576ka1mbpbqdp1/components/pixel-wave-text`} action="Open it in my studio">A split-flap reveal: letters flip through Geist Pixel and settle into Geist Sans.</Note>
+          <Note title="Pixel Wave" href={`${STUDIO}/systems/v4576ka1mbpbqdp1/components/pixel-wave-text`} />
         </figure>
-        <figure className="grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-6 sm:grid-cols-[11rem_minmax(0,1fr)] md:ml-auto md:w-[78%]">
+        <figure className="grid grid-cols-[8rem_minmax(0,1fr)] items-center gap-6 sm:grid-cols-[11rem_minmax(0,1fr)]">
           <div className={`relative flex aspect-square items-center justify-center border border-foreground/15`} data-logo-cycle-trigger>
-            <CropMarks />
             <Logo trigger="container" className="size-1/2" />
           </div>
-          <Note title="Pixel Mark">My mark: four pixels that spell P in braille.</Note>
+          <Note title="Pixel Mark">P, in braille</Note>
         </figure>
       </div>
     </div>
