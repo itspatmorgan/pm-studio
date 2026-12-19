@@ -87,7 +87,7 @@ export function Plate({ children, dots = false, marks = false, className = '' }:
 
 /** Closer looks at the thing above them, three across, each named over its picture. */
 export function Details({ children }: { children: ReactNode }) {
-  return <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-3 md:mt-16">{children}</div>;
+  return <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-3">{children}</div>;
 }
 export function Detail({ name, children }: { name: string; children: ReactNode }) {
   return (

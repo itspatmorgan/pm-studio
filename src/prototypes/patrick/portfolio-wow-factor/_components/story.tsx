@@ -30,8 +30,9 @@ export function Story({ lines, at, through, running, onPick, playing, onToggle, 
           </p>
         ))}
       </div>
-      <div className="mt-1.5 flex items-center gap-3">
-        <ol ref={bar} className="flex gap-1">
+      {/* The bars and the button end on the figure's bottom edge, so the room around them for pressing hangs below it. */}
+      <div className="mt-1.5 flex items-end gap-3">
+        <ol ref={bar} className="-mb-3 flex gap-1">
           {lines.map((line, i) => (
             <li key={line} className="w-7">
               <button type="button" aria-label={line} aria-current={i === at ? 'step' : undefined} onClick={() => onPick(i)} className="group/step block w-full cursor-pointer py-3">
@@ -43,7 +44,7 @@ export function Story({ lines, at, through, running, onPick, playing, onToggle, 
           ))}
         </ol>
         {onToggle && (
-          <button type="button" onClick={onToggle} aria-label={`${playing ? 'Pause' : 'Play'}: ${label}`} className="-m-2 cursor-pointer p-2 text-muted-foreground transition-colors hover:text-foreground">
+          <button type="button" onClick={onToggle} aria-label={`${playing ? 'Pause' : 'Play'}: ${label}`} className="-m-2 -mb-2.5 block cursor-pointer p-2 text-muted-foreground transition-colors hover:text-foreground">
             <HugeiconsIcon icon={playing ? PauseIcon : PlayIcon} size={14} />
           </button>
         )}

@@ -1,16 +1,15 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { palettes } from '@/systems/website/components/pattern-engine';
-import { useDark, useReduced } from '@/systems/website/components/theme-hooks';
+import { useDark } from '@/systems/website/components/theme-hooks';
+import styles from './wow.module.css';
 
 // A photo drawn as a fine diagonal hatch, the line the subdivision drawings are made of. On the light page it's ink on
 // paper: each line is as wide as the photo is dark there. On the dark page it's a scratchboard: the same lines, scraped
 // out of the black where the light falls, so the face reads the right way round and nothing glows. The plain wall
-// behind the subject is left as the page. Pointing at it, or a press, resolves it into the photo a pixel at a time.
+// behind the subject is left as the page. It's drawn in once, with a soft sweep from the corner across its lines, and
+// pointing at it, or a press, sweeps the photo in the same way.
 
 const SCRATCH = '#b9a48b';
-/** The photo's pixels, in CSS px, and how long they take to fill in. */
-const CELL = 12;
-const RESOLVE = 520;
 
 type Tones = { w: number; h: number; tone: Float32Array; wall: Float32Array };
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -113,65 +112,24 @@ function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: b
   ctx.putImageData(out, 0, 0);
 }
 
-/** Draws the photo over the drawing in pixels, in a scattered order, and takes it away the same way. */
-function usePhoto(canvas: RefObject<HTMLCanvasElement | null>, src: string, show: boolean, reduced: boolean) {
-  const through = useRef(0);
-  useEffect(() => {
-    const el = canvas.current;
-    const ctx = el?.getContext('2d');
-    if (!el || !ctx || (!show && !through.current)) return;
-    const img = new Image();
-    let raf = 0;
-    let last = 0;
-    const w = el.offsetWidth;
-    const h = el.offsetHeight;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const cols = Math.ceil(w / CELL);
-    const rows = Math.ceil(h / CELL);
-    const draw = (now: number) => {
-      last ||= now;
-      const step = reduced ? 1 : (now - last) / RESOLVE;
-      last = now;
-      through.current = Math.max(0, Math.min(1, through.current + (show ? step : -step)));
-      el.width = w * dpr;
-      el.height = h * dpr;
-      ctx.scale(dpr, dpr);
-      ctx.beginPath();
-      for (let i = 0; i < cols * rows; i++) {
-        // A fixed scatter, so the pixels that arrive first leave last.
-        const order = Math.abs(Math.sin((i + 1) * 12.9898) * 43758.5453) % 1;
-        if (order < through.current || through.current === 1) ctx.rect((i % cols) * CELL, Math.floor(i / cols) * CELL, CELL, CELL);
-      }
-      ctx.clip();
-      const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-      ctx.drawImage(img, (w - img.naturalWidth * scale) / 2, (h - img.naturalHeight * scale) / 2, img.naturalWidth * scale, img.naturalHeight * scale);
-      if (show ? through.current < 1 : through.current > 0) raf = requestAnimationFrame(draw);
-    };
-    img.onload = () => {
-      raf = requestAnimationFrame(draw);
-    };
-    img.src = src;
-    return () => {
-      img.onload = null;
-      cancelAnimationFrame(raf);
-    };
-  }, [canvas, src, show, reduced]);
-}
-
 export function Portrait({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
   const root = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [tones, setTones] = useState<Tones | null>(null);
-  const photoRef = useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = useState(false);
   const [photo, setPhoto] = useState(false);
   const [over, setOver] = useState(false);
   const dark = useDark(root);
-  usePhoto(photoRef, src, photo || over, useReduced());
 
   useEffect(() => {
     let live = true;
     const img = new Image();
-    img.onload = () => live && setTones(readTones(img));
+    img.onload = () => {
+      if (!live) return;
+      const read = readTones(img);
+      setTones(read);
+      setFailed(!read);
+    };
     img.src = src;
     return () => {
       live = false;
@@ -197,10 +155,9 @@ export function Portrait({ src, alt, className = '' }: { src: string; alt: strin
       onPointerLeave={() => setOver(false)}
       className={`relative block w-full cursor-pointer ${className}`}
     >
-      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
-      <canvas ref={photoRef} aria-hidden="true" className="absolute inset-0 size-full" />
-      {/* Until the drawing is ready, or if it can't be made, the photo shows. */}
-      {!tones && <img src={src} alt="" className="absolute inset-0 size-full object-cover" />}
+      <canvas ref={canvasRef} aria-hidden="true" data-shown={tones ? '' : undefined} className={`${styles.sweep} absolute inset-0 size-full`} />
+      {/* If the drawing can't be made, the photo shows. */}
+      <img src={src} alt="" data-shown={photo || over || failed ? '' : undefined} className={`${styles.sweep} absolute inset-0 size-full object-cover`} />
     </button>
   );
 }

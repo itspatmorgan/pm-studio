@@ -2,7 +2,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { measure, STUDIO } from './book';
 import { ClipItem, Loop, type Beat } from './clip';
-import { Detail, Details } from './grid';
+import { COLUMNS, Detail, Details } from './grid';
 import styles from './wow.module.css';
 import film from '../hosted-media/rua.mp4';
 import filmStill from '../hosted-media/rua.jpg';
@@ -175,19 +175,22 @@ export function Rua() {
       <ClipItem first name="Rua dos Azulejos" href={`${RUA}/k7m4p9r2v5w8x3z6`} src={film} poster={filmStill} beats={beats}>
         An interactive street in Lisbon. Walk it as the light and weather follow the real city, and make tiles for its walls.
       </ClipItem>
-      <div className={`${measure} mt-10 md:mt-14`}>
-        <Street />
-        <Details>
-          <Detail name="Each house is six layers">
-            <House />
-          </Detail>
-          <Detail name="Seven traditions of tile">
-            <Wall />
-          </Detail>
-          <Detail name="A mixer I built for its sound">
-            <Loop src={mixer} poster={mixerStill} label="The street's sound mixer, playing" className="aspect-square object-cover object-left-top" />
-          </Detail>
-        </Details>
+      {/* Under the film, so the left column only ever holds the names of projects. */}
+      <div className={`${measure} ${COLUMNS} mt-10`}>
+        <div className="min-w-0 md:col-span-8 md:col-start-5">
+          <Street />
+          <Details>
+            <Detail name="Each house is six layers">
+              <House />
+            </Detail>
+            <Detail name="Seven traditions of tile">
+              <Wall />
+            </Detail>
+            <Detail name="A mixer I built for its sound">
+              <Loop src={mixer} poster={mixerStill} label="The street's sound mixer, playing" className="aspect-square object-cover object-left-top" />
+            </Detail>
+          </Details>
+        </div>
       </div>
     </>
   );

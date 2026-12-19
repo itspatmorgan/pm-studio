@@ -61,7 +61,7 @@ export function Nav({ go }: { go: (id: string) => void }) {
       <div className={measure}>
         <div className="flex h-14 items-center justify-between gap-4 md:h-16">
           <button type="button" data-goes="top" onClick={() => go('top')} aria-label="Patrick Morgan, top of the page" className="flex cursor-pointer items-center gap-2.5 whitespace-nowrap">
-            <Logo className="size-5" />
+            <Logo className="size-7 md:size-8" />
             <span className="hidden -translate-x-1 opacity-0 transition duration-300 group-data-lifted/nav:translate-x-0 group-data-lifted/nav:opacity-100 motion-reduce:transition-none md:inline">Patrick Morgan</span>
           </button>
           <nav aria-label="Page" className="flex items-center gap-3.5 text-muted-foreground sm:gap-7">

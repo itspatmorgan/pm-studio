@@ -1,12 +1,11 @@
 /** @studio-id s3yh2yfbmhkyp1nv */
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { social } from '@/systems/website/components/site-shell';
 import { Art } from './_components/art';
 import { epigraph, features, hero, newsletter } from './_components/content';
 import { Nav } from './_components/nav';
 import { measure, serif, STUDIO } from './_components/book';
-import { Develop } from './_components/develop';
 import { Divide } from './_components/divide';
 import { COLUMNS, Item, link, Section } from './_components/grid';
 import { Experiments } from './_components/experiments';
@@ -23,15 +22,6 @@ import styles from './_components/wow.module.css';
 // before it's shown on the right: the work, Design Studio, the projects that are all his own, and the writing.
 
 const SITE = 'https://itspatmorgan.com';
-
-/** A framed figure that develops as it arrives. */
-function Frame({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={className}>
-      <Develop className="overflow-hidden border border-foreground/15">{children}</Develop>
-    </div>
-  );
-}
 
 // The writing the homepage features, newest first, each with the art the Pattern Engine draws for it.
 const essays = [
@@ -85,9 +75,9 @@ export default function BookEvolved() {
                 <div className="md:col-span-8">
                   <Intro go={go} />
                 </div>
-                <Frame className="w-40 bg-background max-md:order-first md:col-span-3 md:col-start-10 md:w-auto">
+                <div className="w-40 border border-foreground/15 bg-background max-md:order-first md:col-span-3 md:col-start-10 md:w-auto">
                   <Portrait src={portrait} alt="Patrick Morgan" className="aspect-[4/5]" />
-                </Frame>
+                </div>
               </div>
             </div>
           </div>
