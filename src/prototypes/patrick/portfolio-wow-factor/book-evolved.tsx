@@ -8,8 +8,9 @@ import { epigraph, hero, newsletter, work, workYears } from './_components/conte
 import { demos, TopBar, type Demo } from './_components/chrome';
 import { CropMarks, LiveWindow, measure, serif, STUDIO } from './_components/book';
 import { Develop } from './_components/develop';
+import { Portrait } from './_components/portrait';
 import { DemoStage, scrollParent } from './_components/work';
-import portrait from './assets/about/profile-living-room.jpg';
+import portrait from './assets/about/portrait.jpg';
 import ruaPoster from './assets/live/rua.webp';
 import styles from './_components/wow.module.css';
 
@@ -56,7 +57,7 @@ function Caption({ title, meta, href, action }: { title: string; meta: string; h
   return (
     <div className={`${CAPTION_GAP} flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1`}>
       <p className={`${serif} text-[1.1875rem] leading-snug sm:text-[1.3125rem]`}>{title}</p>
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-[13px] text-pretty text-muted-foreground">
         {meta}
         {href && action && (
           <>
@@ -103,7 +104,7 @@ function Essay({ essay }: { essay: (typeof essays)[number] }) {
       <div className="relative aspect-square overflow-hidden border border-foreground/15">
         <Art visual={{ pattern: essay.pattern, seed: essay.seed }} motion={on} fps={30} />
       </div>
-      <p className={`${styles.newsreader} mt-3 text-[15px] leading-snug transition-colors group-hover:text-muted-foreground`}>{essay.title}</p>
+      <p className={`${styles.newsreader} mt-3 text-[15px] leading-snug text-balance transition-colors group-hover:text-muted-foreground`}>{essay.title}</p>
       <p className="mt-1 font-mono text-[11px] text-muted-foreground">{essay.date}</p>
     </a>
   );
@@ -175,16 +176,20 @@ function Pixels({ root, go }: { root: RefObject<HTMLDivElement | null>; go: (id:
 
 // What people should know, in the order the page shows it: each name goes to its section.
 function Intro({ go }: { go: (id: string) => void }) {
-  const to = (id: string, name: string) => (
-    <button type="button" onClick={() => go(id)} className="cursor-pointer underline decoration-foreground/25 decoration-1 underline-offset-[5px] transition-colors hover:decoration-foreground">
-      {name}
-    </button>
+  // A name keeps the punctuation after it, and never splits across lines.
+  const to = (id: string, name: string, after: string) => (
+    <span className="whitespace-nowrap">
+      <button type="button" onClick={() => go(id)} className="cursor-pointer underline decoration-foreground/25 decoration-1 underline-offset-[5px] transition-colors hover:decoration-foreground">
+        {name}
+      </button>
+      {after}
+    </span>
   );
   return (
-    <div className={`${styles.newsreader} mt-10 max-w-[34rem] space-y-4 text-[1.3125rem] leading-[1.45] text-pretty md:mt-12 lg:text-[1.4375rem]`}>
-      <p>I'm a product designer working on agentic email security at {to('work', 'Sublime')}.</p>
+    <div className={`${styles.newsreader} mt-10 max-w-[34rem] space-y-4 text-[1.3125rem] leading-[1.45] text-balance md:mt-12 lg:text-[1.4375rem]`}>
+      <p>I'm a product designer working on agentic email security at {to('work', 'Sublime', '.')}</p>
       <p>
-        I'm also building {to('open-source', 'Design Studio')}, an open-source prototyping environment, making {to('experiments', 'experiments')}, and writing my newsletter, {to('writing', 'Unknown Arts')}.
+        I'm also building {to('open-source', 'Design Studio', ',')} an <span className="whitespace-nowrap">open-source</span> prototyping environment, making {to('experiments', 'experiments', ',')} and writing my newsletter, {to('writing', 'Unknown Arts', '.')}
       </p>
     </div>
   );
@@ -241,7 +246,7 @@ export default function BookEvolved() {
               <Intro go={go} />
             </div>
             <Frame className="order-first w-44 md:order-none md:w-auto">
-              <img src={portrait} alt="Patrick Morgan" className="block aspect-[4/5] w-full origin-[38%_50%] scale-[1.95] object-cover object-[43%_54%]" />
+              <Portrait src={portrait} alt="Patrick Morgan" className="aspect-[4/5]" />
             </Frame>
           </div>
           <Frame className="mt-14 md:mt-20">
@@ -308,7 +313,7 @@ export default function BookEvolved() {
               <Essay key={e.slug} essay={e} />
             ))}
           </div>
-          <p className={`${CAPTION_GAP} md:mt-10 text-[13px] text-muted-foreground`}>
+          <p className={`${CAPTION_GAP} md:mt-10 text-[13px] text-balance text-muted-foreground`}>
             From{' '}
             <a href={social.newsletter} target="_blank" rel="noopener noreferrer" className={`${styles.newsreader} ${styles.wordmark} text-[15px] text-foreground`}>
               {newsletter.name}
