@@ -193,7 +193,8 @@ function Essays() {
   return (
     <div>
       <figure>
-        <div className="pt-16"><EssayTimeline lit={lit} /></div>
+        {/* The first year’s line is on the baseline of the title beside it. A phone leaves room over them for the name. */}
+        <div className="max-md:pt-16 md:-mt-[17px]"><EssayTimeline lit={lit} /></div>
         <figcaption className={`${caption} mt-3 pl-11 lg:pl-14`}>{everyEssay.length} essays, each on the day it came out</figcaption>
       </figure>
       <ul className="mt-10 border-b border-foreground/20">
