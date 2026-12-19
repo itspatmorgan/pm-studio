@@ -49,7 +49,7 @@ export function useCtl(begin?: Partial<Knobs>): Ctl {
   };
 }
 
-const item = 'flex h-full items-center whitespace-nowrap border-b-2 border-transparent pt-0.5 transition-colors hover:border-(--mark) aria-[current=page]:border-(--mark)';
+const item = 'flex h-full items-center whitespace-nowrap border-b-2 border-transparent pt-0.5 transition-colors hover:border-(--pen) aria-[current=page]:border-(--pen)';
 const here = (on: boolean) => (on ? ('page' as const) : undefined);
 
 function Head({ current }: { current: PageId }) {
@@ -66,7 +66,7 @@ function Head({ current }: { current: PageId }) {
           <Link to="site/writing" aria-current={here(current === 'writing' || current === 'principles')} className={item}>Writing</Link>
           <Link to="site/about" aria-current={here(current === 'about')} className={item}>About</Link>
           <ThemeToggle className="-ml-2 size-10 self-center max-sm:mr-2 sm:-mr-2" />
-          <a href="mailto:pm@itspatmorgan.com" className={`${styles.gold} flex items-center px-5 whitespace-nowrap transition-opacity hover:opacity-85 max-sm:hidden lg:px-7`}>Email me</a>
+          <a href="mailto:pm@itspatmorgan.com" className={`${styles.button} flex items-center px-5 whitespace-nowrap transition-opacity hover:opacity-85 max-sm:hidden lg:px-7`}>Email me</a>
         </nav>
       </div>
     </header>
@@ -81,7 +81,7 @@ function Foot() {
       <div className={`${wide} grid gap-x-14 gap-y-14 py-14 lg:grid-cols-12 lg:py-24`}>
         <div className="lg:col-span-7">
           <p className={`${serif} max-w-[16ch] text-[2.75rem] leading-[0.98] font-[380] tracking-[-0.03em] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk about any of this?</p>
-          <a href="mailto:pm@itspatmorgan.com" className={`${styles.gold} mt-9 inline-flex h-14 items-center px-8 text-[17px] transition-opacity hover:opacity-85`}>Email me</a>
+          <a href="mailto:pm@itspatmorgan.com" className={`${styles.button} mt-9 inline-flex h-14 items-center px-8 text-[17px] transition-opacity hover:opacity-85`}>Email me</a>
         </div>
         <div className="flex flex-col justify-between gap-12 lg:col-span-5">
           <blockquote>

@@ -14,19 +14,19 @@ import { statement } from './home';
 import { wide } from './shell';
 
 // Which color the brand is. The same opening, drawing and dividing lines, printed in each candidate, in light and dark. Then the
-// one that holds up best, set as a magazine would set it: tan as a second stock of paper, brown as the line, photos in full color.
+// two that hold up best, set as a magazine would set them: the color as a second stock of paper, brown as the line, photos in full color.
 
-type Tone = { name: string; says: string; stock: string; line: string; lit: string };
+type Tone = { name: string; says: string; stock: string; line: string; lit: string; /** Its surface at night, where that needs to be calmer than the line. */ dim?: string };
 const tones: Tone[] = [
-  { name: 'Sand', says: 'The quietest. It’s nearly paper, so it recedes.', stock: '#dccbad', line: '#5b4632', lit: '#d8c6a6' },
-  { name: 'Tan', says: 'My pick. Clearly a color, and still calm enough to read on.', stock: '#cdb28a', line: '#46301f', lit: '#d4b88f' },
+  { name: 'Sand', says: 'On the site now. Quiet and elegant, and it lets the pictures lead.', stock: '#dccbad', line: '#4a3726', lit: '#dccbad', dim: '#cebb9a' },
+  { name: 'Tan', says: 'The close second. More color, but it pulls more focus.', stock: '#cdb28a', line: '#46301f', lit: '#d4b88f' },
   { name: 'Kraft', says: 'The warmest. It has the most weight, and dates the soonest.', stock: '#bb976b', line: '#4b301d', lit: '#c9a377' },
-  { name: 'Gold, for comparison', says: 'What’s on the site now.', stock: '#d9a53a', line: '#14110d', lit: '#e0b563' },
+  { name: 'Gold, for comparison', says: 'The first try. Too yellow on a screen.', stock: '#d9a53a', line: '#14110d', lit: '#e0b563' },
 ];
 const TYPE = '#1b1510';
 const PAPER = '#faf8f4';
 const NIGHT = '#110d0a';
-const inksOf = (t: Tone): { light: Ink; dark: Ink } => ({ light: { bg: PAPER, ink: t.line, gold: t.stock }, dark: { bg: NIGHT, ink: t.lit, gold: t.lit } });
+const inksOf = (t: Tone): { light: Ink; dark: Ink } => ({ light: { bg: PAPER, ink: t.line, stock: t.stock }, dark: { bg: NIGHT, ink: t.lit, stock: t.dim ?? t.lit } });
 
 /** Something printed in a tone, in one mode, whichever the page around it is in. */
 function Printed({ tone, dark = false, on, className = '', children }: { tone: Tone; dark?: boolean; on?: string; className?: string; children: ReactNode }) {
@@ -36,7 +36,7 @@ function Printed({ tone, dark = false, on, className = '', children }: { tone: T
     '--foreground': dark ? '#f4eee4' : TYPE,
     '--muted-foreground': dark ? '#a89b8a' : on ? '#4d3d2d' : '#6f6255',
     '--pen': pen,
-    '--mark': dark ? tone.lit : tone.stock,
+    '--mark': dark ? (tone.dim ?? tone.lit) : tone.stock,
     background: on ?? (dark ? NIGHT : PAPER),
     color: dark ? '#f4eee4' : TYPE,
   } as CSSProperties;
@@ -59,7 +59,7 @@ function Opening({ tone, dark }: { tone: Tone; dark?: boolean }) {
       </div>
       <div className="mt-9 grid grid-cols-3 gap-3">
         <div className="border border-(--pen) p-1.5 text-(--pen)"><Sheet i={31} t={0.85} className="w-full" /></div>
-        <div className="border border-(--pen) p-1.5" style={{ background: dark ? tone.lit : tone.stock, color: dark ? NIGHT : tone.line }}><Sheet i={10} t={0.85} className="w-full" /></div>
+        <div className="border border-(--pen) p-1.5" style={{ background: dark ? (tone.dim ?? tone.lit) : tone.stock, color: dark ? NIGHT : tone.line }}><Sheet i={10} t={0.85} className="w-full" /></div>
         <Field hatch="diagonal" className="h-full border border-(--pen)" />
       </div>
     </Printed>
@@ -117,9 +117,13 @@ export function ColorStudy() {
             <div className="grid border border-foreground/20 lg:grid-cols-2"><Opening tone={t} /><Opening tone={t} dark /></div>
           </section>
         ))}
-        <h2 className={`${serif} pt-6 text-[1.75rem] leading-tight lg:text-[2.25rem]`}>Tan, as a magazine would use it</h2>
       </div>
-      <div className="mt-6"><Spread tone={tones[1]} /></div>
+      {tones.slice(0, 2).map(t => (
+        <section key={t.name} className="pt-20 lg:pt-28">
+          <h2 className={`${serif} ${wide} pb-6 text-[1.75rem] leading-tight lg:text-[2.25rem]`}>{t.name}, as a magazine would use it</h2>
+          <Spread tone={t} />
+        </section>
+      ))}
     </div>
   );
 }

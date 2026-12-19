@@ -8,7 +8,7 @@ import street from '../../hosted-media/rua/strip-day.webp';
 import { serif } from '../book';
 import { Divide } from '../divide';
 import type { Hatch } from '../grid';
-import { BLACK, brandInks, GOLD, PAPER } from '../inks';
+import { BLACK, brandInks, BROWN, NIGHT, PAPER, SAND } from '../inks';
 import { Portrait } from '../portrait';
 import { everyEssay } from '../stage/essays';
 import { Plate, Sheet } from '../stage/guide';
@@ -22,7 +22,6 @@ import styles from './site.module.css';
 // The brand on one sheet, to review. Nothing here is a picture of the brand: every swatch, hatch and drawing is what the site
 // itself is made with, and each rule is shown doing its job beside the words for it.
 
-const NIGHT = brandInks.dark.bg;
 const channel = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const light = (hex: string) => [0.2126, 0.7152, 0.0722].reduce((sum, k, i) => sum + k * channel(parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255), 0);
 /** How far apart two colors are to read, as WCAG measures it. */
@@ -60,31 +59,31 @@ function Half({ dark, children }: { dark?: boolean; children: ReactNode }) {
   return <div data-color-mode={dark ? 'dark' : 'light'} className={`${dark ? styles.onBlack : styles.onPaper} min-w-0 p-6 lg:p-12`}>{children}</div>;
 }
 
-/** The one rule about gold, seen in both modes at once. */
+/** The one rule about sand, seen in both modes at once. */
 function Rule({ dark }: { dark?: boolean }) {
   return (
     <Half dark={dark}>
-      <h3 className={`${serif} text-[1.75rem] leading-[1.08] text-balance lg:text-[2.25rem]`}>{dark ? 'On black, gold draws' : 'On paper, black draws and gold fills'}</h3>
-      <p className={`${note} mt-3 max-w-[42ch]`}>{dark ? 'The same drawing in gold line. It glows here, so it can be as thin as it likes.' : 'Gold goes down as a solid with black on top, like a second ink in a print. Never as a thin line or as words.'}</p>
-      <div className="mt-8 grid grid-cols-2 gap-4">
+      <h3 className={`${serif} text-[1.75rem] leading-[1.08] text-balance lg:text-[2.25rem]`}>{dark ? 'On night, sand draws' : 'On paper, sand is a surface'}</h3>
+      <p className={`${note} mt-3 max-w-[42ch]`}>{dark ? 'The same drawing in sand line. Lines keep its full strength so they show up. Surfaces go a step darker, because a large light area glows on black.' : 'It works like a second kind of paper. Brown draws on it and black writes on it. It’s too light to be a line or a word.'}</p>
+      <div className="mt-8 grid grid-cols-2 gap-4 text-(--pen)">
         {[31, 10].map((i, k) => (
-          <div key={i} className="border border-current p-2" style={!dark && k ? { background: GOLD.light } : { color: dark ? GOLD.dark : undefined }}>
+          <div key={i} className="border border-current p-2" style={!dark && k ? { background: SAND.light } : undefined}>
             <Sheet i={i} t={0.85} className="w-full" />
           </div>
         ))}
       </div>
       <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-3 text-[15px]">
-        <p className="flex h-14 items-center px-4" style={{ background: dark ? GOLD.dark : GOLD.light, color: BLACK }}>Words on gold are black</p>
+        <p className="flex h-14 items-center px-4" style={{ background: dark ? SAND.dark : SAND.light, color: BLACK }}>Words on sand are black</p>
         {dark ? (
-          <p className="flex h-14 items-center border px-4" style={{ color: GOLD.dark, borderColor: GOLD.dark }}>Gold words work here</p>
+          <p className="flex h-14 items-center border px-4" style={{ color: SAND.line, borderColor: SAND.line }}>Sand words work here</p>
         ) : (
-          <p className="relative flex h-14 items-center border px-4" style={{ color: GOLD.light, borderColor: GOLD.light }}>
-            Gold words don’t work
+          <p className="relative flex h-14 items-center border px-4" style={{ color: SAND.light, borderColor: SAND.light }}>
+            Sand words don’t work
             <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full"><path d="M0 100L100 0" stroke={BLACK} vectorEffect="non-scaling-stroke" /></svg>
           </p>
         )}
-        <p className="text-muted-foreground">{apart(dark ? GOLD.dark : GOLD.light, BLACK)} to 1</p>
-        <p className="text-muted-foreground">{apart(dark ? GOLD.dark : GOLD.light, dark ? NIGHT : PAPER)} to 1{dark ? '' : ', and text needs 4.5'}</p>
+        <p className="text-muted-foreground">{apart(dark ? SAND.dark : SAND.light, BLACK)} to 1</p>
+        <p className="text-muted-foreground">{apart(dark ? SAND.line : SAND.light, dark ? NIGHT : PAPER)} to 1{dark ? '' : ', and text needs 4.5'}</p>
       </div>
     </Half>
   );
@@ -149,24 +148,25 @@ function Again({ children }: { children: (n: number) => ReactNode }) {
   return <>{children(n)}</>;
 }
 
-const retired = ['Brown, as the stand-in for gold', 'The icon sidebar', 'Headlines in the same sans as the text', 'Narrow columns of small type', 'Tilted polaroids', 'Rounded cards and soft shadows', 'The collage card', 'The pixel wave headline'];
+const retired = ['Bright gold', 'The icon sidebar', 'Headlines in the same sans as the text', 'Narrow columns of small type', 'Tilted polaroids', 'Rounded cards and soft shadows', 'The collage card', 'The pixel wave headline'];
 
 export function BrandSheet() {
   return (
     <article className={wide}>
       <header className="grid items-end gap-x-14 gap-y-10 pt-10 lg:grid-cols-12 lg:pt-16">
-        <h1 className={`${statement} text-[3.25rem] leading-[0.93] tracking-[-0.038em] lg:col-span-8 lg:text-[clamp(4.5rem,7.6vw,7rem)]`}>Two inks, one line, and a pixel</h1>
-        <p className={`${note} max-w-[38ch] !text-[17px] lg:col-span-4`}>The brand on one sheet. It looks like a drawing set printed in black and gold: confident type, fine line art, and a lot of open paper.</p>
+        <h1 className={`${statement} text-[3.25rem] leading-[0.93] tracking-[-0.038em] lg:col-span-8 lg:text-[clamp(4.5rem,7.6vw,7rem)]`}>Two papers, one line, and a pixel</h1>
+        <p className={`${note} max-w-[38ch] !text-[17px] lg:col-span-4`}>The brand on one sheet. It should feel like a well-made magazine with technical drawings in it: confident type, fine line art, and a lot of open paper.</p>
       </header>
       <div className="-mx-5 pt-10 lg:-mx-12 lg:pt-16"><Divide wide seed={12} /></div>
 
-      <Part title="Color" hatch="diagonal" says="Gold is the brand. Black and paper are there to make it look like gold.">
+      <Part title="Color" hatch="diagonal" says="Two papers, sand and white, with brown line and black type">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
-          <Swatch className="lg:col-span-5" hex={GOLD.light} on={BLACK} title="Gold" use="Light mode. A solid behind black, for one thing at a time." />
-          <Swatch className="lg:col-span-3" hex={BLACK} on={PAPER} title="Black" use="Words and lines on paper." />
-          <Swatch className="lg:col-span-4" hex={PAPER} on={BLACK} title="Paper" use="Most of every page in light mode." />
-          <Swatch className="lg:col-span-5" hex={GOLD.dark} on={BLACK} title="Gold, lit" use="Dark mode. A little lighter, so a thin line still reads." />
-          <Swatch className="sm:col-span-1 lg:col-span-7" hex={NIGHT} on={GOLD.dark} title="Night" use="Most of every page in dark mode. It’s black, not brown." />
+          <Swatch className="lg:col-span-5" hex={PAPER} on={BLACK} title="Paper" use="Most of every page in light mode." />
+          <Swatch className="lg:col-span-4" hex={SAND.light} on={BLACK} title="Sand" use="The second paper. Portraits, and whole sections that deserve their own stock." />
+          <Swatch className="lg:col-span-3" hex={BROWN} on={PAPER} title="Brown" use="Everything that’s drawn on paper." />
+          <Swatch className="lg:col-span-3" hex={BLACK} on={PAPER} title="Black" use="Words, and the button on paper." />
+          <Swatch className="lg:col-span-4" hex={SAND.dark} on={BLACK} title="Sand at night" use="The same surface in dark mode, a step darker so it looks the same on black." />
+          <Swatch className="lg:col-span-5" hex={NIGHT} on={SAND.line} title="Night" use="Most of every page in dark mode." />
         </div>
         <div className="mt-14 grid border border-foreground/25 lg:mt-20 lg:grid-cols-2">
           <Rule />
@@ -174,9 +174,9 @@ export function BrandSheet() {
         </div>
         <div className="mt-14 grid items-center gap-x-14 gap-y-6 lg:mt-20 lg:grid-cols-12">
           <div className="flex h-24 border border-foreground/25 lg:col-span-8" aria-hidden="true">
-            <i className="w-[78%]" style={{ background: PAPER }} /><i className="w-[14%]" style={{ background: BLACK }} /><i className="w-[8%]" style={{ background: GOLD.light }} />
+            <i className="w-[70%]" style={{ background: PAPER }} /><i className="w-[18%]" style={{ background: SAND.light }} /><i className="w-[5%]" style={{ background: BROWN }} /><i className="w-[7%]" style={{ background: BLACK }} />
           </div>
-          <p className={`${note} lg:col-span-4`}><span className="text-foreground">How much of each.</span> Mostly open paper. Gold is rare enough that your eye goes to it first.</p>
+          <p className={`${note} lg:col-span-4`}><span className="text-foreground">How much of each.</span> Mostly open paper. Sand comes in large pieces, a few times on a page, so each one changes the pace.</p>
         </div>
       </Part>
 
@@ -199,8 +199,8 @@ export function BrandSheet() {
       <Part title="Pixel Mark" hatch="grid" says="Four pixels, and the letter P in braille">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-12">
           <div className="col-span-2 grid place-items-center border border-foreground/25 p-6 lg:col-span-7"><Built /></div>
-          <div className={`${styles.gold} grid min-h-[300px] place-items-center p-8 col-span-2 lg:col-span-5`}><Spelled className="w-full max-w-[420px]" /></div>
-          {([[PAPER, BLACK], [GOLD.light, BLACK], [BLACK, PAPER], [NIGHT, GOLD.dark]] as const).map(([bg, ink]) => (
+          <div className={`${styles.stock} grid min-h-[300px] place-items-center p-8 col-span-2 lg:col-span-5`}><Spelled className="w-full max-w-[420px]" /></div>
+          {([[PAPER, BLACK], [SAND.light, BLACK], [BLACK, PAPER], [NIGHT, SAND.line]] as const).map(([bg, ink]) => (
             <div key={bg} className="grid h-44 place-items-center border border-foreground/25 max-lg:col-span-1 lg:col-span-3" style={{ background: bg, color: ink }}>
               <svg viewBox="0 0 12 19" className="h-20" aria-hidden="true">{[[0, 0], [0, 7], [0, 14], [7, 0]].map(([x, y]) => <rect key={`${x}-${y}`} x={x} y={y} width="5" height="5" fill="currentColor" />)}</svg>
             </div>
@@ -218,9 +218,9 @@ export function BrandSheet() {
             <p className={`${note} mt-1`}>It writes the rest of the alphabet too. Use it big or leave it out.</p>
           </div>
           <div>
-            <div className={`flex h-20 w-fit items-center px-6`} style={{ background: BLACK, color: GOLD.dark }}><UAMark color="currentColor" height={34} /></div>
+            <div className={`flex h-20 w-fit items-center px-6`} style={{ background: BLACK, color: SAND.line }}><UAMark color="currentColor" height={34} /></div>
             <p className={`${name} mt-5`}>Unknown Arts</p>
-            <p className={`${note} mt-1`}>The newsletter’s own mark, in the same gold. It stays with the writing.</p>
+            <p className={`${note} mt-1`}>The newsletter’s own mark, in the same sand. It stays with the writing.</p>
           </div>
         </div>
       </Part>
@@ -243,10 +243,10 @@ export function BrandSheet() {
           ))}
         </div>
         <p className={`${name} mt-5`}>Pattern Engine art</p>
-        <p className={`${note} mt-1 max-w-[56ch]`}>The big, loose drawings. Black on paper or gold on night, one to a page. An essay always gets the same one, so it becomes its face.</p>
+        <p className={`${note} mt-1 max-w-[56ch]`}>The big, loose drawings. Brown on paper or sand on night, one to a page. An essay always gets the same one, so it becomes its face.</p>
         <div className="mt-20 grid gap-4 sm:grid-cols-2 lg:mt-28 lg:grid-cols-12">
           <div className="relative sm:col-span-1 lg:col-span-4">
-            <div className={`${styles.gold} border border-(--pen)`} style={{ color: BLACK }}><div data-color-mode="light"><Portrait src={portrait} alt="Patrick, engraved in black on gold" className="aspect-[4/5]" /></div></div>
+            <div className={`${styles.stock} border border-(--pen)`} style={{ color: BLACK }}><div data-color-mode="light"><Portrait src={portrait} alt="Patrick, engraved in brown on sand" className="aspect-[4/5]" /></div></div>
             <p className={`${name} mt-5`}>Portraits and gatherings</p>
             <p className={`${note} mt-1`}>Engraved in line from the photo. Move across one and the photo comes back.</p>
           </div>
@@ -283,9 +283,9 @@ export function BrandSheet() {
             <p className={`${note} mt-1`}>Only under things laid out to look at, like the parts of Design Studio.</p>
           </div>
           <div>
-            <div className={`${styles.gold} h-48 border border-(--pen)`} />
-            <p className={`${name} mt-9`}>Solid gold</p>
-            <p className={`${note} mt-1`}>The loudest thing there is. One large one on screen at a time, plus the button.</p>
+            <div className={`${styles.stock} h-48 border border-(--pen)`} />
+            <p className={`${name} mt-9`}>Solid sand</p>
+            <p className={`${note} mt-1`}>A change of paper. Use it edge to edge or behind one thing, and never for small accents.</p>
           </div>
         </div>
       </Part>
@@ -293,14 +293,14 @@ export function BrandSheet() {
       <Part title="Parts" hatch="diagonal" says="Square corners, thin rules and room to breathe">
         <div className="grid gap-x-14 gap-y-14 lg:grid-cols-3">
           <div>
-            <div className="flex h-28 items-center"><span className={`${styles.gold} inline-flex h-14 items-center px-8 text-[17px]`}>Email me</span></div>
+            <div className="flex h-28 items-center"><span className={`${styles.button} inline-flex h-14 items-center px-8 text-[17px]`}>Email me</span></div>
             <p className={name}>Button</p>
-            <p className={`${note} mt-1`}>Gold, and only for the one thing a page most wants you to do.</p>
+            <p className={`${note} mt-1`}>Black on paper and sand on night. Only for the one thing a page most wants you to do.</p>
           </div>
           <div>
-            <div className="flex h-28 items-center gap-8 text-[17px]"><span className="underline decoration-2 decoration-foreground/30 underline-offset-[6px]">All work →</span><span className="underline decoration-2 decoration-(--mark) underline-offset-[6px]">All work →</span></div>
+            <div className="flex h-28 items-center gap-8 text-[17px]"><span className="underline decoration-2 decoration-foreground/30 underline-offset-[6px]">All work →</span><span className="underline decoration-2 decoration-(--pen) underline-offset-[6px]">All work →</span></div>
             <p className={name}>Link</p>
-            <p className={`${note} mt-1`}>Underlined, and the line turns gold when you point at it. → stays here and ↗ leaves.</p>
+            <p className={`${note} mt-1`}>Underlined, and the line turns solid when you point at it. → stays here and ↗ leaves.</p>
           </div>
           <div>
             <div className="flex h-28 items-center"><svg viewBox="0 0 300 40" className="w-full" aria-hidden="true">{thisYear.map((x, i) => <path key={i} d={`M${2 + x * 296} ${i ? 14 : 0}V40`} stroke="currentColor" strokeWidth={i ? 1 : 3} opacity={i ? 0.5 : 1} />)}<path d="M0 39.5H300" stroke="currentColor" opacity=".3" /></svg></div>

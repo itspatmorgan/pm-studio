@@ -64,7 +64,7 @@ export function Plate({ i, className = '' }: { i: number; className?: string }) 
     <div ref={ref} onPointerMove={along} onPointerDown={along} className={`relative touch-pan-y ${className}`}>
       <Sheet i={i} t={t} className="w-full text-(--pen)" />
       <i aria-hidden="true" className="absolute bottom-0 left-0 h-px w-full bg-foreground/15" />
-      <i aria-hidden="true" className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-(--mark)" style={{ transform: `scaleX(${t})` }} />
+      <i aria-hidden="true" className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-(--pen)" style={{ transform: `scaleX(${t})` }} />
     </div>
   );
 }

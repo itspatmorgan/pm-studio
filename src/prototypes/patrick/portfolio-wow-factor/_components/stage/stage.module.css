@@ -3,8 +3,8 @@
 .stage {
   --pen: var(--brand-pen, #6d4a30);
   --wash: var(--brand-wash, color-mix(in oklab, var(--pen) 11%, transparent));
-  --mark: var(--brand-gold, var(--pen));
-  --on-mark: var(--brand-on-gold, var(--background));
+  --mark: var(--brand-stock, var(--pen));
+  --on-mark: var(--brand-on-stock, var(--background));
 }
 [data-color-mode='dark'] .ink,
 [data-color-mode='dark'] .stage {

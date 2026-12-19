@@ -74,10 +74,10 @@ function plan(aspect: number, count: number, seed: number): Node {
 }
 
 /** The line patterns a cell can hold, in the current ink, inside its own edge. */
-export function drawFill(ctx: CanvasRenderingContext2D, fill: Fill, pitch: number, x: number, y: number, w: number, h: number, gold?: string) {
-  if (fill === 'solid' && gold) {
+export function drawFill(ctx: CanvasRenderingContext2D, fill: Fill, pitch: number, x: number, y: number, w: number, h: number, stock?: string) {
+  if (fill === 'solid' && stock) {
     const ink = ctx.fillStyle;
-    ctx.fillStyle = gold;
+    ctx.fillStyle = stock;
     ctx.fillRect(x, y, w, h);
     ctx.fillStyle = ink;
   } else if (fill === 'solid') {
@@ -110,7 +110,7 @@ export function drawFill(ctx: CanvasRenderingContext2D, fill: Fill, pitch: numbe
 }
 
 /** One cell, a card `node.rise` pixels off the paper: its shadow stays down while the card moves up toward the light. */
-function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect, paper: string, dark: boolean, gold?: string) {
+function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect, paper: string, dark: boolean, stock?: string) {
   const z = node.rise;
   const x = r.x + GAP / 2 - z * 0.25;
   const y = r.y + GAP / 2 - z * 0.6;
@@ -133,7 +133,7 @@ function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect, paper: str
     ctx.fillRect(x, y, w, h);
     ctx.globalAlpha = 1;
   }
-  drawFill(ctx, node.fill, node.pitch, x, y, w, h, gold);
+  drawFill(ctx, node.fill, node.pitch, x, y, w, h, stock);
 }
 
 /** `wide` runs it from edge to edge, without its frame. */
@@ -213,7 +213,7 @@ export function Divide({ wide = false, seed = 31 }: { wide?: boolean; seed?: num
       };
       const pad = phone ? 10 : 22;
       walk(tree, { x: pad, y: pad, w: w - pad * 2, h: h - pad * 2 }, 0);
-      cells.sort((a, b) => a[0].rise - b[0].rise).forEach(([node, r]) => drawCell(ctx, node, r, bg, dark, brand?.gold));
+      cells.sort((a, b) => a[0].rise - b[0].rise).forEach(([node, r]) => drawCell(ctx, node, r, bg, dark, brand?.stock));
       first = false;
       if (seen && !still) raf = requestAnimationFrame(render);
     };

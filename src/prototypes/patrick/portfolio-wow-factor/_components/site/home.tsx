@@ -28,7 +28,7 @@ import styles from './site.module.css';
 
 export const statement = `${serif} font-[380] tracking-[-0.03em] text-balance`;
 const large = `${statement} text-[2.75rem] leading-[0.98] lg:text-[clamp(3.25rem,5.4vw,5.25rem)]`;
-export const way = 'underline decoration-foreground/30 underline-offset-[6px] transition-colors hover:decoration-(--mark) group-hover:decoration-(--mark) decoration-2';
+export const way = 'underline decoration-foreground/30 underline-offset-[6px] transition-colors hover:decoration-(--pen) group-hover:decoration-(--pen) decoration-2';
 const gap = 'mt-24 lg:mt-40';
 
 function Hero() {
@@ -46,7 +46,7 @@ function Hero() {
         </div>
         <div className="relative max-lg:order-first max-lg:w-[44%] lg:col-span-4">
           <Cast hatch="cross" />
-          <div className={`${styles.gold} ${styles.plate} relative border border-(--pen)`}>
+          <div className={`${styles.stock} ${styles.plate} relative border border-(--pen)`}>
             <Portrait src={portrait} alt="Patrick Morgan" className="aspect-[4/5]" />
           </div>
         </div>
@@ -138,7 +138,7 @@ function Studio() {
         <div className="lg:col-span-4">
           <p className="max-w-[36ch] text-[17px] leading-relaxed text-pretty text-muted-foreground">It began at Sublime, where about a dozen people have made hundreds of prototypes in it. I rebuilt it as open source, for any team.</p>
           <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4 text-[16px]">
-            <a href="https://itspatmorgan.com/design-studio" className={`${styles.gold} inline-flex h-12 items-center px-6 transition-opacity hover:opacity-85`}>See Design Studio</a>
+            <a href="https://itspatmorgan.com/design-studio" className={`${styles.button} inline-flex h-12 items-center px-6 transition-opacity hover:opacity-85`}>See Design Studio</a>
             <a href="https://github.com/itspatmorgan/design-studio" target="_blank" rel="noopener noreferrer" className={`${way} inline-flex items-center gap-1`}>GitHub <Out /></a>
           </p>
         </div>
@@ -185,7 +185,7 @@ function Street() {
         {([[day, 1], [golden, l.gold], [dusk, l.blue], [night, l.dark]] as const).map(([src, o]) => (
           <img key={src} src={src} alt="" loading="lazy" className="absolute top-0 left-0 h-full w-auto max-w-none transition-opacity duration-300 motion-reduce:transition-none" style={{ opacity: o, transform: 'translateX(-13%)' }} />
         ))}
-        <span className={`${styles.gold} absolute bottom-5 left-5 px-5 py-3 text-[15px] lg:bottom-8 lg:left-12`}>See it move</span>
+        <span className={`${styles.stock} absolute bottom-5 left-5 px-5 py-3 text-[15px] lg:bottom-8 lg:left-12`}>See it move</span>
       </button>
     </div>
   );
@@ -218,7 +218,7 @@ function Engine() {
       <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
         {draws.map(([p], i) => (
           <li key={p}>
-            <button type="button" aria-pressed={i === at} onPointerEnter={e => e.pointerType === 'mouse' && setAt(i)} onClick={() => setAt(i)} className={`cursor-pointer border-b-2 pb-0.5 capitalize ${i === at ? 'border-(--mark)' : 'border-transparent text-muted-foreground'}`}>{p}</button>
+            <button type="button" aria-pressed={i === at} onPointerEnter={e => e.pointerType === 'mouse' && setAt(i)} onClick={() => setAt(i)} className={`cursor-pointer border-b-2 pb-0.5 capitalize ${i === at ? 'border-(--pen)' : 'border-transparent text-muted-foreground'}`}>{p}</button>
           </li>
         ))}
       </ul>
@@ -247,7 +247,7 @@ function Mark() {
     <div className="lg:col-span-4">
       <div className="relative">
         <Cast hatch="grid" />
-        <button type="button" aria-label="Open the Pixel Mark" onClick={e => open('mark', e.currentTarget)} onPointerEnter={() => setOn(true)} onPointerLeave={() => setOn(false)} className={`${styles.gold} relative grid aspect-[4/3] w-full cursor-pointer place-items-center border border-(--pen) lg:aspect-auto lg:h-[560px]`}>
+        <button type="button" aria-label="Open the Pixel Mark" onClick={e => open('mark', e.currentTarget)} onPointerEnter={() => setOn(true)} onPointerLeave={() => setOn(false)} className={`${styles.stock} relative grid aspect-[4/3] w-full cursor-pointer place-items-center border border-(--pen) lg:aspect-auto lg:h-[560px]`}>
           <svg viewBox="0 0 12 19" className="h-[44%]" aria-hidden="true">
             {['1', '2', '3', '4', '5', '6'].map((d, i) => (
               <rect key={d} x={i > 2 ? 7 : 0} y={(i % 3) * 7} width="5" height="5" fill="currentColor" className="transition-opacity duration-300" style={{ opacity: dots.includes(d) ? 1 : 0.1 }} />
@@ -262,12 +262,12 @@ function Mark() {
   );
 }
 
-/** The way in to the fifty principles: a plate in solid gold, with some of their drawings. */
+/** The way in to the fifty principles: a band of sand, with some of their drawings. */
 export function Fifty() {
   const [at, setAt] = useState(10);
   const some = [10, 5, 31, 32, 7, 41, 24, 49, 26, 14];
   return (
-    <Link to="site/principles" className={`${styles.gold} group block border-y border-(--pen)`}>
+    <Link to="site/principles" className={`${styles.stock} group block border-y border-(--pen)`}>
       <div className={`${wide} py-14 lg:py-24`}>
         <div className="grid items-end gap-x-14 gap-y-6 lg:grid-cols-12">
           <p className={`${large} lg:col-span-8`}>50 principles for making things nobody’s made</p>
@@ -275,7 +275,7 @@ export function Fifty() {
         </div>
         <div className="mt-10 grid grid-cols-5 gap-2.5 lg:mt-16 lg:grid-cols-10 lg:gap-4">
           {some.map(i => (
-            <span key={i} onPointerEnter={() => setAt(i)} className={`block border border-current p-1 transition-colors lg:p-1.5 ${i === at ? 'bg-(--brand-on-gold) text-(--brand-gold)' : ''}`}>
+            <span key={i} onPointerEnter={() => setAt(i)} className={`block border border-current p-1 transition-colors lg:p-1.5 ${i === at ? 'bg-(--brand-on-stock) text-(--brand-stock)' : ''}`}>
               <Sheet i={i} t={0.85} className="w-full" />
             </span>
           ))}
