@@ -10,6 +10,7 @@
     "site.excalidraw",
     "site",
     "site/brand-sheet.tsx",
+    "site/color-study.tsx",
     "site/home.tsx",
     "site/work.tsx",
     "site/case-study.tsx",
