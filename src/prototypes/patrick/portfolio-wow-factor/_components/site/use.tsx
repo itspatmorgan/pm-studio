@@ -58,7 +58,7 @@ export function InUse() {
 
   return (
     <div ref={root}>
-      <button type="button" aria-label={playing ? 'Pause the film' : 'Play the film'} onClick={() => setChosen(!playing)} className="group relative block w-full cursor-pointer overflow-hidden border border-(--pen)">
+      <button type="button" aria-label={playing ? 'Pause the film' : 'Play the film'} onClick={() => setChosen(!playing)} className="group relative block w-full cursor-pointer overflow-hidden border border-foreground/20">
         <video ref={video} src={embed ? undefined : dark ? filmDark : film} poster={dark ? stillDark : still} muted loop playsInline preload="metadata" aria-label="Design Studio, going through how Rua dos Azulejos was made" className="block aspect-[16/10] w-full object-cover" />
         <span className={`absolute right-0 bottom-0 bg-(--brand-stock) px-4 py-2.5 text-[14px] text-(--brand-on-stock) transition-opacity ${playing ? 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100' : ''}`}>{playing ? 'Pause' : 'Play'}</span>
       </button>
