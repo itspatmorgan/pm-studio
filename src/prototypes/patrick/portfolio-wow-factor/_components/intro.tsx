@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { StudioCard } from '@/systems/website/components/design-studio';
-import { Logo } from '@/systems/website/components/logo';
 import { SublimeCard } from '@/systems/website/components/sublime';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/website/components/tooltip';
 import { Art } from './art';
+import { BrandMark } from './brand-mark';
 import { newsletter } from './content';
 import rua from '../assets/live/rua.webp';
 import styles from './wow.module.css';
@@ -32,8 +32,8 @@ const lines: Line[] = [
   {
     id: 'projects',
     name: 'Independent projects',
-    says: 'I design and build my own products from start to finish.',
-    note: 'An interactive street in Lisbon, a drawing tool and a logo that moves.',
+    says: 'I design and build my own products.',
+    note: 'An interactive street in Lisbon, a generative art engine and a logo that moves.',
     picture: (
       <div className="grid size-full grid-cols-[1.7fr_1fr] gap-px bg-foreground/15">
         <img src={rua} alt="" className="size-full object-cover" />
@@ -42,7 +42,7 @@ const lines: Line[] = [
             <Art visual={{ pattern: 'harmonograph', seed: 164 }} fps={30} pointer={false} />
           </div>
           <div className="flex items-center justify-center bg-background">
-            <Logo className="size-12" />
+            <BrandMark className="size-12" />
           </div>
         </div>
       </div>

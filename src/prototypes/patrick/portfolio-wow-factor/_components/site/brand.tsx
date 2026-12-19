@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { PatternCanvas } from '@/systems/website/components/pattern-engine';
-import { Logo, UAMark } from '@/systems/website/components/logo';
+import { UAMark } from '@/systems/website/components/logo';
 import { useReduced } from '@/systems/website/components/theme-hooks';
+import { BrandMark } from '../brand-mark';
 import living from '../../assets/about/living-room.jpg';
 import portrait from '../../assets/about/portrait.jpg';
 import street from '../../hosted-media/rua/strip-day.webp';
@@ -157,7 +158,7 @@ export function BrandSheet() {
         <h1 className={`${statement} text-[3.25rem] leading-[0.93] tracking-[-0.038em] lg:col-span-8 lg:text-[clamp(4.5rem,7.6vw,7rem)]`}>Two papers, one line, and a pixel</h1>
         <p className={`${note} max-w-[38ch] !text-[17px] lg:col-span-4`}>The brand on one sheet. It should feel like a well-made magazine with technical drawings in it: confident type, fine line art, and a lot of open paper.</p>
       </header>
-      <div className="-mx-5 pt-10 lg:-mx-12 lg:pt-16"><Divide wide seed={12} /></div>
+      <div className="-mx-6 pt-10 sm:-mx-10 lg:pt-16"><Divide wide seed={12} /></div>
 
       <Part title="Color" hatch="diagonal" says="Two papers, sand and white, with brown line and black type">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
@@ -208,9 +209,9 @@ export function BrandSheet() {
         </div>
         <div className="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-3">
           <div>
-            <div className="flex h-20 items-end gap-6">{['size-5', 'size-8', 'size-12', 'size-20'].map(s => <Logo key={s} className={s} />)}</div>
+            <div className="flex h-20 items-end gap-6">{['size-5', 'size-8', 'size-12', 'size-20'].map(s => <BrandMark key={s} className={s} />)}</div>
             <p className={`${name} mt-5`}>On a tile</p>
-            <p className={`${note} mt-1`}>For the top bar and the browser tab. It’s the one rounded corner in the brand.</p>
+            <p className={`${note} mt-1`}>For the top bar and the browser tab. Sand and black, with square corners like everything else.</p>
           </div>
           <div>
             <div className="flex h-20 items-end"><Spelled className="h-9 max-w-full" /></div>

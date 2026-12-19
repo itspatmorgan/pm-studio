@@ -38,20 +38,16 @@ export type Hatch = 'diagonal' | 'dots' | 'grid' | 'ruled' | 'cross';
 /** A section, opened by its title block: rules from edge to edge, its name, and where to see all of it. The hatch is a
  * 12px tile, and the bar is a whole number of tiles high. It's laid from the block outward on both sides, so it meets
  * every rule on a full tile and only runs out where the page does. */
-export function Section({ part, title, hatch, more, children }: { part: string; title: string; hatch: Hatch; more?: Action; children?: ReactNode }) {
+export function Section({ part, title, hatch, more, side, children }: { part: string; title: string; hatch: Hatch; more?: Action; /** In place of `more`, when it isn't a plain link. */ side?: ReactNode; children?: ReactNode }) {
   const pattern = `${styles.hatch} ${styles[hatch]}`;
   return (
     <section data-part={part} className={`${SECTION} scroll-mt-14 md:scroll-mt-16`}>
-      <div className="grid border-y border-foreground/20 md:grid-cols-[minmax(0,1fr)_minmax(0,68rem)_minmax(0,1fr)]">
+      <div className="grid border-y border-foreground/20 md:grid-cols-[minmax(0,1fr)_minmax(0,calc(var(--brand-sheet,1120px)_-_2rem))_minmax(0,1fr)]">
         <div aria-hidden="true" className={`${pattern} ${styles.leftward} hidden md:block`} />
         <div className="flex h-[71px] items-center border-foreground/20 px-6 max-md:border-b sm:px-10 md:h-[95px] md:border-x md:px-6">
           <div className="flex w-full items-baseline justify-between gap-4">
             <h2 className={`${serif} ${styles.trim} text-[1.75rem] tracking-[-0.02em] md:text-[2.5rem]`}>{title}</h2>
-            {more && (
-              <span className={styles.trim}>
-                <Go {...more} />
-              </span>
-            )}
+            {(more || side) && <span className={styles.trim}>{more ? <Go {...more} /> : side}</span>}
           </div>
         </div>
         <div aria-hidden="true" className={`${pattern} hidden md:block`} />

@@ -13,6 +13,13 @@
   --mark: var(--brand-stock);
   --on-mark: var(--brand-on-stock);
   --accent: var(--brand-pen);
+  /* One column on every page. The pages that came from the table have wider gutters, and a title block hangs past it on both
+     sides, so that its name lines up with everything under it. */
+  --brand-sheet: 1180px;
+  --brand-wide: 1196px;
+  --brand-block: 1148px;
+  --sheet: var(--brand-wide);
+  --block: var(--brand-block);
   position: relative;
   min-height: 100vh;
   background: var(--background);
@@ -51,8 +58,8 @@
 
 /* A case study keeps its words, its order and its demos. Only the setting changes. */
 .study [class~='cs-page'] {
-  max-width: 1320px;
-  padding: 0 48px;
+  max-width: var(--brand-sheet);
+  padding: 0 40px;
 }
 .study [class~='cs-nav'] {
   display: none;
@@ -133,7 +140,7 @@
 }
 @media (max-width: 900px) {
   .study [class~='cs-page'] {
-    padding-inline: 20px;
+    padding-inline: 24px;
   }
   .study [class~='cs-slide'] {
     padding-top: 88px;

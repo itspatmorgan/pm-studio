@@ -71,7 +71,7 @@ export function AboutPage({ c }: { c: Ctl }) {
     setYear(Math.max(FIRST, Math.min(LAST, y)));
   };
   return (
-    <article className="mx-auto max-w-[1320px] px-5 lg:px-12">
+    <article className="mx-auto max-w-(--sheet) px-6 sm:px-10 lg:px-12">
       <section className="flex flex-col gap-10 pt-10 lg:min-h-[calc(100dvh-72px)] lg:justify-between lg:gap-6 lg:pt-12 lg:pb-6">
         <h2 className={`${serif} min-h-[4.4em] max-w-[21ch] text-[2.5rem] leading-[1.06] font-[380] tracking-[-0.03em] lg:min-h-[2.2em] lg:max-w-none lg:text-[clamp(2.75rem,min(5vw,8.4dvh),5rem)]`}>
           In <Scrub value={year} min={FIRST} max={LAST} travel={14} room={4.2} label="The year" onChange={take} />, I {was(year)}

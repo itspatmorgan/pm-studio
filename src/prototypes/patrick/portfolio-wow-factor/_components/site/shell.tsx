@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from '@module/prototypes';
-import { Logo } from '@/systems/website/components/logo';
 import { social } from '@/systems/website/components/site-shell';
 import { usePhone, useReduced } from '@/systems/website/components/theme-hooks';
-import { serif } from '../book';
+import { BrandMark } from '../brand-mark';
+import { measure, serif } from '../book';
 import { ThemeToggle } from '../chrome';
 import { scrollParent } from '../work';
-import { epigraph } from '../content';
+import { link, Out } from '../grid';
 import { brandInks, Inks } from '../inks';
 import { films } from '../stage/films';
 import { rest, type Ctl, type Knobs } from '../stage/knobs';
@@ -18,7 +18,7 @@ import styles from './site.module.css';
 // whatever page they were opened from.
 
 /** The width everything on the site is set to. */
-export const wide = 'mx-auto w-full max-w-[1320px] px-5 lg:px-12';
+export const wide = measure;
 export type PageId = 'home' | 'work' | 'design-studio' | 'writing' | 'about' | 'principles' | 'brand';
 type Open = { id: string; at?: number; to?: Partial<Knobs>; from: { x: number; y: number; w: number; h: number } | null; take: number };
 const stages = films.filter(f => f.chapters);
@@ -55,18 +55,18 @@ const here = (on: boolean) => (on ? ('page' as const) : undefined);
 function Head({ current }: { current: PageId }) {
   return (
     <header className="sticky top-0 z-30 border-b border-foreground/20 bg-background text-[14px]">
-      <div className="flex h-14 items-stretch justify-between lg:h-16">
-        <Link to="site/home" aria-label="Patrick Morgan, home" aria-current={here(current === 'home')} className="flex items-center gap-3 px-5 font-medium whitespace-nowrap lg:px-12">
-          <Logo className="size-9 lg:size-10" />
+      <div className={`${wide} flex h-14 items-stretch justify-between md:h-16`}>
+        <Link to="site/home" aria-label="Patrick Morgan, home" aria-current={here(current === 'home')} className="flex items-center gap-3 font-medium whitespace-nowrap">
+          <BrandMark className="size-9" />
           <span className="max-sm:hidden">Patrick Morgan</span>
         </Link>
-        <nav aria-label="Main" className="flex items-stretch gap-4 sm:gap-7 lg:gap-8">
+        <nav aria-label="Main" className="flex items-stretch gap-4 sm:gap-6 lg:gap-8">
           <Link to="site/work" aria-current={here(current === 'work')} className={item}>Work</Link>
           <a href="https://itspatmorgan.com/design-studio" className={`${item} max-md:hidden`}>Design Studio</a>
           <Link to="site/writing" aria-current={here(current === 'writing' || current === 'principles')} className={item}>Writing</Link>
           <Link to="site/about" aria-current={here(current === 'about')} className={item}>About</Link>
-          <ThemeToggle className="-ml-2 size-10 self-center max-sm:mr-2 sm:-mr-2" />
-          <a href="mailto:pm@itspatmorgan.com" className={`${styles.button} flex items-center px-5 whitespace-nowrap transition-opacity hover:opacity-85 max-sm:hidden lg:px-7`}>Email me</a>
+          <a href="mailto:pm@itspatmorgan.com" className={`${item} max-sm:hidden`}>Email</a>
+          <ThemeToggle className="-mr-2.5 size-9 self-center" />
         </nav>
       </div>
     </header>
@@ -77,25 +77,20 @@ const ways = [['LinkedIn', social.linkedin], ['X', social.x], ['GitHub', social.
 
 function Foot() {
   return (
-    <footer className="mt-28 border-t border-foreground/25 lg:mt-44">
-      <div className={`${wide} grid gap-x-14 gap-y-14 py-14 lg:grid-cols-12 lg:py-24`}>
-        <div className="lg:col-span-7">
-          <p className={`${serif} max-w-[16ch] text-[2.75rem] leading-[0.98] font-[380] tracking-[-0.03em] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk about any of this?</p>
-          <a href="mailto:pm@itspatmorgan.com" className={`${styles.button} mt-9 inline-flex h-14 items-center px-8 text-[17px] transition-opacity hover:opacity-85`}>Email me</a>
+    <footer className="mt-28 border-t border-foreground/20 md:mt-44">
+      <div className={`${wide} pt-16 pb-8 md:pt-24`}>
+        <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-10">
+          <p className={`${serif} text-[3rem] leading-[0.98] font-[380] tracking-[-0.03em] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
+          <a href="mailto:pm@itspatmorgan.com" className={`${styles.button} inline-flex h-14 items-center px-8 text-[17px] transition-opacity hover:opacity-85`}>Email me</a>
         </div>
-        <div className="flex flex-col justify-between gap-12 lg:col-span-5">
-          <blockquote>
-            <p className={`${serif} max-w-[22ch] text-[1.5rem] leading-[1.15] tracking-[-0.01em] italic lg:text-[1.75rem]`}>{epigraph.english}</p>
-            <footer className="mt-3 text-[14px] text-muted-foreground">{epigraph.source}</footer>
-          </blockquote>
-          <ul className="flex flex-wrap gap-x-7 gap-y-3 border-t border-foreground/25 pt-5 text-[15px]">
-            {ways.map(([name, href]) => (
-              <li key={name}>
-                <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-foreground/30 underline-offset-[5px] hover:decoration-foreground">{name}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-t border-foreground/20 pt-5 text-[15px] md:mt-16">
+          {ways.map(([name, href]) => (
+            <li key={name}>
+              <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1`}>{name} <Out /></a>
+            </li>
+          ))}
+          <li className="text-muted-foreground sm:ml-auto">Los Angeles</li>
+        </ul>
       </div>
     </footer>
   );

@@ -105,10 +105,10 @@ export function GuidePage({ still, phone }: { still: boolean; phone: boolean }) 
   const [across, setAcross] = useState(0.72);
   const go = (i: number) => document.getElementById(`p-${i + 1}`)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: phone ? 'start' : 'center' });
   return (
-    <article className="mx-auto max-w-[1320px] px-5 lg:px-12">
+    <article className="mx-auto max-w-(--sheet) px-6 sm:px-10 lg:px-12">
       <section className="flex flex-col justify-center gap-8 pt-8 pb-10 lg:min-h-[calc(100dvh-52px)] lg:gap-10 lg:py-8">
         <header className="grid items-end gap-x-14 gap-y-5 lg:grid-cols-12">
-          <h2 className={`${serif} text-[2.5rem] leading-[0.98] font-[380] tracking-[-0.03em] text-balance lg:col-span-7 lg:text-[clamp(2.75rem,min(5.4vw,8dvh),5rem)]`}>50 principles for making things nobody’s made</h2>
+          <h2 className={`${serif} text-[2.5rem] leading-[0.98] font-[380] tracking-[-0.03em] text-balance lg:col-span-7 lg:text-[clamp(2.75rem,min(5.4vw,8dvh),5rem)]`}>What I believe about making things</h2>
           <div className="lg:col-span-5">
             <p className="text-[14px] text-muted-foreground tabular-nums">{at + 1}</p>
             <p className={`${serif} mt-1 text-[1.625rem] leading-[1.08] tracking-[-0.015em] text-balance lg:text-[2rem]`}>{principles[at].title}</p>

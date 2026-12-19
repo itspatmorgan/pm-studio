@@ -9,6 +9,70 @@
       "sha256": "ec638e45cd08c3252b1bfd1fa7aafd2e91c2cd4d4e2c5207a77c56743744c670",
       "size": 296467
     },
+    "patterns-sand/cells-dark.webp": {
+      "sha256": "4c6201d3f1d7882765cc9bb2245c822e7f739e7bf452775c6ef44f5a39f9b658",
+      "size": 89704
+    },
+    "patterns-sand/cells-light.webp": {
+      "sha256": "4744097dc44463f25d576a3bdb2f67ddffada8736b972751d6cf62e7ab82a9a8",
+      "size": 109840
+    },
+    "patterns-sand/contours-dark.webp": {
+      "sha256": "cf315dcc187a5abb3e9d80ac939ae0e05ffdb8fe18336e541488a8bba098bc78",
+      "size": 45354
+    },
+    "patterns-sand/contours-light.webp": {
+      "sha256": "4b4387a0d39217e19cdc8a6effedb85710e4316beefc0a44f3b81810d337d416",
+      "size": 54142
+    },
+    "patterns-sand/field-dark.webp": {
+      "sha256": "6678ac05719eaeac6bf615378f453d2011760086807bcca718e9ca9f95322e50",
+      "size": 135600
+    },
+    "patterns-sand/field-light.webp": {
+      "sha256": "9f81814da00da559b37aefb517e8688ea8ed9f762e04a60864298b3087db4a2b",
+      "size": 142454
+    },
+    "patterns-sand/harmonograph-dark.webp": {
+      "sha256": "18852a3c7b267b52445c0efc44ba58e6064f4efd0f918a5ab49286c4ba7a75a5",
+      "size": 64886
+    },
+    "patterns-sand/harmonograph-light.webp": {
+      "sha256": "08595ba3a4bbe0d9e0260c50ee83e76dd325383395d029727bc63f57373e3ab8",
+      "size": 65140
+    },
+    "patterns-sand/reaction-diffusion-dark.webp": {
+      "sha256": "c9efbc1a94a50ce60054f4baea10b920b63014caa4f290ee78c167a6a27c7d9b",
+      "size": 78492
+    },
+    "patterns-sand/reaction-diffusion-light.webp": {
+      "sha256": "1f0d12758a1bf505dab995aed8e6daccfd3531535759acb231131d291abfd9e4",
+      "size": 92008
+    },
+    "patterns-sand/ridgelines-dark.webp": {
+      "sha256": "486fb1a1f6f2a3df4643b8d747062c911e31c1364b0c6dd4e27ad9076f6b5bce",
+      "size": 56828
+    },
+    "patterns-sand/ridgelines-light.webp": {
+      "sha256": "0f8579ab0929ae8047a8b7dfbc84ce55253a04e9e6314fa0d30283c175b6d733",
+      "size": 65108
+    },
+    "patterns-sand/ripples-dark.webp": {
+      "sha256": "ccba604b923daf6e0d1564b4a33d92a6678894a04c1d5428c3d344540bbed161",
+      "size": 67398
+    },
+    "patterns-sand/ripples-light.webp": {
+      "sha256": "d064cb1be64f8b7a957c1a9901804f4385dec6621cc92c4552ebff89b8effe7d",
+      "size": 83086
+    },
+    "patterns-sand/streamlines-dark.webp": {
+      "sha256": "cc93a9558d9c5a1ff2c3d74b4b9b02e40cde8f9b3eaaa1165d54067752761af0",
+      "size": 18880
+    },
+    "patterns-sand/streamlines-light.webp": {
+      "sha256": "202394ef5a30119de2061dcd4f3005690442140df8e7b89dc4a0c8a078d18b30",
+      "size": 22882
+    },
     "patterns/cells-dark.webp": {
       "sha256": "4afbbca94994d3f51d7ca0e33d0b2e016bd7a478f34a6e00adec2d5ebf68fbcf",
       "size": 77424

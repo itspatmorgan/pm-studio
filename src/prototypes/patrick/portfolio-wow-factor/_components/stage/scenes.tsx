@@ -253,7 +253,7 @@ const monthOf = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateStri
 export function WritingPage({ c, art }: { c: Ctl; art: () => void }) {
   const way = `${link} cursor-pointer whitespace-nowrap`;
   return (
-    <div className="mx-auto max-w-[1320px] px-5 lg:px-12">
+    <div className="mx-auto max-w-(--sheet) px-6 sm:px-10 lg:px-12">
       <section className="relative h-[calc(100dvh-52px-72px)] min-h-[520px]">
         <ReadingRoom c={c} />
       </section>

@@ -19,7 +19,8 @@ import styles from './wow.module.css';
 // colophon. Running heads and folios frame each page, and a quiet bar at the bottom says where you are.
 
 export const serif = `${styles.newsreader} ${styles.balance}`;
-export const measure = 'mx-auto w-full max-w-[1120px] px-6 sm:px-10';
+/** The page's column. The site sets it a little wider. */
+export const measure = 'mx-auto w-full max-w-[var(--brand-sheet,1120px)] px-6 sm:px-10';
 
 export function useInView<T extends Element>(ref: RefObject<T | null>, margin = '0px 0px -20% 0px') {
   const [on, setOn] = useState(false);
