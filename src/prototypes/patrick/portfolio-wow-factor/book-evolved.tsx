@@ -106,7 +106,7 @@ export default function BookEvolved() {
           <Work />
         </Section>
 
-        {/* Design Studio: what it does, one idea going through it, and how to have one. */}
+        {/* Design Studio, the open-source project. Building it at Sublime is in Work. */}
         <Section part="design-studio" title="Design Studio" hatch="dots" more={{ label: 'About Design Studio', href: `${SITE}/design-studio` }}>
           <DesignStudio />
         </Section>

@@ -172,7 +172,7 @@ const beats: Beat[] = [
 export function Rua() {
   return (
     <>
-      <ClipItem first name="Rua dos Azulejos" action={{ label: 'Visit the street', href: `${RUA}/k7m4p9r2v5w8x3z6` }} src={film} poster={filmStill} beats={beats}>
+      <ClipItem first name="Rua dos Azulejos" href={`${RUA}/k7m4p9r2v5w8x3z6`} src={film} poster={filmStill} beats={beats}>
         An interactive street in Lisbon. Walk it as the light and weather follow the real city, and make tiles for its walls.
       </ClipItem>
       <div className={`${measure} mt-10 md:mt-14`}>

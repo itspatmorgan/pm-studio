@@ -155,7 +155,7 @@ export function MarkItem() {
   return (
     <Item
       name="Pixel Mark"
-      action={{ label: 'See the logo', href: 'https://itspatmorgan.com/lab/pixel-mark' }}
+      href="https://itspatmorgan.com/lab/pixel-mark"
       figure={
         <Plate dots>
           <canvas ref={canvas} role="img" aria-label="Four squares make the letter P in braille. They spell Patrick, become a pattern, and return as an icon." className="block aspect-square w-full md:aspect-[2/1]" />

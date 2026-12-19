@@ -1,15 +1,22 @@
 import { useEffect, useRef } from 'react';
 import { ProjectVisual } from '@/systems/website/components/project-card';
 import { measure, serif } from './book';
-import { Go, Item, Plate } from './grid';
+import { nameLink, Plate } from './grid';
 
-// The work: one picture a project, and one line on what came of it. Each picture is the project's own card from the site's
-// Work page, which makes its point at a glance. It plays through once as it arrives and again when pointed at.
+// The work: four projects, two by two. Each is one link: its name and company, a line on what came of it, and its own card
+// from the site's Work page, which makes its point at a glance. The card plays once as it arrives and again when pointed at.
 
 const SITE = 'https://itspatmorgan.com';
 
-function Picture({ slug }: { slug: string }) {
-  const ref = useRef<HTMLDivElement>(null);
+const projects = [
+  { slug: 'sublime-agents', name: 'ADÉ', company: 'Sublime Security', says: 'An agent that answers a missed threat in under 2 hours, not days.' },
+  { slug: 'design-studio', name: 'Design Studio', company: 'Sublime Security', says: 'Where about 12 people have made hundreds of prototypes.' },
+  { slug: 'query-language', name: 'Query builder', company: 'JupiterOne', says: 'A first query used to take 21 days. With this, it took 1.' },
+  { slug: 'expansion', name: 'Bot defense', company: 'Signal Sciences', says: 'A new product, made from the platform customers already had.' },
+];
+
+function Project({ slug, name, company, says }: (typeof projects)[number]) {
+  const ref = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -20,47 +27,35 @@ function Picture({ slug }: { slug: string }) {
         el.dispatchEvent(new MouseEvent('mouseenter'));
         seen.disconnect();
       },
-      { threshold: 0.6 },
+      { threshold: 0.7 },
     );
     seen.observe(el);
     return () => seen.disconnect();
   }, []);
   return (
-    <Plate>
-      <div ref={ref} data-project-card className="texture-bg relative aspect-[16/9] overflow-hidden">
-        <ProjectVisual slug={slug} />
-        <a href={`${SITE}/work/${slug}`} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-10" />
+    <a ref={ref} href={`${SITE}/work/${slug}`} data-project-card className="group block">
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className={`${serif} text-[1.625rem] leading-[1.15] tracking-[-0.01em]`}>
+          <span className={nameLink}>{name}</span>
+        </h3>
+        <span className="text-[14px] text-muted-foreground">{company}</span>
       </div>
-    </Plate>
+      <p className="mt-2.5 mb-6 text-[15px] leading-relaxed text-pretty text-muted-foreground">{says}</p>
+      <Plate>
+        <div className="texture-bg relative aspect-[16/9] overflow-hidden">
+          <ProjectVisual slug={slug} />
+        </div>
+      </Plate>
+    </a>
   );
 }
 
-const earlier = [
-  { slug: 'query-language', name: 'JupiterOne', says: 'A first query used to take 21 days. With this builder, it took 1.' },
-  { slug: 'expansion', name: 'Signal Sciences', says: 'Bot defense, made from the platform customers already had.' },
-];
-
-/** The current work large, then the two before it side by side. */
 export function Work() {
   return (
-    <>
-      <Item first name="Sublime Security" action={{ label: 'Read the case study', href: `${SITE}/work/sublime-agents` }} figure={<Picture slug="sublime-agents" />}>
-        I lead design for ADÉ, an agent that answers a missed threat with a new rule in under 2 hours, not days.
-      </Item>
-      <div className={`${measure} mt-16 grid gap-x-16 gap-y-16 md:mt-28 md:grid-cols-2`}>
-        {earlier.map(p => (
-          <article key={p.slug} className="flex flex-col">
-            <h3 className={`${serif} text-[1.625rem] leading-[1.15] tracking-[-0.01em]`}>{p.name}</h3>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-pretty text-muted-foreground">{p.says}</p>
-            <div className="mt-4 mb-7 md:mb-9">
-              <Go label="Read the case study" href={`${SITE}/work/${p.slug}`} />
-            </div>
-            <div className="mt-auto">
-              <Picture slug={p.slug} />
-            </div>
-          </article>
-        ))}
-      </div>
-    </>
+    <div className={`${measure} mt-12 grid gap-x-16 gap-y-16 md:mt-20 md:grid-cols-2 md:gap-y-24`}>
+      {projects.map(p => (
+        <Project key={p.slug} {...p} />
+      ))}
+    </div>
   );
 }

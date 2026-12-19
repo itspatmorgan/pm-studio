@@ -1,4 +1,4 @@
-import { isValidElement, type ReactElement, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { CropMarks, measure, serif } from './book';
 import styles from './wow.module.css';
 
@@ -12,7 +12,10 @@ const FIRST = 'mt-12 md:mt-20';
 export const COLUMNS = 'grid gap-x-10 gap-y-7 md:grid-cols-12';
 export const link = 'text-foreground underline decoration-foreground/25 underline-offset-[5px] transition-colors hover:decoration-foreground';
 
-/** Where a thing goes next. It always sits on its own line under the words, and always looks the same. */
+/** A name that's a link, as the rows at the top of the page set it. */
+export const nameLink = 'underline decoration-foreground/30 decoration-1 underline-offset-[6px] transition-colors hover:decoration-foreground group-hover:decoration-foreground';
+
+/** Where a section goes next: the one worded link in its bar. Everything else is linked by its own underlined name. */
 export type Action = { label: string; href: string };
 
 export function Go({ label, href }: Action) {
@@ -53,16 +56,16 @@ export function Section({ part, title, hatch, more, children }: { part: string; 
   );
 }
 
-/** One thing in a section: its name, what it is and where it goes, then its figure. `index` is what the figure is
+/** One thing in a section: its name, linked if it goes somewhere, and what it is, then its figure. `index` is what the figure is
  * telling, if it has a story, and sits under the words on a wide page and under the figure on a phone. */
-export function Item({ name, children, action, index, figure, first = false }: { name: ReactNode; children?: ReactNode; action?: Action | ReactElement; index?: ReactNode; figure: ReactNode; first?: boolean }) {
+export function Item({ name, href, children, action, index, figure, first = false }: { name: ReactNode; href?: string; children?: ReactNode; action?: ReactNode; index?: ReactNode; figure: ReactNode; first?: boolean }) {
   return (
     <article className={`${measure} ${first ? FIRST : ITEM}`}>
       <div className={`${COLUMNS} md:grid-rows-[auto_1fr]`}>
         <div className="md:col-span-4">
-          <h3 className={`${serif} text-[1.625rem] leading-[1.15] tracking-[-0.01em]`}>{name}</h3>
+          <h3 className={`${serif} text-[1.625rem] leading-[1.15] tracking-[-0.01em]`}>{href ? <a href={href} className={nameLink}>{name}</a> : name}</h3>
           {children && <p className="mt-2.5 max-w-[34ch] text-[15px] leading-relaxed text-pretty text-muted-foreground">{children}</p>}
-          {action && <div className="mt-4">{isValidElement(action) ? action : <Go {...(action as Action)} />}</div>}
+          {action && <div className="mt-4">{action}</div>}
         </div>
         <div className="min-w-0 md:col-span-8 md:col-start-5 md:row-span-2 md:row-start-1">{figure}</div>
         {index && <div className="md:col-span-4 md:row-start-2 md:self-end">{index}</div>}

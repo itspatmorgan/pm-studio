@@ -44,7 +44,7 @@ function Drawings() {
 export function Experiments() {
   return (
     <>
-      <Item name="Pattern Engine" figure={<Drawings />} action={{ label: 'Try Pattern Engine', href: `${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx` }}>
+      <Item name="Pattern Engine" figure={<Drawings />} href={`${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`}>
         A drawing tool I designed and built. It makes the art for my essays.
       </Item>
       <MarkItem />

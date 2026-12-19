@@ -193,6 +193,34 @@
     mask-image: linear-gradient(90deg, transparent 45%, black 90%), linear-gradient(transparent 7rem, black 11rem 15rem, transparent 22rem);
   }
 }
+/* The knolled plate: square units, one gap. */
+.knoll > li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: var(--tall);
+  grid-column: var(--phone);
+}
+@media (min-width: 768px) {
+  .knoll {
+    --gap: 24px;
+    --edge: 40px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: calc((100cqw - 2 * var(--edge) - 11 * var(--gap)) / 12);
+    gap: var(--gap);
+    padding: var(--edge);
+  }
+  .knoll > li {
+    height: auto;
+    grid-area: auto;
+    grid-column: var(--column);
+    grid-row: var(--row);
+  }
+}
+/* A part lying on the plate, lit from above. */
+.sheetOfPaper {
+  box-shadow: 0 1px 2px rgb(45 28 12 / 0.06), 0 6px 14px -6px rgb(45 28 12 / 0.18);
+}
 /* A dot field that fades out before it reaches anything. */
 .field {
   position: relative;
