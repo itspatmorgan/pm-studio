@@ -1,58 +1,105 @@
 /** @studio-id vfat5bv7rvxbjkzk */
-import { useState } from 'react';
+import { memo, useCallback, useRef, useState } from 'react';
 import { Link } from '@module/prototypes';
 import { Button } from '@/systems/paper/components/button';
-import { EssayTimeline, everyEssay, monthOf } from '@/systems/paper/components/essay-timeline';
-import { Caption } from '@/systems/paper/components/figure';
-import { Cast } from '@/systems/paper/components/hatch';
-import { useInk } from '@/systems/paper/components/ink';
-import { PatternCanvas, patternById, visualSearch } from '@/systems/paper/components/pattern-engine';
+import { EssayArt, EssayTimeline, everyEssay, themes, years, type Essay } from '@/systems/paper/components/essay-timeline';
 import { PrincipleSheet } from '@/systems/paper/components/principle-drawing';
 import { wide } from '@/systems/paper/components/section';
 import { social } from '@/systems/paper/components/site-shell';
-import { useDark } from '@/systems/paper/components/theme-hooks';
+import { useDark, useReduced } from '@/systems/paper/components/theme-hooks';
 import { Out, serif, statement } from '@/systems/paper/components/type';
-import { ENGINE, SITE } from './_data/site';
+import { SITE } from './_data/site';
 import { more, Site } from './_components/site';
 
-// Unknown Arts: everything he's written to run along, with the one picked out set large beside its art, and what it all comes down to.
+// The archive: everything he's written for Unknown Arts. Every essay is a line on the timeline and a plate below it, by its own art,
+// and a theme picks out the same ones in both.
+
+const day = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+const shelves: { name: string; has: (e: Essay) => boolean }[] = [
+  { name: 'All', has: () => true },
+  { name: 'Featured', has: e => e.featured },
+  ...themes.map(t => ({ name: t, has: (e: Essay) => e.theme === t })),
+];
+
+const Plate = memo(function Plate({ i, dark, onPoint }: { i: number; dark: boolean; onPoint: (i: number) => void }) {
+  const e = everyEssay[i];
+  return (
+    <li>
+      <a href={`${SITE}/writing/${e.slug}`} onPointerEnter={p => p.pointerType === 'mouse' && onPoint(i)} onFocus={() => onPoint(i)} className="group block">
+        <EssayArt essay={e} dark={dark} plays className="border border-foreground/20 transition-colors group-hover:border-(--pen)" />
+        <span className="mt-3 block text-[13px] text-muted-foreground tabular-nums">{day(e.date)}</span>
+        <span className={`${serif} mt-1 block text-[1.125rem] leading-[1.2] text-pretty decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline`}>{e.title}</span>
+      </a>
+    </li>
+  );
+});
 
 export default function Writing() {
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const dark = useDark({ current: root });
-  const ink = useInk(dark);
+  const still = useReduced();
+  const archive = useRef<HTMLDivElement>(null);
+  const [shelf, setShelf] = useState(shelves[0]);
   const [at, setAt] = useState(0);
-  const e = everyEssay[at];
+  const point = useCallback((i: number) => setAt(i), []);
+
+  const pick = (s: (typeof shelves)[number]) => {
+    setShelf(s);
+    setAt(everyEssay.findIndex(s.has));
+    // From further down, back to the first of them.
+    if (archive.current && archive.current.getBoundingClientRect().top < 0) archive.current.scrollIntoView();
+  };
+  // A theme may have nothing from that year, so it's the next one back that has.
+  const go = (year: number) => years.filter(y => y <= year).map(y => document.getElementById(`year-${y}`)).find(Boolean)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+
   return (
     <Site in="writing">
-      <section ref={setRoot} className={`${wide} pt-10 md:pt-16`}>
-        <div className="flex items-start gap-10 md:min-h-[26rem] lg:gap-16">
-          <div className="min-h-[19rem] min-w-0 flex-1">
-            <p className="text-[15px] text-muted-foreground tabular-nums">{monthOf(e.date)}</p>
-            <h1 className={`${statement} mt-3 max-w-[22ch] text-[2.25rem] leading-[1.05] md:text-[clamp(2.5rem,4.4vw,4.25rem)]`}>
-              <a href={`${SITE}/writing/${e.slug}`} className="decoration-foreground/30 decoration-1 underline-offset-[0.12em] hover:underline">{e.title}</a>
-            </h1>
-            <p className={`${serif} mt-4 max-w-[44ch] text-[1.125rem] leading-snug text-pretty text-muted-foreground italic md:mt-6 md:text-[1.375rem]`}>{e.about}</p>
+      <section ref={setRoot} className={`${wide} pt-8 md:pt-12`}>
+        <header className="flex flex-wrap items-start justify-between gap-x-14 gap-y-6">
+          <div>
+            <h1 className={`${statement} text-[3rem] leading-none md:text-[clamp(3.5rem,5.6vw,5rem)]`}>Writing</h1>
+            <p className={`${serif} mt-4 max-w-[44ch] text-[1.25rem] leading-snug text-pretty italic md:mt-5 md:text-[1.375rem]`}>Everything from my newsletter, Unknown Arts, on AI, design and systems thinking</p>
           </div>
-          {e.pattern && (
-            <figure className="w-[clamp(200px,22vw,290px)] shrink-0 max-md:hidden">
-              <div className="relative aspect-[4/5]">
-                <Cast hatch="ruled" />
-                <div className="relative size-full border border-foreground/20 bg-background">
-                  <PatternCanvas pattern={e.pattern} seed={e.seed ?? 1} theme={dark ? 'dark' : 'light'} colors={{ bg: ink.bg, ink: ink.ink }} motion={false} pointer={false} />
-                </div>
-              </div>
-              <Caption className="mt-6!">
-                <a href={`${ENGINE}?${visualSearch({ version: 2, pattern: e.pattern, seed: e.seed ?? 1 }).replace(/^\?/, '')}`} className="hover:underline">{patternById(e.pattern)?.label}, no. {e.seed}</a>
-              </Caption>
-            </figure>
-          )}
+          <div className="flex items-center gap-5 md:mt-3">
+            <Button href={social.newsletter} out>Subscribe <Out /></Button>
+            <span className="text-[14px] text-muted-foreground">7,700+ readers</span>
+          </div>
+        </header>
+        <div className="mt-28 md:mt-16">
+          <EssayTimeline lit={at} onLit={i => i !== null && setAt(i)} only={shelf.has} onYear={go} art={e => <EssayArt essay={e} dark={dark} className="w-16 shrink-0 self-start border-r border-foreground/20" />} />
         </div>
-        <figure className="mt-10">
-          <EssayTimeline named={false} lit={at} onLit={i => i !== null && setAt(i)} />
-          <Caption controls={<Button href={social.newsletter} out>Subscribe <Out /></Button>}>{everyEssay.length} essays since 2022, for 7,700+ readers</Caption>
-        </figure>
       </section>
+
+      <div ref={archive} className="scroll-mt-14 md:scroll-mt-16">
+        <div className="z-20 mt-6 bg-background md:sticky md:top-16">
+          <div className={wide}>
+            <ul aria-label="Themes" className="flex flex-wrap gap-x-6 gap-y-1 border-b border-foreground/20 pb-3 text-[15px] md:gap-x-8 md:pb-0">
+              {shelves.map(s => (
+                <li key={s.name}>
+                  <button type="button" aria-pressed={s === shelf} onClick={() => pick(s)} className="-mb-px flex items-baseline gap-1.5 border-b-2 border-transparent py-1.5 text-muted-foreground hover:text-foreground aria-pressed:border-(--pen) aria-pressed:text-foreground md:py-4">
+                    {s.name} <span className="text-[12px] tabular-nums opacity-80">{everyEssay.filter(s.has).length}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className={wide}>
+          {years.map(y => {
+            const those = everyEssay.flatMap((e, i) => (e.date.startsWith(String(y)) && shelf.has(e) ? [i] : []));
+            return those.length > 0 && (
+              <section key={y} id={`year-${y}`} aria-label={String(y)} className="scroll-mt-14 pt-9 not-first:pt-16 md:scroll-mt-20 md:not-first:pt-20">
+                <h2 className={`${statement} text-[2rem] leading-none tabular-nums md:text-[2.5rem]`}>{y}</h2>
+                <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 md:mt-6 md:grid-cols-4 md:gap-x-7 md:gap-y-12 lg:grid-cols-5">
+                  {those.map(i => <Plate key={i} i={i} dark={dark} onPoint={point} />)}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      </div>
+
       <section className={`${wide} mt-(--section)`}>
         <Link to="principles" className="group block">
           <h2 className={`${statement} max-w-[20ch] text-[2.25rem] leading-[1.05] md:text-[clamp(2.75rem,4.6vw,4.25rem)]`}>It all comes down to 50 principles, so I drew them</h2>
