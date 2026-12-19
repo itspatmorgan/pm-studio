@@ -217,6 +217,13 @@
     grid-row: var(--row);
   }
 }
+/* Out of place, then squared up. Only the part turns; its name stays put. */
+.knoll[data-state='loose'] .part {
+  transform: translate(var(--x), var(--y)) rotate(var(--turn));
+}
+.knoll[data-state='settling'] .part {
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--after);
+}
 /* A part lying on the plate, lit from above. */
 .sheetOfPaper {
   box-shadow: 0 1px 2px rgb(45 28 12 / 0.06), 0 6px 14px -6px rgb(45 28 12 / 0.18);
