@@ -7,6 +7,7 @@ import { EssayTimeline, everyEssay, monthOf } from '@/systems/paper/components/e
 import { Detail, Details } from '@/systems/paper/components/figure';
 import { Films, Loop } from '@/systems/paper/components/film';
 import { Cast, trim } from '@/systems/paper/components/hatch';
+import { Passage } from '@/systems/paper/components/ovid';
 import { PatternField } from '@/systems/paper/components/pattern-field';
 import { InLockup, InRail, InTab, PixelField } from '@/systems/paper/components/pixel-field';
 import { patrick, Portrait } from '@/systems/paper/components/portrait';
@@ -16,7 +17,6 @@ import { social } from '@/systems/paper/components/site-shell';
 import { House, Street, Wall } from '@/systems/paper/components/street';
 import { useReduced } from '@/systems/paper/components/theme-hooks';
 import { caption, nameLink, Out, serif, statement } from '@/systems/paper/components/type';
-import { Wings } from '@/systems/paper/components/wings';
 import { WorkCard } from '@/systems/paper/components/work-card';
 import { places } from './_data/films';
 import { beginWith, ENGINE, epigraph, features, REPOSITORY, RUA, SITE } from './_data/site';
@@ -249,16 +249,6 @@ function Writing() {
   );
 }
 
-/** The page opens with Ovid on Daedalus, and ends with what he does in the very next line. */
-function Ending() {
-  return (
-    <figure className="mt-(--section)">
-      <div className="h-[clamp(240px,66vw,420px)] md:h-[clamp(440px,74svh,700px)]"><Wings /></div>
-      <figcaption className={`${wide} ${caption} mt-4`}>{epigraph.next}</figcaption>
-    </figure>
-  );
-}
-
 export default function Home() {
   return (
     <Site in="home">
@@ -271,7 +261,7 @@ export default function Home() {
         <Mark />
       </Section>
       <Section part="writing" title="Writing" hatch="ruled"><Writing /></Section>
-      <Ending />
+      <Passage of="wings" />
     </Site>
   );
 }

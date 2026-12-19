@@ -3,6 +3,7 @@ import { memo, useCallback, useRef, useState } from 'react';
 import { Link } from '@module/prototypes';
 import { Button } from '@/systems/paper/components/button';
 import { EssayArt, EssayTimeline, everyEssay, themes, years, type Essay } from '@/systems/paper/components/essay-timeline';
+import { Passage } from '@/systems/paper/components/ovid';
 import { PrincipleSheet } from '@/systems/paper/components/principle-drawing';
 import { wide } from '@/systems/paper/components/section';
 import { social } from '@/systems/paper/components/site-shell';
@@ -109,6 +110,7 @@ export default function Writing() {
           <span className={`${more} mt-7 inline-block`}>All 50 principles →</span>
         </Link>
       </section>
+      <Passage of="breeze" />
     </Site>
   );
 }

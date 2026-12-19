@@ -1,5 +1,6 @@
 /** @studio-id eetnt50c8jmcz957 */
 import type { ReactNode } from 'react';
+import { Passage } from '@/systems/paper/components/ovid';
 import { wide } from '@/systems/paper/components/section';
 import { Signature } from '@/systems/paper/components/signature';
 import { social } from '@/systems/paper/components/site-shell';
@@ -70,6 +71,7 @@ export default function About() {
         </Says>
       </div>
     </article>
+      <Passage of="labyrinth" />
     </Site>
   );
 }

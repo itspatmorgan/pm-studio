@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { random } from '../dividing-field';
 import { useInk } from '../ink';
 import { scrollParent, useDark, usePhone, useReduced } from '../theme-hooks';
+import { bone, drawn, lay, make, pose } from './feathers';
 
 // What Daedalus does in the line after the one the page opens with: he lays feathers in order, the smallest first, and makes wings.
 // They start as that row, along a ruled line. Coming to them lifts them off it, smallest first, each to its place on one wing or the
@@ -14,78 +15,6 @@ const TAU = Math.PI * 2;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
-
-type Kind = 'blank' | 'barbs' | 'half' | 'stock';
-/** `u` is its place along the wing, from the shoulder to the hand. Lengths are in wing lengths. */
-type Feather = { side: 1 | -1; u: number; off: number; length: number; width: number; kind: Kind; turn: number; row: number; nth: number; line: Path2D; barbs: Path2D; dx: number; dy: number; da: number; vx: number; vy: number; va: number };
-
-/** Along the wing's bones, from the shoulder by the elbow and the wrist to the hand. */
-const JOINTS = [[0.05, 0], [0.25, -0.13], [0.5, -0.2], [0.68, -0.13]] as const;
-function bone(u: number): [number, number] {
-  const t = clamp(u) * 3;
-  const i = Math.min(2, Math.floor(t));
-  const f = t - i;
-  const p = (n: number) => JOINTS[Math.max(0, Math.min(3, n))];
-  const at = (c: 0 | 1) => {
-    const [a, b, d, e] = [p(i - 1)[c], p(i)[c], p(i + 1)[c], p(i + 2)[c]];
-    return 0.5 * (2 * b + (d - a) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (3 * b - a - 3 * d + e) * f * f * f);
-  };
-  return [at(0), at(1)];
-}
-/** Which way a feather points there: down at the shoulder, and fanned out to nearly level at the hand. */
-const fan = (u: number) => mix(1.72, 0.06, u ** 1.5);
-
-/** How wide the vane is along the shaft: bare at the quill, then full, then round at the tip. */
-const vane = (t: number) => (t < 0.08 ? 0 : clamp((t - 0.08) / 0.3) ** 0.6 * Math.sqrt(Math.max(0, 1 - clamp((t - 0.7) / 0.3) ** 2.4)));
-
-function drawn(f: Feather, size: number) {
-  const len = f.length * size;
-  const wide = f.width * size;
-  const [lead, trail] = [-0.36 * wide, 0.64 * wide];
-  const edge = (t: number, side: number): [number, number] => [t * len, vane(t) * side];
-  f.line = new Path2D();
-  f.line.moveTo(0.08 * len, 0);
-  for (let i = 0; i <= 26; i++) f.line.lineTo(...edge(0.08 + (0.92 * i) / 26, lead));
-  for (let i = 26; i >= 0; i--) f.line.lineTo(...edge(0.08 + (0.92 * i) / 26, trail));
-  f.line.closePath();
-  f.barbs = new Path2D();
-  f.barbs.moveTo(0, 0);
-  f.barbs.lineTo(len * 0.985, 0);
-  if (f.kind === 'blank' || f.kind === 'stock') return;
-  const gap = Math.max(3.2, Math.min(5, len / 34));
-  for (let x = 0.1 * len; x < len * 0.94; x += gap) {
-    for (const side of f.kind === 'half' ? [trail] : [lead, trail]) {
-      // Barbs lean toward the tip, so each ends on the edge a little further along than it starts.
-      const t = Math.min(0.995, x / len + Math.abs(side) / len * 0.75);
-      f.barbs.moveTo(x, 0);
-      f.barbs.lineTo(...edge(t, side));
-    }
-  }
-}
-
-function make(phone: boolean): Feather[] {
-  const rand = random(12);
-  const feathers: Feather[] = [];
-  // From the back of the wing to the front: the long feathers of the hand, those of the arm, then three rows of coverts over both.
-  const rows: { n: number; from: number; to: number; length: (u: number) => number; width: number; off: number; kinds: Kind[] }[] = [
-    { n: phone ? 8 : 10, from: 0.7, to: 1, length: u => mix(0.46, 0.56, Math.sin(((u - 0.7) / 0.3) * Math.PI * 0.75)), width: 0.07, off: 0, kinds: ['barbs', 'barbs', 'half', 'blank'] },
-    { n: phone ? 9 : 14, from: 0.02, to: 0.68, length: u => mix(0.3, 0.44, u / 0.68), width: 0.075, off: 0, kinds: ['barbs', 'half', 'stock', 'barbs', 'blank', 'barbs', 'half'] },
-    { n: phone ? 11 : 17, from: 0.01, to: 1, length: u => mix(0.2, 0.25, Math.sin(u * Math.PI)), width: 0.062, off: 0, kinds: ['blank', 'half', 'barbs', 'blank', 'stock', 'half'] },
-    { n: phone ? 12 : 18, from: 0.02, to: 0.98, length: () => 0.135, width: 0.05, off: -0.008, kinds: ['stock', 'blank', 'half', 'blank', 'blank'] },
-    { n: phone ? 12 : 18, from: 0.03, to: 0.95, length: () => 0.078, width: 0.042, off: -0.016, kinds: ['blank', 'blank', 'stock', 'blank'] },
-  ];
-  for (const side of [1, -1] as const)
-    rows.forEach((row, r) => {
-      for (let i = 0; i < row.n; i++) {
-        const u = mix(row.from, row.to, i / (row.n - 1));
-        // Dealt out in turn, and from another place in each row, so no kind gathers in one spot.
-        const kind = row.kinds[(i + r * 2 + (side < 0 ? 1 : 0)) % row.kinds.length];
-        feathers.push({ side, u, off: row.off, length: row.length(u) * mix(0.97, 1.03, rand()), width: row.width, kind, turn: (rand() - 0.5) * 0.05, row: r, nth: 0, line: new Path2D(), barbs: new Path2D(), dx: 0, dy: 0, da: 0, vx: 0, vy: 0, va: 0 });
-      }
-    });
-  [...feathers].sort((a, b) => a.length - b.length).forEach((f, i) => (f.nth = i / (feathers.length - 1)));
-  return feathers.sort((a, b) => a.row - b.row);
-}
 
 export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture of it. */ at?: number }) {
   const root = useRef<HTMLDivElement>(null);
@@ -172,19 +101,10 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
 
       for (const f of feathers) {
         const k = smooth(clamp(made * 1.75 - f.nth * 0.75));
-        // On the wing, which bends as it beats: the hand follows the shoulder, and the tips follow the hand.
-        const swing = beat(f.u) * (0.35 + 0.75 * f.u);
-        const [bx, by] = bone(f.u);
-        const [c, s] = [Math.cos(swing), Math.sin(swing)];
-        const x = bx * size;
-        const y = (by + f.off) * size;
-        let a = fan(f.u) + f.turn + beat(f.u + 0.5) * (0.35 + 0.8 * f.u);
-        let wx = x * c - y * s;
-        const wy = x * s + y * c + bob;
-        if (f.side < 0) {
-          wx = -wx;
-          a = Math.PI - a;
-        }
+        const on = pose(f, size, beat);
+        const wx = on.x;
+        const wy = on.y + bob;
+        let a = on.a;
         const [bc, bs] = [Math.cos(bank * aloft), Math.sin(bank * aloft)];
         const px = cx + wx * bc - wy * bs;
         const py = cy + wx * bs + wy * bc;
@@ -211,17 +131,7 @@ export function Wings({ at }: { /** Held at a moment from 0 to 1, for a picture 
         ctx.rotate(turn);
         // The broad side of the vane is always the trailing one.
         ctx.scale(1, slim * f.side);
-        ctx.fillStyle = f.kind === 'stock' ? brand.stock : brand.bg;
-        ctx.fill(f.line);
-        ctx.lineWidth = 0.6;
-        ctx.globalAlpha = f.kind === 'stock' && dark ? 1 : 0.75;
-        // At night sand is the light and the line around it is the dark.
-        if (f.kind === 'stock' && dark) ctx.strokeStyle = brand.bg;
-        ctx.stroke(f.barbs);
-        ctx.globalAlpha = 1;
-        ctx.lineWidth = 1;
-        ctx.stroke(f.line);
-        ctx.strokeStyle = brand.ink;
+        lay(ctx, f, brand, dark);
       }
       if (seen && !still) raf = requestAnimationFrame(render);
     };

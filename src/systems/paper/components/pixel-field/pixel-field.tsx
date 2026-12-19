@@ -141,7 +141,7 @@ function Stage({ manner, moving, colors, onNext }: { manner: Manner; moving: boo
   return (
     <button
       type="button"
-      aria-label={`The logo, ${manner.name}. Draw it another way`}
+      aria-label={`The logo, ${manner.name.toLowerCase()}. Draw it another way`}
       className="block size-full cursor-pointer touch-pan-y"
       onClick={onNext}
       onPointerMove={e => {
@@ -192,7 +192,7 @@ export function PixelField() {
           <button
             key={m.id}
             type="button"
-            aria-label={`Draw it ${m.name}`}
+            aria-label={`Draw it: ${m.name.toLowerCase()}`}
             aria-pressed={i === at}
             onClick={() => pick(i)}
             className="relative aspect-square cursor-pointer overflow-hidden border border-foreground/20 transition-colors hover:border-(--pen) aria-pressed:border-(--pen) aria-pressed:outline aria-pressed:outline-(--pen)"
@@ -202,7 +202,7 @@ export function PixelField() {
         ))}
       </div>
       <Caption controls={!reduced && <Press onClick={() => setGoes(!goes)} className="w-20 px-0">{goes ? 'Pause' : 'Play'}</Press>}>
-        The same four pixels, {manners[at].name}
+        {manners[at].name}
       </Caption>
     </figure>
   );

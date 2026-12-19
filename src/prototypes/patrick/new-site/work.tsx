@@ -5,6 +5,7 @@ import { everyEssay, through } from '@/systems/paper/components/essay-timeline';
 import { Caption } from '@/systems/paper/components/figure';
 import { Field as HatchField } from '@/systems/paper/components/hatch';
 import { MediaRow } from '@/systems/paper/components/media-card';
+import { Passage } from '@/systems/paper/components/ovid';
 import { wide } from '@/systems/paper/components/section';
 import { social } from '@/systems/paper/components/site-shell';
 import { nameLink, serif, statement } from '@/systems/paper/components/type';
@@ -136,6 +137,7 @@ export default function Work() {
         <h2 className={`${statement} text-[2rem] leading-[1.08] md:text-[2.75rem]`}>Writing and talks</h2>
         <ul className="mt-8 border-b border-foreground/20 md:mt-10">{talks.map(t => <li key={t.title} className="border-t border-foreground/20"><MediaRow {...t} /></li>)}</ul>
       </section>
+      <Passage of="course" />
     </Site>
   );
 }

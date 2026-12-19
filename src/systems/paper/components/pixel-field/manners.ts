@@ -23,10 +23,10 @@ const solid: Draw = (ctx, _, s, c) => {
 };
 
 export const manners: Manner[] = [
-  { id: 'solid', name: 'solid', draw: solid },
+  { id: 'solid', name: 'Solid', draw: solid },
   {
     id: 'hatched',
-    name: 'hatched',
+    name: 'Hatched',
     draw: (ctx, i, s, c) => {
       ctx.strokeStyle = ctx.fillStyle = c.line;
       ctx.lineWidth = Math.min(1, s / 18);
@@ -35,7 +35,7 @@ export const manners: Manner[] = [
   },
   {
     id: 'sand',
-    name: 'on sand',
+    name: 'On sand',
     stock: true,
     draw: (ctx, _, s, c) => {
       ctx.fillStyle = c.onStock;
@@ -44,7 +44,7 @@ export const manners: Manner[] = [
   },
   {
     id: 'depth',
-    name: 'in depth',
+    name: 'In depth',
     draw: (ctx, _, s, c, lean) => {
       const [x, y] = [(0.5 + lean.x * 0.7) * s * 0.36, (0.5 + lean.y * 0.7) * s * 0.36];
       ctx.lineWidth = Math.min(1, s / 18);
@@ -60,10 +60,10 @@ export const manners: Manner[] = [
       }
     },
   },
-  { id: 'repeated', name: 'repeated', count: 3, swell: 0.28, draw: solid },
+  { id: 'repeated', name: 'Repeated', count: 3, swell: 0.28, draw: solid },
   {
     id: 'itself',
-    name: 'made of themselves',
+    name: 'Made of itself',
     draw: (ctx, _, s, c) => {
       ctx.fillStyle = c.ink;
       const across = 3;
@@ -76,7 +76,7 @@ export const manners: Manner[] = [
   },
   {
     id: 'line',
-    name: 'in line',
+    name: 'In line',
     draw: (ctx, _, s, c) => {
       ctx.strokeStyle = c.line;
       ctx.lineWidth = Math.min(1.25, s / 14);
@@ -88,7 +88,7 @@ export const manners: Manner[] = [
   },
   {
     id: 'tile',
-    name: 'in tile',
+    name: 'In tile',
     draw: (ctx, i, s, c, _, tiles) => {
       const tile = tiles[i];
       if (tile?.complete && tile.naturalWidth) ctx.drawImage(tile, 0, 0, s, s);
