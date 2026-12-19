@@ -3,7 +3,7 @@ import { FormatContext } from '@/systems/website/components/case-study';
 import { usePhone, useReduced } from '@/systems/website/components/theme-hooks';
 import { SQUARE, WIDE } from './chrome';
 import type { Step } from './reels';
-import { Item, Plate } from './grid';
+import { Item, Plate, type Action } from './grid';
 import { Story } from './story';
 
 // A live figure: scenes of the real product, one at a time, with a line and a step bar beside it. It plays while it's the
@@ -77,7 +77,7 @@ export function Scene({ show: Show, product, square }: { show: ComponentType; pr
   );
 }
 
-export function Reel({ name, steps, product, href, first, children }: { name: string; steps: Step[]; product: string; href: string; first?: boolean; children: ReactNode }) {
+export function Reel({ name, steps, product, href, first, action, children }: { name: string; steps: Step[]; product: string; href: string; first?: boolean; action: Action; children: ReactNode }) {
   const phone = usePhone();
   const reduced = useReduced();
   const frame = useRef<HTMLDivElement>(null);
@@ -125,6 +125,7 @@ export function Reel({ name, steps, product, href, first, children }: { name: st
   return (
     <Item
       first={first}
+      action={action}
       name={name}
       figure={
         <Plate>

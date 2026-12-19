@@ -8,7 +8,7 @@ import { Nav } from './_components/nav';
 import { CropMarks, measure, serif, STUDIO } from './_components/book';
 import { Develop } from './_components/develop';
 import { Divide } from './_components/divide';
-import { COLUMNS, Item, link, Section } from './_components/grid';
+import { COLUMNS, Go, Item, link, Section } from './_components/grid';
 import { Experiments } from './_components/experiments';
 import { Intro } from './_components/intro';
 import { CopyPrompt, StudioFeatures } from './_components/my-studio';
@@ -93,30 +93,21 @@ export default function BookEvolved() {
           <Divide />
         </section>
 
-        <Section part="work" title="Work" hatch="diagonal" more={<a href={`${SITE}/work`} className={link}>All work →</a>}>
+        <Section part="work" title="Work" hatch="diagonal" more={{ label: 'All work', href: `${SITE}/work` }}>
           <WorkReels />
         </Section>
 
-        {/* Ovid, where the newsletter got its name: a breath between the work for others and the work of his own. */}
-        <div className={styles.field}>
-        <Item
-          name={<span className="text-[1.0625rem] text-muted-foreground">{epigraph.source}</span>}
-          figure={
-            <blockquote>
-              <p className={`${serif} max-w-[22ch] text-[2rem] leading-[1.1] tracking-[-0.015em] italic md:text-[2.75rem]`} lang="la">
-                {epigraph.latin}
-              </p>
-              <p className={`${styles.newsreader} mt-5 text-[1.125rem] text-balance text-muted-foreground`}>{epigraph.english}</p>
-            </blockquote>
-          }
-        />
-        </div>
-
         {/* Design Studio, the open-source tool. The case study of building it at Sublime is up in Work. */}
-        <Section part="design-studio" title="Design Studio" hatch="dots" more={<a href={`${SITE}/design-studio`} className={link}>How it works →</a>}>
+        <Section part="design-studio" title="Design Studio" hatch="dots" more={{ label: 'About Design Studio', href: `${SITE}/design-studio` }}>
           <StudioFeatures />
           <Item
             name="Make one of your own"
+            action={
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                <CopyPrompt />
+                <Go label="See the code" href="https://github.com/itspatmorgan/design-studio" />
+              </div>
+            }
             figure={
               <div>
                 <p className={`${serif} max-w-[24ch] text-[1.75rem] leading-[1.15] tracking-[-0.01em] md:text-[2.125rem]`}>“We have essentially replaced Figma with this at Sublime.”</p>
@@ -131,22 +122,23 @@ export default function BookEvolved() {
             }
           >
             Give your coding agent this prompt and it sets one up.
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-[14px]">
-              <CopyPrompt />
-              <a href="https://github.com/itspatmorgan/design-studio" target="_blank" rel="noopener noreferrer" className={link}>GitHub</a>
-            </div>
           </Item>
         </Section>
 
-        <Section part="experiments" title="Experiments" hatch="grid" more={<a href={STUDIO} className={link}>Open my Design Studio ↗</a>}>
+        <Section part="experiments" title="Experiments" hatch="grid" more={{ label: 'Open my Design Studio', href: STUDIO }}>
           <Rua />
           <Experiments />
         </Section>
 
-        <Section part="writing" title="Writing" hatch="ruled" more={<a href={`${SITE}/writing`} className={link}>All writing →</a>}>
+        <Section part="writing" title="Writing" hatch="ruled" more={{ label: 'All writing', href: `${SITE}/writing` }}>
           <Item
             first
             name={newsletter.name}
+            action={
+              <a href={social.newsletter} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full bg-foreground px-5 py-2.5 text-[14px] text-background transition-opacity hover:opacity-85">
+                Subscribe
+              </a>
+            }
             figure={
               <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 md:gap-x-5">
                 {essays.map(e => (
@@ -156,11 +148,6 @@ export default function BookEvolved() {
             }
           >
             My newsletter on how design, craft and building are changing with AI. 200+ essays, read by 7,700+ people.
-            <div className="mt-5">
-              <a href={social.newsletter} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full bg-foreground px-5 py-2.5 text-[14px] text-background transition-opacity hover:opacity-85">
-                Subscribe
-              </a>
-            </div>
           </Item>
           <Item
             name="Interviews and features"
@@ -182,7 +169,7 @@ export default function BookEvolved() {
 
       <footer>
         <Section part="contact" title="Contact" hatch="cross">
-          <ul className={`${measure} ${styles.newsreader} flex flex-wrap gap-x-10 gap-y-3 py-12 text-[1.625rem] md:py-20`}>
+          <ul className={`${measure} ${styles.newsreader} flex flex-wrap gap-x-10 gap-y-3 mt-12 text-[1.625rem] md:mt-20`}>
             {elsewhere.map(([name, href]) => (
               <li key={name}>
                 <a href={href} className={link}>
@@ -192,7 +179,21 @@ export default function BookEvolved() {
             ))}
           </ul>
         </Section>
-        <div className={`${measure} flex items-center justify-between py-8 text-xs text-muted-foreground`}>
+        {/* The last word is Ovid's, where the newsletter got its name. */}
+        <div className={styles.field}>
+          <Item
+            name={<span className="text-[1.0625rem] text-muted-foreground">{epigraph.source}</span>}
+            figure={
+              <blockquote>
+                <p className={`${serif} max-w-[22ch] text-[2rem] leading-[1.1] tracking-[-0.015em] italic md:text-[2.75rem]`} lang="la">
+                  {epigraph.latin}
+                </p>
+                <p className={`${styles.newsreader} mt-5 text-[1.125rem] text-balance text-muted-foreground`}>{epigraph.english}</p>
+              </blockquote>
+            }
+          />
+        </div>
+        <div className={`${measure} mt-16 flex items-center justify-between py-8 md:mt-28 text-xs text-muted-foreground`}>
           <span>© {new Date().getFullYear()} Patrick Morgan</span>
           <span>Los Angeles</span>
         </div>

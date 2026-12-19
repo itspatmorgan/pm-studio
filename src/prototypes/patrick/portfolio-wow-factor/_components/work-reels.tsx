@@ -1,5 +1,4 @@
 import { ProjectVisual } from '@/systems/website/components/project-card';
-import { link } from './grid';
 import { projects, type Project, type Step } from './reels';
 import { Reel } from './reel';
 
@@ -21,11 +20,8 @@ const told = projects.map(p => ({ ...p, steps: [cover(p), ...p.steps], href: `ht
 /** The work: one project after another down the page. */
 export function WorkReels() {
   return told.map((p, i) => (
-    <Reel key={p.slug} name={p.name} steps={p.steps} product={p.product} href={p.href} first={i === 0}>
-      {p.title}.{' '}
-      <a href={p.href} className={`${link} whitespace-nowrap`}>
-        Case study →
-      </a>
+    <Reel key={p.slug} name={p.name} steps={p.steps} product={p.product} href={p.href} first={i === 0} action={{ label: 'Read the case study', href: p.href }}>
+      {p.title}.
     </Reel>
   ));
 }

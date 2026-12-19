@@ -2,7 +2,7 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { measure, STUDIO } from './book';
 import { ClipItem, Loop, type Beat } from './clip';
-import { Detail, Details, link } from './grid';
+import { Detail, Details } from './grid';
 import styles from './wow.module.css';
 import film from '../hosted-media/rua.mp4';
 import filmStill from '../hosted-media/rua.jpg';
@@ -32,21 +32,26 @@ import tile1960 from '../hosted-media/rua/tile-1960.jpg';
 const RUA = `${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts`;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
+// `houses` is how much of the street each picture holds. They're cut between houses, so the light changes at a wall.
 const lights = [
-  { name: 'Day', src: day },
-  { name: 'Golden hour', src: golden },
-  { name: 'Blue hour', src: dusk },
-  { name: 'Night', src: night },
+  { name: 'Day', src: day, houses: 1269 },
+  { name: 'Golden hour', src: golden, houses: 1334 },
+  { name: 'Blue hour', src: dusk, houses: 1149 },
+  { name: 'Night', src: night, houses: 1448 },
 ];
 
-/** The whole street once, a quarter of it in each light, so the day passes from left to right. */
+/** The whole street once, each part of it in its own light, so the day passes from left to right. */
 function Street() {
   return (
-    <div role="img" aria-label="The whole street, from day at its left end to night at its right" className="grid grid-cols-2 gap-y-4 md:grid-cols-4">
-      {lights.map(l => (
-        <div key={l.name}>
-          <p className="mb-2 border-l border-foreground/35 pl-2 text-[13px] leading-none text-muted-foreground">{l.name}</p>
-          <img src={l.src} alt="" loading="lazy" className="block aspect-[1300/592] w-full" />
+    <div role="img" aria-label="The whole street, from day at its left end to night at its right" className="flex flex-col gap-y-5 md:flex-row">
+      {[lights.slice(0, 2), lights.slice(2)].map(half => (
+        <div key={half[0].name} className="flex min-w-0" style={{ flex: `${half[0].houses + half[1].houses} 1 0` }}>
+          {half.map(l => (
+            <div key={l.name} className="min-w-0" style={{ flex: `${l.houses} 1 0` }}>
+              <p className="mb-3 text-[14px]">{l.name}</p>
+              <img src={l.src} alt="" loading="lazy" className="block w-full" style={{ aspectRatio: `${l.houses} / 592` }} />
+            </div>
+          ))}
         </div>
       ))}
     </div>
@@ -167,11 +172,8 @@ const beats: Beat[] = [
 export function Rua() {
   return (
     <>
-      <ClipItem first name="Rua dos Azulejos" src={film} poster={filmStill} beats={beats}>
-        A Lisbon street you can walk. Its light and weather follow the real city.{' '}
-        <a href={`${RUA}/k7m4p9r2v5w8x3z6`} className={`${link} whitespace-nowrap`}>
-          Walk it ↗
-        </a>
+      <ClipItem first name="Rua dos Azulejos" action={{ label: 'Visit the street', href: `${RUA}/k7m4p9r2v5w8x3z6` }} src={film} poster={filmStill} beats={beats}>
+        A Lisbon street you can walk. Its light and weather follow the real city.
       </ClipItem>
       <div className={`${measure} mt-10 md:mt-14`}>
         <Street />

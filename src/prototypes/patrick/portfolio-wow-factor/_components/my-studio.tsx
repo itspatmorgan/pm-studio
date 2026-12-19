@@ -2,7 +2,7 @@ import { useState, type ComponentType } from 'react';
 import { installationPrompt, StudioDocs, StudioSystems } from '@/systems/website/components/design-studio';
 import { GalleryGrowth } from '@/systems/website/components/studio-case';
 import { measure } from './book';
-import { Detail, Details, link } from './grid';
+import { Detail, Details } from './grid';
 import { Reel, Scene } from './reel';
 import { studio } from './reels';
 
@@ -22,11 +22,8 @@ const square = (show: ComponentType) => (
 export function StudioFeatures() {
   return (
     <>
-      <Reel first name="Design with your agent" steps={studio} product="sc ds-landing" href={`${SITE}/design-studio`}>
-        Design Studio is an open source place to prototype in code. I built it for Sublime's product team.{' '}
-        <a href={`${SITE}/work/design-studio`} className={`${link} whitespace-nowrap`}>
-          Case study →
-        </a>
+      <Reel first name="Design with your agent" steps={studio} product="sc ds-landing" href={`${SITE}/design-studio`} action={{ label: 'Read the case study', href: `${SITE}/work/design-studio` }}>
+        Design Studio is an open source place to prototype in code. I built it for Sublime's product team.
       </Reel>
       <div className={measure}>
         <Details>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useReduced } from '@/systems/website/components/theme-hooks';
-import { Item, Plate } from './grid';
+import { Item, Plate, type Action } from './grid';
 import { Story } from './story';
 
 // A guided clip: a short, silent film of the real thing in use, beside its name and an index of what it's showing. It
@@ -8,7 +8,7 @@ import { Story } from './story';
 
 export type Beat = { at: number; say: string };
 
-export function ClipItem({ name, src, poster, beats, children, first }: { name: string; src: string; poster: string; beats: Beat[]; children: ReactNode; first?: boolean }) {
+export function ClipItem({ name, src, poster, beats, children, first, action }: { name: string; src: string; poster: string; beats: Beat[]; children: ReactNode; first?: boolean; action?: Action }) {
   const reduced = useReduced();
   const video = useRef<HTMLVideoElement>(null);
   const [at, setAt] = useState(0);
@@ -45,6 +45,7 @@ export function ClipItem({ name, src, poster, beats, children, first }: { name: 
   return (
     <Item
       first={first}
+      action={action}
       name={name}
       figure={
         <Plate>

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useDark, useReduced } from '@/systems/website/components/theme-hooks';
 import { PatternArt } from '@/systems/website/components/pattern-engine';
 import { STUDIO } from './book';
-import { Item, link } from './grid';
+import { Item } from './grid';
 import { MarkItem } from './mark';
 
 // The smaller experiments: the engine that draws every essay's art, as a sheet of what it draws, and the mark.
@@ -44,11 +44,8 @@ function Drawings() {
 export function Experiments() {
   return (
     <>
-      <Item name="Pattern Engine" figure={<Drawings />}>
-        A tool I built to draw the art for my essays.{' '}
-        <a href={`${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`} className={`${link} whitespace-nowrap`}>
-          Draw your own ↗
-        </a>
+      <Item name="Pattern Engine" figure={<Drawings />} action={{ label: 'Try Pattern Engine', href: `${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx` }}>
+        A tool I built to draw the art for my essays.
       </Item>
       <MarkItem />
     </>

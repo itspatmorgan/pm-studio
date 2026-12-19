@@ -5,8 +5,7 @@ import { ThemeToggle } from './chrome';
 import { scrollParent } from './work';
 import styles from './wow.module.css';
 
-// The page's running head, small and plain so the page's own type leads, over a hairline that ends in the frames'
-// own ticks. The part you're reading is in full ink. His name joins the mark once the large one has scrolled away.
+// The page's running head, small and plain so the page's own type leads, over a hairline from edge to edge. The part you're reading is in full ink. His name joins the mark once the large one has scrolled away.
 
 const SITE = 'https://itspatmorgan.com';
 const link = 'cursor-pointer transition-colors hover:text-foreground aria-[current]:text-foreground';
@@ -58,12 +57,9 @@ export function Nav({ go }: { go: (id: string) => void }) {
   }, []);
 
   return (
-    <header ref={ref} className={`${styles.paper} group/nav sticky top-0 z-30 bg-background text-[13px] sm:text-[14px]`}>
+    <header ref={ref} className={`${styles.paper} group/nav sticky top-0 z-30 border-b border-foreground/15 bg-background text-[13px] sm:text-[14px]`}>
       <div className={measure}>
-        <div className="relative flex h-14 items-center justify-between gap-4 border-b border-foreground/15 md:h-16">
-          {/* The line ends in the same ticks as the frames. */}
-          <span aria-hidden="true" className="absolute -bottom-[5px] left-0 h-[9px] w-px bg-foreground/35" />
-          <span aria-hidden="true" className="absolute right-0 -bottom-[5px] h-[9px] w-px bg-foreground/35" />
+        <div className="flex h-14 items-center justify-between gap-4 md:h-16">
           <button type="button" data-goes="top" onClick={() => go('top')} aria-label="Patrick Morgan, top of the page" className="flex cursor-pointer items-center gap-2.5 whitespace-nowrap">
             <Logo className="size-5" />
             <span className="hidden -translate-x-1 opacity-0 transition duration-300 group-data-lifted/nav:translate-x-0 group-data-lifted/nav:opacity-100 motion-reduce:transition-none md:inline">Patrick Morgan</span>
