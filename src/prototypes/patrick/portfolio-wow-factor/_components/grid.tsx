@@ -17,6 +17,9 @@ export const link = 'text-foreground underline decoration-foreground/25 underlin
 /** A name that's a link, as the rows at the top of the page set it. */
 export const nameLink = 'underline decoration-foreground/30 decoration-1 underline-offset-[6px] transition-colors hover:decoration-foreground group-hover:decoration-foreground';
 
+/** What's said of a figure, beside or under it, as Tufte sets his: small, in italic, and only what can't be seen. */
+export const caption = `${serif} text-[15px] leading-snug italic text-muted-foreground tabular-nums`;
+
 /** Marks a link that leaves Patrick's own sites, which opens in a new tab. A link that stays gets a plain arrow. */
 export function Out({ size = 14, className = '' }: { size?: number; className?: string }) {
   return <HugeiconsIcon icon={ArrowUpRight01Icon} size={size} strokeWidth={1.8} aria-hidden="true" className={`inline-block shrink-0 ${className}`} />;

@@ -257,14 +257,6 @@
       "sha256": "33c909add6862ea1da6bdce65878b523185d0900e240e5a0be1d39001ab494c9",
       "size": 166126
     },
-    "studio-dark.jpg": {
-      "sha256": "d1eeff8fbbc896ce8bad3811f8274565606759b7591e3cfec8d6193abf190bf4",
-      "size": 71414
-    },
-    "studio-dark.mp4": {
-      "sha256": "5273a17351ff0db46ea6dff815b54606e69e8b0e4244650de336e19e4df28e7b",
-      "size": 3867921
-    },
     "studio-tour-dark.jpg": {
       "sha256": "b6a6697218066db82ed6141052ca1cbfb3eab1cb0ef04d280b43ae38113850de",
       "size": 138960
@@ -288,6 +280,22 @@
     "studio.mp4": {
       "sha256": "c76afdf6ea27b03d2cedf2d1f0f071b46fc008bd80f8c7bd2a9fbac27feed906",
       "size": 3902912
+    },
+    "tide-dark.jpg": {
+      "sha256": "51250d1d6dd5e06ffa5b5108fdd422374ffc7e9fd8d0e996ada6e71fcaa89fc6",
+      "size": 115206
+    },
+    "tide-dark.mp4": {
+      "sha256": "1e195607d3bb5bebbd14f46ff6ab532def3ec2d74f212644854ecd08216ea4ad",
+      "size": 5693975
+    },
+    "tide.jpg": {
+      "sha256": "99424ec9c10e2e372db8bd45043c5031f2c98c5c45cde3bd787972415c552735",
+      "size": 111290
+    },
+    "tide.mp4": {
+      "sha256": "50faa0510c6529fa78c12610346252aedaf30dbc4a5d5e09ab9f91eab3601e96",
+      "size": 5687360
     },
     "walls/design-studio-card.webp": {
       "sha256": "4b7cbf4beda5c92f316dc184e8bbc121cb24d3c15164ca1c7527c60a44913276",

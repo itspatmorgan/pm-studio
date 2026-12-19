@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "title": "Tide",
+  "created": "2026-12-19",
+  "cover": "cnt1czat9xm2znfm",
+  "studioId": "6amv31b85f0mv878",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "v4576ka1mbpbqdp1",
+  "order": [
+    "brief.md",
+    "tide.tsx",
+    "side-by-side.excalidraw",
+    "versions"
+  ]
+}

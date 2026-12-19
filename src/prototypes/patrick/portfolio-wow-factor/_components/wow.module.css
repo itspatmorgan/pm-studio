@@ -515,3 +515,26 @@
   border-radius: 999px;
   background: var(--foreground);
 }
+
+/* A slider: a hairline with a small square on it. */
+.range {
+  height: 24px;
+  background: linear-gradient(color-mix(in oklab, var(--foreground) 35%, transparent), color-mix(in oklab, var(--foreground) 35%, transparent)) center / 100% 1px no-repeat;
+  cursor: ew-resize;
+  appearance: none;
+}
+.range::-webkit-slider-thumb {
+  width: 9px;
+  height: 18px;
+  border: 1px solid var(--pen);
+  border-radius: 0;
+  background: var(--brand-stock, var(--background));
+  appearance: none;
+}
+.range::-moz-range-thumb {
+  width: 7px;
+  height: 16px;
+  border: 1px solid var(--pen);
+  border-radius: 0;
+  background: var(--brand-stock, var(--background));
+}

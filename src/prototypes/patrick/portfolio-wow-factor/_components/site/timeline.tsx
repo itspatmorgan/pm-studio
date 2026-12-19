@@ -3,15 +3,19 @@ import { serif } from '../book';
 import { everyEssay } from '../stage/essays';
 import { monthOf, through, years } from '../stage/scenes';
 
-// Everything he's written, a line for each on the day it came out. Pointing anywhere along a year names the nearest one right there, and
-// a press reads it. A finger names it first, and the name is the link.
+// Everything he's written, a line for each on the day it came out. One is always named, so it's plain what a line is. Pointing
+// anywhere along a year names the nearest one right there, and a press reads it. A finger names it first, and the name is the link.
 
 const SITE = 'https://itspatmorgan.com';
 
-export function Timeline({ picks, lit }: { /** Set taller than the rest. */ picks: number[]; /** Pointed at somewhere else on the page. */ lit: number | null }) {
+export function Timeline({ picks, lit, onLit }: { /** Set taller than the rest. */ picks: number[]; /** The one named while nothing here is pointed at. */ lit: number; /** Told what's pointed at, or nothing. */ onLit?: (i: number | null) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const rows = useMemo(() => years.map(y => everyEssay.map((e, i) => ({ i, at: through(e.date), date: e.date })).filter(e => e.date.startsWith(String(y)))), []);
-  const [on, setOn] = useState<number | null>(null);
+  const [on, put] = useState<number | null>(null);
+  const setOn = (i: number | null) => {
+    put(i);
+    onLit?.(i);
+  };
   const near = (p: PointerEvent) => {
     const box = root.current!.getBoundingClientRect();
     const row = rows[Math.max(0, Math.min(rows.length - 1, Math.floor(((p.clientY - box.top) / box.height) * rows.length)))];
@@ -19,9 +23,10 @@ export function Timeline({ picks, lit }: { /** Set taller than the rest. */ pick
     return row.reduce((a, b) => (Math.abs(b.at - x) < Math.abs(a.at - x) ? b : a)).i;
   };
   const read = (i: number) => window.location.assign(`${SITE}/writing/${everyEssay[i].slug}`);
-  const named = on === null ? null : everyEssay[on];
-  const year = on === null ? 0 : rows.findIndex(r => r.some(e => e.i === on));
-  const x = named ? through(named.date) * 100 : 0;
+  const shown = on ?? lit;
+  const named = everyEssay[shown];
+  const year = rows.findIndex(r => r.some(e => e.i === shown));
+  const x = through(named.date) * 100;
   return (
     <div className="grid grid-cols-[2.75rem_minmax(0,1fr)] lg:grid-cols-[3.5rem_minmax(0,1fr)]">
       <div aria-hidden="true" className="text-[12px] text-muted-foreground tabular-nums">
@@ -34,8 +39,8 @@ export function Timeline({ picks, lit }: { /** Set taller than the rest. */ pick
         aria-label="Every essay, by date. Enter reads the one you’re on."
         aria-valuemin={1}
         aria-valuemax={everyEssay.length}
-        aria-valuenow={everyEssay.length - (on ?? 0)}
-        aria-valuetext={`${everyEssay[on ?? 0].title}, ${monthOf(everyEssay[on ?? 0].date)}`}
+        aria-valuenow={everyEssay.length - shown}
+        aria-valuetext={`${named.title}, ${monthOf(named.date)}`}
         className="relative cursor-pointer touch-pan-y outline-offset-8"
         onPointerMove={p => setOn(near(p))}
         onPointerDown={p => !(p.target as HTMLElement).closest('a') && setOn(near(p))}
@@ -44,12 +49,12 @@ export function Timeline({ picks, lit }: { /** Set taller than the rest. */ pick
           const touch = (e.nativeEvent as globalThis.PointerEvent).pointerType !== 'mouse';
           if (on !== null && !touch) read(on);
         }}
-        onFocus={e => e.currentTarget.matches(':focus-visible') && setOn(o => o ?? 0)}
+        onFocus={e => e.currentTarget.matches(':focus-visible') && setOn(on ?? lit)}
         onBlur={() => setOn(null)}
         onKeyDown={k => {
           const by = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[k.key];
           if (k.key === 'Enter' && on !== null) read(on);
-          else if (by) setOn(Math.max(0, Math.min(everyEssay.length - 1, (on ?? 0) + by)));
+          else if (by) setOn(Math.max(0, Math.min(everyEssay.length - 1, shown + by)));
           else return;
           k.preventDefault();
         }}
@@ -57,13 +62,12 @@ export function Timeline({ picks, lit }: { /** Set taller than the rest. */ pick
         {rows.map((row, y) => (
           <div key={years[y]} className="relative h-10 border-b border-foreground/20">
             {row.map(e => {
-              const strong = e.i === on || e.i === lit;
+              const strong = e.i === shown;
               return <i key={e.i} aria-hidden="true" className={`absolute bottom-0 -translate-x-1/2 bg-(--pen) ${strong ? 'h-[34px] w-[4px]' : picks.includes(e.i) ? 'h-[28px] w-[3px]' : 'h-[16px] w-px opacity-60'}`} style={{ left: `${e.at * 100}%` }} />;
             })}
           </div>
         ))}
-        {named && (
-          // Slid along by as much as the line is, so it never runs off either end.
+        {/* Slid along by as much as the line is, so it never runs off either end. */}
           <a
             href={`${SITE}/writing/${named.slug}`}
             tabIndex={-1}
@@ -73,7 +77,6 @@ export function Timeline({ picks, lit }: { /** Set taller than the rest. */ pick
             <span className="block text-[13px] text-muted-foreground tabular-nums">{monthOf(named.date)}</span>
             <span className={`${serif} mt-0.5 block text-[1.1875rem] leading-[1.2] text-balance`}>{named.title} →</span>
           </a>
-        )}
       </div>
     </div>
   );

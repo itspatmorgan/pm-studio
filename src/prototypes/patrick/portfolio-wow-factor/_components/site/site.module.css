@@ -238,3 +238,8 @@
     animation: none;
   }
 }
+
+/* The top of the home page is spaced in beats, four to the space between sections, and measured from the letters themselves. */
+.beat {
+  --beat: calc(var(--brand-section) / 4);
+}
