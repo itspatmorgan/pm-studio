@@ -11,11 +11,11 @@ import styles from './wow.module.css';
 
 const SCRATCH = '#b9a48b';
 
-type Tones = { w: number; h: number; tone: Float32Array; wall: Float32Array };
+export type Tones = { w: number; h: number; tone: Float32Array; wall: Float32Array };
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
 /** The photo's tones with a little local contrast, so features hold in a few lines, and how much of each spot is wall. */
-function readTones(img: HTMLImageElement): Tones | null {
+export function readTones(img: HTMLImageElement): Tones | null {
   const w = img.naturalWidth;
   const h = img.naturalHeight;
   const read = (source: CanvasImageSource, sw: number, sh: number) => {
