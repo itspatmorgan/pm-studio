@@ -18,7 +18,7 @@ const OPEN = 640;
 const LEAD = 1100;
 const turn = 'grid size-14 shrink-0 cursor-pointer place-items-center border border-foreground/25 bg-background transition-colors hover:border-foreground hover:bg-foreground hover:text-background disabled:pointer-events-none disabled:opacity-25';
 
-export function Player({ back: backTo, box = false, film, chapters, next, from, home, phone, at: start = 0, to, onLeave, onClose, onNext, onVisit }: { back?: string; /** As a panel over the page it was opened from, in place of the whole window. It keeps to the one film. */ box?: boolean; onLeave: () => void; film: Film; chapters: Chapter[]; at?: number; to?: Partial<Knobs>; onVisit: Ctl['visit']; next: Film; from: Box | null; home: () => Box | null; phone: boolean; onClose: () => void; onNext: () => void }) {
+export function Player({ back: backTo, box = false, inline = false, film, chapters, next, from, home, phone, at: start = 0, to, onLeave, onClose, onNext, onVisit }: { back?: string; /** As a panel over the page it was opened from, in place of the whole window. It keeps to the one film. */ box?: boolean; /** In the page itself, playing while it's on screen. It leaves the page's keys alone. */ inline?: boolean; onLeave: () => void; film: Film; chapters: Chapter[]; at?: number; to?: Partial<Knobs>; onVisit: Ctl['visit']; next: Film; from: Box | null; home: () => Box | null; phone: boolean; onClose: () => void; onNext: () => void }) {
   const still = useReduced();
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -29,6 +29,14 @@ export function Player({ back: backTo, box = false, film, chapters, next, from, 
   const [at, setAt] = useState(start);
   // Come to for one thing in particular, it waits on that.
   const [playing, setPlaying] = useState(!still && !to);
+  const [seen, setSeen] = useState(!inline);
+  useEffect(() => {
+    const el = frame.current;
+    if (!inline || !el) return;
+    const watch = new IntersectionObserver(([e]) => setSeen(e.intersectionRatio >= 0.6), { threshold: [0, 0.6] });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [inline]);
   const [ended, setEnded] = useState(false);
   const [round, setRound] = useState(0);
   const [beat, setBeat] = useState(0);
@@ -62,7 +70,7 @@ export function Player({ back: backTo, box = false, film, chapters, next, from, 
 
   useEffect(() => {
     fills.current.forEach((el, i) => el && (el.style.transform = `scaleX(${i < at ? 1 : i > at ? 0 : Math.min(1, clock.current / chapter.ms)})`));
-    if (!playing) return;
+    if (!playing || !seen) return;
     let raf = 0;
     let before = 0;
     let wait = clock.current > 0 ? 0 : LEAD + (at === start && round === 0 ? OPEN : 0);
@@ -93,7 +101,7 @@ export function Player({ back: backTo, box = false, film, chapters, next, from, 
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [at, chapter, go, last, playing, round]);
+  }, [at, chapter, go, last, playing, round, seen]);
 
   // It opens out of the thing on the table that was picked, and goes back into it.
   const leaving = useRef(false);
@@ -104,6 +112,7 @@ export function Player({ back: backTo, box = false, film, chapters, next, from, 
   };
   useLayoutEffect(() => {
     const el = stage.current;
+    if (inline) return;
     scroller.current?.focus({ preventScroll: true });
     if (!el || still) return;
     el.animate({ opacity: [0, 1] }, { duration: from ? 260 : 380, easing: 'ease' });
@@ -130,11 +139,12 @@ export function Player({ back: backTo, box = false, film, chapters, next, from, 
   const toggle = useCallback(() => (ended ? go(0, true) : setPlaying(p => !p)), [ended, go]);
   const forward = useCallback(() => {
     if (at < last) go(at + 1);
-    else if (!box) onNext();
-  }, [at, box, go, last, onNext]);
+    else if (!box && !inline) onNext();
+  }, [at, box, inline, go, last, onNext]);
   const back = useCallback(() => go(Math.max(0, at - 1)), [at, go]);
 
   useEffect(() => {
+    if (inline) return;
     const key = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
       const on = e.target as HTMLElement;
@@ -148,11 +158,11 @@ export function Player({ back: backTo, box = false, film, chapters, next, from, 
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [back, close, film, forward, toggle]);
+  }, [back, close, film, forward, inline, toggle]);
   // Pinching out backs away from it, as pinching in came closer.
   useEffect(() => {
     const el = stage.current;
-    if (!el) return;
+    if (!el || inline) return;
     let far = 0;
     const wheel = (e: WheelEvent) => {
       if (!e.ctrlKey) return;
@@ -162,7 +172,7 @@ export function Player({ back: backTo, box = false, film, chapters, next, from, 
     };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
-  }, [close]);
+  }, [close, inline]);
 
   const hold = () => {
     setPlaying(false);
@@ -175,7 +185,7 @@ export function Player({ back: backTo, box = false, film, chapters, next, from, 
     },
     hold,
     visit: onVisit,
-    playing: playing && rolling,
+    playing: playing && rolling && seen,
     cam: chapter.beats?.[beat]?.cam,
     pose: !chapter.beats?.[beat]?.desk ? 'in' : rolling ? 'front' : 'side',
     still,
@@ -194,7 +204,7 @@ export function Player({ back: backTo, box = false, film, chapters, next, from, 
 
   const steps = chapters.length;
   const later = (
-    <button type="button" className={turn} onClick={forward} disabled={box && at === last} aria-label={at < last ? `Forward to ${chapters[at + 1].name}` : box ? 'Forward' : `Next: ${next.name}`}>
+    <button type="button" className={turn} onClick={forward} disabled={(box || inline) && at === last} aria-label={at < last ? `Forward to ${chapters[at + 1].name}` : box || inline ? 'Forward' : `Next: ${next.name}`}>
       <HugeiconsIcon icon={ArrowRight01Icon} size={24} />
     </button>
   );
@@ -210,8 +220,8 @@ export function Player({ back: backTo, box = false, film, chapters, next, from, 
   );
 
   return (
-    <div ref={stage} tabIndex={-1} role={box ? 'dialog' : 'region'} aria-modal={box || undefined} aria-label={film.name} className={`${styles.stage} ${box ? styles.box : ''}`}>
-      {box ? (
+    <div ref={stage} tabIndex={inline ? undefined : -1} role={box ? 'dialog' : 'region'} aria-modal={box || undefined} aria-label={film.name} className={`${styles.stage} ${box ? styles.box : inline ? styles.inline : ''}`}>
+      {inline ? null : box ? (
         <header className="flex h-14 shrink-0 items-center justify-between gap-6 pl-8 text-[14px]">
           <p className="flex min-w-0 items-baseline gap-x-5">
             <span className={`${serif} truncate text-[1.25rem]`}>{film.name}</span>
@@ -229,23 +239,23 @@ export function Player({ back: backTo, box = false, film, chapters, next, from, 
       ) : (
         <Bar back={backTo} film={film} next={next} phone={phone} lit={ended} onBack={close} onNext={onNext} />
       )}
-      <div ref={scroller} tabIndex={-1} className={styles.page}>
+      <div ref={scroller} tabIndex={inline ? undefined : -1} className={styles.page}>
         <div className={styles.view}>
           <div className={styles.words}>
-            <div key={`${at}-${typeof said === 'string' ? said : beat}`} className={`${serif} ${styles.said} leading-[1.25] tracking-[-0.012em] text-balance ${whole ? 'text-[1.0625rem] lg:text-[1.375rem]' : 'text-[1.375rem] lg:text-[clamp(1.5rem,2.1vw,2rem)]'}`}>
+            <div key={`${at}-${typeof said === 'string' ? said : beat}`} className={`${serif} ${styles.said} leading-[1.25] tracking-[-0.012em] text-balance ${whole ? 'text-[1.0625rem] lg:text-[1.375rem]' : inline ? 'text-[1.375rem] lg:text-[1.625rem]' : 'text-[1.375rem] lg:text-[clamp(1.5rem,2.1vw,2rem)]'}`}>
               {said}
             </div>
-            <span className="sr-only" aria-live="polite">{`${at + 1} of ${steps}. ${chapter.name}`}</span>
+            <span className="sr-only" aria-live={inline ? 'off' : 'polite'}>{`${at + 1} of ${steps}. ${chapter.name}`}</span>
           </div>
           <div className={styles.row}>
-            {!phone && <div className={styles.before}>{earlier}</div>}
+            {!phone && !inline && <div className={styles.before}>{earlier}</div>}
             <div ref={outline} aria-hidden="true" className="pointer-events-none absolute inset-0 border border-foreground/30 bg-background opacity-0" />
             <div ref={frame} className={`${wow.frame} ${styles.frame}`} onClick={press}>
               <div key={chapter.scene ?? `${at}-${round}`} className={styles.scene}>
                 {chapter.show(c)}
               </div>
             </div>
-            {!phone && <div className={styles.after}>{later}</div>}
+            {!phone && !inline && <div className={styles.after}>{later}</div>}
           </div>
           <div className={styles.foot}>
             {phone && earlier}

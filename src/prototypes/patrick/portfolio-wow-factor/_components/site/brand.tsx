@@ -211,7 +211,7 @@ export function BrandSheet() {
           <div>
             <div className="flex h-20 items-end gap-6">{['size-5', 'size-8', 'size-12', 'size-20'].map(s => <BrandMark key={s} className={s} />)}</div>
             <p className={`${name} mt-5`}>On a tile</p>
-            <p className={`${note} mt-1`}>For the top bar and the browser tab. A hairline and four pixels, with no fill, so it sits on any of the papers.</p>
+            <p className={`${note} mt-1`}>For the top bar and the browser tab. A light hairline and four pixels, with no fill, so it sits on any of the papers.</p>
           </div>
           <div>
             <div className="flex h-20 items-end"><Spelled className="h-9 max-w-full" /></div>

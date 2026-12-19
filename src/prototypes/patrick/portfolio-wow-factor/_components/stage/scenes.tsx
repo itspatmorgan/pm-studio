@@ -242,8 +242,8 @@ export function Engine({ c }: { c: Ctl }) {
   );
 }
 
-const years = [2026, 2025, 2024, 2023, 2022];
-const through = (date: string) => {
+export const years = [2026, 2025, 2024, 2023, 2022];
+export const through = (date: string) => {
   const d = new Date(`${date}T12:00:00Z`);
   return (d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / 31557600000;
 };
@@ -277,8 +277,8 @@ export function WritingPage({ c, art }: { c: Ctl; art: () => void }) {
   );
 }
 
-/** A mark for everything he's written, on the day it came out. Running along it picks one out. `picks` stand taller than the rest. */
-export function EssayTimeline({ c, picks }: { c: Ctl; picks?: number[] }) {
+/** A mark for everything he's written, on the day it came out. Running along it picks one out. */
+export function EssayTimeline({ c }: { c: Ctl }) {
   const rows = useMemo(() => years.map(y => everyEssay.map((x, i) => ({ ...x, i })).filter(x => x.date.startsWith(String(y)))), []);
   return (
     <div role="group" aria-label="Every essay, by date" className="shrink-0" data-own>
@@ -304,7 +304,7 @@ export function EssayTimeline({ c, picks }: { c: Ctl; picks?: number[] }) {
               className="group absolute inset-y-0 w-[9px] -translate-x-1/2 cursor-pointer"
               style={{ left: `${through(x.date) * 100}%` }}
             >
-              <i className={`absolute bottom-0 left-1/2 -translate-x-1/2 bg-(--pen) ${x.i === c.now.essay ? 'h-[calc(100%+6px)] w-[3px]' : picks?.includes(x.i) ? 'h-[88%] w-[2px]' : 'h-[58%] w-px opacity-55'}`} />
+              <i className={`absolute bottom-0 left-1/2 -translate-x-1/2 bg-(--pen) ${x.i === c.now.essay ? 'h-[calc(100%+6px)] w-[3px]' : 'h-[58%] w-px opacity-55'}`} />
             </button>
           ))}
         </div>

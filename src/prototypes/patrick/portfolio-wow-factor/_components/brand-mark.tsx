@@ -9,7 +9,7 @@ export function BrandMark({ className = '' }: { className?: string }) {
   if (!useContext(Inks)) return <Logo className={className} />;
   return (
     <svg viewBox="0 0 28 28" role="img" aria-label="Patrick Morgan" className={`logo-root logo-cycle logo-trigger-self ${className}`}>
-      <rect x="0.5" y="0.5" width="27" height="27" fill="none" stroke="var(--brand-pen, currentColor)" vectorEffect="non-scaling-stroke" />
+      <rect x="0.5" y="0.5" width="27" height="27" fill="none" stroke="color-mix(in oklab, currentColor 28%, transparent)" vectorEffect="non-scaling-stroke" />
       {[[8, 4.5], [15, 4.5], [8, 11.5], [8, 18.5]].map(([x, y], i) => (
         <rect key={i} className={`logo-pixel logo-pixel-${i + 1}`} x={x} y={y} width="5" height="5" style={{ fill: 'currentColor' }} />
       ))}

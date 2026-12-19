@@ -87,8 +87,8 @@
   text-wrap: balance;
 }
 .study [class~='cs-slide'] > h2 {
-  font-size: clamp(2.5rem, 4vw, 3.75rem);
-  line-height: 1.05;
+  font-size: clamp(1.875rem, 3vw, 2.75rem);
+  line-height: 1.1;
   grid-column: 1 / span 7;
 }
 .study [class~='cs-slide'] > h2 + p {
@@ -101,14 +101,14 @@
   padding-top: 72px;
 }
 .study [class~='cs-hero'] > h1 {
-  font-size: clamp(3.25rem, 7vw, 6.75rem);
-  line-height: 1.05;
+  font-size: clamp(2.375rem, 4.6vw, 4rem);
+  line-height: 1.06;
 }
 .study [class~='cs-hero'] > p {
   max-width: 34ch;
   margin: 28px 0 0;
   font-family: 'Wow Newsreader', Georgia, serif;
-  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
   line-height: 1.25;
   text-wrap: balance;
 }
@@ -129,6 +129,11 @@
   padding: 14px 20px 0 0;
   border: 0;
   text-align: left;
+}
+/* The first lines up with the page. The rest stand off the line before them. */
+.study [class~='cs-brief'] > div + div {
+  padding-left: 20px;
+  border-left: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
 }
 /* Square, and casting the shadow everything else on the site does. */
 .study [class~='cs-stage'] {
@@ -160,6 +165,10 @@
   .study [class~='cs-brief'] {
     margin-top: 36px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .study [class~='cs-brief'] > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 

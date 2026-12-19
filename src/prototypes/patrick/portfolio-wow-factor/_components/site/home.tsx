@@ -26,15 +26,18 @@ import { Sheet } from '../stage/guide';
 import { Cast } from '../stage/hatch';
 import { principles } from '../stage/principles';
 import { everyEssay } from '../stage/essays';
-import { dotsOf, EssayTimeline, monthOf } from '../stage/scenes';
+import { films } from '../stage/films';
+import { Player } from '../stage/player';
+import { monthOf } from '../stage/scenes';
 import wow from '../wow.module.css';
 import { useCtl, useStage, wide } from './shell';
 import { InUse } from './use';
+import { Timeline } from './timeline';
 import styles from './site.module.css';
 
 // The home page, laid out as the evolved book is: who he is beside his portrait, a drawing that divides as you pass it and the line
 // from Ovid, then a title block for each part of what he does, with every thing named on the left before it's shown on the right.
-// His own projects open on their stages, and the street keeps Lisbon's hours.
+// The mark plays in the page, the other two projects open over it, and the street keeps Lisbon's hours.
 
 const SITE = 'https://itspatmorgan.com';
 export const statement = `${serif} font-[380] tracking-[-0.02em] text-balance`;
@@ -232,83 +235,57 @@ function Engine() {
   );
 }
 
-const spelled = 'patrick';
+const mark = films.find(f => f.id === 'mark')!;
+/** Plays right here: it's short, and it says what the mark is better than a still of it would. */
 function Mark() {
-  const open = useStage();
-  const still = useReduced();
-  const [at, setAt] = useState(0);
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (!on || still) return;
-    const t = window.setInterval(() => setAt(i => (i + 1) % spelled.length), 560);
-    return () => {
-      window.clearInterval(t);
-      setAt(0);
-    };
-  }, [on, still]);
-  const dots = dotsOf(spelled[at]);
+  const { phone, visit } = useCtl();
   return (
     <Item
-      name={<Opens id="mark">Pixel Mark</Opens>}
-      figure={
-        <button type="button" aria-label="Open the Pixel Mark" onClick={e => open('mark', e.currentTarget)} onPointerEnter={() => setOn(true)} onPointerLeave={() => setOn(false)} className={`${styles.stock} relative grid aspect-[16/9] w-full cursor-pointer place-items-center border border-(--pen)`}>
-          <svg viewBox="0 0 12 19" className="h-[46%]" aria-hidden="true">
-            {['1', '2', '3', '4', '5', '6'].map((d, i) => (
-              <rect key={d} x={i > 2 ? 7 : 0} y={(i % 3) * 7} width="5" height="5" fill="currentColor" className="transition-opacity duration-300" style={{ opacity: dots.includes(d) ? 1 : 0.1 }} />
-            ))}
-          </svg>
-        </button>
-      }
+      name={<a href={mark.link?.href} className={nameLink}>Pixel Mark</a>}
+      figure={<Player inline film={mark} chapters={mark.chapters!} next={mark} from={null} home={() => null} phone={phone} onLeave={() => {}} onClose={() => {}} onNext={() => {}} onVisit={visit} />}
     >
-      An identity I designed from four pixels: the letter P in braille. It can write the rest of the alphabet, too.
+      My own identity, which I designed and animated. It can write the rest of the alphabet, too.
     </Item>
   );
 }
 
-/** The way in to the fifty principles: ten of them, each a drawing with the principle it draws under it. */
-export function Fifty() {
-  const some = [10, 5, 31, 32, 7, 41, 24, 49, 26, 14];
+/** The way in to the fifty principles: eight of them, each a drawing with the principle it draws under it, on a sheet of sand. */
+function Fifty() {
+  const some = [10, 5, 31, 32, 41, 24, 49, 14];
   return (
-    <Link to="site/principles" className={`${styles.stock} group block border-y border-(--pen)`}>
-      <div className={`${wide} py-(--brand-section)`}>
-        <p className={`${statement} text-[2.5rem] leading-[1.05] md:text-[3.25rem]`}>What I believe about making things</p>
-        <p className="mt-4 text-[17px]"><span className="underline decoration-current/40 underline-offset-[6px] group-hover:decoration-current">50 principles, each with a drawing you can play with →</span></p>
-        <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-5 md:mt-16 md:gap-y-10">
-          {some.map((i, k) => (
-            <li key={i} className={k > 5 ? 'max-sm:hidden' : ''}>
-              <span className="block border border-current p-2 md:p-3"><Sheet i={i} t={0.85} className="w-full" /></span>
-              <span className={`${serif} mt-3 block text-[1.0625rem] leading-[1.2]`}>{principles[i].title}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+    <Link to="site/principles" aria-label="See all 50 principles" className={`${styles.stock} group block p-5 sm:p-8`}>
+      <ul className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-4">
+        {some.map((i, k) => (
+          <li key={i} className={k > 5 ? 'max-sm:hidden' : ''}>
+            <span className="block border border-current/50 p-2 transition-colors group-hover:border-current"><Sheet i={i} t={0.85} className="w-full" /></span>
+            <span className={`${serif} mt-2.5 block text-[1.0625rem] leading-[1.2] text-balance`}>{principles[i].title}</span>
+          </li>
+        ))}
+      </ul>
     </Link>
   );
 }
 
-// Good ones to begin with, as the timeline picks them out.
+// Good ones to begin with, which the timeline sets taller.
 const picks = featured.slice(0, 6).map(f => everyEssay.findIndex(e => e.slug === f.slug)).filter(i => i >= 0);
 
-/** Everything he's written on a timeline, with the one that's picked out set large over it, and a few to begin with under it.
- *  The marks and the titles are the same essays, so pointing at either one shows in both. */
+/** Every essay on a timeline, and under it a few to begin with. Pointing at one of those shows where it falls. */
 function Essays() {
-  const c = useCtl({ essay: picks[0] });
-  const e = everyEssay[c.now.essay];
+  const [lit, setLit] = useState<number | null>(null);
   return (
     <div>
-      <a href={`${SITE}/writing/${e.slug}`} className="group block md:min-h-[200px]">
-        <p className="text-[14px] text-muted-foreground tabular-nums">{monthOf(e.date)}</p>
-        <p className={`${statement} mt-2 max-w-[22ch] text-[2rem] leading-[1.05] decoration-foreground/30 decoration-1 underline-offset-[0.12em] group-hover:underline md:text-[3rem]`}>{e.title}</p>
-        <p className={`${serif} mt-4 max-w-[46ch] text-[1.125rem] leading-snug text-muted-foreground italic md:text-[1.25rem]`}>{e.about}</p>
-      </a>
-      <div className="mt-9"><EssayTimeline c={c} picks={picks} /></div>
+      <p className="text-[14px] text-muted-foreground">Every essay, by date<span className="[@media(hover:none)]:hidden">. Point at a line to see which, and click to read it.</span><span className="[@media(hover:hover)]:hidden">. Tap a line to see which.</span></p>
+      <div className="mt-2"><Timeline picks={picks} lit={lit} /></div>
       <p className="mt-12 text-[14px] text-muted-foreground">Good ones to start with</p>
-      <ul className="mt-3 grid border-b border-foreground/20 sm:grid-cols-2 sm:gap-x-10">
+      <ul className="mt-3 border-b border-foreground/20">
         {picks.map(i => (
           <li key={i} className="border-t border-foreground/20">
-            <a href={`${SITE}/writing/${everyEssay[i].slug}`} onPointerEnter={p => p.pointerType === 'mouse' && c.set({ essay: i })} onFocus={() => c.set({ essay: i })} className="flex h-full items-start gap-3 py-3.5">
-              <i aria-hidden="true" className={`mt-[3px] h-[18px] shrink-0 bg-(--pen) transition-[width] ${i === c.now.essay ? 'w-[4px]' : 'mr-[2px] w-[2px]'}`} />
-              <span className={`${serif} text-[1.1875rem] leading-[1.2] decoration-foreground/40 underline-offset-4 ${i === c.now.essay ? 'underline' : ''}`}>{everyEssay[i].title}</span>
+            <a href={`${SITE}/writing/${everyEssay[i].slug}`} onPointerEnter={p => p.pointerType === 'mouse' && setLit(i)} onPointerLeave={() => setLit(null)} onFocus={() => setLit(i)} onBlur={() => setLit(null)} className="group flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-4">
+              <span className="min-w-0 flex-1 basis-72">
+                <span className={`${serif} block text-[1.375rem] leading-[1.2] decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline`}>{everyEssay[i].title}</span>
+                <span className="mt-1 block text-[15px] leading-snug text-pretty text-muted-foreground">{everyEssay[i].about}</span>
+              </span>
+              <span className="text-[14px] text-muted-foreground tabular-nums">{monthOf(everyEssay[i].date)}</span>
             </a>
           </li>
         ))}
@@ -329,6 +306,13 @@ function Writing() {
         My newsletter on how design, craft and building are changing with AI. 193 essays, read by 7,700+ people.
       </Item>
       <Item
+        name={<Link to="site/principles" className={nameLink}>What I believe about making things</Link>}
+        action={<Link to="site/principles" className={more}>See all 50 →</Link>}
+        figure={<Fifty />}
+      >
+        50 principles I’ve written down, each with a drawing you can play with.
+      </Item>
+      <Item
         name="Interviews and features"
         figure={
           <ul>
@@ -346,7 +330,6 @@ function Writing() {
           </ul>
         }
       />
-      <div className="mt-(--brand-section) -mb-28 md:-mb-44"><Fifty /></div>
     </>
   );
 }

@@ -271,6 +271,53 @@
   left: calc(100% + 52px);
 }
 
+/* The same, as a figure in the page: as wide as its column, with its sentence level with the name beside it. */
+.inline[class] {
+  position: relative;
+  z-index: auto;
+  inset: auto;
+  overflow: visible;
+  background: none;
+}
+.inline .page {
+  flex: none;
+  overflow: visible;
+  container-type: normal;
+}
+.inline .view {
+  --wide: 100%;
+  min-height: 0;
+  padding-bottom: 0;
+}
+.inline .words {
+  height: 56px;
+  padding-bottom: 0;
+  align-items: flex-start;
+}
+.inline .frame {
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+.inline .foot {
+  height: auto;
+}
+.inline .steps button {
+  font-size: 14px;
+}
+.inline .steps small {
+  display: none;
+}
+@media (max-width: 719px) {
+  .inline .words {
+    height: 80px;
+    align-items: flex-end;
+    padding-bottom: 16px;
+  }
+  .inline .frame {
+    aspect-ratio: 1;
+  }
+}
+
 /* A page to look through, in place of a film. */
 .page {
   flex: 1;

@@ -77,7 +77,7 @@ const ways = [['LinkedIn', social.linkedin], ['X', social.x], ['GitHub', social.
 
 function Foot() {
   return (
-    <footer className="mt-28 border-t border-foreground/20 md:mt-44">
+    <footer className="mt-(--brand-section) border-t border-foreground/20">
       <div className={`${wide} pt-16 pb-8 md:pt-24`}>
         <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-10">
           <p className={`${serif} text-[3rem] leading-[1.05] font-[380] tracking-[-0.02em] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
