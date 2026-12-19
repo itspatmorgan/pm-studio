@@ -1,6 +1,6 @@
 // The book's pages, shared by its two readings: turned page by page (Book, expanded) and scrolled (Book, scrolled).
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { PatternArt } from '@/systems/website/components/pattern-engine';
+import { Art } from './art';
 import { social } from '@/systems/website/components/site-shell';
 import { SQUARE } from './chrome';
 import { about, epigraph, hero, newsletter, studioUrl, work, workYears } from './content';
@@ -169,7 +169,7 @@ function Multiple({ pattern, seed, name, index }: { pattern: string; seed: numbe
   return (
     <figure onPointerEnter={() => setOn(true)} onPointerLeave={() => setOn(false)}>
       <div className="relative aspect-square overflow-hidden border border-foreground/15">
-        <PatternArt visual={{ pattern, seed }} motion={on} fps={30} />
+        <Art visual={{ pattern, seed }} motion={on} fps={30} />
       </div>
       <figcaption className="mt-2 flex items-baseline justify-between text-[12px] text-muted-foreground">
         <span className={`${styles.newsreader} text-[13px] italic`}>
@@ -279,7 +279,7 @@ export const pages: BookPage[] = [
         <div className="relative min-h-0 flex-1">
           <CropMarks />
           <div className="absolute inset-0 overflow-hidden border border-foreground/15">
-            <PatternArt visual={{ pattern: 'subdivision', seed: 31 }} fps={30} />
+            <Art visual={{ pattern: 'subdivision', seed: 31 }} fps={30} />
           </div>
         </div>
         <div className="flex items-baseline justify-between text-[13px] text-muted-foreground">

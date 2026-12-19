@@ -1,6 +1,6 @@
 /** @studio-id s3yh2yfbmhkyp1nv */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { PatternArt } from '@/systems/website/components/pattern-engine';
+import { Art } from './_components/art';
 import { PixelWaveText, enablePixelHover } from '@/systems/website/components/pixel-wave-text';
 import { social } from '@/systems/website/components/site-shell';
 import { CurrentWork, epigraph, hero, newsletter, work, workYears } from './_components/content';
@@ -8,6 +8,7 @@ import { demos, TopBar, type Demo } from './_components/chrome';
 import { CropMarks, LiveWindow, measure, serif, STUDIO } from './_components/book';
 import { Develop } from './_components/develop';
 import { DemoStage, scrollParent } from './_components/work';
+import portrait from './assets/about/profile-living-room.jpg';
 import ruaPoster from './assets/live/rua.webp';
 import styles from './_components/wow.module.css';
 
@@ -99,7 +100,7 @@ function Essay({ essay }: { essay: (typeof essays)[number] }) {
   return (
     <a href={`${SITE}/writing/${essay.slug}`} className="group block" onPointerEnter={() => setOn(true)} onPointerLeave={() => setOn(false)} onFocus={() => setOn(true)} onBlur={() => setOn(false)}>
       <div className="relative aspect-square overflow-hidden border border-foreground/15">
-        <PatternArt visual={{ pattern: essay.pattern, seed: essay.seed }} motion={on} fps={30} />
+        <Art visual={{ pattern: essay.pattern, seed: essay.seed }} motion={on} fps={30} />
       </div>
       <p className={`${styles.newsreader} mt-3 text-[15px] leading-snug transition-colors group-hover:text-muted-foreground`}>{essay.title}</p>
       <p className="mt-1 font-mono text-[11px] text-muted-foreground">{essay.date}</p>
@@ -185,19 +186,24 @@ export default function BookEvolved() {
       <TopBar className={`${measure} py-5`} />
 
       <main>
-        {/* The hero: the name, who he is in two sentences, and the subdivision drawing. */}
+        {/* The hero: the name, who he is in two sentences beside his portrait, and the subdivision drawing. */}
         <section data-part="top" className={`${measure} pt-14 pb-24 md:pt-20 md:pb-36`}>
-          <h1 className={`${serif} text-[3.25rem] leading-[0.95] font-[360] tracking-[-0.025em] sm:text-[6rem]`}>Patrick Morgan</h1>
-          <p className={`${serif} mt-3 text-[1.5rem] text-muted-foreground italic sm:text-[2.1rem]`}>A designer {hero.headlineTail}</p>
-          <div className="mt-10 max-w-[38rem] space-y-3 text-[1.0625rem] leading-relaxed md:mt-12">
-            <p className="text-foreground/85">{hero.intro}</p>
-            <p className="text-muted-foreground [&_a]:decoration-foreground/25 [&_a]:underline-offset-[3px]">
-              <CurrentWork />
-            </p>
+          <div className="grid gap-y-10 md:grid-cols-[minmax(0,1fr)_clamp(220px,26vw,300px)] md:items-end md:gap-x-10 lg:gap-x-14">
+            <div>
+              <h1 className={`${serif} text-[3.25rem] leading-[0.95] font-[360] tracking-[-0.025em] md:text-[clamp(3.25rem,7vw,5.5rem)]`}>Patrick Morgan</h1>
+              <p className={`${serif} mt-3 text-[1.5rem] text-muted-foreground italic sm:text-[2rem]`}>A designer {hero.headlineTail}</p>
+              <p className={`${styles.newsreader} mt-10 max-w-[33rem] text-[1.3125rem] leading-[1.45] text-pretty md:mt-12 lg:text-[1.4375rem]`}>{hero.intro}</p>
+              <p className="mt-5 max-w-[33rem] text-[15px] leading-relaxed text-pretty text-muted-foreground [&_a]:decoration-foreground/25 [&_a]:underline-offset-[3px]">
+                <CurrentWork />
+              </p>
+            </div>
+            <Frame className="order-first w-44 md:order-none md:w-auto">
+              <img src={portrait} alt="Patrick Morgan" className="block aspect-[4/5] w-full origin-[38%_50%] scale-[1.95] object-cover object-[43%_54%]" />
+            </Frame>
           </div>
           <Frame className="mt-14 md:mt-20">
             <div className="relative aspect-[16/9] sm:aspect-[16/7]">
-              <PatternArt visual={{ pattern: 'subdivision', seed: 31 }} fps={30} />
+              <Art visual={{ pattern: 'subdivision', seed: 31 }} fps={30} />
             </div>
           </Frame>
         </section>

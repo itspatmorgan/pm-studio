@@ -1,6 +1,6 @@
 /** @studio-id q2v0d3q052pfe96k */
 import { useState, type ReactNode } from 'react';
-import { PatternArt } from '@/systems/website/components/pattern-engine';
+import { Art } from './_components/art';
 import { social } from '@/systems/website/components/site-shell';
 import { epigraph, hero, newsletter, work, workYears } from './_components/content';
 import { GatherMark } from './_components/marks';
@@ -50,7 +50,7 @@ export default function Book() {
           </div>
           <Figure note={<>Subdivision, drawn by the Pattern Engine, which makes the art for every Unknown Arts essay.</>}>
             <div className="relative aspect-[16/7] overflow-hidden border border-foreground/15">
-              <PatternArt visual={{ pattern: 'subdivision', seed: 31 }} fps={30} />
+              <Art visual={{ pattern: 'subdivision', seed: 31 }} fps={30} />
             </div>
           </Figure>
         </section>
@@ -129,7 +129,7 @@ function Multiple({ pattern, seed, name }: { pattern: string; seed: number; name
   return (
     <div onPointerEnter={() => setOn(true)} onPointerLeave={() => setOn(false)}>
       <div className="relative aspect-square overflow-hidden border border-foreground/15">
-        <PatternArt visual={{ pattern, seed }} motion={on} fps={30} />
+        <Art visual={{ pattern, seed }} motion={on} fps={30} />
       </div>
       <p className={`${styles.newsreader} mt-2 text-[13px] text-muted-foreground italic`}>{name}</p>
     </div>

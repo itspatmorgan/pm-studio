@@ -1,6 +1,6 @@
 /** @studio-id vy0xnczyp64qr5fw */
 import { useCallback, useState, type ReactNode } from 'react';
-import { PatternArt } from '@/systems/website/components/pattern-engine';
+import { Art } from './_components/art';
 import { PrintPhoto } from '@/systems/website/components/print-photo';
 import { Logo } from '@/systems/website/components/logo';
 import { social } from '@/systems/website/components/site-shell';
@@ -96,7 +96,7 @@ function Essay({ essay }: { essay: (typeof essays)[keyof typeof essays] }) {
     <a href={essay.url} target="_blank" rel="noopener" className="group block" onPointerEnter={() => setOn(true)} onPointerLeave={() => setOn(false)} onFocus={() => setOn(true)} onBlur={() => setOn(false)}>
       {/* The essay's own art from the Pattern Engine: still at rest, moving while you're on it. */}
       <div className="relative aspect-[1200/630] overflow-hidden rounded-lg border border-foreground/10 bg-card">
-        <PatternArt visual={essay.visual} motion={on} />
+        <Art visual={essay.visual} motion={on} />
       </div>
       <p className={`${serif} mt-4 text-[1.35rem] leading-[1.15] tracking-[-0.01em]`}>{essay.title}</p>
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{essay.description}</p>
