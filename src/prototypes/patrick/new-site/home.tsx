@@ -224,7 +224,7 @@ function Writing() {
         I write a newsletter about how AI is changing design. 7,700+ people read it.
       </Item>
       <Item
-        name="50 principles of Unknown Arts"
+        name="50 principles for makers"
         figure={<Fifty />}
       />
       <Item
