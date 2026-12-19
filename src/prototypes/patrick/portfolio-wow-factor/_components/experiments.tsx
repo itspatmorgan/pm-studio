@@ -5,7 +5,7 @@ import { STUDIO } from './book';
 import { Item } from './grid';
 import { MarkItem } from './mark';
 
-// The smaller experiments: the engine that draws every essay's art, as a sheet of what it draws, and the mark.
+// The smaller projects: the engine that draws every essay's art, as a sheet of what it draws, and the mark.
 
 const stills = import.meta.glob<string>('../hosted-media/patterns/*.webp', { eager: true, import: 'default', query: '?url' });
 
@@ -45,7 +45,7 @@ export function Experiments() {
   return (
     <>
       <Item name="Pattern Engine" figure={<Drawings />} action={{ label: 'Try Pattern Engine', href: `${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx` }}>
-        A tool I built to draw the art for my essays.
+        A drawing tool I designed and coded. It makes the art for my essays.
       </Item>
       <MarkItem />
     </>

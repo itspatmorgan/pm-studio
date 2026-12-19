@@ -37,7 +37,7 @@ export function Section({ part, title, hatch, more, children }: { part: string; 
         <div aria-hidden="true" className={`${pattern} ${styles.leftward} hidden md:block`} />
         <div className="flex h-[71px] items-center border-foreground/20 px-6 max-md:border-b sm:px-10 md:h-[95px] md:border-x md:px-6">
           <div className="flex w-full items-baseline justify-between gap-4">
-            <h2 className={`${serif} ${styles.trim} text-[2rem] tracking-[-0.02em] md:text-[2.5rem]`}>{title}</h2>
+            <h2 className={`${serif} ${styles.trim} text-[1.75rem] tracking-[-0.02em] md:text-[2.5rem]`}>{title}</h2>
             {more && (
               <span className={styles.trim}>
                 <Go {...more} />

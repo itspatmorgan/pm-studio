@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { HugeiconsIcon, PauseIcon, PlayIcon } from '@/systems/website/libraries/icons';
 
-// Where a figure is in what it's telling: one line about what's on screen now, over a bar with a segment for each step.
+// Where a figure is in what it's telling: one line about what's on screen now, over a short bar with a segment for each step.
 // The current segment fills as its step plays, and a press on any goes to it. `through` is read every frame while it
 // runs, so the figure keeps its own time.
 
@@ -31,9 +31,9 @@ export function Story({ lines, at, through, running, onPick, playing, onToggle, 
         ))}
       </div>
       <div className="mt-1.5 flex items-center gap-3">
-        <ol ref={bar} className="flex flex-1 gap-1.5">
+        <ol ref={bar} className="flex gap-1">
           {lines.map((line, i) => (
-            <li key={line} className="flex-1">
+            <li key={line} className="w-7">
               <button type="button" aria-label={line} aria-current={i === at ? 'step' : undefined} onClick={() => onPick(i)} className="group/step block w-full cursor-pointer py-3">
                 <span className="relative block h-[3px] bg-foreground/15 transition-colors group-hover/step:bg-foreground/35">
                   <span className={`absolute inset-0 origin-left bg-foreground ${i < at ? '' : i === at ? 'scale-x-(--through)' : 'scale-x-0'}`} />

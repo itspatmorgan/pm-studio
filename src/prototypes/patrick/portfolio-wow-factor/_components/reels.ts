@@ -1,9 +1,9 @@
 import type { ComponentType } from 'react';
 import { createElement } from 'react';
-import { StudioAsk, StudioHero } from '@/systems/website/components/design-studio';
+import { StudioAsk, StudioHero, StudioSystems } from '@/systems/website/components/design-studio';
 import { Dashboards, SignalChain, ThreePieces } from '@/systems/website/components/expansion';
 import { FigmaFlow, QueryNaturalLanguage, QuerySentence } from '@/systems/website/components/query-builder';
-import { Handoff } from '@/systems/website/components/studio-case';
+import { GalleryGrowth, Handoff } from '@/systems/website/components/studio-case';
 import { AutoAccepted, AutomationConfig, JobReview } from '@/systems/website/components/sublime';
 
 // What the live figures tell: one step for each scene, with a line that says what it shows and how long it takes to make
@@ -62,7 +62,9 @@ export const projects: Project[] = [
 ];
 
 export const studio: Step[] = [
-  { say: 'Ask your agent for a brief, a flow or a screen, and watch it appear.', ms: 14000, Scene: StudioAsk },
-  { say: 'Screens, flows, canvases and notes sit side by side.', ms: 12000, Scene: StudioHero },
+  { say: 'You ask your agent for a screen, a flow or a brief.', ms: 14000, Scene: StudioAsk },
+  { say: 'It builds with your product’s own components.', ms: 12000, Scene: StudioSystems },
+  { say: 'Screens, flows and notes stay together.', ms: 12000, Scene: StudioHero },
+  { say: 'Everyone’s work is in one place.', ms: 12000, Scene: GalleryGrowth },
   { say: 'Engineers build from the prototype itself.', ms: 9800, Scene: Handoff },
 ];

@@ -13,7 +13,7 @@ const link = 'cursor-pointer transition-colors hover:text-foreground aria-[curre
 const parts = [
   { id: 'work', name: 'Work' },
   { id: 'design-studio', name: 'Studio' },
-  { id: 'experiments', name: 'Experiments' },
+  { id: 'projects', name: 'Projects' },
   { id: 'writing', name: 'Writing' },
 ];
 const order = ['top', ...parts.map(p => p.id), 'contact'];

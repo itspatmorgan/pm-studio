@@ -8,10 +8,10 @@ import { Nav } from './_components/nav';
 import { CropMarks, measure, serif, STUDIO } from './_components/book';
 import { Develop } from './_components/develop';
 import { Divide } from './_components/divide';
-import { COLUMNS, Go, Item, link, Section } from './_components/grid';
+import { COLUMNS, Item, link, Section } from './_components/grid';
 import { Experiments } from './_components/experiments';
 import { Intro } from './_components/intro';
-import { CopyPrompt, StudioFeatures } from './_components/my-studio';
+import { DesignStudio } from './_components/my-studio';
 import { Portrait } from './_components/portrait';
 import { Rua } from './_components/rua';
 import { WorkReels } from './_components/work-reels';
@@ -19,8 +19,8 @@ import portrait from './assets/about/portrait.jpg';
 import styles from './_components/wow.module.css';
 
 // The book, evolved: the homepage as one editorial page, set on a drafting sheet. It opens on who he is, beside a drawing
-// that divides as you pass it. Every section then opens with a title block, and everything in it is named on the left
-// before it's shown on the right: the work, Design Studio, the experiments made in it, and the writing.
+// that divides as you pass it, and the line from Ovid that named his newsletter. Every section then opens with a title block, and everything in it is named on the left
+// before it's shown on the right: the work, Design Studio, the projects that are all his own, and the writing.
 
 const SITE = 'https://itspatmorgan.com';
 
@@ -78,54 +78,40 @@ export default function BookEvolved() {
       <main>
         {/* The hero: the name, what he does now beside his portrait, and the drawing that divides as you scroll. */}
         <section data-part="top">
-          <div className={`${measure} pt-16 pb-20 md:pt-28 md:pb-28`}>
-            <h1 className={`${serif} -ml-[0.04em] text-[3.5rem] leading-[0.92] font-[360] tracking-[-0.03em] md:text-[clamp(5rem,10.5vw,8.25rem)]`}>Patrick Morgan</h1>
-            <p className={`${serif} mt-5 text-[1.375rem] leading-tight text-muted-foreground italic md:mt-8 md:text-[1.75rem]`}>A staff product designer {hero.headlineTail}</p>
-            <div className={`${COLUMNS} mt-14 gap-y-12! md:mt-24`}>
-              <div className="md:col-span-8">
-                <Intro go={go} />
+          <div className={styles.sheet}>
+            <div className={`${measure} pt-14 pb-16 md:pt-24 md:pb-24`}>
+              <h1 className={`${serif} -ml-[0.03em] text-[2.75rem] leading-none font-[380] tracking-[-0.025em] md:text-[4.5rem]`}>Patrick Morgan</h1>
+              <p className={`${serif} mt-3 text-[1.25rem] leading-tight text-muted-foreground italic md:mt-4 md:text-[1.625rem]`}>A staff product designer {hero.headlineTail}</p>
+              <div className={`${COLUMNS} mt-10 gap-y-10! md:mt-16`}>
+                <div className="md:col-span-8">
+                  <Intro go={go} />
+                </div>
+                <Frame className="w-40 bg-background max-md:order-first md:col-span-3 md:col-start-10 md:w-auto">
+                  <Portrait src={portrait} alt="Patrick Morgan" className="aspect-[4/5]" />
+                </Frame>
               </div>
-              <Frame className="w-40 bg-background max-md:order-first md:col-span-3 md:col-start-10 md:w-auto">
-                <Portrait src={portrait} alt="Patrick Morgan" className="aspect-[4/5]" />
-              </Frame>
             </div>
           </div>
           <Divide />
+          {/* The line that gave the newsletter its name, between who he is and what he's made. */}
+          <div className={`${styles.field} mt-20 md:mt-36`}>
+            <blockquote className={measure}>
+              <p className={`${serif} max-w-[24ch] text-[2rem] leading-[1.1] tracking-[-0.015em] italic md:text-[2.75rem]`}>{epigraph.english}</p>
+              <footer className="mt-4 text-[14px] text-muted-foreground">{epigraph.source}</footer>
+            </blockquote>
+          </div>
         </section>
 
         <Section part="work" title="Work" hatch="diagonal" more={{ label: 'All work', href: `${SITE}/work` }}>
           <WorkReels />
         </Section>
 
-        {/* Design Studio, the open-source tool. The case study of building it at Sublime is up in Work. */}
+        {/* Design Studio: his part in it, how it works, and how to have one. */}
         <Section part="design-studio" title="Design Studio" hatch="dots" more={{ label: 'About Design Studio', href: `${SITE}/design-studio` }}>
-          <StudioFeatures />
-          <Item
-            name="Make one of your own"
-            action={
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                <CopyPrompt />
-                <Go label="See the code" href="https://github.com/itspatmorgan/design-studio" />
-              </div>
-            }
-            figure={
-              <div>
-                <p className={`${serif} max-w-[24ch] text-[1.75rem] leading-[1.15] tracking-[-0.01em] md:text-[2.125rem]`}>“We have essentially replaced Figma with this at Sublime.”</p>
-                <a href="https://x.com/JoeSalowitz/status/2114915923283120187" target="_blank" rel="noopener noreferrer" className="group mt-5 inline-flex items-center gap-3 text-[13px] leading-tight">
-                  <img src={`${SITE}/images/profiles/joe.avif`} alt="" className="size-9 rounded-full object-cover" loading="lazy" />
-                  <span>
-                    <span className="underline decoration-foreground/25 underline-offset-[3px] group-hover:decoration-foreground">Joe Salowitz</span>
-                    <span className="block text-muted-foreground">Product Designer at Sublime</span>
-                  </span>
-                </a>
-              </div>
-            }
-          >
-            Give your coding agent this prompt and it sets one up.
-          </Item>
+          <DesignStudio />
         </Section>
 
-        <Section part="experiments" title="Experiments" hatch="grid" more={{ label: 'Open my Design Studio', href: STUDIO }}>
+        <Section part="projects" title="Independent projects" hatch="grid" more={{ label: 'All projects', href: STUDIO }}>
           <Rua />
           <Experiments />
         </Section>
@@ -169,7 +155,7 @@ export default function BookEvolved() {
 
       <footer>
         <Section part="contact" title="Contact" hatch="cross">
-          <ul className={`${measure} ${styles.newsreader} flex flex-wrap gap-x-10 gap-y-3 mt-12 text-[1.625rem] md:mt-20`}>
+          <ul className={`${measure} ${styles.newsreader} mt-12 flex flex-wrap gap-x-10 gap-y-3 text-[1.625rem] md:mt-20`}>
             {elsewhere.map(([name, href]) => (
               <li key={name}>
                 <a href={href} className={link}>
@@ -179,20 +165,6 @@ export default function BookEvolved() {
             ))}
           </ul>
         </Section>
-        {/* The last word is Ovid's, where the newsletter got its name. */}
-        <div className={styles.field}>
-          <Item
-            name={<span className="text-[1.0625rem] text-muted-foreground">{epigraph.source}</span>}
-            figure={
-              <blockquote>
-                <p className={`${serif} max-w-[22ch] text-[2rem] leading-[1.1] tracking-[-0.015em] italic md:text-[2.75rem]`} lang="la">
-                  {epigraph.latin}
-                </p>
-                <p className={`${styles.newsreader} mt-5 text-[1.125rem] text-balance text-muted-foreground`}>{epigraph.english}</p>
-              </blockquote>
-            }
-          />
-        </div>
         <div className={`${measure} mt-16 flex items-center justify-between py-8 md:mt-28 text-xs text-muted-foreground`}>
           <span>© {new Date().getFullYear()} Patrick Morgan</span>
           <span>Los Angeles</span>
