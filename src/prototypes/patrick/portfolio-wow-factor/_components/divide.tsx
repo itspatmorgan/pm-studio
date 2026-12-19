@@ -13,11 +13,11 @@ const embedded = document.documentElement.dataset.previewSurface === 'embed';
 const FIRST = 16;
 const GAP = 7;
 const FILLS = ['blank', 'blank', 'up', 'down', 'across', 'upright', 'solid', 'rings'] as const;
-type Fill = (typeof FILLS)[number];
+export type Fill = (typeof FILLS)[number];
 type Rect = { x: number; y: number; w: number; h: number };
 type Node = { fill: Fill; pitch: number; kids?: [Node, Node]; wide: boolean; ratio: number; flip: boolean; grown: number; at: number; lean: number; rest: number; rise: number };
 
-function random(seed: number) {
+export function random(seed: number) {
   let a = seed;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -72,6 +72,37 @@ function plan(aspect: number, count: number): Node {
   return root;
 }
 
+/** The line patterns a cell can hold, in the current ink, inside its own edge. */
+export function drawFill(ctx: CanvasRenderingContext2D, fill: Fill, pitch: number, x: number, y: number, w: number, h: number) {
+  if (fill === 'solid') {
+    ctx.globalAlpha = 0.24;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 1;
+  }
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  const p = pitch;
+  if (fill === 'across') for (let v = y + p; v < y + h; v += p) ctx.moveTo(x, v), ctx.lineTo(x + w, v);
+  if (fill === 'upright') for (let v = x + p; v < x + w; v += p) ctx.moveTo(v, y), ctx.lineTo(v, y + h);
+  if (fill === 'up' || fill === 'down') {
+    const step = p * 1.5;
+    for (let c = step; c < w + h; c += step) {
+      // The line x + y = c across the cell, mirrored for the other direction.
+      const x1 = Math.max(0, c - h);
+      const x2 = Math.min(w, c);
+      const m = (v: number) => (fill === 'up' ? x + v : x + w - v);
+      ctx.moveTo(m(x1), y + c - x1);
+      ctx.lineTo(m(x2), y + c - x2);
+    }
+  }
+  if (fill === 'rings')
+    for (let q = Math.min(w, h) / 2 - 5; q > 1; q -= p) {
+      ctx.moveTo(x + w / 2 + q, y + h / 2);
+      ctx.arc(x + w / 2, y + h / 2, q, 0, Math.PI * 2);
+    }
+  ctx.stroke();
+}
+
 /** One cell, a card `node.rise` pixels off the paper: its shadow stays down while the card moves up toward the light. */
 function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect, paper: string, dark: boolean) {
   const z = node.rise;
@@ -96,33 +127,7 @@ function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect, paper: str
     ctx.fillRect(x, y, w, h);
     ctx.globalAlpha = 1;
   }
-  if (node.fill === 'solid') {
-    ctx.globalAlpha = 0.24;
-    ctx.fillRect(x, y, w, h);
-    ctx.globalAlpha = 1;
-  }
-  ctx.beginPath();
-  ctx.rect(x, y, w, h);
-  const p = node.pitch;
-  if (node.fill === 'across') for (let v = y + p; v < y + h; v += p) ctx.moveTo(x, v), ctx.lineTo(x + w, v);
-  if (node.fill === 'upright') for (let v = x + p; v < x + w; v += p) ctx.moveTo(v, y), ctx.lineTo(v, y + h);
-  if (node.fill === 'up' || node.fill === 'down') {
-    const step = p * 1.5;
-    for (let c = step; c < w + h; c += step) {
-      // The line x + y = c across the cell, mirrored for the other direction.
-      const x1 = Math.max(0, c - h);
-      const x2 = Math.min(w, c);
-      const m = (v: number) => (node.fill === 'up' ? x + v : x + w - v);
-      ctx.moveTo(m(x1), y + c - x1);
-      ctx.lineTo(m(x2), y + c - x2);
-    }
-  }
-  if (node.fill === 'rings')
-    for (let q = Math.min(w, h) / 2 - 5; q > 1; q -= p) {
-      ctx.moveTo(x + w / 2 + q, y + h / 2);
-      ctx.arc(x + w / 2, y + h / 2, q, 0, Math.PI * 2);
-    }
-  ctx.stroke();
+  drawFill(ctx, node.fill, node.pitch, x, y, w, h);
 }
 
 export function Divide() {

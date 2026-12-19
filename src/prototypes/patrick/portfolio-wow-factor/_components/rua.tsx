@@ -153,7 +153,7 @@ export function Wall() {
 const layers = [house, tiles, windows, sky, pavement, lamp];
 
 /** One house as the layers it's made of. Pointing at it puts it back together. */
-function House() {
+export function House() {
   return (
     <div role="img" aria-label="A house in six layers: plaster, tiles, lit windows, sky, pavement and a lamp" className={`${styles.house} ${styles.dots}`}>
       {layers.map((src, i) => (

@@ -8,6 +8,7 @@
   "systemId": "v4576ka1mbpbqdp1",
   "order": [
     "variants.excalidraw",
+    "one-drawing.tsx",
     "drafting-table.tsx",
     "book-evolved.tsx",
     "book-scrolled.tsx",
