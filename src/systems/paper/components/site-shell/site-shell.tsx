@@ -40,7 +40,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
   );
 }
 
-export function SiteShell({ home, pages, current, children }: { /** The front page's view. */ home: string; pages: Page[]; /** The place this page is in. */ current?: string; children: ReactNode }) {
+export function SiteShell({ home, pages, current, colophon, children }: { /** The front page's view. */ home: string; pages: Page[]; /** The place this page is in. */ current?: string; /** The view that says how the site is made, linked from the foot. */ colophon?: string; children: ReactNode }) {
   const page = useRef<HTMLDivElement>(null);
   // A page come to from another starts at its top.
   useEffect(() => {
@@ -74,7 +74,7 @@ export function SiteShell({ home, pages, current, children }: { /** The front pa
                 <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1`}>{name} <Out /></a>
               </li>
             ))}
-            <li className="text-pretty text-muted-foreground lg:ml-auto">Set in Newsreader and Geist. Made with Design Studio in Los Angeles.</li>
+            {colophon && <li className="sm:ml-auto"><Link to={colophon} aria-current={current === 'colophon' ? 'page' : undefined} className={link}>Colophon</Link></li>}
           </ul>
         </div>
       </footer>

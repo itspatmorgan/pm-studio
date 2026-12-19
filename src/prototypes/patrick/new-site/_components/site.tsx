@@ -9,8 +9,8 @@ const pages = [
   { id: 'about', name: 'About', to: 'about' },
 ];
 
-export function Site({ in: current, children }: { in: 'home' | 'work' | 'design-studio' | 'writing' | 'about'; children: ReactNode }) {
-  return <SiteShell home="home" pages={pages} current={current}>{children}</SiteShell>;
+export function Site({ in: current, children }: { in: 'home' | 'work' | 'design-studio' | 'writing' | 'about' | 'colophon'; children: ReactNode }) {
+  return <SiteShell home="home" pages={pages} current={current} colophon="colophon">{children}</SiteShell>;
 }
 
 /** Where all of something is. */
