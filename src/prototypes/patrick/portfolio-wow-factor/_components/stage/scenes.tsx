@@ -49,7 +49,16 @@ export function Demo({ c, product = '', wide, children }: { c: Ctl; product?: st
   const whole = natural.h ? Math.min(w / width, h / natural.h) : 0;
   const [wideX, wideY, part, phoneX] = c.cam ?? [0.5, 0.5, 0, 0.5];
   const across = part && phone ? 0.52 : part;
-  const scale = across && whole ? w / (across * width) : whole;
+  const measured = whole > 0;
+  // Until it's measured it keeps its own size, unseen. A demo plays only while it's on screen, and at no size it never is.
+  const scale = !measured ? 1 : across ? w / (across * width) : whole;
+  // The camera moves from shot to shot, and not into the first.
+  const [placed, setPlaced] = useState(false);
+  useEffect(() => {
+    if (!measured) return;
+    const t = window.setTimeout(() => setPlaced(true), 100);
+    return () => window.clearTimeout(t);
+  }, [measured]);
   const x = phone ? phoneX : wideX;
   // Shorter than its room, it sits in the middle of it.
   const y = natural.h * scale < h ? 0.5 : wideY;
@@ -67,7 +76,7 @@ export function Demo({ c, product = '', wide, children }: { c: Ctl; product?: st
       <div
         ref={demo}
         className={`cs-page ${product} absolute top-0 left-0 origin-top-left [&_.cs-stage]:!m-0 [&_.cs-stage]:!max-w-none [&_.cs-stage]:!rounded-none [&_.cs-stage]:!bg-none [&_.cs-tour]:!hidden`}
-        style={{ width, maxWidth: 'none', margin: 0, padding: 0, transform: `translate(${w / 2 - x * width * scale}px, ${h / 2 - y * natural.h * scale}px) scale(${scale})`, opacity: scale ? 1 : 0, transition: c.still || !scale ? 'none' : 'transform 1100ms cubic-bezier(0.6, 0, 0.1, 1)' }}
+        style={{ width, maxWidth: 'none', margin: 0, padding: 0, transform: measured ? `translate(${w / 2 - x * width * scale}px, ${h / 2 - y * natural.h * scale}px) scale(${scale})` : undefined, opacity: measured ? 1 : 0, transition: c.still || !placed ? 'none' : 'transform 1100ms cubic-bezier(0.6, 0, 0.1, 1)' }}
       >
         {children}
       </div>
