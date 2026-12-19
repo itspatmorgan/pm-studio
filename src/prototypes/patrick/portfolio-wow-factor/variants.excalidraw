@@ -16,11 +16,11 @@
       "seed": 1650134711,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 4,
-      "versionNonce": 1875775619,
+      "version": 5,
+      "versionNonce": 2095576985,
       "width": 480,
       "x": 2800,
-      "y": 2120
+      "y": 3000
     },
     {
       "customData": {
@@ -34,11 +34,11 @@
       "seed": 971388571,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 5,
-      "versionNonce": 1169024628,
+      "version": 6,
+      "versionNonce": 829347645,
       "width": 480,
       "x": 2240,
-      "y": 2120
+      "y": 3000
     },
     {
       "customData": {
@@ -52,11 +52,11 @@
       "seed": 671478406,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 5,
-      "versionNonce": 49694574,
+      "version": 6,
+      "versionNonce": 1123432880,
       "width": 480,
       "x": 1680,
-      "y": 2120
+      "y": 3000
     },
     {
       "customData": {
@@ -70,11 +70,11 @@
       "seed": 961428244,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 4,
-      "versionNonce": 1154579481,
+      "version": 5,
+      "versionNonce": 921551100,
       "width": 480,
       "x": 3360,
-      "y": 2120
+      "y": 3000
     },
     {
       "customData": {
@@ -88,11 +88,11 @@
       "seed": 879034706,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 4,
-      "versionNonce": 2098692855,
+      "version": 5,
+      "versionNonce": 1140601047,
       "width": 480,
       "x": 1120,
-      "y": 2120
+      "y": 3000
     },
     {
       "customData": {
@@ -106,11 +106,11 @@
       "seed": 974906032,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 4,
-      "versionNonce": 591405345,
+      "version": 5,
+      "versionNonce": 1610907876,
       "width": 480,
       "x": 560,
-      "y": 2120
+      "y": 3000
     },
     {
       "customData": {
@@ -124,11 +124,11 @@
       "seed": 395520023,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 2,
-      "versionNonce": 2006128290,
+      "version": 3,
+      "versionNonce": 1072637152,
       "width": 1040,
       "x": 0,
-      "y": 130
+      "y": 1890
     },
     {
       "autoResize": true,
@@ -179,12 +179,12 @@
       "text": "F. Book, evolved",
       "textAlign": "left",
       "type": "text",
-      "version": 1,
-      "versionNonce": 977352505,
+      "version": 2,
+      "versionNonce": 323500223,
       "verticalAlign": "top",
       "width": 184.45,
       "x": 0,
-      "y": 806
+      "y": 2566
     },
     {
       "autoResize": true,
@@ -236,12 +236,12 @@
       "text": "Earlier directions",
       "textAlign": "left",
       "type": "text",
-      "version": 2,
-      "versionNonce": 664651668,
+      "version": 3,
+      "versionNonce": 39880531,
       "verticalAlign": "top",
       "width": 221.31,
       "x": 0,
-      "y": 2010
+      "y": 2890
     },
     {
       "autoResize": true,
@@ -256,12 +256,12 @@
       "text": "Newest first, kept for comparison.",
       "textAlign": "left",
       "type": "text",
-      "version": 2,
-      "versionNonce": 22389696,
+      "version": 3,
+      "versionNonce": 1434530557,
       "verticalAlign": "top",
       "width": 285.67,
       "x": 0,
-      "y": 2056
+      "y": 2936
     },
     {
       "autoResize": true,
@@ -275,12 +275,12 @@
       "text": "E. Book, scrolled\nOne thing per screen, with ordinary\nscrolling.",
       "textAlign": "left",
       "type": "text",
-      "version": 3,
-      "versionNonce": 1612596509,
+      "version": 4,
+      "versionNonce": 942228022,
       "verticalAlign": "top",
       "width": 298.21,
       "x": 560,
-      "y": 2478
+      "y": 3358
     },
     {
       "autoResize": true,
@@ -294,12 +294,12 @@
       "text": "D. Book, expanded\nA technical book that turns like pages,\nthrough an ink transition.",
       "textAlign": "left",
       "type": "text",
-      "version": 3,
-      "versionNonce": 977764737,
+      "version": 4,
+      "versionNonce": 2110319621,
       "verticalAlign": "top",
       "width": 322.92,
       "x": 1120,
-      "y": 2478
+      "y": 3358
     },
     {
       "autoResize": true,
@@ -313,12 +313,12 @@
       "text": "A. Slides\nA cover, then live demos that stack as\nyou scroll.",
       "textAlign": "left",
       "type": "text",
-      "version": 3,
-      "versionNonce": 111562669,
+      "version": 4,
+      "versionNonce": 1240535663,
       "verticalAlign": "top",
       "width": 319.18,
       "x": 2800,
-      "y": 2478
+      "y": 3358
     },
     {
       "autoResize": true,
@@ -332,12 +332,12 @@
       "text": "Before: Story\nThe chaptered version that was too busy.",
       "textAlign": "left",
       "type": "text",
-      "version": 3,
-      "versionNonce": 2072956478,
+      "version": 4,
+      "versionNonce": 247562288,
       "verticalAlign": "top",
       "width": 348.57,
       "x": 3360,
-      "y": 2478
+      "y": 3358
     },
     {
       "autoResize": true,
@@ -351,12 +351,12 @@
       "text": "The page. You scroll: who I am, four work\nprojects, Design Studio, my own projects, then\nwriting. The safer direction, close to done.",
       "textAlign": "left",
       "type": "text",
-      "version": 1,
-      "versionNonce": 1652786284,
+      "version": 2,
+      "versionNonce": 1947928405,
       "verticalAlign": "top",
       "width": 391.81,
       "x": 0,
-      "y": 846
+      "y": 2606
     },
     {
       "autoResize": true,
@@ -389,12 +389,12 @@
       "text": "C. Editorial minimal\nAfter Andrew Aquino: small type in one\nnarrow column, demos on quiet panels.",
       "textAlign": "left",
       "type": "text",
-      "version": 3,
-      "versionNonce": 347373591,
+      "version": 4,
+      "versionNonce": 346271671,
       "verticalAlign": "top",
       "width": 336.02,
       "x": 1680,
-      "y": 2478
+      "y": 3358
     },
     {
       "autoResize": true,
@@ -408,32 +408,12 @@
       "text": "B. Book\nAfter Tufte: numbered figures, margin\nnotes and small multiples.",
       "textAlign": "left",
       "type": "text",
-      "version": 3,
-      "versionNonce": 13020184,
+      "version": 4,
+      "versionNonce": 49430297,
       "verticalAlign": "top",
       "width": 320.67,
       "x": 2240,
-      "y": 2478
-    },
-    {
-      "autoResize": true,
-      "fontFamily": 6,
-      "fontSize": 20,
-      "height": 25,
-      "id": "mxtw2hyf46jzm4",
-      "lineHeight": 1.25,
-      "originalText": "Four directions, one style. Earlier ones below.",
-      "seed": 230065005,
-      "strokeColor": "#868e96",
-      "text": "Four directions, one style. Earlier ones below.",
-      "textAlign": "left",
-      "type": "text",
-      "version": 1,
-      "versionNonce": 878237795,
-      "verticalAlign": "top",
-      "width": 425.36,
-      "x": 0,
-      "y": 62
+      "y": 3358
     },
     {
       "autoResize": true,
@@ -531,25 +511,6 @@
     {
       "autoResize": true,
       "fontFamily": 6,
-      "fontSize": 24,
-      "height": 30,
-      "id": "mxtx68j158fu1o",
-      "lineHeight": 1.25,
-      "originalText": "J. The living book (newest)",
-      "seed": 76262484,
-      "text": "J. The living book (newest)",
-      "textAlign": "left",
-      "type": "text",
-      "version": 1,
-      "versionNonce": 1011996566,
-      "verticalAlign": "top",
-      "width": 298.52,
-      "x": 0,
-      "y": 1686
-    },
-    {
-      "autoResize": true,
-      "fontFamily": 6,
       "fontSize": 18,
       "height": 67.5,
       "id": "mxtx68j1v5iqa9",
@@ -597,11 +558,11 @@
       "seed": 1594398949,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 1,
-      "versionNonce": 1445842092,
+      "version": 2,
+      "versionNonce": 2020330869,
       "width": 480,
       "x": 0,
-      "y": 2120
+      "y": 3000
     },
     {
       "autoResize": true,
@@ -615,29 +576,123 @@
       "text": "H. One drawing (retired)\nThe site as one sheet that divides itself.",
       "textAlign": "left",
       "type": "text",
-      "version": 1,
-      "versionNonce": 1049467795,
+      "version": 2,
+      "versionNonce": 2101707009,
       "verticalAlign": "top",
       "width": 332.65,
       "x": 0,
-      "y": 2478
+      "y": 3358
     },
     {
       "autoResize": true,
       "fontFamily": 6,
       "fontSize": 18,
-      "height": 202.5,
-      "id": "mxtx7l50uu6q1n",
+      "height": 22.5,
+      "id": "mxtywticawiwoa",
       "lineHeight": 1.25,
-      "originalText": "Which is the site, and which is a way in?\nJ or F: which is the page?\nJ: keep the printed copy with a cover drawn\nfrom the reader’s name?\nF: bring Work up, with Ovid beside the\ndrawing\nI: what would a visitor make or leave here?\nI: sound, recorded like Lisbon’s\nAll: a real result for Bot defense",
-      "seed": 1196852682,
-      "text": "Which is the site, and which is a way in?\nJ or F: which is the page?\nJ: keep the printed copy with a cover drawn\nfrom the reader’s name?\nF: bring Work up, with Ovid beside the\ndrawing\nI: what would a visitor make or leave here?\nI: sound, recorded like Lisbon’s\nAll: a real result for Bot defense",
+      "originalText": "Five directions, one style. Earlier ones below.",
+      "seed": 772467903,
+      "text": "Five directions, one style. Earlier ones below.",
       "textAlign": "left",
       "type": "text",
       "version": 1,
-      "versionNonce": 1292768148,
+      "versionNonce": 1458626442,
       "verticalAlign": "top",
-      "width": 365.79,
+      "width": 378.89,
+      "x": 0,
+      "y": 62
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 650,
+      "id": "mxtywtidr1wbhv",
+      "link": "/prototypes/6zxdpnxyasz9sy90/artifacts/v7m2k9xq4t8rw3hb",
+      "seed": 863373116,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1277281286,
+      "width": 1040,
+      "x": 0,
+      "y": 130
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 30,
+      "id": "mxtywtidfh27wx",
+      "lineHeight": 1.25,
+      "originalText": "K. Drafting table with stages (newest)",
+      "seed": 1231542267,
+      "text": "K. Drafting table with stages (newest)",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 58138895,
+      "verticalAlign": "top",
+      "width": 428.56,
+      "x": 0,
+      "y": 806
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 18,
+      "height": 67.5,
+      "id": "mxtywtidsae1r3",
+      "lineHeight": 1.25,
+      "originalText": "Press a piece and it fills the screen and plays:\nthe whole story, with parts to take over. Pick\nthings up, run along them, follow the arrows.",
+      "seed": 1173897747,
+      "text": "Press a piece and it fills the screen and plays:\nthe whole story, with parts to take over. Pick\nthings up, run along them, follow the arrows.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 701490442,
+      "verticalAlign": "top",
+      "width": 382.45,
+      "x": 0,
+      "y": 846
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 30,
+      "id": "mxtywtidraoroc",
+      "lineHeight": 1.25,
+      "originalText": "J. The living book",
+      "seed": 371933664,
+      "text": "J. The living book",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 70167111,
+      "verticalAlign": "top",
+      "width": 192.94,
+      "x": 0,
+      "y": 1686
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 18,
+      "height": 112.5,
+      "id": "mxtywtidjpcg4q",
+      "lineHeight": 1.25,
+      "originalText": "K: does each film run long enough, or too long?\nK: which pieces deserve real recorded video?\nK: your voice over any of the films?\nK: phones get a simple list. Is that enough?\nAll: a real result for Bot defense",
+      "seed": 1282244365,
+      "text": "K: does each film run long enough, or too long?\nK: which pieces deserve real recorded video?\nK: your voice over any of the films?\nK: phones get a simple list. Is that enough?\nAll: a real result for Bot defense",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 226631865,
+      "verticalAlign": "top",
+      "width": 397.43,
       "x": 2800,
       "y": 176
     }

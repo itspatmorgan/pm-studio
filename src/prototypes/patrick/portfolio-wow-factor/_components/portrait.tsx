@@ -112,7 +112,7 @@ function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: b
   ctx.putImageData(out, 0, 0);
 }
 
-export function Portrait({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
+export function Portrait({ src, alt, className = '', shown }: { src: string; alt: string; className?: string; /** Sweeps the photo in from outside. */ shown?: boolean }) {
   const root = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [tones, setTones] = useState<Tones | null>(null);
@@ -157,7 +157,7 @@ export function Portrait({ src, alt, className = '' }: { src: string; alt: strin
     >
       <canvas ref={canvasRef} aria-hidden="true" data-shown={tones ? '' : undefined} className={`${styles.sweep} absolute inset-0 size-full`} />
       {/* If the drawing can't be made, the photo shows. */}
-      <img src={src} alt="" data-shown={photo || over || failed ? '' : undefined} className={`${styles.sweep} absolute inset-0 size-full object-cover`} />
+      <img src={src} alt="" data-shown={photo || over || shown || failed ? '' : undefined} className={`${styles.sweep} absolute inset-0 size-full object-cover`} />
     </button>
   );
 }

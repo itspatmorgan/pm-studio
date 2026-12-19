@@ -120,7 +120,7 @@ export function useLisbon() {
 
 const rise = (h: number, a: number, b: number) => clamp((h - a) / (b - a));
 /** How much of each light there is at an hour. Each is laid over the one before. */
-function lightAt(h: number) {
+export function lightAt(h: number) {
   const gold = Math.max(rise(h, 6.2, 7) * (1 - rise(h, 8, 9.2)), rise(h, 16.6, 18) * (1 - rise(h, 19.4, 20)));
   const blue = Math.max(rise(h, 5, 5.8) * (1 - rise(h, 6.2, 7.2)), rise(h, 18.9, 19.7) * (1 - rise(h, 23, 24)));
   const dark = Math.max(1 - rise(h, 4.8, 6), rise(h, 20, 21.4));

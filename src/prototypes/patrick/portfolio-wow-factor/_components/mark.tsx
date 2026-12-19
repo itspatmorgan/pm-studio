@@ -46,7 +46,7 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** The mark's canvas, which fills what holds it, and where it is in its story. */
-export function useMark(shape: string) {
+export function useMark(shape: string, told?: { at: number; playing: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReduced();
   const [at, setAt] = useState(0);
@@ -54,7 +54,7 @@ export function useMark(shape: string) {
   const clock = useRef(0);
   const from = useRef(0);
   const still = reduced || (typeof document !== 'undefined' && document.documentElement.dataset.previewSurface === 'embed');
-  const running = onScreen && !still;
+  const running = onScreen && !still && told?.playing !== false;
 
   const go = useCallback(
     (next: number) => {
@@ -64,6 +64,11 @@ export function useMark(shape: string) {
     },
     [at],
   );
+
+  const asked = told?.at;
+  useEffect(() => {
+    if (asked !== undefined && asked !== at) go(asked);
+  }, [asked, at, go]);
 
   useEffect(() => {
     if (!canvas.current) return;
@@ -134,7 +139,7 @@ export function useMark(shape: string) {
       const step = last ? Math.min(50, now - last) : 0;
       last = now;
       clock.current += step;
-      if (clock.current >= scenes[at].ms) return go((at + 1) % scenes.length);
+      if (clock.current >= scenes[at].ms && asked === undefined) return go((at + 1) % scenes.length);
       draw();
       raf = requestAnimationFrame(frame);
     };
@@ -151,7 +156,7 @@ export function useMark(shape: string) {
       size.disconnect();
       theme.disconnect();
     };
-  }, [at, running, still, go]);
+  }, [at, running, still, go, asked]);
 
   return {
     drawing: <canvas ref={canvas} role="img" aria-label="Four squares make the letter P in braille. They spell Patrick, become a pattern, and return as an icon." className={`block w-full ${shape}`} />,
