@@ -113,19 +113,27 @@ export function Site({ current, children }: { current: PageId; children: ReactNo
   const turn = useCallback((id: string, at?: number, to?: Partial<Knobs>) => setOpen(o => ({ id, at, to, from: null, take: (o?.take ?? 0) + 1 })), []);
   const close = useCallback(() => {
     setOpen(null);
-    back.current?.focus({ preventScroll: true });
   }, []);
   const home = useCallback(() => {
     const box = open?.from && back.current?.getBoundingClientRect();
     return box ? { x: box.x, y: box.y, w: box.width, h: box.height } : null;
   }, [open]);
+  const opened = !!open;
   useEffect(() => {
-    if (!open) return;
-    const root = document.documentElement;
-    const before = root.style.overflow;
+    if (!opened) return;
+    const scroller = page.current && scrollParent(page.current);
+    const root = scroller instanceof HTMLElement ? scroller : document.documentElement;
+    const before = [root.style.overflow, root.style.paddingRight];
+    // The page shows around it, so it holds still: what its scrollbar took up stays taken up.
+    const bar = scroller instanceof HTMLElement ? root.offsetWidth - root.clientWidth : window.innerWidth - root.clientWidth;
     root.style.overflow = 'hidden';
-    return () => void (root.style.overflow = before);
-  }, [open]);
+    if (bar) root.style.paddingRight = `${bar}px`;
+    return () => {
+      [root.style.overflow, root.style.paddingRight] = before;
+      // Once the page can be used again, which is after this.
+      requestAnimationFrame(() => back.current?.focus({ preventScroll: true }));
+    };
+  }, [opened]);
   const showing = stages.find(f => f.id === open?.id);
   const next = useMemo(() => stages[(stages.findIndex(f => f.id === open?.id) + 1) % stages.length], [open]);
   return (
@@ -138,10 +146,11 @@ export function Site({ current, children }: { current: PageId; children: ReactNo
             <Foot />
           </div>
           {open && showing?.chapters && (
-            <div className="fixed inset-0 z-40">
+            <div className={`fixed inset-0 z-40 ${phone ? '' : `${styles.scrim} grid place-items-center`}`} onClick={e => e.target === e.currentTarget && close()}>
               <Player
                 key={`${open.id}-${open.take}`}
                 back="Back"
+                box={!phone}
                 film={showing}
                 chapters={showing.chapters}
                 next={next}

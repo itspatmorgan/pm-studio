@@ -229,6 +229,48 @@
   }
 }
 
+/* The same, as a panel over the page it was opened from: as big as leaves the page showing all the way round it. */
+.box[class] {
+  position: relative;
+  inset: auto;
+  width: max-content;
+  overflow: visible;
+  box-shadow:
+    0 0 0 1px var(--pen),
+    0 24px 80px rgb(0 0 0 / 0.28);
+}
+.box .page {
+  flex: none;
+  overflow: visible;
+  container-type: normal;
+}
+.box .view {
+  --wide: min(calc(100vw - 288px), calc((100dvh - 352px) * 1.6), 960px);
+  min-height: 0;
+  margin: 0 32px;
+  padding-bottom: 8px;
+}
+.box .words {
+  height: 76px;
+}
+.box .frame {
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+.box .steps button {
+  font-size: 14px;
+}
+.box .steps small {
+  display: none;
+}
+/* The arrows stand outside it, on the page. */
+.box .before {
+  right: calc(100% + 52px);
+}
+.box .after {
+  left: calc(100% + 52px);
+}
+
 /* A page to look through, in place of a film. */
 .page {
   flex: 1;

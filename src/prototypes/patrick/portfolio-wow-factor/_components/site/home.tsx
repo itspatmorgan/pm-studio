@@ -11,7 +11,6 @@ import day from '../../hosted-media/rua/street-day.webp';
 import dusk from '../../hosted-media/rua/street-dusk.webp';
 import golden from '../../hosted-media/rua/street-golden.webp';
 import night from '../../hosted-media/rua/street-night.webp';
-import { Art } from '../art';
 import { serif } from '../book';
 import { Loop } from '../clip';
 import { epigraph, featured, features } from '../content';
@@ -26,9 +25,10 @@ import { House, Wall } from '../rua';
 import { Sheet } from '../stage/guide';
 import { Cast } from '../stage/hatch';
 import { principles } from '../stage/principles';
-import { dotsOf } from '../stage/scenes';
+import { everyEssay } from '../stage/essays';
+import { dotsOf, EssayTimeline, monthOf } from '../stage/scenes';
 import wow from '../wow.module.css';
-import { useStage, wide } from './shell';
+import { useCtl, useStage, wide } from './shell';
 import { InUse } from './use';
 import styles from './site.module.css';
 
@@ -47,22 +47,22 @@ function Hero() {
   return (
     <section>
       <div className={wow.sheet}>
-        <div className={`${wide} pt-12 pb-16 md:pt-20 md:pb-24`}>
+        <div className={`${wide} pt-10 pb-12 md:pt-14 md:pb-16`}>
           <h1 className={`${statement} -ml-[0.04em] text-[3.25rem] leading-[1.05] md:text-[clamp(4.5rem,7.6vw,7rem)]`}>Patrick Morgan</h1>
           <p className={`${serif} mt-4 text-[1.375rem] leading-tight italic md:mt-5 md:text-[2rem]`}>A staff product designer who builds.</p>
-          <div className={`${COLUMNS} mt-10 gap-y-10! md:mt-14`}>
-            <div className="md:col-span-7"><Intro go={go} /></div>
-            <div className="relative w-44 max-md:order-first md:col-span-4 md:col-start-9 md:w-auto">
+          <div className={`${COLUMNS} mt-10 gap-y-10! md:mt-11`}>
+            <div className="md:col-span-8"><Intro go={go} /></div>
+            <div className="relative w-40 max-md:order-first md:col-span-4 md:col-start-9 md:w-full md:max-w-[272px] md:justify-self-end">
               <Cast hatch="cross" />
               <div className={`${styles.stock} ${styles.plate} relative border border-(--pen)`}>
-                <Portrait src={portrait} alt="Patrick Morgan" className="aspect-[4/5]" />
+                <Portrait src={portrait} alt="Patrick Morgan" className="aspect-square" />
               </div>
             </div>
           </div>
         </div>
       </div>
       <Divide />
-      <div className={`${wow.field} mt-20 md:mt-36`}>
+      <div className={`${wow.field} mt-(--brand-section)`}>
         <blockquote className={wide}>
           <p className={`${serif} max-w-[24ch] text-[2rem] leading-[1.08] tracking-[-0.015em] italic md:text-[3.25rem]`}>{epigraph.english}</p>
           <footer className="mt-5 text-[14px] text-muted-foreground">{epigraph.source}</footer>
@@ -89,7 +89,8 @@ export function Card({ slug }: { slug: string }) {
   return (
     <div className="relative">
       <Cast hatch="diagonal" />
-      <div ref={ref} data-project-card className={`${wow.frame} texture-bg relative aspect-[16/10] overflow-hidden`}>
+      {/* The cards are drawn at 16 by 9, so this is too, with its edge laid over them. */}
+      <div ref={ref} data-project-card className="texture-bg relative aspect-[16/9] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-foreground/20">
         <ProjectVisual slug={slug} />
       </div>
     </div>
@@ -103,7 +104,7 @@ const work = [
 
 function Work() {
   return (
-    <div className={`${wide} mt-12 grid gap-x-14 gap-y-16 md:mt-20 md:grid-cols-2`}>
+    <div className={`${wide} mt-(--brand-section) grid gap-x-14 gap-y-16 md:mt-20 md:grid-cols-2`}>
       {work.map(w => {
         const inside = (
           <>
@@ -120,13 +121,13 @@ function Work() {
 
 function Studio() {
   return (
-    <div className={`${wide} mt-12 md:mt-20`}>
+    <div className={`${wide} mt-(--brand-section)`}>
       <div className={`${COLUMNS} items-end`}>
         <div className="md:col-span-7">
           <p className={`${statement} text-[2.25rem] leading-[1.05] md:text-[3.25rem]`}>The prototyping tool I built for my team, now open source</p>
         </div>
         <div className="md:col-span-4 md:col-start-9">
-          <p className="text-[15px] leading-relaxed text-pretty text-muted-foreground">It began at Sublime, where about a dozen people have made hundreds of prototypes in it.</p>
+          <p className="text-[15px] leading-relaxed text-pretty text-muted-foreground">It began at Sublime, where my team has made hundreds of prototypes in it.</p>
           <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px]">
             <a href={`${SITE}/design-studio`} className={`${styles.button} inline-flex h-11 items-center px-5 transition-opacity hover:opacity-85`}>See Design Studio</a>
             <a href="https://github.com/itspatmorgan/design-studio" target="_blank" rel="noopener noreferrer" className={`${way} inline-flex items-center gap-1`}>GitHub <Out /></a>
@@ -269,7 +270,7 @@ export function Fifty() {
   const some = [10, 5, 31, 32, 7, 41, 24, 49, 26, 14];
   return (
     <Link to="site/principles" className={`${styles.stock} group block border-y border-(--pen)`}>
-      <div className={`${wide} py-16 md:py-24`}>
+      <div className={`${wide} py-(--brand-section)`}>
         <p className={`${statement} text-[2.5rem] leading-[1.05] md:text-[3.25rem]`}>What I believe about making things</p>
         <p className="mt-4 text-[17px]"><span className="underline decoration-current/40 underline-offset-[6px] group-hover:decoration-current">50 principles, each with a drawing you can play with →</span></p>
         <ul className="mt-12 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-5 md:mt-16 md:gap-y-10">
@@ -285,16 +286,34 @@ export function Fifty() {
   );
 }
 
-function Essay({ essay }: { essay: (typeof featured)[number] }) {
-  const [on, setOn] = useState(false);
+// Good ones to begin with, as the timeline picks them out.
+const picks = featured.slice(0, 6).map(f => everyEssay.findIndex(e => e.slug === f.slug)).filter(i => i >= 0);
+
+/** Everything he's written on a timeline, with the one that's picked out set large over it, and a few to begin with under it.
+ *  The marks and the titles are the same essays, so pointing at either one shows in both. */
+function Essays() {
+  const c = useCtl({ essay: picks[0] });
+  const e = everyEssay[c.now.essay];
   return (
-    <a href={`${SITE}/writing/${essay.slug}`} className="group block" onPointerEnter={() => setOn(true)} onPointerLeave={() => setOn(false)} onFocus={() => setOn(true)} onBlur={() => setOn(false)}>
-      <div className="relative aspect-square overflow-hidden border border-foreground/20">
-        <Art visual={{ pattern: essay.pattern, seed: essay.seed }} motion={on} fps={30} />
-      </div>
-      <p className={`${serif} mt-3 text-[1.0625rem] leading-[1.2]`}><span className="decoration-foreground/40 underline-offset-[3px] group-hover:underline">{essay.title}</span></p>
-      <p className="mt-1.5 text-[14px] text-muted-foreground">{essay.date}</p>
-    </a>
+    <div>
+      <a href={`${SITE}/writing/${e.slug}`} className="group block md:min-h-[200px]">
+        <p className="text-[14px] text-muted-foreground tabular-nums">{monthOf(e.date)}</p>
+        <p className={`${statement} mt-2 max-w-[22ch] text-[2rem] leading-[1.05] decoration-foreground/30 decoration-1 underline-offset-[0.12em] group-hover:underline md:text-[3rem]`}>{e.title}</p>
+        <p className={`${serif} mt-4 max-w-[46ch] text-[1.125rem] leading-snug text-muted-foreground italic md:text-[1.25rem]`}>{e.about}</p>
+      </a>
+      <div className="mt-9"><EssayTimeline c={c} picks={picks} /></div>
+      <p className="mt-12 text-[14px] text-muted-foreground">Good ones to start with</p>
+      <ul className="mt-3 grid border-b border-foreground/20 sm:grid-cols-2 sm:gap-x-10">
+        {picks.map(i => (
+          <li key={i} className="border-t border-foreground/20">
+            <a href={`${SITE}/writing/${everyEssay[i].slug}`} onPointerEnter={p => p.pointerType === 'mouse' && c.set({ essay: i })} onFocus={() => c.set({ essay: i })} className="flex h-full items-start gap-3 py-3.5">
+              <i aria-hidden="true" className={`mt-[3px] h-[18px] shrink-0 bg-(--pen) transition-[width] ${i === c.now.essay ? 'w-[4px]' : 'mr-[2px] w-[2px]'}`} />
+              <span className={`${serif} text-[1.1875rem] leading-[1.2] decoration-foreground/40 underline-offset-4 ${i === c.now.essay ? 'underline' : ''}`}>{everyEssay[i].title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -305,7 +324,7 @@ function Writing() {
         first
         name={<Link to="site/writing" className={nameLink}>Unknown Arts</Link>}
         action={<a href={social.newsletter} target="_blank" rel="noopener noreferrer" className={`${styles.button} inline-flex h-11 items-center gap-1.5 px-5 text-[15px] transition-opacity hover:opacity-85`}>Subscribe <Out /></a>}
-        figure={<div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 md:gap-x-5">{featured.map(e => <Essay key={e.slug} essay={e} />)}</div>}
+        figure={<Essays />}
       >
         My newsletter on how design, craft and building are changing with AI. 193 essays, read by 7,700+ people.
       </Item>
@@ -327,7 +346,7 @@ function Writing() {
           </ul>
         }
       />
-      <div className="mt-24 -mb-28 md:mt-36 md:-mb-44"><Fifty /></div>
+      <div className="mt-(--brand-section) -mb-28 md:-mb-44"><Fifty /></div>
     </>
   );
 }

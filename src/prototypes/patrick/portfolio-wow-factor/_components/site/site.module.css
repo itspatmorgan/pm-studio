@@ -15,6 +15,8 @@
   --accent: var(--brand-pen);
   /* One column on every page. The pages that came from the table have wider gutters, and a title block hangs past it on both
      sides, so that its name lines up with everything under it. */
+  --brand-section: 4rem;
+  --brand-item: 4rem;
   --brand-sheet: 1180px;
   --brand-wide: 1196px;
   --brand-block: 1148px;
@@ -185,4 +187,29 @@
   --mark: #cebb9a;
   background: #110d0a;
   color: #f4eee4;
+}
+
+/* Over the page while something's open on it. The page stays readable enough to know where you are. */
+.scrim {
+  background: rgb(27 21 16 / 0.5);
+  animation: dim 260ms ease both;
+}
+[data-color-mode='dark'] .scrim {
+  background: rgb(0 0 0 / 0.66);
+}
+@keyframes dim {
+  from {
+    background-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrim {
+    animation: none;
+  }
+}
+@media (min-width: 768px) {
+  .site {
+    --brand-section: 6.5rem;
+    --brand-item: 6rem;
+  }
 }

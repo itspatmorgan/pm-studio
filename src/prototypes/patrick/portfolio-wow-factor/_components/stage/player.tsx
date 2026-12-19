@@ -3,6 +3,7 @@ import { useReduced } from '@/systems/website/components/theme-hooks';
 import { ArrowLeft01Icon, ArrowRight01Icon, HugeiconsIcon, PauseIcon, PlayIcon, ReplayIcon } from '@/systems/website/libraries/icons';
 import { serif } from '../book';
 import wow from '../wow.module.css';
+import { link, Out } from '../grid';
 import { Bar } from './page';
 import { rest, type Chapter, type Ctl, type Film, type Knobs } from './knobs';
 import styles from './stage.module.css';
@@ -17,7 +18,7 @@ const OPEN = 640;
 const LEAD = 1100;
 const turn = 'grid size-14 shrink-0 cursor-pointer place-items-center border border-foreground/25 bg-background transition-colors hover:border-foreground hover:bg-foreground hover:text-background disabled:pointer-events-none disabled:opacity-25';
 
-export function Player({ back: backTo, film, chapters, next, from, home, phone, at: start = 0, to, onLeave, onClose, onNext, onVisit }: { back?: string; onLeave: () => void; film: Film; chapters: Chapter[]; at?: number; to?: Partial<Knobs>; onVisit: Ctl['visit']; next: Film; from: Box | null; home: () => Box | null; phone: boolean; onClose: () => void; onNext: () => void }) {
+export function Player({ back: backTo, box = false, film, chapters, next, from, home, phone, at: start = 0, to, onLeave, onClose, onNext, onVisit }: { back?: string; /** As a panel over the page it was opened from, in place of the whole window. It keeps to the one film. */ box?: boolean; onLeave: () => void; film: Film; chapters: Chapter[]; at?: number; to?: Partial<Knobs>; onVisit: Ctl['visit']; next: Film; from: Box | null; home: () => Box | null; phone: boolean; onClose: () => void; onNext: () => void }) {
   const still = useReduced();
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -127,7 +128,10 @@ export function Player({ back: backTo, film, chapters, next, from, home, phone, 
   }, [home, onClose, onLeave, still]);
 
   const toggle = useCallback(() => (ended ? go(0, true) : setPlaying(p => !p)), [ended, go]);
-  const forward = useCallback(() => (at < last ? go(at + 1) : onNext()), [at, go, last, onNext]);
+  const forward = useCallback(() => {
+    if (at < last) go(at + 1);
+    else if (!box) onNext();
+  }, [at, box, go, last, onNext]);
   const back = useCallback(() => go(Math.max(0, at - 1)), [at, go]);
 
   useEffect(() => {
@@ -190,7 +194,7 @@ export function Player({ back: backTo, film, chapters, next, from, home, phone, 
 
   const steps = chapters.length;
   const later = (
-    <button type="button" className={turn} onClick={forward} aria-label={at < last ? `Forward to ${chapters[at + 1].name}` : `Next: ${next.name}`}>
+    <button type="button" className={turn} onClick={forward} disabled={box && at === last} aria-label={at < last ? `Forward to ${chapters[at + 1].name}` : box ? 'Forward' : `Next: ${next.name}`}>
       <HugeiconsIcon icon={ArrowRight01Icon} size={24} />
     </button>
   );
@@ -206,8 +210,25 @@ export function Player({ back: backTo, film, chapters, next, from, home, phone, 
   );
 
   return (
-    <div ref={stage} tabIndex={-1} role="region" aria-label={film.name} className={styles.stage}>
-      <Bar back={backTo} film={film} next={next} phone={phone} lit={ended} onBack={close} onNext={onNext} />
+    <div ref={stage} tabIndex={-1} role={box ? 'dialog' : 'region'} aria-modal={box || undefined} aria-label={film.name} className={`${styles.stage} ${box ? styles.box : ''}`}>
+      {box ? (
+        <header className="flex h-14 shrink-0 items-center justify-between gap-6 pl-8 text-[14px]">
+          <p className="flex min-w-0 items-baseline gap-x-5">
+            <span className={`${serif} truncate text-[1.25rem]`}>{film.name}</span>
+            {film.link && (
+              <a href={film.link.href} {...(film.link.out ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={`${link} inline-flex shrink-0 items-center gap-1`}>
+                {film.link.label}
+                {film.link.out && <Out size={12} />}
+              </a>
+            )}
+          </p>
+          <button type="button" onClick={close} className="flex h-full shrink-0 cursor-pointer items-center gap-2 px-8 transition-colors hover:bg-foreground/[0.06]">
+            Close <span aria-hidden="true">×</span>
+          </button>
+        </header>
+      ) : (
+        <Bar back={backTo} film={film} next={next} phone={phone} lit={ended} onBack={close} onNext={onNext} />
+      )}
       <div ref={scroller} tabIndex={-1} className={styles.page}>
         <div className={styles.view}>
           <div className={styles.words}>

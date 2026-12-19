@@ -247,7 +247,7 @@ const through = (date: string) => {
   const d = new Date(`${date}T12:00:00Z`);
   return (d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / 31557600000;
 };
-const monthOf = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+export const monthOf = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 /** Unknown Arts: everything he's written to run along, and the way on to what it all comes down to. */
 export function WritingPage({ c, art }: { c: Ctl; art: () => void }) {
@@ -277,13 +277,48 @@ export function WritingPage({ c, art }: { c: Ctl; art: () => void }) {
   );
 }
 
+/** A mark for everything he's written, on the day it came out. Running along it picks one out. `picks` stand taller than the rest. */
+export function EssayTimeline({ c, picks }: { c: Ctl; picks?: number[] }) {
+  const rows = useMemo(() => years.map(y => everyEssay.map((x, i) => ({ ...x, i })).filter(x => x.date.startsWith(String(y)))), []);
+  return (
+    <div role="group" aria-label="Every essay, by date" className="shrink-0" data-own>
+      {rows.map((row, y) => (
+        <div key={years[y]} className="relative ml-11 h-7 border-t border-foreground/15 lg:ml-14 lg:h-9">
+          <span className="absolute top-1 -left-11 text-[12px] text-muted-foreground tabular-nums lg:-left-14">{years[y]}</span>
+          {row.map(x => (
+            <button
+              key={x.slug}
+              type="button"
+              tabIndex={x.i === c.now.essay ? 0 : -1}
+              aria-label={x.title}
+              aria-pressed={x.i === c.now.essay}
+              onPointerEnter={p => p.pointerType === 'mouse' && c.set({ essay: x.i })}
+              onClick={() => c.set({ essay: x.i })}
+              onKeyDown={k => {
+                const by = { ArrowLeft: 1, ArrowRight: -1 }[k.key];
+                if (!by) return;
+                k.preventDefault();
+                k.stopPropagation();
+                c.set({ essay: Math.max(0, Math.min(everyEssay.length - 1, c.now.essay + by)) });
+              }}
+              className="group absolute inset-y-0 w-[9px] -translate-x-1/2 cursor-pointer"
+              style={{ left: `${through(x.date) * 100}%` }}
+            >
+              <i className={`absolute bottom-0 left-1/2 -translate-x-1/2 bg-(--pen) ${x.i === c.now.essay ? 'h-[calc(100%+6px)] w-[3px]' : picks?.includes(x.i) ? 'h-[88%] w-[2px]' : 'h-[58%] w-px opacity-55'}`} />
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** Everything he's written, a mark for each on the day it came out, and the one that's picked out set large. */
 export function ReadingRoom({ c }: { c: Ctl }) {
   const root = useRef<HTMLDivElement>(null);
   const dark = useDark(root);
   const ink = useInk(dark) ?? undefined;
   const e = everyEssay[c.now.essay];
-  const rows = useMemo(() => years.map(y => everyEssay.map((x, i) => ({ ...x, i })).filter(x => x.date.startsWith(String(y)))), []);
   return (
     <div ref={root} className="absolute inset-0 flex flex-col justify-between gap-6 pt-8 pb-5 lg:pt-12">
       <div className="flex min-h-0 flex-1 items-start gap-10 lg:gap-16">
@@ -303,35 +338,7 @@ export function ReadingRoom({ c }: { c: Ctl }) {
           </div>
         )}
       </div>
-      <div role="group" aria-label="Every essay, by date" className="shrink-0" data-own>
-        {rows.map((row, y) => (
-          <div key={years[y]} className="relative ml-11 h-7 border-t border-foreground/15 lg:ml-14 lg:h-9">
-            <span className="absolute top-1 -left-11 text-[12px] text-muted-foreground tabular-nums lg:-left-14">{years[y]}</span>
-            {row.map(x => (
-              <button
-                key={x.slug}
-                type="button"
-                tabIndex={x.i === c.now.essay ? 0 : -1}
-                aria-label={x.title}
-                aria-pressed={x.i === c.now.essay}
-                onPointerEnter={p => p.pointerType === 'mouse' && c.set({ essay: x.i })}
-                onClick={() => c.set({ essay: x.i })}
-                onKeyDown={k => {
-                  const by = { ArrowLeft: 1, ArrowRight: -1 }[k.key];
-                  if (!by) return;
-                  k.preventDefault();
-                  k.stopPropagation();
-                  c.set({ essay: Math.max(0, Math.min(everyEssay.length - 1, c.now.essay + by)) });
-                }}
-                className="group absolute inset-y-0 w-[9px] -translate-x-1/2 cursor-pointer"
-                style={{ left: `${through(x.date) * 100}%` }}
-              >
-                <i className={`absolute bottom-0 left-1/2 -translate-x-1/2 bg-(--pen) ${x.i === c.now.essay ? 'h-[calc(100%+6px)] w-[3px]' : 'h-[58%] w-px opacity-55'}`} />
-              </button>
-            ))}
-          </div>
-        ))}
-      </div>
+      <EssayTimeline c={c} />
     </div>
   );
 }

@@ -7,9 +7,10 @@ import styles from './wow.module.css';
 // so a thing is always named before it's seen. A section opens with a title block, as a drawing does, and the space
 // between things comes in three steps: between sections, between the things in one, and between a thing and its parts.
 
-const SECTION = 'mt-28 md:mt-44';
-const ITEM = 'mt-16 md:mt-28';
-const FIRST = 'mt-12 md:mt-20';
+// The site sets its own: the same above what's in a section as below it, and a little less between the things in one.
+const SECTION = 'mt-[var(--brand-section,7rem)] md:mt-[var(--brand-section,11rem)]';
+const ITEM = 'mt-[var(--brand-item,4rem)] md:mt-[var(--brand-item,7rem)]';
+const FIRST = 'mt-[var(--brand-section,3rem)] md:mt-[var(--brand-section,5rem)]';
 export const COLUMNS = 'grid gap-x-10 gap-y-7 md:grid-cols-12';
 export const link = 'text-foreground underline decoration-foreground/25 underline-offset-[5px] transition-colors hover:decoration-foreground';
 
