@@ -3,8 +3,11 @@ import { palettes } from '@/systems/website/components/pattern-engine';
 import { useDark } from '@/systems/website/components/theme-hooks';
 
 // A photo drawn as a fine diagonal hatch, the line the subdivision drawings are made of: one ink, each line as wide
-// as the photo is dark there. On dark paper the ink is light, so the lines follow the light instead. The plain wall
-// behind the subject is left as paper. Hovering or pressing shows the photo itself.
+// as the photo is dark there. The plain wall behind the subject is left as paper. A face only reads the right way round,
+// so dark mode keeps the dark lines and prints them on a warm sheet, the art's own light ink, rather than inverting.
+// Hovering or pressing shows the photo itself.
+
+const DARK_PRINT = { ink: '#1d1410', paper: `color-mix(in oklab, ${palettes.dark.ink} 78%, #1d1410)` };
 
 type Tones = { w: number; h: number; tone: Float32Array; wall: Float32Array };
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -63,7 +66,7 @@ function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: b
   const W = (canvas.width = Math.round(cssW * dpr));
   const H = (canvas.height = Math.round(cssH * dpr));
   const pitch = Math.max(1.8, Math.min(2.4, cssW / 125)) * dpr;
-  const ink = parseInt(palettes[dark ? 'dark' : 'light'].ink.slice(1), 16);
+  const ink = parseInt((dark ? DARK_PRINT : palettes.light).ink.slice(1), 16);
   const out = ctx.createImageData(W, H);
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) {
@@ -74,7 +77,7 @@ function engrave(canvas: HTMLCanvasElement, { w, h, tone, wall }: Tones, dark: b
       const py = Math.max(0, Math.min(h - 1, Math.floor(((y - off * Math.SQRT1_2) / H) * h)));
       const i = py * w + px;
       const l = tone[i];
-      const amount = (dark ? Math.max(0.13, 0.85 * clamp((l - 0.1) / 0.68) ** 1.1) : Math.min(0.6, clamp((0.8 - l) / 0.72) ** 1.15)) * (1 - wall[i]);
+      const amount = Math.min(dark ? 0.72 : 0.6, clamp((0.8 - l) / 0.72) ** 1.15) * (1 - wall[i]);
       if (amount < 0.04) continue;
       const o = (y * W + x) * 4;
       out.data[o] = ink >> 16;
@@ -112,7 +115,7 @@ export function Portrait({ src, alt, className = '' }: { src: string; alt: strin
 
   return (
     <button ref={root} type="button" aria-pressed={photo} aria-label={`${alt}. Show the photo`} onClick={() => setPhoto(p => !p)} className={`group/portrait relative block w-full cursor-pointer ${className}`}>
-      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
+      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" style={dark ? { background: DARK_PRINT.paper } : undefined} />
       {/* Until the drawing is ready, or if it can't be made, the photo shows. */}
       <img src={src} alt="" className={`absolute inset-0 size-full object-cover transition-opacity duration-500 motion-reduce:transition-none ${tones && !photo ? 'opacity-0 [@media(hover:hover)]:group-hover/portrait:opacity-100' : ''}`} />
     </button>

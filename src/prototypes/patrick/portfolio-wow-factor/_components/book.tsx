@@ -217,7 +217,7 @@ export function LiveWindow({ src, poster, label, enter, aspect = '16 / 10', inve
         )}
         {inside && (
           <button type="button" onClick={() => setInside(false)} className="absolute top-3 right-3 rounded-full bg-black/55 px-3 py-1 text-[12px] text-white backdrop-blur-sm hover:bg-black/70">
-            Back to the book
+            Step out
           </button>
         )}
       </div>

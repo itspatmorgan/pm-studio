@@ -1,23 +1,26 @@
 /** @studio-id s3yh2yfbmhkyp1nv */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { Art } from './_components/art';
-import { PixelWaveText, enablePixelHover } from '@/systems/website/components/pixel-wave-text';
+import { StudioAsk } from '@/systems/website/components/design-studio';
 import { useReduced } from '@/systems/website/components/theme-hooks';
 import { social } from '@/systems/website/components/site-shell';
-import { epigraph, hero, newsletter, work, workYears } from './_components/content';
-import { demos, TopBar, type Demo } from './_components/chrome';
-import { CropMarks, LiveWindow, measure, serif, STUDIO } from './_components/book';
+import { Art } from './_components/art';
+import { epigraph, features, hero, newsletter } from './_components/content';
+import { TopBar } from './_components/chrome';
+import { CropMarks, measure, serif, STUDIO } from './_components/book';
 import { Develop } from './_components/develop';
+import { Divide } from './_components/divide';
+import { Experiments } from './_components/experiments';
+import { CopyPrompt, MyStudio } from './_components/my-studio';
 import { Portrait } from './_components/portrait';
-import { DemoStage, scrollParent } from './_components/work';
+import { scrollParent } from './_components/work';
+import { WorkReels } from './_components/work-reels';
 import portrait from './assets/about/portrait.jpg';
-import ruaPoster from './assets/live/rua.webp';
 import styles from './_components/wow.module.css';
 
-// The book, evolved: the live homepage's content (hero, work, open source, experiments, writing, community, the closing line) set
-// in the book's style. One thing at a time, top to bottom, on one vertical rhythm. Frames carry crop marks and
-// develop pixel by pixel as they arrive; the essays show as small multiples of their Pattern Engine art; a column
-// of pixels on the right says where you are; the closing line answers the pointer in Geist Pixel.
+// The book, evolved: the homepage as one editorial page. It opens on who he is, and a drawing that divides as you
+// scroll. Then the work turns the page on its side: one reel per project, each telling its whole case study. Ovid
+// clears the air before Design Studio, where his own studio runs live, the experiments he made in it follow, and you can
+// make one too. Writing and community close. Frames carry crop marks; a column of pixels on the right says where you are.
 
 const SITE = 'https://itspatmorgan.com';
 // One rhythm for the whole page: every section has the same space above and below, every label the same gap to
@@ -25,6 +28,7 @@ const SITE = 'https://itspatmorgan.com';
 const SECTION = 'py-24 md:py-36';
 const LABEL_GAP = 'mb-10 md:mb-14';
 const CAPTION_GAP = 'mt-5';
+const LINK = 'underline decoration-foreground/25 underline-offset-[5px] transition-colors hover:decoration-foreground';
 
 /** A framed figure: crop marks at its corners, and it develops as it arrives. */
 function Frame({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -53,35 +57,15 @@ function Label({ children, href, more }: { children: ReactNode; href?: string; m
   );
 }
 
-function Caption({ title, meta, href, action }: { title: string; meta: string; href?: string; action?: string }) {
-  return (
-    <div className={`${CAPTION_GAP} flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1`}>
-      <p className={`${serif} text-[1.1875rem] leading-snug sm:text-[1.3125rem]`}>{title}</p>
-      <p className="text-[13px] text-pretty text-muted-foreground">
-        {meta}
-        {href && action && (
-          <>
-            {' · '}
-            <a href={href} className="text-foreground underline decoration-foreground/25 underline-offset-[3px] transition-colors hover:decoration-foreground">
-              {action}
-            </a>
-          </>
-        )}
-      </p>
-    </div>
-  );
-}
+const HEADING = `${serif} text-[2.75rem] leading-[0.98] tracking-[-0.02em] md:text-[clamp(3.25rem,6.4vw,5rem)]`;
 
-/** A case study's live demo, as large as the screen allows, with its caption. */
-function WorkFigure({ demo }: { demo: Demo }) {
-  const w = work.find(x => x.slug === demo.slug)!;
+/** A chapter's opening: a large heading, with what it's about beside it. */
+function Lead({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <figure className="mx-auto w-full" style={{ maxWidth: 'calc((100svh - 220px) * 1.6667)' }}>
-      <Frame>
-        <DemoStage demo={demo} />
-      </Frame>
-      <Caption title={w.title} meta={`${w.company}, ${workYears[w.slug]}`} href={`${SITE}/work/${w.slug}`} action="Case study" />
-    </figure>
+    <div className="grid gap-x-14 gap-y-6 md:grid-cols-[minmax(0,1fr)_20rem] md:items-end">
+      <h3 className={`${HEADING} max-w-[12ch]`}>{title}</h3>
+      <p className="text-[15px] leading-relaxed text-pretty text-muted-foreground">{children}</p>
+    </div>
   );
 }
 
@@ -117,6 +101,23 @@ const photos = [
   { src: `${SITE}/images/community/park-group-selfie.jpg`, alt: 'A group selfie from an LA creative picnic.', position: 'object-[58%_50%]' },
 ];
 
+function Photo({ at, className }: { at: number; className: string }) {
+  const p = photos[at];
+  return (
+    <div className={`relative overflow-hidden border border-foreground/15 ${className}`}>
+      <img src={p.src} alt={p.alt} loading="lazy" className={`absolute inset-0 size-full object-cover ${p.position}`} />
+    </div>
+  );
+}
+
+const elsewhere = [
+  ['Email', 'mailto:pm@itspatmorgan.com'],
+  ['LinkedIn', social.linkedin],
+  ['X', social.x],
+  ['GitHub', social.github],
+  ['Substack', social.newsletter],
+] as const;
+
 const commendation = {
   name: 'Michael Riddering',
   role: 'Founder @ Dive Club',
@@ -127,14 +128,16 @@ const commendation = {
 const sections = [
   { id: 'top', name: 'Patrick Morgan' },
   { id: 'work', name: 'Work' },
-  { id: 'open-source', name: 'Open source' },
+  { id: 'design-studio', name: 'Design Studio' },
   { id: 'experiments', name: 'Experiments' },
+  { id: 'yours', name: 'Make your own' },
   { id: 'writing', name: 'Writing' },
   { id: 'community', name: 'Community' },
-  { id: 'closing', name: 'Get in touch' },
+  { id: 'elsewhere', name: 'Elsewhere' },
 ];
 
-/** Where you are: a column of pixels at the right edge, one for each part of the page, the current one filled. */
+/** Where you are: a column of pixels at the right edge, one for each part of the page, the current one filled. It
+ * steps aside for Work, which runs off that edge and has its own index. */
 function Pixels({ root, go }: { root: RefObject<HTMLDivElement | null>; go: (id: string) => void }) {
   const [at, setAt] = useState(0);
   useEffect(() => {
@@ -163,7 +166,7 @@ function Pixels({ root, go }: { root: RefObject<HTMLDivElement | null>; go: (id:
     };
   }, [root]);
   return (
-    <nav aria-label="Sections" className="fixed top-1/2 right-5 z-20 hidden -translate-y-1/2 flex-col items-end gap-[6px] lg:flex">
+    <nav aria-label="Sections" inert={sections[at].id === 'work'} className={`fixed top-1/2 right-5 z-20 hidden -translate-y-1/2 flex-col items-end gap-[6px] transition-opacity duration-300 lg:flex ${sections[at].id === 'work' ? 'opacity-0' : ''}`}>
       {sections.map((s, i) => (
         <button key={s.id} type="button" onClick={() => go(s.id)} className="group flex items-center gap-3 py-[1px]" aria-label={s.name} aria-current={i === at ? 'true' : undefined}>
           <span className={`${styles.newsreader} text-[12px] text-muted-foreground italic opacity-0 transition-opacity group-hover:opacity-100`}>{s.name}</span>
@@ -189,56 +192,24 @@ function Intro({ go }: { go: (id: string) => void }) {
     <div className={`${styles.newsreader} mt-10 max-w-[34rem] space-y-4 text-[1.3125rem] leading-[1.45] text-balance md:mt-12 lg:text-[1.4375rem]`}>
       <p>I'm a product designer working on agentic email security at {to('work', 'Sublime', '.')}</p>
       <p>
-        I'm also building {to('open-source', 'Design Studio', ',')} an <span className="whitespace-nowrap">open-source</span> prototyping environment, making {to('experiments', 'experiments', ',')} and writing my newsletter, {to('writing', 'Unknown Arts', '.')}
+        I'm also building {to('design-studio', 'Design Studio', ',')} the <span className="whitespace-nowrap">open-source</span> prototyping environment where I make my {to('experiments', 'experiments', ',')} and writing my newsletter, {to('writing', 'Unknown Arts', '.')}
       </p>
     </div>
   );
 }
 
-// The kinds of drawing the Pattern Engine steps through here, each with a seed.
-const drawings = [
-  { pattern: 'harmonograph', seed: 164, name: 'Harmonograph' },
-  { pattern: 'ridgelines', seed: 801, name: 'Ridgelines' },
-  { pattern: 'attractor-3d', seed: 12, name: '3D attractor' },
-  { pattern: 'ripples', seed: 21, name: 'Ripples' },
-  { pattern: 'field', seed: 7, name: 'Field' },
-] as const;
-
-/** The Pattern Engine, to play with: a press draws the next pattern. */
-function PatternPlay() {
-  const [at, setAt] = useState(0);
-  const drawing = drawings[at % drawings.length];
-  // Each time round, every pattern comes back with a new seed.
-  const seed = drawing.seed + Math.floor(at / drawings.length);
-  return (
-    <button type="button" onClick={() => setAt(n => n + 1)} className="relative block aspect-[16/10] w-full cursor-pointer" aria-label={`${drawing.name}, seed ${seed}. Draw another`}>
-      <Art visual={{ pattern: drawing.pattern, seed }} fps={30} />
-      <span className="absolute bottom-4 left-4 bg-background/85 px-2 py-1 font-mono text-[11px] text-muted-foreground sm:bottom-5 sm:left-5">
-        {drawing.name}, seed {seed}
-      </span>
-      <span className="absolute right-4 bottom-4 rounded-full bg-black/55 px-3.5 py-1.5 text-[13px] text-white backdrop-blur-sm sm:right-5 sm:bottom-5">Draw another →</span>
-    </button>
-  );
-}
-
-function Closing() {
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => (ref.current ? enablePixelHover(ref.current) : undefined), []);
-  return <PixelWaveText ref={ref} as="p" text="Let's craft a better future, together." initialSans className="text-[2rem] leading-tight font-medium tracking-tight sm:text-[2.6rem]" />;
-}
-
 export default function BookEvolved() {
   const root = useRef<HTMLDivElement>(null);
   const reduced = useReduced();
-  const [sublime, studio, query, expansion] = demos;
   const go = (id: string) => root.current?.querySelector(`[data-part="${id}"]`)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   return (
     <div ref={root} className="relative min-h-screen bg-background text-foreground">
       <TopBar className={`${measure} py-5`} />
 
       <main>
-        {/* The hero: the name, what he does now beside his portrait, and the subdivision drawing. */}
-        <section data-part="top" className={`${measure} pt-14 pb-24 md:pt-20 md:pb-36`}>
+        {/* The hero: the name, what he does now beside his portrait, and the drawing that divides as you scroll. */}
+        <section data-part="top">
+          <div className={`${measure} pt-14 pb-14 md:pt-20 md:pb-20`}>
           <div className="grid gap-y-10 md:grid-cols-[minmax(0,1fr)_clamp(220px,26vw,300px)] md:items-end md:gap-x-10 lg:gap-x-14">
             <div>
               <h1 className={`${serif} text-[3.25rem] leading-[0.95] font-[360] tracking-[-0.025em] md:text-[clamp(3.25rem,7vw,5.5rem)]`}>Patrick Morgan</h1>
@@ -249,66 +220,69 @@ export default function BookEvolved() {
               <Portrait src={portrait} alt="Patrick Morgan" className="aspect-[4/5]" />
             </Frame>
           </div>
-          <Frame className="mt-14 md:mt-20">
-            <div className="relative aspect-[16/9] sm:aspect-[16/7]">
-              <Art visual={{ pattern: 'subdivision', seed: 31 }} fps={30} />
+          </div>
+          <Divide />
+        </section>
+
+        {/* Work: the professional projects, sideways, one reel each. */}
+        <section data-part="work" className="pt-24 md:pt-36">
+          <WorkReels allWork={`${SITE}/work`} />
+        </section>
+
+        {/* Ovid, where the newsletter got its name: a breath between the work for others and the work of his own. */}
+        <section aria-label="Epigraph" className={`${measure} py-32 text-center md:py-52`}>
+          <p className={`${serif} mx-auto max-w-[18ch] text-[2.375rem] leading-[1.04] tracking-[-0.015em] italic md:text-[clamp(3rem,6.6vw,5.5rem)]`} lang="la">
+            {epigraph.latin}
+          </p>
+          <p className={`${styles.newsreader} mt-8 text-[1.125rem] text-balance text-muted-foreground`}>{epigraph.english}</p>
+          <p className="mt-2 font-mono text-[11px] text-muted-foreground">{epigraph.source}</p>
+        </section>
+
+        {/* Design Studio, the open-source tool, told by use. One room, in four steps: the tool, his own studio running
+            live, what he has made in it, and how to make yours. The case study of building it at Sublime is up in Work. */}
+        <div className="border-y border-foreground/15 bg-foreground/[0.035]">
+          <section data-part="design-studio" className={`${measure} ${SECTION}`}>
+            <Label href={`${SITE}/design-studio`} more="About Design Studio">
+              Design Studio
+            </Label>
+            <Lead title="I built the tool I make things with">
+              Design Studio is an open-source prototyping environment for people who build with agents. This is my own, live. I use it to design the experiments below.
+            </Lead>
+            <div className="mt-14 md:mt-20">
+              <MyStudio />
             </div>
-          </Frame>
-        </section>
+          </section>
 
-        {/* Work: the professional projects, one at a time, each the product itself. */}
-        <section data-part="work" className={`${measure} ${SECTION}`}>
-          <Label href={`${SITE}/work`} more="All work">
-            Work
-          </Label>
-          <div className="flex flex-col gap-24 md:gap-36">
-            <WorkFigure demo={sublime} />
-            <WorkFigure demo={query} />
-            <WorkFigure demo={expansion} />
-          </div>
-        </section>
+          <section data-part="experiments" className={`${measure} pb-24 md:pb-36`}>
+            <Label href={`${STUDIO}/prototypes`} more="All prototypes">
+              Experiments
+            </Label>
+            <h3 className={`${HEADING} mb-14 md:mb-20`}>Made in my studio</h3>
+            <Experiments />
+          </section>
 
-        {/* Open source: Design Studio. */}
-        <section data-part="open-source" className={`${measure} ${SECTION}`}>
-          <Label href={`${SITE}/design-studio`} more="Design Studio">
-            Open source
-          </Label>
-          <WorkFigure demo={studio} />
-        </section>
+          <section data-part="yours" className={`${measure} ${SECTION}`}>
+            <Lead title="Now make your own">
+              Design Studio is free and open source. Copy one prompt, paste it into your coding agent, and it sets up a studio on your computer.
+            </Lead>
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4 text-[14px]">
+              <CopyPrompt />
+              <a href={`${SITE}/design-studio`} className={LINK}>Get Design Studio</a>
+              <a href={`${SITE}/design-studio-demo/`} className={LINK}>Live demo</a>
+              <a href="https://github.com/itspatmorgan/design-studio" target="_blank" rel="noopener noreferrer" className={LINK}>GitHub</a>
+            </div>
+            <div className={`${styles.product} cs-page sc ds-landing mt-14 md:mt-20`}>
+              <StudioAsk />
+            </div>
+          </section>
+        </div>
 
-        {/* Experiments: Rua dos Azulejos, live, to step into, and the Pattern Engine, to draw with. */}
-        <section data-part="experiments" className={`${measure} ${SECTION}`}>
-          <Label href={`${SITE}/studio`} more="Studio feed">
-            Experiments
-          </Label>
-          <div className="flex flex-col gap-24 md:gap-36">
-            <figure className="mx-auto w-full" style={{ maxWidth: 'calc((100svh - 220px) * 1.6)' }}>
-              <LiveWindow src={`${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6`} poster={ruaPoster} label="Rua dos Azulejos, live" enter="Walk the street" />
-              <Caption title="Rua dos Azulejos" meta="A street in Lisbon where every house wears a different Portuguese tile tradition" />
-            </figure>
-            <figure className="mx-auto w-full" style={{ maxWidth: 'calc((100svh - 220px) * 1.6)' }}>
-              <Frame>
-                <PatternPlay />
-              </Frame>
-              <Caption title="Pattern Engine" meta="It draws the art for every Unknown Arts essay" href={`${STUDIO}/prototypes/vjwrvf5t8z1cbwy3`} action="Open it" />
-            </figure>
-          </div>
-        </section>
-
-        {/* Writing: the newsletter's line from Ovid, then the essays as small multiples of their art. */}
+        {/* Writing: the essays as small multiples of their art. */}
         <section data-part="writing" className={`${measure} ${SECTION}`}>
           <Label href={`${SITE}/writing`} more="All writing">
             Writing
           </Label>
-          <div className="mx-auto max-w-[44rem] py-8 text-center md:py-14">
-            <p className={`${serif} text-[1.75rem] leading-[1.12] italic sm:text-[2.5rem]`} lang="la">
-              {epigraph.latin}
-            </p>
-            <p className={`${styles.newsreader} mt-4 text-[1.0625rem] text-muted-foreground`}>
-              {epigraph.english} <span className="font-mono text-[11px]">{epigraph.source}</span>
-            </p>
-          </div>
-          <div className="mt-16 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-x-6 sm:gap-y-10 md:mt-24">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-x-6 sm:gap-y-10">
             {essays.map(e => (
               <Essay key={e.slug} essay={e} />
             ))}
@@ -322,44 +296,56 @@ export default function BookEvolved() {
           </p>
         </section>
 
-        {/* Community: four gatherings, and one person's words. */}
+        {/* Community: the gatherings as one spread, with someone's words in it, then the conversations. */}
         <section data-part="community" className={`${measure} ${SECTION}`}>
           <Label href={`${SITE}/community`} more="Community">
             Community
           </Label>
-          <div className="grid grid-cols-2 gap-5 lg:grid-cols-4 lg:gap-6">
-            {photos.map(p => (
-              <Frame key={p.src}>
-                <img src={p.src} alt={p.alt} loading="lazy" className={`block aspect-[4/3] w-full object-cover ${p.position}`} />
-              </Frame>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-12 md:gap-6">
+            <Photo at={0} className="col-span-2 aspect-[4/3] md:col-span-7" />
+            <blockquote className="col-span-2 flex flex-col justify-center py-10 md:col-span-5 md:px-6 md:py-0">
+              <p className={`${serif} text-[1.5rem] leading-[1.3] sm:text-[1.75rem]`}>“{commendation.quote}”</p>
+              <footer className="mt-6 inline-flex items-center gap-3">
+                <img src={commendation.image} alt="" className="size-8 rounded-full object-cover" loading="lazy" />
+                <span className="text-[13px] leading-tight">
+                  {commendation.name}
+                  <span className="block text-muted-foreground">{commendation.role}</span>
+                </span>
+              </footer>
+            </blockquote>
+            <Photo at={1} className="aspect-[4/5] md:col-span-3" />
+            <Photo at={2} className="aspect-[4/5] md:col-span-3" />
+            <Photo at={3} className="col-span-2 aspect-[4/3] md:col-span-6 md:aspect-auto" />
+          </div>
+          <ul className="mt-14 md:mt-20">
+            {features.map(f => (
+              <li key={f.href} className="border-t border-foreground/15 last:border-b">
+                <a href={f.href} target="_blank" rel="noopener noreferrer" className="group flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-4">
+                  <span className={`${serif} text-[1.3125rem] transition-colors group-hover:text-muted-foreground`}>{f.title}</span>
+                  <span className="text-[13px] text-muted-foreground">{f.sub}</span>
+                </a>
+              </li>
             ))}
-          </div>
-          <blockquote className="mx-auto mt-20 max-w-[40rem] text-center md:mt-28">
-            <p className={`${serif} text-[1.5rem] leading-[1.3] sm:text-[1.875rem]`}>“{commendation.quote}”</p>
-            <footer className="mt-6 inline-flex items-center gap-3 text-left">
-              <img src={commendation.image} alt="" className="size-8 rounded-full object-cover" loading="lazy" />
-              <span className="text-[13px] leading-tight">
-                {commendation.name}
-                <span className="block text-muted-foreground">{commendation.role}</span>
-              </span>
-            </footer>
-          </blockquote>
-        </section>
-
-        {/* The closing line, in pixel type near the pointer, and how to reach him. */}
-        <section data-part="closing" className={`${measure} ${SECTION} text-center`}>
-          <Closing />
-          <div className="mt-8 flex justify-center gap-8 text-[14px] text-muted-foreground">
-            <a href="mailto:pm@itspatmorgan.com" className="transition-colors hover:text-foreground">Email</a>
-            <a href={social.linkedin} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">LinkedIn</a>
-            <a href={social.x} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground">X</a>
-          </div>
+          </ul>
         </section>
       </main>
 
-      <footer className={`${measure} flex items-center justify-between border-t border-foreground/10 py-6 text-xs text-muted-foreground`}>
-        <span>© {new Date().getFullYear()} Patrick Morgan</span>
-        <span className="font-mono text-[11px]">Los Angeles</span>
+      {/* Where else to find him, set large: the last thing on the page is a way to reach him. */}
+      <footer data-part="elsewhere" className={`${measure} pt-24 pb-10 md:pt-36`}>
+        <Label>Elsewhere</Label>
+        <ul className="flex flex-wrap gap-x-8 gap-y-3 md:justify-between">
+          {elsewhere.map(([name, href]) => (
+            <li key={name}>
+              <a href={href} className={`${serif} text-[2.25rem] leading-[1.1] tracking-[-0.02em] transition-colors hover:text-muted-foreground md:text-[clamp(2.25rem,4.4vw,3.5rem)]`}>
+                {name}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-20 flex items-center justify-between text-xs text-muted-foreground md:mt-28">
+          <span>© {new Date().getFullYear()} Patrick Morgan</span>
+          <span className="font-mono text-[11px]">Los Angeles</span>
+        </div>
       </footer>
 
       <Pixels root={root} go={go} />
