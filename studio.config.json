@@ -31,11 +31,13 @@
   },
   "systems": [
     "website",
-    "material"
+    "material",
+    "paper"
   ],
   "systemMaintainers": {
     "v4576ka1mbpbqdp1": [],
-    "mjtm3petbytyk4py": []
+    "mjtm3petbytyk4py": [],
+    "h3km0jrgm7p9zny3": []
   },
   "defaultSystem": "v4576ka1mbpbqdp1",
   "admins": [],

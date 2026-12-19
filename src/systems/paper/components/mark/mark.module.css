@@ -1,0 +1,17 @@
+.pixel {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mark:hover .pixel,
+:where(a, button):hover > .mark .pixel {
+  animation: cycle 1.1s cubic-bezier(0.16, 1, 0.3, 1) var(--after) infinite both;
+}
+@keyframes cycle {
+  0%, 18%, 100% { opacity: 1; transform: scale(1); }
+  42% { opacity: 0; transform: scale(0); }
+  66% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark .pixel { animation: none !important; }
+}

@@ -1,0 +1,30 @@
+// Words and addresses more than one page uses, as itspatmorgan.com has them.
+export const SITE = 'https://itspatmorgan.com';
+export const STUDIO = 'https://studio.itspatmorgan.com';
+export const RUA = `${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6`;
+export const ENGINE = `${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`;
+export const REPOSITORY = 'https://github.com/itspatmorgan/design-studio';
+
+export const work = [
+  { slug: 'sublime-agents', title: 'Giving a security agent the right amount of control' },
+  { slug: 'query-language', title: 'Making a complex query language approachable' },
+  { slug: 'design-studio', title: 'Building a design environment for people and agents' },
+  { slug: 'expansion', title: 'Expanding a security platform for a new use case' },
+] as const;
+
+/** Ovid, Metamorphoses VIII.188: Daedalus turns to the craft that will get him out. */
+export const epigraph = {
+  latin: 'Et ignotas animum dimittit in artes, naturamque novat.',
+  english: 'He sets his mind to unknown arts, and alters nature.',
+  source: 'Ovid, Metamorphoses VIII.188',
+};
+
+/** Conversations and features, as the site's Community page lists them. */
+export const features = [
+  { title: 'Dive Club interview', sub: 'Podcast · Aug 2026', href: 'https://www.youtube.com/watch?v=628c4YuxAEM', image: 'https://i.ytimg.com/vi/628c4YuxAEM/maxresdefault.jpg', alt: 'Dive Club episode cover: building an agent-agnostic prototyping platform' },
+  { title: 'Maven Lightning Lesson', sub: 'With Xinran Ma · 600+ registered', href: 'https://maven.com/p/0e87f2/build-your-own-ai-design-sandbox', image: 'https://d2426xcxuh3ht5.cloudfront.net/f9OPHTgQSIKMI3CQ7KfX_Duo%20Instructor%20-%20theme%20a.jpg', alt: 'Maven lesson cover: Build your own AI design sandbox, with Patrick Morgan and Xinran Ma' },
+  { title: 'Design with AI article', sub: 'By Xinran Ma · Oct 2026', href: 'https://designwithai.substack.com/p/design-studio', image: 'https://substackcdn.com/image/fetch/$s_!U9Xk!,w_1200,h_675,c_fill,f_jpg,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F486da4eb-32cf-4981-92f0-3a13033f8f53_1350x1080.jpeg', alt: "Cover of Xinran Ma's Design with AI article on Design Studio" },
+];
+
+/** The essays to begin with. */
+export const beginWith = ['build-a-design-os', 'ai-needs-a-plan', 'turn-your-portfolio-into-a-laboratory', 'how-i-rebuilt-my-portfolio-with-claude-code', 'prototype-code-is-not-production-code-and-thats-okay', 'your-instructions-now-run-like-code'];

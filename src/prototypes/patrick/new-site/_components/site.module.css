@@ -1,0 +1,79 @@
+/* The hero's dot grid: the sheet showing through wherever there are no words. The top of the page is spaced in beats, four to the space
+   between sections, and measured from the letters themselves. */
+.beat {
+  --beat: calc(var(--section) / 4);
+}
+.sheet {
+  position: relative;
+  isolation: isolate;
+}
+.sheet::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 30%, transparent) 0.75px, transparent 1.1px);
+  background-position: center top;
+  background-size: 16px 16px;
+  content: '';
+  mask-image: linear-gradient(90deg, black, transparent calc(50% - 34rem), transparent 50%, black 80%), linear-gradient(black 60%, transparent);
+  mask-composite: intersect;
+}
+/* A phone has no room beside the words, so the dots keep to the top corner, next to the portrait. */
+@media (max-width: 767px) {
+  .sheet::before {
+    mask-image: linear-gradient(90deg, transparent 45%, black 90%), linear-gradient(transparent 7rem, black 11rem 15rem, transparent 22rem);
+  }
+}
+/* A dot field that fades out before it reaches anything. */
+.field {
+  position: relative;
+  isolation: isolate;
+}
+.field::before {
+  position: absolute;
+  z-index: -1;
+  inset: -3rem 0;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 30%, transparent) 0.75px, transparent 1.1px);
+  background-size: 16px 16px;
+  content: '';
+  mask-image: linear-gradient(90deg, transparent 25%, black 90%), linear-gradient(transparent, black 30% 70%, transparent);
+  mask-composite: intersect;
+}
+
+/* A card held above the page: its own lighter surface and a deep shadow, while the rows it came from step back. */
+.card {
+  background: color-mix(in oklab, var(--foreground) 3%, var(--background));
+  box-shadow:
+    0 2px 6px rgb(var(--shade, 45 28 12) / 0.14),
+    0 24px 48px -8px rgb(var(--shade, 45 28 12) / 0.32),
+    0 60px 100px -20px rgb(var(--shade, 45 28 12) / 0.4);
+}
+[data-color-mode='dark'] .card {
+  --shade: 0 0 0;
+  background: color-mix(in oklab, var(--foreground) 13%, var(--background));
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.5),
+    0 24px 56px rgb(0 0 0 / 0.85);
+}
+.rows > li {
+  transition: opacity 0.2s ease;
+}
+.rows:has([data-popup-open]) > li:not(:has([data-popup-open])) {
+  opacity: 0.28;
+}
+
+/* A job draws itself in, from when it began. */
+.bar {
+  transform-origin: 0 50%;
+  animation: draw 620ms cubic-bezier(0.3, 0, 0.1, 1) both;
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none;
+  }
+}

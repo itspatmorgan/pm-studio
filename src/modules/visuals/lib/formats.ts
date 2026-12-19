@@ -19,6 +19,8 @@ export const FORMATS = {
   slide: { label: 'Slide', width: 1920, height: 1080, note: '16:9 presentation slide', group: 'channel' },
   'social-portrait': { label: 'Social post', width: 1080, height: 1350, note: '4:5 post for X and LinkedIn', group: 'channel' },
   scene: { label: 'Scene', width: 1120, height: 720, note: 'A case study scene at the size its stage is drawn, with room for its caption', group: 'channel' },
+  figure: { label: 'Figure', width: 860, height: 720, note: 'A figure beside its name on a page, with its caption', group: 'channel' },
+  'figure-wide': { label: 'Wide figure', width: 1240, height: 640, note: 'A figure as wide as the page, with its caption', group: 'channel' },
   'board-wide': { label: 'Wide tile', width: 1200, height: 630, note: 'The board’s lead tile, and the article art’s own shape', group: 'board' },
   'board-card': { label: 'Card tile', width: 800, height: 450, note: 'A 16:9 tile, the shape of a card in a grid of work', group: 'board' },
   'board-companion': { label: 'Companion tile', width: 600, height: 630, note: 'Beside the wide tile, a third of the board at the same height', group: 'board' },

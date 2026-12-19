@@ -1,0 +1,73 @@
+/* Each hatch is one 12px tile, cut from a mask so it takes the page's ink. A tile's lines sit on its far edges, where
+   the next tile or a rule begins, so none is ever doubled or cut. */
+.hatch {
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  mask-image: var(--tile);
+  mask-size: 12px 12px;
+  mask-position: left top;
+}
+/* Laid right to left, as a mirror of the other side. */
+.leftward {
+  transform: scaleX(-1);
+}
+.middle {
+  mask-position: center top;
+}
+.diagonal {
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M-3 3L3-3M0 12L12 0M9 15L15 9' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E");
+}
+.cross {
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 12L12 0M0 0L12 12' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E");
+}
+.grid {
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M11 0h1v12H0v-1h11z'/%3E%3C/svg%3E");
+}
+.ruled {
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 5h12v1H0zM0 11h12v1H0z'/%3E%3C/svg%3E");
+}
+.hatch.dots {
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='1'/%3E%3C/svg%3E");
+  background: color-mix(in oklab, var(--foreground) 34%, transparent);
+}
+/* Trims a line of type to its capitals and baseline, so it can be centered by eye and not by its line box. */
+.trim {
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+.field[class] {
+  background: color-mix(in oklab, var(--pen) 46%, transparent);
+}
+/* Drawn at the size of the screen, however far in the table is. */
+.fine[class] {
+  background: color-mix(in oklab, var(--pen) 85%, transparent);
+  mask-size: 6px 6px;
+}
+.cast {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--pen) 42%, transparent);
+  transform: translate(9px, 9px);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.up {
+  transform: translate(12px, 13px);
+}
+/* Held off its shadow while it's pointed at. */
+.held {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.held[data-up='true'] {
+  transform: translate(-3px, -4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cast,
+  .held {
+    transition: none;
+  }
+}
+/* From edge to edge of the page, whatever column it is in. */
+.bleed {
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
+}

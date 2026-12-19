@@ -130,11 +130,7 @@ export function Work() {
         <h1 className={`${statement} -ml-[0.03em] text-[3.25rem] leading-[1.05] md:text-[clamp(4rem,6.6vw,6rem)]`}>Work</h1>
         <p className={`${serif} mt-3 text-[1.375rem] leading-tight text-balance italic md:mt-4 md:text-[1.75rem]`}>14+ years moving between strategy, design, and code.</p>
       </div>
-      <div className="[--brand-section:3rem]">
-        <Section part="career" title="Career" hatch="diagonal">
-          <div className={`${wide} mt-10 md:mt-12`}><Timeline /></div>
-        </Section>
-      </div>
+      <div className={`${wide} mt-12 md:mt-16`}><Timeline /></div>
       <div className={`${wide} mt-(--brand-section) space-y-16 md:space-y-24`}>
         {roles.map(r => <Job key={r.company} role={r} />)}
       </div>

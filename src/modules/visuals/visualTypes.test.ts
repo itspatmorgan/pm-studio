@@ -25,6 +25,7 @@ test('every visual type Visuals ships reads, with its instructions', () => {
       ['case-study-scene', 'src/modules/visuals/skills/case-study-scene/SKILL.md'],
       ['feature-art', 'src/modules/visuals/skills/feature-art/SKILL.md'],
       ['identity', 'src/modules/visuals/skills/identity/SKILL.md'],
+      ['page-figure', 'src/modules/visuals/skills/page-figure/SKILL.md'],
       ['project-card', 'src/modules/visuals/skills/project-card/SKILL.md'],
     ],
   );

@@ -1,0 +1,38 @@
+# Design
+
+Paper is for a site read by design directors at teams that care about craft. It should feel like a well-made journal about making things: philosophical, technical and quiet, with something to pick up on every page.
+
+## Two inks on two stocks
+
+| Part | On paper | At night |
+| --- | --- | --- |
+| Page | `--background` #faf8f4 | #110d0a |
+| Words | `--foreground` #1b1510 | #f4eee4 |
+| Drawings | `--pen` #4a3726, brown | #dccbad, sand |
+| Sand, as a surface | `--stock` #dccbad | #cebb9a |
+
+Sand is a second stock of paper. On paper it’s only ever a surface, since a thin line of it is lost. At night it does the drawing, and as a surface it’s a step darker, because a large light area glows on black. The two are one color to the eye.
+
+Use sand for the one thing that’s picked out: the job you’re on, the cell that’s filled, the portrait’s ground. Don’t color a whole section with it.
+
+## Type
+
+Newsreader says it and Geist explains it. Titles are light and tight, and large enough to lead without filling the screen. Write in sentence case.
+
+## Drawing
+
+Line work, square corners and hairlines, as in a technical drawing. Textures are hatches, and each has [one meaning](../components/hatch/hatch.md). Crop marks go on one drawing to a page.
+
+## Figures
+
+Show the thing and let it be used where it stands. A figure is as good as its caption: small, italic, on the left, naming what’s on screen as it changes. Its controls sit on the same line. Nothing says “drag” or “click”.
+
+A moving figure runs only while it’s on screen. With less motion asked for it shows the finished drawing.
+
+## Space
+
+One column, `--sheet`, on every page. The space above what’s in a section, `--section`, is the same as below it, and the things in one are `--item` apart. Leave room rather than adding a rule or a box.
+
+## Words
+
+Say what it is and stop. Real work, numbers and names only. He builds things; he doesn’t “code” them. One link to each thing.
