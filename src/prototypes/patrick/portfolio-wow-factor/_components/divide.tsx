@@ -6,7 +6,7 @@ import { scrollParent } from './work';
 
 // The subdivision drawing, driven by the reader. It opens as a few large cells; scrolling divides them, each new cell
 // pushing in from an edge while the frame widens toward the window, and scrolling back folds them up again. The cells
-// make room around the pointer, and a press divides the one under it. The line, the fills and the ink are the
+// make room around the pointer and rise to meet it, and a press divides the one under it. The line, the fills and the ink are the
 // Pattern Engine's. Reduced motion and embeds get the finished drawing.
 
 const embedded = document.documentElement.dataset.previewSurface === 'embed';
@@ -15,7 +15,7 @@ const GAP = 7;
 const FILLS = ['blank', 'blank', 'up', 'down', 'across', 'upright', 'solid', 'rings'] as const;
 type Fill = (typeof FILLS)[number];
 type Rect = { x: number; y: number; w: number; h: number };
-type Node = { fill: Fill; pitch: number; kids?: [Node, Node]; wide: boolean; ratio: number; flip: boolean; grown: number; at: number; lean: number };
+type Node = { fill: Fill; pitch: number; kids?: [Node, Node]; wide: boolean; ratio: number; flip: boolean; grown: number; at: number; lean: number; rest: number; rise: number };
 
 function random(seed: number) {
   let a = seed;
@@ -27,7 +27,7 @@ function random(seed: number) {
   };
 }
 
-const leaf = (rand: () => number): Node => ({ fill: FILLS[Math.floor(rand() * FILLS.length)], pitch: 4 + Math.floor(rand() * 3) * 2.5, wide: false, ratio: 0.5, flip: false, grown: 0, at: 2, lean: 0 });
+const leaf = (rand: () => number): Node => ({ fill: FILLS[Math.floor(rand() * FILLS.length)], pitch: 4 + Math.floor(rand() * 3) * 2.5, wide: false, ratio: 0.5, flip: false, grown: 0, at: 2, lean: 0, rest: rand() * 5, rise: 0 });
 
 /** Divides a cell along its longer side. Its drawing stays with the larger part; the new part gets its own. */
 function split(node: Node, r: Rect, rand: () => number, at: number) {
@@ -72,12 +72,30 @@ function plan(aspect: number, count: number): Node {
   return root;
 }
 
-function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect) {
-  const x = r.x + GAP / 2;
-  const y = r.y + GAP / 2;
+/** One cell, a card `node.rise` pixels off the paper: its shadow stays down while the card moves up toward the light. */
+function drawCell(ctx: CanvasRenderingContext2D, node: Node, r: Rect, paper: string, dark: boolean) {
+  const z = node.rise;
+  const x = r.x + GAP / 2 - z * 0.25;
+  const y = r.y + GAP / 2 - z * 0.6;
   const w = r.w - GAP;
   const h = r.h - GAP;
   if (w < 1.5 || h < 1.5) return;
+  const ink = ctx.fillStyle;
+  ctx.fillStyle = dark ? '#000' : '#3a2413';
+  for (let i = 3; i > 0; i--) {
+    ctx.globalAlpha = (dark ? 0.16 : 0.055) * Math.min(1, z / 4);
+    ctx.fillRect(x + z * 0.35 * i, y + z * 0.75 * i, w, h);
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = paper;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = ink;
+  if (dark) {
+    // On dark paper a shadow hardly shows, so height is also light.
+    ctx.globalAlpha = z * 0.007;
+    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 1;
+  }
   if (node.fill === 'solid') {
     ctx.globalAlpha = 0.24;
     ctx.fillRect(x, y, w, h);
@@ -161,10 +179,18 @@ export function Divide() {
       ctx.fillStyle = ink;
       ctx.lineWidth = 1;
       const follow = first || still ? 1 : 1 - Math.exp(-dt * 7);
+      // Cells near the pointer come up to meet it. They're drawn lowest first, so a raised one covers its neighbours.
+      const cells: [Node, Rect][] = [];
+      const cell = (node: Node, r: Rect) => {
+        const away = pointer.on ? Math.hypot(r.x + r.w / 2 - pointer.x, r.y + r.h / 2 - pointer.y) : Infinity;
+        const want = node.rest + 13 * Math.exp(-((away / 150) ** 2));
+        node.rise += (want - node.rise) * (first || still ? 1 : 1 - Math.exp(-dt * 8));
+        cells.push([node, r]);
+      };
       const walk = (node: Node, r: Rect, depth: number) => {
-        if (!node.kids) return drawCell(ctx, node, r);
+        if (!node.kids) return cell(node, r);
         node.grown += ((node.at <= progress ? 1 : 0) - node.grown) * follow;
-        if (node.grown < 0.002) return drawCell(ctx, node, r);
+        if (node.grown < 0.002) return cell(node, r);
         const [a, b] = parts(node, r);
         // Room goes to whichever part holds the pointer, more at the top of the tree where there's more to give.
         let want = still ? 0 : Math.sin(now / 2600 + depth * 1.7 + node.ratio * 40) * 0.012;
@@ -178,6 +204,7 @@ export function Divide() {
       };
       const pad = phone ? 10 : 22;
       walk(tree, { x: pad, y: pad, w: w - pad * 2, h: h - pad * 2 }, 0);
+      cells.sort((a, b) => a[0].rise - b[0].rise).forEach(([node, r]) => drawCell(ctx, node, r, bg, dark));
       first = false;
       if (seen && !still) raf = requestAnimationFrame(render);
     };

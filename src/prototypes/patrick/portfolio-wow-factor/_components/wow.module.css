@@ -125,29 +125,44 @@
   }
 }
 
-/* The work row: each reel as large as the window allows, with the next one's edge in view. */
-.work {
-  --gap: clamp(20px, 5vw, 88px);
-  --reel: 84vw;
-}
-.work[data-pinned] {
-  --reel: min(86vw, 1320px, calc((100svh - 260px) * 5 / 3 + 352px));
-}
-.workHead {
-  width: var(--reel);
+/* The work: each frame as large as the window can show whole. */
+.workColumn {
+  width: min(90vw, 1280px, calc((100svh - 150px) * 5 / 3));
   margin-inline: auto;
 }
-.workRow {
-  gap: var(--gap);
-  padding-inline: calc((100vw - var(--reel)) / 2);
-  scrollbar-width: none;
-  transform-origin: 50vw 50%;
-}
-.workRow > li {
-  width: var(--reel);
-}
-@media (min-width: 768px) {
-  .work:not([data-pinned]) {
-    --reel: min(86vw, 760px);
+@media (max-width: 767px) {
+  .workColumn {
+    width: calc(100vw - 40px);
   }
+}
+
+/* One house, taken apart: its layers leave each other along the line they were drawn on. */
+.house {
+  --w: 23.2%;
+  position: relative;
+  aspect-ratio: 2096 / 1272;
+}
+.house > img {
+  position: absolute;
+  top: calc(var(--i) * 4.874% * var(--apart, 1) + 12.2% * (1 - var(--apart, 1)));
+  left: calc(var(--i) * 15.36% * var(--apart, 1) + 38.4% * (1 - var(--apart, 1)));
+  width: var(--w);
+  max-width: none;
+}
+
+/* Depth: the page is paper in layers, lit from above. Things you can use are lifted off it, and a sheet slides over
+   the one before it. */
+.lift {
+  box-shadow:
+    0 1px 2px rgb(var(--shade, 45 28 12) / 0.06),
+    0 10px 20px -8px rgb(var(--shade, 45 28 12) / 0.12),
+    0 44px 70px -28px rgb(var(--shade, 45 28 12) / 0.3);
+}
+.sheet {
+  background: color-mix(in oklab, var(--foreground) 3.5%, var(--background));
+  box-shadow: 0 -24px 60px -20px rgb(var(--shade, 45 28 12) / 0.22);
+}
+[data-color-mode='dark'] .lift,
+[data-color-mode='dark'] .sheet {
+  --shade: 0 0 0;
 }

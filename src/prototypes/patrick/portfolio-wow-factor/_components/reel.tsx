@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormatContext } from '@/systems/website/components/case-study';
+import { ProjectVisual } from '@/systems/website/components/project-card';
 import { usePhone, useReduced } from '@/systems/website/components/theme-hooks';
 import { HugeiconsIcon, PauseIcon, PlayIcon } from '@/systems/website/libraries/icons';
-import { CropMarks, serif } from './book';
+import { serif } from './book';
 import { SQUARE, WIDE } from './chrome';
-import type { Project } from './reels';
+import type { Project, Shot } from './reels';
+import styles from './wow.module.css';
 
-// A project's reel: one player that walks through the whole case study. Its frames are the product itself, drawn live,
-// so it stays sharp at any size and follows the theme. It plays while it's the thing on screen and waits when it isn't,
-// cuts between scenes in the page's pixel squares, and starts over when it ends. It opens on the product, never on a
-// title: the project's name and story stand beside it. Reduced motion never starts it; the chapters step through it.
+// A project's reel: the work, large, and one line that names it. It opens on the project's own thumbnail, the live card
+// from the site's Work page, then shows the product itself, drawn live, so it stays sharp at any size and follows the
+// theme. It plays while it's the thing on screen, cuts between scenes in the page's pixel squares and starts over. A
+// press anywhere opens the case study. Reduced motion stays on the thumbnail.
 
+/** How long the thumbnail holds before the first scene. */
+const COVER_MS = 5200;
 const STEP = 32;
 const COVER = 300;
 const UNCOVER = 460;
@@ -23,8 +27,6 @@ const FILL = [
   '[&_.cs-stage:not(.cs-frame)]:flex [&_.cs-stage:not(.cs-frame)]:items-center [&_.cs-stage:not(.cs-frame)]:justify-center [&_.cs-stage:not(.cs-frame)]:p-[5%]!',
   '[&_.cs-demo]:w-full [&_.cs-tour]:hidden!',
 ].join(' ');
-
-const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 
 /** Pixel squares that fill the frame in a scattered order, hold while the scene behind changes, then clear. */
 function useCut() {
@@ -70,39 +72,30 @@ function useCut() {
   return { ref, cut };
 }
 
+/** One scene of the case study, filling whatever holds it. */
+function Scene({ shot, product, square }: { shot: Shot; product: string; square: boolean }) {
+  return (
+    <div inert className={`cs-page ${product} size-full ${FILL}`} style={{ padding: 0, maxWidth: 'none', margin: 0 }}>
+      <FormatContext.Provider value={square ? SQUARE : WIDE}>
+        <shot.Scene />
+      </FormatContext.Provider>
+    </div>
+  );
+}
+
 export function Reel({ project }: { project: Project }) {
   const phone = usePhone();
   const reduced = useReduced();
   const frame = useRef<HTMLDivElement>(null);
-  const bars = useRef<(HTMLElement | null)[]>([]);
-  const time = useRef<HTMLSpanElement>(null);
-  const elapsed = useRef(0);
-  const busy = useRef(false);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [onScreen, setOnScreen] = useState(false);
   const { ref: cutRef, cut } = useCut();
 
-  const { shots } = project;
-  const lengths = shots.map(s => s.ms);
-  const total = lengths.reduce((a, b) => a + b, 0);
-  const shot = shots[at];
+  // The large frame tells the first scene; the other two run beneath it.
+  const shots = project.shots.slice(0, 1);
+  const shot = at ? shots[at - 1] : null;
   const running = playing && onScreen && !reduced;
-
-  const go = useCallback(
-    (next: number) => {
-      if (busy.current && !reduced) return;
-      const swap = () => {
-        elapsed.current = 0;
-        busy.current = false;
-        setAt(next);
-      };
-      if (reduced) return swap();
-      busy.current = true;
-      cut(swap);
-    },
-    [cut, reduced],
-  );
 
   useEffect(() => {
     const el = frame.current;
@@ -113,76 +106,46 @@ export function Reel({ project }: { project: Project }) {
   }, []);
 
   useEffect(() => {
-    const before = lengths.slice(0, at).reduce((a, b) => a + b, 0);
-    const paint = () => {
-      bars.current.forEach((bar, i) => {
-        if (bar) bar.style.transform = `scaleX(${i < at ? 1 : i === at ? Math.min(1, elapsed.current / lengths[i]) : 0})`;
-      });
-      if (time.current) time.current.textContent = `${clock(before + elapsed.current)} / ${clock(total)}`;
-    };
-    paint();
     if (!running) return;
-    let raf = 0;
-    let then = 0;
-    const tick = (now: number) => {
-      // A long gap is a tab that was away, not time watched.
-      if (then) elapsed.current += Math.min(100, now - then);
-      then = now;
-      paint();
-      if (elapsed.current >= lengths[at]) return go((at + 1) % lengths.length);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-    // `lengths` and `total` follow the project, which never changes for a mounted reel.
-  }, [at, running, go]);
-
-  const toggle = () => setPlaying(p => !p);
+    const next = window.setTimeout(() => cut(() => setAt(n => (n + 1) % (shots.length + 1))), shot ? shot.ms : COVER_MS);
+    return () => window.clearTimeout(next);
+  }, [running, shot, shots.length, cut]);
 
   return (
-    <div role="group" aria-label={`Reel: ${project.title}`}>
-      <div className="relative">
-        <CropMarks />
-        <div ref={frame} className={`relative aspect-square overflow-hidden border border-foreground/15 [container-type:inline-size] bg-background md:aspect-[5/3]`}>
-          <div key={at} inert className={`cs-page ${project.product} size-full ${FILL}`} style={{ padding: 0, maxWidth: 'none', margin: 0 }}>
-            <FormatContext.Provider value={phone ? SQUARE : WIDE}>
-              <shot.Scene />
-            </FormatContext.Provider>
+    <figure className="group/reel relative">
+      <div ref={frame} className={`${styles.lift} relative aspect-square overflow-hidden rounded-md border border-foreground/10 [container-type:inline-size] bg-background md:aspect-[5/3]`}>
+        {shot ? (
+          <Scene key={at} shot={shot} product={project.product} square={phone} />
+        ) : (
+          <div className="texture-bg absolute inset-0 flex items-center">
+            <div className="relative aspect-[16/9] w-full md:h-full md:aspect-auto">
+              <ProjectVisual slug={project.slug} />
+            </div>
           </div>
-          <canvas ref={cutRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 size-full text-background" />
-          {!reduced && (
-            <button type="button" onClick={toggle} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-20 flex cursor-pointer items-center justify-center">
-              {!playing && (
-                <span className="flex size-16 items-center justify-center rounded-full bg-foreground text-background">
-                  <HugeiconsIcon icon={PlayIcon} size={24} />
-                </span>
-              )}
-            </button>
-          )}
-        </div>
+        )}
+        <canvas ref={cutRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 size-full text-background" />
       </div>
-
-      <div className="mt-5 flex items-center gap-4">
+      <div className="mt-3 grid grid-cols-2 gap-3 md:mt-5 md:gap-5">
+        {project.shots.slice(1).map((s, i) => (
+          <div key={i} className={`${styles.lift} relative aspect-square overflow-hidden rounded-md border border-foreground/10 [container-type:inline-size] bg-background md:aspect-[4/3]`}>
+            <Scene shot={s} product={project.product} square />
+          </div>
+        ))}
+      </div>
+      <figcaption className="mt-5 flex items-baseline gap-x-4">
+        {/* The link covers the picture too, so the work itself is the way in. */}
+        <a href={`https://itspatmorgan.com/work/${project.slug}`} className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 gap-y-1 before:absolute before:inset-0 before:z-20">
+          <span className={`${serif} text-[1.375rem] leading-tight md:text-[1.625rem]`}>{project.name}</span>
+          <span className="text-[14px] text-muted-foreground transition-colors group-hover/reel:text-foreground">
+            {project.title} <span aria-hidden="true">→</span>
+          </span>
+        </a>
         {!reduced && (
-          <button type="button" onClick={toggle} aria-label={`${playing ? 'Pause' : 'Play'}: ${project.title}`} className="-m-2 cursor-pointer p-2 text-foreground">
+          <button type="button" onClick={() => setPlaying(p => !p)} aria-label={`${playing ? 'Pause' : 'Play'}: ${project.name}`} className="relative z-30 -m-2 cursor-pointer self-center p-2 text-muted-foreground transition-colors hover:text-foreground">
             <HugeiconsIcon icon={playing ? PauseIcon : PlayIcon} size={15} />
           </button>
         )}
-        <ol className="flex flex-1 gap-1">
-          {lengths.map((ms, i) => (
-            <li key={i} style={{ flexGrow: ms }}>
-              <button type="button" onClick={() => go(i)} aria-label={shots[i].title} aria-current={i === at ? 'step' : undefined} className="block w-full cursor-pointer py-2.5">
-                <span className="block h-[3px] overflow-hidden bg-foreground/15">
-                  <i ref={el => void (bars.current[i] = el)} className="block h-full origin-left bg-foreground" style={{ transform: 'scaleX(0)' }} />
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <span ref={time} className="w-[5.5rem] text-right font-mono text-[11px] text-muted-foreground tabular-nums" />
-      </div>
-
-      <p className={`${serif} mt-1 min-h-[2lh] text-[1.375rem] leading-snug md:min-h-[1lh] md:text-[1.625rem]`}>{shot.title}</p>
-    </div>
+      </figcaption>
+    </figure>
   );
 }

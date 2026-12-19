@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import type { PointerEvent, ReactNode } from 'react';
 import { StudioCard } from '@/systems/website/components/design-studio';
+import { Logo } from '@/systems/website/components/logo';
 import { SublimeCard } from '@/systems/website/components/sublime';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/website/components/tooltip';
 import { Art } from './art';
@@ -7,9 +8,9 @@ import { newsletter } from './content';
 import rua from '../assets/live/rua.webp';
 import styles from './wow.module.css';
 
-// What he does now, in four parallel lines. Each names the thing itself: hover or focus shows it,
-// moving, and a press goes to its part of the page. Touch has no hover, so there a tap just goes. The picture
-// opens clear of its line, so the sentence stays readable.
+// What he does now, in four parallel lines. Each names the thing itself: hover shows it,
+// moving, in a picture that follows the cursor, and a press goes to its part of the page. Touch has no hover, so there a
+// tap just goes.
 
 type Line = { id: string; verb: string; name: string; rest: string; note: string; picture: ReactNode };
 
@@ -33,9 +34,9 @@ const lines: Line[] = [
   {
     id: 'experiments',
     verb: 'making',
-    name: 'experiments',
-    rest: 'in it',
-    note: 'A street, an engine, some type.',
+    name: 'a Lisbon street',
+    rest: 'you can walk',
+    note: 'Made in Design Studio, with the rest of my experiments.',
     picture: (
       <div className="grid size-full grid-cols-[1.7fr_1fr] gap-px bg-foreground/15">
         <img src={rua} alt="" className="size-full object-cover" />
@@ -43,7 +44,9 @@ const lines: Line[] = [
           <div className="relative">
             <Art visual={{ pattern: 'harmonograph', seed: 164 }} fps={30} pointer={false} />
           </div>
-          <div className="flex items-center justify-center bg-background font-pixel text-[26px] leading-none">Aa</div>
+          <div className="flex items-center justify-center bg-background">
+            <Logo className="size-12" />
+          </div>
         </div>
       </div>
     ),
@@ -67,28 +70,35 @@ const lines: Line[] = [
   },
 ];
 
+const follow = (e: PointerEvent<HTMLLIElement>) => {
+  const box = e.currentTarget.getBoundingClientRect();
+  const x = Math.min(box.width - 6, Math.max(0, e.clientX - box.left - 3));
+  e.currentTarget.style.setProperty('--at', `${Math.round(x / 6) * 6}px`);
+};
+
 export function Intro({ go }: { go: (id: string) => void }) {
   return (
     <TooltipProvider delay={90}>
       <div className={`${styles.newsreader} mt-10 text-[1.125rem] leading-[1.3] sm:text-[1.3125rem] md:mt-12 lg:text-[1.5rem]`}>
         <ul className="border-t border-foreground/15">
           {lines.map(line => (
-            <li key={line.id} className="grid grid-cols-[4.75rem_minmax(0,1fr)] border-b border-foreground/15 py-2.5 md:grid-cols-[7.5rem_minmax(0,1fr)]">
-              <span className="text-muted-foreground italic">{line.verb}</span>
-              <span>
-                <Tooltip>
-                  <TooltipTrigger onClick={() => go(line.id)} className="cursor-pointer text-left underline decoration-foreground/30 decoration-1 underline-offset-[5px] transition-colors hover:decoration-foreground data-popup-open:decoration-foreground">
-                    {line.name}
-                  </TooltipTrigger>
-                  <TooltipContent side="right" sideOffset={190} className="w-[340px] max-w-none rounded-none border border-foreground/15 bg-background p-0 text-foreground shadow-xl transition-[opacity,transform] duration-200 ease-out data-ending-style:opacity-0 data-starting-style:-translate-x-1.5 data-starting-style:opacity-0 motion-reduce:transition-none">
-                    <div aria-hidden="true" className="relative aspect-[16/9] overflow-hidden">
-                      {line.picture}
-                    </div>
-                    <p className={`${styles.newsreader} border-t border-foreground/15 px-4 py-3 text-[15px] leading-snug text-pretty`}>{line.note}</p>
-                  </TooltipContent>
-                </Tooltip>{' '}
-                {line.rest}
-              </span>
+            <li key={line.id} className="group/line relative border-b border-foreground/15" onPointerMove={follow}>
+              <Tooltip trackCursorAxis="both">
+                <TooltipTrigger onClick={() => go(line.id)} className="group grid w-full cursor-pointer grid-cols-[4.75rem_minmax(0,1fr)] py-2.5 text-left md:grid-cols-[7.5rem_minmax(0,1fr)]">
+                  <span className="text-muted-foreground italic">{line.verb}</span>
+                  <span>
+                    <span className="underline decoration-foreground/30 decoration-1 underline-offset-[5px] transition-colors group-hover:decoration-foreground group-data-popup-open:decoration-foreground">{line.name}</span> {line.rest}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="right" sideOffset={28} className={`${styles.lift} w-[340px] max-w-none rounded-md border border-foreground/10 bg-background p-0 text-foreground transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none`}>
+                  <div aria-hidden="true" className="relative aspect-[16/9] overflow-hidden rounded-t-md">
+                    {line.picture}
+                  </div>
+                  <p className={`${styles.newsreader} border-t border-foreground/15 px-4 py-3 text-[15px] leading-snug text-pretty`}>{line.note}</p>
+                </TooltipContent>
+              </Tooltip>
+              {/* The pixel runs along the rule under your pointer, a square at a time. */}
+              <span aria-hidden="true" className="pointer-events-none absolute -bottom-[3.5px] left-0 hidden size-[6px] translate-x-(--at,0px) rounded-[1px] bg-foreground [@media(hover:hover)]:group-hover/line:block" />
             </li>
           ))}
         </ul>
