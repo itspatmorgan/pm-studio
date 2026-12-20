@@ -1,0 +1,14 @@
+---
+title: Page title
+description: How a page opens, with its title and one line.
+---
+
+## When to use
+
+Open every page with it, inside the column the page is read in, so the title starts where the page’s content does. It brings the space above it.
+
+The title is 80px on a wide screen and 48px on a phone, and the line under it 24px and 20px. The sizes don’t change with the length of the words. A long title takes another line.
+
+Give it one line, in italic, that says what the title doesn’t. `action` is for the one thing to do from here, if there is one.
+
+Three pages open their own way: Home, with his name; a product’s page, such as Design Studio’s, which is designed as its own thing; and a case study.

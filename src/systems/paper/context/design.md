@@ -19,6 +19,8 @@ Use sand for the one thing that’s picked out: the job you’re on, the cell th
 
 Newsreader says it and Geist explains it. Titles are light and tight, and large enough to lead without filling the screen. Write in sentence case.
 
+Every page opens with a [page title](../components/page-title/page-title.md), at one size: 80px, with one 24px line in italic under it.
+
 ## Drawing
 
 Line work, square corners and hairlines, as in a technical drawing. Textures are hatches, and each has [one meaning](../components/hatch/hatch.md). Crop marks go on one drawing to a page.

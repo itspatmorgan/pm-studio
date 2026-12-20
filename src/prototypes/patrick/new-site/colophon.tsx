@@ -1,7 +1,8 @@
 /** @studio-id 8kee0r2cha41r7m1 */
 import type { ReactNode } from 'react';
+import { PageTitle } from '@/systems/paper/components/page-title';
 import { Item, wide } from '@/systems/paper/components/section';
-import { nameLink, Out, serif, statement } from '@/systems/paper/components/type';
+import { nameLink, Out, serif } from '@/systems/paper/components/type';
 import { ENGINE, PAPER, REPOSITORY } from './_data/site';
 import { Site } from './_components/site';
 
@@ -55,12 +56,7 @@ const parts: { name: string; rows: { name: string; href?: string; text: ReactNod
 export default function Colophon() {
   return (
     <Site in="colophon">
-      <header className={`${wide} pt-(--section)`}>
-        <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] -ml-[0.03em] text-[3.25rem] leading-[1.05] md:text-[clamp(4rem,6.6vw,6rem)]`}>Colophon</h1>
-        <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-pretty md:mt-5">
-          What this site is made of and how it gets built.
-        </p>
-      </header>
+      <div className={wide}><PageTitle title="Colophon">What this site is made of and how it gets built.</PageTitle></div>
       {parts.map((part, i) => (
         <Item
           key={part.name}

@@ -1,0 +1,17 @@
+import type { ReactNode } from 'react';
+import { serif, statement } from '../type';
+
+// How a page opens: what it is, then one line in italic. It's the same size whether it's a word or a sentence, so going from page to
+// page only the words change.
+
+export function PageTitle({ title, children, action }: { title: ReactNode; /** The line under it. */ children: ReactNode; /** The one thing to do from here. It's beside the line, and ends where the page does. */ action?: ReactNode }) {
+  return (
+    <header className="pt-(--section)">
+      <h1 className={`${statement} -ml-[0.03em] text-[3rem] leading-[1.02] [text-box:trim-start_cap_alphabetic] md:text-[clamp(3.5rem,5.6vw,5rem)]`}>{title}</h1>
+      <div className="mt-4 flex justify-between gap-x-10 gap-y-7 max-lg:flex-col lg:mt-5 lg:items-center">
+        <p className={`${serif} max-w-[46em] text-[1.25rem] leading-[1.35] italic md:text-[1.5rem]`}>{children}</p>
+        {action && <div className="shrink-0 lg:-my-2">{action}</div>}
+      </div>
+    </header>
+  );
+}

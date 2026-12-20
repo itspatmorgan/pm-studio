@@ -2,6 +2,7 @@
 import { Link } from '@module/prototypes';
 import { MediaRow } from '@/systems/paper/components/media-card';
 import { Passage } from '@/systems/paper/components/ovid';
+import { PageTitle } from '@/systems/paper/components/page-title';
 import { social } from '@/systems/paper/components/site-shell';
 import { nameLink, serif, statement } from '@/systems/paper/components/type';
 import { WorkCard } from '@/systems/paper/components/work-card';
@@ -54,10 +55,7 @@ const column = 'mx-auto w-full max-w-[calc(52rem+3rem)] px-6';
 export default function Work() {
   return (
     <Site in="work">
-      <div className={`${column} pt-(--section)`}>
-        <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] -ml-[0.03em] text-[3.25rem] leading-[1.05] md:text-[clamp(4rem,6.6vw,6rem)]`}>Work</h1>
-        <p className={`${serif} mt-3 text-[1.375rem] leading-tight text-balance italic md:mt-4 md:text-[1.75rem]`}>14+ years moving between strategy, design, and code.</p>
-      </div>
+      <div className={column}><PageTitle title="Work">14+ years moving between strategy, design, and code.</PageTitle></div>
       <div className={`${column} mt-14 md:mt-20`}>
         <div className="relative">
           <ol>{roles.map(r => <Job key={r.company} role={r} />)}</ol>

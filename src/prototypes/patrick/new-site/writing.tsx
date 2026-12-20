@@ -3,10 +3,11 @@ import { memo, useCallback, useMemo, useState } from 'react';
 import { Button } from '@/systems/paper/components/button';
 import { EssayArt, EssayTimeline, everyEssay, monthOf, themes, type Essay } from '@/systems/paper/components/essay-timeline';
 import { Passage } from '@/systems/paper/components/ovid';
+import { PageTitle } from '@/systems/paper/components/page-title';
 import { wide } from '@/systems/paper/components/section';
 import { social } from '@/systems/paper/components/site-shell';
 import { useDark, usePhone } from '@/systems/paper/components/theme-hooks';
-import { Out, serif, statement } from '@/systems/paper/components/type';
+import { Out, serif } from '@/systems/paper/components/type';
 import { SITE } from './_data/site';
 import { Site } from './_components/site';
 
@@ -69,17 +70,18 @@ export default function Writing() {
 
   return (
     <Site in="writing">
-      <section ref={setRoot} className={`${wide} pt-(--section)`}>
-        <header className="flex flex-wrap items-start justify-between gap-x-14 gap-y-6">
-          <div>
-            <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] text-[3rem] leading-none md:text-[clamp(3.5rem,5.6vw,5rem)]`}>Writing</h1>
-            <p className={`${serif} mt-4 max-w-[44ch] text-[1.25rem] leading-snug text-pretty italic md:mt-5 md:text-[1.375rem]`}>Everything from my newsletter, Unknown Arts, on AI, design and systems thinking</p>
-          </div>
-          <div className="flex items-center gap-5 lg:flex-row-reverse">
-            <Button href={social.newsletter} out>Subscribe <Out /></Button>
-            <span className="text-[14px] text-muted-foreground">7,700+ readers</span>
-          </div>
-        </header>
+      <section ref={setRoot} className={wide}>
+        <PageTitle
+          title="Writing"
+          action={
+            <div className="flex items-center gap-5 lg:flex-row-reverse">
+              <Button href={social.newsletter} out>Subscribe <Out /></Button>
+              <span className="text-[14px] text-muted-foreground">7,700+ readers</span>
+            </div>
+          }
+        >
+          Everything from my newsletter, Unknown Arts, on AI, design and systems thinking.
+        </PageTitle>
         {/* 80px to the first lines, which stand 24px down in their row. */}
         <div className="mt-14">
           <EssayTimeline lit={at} only={shelf.has} onYear={go} art={e => <EssayArt essay={e} dark={dark} className="w-16 shrink-0 self-start border-r border-foreground/20" />} />
