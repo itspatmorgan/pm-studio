@@ -14,7 +14,7 @@ export default defineTake(import.meta, {
     await move({ x: 760, y: 560 }, 0);
     await skip(1500);
     mark('street');
-    await hold(1700);
+    await hold(3000);
     await click({ x: 148, y: 56 }, 900);
     mark('leaves');
     await hold(2000);

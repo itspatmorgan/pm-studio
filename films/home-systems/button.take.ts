@@ -12,8 +12,8 @@ export default defineTake(import.meta, {
     await skip(1500);
     pointer(false);
     mark('in');
-    await hold(1400);
-    await page.evaluate('recolor(1300)');
+    await hold(400);
+    await page.evaluate('recolor(700)');
     await hold(3500);
   },
 });
