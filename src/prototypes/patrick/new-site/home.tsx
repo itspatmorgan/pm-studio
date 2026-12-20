@@ -231,7 +231,7 @@ function Writing() {
         action={<Link to="principles" className={button()}>See all 50</Link>}
         figure={<Fifty />}
       >
-        Ideas I’ve tested in my own work, collected from three years of writing Unknown Arts.
+        How I work, from a lifetime of making things. Writing is how I put it into words.
       </Item>
       <Item
         name="Interviews and features"

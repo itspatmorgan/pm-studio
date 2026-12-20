@@ -44,7 +44,7 @@ const starts = sections.map((_, s) => sections.slice(0, s).reduce((n, x) => n + 
 export default function Principles() {
   const still = useReduced();
   const phone = usePhone();
-  const [at, setAt] = useState(10);
+  const [at, setAt] = useState(5);
   const [across, setAcross] = useState(0.72);
   const go = (i: number) => document.getElementById(`p-${i + 1}`)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: phone ? 'start' : 'center' });
   return (
@@ -52,7 +52,10 @@ export default function Principles() {
     <article className={wide}>
       <section className="flex flex-col gap-8 pt-(--section) pb-(--section) lg:gap-12">
         <header className="grid items-end gap-x-14 gap-y-5 lg:grid-cols-12">
-          <h1 className={`${serif} [text-box:trim-start_cap_alphabetic] text-[2.5rem] leading-[1.05] font-[380] tracking-[-0.02em] text-balance lg:col-span-7 lg:text-[clamp(2.75rem,4.8vw,4.25rem)]`}>What I believe about making things</h1>
+          <div className="lg:col-span-7">
+            <h1 className={`${serif} [text-box:trim-start_cap_alphabetic] text-[2.5rem] leading-[1.05] font-[380] tracking-[-0.02em] text-balance lg:text-[clamp(2.75rem,4.8vw,4.25rem)]`}>What I believe about making things</h1>
+            <p className={`${serif} mt-4 text-[1.25rem] leading-snug italic md:mt-5 md:text-[1.375rem]`}>Learned over a lifetime of creative work</p>
+          </div>
           <div className="lg:col-span-5">
             <p className="text-[14px] text-muted-foreground tabular-nums">{at + 1}</p>
             <p className={`${serif} mt-1 text-[1.625rem] leading-[1.08] tracking-[-0.015em] text-balance lg:text-[2rem]`}>{principles[at].title}</p>
