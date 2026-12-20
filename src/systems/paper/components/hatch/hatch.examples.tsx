@@ -1,6 +1,6 @@
 import { Cast, Field, type Hatch } from './hatch';
 
-const key: [Hatch, string][] = [['diagonal', 'Work'], ['dots', 'Tools'], ['grid', 'Projects'], ['ruled', 'Writing'], ['cross', 'People']];
+const key: [Hatch, string][] = [['diagonal', 'Work'], ['dots', 'Tools'], ['grid', 'Projects'], ['ruled', 'Writing'], ['cross', 'People'], ['plumes', 'Growth']];
 export const Key = () => (
   <div className="flex flex-wrap gap-5">
     {key.map(([hatch, name]) => (

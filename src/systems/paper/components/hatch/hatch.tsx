@@ -3,9 +3,9 @@ import { serif } from '../type';
 import styles from './hatch.module.css';
 
 // The drawing's textures. As on an architect's sheet, each kind of thing has its own: diagonal for work, dots for tools, a grid for
-// things he made for himself, rules for writing, and a cross for people.
+// things he made for himself, rules for writing, a cross for people, and plumes, laid over each other as on a wing, for growth.
 
-export type Hatch = 'diagonal' | 'dots' | 'grid' | 'ruled' | 'cross';
+export type Hatch = 'diagonal' | 'dots' | 'grid' | 'ruled' | 'cross' | 'plumes';
 /** Trims a line of type to its capitals and baseline, so it's spaced by eye and not by its line box. */
 export const trim = styles.trim;
 

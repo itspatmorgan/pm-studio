@@ -1,7 +1,7 @@
 /** @studio-id d2tyfv5vnc1cke4n */
 import { useState } from 'react';
 import { everyEssay } from '@/systems/paper/components/essay-timeline';
-import { Block } from '@/systems/paper/components/hatch';
+import { Block, type Hatch } from '@/systems/paper/components/hatch';
 import { Passage } from '@/systems/paper/components/ovid';
 import { PrincipleDrawing, PrincipleSheet, principles, sections } from '@/systems/paper/components/principle-drawing';
 import { wide } from '@/systems/paper/components/section';
@@ -16,6 +16,8 @@ import { Site } from './_components/site';
 // part, which is the way to any of them.
 
 const starts = sections.map((_, s) => sections.slice(0, s).reduce((n, x) => n + x.items.length, 0));
+/** Each part has its own, so it's known by its band: making, people, the steps of it, tools, feathers, and everything joined up. */
+const HATCHES: Hatch[] = ['diagonal', 'cross', 'ruled', 'dots', 'plumes', 'grid'];
 const essayOf = (address?: string) => everyEssay.find(e => e.slug === address?.split('#')[0]);
 
 /** Starts at the top of its capitals. */
@@ -102,7 +104,7 @@ export default function Principles() {
         <nav aria-label="All fifty" className="mt-10 mb-(--section) lg:mt-14"><Contents go={go} /></nav>
         {sections.map((s, n) => (
           <section key={s.name} id={`part-${n + 1}`} className="scroll-mt-14 md:scroll-mt-16">
-            <Block as="h2" hatch="ruled" title={s.name} side={`${starts[n] + 1} to ${starts[n] + s.items.length}`} />
+            <Block as="h2" hatch={HATCHES[n]} title={s.name} side={`${starts[n] + 1} to ${starts[n] + s.items.length}`} />
             <ol className={`-mx-6 border-foreground/25 sm:-mx-10 lg:mx-0 lg:border-x ${n === sections.length - 1 ? 'border-b' : ''}`}>{s.items.map((p, k) => <Row key={p.title} i={starts[n] + k} />)}</ol>
           </section>
         ))}
