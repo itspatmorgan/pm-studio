@@ -164,15 +164,9 @@ function Mark() {
   );
 }
 
-/** Where all of what's above it is. */
-function All({ to, children }: { to: string; children: string }) {
-  return <p className="mt-7"><Link to={to} className={more}>{children} →</Link></p>;
-}
-
 /** Eight of the fifty principles, the ones about making things well. Each draws itself as it's come to, and runs along under the pointer. */
 function Fifty() {
   return (
-    <>
       <ul className="grid grid-cols-2 gap-x-2.5 gap-y-8 sm:grid-cols-4 md:gap-x-3">
       {[34, 5, 27, 22, 13, 29, 11, 45].map(i => (
         <li key={i}>
@@ -181,8 +175,6 @@ function Fifty() {
         </li>
       ))}
     </ul>
-    <All to="principles">All 50 principles</All>
-    </>
   );
 }
 
@@ -208,7 +200,6 @@ function Essays() {
           </li>
         ))}
       </ul>
-      <All to="writing">{`All ${everyEssay.length} essays`}</All>
     </div>
   );
 }
@@ -219,15 +210,23 @@ function Writing() {
       <Item
         first
         name="Unknown Arts"
-        action={<Button href={social.newsletter} out>Subscribe <Out /></Button>}
+        action={
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px]">
+            <Button href={social.newsletter} out>Subscribe <Out /></Button>
+            <Link to="writing" className={way}>All {everyEssay.length} essays →</Link>
+          </p>
+        }
         figure={<Essays />}
       >
         I write a newsletter about how AI is changing design. 7,700+ people read it.
       </Item>
       <Item
         name="50 principles for makers"
+        action={<Link to="principles" className={button()}>See all 50</Link>}
         figure={<Fifty />}
-      />
+      >
+        Ideas I’ve tested in my own work, collected from three years of writing Unknown Arts. Each has its own drawing.
+      </Item>
       <Item
         name="Interviews and features"
         figure={
@@ -245,7 +244,9 @@ function Writing() {
             ))}
           </ul>
         }
-      />
+      >
+        Conversations about Design Studio and designing with AI.
+      </Item>
     </>
   );
 }

@@ -37,9 +37,9 @@ export default {
       id: 'base-ui',
       label: 'Base UI',
       package: '@base-ui/react',
-      description: 'Accessible behavior for the tooltip',
+      description: 'Accessible behavior for the tooltip and the dialog a figure opens',
       docs: 'https://base-ui.com/react/overview/quick-start',
-      components: ['tooltip'],
+      components: ['tooltip', 'opens'],
     },
     {
       kind: 'package',

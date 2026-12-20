@@ -90,7 +90,9 @@ function Career() {
 function Job({ role }: { role: Role }) {
   const shown = (role.projects ?? []).flatMap(slug => work.filter(w => w.slug === slug));
   return (
-    <li id={idOf(role)} tabIndex={-1} className="relative scroll-mt-28 pb-16 pl-8 outline-none last:pb-0 md:pb-20 md:pl-12">
+    <li id={idOf(role)} tabIndex={-1} className="group/job relative scroll-mt-28 pb-16 pl-8 outline-none last:pb-0 md:pb-20 md:pl-12">
+      {/* To the next one, so the line stops at the last. */}
+      <i aria-hidden="true" className="absolute top-[17px] -bottom-1 left-[6px] w-px bg-foreground/20 group-last/job:hidden" />
       <i aria-hidden="true" className={`absolute top-1 left-0 size-[13px] border border-(--pen) ${role.dateRange.endsWith('Now') ? 'bg-(--stock)' : 'bg-background'}`} />
       <p className="text-[15px] leading-snug text-muted-foreground tabular-nums">{role.dateRange}</p>
       <div className="mt-3 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
@@ -129,7 +131,6 @@ export default function Work() {
       <div className={`${wide} mt-12 md:mt-16`}><Career /></div>
       <div className={`${column} mt-24 md:mt-32`}>
         <div className="relative">
-          <i aria-hidden="true" className="absolute top-2 bottom-0 left-[6px] w-px bg-foreground/20" />
           <ol>{roles.map(r => <Job key={r.company} role={r} />)}</ol>
         </div>
       </div>
