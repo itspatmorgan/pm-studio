@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
-  "title": "Films",
-  "line": "Short films of my work",
+  "title": "Design Studio in use",
+  "line": "A film of each place in Design Studio, for my site’s home page",
   "created": "2026-12-19",
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": "h3km0jrgm7p9zny3",
@@ -9,11 +9,10 @@
     "patrick"
   ],
   "order": [
-    "first-reel",
-    "home-prototypes",
-    "home-systems",
-    "home-visuals",
-    "home-home"
+    "prototypes",
+    "systems",
+    "visuals",
+    "home"
   ],
   "studioId": "d1r9c0fy29d525y5"
 }

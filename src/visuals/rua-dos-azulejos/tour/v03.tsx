@@ -1,7 +1,7 @@
 /** @studio-id dx2mt02pje0rv4c7 */
 import { Frame, Video, defineVisual, useFormat } from '@module/visuals';
 
-// Its takes and edits are in films/first-reel/, and its storyboard and rough cut are the versions before this one.
+// A tour of Rua dos Azulejos, the first film made with Film, to test it. Its takes and edits are in films/first-reel/, and its storyboard and rough cut are the versions before this one.
 export const visual = defineVisual({ format: 'video', alsoAt: ['video-tall'], type: 'reel', still: 3, film: { video: '/films/first-reel/wide.mp4', 'video-tall': '/films/first-reel/tall.mp4' } });
 
 export default function FirstReel() {
