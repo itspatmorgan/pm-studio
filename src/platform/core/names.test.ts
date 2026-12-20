@@ -5,7 +5,10 @@ import { nameFrom } from './names.ts';
 test('a name reads as a title, with small words small and apostrophes back', () => {
   assert.equal(nameFrom('creation-and-output'), 'Creation and Output');
   assert.equal(nameFrom('36-step-out-before-youre-ready'), '36 Step Out Before You’re Ready');
-  assert.equal(nameFrom('22-design-an-environment-where-willpower-doesnt-matter'), '22 Design an Environment Where Willpower Doesn’t Matter');
+  assert.equal(
+    nameFrom('22-design-an-environment-where-willpower-doesnt-matter'),
+    '22 Design an Environment Where Willpower Doesn’t Matter',
+  );
 });
 
 test('the first and last words keep their capital', () => {

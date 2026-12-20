@@ -271,8 +271,7 @@ export const isHelper = (name: string) => name.startsWith('_');
 
 // Markdown presentation is shared by prototype Documents and the system content.
 // "problem-framing.md" → "Problem Framing"
-const titleOf = (name: string) =>
-  nameFrom(name.replace(/\.md$/, ''));
+const titleOf = (name: string) => nameFrom(name.replace(/\.md$/, ''));
 
 export const markdownFileType: FileTypeSpec = {
   label: 'Document',
