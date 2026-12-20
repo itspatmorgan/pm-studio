@@ -91,8 +91,7 @@ function Studio() {
           <p className={`${statement} text-[2.25rem] leading-[1.05] md:text-[3.25rem]`}>The prototyping tool I built for my team, now open source</p>
         </div>
         <div className="md:col-span-4 md:col-start-9">
-          <p className="text-[15px] leading-relaxed text-pretty text-muted-foreground">It began at Sublime, where my team has made hundreds of prototypes in it.</p>
-          <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px]">
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px]">
             <Link to="design-studio" className={button()}>See Design Studio</Link>
             <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" className={`${way} inline-flex items-center gap-1`}>GitHub <Out /></a>
           </p>

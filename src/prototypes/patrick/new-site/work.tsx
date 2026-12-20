@@ -106,7 +106,7 @@ function Job({ role }: { role: Role }) {
             <li key={w.slug}>
               <Link to={w.to} className="group block">
                 <WorkCard of={w.slug} />
-                <span className={`${serif} mt-6 block text-[1.25rem] leading-[1.25] text-balance`}><span className={nameLink}>{caseStudies[w.slug].title}</span></span>
+                <span className={`${serif} mt-6 block text-[1.125rem] leading-[1.3] text-pretty md:text-[1.0625rem]`}><span className={nameLink}>{caseStudies[w.slug].title}</span></span>
               </Link>
             </li>
           ))}
