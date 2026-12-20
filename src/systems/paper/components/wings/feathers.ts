@@ -54,6 +54,40 @@ export function drawn(f: Feather, size: number) {
   }
 }
 
+/** One barb with the bit of the vane it holds. `u` is how far along the shaft it's from, and `mid` what it turns about. */
+export type Barb = { u: number; mid: [number, number]; vane: Path2D; edge: Path2D; line: Path2D };
+/** The same feather as `drawn` makes, in its barbs, for when it comes apart. */
+export function barbsOf(f: Feather, size: number): Barb[] {
+  const [len, wide] = [f.length * size, f.width * size];
+  const gap = Math.max(3.2, Math.min(5, len / 34));
+  const n = Math.floor((len * 0.84) / gap);
+  return [-0.36 * wide, 0.64 * wide].flatMap(side =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const root = (k: number) => Math.min(0.985, k < 0 ? 0.08 : 0.1 + (k * gap) / len);
+      const end = (k: number) => (k < 0 ? 0.08 : k >= n ? 1 : Math.min(1, root(k) + (Math.abs(side) / len) * 0.75));
+      const [a, b] = [i - 1, i];
+      const out = [0, 1 / 3, 2 / 3, 1].map((k): [number, number] => {
+        const t = mix(end(a), end(b), k);
+        return [t * len, vane(t) * side];
+      });
+      const [whole, edge, line] = [new Path2D(), new Path2D(), new Path2D()];
+      whole.moveTo(root(a) * len, 0);
+      out.forEach((p, k) => {
+        whole.lineTo(...p);
+        if (k) edge.lineTo(...p);
+        else edge.moveTo(...p);
+      });
+      whole.lineTo(root(b) * len, 0);
+      whole.closePath();
+      if (i < n) {
+        line.moveTo(root(b) * len, 0);
+        line.lineTo(...out[3]);
+      }
+      return { u: root(b), mid: [(root(b) * len + out[2][0]) / 2, out[2][1] / 2], vane: whole, edge, line };
+    }),
+  );
+}
+
 /** A pair of wings, back to front. `few` is for a small pair, or a small screen. */
 export function make(few: boolean): Feather[] {
   const rand = random(12);
