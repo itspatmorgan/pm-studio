@@ -97,6 +97,26 @@ export const manners: Manner[] = [
   },
 ];
 
+const glide = (t: number) => t * t * (3 - 2 * t);
+/** How far an edge goes to pass all of a pixel, sides included, in pixels. */
+const [BEFORE, PAST] = [-0.1, 1.45];
+
+/** One way turning into another, `t` of the way there. The new one is drawn across the old at the size it is. A pixel never shrinks away
+ * to change, since its lines stay as heavy and it ends as a bright speck. */
+export function change(ctx: CanvasRenderingContext2D, from: Manner, to: Manner, t: number, i: number, s: number, c: Colors, lean: { x: number; y: number }, tiles: HTMLImageElement[]) {
+  if (from === to || t >= 1) return to.draw(ctx, i, s, c, lean, tiles);
+  if (t <= 0) return from.draw(ctx, i, s, c, lean, tiles);
+  const edge = (BEFORE + (PAST - BEFORE) * glide(t)) * s;
+  for (const [manner, x, w] of [[to, -s, edge + s], [from, edge, s * 3 - edge]] as const) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, -s, w, s * 4);
+    ctx.clip();
+    manner.draw(ctx, i, s, c, lean, tiles);
+    ctx.restore();
+  }
+}
+
 let loaded: HTMLImageElement[] | undefined;
 /** The four tiles, from the street, and a word when each has come. */
 export function tiles(then: () => void) {

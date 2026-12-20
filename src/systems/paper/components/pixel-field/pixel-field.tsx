@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Caption, Press } from '../figure';
 import { useInk } from '../ink';
 import { useDark, useReduced } from '../theme-hooks';
-import { manners, PIXELS, tiles, WIDE, type Colors, type Manner } from './manners';
+import { change, manners, PIXELS, tiles, WIDE, type Colors, type Manner } from './manners';
 
 // The logo, large, and beside it every way it's drawn. It's always the same four pixels: one way turns into the next a pixel at a time,
 // and they give way to the pointer. It goes through them by itself until somebody picks one.
@@ -48,9 +48,6 @@ function paint(canvas: HTMLCanvasElement, colors: Colors, m: Moment, images: HTM
       if (cx < -cell / 2 || cy < -cell / 2 || cx > size + cell / 2 || cy > size + cell / 2) continue;
       PIXELS.forEach(([px, py], i) => {
         const t = clamp((m.since - i * AFTER) / TURN);
-        const turned = t >= 0.5;
-        const manner = turned ? m.to : m.from;
-        const k = m.from === m.to && t >= 1 ? 1 : ease(Math.abs(t - 0.5) * 2);
         let x = cx + px * unit;
         let y = cy + py * unit;
         // Away from the pointer, the nearest the furthest.
@@ -60,11 +57,11 @@ function paint(canvas: HTMLCanvasElement, colors: Colors, m: Moment, images: HTM
         x += (dx / far) * near * size * 0.035;
         y += (dy / far) * near * size * 0.035;
         const wave = 1 - swell * (0.5 + 0.5 * Math.sin(m.clock / 620 - (x + y) / (size / 7)));
-        const s = WIDE * unit * k * wave * (1 + near * 0.12);
+        const s = WIDE * unit * wave * (1 + near * 0.12);
         if (s < 0.4) return;
         ctx.save();
         ctx.translate(x - s / 2, y - s / 2);
-        manner.draw(ctx, i, s, colors, { x: m.lean.x * m.lean.on, y: m.lean.y * m.lean.on }, images);
+        change(ctx, m.from, m.to, t, i, s, colors, { x: m.lean.x * m.lean.on, y: m.lean.y * m.lean.on }, images);
         ctx.restore();
       });
     }

@@ -1,5 +1,5 @@
 import type { Sheet } from '@/systems/paper/components/ink';
-import { manners, tiles, WIDE, type Colors } from '@/systems/paper/components/pixel-field';
+import { change, manners, tiles, WIDE, type Colors } from '@/systems/paper/components/pixel-field';
 
 // The mark as a thing that can be drawn any size, in any of its ways, on any paper, and handled. Everything that shows it draws it here:
 // the sheet, each place it's in use, and the picture that's saved.
@@ -98,15 +98,14 @@ export function draw(ctx: CanvasRenderingContext2D, look: Look, sheet: Sheet, w:
         x += (dx / far) * near * reach * 0.03;
         y += (dy / far) * near * reach * 0.03;
         const c = m.change?.[i];
-        const changing = c && c.t < 1;
-        const way = wayOf(changing && c.t < 0.5 ? c.from : look.ways[i]);
-        const s = WIDE * unit * go.k * (changing ? ease(Math.abs(c.t - 0.5) * 2) : 1);
+        const way = wayOf(look.ways[i]);
+        const s = WIDE * unit * go.k;
         if (s < 0.4) return;
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(go.turn);
         ctx.translate(-s / 2, -s / 2);
-        way.draw(ctx, i, s, colors, { x: lean.x * lean.on, y: lean.y * lean.on }, images);
+        change(ctx, c ? wayOf(c.from) : way, way, c?.t ?? 1, i, s, colors, { x: lean.x * lean.on, y: lean.y * lean.on }, images);
         ctx.restore();
         if (m.picked === i && !row && !col) {
           const room = Math.max(5, unit * 0.45);
