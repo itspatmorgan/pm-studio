@@ -15,7 +15,6 @@ export default defineTake(import.meta, {
   alone: true,
   at: '2026-12-10T17:04:00Z',
   preroll: 600,
-  camera: 'still',
   async play({ page, mark, hold, click, drag, pointer, skip }) {
     await quiet(page);
     const { width, height } = page.viewportSize()!;

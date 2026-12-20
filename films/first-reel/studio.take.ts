@@ -6,7 +6,6 @@ export default defineTake(import.meta, {
   theme: 'light',
   viewport: { width: 1440, height: 810 },
   density: 2.5,
-  camera: 'still',
   async play({ page, mark, hold, click, move, until, skip, pinch, scroll }) {
     mark('home');
     await hold(900);

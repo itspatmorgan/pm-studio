@@ -48,7 +48,7 @@ export type Take = {
   density?: number;
   /** Draws a fingertip where the page is pressed, in place of a pointer. */
   touch?: boolean;
-  /** `auto` frames what's clicked and typed in. `still` never moves. */
+  /** `still` unless set: it never moves, or goes only where `look` sends it. `auto` frames what's clicked and typed in. */
   camera?: 'auto' | 'still';
   play(kit: Kit): Promise<void>;
 };

@@ -31,7 +31,7 @@ export async function run(take: Take, file: string) {
   const began = Date.now();
   let track: Track;
   if (values.again) {
-    if (!fs.existsSync(kept)) throw new Error("It hasn't been filmed yet, so there's nothing to cut again.");
+    if (!fs.existsSync(kept) || !fs.existsSync(path.join(dir, 'frames'))) throw new Error("There are no frames to cut again: it hasn't been filmed, or they were cleared when its film was kept. Film it without --again.");
     track = JSON.parse(fs.readFileSync(kept, 'utf8')) as Track;
   } else {
     if (!(await fetch(values.url).catch(() => null))?.ok) throw new Error(`No studio answered at ${values.url}. Start one with pnpm dev, or pass --url.`);

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { clamp, follow, plan, whole } from './camera.ts';
+import { inStep, takesOf } from './edit.ts';
 import { along, frameMs, travel } from './motion.ts';
-import type { Step } from './take.ts';
+import type { Step, Track } from './take.ts';
 
 const viewport = { width: 1920, height: 1080 };
 const wide = { width: 1920, height: 1080 };
@@ -50,4 +51,21 @@ test('every frame stays on the page, in any shape', () => {
     }
   }
   assert.equal(clamp({ x: 0, y: 0, zoom: 0.5 }, viewport, wide).zoom, 1);
+});
+
+const shot = (from: string, length = 2) => `<video id="one" src="assets/footage/street.mp4" data-start="0" data-duration="${length}" data-from="${from}" data-media-start="9"></video>`;
+const street: Track = { version: 1, fps: 10, viewport, camera: 'still', touch: false, pointer: Array(100).fill([0, 0, 0]), steps: [], marks: [{ t: 4200, label: 'tiles' }], problems: [] };
+
+test('an edit names the takes it is cut from, each once', () => {
+  assert.deepEqual(takesOf(`${shot('tiles')}${shot('tiles')}<video src="assets/logo.mp4"></video>`), ['street']);
+});
+
+test('a shot follows its moment when the take is filmed again', () => {
+  assert.match(inStep(shot('tiles+0.5'), { street }), /data-media-start="4.7"/);
+  assert.equal(inStep(shot('tiles'), {}), shot('tiles'));
+});
+
+test('a shot with no moment, or no footage left, is refused', () => {
+  assert.throws(() => inStep(shot('walk'), { street }), /doesn't mark. It marks tiles/);
+  assert.throws(() => inStep(shot('tiles', 7), { street }), /runs to 11.2s of street, which is 10.0s long/);
 });

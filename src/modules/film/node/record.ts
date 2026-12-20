@@ -19,7 +19,7 @@ export async function record(take: Take, { base, dir, fps }: { base: string; dir
   // Nothing of the last take is left to be mistaken for this one.
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(frames, { recursive: true });
-  const track: Track = { version: 1, fps, viewport, camera: take.camera ?? 'auto', touch: take.touch ?? false, pointer: [], steps: [], marks: [], problems: [] };
+  const track: Track = { version: 1, fps, viewport, camera: take.camera ?? 'still', touch: take.touch ?? false, pointer: [], steps: [], marks: [], problems: [] };
 
   const browser = await launch();
   try {
