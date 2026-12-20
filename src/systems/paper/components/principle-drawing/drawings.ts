@@ -156,15 +156,19 @@ export const drawings: Drawing[] = [
     const out = [[26, 22], [94, 22], [26, 68], [94, 68]];
     return [...out.map(([x, y]): Stroke => [L(60, 45, mix(60, x, k), mix(45, y, k)), 0.5, 0.6]), [C(60, 45, 6), 'fill'], ...(k > 0.6 ? ([[`M16 14h20v16h-20z`, 0.9], [curve(u => [82 + u * 24, 22 + Math.sin(u * 26) * 8 * Math.sin(u * Math.PI)]), 0.9], [range(4).map(i => L(16, 61 + i * 4.6, i === 3 ? 28 : 36, 61 + i * 4.6)).join(''), 0.9], ['M84 60h20v16h-20zM91 64l7 4l-7 4z', 0.9]] as Stroke[]) : [])];
   },
-  // 30. The bull, down to what makes it a bull.
-  t => [
-    ['M24 40C34 28 50 34 62 33C76 32 90 30 97 37C103 44 99 54 93 58C74 64 54 62 40 57C30 56 22 50 24 40z', 0.8, 1 - clip(t, 0.5, 0.75)],
-    ...range(24).map((i): Stroke => [L(33 + i * 2.6, 37 + Math.sin(i) * 2, 30 + i * 2.6, 54 + Math.cos(i * 2) * 3), 0.5, 1 - clip(t, i * 0.015, 0.1 + i * 0.015)]),
-    ['M38 57v20h6l2-18M52 61v16h5l2-15M80 61l1 16h5l1-18M92 58l2 19h4l0-26', 0.8, 1 - clip(t, 0.5, 0.75)],
-    ['M24 41C17 42 13 47 14 52C18 55 24 53 28 50', 0.8, 1 - clip(t, 0.5, 0.75)],
-    ['M20 41C13 38 12 29 17 25M27 37C27 30 32 26 37 27', 1.6],
-    ['M27 37C52 30 80 30 97 38L97 77M27 37C18 42 16 50 24 51C36 55 40 60 42 77M42 60C62 64 80 63 94 56M98 40C107 44 105 56 108 62', 1.8, clip(t, 0.45, 0.85)],
-  ],
+  // 30. A feather, barb by barb, and then with less and less until one line is enough.
+  t => range(4).flatMap((i): Stroke[] => {
+    const k = ease(clip(t, i * 0.16, i * 0.16 + 0.34));
+    if (!k) return [];
+    const x = 14 + i * 28.5;
+    // Up the shaft, which bends as it goes, and out from it to either side.
+    const on = (u: number, out = 0): [number, number] => [x + 9 * u * u - 3 + out, 82 - 74 * u + Math.abs(out) * -0.1];
+    const wide = (u: number) => Math.sin(Math.PI * clip(u, 0.16, 1) ** 1.15) ** 0.62;
+    const edge = (side: number) => curve(v => { const u = 0.16 + v * 0.84; return on(u, side * wide(u)); }, k);
+    const barbs = (n: number, sides: number[]) => range(n * k).flatMap(j => sides.map(side => { const u = 0.17 + (j / n) * 0.76; const to = Math.min(1, u + 0.1); return P([on(u), on(to, side * wide(to))]); })).join('');
+    if (i === 3) return [[curve(u => on(u), k), 2.2]];
+    return [[curve(u => on(u), k), i ? 0.9 : 0.7], [edge(-6.5) + edge(9.5), [0.7, 0.8, 1.1][i]], [i === 0 ? barbs(40, [-6.5, 9.5]) : i === 1 ? barbs(13, [9.5]) : '', i ? 0.6 : 0.4]];
+  }),
   // 31. One, then as many as you like.
   t => range(8).flatMap(i => {
     const s = 40 * 0.72 ** i;
