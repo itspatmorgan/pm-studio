@@ -1,53 +1,45 @@
 {
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
   "files": {
-    "in-home-dark.jpg": {
-      "sha256": "7268924cd86c414f23a783333a7887dcad783d5617fa784180beb04b4144e855",
-      "size": 92337
+    "ds-home-dark.jpg": {
+      "sha256": "3eda07c2f3a9c34fff24e70039e7102b6d3c3a51c1cf9687bd1cedcd106098a4",
+      "size": 117529
     },
-    "in-home-dark.mp4": {
-      "sha256": "8d8044d3a488221518d4b83eb29781dc17b2bf18666795b1fef59e45e677280a",
-      "size": 1290991
+    "ds-home-dark.mp4": {
+      "sha256": "d200979926644aba5704d6fd5e141d217bcdbbb73cccaec24e6bbba1bc0f7289",
+      "size": 1928859
     },
-    "in-home.jpg": {
-      "sha256": "71175d595732a54aa36bb0b87c242584ee87c0b463d9d3626bb19a9606b7492b",
-      "size": 108180
+    "ds-home.jpg": {
+      "sha256": "85ea66486e2ba3958d97cf04efec404c551fbd71204477ca3c92d15e0cc98088",
+      "size": 146121
     },
-    "in-home.mp4": {
-      "sha256": "38f7915b618de8111dcf6e9738ab0c6b3f4bb3074ec93576b28794d47b989385",
-      "size": 1510544
+    "ds-home.mp4": {
+      "sha256": "897415eef7b011145f2e39e343b14a8fadeb7ca64a625c3e46be4c06b134a2c8",
+      "size": 2560997
     },
-    "in-systems-dark.jpg": {
-      "sha256": "f6ed30c2430105f9ec803fde2aec45d082d1b7311c6661566c9d2ead19981e9b",
-      "size": 64202
+    "ds-prototypes.jpg": {
+      "sha256": "ae9b139d7171a312c80d0af1c8f1d3cf33621eef927cf3031517aeda3ad2dc78",
+      "size": 246308
     },
-    "in-systems-dark.mp4": {
-      "sha256": "5c70295bf63a0bfb6d6cbbc6998c9313bd7983593247111ef6c9fb6611bb6554",
-      "size": 1146998
+    "ds-prototypes.mp4": {
+      "sha256": "6f702bd07c6d076d06c79fca4cae76d53ba97bc8315fb8b395c5fc380590f05f",
+      "size": 2889238
     },
-    "in-systems.jpg": {
-      "sha256": "ac5201478537b87faaf20211350cc0145330f2af40d0243ef4fea24d75b689ac",
-      "size": 62454
+    "ds-systems.jpg": {
+      "sha256": "1781eba3cccb7421fc9523c53cb8d45ee28cef7a74004a620817e75a3aae5803",
+      "size": 267934
     },
-    "in-systems.mp4": {
-      "sha256": "c1c8e6a88096da8e33a8b217b7659405f1561b681665120909ae5fb25b2bdf04",
-      "size": 1165219
+    "ds-systems.mp4": {
+      "sha256": "e5697326b64f536fa3f4520f780f2d033ccfc08c096ee31d081ab91074b0a523",
+      "size": 2286727
     },
-    "in-visuals-dark.jpg": {
-      "sha256": "ed188ff8ceabf9ea2942cae316b449ae8b74ee28c26adfd6bb11106a41fab13b",
-      "size": 88240
+    "ds-visuals.jpg": {
+      "sha256": "4de0b7666f18b2bce4f42a9e331f10bb575ffe9bac6ca14da64b7d84a9ce2cc7",
+      "size": 169891
     },
-    "in-visuals-dark.mp4": {
-      "sha256": "89c286db70004d7009882fee9fd7e730a9d2d0d53406e38886dd116c53a85a1f",
-      "size": 1042135
-    },
-    "in-visuals.jpg": {
-      "sha256": "10fb540bf5a8ea0e097d8fb0fba377352af42db4f055803cfb0d45c91f3e733f",
-      "size": 89381
-    },
-    "in-visuals.mp4": {
-      "sha256": "050c83b9ced6cea92adb16fc8869357b3eb7ac6b9e3fd180691defd2ebf51a9a",
-      "size": 1134727
+    "ds-visuals.mp4": {
+      "sha256": "2814d5a9800a1f4ecae664d8e3e43dc0588f39c39316c37b0fc3f66f99765ce1",
+      "size": 1869504
     },
     "mixer.jpg": {
       "sha256": "20c4530f798eed32a3151a2f6b1989190b14ec555a09027c07dccfcf38ee1573",
@@ -56,22 +48,6 @@
     "mixer.mp4": {
       "sha256": "ec638e45cd08c3252b1bfd1fa7aafd2e91c2cd4d4e2c5207a77c56743744c670",
       "size": 296467
-    },
-    "tide-dark.jpg": {
-      "sha256": "51250d1d6dd5e06ffa5b5108fdd422374ffc7e9fd8d0e996ada6e71fcaa89fc6",
-      "size": 115206
-    },
-    "tide-dark.mp4": {
-      "sha256": "1e195607d3bb5bebbd14f46ff6ab532def3ec2d74f212644854ecd08216ea4ad",
-      "size": 5693975
-    },
-    "tide.jpg": {
-      "sha256": "99424ec9c10e2e372db8bd45043c5031f2c98c5c45cde3bd787972415c552735",
-      "size": 111290
-    },
-    "tide.mp4": {
-      "sha256": "50faa0510c6529fa78c12610346252aedaf30dbc4a5d5e09ab9f91eab3601e96",
-      "size": 5687360
     }
   }
 }

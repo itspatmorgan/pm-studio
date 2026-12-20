@@ -1,67 +1,66 @@
-import home from '../hosted-media/in-home.mp4';
-import homeStill from '../hosted-media/in-home.jpg';
-import homeDark from '../hosted-media/in-home-dark.mp4';
-import homeStillDark from '../hosted-media/in-home-dark.jpg';
-import tide from '../hosted-media/tide.mp4';
-import tideStill from '../hosted-media/tide.jpg';
-import tideDark from '../hosted-media/tide-dark.mp4';
-import tideStillDark from '../hosted-media/tide-dark.jpg';
-import systems from '../hosted-media/in-systems.mp4';
-import systemsStill from '../hosted-media/in-systems.jpg';
-import systemsDark from '../hosted-media/in-systems-dark.mp4';
-import systemsStillDark from '../hosted-media/in-systems-dark.jpg';
-import visuals from '../hosted-media/in-visuals.mp4';
-import visualsStill from '../hosted-media/in-visuals.jpg';
-import visualsDark from '../hosted-media/in-visuals-dark.mp4';
-import visualsStillDark from '../hosted-media/in-visuals-dark.jpg';
+import home from '../hosted-media/ds-home.mp4';
+import homeStill from '../hosted-media/ds-home.jpg';
+import homeDark from '../hosted-media/ds-home-dark.mp4';
+import homeStillDark from '../hosted-media/ds-home-dark.jpg';
+import prototypes from '../hosted-media/ds-prototypes.mp4';
+import prototypesStill from '../hosted-media/ds-prototypes.jpg';
+import systems from '../hosted-media/ds-systems.mp4';
+import systemsStill from '../hosted-media/ds-systems.jpg';
+import visuals from '../hosted-media/ds-visuals.mp4';
+import visualsStill from '../hosted-media/ds-visuals.jpg';
 import type { Place } from '@/systems/paper/components/film';
 
-// Design Studio in use: a film for each of its four places, all on real work. Home ends by opening Tide, a small clock made in it for
-// this, and that's the one Prototypes goes on to design.
+// Design Studio in use: a film for each of its four places, all on one prototype, Rua dos Azulejos. They're made in the Design Studio in
+// use project in Visuals, from takes and edits in films/home-*/. Home has a dark cut; the other three show the same film in both modes,
+// and Systems ends at night in the system's own dark colors.
 
 export const places: Place[] = [
   {
     name: 'Home',
-    says: 'Design Studio’s front page: featured work opening up close, then a search that opens a prototype',
+    says: 'Design Studio’s Home opens the last prototype, Rua dos Azulejos, then its design system and its share card in Visuals, and comes back to Home',
     light: [home, homeStill],
     dark: [homeDark, homeStillDark],
     beats: [
-      { at: 0, says: 'The best work, up front' },
-      { at: 11.27, says: 'Everything else, a few keys away' },
+      { at: 0, says: 'Pick up the last prototype' },
+      { at: 7.1, says: 'Its design system, a click away' },
+      { at: 14, says: 'Its visuals, one more' },
+      { at: 15.8, says: 'Right where you left them' },
     ],
   },
   {
     name: 'Prototypes',
-    says: 'A clock being designed in Design Studio: its brief, the working clock, its dials, and nine versions of it on a canvas',
-    light: [tide, tideStill],
-    dark: [tideDark, tideStillDark],
+    says: 'A view of Rua dos Azulejos gets Lisbon’s skyline, then its branch layer moves in front of the wall on the prototype’s canvas',
+    light: [prototypes, prototypesStill],
+    dark: [prototypes, prototypesStill],
     beats: [
-      { at: 0, says: 'Write it down' },
-      { at: 6.2, says: 'Make it real' },
-      { at: 12.9, says: 'Tune it by feel' },
-      { at: 23.95, says: 'Compare every version' },
+      { at: 0, says: 'Point at what to change' },
+      { at: 4.6, says: 'Every layer of the view on its canvas' },
+      { at: 11.9, says: 'Back on the finished view' },
     ],
   },
   {
     name: 'Systems',
-    says: 'A design system in Design Studio: its colors and type, its live components, and then a second system',
+    says: 'A purple button on Rua dos Azulejos turns blue once the primary color changes in its design system, with every component and then the prototype',
     light: [systems, systemsStill],
-    dark: [systemsDark, systemsStillDark],
+    dark: [systems, systemsStill],
     beats: [
-      { at: 0, says: 'The colors and type' },
-      { at: 9.28, says: 'The components, live' },
-      { at: 21.66, says: 'Another system, right beside it' },
+      { at: 0, says: 'Say what’s wrong' },
+      { at: 4.5, says: 'Change it once, in the design system' },
+      { at: 9.3, says: 'Every component follows' },
+      { at: 14.6, says: 'And so does the prototype' },
+      { at: 19.3, says: 'Light and dark, from one system' },
     ],
   },
   {
     name: 'Visuals',
-    says: 'Pictures for a case study in Design Studio: all of them together, seven versions of one, and one piece of art at two sizes',
+    says: 'A shared link to Rua dos Azulejos shows a screenshot, until its share card goes through three versions in Visuals and one is picked',
     light: [visuals, visualsStill],
-    dark: [visualsDark, visualsStillDark],
+    dark: [visuals, visualsStill],
     beats: [
-      { at: 0, says: 'Every picture for a case study' },
-      { at: 7.4, says: 'Every version, and the one picked' },
-      { at: 16.38, says: 'One piece of art at each size' },
+      { at: 0, says: 'A share card that looks like a screenshot' },
+      { at: 1.8, says: 'Give each version a direction' },
+      { at: 12.4, says: 'Keep every version, pick one' },
+      { at: 16.7, says: 'The one you picked goes out' },
     ],
   },
 ];
