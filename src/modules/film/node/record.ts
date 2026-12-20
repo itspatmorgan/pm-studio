@@ -1,29 +1,35 @@
 // Films a take: opens the page with its clock held, then plays the script. Each thing the script does is spread over
-// frames, and for each the page is moved on, drawn, and kept.
-import fs from 'node:fs';
-import path from 'node:path';
+// frames, and for each the page is drawn and moved on. What's done with the drawing is the caller's: nothing is written here.
 import { chromium, type Locator } from 'playwright';
 import { along, ease, frameMs, travel } from '../motion.ts';
 import type { Box, Kit, Point, Size, Step, Take, Target, Track } from '../take.ts';
-import { holdTime, takeClock } from './clock.ts';
+import { arrivals, holdTime, takeClock } from './clock.ts';
 
 export const launch = () =>
   chromium.launch({ channel: process.env.CHROME_PATH ? undefined : 'chrome', executablePath: process.env.CHROME_PATH, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch(() => chromium.launch());
 
-const isLocator = (t: Target): t is Locator => 'boundingBox' in t;
-export const frameFile = (i: number) => `${String(i).padStart(5, '0')}.jpg`;
+export const viewportOf = (take: Take): Size => take.viewport ?? { width: 1920, height: 1080 };
 
-export async function record(take: Take, { base, dir, fps }: { base: string; dir: string; fps: number }): Promise<Track> {
-  const viewport: Size = take.viewport ?? { width: 1920, height: 1080 };
-  const frames = path.join(dir, 'frames');
-  // Nothing of the last take is left to be mistaken for this one.
-  fs.rmSync(dir, { recursive: true, force: true });
-  fs.mkdirSync(frames, { recursive: true });
-  const track: Track = { version: 1, fps, viewport, camera: take.camera ?? 'still', touch: take.touch ?? false, pointer: [], steps: [], marks: [], problems: [] };
+const isLocator = (t: Target): t is Locator => 'boundingBox' in t;
+
+export type Filming = {
+  base: string;
+  fps: number;
+  /** Pixels for each CSS pixel. */
+  density: number;
+  /** Takes pictures at half that. The page itself is drawn the same, since one drawn small can differ. */
+  half: boolean;
+  /** Called for every frame, at its time in ms. `shoot` draws the page; a frame that isn't wanted needn't be. */
+  frame(shoot: () => Promise<Buffer>, ms: number, track: Track): Promise<void>;
+};
+
+export async function record(take: Take, { base, fps, density, half, frame }: Filming): Promise<Track> {
+  const viewport: Size = viewportOf(take);
+  const track: Track = { version: 1, fps, half, viewport, camera: take.camera ?? 'still', touch: take.touch ?? false, pointer: [], steps: [], marks: [], problems: [] };
 
   const browser = await launch();
   try {
-    const context = await browser.newContext({ viewport, deviceScaleFactor: take.density ?? 2, colorScheme: take.theme ?? 'light' });
+    const context = await browser.newContext({ viewport, deviceScaleFactor: density, colorScheme: take.theme ?? 'light' });
     const start = new Date(take.at ?? '2026-06-15T15:00:00Z');
     await holdTime(context, start);
     const page = await context.newPage();
@@ -53,12 +59,14 @@ export async function record(take: Take, { base, dir, fps }: { base: string; dir
     await context.clock.pauseAt(new Date(start.getTime() + 60_000));
     await page.goto('about:blank');
     await open(url);
-    const clock = await takeClock(context, page);
+    const arrived = arrivals(page);
+    const clock = await takeClock(context, page, half ? density / 2 : density);
 
     // Off camera the page runs no faster than real time, so what it loads on the way arrives.
     const run = async (ms: number) => {
       for (let t = 0; t < ms; t += 16) {
         const began = Date.now();
+        await arrived();
         await clock.step(16);
         await page.waitForTimeout(Math.max(0, 16 - (Date.now() - began)));
       }
@@ -71,9 +79,9 @@ export async function record(take: Take, { base, dir, fps }: { base: string; dir
     let ms = 0;
     let mark: string | undefined;
     let count = 0;
-    const writes: Promise<void>[] = [];
     const film = async () => {
-      writes.push(fs.promises.writeFile(path.join(frames, frameFile(count)), await clock.shoot()));
+      await arrived();
+      await frame(clock.shoot, ms, track);
       track.pointer.push([Math.round(at.x * 10) / 10, Math.round(at.y * 10) / 10, shown ? down : -1]);
       const step = frameMs(count++, fps);
       ms += step;
@@ -206,8 +214,6 @@ export async function record(take: Take, { base, dir, fps }: { base: string; dir
     };
     await page.mouse.move(at.x, at.y);
     await take.play(kit);
-    await Promise.all(writes);
-    fs.writeFileSync(path.join(dir, 'track.json'), `${JSON.stringify(track)}\n`);
     return track;
   } finally {
     await browser.close();

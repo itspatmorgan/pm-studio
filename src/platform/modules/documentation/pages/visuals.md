@@ -38,9 +38,13 @@ The project's **Overview** shows every visual at its pick, side by side, so you 
 
 ## Films
 
-A finished film is a visual too, of the type **Reel**. It plays on its visual's page, and each cut is a version you can pick, reject or give direction. Point at it for its controls, which include sound, full screen and downloading the film; **Download** in the header gives a picture of it.
+A film is a visual too, of the type **Reel**. Ask your agent for a reel of your work. With Film on, it goes in three stages, each a version on the visual's page for you to pick, reject or give direction before the next is made:
 
-Ask your agent for a reel of your work. With Film on, it films the real pages from a script and cuts them together, and with Media on it keeps the finished film with the project.
+- **Storyboard**: every shot in order, with its length and what happens. Click a shot to see it large, and use the arrow keys to go through them.
+- **Rough cut**: a small, choppy video, for its pace.
+- **Final**: the film. Point at it for its controls, which include sound, full screen and downloading the film; **Download** in the header gives a picture of it.
+
+Films stay on the computer that made them, so the published studio shows a film's picture instead. A film goes to the cloud when it's put on a site, and the full-quality copy of one you've approved goes to a folder you choose, such as one in Google Drive.
 
 ## Put a version on a canvas
 

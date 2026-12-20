@@ -10,9 +10,9 @@ export default {
   requires: '0.5.0',
   description: 'Films prototypes and Studio pages from a script, frame by frame, for reels and posts.',
   optional: true,
-  // Film works without it: renders are then only files on this computer.
+  // Film works without it: films are then only files on this computer and in its archive.
   worksWith: {
-    media: 'Keeping a finished film in the studio, with the project it belongs to.',
+    media: 'Putting a finished film on a site, kept out of Git.',
   },
   instructions: [{ path: 'skills/film-take/', when: 'asks for a video, clip, reel or screen recording of a prototype or a Studio page' }],
 } satisfies ModuleSpec;

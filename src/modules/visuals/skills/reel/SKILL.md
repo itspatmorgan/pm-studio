@@ -22,13 +22,22 @@ Someone meets a reel with the sound off, between other things. In half a minute 
 - Keep the camera still while the subject is on screen, and keep enough of the product around it to say where you are.
 - Caption each shot in one short line, outside the picture, readable at a phone's size.
 - For a tall film, show the work's phone layout. A cropped desktop can't be read.
-- Keep the version a player and nothing else: `<Frame format={format}><Video format={format} … /></Frame>`, with one finished film for each
-  format it ships at. The edit lives with its takes, not in the version.
-- A new cut worth comparing is a new version with its own files. A fix to this one replaces them.
+
+## Agree on it in stages
+
+Its versions are its stages, in order (`v01` the storyboard, `v02` the rough cut, `v03` the film), each made once the one before is picked:
+
+- **Storyboard**: `<Frame format={format}><Storyboard format={format} src='/films/<film>/wide-board.json' /></Frame>`.
+- **Rough cut** and **final**: `<Frame format={format}><Video format={format} src='/films/<film>/wide-rough.mp4' label='…' /></Frame>`, with a
+  file for each format it ships at.
+
+A stage's files are drawn again in place while it's being worked out, so its version stays the same. Two ideas worth comparing are two
+films, and two versions. Once the film is approved, put its picture in Git beside the version (`--approve --picture`) and give it to
+`Video` as `poster`: it's what the published studio shows.
 
 ## Check it
 
 - A still of every second, in each format: nothing half loaded, no stray control or notice, no caption over its subject.
 - Any jump of a frame or two where nothing should change.
 - It makes sense with the sound off, and from its picture alone.
-- The files are small enough to keep: under 25 MB each, and nothing but the finished films.
+- The film is under 10 MB for half a minute. If it's much more, look for a shot that never rests.

@@ -1,7 +1,7 @@
 // The page's time, moved by hand. Playwright's clock holds timers, dates and animation frames; CSS animations and videos
 // keep Chrome's own time, so they're paused and moved by the same amount. The scripts are strings because they run in the
 // page. Stepping animations and waiting for the paint are adapted from scriptcam (THIRD_PARTY.md).
-import type { BrowserContext, CDPSession, Page } from 'playwright';
+import type { BrowserContext, CDPSession, Page, Request } from 'playwright';
 
 /** Runs before the page's own code: keeps Chrome's real frame callback, and makes chance repeat. */
 const PREPARE = `(() => {
@@ -69,13 +69,33 @@ export type Clock = {
   shoot(): Promise<Buffer>;
 };
 
+/** Waits, with the page's clock held, for what it has asked for: a slow load takes no time in the film. Recordings stream for as
+ *  long as they play, so they aren't waited for, and neither is anything that takes longer than `most` ms. */
+export function arrivals(page: Page, most = 5000) {
+  const coming = new Map<Request, number>();
+  page.on('request', r => void (['media', 'eventsource', 'websocket', 'ping'].includes(r.resourceType()) || coming.set(r, Date.now())));
+  page.on('requestfinished', r => void coming.delete(r));
+  page.on('requestfailed', r => void coming.delete(r));
+  return async () => {
+    while (coming.size) {
+      while (coming.size) {
+        for (const [r, asked] of coming) if (Date.now() - asked > most) coming.delete(r);
+        await page.waitForTimeout(15);
+      }
+      // What arrived may ask for more.
+      await page.waitForTimeout(60);
+    }
+  };
+}
+
 /** Before any page opens: the page's clock starts at `at`. */
 export async function holdTime(context: BrowserContext, at: Date) {
   await context.addInitScript(PREPARE);
   await context.clock.install({ time: at });
 }
 
-export async function takeClock(context: BrowserContext, page: Page): Promise<Clock> {
+export async function takeClock(context: BrowserContext, page: Page, density: number): Promise<Clock> {
+  const { width, height } = page.viewportSize()!;
   const session: CDPSession = await context.newCDPSession(page);
   return {
     async step(ms) {
@@ -83,7 +103,10 @@ export async function takeClock(context: BrowserContext, page: Page): Promise<Cl
       await within(4000, session.send('Runtime.evaluate', { expression: `${STEP}(${ms})`, awaitPromise: true }));
     },
     async shoot() {
-      const shot = await within(8000, session.send('Page.captureScreenshot', { format: 'jpeg', quality: 95 }));
+      // Asked for with no clip, Chrome gives one pixel for each CSS pixel, however dense the page is drawn.
+      const { cssVisualViewport: seen } = await session.send('Page.getLayoutMetrics');
+      const clip = { x: seen.pageX, y: seen.pageY, width, height, scale: density };
+      const shot = await within(8000, session.send('Page.captureScreenshot', { format: 'jpeg', quality: 95, clip }));
       if (!shot) throw new Error('Chrome stopped drawing the page.');
       return Buffer.from(shot.data, 'base64');
     },

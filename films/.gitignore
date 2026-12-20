@@ -2,3 +2,5 @@ out/
 renders/
 footage/
 .hyperframes/
+archive
+.board.html

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { follow, plan, whole } from '../camera.ts';
 import type { Size, Track } from '../take.ts';
-import { frameFile, launch } from './record.ts';
+import { launch } from './record.ts';
 
 export const SHAPES: Record<string, Size> = {
   wide: { width: 1920, height: 1080 },
@@ -17,19 +17,24 @@ export const SHAPES: Record<string, Size> = {
 const POINTER =
   '<svg width="30" height="34" viewBox="0 0 15 17" style="overflow:visible;filter:drop-shadow(0 1.5px 2px rgb(0 0 0/.28))"><path d="M1 1v12.2l3.3-3 2.1 4.9 2.3-1-2.1-4.8h4.5z" fill="#111" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></svg>';
 
+/** Pixels for each CSS pixel that fill these shapes when the camera shows as much of the page as it can. */
+export const densityFor = (viewport: Size, shapes: string[]) => Math.max(...shapes.map(s => SHAPES[s].width / whole(viewport, SHAPES[s]).width));
+
 const FINGER = '<b style="position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgb(255 255 255/.45);box-shadow:0 0 0 1.5px rgb(255 255 255/.9),0 2px 10px rgb(0 0 0/.3)"></b>';
 
-export function encoder(file: string, fps: number) {
+/** Encodes frames as they're made, so none is ever kept as a file: a minute of pictures takes gigabytes. */
+export function encoder(file: string, fps: number, { crf, preset }: { crf: number; preset: string }) {
   const child = spawn(
     'ffmpeg',
-    ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-', '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', file],
+    ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-', '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0,scale=in_range=full:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p', '-c:v', 'libx264', '-preset', preset, '-crf', String(crf), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', file],
     { stdio: ['pipe', 'inherit', 'inherit'] },
   );
   const done = new Promise<void>((resolve, reject) => {
     child.on('error', () => reject(new Error('Film needs ffmpeg on the PATH (brew install ffmpeg).')));
     child.on('close', code => (code ? reject(new Error(`ffmpeg stopped with ${code}.`)) : resolve()));
   });
-  // A failure is reported by `done`; a write after it isn't a second one.
+  // Waited for at the end. A failure before then is reported there or by a full pipe, not as one nobody caught.
+  done.catch(() => {});
   child.stdin.on('error', () => {});
   return {
     add: (image: Buffer) => (child.stdin.write(image) ? undefined : Promise.race([new Promise<void>(r => child.stdin.once('drain', () => r())), done])),
@@ -37,11 +42,29 @@ export function encoder(file: string, fps: number) {
   };
 }
 
-/** What was filmed, as it was: no pointer and no camera, in full size, for an editor to work from. */
-export async function clean(dir: string, track: Track) {
-  const out = encoder(path.join(dir, 'clean.mp4'), track.fps);
-  for (let i = 0; i < track.pointer.length; i++) await out.add(await fs.promises.readFile(path.join(dir, 'frames', frameFile(i))));
-  await out.end();
+/** What was filmed, as it was: no pointer and no camera. Good enough to be cut from, quick enough to keep up with filming. */
+export const cleanFilm = (dir: string, fps: number) => encoder(path.join(dir, 'clean.mp4'), fps, { crf: 12, preset: 'veryfast' });
+
+/** How every PNG ends: its empty last chunk, with that chunk's checksum. */
+const END = Buffer.from('0000000049454e44ae426082', 'hex');
+
+/** The frames of clean.mp4 one after another, or only those numbered in `only` (in order, each once). PNGs: a second round of
+ *  JPEG tints white. */
+export async function* frames(dir: string, only?: number[]): AsyncGenerator<string> {
+  const pick = only ? `select='${only.map(n => `eq(n,${n})`).join('+')}',` : '';
+  const child = spawn(
+    'ffmpeg',
+    ['-v', 'error', '-i', path.join(dir, 'clean.mp4'), '-vf', `${pick}scale=in_color_matrix=bt709:in_range=tv:flags=accurate_rnd+full_chroma_int,format=rgb24`, '-fps_mode', 'passthrough', '-f', 'image2pipe', '-c:v', 'png', '-compression_level', '1', '-'],
+    { stdio: ['ignore', 'pipe', 'inherit'] },
+  );
+  let rest = Buffer.alloc(0);
+  for await (const chunk of child.stdout) {
+    rest = Buffer.concat([rest, chunk as Buffer]);
+    for (let end = rest.indexOf(END); end !== -1; end = rest.indexOf(END)) {
+      yield `data:image/png;base64,${rest.subarray(0, end + END.length).toString('base64')}`;
+      rest = rest.subarray(end + END.length);
+    }
+  }
 }
 
 export async function cut(dir: string, track: Track, shape: string) {
@@ -60,23 +83,26 @@ window.show = async (src, frame, x, y, size, seen) => {
 };</script>`,
   );
   const browser = await launch();
-  const film = encoder(path.join(dir, `${shape}.mp4`), fps);
+  const film = encoder(path.join(dir, `${shape}.mp4`), fps, { crf: 16, preset: 'slow' });
   try {
-    const page = await browser.newPage({ viewport: out, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: out, deviceScaleFactor: track.half ? 0.5 : 1 });
     await page.goto(pathToFileURL(html).href);
     let dip = 0;
     const shows = (state: number) => (state === 1 || (state === 0 && !track.touch) ? 1 : 0);
     let seen = shows(pointer[0][2]);
-    for (const [i, [x, y, state]] of pointer.entries()) {
-      const v = views[i];
+    let i = 0;
+    for await (const src of frames(dir)) {
+      const [x, y, state] = pointer[i];
+      const v = views[i++];
       const k = scale * v.zoom;
       const [left, top] = [out.width / 2 - v.x * k, out.height / 2 - v.y * k];
       dip += ((state === 1 ? 1 : 0) - dip) * 0.4;
       seen += (shows(state) - seen) * 0.25;
-      const draw = [`frames/${frameFile(i)}`, `translate(${left}px,${top}px) scale(${k})`, left + x * k, top + y * k, 1 - dip * 0.16, seen];
+      const draw = [src, `translate(${left}px,${top}px) scale(${k})`, left + x * k, top + y * k, 1 - dip * 0.16, seen];
       await page.evaluate(`show(...${JSON.stringify(draw)})`);
       await film.add(await page.screenshot({ type: 'jpeg', quality: 97 }));
     }
+    if (i !== pointer.length) throw new Error(`clean.mp4 has ${i} frames, and its track ${pointer.length}. Film it again.`);
     await film.end();
   } finally {
     await browser.close();
@@ -96,6 +122,9 @@ export async function sheet(dir: string, track: Track) {
     return { ...s, frame: Math.min(last, Math.round((Math.max(s.end, Math.min(s.end + 450, until - 40)) * fps) / 1000)) };
   });
   const cells = [{ label: 'Opens', frame: 0, t: 0, box: undefined, mark: undefined }, ...stills, { label: 'Ends', frame: last, t: (last * 1000) / fps, box: undefined, mark: undefined }];
+  const numbers = [...new Set(cells.map(c => c.frame))].sort((a, b) => a - b);
+  const pictures = new Map<number, string>();
+  for await (const src of frames(dir, numbers)) pictures.set(numbers[pictures.size], src);
   const percent = (n: number, of: number) => `${(n / of) * 100}%`;
   const html = path.join(dir, 'sheet.html');
   fs.writeFileSync(
@@ -103,7 +132,7 @@ export async function sheet(dir: string, track: Track) {
     `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1800px;padding:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;font:15px system-ui;background:#fff}div{position:relative;border:1px solid #ccc}img{display:block;width:100%}i{position:absolute;outline:3px solid #d33}p{padding-top:8px}</style>${cells
       .map(
         (c, n) =>
-          `<section><div><img src="frames/${frameFile(c.frame)}">${c.box?.width ? `<i style="left:${percent(c.box.x, viewport.width)};top:${percent(c.box.y, viewport.height)};width:${percent(c.box.width, viewport.width)};height:${percent(c.box.height, viewport.height)}"></i>` : ''}</div><p>${n}. ${c.mark ? `<b>${escape(c.mark)}.</b> ` : ''}${escape(c.label)} · ${(c.t / 1000).toFixed(1)}s</p></section>`,
+          `<section><div><img src="${pictures.get(c.frame)}">${c.box?.width ? `<i style="left:${percent(c.box.x, viewport.width)};top:${percent(c.box.y, viewport.height)};width:${percent(c.box.width, viewport.width)};height:${percent(c.box.height, viewport.height)}"></i>` : ''}</div><p>${n}. ${c.mark ? `<b>${escape(c.mark)}.</b> ` : ''}${escape(c.label)} · ${(c.t / 1000).toFixed(1)}s</p></section>`,
       )
       .join('')}`,
   );

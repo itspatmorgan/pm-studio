@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { clamp, follow, plan, whole } from './camera.ts';
-import { inStep, takesOf } from './edit.ts';
+import { dueAt, filmOf, inStep, stillsFrom, takesOf, unreached, withStills } from './edit.ts';
 import { along, frameMs, travel } from './motion.ts';
 import type { Step, Track } from './take.ts';
 
@@ -54,7 +54,7 @@ test('every frame stays on the page, in any shape', () => {
 });
 
 const shot = (from: string, length = 2) => `<video id="one" src="assets/footage/street.mp4" data-start="0" data-duration="${length}" data-from="${from}" data-media-start="9"></video>`;
-const street: Track = { version: 1, fps: 10, viewport, camera: 'still', touch: false, pointer: Array(100).fill([0, 0, 0]), steps: [], marks: [{ t: 4200, label: 'tiles' }], problems: [] };
+const street: Track = { version: 1, fps: 10, half: false, viewport, camera: 'still', touch: false, pointer: Array(100).fill([0, 0, 0]), steps: [], marks: [{ t: 4200, label: 'tiles' }], problems: [] };
 
 test('an edit names the takes it is cut from, each once', () => {
   assert.deepEqual(takesOf(`${shot('tiles')}${shot('tiles')}<video src="assets/logo.mp4"></video>`), ['street']);
@@ -68,4 +68,27 @@ test('a shot follows its moment when the take is filmed again', () => {
 test('a shot with no moment, or no footage left, is refused', () => {
   assert.throws(() => inStep(shot('walk'), { street }), /doesn't mark. It marks tiles/);
   assert.throws(() => inStep(shot('tiles', 7), { street }), /runs to 11.2s of street, which is 10.0s long/);
+});
+
+test('a film runs at 30 frames a second unless its edit says otherwise', () => {
+  assert.deepEqual(filmOf('<div id="root" data-composition-id="main" data-duration="27.05">'), { length: 27.05, fps: 30 });
+  assert.equal(filmOf('<div data-composition-id="main" data-fps="60" data-duration="9">').fps, 60);
+  assert.throws(() => filmOf('<div>'), /data-duration/);
+});
+
+test("a storyboard's picture is taken when its moment comes, not before", () => {
+  const html = shot('tiles+0.5', 2) + shot('walk').replace('<video', '<video data-still="0.2"');
+  const stills = stillsFrom(html, 'street');
+  assert.deepEqual(stills.map(s => s.still), [1.4, 0.2]);
+  assert.deepEqual(dueAt(stills, 9000, []), []);
+  assert.deepEqual(dueAt(stills, 6000, street.marks), []);
+  assert.deepEqual(dueAt(stills, 6100, street.marks).map(s => s.i), [0]);
+  assert.match(unreached(stills[1], 'street', street.marks, 10).message, /doesn't mark/);
+  assert.match(unreached(stills[0], 'street', street.marks, 5).message, /runs past street/);
+});
+
+test('a storyboard shows each shot where its footage would be', () => {
+  const html = withStills(`${shot('tiles')}<video src="logo.mp4"></video>`, { 0: 'one.jpg' });
+  assert.match(html, /^<img data-shot id="one" src="one.jpg" data-start="0"/);
+  assert.match(html, /<video src="logo.mp4">/);
 });

@@ -5,6 +5,7 @@
 export { FORMATS, aspectOf, formatOf, type Format, type FormatId } from './formats';
 export { Frame } from './Frame';
 export { Stage } from './Stage';
+export { Storyboard } from './Storyboard';
 export { Video } from './Video';
 export { defineVisual, type VisualMeta } from './visual';
 export { useFormat } from './useFormat';

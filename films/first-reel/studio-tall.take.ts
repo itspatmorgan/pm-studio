@@ -5,7 +5,6 @@ export default defineTake(import.meta, {
   address: '/',
   theme: 'light',
   viewport: { width: 432, height: 768 },
-  density: 2.5,
   touch: true,
   async play({ page, mark, hold, click, scroll, until }) {
     mark('home');

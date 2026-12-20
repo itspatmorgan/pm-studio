@@ -42,9 +42,9 @@ export type Take = {
   at?: string;
   /** How long the page runs before filming starts, in ms. 3000 unless set; 0 films it opening. */
   preroll?: number;
-  /** In CSS pixels. Filmed at twice this, so 1920 × 1080 is filmed in 4K. */
+  /** In CSS pixels. 1920 × 1080 unless set. */
   viewport?: Size;
-  /** Pixels filmed for each CSS pixel. 2 unless set; 3 suits a phone's width. */
+  /** Pixels filmed for each CSS pixel. Unless set, just enough to fill the cut with a still camera; set more for one that goes in close. */
   density?: number;
   /** Draws a fingertip where the page is pressed, in place of a pointer. */
   touch?: boolean;
@@ -64,10 +64,12 @@ export type Step = {
   zoom?: number;
 };
 
-/** What was filmed, beside the frames: enough to cut it again, or for an editor to follow the pointer. */
+/** What was filmed, beside clean.mp4: enough to cut it again, or for an editor to follow the pointer. */
 export type Track = {
   version: 1;
   fps: number;
+  /** Filmed at half its size, for a rough cut. */
+  half: boolean;
   viewport: Size;
   camera: 'auto' | 'still';
   touch: boolean;

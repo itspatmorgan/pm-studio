@@ -269,17 +269,25 @@ The Featured board's depth and motion are its own, since Studio's theme has no t
 
 ## Films
 
-A finished film is a visual like any other: the type **Reel** (`skills/reel/`), at `video`, `video-tall` or `video-square`,
-with a version for each cut worth comparing. Its version is a view that only plays the finished files, with `Video` from the
-library in its `Frame`, one for each format:
+A film is a visual like any other: the type **Reel** (`skills/reel/`), at `video`, `video-tall` or `video-square`. Its versions are
+its stages, so it's agreed on before it's made: a storyboard, a rough cut, then the film. Each is a view with one component from
+the library in its `Frame`:
 
 ```tsx
-export const visual = defineVisual({ format: 'video', alsoAt: ['video-tall'], type: 'reel', still: 3 });
+<Storyboard format={format} src='/films/first-reel/wide-board.json' />
+<Video format={format} src='/films/first-reel/wide.mp4' poster={wide} label='…' />
 ```
 
-So a film is picked, rejected, given direction, put on a canvas and featured with nothing new. `still` and the `poster` show the
-same moment. The files are named for the visual and version, in the project's `hosted-media/` so Media keeps them out of Git. Visuals
-doesn't make them: the Film module does (its README), and any other editor's file works as well.
+- `Storyboard` draws every shot on one sheet at the film's format, as large as they fit, each with its length and what happens.
+  Press one to see it as large as the film; the arrow keys go through them, Escape goes back.
+- `Video` plays a film silently, with the player's controls on hover or focus. `still` and the `poster` show the same moment.
+
+So a stage is picked, rejected, given direction and put on a canvas with nothing new. The storyboard's file is
+`{ length, shots: [{ picture, at, length, words, about }] }`, times in seconds and pictures beside it. Visuals doesn't make
+these: the Film module does (its README), and any other editor's files work as well.
+
+The files are only on the computer that made them, which serves them while the studio runs. Elsewhere, the published studio
+included, a version shows its `poster`, or says where it is. A film that goes on a site is kept by Media with that site.
 
 Export draws a film's picture, not the film. The film is downloaded from its player's menu.
 

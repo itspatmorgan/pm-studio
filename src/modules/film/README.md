@@ -28,11 +28,11 @@ Git ignores, and clears what the last run left there:
 | File | What it is |
 | --- | --- |
 | `wide.mp4`, `square.mp4`, `tall.mp4` | The cuts asked for, with a pointer and a camera |
-| `clean.mp4` | What was filmed, in full size, with neither |
+| `clean.mp4` | What was filmed, with neither, and what the cuts are drawn from |
 | `sheet.jpg` | A still after each step, with what was pressed outlined |
 | `track.json` | The pointer in each frame, every step and mark, and the page's problems |
 
-`--fps 10` is a quick draft. `--again` cuts the last footage again without filming.
+`--again` cuts the last footage again without filming.
 
 ## Contract
 
@@ -40,6 +40,10 @@ Git ignores, and clears what the last run left there:
   Anything to be seen goes through the kit's calls, which film as they go.
 - **Time only moves when a frame is taken.** Dates, timers, animation frames, CSS animations and videos are all held.
   `skip` runs the page off camera, at real speed or slower, so what it loads can arrive. `at` sets the page's own clock.
+- **A slow load takes no time.** Each frame waits, with the clock held, for what the page has asked for (up to five seconds; not
+  recordings, which stream as they play). So a film doesn't depend on how fast the machine was.
+- **No frame is ever a file.** Each goes straight into `clean.mp4`, and is read back from it to be cut.
+- **A page is filmed at the size it fills.** Unless a take sets `density`, it has just enough pixels for a still camera.
 - **Chance repeats.** `Math.random` is seeded. Two runs of a take match closely, not bit for bit: what loads from the
   network can land a frame apart.
 - **The camera and pointer are added afterwards.** It's `still` unless `look` and `wide` direct it; `auto` frames what's
@@ -49,47 +53,65 @@ Git ignores, and clears what the last run left there:
 
 ## Making a film
 
-A film is a folder in `films/` with its takes and an edit for each shape. One command films the takes its edits use, puts
-them in the edits, and renders each one:
+A film is a folder in `films/` with its takes and an edit for each shape. It's made in stages, each far cheaper to change than
+the next, and whoever it's for says yes to one before the next is started:
+
+| Stage | Command | What it makes | For a 27-second film in two shapes |
+| --- | --- | --- | --- |
+| Storyboard | `--board` | A picture of each shot as the film will frame it, with its words, length and what happens | 2 minutes; 2 seconds for new words or order |
+| Rough cut | `--rough` | A small, choppy film, for its pace | 3 minutes; 1 MB a shape |
+| Film | `--final` | The film for the web, and its master | 8 minutes; 7 MB and 24 MB a shape |
+| Approved | `--approve --still 3` | The master put away, the film's picture, and the footage cleared | 250 MB of working files down to about 20 |
 
 ```sh
-node src/modules/film/node/make.ts first-reel --draft      # 10 frames a second, to look at the cut
-node src/modules/film/node/make.ts first-reel              # the real thing
-node src/modules/film/node/make.ts first-reel --keep src/visuals/films/hosted-media/first-reel-v01 --still 3
+node src/modules/film/node/make.ts first-reel --board
 ```
 
-- **Only what changed is filmed again**: a take whose script is newer than its footage, or that was only drafted. It can't
-  tell that the page changed, so name those takes with `--refilm`.
+- **The edit is the script.** Write it and the takes first; a storyboard is drawn from them, so what's approved is what's made.
+  `data-about` on a shot says what happens in it, and `data-still` is the second of it that stands for it (70% in unless set).
+- **Only what changed is done again**: a take whose script is newer than its footage, or that was only filmed roughly. It
+  can't tell that the page changed, or a script the take imports, so name those takes with `--refilm`.
 - **A shot names its moment.** `data-from="tiles+0.5"` starts a shot half a second after the take's `tiles` mark, and
   `data-media-start` is written from it, so filming again doesn't move the cuts. A shot whose moment is gone, or that runs
   past its footage, stops the film.
-- **`renders/<shape>.jpg` has a still of every second**, to look over before anyone watches it.
+- **`<shape>-sheet.jpg` has a still of every second**, to look over before anyone watches a cut.
 
-### What's kept
+### Made for the web
 
-| | Where | Size for a 27-second reel |
-| --- | --- | --- |
-| Takes and edits | Git, in `films/` | Text, and the edit's fonts |
-| Frames, footage, renders | This computer only, remade by the command | 1 to 2 GB, mostly frames, which `--keep` clears |
-| The finished film and its picture | The project's `hosted-media/`, with [Media](../media/README.md) | 6 to 7 MB a shape |
+Films are for sites and social posts: H.264 at 1080p, which every browser plays and every network asks for. 30 frames a
+second, unless the edit's root has `data-fps="60"` for motion that needs it, at twice the frames to film. The web copy is
+about a quarter of the master and can't be told from it.
 
-`--keep` encodes the last full render to about a quarter of its size, with no difference to the eye, and refuses anything over
-25 MB, the most the published site's host takes in one file. Everything kept is downloaded by each clone and build, so
-keep a cut once it's worth showing, not every render. Keeping it again under the same name replaces it, and Media later
-deletes the copy nothing lists.
+### Where files go
 
-A finished film is shown as a visual of the type Reel ([Visuals](../visuals/README.md#films)), where it's compared, picked
-and given direction. Film knows nothing of Visuals: it writes to the folder it's given.
+| | Where |
+| --- | --- |
+| Takes and edits | Git: text, and the edit's fonts |
+| Everything a film is made with, and every cut | `films/<film>/` on this computer only. `--approve` clears the footage |
+| The master of an approved film | `films/archive/`, dated. Git ignores it: make it a folder, or a link to one that's synced, such as `ln -s "<Google Drive>/films" films/archive` |
+| A film that's on a site | That site's `hosted-media/`, with [Media](../media/README.md): `--place src/prototypes/<person>/<site>/hosted-media/<name>` |
+
+Keep the master because a film can't be made again exactly once its pages change. Only a film that's on a site goes to Media,
+since every clone, build and deploy downloads what's there; one over 25 MB is refused, the most the published site's host takes.
+
+### Looking at a film
+
+While `pnpm dev` runs, `/films/<film>/<file>` is a file in that film's `renders/` (`vite.ts`), so a page in the studio shows the
+latest cut with no copy made. Nothing is added to the build, so the published site has no film there, only what a page shows in its place.
+Visuals shows all three stages as versions of one visual of the type Reel ([Visuals](../visuals/README.md#films)). Film
+knows nothing of Visuals.
 
 ## What we've learned
 
 - **Hold the camera still.** Automatic zooms went to tiny icons and made the page look as if it were changing, so `still` is the
   default. For a bigger interface, film a smaller `viewport` at a higher `density`.
 - **Film a phone for a tall film.** A desktop page cropped to 9:16 can't be read. 432 × 768 at density 2.5 with `touch` works.
-- **Let things load off camera.** `skip` before a page is seen, longer for a canvas: zoomed far out it shows names in place of
-  pages, so zoom in first and give it 20 seconds.
+- **Bring a canvas in off camera.** Zoomed far out it shows names in place of pages, so zoom in and `skip` 20 seconds first.
+- **Film the page at its own density.** At half of it the 3D tile in Rua dos Azulejos wasn't drawn at all. A rough cut takes smaller
+  pictures of the same page instead.
+- **Agree on the storyboard.** A wrong shot costs seconds there and minutes after.
 - **Find a control by the end of its name.** An icon's name can come before the words, so match `/Turn on sound$/`.
-- **Don't edit the studio while filming,** and film one take at a time (`make` does). Both make pages load late.
+- **Don't edit the studio while filming.** It reloads the page being filmed.
 - **White pages vanish on a light ground.** Give the window a hairline.
 
 ## Limits
