@@ -100,7 +100,7 @@ function Studio() {
           </p>
         </div>
       </div>
-      <div className="mt-10 md:mt-16"><Films places={places} /></div>
+      <div className="mt-10 md:mt-16"><Films places={places} note="My own studio, where new features start" /></div>
     </div>
   );
 }

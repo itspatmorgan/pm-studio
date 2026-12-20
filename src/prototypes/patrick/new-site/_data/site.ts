@@ -23,6 +23,11 @@ export const DRAWINGS = {
   href: `${STUDIO}/visuals/z8h2z669qza76t6w`,
   src: (mode: 'light' | 'dark') => `${here}/visuals/z8h2z669qza76t6w?studio-frame=alone&studio-theme=${mode}`,
 };
+/** The card for his work at Sublime, in Visuals with every version of it. */
+export const VERSIONS = {
+  href: `${STUDIO}/visuals/qfyt3y16jwwywj5x/artifacts/0xe0rw54502h08dn`,
+  src: (mode: 'light' | 'dark') => `${here}/visuals/qfyt3y16jwwywj5x/artifacts/0xe0rw54502h08dn?studio-frame=alone&studio-theme=${mode}`,
+};
 /** The design system this site is built with. */
 export const PAPER = `${STUDIO}/systems/h3km0jrgm7p9zny3`;
 export const REPOSITORY = 'https://github.com/itspatmorgan/design-studio';

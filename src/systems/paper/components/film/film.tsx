@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Caption } from '../figure';
 import { useDark, useReduced } from '../theme-hooks';
-import { serif } from '../type';
+import { caption, serif } from '../type';
 
 // Silent films of real work. The line under one says what's happening in it as it happens, and where there are several their names are
 // the way between them. Films play while they're on screen. With less motion asked for they wait to be started.
 
 export type Place = { name: string; /** For someone who can't see it. */ says: string; /** The film and its still, for each mode. */ light: [string, string]; dark: [string, string]; beats: { at: number; says: string }[] };
 
-export function Films({ places }: { places: Place[] }) {
+export function Films({ places, note }: { places: Place[]; /** What's true of all of them, across from the line for each. */ note?: string }) {
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const bars = useRef<(HTMLElement | null)[]>([]);
@@ -70,7 +70,7 @@ export function Films({ places }: { places: Place[] }) {
         />
         <span className={`absolute right-0 bottom-0 bg-(--stock) px-4 py-2.5 text-[14px] text-(--on-stock) transition-opacity ${playing ? 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100' : ''}`}>{playing ? 'Pause' : 'Play'}</span>
       </button>
-      <Caption>{place.beats[beat]?.says}</Caption>
+      <Caption controls={note && <span className={caption}>{note}</span>}>{place.beats[beat]?.says}</Caption>
       {places.length > 1 && <ol className="mt-6 grid grid-cols-2 gap-x-5 gap-y-7 md:mt-8 md:grid-cols-4">
         {places.map((p, i) => (
           <li key={p.name}>

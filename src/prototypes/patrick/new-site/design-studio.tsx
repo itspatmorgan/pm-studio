@@ -6,20 +6,23 @@ import { Slide } from '@/systems/paper/components/case-study';
 import { agentHarnesses, StudioAsk, StudioDocs, StudioHero, StudioRange, StudioShare, StudioSystems } from '@/systems/paper/components/design-studio';
 import { Cast } from '@/systems/paper/components/hatch';
 import { MediaCard } from '@/systems/paper/components/media-card';
+import { Opens } from '@/systems/paper/components/opens';
 import { wide } from '@/systems/paper/components/section';
 import { Signature } from '@/systems/paper/components/signature';
 import { social } from '@/systems/paper/components/site-shell';
 import { link, nameLink, Out, serif, statement } from '@/systems/paper/components/type';
+import { Versions } from '@/systems/paper/components/versions';
 import { ArrowRight01Icon, Copy01Icon, GithubIcon, HugeiconsIcon, StarIcon } from '@/systems/paper/libraries/icons';
 import { agentGuide } from './_data/agent-guide';
 import { agentText, communityTools, installationPrompt, liveDemo, publishingGuide, publishingPrompt, setupGuide } from './_data/design-studio';
-import { features, REPOSITORY } from './_data/site';
+import { features, REPOSITORY, VERSIONS } from './_data/site';
+import { adeVersions } from './_data/visuals';
 import { Site } from './_components/site';
 import joe from './assets/photos/joe.avif';
 import livingRoom from './assets/photos/living-room.jpg';
 
 // Design Studio's own page, one to one with itspatmorgan.com/design-studio: the same sections in the same order, the same words, demos and
-// layout, and its Human and Agent sides. Only the style is Paper's, which is in the system's styles/design-studio.css.
+// layout, and its Human and Agent sides. One section is only here: Visuals, which his own studio has and the release doesn't yet. Only the style is Paper's, which is in the system's styles/design-studio.css.
 
 /** A link that leaves, in a run of words. */
 function Away({ href, children }: { href: string; children: ReactNode }) {
@@ -177,6 +180,11 @@ function Human() {
             </li>
           ))}
         </ul>
+      </section>
+      <section className="cs-slide" aria-labelledby="visuals-title">
+        <h2 id="visuals-title">In development: Visuals</h2>
+        <p>A place for the pictures around a product, like case study art, launch posts and share cards. I’m using it in my own studio before it ships.</p>
+        <div className="mx-auto mt-12 w-full max-w-[860px]"><Versions versions={adeVersions} opens={<Opens name="Visuals" label="See it in my studio" {...VERSIONS} />} /></div>
       </section>
       <section id="get-started" className="cs-slide" aria-labelledby="setup-title">
         <h2 id="setup-title">Get started with your agent</h2>
