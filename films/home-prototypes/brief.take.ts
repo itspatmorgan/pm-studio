@@ -6,13 +6,15 @@ export default defineTake(import.meta, {
   viewport: { width: 1440, height: 900 },
   at: '2026-12-10T17:04:00Z',
   preroll: 10_000,
-  async play({ page, mark, hold, click, scroll }) {
+  async play({ page, mark, hold, click, move, scroll }) {
     mark('beside');
     await hold(200);
     await click(page.getByText('Design Brief', { exact: true }).first());
     mark('brief');
-    await hold(700);
-    await scroll(260, 900);
-    await hold(1800);
+    await hold(150);
+    await move({ x: 1120, y: 560 }, 450);
+    // Down to “It rains when Lisbon does”, which the film has just shown.
+    await scroll(370, 900);
+    await hold(2000);
   },
 });

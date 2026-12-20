@@ -32,7 +32,7 @@ before is picked:
 - **Rough cut** and **final**: `<Frame format={format}><Video format={format} film={visual.film} label='…' /></Frame>`.
 
 Each version's `defineVisual` names its files, one for each format it ships at: `film: { video: '/films/<film>/wide-board.json' }`,
-then `wide-rough.mp4`, then `wide.mp4`.
+then `wide-rough.mp4`, then `wide.mp4`. A round kept under its own name has that in its file's, such as `wide-rough-v03.mp4`.
 
 Each round the person reviews is a version, never drawn over: name its storyboard after it (`make.ts <film> --board --as v02`, then
 `wide-board-v02.json`), and put what they said about the round before in that version's `direction`. Fixes made before they've seen it

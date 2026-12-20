@@ -66,7 +66,7 @@ the next, and whoever it's for says yes to one before the next is started:
 node src/modules/film/node/make.ts first-reel --board
 ```
 
-- **Keep every round.** `--board --as v02` draws a storyboard under its own name, so the one before it can still be opened beside it.
+- **Keep every round.** `--board --as v02` draws a storyboard under its own name, so the one before it can still be opened beside it. `--rough --as v03` does the same for a rough cut.
 - **The edit is the script.** Write it and the takes first; a storyboard is drawn from them, so what's approved is what's made.
   `data-about` on a shot says what happens in it, and `data-still` is the second of it that stands for it (70% in unless set).
 - **Only what changed is done again**: a take whose script is newer than its footage, or that was only filmed roughly. It

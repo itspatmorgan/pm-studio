@@ -8,6 +8,7 @@
     <style>
       @font-face { font-family: Newsreader; src: url("assets/fonts/newsreader-normal.woff2"); font-weight: 200 800; }
       @font-face { font-family: Newsreader; src: url("assets/fonts/newsreader-italic.woff2"); font-weight: 200 800; font-style: italic; }
+      @font-face { font-family: Geist; src: url("assets/fonts/geist.woff2"); font-weight: 100 900; }
       :root { --ground: #faf8f4; --ink: #1b1510; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: 1920px; height: 1200px; overflow: hidden; background: var(--ground); }
@@ -23,16 +24,16 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="16.6" data-width="1920" data-height="1200">
-      <video id="shot-1" data-about="A working screen, not a picture of one. A house is tiled right there in the studio" class="clip shot" src="assets/footage/street.mp4" data-start="0" data-duration="3.2" data-still="1.4" data-from="tiled" data-track-index="0" muted playsinline></video>
-      <video id="shot-2" data-about="Point at what should change, and say how" class="clip shot" src="assets/footage/street.mp4" data-start="3.2" data-duration="3" data-still="2.8" data-from="dry" data-track-index="0" muted playsinline></video>
-      <video id="shot-3" data-about="The prototype changes where it stands: rain comes down the street" class="clip shot" src="assets/footage/street.mp4" data-start="6.2" data-duration="2" data-still="1.8" data-from="rain" data-track-index="0" muted playsinline></video>
-      <video id="shot-4" data-about="The brief is one click away, beside the work it led to" class="clip shot" src="assets/footage/brief.mp4" data-start="8.2" data-duration="2.2" data-still="1.2" data-from="brief" data-track-index="0" muted playsinline></video>
-      <video id="shot-5" data-about="Drag any screen onto a canvas" class="clip shot" src="assets/footage/canvas.mp4" data-start="10.4" data-duration="1.5" data-still="0.85" data-from="canvas" data-track-index="0" muted playsinline></video>
-      <video id="shot-6" data-about="Today’s street sits beside the first version, to compare" class="clip shot" src="assets/footage/canvas.mp4" data-start="11.9" data-duration="1.3" data-still="0.5" data-from="beside" data-track-index="0" muted playsinline></video>
-      <video id="shot-7" data-about="Immersive: the studio steps away and the work fills the window" class="clip shot" src="assets/footage/street.mp4" data-start="13.2" data-duration="3.4" data-still="3.35" data-from="whole+0.8" data-track-index="0" muted playsinline></video>
-      <div id="row" class="clip" data-start="10.4" data-duration="1.4" data-track-index="1"><p>Interactive Street</p></div>
-      <div id="ask" class="clip" data-start="3.5" data-duration="2.7" data-track-index="1">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="17.6" data-width="1920" data-height="1200">
+      <video id="shot-1" data-about="A working screen, not a picture of one. A house is tiled right there in the studio" class="clip shot" src="assets/footage/street.mp4" data-start="0" data-duration="3.2" data-still="1.4" data-from="tiled" data-track-index="0" muted playsinline data-media-start="2.733"></video>
+      <video id="shot-2" data-about="Point at what should change, and say how" class="clip shot" src="assets/footage/street.mp4" data-start="3.2" data-duration="3.4" data-still="3.1" data-from="dry" data-track-index="0" muted playsinline data-media-start="6.667"></video>
+      <video id="shot-3" data-about="The prototype changes where it stands: rain comes down the street" class="clip shot" src="assets/footage/street.mp4" data-start="6.6" data-duration="2" data-still="1.8" data-from="rain" data-track-index="0" muted playsinline data-media-start="10.667"></video>
+      <video id="shot-4" data-about="The thinking sits beside the work: the brief says the same thing" class="clip shot" src="assets/footage/brief.mp4" data-start="8.6" data-duration="2.6" data-still="2.2" data-from="brief" data-track-index="0" muted playsinline data-media-start="1.2"></video>
+      <video id="shot-5" data-about="Drag any screen onto a canvas" class="clip shot" src="assets/footage/canvas.mp4" data-start="11.2" data-duration="1.45" data-still="0.8" data-from="canvas" data-track-index="0" muted playsinline data-media-start="0.133"></video>
+      <video id="shot-6" data-about="Today’s street sits beside the first version, to compare" class="clip shot" src="assets/footage/canvas.mp4" data-start="12.65" data-duration="1.55" data-still="0.5" data-from="beside" data-track-index="0" muted playsinline data-media-start="2.2"></video>
+      <video id="shot-7" data-about="Immersive: the studio steps away and the work fills the window" class="clip shot" src="assets/footage/street.mp4" data-start="14.2" data-duration="3.4" data-still="3.35" data-from="whole+0.8" data-track-index="0" muted playsinline data-media-start="15"></video>
+      <div id="row" class="clip" data-start="11.2" data-duration="1.45" data-track-index="1"><p>Interactive Street</p></div>
+      <div id="ask" class="clip" data-start="3.5" data-duration="3.1" data-track-index="1">
         <div id="area"></div>
         <div id="words"><p>Make it rain here when it rains in Lisbon</p><div id="send"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M13 23V4M5 12l8-8 8 8" /></svg></div></div>
       </div>
@@ -44,8 +45,10 @@
       tl.fromTo("#area", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 3.5);
       tl.fromTo("#words", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 3.7);
       tl.fromTo("#words b", { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.035 }, 4);
-      tl.fromTo("#row p", { x: 0, y: 0 }, { x: 590, y: 388, duration: 1.1, ease: "power2.inOut" }, 10.55);
-      tl.fromTo("#send", { scale: 1 }, { scale: 0.86, duration: 0.1, yoyo: true, repeat: 1 }, 5.75);
+      // In step with the pointer, which leaves 0.3s into the shot and swings a little wide, as a hand does.
+      tl.fromTo("#row p", { x: 0, y: 0 }, { x: 542, y: 387, duration: 1.1, ease: "power2.inOut" }, 11.5);
+      tl.fromTo("#row", { x: 0, y: 0 }, { x: -28, y: 39, duration: 0.55, ease: "power2.in", yoyo: true, repeat: 1 }, 11.5);
+      tl.fromTo("#send", { scale: 1 }, { scale: 0.86, duration: 0.1, yoyo: true, repeat: 1 }, 6.2);
       window.__timelines["main"] = tl;
     </script>
   </body>

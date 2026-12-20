@@ -20,7 +20,7 @@ const HELP = `node src/modules/film/node/make.ts <film> <stage>
   --final                the film, at its edit's own frame rate (30 unless its root has data-fps)
   --clear                deletes its footage, once the film is done. Making it again films every take
 
-  --as v02               keeps this storyboard under its own name, so the rounds before it stay: <shape>-board-v02.json
+  --as v02               keeps this storyboard or rough cut under its own name, so the rounds before it stay: <shape>-board-v02.json
   --shape wide,tall      only these edits (all of them unless set)
   --refilm rua,studio    film these again though their scripts haven't changed ("all" for every take)
   --url <studio>         the running studio (http://localhost:5173)
@@ -84,7 +84,7 @@ function editsOf(dir: string, shapes: string[]) {
   return edits;
 }
 
-async function make(dir: string, shapes: string[], { rough, refilm, url }: { rough: boolean; refilm: string[]; url: string }) {
+async function make(dir: string, shapes: string[], { rough, as, refilm, url }: { rough: boolean; as?: string; refilm: string[]; url: string }) {
   if (!fs.existsSync(HYPERFRAMES)) throw new Error('The editing tools aren’t installed. Run pnpm install --ignore-workspace --ignore-scripts in films/.');
   const edits = editsOf(dir, shapes).map(edit => ({ ...edit, fps: rough ? ROUGH_FPS : filmOf(fs.readFileSync(edit.file, 'utf8')).fps }));
   const takes = new Map<string, string[]>();
@@ -116,11 +116,12 @@ async function make(dir: string, shapes: string[], { rough, refilm, url }: { rou
     console.log(`Rendering ${shape}.`);
     const master = at('-full.mp4');
     run(HYPERFRAMES, ['render', shape, '-o', master, '-f', String(fps), '-q', rough ? 'draft' : 'delivery', ...(rough ? [] : ['--video-frame-format', 'png'])], { cwd: dir, quiet: true });
-    const film = at(rough ? '-rough.mp4' : '.mp4');
+    const round = `-rough${as ? `-${as}` : ''}`;
+    const film = at(rough ? `${round}.mp4` : '.mp4');
     if (rough) ffmpeg('-i', master, '-vf', 'scale=iw/2:ih/2', ...H264, '-preset', 'fast', '-crf', '28', film);
     else ffmpeg('-i', master, ...H264, '-preset', 'slow', '-crf', CRF, film);
     fs.rmSync(master);
-    const sheet = at(rough ? '-rough-sheet.jpg' : '-sheet.jpg');
+    const sheet = at(rough ? `${round}-sheet.jpg` : '-sheet.jpg');
     ffmpeg('-i', film, '-vf', `fps=1,scale=-2:360,tile=5x${Math.ceil(filmOf(html).length / 5)}`, '-frames:v', '1', sheet);
     console.log(`${here(film)}, ${size(film)}. Look at ${path.basename(sheet)}.`);
   }
@@ -147,7 +148,7 @@ try {
     for (const shape of shapes) if (!all.includes(shape)) throw new Error(`films/${film}/ has no ${shape} edit. It has ${all.join(', ')}.`);
     const stages = (['board', 'rough', 'final', 'clear'] as const).filter(stage => values[stage]);
     if (stages.length !== 1) throw new Error('Name one stage: --board, --rough, --final or --clear.');
-    if (values.as && !(values.board && /^[a-z][\w-]*$/.test(values.as))) throw new Error('--as names a storyboard, such as --board --as v02.');
+    if (values.as && !((values.board || values.rough) && /^[a-z][\w-]*$/.test(values.as))) throw new Error('--as names a storyboard or a rough cut, such as --board --as v02.');
     const refilm = values.refilm?.split(',') ?? [];
     if (values.board) {
       const edits = editsOf(dir, shapes);
@@ -156,7 +157,7 @@ try {
       await storyboard(dir, edits, values.as);
     }
     else if (values.clear) clear(dir, all);
-    else await make(dir, shapes, { rough: values.rough, refilm, url: values.url });
+    else await make(dir, shapes, { rough: values.rough, as: values.as, refilm, url: values.url });
   }
 } catch (error) {
   console.error((error as Error).message);
