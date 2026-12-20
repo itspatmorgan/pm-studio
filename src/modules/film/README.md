@@ -118,6 +118,20 @@ Film saves nothing itself. With Visuals on, the stages are versions of one visua
 they're made and kept with **Save to cloud** like any other visual ([Visuals](../visuals/README.md#films)). Save an approved
 film: it can't be made again exactly once the pages it shows have changed. Film knows nothing of Visuals; `renders/` is all they share.
 
+When a round of films is done, close it the same way each time:
+
+1. **Save every version, not only the last.** A studio that's published shows a project's versions to anyone browsing it, and
+   a version that isn't saved plays only on the computer that made it. `node src/modules/visuals/node/export.ts <version IDs…> --save`
+   saves a project's films at once; with a dev server running Media uploads them, and `pnpm media` says what isn't up yet
+   (`pnpm media push` sends it).
+2. **Clear the footage** with `--clear` on each film. It can be filmed again from its takes; the cuts stay.
+3. **Delete what no version shows**: contact sheets (`*-sheet.jpg`), a storyboard or cut no version names, test clips.
+   Keep the cuts versions name, since they're what this computer plays.
+4. **Leave Media's cleanup to Media.** A hosted file nothing uses (an earlier encode, an export removed from Exports) is deleted
+   by the weekly cleanup once it's 30 days old; `pnpm media prune` shows what it would delete.
+
+The home page films' first round, for scale: 28 versions saved (56 MB in the cloud), and 466 MB cleared from this computer.
+
 ## What we've learned
 
 - **Hold the camera still.** Automatic zooms went to tiny icons and made the page look as if it were changing, so `still` is the
