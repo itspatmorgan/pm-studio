@@ -3,6 +3,17 @@ export const SITE = 'https://itspatmorgan.com';
 export const STUDIO = 'https://studio.itspatmorgan.com';
 export const RUA = `${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6`;
 export const ENGINE = `${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`;
+
+// A page of Rua that opens over this one. In a studio it's that studio's own, and on his site it's the published one. They have to
+// share a domain, since a browser won't let a page inside another site's keep anything, and the studio needs to.
+const here = typeof location === 'undefined' || /(^|\.)itspatmorgan\.com$/.test(location.hostname) ? STUDIO : location.origin + import.meta.env.BASE_URL.replace(/\/$/, '');
+const inside = (id: string, at = '') => ({
+  href: `${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/${id}`,
+  src: (mode: 'light' | 'dark') => `${here}/prototypes/fjyyzgfcb0h6dd6e/artifacts/${id}?studio-frame=alone&studio-theme=${mode}${at && `&studio-at=${at}`}`,
+});
+/** Every picture that makes the street, opened at the house that visitors design. */
+export const BREAKDOWN = inside('pkggwn6fjpkafgaz', '3700,1980,3160,1960');
+export const MIXER = inside('c27fcchhr1jqxt8t');
 export const REPOSITORY = 'https://github.com/itspatmorgan/design-studio';
 
 /** The case studies, by the slug the live site gives each, and where each is here. */

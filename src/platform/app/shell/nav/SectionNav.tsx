@@ -23,14 +23,15 @@ export function SectionNav({ label, children }: { label: string; children: React
   const { width, resizing, handleProps } = useSectionNavWidth();
   const { open, close, overlay } = useSectionNavState();
   const phone = usePhone();
-  const immersive = useFrame().frame === 'immersive';
+  const { frame } = useFrame();
+  const immersive = frame === 'immersive';
   // Present on the page even while hidden, so the rail can offer to show it again.
   const register = useContext(SectionNavPresenceContext);
   useEffect(() => {
     register(true);
     return () => register(false);
   }, [register]);
-  if (!open) return null;
+  if (!open || frame === 'alone') return null;
   const closeOnLink = (e: MouseEvent) => e.target instanceof Element && e.target.closest('a[href]') && close();
   if (overlay && phone)
     return (

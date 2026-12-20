@@ -5,6 +5,7 @@
 //   immersive   the page gets the whole window, with a small floating bar for the places, search and the page's
 //               navigation, which opens over the page when asked for: for viewing
 //   downloaded  a downloaded prototype: its navigation, and nothing else of the studio, which isn't there
+//   alone       the page and nothing else, to look at: another site shows it inside a page of its own (scenes.ts)
 // The studio declares which of studio and immersive a page opens in, in a local studio and on the published site
 // (studio.config.json `frame`). On the published site that is the whole answer: visitors aren't asked. In a local studio
 // a person can switch an item's frame for the rest of the visit (Immersive and Exit immersive, offered only inside an
@@ -17,7 +18,7 @@ import { downloaded } from '@/platform/app/data/downloaded';
 import { FRAMES, type FrameName } from '@/platform/core/config';
 import { addressFrame } from './scenes';
 
-export type Frame = FrameName | 'downloaded';
+export type Frame = FrameName | 'downloaded' | 'alone';
 
 type FrameState = {
   frame: Frame;

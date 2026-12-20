@@ -27,7 +27,8 @@ const REACTION = 1.5;
 const CLOSEST = 0.02;
 type Panel = 'versions' | 'notes';
 
-export function SoundApp() {
+export function SoundApp({ trying = false }: { /** Nothing’s kept, and the notes we work from stay out of it. */ trying?: boolean }) {
+  sharedMix.trying = trying;
   const desk = soundDesk();
   const shared = useSharedMix();
   const [takeId, setTakeId] = useState<keyof Mix>('golden');
@@ -225,9 +226,9 @@ export function SoundApp() {
     const step = event.shiftKey ? 5 : 1;
     const key = event.key.toLowerCase();
     if (key === ' ' && !on.closest('button:not([role=slider])')) desk.playing ? desk.pause() : desk.play();
-    else if (key === 'm') addNote();
+    else if (key === 'm' && !trying) addNote();
     else if (key === 'b') compare();
-    else if (key === 'escape') clear();
+    else if (key === 'escape' && (selection || openNote || writing)) clear();
     else if (key === 'arrowleft' && !on.closest('input, [role=slider]')) desk.seek(desk.time() - step);
     else if (key === 'arrowright' && !on.closest('input, [role=slider]')) desk.seek(desk.time() + step);
     else return;
@@ -282,12 +283,14 @@ export function SoundApp() {
             <IconButton icon="zoom_out" label="Zoom out" onClick={() => zoom(2)} disabled={view.to - view.from >= take.seconds} />
             <IconButton icon="zoom_in" label="Zoom in" onClick={() => zoom(0.5)} disabled={view.to - view.from <= CLOSEST} />
             <IconButton icon="fit_width" label="Show the whole take" onClick={() => look({ from: 0, to: take.seconds })} />
+            {!trying && <>
             <span aria-hidden className="mx-2 h-6 border-l border-outline-variant" />
             <IconButton icon="history" label="Versions" aria-pressed={panel === 'versions'} onClick={() => setPanel(panel === 'versions' ? null : 'versions')} />
             <span className="relative">
               <IconButton icon="comment" label={waiting ? `Notes, ${waiting} open` : 'Notes'} aria-pressed={panel === 'notes'} onClick={() => setPanel(panel === 'notes' ? null : 'notes')} />
               {waiting > 0 && <span aria-hidden className="pointer-events-none absolute top-0.5 right-0 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-label-small text-on-primary">{waiting}</span>}
             </span>
+            </>}
           </div>
         </header>
 
@@ -305,7 +308,7 @@ export function SoundApp() {
                   view={view}
                   look={look}
                   picture={picture}
-                  notes={here}
+                  notes={trying ? [] : here}
                   openNote={openNote}
                   onNote={open}
                   selection={selection}
@@ -400,7 +403,7 @@ export function SoundApp() {
               disabled={!ready}
             />
             <IconButton icon="repeat" label="Repeat what’s marked" aria-pressed={looping} onClick={() => setLooping(!looping)} />
-            <IconButton icon="add_comment" label={selection ? 'Note this stretch (M)' : 'Note what I just heard (M)'} onClick={addNote} disabled={!playing && !selection} />
+            {!trying && <IconButton icon="add_comment" label={selection ? 'Note this stretch (M)' : 'Note what I just heard (M)'} onClick={addNote} disabled={!playing && !selection} />}
             <Time playing={playing} total={take.seconds} />
           </div>
           <label className="flex items-center gap-3 text-body-medium text-on-surface-variant">
@@ -415,7 +418,7 @@ export function SoundApp() {
           )}
           <div className="ml-auto flex items-center gap-4">
             <p role="status" className={cn('text-body-medium text-on-surface-variant', shared.status === 'unsaved' && 'text-error')}>
-              {message || (shared.status === 'saving' ? 'Saving…' : shared.status === 'unsaved' ? `Not saved. ${shared.problem}` : shared.arrived.size ? 'The mix just changed' : 'Saved')}
+              {message || (shared.status === 'saving' ? 'Saving…' : shared.status === 'unsaved' ? `Not saved. ${shared.problem}` : shared.arrived.size ? 'The mix just changed' : trying ? '' : 'Saved')}
             </p>
             {other && (
               <Button variant={comparing ? 'filled' : 'tonal'} aria-pressed={Boolean(comparing)} onClick={() => compare()} title="Switch between the two as it plays (B)">

@@ -7,6 +7,7 @@ import { Detail, Details } from '@/systems/paper/components/figure';
 import { FirstFeather } from '@/systems/paper/components/first-feather';
 import { Films, Loop } from '@/systems/paper/components/film';
 import { Cast, trim } from '@/systems/paper/components/hatch';
+import { Opens } from '@/systems/paper/components/opens';
 import { Passage } from '@/systems/paper/components/ovid';
 import { PatternField } from '@/systems/paper/components/pattern-field';
 import { InLockup, InRail, InTab, PixelField } from '@/systems/paper/components/pixel-field';
@@ -19,7 +20,7 @@ import { useReduced } from '@/systems/paper/components/theme-hooks';
 import { caption, nameLink, Out, serif, statement } from '@/systems/paper/components/type';
 import { WorkCard } from '@/systems/paper/components/work-card';
 import { places } from './_data/films';
-import { beginWith, ENGINE, epigraph, features, REPOSITORY, RUA, SITE } from './_data/site';
+import { beginWith, BREAKDOWN, ENGINE, epigraph, features, MIXER, REPOSITORY, RUA, SITE } from './_data/site';
 import { Intro } from './_components/intro';
 import { more, Site } from './_components/site';
 import styles from './_components/site.module.css';
@@ -123,9 +124,9 @@ function Rua() {
         <>
           <Street now={real} hour={hour} onHour={setHour} />
           <Details>
-            <Detail name="Each house is six layers"><House /></Detail>
+            <Detail name="Each house is six layers"><Opens name="The street, taken apart" {...BREAKDOWN}><House /></Opens></Detail>
             <Detail name="Seven traditions of tile"><Wall /></Detail>
-            <Detail name="A mixer I built for its sound"><Loop src={mixer} poster={mixerStill} label="The street’s sound mixer, playing" className="aspect-square object-cover object-left-top" /></Detail>
+            <Detail name="A mixer I built for its sound"><Opens name="Sound mixer" {...MIXER}><Loop src={mixer} poster={mixerStill} label="The street’s sound mixer, playing" className="aspect-square object-cover object-left-top" /></Opens></Detail>
           </Details>
         </>
       }

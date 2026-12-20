@@ -1,0 +1,29 @@
+/* It opens out of the figure it's of, and goes back into it. */
+.sheet {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: var(--from);
+  transition:
+    opacity 0.24s ease,
+    transform 0.42s var(--ease);
+}
+.sheet[data-starting-style],
+.sheet[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.82);
+}
+.sheet[data-ending-style] {
+  transition-duration: 0.16s, 0.2s;
+}
+.behind {
+  transition: opacity 0.24s ease;
+}
+.behind[data-starting-style],
+.behind[data-ending-style] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[data-starting-style],
+  .sheet[data-ending-style] {
+    transform: none;
+  }
+}
