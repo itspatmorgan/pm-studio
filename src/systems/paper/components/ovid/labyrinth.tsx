@@ -1,8 +1,15 @@
 import { random } from '../dividing-field';
-import { mix, useStage, sheet, type Scene } from './stage';
+import { curve, fly, flyer, trail } from './flight';
+import { clamp, mix, smooth, useStage, sheet, type Scene } from './stage';
 
 // The labyrinth, with a thread through it. It's a real one: there's exactly one way from the door to anywhere in it, and the thread
 // always has it. Left alone, it goes to the middle. Pointing anywhere draws it back as far as it has to go, and out again to there.
+// Lost, it never finds the middle: it goes from one dead end to the next, back as far as it has to each time. Out, it starts in the middle
+// and runs to the door, and past the walls the thread is a line of flight, with a pair of wings at its end going away.
+
+export type Way = 'middle' | 'lost' | 'out';
+/** How long the thread rests at a dead end before it tries another. */
+const REST = 0.7;
 
 const TAU = Math.PI * 2;
 const RINGS = [1, 8, 16, 16, 32, 32, 32, 64, 64];
@@ -50,14 +57,25 @@ function build(phone: boolean) {
   return { counts, cells, gate, middle: cells[0][0] };
 }
 
-const scene: Scene = ({ colors, dark, phone }) => {
+const scenes = (mode: Way): Scene => ({ colors, dark, phone }) => {
   const { counts, cells, gate, middle } = build(phone);
   const rings = counts.length;
-  let target = middle;
+  // The dead ends, in an order that crosses the labyrinth each time, so the thread is seen to try everywhere.
+  const ends = cells
+    .flat()
+    .filter(c => c.ring > 1 && c !== gate && c.next.length === 1)
+    .sort((a, b) => ((a.n * 7919 + a.ring * 31) % 101) - ((b.n * 7919 + b.ring * 31) % 101));
+  let tried = 0;
+  let rest = 0;
+  let target = mode === 'lost' ? ends[0] : middle;
   let way: [number, number][] = [];
   let long: number[] = [];
+  /** How much of the thread inside the walls, and of the flight past them, is drawn. */
   let shown = 0;
+  let flown = 0;
   let size = 0;
+  let leaving: [number, number][] = [];
+  const wings = flyer(1.3);
   const angle = (c: Cell) => ((c.n + 0.5) / counts[c.ring]) * TAU;
 
   /** The thread from outside the door to a cell, round the rings and straight across them. */
@@ -86,24 +104,37 @@ const scene: Scene = ({ colors, dark, phone }) => {
     }
     return points;
   };
+  /** Out, the thread goes the other way: from the middle to the door. */
+  const trace = (to: Cell, step: number) => (mode === 'out' ? route(middle, step).reverse() : route(to, step));
   const measure = (p: [number, number][]) => {
     let sum = 0;
     return p.map((q, i) => (sum += i ? Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0));
   };
 
-  return ({ ctx, w, h, dt, open, pointer, still }) => {
+  return ({ ctx, w, h, t, dt, open, pointer, still }) => {
     const step = Math.min(w - 48, h) / 2 / (rings + 1.2);
-    const [cx, cy] = [w / 2, h / 2 - step * 0.4];
+    // Out, it sits left of the middle, so the flight has the open paper to its right.
+    const [cx, cy] = [mode === 'out' && !phone ? w / 2 - Math.min(w * 0.18, step * rings * 0.9) : w / 2, h / 2 - step * 0.4];
     if (step !== size) {
       size = step;
-      way = route(target, step);
+      way = trace(target, step);
       long = measure(way);
-      if (still) shown = long[long.length - 1];
+      // From the door, down and round, and up and away to the top right of the paper.
+      const R = (rings + 1.1) * step;
+      const [ex, ey] = [w - cx + 40, -cy - 60];
+      leaving = curve([0, R], [R * 0.7, R * 1.5], [Math.max(R * 1.5, ex * 0.5), R * 0.2], [ex, ey], 80);
+      if (still) [shown, flown] = [long[long.length - 1], mode === 'out' ? 0.62 : 0];
     }
+    const end = long[long.length - 1];
     const [dx, dy] = [pointer.x - cx, pointer.y - cy];
     const ring = Math.floor(Math.hypot(dx, dy) / step);
-    const want = pointer.on && ring < rings ? (ring < 1 ? middle : cells[ring][Math.floor((((Math.atan2(dy, dx) + TAU) % TAU) / TAU) * counts[ring])]) : middle;
-    const there = want === target ? way : route(want, step);
+    const pointed = mode !== 'out' && pointer.on && ring < rings ? (ring < 1 ? middle : cells[ring][Math.floor((((Math.atan2(dy, dx) + TAU) % TAU) / TAU) * counts[ring])]) : null;
+    if (mode === 'lost' && !pointed && !still && shown >= end - 0.5 && open > 0.35) {
+      rest += dt;
+      if (rest > REST) [rest, tried] = [0, (tried + 1) % ends.length];
+    }
+    const want = pointed ?? (mode === 'lost' ? ends[tried] : middle);
+    const there = want === target ? way : trace(want, step);
     if (want !== target && !still) {
       let same = 0;
       while (same < way.length && same < there.length && Math.hypot(way[same][0] - there[same][0], way[same][1] - there[same][1]) < 0.01) same++;
@@ -111,9 +142,10 @@ const scene: Scene = ({ colors, dark, phone }) => {
       // Rewound to where the two ways part, then off down the other.
       if (shown > back + 0.5) shown = Math.max(back, shown - Math.max(1400, (shown - back) * 7) * dt);
       else [target, way, long] = [want, there, measure(there)];
-    } else if (open > 0.35) {
-      const end = long[long.length - 1];
-      shown = Math.min(end, shown + Math.max(500, (end - shown) * 2.2) * dt);
+    } else if (open > 0.35 && !still) {
+      shown = Math.min(end, shown + Math.max(mode === 'out' ? 380 : 500, (end - shown) * (mode === 'out' ? 1.4 : 2.2)) * dt);
+      // Once it's through the door, it flies.
+      if (mode === 'out' && shown >= end - 0.5) flown = Math.min(1, flown + dt / 4.2);
     }
 
     ctx.save();
@@ -173,7 +205,15 @@ const scene: Scene = ({ colors, dark, phone }) => {
       }
     });
     ctx.stroke();
-    if (shown > 0) {
+    if (mode === 'out' && flown > 0) {
+      // Past the walls the thread is a line of flight, and its end a pair of wings going away, smaller as they go.
+      const k = smooth(flown);
+      const n = Math.max(1, Math.round(k * (leaving.length - 1)));
+      trail(ctx, leaving.slice(0, n + 1), -t * 18);
+      const [x, y] = leaving[n];
+      const [px] = leaving[Math.max(0, n - 2)];
+      fly(ctx, wings, { x, y, span: mix(step * 7, step * 3, k), t, lean: clamp(Math.abs(x - px) / 30) * 0.25, still, alpha: smooth(clamp(flown * 6)) }, colors, dark);
+    } else if (shown > 0) {
       ctx.beginPath();
       ctx.arc(...tip, Math.max(3, step * 0.2), 0, TAU);
       // On sand at night, the line's color would be lost.
@@ -185,6 +225,13 @@ const scene: Scene = ({ colors, dark, phone }) => {
   };
 };
 
-export function Labyrinth() {
-  return <canvas ref={useStage(scene)} role="img" aria-label="A round labyrinth, with a thread from its door to its middle" {...sheet} />;
+const drawings = { middle: scenes('middle'), lost: scenes('lost'), out: scenes('out') };
+const said: Record<Way, string> = {
+  middle: 'A round labyrinth, with a thread from its door to its middle',
+  lost: 'A round labyrinth, with a thread that goes from one dead end to another and never finds the middle',
+  out: 'A round labyrinth, with a thread from its middle out through the door, where it becomes a line of flight and a pair of wings going away',
+};
+
+export function Labyrinth({ way = 'middle' }: { way?: Way }) {
+  return <canvas ref={useStage(drawings[way], way === 'out' ? 2 : 2.4)} role="img" aria-label={said[way]} {...sheet} />;
 }
