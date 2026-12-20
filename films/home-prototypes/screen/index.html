@@ -19,23 +19,24 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="16.5" data-width="1920" data-height="1200">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="18" data-width="1920" data-height="1200">
       <video id="shot-1" data-about="The opening frame of a prototype, live in the studio. It’s handsome, but flat" class="clip shot" src="assets/footage/flat.mp4" data-start="0" data-duration="1.5" data-still="0.9" data-from="flat" data-track-index="0" muted playsinline></video>
       <video id="shot-2" data-about="You click the empty sky and say what’s missing" class="clip shot" src="assets/footage/flat.mp4" data-start="1.5" data-duration="3.4" data-still="2.9" data-from="ask" data-track-index="0" muted playsinline></video>
-      <video id="shot-3" data-about="The canvas beside it pulls the frame apart: sky, city, haze, wall, branch" class="clip shot" src="assets/footage/layers.mp4" data-start="4.9" data-duration="2.5" data-still="0.5" data-from="layers" data-track-index="0" muted playsinline></video>
-      <video id="shot-4" data-about="You work it out there, layer by layer, and direct the next change" class="clip shot" src="assets/footage/layers.mp4" data-start="7.4" data-duration="3.1" data-still="2.8" data-from="branch" data-track-index="0" muted playsinline></video>
-      <video id="shot-5" data-about="Back in the prototype, the name is painted with Lisbon behind it" class="clip shot" src="assets/footage/opening.mp4" data-start="10.5" data-duration="2.2" data-still="1.5" data-from="opening+0.8" data-track-index="0" muted playsinline></video>
-      <video id="shot-6" data-about="The studio falls away and the view draws back, every layer at its own speed" class="clip shot" src="assets/footage/whole.mp4" data-start="12.7" data-duration="3.8" data-still="3.6" data-from="opening+3" data-track-index="0" muted playsinline></video>
+      <video id="shot-3" data-about="The canvas beside it pulls the frame apart. Lisbon is in, but the branch is stuck behind the wall" class="clip shot" src="assets/footage/layers.mp4" data-start="4.9" data-duration="2.1" data-still="0.5" data-from="layers" data-track-index="0" muted playsinline></video>
+      <video id="shot-4" data-about="You click the branch and ask for it up front" class="clip shot" src="assets/footage/layers.mp4" data-start="7" data-duration="3" data-still="2.7" data-from="branch" data-track-index="0" muted playsinline></video>
+      <video id="shot-5" data-about="It moves past the wall to the front, and the finished frame appears" class="clip shot" src="assets/footage/layers.mp4" data-start="10" data-duration="2.2" data-still="2" data-from="forward" data-track-index="0" muted playsinline></video>
+      <video id="shot-6" data-about="Back in the prototype, the name is painted with Lisbon behind it" class="clip shot" src="assets/footage/opening.mp4" data-start="12.2" data-duration="2" data-still="1.5" data-from="opening+0.8" data-track-index="0" muted playsinline></video>
+      <video id="shot-7" data-about="The studio falls away and the view draws back. The branch is up close, and we’re standing there" class="clip shot" src="assets/footage/whole.mp4" data-start="14.2" data-duration="3.8" data-still="3.6" data-from="opening+2.8" data-track-index="0" muted playsinline></video>
       <div id="ask-1" class="clip ask" style="left: 968px; top: 330px" data-start="1.8" data-duration="3.1" data-track-index="1"><p>This is just a wall. Let me see Lisbon behind it.</p><b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M13 23V4M5 12l8-8 8 8" /></svg></b></div>
-      <div id="ask-2" class="clip ask" style="left: 900px; top: 56px" data-start="7.7" data-duration="2.8" data-track-index="1"><p>Closest to us, so it moves fastest.</p><b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M13 23V4M5 12l8-8 8 8" /></svg></b></div>
+      <div id="ask-2" class="clip ask" style="left: 860px; top: 48px" data-start="7.25" data-duration="2.75" data-track-index="1"><p>Bring the branch up front, so it feels like we’re standing there.</p><b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M13 23V4M5 12l8-8 8 8" /></svg></b></div>
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
-      for (const [ask, at, sent] of [["#ask-1", 1.8, 4.6], ["#ask-2", 7.7, 10.2]]) {
+      for (const [ask, at, sent] of [["#ask-1", 1.8, 4.6], ["#ask-2", 7.25, 9.7]]) {
         const words = document.querySelector(`${ask} p`);
         words.innerHTML = words.textContent.split(" ").map(w => `<span style="white-space:nowrap">${[...w].map(c => `<u style="text-decoration:none">${c}</u>`).join("")}</span>`).join(" ");
         tl.fromTo(ask, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, at);
-        tl.fromTo(`${ask} u`, { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.033 }, at + 0.25);
+        tl.fromTo(`${ask} u`, { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.029 }, at + 0.25);
         tl.fromTo(`${ask} b`, { scale: 1 }, { scale: 0.84, duration: 0.1, yoyo: true, repeat: 1 }, sent);
       }
       window.__timelines["main"] = tl;
