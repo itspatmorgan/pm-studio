@@ -32,7 +32,7 @@ function listen(win: Window | null, close: () => void, left = 12) {
   }
 }
 
-export function Opens({ name, src, href, label, children }: { /** What opens, as its title. */ name: string; /** The page to show, in the mode this one is in. */ src: (mode: 'light' | 'dark') => string; /** Where it lives. */ href: string; /** What the tab in the corner says, with no figure. */ label?: string; /** The figure, which is all of it there is to press. */ children?: ReactNode }) {
+export function Opens({ name, src, href, label, apart, children }: { /** What opens, as its title. */ name: string; /** The page to show, in the mode this one is in. */ src: (mode: 'light' | 'dark') => string; /** Where it lives. */ href: string; /** What the tab in the corner says, with no figure. */ label?: string; /** With a label, it's a button where it's put, and not a tab in a corner. */ apart?: boolean; /** The figure, which is all of it there is to press. */ children?: ReactNode }) {
   const tile = useRef<HTMLButtonElement>(null);
   const dark = useDark(tile);
   const container = usePortalContainer();
@@ -50,7 +50,7 @@ export function Opens({ name, src, href, label, children }: { /** What opens, as
   return (
     <Dialog.Root open={open} onOpenChange={change}>
       {label ? (
-        <Dialog.Trigger ref={tile} className="absolute right-0 bottom-0 z-10 flex h-10 cursor-pointer items-center gap-2.5 border-t border-l border-foreground/20 bg-background pr-3 pl-4 text-[14px] transition-colors hover:bg-(--stock) hover:text-(--on-stock) focus-visible:bg-(--stock) focus-visible:text-(--on-stock)">
+        <Dialog.Trigger ref={tile} className={`flex h-10 cursor-pointer items-center gap-2.5 border-foreground/20 bg-background pr-3 pl-4 text-[14px] whitespace-nowrap transition-colors hover:bg-(--stock) hover:text-(--on-stock) focus-visible:bg-(--stock) focus-visible:text-(--on-stock) ${apart ? 'border' : 'absolute right-0 bottom-0 z-10 border-t border-l'}`}>
           {label}
           <HugeiconsIcon icon={ArrowExpand01Icon} size={14} aria-hidden="true" />
         </Dialog.Trigger>

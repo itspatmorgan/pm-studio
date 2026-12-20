@@ -100,11 +100,13 @@ export default function Principles() {
       <article className={wide}>
         <header className="pt-(--section)">
           <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] text-[2.5rem] leading-[1.05] lg:text-[clamp(2.75rem,4.8vw,4.25rem)]`}>50 principles for makers</h1>
-          <p className={`${serif} mt-4 text-[1.25rem] leading-snug italic md:mt-5 md:text-[1.375rem]`}>Learned over a lifetime of creative work. I’ve written about many of them in my essays.</p>
+          {/* The way in to the drawings stands beside the words, and ends where the sheet does. */}
+          <div className="mt-4 flex items-center justify-between gap-x-10 gap-y-7 max-lg:flex-col max-lg:items-start md:mt-5">
+            <p className={`${serif} text-[1.25rem] leading-snug italic md:text-[1.375rem]`}>Learned over a lifetime of creative work. I’ve written about many of them in my essays.</p>
+            <div className="shrink-0"><Opens apart name="50 principles for makers" label="See the drawings in Design Studio" {...DRAWINGS} /></div>
+          </div>
         </header>
-        <nav aria-label="All fifty" className="mt-10 mb-(--section) lg:mt-14"><Contents go={go} />
-          <div className="relative h-10 [&>button]:border-t-0 [&>button]:border-r [&>button]:border-b"><Opens name="50 principles for makers" label="See the drawings in Design Studio" {...DRAWINGS} /></div>
-        </nav>
+        <nav aria-label="All fifty" className="mt-10 mb-(--section) lg:mt-14"><Contents go={go} /></nav>
         {sections.map((s, n) => (
           <section key={s.name} id={`part-${n + 1}`} className="scroll-mt-14 md:scroll-mt-16">
             <Block as="h2" hatch={HATCHES[n]} title={s.name} side={`${starts[n] + 1} to ${starts[n] + s.items.length}`} />
