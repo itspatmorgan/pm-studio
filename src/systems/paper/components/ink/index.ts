@@ -14,3 +14,13 @@ export const inks: { light: Ink; dark: Ink } = {
   dark: { bg: NIGHT, ink: SAND.line, stock: SAND.dark },
 };
 export const useInk = (dark: boolean): Ink => inks[dark ? 'dark' : 'light'];
+
+/** The papers a tool can draw on, whatever mode the page around it is in. `line` draws, `words` are solid, `stock` fills. */
+export const sheets = [
+  { id: 'paper', name: 'Paper', dark: false, bg: PAPER, words: BLACK, line: BROWN, stock: SAND.light },
+  { id: 'sand', name: 'Sand', dark: false, bg: SAND.light, words: BLACK, line: BROWN, stock: PAPER },
+  { id: 'brown', name: 'Brown', dark: true, bg: BROWN, words: PAPER, line: SAND.line, stock: SAND.dark },
+  { id: 'night', name: 'Night', dark: true, bg: NIGHT, words: '#f4eee4', line: SAND.line, stock: SAND.dark },
+] as const;
+export type Sheet = (typeof sheets)[number];
+export const sheetOf = (id: string | null, dark: boolean): Sheet => sheets.find(s => s.id === id) ?? sheets[dark ? 3 : 0];

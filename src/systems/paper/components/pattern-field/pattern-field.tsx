@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Caption, Press, Range } from '../figure';
 import { useInk } from '../ink';
-import { PatternCanvas } from '../pattern-engine';
+import { PatternCanvas, visualSearch } from '../pattern-engine';
 import { useDark, useReduced } from '../theme-hooks';
 
 // The Pattern Engine, there to be drawn with in the page: one drawing, large and live, beside seven others it can make.
@@ -20,7 +20,7 @@ const drawings = [
 ] as const;
 
 /** One drawing, live, with the other seven beside it. Pressing one draws it. */
-export function PatternField() {
+export function PatternField({ opens }: { /** The way into the workbench, in its corner, given the address of the drawing that's up. */ opens?: (search: string) => ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const dark = useDark(root);
   const reduced = useReduced();
@@ -49,6 +49,7 @@ export function PatternField() {
               <PatternCanvas pattern={d.pattern} seed={seed} theme={dark ? 'dark' : 'light'} colors={{ bg: ink.bg, ink: ink.ink }} settings={{ scale, weight }} motion={!reduced} label={`${d.name}, being drawn`} />
             </div>
           )}
+          {opens?.(visualSearch({ version: 2, pattern: d.pattern, seed, settings: { scale, weight } }))}
         </div>
         {drawings.map((p, i) => (
           <button

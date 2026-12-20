@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import day from '../../assets/hosted-media/street/street-day.webp';
 import dusk from '../../assets/hosted-media/street/street-dusk.webp';
 import golden from '../../assets/hosted-media/street/street-golden.webp';
@@ -22,7 +22,7 @@ const yAt = (h: number) => MID - sun(h) * 36;
 const curve = Array.from({ length: 97 }, (_, i) => `${i ? 'L' : 'M'}${((i / 96) * W).toFixed(1)} ${yAt(i / 4).toFixed(1)}`).join('');
 
 /** Walks by itself until it's taken hold of. A drag walks it, and the sun under it turns the day. */
-export function Street({ now, hour, onHour }: { now: number; hour: number | null; onHour: (h: number | null) => void }) {
+export function Street({ now, hour, onHour, opens }: { now: number; hour: number | null; onHour: (h: number | null) => void; /** The way into the real one, in its corner. */ opens?: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const walk = useRef({ at: 0.06, speed: 1, held: null as null | { x: number; at: number }, taken: false });
@@ -80,38 +80,41 @@ export function Street({ now, hour, onHour }: { now: number; hour: number | null
   const x = (at / 24) * W;
   return (
     <figure>
-      <div
-        ref={root}
-        role="slider"
-        tabIndex={0}
-        aria-label="Walk along the street"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={0}
-        aria-valuetext={`The street at ${clock(at)}`}
-        className="relative aspect-[4/3] cursor-grab touch-pan-y overflow-hidden border border-foreground/20 select-none active:cursor-grabbing sm:aspect-[16/10]"
-        onPointerDown={e => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          walk.current.held = { x: e.clientX, at: walk.current.at };
-        }}
-        onPointerMove={e => {
-          const held = walk.current.held;
-          if (held) to(held.at - (e.clientX - held.x) / Math.max(1, e.currentTarget.clientHeight * WIDE - e.currentTarget.clientWidth));
-        }}
-        onPointerUp={drop}
-        onPointerCancel={drop}
-        onKeyDown={(k: KeyboardEvent) => {
-          const by = { ArrowRight: 0.06, ArrowLeft: -0.06 }[k.key];
-          if (!by) return;
-          to(walk.current.at + by);
-          k.preventDefault();
-        }}
-      >
-        <div ref={strip} className="absolute inset-y-0 left-0" style={{ aspectRatio: '5200 / 592' }}>
-          {([[day, 1], [golden, l.gold], [dusk, l.blue], [night, l.dark]] as const).map(([src, o]) => (
-            <img key={src} src={src} alt="" loading="lazy" draggable={false} className="pointer-events-none absolute inset-0 size-full max-w-none transition-opacity duration-300 motion-reduce:transition-none" style={{ opacity: o }} />
-          ))}
+      <div className="relative">
+        <div
+          ref={root}
+          role="slider"
+          tabIndex={0}
+          aria-label="Walk along the street"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={0}
+          aria-valuetext={`The street at ${clock(at)}`}
+          className="relative aspect-[4/3] cursor-grab touch-pan-y overflow-hidden border border-foreground/20 select-none active:cursor-grabbing sm:aspect-[16/10]"
+          onPointerDown={e => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            walk.current.held = { x: e.clientX, at: walk.current.at };
+          }}
+          onPointerMove={e => {
+            const held = walk.current.held;
+            if (held) to(held.at - (e.clientX - held.x) / Math.max(1, e.currentTarget.clientHeight * WIDE - e.currentTarget.clientWidth));
+          }}
+          onPointerUp={drop}
+          onPointerCancel={drop}
+          onKeyDown={(k: KeyboardEvent) => {
+            const by = { ArrowRight: 0.06, ArrowLeft: -0.06 }[k.key];
+            if (!by) return;
+            to(walk.current.at + by);
+            k.preventDefault();
+          }}
+        >
+          <div ref={strip} className="absolute inset-y-0 left-0" style={{ aspectRatio: '5200 / 592' }}>
+            {([[day, 1], [golden, l.gold], [dusk, l.blue], [night, l.dark]] as const).map(([src, o]) => (
+              <img key={src} src={src} alt="" loading="lazy" draggable={false} className="pointer-events-none absolute inset-0 size-full max-w-none transition-opacity duration-300 motion-reduce:transition-none" style={{ opacity: o }} />
+            ))}
+          </div>
         </div>
+        {opens}
       </div>
       {/* The sun's height through a day. What's under the line is night. */}
       <div

@@ -20,7 +20,7 @@ import { useReduced } from '@/systems/paper/components/theme-hooks';
 import { caption, nameLink, Out, serif, statement } from '@/systems/paper/components/type';
 import { WorkCard } from '@/systems/paper/components/work-card';
 import { places } from './_data/films';
-import { beginWith, BREAKDOWN, ENGINE, epigraph, features, MIXER, REPOSITORY, RUA, SITE } from './_data/site';
+import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, PATTERNS, REPOSITORY, SITE, STREET } from './_data/site';
 import { Intro } from './_components/intro';
 import { more, Site } from './_components/site';
 import styles from './_components/site.module.css';
@@ -119,10 +119,10 @@ function Rua() {
   return (
     <Item
       first
-      name={<a href={RUA} className={nameLink}>Rua dos Azulejos</a>}
+      name="Rua dos Azulejos"
       figure={
         <>
-          <Street now={real} hour={hour} onHour={setHour} />
+          <Street now={real} hour={hour} onHour={setHour} opens={<Opens name="Rua dos Azulejos" label="Visit the street" {...STREET} />} />
           <Details>
             <Detail name="Each house is six layers"><Opens name="The street, taken apart" {...BREAKDOWN}><House /></Opens></Detail>
             <Detail name="Seven traditions of tile"><Wall /></Detail>
@@ -138,7 +138,7 @@ function Rua() {
 
 function Patterns() {
   return (
-    <Item name={<a href={ENGINE} className={nameLink}>Pattern Engine</a>} figure={<PatternField />}>
+    <Item name="Pattern Engine" figure={<PatternField opens={search => <Opens name="Pattern Engine" label="Open the workbench" {...PATTERNS(search)} />} />}>
       A generative art engine I designed and built. It draws an original piece for every essay I publish.
     </Item>
   );
@@ -147,10 +147,10 @@ function Patterns() {
 function Mark() {
   return (
     <Item
-      name={<a href={`${SITE}/lab/pixel-mark`} className={nameLink}>Pixel Mark</a>}
+      name="Pixel Mark"
       figure={
         <>
-          <PixelField />
+          <PixelField opens={<Opens name="Pixel Mark" label="Open the workbench" {...MARK} />} />
           <Details>
             <Detail name="In a browser’s tab"><InTab /></Detail>
             <Detail name="Beside my name"><InLockup /></Detail>

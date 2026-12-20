@@ -1,0 +1,8 @@
+/* The sheet is as large as its shape allows in the room there is. */
+.room {
+  container-type: size;
+}
+.sheet {
+  width: min(100cqw, 100cqh * var(--shape));
+  aspect-ratio: var(--shape);
+}

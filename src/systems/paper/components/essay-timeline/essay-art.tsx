@@ -12,7 +12,7 @@ const W = 384;
 const H = 480;
 /** The planet is composed for wide art, two thirds of the way across. Upright, it's drawn this much wider and cut to its middle. */
 const ASIDE: Record<string, { by: number; at: number }> = { planet: { by: 1.5, at: 0.66 } };
-const cut = (pattern: string) => {
+export const cut = (pattern: string) => {
   const { by, at } = ASIDE[pattern] ?? { by: 1, at: 0.5 };
   return { by, left: by * at - 0.5 };
 };

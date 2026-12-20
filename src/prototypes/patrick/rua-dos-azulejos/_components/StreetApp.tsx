@@ -1534,6 +1534,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // It's put something away, so a page this is open in isn't to close too.
+      if (e.key === 'Escape' && viewState !== 'street') e.preventDefault();
       if (e.key === 'Escape' && viewState === 'postcard') {
         closePostcard();
       } else if (e.key === 'Escape' && (viewState === 'inspect' || viewState === 'studio' || viewState === 'wall')) {

@@ -1,19 +1,23 @@
 // Words and addresses more than one page uses, as itspatmorgan.com has them.
 export const SITE = 'https://itspatmorgan.com';
 export const STUDIO = 'https://studio.itspatmorgan.com';
-export const RUA = `${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6`;
 export const ENGINE = `${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx`;
 
-// A page of Rua that opens over this one. In a studio it's that studio's own, and on his site it's the published one. They have to
+// A page of Design Studio that opens over this one. In a studio it's that studio's own, and on his site it's the published one. They have to
 // share a domain, since a browser won't let a page inside another site's keep anything, and the studio needs to.
 const here = typeof location === 'undefined' || /(^|\.)itspatmorgan\.com$/.test(location.hostname) ? STUDIO : location.origin + import.meta.env.BASE_URL.replace(/\/$/, '');
-const inside = (id: string, at = '') => ({
-  href: `${STUDIO}/prototypes/fjyyzgfcb0h6dd6e/artifacts/${id}`,
-  src: (mode: 'light' | 'dark') => `${here}/prototypes/fjyyzgfcb0h6dd6e/artifacts/${id}?studio-frame=alone&studio-theme=${mode}${at && `&studio-at=${at}`}`,
+const inside = (prototype: string, id: string, search = '') => ({
+  href: `${STUDIO}/prototypes/${prototype}/artifacts/${id}`,
+  src: (mode: 'light' | 'dark') => `${here}/prototypes/${prototype}/artifacts/${id}?studio-frame=alone&studio-theme=${mode}${search && `&${search}`}`,
 });
+const rua = 'fjyyzgfcb0h6dd6e';
+export const STREET = inside(rua, 'k7m4p9r2v5w8x3z6');
 /** Every picture that makes the street, opened at the house that visitors design. */
-export const BREAKDOWN = inside('pkggwn6fjpkafgaz', '3700,1980,3160,1960');
-export const MIXER = inside('c27fcchhr1jqxt8t');
+export const BREAKDOWN = inside(rua, 'pkggwn6fjpkafgaz', 'studio-at=3700,1980,3160,1960');
+export const MIXER = inside(rua, 'c27fcchhr1jqxt8t');
+/** The Pattern Engine's workbench, on the drawing that's up. */
+export const PATTERNS = (search: string) => inside('vjwrvf5t8z1cbwy3', 'tc3b4fm8y98jv6nx', search);
+export const MARK = inside('kxbw5ptd7sw2ttb8', 'd30j7xf8g25pp3vq');
 export const REPOSITORY = 'https://github.com/itspatmorgan/design-studio';
 
 /** The case studies, by the slug the live site gives each, and where each is here. */

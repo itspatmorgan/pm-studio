@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Caption, Press } from '../figure';
 import { useInk } from '../ink';
 import { useDark, useReduced } from '../theme-hooks';
@@ -114,7 +114,7 @@ function Stage({ manner, moving, colors, onNext }: { manner: Manner; moving: boo
     const draw = (now: number) => {
       const { from, to, at } = turn.current;
       const { x, y, on } = lean.current;
-      paint(el, { ink, line, stock, onStock, paper }, { from, to, since: moving ? now - at : 1e6, clock: clock.current, lean: { x, y, on }, tall: 27 }, images);
+      paint(el, { ink, line, stock, onStock, paper }, { from, to, since: moving ? now - at : 1e6, clock: clock.current, lean: { x, y, on }, tall: 30 }, images);
     };
     const images = tiles(() => !moving && draw(performance.now()));
     const frame = (now: number) => {
@@ -156,7 +156,7 @@ function Stage({ manner, moving, colors, onNext }: { manner: Manner; moving: boo
   );
 }
 
-export function PixelField() {
+export function PixelField({ opens }: { /** The way into the workbench, in its corner. */ opens?: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const dark = useDark(root);
   const reduced = useReduced();
@@ -187,6 +187,7 @@ export function PixelField() {
       <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:grid-rows-4 md:gap-3">
         <div className="relative col-span-4 row-span-4 aspect-square overflow-hidden border border-foreground/20">
           <Stage manner={manners[at]} moving={moving} colors={colors} onNext={() => pick(at + 1)} />
+          {opens}
         </div>
         {manners.map((m, i) => (
           <button
