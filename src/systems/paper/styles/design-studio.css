@@ -12,6 +12,7 @@
 .ds-landing .cs-slide > h2 { max-width: none; font-size: var(--heading); line-height: 1.08; }
 .ds-landing .cs-slide > p { max-width: 46em; margin-top: 20px; font-size: 17px; line-height: 1.6; letter-spacing: 0; text-wrap: balance; }
 .ds-landing .cs-slide > p a { color: var(--foreground); }
+.ds-landing.cs-page a { text-underline-offset: 5px; }
 /* The opening: its title is the size of any page's, and has a section's room over it and over the film. */
 .ds-landing#studio-human > header.ds-hero { padding-top: clamp(64px, 11cqi, 128px); }
 .ds-landing .ds-hero > .lw-dots { height: 560px; }

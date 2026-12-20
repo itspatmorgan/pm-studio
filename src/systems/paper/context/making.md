@@ -17,3 +17,5 @@ A figure goes round in that order:
 A page can’t import a visual directly, which is why step 2 is there. A picture that stays a picture, such as the share card, needs no component: export it from Visuals.
 
 Some pages keep the live site’s layout and words, and take only their style from Paper: Design Studio one to one, the case studies’ words, order and demos, and Work below its opening timeline. When the live page changes, change these with it.
+
+The prototype has two canvases to look at it all on: [Key Screens](/prototypes/q7s1y5bs2efbmad8/artifacts/018vfdkf13fhvf0q), every page whole, and [Design System](/prototypes/q7s1y5bs2efbmad8/artifacts/hw61qct9gywzbzx1), what Paper is now. The second is made of the views in `system-sheets/`, drawn with Paper’s own components. When Paper gains or loses a size, a control or a part, change its sheet too.

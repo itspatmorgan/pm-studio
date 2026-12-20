@@ -6,6 +6,8 @@
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": "h3km0jrgm7p9zny3",
   "order": [
+    "key-screens.excalidraw",
+    "design-system.excalidraw",
     "home.tsx",
     "work.tsx",
     "case-studies",
@@ -18,7 +20,15 @@
     "article.tsx",
     "principles.tsx",
     "about.tsx",
-    "colophon.tsx"
+    "colophon.tsx",
+    "system-sheets",
+    "system-sheets/color.tsx",
+    "system-sheets/type.tsx",
+    "system-sheets/space.tsx",
+    "system-sheets/lines-and-hatches.tsx",
+    "system-sheets/links-and-controls.tsx",
+    "system-sheets/page-parts.tsx",
+    "system-sheets/drawings.tsx"
   ],
   "studioId": "q7s1y5bs2efbmad8"
 }

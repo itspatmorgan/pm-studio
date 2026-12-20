@@ -23,6 +23,8 @@ const span = ({ dateRange }: Role) => {
   return [Number(a), b === 'Now' ? NOW : Number(b) + 1] as const;
 };
 
+// On a canvas it's a still picture, so it's there already drawn.
+const embedded = document.documentElement.dataset.previewSurface === 'embed';
 /** In the order it's drawn. */
 const turn = (i: number) => ({ '--i': i }) as CSSProperties;
 
@@ -39,7 +41,7 @@ export function Career() {
   return (
     <TooltipProvider delay={90}>
       <figure>
-        <div ref={sheet} data-drawn={drawn || undefined} className={`${styles.drawing} relative pt-8`}>
+        <div ref={sheet} data-drawn={drawn || undefined} className={`${embedded ? '' : styles.drawing} relative pt-8`}>
           {YEARS.map(y => (
             <span key={y} aria-hidden="true" className="absolute inset-y-0 text-[12px] leading-none text-muted-foreground tabular-nums" style={{ left: place(y), ...turn(y - FIRST) }}>
               <i className={`${styles.year} absolute inset-y-0 left-0 border-l border-(--line)`} />
