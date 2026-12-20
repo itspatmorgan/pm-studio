@@ -4,7 +4,7 @@ description: "A short film of finished work, cut together from recordings of the
 metadata:
   label: Reel
   short: Reel
-  formats: video, video-tall, video-square
+  formats: video, video-screen, video-tall, video-square
 ---
 
 # Reel

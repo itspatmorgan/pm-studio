@@ -269,7 +269,7 @@ The Featured board's depth and motion are its own, since Studio's theme has no t
 
 ## Films
 
-A film is a visual like any other: the type **Reel** (`skills/reel/`), at `video`, `video-tall` or `video-square`. Its versions are
+A film is a visual like any other: the type **Reel** (`skills/reel/`), at `video`, `video-screen`, `video-tall` or `video-square`. Its versions are
 its stages, so it's agreed on before it's made: a storyboard, a rough cut, then the film. Each is a view with one component from
 the library in its `Frame`:
 

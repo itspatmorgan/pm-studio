@@ -27,7 +27,7 @@ Git ignores, and clears what the last run left there:
 
 | File | What it is |
 | --- | --- |
-| `wide.mp4`, `square.mp4`, `tall.mp4` | The cuts asked for, with a pointer and a camera |
+| `wide.mp4`, `screen.mp4` (16:10), `square.mp4`, `tall.mp4` | The cuts asked for, with a pointer and a camera |
 | `clean.mp4` | What was filmed, with neither, and what the cuts are drawn from |
 | `sheet.jpg` | A still after each step, with what was pressed outlined |
 | `track.json` | The pointer in each frame, every step and mark, and the page's problems |

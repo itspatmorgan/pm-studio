@@ -5,7 +5,7 @@ description: Film a prototype or a Studio page from a script and cut the takes i
 
 Read the module's [README](../../README.md) first, with what past films taught.
 
-1. Agree what the video shows, where it will be seen (wide, square or tall) and how long it runs. Use only real work and true words. With Visuals on, follow its Reel type (`src/modules/visuals/skills/reel/SKILL.md`) for how to compose it.
+1. Agree what the video shows, where it will be seen (wide, screen, square or tall) and how long it runs. Use only real work and true words. With Visuals on, follow its Reel type (`src/modules/visuals/skills/reel/SKILL.md`) for how to compose it.
 2. Write each take as `films/<film>/<name>.take.ts`. Mark the moments an edit will cut to.
 3. Write an edit for each shape in `films/<film>/<shape>/index.html`, starting from the first reel's. Start each shot from a mark with `data-from`.
    Say what happens in each shot with `data-about`.

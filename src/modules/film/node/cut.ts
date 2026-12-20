@@ -10,6 +10,7 @@ import { launch } from './record.ts';
 
 export const SHAPES: Record<string, Size> = {
   wide: { width: 1920, height: 1080 },
+  screen: { width: 1920, height: 1200 },
   square: { width: 1080, height: 1080 },
   tall: { width: 1080, height: 1920 },
 };
