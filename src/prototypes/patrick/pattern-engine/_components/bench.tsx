@@ -184,10 +184,12 @@ export function Bench({ initial }: { initial: Drawing }) {
             </span>
           }
         >
-          <p className={`${serif} line-clamp-2 min-h-[2.6em] text-[1.0625rem] leading-[1.3]`}>
-            {essay ? <a href={`https://itspatmorgan.com/writing/${essay.slug}`} target="_blank" rel="noopener noreferrer" className="hover:underline hover:decoration-1 hover:underline-offset-4">{essay.title}</a> : <span className="text-muted-foreground">{everyEssay.length} essays, each with its own drawing</span>}
-          </p>
-          <label className="mt-3 flex items-center gap-2.5">
+          {essay && (
+            <p className={`${serif} mb-3 line-clamp-2 min-h-[2.6em] text-[1.0625rem] leading-[1.3]`}>
+              <a href={`https://itspatmorgan.com/writing/${essay.slug}`} target="_blank" rel="noopener noreferrer" className="hover:underline hover:decoration-1 hover:underline-offset-4">{essay.title}</a>
+            </p>
+          )}
+          <label className="flex items-center gap-2.5">
             <input type="checkbox" checked={title !== null} onChange={e => set({ title: e.target.checked ? (essay?.title ?? pattern.label) : null, nine: false })} className="size-4 appearance-none border border-foreground/40 checked:bg-(--stock) checked:shadow-[inset_0_0_0_3px_var(--background)]" />
             With a title
           </label>
