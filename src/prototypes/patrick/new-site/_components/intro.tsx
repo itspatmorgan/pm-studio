@@ -8,8 +8,8 @@ import { Product } from '@/systems/paper/components/work-card';
 import rua from '../assets/rua.webp';
 import styles from './site.module.css';
 
-// What he does now, in four rows set as everything else on the page is: its name, then what it is in plain words. The line over them
-// has said that he designs and builds, so no row says it again, and the note under each picture says what the row doesn't. Hover
+// What he does now, in four rows set as everything else on the page is: its name, then what it says about him to someone hiring: a job, an
+// open-source project, work of his own, and an audience. The note under each picture goes one step further, and never repeats the row. Hover
 // shows it, moving, in a picture that follows the cursor, and a press goes to its part of the page. Touch has no hover, so there a
 // tap just goes.
 
@@ -19,22 +19,22 @@ const lines: Line[] = [
   {
     id: 'work',
     name: 'Sublime Security',
-    says: 'My day job: AI agents that stop email attacks',
-    note: 'When an attack gets through, ADÉ writes the rule that stops the next one.',
+    says: 'My day job, leading design for AI agents',
+    note: 'ADÉ writes the rules that stop new email attacks. I design how security teams stay in control of it.',
     picture: <Product of="sublime-agents" />,
   },
   {
     id: 'design-studio',
     name: 'Design Studio',
-    says: 'An open-source tool for prototyping with AI',
-    note: 'First made for Sublime’s product team, then rebuilt for everyone',
+    says: 'My open-source project, with 200+ stars on GitHub',
+    note: 'A place for product teams to prototype with AI, in their own design system. It began as a tool for Sublime’s team.',
     picture: <Product of="design-studio" />,
   },
   {
     id: 'projects',
     name: 'Independent projects',
-    says: 'A street in Lisbon, an art engine and a logo that moves',
-    note: 'Rua dos Azulejos, Pattern Engine and Pixel Mark',
+    says: 'Creative work I design and build on my own time',
+    note: 'Three to try: an illustrated street in Lisbon, a generative art tool and a logo that moves.',
     picture: (
       <div className="grid size-full grid-cols-[1.7fr_1fr] gap-px bg-foreground/15">
         <img src={rua} alt="" className="size-full object-cover" />
@@ -52,8 +52,8 @@ const lines: Line[] = [
   {
     id: 'writing',
     name: 'Unknown Arts',
-    says: 'A newsletter on design and AI, with 7,700+ readers',
-    note: `${everyEssay.length} essays since 2022, each with its own drawing`,
+    says: 'My newsletter on design and AI, with 7,700+ readers',
+    note: `I’ve written ${everyEssay.length} essays since 2022, on how AI is changing design and what it takes to keep making things.`,
     picture: (
       <div className="grid size-full grid-cols-2 gap-px bg-foreground/15">
         <div className="relative">

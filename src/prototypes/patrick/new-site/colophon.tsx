@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Item, wide } from '@/systems/paper/components/section';
 import { nameLink, Out, serif, statement } from '@/systems/paper/components/type';
-import { ENGINE, REPOSITORY } from './_data/site';
+import { ENGINE, PAPER, REPOSITORY } from './_data/site';
 import { Site } from './_components/site';
 
 // What this site is made of. It keeps the live colophon's shape, and says what's true of this one.
@@ -28,7 +28,8 @@ const parts: { name: string; rows: { name: string; href?: string; text: ReactNod
   {
     name: 'Stack',
     rows: [
-      { name: 'Design Studio', href: REPOSITORY, text: 'Where I designed and built this site, with a design system of its own called Paper. I made the studio too, and it’s open source.' },
+      { name: 'Design Studio', href: REPOSITORY, text: 'The environment I designed and built this site in. I made it too, and it’s open source.' },
+      { name: 'Paper', href: PAPER, text: 'The design system I made for this site, with every component and drawing in it open to look through.' },
       { name: 'React', href: 'https://react.dev/', text: 'Every page, and the parts of it you can use.' },
       { name: 'Tailwind CSS v4', href: 'https://tailwindcss.com/', text: 'Styling. Two inks on two paper stocks, each with a light and a dark value.' },
       { name: 'Base UI', href: 'https://base-ui.com/', text: 'Focus and keyboard behavior for dialogs. It comes without a look, so the look is Paper’s.' },

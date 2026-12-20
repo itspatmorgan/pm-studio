@@ -2,59 +2,6 @@
   "formatVersion": 1,
   "featured": [
     {
-      "visual": "ka1cw46g0wkvxj8k",
-      "line": "Interactive street",
-      "title": "Rua dos Azulejos",
-      "summary": "A street in Lisbon where every house wears a different Portuguese tile tradition. Walk along it, lift a tile off a wall, and design a house of your own. I made its pictures with Google's Nano Banana.",
-      "links": [
-        {
-          "label": "Walk the street",
-          "href": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6"
-        },
-        {
-          "label": "See how it was made",
-          "href": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/r1aknvcgepcmsxvj"
-        }
-      ],
-      "clip": null
-    },
-    {
-      "visual": "z29gs4rdpkeb3kc2",
-      "line": "Tool for Unknown Arts",
-      "title": "Pattern Engine",
-      "summary": "Draws the feature art for each Unknown Arts article from settings it keeps.",
-      "links": [
-        {
-          "label": "Open Pattern Engine",
-          "href": "/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx"
-        },
-        {
-          "label": "Read the articles",
-          "href": "https://itspatmorgan.com/writing"
-        }
-      ],
-      "clip": {
-        "video": "hosted-media/featured/pattern-engine.mp4",
-        "poster": "hosted-media/featured/pattern-engine.jpg"
-      }
-    },
-    {
-      "visual": "kr6jxa701c70653w",
-      "line": "Type study",
-      "title": "Pixel Wave",
-      "summary": "A split-flap reveal: letters flip through Geist Pixel and settle into Geist Sans.",
-      "links": [
-        {
-          "label": "Open its component page",
-          "href": "/systems/v4576ka1mbpbqdp1/components/pixel-wave-text"
-        }
-      ],
-      "clip": {
-        "video": "hosted-media/featured/pixel-wave.mp4",
-        "poster": "hosted-media/featured/pixel-wave.jpg"
-      }
-    },
-    {
       "visual": "txcgzk5n4kcghqpv",
       "line": "Sublime Security",
       "title": "Giving a security agent the right amount of control",
@@ -89,33 +36,91 @@
       "clip": null
     },
     {
+      "visual": "ka1cw46g0wkvxj8k",
+      "line": "Interactive street",
+      "title": "Rua dos Azulejos",
+      "summary": "A street in Lisbon where every house wears a different Portuguese tile tradition. Walk along it, lift a tile off a wall, and design a house of your own. I made its pictures with Google's Nano Banana.",
+      "links": [
+        {
+          "label": "Walk the street",
+          "href": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6"
+        },
+        {
+          "label": "See how it was made",
+          "href": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/r1aknvcgepcmsxvj"
+        }
+      ],
+      "clip": null
+    },
+    {
+      "visual": "j3w3z2m4bqqmz302",
+      "line": "Personal site",
+      "title": "itspatmorgan.com redesign",
+      "summary": "My new site, designed and built here with a design system of its own. Its drawings come from Ovid's story of Daedalus, which gave Unknown Arts its name.",
+      "links": [
+        {
+          "label": "Open the new site",
+          "href": "/prototypes/q7s1y5bs2efbmad8/artifacts/eraqz1r5kvftbfjp"
+        },
+        {
+          "label": "See its drawings",
+          "href": "/visuals/0avpze8gd451dk7b"
+        }
+      ],
+      "clip": null
+    },
+    {
+      "visual": "z29gs4rdpkeb3kc2",
+      "line": "Generative art tool",
+      "title": "Pattern Engine",
+      "summary": "A tool I designed and built to make the artwork for my newsletter, Unknown Arts. Pick a pattern, change its settings and save your own.",
+      "links": [
+        {
+          "label": "Open Pattern Engine",
+          "href": "/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx"
+        },
+        {
+          "label": "Read the articles",
+          "href": "https://itspatmorgan.com/writing"
+        }
+      ],
+      "clip": {
+        "video": "hosted-media/featured/pattern-engine.mp4",
+        "poster": "hosted-media/featured/pattern-engine.jpg"
+      }
+    },
+    {
+      "visual": "b7j62rqk5hehvm1t",
+      "line": "How I work",
+      "title": "50 principles for makers",
+      "summary": "What I've learned from a lifetime of creative work, with an interactive drawing for each principle.",
+      "links": [
+        {
+          "label": "See all 50 drawings",
+          "href": "/visuals/z8h2z669qza76t6w"
+        },
+        {
+          "label": "Read the principles",
+          "href": "/prototypes/q7s1y5bs2efbmad8/artifacts/d2tyfv5vnc1cke4n"
+        }
+      ],
+      "clip": null
+    },
+    {
       "visual": "egxhnxp9k7qpmsts",
       "line": "Identity",
       "title": "Pixel Mark",
-      "summary": "My mark: four pixels that spell P in braille and double as my sidebar toggle.",
+      "summary": "My logo: four pixels, after the letter P in braille. It works as a logo, an icon and a button, and it can move.",
       "links": [
         {
-          "label": "Open its component page",
-          "href": "/systems/v4576ka1mbpbqdp1/components/logo"
+          "label": "Play with the mark",
+          "href": "/prototypes/kxbw5ptd7sw2ttb8/artifacts/d30j7xf8g25pp3vq"
         }
       ],
       "clip": {
         "video": "hosted-media/featured/pixel-mark.mp4",
         "poster": "hosted-media/featured/pixel-mark.jpg"
       }
-    },
-    {
-      "visual": "6bxternk4dfakd0r",
-      "line": "Signal Sciences",
-      "title": "Expanding a security platform for a new use case",
-      "summary": "At Signal Sciences, I shaped how a new bot defense SKU came to market by extending the platform instead of building a separate product.",
-      "links": [
-        {
-          "label": "Read the case study",
-          "href": "https://itspatmorgan.com/work/expansion"
-        }
-      ],
-      "clip": null
     },
     {
       "visual": "rg0wej5qt0abax6e",
@@ -126,6 +131,19 @@
         {
           "label": "Read the case study",
           "href": "https://itspatmorgan.com/work/query-language"
+        }
+      ],
+      "clip": null
+    },
+    {
+      "visual": "6bxternk4dfakd0r",
+      "line": "Signal Sciences",
+      "title": "Expanding a security platform for a new use case",
+      "summary": "At Signal Sciences, I shaped how a new bot defense SKU came to market by extending the platform instead of building a separate product.",
+      "links": [
+        {
+          "label": "Read the case study",
+          "href": "https://itspatmorgan.com/work/expansion"
         }
       ],
       "clip": null

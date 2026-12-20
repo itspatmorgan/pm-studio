@@ -18,6 +18,13 @@ export const MIXER = inside(rua, 'c27fcchhr1jqxt8t');
 /** The Pattern Engine's workbench, on the drawing that's up. */
 export const PATTERNS = (search: string) => inside('vjwrvf5t8z1cbwy3', 'tc3b4fm8y98jv6nx', search);
 export const MARK = inside('kxbw5ptd7sw2ttb8', 'd30j7xf8g25pp3vq');
+/** The studio's project of drawings, one for each principle, where each can be opened and its versions seen. */
+export const DRAWINGS = {
+  href: `${STUDIO}/visuals/z8h2z669qza76t6w`,
+  src: (mode: 'light' | 'dark') => `${here}/visuals/z8h2z669qza76t6w?studio-frame=alone&studio-theme=${mode}`,
+};
+/** The design system this site is built with. */
+export const PAPER = `${STUDIO}/systems/h3km0jrgm7p9zny3`;
 export const REPOSITORY = 'https://github.com/itspatmorgan/design-studio';
 
 /** The case studies, by the slug the live site gives each, and where each is here. */

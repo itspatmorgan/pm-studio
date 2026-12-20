@@ -10,6 +10,7 @@
 // To add a type, see src/platform/context/file-types.md. This file stays free of browser and React dependencies, so Node scripts can
 // load it directly.
 
+import { nameFrom } from './names.ts';
 import { markdownIdentity } from './resourceIdentity.ts';
 import type { IdentityMetadata } from './resourceIdentity.ts';
 export {
@@ -271,12 +272,7 @@ export const isHelper = (name: string) => name.startsWith('_');
 // Markdown presentation is shared by prototype Documents and the system content.
 // "problem-framing.md" → "Problem Framing"
 const titleOf = (name: string) =>
-  name
-    .replace(/\.md$/, '')
-    .split(/[-_]/)
-    .filter(Boolean)
-    .map(w => w[0].toUpperCase() + w.slice(1))
-    .join(' ');
+  nameFrom(name.replace(/\.md$/, ''));
 
 export const markdownFileType: FileTypeSpec = {
   label: 'Document',

@@ -2,13 +2,14 @@
 import { useState } from 'react';
 import { everyEssay } from '@/systems/paper/components/essay-timeline';
 import { Block, type Hatch } from '@/systems/paper/components/hatch';
+import { Opens } from '@/systems/paper/components/opens';
 import { Passage } from '@/systems/paper/components/ovid';
 import { PrincipleDrawing, PrincipleSheet, principles, sections } from '@/systems/paper/components/principle-drawing';
 import { wide } from '@/systems/paper/components/section';
 import { useReduced } from '@/systems/paper/components/theme-hooks';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/paper/components/tooltip';
 import { serif, statement } from '@/systems/paper/components/type';
-import { SITE } from './_data/site';
+import { DRAWINGS, SITE } from './_data/site';
 import { Site } from './_components/site';
 
 // The fifty principles, to be read straight down. They're one ruled sheet: the rules of a part's title block carry on down its rows, and
@@ -101,7 +102,9 @@ export default function Principles() {
           <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] text-[2.5rem] leading-[1.05] lg:text-[clamp(2.75rem,4.8vw,4.25rem)]`}>50 principles for makers</h1>
           <p className={`${serif} mt-4 text-[1.25rem] leading-snug italic md:mt-5 md:text-[1.375rem]`}>Learned over a lifetime of creative work. I’ve written about many of them in my essays.</p>
         </header>
-        <nav aria-label="All fifty" className="mt-10 mb-(--section) lg:mt-14"><Contents go={go} /></nav>
+        <nav aria-label="All fifty" className="mt-10 mb-(--section) lg:mt-14"><Contents go={go} />
+          <div className="relative h-10 [&>button]:border-t-0 [&>button]:border-r [&>button]:border-b"><Opens name="50 principles for makers" label="See the drawings in Design Studio" {...DRAWINGS} /></div>
+        </nav>
         {sections.map((s, n) => (
           <section key={s.name} id={`part-${n + 1}`} className="scroll-mt-14 md:scroll-mt-16">
             <Block as="h2" hatch={HATCHES[n]} title={s.name} side={`${starts[n] + 1} to ${starts[n] + s.items.length}`} />

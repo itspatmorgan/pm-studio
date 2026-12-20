@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { ArtifactDescription, ModuleBuild, ModuleCoverRequest } from '#studio/module';
 import { CLIP_FILE, FEATURED_FILE, clipAddress, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import { byOrder, parseOrder } from '#studio/files';
+import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, type VisualType } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
@@ -236,13 +236,7 @@ export default {
     // Each version, where it's shown elsewhere (an embed, a canvas, the canvas command line): named by its visual and
     // drawn whole at its format, as on the visual's own page. The name is the navigation's for the visual's folder
     // (artifactLabel), "Missed Threats · v01".
-    const nameOf = (folder: string) =>
-      folder
-        .split('/')
-        .at(-1)!
-        .split(/[-_]/)
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
+    const nameOf = (folder: string) => nameFrom(folder.split('/').at(-1)!);
     const describes: Record<string, ArtifactDescription> = {};
     for (const visual of visuals)
       for (const version of visual.versions) {
