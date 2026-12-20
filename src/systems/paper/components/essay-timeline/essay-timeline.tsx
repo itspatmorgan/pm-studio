@@ -76,12 +76,12 @@ export function EssayTimeline({ picks = [], lit = null, onLit, named: says = tru
             })}
           </div>
         ))}
-        {says && named && /* Slid along by as much as the line is, so it never runs off either end. */
+        {says && named && /* Slid along by as much as the line is, so it never runs off either end. The top year's hangs under it, clear of what's above. */
           <a
             href={`${SITE}/writing/${named.slug}`}
             tabIndex={-1}
             className="absolute z-10 flex w-max max-w-[min(20rem,86%)] border border-(--pen) bg-background [@media(hover:hover)]:pointer-events-none"
-            style={{ left: `${x}%`, bottom: `calc(${(rows.length - year) * 2.5}rem + 4px)`, transform: `translateX(-${x}%)` }}
+            style={{ left: `${x}%`, ...(year ? { bottom: `calc(${(rows.length - year) * 2.5}rem + 4px)` } : { top: 'calc(2.5rem + 6px)' }), transform: `translateX(-${x}%)` }}
           >
             {art?.(named)}
             <span className="block px-4 pt-2.5 pb-3">

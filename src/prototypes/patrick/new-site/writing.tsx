@@ -13,6 +13,9 @@ import { Site } from './_components/site';
 // The archive: everything he's written for Unknown Arts. Every essay is a line on the timeline, and a page of them at a time is
 // listed under it, title first, with its art beside it as a stamp. A year turns the list to that year and a theme picks out the same ones
 // in both. The list keeps its length, so the feathers stay close.
+//
+// Three spaces set it out: a section's at the top and before the feathers, 80px over the timeline and under it, and 24px between the
+// themes, the list they sort and its pages, which are one thing.
 
 /** A turn of the list. */
 const turn = 'h-11 border border-foreground/20 px-4 whitespace-nowrap transition-colors hover:border-foreground/50 hover:z-10 disabled:text-muted-foreground/60 disabled:hover:border-foreground/20';
@@ -77,26 +80,27 @@ export default function Writing() {
             <span className="text-[14px] text-muted-foreground">7,700+ readers</span>
           </div>
         </header>
-        <div className="mt-28 md:mt-20">
+        {/* 80px to the first lines, which stand 24px down in their row. */}
+        <div className="mt-14">
           <EssayTimeline lit={at} only={shelf.has} onYear={go} art={e => <EssayArt essay={e} dark={dark} className="w-16 shrink-0 self-start border-r border-foreground/20" />} />
         </div>
       </section>
 
-      <section aria-label="Essays" className={`${wide} mt-12 md:mt-16`}>
-        <ul aria-label="Themes" className="flex flex-wrap pt-px pl-px text-[14px] md:text-[15px]">
+      <section aria-label="Essays" className={`${wide} mt-(--section) md:mt-20`}>
+        <ul aria-label="Themes" className="flex flex-wrap pt-px pl-px text-[14px] lg:text-[15px]">
           {shelves.map(s => (
             <li key={s.name} className="-mt-px -ml-px grow">
-              <button type="button" aria-pressed={s === shelf} onClick={() => pick(s)} className="flex h-11 w-full items-center justify-center gap-2 border border-foreground/20 px-3.5 whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-(--stock) aria-pressed:text-(--on-stock)">
+              <button type="button" aria-pressed={s === shelf} onClick={() => pick(s)} className="flex h-11 w-full items-center justify-center gap-2 border border-foreground/20 px-3.5 md:px-2 lg:px-3.5 whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-(--stock) aria-pressed:text-(--on-stock)">
                 {s.name} <span className="text-[12px] tabular-nums opacity-80">{everyEssay.filter(s.has).length}</span>
               </button>
             </li>
           ))}
         </ul>
-        <ul className="mt-8 grid border-b border-foreground/20 md:mt-10 md:grid-cols-2 md:gap-x-10">
+        <ul className="mt-6 grid border-b border-foreground/20 md:grid-cols-2 md:gap-x-10">
           {those.slice(start, start + size).map(i => <Row key={i} i={i} dark={dark} onPoint={point} />)}
         </ul>
         {last > 0 && (
-          <div className="mt-5 flex items-center justify-between gap-6 text-[15px]">
+          <div className="mt-6 flex items-center justify-between gap-6 text-[15px]">
             <p aria-live="polite" className="text-muted-foreground tabular-nums">{start + 1}–{start + size} of {those.length}</p>
             <div className="flex">
               <button type="button" disabled={start === 0} onClick={() => setFrom(Math.max(0, start - size))} className={turn}>← Newer</button>
