@@ -14,24 +14,13 @@ Unknown Arts takes its name from Ovid’s line about Daedalus, and the pages abo
 | Work | `course`, VIII.203 | The line it has flown, and judgment on the way |
 | Principles | `binding`, VIII.193 | Many parts made into one thing that works, a feather for each of the fifty |
 
-## About, end to end
+## About
 
-About is read straight through, and Daedalus's story goes beside Patrick's in the margin, a small drawing at each turn of his, on a dotted thread let out from the labyrinth as the page is read. Three parts are drawn across the page: `lost` where it opens, `Alters` at the line they share, and `away` where the thread is let go. A margin drawing is as large as it needs to be and no larger; any drawing set under 480 pixels wide is drawn as it is on a phone.
+About is read straight through in one column, and only three parts are drawn across it: `lost` where it opens, `Alters` at the line he put in his yearbook, and `away` at the sign-off. `Alters` is Home's first feather the other way: there a plan's cells become barbs, here barbs become cells, held on screen while it's scrolled past, as the Latin turns to English.
 
-| After | Part | Drawing |
-| --- | --- | --- |
-| The title | `lost`, VIII.166 | The thread tries the dead ends and never finds the middle |
-| Growing up | `breeze`, VIII.197 | Icarus at play |
-| Advertising | `plan`, VIII.185–187 | A feather drawn as a plan, then made over it |
-| Learning to build | `row`, VIII.189–190 | Feathers laid smallest first, at the pace of typing |
-| Switching to design | `binding`, VIII.193 | Bound into one thing |
-| The line | `Alters`, VIII.188–189 | A feather taken apart into a ruled sheet, held on screen while it's scrolled past |
-| Now | `aloft`, VIII.200–202 | The wings made and worn, holding in the air |
-| The sun | `course`, VIII.203 | Too low or too high; Icarus never falls |
-| The room | `together`, VIII.213–214 | One leads and one follows |
-| The sign-off | `away`, VIII.220–221 | The labyrinth small behind, and a low sun |
+Once, beside the words about the sun, `Wax` lets one feather fall in the margin and come apart barb by barb, and then nothing is left; it's the only part of the fall that's drawn. It plays once, only where there's a margin, and not at all with reduced motion.
 
-`Alters` is Home's first feather the other way: there a plan's cells become barbs, here barbs become cells. `lost`, `out`, `aloft`, `together` and `away` share `flight.ts`, a pair of wings that beats and the dotted line it leaves.
+The rest (`plan`, `row`, `aloft`, `together`, `out`) were drawn for an earlier About and are kept in Visuals. Any drawing set under 480 pixels wide is drawn as it is on a phone.
 
 All of them are in the New site project in Visuals, drawn with `PassageDrawing`, which is the drawing without its caption.
 

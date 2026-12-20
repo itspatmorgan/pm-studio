@@ -1,25 +1,5 @@
-/* The roles come in one at a time, each sharpening into place. Inline, so a narrow title wraps them as words. */
-.role {
-  opacity: 0;
-  filter: blur(6px);
-  animation: role 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-}
-@keyframes role {
-  to {
-    opacity: 1;
-    filter: none;
-  }
-}
-
-/* The ball of thread, at the end of what's been let out. */
-.ball {
-  transition: opacity 300ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .role {
-    animation: none;
-    opacity: 1;
-    filter: none;
-  }
+/* The letter's first line, in small capitals, as a magazine opens a feature. */
+.first > div > p:first-child::first-line {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
 }

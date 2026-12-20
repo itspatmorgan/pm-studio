@@ -3,66 +3,46 @@ import { Alters, PassageDrawing, passages, type Scene } from '@/systems/paper/co
 import { Caption } from '@/systems/paper/components/figure';
 import { Prose } from '@/systems/paper/components/prose';
 import { wide } from '@/systems/paper/components/section';
-import { useReduced } from '@/systems/paper/components/theme-hooks';
-import { caption, heading } from '@/systems/paper/components/type';
+import { caption, heading, statement } from '@/systems/paper/components/type';
 import styles from './letter.module.css';
 
-// The About page's parts that aren't its words. The words tell his story in his order and the drawings tell Daedalus's in Ovid's, small
-// in the margin beside the part of his they answer, on the thread that runs down it. Three are drawn across the page: the labyrinth he
-// starts in, the line the two stories share, and the way out.
+// The About page's parts that aren't its words: three drawings of Daedalus's story across the page (the labyrinth, the line the two
+// stories share, and the way out), and the words between them in one column.
 
-const embedded = () => typeof document !== 'undefined' && document.documentElement.dataset.previewSurface === 'embed';
-
-/** The three things he's been, one at a time. */
-export function Roles() {
-  const still = useReduced() || embedded();
-  const role = (i: number, words: string) => <span className={still ? undefined : styles.role} style={{ animationDelay: `${0.35 + i * 0.75}s` }}>{words}</span>;
+/** How the letter opens, as a magazine sets a feature: what it is, the headline, the standfirst, and whose it is, all on the left edge
+ *  of the words below. The headline may run past their right edge; nothing runs past their left. */
+export function Opening({ title, standfirst, by, role }: { title: ReactNode; standfirst: ReactNode; by: ReactNode; role: ReactNode }) {
   return (
-    <>
-      I’ve been {role(0, 'a brand strategist,')} {role(1, 'a software engineer')} and {role(2, 'a product designer.')}
-    </>
+    <header className={`${wide} pt-(--section)`}>
+      <div className="mx-auto max-w-(--prose)">
+        <p className="border-t border-(--pen) pt-3 font-sans text-[12px] tracking-[0.14em] text-muted-foreground uppercase">About</p>
+        <h1 className={`${statement} mt-8 text-[2.75rem] leading-[1.04] text-pretty md:mt-10 md:text-[3.75rem] lg:-mr-[10rem]`}>{title}</h1>
+        <p className="mt-6 font-serif text-[1.25rem] leading-[1.4] text-pretty italic md:text-[1.4375rem]">{standfirst}</p>
+        <p className="mt-8 flex flex-wrap justify-between gap-x-6 gap-y-1 border-y border-(--line) py-3 font-sans text-[13px] text-muted-foreground">
+          <span className="text-foreground">{by}</span>
+          <span>{role}</span>
+        </p>
+      </div>
+    </header>
   );
 }
 
-/** A turn of his story: its words in the page's column, and in the margin beside them the part of Daedalus's it answers, on the thread.
- *  On a page with no margin the drawing comes first, small, over the words. */
-export function Beat({ of, children }: { of?: Scene; children: ReactNode }) {
+/** Words to be read, in the page's one column, as an article sets them. */
+export function Beat({ children, first }: { children: ReactNode; /** It opens the letter, its first line in small capitals. */ first?: boolean }) {
   return (
-    <div className={`${wide} mt-[2.4em] grid lg:grid-cols-[1fr_minmax(0,var(--prose))_1fr] lg:gap-x-12`}>
-      {of && <Bead of={of} />}
-      <div className="min-w-0 lg:col-start-2 lg:row-start-1">
-        <Prose>{children}</Prose>
-      </div>
+    <div className={`${wide} ${first ? `mt-12 md:mt-14 ${styles.first}` : 'mt-(--item)'}`}>
+      <Prose>{children}</Prose>
     </div>
   );
 }
 
-/** One drawing on the thread: small, on paper of its own so the thread passes behind it, with Ovid's line under it. */
-function Bead({ of }: { of: Scene }) {
-  const { says, line } = passages[of];
-  return (
-    <figure className="mx-auto mb-8 w-full max-w-[17rem] lg:col-start-1 lg:row-start-1 lg:mx-0 lg:mb-0 lg:ml-auto lg:w-[13.5rem] lg:pt-1">
-      <div data-knot className="relative h-[9.5rem] bg-background">
-        <PassageDrawing of={of} />
-      </div>
-      <figcaption className={`${caption} mt-3 text-[13px] leading-[1.4]`}>
-        {says}
-        <span className="mt-1 block not-italic">Ovid, {line}</span>
-      </figcaption>
-    </figure>
-  );
-}
-
-/** A part of the story drawn across the page, with Ovid's line under it. `knot` puts the thread's end on it: `door` where it leaves the
- *  labyrinth, `last` where it's let go. */
-export function Drawn({ of, knot }: { of: Scene; knot?: 'door' | 'last' }) {
+/** A part of the story drawn across the page, with Ovid's line under it. */
+export function Drawn({ of }: { of: Scene }) {
   const { says, line, tall } = passages[of];
   return (
     <figure className="mt-(--item)">
       <div className={`relative ${tall}`}>
         <PassageDrawing of={of} />
-        {knot === 'door' && <span data-knot className="absolute bottom-[3%] left-1/2 size-px" />}
-        {knot === 'last' && <span data-knot className="absolute top-[30%] left-[16%] size-px" />}
       </div>
       <div className={wide}>
         <Caption controls={<span className={`${caption} not-italic`}>Ovid, Metamorphoses {line}</span>}>{says}</Caption>
