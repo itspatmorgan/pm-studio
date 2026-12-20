@@ -16,7 +16,7 @@ Unknown Arts takes its name from Ovid’s line about Daedalus, and the pages abo
 
 ## About, end to end
 
-About's words tell Patrick's path in his order, and the drawings tell Daedalus's in Ovid's, until the two meet at the line in his yearbook. From there the drawings fly. Every part below is drawn with `Drawn` in the page, the line with `Line`, over `out`.
+About is read straight through, and Daedalus's story goes beside Patrick's in the margin, a small drawing at each turn of his, on a dotted thread let out from the labyrinth as the page is read. Three parts are drawn across the page: `lost` where it opens, `Alters` at the line they share, and `away` where the thread is let go. A margin drawing is as large as it needs to be and no larger; any drawing set under 480 pixels wide is drawn as it is on a phone.
 
 | After | Part | Drawing |
 | --- | --- | --- |
@@ -25,13 +25,13 @@ About's words tell Patrick's path in his order, and the drawings tell Daedalus's
 | Advertising | `plan`, VIII.185–187 | A feather drawn as a plan, then made over it |
 | Learning to build | `row`, VIII.189–190 | Feathers laid smallest first, at the pace of typing |
 | Switching to design | `binding`, VIII.193 | Bound into one thing |
-| The line | `out`, VIII.188–189 | The thread finds the door and flies |
-| Now | `poised`, VIII.200–202 | The wings, at rest in the air |
+| The line | `Alters`, VIII.188–189 | A feather taken apart into a ruled sheet, held on screen while it's scrolled past |
+| Now | `aloft`, VIII.200–202 | The wings made and worn, holding in the air |
 | The sun | `course`, VIII.203 | Too low or too high; Icarus never falls |
 | The room | `together`, VIII.213–214 | One leads and one follows |
 | The sign-off | `away`, VIII.220–221 | The labyrinth small behind, and a low sun |
 
-`lost`, `out`, `together` and `away` share `flight.ts`, a pair of wings that beats and the dotted line it leaves.
+`Alters` is Home's first feather the other way: there a plan's cells become barbs, here barbs become cells. `lost`, `out`, `aloft`, `together` and `away` share `flight.ts`, a pair of wings that beats and the dotted line it leaves.
 
 All of them are in the New site project in Visuals, drawn with `PassageDrawing`, which is the drawing without its caption.
 

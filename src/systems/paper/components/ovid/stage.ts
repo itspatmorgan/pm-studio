@@ -42,7 +42,8 @@ export function useStage(scene: Scene, seconds = 2.4) {
     const ctx = canvas?.getContext('2d');
     const frame = canvas?.parentElement;
     if (!canvas || !ctx || !frame) return;
-    const draw = scene({ colors, dark, phone });
+    // A drawing set small, in a margin, is drawn as it is on a phone.
+    const draw = scene({ colors, dark, phone: phone || frame.offsetWidth < 480 });
     const pointer = { x: 0, y: 0, vx: 0, vy: 0, on: false };
     let [raf, then, t, open] = [0, 0, 0, still ? 1 : 0];
     let [seen, most] = [false, false];
