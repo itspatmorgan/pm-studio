@@ -4,7 +4,7 @@ import { Sheet } from '../_components/Sheet';
 import room from '../_components/photos/room.jpg';
 
 // The whole room, as it was taken: the guitar, the blanket and the wall of friends say more than a face does.
-export const visual = defineVisual({ format: 'figure', type: 'page-figure' });
+export const visual = defineVisual({ format: 'figure', type: 'page-figure', status: 'rejected' });
 
 export default function Version() {
   return (

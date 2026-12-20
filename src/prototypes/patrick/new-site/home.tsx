@@ -12,7 +12,7 @@ import { Opens } from '@/systems/paper/components/opens';
 import { Passage } from '@/systems/paper/components/ovid';
 import { PatternField } from '@/systems/paper/components/pattern-field';
 import { InLockup, InRail, InTab, PixelField } from '@/systems/paper/components/pixel-field';
-import { patrick, Portrait } from '@/systems/paper/components/portrait';
+import { PrintedPortrait } from '@/systems/paper/components/portrait';
 import { PrincipleDrawing, principles } from '@/systems/paper/components/principle-drawing';
 import { COLUMNS, Item, Section, wide } from '@/systems/paper/components/section';
 import { social } from '@/systems/paper/components/site-shell';
@@ -47,8 +47,8 @@ function Hero() {
             <div className="md:col-span-8"><Intro go={go} /></div>
             <div className="relative w-40 max-md:order-first md:col-span-4 md:col-start-9 md:w-full md:max-w-[272px] md:self-start md:justify-self-end">
               <Cast hatch="cross" />
-              <div className={`relative bg-(--stock) text-(--on-stock) dark:bg-background dark:text-(--pen) border border-(--pen)`}>
-                <Portrait src={patrick} alt="Patrick Morgan" className="aspect-square" />
+              <div className="relative border border-(--pen)">
+                <PrintedPortrait alt="Patrick Morgan" className="aspect-square" />
               </div>
               <FeatherFall />
             </div>

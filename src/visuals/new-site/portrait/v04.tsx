@@ -1,9 +1,8 @@
 /** @studio-id pp2tpjqxcjwarsqq */
 import { defineVisual } from '@module/visuals';
 import { Cast } from '@/systems/paper/components/hatch';
-import { Print } from '../_components/Print';
+import { close, Print } from '@/systems/paper/components/portrait';
 import { Sheet } from '../_components/Sheet';
-import close from '../_components/photos/close.jpg';
 
 // A photo printed in the page's two inks, with all its tones, so it's on brand and still plainly him.
 export const visual = defineVisual({ format: 'figure', type: 'page-figure' });

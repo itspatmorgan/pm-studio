@@ -1,7 +1,7 @@
 /** @studio-id jnez77cve3mg9h7c */
 import { defineVisual } from '@module/visuals';
 import { Sheet } from '../_components/Sheet';
-import cutout from '../_components/photos/cutout.webp';
+import { cutout } from '@/systems/paper/components/portrait';
 
 // The photo in its own color, cut out and set on a sheet of sand.
 export const visual = defineVisual({ format: 'figure', type: 'page-figure' });

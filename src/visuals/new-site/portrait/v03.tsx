@@ -2,7 +2,7 @@
 import { defineVisual } from '@module/visuals';
 import { Cast } from '@/systems/paper/components/hatch';
 import { Sheet } from '../_components/Sheet';
-import close from '../_components/photos/close.jpg';
+import { close } from '@/systems/paper/components/portrait';
 
 // The photo, as it was taken. The shadow alone is drawn, so it sits in the page without being changed by it.
 export const visual = defineVisual({ format: 'figure', type: 'page-figure' });
