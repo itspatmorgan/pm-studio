@@ -56,3 +56,6 @@ export const features = [
 
 /** The essays to begin with. */
 export const beginWith = ['build-a-design-os', 'ai-needs-a-plan', 'turn-your-portfolio-into-a-laboratory', 'how-i-rebuilt-my-portfolio-with-claude-code', 'prototype-code-is-not-production-code-and-thats-okay', 'your-instructions-now-run-like-code'];
+
+/** The one essay that has its page here, to show what every essay's is. The rest open on the live site. */
+export const HERE = 'how-i-rebuilt-my-portfolio-with-claude-code';

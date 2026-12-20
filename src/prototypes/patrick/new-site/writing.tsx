@@ -8,7 +8,7 @@ import { wide } from '@/systems/paper/components/section';
 import { social } from '@/systems/paper/components/site-shell';
 import { useDark, usePhone } from '@/systems/paper/components/theme-hooks';
 import { Out, serif } from '@/systems/paper/components/type';
-import { SITE } from './_data/site';
+import { EssayLink } from './_components/essay-link';
 import { Site } from './_components/site';
 
 // The archive: everything he's written for Unknown Arts. Every essay is a line on the timeline, and a page of them at a time is
@@ -31,13 +31,13 @@ const Row = memo(function Row({ i, dark, onPoint }: { i: number; dark: boolean; 
   const e = everyEssay[i];
   return (
     <li className="border-t border-foreground/20">
-      <a href={`${SITE}/writing/${e.slug}`} onPointerEnter={p => p.pointerType === 'mouse' && onPoint(i)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(i)} onBlur={() => onPoint(null)} className="group flex h-full items-center gap-5 py-4">
+      <EssayLink slug={e.slug} onPointerEnter={p => p.pointerType === 'mouse' && onPoint(i)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(i)} onBlur={() => onPoint(null)} className="group flex h-full items-center gap-5 py-4">
         <EssayArt essay={e} dark={dark} plays className="w-16 shrink-0 border border-foreground/20 transition-colors group-hover:border-(--pen)" />
         <span>
           <span className={`${serif} block text-[1.25rem] leading-[1.2] decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline`}>{e.title}</span>
           <span className="mt-1.5 block text-[14px] text-muted-foreground tabular-nums">{monthOf(e.date)}</span>
         </span>
-      </a>
+      </EssayLink>
     </li>
   );
 });

@@ -11,4 +11,4 @@ The title is 80px on a wide screen and 48px on a phone, and the line under it 24
 
 Give it one line, in italic, that says what the title doesn’t. `action` is for the one thing to do from here, if there is one.
 
-Three pages open their own way: Home, with his name; a product’s page, such as Design Studio’s, which is designed as its own thing; and a case study.
+Some pages open their own way: Home, with his name; a product’s page, such as Design Studio’s, which is designed as its own thing; and a case study or an [article](../article/article.md), whose titles are long, at 50px.

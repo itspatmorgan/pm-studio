@@ -18,8 +18,8 @@ export type Look = {
   across: number;
   motion: Motion;
 };
-/** It opens as four different pixels, since that's what it's for: anything, and still itself. */
-export const began: Look = { ways: ['solid', 'hatched', 'depth', 'tile'], size: 0.62, gap: 2, across: 1, motion: 'wave' };
+/** It opens in tile, the same way for all four, so it's a mark before it's anything else. It's at rest until it's handled. */
+export const began: Look = { ways: ['tile', 'tile', 'tile', 'tile'], size: 0.78, gap: 1, across: 1, motion: 'still' };
 
 export const colorsOf = (s: Sheet): Colors => ({ ink: s.words, line: s.line, stock: s.stock, onStock: s.words, paper: s.bg });
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));

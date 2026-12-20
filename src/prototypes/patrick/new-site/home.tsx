@@ -21,8 +21,9 @@ import { useReduced } from '@/systems/paper/components/theme-hooks';
 import { caption, Out, serif, statement } from '@/systems/paper/components/type';
 import { HugeiconsIcon, StarIcon } from '@/systems/paper/libraries/icons';
 import { places } from './_data/films';
-import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, MY_STUDIO, PATTERNS, REPOSITORY, SITE, STREET } from './_data/site';
+import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, MY_STUDIO, PATTERNS, REPOSITORY, STREET } from './_data/site';
 import { Career } from './_components/career';
+import { EssayLink } from './_components/essay-link';
 import { Intro } from './_components/intro';
 import { useStars } from './_components/stars';
 import { Site } from './_components/site';
@@ -181,10 +182,10 @@ function Essays() {
       <ul className="mt-10 border-b border-foreground/20">
         {picks.map(i => (
           <li key={i} className="border-t border-foreground/20">
-            <a href={`${SITE}/writing/${everyEssay[i].slug}`} className="group flex items-baseline justify-between gap-x-8 py-4">
+            <EssayLink slug={everyEssay[i].slug} className="group flex items-baseline justify-between gap-x-8 py-4">
               <span className={`${serif} text-[1.25rem] leading-[1.2] text-balance decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline`}>{everyEssay[i].title}</span>
               <span className="shrink-0 text-[14px] text-muted-foreground tabular-nums">{monthOf(everyEssay[i].date)}</span>
-            </a>
+            </EssayLink>
           </li>
         ))}
       </ul>

@@ -15,6 +15,7 @@
     "case-studies/expansion.tsx",
     "design-studio.tsx",
     "writing.tsx",
+    "article.tsx",
     "principles.tsx",
     "about.tsx",
     "colophon.tsx"
