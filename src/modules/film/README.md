@@ -70,12 +70,38 @@ node src/modules/film/node/make.ts first-reel --board
 - **Keep every round.** `--board --as v02` draws a storyboard under its own name, so the one before it can still be opened beside it. `--rough --as v03` does the same for a rough cut.
 - **The edit is the script.** Write it and the takes first; a storyboard is drawn from them, so what's approved is what's made.
   `data-about` on a shot says what happens in it, and `data-still` is the second of it that stands for it (70% in unless set).
-- **Only what changed is done again**: a take whose script is newer than its footage, or that was only filmed roughly. It
-  can't tell that the page changed, or a script the take imports, so name those takes with `--refilm`.
+- **Only what changed is done again**: a take whose script, or a script it imports (from its own film or another), is newer
+  than its footage, or that was only filmed roughly. It can't tell that the page changed, so name those takes with `--refilm`.
+- **A take can be another film's.** `export default defineTake(import.meta, { ...light, theme: 'dark' })` films another
+  take as it is in dark mode, so one film in two themes is two folders whose takes import one set of scripts.
 - **A shot names its moment.** `data-from="tiles+0.5"` starts a shot half a second after the take's `tiles` mark, and
   `data-media-start` is written from it, so filming again doesn't move the cuts. A shot whose moment is gone, or that runs
   past its footage, stops the film.
 - **`<shape>-sheet.jpg` has a still of every second**, to look over before anyone watches a cut.
+
+### How one shot becomes the next
+
+Shots cut straight. A shot with `data-enter` starts before the one it follows ends, and the time they share is how long the
+change takes. `cuts.js`, run by every edit as `film(timeline)`, draws four, one for each reason to join two shots:
+
+| `data-enter` | When | Example |
+| --- | --- | --- |
+| `dissolve` | The same place, later | A version arrives where the last one was |
+| `grow` | Going into something: it opens out of `data-box`, a part of the shot before | A link's picture opens into its page |
+| `into` | Coming back out: the shot before shrinks onto `data-box`, a part of this one | A button shrinks into its color in the system |
+| `push` | The next of several alike, side by side | One component, then the next |
+
+Boxes are `x y width height` in the film's pixels. `data-focus` is the part of the moving shot that lands on the box, so the
+same sign, button or picture is in the same place on both sides of the cut.
+
+A request is a note on the picture, typed and sent: `<div data-say="ask" class="clip ask" …><p>Take the blue from the
+tiles.</p></div>`, or `data-say="done"` for the yes at the end, with a tick for the arrow. `<br>` breaks a line where it should.
+
+A card that isn't footage, such as a link as it's shared, is an element with `class="clip shot"` and `data-shot`, drawn in
+the edit's own HTML.
+
+`films/shared/` holds what every edit looks like: its fonts, paper and ink, and the note (`look.css`). `make` copies it and
+`cuts.js` beside each edit, so edit the originals.
 
 ### Made for the web
 
@@ -104,6 +130,16 @@ film: it can't be made again exactly once the pages it shows have changed. Film 
 - **Find a control by the end of its name.** An icon's name can come before the words, so match `/Turn on sound$/`.
 - **Don't edit the studio while filming.** It reloads the page being filmed.
 - **White pages vanish on a light ground.** Give the window a hairline.
+- **One problem, from what's seen to what's asked to what changed.** Open on the problem as it looks, say it in plain words
+  anyone would use, then show the change. End on a moment that answers the opening, such as the same link with its new picture.
+- **Every cut says why.** Go into something through the thing clicked, and come back out through the same thing.
+- **Hide by size as well as by words.** What's around a button can say the same as the button, and hiding it hid a whole street.
+- **End at rest.** Stop whatever a page would do next, such as controls that arrive when an animation ends.
+- **Give a request time to be read.** Typing takes 0.028 seconds a letter; hold it a second and a half after.
+- **Stop a click where it leads, then cut.** Swallow the click in the take (`addEventListener('click', …, true)`) and cut to
+  where it goes, so a page loading or a transition's empty frames are never filmed.
+- **Change a system on the page, not in its files.** A film that shows a theme changing sets its variables in the take;
+  say so in the film's notes, since the product does it another way.
 
 ## Limits
 

@@ -5,7 +5,8 @@
 // the time they share is how long the change takes:
 //
 //   dissolve   The same place, later.
-//   grow       Into something: it starts over `data-box`, a part of the shot before, and opens out to fill the film.
+//   grow       Into something: it starts over `data-box`, a part of the shot before, and opens out to fill the film. Where that
+//              part is already bigger than it ends up, the film draws back from it.
 //   into       Back out to where something belongs: the shot before shrinks onto `data-box`, a part of this one.
 //   push       The next of several alike, side by side.
 //
@@ -46,8 +47,14 @@ window.film = function film(tl) {
     const ease = 'power3.inOut';
     if (how === 'dissolve') tl.fromTo(shot, { opacity: 0 }, { opacity: 1, duration: time, ease: 'sine.inOut' }, at);
     else if (how === 'grow') {
-      tl.fromTo(shot, { ...over(shot), transformOrigin: '0 0' }, { ...whole, duration: time, ease }, at);
-      tl.fromTo(shot, only(shot), { ...all, duration: time, ease }, at);
+      const from = over(shot);
+      // Something already bigger than it will be covers the film, and draws back.
+      const back = from.scale > 1;
+      if (back) {
+        from.x = Math.min(0, Math.max(W - W * from.scale, from.x));
+        from.y = Math.min(0, Math.max(H - H * from.scale, from.y));
+      } else tl.fromTo(shot, only(shot), { ...all, duration: time, ease }, at);
+      tl.fromTo(shot, { ...from, transformOrigin: '0 0' }, { ...whole, duration: time, ease }, at);
       tl.fromTo(shot, { opacity: 0 }, { opacity: 1, duration: time * 0.3, ease: 'sine.inOut' }, at);
     } else if (how === 'into') {
       before.style.zIndex = i + 2;

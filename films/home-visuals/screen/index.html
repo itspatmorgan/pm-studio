@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1200" />
+    <title>Home: Visuals</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/shared-copy/cuts.js"></script>
+    <link rel="stylesheet" href="assets/shared-copy/look.css" />
+    <style>
+      .sent { background: var(--ground); }
+      .message { position: absolute; right: 420px; top: 108px; padding: 24px 36px 26px; background: var(--ink); color: var(--ground); font-size: 46px; line-height: 1.1; }
+      .link { position: absolute; left: 420px; top: 232px; width: 1080px; background: #fff; box-shadow: 0 0 0 1px var(--ink); }
+      .link img { display: block; width: 1080px; height: 567px; object-fit: cover; }
+      .link h2 { padding: 30px 36px 0; font-size: 54px; font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; }
+      .link p { padding: 8px 36px 34px; font-size: 34px; line-height: 1.2; opacity: 0.62; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="22.2" data-width="1920" data-height="1200">
+      <div id="shot-1" data-about="You share what you made. The link shows a screenshot, buttons and all" class="clip shot sent" data-shot data-start="0" data-duration="2.6" data-still="1.2" data-track-index="0">
+        <div class="message"><p>Come see the street I made</p></div>
+        <div class="link"><img src="assets/first.jpg" alt="" /><h2>Rua dos Azulejos</h2><p>itspatmorgan.com</p></div>
+      </div>
+      <video id="shot-2" data-about="The picture opens on its page in Visuals" data-enter="grow" data-box="420 232 1080 567" data-focus="427 109 1424 748" class="clip shot" src="assets/footage/round-1.mp4" data-start="1.8" data-duration="1.7" data-still="1.2" data-from="arrives" data-track-index="1" muted playsinline data-media-start="0.067"></video>
+      <video id="shot-3" data-about="You click it and say what’s wrong" class="clip shot" src="assets/footage/round-1.mp4" data-start="3.5" data-duration="4.2" data-still="2.4" data-from="ask" data-track-index="1" muted playsinline data-media-start="1.933"></video>
+      <video id="shot-4" data-about="The next version arrives beside the first" data-enter="dissolve" class="clip shot" src="assets/footage/round-2.mp4" data-start="7.1" data-duration="1.7" data-still="1.4" data-from="arrives" data-track-index="0" muted playsinline data-media-start="0.067"></video>
+      <video id="shot-5" data-about="You say what would make it better" class="clip shot" src="assets/footage/round-2.mp4" data-start="8.8" data-duration="4.2" data-still="2.5" data-from="ask" data-track-index="0" muted playsinline data-media-start="1.933"></video>
+      <video id="shot-6" data-about="The third version arrives. All three stay, with what you said about each" data-enter="dissolve" class="clip shot" src="assets/footage/round-3.mp4" data-start="12.4" data-duration="2.9" data-still="2.2" data-from="arrives" data-track-index="1" muted playsinline data-media-start="0.067"></video>
+      <video id="shot-7" data-about="You pick it" class="clip shot" src="assets/footage/round-3.mp4" data-start="15.3" data-duration="2.3" data-still="1" data-from="picked" data-track-index="1" muted playsinline data-media-start="3.133"></video>
+      <div id="shot-8" data-about="The same link, with the picture you picked" data-enter="into" data-box="420 232 1080 567" data-focus="427 109 1424 748" class="clip shot sent" data-shot data-start="16.7" data-duration="5.5" data-still="4.2" data-track-index="0">
+        <div class="message"><p>Come see the street I made</p></div>
+        <div class="link"><img src="assets/final.jpg" alt="" /><h2>Rua dos Azulejos</h2><p>itspatmorgan.com</p></div>
+      </div>
+      <div id="ask-1" data-say="ask" class="clip ask" style="left: 1200px; top: 470px" data-start="3.8" data-duration="2.9" data-track-index="4"><p>This looks like a screenshot. Just show the street sign.</p></div>
+      <div id="ask-2" data-say="ask" class="clip ask" style="left: 1210px; top: 670px" data-start="9.1" data-duration="2.9" data-track-index="4"><p>Better. Now show Lisbon behind it, as the lamps come on.</p></div>
+      <div id="ask-3" data-say="done" class="clip ask" style="left: 1140px; top: 700px" data-start="18.4" data-duration="3.4" data-track-index="4"><p>Now you want<br>to go there.</p></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      film(tl);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

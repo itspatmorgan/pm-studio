@@ -1,3 +1,4 @@
+/** @studio-id bnd89z58xr6c85ae */
 import { Frame, Video, defineVisual, useFormat } from '@module/visuals';
 
 export const visual = defineVisual({ format: 'video-screen', type: 'reel', still: 19.8, film: { 'video-screen': '/films/home-prototypes/screen-rough-v07.mp4' } });

@@ -47,6 +47,9 @@ export function plan({ steps, viewport, camera }: Pick<Track, 'steps' | 'viewpor
       keys.push(s.kind === 'look' && s.box ? { t: s.t, view: { ...middle(s.box), zoom: s.zoom ?? zoomFor(s.box, frame) }, wide: false } : { t: s.t, view: center, wide: true });
   else if (camera === 'auto') keys.push(...shots(steps, frame, center));
 
+  // Looking somewhere before anything is filmed is where the camera starts, not somewhere it travels to.
+  while (keys[1]?.t === 0) keys.shift();
+
   // A narrow frame can't hold the whole page, so when it's wide it stays over what comes next, or what came last.
   const narrow = frame.width < viewport.width - 1;
   return keys.map((k, i) => {

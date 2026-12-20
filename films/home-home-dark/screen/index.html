@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1200" />
+    <title>Home: Home, dark</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/shared-copy/cuts.js"></script>
+    <link rel="stylesheet" href="assets/shared-copy/look.css" />
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="23" data-width="1920" data-height="1200">
+      <video id="shot-1" data-about="Back at your desk, you open the studio" class="clip shot" src="assets/footage/open.mp4" data-start="0" data-duration="4.3" data-still="2.9" data-from="home" data-track-index="0" muted playsinline data-media-start="0"></video>
+      <video id="shot-2" data-about="What you made last is on the front page. You click it" class="clip shot" src="assets/footage/open.mp4" data-start="4.3" data-duration="1.5" data-still="1" data-from="home+4.3" data-track-index="0" muted playsinline data-media-start="4.3"></video>
+      <video id="shot-3" data-about="It comes forward, and you go in" data-enter="dissolve" class="clip shot" src="assets/footage/open.mp4" data-start="5.3" data-duration="2.7" data-still="1.9" data-from="peek" data-track-index="1" muted playsinline data-media-start="6.467"></video>
+      <video id="shot-4" data-about="The street, as you left it" data-enter="grow" data-box="140 223 974 748" data-focus="357 0 1563 1200" class="clip shot" src="assets/footage/street.mp4" data-start="7.1" data-duration="3.8" data-still="1.8" data-from="street" data-track-index="0" muted playsinline data-media-start="0.067"></video>
+      <video id="shot-5" data-about="Its system is a click away" data-enter="push" class="clip shot" src="assets/footage/system.mp4" data-start="10.1" data-duration="2.4" data-still="1.5" data-from="system" data-track-index="1" muted playsinline data-media-start="0"></video>
+      <video id="shot-6" data-about="So is the picture that shares it" data-enter="push" class="clip shot" src="assets/footage/card.mp4" data-start="11.7" data-duration="2.7" data-still="1.5" data-from="card" data-track-index="0" muted playsinline data-media-start="0.067"></video>
+      <video id="shot-7" data-about="Back home, the street has its place" data-enter="into" data-box="96 133 962 505" data-focus="427 109 1424 748" class="clip shot" src="assets/footage/back.mp4" data-start="13.5" data-duration="4.3" data-still="3.4" data-from="back" data-track-index="1" muted playsinline data-media-start="0"></video>
+      <video id="shot-8" data-about="Beside everything else you’ve made" class="clip shot" src="assets/footage/back.mp4" data-start="17.8" data-duration="5.2" data-still="4.4" data-from="back+4.3" data-track-index="1" muted playsinline data-media-start="4.3"></video>
+      <div id="ask-1" data-say="ask" class="clip ask" style="left: 640px; top: 330px" data-start="1" data-duration="3" data-track-index="4"><p>Where was I?<br>Open the street.</p></div>
+      <div id="ask-2" data-say="done" class="clip ask" style="left: 1130px; top: 560px" data-start="14.7" data-duration="3" data-track-index="4"><p>Right where<br>I left it.</p></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      film(tl);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
