@@ -1,29 +1,7 @@
-import { random } from '../dividing-field';
+import { C, L, P, R, TAU, clip, curve, ease, mix, n, poly, range, spread, type Drawing, type Stroke } from './pen';
 
 // A drawing for each of the fifty principles. Every one is a function of a single number from 0 to 1, so it draws itself as it's
 // come to, and then the visitor runs it back and forth by moving along it. Each returns strokes on a 120 by 90 sheet.
-
-/** A path, and its line weight, or 'fill'. A third value makes it fainter. */
-type Stroke = [d: string, weight?: number | 'fill', opacity?: number];
-export type Drawing = (t: number) => Stroke[];
-
-const n = (v: number) => v.toFixed(2);
-const L = (a: number, b: number, c: number, d: number) => `M${n(a)} ${n(b)}L${n(c)} ${n(d)}`;
-const C = (x: number, y: number, r: number) => (r <= 0.05 ? '' : `M${n(x - r)} ${n(y)}a${n(r)} ${n(r)} 0 1 0 ${n(r * 2)} 0a${n(r)} ${n(r)} 0 1 0 ${n(-r * 2)} 0z`);
-const R = (x: number, y: number, w: number, h: number) => (w <= 0 || h <= 0 ? '' : `M${n(x)} ${n(y)}h${n(w)}v${n(h)}h${n(-w)}z`);
-const P = (pts: number[][], close = false) => (pts.length ? `M${pts.map(p => `${n(p[0])} ${n(p[1])}`).join('L')}${close ? 'z' : ''}` : '');
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const clip = (t: number, a = 0, b = 1) => Math.max(0, Math.min(1, (t - a) / (b - a)));
-const ease = (t: number) => t * t * (3 - 2 * t);
-const range = (k: number) => Array.from({ length: Math.max(0, Math.round(k)) }, (_, i) => i);
-/** A curve, drawn as far as `to`. */
-const curve = (f: (u: number) => [number, number], to = 1, steps = 90) => P(range(steps * to + 1).map(i => f(i / steps)));
-const spread = (seed: number, k: number) => {
-  const r = random(seed);
-  return range(k).map(() => [r(), r(), r()]);
-};
-const poly = (x: number, y: number, r: number, sides: number, turn = 0) => P(range(sides).map(i => [x + Math.cos(turn + (i / sides) * Math.PI * 2) * r, y + Math.sin(turn + (i / sides) * Math.PI * 2) * r]), true);
-const TAU = Math.PI * 2;
 
 const many = spread(4, 70);
 const sky = spread(12, 34);
