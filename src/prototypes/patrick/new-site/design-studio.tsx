@@ -182,7 +182,7 @@ function Human() {
         <h2 id="setup-title">Get started with your agent</h2>
         <p>Two prompts: one runs the Studio on your computer, the other publishes a link your team can open.</p>
         <ol className="mx-auto mt-12 grid max-w-[560px] gap-5 text-left lg:max-w-none lg:grid-cols-2">
-          <Prompt step={1} title="Install and run locally" prompt={installationPrompt} guide={setupGuide} guideLabel="Installation guide" tools="Agents like Claude Code, Codex and Cursor" label="Copy Design Studio installation prompt" />
+          <Prompt step={1} title="Install and run locally" prompt={installationPrompt} guide={setupGuide} guideLabel="Installation guide" tools="Agents like Claude Code, Codex, Grok Build and Google Antigravity" label="Copy Design Studio installation prompt" />
           <Prompt step={2} title="Publish and share" prompt={publishingPrompt} guide={publishingGuide} guideLabel="Publishing guide" tools="Hosts like Cloudflare, Vercel and Netlify" label="Copy Design Studio publishing prompt" />
         </ol>
         <p className="pt-6">Built something? <a href={`${REPOSITORY}/discussions`} target="_blank" rel="noopener noreferrer" className={link}>Share it with the community on GitHub</a>, or tag <a href={social.x} target="_blank" rel="noopener noreferrer" className={link}>@itspatmorgan</a> on X.</p>

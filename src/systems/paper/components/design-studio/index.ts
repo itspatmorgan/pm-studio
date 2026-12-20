@@ -1,5 +1,5 @@
 // Design Studio's landing page demos, from @itspatmorgan/kit: the same files itspatmorgan.com renders.
-export { agentHarnesses } from '@itspatmorgan/kit/design-studio/harnesses';
+export { agentHarnesses } from './harnesses';
 export { default as StudioAsk } from '@itspatmorgan/kit/design-studio/StudioAsk';
 export { default as StudioDocs } from '@itspatmorgan/kit/design-studio/StudioDocs';
 export { default as StudioHero } from '@itspatmorgan/kit/design-studio/StudioHero';
