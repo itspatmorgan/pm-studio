@@ -12,20 +12,17 @@ export const COLUMNS = 'grid gap-x-10 gap-y-7 md:grid-cols-12';
 /** The width everything on a page is set to. */
 export const wide = 'mx-auto w-full max-w-(--sheet) px-6 sm:px-10';
 
-/** A section, opened by its title block: rules from edge to edge, its name, and where to see all of it. The hatch is a
+/** A section, opened by its title block: rules from edge to edge, and its name. The hatch is a
  * 12px tile, and the bar is a whole number of tiles high. It's laid from the block outward on both sides, so it meets
  * every rule on a full tile and only runs out where the page does. Where there's no room for it, the name keeps to
  * the sheet's own margin, over what it names. */
-export function Section({ part, title, hatch, side, children }: { part: string; title: string; hatch: Hatch; /** A link to all of it. */ side?: ReactNode; children?: ReactNode }) {
+export function Section({ part, title, hatch, children }: { part: string; title: string; hatch: Hatch; children?: ReactNode }) {
   return (
     <section data-part={part} className={`mt-(--section) scroll-mt-14 md:scroll-mt-16`}>
       <div className="grid border-y border-foreground/20 md:grid-cols-[minmax(0,1fr)_minmax(0,calc(var(--sheet)_-_2rem))_minmax(0,1fr)]">
         <HatchField quiet hatch={hatch} className="hidden -scale-x-100 md:block" />
         <div className="flex h-[71px] items-center border-foreground/20 px-6 max-md:border-b sm:px-10 md:h-[95px] md:px-[clamp(1.5rem,calc(2.5rem_-_(100vw_-_1148px)/2),2.5rem)] min-[1149px]:border-x">
-          <div className="flex w-full items-baseline justify-between gap-4">
-            <h2 className={`${serif} ${trim} text-[1.75rem] tracking-[-0.02em] md:text-[2.5rem]`}>{title}</h2>
-            {side && <span className={trim}>{side}</span>}
-          </div>
+          <h2 className={`${serif} ${trim} text-[1.75rem] tracking-[-0.02em] md:text-[2.5rem]`}>{title}</h2>
         </div>
         <HatchField quiet hatch={hatch} className="hidden md:block" />
         <HatchField quiet hatch={hatch} className="h-[23px] md:hidden" />

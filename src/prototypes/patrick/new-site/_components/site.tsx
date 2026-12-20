@@ -14,5 +14,3 @@ export function Site({ in: current, children }: { in: 'home' | 'work' | 'design-
   return <SiteShell home="home" pages={pages} current={current} colophon="colophon">{children}</SiteShell>;
 }
 
-/** Where all of something is. */
-export const more = 'text-[14px] underline decoration-foreground/25 underline-offset-[5px] hover:decoration-foreground';

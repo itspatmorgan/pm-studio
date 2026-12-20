@@ -23,7 +23,7 @@ import { WorkCard } from '@/systems/paper/components/work-card';
 import { places } from './_data/films';
 import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, PATTERNS, REPOSITORY, SITE, STREET } from './_data/site';
 import { Intro } from './_components/intro';
-import { more, Site } from './_components/site';
+import { Site } from './_components/site';
 import styles from './_components/site.module.css';
 import mixer from './hosted-media/mixer.mp4';
 import mixerStill from './hosted-media/mixer.jpg';
@@ -258,7 +258,7 @@ export default function Home() {
   return (
     <Site in="home">
       <Hero />
-      <Section part="work" title="Work" hatch="diagonal" side={<Link to="work" className={more}>All work →</Link>}><Work /></Section>
+      <Section part="work" title="Work" hatch="diagonal"><Work /></Section>
       <Section part="design-studio" title="Design Studio" hatch="dots"><Studio /></Section>
       <Section part="projects" title="Independent projects" hatch="grid">
         <Rua />
