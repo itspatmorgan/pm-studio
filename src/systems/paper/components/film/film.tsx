@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Caption } from '../figure';
 import { useDark, useReduced } from '../theme-hooks';
 import { caption, serif } from '../type';
@@ -8,7 +8,7 @@ import { caption, serif } from '../type';
 
 export type Place = { name: string; /** For someone who can't see it. */ says: string; /** The film and its still, for each mode. */ light: [string, string]; dark: [string, string]; beats: { at: number; says: string }[] };
 
-export function Films({ places, note }: { places: Place[]; /** What's true of all of them, across from the line for each. */ note?: string }) {
+export function Films({ places, note, opens }: { places: Place[]; /** The way into the real one, in the film's corner. */ opens?: ReactNode; /** What's true of all of them, across from the line for each. */ note?: string }) {
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const bars = useRef<(HTMLElement | null)[]>([]);
@@ -55,21 +55,25 @@ export function Films({ places, note }: { places: Place[]; /** What's true of al
   };
   return (
     <figure ref={root}>
-      <button type="button" aria-label={playing ? 'Pause the film' : 'Play the film'} onClick={() => setChosen(!playing)} className="group relative block w-full cursor-pointer overflow-hidden border border-foreground/20">
-        <video
-          ref={video}
-          src={embed ? undefined : film}
-          poster={still}
-          muted
-          loop={stay || places.length === 1}
-          onEnded={() => go((at + 1) % places.length)}
-          playsInline
-          preload="metadata"
-          aria-label={place.says}
-          className="block aspect-[16/10] w-full object-cover"
-        />
-        <span className={`absolute right-0 bottom-0 bg-(--stock) px-4 py-2.5 text-[14px] text-(--on-stock) transition-opacity ${playing ? 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100' : ''}`}>{playing ? 'Pause' : 'Play'}</span>
-      </button>
+      {/* The edge is out here, so what's in the corner sits inside it. */}
+      <div className="relative border border-foreground/20">
+        <button type="button" aria-label={playing ? 'Pause the film' : 'Play the film'} onClick={() => setChosen(!playing)} className="group relative block w-full cursor-pointer overflow-hidden">
+          <video
+            ref={video}
+            src={embed ? undefined : film}
+            poster={still}
+            muted
+            loop={stay || places.length === 1}
+            onEnded={() => go((at + 1) % places.length)}
+            playsInline
+            preload="metadata"
+            aria-label={place.says}
+            className="block aspect-[16/10] w-full object-cover"
+          />
+          <span className={`absolute ${opens ? 'left-0' : 'right-0'} bottom-0 bg-(--stock) px-4 py-2.5 text-[14px] text-(--on-stock) transition-opacity ${playing ? 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100' : ''}`}>{playing ? 'Pause' : 'Play'}</span>
+        </button>
+        {opens}
+      </div>
       <Caption controls={note && <span className={caption}>{note}</span>}>{place.beats[beat]?.says}</Caption>
       {places.length > 1 && <ol className="mt-6 grid grid-cols-2 gap-x-5 gap-y-7 md:mt-8 md:grid-cols-4">
         {places.map((p, i) => (

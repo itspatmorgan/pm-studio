@@ -20,9 +20,11 @@ import { House, Street, Wall } from '@/systems/paper/components/street';
 import { useReduced } from '@/systems/paper/components/theme-hooks';
 import { caption, nameLink, Out, serif, statement } from '@/systems/paper/components/type';
 import { WorkCard } from '@/systems/paper/components/work-card';
+import { HugeiconsIcon, StarIcon } from '@/systems/paper/libraries/icons';
 import { places } from './_data/films';
-import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, PATTERNS, REPOSITORY, SITE, STREET } from './_data/site';
+import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, MY_STUDIO, PATTERNS, REPOSITORY, SITE, STREET } from './_data/site';
 import { Intro } from './_components/intro';
+import { useStars } from './_components/stars';
 import { Site } from './_components/site';
 import styles from './_components/site.module.css';
 import mixer from './hosted-media/mixer.mp4';
@@ -86,6 +88,7 @@ function Work() {
 }
 
 function Studio() {
+  const stars = useStars();
   return (
     <div className={`${wide} mt-(--section)`}>
       <div className={`${COLUMNS} items-end`}>
@@ -95,12 +98,15 @@ function Studio() {
         <div className="md:col-span-4 md:col-start-9">
           {/* It stands on the last line of the words, and ends where the film does. */}
           <p className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px] whitespace-nowrap md:flex-row-reverse md:flex-nowrap">
-            <Link to="design-studio" className={button()}>See Design Studio</Link>
-            <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" className={`${way} inline-flex items-center gap-1`}>GitHub <Out /></a>
+            <Link to="design-studio" className={button()}>About Design Studio</Link>
+            <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" aria-label={`Design Studio on GitHub${stars ? `, ${stars} stars` : ''}`} className="group inline-flex items-center gap-2.5">
+              <span className={`${way} inline-flex items-center gap-1`}>GitHub <Out /></span>
+              {stars && <span className="inline-flex items-center gap-1 text-muted-foreground tabular-nums"><HugeiconsIcon icon={StarIcon} size={14} aria-hidden="true" />{stars}</span>}
+            </a>
           </p>
         </div>
       </div>
-      <div className="mt-10 md:mt-16"><Films places={places} note="My own studio, where new features start" /></div>
+      <div className="mt-10 md:mt-16"><Films places={places} note="My own studio, where new features start" opens={<Opens name="My studio" label="Open my studio" {...MY_STUDIO} />} /></div>
     </div>
   );
 }

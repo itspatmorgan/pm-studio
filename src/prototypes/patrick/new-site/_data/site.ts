@@ -23,10 +23,10 @@ export const DRAWINGS = {
   href: `${STUDIO}/visuals/z8h2z669qza76t6w`,
   src: (mode: 'light' | 'dark') => `${here}/visuals/z8h2z669qza76t6w?studio-frame=alone&studio-theme=${mode}`,
 };
-/** The card for his work at Sublime, in Visuals with every version of it. */
-export const VERSIONS = {
-  href: `${STUDIO}/visuals/qfyt3y16jwwywj5x/artifacts/0xe0rw54502h08dn`,
-  src: (mode: 'light' | 'dark') => `${here}/visuals/qfyt3y16jwwywj5x/artifacts/0xe0rw54502h08dn?studio-frame=alone&studio-theme=${mode}`,
+/** His studio itself, from its front page, with its own navigation, since there it's the whole of it that's on show. */
+export const MY_STUDIO = {
+  href: STUDIO,
+  src: (mode: 'light' | 'dark') => `${here}/?studio-frame=studio&studio-theme=${mode}`,
 };
 /** The design system this site is built with. */
 export const PAPER = `${STUDIO}/systems/h3km0jrgm7p9zny3`;
