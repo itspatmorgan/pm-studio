@@ -30,6 +30,17 @@ export function scriptsOf(file: string, seen = new Set<string>()): string[] {
 const keptAs = (dir: string, take: string, shape: string, moment: string) =>
   path.join(dir, 'out', '.board', `${createHash('sha256').update(`${scriptsOf(scriptOf(dir, take)).map(f => fs.readFileSync(f, 'utf8')).join('\n')}\n${shape} ${moment}`).digest('hex').slice(0, 20)}.jpg`);
 
+/** Puts what every edit uses beside this one, where the editing tool can load it: Film's cuts, and the look the films share, from
+ *  `films/shared/`. Copied each time, so the originals are what's edited. */
+export function share(edit: string) {
+  const to = path.join(path.dirname(edit), 'assets', 'shared-copy');
+  fs.rmSync(to, { recursive: true, force: true });
+  fs.mkdirSync(to, { recursive: true });
+  const look = path.resolve(path.dirname(edit), '..', '..', 'shared');
+  if (fs.existsSync(look)) fs.cpSync(look, to, { recursive: true });
+  fs.copyFileSync(path.join(import.meta.dirname, '..', 'cuts.js'), path.join(to, 'cuts.js'));
+}
+
 /** The takes with a picture still to be drawn. With `again`, those takes' pictures are forgotten first. */
 export function undrawn(dir: string, edits: Edit[], again: (take: string) => boolean) {
   const pages = edits.map(e => ({ shape: e.shape, html: fs.readFileSync(e.file, 'utf8') }));
@@ -90,6 +101,7 @@ const SHOW = `(t => {
 export async function storyboard(dir: string, edits: Edit[], as?: string) {
   const pages = edits.map(edit => {
     const html = fs.readFileSync(edit.file, 'utf8');
+    share(edit.file);
     const pictures = Object.fromEntries(takesOf(html).flatMap(take => stillsFrom(html, take).map(s => [s.i, pathToFileURL(keptAs(dir, take, edit.shape, s.moment)).href])));
     return { ...edit, html, pictures };
   });

@@ -5,40 +5,25 @@
     <meta name="viewport" content="width=1920, height=1200" />
     <title>Home: Prototypes</title>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-    <style>
-      @font-face { font-family: Newsreader; src: url("assets/fonts/newsreader-normal.woff2"); font-weight: 200 800; }
-      @font-face { font-family: Newsreader; src: url("assets/fonts/newsreader-italic.woff2"); font-weight: 200 800; font-style: italic; }
-      :root { --ground: #faf8f4; --ink: #1b1510; }
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { width: 1920px; height: 1200px; overflow: hidden; background: var(--ground); }
-      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink); font-family: Newsreader; }
-      .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-      /* What's asked of the part just clicked. */
-      .ask { position: absolute; width: 640px; padding: 28px 100px 30px 34px; background: var(--ground); box-shadow: 0 0 0 1px var(--ink), 0 24px 60px rgb(27 21 16 / 0.28); font-size: 48px; line-height: 1.16; }
-      .ask b { position: absolute; right: 24px; bottom: 24px; width: 56px; height: 56px; background: var(--ink); color: var(--ground); display: grid; place-items: center; }
-    </style>
+    <script src="assets/shared-copy/cuts.js"></script>
+    <link rel="stylesheet" href="assets/shared-copy/look.css" />
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="19.6" data-width="1920" data-height="1200">
-      <video id="shot-1" data-about="The opening frame of a prototype, live in the studio. It’s handsome, but flat" class="clip shot" src="assets/footage/flat.mp4" data-start="0" data-duration="1.5" data-still="0.9" data-from="flat" data-track-index="0" muted playsinline data-media-start="0"></video>
-      <video id="shot-2" data-about="You click the empty sky and say what’s missing" class="clip shot" src="assets/footage/flat.mp4" data-start="1.5" data-duration="3.4" data-still="2.9" data-from="ask" data-track-index="0" muted playsinline data-media-start="1.6"></video>
-      <video id="shot-3" data-about="The canvas beside it pulls the frame apart. Lisbon is in, but the branch is stuck behind the wall" class="clip shot" src="assets/footage/layers.mp4" data-start="4.9" data-duration="2.1" data-still="0.5" data-from="layers" data-track-index="0" muted playsinline data-media-start="0"></video>
-      <video id="shot-4" data-about="You click the branch and ask for it up front" class="clip shot" src="assets/footage/layers.mp4" data-start="7" data-duration="3.6" data-still="3.3" data-from="branch" data-track-index="0" muted playsinline data-media-start="2.067"></video>
-      <video id="shot-5" data-about="It moves past the wall to the front, and the finished frame appears" class="clip shot" src="assets/footage/layers.mp4" data-start="10.6" data-duration="2.2" data-still="2" data-from="forward" data-track-index="0" muted playsinline data-media-start="5.667"></video>
-      <video id="shot-6" data-about="Back in the prototype, the name is painted with Lisbon behind it" class="clip shot" src="assets/footage/opening.mp4" data-start="12.8" data-duration="2.2" data-still="1.1" data-from="opening+1.2" data-track-index="0" muted playsinline data-media-start="1.2"></video>
-      <video id="shot-7" data-about="The studio falls away and the view draws back. The branch is up close, and we’re standing there" class="clip shot" src="assets/footage/whole.mp4" data-start="15" data-duration="4.6" data-still="4.3" data-from="opening+3.4" data-track-index="0" muted playsinline data-media-start="3.4"></video>
-      <div id="ask-1" class="clip ask" style="left: 968px; top: 330px" data-start="1.8" data-duration="3.1" data-track-index="1"><p>This is just a wall. Let me see Lisbon behind it.</p><b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M13 23V4M5 12l8-8 8 8" /></svg></b></div>
-      <div id="ask-2" class="clip ask" style="left: 860px; top: 48px" data-start="7.25" data-duration="3.35" data-track-index="1"><p>Bring the branch up front, so it feels like we’re standing there.</p><b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M13 23V4M5 12l8-8 8 8" /></svg></b></div>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20.4" data-width="1920" data-height="1200">
+      <video id="shot-1" data-about="The opening frame of a prototype, live in the studio. A painted wall, and an empty sky" class="clip shot" src="assets/footage/flat.mp4" data-start="0" data-duration="1.5" data-still="0.9" data-from="flat" data-track-index="0" muted playsinline data-media-start="0"></video>
+      <video id="shot-2" data-about="You click the empty sky and say what’s missing" class="clip shot" src="assets/footage/flat.mp4" data-start="1.5" data-duration="3.9" data-still="2.6" data-from="ask" data-track-index="0" muted playsinline data-media-start="1.6"></video>
+      <video id="shot-3" data-about="The wall shrinks into its place on the canvas, where the frame is in layers. The branch is stuck behind it" data-enter="into" data-box="1430 736 226 181" data-focus="496 620 804 496" class="clip shot" src="assets/footage/layers.mp4" data-start="4.6" data-duration="2.1" data-still="1.1" data-from="layers" data-track-index="1" muted playsinline data-media-start="0"></video>
+      <video id="shot-4" data-about="You click the branch and ask for it up front" class="clip shot" src="assets/footage/layers.mp4" data-start="6.7" data-duration="3.6" data-still="3.3" data-from="branch" data-track-index="1" muted playsinline data-media-start="2.067"></video>
+      <video id="shot-5" data-about="It moves past the wall to the front" class="clip shot" src="assets/footage/layers.mp4" data-start="10.3" data-duration="2.4" data-still="1.4" data-from="forward" data-track-index="1" muted playsinline data-media-start="5.667"></video>
+      <video id="shot-6" data-about="Back through the wall to where you started. Lisbon comes up behind it, then the branch in front" data-enter="grow" data-box="919 591 338 245" data-focus="496 620 804 496" class="clip shot" src="assets/footage/fill.mp4" data-start="11.9" data-duration="5" data-still="3.9" data-from="flat" data-track-index="0" muted playsinline data-media-start="0"></video>
+      <video id="shot-7" data-about="The studio falls away and the view draws back on the finished frame" data-enter="grow" data-box="496 620 804 496" data-focus="225 120 1485 915" class="clip shot" src="assets/footage/whole.mp4" data-start="16.1" data-duration="4.3" data-still="3.9" data-from="opening+3.8" data-track-index="1" muted playsinline data-media-start="3.8"></video>
+      <div id="ask-1" data-say="ask" class="clip ask" style="left: 968px; top: 330px" data-start="1.8" data-duration="2.8" data-track-index="2"><p>This is just a wall. Let me see Lisbon behind it.</p></div>
+      <div id="ask-2" data-say="ask" class="clip ask" style="left: 860px; top: 48px" data-start="6.95" data-duration="3.35" data-track-index="2"><p>Bring the branch up front, so it feels like we’re standing there.</p></div>
+      <div id="ask-3" data-say="done" class="clip ask" style="left: 1240px; top: 330px" data-start="13.7" data-duration="2.5" data-track-index="2"><p>There’s Lisbon.<br>Now we’re really here.</p></div>
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
-      for (const [ask, at, sent] of [["#ask-1", 1.8, 4.6], ["#ask-2", 7.25, 10.3]]) {
-        const words = document.querySelector(ask).firstElementChild;
-        words.innerHTML = words.textContent.split(" ").map(w => `<span style="white-space:nowrap">${[...w].map(c => `<u style="text-decoration:none">${c}</u>`).join("")}</span>`).join(" ");
-        tl.fromTo(ask, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, at);
-        tl.fromTo(`${ask} u`, { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.029 }, at + 0.25);
-        tl.fromTo(`${ask} b`, { scale: 1 }, { scale: 0.84, duration: 0.1, yoyo: true, repeat: 1 }, sent);
-      }
+      film(tl);
       window.__timelines["main"] = tl;
     </script>
   </body>

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { filmOf, inStep, takesOf } from '../edit.ts';
 import type { Track } from '../take.ts';
-import { scriptsOf, storyboard, undrawn } from './board.ts';
+import { scriptsOf, share, storyboard, undrawn } from './board.ts';
 import { SHAPES } from './cut.ts';
 
 const FILMS = fileURLToPath(new URL('../../../../films/', import.meta.url));
@@ -105,6 +105,7 @@ async function make(dir: string, shapes: string[], { rough, as, refilm, url }: {
     const used = takesOf(html);
     const next = inStep(html, Object.fromEntries(used.map(take => [take, trackOf(dir, take)!])));
     if (next !== html) fs.writeFileSync(file, next);
+    share(file);
     const footage = path.join(dir, shape, 'assets', 'footage');
     fs.rmSync(footage, { recursive: true, force: true });
     fs.mkdirSync(footage, { recursive: true });

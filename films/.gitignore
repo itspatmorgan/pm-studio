@@ -1,5 +1,6 @@
 out/
 renders/
 footage/
+shared-copy/
 .hyperframes/
 .board.html

@@ -38,12 +38,12 @@ const order = (page: Page) =>
     };
     const beside = (e: Element) => e.y > 2700 && e.y < 3500 && (e.x === 0 || e.x === 2780);
     let version = 1;
-    const draw = (forward: number, lift: number, together: number) => {
+    const draw = (forward: number, lift: number) => {
       version++;
       api.updateScene({
         elements: from.map(e => {
           const name = layerOf(e);
-          if (beside(e)) return { ...e, opacity: e.x ? together * 100 : 0, version: e.version + version };
+          if (beside(e)) return { ...e, opacity: 0, version: e.version + version };
           if (!name) return e;
           const places = (away[name] ?? 0) * (1 - forward);
           const said =
@@ -64,15 +64,15 @@ const order = (page: Page) =>
         }),
       });
     };
-    draw(0, 0, 0);
+    draw(0, 0);
     const ease = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
     (window as unknown as { bringForward(): void }).bringForward = () => {
       const began = performance.now();
       const step = () => {
         const t = performance.now() - began;
         const p = ease(Math.min(1, t / 1200));
-        draw(p, Math.sin(Math.PI * p) * 170, Math.max(0, Math.min(1, (t - 1200) / 350)));
-        if (t < 1600) requestAnimationFrame(step);
+        draw(p, Math.sin(Math.PI * p) * 170);
+        if (t < 1300) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     };
