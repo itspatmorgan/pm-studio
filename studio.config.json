@@ -27,7 +27,8 @@
     "visuals": true,
     "screens": true,
     "media": true,
-    "functions": true
+    "functions": true,
+    "film": true
   },
   "systems": [
     "website",

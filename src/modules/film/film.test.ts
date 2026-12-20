@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { clamp, follow, plan, whole } from './camera.ts';
+import { along, frameMs, travel } from './motion.ts';
+import type { Step } from './take.ts';
+
+const viewport = { width: 1920, height: 1080 };
+const wide = { width: 1920, height: 1080 };
+const tall = { width: 1080, height: 1920 };
+const click = (t: number, x: number, y: number): Step => ({ kind: 'click', t, end: t + 80, label: 'Click', box: { x, y, width: 120, height: 40 } });
+
+test('frames add up to the second', () => {
+  for (const fps of [24, 30, 60]) assert.equal(Array.from({ length: fps }, (_, i) => frameMs(i, fps)).reduce((a, b) => a + b), 1000);
+});
+
+test('the pointer leaves and lands exactly where it should', () => {
+  const [a, b] = [{ x: 10, y: 20 }, { x: 900, y: 400 }];
+  assert.deepEqual(along(a, b, 0), a);
+  const end = along(a, b, 1);
+  assert.ok(Math.hypot(end.x - b.x, end.y - b.y) < 0.001);
+  assert.deepEqual(along(a, a, 0.5), a);
+  assert.ok(travel(a, a) >= 320 && travel(a, { x: 9000, y: 0 }) <= 950);
+});
+
+test('the camera goes to what is pressed and comes back', () => {
+  const keys = plan({ steps: [click(3000, 300, 300)], viewport, camera: 'auto' }, wide);
+  assert.deepEqual(keys.map(k => k.wide), [true, false, true]);
+  assert.ok(keys[1].t < 3000 && keys[1].view.zoom > 1 && keys[2].t > 3080);
+});
+
+test('a still camera never moves, and a directed one only goes where it was sent', () => {
+  assert.equal(plan({ steps: [click(3000, 300, 300)], viewport, camera: 'still' }, wide).length, 1);
+  const look: Step = { kind: 'look', t: 500, end: 500, label: 'Look', box: { x: 1000, y: 500, width: 100, height: 100 }, zoom: 1.5 };
+  assert.deepEqual(plan({ steps: [look, click(3000, 300, 300)], viewport, camera: 'auto' }, wide).map(k => k.t), [0, 500]);
+});
+
+test('the camera pulls back before the page moves', () => {
+  const scroll: Step = { kind: 'scroll', t: 3500, end: 4500, label: 'Scroll' };
+  const keys = plan({ steps: [click(3000, 300, 300), scroll], viewport, camera: 'auto' }, wide);
+  assert.ok(keys.every(k => k.wide || k.t < 3500) && keys.at(-1)!.wide && keys.at(-1)!.t < 3500);
+});
+
+test('every frame stays on the page, in any shape', () => {
+  for (const out of [wide, tall]) {
+    const frame = whole(viewport, out);
+    const keys = plan({ steps: [click(1000, 0, 0), click(6000, 1800, 1040)], viewport, camera: 'auto' }, out);
+    for (const v of follow(keys, viewport, out, Array.from({ length: 600 }, (_, i) => (i * 1000) / 60))) {
+      assert.ok(v.x - frame.width / 2 / v.zoom >= -0.01 && v.x + frame.width / 2 / v.zoom <= viewport.width + 0.01);
+      assert.ok(v.y - frame.height / 2 / v.zoom >= -0.01 && v.y + frame.height / 2 / v.zoom <= viewport.height + 0.01);
+    }
+  }
+  assert.equal(clamp({ x: 0, y: 0, zoom: 0.5 }, viewport, wide).zoom, 1);
+});

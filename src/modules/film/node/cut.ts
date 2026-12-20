@@ -1,0 +1,119 @@
+// Cuts a take: draws each frame again through the camera, with the pointer over it, and encodes it. The step sheet is drawn
+// the same way: one still of what each step did.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { follow, plan, whole } from '../camera.ts';
+import type { Size, Track } from '../take.ts';
+import { frameFile, launch } from './record.ts';
+
+export const SHAPES: Record<string, Size> = {
+  wide: { width: 1920, height: 1080 },
+  square: { width: 1080, height: 1080 },
+  tall: { width: 1080, height: 1920 },
+};
+
+const POINTER =
+  '<svg width="30" height="34" viewBox="0 0 15 17" style="overflow:visible;filter:drop-shadow(0 1.5px 2px rgb(0 0 0/.28))"><path d="M1 1v12.2l3.3-3 2.1 4.9 2.3-1-2.1-4.8h4.5z" fill="#111" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></svg>';
+
+const FINGER = '<b style="position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgb(255 255 255/.45);box-shadow:0 0 0 1.5px rgb(255 255 255/.9),0 2px 10px rgb(0 0 0/.3)"></b>';
+
+export function encoder(file: string, fps: number) {
+  const child = spawn(
+    'ffmpeg',
+    ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(fps), '-i', '-', '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', file],
+    { stdio: ['pipe', 'inherit', 'inherit'] },
+  );
+  const done = new Promise<void>((resolve, reject) => {
+    child.on('error', () => reject(new Error('Film needs ffmpeg on the PATH (brew install ffmpeg).')));
+    child.on('close', code => (code ? reject(new Error(`ffmpeg stopped with ${code}.`)) : resolve()));
+  });
+  // A failure is reported by `done`; a write after it isn't a second one.
+  child.stdin.on('error', () => {});
+  return {
+    add: (image: Buffer) => (child.stdin.write(image) ? undefined : Promise.race([new Promise<void>(r => child.stdin.once('drain', () => r())), done])),
+    end: () => (child.stdin.end(), done),
+  };
+}
+
+/** What was filmed, as it was: no pointer and no camera, in full size, for an editor to work from. */
+export async function clean(dir: string, track: Track) {
+  const out = encoder(path.join(dir, 'clean.mp4'), track.fps);
+  for (let i = 0; i < track.pointer.length; i++) await out.add(await fs.promises.readFile(path.join(dir, 'frames', frameFile(i))));
+  await out.end();
+}
+
+export async function cut(dir: string, track: Track, shape: string) {
+  const out = SHAPES[shape];
+  const { viewport, fps, pointer } = track;
+  const views = follow(plan(track, out), viewport, out, pointer.map((_, i) => (i * 1000) / fps));
+  const scale = out.width / whole(viewport, out).width;
+  const html = path.join(dir, 'cut.html');
+  fs.writeFileSync(
+    html,
+    `<!doctype html><meta charset="utf-8"><style>*{margin:0}body{width:${out.width}px;height:${out.height}px;overflow:hidden;background:#000}img,i{position:absolute;left:0;top:0;transform-origin:0 0}</style><img width="${viewport.width}" height="${viewport.height}"><i>${track.touch ? FINGER : POINTER}</i><script>
+const shot = document.querySelector('img'), hand = document.querySelector('i');
+window.show = async (src, frame, x, y, size, seen) => {
+  const next = new Image(); next.src = src; await next.decode(); shot.src = src; await shot.decode();
+  shot.style.transform = frame; hand.style.transform = \`translate(\${x}px,\${y}px) scale(\${size})\`; hand.style.opacity = seen;
+};</script>`,
+  );
+  const browser = await launch();
+  const film = encoder(path.join(dir, `${shape}.mp4`), fps);
+  try {
+    const page = await browser.newPage({ viewport: out, deviceScaleFactor: 1 });
+    await page.goto(pathToFileURL(html).href);
+    let dip = 0;
+    const shows = (state: number) => (state === 1 || (state === 0 && !track.touch) ? 1 : 0);
+    let seen = shows(pointer[0][2]);
+    for (const [i, [x, y, state]] of pointer.entries()) {
+      const v = views[i];
+      const k = scale * v.zoom;
+      const [left, top] = [out.width / 2 - v.x * k, out.height / 2 - v.y * k];
+      dip += ((state === 1 ? 1 : 0) - dip) * 0.4;
+      seen += (shows(state) - seen) * 0.25;
+      const draw = [`frames/${frameFile(i)}`, `translate(${left}px,${top}px) scale(${k})`, left + x * k, top + y * k, 1 - dip * 0.16, seen];
+      await page.evaluate(`show(...${JSON.stringify(draw)})`);
+      await film.add(await page.screenshot({ type: 'jpeg', quality: 97 }));
+    }
+    await film.end();
+  } finally {
+    await browser.close();
+    fs.rmSync(html, { force: true });
+  }
+}
+
+const escape = (s: string) => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+
+/** One picture of the whole take: the page just after each step, with what was pressed outlined. */
+export async function sheet(dir: string, track: Track) {
+  const { viewport, fps } = track;
+  const last = track.pointer.length - 1;
+  const shown = track.steps.filter(s => s.kind !== 'look' && s.kind !== 'wide');
+  const stills = shown.map((s, i) => {
+    const until = shown[i + 1]?.t ?? Infinity;
+    return { ...s, frame: Math.min(last, Math.round((Math.max(s.end, Math.min(s.end + 450, until - 40)) * fps) / 1000)) };
+  });
+  const cells = [{ label: 'Opens', frame: 0, t: 0, box: undefined, mark: undefined }, ...stills, { label: 'Ends', frame: last, t: (last * 1000) / fps, box: undefined, mark: undefined }];
+  const percent = (n: number, of: number) => `${(n / of) * 100}%`;
+  const html = path.join(dir, 'sheet.html');
+  fs.writeFileSync(
+    html,
+    `<!doctype html><meta charset="utf-8"><style>*{margin:0;box-sizing:border-box}body{width:1800px;padding:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;font:15px system-ui;background:#fff}div{position:relative;border:1px solid #ccc}img{display:block;width:100%}i{position:absolute;outline:3px solid #d33}p{padding-top:8px}</style>${cells
+      .map(
+        (c, n) =>
+          `<section><div><img src="frames/${frameFile(c.frame)}">${c.box?.width ? `<i style="left:${percent(c.box.x, viewport.width)};top:${percent(c.box.y, viewport.height)};width:${percent(c.box.width, viewport.width)};height:${percent(c.box.height, viewport.height)}"></i>` : ''}</div><p>${n}. ${c.mark ? `<b>${escape(c.mark)}.</b> ` : ''}${escape(c.label)} · ${(c.t / 1000).toFixed(1)}s</p></section>`,
+      )
+      .join('')}`,
+  );
+  const browser = await launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1800, height: 900 } });
+    await page.goto(pathToFileURL(html).href, { waitUntil: 'load' });
+    await page.screenshot({ path: path.join(dir, 'sheet.jpg'), type: 'jpeg', quality: 88, fullPage: true });
+  } finally {
+    await browser.close();
+    fs.rmSync(html, { force: true });
+  }
+}

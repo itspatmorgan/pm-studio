@@ -1,0 +1,215 @@
+// Films a take: opens the page with its clock held, then plays the script. Each thing the script does is spread over
+// frames, and for each the page is moved on, drawn, and kept.
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium, type Locator } from 'playwright';
+import { along, ease, frameMs, travel } from '../motion.ts';
+import type { Box, Kit, Point, Size, Step, Take, Target, Track } from '../take.ts';
+import { holdTime, takeClock } from './clock.ts';
+
+export const launch = () =>
+  chromium.launch({ channel: process.env.CHROME_PATH ? undefined : 'chrome', executablePath: process.env.CHROME_PATH, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }).catch(() => chromium.launch());
+
+const isLocator = (t: Target): t is Locator => 'boundingBox' in t;
+export const frameFile = (i: number) => `${String(i).padStart(5, '0')}.jpg`;
+
+export async function record(take: Take, { base, dir, fps }: { base: string; dir: string; fps: number }): Promise<Track> {
+  const viewport: Size = take.viewport ?? { width: 1920, height: 1080 };
+  const frames = path.join(dir, 'frames');
+  // Nothing of the last take is left to be mistaken for this one.
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(frames, { recursive: true });
+  const track: Track = { version: 1, fps, viewport, camera: take.camera ?? 'auto', touch: take.touch ?? false, pointer: [], steps: [], marks: [], problems: [] };
+
+  const browser = await launch();
+  try {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: take.density ?? 2, colorScheme: take.theme ?? 'light' });
+    const start = new Date(take.at ?? '2026-06-15T15:00:00Z');
+    await holdTime(context, start);
+    const page = await context.newPage();
+    const problem = (text: string) => track.problems.includes(text) || track.problems.push(text);
+
+    // Once to warm it up, so that what's filmed is a page whose files are all here.
+    const address = new URL(take.address, base);
+    if (take.theme) address.searchParams.set('studio-theme', take.theme);
+    if (take.alone) address.searchParams.set('studio-frame', 'immersive');
+    // A page is open once its document is; a slow recording or font shouldn't hold it, or stop the take.
+    const open = async (href: string) => {
+      await page.goto(href, { waitUntil: 'domcontentloaded', timeout: 90_000 });
+      await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
+    };
+    await open(address.href);
+    await page.waitForTimeout(4000);
+    let url = address.href;
+    if (take.alone) {
+      const view = page.frames().find(f => f !== page.mainFrame() && f.url().startsWith(base));
+      if (!view) throw new Error(`${take.address} has no view to film alone.`);
+      url = view.url();
+      await open(url);
+      await page.waitForTimeout(3000);
+    }
+    page.on('pageerror', e => problem(`The page failed: ${e.message.split('\n')[0]}`));
+    page.on('requestfailed', r => r.failure()?.errorText !== 'net::ERR_ABORTED' && problem(`Didn't load: ${r.url()}`));
+    await context.clock.pauseAt(new Date(start.getTime() + 60_000));
+    await page.goto('about:blank');
+    await open(url);
+    const clock = await takeClock(context, page);
+
+    // Off camera the page runs no faster than real time, so what it loads on the way arrives.
+    const run = async (ms: number) => {
+      for (let t = 0; t < ms; t += 16) {
+        const began = Date.now();
+        await clock.step(16);
+        await page.waitForTimeout(Math.max(0, 16 - (Date.now() - began)));
+      }
+    };
+    await run(take.preroll ?? 3000);
+
+    let at: Point = { x: viewport.width * 0.62, y: viewport.height * 0.74 };
+    let down: 0 | 1 = 0;
+    let shown = true;
+    let ms = 0;
+    let mark: string | undefined;
+    let count = 0;
+    const writes: Promise<void>[] = [];
+    const film = async () => {
+      writes.push(fs.promises.writeFile(path.join(frames, frameFile(count)), await clock.shoot()));
+      track.pointer.push([Math.round(at.x * 10) / 10, Math.round(at.y * 10) / 10, shown ? down : -1]);
+      const step = frameMs(count++, fps);
+      ms += step;
+      await clock.step(step);
+    };
+    /** Spreads something over frames; `each` is given how far along it is. */
+    const over = async (length: number, each?: (p: number) => Promise<unknown>) => {
+      const n = Math.max(1, Math.round((length * fps) / 1000));
+      for (let i = 1; i <= n; i++) {
+        await each?.(i / n);
+        await film();
+      }
+    };
+    const boxOf = async (t: Target): Promise<Box> => {
+      if (!isLocator(t)) return { ...t, width: 0, height: 0 };
+      const box = await t.first().boundingBox({ timeout: 8000 });
+      if (!box) throw new Error(`Nothing on screen for ${t}`);
+      return box;
+    };
+    const nameOf = async (t: Target) =>
+      isLocator(t) ? t.first().evaluate(e => (e.getAttribute('aria-label') || (e as HTMLElement).innerText || e.getAttribute('placeholder') || e.tagName).trim().split('\n')[0].slice(0, 44)) : `${Math.round(t.x)}, ${Math.round(t.y)}`;
+    const note = (step: Omit<Step, 'end' | 't'>, t = ms) => {
+      const made: Step = { ...step, t, end: ms, ...(mark ? { mark } : {}) };
+      mark = undefined;
+      track.steps.push(made);
+      return made;
+    };
+    const aim = (b: Box): Point => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+    const go = async (to: Point, length = travel(at, to)) => {
+      const from = at;
+      await over(length, async p => {
+        at = along(from, to, p);
+        await page.mouse.move(at.x, at.y);
+      });
+    };
+    const press = async (box: Box, label: string) => {
+      const step = note({ kind: 'click', label: `Click ${label}`, box });
+      down = 1;
+      await page.mouse.down();
+      await over(80);
+      down = 0;
+      await page.mouse.up();
+      step.end = ms;
+    };
+
+    const kit: Kit = {
+      page,
+      mark(label) {
+        mark = label;
+        track.marks.push({ t: ms, label });
+      },
+      hold: length => over(length),
+      async move(to, length) {
+        await go(aim(await boxOf(to)), length);
+      },
+      async click(on, length) {
+        const label = await nameOf(on);
+        await go(aim(await boxOf(on)), length);
+        await over(90);
+        await press(await boxOf(on), label);
+      },
+      async type(into, text) {
+        const label = await nameOf(into);
+        await go(aim(await boxOf(into)));
+        await press(await boxOf(into), label);
+        const step = note({ kind: 'type', label: `Type “${text}”`, box: await boxOf(into) });
+        for (const [i, letter] of [...text].entries()) {
+          await page.keyboard.type(letter);
+          await over(letter === ' ' ? 95 : 55 + ((i * 37) % 5) * 11);
+        }
+        step.end = ms;
+      },
+      async scroll(by, length) {
+        const { dx = 0, dy = 0 } = typeof by === 'number' ? { dy: by } : by;
+        const step = note({ kind: 'scroll', label: `Scroll ${Math.round(dx || dy)}px` });
+        let [x, y] = [0, 0];
+        await page.mouse.move(at.x, at.y);
+        await over(length ?? Math.min(2400, Math.max(600, Math.hypot(dx, dy) * 1.2)), async p => {
+          const [nx, ny] = [Math.round(dx * ease(p)), Math.round(dy * ease(p))];
+          if (nx !== x || ny !== y) await page.mouse.wheel(nx - x, ny - y);
+          [x, y] = [nx, ny];
+        });
+        step.end = ms;
+      },
+      async pinch(by, length = 1200) {
+        const step = note({ kind: 'pinch', label: by > 0 ? 'Zoom in' : 'Zoom out' });
+        let sent = 0;
+        await page.keyboard.down('Control');
+        await over(length, async p => {
+          const next = -by * 100 * ease(p);
+          await page.mouse.wheel(0, next - sent);
+          sent = next;
+        });
+        await page.keyboard.up('Control');
+        step.end = ms;
+      },
+      pointer(show) {
+        shown = show;
+      },
+      async drag(from, to, length) {
+        const box = await boxOf(from);
+        const label = await nameOf(from);
+        await go(aim(box));
+        const step = note({ kind: 'drag', label: `Drag ${label}`, box });
+        down = 1;
+        await page.mouse.down();
+        await go(aim(await boxOf(to)), length);
+        down = 0;
+        await page.mouse.up();
+        step.end = ms;
+      },
+      async until(shows) {
+        for (let i = 0; i < fps * 12; i++) {
+          if (await shows.first().isVisible()) return;
+          await film();
+          await page.waitForTimeout(15);
+        }
+        throw new Error(`Never showed: ${shows}`);
+      },
+      async skip(length) {
+        await run(length);
+        note({ kind: 'cut', label: 'Cut' });
+      },
+      async look(target, zoom) {
+        note({ kind: 'look', label: `Look at ${await nameOf(target)}`, box: await boxOf(target), zoom });
+      },
+      wide() {
+        note({ kind: 'wide', label: 'Pull back' });
+      },
+    };
+    await page.mouse.move(at.x, at.y);
+    await take.play(kit);
+    await Promise.all(writes);
+    fs.writeFileSync(path.join(dir, 'track.json'), `${JSON.stringify(track)}\n`);
+    return track;
+  } finally {
+    await browser.close();
+  }
+}
