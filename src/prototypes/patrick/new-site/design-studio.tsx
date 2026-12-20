@@ -93,7 +93,7 @@ function Hero() {
       <span className="lw-dots" aria-hidden="true" />
       <h1 id="studio-title">Design with intent.<br />Build with an agent.</h1>
       <p>An open-source prototype sandbox for designers and product managers who build with agents.</p>
-      <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 text-[15px]">
+      <div className="mt-12 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 text-[15px]">
         <button type="button" onClick={async () => (await copy(installationPrompt)) || document.querySelector('#get-started')?.scrollIntoView()} className={button()}>
           <HugeiconsIcon icon={Copy01Icon} size={16} aria-hidden="true" />
           <span aria-live="polite">{copied ? 'Copied. Paste it into your agent' : 'Copy setup prompt'}</span>
