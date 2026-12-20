@@ -15,6 +15,6 @@ export const Key = () => (
 export const Shadow = () => (
   <div className="relative h-32 w-64">
     <Cast hatch="diagonal" />
-    <div className="relative size-full border border-foreground/20 bg-background" />
+    <div className="relative size-full border border-(--line) bg-background" />
   </div>
 );

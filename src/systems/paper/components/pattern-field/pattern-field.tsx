@@ -1,3 +1,4 @@
+import { pick } from '../button';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Caption, Press, Range } from '../figure';
 import { useInk } from '../ink';
@@ -42,7 +43,7 @@ export function PatternField({ opens }: { /** The way into the workbench, in its
   return (
     <figure ref={root}>
       <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:grid-rows-4 md:gap-3">
-        <div className="relative col-span-4 row-span-4 aspect-square touch-pan-y overflow-hidden border border-foreground/20">
+        <div className="relative col-span-4 row-span-4 aspect-square touch-pan-y overflow-hidden border border-(--line)">
           <img src={image(d.pattern)} alt="" className="absolute inset-0 size-full object-cover" />
           {seen && !still && (
             <div className="absolute inset-0">
@@ -62,7 +63,7 @@ export function PatternField({ opens }: { /** The way into the workbench, in its
               setAt(i);
               setSeed(p.seed);
             }}
-            className="relative aspect-square cursor-pointer overflow-hidden border border-foreground/20 transition-colors hover:border-(--pen) aria-pressed:border-(--pen) aria-pressed:outline aria-pressed:outline-(--pen)"
+            className={`${pick} aspect-square`}
           >
             <img src={image(p.pattern)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
           </button>

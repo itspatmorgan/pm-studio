@@ -37,7 +37,7 @@ export default function About() {
     <Site in="about">
     <article className={wide}>
       <PageTitle title="I’ve never been easy to put in a box.">I came to design by way of music, theater, advertising and code.</PageTitle>
-      <img src={living} alt="Patrick sitting in a living room" className="mt-12 block aspect-[4/3] w-full object-cover object-[50%_62%] md:mt-20 md:aspect-[2/1]" />
+      <img src={living} alt="Patrick sitting in a living room" className="block aspect-[4/3] w-full object-cover object-[50%_62%] md:aspect-[2/1]" />
 
       <div className="mt-12 space-y-12 md:mt-20 md:space-y-20">
         <Prose>

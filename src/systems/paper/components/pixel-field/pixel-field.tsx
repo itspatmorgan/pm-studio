@@ -1,3 +1,4 @@
+import { pick as picture } from '../button';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Caption, Press } from '../figure';
 import { useInk } from '../ink';
@@ -182,7 +183,7 @@ export function PixelField({ opens }: { /** The way into the workbench, in its c
   return (
     <figure ref={root}>
       <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:grid-rows-4 md:gap-3">
-        <div className="relative col-span-4 row-span-4 aspect-square overflow-hidden border border-foreground/20">
+        <div className="relative col-span-4 row-span-4 aspect-square overflow-hidden border border-(--line)">
           <Stage manner={manners[at]} moving={moving} colors={colors} onNext={() => pick(at + 1)} />
           {opens}
         </div>
@@ -193,7 +194,7 @@ export function PixelField({ opens }: { /** The way into the workbench, in its c
             aria-label={`Draw it: ${m.name.toLowerCase()}`}
             aria-pressed={i === at}
             onClick={() => pick(i)}
-            className="relative aspect-square cursor-pointer overflow-hidden border border-foreground/20 transition-colors hover:border-(--pen) aria-pressed:border-(--pen) aria-pressed:outline aria-pressed:outline-(--pen)"
+            className={`${picture} aspect-square`}
           >
             <Still manner={m} dark={dark} />
           </button>

@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { PageTitle } from '@/systems/paper/components/page-title';
 import { Item, wide } from '@/systems/paper/components/section';
-import { nameLink, Out, serif } from '@/systems/paper/components/type';
+import { body, listed, nameLink, Out } from '@/systems/paper/components/type';
 import { ENGINE, PAPER, REPOSITORY } from './_data/site';
 import { Site } from './_components/site';
 
@@ -60,14 +60,14 @@ export default function Colophon() {
       {parts.map((part, i) => (
         <Item
           key={part.name}
-          first={i === 0}
+          first={i === 0 && 'page'}
           name={part.name}
           figure={
-            <dl className="border-b border-foreground/20">
+            <dl className="border-b border-(--line)">
               {part.rows.map(row => (
-                <div key={row.name} className="grid gap-x-5 gap-y-2 border-t border-foreground/20 py-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-baseline">
-                  <dt className={`${serif} text-[1.25rem] leading-[1.2]`}>{row.href ? <a href={row.href} {...out} className="group inline-flex items-center gap-1.5"><span className={nameLink}>{row.name}</span> <Out className="text-muted-foreground" /></a> : row.name}</dt>
-                  <dd className="text-[15px] leading-relaxed text-pretty text-muted-foreground">{row.text}</dd>
+                <div key={row.name} className="grid gap-x-5 gap-y-2 border-t border-(--line) py-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-baseline">
+                  <dt className={listed}>{row.href ? <a href={row.href} {...out} className="group inline-flex items-center gap-1.5"><span className={nameLink}>{row.name}</span> <Out className="text-muted-foreground" /></a> : row.name}</dt>
+                  <dd className={body}>{row.text}</dd>
                 </div>
               ))}
             </dl>

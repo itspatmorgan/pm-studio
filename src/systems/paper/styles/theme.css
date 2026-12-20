@@ -10,6 +10,7 @@
 @import "@itspatmorgan/kit/design-studio/linework.css";
 @import "@itspatmorgan/kit/design-studio/studio-shapes.css";
 @import "@itspatmorgan/kit/studio-case/studio-case.css";
+@import "./stages.css";
 @import "./design-studio.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
@@ -39,6 +40,11 @@
   --accent: var(--pen);
   --accent-foreground: var(--background);
   --ring: var(--pen);
+  /* Every hairline: a frame, a rule, the edge of a control. */
+  --line: color-mix(in oklab, var(--foreground) 20%, transparent);
+
+  /* A headline inside a page. Its other sizes are class names, in components/type. */
+  --heading: 2rem;
 
   /* The sheet: one column on every page, and the same space above what is in a section as below it. */
   --sheet: 1180px;
@@ -47,6 +53,8 @@
   --prose: 38rem;
   --section: 4.5rem;
   --item: 3.5rem;
+  /* Under a page's title, down to what the page is. */
+  --opening: 3rem;
 
   /* Black and white for color utilities; the palette comes from the kit tokens. */
   --color-black: #000;
@@ -172,8 +180,10 @@
 }
 @media (min-width: 768px) {
   .paper-theme {
+    --heading: 3rem;
     --section: 7.5rem;
     --item: 5rem;
+    --opening: 5rem;
   }
 }
 @layer base {
@@ -183,6 +193,11 @@
 }
 .paper-theme :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary) {
   cursor: pointer;
+}
+/* Where the keyboard is, the same on everything that can be pressed. */
+.paper-theme :where(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: 3px;
 }
 /* Behind a product's own screens. */
 .paper-theme .texture-bg {

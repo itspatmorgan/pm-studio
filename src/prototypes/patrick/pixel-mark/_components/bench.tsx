@@ -76,7 +76,7 @@ export function Bench() {
         controls={
           <>
             <div className="w-44"><Choices name="Show" value={view} options={[{ value: 'mark', name: 'The mark' }, { value: 'use', name: 'In use' }]} onChange={setView} /></div>
-            <button type="button" onClick={shuffle} className="border border-transparent bg-foreground px-3.5 py-2 text-background transition-opacity hover:opacity-85 dark:bg-(--stock) dark:text-(--on-stock)">Shuffle</button>
+            <button type="button" onClick={shuffle} className="h-10 bg-foreground px-4 text-background transition-opacity hover:opacity-85 dark:bg-(--stock) dark:text-(--on-stock)">Shuffle</button>
           </>
         }
         row={

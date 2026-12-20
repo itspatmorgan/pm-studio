@@ -152,7 +152,7 @@ export function Bench({ initial }: { initial: Drawing }) {
           <>
             {!reduced && !d.nine && <Press onClick={() => set({ plays: !d.plays })} className="w-20 px-0">{d.plays ? 'Pause' : 'Play'}</Press>}
             <Press onClick={() => set({ nine: !d.nine })} className="w-24 px-0">{d.nine ? 'See one' : 'See nine'}</Press>
-            <button type="button" onClick={() => set({ seed: another() })} className="border border-transparent bg-foreground px-3.5 py-2 text-background transition-opacity hover:opacity-85 dark:bg-(--stock) dark:text-(--on-stock)">Draw another</button>
+            <button type="button" onClick={() => set({ seed: another() })} className="h-10 bg-foreground px-4 text-background transition-opacity hover:opacity-85 dark:bg-(--stock) dark:text-(--on-stock)">Draw another</button>
           </>
         }
         row={

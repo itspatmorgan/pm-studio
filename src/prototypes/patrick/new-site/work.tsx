@@ -4,7 +4,7 @@ import { MediaRow } from '@/systems/paper/components/media-card';
 import { Passage } from '@/systems/paper/components/ovid';
 import { PageTitle } from '@/systems/paper/components/page-title';
 import { social } from '@/systems/paper/components/site-shell';
-import { nameLink, serif, statement } from '@/systems/paper/components/type';
+import { body, heading, intro, listed, nameLink, serif, small } from '@/systems/paper/components/type';
 import { WorkCard } from '@/systems/paper/components/work-card';
 import { roles, type Role } from './_data/career';
 import { caseStudies } from './_data/case-studies';
@@ -23,21 +23,21 @@ function Job({ role }: { role: Role }) {
   return (
     <li id={idOf(role)} tabIndex={-1} className="group/job relative scroll-mt-28 pb-16 pl-8 outline-none last:pb-0 md:pb-20 md:pl-12">
       {/* To the next one, so the line stops at the last. */}
-      <i aria-hidden="true" className="absolute top-[17px] -bottom-1 left-[6px] w-px bg-foreground/20 group-last/job:hidden" />
+      <i aria-hidden="true" className="absolute top-[17px] -bottom-1 left-[6px] w-px bg-(--line) group-last/job:hidden" />
       <i aria-hidden="true" className={`absolute top-1 left-0 size-[13px] border border-(--pen) ${role.dateRange.endsWith('Now') ? 'bg-(--stock)' : 'bg-background'}`} />
-      <p className="text-[15px] leading-snug text-muted-foreground tabular-nums">{role.dateRange}</p>
+      <p className={small}>{role.dateRange}</p>
       <div className="mt-3 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
         <h2 className={`${serif} text-[1.75rem] leading-[1.12] tracking-[-0.015em] md:text-[2rem]`}><a href={role.url} target="_blank" rel="noopener noreferrer" className={nameLink}>{role.company}</a></h2>
-        <span className="text-[16px] text-muted-foreground">{role.role}</span>
+        <span className={body}>{role.role}</span>
       </div>
-      <p className="mt-4 text-[17px] leading-relaxed text-pretty">{role.summary}</p>
+      <p className={`${intro} mt-4`}>{role.summary}</p>
       {shown.length > 0 && (
         <ul className="mt-8 grid gap-x-9 gap-y-12 sm:grid-cols-2">
           {shown.map(w => (
             <li key={w.slug}>
               <Link to={w.to} className="group block">
                 <WorkCard of={w.slug} />
-                <span className={`${serif} mt-6 block text-[1.125rem] leading-[1.3] text-pretty md:text-[1.0625rem]`}><span className={nameLink}>{caseStudies[w.slug].title}</span></span>
+                <span className={`${listed} mt-6 block`}><span className={nameLink}>{caseStudies[w.slug].title}</span></span>
               </Link>
             </li>
           ))}
@@ -56,14 +56,14 @@ export default function Work() {
   return (
     <Site in="work">
       <div className={column}><PageTitle title="Work">14+ years moving between strategy, design, and code.</PageTitle></div>
-      <div className={`${column} mt-14 md:mt-20`}>
+      <div className={column}>
         <div className="relative">
           <ol>{roles.map(r => <Job key={r.company} role={r} />)}</ol>
         </div>
       </div>
-      <section data-part="talks" className={`${column} mt-24 scroll-mt-28 md:mt-32`}>
-        <h2 className={`${statement} text-[2rem] leading-[1.08] md:text-[2.75rem]`}>Writing and talks</h2>
-        <ul className="mt-8 border-b border-foreground/20 md:mt-10">{talks.map(t => <li key={t.title} className="border-t border-foreground/20"><MediaRow {...t} /></li>)}</ul>
+      <section data-part="talks" className={`${column} mt-(--section) scroll-mt-28`}>
+        <h2 className={heading}>Writing and talks</h2>
+        <ul className="mt-8 border-b border-(--line) md:mt-10">{talks.map(t => <li key={t.title} className="border-t border-(--line)"><MediaRow {...t} /></li>)}</ul>
       </section>
       <Passage of="course" />
     </Site>

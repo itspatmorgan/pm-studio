@@ -6,6 +6,7 @@ import night from '../../assets/hosted-media/street/street-night.webp';
 import { Caption } from '../figure';
 import { useReduced } from '../theme-hooks';
 import { clock, lightAt, skyAt } from './light';
+import { link } from '../type';
 
 // The street from Rua dos Azulejos, there to be walked in the page. The sun under it turns the day.
 
@@ -81,7 +82,7 @@ export function Street({ now, hour, onHour, opens }: { now: number; hour: number
   return (
     <figure>
       {/* The edge is out here, so what's in the corner sits inside it. */}
-      <div className="relative border border-foreground/20">
+      <div className="relative border border-(--line)">
         <div
           ref={root}
           role="slider"
@@ -147,7 +148,7 @@ export function Street({ now, hour, onHour, opens }: { now: number; hour: number
         </svg>
         <i aria-hidden="true" className={`absolute size-5 -translate-1/2 rounded-full border border-(--pen) ${sun(at) > 0 ? 'bg-(--stock)' : 'bg-background'}`} style={{ left: `${(at / 24) * 100}%`, top: `${(yAt(at) / H) * 100}%` }} />
       </div>
-      <Caption className="mt-4!" controls={hour !== null && <button type="button" onClick={() => onHour(null)} className="underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">Back to now</button>}>
+      <Caption className="mt-4!" controls={hour !== null && <button type="button" onClick={() => onHour(null)} className={link}>Back to now</button>}>
         {clock(at)}, {skyAt(at)}
       </Caption>
     </figure>

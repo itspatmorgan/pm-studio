@@ -9,7 +9,7 @@
 }
 .study.study.study [class~='cs-slide'] {
   display: grid;
-  padding-top: 144px;
+  padding-top: var(--section);
   text-align: left;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 56px;
@@ -28,14 +28,14 @@
   text-wrap: balance;
 }
 .study.study.study [class~='cs-slide'] > h2 {
-  font-size: clamp(1.875rem, 3vw, 2.75rem);
-  line-height: 1.1;
+  font-size: var(--heading);
+  line-height: 1.08;
   grid-column: 1 / span 7;
 }
 .study.study.study [class~='cs-slide'] > h2 + p {
   margin: 0 0 0.35em;
   font-size: 17px;
-  line-height: 1.5;
+  line-height: 1.6;
   grid-column: 8 / -1;
 }
 .study.study.study [class~='cs-hero'] {
@@ -48,6 +48,8 @@
 .study.study.study [class~='cs-hero'] > p {
   max-width: 34ch;
   margin: 28px 0 0;
+  color: var(--foreground);
+  font-style: italic;
   font-family: var(--font-serif);
   font-size: clamp(1.25rem, 1.7vw, 1.5rem);
   line-height: 1.25;
@@ -55,15 +57,17 @@
 }
 .study.study.study [class~='cs-hero'] > [class~='cs-company'] {
   margin: 0 0 24px;
+  color: var(--muted-foreground);
   font-family: inherit;
-  font-size: 16px;
+  font-size: 15px;
+  font-style: normal;
 }
 .study.study.study [class~='cs-brief'] {
   display: grid;
   width: 100%;
   max-width: none;
   margin: 56px 0 0;
-  border-top: 1px solid color-mix(in oklab, var(--foreground) 25%, transparent);
+  border-top: 1px solid var(--line);
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .study.study.study [class~='cs-brief'] > div {
@@ -74,34 +78,13 @@
 /* The first lines up with the page. The rest stand off the line before them. */
 .study.study.study [class~='cs-brief'] > div + div {
   padding-left: 20px;
-  border-left: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
-}
-/* Square, and casting the shadow everything else on the site does. */
-.study.study.study [class~='cs-stage'] {
-  max-width: none;
-  border: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
-  border-radius: 0;
-  box-shadow: 10px 10px 0 -1px var(--background), 10px 10px 0 0 color-mix(in oklab, var(--pen) 45%, transparent);
-}
-.study.study.study [class~='cs-tour'] {
-  max-width: none;
-  margin-top: 28px;
-  padding: 0;
-}
-/* What a demo is showing, said as everything said of a figure is. */
-.study.study.study [class~='cs-tour-caption'] {
-  color: var(--muted-foreground);
-  font-family: var(--font-serif);
-  font-size: 15px;
-  font-style: italic;
-  letter-spacing: 0;
+  border-left: 1px solid var(--line);
 }
 @media (max-width: 900px) {
   .study.study.study [class~='cs-page'] {
     padding-inline: 24px;
   }
   .study.study.study [class~='cs-slide'] {
-    padding-top: 88px;
     grid-template-columns: minmax(0, 1fr);
   }
   .study.study.study [class~='cs-slide'] > :is(h2, h2 + p) {

@@ -13,17 +13,17 @@ Paper is for a site read by design directors at teams that care about craft. It 
 
 Sand is a second stock of paper. On paper it’s only ever a surface, since a thin line of it is lost. At night it does the drawing, and as a surface it’s a step darker, because a large light area glows on black. The two are one color to the eye.
 
-Use sand for the one thing that’s picked out: the job you’re on, the cell that’s filled, the portrait’s ground. Don’t color a whole section with it.
+Use sand for the one thing that’s picked out: the job you’re on, the choice that’s made, the button under the pointer, the portrait’s ground. Don’t color a whole section with it.
 
 ## Type
 
 Newsreader says it and Geist explains it. Titles are light and tight, and large enough to lead without filling the screen. Write in sentence case.
 
-Every page opens with a [page title](../components/page-title/page-title.md), at one size: 80px, with one 24px line in italic under it.
+Every page opens with a [page title](../components/page-title/page-title.md), at one size: 80px, with one 24px line in italic under it. Inside a page there are three more sizes of Newsreader, 48px for a headline, 24px for a name and 20px for a name in a list, and three of Geist, 17px to introduce, 15px to describe and 14px for dates and controls. They’re class names in [Type](../components/type/type.md). If something needs a size between two of these, use the nearer one.
 
 ## Drawing
 
-Line work, square corners and hairlines, as in a technical drawing. Textures are hatches, and each has [one meaning](../components/hatch/hatch.md). Crop marks go on one drawing to a page.
+Line work, square corners and hairlines, as in a technical drawing. Every hairline is `--line`, and what stands off the page casts one [hatched shadow](../components/hatch/hatch.md). Textures are hatches, and each has [one meaning](../components/hatch/hatch.md). Crop marks go on one drawing to a page.
 
 ## Figures
 
@@ -33,9 +33,13 @@ A moving figure runs only while it’s on screen. With less motion asked for it 
 
 ## Space
 
-One column, `--sheet`, on every page. Words that read like an article have their own, `--prose`, which comes with [Prose](../components/prose/prose.md). The space above what’s in a section, `--section`, is the same as below it, and it’s the space above a page’s title too, down to the top of its capitals. The things in one are `--item` apart, two thirds as much, so a wider gap always means something new begins. Inside a thing it’s 40px to a closer look and 16px to a caption.
+One column, `--sheet`, on every page. Words that read like an article have their own, `--prose`, which comes with [Prose](../components/prose/prose.md). The space above what’s in a section, `--section`, is the same as below it, and it’s the space above a page’s title too, down to the top of its capitals. The things in one are `--item` apart, two thirds as much, so a wider gap always means something new begins. Under a page’s title it’s `--opening`, which the title brings itself. Inside a thing it’s 40px to a closer look and 16px to a caption.
 
 Everything in a row hangs from one line: the top of a name’s capitals is level with the top of its figure. A name stays beside a figure taller than itself as the page goes by, so the paper around it is never empty. Leave room rather than adding a rule or a box.
+
+## Links and controls
+
+A link is always underlined, and there’s one underline. A row in a list that’s a link from end to end shows it under the pointer. One [black button](../components/button/button.md) to a section, and everything else that’s pressed is outlined and turns to sand. The keyboard’s place is a 2px line in the pen’s color, set once for the whole system in `theme.css`.
 
 ## Words
 

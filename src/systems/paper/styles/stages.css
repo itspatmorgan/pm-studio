@@ -1,0 +1,53 @@
+/* The kit's demos, wherever they're set: square, a hairline, and the hatched shadow that `Cast` gives everything else. A stage clips
+   what's in it, so its shadow is laid by what holds it, in the same cell of a grid and behind. What's inside keeps its product's shapes. */
+.cs-page.cs-page :is(.cs-stage, .ps-stage, .hx-cam, .hx > .hx-window) {
+  position: relative;
+  max-width: none;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.cs-page.cs-page :is(.cs-scene, .ps, .hx, .hx-ask-wrap):has(> :is(.cs-stage, .ps-stage, .hx-cam, .hx-window)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+}
+.cs-page.cs-page :is(.cs-scene, .ps, .hx, .hx-ask-wrap) > :is(.cs-stage, .ps-stage, .hx-cam, .hx-window) {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.cs-page.cs-page :is(.cs-scene, .ps, .hx, .hx-ask-wrap):has(> :is(.cs-stage, .ps-stage, .hx-cam, .hx-window))::before,
+.cs-page.cs-page :is(.cs-scene, .ps, .hx, .hx-ask-wrap):has(> :is(.cs-stage, .ps-stage, .hx-cam, .hx-window))::after {
+  z-index: -1;
+  grid-area: 1 / 1;
+  transform: translate(9px, 9px);
+  content: "";
+}
+.cs-page.cs-page :is(.cs-scene, .ps, .hx, .hx-ask-wrap):has(> :is(.cs-stage, .ps-stage, .hx-cam, .hx-window))::before {
+  background: var(--background);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--pen) 42%, transparent);
+}
+.cs-page.cs-page :is(.cs-scene, .ps, .hx, .hx-ask-wrap):has(> :is(.cs-stage, .ps-stage, .hx-cam, .hx-window))::after {
+  background: color-mix(in oklab, var(--pen) 85%, transparent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M-3 3L3-3M0 12L12 0M9 15L15 9' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E") left top / 6px 6px;
+}
+/* A window that fills its stage has no edge of its own. */
+.cs-page.cs-page .hx-cam .hx-agent {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* What a demo is showing, said as everything said of a figure is. */
+.cs-page.cs-page .cs-tour {
+  width: 100%;
+  max-width: none;
+  margin: 28px 0 0;
+  padding: 0;
+}
+.cs-page.cs-page .cs-tour-caption {
+  color: var(--muted-foreground);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-style: italic;
+  letter-spacing: 0;
+}

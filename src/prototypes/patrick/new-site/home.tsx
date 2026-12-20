@@ -18,7 +18,7 @@ import { COLUMNS, Item, Section, wide } from '@/systems/paper/components/section
 import { social } from '@/systems/paper/components/site-shell';
 import { House, Street, Wall } from '@/systems/paper/components/street';
 import { useReduced } from '@/systems/paper/components/theme-hooks';
-import { caption, Out, serif, statement } from '@/systems/paper/components/type';
+import { caption, heading, link, listed, Out, rowLink, serif, small, statement } from '@/systems/paper/components/type';
 import { HugeiconsIcon, StarIcon } from '@/systems/paper/libraries/icons';
 import { places } from './_data/films';
 import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, MY_STUDIO, PATTERNS, REPOSITORY, STREET } from './_data/site';
@@ -34,8 +34,6 @@ import mixerStill from './hosted-media/mixer.jpg';
 // Who he is beside his portrait, where one feather comes to rest as the page opens, a drawing that divides as you pass it and turns into a feather beside the line from Ovid, then a title block for each part of what
 // he does, with every thing named on the left before it's shown on the right. Every project is there to be used where it stands. It ends
 // on the wings that the line from Ovid is about.
-
-const way = 'underline decoration-foreground/30 decoration-2 underline-offset-[6px] transition-colors hover:decoration-(--pen)';
 
 function Hero() {
   const still = useReduced();
@@ -74,14 +72,14 @@ function Studio() {
     <div className={`${wide} mt-(--section)`}>
       <div className={`${COLUMNS} items-end`}>
         <div className="md:col-span-7">
-          <p className={`${statement} text-[2.25rem] leading-[1.05] [text-box:trim-end_cap_alphabetic] md:text-[3.25rem]`}>The prototyping tool I built for my team, now open source</p>
+          <p className={`${heading} [text-box:trim-end_cap_alphabetic]`}>The prototyping tool I built for my team, now open source</p>
         </div>
         <div className="md:col-span-4 md:col-start-9">
           {/* It stands on the last line of the words, and ends where the film does. */}
           <p className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px] whitespace-nowrap md:flex-row-reverse md:flex-nowrap">
             <Link to="design-studio" className={button()}>About Design Studio</Link>
             <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" aria-label={`Design Studio on GitHub${stars ? `, ${stars} stars` : ''}`} className="group inline-flex items-center gap-2.5">
-              <span className={`${way} inline-flex items-center gap-1`}>GitHub <Out /></span>
+              <span className={`${link} inline-flex items-center gap-1`}>GitHub <Out /></span>
               {stars && <span className="inline-flex items-center gap-1 text-muted-foreground tabular-nums"><HugeiconsIcon icon={StarIcon} size={14} aria-hidden="true" />{stars}</span>}
             </a>
           </p>
@@ -159,7 +157,7 @@ function Fifty() {
       <ul className="grid grid-cols-2 gap-x-2.5 gap-y-8 sm:grid-cols-4 md:gap-x-3">
       {[34, 5, 27, 22, 13, 29, 11, 45].map(i => (
         <li key={i}>
-          <PrincipleDrawing i={i} className="grid aspect-square place-items-center border border-foreground/20" />
+          <PrincipleDrawing i={i} className="grid aspect-square place-items-center border border-(--line)" />
           <p className={`${caption} mt-3 leading-[1.3]!`}>{principles[i].title}</p>
         </li>
       ))}
@@ -179,12 +177,12 @@ function Essays() {
         <div className="max-md:pt-10 md:-mt-[23px]"><EssayTimeline /></div>
         <figcaption className={`${caption} mt-3 pl-11 lg:pl-14`}>{everyEssay.length} essays, each on the day it came out</figcaption>
       </figure>
-      <ul className="mt-10 border-b border-foreground/20">
+      <ul className="mt-10 border-b border-(--line)">
         {picks.map(i => (
-          <li key={i} className="border-t border-foreground/20">
+          <li key={i} className="border-t border-(--line)">
             <EssayLink slug={everyEssay[i].slug} className="group flex items-baseline justify-between gap-x-8 py-4">
-              <span className={`${serif} text-[1.25rem] leading-[1.2] text-balance decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline`}>{everyEssay[i].title}</span>
-              <span className="shrink-0 text-[14px] text-muted-foreground tabular-nums">{monthOf(everyEssay[i].date)}</span>
+              <span className={`${listed} ${rowLink}`}>{everyEssay[i].title}</span>
+              <span className={`${small} shrink-0`}>{monthOf(everyEssay[i].date)}</span>
             </EssayLink>
           </li>
         ))}
@@ -203,7 +201,7 @@ function Writing() {
         action={
           <p className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px]">
             <Button href={social.newsletter} out>Subscribe <Out /></Button>
-            <Link to="writing" className={way}>All {everyEssay.length} essays →</Link>
+            <Link to="writing" className={link}>All {everyEssay.length} essays →</Link>
           </p>
         }
         figure={<Essays />}
@@ -222,11 +220,11 @@ function Writing() {
         figure={
           <ul>
             {features.map(f => (
-              <li key={f.href} className="border-t border-foreground/20 last:border-b">
+              <li key={f.href} className="border-t border-(--line) last:border-b">
                 <a href={f.href} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 py-4">
                   <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-                    <span className={`${serif} text-[1.25rem]`}><span className="decoration-foreground/40 underline-offset-4 group-hover:underline">{f.title}</span></span>
-                    <span className="text-[14px] text-muted-foreground">{f.sub}</span>
+                    <span className={listed}><span className={rowLink}>{f.title}</span></span>
+                    <span className={small}>{f.sub}</span>
                   </span>
                   <Out size={16} className="text-muted-foreground transition-colors group-hover:text-foreground" />
                 </a>

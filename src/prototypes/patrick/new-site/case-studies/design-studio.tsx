@@ -35,8 +35,8 @@ const moments: Moment[] = [
 function Merged() {
   return (
     <ol aria-label="Joe's pull request to Design Studio" className="mt-8 text-[15px] text-muted-foreground">
-      <li className="flex items-center gap-3 border-t border-foreground/20 py-3.5"><HugeiconsIcon icon={Tick02Icon} size={16} aria-hidden="true" className="text-foreground" /><span><b className="font-medium text-foreground">github-actions</b> bot approved these changes</span></li>
-      <li className="flex items-center gap-3 border-y border-foreground/20 py-3.5"><HugeiconsIcon icon={GitMergeIcon} size={16} aria-hidden="true" className="text-foreground" /><span><b className="font-medium text-foreground">joesalowitz</b> enabled auto-merge (squash)</span></li>
+      <li className="flex items-center gap-3 border-t border-(--line) py-3.5"><HugeiconsIcon icon={Tick02Icon} size={16} aria-hidden="true" className="text-foreground" /><span><b className="font-medium text-foreground">github-actions</b> bot approved these changes</span></li>
+      <li className="flex items-center gap-3 border-y border-(--line) py-3.5"><HugeiconsIcon icon={GitMergeIcon} size={16} aria-hidden="true" className="text-foreground" /><span><b className="font-medium text-foreground">joesalowitz</b> enabled auto-merge (squash)</span></li>
     </ol>
   );
 }

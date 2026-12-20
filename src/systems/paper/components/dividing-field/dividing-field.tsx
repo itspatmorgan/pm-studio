@@ -150,7 +150,7 @@ export function DividingField({ wide = false, fill = false, seed = 31, at }: { /
 
   return (
     <div ref={root} className={wide || fill ? (fill ? 'size-full' : 'bg-background') : sheetWidth}>
-      <div className={`relative ${fill ? 'size-full' : wide ? 'h-[clamp(280px,42svh,460px)] border-t border-foreground/25' : 'h-[clamp(300px,46svh,440px)] border border-foreground/20'}`}>
+      <div className={`relative ${fill ? 'size-full' : wide ? 'h-[clamp(280px,42svh,460px)] border-t border-(--line)' : 'h-[clamp(300px,46svh,440px)] border border-(--line)'}`}>
         {!wide && !fill && <CropMarks />}
         <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
       </div>

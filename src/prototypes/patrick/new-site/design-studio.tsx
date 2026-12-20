@@ -1,7 +1,7 @@
 /** @studio-id 01w99kx8sxvhv9ca */
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from '@module/prototypes';
-import { button } from '@/systems/paper/components/button';
+import { button, choice } from '@/systems/paper/components/button';
 import { Slide } from '@/systems/paper/components/case-study';
 import { agentHarnesses, StudioAsk, StudioDocs, StudioHero, StudioRange, StudioShare, StudioSystems } from '@/systems/paper/components/design-studio';
 import { Cast } from '@/systems/paper/components/hatch';
@@ -10,7 +10,7 @@ import { Prose } from '@/systems/paper/components/prose';
 import { wide } from '@/systems/paper/components/section';
 import { Signature } from '@/systems/paper/components/signature';
 import { social } from '@/systems/paper/components/site-shell';
-import { link, nameLink, Out, serif, statement } from '@/systems/paper/components/type';
+import { body, heading, link, name, nameLink, Out, serif, statement } from '@/systems/paper/components/type';
 import { ArrowRight01Icon, Copy01Icon, GithubIcon, HugeiconsIcon, StarIcon } from '@/systems/paper/libraries/icons';
 import { agentGuide } from './_data/agent-guide';
 import { agentText, communityTools, installationPrompt, liveDemo, publishingGuide, publishingPrompt, setupGuide } from './_data/design-studio';
@@ -56,7 +56,7 @@ function Head({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
           <path d="M11.314 0H13.029C16.211 0 19.264 1.264 21.514 3.515C23.764 5.765 25.029 8.817 25.029 12C25.029 15.183 23.764 18.235 21.514 20.485C19.264 22.736 16.211 24 13.029 24H11.314V0Z" />
         </svg>
         <span className={`${serif} text-[1.25rem] leading-none [text-box:trim-both_cap_alphabetic] max-sm:sr-only`}>Design Studio</span>
-        <span className="border border-foreground/25 px-1.5 py-[5px] text-[12px] leading-none [text-box:trim-both_cap_alphabetic] text-muted-foreground">Beta</span>
+        <span className="border border-(--line) px-1.5 py-[5px] text-[12px] leading-none [text-box:trim-both_cap_alphabetic] text-muted-foreground">Beta</span>
       </p>
       <div className="flex items-center gap-4 text-[14px] sm:gap-6">
         <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" aria-label={`View Design Studio on GitHub${stars ? `, ${stars} stars` : ''}`} className="inline-flex min-h-11 items-center gap-2 text-muted-foreground transition-colors hover:text-foreground">
@@ -64,9 +64,9 @@ function Head({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
           <span className="leading-none [text-box:trim-both_cap_alphabetic] max-sm:hidden">GitHub</span>
           {stars && <span className="inline-flex items-center gap-1 tabular-nums"><HugeiconsIcon icon={StarIcon} size={13} aria-hidden="true" /><span className="leading-none [text-box:trim-both_cap_alphabetic]">{stars}</span></span>}
         </a>
-        <div role="group" aria-label="Reading mode" className="flex border border-foreground/25">
+        <div role="group" aria-label="Reading mode" className="flex border border-(--line)">
           {(['human', 'agent'] as const).map(m => (
-            <button key={m} type="button" aria-pressed={mode === m} onClick={() => onMode(m)} className="px-3.5 py-2 leading-none text-muted-foreground capitalize transition-colors hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-background dark:aria-pressed:bg-(--stock) dark:aria-pressed:text-(--on-stock)">{m}</button>
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => onMode(m)} className={`${choice} px-4 capitalize not-last:border-r`}>{m}</button>
           ))}
         </div>
       </div>
@@ -110,9 +110,9 @@ function Prompt({ step, title, prompt, guide, guideLabel, tools, label }: { step
     if (el) setLong(el.scrollHeight > el.clientHeight + 1);
   }, []);
   return (
-    <li className="flex min-w-0 flex-col border border-foreground/20 p-5 md:p-7">
-      <h3 className={`${serif} flex items-baseline gap-3 text-[1.5rem] leading-tight`}><span aria-hidden="true" className="text-muted-foreground italic tabular-nums">{step}</span>{title}</h3>
-      <div className="mt-5 border-t border-foreground/20 pt-4">
+    <li className="flex min-w-0 flex-col border border-(--line) p-5 md:p-7">
+      <h3 className={`${name} flex items-baseline gap-3`}><span aria-hidden="true" className="text-muted-foreground italic tabular-nums">{step}</span>{title}</h3>
+      <div className="mt-5 border-t border-(--line) pt-4">
         <p ref={words} className={`text-[14px] leading-relaxed [overflow-wrap:anywhere] text-muted-foreground ${open ? '' : 'line-clamp-3'}`}>
           {prompt.split(/(https:\/\/\S+?)(?=[.,]?(?:\s|$))/).map((part, i) => (i % 2 ? part.split(/(?<=\/)/).map((bit, j) => <Fragment key={`${i}-${j}`}>{j > 0 && <wbr />}{bit}</Fragment>) : part))}
         </p>
@@ -134,9 +134,9 @@ function Human() {
       <Slide id="browse-title" title="One workspace for you and your agent" line="Context, flows, screens and canvases sit side by side. Your agent builds them, and you refine them in the same place."><StudioHero /></Slide>
       <section className="cs-slide" aria-label="Who uses Design Studio">
         <figure>
-          <blockquote className={`${statement} mx-auto max-w-[22ch] text-[2rem] leading-[1.1] md:text-[3.5rem]`}>“We have essentially replaced Figma with this at Sublime.”</blockquote>
+          <blockquote className={`${heading} mx-auto max-w-[24ch]`}>“We have essentially replaced Figma with this at Sublime.”</blockquote>
           <figcaption className="mt-8 flex items-center justify-center gap-3 text-left text-[15px] leading-snug">
-            <img src={joe} alt="" width={44} height={44} loading="lazy" className="size-11 border border-foreground/20 object-cover" />
+            <img src={joe} alt="" width={44} height={44} loading="lazy" className="size-11 border border-(--line) object-cover" />
             <span><span className="block font-medium">Joe Salowitz</span><span className="text-muted-foreground">Product Designer at Sublime, <a href="https://x.com/JoeSalowitz/status/2114915923283120187" target="_blank" rel="noopener noreferrer" className={link}>on X</a></span></span>
           </figcaption>
         </figure>
@@ -157,10 +157,10 @@ function Human() {
           {communityTools.map(t => (
             <li key={t.name}>
               <a href={t.href} target="_blank" rel="noopener noreferrer" className="group block">
-                <img src={t.image} alt="" loading="lazy" className="aspect-[1200/630] w-full border border-foreground/20 object-cover" />
-                <span className={`${serif} mt-5 block text-[1.5rem] leading-[1.15]`}><span className={nameLink}>{t.name}</span> <Out size={18} className="align-baseline text-muted-foreground" /></span>
-                <span className="mt-2 block text-[15px] text-muted-foreground">{t.by}</span>
-                <span className="mt-3 block text-[16px] leading-relaxed text-pretty">{t.does}</span>
+                <img src={t.image} alt="" loading="lazy" className="aspect-[1200/630] w-full border border-(--line) object-cover" />
+                <span className={`${name} mt-5 block`}><span className={nameLink}>{t.name}</span> <Out size={18} className="align-baseline text-muted-foreground" /></span>
+                <span className={`${body} mt-2 block`}>{t.by}</span>
+                <span className={`${body} mt-3 block text-foreground!`}>{t.does}</span>
               </a>
             </li>
           ))}
@@ -181,11 +181,11 @@ function Human() {
         <ul className="mx-auto mt-12 grid max-w-[560px] gap-x-9 gap-y-12 text-left lg:max-w-none lg:grid-cols-3">{features.map(f => <li key={f.title}><MediaCard {...f} /></li>)}</ul>
       </section>
       <section className="ds-note" aria-labelledby="note-title">
-        <h2 id="note-title" className={`${statement} text-[2rem] leading-[1.08] md:text-[3rem]`}>A note from the creator</h2>
+        <h2 id="note-title" className={heading}>A note from the creator</h2>
         <div className="mt-10 grid items-start gap-x-20 gap-y-10 md:grid-cols-[minmax(0,1fr)_auto]">
           <Link to="about" aria-label="About Patrick Morgan" className="relative block size-[240px] md:order-2 md:mt-2 lg:size-[320px]">
             <Cast hatch="cross" />
-            <span className="relative block size-full overflow-hidden border border-foreground/20"><img src={livingRoom} alt="Patrick Morgan" loading="lazy" className="size-full scale-[1.55] object-cover object-[43%_54%]" /></span>
+            <span className="relative block size-full overflow-hidden border border-(--line)"><img src={livingRoom} alt="Patrick Morgan" loading="lazy" className="size-full scale-[1.55] object-cover object-[43%_54%]" /></span>
           </Link>
           <div className="max-w-(--prose)">
             <Prose>
@@ -222,7 +222,7 @@ function Agent() {
         <button type="button" onClick={() => copy(agentGuide)} className={button()}><span aria-live="polite">{copied ? 'Copied' : 'Copy guide'}</span></button>
         <Away href={agentText}>Open plain text</Away>
       </div>
-      <pre className="mt-10 border border-foreground/20 p-5 font-mono text-[13px] leading-relaxed break-words whitespace-pre-wrap md:p-9"><code>{agentGuide}</code></pre>
+      <pre className="mt-10 border border-(--line) p-5 font-mono text-[13px] leading-relaxed break-words whitespace-pre-wrap md:p-9"><code>{agentGuide}</code></pre>
     </section>
   );
 }

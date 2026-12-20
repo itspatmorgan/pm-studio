@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { outlined } from '../button';
 import { caption } from '../type';
 import styles from './figure.module.css';
 
@@ -27,7 +28,7 @@ export function Caption({ children, controls, className = '' }: { children: Reac
 
 /** Square corners and a hairline. `dots` lays what's in it on the sheet's dot grid. */
 export function Frame({ dots, className = '', children }: { dots?: boolean; className?: string; children?: ReactNode }) {
-  return <div className={`relative border border-foreground/20 bg-background ${dots ? styles.dots : ''} ${className}`}>{children}</div>;
+  return <div className={`relative border border-(--line) bg-background ${dots ? styles.dots : ''} ${className}`}>{children}</div>;
 }
 
 /** A part of a figure that's a matter of degree. */
@@ -42,7 +43,7 @@ export function Range({ name, value, min, max, step = 0.05, onChange }: { name: 
 
 /** A part of a figure that's pressed. */
 export function Press({ onClick, className = '', children }: { onClick: () => void; className?: string; children: ReactNode }) {
-  return <button type="button" onClick={onClick} className={`border border-foreground/25 px-3.5 py-2 transition-colors hover:border-foreground ${className}`}>{children}</button>;
+  return <button type="button" onClick={onClick} className={`${outlined} ${className}`}>{children}</button>;
 }
 
 /** Closer looks at the figure above them, three across, each with its own caption. On a phone the first leads and the rest go in pairs. */
@@ -52,7 +53,7 @@ export function Details({ children }: { children: ReactNode }) {
 export function Detail({ name, children }: { name: string; children: ReactNode }) {
   return (
     <figure>
-      <div className="overflow-hidden border border-foreground/20">{children}</div>
+      <div className="overflow-hidden border border-(--line)">{children}</div>
       <figcaption className={`${caption} mt-3`}>{name}</figcaption>
     </figure>
   );

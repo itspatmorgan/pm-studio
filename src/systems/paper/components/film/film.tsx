@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Caption } from '../figure';
 import { useDark, useReduced } from '../theme-hooks';
-import { caption, serif } from '../type';
+import { caption, listed, rowLink } from '../type';
 
 // Silent films of real work. The line under one says what's happening in it as it happens, and where there are several their names are
 // the way between them. Films play while they're on screen. With less motion asked for they wait to be started.
@@ -56,7 +56,7 @@ export function Films({ places, note, opens }: { places: Place[]; /** The way in
   return (
     <figure ref={root}>
       {/* The edge is out here, so what's in the corner sits inside it. */}
-      <div className="relative border border-foreground/20">
+      <div className="relative border border-(--line)">
         <button type="button" aria-label={playing ? 'Pause the film' : 'Play the film'} onClick={() => setChosen(!playing)} className="group relative block w-full cursor-pointer overflow-hidden">
           <video
             ref={video}
@@ -89,10 +89,10 @@ export function Films({ places, note, opens }: { places: Place[]; /** The way in
               }}
               className="group block w-full cursor-pointer text-left"
             >
-              <span className="relative block h-px bg-foreground/20">
+              <span className="relative block h-px bg-(--line)">
                 <i ref={el => void (bars.current[i] = el)} className="absolute inset-x-0 -top-px h-[3px] origin-left bg-(--pen)" style={{ transform: 'scaleX(0)' }} />
               </span>
-              <span className={`${serif} mt-4 block text-[1.1875rem] leading-tight decoration-foreground/40 underline-offset-4 transition-colors group-hover:underline ${at === i ? '' : 'text-muted-foreground'}`}>{p.name}</span>
+              <span className={`${listed} ${rowLink} mt-4 block transition-colors ${at === i ? '' : 'text-muted-foreground'}`}>{p.name}</span>
             </button>
           </li>
         ))}

@@ -37,7 +37,7 @@ export function WorkCard({ of }: { of: Work }) {
     <div className="relative">
       <Cast hatch="diagonal" />
       {/* The cards are drawn at 16 by 9, so this is too, with its edge laid over them. */}
-      <div ref={ref} data-project-card className="texture-bg relative aspect-[16/9] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-foreground/20">
+      <div ref={ref} data-project-card className="texture-bg relative aspect-[16/9] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-(--line)">
         <Product of={of} />
       </div>
     </div>

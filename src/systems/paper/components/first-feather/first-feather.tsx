@@ -291,7 +291,7 @@ export function FirstFeather({ children, at }: { /** What it's drawn beside, at 
   return (
     <div ref={root} className="relative">
       <div className={sheetWidth}>
-        <div ref={frameRef} className="relative h-[clamp(300px,46svh,440px)] border border-foreground/20"><CropMarks /></div>
+        <div ref={frameRef} className="relative h-[clamp(300px,46svh,440px)] border border-(--line)"><CropMarks /></div>
       </div>
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full" />
       <div ref={areaRef} className="relative mt-(--section) h-[430px] md:h-[clamp(440px,62svh,600px)]">{children}</div>

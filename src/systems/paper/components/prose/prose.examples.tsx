@@ -21,7 +21,7 @@ export const Everything = () => (
       </ol>
       <blockquote><p>We shape our tools, and thereafter our tools shape us.</p></blockquote>
       <figure>
-        <div className="relative aspect-video border border-foreground/20"><PatternArt visual={{ pattern: 'subdivision', seed: 481 }} colors={inks} /></div>
+        <div className="relative aspect-video border border-(--line)"><PatternArt visual={{ pattern: 'subdivision', seed: 481 }} colors={inks} /></div>
       </figure>
       <pre><code>{'pnpm install\npnpm studio dev'}</code></pre>
       <table>

@@ -61,7 +61,7 @@ function Places({ pages, current }: { pages: Page[]; current?: string }) {
   const point = (e: { currentTarget: HTMLElement }) => setOver(span(e.currentTarget));
   const follows = { onPointerEnter: point, onFocus: point };
   return (
-    <nav ref={nav} aria-label="Main" onPointerLeave={() => setOver(null)} onBlur={() => setOver(null)} className={`${styles.places} ${serif} relative flex flex-1 items-stretch justify-between px-3 max-sm:order-last max-sm:h-12 max-sm:basis-full max-sm:border-t max-sm:border-foreground/20 text-[0.9375rem] sm:justify-end sm:text-[1rem] sm:px-3 md:text-[1.125rem]`}>
+    <nav ref={nav} aria-label="Main" onPointerLeave={() => setOver(null)} onBlur={() => setOver(null)} className={`${styles.places} ${serif} relative flex flex-1 items-stretch justify-between px-3 max-sm:order-last max-sm:h-12 max-sm:basis-full max-sm:border-t max-sm:border-(--line) text-[0.9375rem] sm:justify-end sm:text-[1rem] sm:px-3 md:text-[1.125rem]`}>
       {pages.map(p => <Link key={p.id} to={p.to} aria-current={current === p.id ? 'page' : undefined} className={styles.place} {...follows}><span>{p.name}</span></Link>)}
       <span aria-hidden="true" className={styles.line} data-on={at ? '' : undefined} data-settled={settled ? '' : undefined} style={{ width: line.w, transform: `translateX(${line.x}px)` }}><i key={drawn} data-draws={drawn ? '' : undefined} /></span>
     </nav>
@@ -116,26 +116,26 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
   }, []);
   return (
     <div ref={page} className={styles.page}>
-      <header className="sticky top-0 z-30 max-sm:-top-12 border-b border-foreground/20 bg-background">
+      <header className="sticky top-0 z-30 max-sm:-top-12 border-b border-(--line) bg-background">
         <div className={`${wide} flex items-stretch max-sm:flex-wrap max-sm:px-0! sm:h-14 md:h-16`}>
-          <Link to={home} aria-label="Patrick Morgan, home" aria-current={current === 'home' ? 'page' : undefined} className={`${styles.end} grid w-12 shrink-0 place-items-center border-x border-foreground/20 max-sm:h-12 max-sm:border-l-0 sm:w-14 md:w-16`}>
+          <Link to={home} aria-label="Patrick Morgan, home" aria-current={current === 'home' ? 'page' : undefined} className={`${styles.end} grid w-12 shrink-0 place-items-center border-x border-(--line) max-sm:h-12 max-sm:border-l-0 sm:w-14 md:w-16`}>
             <Mark framed={false} className="size-9 md:size-10" />
           </Link>
           <Places pages={pages} current={current} />
-          <a href={EMAIL} className={`${styles.end} flex items-center gap-2 border-l border-foreground/20 px-5 text-[14px] max-sm:ml-auto lg:px-6`}>
+          <a href={EMAIL} className={`${styles.end} flex items-center gap-2 border-l border-(--line) px-5 text-[14px] max-sm:ml-auto lg:px-6`}>
             <HugeiconsIcon icon={Mail01Icon} size={16} aria-hidden="true" /> Email me
           </a>
-          <ThemeToggle className={`${styles.end} w-12 shrink-0 border-x border-foreground/20 max-sm:h-12 max-sm:border-r-0 sm:w-14 md:w-16`} />
+          <ThemeToggle className={`${styles.end} w-12 shrink-0 border-x border-(--line) max-sm:h-12 max-sm:border-r-0 sm:w-14 md:w-16`} />
         </div>
       </header>
       <main className={styles.body}>{children}</main>
-      <footer className="mt-(--section) border-t border-foreground/20">
+      <footer className="mt-(--section) border-t border-(--line)">
         <div className={`${wide} pt-16 pb-8 md:pt-24`}>
           <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-10">
             <p className={`${statement} text-[3rem] leading-[1.05] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
             <Button href={EMAIL} size="large">Email me</Button>
           </div>
-          <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-t border-foreground/20 pt-5 text-[15px] md:mt-16">
+          <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-t border-(--line) pt-5 text-[15px] md:mt-16">
             {ways.map(([name, href]) => (
               <li key={name}>
                 <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1`}>{name} <Out /></a>

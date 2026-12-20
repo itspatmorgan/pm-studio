@@ -1,13 +1,13 @@
 /** @studio-id vfat5bv7rvxbjkzk */
 import { memo, useCallback, useMemo, useState } from 'react';
-import { Button } from '@/systems/paper/components/button';
+import { Button, choice, outlined } from '@/systems/paper/components/button';
 import { EssayArt, EssayTimeline, everyEssay, monthOf, themes, type Essay } from '@/systems/paper/components/essay-timeline';
 import { Passage } from '@/systems/paper/components/ovid';
 import { PageTitle } from '@/systems/paper/components/page-title';
 import { wide } from '@/systems/paper/components/section';
 import { social } from '@/systems/paper/components/site-shell';
 import { useDark, usePhone } from '@/systems/paper/components/theme-hooks';
-import { Out, serif } from '@/systems/paper/components/type';
+import { listed, Out, rowLink, small } from '@/systems/paper/components/type';
 import { EssayLink } from './_components/essay-link';
 import { Site } from './_components/site';
 
@@ -18,9 +18,6 @@ import { Site } from './_components/site';
 // Three spaces set it out: a section's at the top and before the feathers, 80px over the timeline and under it, and 24px between the
 // themes, the list they sort and its pages, which are one thing.
 
-/** A turn of the list. */
-const turn = 'h-11 border border-foreground/20 px-4 whitespace-nowrap transition-colors hover:border-foreground/50 hover:z-10 disabled:text-muted-foreground/60 disabled:hover:border-foreground/20';
-
 const shelves: { name: string; has: (e: Essay) => boolean }[] = [
   { name: 'All', has: () => true },
   { name: 'Featured', has: e => e.featured },
@@ -30,12 +27,12 @@ const shelves: { name: string; has: (e: Essay) => boolean }[] = [
 const Row = memo(function Row({ i, dark, onPoint }: { i: number; dark: boolean; onPoint: (i: number | null) => void }) {
   const e = everyEssay[i];
   return (
-    <li className="border-t border-foreground/20">
+    <li className="border-t border-(--line)">
       <EssayLink slug={e.slug} onPointerEnter={p => p.pointerType === 'mouse' && onPoint(i)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(i)} onBlur={() => onPoint(null)} className="group flex h-full items-center gap-5 py-4">
-        <EssayArt essay={e} dark={dark} plays className="w-16 shrink-0 border border-foreground/20 transition-colors group-hover:border-(--pen)" />
+        <EssayArt essay={e} dark={dark} plays className="w-16 shrink-0 border border-(--line) transition-colors group-hover:border-(--pen)" />
         <span>
-          <span className={`${serif} block text-[1.25rem] leading-[1.2] decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline`}>{e.title}</span>
-          <span className="mt-1.5 block text-[14px] text-muted-foreground tabular-nums">{monthOf(e.date)}</span>
+          <span className={`${listed} ${rowLink} block`}>{e.title}</span>
+          <span className={`${small} mt-1.5 block`}>{monthOf(e.date)}</span>
         </span>
       </EssayLink>
     </li>
@@ -76,37 +73,37 @@ export default function Writing() {
           action={
             <div className="flex items-center gap-5 lg:flex-row-reverse">
               <Button href={social.newsletter} out>Subscribe <Out /></Button>
-              <span className="text-[14px] text-muted-foreground">7,700+ readers</span>
+              <span className={small}>7,700+ readers</span>
             </div>
           }
         >
           Everything from my newsletter, Unknown Arts, on AI, design and systems thinking.
         </PageTitle>
         {/* 80px to the first lines, which stand 24px down in their row. */}
-        <div className="mt-14">
-          <EssayTimeline lit={at} only={shelf.has} onYear={go} art={e => <EssayArt essay={e} dark={dark} className="w-16 shrink-0 self-start border-r border-foreground/20" />} />
+        <div className="-mt-6">
+          <EssayTimeline lit={at} only={shelf.has} onYear={go} art={e => <EssayArt essay={e} dark={dark} className="w-16 shrink-0 self-start border-r border-(--line)" />} />
         </div>
       </section>
 
       <section aria-label="Essays" className={`${wide} mt-(--section) md:mt-20`}>
-        <ul aria-label="Themes" className="flex flex-wrap pt-px pl-px text-[14px] lg:text-[15px]">
+        <ul aria-label="Themes" className="flex flex-wrap pt-px pl-px">
           {shelves.map(s => (
             <li key={s.name} className="-mt-px -ml-px grow">
-              <button type="button" aria-pressed={s === shelf} onClick={() => pick(s)} className="flex h-11 w-full items-center justify-center gap-2 border border-foreground/20 px-3.5 md:px-2 lg:px-3.5 whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-(--stock) aria-pressed:text-(--on-stock)">
+              <button type="button" aria-pressed={s === shelf} onClick={() => pick(s)} className={`${choice} w-full border px-3.5 md:px-2 lg:px-3.5`}>
                 {s.name} <span className="text-[12px] tabular-nums opacity-80">{everyEssay.filter(s.has).length}</span>
               </button>
             </li>
           ))}
         </ul>
-        <ul className="mt-6 grid border-b border-foreground/20 md:grid-cols-2 md:gap-x-10">
+        <ul className="mt-6 grid border-b border-(--line) md:grid-cols-2 md:gap-x-10">
           {those.slice(start, start + size).map(i => <Row key={i} i={i} dark={dark} onPoint={point} />)}
         </ul>
         {last > 0 && (
-          <div className="mt-6 flex items-center justify-between gap-6 text-[15px]">
-            <p aria-live="polite" className="text-muted-foreground tabular-nums">{start + 1}–{start + size} of {those.length}</p>
+          <div className="mt-6 flex items-center justify-between gap-6">
+            <p aria-live="polite" className={small}>{start + 1}–{start + size} of {those.length}</p>
             <div className="flex">
-              <button type="button" disabled={start === 0} onClick={() => setFrom(Math.max(0, start - size))} className={turn}>← Newer</button>
-              <button type="button" disabled={start === last} onClick={() => setFrom(start + size)} className={`${turn} -ml-px`}>Older →</button>
+              <button type="button" disabled={start === 0} onClick={() => setFrom(Math.max(0, start - size))} className={outlined}>← Newer</button>
+              <button type="button" disabled={start === last} onClick={() => setFrom(start + size)} className={`${outlined} -ml-px`}>Older →</button>
             </div>
           </div>
         )}

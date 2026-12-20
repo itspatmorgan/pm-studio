@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Field as HatchField, trim, type Hatch } from '../hatch';
-import { nameLink, serif } from '../type';
+import { Block, type Hatch } from '../hatch';
+import { body, name as named, nameLink } from '../type';
 
 // The page's drawing sheet. Everything sits on twelve columns, so a thing is always named before it's seen. A section opens with a title
 // block, as a drawing does, and the space between things comes in two steps: between sections, and between the things in one.
@@ -12,21 +12,11 @@ export const COLUMNS = 'grid gap-x-10 gap-y-7 md:grid-cols-12';
 /** The width everything on a page is set to. */
 export const wide = 'mx-auto w-full max-w-(--sheet) px-6 sm:px-10';
 
-/** A section, opened by its title block: rules from edge to edge, and its name. The hatch is a
- * 12px tile, and the bar is a whole number of tiles high. It's laid from the block outward on both sides, so it meets
- * every rule on a full tile and only runs out where the page does. Where there's no room for it, the name keeps to
- * the sheet's own margin, over what it names. */
+/** A section, opened by its title block. */
 export function Section({ part, title, hatch, children }: { part: string; title: string; hatch: Hatch; children?: ReactNode }) {
   return (
-    <section data-part={part} className={`mt-(--section) scroll-mt-14 md:scroll-mt-16`}>
-      <div className="grid border-y border-foreground/20 md:grid-cols-[minmax(0,1fr)_minmax(0,calc(var(--sheet)_-_2rem))_minmax(0,1fr)]">
-        <HatchField quiet hatch={hatch} className="hidden -scale-x-100 md:block" />
-        <div className="flex h-[71px] items-center border-foreground/20 px-6 max-md:border-b sm:px-10 md:h-[95px] md:px-[clamp(1.5rem,calc(2.5rem_-_(100vw_-_1148px)/2),2.5rem)] min-[1149px]:border-x">
-          <h2 className={`${serif} ${trim} text-[1.75rem] tracking-[-0.02em] md:text-[2.5rem]`}>{title}</h2>
-        </div>
-        <HatchField quiet hatch={hatch} className="hidden md:block" />
-        <HatchField quiet hatch={hatch} className="h-[23px] md:hidden" />
-      </div>
+    <section data-part={part} className="mt-(--section) scroll-mt-14 md:scroll-mt-16">
+      <Block as="h2" hatch={hatch} title={title} />
       {children}
     </section>
   );
@@ -34,15 +24,15 @@ export function Section({ part, title, hatch, children }: { part: string; title:
 
 /** One thing in a section: its name, linked if it goes somewhere, and what it is, then its figure. `index` is what the figure is
  * telling, if it has a story, and sits under the words on a wide page and under the figure on a phone. */
-export function Item({ name, href, children, action, index, figure, first = false }: { name: ReactNode; href?: string; children?: ReactNode; action?: ReactNode; index?: ReactNode; figure: ReactNode; first?: boolean }) {
+export function Item({ name, href, children, action, index, figure, first = false }: { name: ReactNode; href?: string; children?: ReactNode; action?: ReactNode; index?: ReactNode; figure: ReactNode; /** The first in its section, or on a page, whose title brings the space under it. */ first?: boolean | 'page' }) {
   return (
-    <article className={`${wide} ${first ? FIRST : ITEM}`}>
+    <article className={`${wide} ${first === 'page' ? '' : first ? FIRST : ITEM}`}>
       <div className={`${COLUMNS} md:grid-rows-[auto_1fr]`}>
         {/* With nothing under it, the name keeps beside its figure. It hangs from the figure's top edge by its capitals. */}
         <div className={`md:col-span-4 ${index ? '' : 'md:row-span-2'}`}>
           <div className={index ? '' : 'md:sticky md:top-28'}>
-            <h3 className={`${serif} text-[1.625rem] leading-[1.15] tracking-[-0.01em] [text-box:trim-both_cap_alphabetic]`}>{href ? <a href={href} className={nameLink}>{name}</a> : name}</h3>
-            {children && <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-pretty text-muted-foreground">{children}</p>}
+            <h3 className={`${named} [text-box:trim-both_cap_alphabetic]`}>{href ? <a href={href} className={nameLink}>{name}</a> : name}</h3>
+            {children && <p className={`${body} mt-4 max-w-[34ch]`}>{children}</p>}
             {action && <div className="mt-5">{action}</div>}
           </div>
         </div>

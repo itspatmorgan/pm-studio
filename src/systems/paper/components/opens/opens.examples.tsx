@@ -11,7 +11,7 @@ export const FromAFigure = () => (
 );
 
 export const FromACorner = () => (
-  <div className="relative h-48 w-72 border border-foreground/20">
+  <div className="relative h-48 w-72 border border-(--line)">
     <Opens name="Pattern Engine" label="Open the workbench" src={() => 'about:blank'} href="https://studio.itspatmorgan.com" />
   </div>
 );

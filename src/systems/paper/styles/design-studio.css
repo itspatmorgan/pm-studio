@@ -8,7 +8,8 @@
   font-weight: 380;
   letter-spacing: -0.02em;
 }
-.ds-landing .cs-slide > h2 { max-width: none; font-size: clamp(1.875rem, 3.4vw, 3rem); line-height: 1.08; }
+.ds-landing .cs-slide:not(.ds-hero) { padding-top: var(--section); }
+.ds-landing .cs-slide > h2 { max-width: none; font-size: var(--heading); line-height: 1.08; }
 .ds-landing .cs-slide > p { max-width: 46em; margin-top: 20px; font-size: 17px; line-height: 1.6; letter-spacing: 0; text-wrap: balance; }
 .ds-landing .cs-slide > p a { color: var(--foreground); }
 /* The opening: its title is the size of any page's, and has a section's room over it and over the film. */
@@ -21,17 +22,5 @@
 .ds-logo { display: block; width: 16px; height: 16px; flex-shrink: 0; background: currentColor; mask: var(--vendor-logo) center / contain no-repeat; }
 .ds-hero-studio { margin-top: clamp(64px, 9cqi, 96px); }
 .ds-hero-studio .hx-ask-wrap { margin-top: 0; }
-
-/* Every frame is the page's own: square, a hairline, and the shadow a drawing casts. What's inside keeps its product's shapes. */
-.ds-landing :is(.cs-stage, .ps, .ps-stage, .cs-tour) { max-width: none; }
-.ds-landing .cs-stage, .ds-landing .hx-agent, .ds-landing .hx-cam, .ds-landing .hx > .hx-window, .ds-landing .ps .ps-stage {
-  border: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
-  border-radius: 0;
-  box-shadow: 10px 10px 0 -1px var(--background), 10px 10px 0 0 color-mix(in oklab, var(--pen) 45%, transparent);
-}
-.ds-landing .hx-cam .hx-agent { border: 0; box-shadow: none; }
-.ds-landing .cs-slide .cs-tour { margin-top: 28px; padding: 0; }
-.ds-landing .cs-tour-caption { color: var(--muted-foreground); font-family: var(--font-serif); font-size: 15px; font-style: italic; letter-spacing: 0; }
-@media (max-width: 640px) {
-  .ds-landing .cs-slide > p { font-size: 16px; }
-}
+/* How the demos are framed is in stages.css. */
+.ds-landing .ps { max-width: none; }

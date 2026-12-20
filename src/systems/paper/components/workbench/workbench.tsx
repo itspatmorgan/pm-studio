@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { choice, pick } from '../button';
 import { dots } from '../figure';
 import figure from '../figure/figure.module.css';
 import { sheets, type Sheet } from '../ink';
@@ -13,9 +14,9 @@ export function Workbench({ name, shape, stage, says, controls, row, children }:
     <main className="flex flex-col bg-background text-foreground md:h-dvh md:flex-row md:overflow-hidden">
       <h1 className="sr-only">{name}</h1>
       <div className="contents min-w-0 flex-1 flex-col md:flex">
-        <div className={`${dots} sticky top-0 z-10 h-[46dvh] shrink-0 border-b border-foreground/20 bg-background p-4 md:static md:h-auto md:min-h-0 md:flex-1 md:shrink md:p-8`}>
+        <div className={`${dots} sticky top-0 z-10 h-[46dvh] shrink-0 border-b border-(--line) bg-background p-4 md:static md:h-auto md:min-h-0 md:flex-1 md:shrink md:p-8`}>
           <div className={`${styles.room} grid size-full place-items-center`}>
-            <div className={`${styles.sheet} relative overflow-hidden border border-foreground/25 bg-background`} style={{ '--shape': shape } as never}>{stage}</div>
+            <div className={`${styles.sheet} relative overflow-hidden border border-(--line) bg-background`} style={{ '--shape': shape } as never}>{stage}</div>
           </div>
         </div>
         <div className="px-5 py-4 md:px-8 md:pb-6">
@@ -26,7 +27,7 @@ export function Workbench({ name, shape, stage, says, controls, row, children }:
           <div className="mt-4">{row}</div>
         </div>
       </div>
-      <aside className="shrink-0 border-foreground/20 text-[14px] max-md:border-t md:w-[19rem] md:overflow-y-auto md:border-l">{children}</aside>
+      <aside className="shrink-0 border-(--line) text-[14px] max-md:border-t md:w-[19rem] md:overflow-y-auto md:border-l">{children}</aside>
     </main>
   );
 }
@@ -34,7 +35,7 @@ export function Workbench({ name, shape, stage, says, controls, row, children }:
 /** One part of the settings, ruled off from the next. */
 export function Group({ name, side, children }: { name: string; side?: ReactNode; children: ReactNode }) {
   return (
-    <section aria-label={name} className="border-foreground/20 px-5 py-4 not-last:border-b">
+    <section aria-label={name} className="border-(--line) px-5 py-4 not-last:border-b">
       <div className="mb-3 flex items-baseline justify-between gap-4">
         <h2 className="font-serif text-[1rem]">{name}</h2>
         {side}
@@ -47,9 +48,9 @@ export function Group({ name, side, children }: { name: string; side?: ReactNode
 /** One of a few, in a ruled row. The one it's on is in sand. */
 export function Choices<T extends string | number>({ name, value, options, onChange }: { name: string; value: T; options: readonly { value: T; name: string }[]; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-label={name} className="flex border border-foreground/25">
+    <div role="group" aria-label={name} className="flex border border-(--line)">
       {options.map(o => (
-        <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)} className="min-h-9 flex-1 border-foreground/25 px-2 text-center transition-colors not-last:border-r hover:bg-foreground/5 aria-pressed:bg-(--stock) aria-pressed:text-(--on-stock)">
+        <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)} className={`${choice} flex-1 px-2 not-last:border-r`}>
           {o.name}
         </button>
       ))}
@@ -82,7 +83,7 @@ export function Sheets({ value, onChange }: { value: Sheet; onChange: (id: Sheet
 }
 
 /** A picture there is to choose, in a row of them. */
-export const pick = 'relative block w-full cursor-pointer overflow-hidden border border-foreground/20 transition-colors hover:border-(--pen) aria-pressed:border-(--pen) aria-pressed:outline aria-pressed:outline-(--pen)';
+export { pick };
 
 /** The sheet's shapes. */
 export const shapes = [

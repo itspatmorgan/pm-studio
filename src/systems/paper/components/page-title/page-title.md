@@ -5,7 +5,7 @@ description: How a page opens, with its title and one line.
 
 ## When to use
 
-Open every page with it, inside the column the page is read in, so the title starts where the page’s content does. It brings the space above it.
+Open every page with it, inside the column the page is read in, so the title starts where the page’s content does. It brings the space above it and the space below, `--opening`, so what comes next adds none.
 
 The title is 80px on a wide screen and 48px on a phone, and the line under it 24px and 20px. The sizes don’t change with the length of the words. A long title takes another line.
 

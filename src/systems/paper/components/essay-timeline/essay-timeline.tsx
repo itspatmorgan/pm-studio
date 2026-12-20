@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { serif } from '../type';
+import { listed, small } from '../type';
 import { everyEssay, monthOf, through, years, type Essay } from './essays';
 
 // Everything he's written, a line for each on the day it came out. Nothing is named until somebody asks. Pointing
@@ -69,7 +69,7 @@ export function EssayTimeline({ picks = [], lit = null, onLit, named: says = tru
         }}
       >
         {rows.map((row, y) => (
-          <div key={years[y]} className="relative h-10 border-b border-foreground/20">
+          <div key={years[y]} className="relative h-10 border-b border-(--line)">
             {row.map(e => {
               const strong = e.i === shown;
               return <i key={e.i} aria-hidden="true" className={`absolute bottom-0 -translate-x-1/2 bg-(--pen) ${strong ? 'h-[34px] w-[4px]' : picks.includes(e.i) ? 'h-[28px] w-[3px]' : `h-[16px] w-px ${only && !only(everyEssay[e.i]) ? 'opacity-15' : 'opacity-60'}`}`} style={{ left: `${e.at * 100}%` }} />;
@@ -85,8 +85,8 @@ export function EssayTimeline({ picks = [], lit = null, onLit, named: says = tru
           >
             {art?.(named)}
             <span className="block px-4 pt-2.5 pb-3">
-              <span className="block text-[13px] text-muted-foreground tabular-nums">{monthOf(named.date)}</span>
-              <span className={`${serif} mt-0.5 text-[1.1875rem] leading-[1.2] text-balance ${art ? 'line-clamp-2' : 'block'}`}>{named.title}{art ? '' : ' →'}</span>
+              <span className={`${small} block`}>{monthOf(named.date)}</span>
+              <span className={`${listed} mt-0.5 ${art ? 'line-clamp-2' : 'block'}`}>{named.title}{art ? '' : ' →'}</span>
             </span>
           </a>}
       </div>
