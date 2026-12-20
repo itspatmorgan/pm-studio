@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import type { Page } from 'playwright';
 import { follow, plan, whole } from '../camera.ts';
 import type { Size, Track } from '../take.ts';
 import { launch } from './record.ts';
@@ -16,7 +17,7 @@ export const SHAPES: Record<string, Size> = {
 };
 
 const POINTER =
-  '<svg width="30" height="34" viewBox="0 0 15 17" style="overflow:visible;filter:drop-shadow(0 1.5px 2px rgb(0 0 0/.28))"><path d="M1 1v12.2l3.3-3 2.1 4.9 2.3-1-2.1-4.8h4.5z" fill="#111" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></svg>';
+  '<svg width="54" height="61" viewBox="0 0 15 17" style="overflow:visible;filter:drop-shadow(0 3px 5px rgb(0 0 0/.3))"><path d="M1 1v12.2l3.3-3 2.1 4.9 2.3-1-2.1-4.8h4.5z" fill="#111" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/></svg>';
 
 /** Pixels for each CSS pixel that fill these shapes when the camera shows as much of the page as it can. */
 export const densityFor = (viewport: Size, shapes: string[]) => Math.max(...shapes.map(s => SHAPES[s].width / whole(viewport, SHAPES[s]).width));
@@ -68,46 +69,85 @@ export async function* frames(dir: string, only?: number[]): AsyncGenerator<stri
   }
 }
 
-export async function cut(dir: string, track: Track, shape: string) {
-  const out = SHAPES[shape];
+/** What's drawn in one frame: where the page is, where the pointer is, and the ring a press leaves. */
+type Draw = [frame: string, x: number, y: number, size: number, seen: number, ring: [x: number, y: number, size: number, seen: number]];
+
+/** How long a press rings for, in ms. Long enough to catch an eye that was elsewhere. */
+const RING = 600;
+
+/** Every frame of a take as this shape shows it. */
+export function drawings(track: Track, out: Size): Draw[] {
   const { viewport, fps, pointer } = track;
-  const views = follow(plan(track, out), viewport, out, pointer.map((_, i) => (i * 1000) / fps));
+  const time = (i: number) => (i * 1000) / fps;
+  const views = follow(plan(track, out), viewport, out, pointer.map((_, i) => time(i)));
   const scale = out.width / whole(viewport, out).width;
-  const html = path.join(dir, 'cut.html');
-  fs.writeFileSync(
-    html,
-    `<!doctype html><meta charset="utf-8"><style>*{margin:0}body{width:${out.width}px;height:${out.height}px;overflow:hidden;background:#000}img,i{position:absolute;left:0;top:0;transform-origin:0 0}</style><img width="${viewport.width}" height="${viewport.height}"><i>${track.touch ? FINGER : POINTER}</i><script>
-const shot = document.querySelector('img'), hand = document.querySelector('i');
-window.show = async (src, frame, x, y, size, seen) => {
+  const shows = (state: number) => (state === 1 || (state === 0 && !track.touch) ? 1 : 0);
+  let dip = 0;
+  let seen = shows(pointer[0][2]);
+  let pressed = { t: -Infinity, x: 0, y: 0 };
+  return pointer.map(([x, y, state], i) => {
+    if (state === 1 && pointer[i - 1]?.[2] !== 1) pressed = { t: time(i), x, y };
+    dip += ((state === 1 ? 1 : 0) - dip) * 0.4;
+    seen += (shows(state) - seen) * 0.25;
+    const v = views[i];
+    const k = scale * v.zoom;
+    const [left, top] = [out.width / 2 - v.x * k, out.height / 2 - v.y * k];
+    const age = (time(i) - pressed.t) / RING;
+    const ring = track.touch || age >= 1 ? 0 : 1;
+    return [`translate(${left}px,${top}px) scale(${k})`, left + x * k, top + y * k, 1 - dip * 0.16, seen, [left + pressed.x * k, top + pressed.y * k, ring && 0.35 + 0.65 * (1 - (1 - age) ** 3), ring && 1 - age ** 2]];
+  });
+}
+
+/** A page that draws the frames it's given. */
+async function stage(page: Page, { viewport, touch }: Track, out: Size) {
+  await page.setContent(
+    `<!doctype html><meta charset="utf-8"><style>*{margin:0}body{width:${out.width}px;height:${out.height}px;overflow:hidden;background:#000}img,i,b.ring{position:absolute;left:0;top:0;transform-origin:0 0}b.ring{width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;transform-origin:50% 50%;background:rgb(255 255 255/.38);border:4px solid #fff;box-shadow:0 0 0 2px rgb(0 0 0/.55),inset 0 0 0 2px rgb(0 0 0/.35);opacity:0}</style><img width="${viewport.width}" height="${viewport.height}"><b class="ring"></b><i>${touch ? FINGER : POINTER}</i><script>
+const shot = document.querySelector('img'), hand = document.querySelector('i'), ring = document.querySelector('b.ring');
+window.show = async (src, frame, x, y, size, seen, [rx, ry, rsize, rseen]) => {
   const next = new Image(); next.src = src; await next.decode(); shot.src = src; await shot.decode();
   shot.style.transform = frame; hand.style.transform = \`translate(\${x}px,\${y}px) scale(\${size})\`; hand.style.opacity = seen;
+  ring.style.transform = \`translate(\${rx}px,\${ry}px) scale(\${rsize})\`; ring.style.opacity = rseen;
 };</script>`,
   );
+  return (src: string, draw: Draw) => page.evaluate(`show(...${JSON.stringify([src, ...draw])})`);
+}
+
+export async function cut(dir: string, track: Track, shape: string) {
+  const out = SHAPES[shape];
+  const draws = drawings(track, out);
   const browser = await launch();
-  const film = encoder(path.join(dir, `${shape}.mp4`), fps, { crf: 16, preset: 'slow' });
+  const film = encoder(path.join(dir, `${shape}.mp4`), track.fps, { crf: 16, preset: 'slow' });
   try {
     const page = await browser.newPage({ viewport: out, deviceScaleFactor: track.half ? 0.5 : 1 });
-    await page.goto(pathToFileURL(html).href);
-    let dip = 0;
-    const shows = (state: number) => (state === 1 || (state === 0 && !track.touch) ? 1 : 0);
-    let seen = shows(pointer[0][2]);
+    const show = await stage(page, track, out);
     let i = 0;
     for await (const src of frames(dir)) {
-      const [x, y, state] = pointer[i];
-      const v = views[i++];
-      const k = scale * v.zoom;
-      const [left, top] = [out.width / 2 - v.x * k, out.height / 2 - v.y * k];
-      dip += ((state === 1 ? 1 : 0) - dip) * 0.4;
-      seen += (shows(state) - seen) * 0.25;
-      const draw = [src, `translate(${left}px,${top}px) scale(${k})`, left + x * k, top + y * k, 1 - dip * 0.16, seen];
-      await page.evaluate(`show(...${JSON.stringify(draw)})`);
+      await show(src, draws[i++]);
       await film.add(await page.screenshot({ type: 'jpeg', quality: 97 }));
     }
-    if (i !== pointer.length) throw new Error(`clean.mp4 has ${i} frames, and its track ${pointer.length}. Film it again.`);
+    if (i !== draws.length) throw new Error(`clean.mp4 has ${i} frames, and its track ${draws.length}. Film it again.`);
     await film.end();
   } finally {
     await browser.close();
-    fs.rmSync(html, { force: true });
+  }
+}
+
+/** Single frames, drawn as `cut` would: what was on the page in each, and where in the take it is. */
+export async function drawn(track: Track, shape: string, stills: { page: Buffer; frame: number }[]): Promise<Buffer[]> {
+  const draws = drawings(track, SHAPES[shape]);
+  const browser = await launch();
+  try {
+    const page = await browser.newPage({ viewport: SHAPES[shape] });
+    const show = await stage(page, track, SHAPES[shape]);
+    const pictures: Buffer[] = [];
+    for (const still of stills) {
+      const type = still.page[0] === 0x89 ? 'png' : 'jpeg';
+      await show(`data:image/${type};base64,${still.page.toString('base64')}`, draws[Math.min(still.frame, draws.length - 1)]);
+      pictures.push(await page.screenshot({ type: 'jpeg', quality: 92 }));
+    }
+    return pictures;
+  } finally {
+    await browser.close();
   }
 }
 

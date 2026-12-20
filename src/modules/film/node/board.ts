@@ -6,7 +6,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { dueAt, filmOf, stillOf, stillsFrom, takesOf, unreached, withStills } from '../edit.ts';
 import type { Take } from '../take.ts';
-import { densityFor, SHAPES } from './cut.ts';
+import { densityFor, drawn, SHAPES } from './cut.ts';
 import { launch, record, viewportOf } from './record.ts';
 
 /** What's beside the pictures, for whatever shows them. Times are in seconds. */
@@ -19,14 +19,14 @@ type Edit = { shape: string; file: string };
 
 const scriptOf = (dir: string, take: string) => path.join(dir, `${take}.take.ts`);
 /** Where a moment's picture is kept until the moment or its script changes, so new words or a new order are drawn at once. */
-const keptAs = (dir: string, take: string, moment: string) =>
-  path.join(dir, 'out', '.board', `${createHash('sha256').update(`${fs.readFileSync(scriptOf(dir, take), 'utf8')}\n${moment}`).digest('hex').slice(0, 20)}.jpg`);
+const keptAs = (dir: string, take: string, shape: string, moment: string) =>
+  path.join(dir, 'out', '.board', `${createHash('sha256').update(`${fs.readFileSync(scriptOf(dir, take), 'utf8')}\n${shape} ${moment}`).digest('hex').slice(0, 20)}.jpg`);
 
 /** The takes with a picture still to be drawn. With `again`, those takes' pictures are forgotten first. */
 export function undrawn(dir: string, edits: Edit[], again: (take: string) => boolean) {
-  const pages = edits.map(e => fs.readFileSync(e.file, 'utf8'));
-  return [...new Set(pages.flatMap(takesOf))].filter(take => {
-    const pictures = pages.flatMap(html => stillsFrom(html, take).map(s => keptAs(dir, take, s.moment)));
+  const pages = edits.map(e => ({ shape: e.shape, html: fs.readFileSync(e.file, 'utf8') }));
+  return [...new Set(pages.flatMap(p => takesOf(p.html)))].filter(take => {
+    const pictures = pages.flatMap(({ shape, html }) => stillsFrom(html, take).map(s => keptAs(dir, take, shape, s.moment)));
     if (again(take)) for (const picture of pictures) fs.rmSync(picture, { force: true });
     return !pictures.every(picture => fs.existsSync(picture));
   });
@@ -37,23 +37,30 @@ export async function drawStills(take: Take, file: string, shapes: string[], url
   const dir = path.dirname(file);
   const name = path.basename(file, '.take.ts');
   const its = shapes.map(shape => ({ shape, html: fs.readFileSync(path.join(dir, shape, 'index.html'), 'utf8') })).filter(e => takesOf(e.html).includes(name));
-  let left = its.flatMap(e => stillsFrom(e.html, name)).filter(s => !fs.existsSync(keptAs(dir, name, s.moment)));
+  let left = its.flatMap(e => stillsFrom(e.html, name).map(s => ({ ...s, shape: e.shape }))).filter(s => !fs.existsSync(keptAs(dir, name, s.shape, s.moment)));
   if (!left.length) return;
   fs.mkdirSync(path.join(dir, 'out', '.board'), { recursive: true });
+  const taken: { still: (typeof left)[number]; page: Buffer; frame: number }[] = [];
   const track = await record(take, {
     base: url,
     fps: FPS,
     density: take.density ?? densityFor(viewportOf(take), its.map(e => e.shape)),
     half: false,
-    async frame(shoot, ms, { marks }) {
-      const due = dueAt(left, ms, marks);
+    async frame(shoot, ms, { marks, pointer }) {
+      const due = left.filter(s => dueAt([s], ms, marks).length);
       if (!due.length) return;
       left = left.filter(s => !due.includes(s));
-      const picture = await shoot();
-      for (const s of due) fs.writeFileSync(keptAs(dir, name, s.moment), picture);
+      const page = await shoot();
+      for (const still of due) taken.push({ still, page, frame: pointer.length });
     },
   });
   for (const s of left) throw unreached(s, name, track.marks, track.pointer.length / track.fps);
+  // With the camera and the pointer, which are only known once the take is over.
+  for (const { shape } of its) {
+    const own = taken.filter(t => t.still.shape === shape);
+    const pictures = own.length ? await drawn(track, shape, own) : [];
+    for (const [i, picture] of pictures.entries()) fs.writeFileSync(keptAs(dir, name, shape, own[i].still.moment), picture);
+  }
   for (const problem of track.problems) console.warn(`  ${problem}`);
 }
 
@@ -75,7 +82,7 @@ const SHOW = `(t => {
 export async function storyboard(dir: string, edits: Edit[], as?: string) {
   const pages = edits.map(edit => {
     const html = fs.readFileSync(edit.file, 'utf8');
-    const pictures = Object.fromEntries(takesOf(html).flatMap(take => stillsFrom(html, take).map(s => [s.i, pathToFileURL(keptAs(dir, take, s.moment)).href])));
+    const pictures = Object.fromEntries(takesOf(html).flatMap(take => stillsFrom(html, take).map(s => [s.i, pathToFileURL(keptAs(dir, take, edit.shape, s.moment)).href])));
     return { ...edit, html, pictures };
   });
   const out = path.join(dir, 'renders');

@@ -8,47 +8,36 @@
     <style>
       @font-face { font-family: Newsreader; src: url("assets/fonts/newsreader-normal.woff2"); font-weight: 200 800; }
       @font-face { font-family: Newsreader; src: url("assets/fonts/newsreader-italic.woff2"); font-weight: 200 800; font-style: italic; }
-      @font-face { font-family: Geist; src: url("assets/fonts/geist.woff2"); font-weight: 100 900; }
       :root { --ground: #faf8f4; --ink: #1b1510; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: 1920px; height: 1200px; overflow: hidden; background: var(--ground); }
       #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink); font-family: Newsreader; }
       .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-      /* The row being dragged, which the browser draws where filming can't see it. */
-      #row p { position: absolute; left: 84px; top: 154px; padding: 8px 18px 8px 34px; background: #e9e9e9; border-radius: 10px; opacity: 0.92; font: 500 17px/1.3 Geist, system-ui, sans-serif; box-shadow: 0 6px 18px rgb(0 0 0 / 0.16); }
-      /* What's pointed at, and what's asked of it. */
-      #ask { position: absolute; inset: 0; }
-      #area { position: absolute; left: 364px; top: 8px; width: 356px; height: 490px; border: 3px solid var(--ground); box-shadow: 0 0 0 1px rgb(27 21 16 / 0.55), inset 0 0 0 1px rgb(27 21 16 / 0.55); }
-      #words { position: absolute; left: 748px; top: 150px; width: 620px; padding: 26px 32px 28px; background: var(--ground); box-shadow: 0 0 0 1px var(--ink), 0 24px 60px rgb(27 21 16 / 0.28); font-size: 46px; line-height: 1.18; }
-      #send { position: absolute; right: 24px; bottom: 24px; width: 52px; height: 52px; background: var(--ink); color: var(--ground); display: grid; place-items: center; }
+      /* What's asked of the part just clicked. */
+      .ask { position: absolute; width: 640px; padding: 28px 100px 30px 34px; background: var(--ground); box-shadow: 0 0 0 1px var(--ink), 0 24px 60px rgb(27 21 16 / 0.28); font-size: 48px; line-height: 1.16; }
+      .ask b { position: absolute; right: 24px; bottom: 24px; width: 56px; height: 56px; background: var(--ink); color: var(--ground); display: grid; place-items: center; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="17.6" data-width="1920" data-height="1200">
-      <video id="shot-1" data-about="A working screen, not a picture of one. A house is tiled right there in the studio" class="clip shot" src="assets/footage/street.mp4" data-start="0" data-duration="3.2" data-still="1.4" data-from="tiled" data-track-index="0" muted playsinline data-media-start="2.733"></video>
-      <video id="shot-2" data-about="Point at what should change, and say how" class="clip shot" src="assets/footage/street.mp4" data-start="3.2" data-duration="3.4" data-still="3.1" data-from="dry" data-track-index="0" muted playsinline data-media-start="6.667"></video>
-      <video id="shot-3" data-about="The prototype changes where it stands: rain comes down the street" class="clip shot" src="assets/footage/street.mp4" data-start="6.6" data-duration="2" data-still="1.8" data-from="rain" data-track-index="0" muted playsinline data-media-start="10.667"></video>
-      <video id="shot-4" data-about="The thinking sits beside the work: the brief says the same thing" class="clip shot" src="assets/footage/brief.mp4" data-start="8.6" data-duration="2.6" data-still="2.2" data-from="brief" data-track-index="0" muted playsinline data-media-start="1.2"></video>
-      <video id="shot-5" data-about="Drag any screen onto a canvas" class="clip shot" src="assets/footage/canvas.mp4" data-start="11.2" data-duration="1.45" data-still="0.8" data-from="canvas" data-track-index="0" muted playsinline data-media-start="0.133"></video>
-      <video id="shot-6" data-about="Today’s street sits beside the first version, to compare" class="clip shot" src="assets/footage/canvas.mp4" data-start="12.65" data-duration="1.55" data-still="0.5" data-from="beside" data-track-index="0" muted playsinline data-media-start="2.2"></video>
-      <video id="shot-7" data-about="Immersive: the studio steps away and the work fills the window" class="clip shot" src="assets/footage/street.mp4" data-start="14.2" data-duration="3.4" data-still="3.35" data-from="whole+0.8" data-track-index="0" muted playsinline data-media-start="15"></video>
-      <div id="row" class="clip" data-start="11.2" data-duration="1.45" data-track-index="1"><p>Interactive Street</p></div>
-      <div id="ask" class="clip" data-start="3.5" data-duration="3.1" data-track-index="1">
-        <div id="area"></div>
-        <div id="words"><p>Make it rain here when it rains in Lisbon</p><div id="send"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M13 23V4M5 12l8-8 8 8" /></svg></div></div>
-      </div>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16.5" data-width="1920" data-height="1200">
+      <video id="shot-1" data-about="The opening frame of a prototype, live in the studio. It’s handsome, but flat" class="clip shot" src="assets/footage/flat.mp4" data-start="0" data-duration="1.5" data-still="0.9" data-from="flat" data-track-index="0" muted playsinline></video>
+      <video id="shot-2" data-about="You click the empty sky and say what’s missing" class="clip shot" src="assets/footage/flat.mp4" data-start="1.5" data-duration="3.4" data-still="2.9" data-from="ask" data-track-index="0" muted playsinline></video>
+      <video id="shot-3" data-about="The canvas beside it pulls the frame apart: sky, city, haze, wall, branch" class="clip shot" src="assets/footage/layers.mp4" data-start="4.9" data-duration="2.5" data-still="0.5" data-from="layers" data-track-index="0" muted playsinline></video>
+      <video id="shot-4" data-about="You work it out there, layer by layer, and direct the next change" class="clip shot" src="assets/footage/layers.mp4" data-start="7.4" data-duration="3.1" data-still="2.8" data-from="branch" data-track-index="0" muted playsinline></video>
+      <video id="shot-5" data-about="Back in the prototype, the name is painted with Lisbon behind it" class="clip shot" src="assets/footage/opening.mp4" data-start="10.5" data-duration="2.2" data-still="1.5" data-from="opening+0.8" data-track-index="0" muted playsinline></video>
+      <video id="shot-6" data-about="The studio falls away and the view draws back, every layer at its own speed" class="clip shot" src="assets/footage/whole.mp4" data-start="12.7" data-duration="3.8" data-still="3.6" data-from="opening+3" data-track-index="0" muted playsinline></video>
+      <div id="ask-1" class="clip ask" style="left: 968px; top: 330px" data-start="1.8" data-duration="3.1" data-track-index="1"><p>This is just a wall. Let me see Lisbon behind it.</p><b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M13 23V4M5 12l8-8 8 8" /></svg></b></div>
+      <div id="ask-2" class="clip ask" style="left: 900px; top: 56px" data-start="7.7" data-duration="2.8" data-track-index="1"><p>Closest to us, so it moves fastest.</p><b><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M13 23V4M5 12l8-8 8 8" /></svg></b></div>
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
-      const words = document.querySelector("#words p");
-      words.innerHTML = words.textContent.split(" ").map(w => `<span style="white-space:nowrap">${[...w].map(c => `<b style="font-weight:inherit">${c}</b>`).join("")}</span>`).join(" ");
-      tl.fromTo("#area", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 3.5);
-      tl.fromTo("#words", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 3.7);
-      tl.fromTo("#words b", { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.035 }, 4);
-      // In step with the pointer, which leaves 0.3s into the shot and swings a little wide, as a hand does.
-      tl.fromTo("#row p", { x: 0, y: 0 }, { x: 542, y: 387, duration: 1.1, ease: "power2.inOut" }, 11.5);
-      tl.fromTo("#row", { x: 0, y: 0 }, { x: -28, y: 39, duration: 0.55, ease: "power2.in", yoyo: true, repeat: 1 }, 11.5);
-      tl.fromTo("#send", { scale: 1 }, { scale: 0.86, duration: 0.1, yoyo: true, repeat: 1 }, 6.2);
+      for (const [ask, at, sent] of [["#ask-1", 1.8, 4.6], ["#ask-2", 7.7, 10.2]]) {
+        const words = document.querySelector(`${ask} p`);
+        words.innerHTML = words.textContent.split(" ").map(w => `<span style="white-space:nowrap">${[...w].map(c => `<u style="text-decoration:none">${c}</u>`).join("")}</span>`).join(" ");
+        tl.fromTo(ask, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, at);
+        tl.fromTo(`${ask} u`, { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.033 }, at + 0.25);
+        tl.fromTo(`${ask} b`, { scale: 1 }, { scale: 0.84, duration: 0.1, yoyo: true, repeat: 1 }, sent);
+      }
       window.__timelines["main"] = tl;
     </script>
   </body>

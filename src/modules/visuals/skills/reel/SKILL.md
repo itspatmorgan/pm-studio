@@ -18,6 +18,8 @@ Someone meets a reel with the sound off, between other things. In half a minute 
 
 - Open on the work at its most striking, already moving. The name and address close it.
 - Give each shot one idea, and hold its payoff for about two seconds. Twenty to thirty seconds is plenty.
+- A film about a tool is about what the tool lets someone do. The work open in it is the example: keep the tool on screen, and choose
+  one real problem the shots solve together over a list of features.
 - Record the real product. Recreate a scene only when it can't be filmed.
 - Keep the camera still while the subject is on screen, and keep enough of the product around it to say where you are.
 - Caption each shot in one short line, outside the picture, readable at a phone's size.

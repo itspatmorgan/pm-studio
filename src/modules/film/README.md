@@ -46,7 +46,8 @@ Git ignores, and clears what the last run left there:
 - **A page is filmed at the size it fills.** Unless a take sets `density`, it has just enough pixels for a still camera.
 - **Chance repeats.** `Math.random` is seeded. Two runs of a take match closely, not bit for bit: what loads from the
   network can land a frame apart.
-- **The camera and pointer are added afterwards.** It's `still` unless `look` and `wide` direct it; `auto` frames what's
+- **The camera and pointer are added afterwards.** The pointer is drawn large and each press leaves a ring, so a viewer who was looking
+  elsewhere still sees it; storyboards show both. The camera is `still` unless `look` and `wide` direct it; `auto` frames what's
   pressed.
 - **A shape crops, it doesn't rearrange.** For a vertical video of a page with a phone layout, film a take at a phone's
   size (`viewport`, `density`, `touch`) rather than cropping the desktop one.
