@@ -6,6 +6,7 @@ import { Slide } from '@/systems/paper/components/case-study';
 import { agentHarnesses, StudioAsk, StudioDocs, StudioHero, StudioRange, StudioShare, StudioSystems } from '@/systems/paper/components/design-studio';
 import { Cast } from '@/systems/paper/components/hatch';
 import { MediaCard } from '@/systems/paper/components/media-card';
+import { Prose } from '@/systems/paper/components/prose';
 import { wide } from '@/systems/paper/components/section';
 import { Signature } from '@/systems/paper/components/signature';
 import { social } from '@/systems/paper/components/site-shell';
@@ -186,15 +187,17 @@ function Human() {
             <Cast hatch="cross" />
             <span className="relative block size-full overflow-hidden border border-foreground/20"><img src={livingRoom} alt="Patrick Morgan" loading="lazy" className="size-full scale-[1.55] object-cover object-[43%_54%]" /></span>
           </Link>
-          <div className={`${serif} max-w-[38rem] space-y-[1.1em] text-[1.25rem] leading-[1.5] text-pretty!`}>
+          <div className="max-w-(--prose)">
+            <Prose>
             <p>Hello friend,</p>
             <p>Design Studio is something I’ve wanted to exist for years.</p>
             <p>Over a decade ago, I started my tech career as a front-end developer embedded on a product design team. Prototyping and design technology have been central to my work ever since. This year, coding agents finally made it possible to build the environment I’d imagined and make that way of working accessible to more teams.</p>
             <p>Design Studio carries years of thinking and experimentation, shaped by using early versions with my teammates at Sublime Security. Their support and our day-to-day product and marketing work helped make it what it is.</p>
-            <p>I’m sharing Design Studio freely and openly to help bring more good design into the world. I hope the community will make it better together. <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" className={link}>Explore the code on GitHub</a>, adapt it, or contribute.</p>
+            <p>I’m sharing Design Studio freely and openly to help bring more good design into the world. I hope the community will make it better together. <a href={REPOSITORY} target="_blank" rel="noopener noreferrer">Explore the code on GitHub</a>, adapt it, or contribute.</p>
             <p>I’d love to see what you build, hear what gets in your way, and help you make Design Studio fit your team.</p>
             <div className="pt-3"><Signature /></div>
-            <nav aria-label="More about Design Studio" className="pt-3 font-sans text-[15px]">
+            </Prose>
+            <nav aria-label="More about Design Studio" className="mt-9 text-[15px]">
               <Away href="https://www.unknownarts.com/p/build-a-design-os">Read the Design Studio story</Away>
               <ul className="mt-4 flex flex-wrap gap-x-7 gap-y-3">
                 <li><Away href={social.x}>X profile</Away></li>

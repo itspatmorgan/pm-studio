@@ -43,6 +43,8 @@
   /* The sheet: one column on every page, and the same space above what is in a section as below it. */
   --sheet: 1180px;
   --block: 1100px;
+  /* What's read from top to bottom: about 70 characters to a line. */
+  --prose: 38rem;
   --section: 4.5rem;
   --item: 3.5rem;
 

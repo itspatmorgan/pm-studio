@@ -1,5 +1,7 @@
-/* Every tag Markdown makes, set once. Its column is what keeps a line short, so everything is as wide as that. */
+/* Every tag Markdown makes, set once. Its width is part of it, and everything in it is as wide as the words. */
 .prose {
+  max-width: var(--prose);
+  margin-inline: auto;
   font-family: var(--font-serif);
   font-size: 1.1875rem;
   line-height: 1.6;

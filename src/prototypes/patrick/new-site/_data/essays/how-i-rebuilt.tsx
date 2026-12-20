@@ -1,4 +1,4 @@
-import { Plate } from '@/systems/paper/components/article';
+import { Plate } from '@/systems/paper/components/prose';
 import oldVsNew from '../../assets/how-i-rebuilt/old-vs-new.jpeg';
 import outOfScope from '../../assets/how-i-rebuilt/out-of-scope.webp';
 import referenceAssets from '../../assets/how-i-rebuilt/reference-assets.webp';
