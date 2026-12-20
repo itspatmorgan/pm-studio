@@ -40,12 +40,12 @@ function Photos({ of }: { of: Photo[] }) {
 export default function About() {
   return (
     <Site in="about">
-    <article className={`${wide} pt-10 md:pt-16`}>
+    <article className={`${wide} pt-(--section)`}>
       <header>
-        <h1 className={`${statement} -ml-[0.03em] text-[3.25rem] leading-[1.02] md:text-[clamp(4.5rem,8.2vw,7.5rem)]`}>I’ve never been easy to put in a box.</h1>
+        <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] -ml-[0.03em] text-[3.25rem] leading-[1.02] md:text-[clamp(4.5rem,8.2vw,7.5rem)]`}>I’ve never been easy to put in a box.</h1>
         <p className={`${serif} mt-6 max-w-[46ch] text-[1.375rem] leading-[1.3] text-pretty italic md:mt-8 md:text-[1.75rem]`}>I came to design by way of music, theater, advertising and code.</p>
       </header>
-      <img src={living} alt="Patrick sitting in a living room" className="mt-10 block aspect-[4/3] w-full object-cover object-[50%_62%] md:mt-14 md:aspect-[2/1]" />
+      <img src={living} alt="Patrick sitting in a living room" className="mt-12 block aspect-[4/3] w-full object-cover object-[50%_62%] md:mt-20 md:aspect-[2/1]" />
 
       <div className="mt-12 space-y-12 md:mt-20 md:space-y-20">
         <Says>

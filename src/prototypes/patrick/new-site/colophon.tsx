@@ -54,8 +54,8 @@ const parts: { name: string; rows: { name: string; href?: string; text: ReactNod
 export default function Colophon() {
   return (
     <Site in="colophon">
-      <header className={`${wide} pt-10 md:pt-14`}>
-        <h1 className={`${statement} -ml-[0.03em] text-[3.25rem] leading-[1.05] md:text-[clamp(4rem,6.6vw,6rem)]`}>Colophon</h1>
+      <header className={`${wide} pt-(--section)`}>
+        <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] -ml-[0.03em] text-[3.25rem] leading-[1.05] md:text-[clamp(4rem,6.6vw,6rem)]`}>Colophon</h1>
         <p className="mt-4 max-w-[52ch] text-[17px] leading-relaxed text-pretty md:mt-5">
           What this site is made of and how it gets built.
         </p>

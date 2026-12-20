@@ -62,7 +62,7 @@ type Mode = 'human' | 'agent';
 function Head({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
   const stars = useStars();
   return (
-    <div className="flex items-center justify-between gap-4 pt-6 md:pt-8">
+    <div className="flex items-center justify-between gap-4 pt-8 md:pt-12">
       <p className="flex items-center gap-3 whitespace-nowrap" title="Public beta · Under active development">
         <svg viewBox="0 0 25.1 24" className="h-[18px] w-auto" fill="currentColor" aria-hidden="true">
           <path d="M8.914 0H0V24H8.914V0Z" />

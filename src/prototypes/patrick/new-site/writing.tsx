@@ -56,18 +56,18 @@ export default function Writing() {
 
   return (
     <Site in="writing">
-      <section ref={setRoot} className={`${wide} pt-8 md:pt-12`}>
+      <section ref={setRoot} className={`${wide} pt-(--section)`}>
         <header className="flex flex-wrap items-start justify-between gap-x-14 gap-y-6">
           <div>
-            <h1 className={`${statement} text-[3rem] leading-none md:text-[clamp(3.5rem,5.6vw,5rem)]`}>Writing</h1>
+            <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] text-[3rem] leading-none md:text-[clamp(3.5rem,5.6vw,5rem)]`}>Writing</h1>
             <p className={`${serif} mt-4 max-w-[44ch] text-[1.25rem] leading-snug text-pretty italic md:mt-5 md:text-[1.375rem]`}>Everything from my newsletter, Unknown Arts, on AI, design and systems thinking</p>
           </div>
-          <div className="flex items-center gap-5 md:mt-3">
+          <div className="flex items-center gap-5">
             <Button href={social.newsletter} out>Subscribe <Out /></Button>
             <span className="text-[14px] text-muted-foreground">7,700+ readers</span>
           </div>
         </header>
-        <div className="mt-28 md:mt-16">
+        <div className="mt-28 md:mt-20">
           <EssayTimeline lit={at} only={shelf.has} onYear={go} art={e => <EssayArt essay={e} dark={dark} className="w-16 shrink-0 self-start border-r border-foreground/20" />} />
         </div>
       </section>

@@ -124,11 +124,11 @@ const column = 'mx-auto w-full max-w-[calc(52rem+3rem)] px-6';
 export default function Work() {
   return (
     <Site in="work">
-      <div className={`${wide} pt-10 md:pt-14`}>
-        <h1 className={`${statement} -ml-[0.03em] text-[3.25rem] leading-[1.05] md:text-[clamp(4rem,6.6vw,6rem)]`}>Work</h1>
+      <div className={`${wide} pt-(--section)`}>
+        <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] -ml-[0.03em] text-[3.25rem] leading-[1.05] md:text-[clamp(4rem,6.6vw,6rem)]`}>Work</h1>
         <p className={`${serif} mt-3 text-[1.375rem] leading-tight text-balance italic md:mt-4 md:text-[1.75rem]`}>14+ years moving between strategy, design, and code.</p>
       </div>
-      <div className={`${wide} mt-12 md:mt-16`}><Career /></div>
+      <div className={`${wide} mt-14 md:mt-20`}><Career /></div>
       <div className={`${column} mt-24 md:mt-32`}>
         <div className="relative">
           <ol>{roles.map(r => <Job key={r.company} role={r} />)}</ol>

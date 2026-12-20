@@ -39,7 +39,7 @@ function Hero() {
   return (
     <section className={styles.beat}>
       <div className={styles.sheet}>
-        <div className={`${wide} pt-[calc(var(--beat)*2.5)] pb-[calc(var(--beat)*2.5)]`}>
+        <div className={`${wide} pt-[calc(var(--beat)*4.5)] pb-[calc(var(--beat)*2.5)]`}>
           <h1 className={`${statement} ${trim} -ml-[0.04em] text-[3.25rem] md:text-[clamp(4.5rem,7.6vw,7rem)]`}>Patrick Morgan</h1>
           <p className={`${serif} ${trim} mt-[calc(var(--beat)*2)] text-[1.375rem] italic md:text-[2rem]`}>A staff product designer who builds.</p>
           <div className={`${COLUMNS} mt-[calc(var(--beat)*2.5)] gap-y-(--beat)!`}>
