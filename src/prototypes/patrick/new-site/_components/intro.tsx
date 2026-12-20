@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { everyEssay } from '@/systems/paper/components/essay-timeline';
 import { inks } from '@/systems/paper/components/ink';
 import { Mark } from '@/systems/paper/components/mark';
@@ -67,13 +67,13 @@ const lines: Line[] = [
   },
 ];
 
-export function Intro({ go, after }: { go: (id: string) => void; /** When something comes in, in seconds after the page opens. */ after: (seconds: number) => CSSProperties }) {
+export function Intro({ go }: { go: (id: string) => void }) {
   return (
     <TooltipProvider delay={90}>
       <div className="h-full">
         <ul className={`${styles.rows} flex h-full flex-col`}>
-          {lines.map((line, i) => (
-            <li key={line.id} style={after(1.5 + i * 0.12)} className={`${styles.arrives} flex-1 border-b border-foreground/20 first:border-t`}>
+          {lines.map(line => (
+            <li key={line.id} className="flex-1 border-b border-foreground/20 first:border-t">
               <Tooltip trackCursorAxis="both">
                 <TooltipTrigger onClick={() => go(line.id)} className="group grid h-full w-full cursor-pointer content-center items-baseline gap-x-10 gap-y-1 py-4 text-left md:grid-cols-8">
                   <span className={`${'font-serif'} text-[1.1875rem] leading-tight md:col-span-3`}>
