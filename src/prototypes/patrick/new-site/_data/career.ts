@@ -1,4 +1,5 @@
-// His career as itspatmorgan.com/work tells it (src/data/experience.ts and src/pages/work/index.astro, checked 2026-12-19), word for word.
+// His career as itspatmorgan.com/work tells it (src/data/experience.ts and src/pages/work/index.astro, checked 2026-12-19), word for word,
+// but for American Express, which he corrected to 2014.
 export type Role = { company: string; url?: string; role: string; dateRange: string; summary?: string; projects?: string[] };
 
 export const roles: Role[] = [
@@ -41,7 +42,7 @@ export const roles: Role[] = [
     company: 'American Express',
     url: 'https://www.americanexpress.com',
     role: 'Design Engineer',
-    dateRange: '2013–2016',
+    dateRange: '2014–2016',
     summary:
       "At American Express, I worked on the Serve platform, which powered three products: Amex Serve, Walmart Bluebird and Target REDcard. I led prototyping in code as part of the design process and delivered the platform’s front-end code.",
   },

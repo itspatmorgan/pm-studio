@@ -26,9 +26,7 @@ const NOW = 2026.97;
 const place = (y: number) => `${((y - FIRST) / (END - FIRST)) * 100}%`;
 const span = ({ dateRange }: Role) => {
   const [a, b] = dateRange.split('–');
-  // He left one job for the next, so in a year they share, this one ends where that one begins.
-  const next = roles.map(r => Number(r.dateRange.slice(0, 4))).filter(y => y > Number(a));
-  return [Number(a), b === 'Now' ? NOW : Math.min(Number(b) + 1, ...next)] as const;
+  return [Number(a), b === 'Now' ? NOW : Number(b) + 1] as const;
 };
 const idOf = (r: Role) => r.company.toLowerCase().replace(/[^a-z]+/g, '-');
 const YEARS = Array.from({ length: END - FIRST }, (_, i) => FIRST + i);

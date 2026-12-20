@@ -74,7 +74,7 @@ export default function Writing() {
             <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] text-[3rem] leading-none md:text-[clamp(3.5rem,5.6vw,5rem)]`}>Writing</h1>
             <p className={`${serif} mt-4 max-w-[44ch] text-[1.25rem] leading-snug text-pretty italic md:mt-5 md:text-[1.375rem]`}>Everything from my newsletter, Unknown Arts, on AI, design and systems thinking</p>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-5 md:flex-row-reverse">
             <Button href={social.newsletter} out>Subscribe <Out /></Button>
             <span className="text-[14px] text-muted-foreground">7,700+ readers</span>
           </div>
