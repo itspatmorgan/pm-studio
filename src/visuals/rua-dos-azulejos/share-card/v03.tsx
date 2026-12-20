@@ -14,7 +14,7 @@ const LAMP = 'radial-gradient(ellipse 1300px 760px at 950px 840px, rgb(0 0 0), r
 export default function ShareCard() {
   return (
     <Frame format={visual.format}>
-      <div className="relative h-[630px] w-[1200px] overflow-hidden" role="img" aria-label="The street’s tile sign at dusk, lit by a lamp, with Lisbon’s lights behind it">
+      <div className="relative h-[630px] w-[1200px] overflow-hidden" role="img" aria-label="The tile sign of Rua dos Azulejos at dusk, lit by a lamp, with Lisbon’s lights behind it">
         <Crop src={dusk} {...WHERE} />
         <Crop src={golden} {...WHERE} style={{ maskImage: LAMP, filter: 'brightness(1.14)', clipPath: 'polygon(0 757px, 858px 757px, 858px 1160px, 0 1160px)' }} />
       </div>

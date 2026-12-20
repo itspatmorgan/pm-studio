@@ -9,7 +9,7 @@ export const visual = defineVisual({ format: 'share-card', type: 'feature-art', 
 export default function ShareCard() {
   return (
     <Frame format={visual.format}>
-      <div className="relative h-[630px] w-[1200px] overflow-hidden" role="img" aria-label="The street’s hand-painted tile sign, Rua dos Azulejos">
+      <div className="relative h-[630px] w-[1200px] overflow-hidden" role="img" aria-label="The hand-painted tile sign of Rua dos Azulejos">
         <Crop src={golden} x={0} y={722} width={856} />
       </div>
     </Frame>
