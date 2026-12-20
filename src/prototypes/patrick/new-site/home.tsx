@@ -88,10 +88,11 @@ function Studio() {
     <div className={`${wide} mt-(--section)`}>
       <div className={`${COLUMNS} items-end`}>
         <div className="md:col-span-7">
-          <p className={`${statement} text-[2.25rem] leading-[1.05] md:text-[3.25rem]`}>The prototyping tool I built for my team, now open source</p>
+          <p className={`${statement} text-[2.25rem] leading-[1.05] [text-box:trim-end_cap_alphabetic] md:text-[3.25rem]`}>The prototyping tool I built for my team, now open source</p>
         </div>
         <div className="md:col-span-4 md:col-start-9">
-          <p className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px]">
+          {/* It stands on the last line of the words, and ends where the film does. */}
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px] whitespace-nowrap md:flex-row-reverse md:flex-nowrap">
             <Link to="design-studio" className={button()}>See Design Studio</Link>
             <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" className={`${way} inline-flex items-center gap-1`}>GitHub <Out /></a>
           </p>
@@ -224,7 +225,7 @@ function Writing() {
         action={<Link to="principles" className={button()}>See all 50</Link>}
         figure={<Fifty />}
       >
-        Ideas I’ve tested in my own work, collected from three years of writing Unknown Arts. Each has its own drawing.
+        Ideas I’ve tested in my own work, collected from three years of writing Unknown Arts.
       </Item>
       <Item
         name="Interviews and features"
