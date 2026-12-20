@@ -1,7 +1,8 @@
 /** @studio-id eraqz1r5kvftbfjp */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from '@module/prototypes';
 import { Button, button } from '@/systems/paper/components/button';
+import { DrawnTitle, useOpening } from '@/systems/paper/components/drawn-title';
 import { EssayTimeline, everyEssay, monthOf } from '@/systems/paper/components/essay-timeline';
 import { Detail, Details } from '@/systems/paper/components/figure';
 import { FirstFeather } from '@/systems/paper/components/first-feather';
@@ -27,24 +28,28 @@ import styles from './_components/site.module.css';
 import mixer from './hosted-media/mixer.mp4';
 import mixerStill from './hosted-media/mixer.jpg';
 
-// Who he is beside his portrait, a drawing that divides as you pass it and turns into a feather beside the line from Ovid, then a title block for each part of what
+// It opens on his name coming in on the breeze, which happens once. Then who he is beside his portrait, a drawing that divides as you pass it and turns into a feather beside the line from Ovid, then a title block for each part of what
 // he does, with every thing named on the left before it's shown on the right. Every project is there to be used where it stands. It ends
 // on the wings that the line from Ovid is about.
 
 const way = 'underline decoration-foreground/30 decoration-2 underline-offset-[6px] transition-colors hover:decoration-(--pen)';
 
+/** When something comes in, as the page opens. */
+const after = (seconds: number) => ({ '--after': `${seconds}s` }) as CSSProperties;
+
 function Hero() {
+  const opening = useOpening();
   const still = useReduced();
   const go = (id: string) => document.querySelector(`[data-part="${id}"]`)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
   return (
-    <section className={styles.beat}>
+    <section className={styles.beat} data-opening={opening ? '' : undefined}>
       <div className={styles.sheet}>
         <div className={`${wide} pt-[calc(var(--beat)*4.5)] pb-[calc(var(--beat)*2.5)]`}>
-          <h1 className={`${statement} ${trim} -ml-[0.04em] text-[3.25rem] md:text-[clamp(4.5rem,7.6vw,7rem)]`}>Patrick Morgan</h1>
-          <p className={`${serif} ${trim} mt-[calc(var(--beat)*2)] text-[1.375rem] italic md:text-[2rem]`}>A staff product designer who builds.</p>
+          <DrawnTitle opens={opening} className={`${statement} ${trim} -ml-[0.04em] text-[3.25rem] md:text-[clamp(4.5rem,7.6vw,7rem)]`}>Patrick Morgan</DrawnTitle>
+          <p style={after(1.25)} className={`${serif} ${trim} ${styles.arrives} mt-[calc(var(--beat)*2)] text-[1.375rem] italic md:text-[2rem]`}>A staff product designer who builds.</p>
           <div className={`${COLUMNS} mt-[calc(var(--beat)*2.5)] gap-y-(--beat)!`}>
-            <div className="md:col-span-8"><Intro go={go} /></div>
-            <div className="relative w-40 max-md:order-first md:col-span-4 md:col-start-9 md:w-full md:max-w-[272px] md:justify-self-end">
+            <div className="md:col-span-8"><Intro go={go} after={after} /></div>
+            <div style={after(1.7)} className={`${styles.arrives} relative w-40 max-md:order-first md:col-span-4 md:col-start-9 md:w-full md:max-w-[272px] md:justify-self-end`}>
               <Cast hatch="cross" />
               <div className={`relative bg-(--stock) text-(--on-stock) dark:bg-background dark:text-(--pen) border border-(--pen)`}>
                 <Portrait src={patrick} alt="Patrick Morgan" className="aspect-square" />
@@ -206,7 +211,8 @@ function Essays() {
 
 function Writing() {
   return (
-    <>
+    // Each of these ends in a list, so it takes as much room as a section does to tell one from the next.
+    <div className="[--item:var(--section)]">
       <Item
         first
         name="Unknown Arts"
@@ -247,7 +253,7 @@ function Writing() {
       >
         Conversations about Design Studio and designing with AI.
       </Item>
-    </>
+    </div>
   );
 }
 
