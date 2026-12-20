@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as Move } from 'react';
 import { useReduced } from '../theme-hooks';
 import { drawings } from './drawings';
 import type { Drawing } from './pen';
+import { seat } from './seat';
 
 // The fifty principles as an illustrated guide. Every one has a drawing that shows the idea happening, and the visitor has hold
 // of it: along the drawing is from before to after. All fifty on one sheet come first, which is a thing to explore by itself.
@@ -9,7 +10,7 @@ import type { Drawing } from './pen';
 /** One drawing, at a moment from 0 to 1. */
 export function PrincipleSheet({ i, t, draw = drawings[i], className = '' }: { i: number; t: number; /** Another drawing for it, being tried. */ draw?: Drawing; className?: string }) {
   return (
-    <svg viewBox="0 0 120 90" className={`block ${className}`} fill="none" aria-hidden="true">
+    <svg viewBox={seat(draw)} className={`block ${className}`} fill="none" aria-hidden="true">
       {draw(t).map(([d, weight = 1, opacity], k) =>
         d && (opacity ?? 1) > 0.01 ? weight === 'fill' ? <path key={k} d={d} fill="currentColor" opacity={opacity} /> : <path key={k} d={d} stroke="currentColor" strokeWidth={weight} strokeLinejoin="round" opacity={opacity} /> : null,
       )}

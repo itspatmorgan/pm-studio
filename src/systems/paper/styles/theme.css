@@ -42,7 +42,7 @@
 
   /* The sheet: one column on every page, and the same space above what is in a section as below it. */
   --sheet: 1180px;
-  --block: 1148px;
+  --block: 1100px;
   --section: 4.5rem;
   --item: 3.5rem;
 

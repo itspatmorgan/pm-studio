@@ -22,7 +22,7 @@ const ways = [['LinkedIn', social.linkedin], ['X', social.x], ['GitHub', social.
 export type Page = { id: string; name: string; /** Its view in the prototype. */ to: string };
 
 // The running head is ruled like the rest of the page: his mark in a square at one end, the light in a square at the other, and the
-// places between them. Writing to him isn't a place, so it's in a box of its own, as the light is. One pen line marks the place you're in. It goes to the name you point at, and comes back.
+// places between them. On a phone the places have a row of their own, which is the part that stays as the page is scrolled. Writing to him isn't a place, so it's in a box of its own, as the light is. One pen line marks the place you're in. It goes to the name you point at, and comes back.
 
 type Span = { x: number; w: number };
 
@@ -61,7 +61,7 @@ function Places({ pages, current }: { pages: Page[]; current?: string }) {
   const point = (e: { currentTarget: HTMLElement }) => setOver(span(e.currentTarget));
   const follows = { onPointerEnter: point, onFocus: point };
   return (
-    <nav ref={nav} aria-label="Main" onPointerLeave={() => setOver(null)} onBlur={() => setOver(null)} className={`${styles.places} ${serif} relative flex flex-1 items-stretch justify-between px-3 text-[0.9375rem] sm:justify-end sm:text-[1rem] sm:px-3 md:text-[1.125rem]`}>
+    <nav ref={nav} aria-label="Main" onPointerLeave={() => setOver(null)} onBlur={() => setOver(null)} className={`${styles.places} ${serif} relative flex flex-1 items-stretch justify-between px-3 max-sm:order-last max-sm:h-12 max-sm:basis-full max-sm:border-t max-sm:border-foreground/20 text-[0.9375rem] sm:justify-end sm:text-[1rem] sm:px-3 md:text-[1.125rem]`}>
       {pages.map(p => <Link key={p.id} to={p.to} aria-current={current === p.id ? 'page' : undefined} className={styles.place} {...follows}><span>{p.name}</span></Link>)}
       <span aria-hidden="true" className={styles.line} data-on={at ? '' : undefined} data-settled={settled ? '' : undefined} style={{ width: line.w, transform: `translateX(${line.x}px)` }}><i key={drawn} data-draws={drawn ? '' : undefined} /></span>
     </nav>
@@ -116,16 +116,16 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
   }, []);
   return (
     <div ref={page} className={styles.page}>
-      <header className="sticky top-0 z-30 border-b border-foreground/20 bg-background">
-        <div className={`${wide} flex h-14 items-stretch max-sm:px-0! md:h-16`}>
-          <Link to={home} aria-label="Patrick Morgan, home" aria-current={current === 'home' ? 'page' : undefined} className={`${styles.end} grid w-11 shrink-0 place-items-center border-x border-foreground/20 max-sm:border-l-0 sm:w-14 md:w-16`}>
+      <header className="sticky top-0 z-30 max-sm:-top-12 border-b border-foreground/20 bg-background">
+        <div className={`${wide} flex items-stretch max-sm:flex-wrap max-sm:px-0! sm:h-14 md:h-16`}>
+          <Link to={home} aria-label="Patrick Morgan, home" aria-current={current === 'home' ? 'page' : undefined} className={`${styles.end} grid w-12 shrink-0 place-items-center border-x border-foreground/20 max-sm:h-12 max-sm:border-l-0 sm:w-14 md:w-16`}>
             <Mark framed={false} className="size-9 md:size-10" />
           </Link>
           <Places pages={pages} current={current} />
-          <a href={EMAIL} className={`${styles.end} hidden items-center gap-2 border-l border-foreground/20 px-5 text-[14px] sm:flex lg:px-6`}>
+          <a href={EMAIL} className={`${styles.end} flex items-center gap-2 border-l border-foreground/20 px-5 text-[14px] max-sm:ml-auto lg:px-6`}>
             <HugeiconsIcon icon={Mail01Icon} size={16} aria-hidden="true" /> Email me
           </a>
-          <ThemeToggle className={`${styles.end} w-11 shrink-0 border-x border-foreground/20 max-sm:border-r-0 sm:w-14 md:w-16`} />
+          <ThemeToggle className={`${styles.end} w-12 shrink-0 border-x border-foreground/20 max-sm:h-12 max-sm:border-r-0 sm:w-14 md:w-16`} />
         </div>
       </header>
       <main className={styles.body}>{children}</main>

@@ -114,7 +114,7 @@ export default function Writing() {
 
       <section aria-labelledby="principles" className={`${wide} mt-(--section)`}>
         <header className="grid items-end gap-x-10 gap-y-5 md:grid-cols-12">
-          <h2 id="principles" className={`${statement} text-[2.25rem] leading-[1.05] md:col-span-7 md:text-[clamp(2.5rem,4vw,3.5rem)]`}>The principles I work by</h2>
+          <h2 id="principles" className={`${statement} text-[2.25rem] leading-[1.05] md:col-span-7 md:text-[clamp(2.5rem,4vw,3.5rem)]`}>50 principles for makers</h2>
           <p className={`${serif} text-[1.25rem] leading-snug italic md:col-span-5 md:text-[1.375rem]`}>They come from a lifetime of creative work. Writing is how I put them into words.</p>
         </header>
         <ul className="mt-10 grid gap-x-10 sm:grid-cols-2 md:mt-14 lg:grid-cols-3">

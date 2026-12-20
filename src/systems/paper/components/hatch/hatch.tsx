@@ -23,10 +23,10 @@ export function Cast({ hatch, up }: { hatch: Hatch; up?: boolean }) {
   );
 }
 
-/** A part of a page, opened by its title block, with the hatch running off both edges of the paper. */
+/** A part of a page, opened by its title block, with the hatch running off both edges of the paper. It's as wide as the running head, so their rules meet. */
 export function Block({ hatch, title, side, as: Tag = 'h3' }: { hatch: Hatch; title: ReactNode; side?: ReactNode; as?: 'h2' | 'h3' }) {
   return (
-    <div className={`${styles.bleed} grid border-y border-foreground/25 lg:grid-cols-[minmax(48px,1fr)_minmax(0,var(--block))_minmax(48px,1fr)]`}>
+    <div className={`${styles.bleed} grid border-y border-foreground/25 lg:grid-cols-[minmax(2.5rem,1fr)_minmax(0,var(--block))_minmax(2.5rem,1fr)]`}>
       <Field hatch={hatch} className={`${styles.leftward} max-lg:hidden`} />
       <div className="flex min-h-[71px] items-center justify-between gap-6 border-foreground/25 px-5 py-4 max-lg:border-b lg:min-h-[95px] lg:border-x lg:px-6">
         <Tag className={`${serif} ${styles.trim} text-[1.625rem] tracking-[-0.02em] lg:text-[2.25rem]`}>{title}</Tag>

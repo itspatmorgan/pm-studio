@@ -1,42 +1,45 @@
 /** @studio-id d2tyfv5vnc1cke4n */
 import { useState } from 'react';
-import { EssayArt, everyEssay } from '@/systems/paper/components/essay-timeline';
+import { everyEssay } from '@/systems/paper/components/essay-timeline';
 import { Block } from '@/systems/paper/components/hatch';
 import { PrincipleDrawing, PrincipleSheet, principles, sections } from '@/systems/paper/components/principle-drawing';
 import { wide } from '@/systems/paper/components/section';
-import { useDark, useReduced } from '@/systems/paper/components/theme-hooks';
+import { useReduced } from '@/systems/paper/components/theme-hooks';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/paper/components/tooltip';
 import { serif, statement } from '@/systems/paper/components/type';
 import { SITE } from './_data/site';
 import { Site } from './_components/site';
 
-// The fifty principles, to be read straight down. Each is a row with the same three parts in the same places: its drawing, what it
-// means, and the essay he wrote about it, so the essays make a column of their own. All fifty come first on one sheet, a line for each
+// The fifty principles, to be read straight down. They're one ruled sheet: the rules of a part's title block carry on down its rows, and
+// each row has the same cells, for its drawing, what it means, and the essay he wrote about it, which is only a way to read more. All fifty come first on one sheet, a line for each
 // part, which is the way to any of them.
 
 const starts = sections.map((_, s) => sections.slice(0, s).reduce((n, x) => n + x.items.length, 0));
-const written = principles.filter(p => p.essay).length;
 const essayOf = (address?: string) => everyEssay.find(e => e.slug === address?.split('#')[0]);
 
-function Row({ i, dark }: { i: number; dark: boolean }) {
+/** Starts at the top of its capitals. */
+const TOP = '[text-box:trim-start_cap_alphabetic]';
+
+/** Four cells, each the same on every row: its number, its drawing, what it means, and the essay. Every row is as tall as the
+ * next, and what's in its cells starts on one line, from the top of the drawing to the top of the capitals. */
+function Row({ i }: { i: number }) {
   const p = principles[i];
   const essay = essayOf(p.essay);
   return (
-    <li id={`p-${i + 1}`} className="grid scroll-mt-16 grid-cols-[5.5rem_minmax(0,1fr)] gap-x-5 gap-y-5 border-b border-foreground/20 py-8 last:border-b-0 md:grid-cols-[10rem_minmax(0,1fr)] md:gap-x-10 lg:grid-cols-[2rem_11rem_minmax(0,1fr)_18rem] lg:gap-x-8 lg:py-8">
-      <span className="pt-1.5 text-[14px] text-muted-foreground tabular-nums max-lg:hidden">{i + 1}</span>
-      <PrincipleDrawing i={i} className="self-start" />
-      <div className="lg:pr-6">
-        <h3 className={`${serif} text-[1.5rem] leading-[1.12] tracking-[-0.015em] lg:text-[1.75rem]`}>{p.title}</h3>
-        <p className="mt-3 max-w-[46ch] text-[16px] leading-relaxed text-pretty text-muted-foreground">{p.text}</p>
+    <li id={`p-${i + 1}`} className="grid scroll-mt-14 grid-cols-[7.5rem_minmax(0,1fr)] border-t border-foreground/25 first:border-t-0 md:scroll-mt-16 md:grid-cols-[14rem_minmax(0,1fr)] lg:min-h-[11.5rem] lg:grid-cols-[4.5rem_15rem_minmax(0,1fr)_14rem]">
+      <span className={`${TOP} pt-6 pl-6 text-[14px] text-muted-foreground tabular-nums max-lg:hidden`}>{i + 1}</span>
+      <div className="row-span-2 grid items-center border-r max-lg:items-start max-lg:pt-2 lg:row-span-1 border-foreground/25 lg:border-l"><PrincipleDrawing i={i} /></div>
+      <div className="px-5 py-6 sm:px-6">
+        <h3 className={`${serif} ${TOP} text-[1.375rem] leading-[1.6875rem] tracking-[-0.01em] lg:text-[1.5rem]`}>{p.title}</h3>
+        <p className="mt-2 max-w-[52ch] text-[15px] leading-6 text-pretty text-muted-foreground">{p.text}</p>
       </div>
-      {essay && (
-        <a href={`${SITE}/writing/${p.essay}`} className="group col-start-2 flex items-start gap-4 self-start lg:col-start-4">
-          <EssayArt essay={essay} dark={dark} plays className="w-14 shrink-0 border border-foreground/20 transition-colors group-hover:border-(--pen) lg:w-16" />
-          <span className="pt-0.5">
-            <span className={`${serif} block text-[1.0625rem] leading-[1.25] decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline`}>{essay.title}</span>
-            <span className="mt-1.5 block text-[14px] text-muted-foreground tabular-nums">Essay, {essay.date.slice(0, 4)}</span>
-          </span>
+      {essay ? (
+        <a href={`${SITE}/writing/${p.essay}`} className="group border-foreground/25 px-5 pb-7 max-lg:col-start-2 sm:px-6 lg:border-l lg:py-6">
+          <span className={`${serif} ${TOP} block text-[1rem] leading-[1.3rem] underline decoration-foreground/25 decoration-1 underline-offset-4 transition-colors group-hover:decoration-foreground`}>{essay.title}</span>
+          <span className="mt-2 block text-[14px] text-muted-foreground tabular-nums">Essay, {essay.date.slice(0, 4)}</span>
         </a>
+      ) : (
+        <span className="border-l border-foreground/25 max-lg:hidden" />
       )}
     </li>
   );
@@ -86,22 +89,20 @@ function Contents({ go }: { go: (id: string) => void }) {
 }
 
 export default function Principles() {
-  const [root, setRoot] = useState<HTMLElement | null>(null);
-  const dark = useDark({ current: root });
   const still = useReduced();
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
   return (
-    <Site in="writing">
-      <article ref={setRoot} className={wide}>
+    <Site in="principles">
+      <article className={`${wide} pb-(--section)`}>
         <header className="pt-(--section)">
-          <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] text-[2.5rem] leading-[1.05] lg:text-[clamp(2.75rem,4.8vw,4.25rem)]`}>What I believe about making things</h1>
-          <p className={`${serif} mt-4 text-[1.25rem] leading-snug italic md:mt-5 md:text-[1.375rem]`}>Learned over a lifetime of creative work. I’ve written about {written} of them in essays.</p>
+          <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] text-[2.5rem] leading-[1.05] lg:text-[clamp(2.75rem,4.8vw,4.25rem)]`}>50 principles for makers</h1>
+          <p className={`${serif} mt-4 text-[1.25rem] leading-snug italic md:mt-5 md:text-[1.375rem]`}>Learned over a lifetime of creative work. I’ve written about many of them in my essays.</p>
         </header>
         <nav aria-label="All fifty" className="mt-10 mb-(--section) lg:mt-14"><Contents go={go} /></nav>
         {sections.map((s, n) => (
-          <section key={s.name} id={`part-${n + 1}`} className="scroll-mt-14 pb-16 md:scroll-mt-16 lg:pb-24">
+          <section key={s.name} id={`part-${n + 1}`} className="scroll-mt-14 md:scroll-mt-16">
             <Block as="h2" hatch="ruled" title={s.name} side={`${starts[n] + 1} to ${starts[n] + s.items.length}`} />
-            <ol>{s.items.map((p, k) => <Row key={p.title} i={starts[n] + k} dark={dark} />)}</ol>
+            <ol className={`-mx-6 border-foreground/25 sm:-mx-10 lg:mx-0 lg:border-x ${n === sections.length - 1 ? 'border-b' : ''}`}>{s.items.map((p, k) => <Row key={p.title} i={starts[n] + k} />)}</ol>
           </section>
         ))}
       </article>
