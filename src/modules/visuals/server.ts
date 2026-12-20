@@ -15,7 +15,8 @@
 // studio's Admins: adds a visual to the end ({ op: 'add', version }), takes it off ({ op: 'remove', version }), or moves
 // it one place earlier or later ({ op: 'move', version, by: -1 | 1 }), or changes what its peek says
 // ({ op: 'edit', version, words }), where each of line, title, summary and links is new words, or null to follow the
-// project again (featuredDefaults). A visual is named by any of its versions, and appears at most once.
+// project again (featuredDefaults). A visual is named by any of its versions, and appears at most once; a prototype's
+// file already on the board is named by its own ID.
 //
 // create-visual: adds a visual to a project. It takes a name, a visual type and a format that visual type uses, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
@@ -45,7 +46,7 @@ import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
 import { EXPORTS_FILE, SAVED_DIR, withSaved, withoutSaved, type SavedFile } from './saved.ts';
 import { FILE_TYPES, isFileType, type Scale, type Theme } from './exportPlan.ts';
-import { FEATURED_FILE, FEATURED_LIMITS, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
+import { FEATURED_FILE, FEATURED_LIMITS, featuredId, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
 
 const ID = /^[a-z][a-z0-9-]*$/;
 const STUDIO_ID = /^[a-z0-9]{16}$/;
@@ -168,9 +169,9 @@ function withWords(entry: FeaturedEntry, words: unknown): FeaturedEntry {
       });
     }
   }
-  const { visual, line, title, summary, links, clip } = next;
+  const { line, title, summary, links, clip } = next;
   return {
-    visual,
+    ...('file' in next ? { file: next.file, size: next.size } : { visual: next.visual }),
     ...(line !== undefined && { line }),
     ...(title !== undefined && { title }),
     ...(summary !== undefined && { summary }),
@@ -372,22 +373,25 @@ export default function Visual() {
       return { op, version, by: by as -1 | 1, words };
     },
     run: ({ input: { op, version, by, words }, content }) => {
+      // What's named is a visual, by any of its versions, or a featured prototype file, by its own ID.
       const visual = visualOf(content!, version);
-      if (!visual) throw new RouteError('This version no longer exists.', 404);
       content!.updateJson<FeaturedFile>(FEATURED_FILE, file => {
         const list: FeaturedFile = file ?? { formatVersion: 1, featured: [] };
         if (list.formatVersion !== 1 || !Array.isArray(list.featured)) throw new RouteError(`${FEATURED_FILE} can’t be read.`);
         const featured = [...list.featured];
-        const at = featured.findIndex(entry => visualOf(content!, entry.visual) === visual);
+        const at = featured.findIndex(entry =>
+          'file' in entry ? featuredId(entry) === version : visual !== null && visualOf(content!, entry.visual) === visual,
+        );
+        if (!visual && at < 0) throw new RouteError('This is no longer here.', 404);
         if (op === 'add') {
           if (at < 0) featured.push({ visual: version });
         } else if (op === 'remove') {
           if (at >= 0) featured.splice(at, 1);
         } else if (op === 'edit') {
-          if (at < 0) throw new RouteError('This visual isn’t featured.', 404);
+          if (at < 0) throw new RouteError('This isn’t featured.', 404);
           featured[at] = withWords(featured[at]!, words);
         } else {
-          if (at < 0) throw new RouteError('This visual isn’t featured.', 404);
+          if (at < 0) throw new RouteError('This isn’t featured.', 404);
           const to = at + by;
           if (to >= 0 && to < featured.length) featured.splice(to, 0, ...featured.splice(at, 1));
         }

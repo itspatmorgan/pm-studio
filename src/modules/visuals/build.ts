@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ArtifactDescription, ModuleBuild, ModuleCoverRequest } from '#studio/module';
-import { CLIP_FILE, FEATURED_FILE, clipAddress, featuredDefaults, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedVisual } from './featured.ts';
+import { CLIP_FILE, FEATURED_FILE, clipAddress, FEATURED_FILE_ADDRESS, featuredDefaults, featuredFileDefaults, featuredId, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedItem } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, type VisualType } from './visualTypes.ts';
@@ -26,6 +26,32 @@ function projectFiles(dir: string, at = dir): string[] {
   });
 }
 
+// The file a permanent prototype address names, with its prototype's title, or null when there's none or it's archived,
+// so the board never leads to something the published site leaves out.
+function prototypeFile(root: string, address: string): { title: string } | null {
+  const [, prototypeId, fileId] = FEATURED_FILE_ADDRESS.exec(address) ?? [];
+  const base = path.join(root, 'src', 'prototypes');
+  if (!fileId || !fs.existsSync(base)) return null;
+  const folders = (dir: string) => fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => path.join(dir, e.name));
+  const has = (dir: string): boolean =>
+    fs.readdirSync(dir, { withFileTypes: true }).some(entry => {
+      if (/^[._]|^(assets|hosted-media)$/.test(entry.name)) return false;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return has(full);
+      return /\.(tsx|jsx|screen)$/.test(entry.name) && new RegExp(`studio-id ${fileId}\\b|"studioId":\\s*"${fileId}"`).test(fs.readFileSync(full, 'utf8'));
+    });
+  for (const dir of folders(base).flatMap(folders)) {
+    let meta: { studioId?: string; title?: string; status?: string };
+    try {
+      meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
+    } catch {
+      continue; // the manifest reports it
+    }
+    if (meta.studioId === prototypeId) return meta.status !== 'archived' && has(dir) ? { title: meta.title ?? path.basename(dir) } : null;
+  }
+  return null;
+}
+
 const ID = /^[a-z][a-z0-9-]*$/;
 const VERSION = /^v(\d{2,})\.tsx$/;
 const HOSTED = 'hosted-media';
@@ -37,7 +63,7 @@ const HOSTED = 'hosted-media';
 // in the manifest and counts each problem, so a visual whose visual type, format or pick is wrong fails the build instead
 // of drawing wrongly on a board.
 export default {
-  manifest({ root, out }) {
+  manifest({ root, out, deploy }) {
     let errors = 0;
     const fail = (where: string, message: string) => {
       out.error(`visuals: ${where} ${message}`);
@@ -48,6 +74,7 @@ export default {
     for (const problem of typeProblems) fail('type', problem);
     const projects: VisualProject[] = [];
     const visuals: Visual[] = [];
+    const shelved = new Set<string>();
     const folders = fs.existsSync(base)
       ? fs.readdirSync(base, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('_'))
       : [];
@@ -60,6 +87,11 @@ export default {
         meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
       } catch {
         continue; // the manifest reports a missing or broken meta.json for every item of a section
+      }
+      // An archived project stays in a running studio, under Archived, and is left out of the published site.
+      if (meta.status === 'archived') {
+        shelved.add(project);
+        if (deploy) continue;
       }
       if (typeof meta.line !== 'string') fail(`${where}/meta.json`, 'needs "line": a few words that introduce the project.');
       const order = parseOrder(meta.order) ?? [];
@@ -184,7 +216,7 @@ export default {
     }
     // The board (src/visuals/featured.json): each entry names a visual by one of its versions, and the board draws its
     // pick. What an entry leaves out comes from the visual's project, so featuring a visual needs nothing more.
-    const featured: FeaturedVisual[] = [];
+    const featured: FeaturedItem[] = [];
     const featuredFile = path.join(base, FEATURED_FILE);
     let entries: FeaturedEntry[] = [];
     if (fs.existsSync(featuredFile))
@@ -197,20 +229,30 @@ export default {
       }
     const seen = new Set<string>();
     for (const feature of entries) {
-      const where = `${FEATURED_FILE}: "${feature?.visual}"`;
-      const visual = visuals.find(v => v.versions.some(version => version.studioId === feature?.visual));
-      if (!visual) {
-        fail(where, "is not the permanent ID of any visual's version in src/visuals/.");
+      const isFile = typeof feature === 'object' && feature !== null && 'file' in feature;
+      const where = `${FEATURED_FILE}: "${isFile ? feature.file : feature?.visual}"`;
+      const visual = isFile ? undefined : visuals.find(v => v.versions.some(version => version.studioId === feature?.visual));
+      const file = isFile ? prototypeFile(root, feature.file) : null;
+      if (isFile && !file) {
+        fail(where, "is not the permanent address of a file in a prototype that isn't archived.");
         continue;
       }
-      // Two entries naming versions of one visual feature it twice.
-      if (seen.has(visual.id)) fail(where, `features ${visual.id}, which another entry already does.`);
-      seen.add(visual.id);
-      if (!visual.selected) fail(where, 'has no selected version to show: pick one first.');
-      const project = projects.find(p => p.id === visual.project)!;
+      if (!isFile && !visual) {
+        fail(where, "is not the permanent ID of any visual's version in src/visuals/ that isn't archived.");
+        continue;
+      }
+      // Two entries naming versions of one visual, or one file, feature it twice.
+      const id = visual?.id ?? featuredId(feature);
+      if (seen.has(id)) fail(where, `features ${id}, which another entry already does.`);
+      seen.add(id);
+      if (visual && !visual.selected) fail(where, 'has no selected version to show: pick one first.');
+      if (visual && shelved.has(visual.project)) fail(where, `is in ${visual.project}, which is archived: take it off the board or restore the project.`);
+      if (isFile && !(feature.size?.width >= 320 && feature.size?.height >= 200))
+        fail(where, 'needs "size": the width and height it\'s laid out at, such as { "width": 1440, "height": 900 }.');
+      const project = visual && projects.find(p => p.id === visual.project)!;
       for (const key of ['line', 'title', 'summary'] as const)
         if (feature[key] !== undefined && typeof feature[key] !== 'string') fail(where, `gives "${key}" as something other than text.`);
-      const defaults = featuredDefaults(project);
+      const defaults = project ? featuredDefaults(project) : featuredFileDefaults((feature as { file: string }).file, file!.title);
       const links = feature.links ?? defaults.links;
       if (!Array.isArray(links) || !links.length) fail(where, 'needs at least one link, or none written so it links to its project.');
       for (const link of Array.isArray(links) ? links : [])
@@ -218,17 +260,18 @@ export default {
         else if (!isFeaturedLink(link.href))
           fail(where, `links to "${link.href}": use a permanent Studio address or an https URL.`);
       // A clip lives in its visual's project, so the project's maintainers keep it and a rename carries it along.
-      for (const file of feature.clip ? [feature.clip.video, feature.clip.poster] : [])
+      if (feature.clip && !project) fail(where, 'has a clip, which only a visual can have.');
+      for (const file of feature.clip && project ? [feature.clip.video, feature.clip.poster] : [])
         if (typeof file !== 'string' || !CLIP_FILE.test(file))
-          fail(where, `names its clip "${file}": give a path inside the project, like hosted-media/featured/${project.id}.mp4.`);
-        else if (!fs.existsSync(path.join(base, project.id, file))) fail(where, `is missing src/visuals/${project.id}/${file}.`);
+          fail(where, `names its clip "${file}": give a path inside the project, like hosted-media/featured/${project!.id}.mp4.`);
+        else if (!fs.existsSync(path.join(base, project!.id, file))) fail(where, `is missing src/visuals/${project!.id}/${file}.`);
       featured.push({
-        visual: feature.visual,
+        ...(isFile ? { file: feature.file, size: feature.size } : { visual: feature.visual }),
         line: feature.line ?? defaults.line,
         title: feature.title ?? defaults.title,
         summary: feature.summary ?? defaults.summary,
         links: Array.isArray(links) ? links : [],
-        clip: feature.clip
+        clip: feature.clip && project
           ? { video: clipAddress(project.id, feature.clip.video), poster: clipAddress(project.id, feature.clip.poster) }
           : null,
       });

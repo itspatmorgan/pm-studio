@@ -5,9 +5,8 @@ import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
 import { Button, Input, Textarea } from '#studio/components';
-import { FEATURED_LIMITS, featuredDefaults, isFeaturedLink, type FeaturedVisual } from './featured.ts';
+import { FEATURED_LIMITS, featuredId, isFeaturedLink, type FeaturedDefaults, type FeaturedItem } from './featured.ts';
 import { changeFeatured } from './feature.ts';
-import type { Visual, VisualProject } from './visuals.ts';
 
 type Link = { label: string; href: string };
 const same = (a: Link[], b: Link[]) =>
@@ -16,16 +15,14 @@ const LABEL = 'grid gap-1.5 text-sm font-medium';
 
 export function PeekEditor({
   feature,
-  visual,
-  project,
+  defaults,
   onDone,
 }: {
-  feature: FeaturedVisual;
-  visual: Visual;
-  project: VisualProject;
+  feature: FeaturedItem;
+  /** What it says with no words of its own. */
+  defaults: FeaturedDefaults;
   onDone: () => void;
 }) {
-  const defaults = featuredDefaults(project);
   const [line, setLine] = useState(feature.line);
   const [title, setTitle] = useState(feature.title);
   const [summary, setSummary] = useState(feature.summary);
@@ -52,7 +49,7 @@ export function PeekEditor({
           links: kept.length && !same(kept, defaults.links) ? kept : null,
         },
       },
-      visual,
+      featuredId(feature),
     );
     setSaving(false);
     if (saved) onDone();
@@ -136,7 +133,7 @@ export function PeekEditor({
             <HugeiconsIcon icon={Add01Icon} data-icon='inline-start' /> Add link
           </Button>
         )}
-        {!filled.length && <p className='text-xs text-muted-foreground'>With no links, it links to the project.</p>}
+        {!filled.length && <p className='text-xs text-muted-foreground'>With no links, it links to the work itself.</p>}
       </fieldset>
       {problem && (
         <p role='alert' className='text-xs text-destructive'>

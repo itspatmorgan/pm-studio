@@ -658,7 +658,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   const artifactDescriptions = {};
   for (const [id, build] of moduleBuilds()) {
     if (!build.manifest) continue;
-    const result = build.manifest({ root: ROOT, enabled: ENABLED_MODULES.map(m => m.id), out });
+    const result = build.manifest({ root: ROOT, enabled: ENABLED_MODULES.map(m => m.id), deploy: Boolean(deploy), out });
     contributions[id] = result.data;
     Object.assign(artifactDescriptions, result.describes);
     errors += result.errors;

@@ -17,6 +17,8 @@ height, like a view. Opened, it is the page itself, usable, framed at its width.
 can be mapped in Studio with the real product beside documents, diagrams and notes, and stay current as Studio
 changes.
 
+It can also be a tile on the Featured board (Visuals), where its peek lets the page be used.
+
 ## Contract
 
 - **One screen per page or state, kept with the area that owns it.** A screen names a page, or a page in one of its

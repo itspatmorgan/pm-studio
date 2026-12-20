@@ -1,7 +1,7 @@
 // What the Visuals build puts in the manifest (contributions.visuals), read by the Visuals pages, the Featured board, and
 // a website through the published manifest. Plain data, so Node and the browser share it.
 import type { FormatId } from './lib/formats.ts';
-import type { FeaturedVisual } from './featured.ts';
+import type { FeaturedItem } from './featured.ts';
 import type { SavedEntry } from './saved.ts';
 
 // Where a version stands: in the running (exploring, when its defineVisual declares no status), picked (selected) or
@@ -91,5 +91,5 @@ export type VisualsContribution = {
   visuals: Visual[];
   types: readonly VisualType[];
   /** The featured visuals on the front page board, in order (featured.ts). */
-  featured: FeaturedVisual[];
+  featured: FeaturedItem[];
 };

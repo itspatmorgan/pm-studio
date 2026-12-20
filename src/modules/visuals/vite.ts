@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { isClipAddress, type FeaturedVisual } from './featured.ts';
+import { isClipAddress, type FeaturedItem } from './featured.ts';
 
 // Featured clips live in their visual's project (src/visuals/<project>/…), which the dev server already serves at the
 // site's root. The published site gets only what the manifest publishes: after the build, each clip address in
@@ -22,7 +22,7 @@ export default function visuals(): Plugin[] {
         const manifest = path.join(outDir, 'prototypes', 'manifest.json');
         if (!fs.existsSync(manifest)) return;
         const { contributions } = JSON.parse(fs.readFileSync(manifest, 'utf8')) as {
-          contributions?: { visuals?: { featured?: FeaturedVisual[] } };
+          contributions?: { visuals?: { featured?: FeaturedItem[] } };
         };
         for (const { clip } of contributions?.visuals?.featured ?? [])
           for (const address of clip ? [clip.video, clip.poster] : []) {

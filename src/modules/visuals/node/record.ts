@@ -15,7 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import type { Locator, Page } from 'playwright';
 import { fileURLToPath } from 'node:url';
-import { SCENES_FILE, isClipAddress, type FeaturedVisual } from '../featured.ts';
+import { SCENES_FILE, isClipAddress, type FeaturedItem } from '../featured.ts';
 import { launchBrowser } from './browser.ts';
 
 // The section's folder, where the studio's scenes are, and src/, where a clip's address points (the dev server serves
@@ -162,8 +162,8 @@ async function record(id: string, files: { video: string; poster: string }, scen
 // The board's list as the studio publishes it, each clip at its address, and the scenes that play its clips.
 const answer = await fetch(new URL('prototypes/manifest.json', BASE.endsWith('/') ? BASE : `${BASE}/`)).catch(() => null);
 if (!answer?.ok) throw new Error(`No studio answered at ${BASE}. Start one with pnpm build && pnpm preview, or pass --url.`);
-const FEATURED: FeaturedVisual[] =
-  ((await answer.json()) as { contributions?: { visuals?: { featured?: FeaturedVisual[] } } }).contributions?.visuals
+const FEATURED: FeaturedItem[] =
+  ((await answer.json()) as { contributions?: { visuals?: { featured?: FeaturedItem[] } } }).contributions?.visuals
     ?.featured ?? [];
 const scenesPath = path.join(SECTION_DIR, SCENES_FILE);
 const SCENES: Scenes = fs.existsSync(scenesPath)

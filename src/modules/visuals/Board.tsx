@@ -1,9 +1,8 @@
-// Featured: the board of the visual tiles the studio leads with, across the front page. Every tile is the visual's selected
-// version, live. The board is laid out in justified rows: each tile grows by its format's aspect ratio, so a row's tiles
+// Featured: the board of the work the studio leads with, across the front page. Every tile is live: a visual's selected
+// version, or a prototype's own file, which can be used in its peek. The board is laid out in justified rows: each tile grows by its format's aspect ratio, so a row's tiles
 // share one height exactly, whatever their shapes. Each tile's name sits in its corner; resting on a tile lights it and
 // lets the rest step back slightly, and opening it grows the peek out of the tile.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, ArrowLeft02Icon, ArrowRight01Icon, ArrowRight02Icon, Cancel01Icon, PencilEdit02Icon, StarOffIcon } from '@hugeicons/core-free-icons';
 import {
@@ -24,13 +23,19 @@ import {
 } from '#studio/components';
 import { useManifest, useMe, type ArtifactContext, type Manifest } from '#studio/data';
 import { cn } from '#studio/runtime';
-import { Go, Live, data, sizeOf, useNear, useOrigins, useSize, useStable } from './shared.tsx';
-import type { FeaturedVisual } from './featured.ts';
+import { Go, Live, LiveFile, data, sizeOf, useFileOrigins, useNear, useOrigins, useSize, useStable } from './shared.tsx';
+import { featuredDefaults, featuredFileDefaults, featuredId, type FeaturedItem } from './featured.ts';
 import type { Visual } from './visuals.ts';
 import { canFeature, changeFeatured } from './feature.ts';
 import { PeekEditor } from './PeekEditor.tsx';
 
-type Tile = { feature: FeaturedVisual; visual: Visual };
+// What a tile shows: a visual at its format, or a prototype's file at the size its entry gives. `id` names it to the board.
+type Tile = { feature: FeaturedItem; id: string; size: { width: number; height: number }; visual?: Visual };
+
+// The tile's work, drawn live.
+function Work({ tile, origin, ...box }: { tile: Tile; origin?: ArtifactContext; width: number; height: number; still?: boolean; interactive?: boolean }) {
+  return tile.visual ? <Live visual={tile.visual} origin={origin} {...box} /> : <LiveFile size={tile.size} origin={origin} label={tile.feature.title} {...box} />;
+}
 // The board's motion, for the animations run in script: an emphasized curve, and durations by what moves
 // (quick for feedback, moderate for fades, slow for an element travelling, slower for entrances), matching the duration classes on its tiles.
 const MOTION = { ease: 'cubic-bezier(0.2, 0.8, 0.2, 1)', quick: 150, moderate: 250, slow: 450, slower: 700 } as const;
@@ -54,7 +59,7 @@ function whenDrawn(el: () => HTMLElement | null, signal: { cancelled: boolean })
       const frame = el()?.querySelector('iframe');
       let drawn = false;
       try {
-        drawn = Boolean(frame?.contentDocument?.querySelector('[data-visual-format]'));
+        drawn = Boolean(frame?.contentDocument?.querySelector('[data-visual-format], [data-preview-state="ready"]'));
       } catch {
         drawn = true; // a preview served from elsewhere can't be looked into; show it
       }
@@ -71,7 +76,7 @@ function whenDrawn(el: () => HTMLElement | null, signal: { cancelled: boolean })
 // to the same shape wins (a small linear partition), so no tile is left alone on a last row and nothing is set by hand.
 const ROW_SHAPE = 3.6;
 const shapeOf = (tile: Tile) => {
-  const { width, height } = sizeOf(tile.visual);
+  const { width, height } = tile.size;
   return width / height;
 };
 function rowsOf(tiles: Tile[]) {
@@ -128,7 +133,7 @@ function Tile({
   const [box, { width }] = useSize<HTMLDivElement>();
   // The board is the showcase, so its tiles play, but only while on screen, and not while a peek covers them.
   const visible = useNear(box, { release: true });
-  const { width: w, height: h } = sizeOf(tile.visual);
+  const { width: w, height: h } = tile.size;
   const { feature } = tile;
   // The tile's place on the board (its share of the row, by its shape); the button fills it.
   const frame = 'relative block w-full min-w-0 lg:[flex:var(--grow)_1_0%]';
@@ -151,7 +156,7 @@ function Tile({
       )}
     >
       <div ref={box} className='absolute inset-0'>
-        <Live visual={tile.visual} origin={origin} width={width} height={(width * h) / w} still={!visible || paused} />
+        <Work tile={tile} origin={origin} width={width} height={(width * h) / w} still={!visible || paused} />
       </div>
       {/* The name sits in the corner. Where there's a pointer it fades in on hover or focus, so the board reads as pictures
           first; on touch screens, with no hover, it always shows. It only fades, so nothing moves under the pointer. */}
@@ -197,8 +202,9 @@ function Peek({
   onIndex: (i: number) => void;
   onClosed: () => void;
 }) {
-  const { feature, visual } = tiles[index]!;
-  const { width: w, height: h } = sizeOf(visual);
+  const tile = tiles[index]!;
+  const { feature, visual } = tile;
+  const { width: w, height: h } = tile.size;
   const [stage, size] = useSize<HTMLDivElement>();
   const art = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
@@ -210,7 +216,12 @@ function Peek({
   // An Admin can change what the peek says, in place (PeekEditor.tsx). Moving to another visual leaves editing.
   const me = useMe();
   const manifest = useManifest();
-  const project = data(manifest)?.projects.find(p => p.id === visual.project);
+  const project = visual && data(manifest)?.projects.find(p => p.id === visual.project);
+  const defaults = project
+    ? featuredDefaults(project)
+    : feature.file !== undefined
+      ? featuredFileDefaults(feature.file, origins[tile.id]?.proto.title ?? feature.title)
+      : null;
   const [editing, setEditing] = useState(false);
   useEffect(() => setEditing(false), [index]);
   const scale = size.width && size.height ? Math.min(size.width / w, size.height / h) : 0;
@@ -346,11 +357,11 @@ function Peek({
           {scale > 0 && (
             <div
               ref={art}
-              key={visual.id}
+              key={tile.id}
               className='pointer-events-auto origin-top-left overflow-hidden rounded-[calc(var(--radius)*2.2)] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45)] ring-1 ring-border'
               style={{ width: w * scale, height: h * scale, opacity: ready && settled ? 1 : 0 }}
             >
-              <Live visual={visual} origin={origins[visual.id]} width={w * scale} height={h * scale} interactive />
+              <Work tile={tile} origin={origins[tile.id]} width={w * scale} height={h * scale} interactive />
             </div>
           )}
         </div>
@@ -360,8 +371,8 @@ function Peek({
           // The words wait for the visual, and arrive with it.
           style={{ opacity: ready ? undefined : 0 }}
         >
-          {editing && project ? (
-            <PeekEditor feature={feature} visual={visual} project={project} onDone={() => setEditing(false)} />
+          {editing && defaults ? (
+            <PeekEditor feature={feature} defaults={defaults} onDone={() => setEditing(false)} />
           ) : (
             <>
               <div className='text-sm text-muted-foreground'>{feature.line}</div>
@@ -399,7 +410,7 @@ function Peek({
                   <HugeiconsIcon icon={ArrowRight02Icon} />
                 </Button>,
               )}
-              {canFeature(me) && project && (
+              {canFeature(me) && defaults && (
                 <Button variant='ghost' size='sm' className='ml-auto' onClick={() => setEditing(true)}>
                   <HugeiconsIcon icon={PencilEdit02Icon} data-icon='inline-start' /> Edit
                 </Button>
@@ -431,13 +442,19 @@ export function Board({ manifest }: { manifest: Manifest }) {
   const index = data(manifest);
   const tiles: Tile[] = [];
   for (const feature of index?.featured ?? []) {
+    if (feature.file !== undefined) {
+      tiles.push({ feature, id: feature.file, size: feature.size });
+      continue;
+    }
     const visual = index!.visuals.find(v => v.versions.some(version => version.studioId === feature.visual));
-    if (visual?.selected) tiles.push({ feature, visual });
+    if (visual?.selected) tiles.push({ feature, id: visual.id, size: sizeOf(visual), visual });
   }
-  const visuals = useStable(tiles.map(p => p.visual));
+  const visuals = useStable(tiles.flatMap(p => p.visual ?? []));
   // An Admin arranges the board from it: each tile's right-click menu moves it or takes it off (feature.ts).
   const arranging = canFeature(useMe());
-  const origins = useOrigins(manifest, visuals);
+  const visualOrigins = useOrigins(manifest, visuals);
+  const fileOrigins = useFileOrigins(manifest, tiles.flatMap(p => p.feature.file ?? []));
+  const origins = { ...visualOrigins, ...fileOrigins };
   const [open, setOpen] = useState<{ index: number; from: DOMRect } | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   // The spotlight starts only once the pointer rests on a tile, so passing over the board on the way elsewhere leaves it
@@ -504,28 +521,15 @@ export function Board({ manifest }: { manifest: Manifest }) {
   if (!tiles.length) return null;
   return (
     <section aria-label='Featured' className='mx-auto w-full max-w-[1600px] px-4 pb-20 sm:px-6'>
-      <div className='mb-4 flex items-baseline justify-between px-1'>
-        <h2 className='text-sm font-medium text-foreground'>Featured</h2>
-        <Link
-          to={'/visuals' as never}
-          className='group/all -mx-1 inline-flex items-center gap-0.5 rounded px-1 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
-        >
-          All visuals
-          <HugeiconsIcon
-            icon={ArrowRight01Icon}
-            size={14}
-            className='transition-transform group-hover/all:translate-x-0.5 motion-reduce:transition-none'
-          />
-        </Link>
-      </div>
+      <h2 className='mb-4 px-1 text-sm font-medium text-foreground'>Featured</h2>
       <div ref={grid} className='flex flex-col gap-3 sm:gap-4'>
         {rowsOf(tiles).map(row => (
-          <div key={row[0]!.tile.visual.id} className='flex flex-col gap-3 sm:gap-4 lg:flex-row'>
+          <div key={row[0]!.tile.id} className='flex flex-col gap-3 sm:gap-4 lg:flex-row'>
             {row.map(({ tile, index: i }) => (
               <Tile
-                key={tile.visual.id}
+                key={tile.id}
                 tile={tile}
-                origin={origins[tile.visual.id]}
+                origin={origins[tile.id]}
                 dimmed={hovered !== null && hovered !== i}
                 paused={open !== null}
                 lifted={open?.index === i}
@@ -537,17 +541,17 @@ export function Board({ manifest }: { manifest: Manifest }) {
                 menu={
                   arranging && (
                     <ContextMenuContent className='min-w-44'>
-                      <ContextMenuItem disabled={i === 0} onClick={() => void changeFeatured({ op: 'move', by: -1 }, tile.visual)}>
+                      <ContextMenuItem disabled={i === 0} onClick={() => void changeFeatured({ op: 'move', by: -1 }, featuredId(tile.feature))}>
                         <HugeiconsIcon icon={ArrowLeft01Icon} /> Move earlier
                       </ContextMenuItem>
                       <ContextMenuItem
                         disabled={i === tiles.length - 1}
-                        onClick={() => void changeFeatured({ op: 'move', by: 1 }, tile.visual)}
+                        onClick={() => void changeFeatured({ op: 'move', by: 1 }, featuredId(tile.feature))}
                       >
                         <HugeiconsIcon icon={ArrowRight01Icon} /> Move later
                       </ContextMenuItem>
                       <ContextMenuSeparator />
-                      <ContextMenuItem variant='destructive' onClick={() => void changeFeatured({ op: 'remove' }, tile.visual)}>
+                      <ContextMenuItem variant='destructive' onClick={() => void changeFeatured({ op: 'remove' }, featuredId(tile.feature))}>
                         <HugeiconsIcon icon={StarOffIcon} /> Remove from Featured
                       </ContextMenuItem>
                     </ContextMenuContent>

@@ -4,7 +4,7 @@ import { problemsOf } from './screen.ts';
 // A screen: a page of this studio at a screen width, as a small JSON file (<name>.screen). On a canvas or in a
 // document it is a live, inert frame of that page; opened, it is the page itself, framed at its width.
 export default defineFileType({
-  capabilities: { source: true, create: true, fidelity: false, embeds: ['document', 'canvas'], actions: [] },
+  capabilities: { source: true, create: true, fidelity: false, embeds: ['document', 'canvas', 'visuals/board'], actions: [] },
   systemUsage: 'independent',
   inPrototype: true,
   inSystemContent: false,

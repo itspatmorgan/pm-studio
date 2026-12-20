@@ -177,6 +177,12 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   behind it. The tile's slot stays empty while its peek is open, the corners keep the tile's radius as it grows and
   shrinks, and closing lifts the scrim on the same curve as the visual's return. Stepping between peeks cross-fades the
   words and fades the next visual in only once it has drawn. `shared.tsx` holds the live preview and origins.
+- **What can be featured**: a visual, or a prototype's own file, so the board shows the best of the studio wherever it
+  lives. A file's entry gives `file` (its permanent address) and `size` (the width and height it's laid out at, which is
+  its tile's shape) in place of `visual`. It's drawn live like a visual, over its cover until it has drawn, and can be
+  used in its peek. A view is the usual one; a `.screen` shows any page of the studio, which is how a system is featured.
+  A file is added in `featured.json`; moving it, removing it and editing its words work in the app as a visual's do. The
+  build refuses an entry whose prototype or project is archived, since the published site leaves those out.
 - **Featuring** is curation, not a visual type, and an action rather than code. An Admin features a picked visual with
   **Add to Featured** on its card's menu in Overview, and arranges the board from it: each tile's right-click menu
   moves it earlier or later or removes it (`feature.ts`, through the module's `featured` route in `server.ts`, for
@@ -188,7 +194,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   view may end in `?immersive`, so the piece opens filling the window, from the board and from a website's feed alike:
   use it for an experience meant to be met on its own (Rua dos Azulejos), not for a tool or a component page, whose
   studio around it is part of what's shown. The build fills in the
-  defaults and publishes every entry in one shape (`FeaturedVisual` in `featured.ts`), which the board and a website
+  defaults and publishes every entry in one shape (`FeaturedItem` in `featured.ts`), which the board and a website
   read. Removing a visual drops its entry, words included. An Admin edits the words in the peek itself: **Edit** turns
   them into a form (`PeekEditor.tsx`) for the line, title, summary and up to four links, checked as you type and saved
   with the route's `edit` (⌘↵ saves, Escape leaves editing). A field left as its project's default, or cleared, is saved
