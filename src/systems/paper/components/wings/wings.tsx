@@ -13,7 +13,7 @@ const embedded = document.documentElement.dataset.previewSurface === 'embed';
 const ROOM = 96;
 const TAU = Math.PI * 2;
 /** Seconds to lay the row, to leave it, and to make the wings from it. */
-const [LAY, HOLD, MAKE] = [1.5, 2, 2.8];
+const [LAY, HOLD, MAKE] = [1.2, 0.9, 2.4];
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
