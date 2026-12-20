@@ -17,17 +17,18 @@
 // `what` is a project (its folder or ID), a visual (ade/auto-accepted) or a version's ID. A project or visual draws the
 // version its card shows: its pick, or its newest version while it has none. A version drawn at several formats
 // (defineVisual `alsoAt`) gives a file for each, drawn with `?format=` in its address, which useFormat reads. The type is
-// WebP unless named. Run it against a running studio: `pnpm dev`, or `pnpm build && pnpm preview` (port 4173).
+// WebP unless named. A film is exported as itself, with nothing drawn. Run it against a running studio: `pnpm dev`, or `pnpm build && pnpm preview` (port 4173).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { moduleEnabled, previewUrl, type PreviewConfig } from '#studio/server';
 import type { VisualsContribution } from '../visuals.ts';
-import { FILE_TYPES, isFileType, planExport, type ExportSettings, type FileType, type PlannedFile, type Scale, type Theme } from '../exportPlan.ts';
+import { FILE_TYPES, isFileType, isFilmType, planExport, type ExportSettings, type FileType, type PlannedFile, type Scale, type Theme } from '../exportPlan.ts';
 import { EXPORTS_FILE, SAVED_DIR, withSaved, type SavedEntry, type SavedFile } from '../saved.ts';
 import { launchBrowser } from './browser.ts';
 import { drawingHash } from './drawing.ts';
+import { localFilm, printOf, savedFilm } from './films.ts';
 
 /** The section's folder, where each project keeps its saved exports. */
 export const SECTION_DIR = fileURLToPath(new URL('../../../visuals/', import.meta.url));
@@ -54,10 +55,24 @@ export type DrawOptions = ExportSettings & {
   base: string;
   /** Projects (folder or ID), visuals (<project>/<folder>) or version IDs. */
   what: string[];
+  /** Whether it's to be saved, which keeps a storyboard whole. */
+  saving?: boolean;
 };
 
+/** The most the published site's host takes in one file. */
+const FILM_LIMIT = 25 * 1024 * 1024;
+
+/** A film to hand over: this computer's cut, or the saved one where there's none. Nothing is drawn. */
+function film(address: string, saving = false) {
+  const saved = saving ? null : savedFilm(SECTION_DIR, address);
+  const data = localFilm(address) ?? (saved && fs.readFileSync(saved));
+  if (!data) throw new Error(`${address} isn’t on this computer. Make it first.`);
+  if (saving && data.length > FILM_LIMIT) throw new Error(`${address} is ${(data.length / 1024 / 1024).toFixed(1)} MB, and the published studio plays films up to 25 MB. Shorten it.`);
+  return data;
+}
+
 /** Draws every planned file, in memory. */
-export async function drawVisuals({ base, what, ...settings }: DrawOptions): Promise<Drawn[]> {
+export async function drawVisuals({ base, what, saving, ...settings }: DrawOptions): Promise<Drawn[]> {
   if (!what.length) throw new Error('Name what to export: a project, a visual or a version’s ID.');
   const root = new URL(base.endsWith('/') ? base : `${base}/`);
   const response = await fetch(new URL('prototypes/manifest.json', root)).catch(() => null);
@@ -65,14 +80,19 @@ export async function drawVisuals({ base, what, ...settings }: DrawOptions): Pro
   const manifest = (await response.json()) as { contributions?: { visuals?: VisualsContribution } };
   const index = manifest.contributions?.visuals;
   if (!index) throw new Error('This studio has no Visuals.');
-  const files = planExport(index, what, settings);
+  const files = planExport(index, what, settings, saving);
   const drawn: Drawn[] = [];
-  const browser = await launchBrowser();
+  // Films need no browser, so exporting only them starts none.
+  const browser = files.some(file => !file.film) ? await launchBrowser() : null;
   try {
     for (const file of files) {
+      if (file.film || isFilmType(file.type)) {
+        drawn.push({ ...file, data: film(file.film!, saving) });
+        continue;
+      }
       const { visual, version, format, scale, theme, width, height } = file;
       const dark = theme === 'dark';
-      const page = await browser.newPage({ viewport: { width: width / scale, height: height / scale }, deviceScaleFactor: scale, colorScheme: theme });
+      const page = await browser!.newPage({ viewport: { width: width / scale, height: height / scale }, deviceScaleFactor: scale, colorScheme: theme });
       try {
         // The view's own page as the app embeds it, moving (not held) so a moving visual reaches its still moment, and
         // inert, so nothing on it reacts to the pointer. A format besides its first is asked for in the address.
@@ -99,7 +119,7 @@ export async function drawVisuals({ base, what, ...settings }: DrawOptions): Pro
       }
     }
   } finally {
-    await browser.close();
+    await browser?.close();
   }
   return drawn;
 }
@@ -111,13 +131,13 @@ export function saveDrawn(drawn: Drawn[], by: string | null): Map<string, SavedE
   if (!canSave()) throw new Error('Saving keeps exports with the project in the cloud, which needs Media on. Download them instead.');
   const saved = new Map<string, SavedEntry[]>();
   const when = new Date().toISOString();
-  for (const { visual, version, format, type, scale, theme, name, data } of drawn) {
+  for (const { visual, version, format, type, film, scale, theme, name, data } of drawn) {
     const dir = path.join(SECTION_DIR, visual.project);
     fs.mkdirSync(path.join(dir, SAVED_DIR), { recursive: true });
     fs.writeFileSync(path.join(dir, SAVED_DIR, name), data);
-    const drawing = drawingHash(fs.readFileSync(path.join(dir, version.path), 'utf8'));
+    const drawing = film ? printOf(data) : drawingHash(fs.readFileSync(path.join(dir, version.path), 'utf8'));
     const entries = saved.get(visual.project) ?? [];
-    entries.push({ file: name, version: version.studioId, format, type, scale, theme, bytes: data.length, drawing, saved: when, by });
+    entries.push({ file: name, version: version.studioId, format, type, ...(film && { film }), scale, theme, bytes: data.length, drawing, saved: when, by });
     saved.set(visual.project, entries);
   }
   return saved;
@@ -149,7 +169,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (!themes) throw new Error('--theme is light, dark or both.');
     if (Boolean(out) === save) throw new Error('Say where the files go: --out <folder> to write them there, or --save to keep them with the project.');
     if (save && !canSave()) throw new Error('--save keeps exports with the project in the cloud, which needs Media on. Use --out instead.');
-    const drawn = await drawVisuals({ base, what: args, type, scales, themes });
+    const drawn = await drawVisuals({ base, what: args, type, scales, themes, saving: save });
     if (save) {
       for (const [project, entries] of saveDrawn(drawn, null)) {
         const record = path.join(SECTION_DIR, project, EXPORTS_FILE);

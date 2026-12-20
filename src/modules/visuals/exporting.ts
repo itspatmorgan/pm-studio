@@ -10,7 +10,7 @@
 import { useSyncExternalStore } from 'react';
 import { callModule, isEnabled } from '#studio/data';
 import { toast } from '#studio/components';
-import { FILE_TYPES, fileSize, isFileType, type ExportSettings, type Scale, type Theme } from './exportPlan.ts';
+import { FILE_TYPES, fileSize, TYPES, isFileType, type ExportSettings, type Scale, type Theme } from './exportPlan.ts';
 import type { VisualProject } from './visuals.ts';
 
 export const canExport = () => import.meta.env.DEV;
@@ -75,6 +75,8 @@ const request = (versions: string[], settings: ExportSettings) => ({
 
 // "1 WebP", "3 PNGs", "2 files".
 const files = (count: number, type?: ExportSettings['type']) => `${count} ${type ? FILE_TYPES[type].label : 'file'}${count === 1 ? '' : 's'}`;
+// A set's own word when every file is of the type chosen, and "files" when there are films among them.
+const made = (names: string[], type: ExportSettings['type']) => files(names.length, names.every(n => n.endsWith(`.${TYPES[type].extension}`)) ? type : undefined);
 const failed = (error: unknown) => ({ title: error instanceof Error ? error.message : 'Couldn’t export.', type: 'error' as const });
 
 type Downloaded = { name: string; type: string; data: string; count: number; bytes: number };
@@ -117,9 +119,9 @@ export function downloadVisuals(versions: string[], settings: ExportSettings, la
   });
   void toast
     .promise(done, {
-      loading: { title: `Drawing ${label} to download`, type: 'loading' },
+      loading: { title: `Getting ${label} ready to download`, type: 'loading' },
       success: ({ name, count, bytes }: Downloaded) => ({
-        title: count === 1 ? `Downloaded ${name} · ${fileSize(bytes)}` : `Downloaded ${files(count, settings.type)} in ${name} · ${fileSize(bytes)}`,
+        title: count === 1 ? `Downloaded ${name} · ${fileSize(bytes)}` : `Downloaded ${files(count)} in ${name} · ${fileSize(bytes)}`,
       }),
       error: failed,
     })
@@ -133,7 +135,7 @@ export function saveVisuals(project: VisualProject, versions: string[], settings
     .promise(done, {
       loading: { title: `Saving ${label} to the cloud`, type: 'loading' },
       success: ({ saved, bytes }: { saved: string[]; bytes: number }) => ({
-        title: `Saved ${files(saved.length, settings.type)} to the cloud · ${fileSize(bytes)}`,
+        title: `Saved ${made(saved, settings.type)} to the cloud · ${fileSize(bytes)}`,
         ...(onView && { actionProps: { children: 'View exports', onClick: onView } }),
       }),
       error: failed,

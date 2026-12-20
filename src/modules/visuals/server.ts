@@ -31,7 +31,7 @@
 //
 // save: draws them the same way into the project's hosted-media/exports/, which Media keeps in the cloud, and records
 // each file in the project's exports.json (saved.ts): its version, format, type, size, theme, drawing and who saved it. A
-// file saved again replaces the one before. For the project's maintainers, while Media is on.
+// file saved again replaces the one before. A film is saved as itself. For the project's maintainers, while Media is on.
 //
 // download-saved: hands back saved exports as one zip, as they were saved. For any contributor.
 //
@@ -44,15 +44,14 @@ import { createResourceId } from '#studio/files';
 import { loadVisualTypes } from './visualTypes.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
-import { EXPORTS_FILE, SAVED_DIR, withSaved, withoutSaved, type SavedFile } from './saved.ts';
-import { FILE_TYPES, isFileType, type Scale, type Theme } from './exportPlan.ts';
+import { EXPORTS_FILE, SAVED_DIR, SAVED_NAME, withSaved, withoutSaved, type SavedFile } from './saved.ts';
+import { isFileType, TYPES, type Scale, type Theme } from './exportPlan.ts';
 import { FEATURED_FILE, FEATURED_LIMITS, featuredId, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
 
 const ID = /^[a-z][a-z0-9-]*$/;
 const STUDIO_ID = /^[a-z0-9]{16}$/;
 const MAX_DIRECTION = 2000;
 const VERSION = /^v\d{2,}\.tsx$/;
-const SAVED_NAME = /^[a-z0-9][a-z0-9.@-]*\.(webp|jpg|png)$/;
 
 // What to draw, in which file type, at which sizes and in which themes, from where: the request every export makes.
 function drawingInput(input: Input) {
@@ -75,10 +74,9 @@ function drawingInput(input: Input) {
 }
 
 // Loaded when asked, so the dev server only starts a browser for an export.
-async function draw({ versions, type, scales, themes, base }: ReturnType<typeof drawingInput>) {
-  // Loaded when asked, so the dev server only starts a browser for an export.
+async function draw({ versions, type, scales, themes, base }: ReturnType<typeof drawingInput>, saving = false) {
   const exporting = await import('./node/export.ts');
-  const drawn = await exporting.drawVisuals({ base, what: versions, type, scales, themes }).catch(error => {
+  const drawn = await exporting.drawVisuals({ base, what: versions, type, scales, themes, saving }).catch(error => {
     throw new RouteError((error as Error).message, 500);
   });
   return { drawn, exporting };
@@ -296,7 +294,7 @@ export default function Visual() {
       const { drawn } = await draw(input);
       const bytes = drawn.reduce((sum, d) => sum + d.data.length, 0);
       if (drawn.length === 1)
-        return { name: drawn[0]!.name, type: FILE_TYPES[drawn[0]!.type].mime, data: drawn[0]!.data.toString('base64'), count: 1, bytes };
+        return { name: drawn[0]!.name, type: TYPES[drawn[0]!.type].mime, data: drawn[0]!.data.toString('base64'), count: 1, bytes };
       const { zip } = await import('./node/zip.ts');
       const projects = [...new Set(drawn.map(d => d.visual.project))];
       const name = `${projects.length === 1 ? projects[0] : 'visuals'}-exports.zip`;
@@ -314,7 +312,7 @@ export default function Visual() {
     run: async ({ input, item, asker, content, isEnabled }) => {
       // Saved exports are kept in the cloud, which is Media's. Without it, refuse before drawing anything.
       if (!isEnabled('media')) throw new RouteError('Saving keeps exports with the project in the cloud, which needs Media on. Download them instead.', 409);
-      const { drawn, exporting } = await draw(input);
+      const { drawn, exporting } = await draw(input, true);
       if (drawn.some(d => d.visual.project !== item!.folder)) throw new RouteError('Save exports to the project they belong to.');
       const entries = exporting.saveDrawn(drawn, asker.id).get(item!.folder) ?? [];
       content!.updateJson<SavedFile>(`${item!.folder}/${EXPORTS_FILE}`, file => withSaved(file, entries));

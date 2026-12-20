@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FORMATS, type FormatId } from './formats';
-import { NotHere } from './NotHere';
+import { filmAt, NotHere } from './NotHere';
+import type { VisualMeta } from './visual';
 
 /** What a storyboard's file holds: a picture of each shot, beside it, and what's said and done there. Times are in seconds. */
 type Board = { length: number; shots: { picture: string; at: number; length: number; words: string; about: string }[] };
@@ -20,14 +21,15 @@ function columnsFor(count: number, room: { width: number; height: number }, shap
 
 // A film before it's filmed: every shot in order on one sheet, at its format. Press a shot to see it as large as the film,
 // and the arrow keys go from one to the next.
-export function Storyboard({ format, src }: { format: FormatId; src: string }) {
+export function Storyboard({ format, film }: { format: FormatId; film: VisualMeta['film'] }) {
+  const src = filmAt(film, format);
   const { width, height } = FORMATS[format];
   const [board, setBoard] = useState<Board | null>();
   const [open, setOpen] = useState<number>();
   useEffect(() => {
     let on = true;
     fetch(src)
-      .then(r => r.json() as Promise<Board>)
+      .then(r => (r.ok ? (r.json() as Promise<Board>) : Promise.reject(new Error(`${r.status}`))))
       .then(b => on && setBoard(b), () => on && setBoard(null));
     return () => void (on = false);
   }, [src]);
@@ -46,8 +48,9 @@ export function Storyboard({ format, src }: { format: FormatId; src: string }) {
   }, [open, count]);
 
   if (board === undefined) return null;
-  if (board === null) return <NotHere>This storyboard is on the computer it was made on.</NotHere>;
-  const picture = (n: number) => src.replace(/[^/]*$/, board.shots[n].picture);
+  if (board === null) return <NotHere>This storyboard hasn’t been saved to the cloud yet.</NotHere>;
+  // Beside its file while it's being made, and inside it once it's saved.
+  const picture = (n: number) => new URL(board.shots[n].picture, new URL(src, location.href)).href;
 
   if (open !== undefined)
     return (

@@ -19,6 +19,8 @@ export type VisualVersion = {
   formats: FormatId[];
   /** A moving visual's still moment, in seconds (its defineVisual `still`), where a held preview stops. Absent for a still. */
   still?: number;
+  /** A film's version: where each format's film or storyboard plays from (its defineVisual `film`). */
+  film?: Partial<Record<FormatId, string>>;
   status: Status;
   /** What the next version should change from this one (its defineVisual `direction`). */
   direction?: string;
@@ -67,7 +69,7 @@ export type SavedExport = SavedEntry & {
   path: string;
   /** The visual its version belongs to (<project>/<folder>), or null once that version is gone. */
   visual: string | null;
-  /** Whether the version's drawing differs from the one this file was drawn from. */
+  /** Whether the version's drawing, or its film, differs from the one this file was made from. */
   changed: boolean;
 };
 

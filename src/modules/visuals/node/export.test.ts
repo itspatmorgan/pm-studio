@@ -69,6 +69,15 @@ test('a plan has a file for each format, theme and scale of each chosen version'
   assert.deepEqual(both.map(f => f.name), ['card-v02-800x450.png', 'card-v02-800x450@2x.png', 'card-v02-800x450-dark.png', 'card-v02-800x450-dark@2x.png']);
 });
 
+test('a film is saved as itself, and its storyboard whole, while a storyboard downloads as a picture', () => {
+  const film = { ...picked, format: 'video' as const, formats: ['video' as const, 'video-tall' as const], film: { video: '/films/a/wide.mp4', 'video-tall': '/films/a/tall-board.json' } };
+  const visual: Visual = { ...card, id: 'films/a', folder: 'a', versions: [film], selected: film };
+  const plan = (saving: boolean) =>
+    planExport({ ...index, visuals: [visual] }, ['films/a'], { type: 'webp', scales: [1, 2], themes: ['light', 'dark'] }, saving).map(f => f.name);
+  assert.deepEqual(plan(true), ['a-v02-video-1920x1080.mp4', 'a-v02-video-tall-1080x1920.json']);
+  assert.equal(plan(false).length, 5, 'the film, and the storyboard in each size and theme');
+});
+
 test('each type is encoded as itself, without metadata, and WebP is smaller than PNG', async () => {
   // A soft gradient with text-like edges, the kind of image a visual is.
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><defs><linearGradient id="g"><stop offset="0" stop-color="#f4efe8"/><stop offset="1" stop-color="#c98a5a"/></linearGradient></defs><rect width="400" height="240" fill="url(#g)"/><rect x="40" y="40" width="200" height="16" fill="#1a1a1a"/></svg>`;
@@ -113,6 +122,10 @@ test('the record replaces a file saved again, drops removed files, and says what
   assert.deepEqual(savedProblems(first), []);
   assert.equal(savedProblems({ formatVersion: 1, exports: [{ ...entry('a.png'), scale: 3 }] }).length, 1);
   assert.equal(savedProblems({ formatVersion: 1, exports: [{ ...entry('a.png'), type: 'gif' }] }).length, 1);
+  const film = { ...entry('a.mp4'), type: 'mp4', film: '/films/a/wide.mp4' } as const;
+  assert.deepEqual(savedProblems({ formatVersion: 1, exports: [film] }), []);
+  assert.equal(savedProblems({ formatVersion: 1, exports: [{ ...film, film: undefined }] }).length, 1);
+  assert.equal(savedProblems({ formatVersion: 1, exports: [{ ...film, film: '/films/../secrets.json' }] }).length, 1);
   assert.equal(savedProblems({ exports: [] }).length, 1);
 });
 

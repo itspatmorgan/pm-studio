@@ -97,12 +97,14 @@ export function ExportDialog() {
   const files = useMemo(() => {
     if (!current || !index) return [];
     try {
-      return planExport(index, current.versions, settings);
+      return planExport(index, current.versions, settings, current.destination === 'save');
     } catch {
       return [];
     }
   }, [current, index, settings]);
   const close = () => setRequest(null);
+  // A film is saved as it is, so there's nothing to choose for one.
+  const drawn = files.some(file => !file.film);
   const saving = current?.destination === 'save';
   const already = new Set(saving ? current.project.saved.map(entry => entry.file) : []);
   const replacing = files.filter(file => already.has(file.name)).length;
@@ -122,7 +124,7 @@ export function ExportDialog() {
           <DialogTitle>{saving ? `Save ${current?.label} to cloud` : `Download ${current?.label}`}</DialogTitle>
         </DialogHeader>
         {/* Settings first, then the files they make, then the action: read top to bottom in the order of choosing. */}
-        <div className='grid gap-2'>
+        {drawn && <div className='grid gap-2'>
           <Field label='Type' hint={FILE_TYPES[settings.type].note}>
             <Choice<FileType>
               label='File type'
@@ -153,7 +155,7 @@ export function ExportDialog() {
               onChange={themes => setSettings({ ...settings, themes })}
             />
           </Field>
-        </div>
+        </div>}
         {/* One line a file: its name as it lands on disk and its pixel size. The format is named only when a version has
             several, and replacing is said once, in the footer. */}
         <ul aria-label='Files' className='-mx-1 max-h-48 divide-y divide-border overflow-y-auto rounded-lg border border-border'>

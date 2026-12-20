@@ -30,6 +30,12 @@ public/hosted-media/pattern-engine.mp4                              served at /h
 
 Files are stored by SHA-256 hash, so the same file is stored once, and a move or rename changes only the manifest. A gateway request holds up to 100 MB, Cloudflare's request limit, so keep each file under that.
 
+## Video on the published site
+
+Safari plays a video only from a server that answers for part of a file, and Cloudflare serves a Worker's static files whole. So
+[site/worker.js](site/worker.js) answers for the published site's videos, set in `wrangler.jsonc` (`main`, `run_worker_first`). It runs for
+`.mp4` and `.webm` addresses only; every other file is served as before. Another host that answers for parts itself needs none of this.
+
 ## Deleting
 
 Deleting a hosted file means it's gone: from the project at once, and from the bucket once nothing can reach it, the way Git clears objects nothing points to ([node/cleanup.ts](node/cleanup.ts)). One stored copy can back several folders, branches and commits, so a copy is kept while any of these lists it:
@@ -107,6 +113,7 @@ Hosted files live only in the bucket, so with Media off a clone without them cou
 - `node/media.ts` holds settings, manifests, hashing, credentials, push and pull. Each upload or deletion changes only its own entry in `media.json` as it stands on disk, under a short lock (`updateManifest`), so `pnpm media push` can run beside the dev server. `node/cli.ts` is `pnpm media`; `node/setup.ts` is its `setup`.
 - `node/cache.ts` fetches and keeps cached pictures for the platform's covers (`build.ts`, `covers`).
 - `node/cleanup.ts` keeps the bucket clean: what's still reachable, `prune` and `purge`. `cleanup.test.ts` covers what it keeps.
+- `site/worker.js` plays videos on the published site (Video on the published site, above). `site/worker.test.js` covers it.
 - `media.test.ts` and `gateway/worker.test.js` cover the round trip and the gateway's access rules.
 - `check.ts` adds unuploaded files and incomplete settings to `pnpm check`.
 - `uses.ts` keeps Media from being turned off or removed while files are hosted.

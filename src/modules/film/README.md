@@ -60,8 +60,7 @@ the next, and whoever it's for says yes to one before the next is started:
 | --- | --- | --- | --- |
 | Storyboard | `--board` | A picture of each shot as the film will frame it, with its words, length and what happens | 2 minutes; 2 seconds for new words or order |
 | Rough cut | `--rough` | A small, choppy film, for its pace | 3 minutes; 1 MB a shape |
-| Film | `--final` | The film for the web, and its master | 8 minutes; 7 MB and 24 MB a shape |
-| Approved | `--approve --still 3` | The master put away, the film's picture, and the footage cleared | 250 MB of working files down to about 20 |
+| Film | `--final` | The film, for a site and for a post | 8 minutes; 11 MB a shape |
 
 ```sh
 node src/modules/film/node/make.ts first-reel --board
@@ -79,27 +78,17 @@ node src/modules/film/node/make.ts first-reel --board
 ### Made for the web
 
 Films are for sites and social posts: H.264 at 1080p, which every browser plays and every network asks for. 30 frames a
-second, unless the edit's root has `data-fps="60"` for motion that needs it, at twice the frames to film. The web copy is
-about a quarter of the master and can't be told from it.
+second, unless the edit's root has `data-fps="60"` for motion that needs it, at twice the frames to film. One file serves
+both: it can't be told from what was rendered, at under half the size.
 
 ### Where files go
 
-| | Where |
-| --- | --- |
-| Takes and edits | Git: text, and the edit's fonts |
-| Everything a film is made with, and every cut | `films/<film>/` on this computer only. `--approve` clears the footage |
-| The master of an approved film | `films/archive/`, dated. Git ignores it: make it a folder, or a link to one that's synced, such as `ln -s "<Google Drive>/films" films/archive` |
-| A film that's on a site | That site's `hosted-media/`, with [Media](../media/README.md): `--place src/prototypes/<person>/<site>/hosted-media/<name>` |
+Takes and edits are text, and go in Git. Everything a film is made with, and every cut, stays in `films/<film>/` on this computer,
+which Git ignores; `--clear` deletes the footage once a film is done (about 250 MB for the first reel) and keeps the cuts.
 
-Keep the master because a film can't be made again exactly once its pages change. Only a film that's on a site goes to Media,
-since every clone, build and deploy downloads what's there; one over 25 MB is refused, the most the published site's host takes.
-
-### Looking at a film
-
-While `pnpm dev` runs, `/films/<film>/<file>` is a file in that film's `renders/` (`vite.ts`), so a page in the studio shows the
-latest cut with no copy made. Nothing is added to the build, so the published site has no film there, only what a page shows in its place.
-Visuals shows all three stages as versions of one visual of the type Reel ([Visuals](../visuals/README.md#films)). Film
-knows nothing of Visuals.
+Film saves nothing itself. With Visuals on, the stages are versions of one visual of the type Reel, shown from `renders/` as
+they're made and kept with **Save to cloud** like any other visual ([Visuals](../visuals/README.md#films)). Save an approved
+film: it can't be made again exactly once the pages it shows have changed. Film knows nothing of Visuals; `renders/` is all they share.
 
 ## What we've learned
 

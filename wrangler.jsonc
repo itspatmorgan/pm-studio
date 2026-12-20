@@ -14,8 +14,12 @@
   // each `wrangler deploy` resets the dashboard toggles to match this file.
   "workers_dev": false,
   "preview_urls": true,
+  // Answers for videos only, in the parts Safari asks for (src/modules/media/site/worker.js).
+  "main": "./src/modules/media/site/worker.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/*.mp4", "/*.webm"],
     // Serve index.html (HTTP 200) for app routes such as direct prototype
     // links. Missing asset requests still return 404 instead of HTML.
     "not_found_handling": "single-page-application"

@@ -7,8 +7,9 @@ import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, type VisualType } from './visualTypes.ts';
 import { readDeclaration } from './declaration.ts';
-import { EXPORTS_FILE, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
+import { EXPORTS_FILE, FILM_ADDRESS, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
 import { drawingHash } from './node/drawing.ts';
+import { filmPrint } from './node/films.ts';
 import { leadOf } from './exportPlan.ts';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion, type VisualsContribution } from './visuals.ts';
 
@@ -135,12 +136,19 @@ export default {
           const status = declared?.status ?? 'exploring';
           if (!STATUSES.includes(status as Status) || status === 'exploring' && declared?.status)
             fail(where, `declares the status "${status}": use 'selected' or 'rejected', or leave it out while it's in the running.`);
+          // A film's version says where each of its formats plays from.
+          const film = declared?.film;
+          if (film)
+            for (const each of new Set([...formats, ...Object.keys(film)]))
+              if (!formats.includes(each as FormatId)) fail(where, `gives a film for ${each}, a format it isn't drawn at.`);
+              else if (!FILM_ADDRESS.test(film[each] ?? '')) fail(where, `needs "film" to give ${each} an address like /films/<film>/wide.mp4.`);
           versions.push({
             studioId,
             path: `${folder}/${file}`,
             format,
             formats,
             ...(declared?.still !== undefined && { still: declared.still }),
+            ...(film && { film }),
             status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
             ...(declared?.direction && { direction: declared.direction }),
           });
@@ -195,7 +203,8 @@ export default {
       const saved = record.exports
         .map(entry => {
           const visual = projectVisuals.find(v => v.versions.some(version => version.studioId === entry.version));
-          const drawing = drawings.get(entry.version);
+          // A film has changed once this computer has made a different one. Elsewhere the saved one is the film.
+          const drawing = entry.film ? (filmPrint(entry.film) ?? undefined) : drawings.get(entry.version);
           return {
             ...entry,
             path: `${where}/${SAVED_DIR}/${entry.file}`,
@@ -297,6 +306,13 @@ export default {
       if (!shared.has(project)) shared.set(project, projectFiles(path.join(base, project)));
       return shared.get(project)!;
     };
+    // What a version's film is now, so a cover is taken again when the film is made again.
+    const filmOf = (visual: Visual, version: VisualVersion, format: FormatId) => {
+      const address = version.film?.[format];
+      if (!address) return [];
+      const saved = projects.find(p => p.id === visual.project)?.saved.find(entry => entry.film === address);
+      return [filmPrint(address) ?? saved?.drawing ?? 'no film'];
+    };
     const covers: ModuleCoverRequest[] = visuals.map(visual => {
       const lead = leadOf(visual);
       const format = FORMATS[lead.format];
@@ -307,7 +323,7 @@ export default {
         width: format.width,
         height: format.height,
         ...(lead.still && { still: lead.still }),
-        parts: [drawingHash(source)],
+        parts: [drawingHash(source), ...filmOf(visual, lead, lead.format)],
         inputs: [...sharedFiles(visual.project), KIT],
       };
     });
@@ -328,7 +344,7 @@ export default {
         height: FORMATS[format].height,
         ...(lead.still && { still: lead.still }),
         ...(format !== lead.format && { search: `format=${format}` }),
-        parts: [drawingHash(source)],
+        parts: [drawingHash(source), ...filmOf(visual, lead, format)],
         inputs: [...sharedFiles(project), KIT],
       });
     }

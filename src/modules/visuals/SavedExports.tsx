@@ -10,7 +10,7 @@
 // downloads the selection (one file as itself, several as a zip) or removes it. Each row's menu does the same for one, and
 // opens its version. Saving happens where the visual is (Overview, its version's page), not from its files, so a file
 // that's changed since points back to its version rather than redrawing from here. Only in a running studio: saved
-// exports aren't part of the published site.
+// exports aren't part of the published site, except films, which play there on their own pages (vite.ts).
 import { useEffect, useState } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
@@ -22,6 +22,7 @@ import {
   CloudUploadIcon,
   Delete02Icon,
   Download01Icon,
+  Film01Icon,
   Folder01Icon,
   Image02Icon,
   Tick02Icon,
@@ -45,7 +46,7 @@ import {
 } from '#studio/components';
 import { cn } from '#studio/runtime';
 import { FORMATS } from './lib/formats.ts';
-import { FILE_TYPES, fileSize } from './exportPlan.ts';
+import { fileSize, isFilmType, TYPES } from './exportPlan.ts';
 import { canSave, downloadSaved, removeSaved } from './exporting.ts';
 import { SAVED_DIR } from './saved.ts';
 import { projectHref, versionHref, versionName, visualName } from './shared.tsx';
@@ -110,14 +111,21 @@ function Thumb({ entry }: { entry: SavedExport }) {
       aria-label={`Open ${entry.file}`}
       className='relative block h-9 w-14 shrink-0 overflow-hidden rounded-[4px] bg-muted ring-1 ring-foreground/10 outline-none focus-visible:ring-2 focus-visible:ring-ring'
     >
-      <img
-        src={src(entry)}
-        alt=''
-        loading='lazy'
-        width={format.width}
-        height={format.height}
-        className='absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full'
-      />
+      {entry.type === 'mp4' ? (
+        // A moment in, since a film can open on nothing.
+        <video src={`${src(entry)}#t=3`} muted playsInline preload='metadata' className='absolute inset-0 m-auto max-h-full max-w-full' />
+      ) : entry.type === 'storyboard' ? (
+        <HugeiconsIcon icon={Film01Icon} size={16} aria-hidden className='absolute inset-0 m-auto text-muted-foreground' />
+      ) : (
+        <img
+          src={src(entry)}
+          alt=''
+          loading='lazy'
+          width={format.width}
+          height={format.height}
+          className='absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full'
+        />
+      )}
     </a>
   );
 }
@@ -258,6 +266,7 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
             <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Exports</h1>
             <p className='mt-0.5 text-sm leading-8 text-muted-foreground'>
               Kept with the project in the cloud, for everyone with access to the repository.
+              {project.saved.some(entry => entry.film) && ' Films also play in the published studio.'}
               {!canSave() && ' Saving needs Media on.'}
             </p>
           </div>
@@ -366,8 +375,8 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
                         </div>
                       </TableCell>
                       <TableCell className='text-muted-foreground'>
-                        <div className='text-foreground'>{FILE_TYPES[entry.type].label}</div>
-                        <div>{entry.theme === 'dark' ? 'Dark' : 'Light'}</div>
+                        <div className='text-foreground'>{TYPES[entry.type].label}</div>
+                        {!isFilmType(entry.type) && <div>{entry.theme === 'dark' ? 'Dark' : 'Light'}</div>}
                       </TableCell>
                       <TableCell className='text-right text-muted-foreground tabular-nums'>{fileSize(entry.bytes)}</TableCell>
                       <TableCell className='text-right whitespace-nowrap text-muted-foreground'>{when(entry.saved)}</TableCell>

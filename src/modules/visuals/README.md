@@ -244,7 +244,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   selected as Overview's cards are, and a bar downloads them (one file as itself, several as a zip from the
   `download-saved` route, as they were saved) or removes them; each row's menu does the same for one, and opens its
   version. Saving happens where the visual is (Overview, a version's page), not from its files. Saved exports stay out of
-  the published site, which shows none of this. From the command line, `node src/modules/visuals/node/export.ts
+  the published site, which shows none of this, except [films](#films). From the command line, `node src/modules/visuals/node/export.ts
   <what…> (--out <folder> | --save) [--type webp|jpeg|png] [--scale 1|2|both] [--theme light|dark|both] [--url]`:
   `--out` is a download to a folder, `--save` saves to the project (with no dev server running, `pnpm media push`
   uploads them after). Every export draws from this computer: the routes take the studio's own address and refuse any
@@ -274,22 +274,37 @@ its stages, so it's agreed on before it's made: a storyboard, a rough cut, then 
 the library in its `Frame`:
 
 ```tsx
-<Storyboard format={format} src='/films/first-reel/wide-board.json' />
-<Video format={format} src='/films/first-reel/wide.mp4' poster={wide} label='…' />
+export const visual = defineVisual({ format: 'video', type: 'reel', still: 3, film: { video: '/films/first-reel/wide.mp4' } });
+
+<Storyboard format={format} film={visual.film} />
+<Video format={format} film={visual.film} still={visual.still} label='…' />
 ```
 
 - `Storyboard` draws every shot on one sheet at the film's format, as large as they fit, each with its length and what happens.
   Press one to see it as large as the film; the arrow keys go through them, Escape goes back.
-- `Video` plays a film silently, with the player's controls on hover or focus. `still` and the `poster` show the same moment.
+- `Video` plays a film silently, with the player's controls on hover or focus. Someone who asked for less motion sees its `still`.
 
-So a stage is picked, rejected, given direction and put on a canvas with nothing new. The storyboard's file is
+So a stage is picked, rejected, given direction and put on a canvas with nothing new. A storyboard's file is
 `{ length, shots: [{ picture, at, length, words, about }] }`, times in seconds and pictures beside it. Visuals doesn't make
-these: the Film module does (its README), and any other editor's files work as well.
+these: the Film module does (its README), and any other editor's files work as well, put in `films/<film>/renders/`.
 
-The files are only on the computer that made them, which serves them while the studio runs. Elsewhere, the published studio
-included, a version shows its `poster`, or says where it is. A film that goes on a site is kept by Media with that site.
+### Where a film plays from
 
-Export draws a film's picture, not the film. The film is downloaded from its player's menu.
+`film` gives each format an address, `/films/<film>/<file>`, and the address never changes (`vite.ts`, `node/films.ts`):
+
+| Where | What answers |
+| --- | --- |
+| On the computer making it | The latest cut, from `films/<film>/renders/`, which Git ignores |
+| On any other computer | The copy saved to the cloud |
+| In the published studio, and on any site that links to it | The copy saved to the cloud, put there by the build |
+
+**Save to cloud** keeps a film the way it keeps a picture: same button, same Exports page, same marks. There's nothing to
+draw or choose, so the dialog only lists the files. A storyboard is saved with its pictures inside, so its shots still open.
+A film made again says **Changed since** until it's saved again. Removing it from Exports takes it off the published studio
+at the next deploy. Until a stage is saved, its page elsewhere says so.
+
+A film over 25 MB isn't saved: that's the largest file the published site's host takes. Download gives a film as itself, and a
+storyboard as a picture.
 
 ## With Media
 
@@ -300,6 +315,7 @@ Visuals works on its own; with Media on, it also keeps exports in the cloud. It 
 | Download (Export dialog, the command line's `--out`) | Yes | Yes |
 | Save to cloud, the Exports page, a card's cloud mark | Hidden | Yes: files go to the project's `hosted-media/exports/`, recorded in `exports.json` |
 | Cloud states on saved files | None | From `useFileStatus` |
+| Films | Play on the computer that made them, and download | Saved like any export, and play everywhere |
 | Featured clips | In the visual's project, in a plain folder, kept in Git like any asset | In the project's `hosted-media/featured/`, kept in the cloud and pulled before the build checks they exist |
 
 Every check of Media is `canSave()` (`exporting.ts` in the app, `node/export.ts` in Node), so the table has one source in code.

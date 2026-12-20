@@ -11,8 +11,7 @@ Read the module's [README](../../README.md) first, with what past films taught.
    Say what happens in each shot with `data-about`.
 4. **Storyboard**: make it with `--board`, look at every picture, and show it. Change it until the person says yes. Don't film before then.
 5. **Rough cut**: make it with `--rough` and show it, for the pace. Look first at `renders/<shape>-rough-sheet.jpg` for pages still loading, steps that did nothing and controls that aren't part of the story, and read the problems it prints. Change it until they say yes.
-6. **Film**: make it with `--final`, and look at its stills in every shape, with closer ones around each cut. They choose any music and approve it.
-7. Once they approve the film itself, `--approve` it. Until `films/archive` is there, ask where masters should go.
-8. Run `--place` only when the film goes on a site. Never post a film.
+6. **Film**: only when they ask for it, make it with `--final`, and look at its stills in every shape, with closer ones around each cut. They choose any music and approve it.
+7. Once they approve the film itself, save it: with Visuals on, as its Reel type says. Then `--clear` its footage. Never post a film.
 
 With Visuals on, the stages are versions of one Reel visual, so show them there, and take a comment on one as its direction. Without it, send the files.

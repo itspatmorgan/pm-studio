@@ -21,6 +21,9 @@ export type VisualMeta = {
   loop?: { seconds: number };
   /** For a still of a moving visual (a poster, reduced motion): the moment that tells the story on its own, in seconds. */
   still?: number;
+  /** A film's version: where each format's film (.mp4) or storyboard (.json) plays from, /films/<film>/<file>. `Video` and
+   *  `Storyboard` show it, and Save to cloud keeps it. */
+  film?: Partial<Record<FormatId, string>>;
 };
 
 export const defineVisual = (meta: VisualMeta): VisualMeta => meta;

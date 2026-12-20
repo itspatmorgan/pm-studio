@@ -42,9 +42,9 @@ A film is a visual too, of the type **Reel**. Ask your agent for a reel of your 
 
 - **Storyboard**: every shot in order, with its length and what happens. Click a shot to see it large, and use the arrow keys to go through them.
 - **Rough cut**: a small, choppy video, for its pace.
-- **Final**: the film. Point at it for its controls, which include sound, full screen and downloading the film; **Download** in the header gives a picture of it.
+- **Final**: the film. Point at it for its controls, which include sound and full screen. **Download** gives you the film.
 
-Films stay on the computer that made them, so the published studio shows a film's picture instead. A film goes to the cloud when it's put on a site, and the full-quality copy of one you've approved goes to a folder you choose, such as one in Google Drive.
+While you're working, a film stays on your computer. **Save to cloud** keeps a stage the way it keeps a picture, and it then plays for everyone, including in the published studio. If you change the film afterwards, it says **Changed since** until you save it again.
 
 ## Put a version on a canvas
 

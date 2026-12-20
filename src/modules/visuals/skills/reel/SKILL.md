@@ -27,17 +27,22 @@ Someone meets a reel with the sound off, between other things. In half a minute 
 
 Its versions are its stages, in order (`v01` the storyboard, `v02` the rough cut, `v03` the film), each made once the one before is picked:
 
-- **Storyboard**: `<Frame format={format}><Storyboard format={format} src='/films/<film>/wide-board.json' /></Frame>`.
-- **Rough cut** and **final**: `<Frame format={format}><Video format={format} src='/films/<film>/wide-rough.mp4' label='…' /></Frame>`, with a
-  file for each format it ships at.
+- **Storyboard**: `<Frame format={format}><Storyboard format={format} film={visual.film} /></Frame>`.
+- **Rough cut** and **final**: `<Frame format={format}><Video format={format} film={visual.film} label='…' /></Frame>`.
+
+Each version's `defineVisual` names its files, one for each format it ships at: `film: { video: '/films/<film>/wide-board.json' }`,
+then `wide-rough.mp4`, then `wide.mp4`.
 
 A stage's files are drawn again in place while it's being worked out, so its version stays the same. Two ideas worth comparing are two
-films, and two versions. Once the film is approved, put its picture in Git beside the version (`--approve --picture`) and give it to
-`Video` as `poster`: it's what the published studio shows.
+films, and two versions.
+
+Iterate on the storyboard until the story is agreed, and make the film itself only when the person asks for it. Drafts stay on this
+computer. Save a stage (`node src/modules/visuals/node/export.ts <version's ID> --save`) once it's worth keeping, and always
+the film once it's approved. Saving shows it in the published studio, so do it only when they've said yes.
 
 ## Check it
 
 - A still of every second, in each format: nothing half loaded, no stray control or notice, no caption over its subject.
 - Any jump of a frame or two where nothing should change.
 - It makes sense with the sound off, and from its picture alone.
-- The film is under 10 MB for half a minute. If it's much more, look for a shot that never rests.
+- The film is under 12 MB for half a minute, and never over 25. If it's much more, look for a shot that never rests.
