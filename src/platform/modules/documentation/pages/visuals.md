@@ -36,6 +36,12 @@ The filters above the panel show the versions in the running, the pick, or the r
 
 The project's **Overview** shows every visual at its pick, side by side, so you can judge the set together.
 
+## Films
+
+A finished film is a visual too, of the type **Reel**. It plays on its visual's page, and each cut is a version you can pick, reject or give direction. Point at it for its controls, which include sound, full screen and downloading the film; **Download** in the header gives a picture of it.
+
+Ask your agent for a reel of your work. With Film on, it films the real pages from a script and cuts them together, and with Media on it keeps the finished film with the project.
+
 ## Put a version on a canvas
 
 Right-click a version and choose **Add to canvas** to place it on one of the project's canvases, drawn whole at its format, for a review with others.

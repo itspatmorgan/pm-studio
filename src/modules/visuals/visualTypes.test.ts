@@ -27,6 +27,7 @@ test('every visual type Visuals ships reads, with its instructions', () => {
       ['identity', 'src/modules/visuals/skills/identity/SKILL.md'],
       ['page-figure', 'src/modules/visuals/skills/page-figure/SKILL.md'],
       ['project-card', 'src/modules/visuals/skills/project-card/SKILL.md'],
+      ['reel', 'src/modules/visuals/skills/reel/SKILL.md'],
     ],
   );
   for (const visualType of types) assert.match(visualType.text, /## Compose it[\s\S]*## Check it/, visualType.id);

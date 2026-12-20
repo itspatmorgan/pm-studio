@@ -3,7 +3,7 @@
 Brand and creative visuals in this studio, built here first and shaped to move upstream into Design Studio. The full
 direction is the Visuals brief (Notion TASK-18). This build has the section, projects, visuals and their versions,
 visual types, the index, a project's page, a visual's page of versions, the navigation, and Featured (the front page board).
-Export draws picks as web-ready WebP, JPEG or PNG files; the media store, video renders and posters come later.
+Export draws picks as web-ready WebP, JPEG or PNG files; finished films are shown as the type Reel ([Films](#films)).
 
 The interface grows out of Prototypes' rather than standing apart: the index is built like the Prototypes gallery, and a
 project opens in the prototype viewer, with Visuals' own file tree policy and a page of its visuals where a prototype
@@ -249,7 +249,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   `--out` is a download to a folder, `--save` saves to the project (with no dev server running, `pnpm media push`
   uploads them after). Every export draws from this computer: the routes take the studio's own address and refuse any
   other. Export and `record.ts` launch the same browser (`node/browser.ts`): `CHROME_PATH` names one of your own;
-  otherwise Playwright's (`pnpm exec playwright install chromium` once, or wherever `PLAYWRIGHT_BROWSERS_PATH` says). Video renders come next, from `record.ts`.
+  otherwise Playwright's (`pnpm exec playwright install chromium` once, or wherever `PLAYWRIGHT_BROWSERS_PATH` says). Films are the Film module's ([Films](#films)).
 
 ## The design system, and where Visuals leaves it
 
@@ -267,6 +267,22 @@ The index, Overview, the New dialogs, the peek editor, the navigation and the st
 
 The Featured board's depth and motion are its own, since Studio's theme has no tokens for them: its lifted and floating shadows, corner radius and backdrop blurs are explicit classes, and its curve and durations (quick 150ms, moderate 250ms, slow 450ms, slower 700ms) are constants beside the script animations in `Board.tsx`, matching the duration classes on its tiles.
 
+## Films
+
+A finished film is a visual like any other: the type **Reel** (`skills/reel/`), at `video`, `video-tall` or `video-square`,
+with a version for each cut worth comparing. Its version is a view that only plays the finished files, with `Video` from the
+library in its `Frame`, one for each format:
+
+```tsx
+export const visual = defineVisual({ format: 'video', alsoAt: ['video-tall'], type: 'reel', still: 3 });
+```
+
+So a film is picked, rejected, given direction, put on a canvas and featured with nothing new. `still` and the `poster` show the
+same moment. The files are named for the visual and version, in the project's `hosted-media/` so Media keeps them out of Git. Visuals
+doesn't make them: the Film module does (its README), and any other editor's file works as well.
+
+Export draws a film's picture, not the film. The film is downloaded from its player's menu.
+
 ## With Media
 
 Visuals works on its own; with Media on, it also keeps exports in the cloud. It declares this in `module.ts` (`worksWith`, beside Canvas's Add to canvas) and never imports Media: it asks the platform whether Media is on and writes to the folder Media hosts.
@@ -282,7 +298,7 @@ Every check of Media is `canSave()` (`exporting.ts` in the app, `node/export.ts`
 
 ## Library
 
-`@module/visuals` exports `FORMATS`, `formatOf`, `aspectOf`, `Frame`, `Stage`, `defineVisual` and `useFormat`. While the module is
+`@module/visuals` exports `FORMATS`, `formatOf`, `aspectOf`, `Frame`, `Stage`, `Video`, `defineVisual` and `useFormat`. While the module is
 off, `lib/off.ts` serves the same exports, since nothing in them depends on Studio. There is no `detach.ts` yet, so
 removing the module is refused while views import it.
 

@@ -217,7 +217,7 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
               </EmptyMedia>
               <EmptyTitle>No visuals yet</EmptyTitle>
               <EmptyDescription>
-                A visual is one image at one format, such as a case study’s card or one of its scenes, made better version
+                A visual is one image or film at one format, such as a case study’s card or one of its scenes, made better version
                 by version. Add the first with New visual, the + beside Artifacts, or ask your agent for it.
               </EmptyDescription>
             </EmptyHeader>
