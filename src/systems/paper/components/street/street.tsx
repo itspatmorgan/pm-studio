@@ -80,7 +80,8 @@ export function Street({ now, hour, onHour, opens }: { now: number; hour: number
   const x = (at / 24) * W;
   return (
     <figure>
-      <div className="relative">
+      {/* The edge is out here, so what's in the corner sits inside it. */}
+      <div className="relative border border-foreground/20">
         <div
           ref={root}
           role="slider"
@@ -90,7 +91,7 @@ export function Street({ now, hour, onHour, opens }: { now: number; hour: number
           aria-valuemax={100}
           aria-valuenow={0}
           aria-valuetext={`The street at ${clock(at)}`}
-          className="relative aspect-[4/3] cursor-grab touch-pan-y overflow-hidden border border-foreground/20 select-none active:cursor-grabbing sm:aspect-[16/10]"
+          className="relative aspect-[4/3] cursor-grab touch-pan-y overflow-hidden select-none active:cursor-grabbing sm:aspect-[16/10]"
           onPointerDown={e => {
             e.currentTarget.setPointerCapture(e.pointerId);
             walk.current.held = { x: e.clientX, at: walk.current.at };
