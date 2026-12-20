@@ -25,7 +25,8 @@ Someone meets a reel with the sound off, between other things. In half a minute 
 
 ## Agree on it in stages
 
-Its versions are its stages, in order (`v01` the storyboard, `v02` the rough cut, `v03` the film), each made once the one before is picked:
+Its versions are its history, in order: each round of the storyboard, then the rough cut, then the film. A stage is made once the one
+before is picked:
 
 - **Storyboard**: `<Frame format={format}><Storyboard format={format} film={visual.film} /></Frame>`.
 - **Rough cut** and **final**: `<Frame format={format}><Video format={format} film={visual.film} label='…' /></Frame>`.
@@ -33,8 +34,9 @@ Its versions are its stages, in order (`v01` the storyboard, `v02` the rough cut
 Each version's `defineVisual` names its files, one for each format it ships at: `film: { video: '/films/<film>/wide-board.json' }`,
 then `wide-rough.mp4`, then `wide.mp4`.
 
-A stage's files are drawn again in place while it's being worked out, so its version stays the same. Two ideas worth comparing are two
-films, and two versions.
+Each round the person reviews is a version, never drawn over: name its storyboard after it (`make.ts <film> --board --as v02`, then
+`wide-board-v02.json`), and put what they said about the round before in that version's `direction`. Fixes made before they've seen it
+are drawn in place.
 
 Iterate on the storyboard until the story is agreed, and make the film itself only when the person asks for it. Drafts stay on this
 computer. Save a stage (`node src/modules/visuals/node/export.ts <version's ID> --save`) once it's worth keeping, and always

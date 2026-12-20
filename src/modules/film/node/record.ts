@@ -33,6 +33,9 @@ export async function record(take: Take, { base, fps, density, half, frame }: Fi
     const start = new Date(take.at ?? '2026-06-15T15:00:00Z');
     await holdTime(context, start);
     const page = await context.newPage();
+    // Filming changes nothing: a canvas is told it saved, and any other change to a file is refused.
+    await context.route('**/__studio/write', route => route.fulfill({ json: { version: 'filmed' } }));
+    await context.route(/\/__studio\/(op|prototype)/, route => (route.request().method() === 'GET' ? route.continue() : route.abort()));
     const problem = (text: string) => track.problems.includes(text) || track.problems.push(text);
 
     // Once to warm it up, so that what's filmed is a page whose files are all here.

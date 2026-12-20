@@ -20,6 +20,7 @@ const HELP = `node src/modules/film/node/make.ts <film> <stage>
   --final                the film, at its edit's own frame rate (30 unless its root has data-fps)
   --clear                deletes its footage, once the film is done. Making it again films every take
 
+  --as v02               keeps this storyboard under its own name, so the rounds before it stay: <shape>-board-v02.json
   --shape wide,tall      only these edits (all of them unless set)
   --refilm rua,studio    film these again though their scripts haven't changed ("all" for every take)
   --url <studio>         the running studio (http://localhost:5173)
@@ -134,7 +135,7 @@ function clear(dir: string, shapes: string[]) {
 try {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { shape: { type: 'string' }, board: { type: 'boolean', default: false }, rough: { type: 'boolean', default: false }, final: { type: 'boolean', default: false }, clear: { type: 'boolean', default: false }, refilm: { type: 'string' }, url: { type: 'string', default: 'http://localhost:5173' }, help: { type: 'boolean', default: false } },
+    options: { as: { type: 'string' }, shape: { type: 'string' }, board: { type: 'boolean', default: false }, rough: { type: 'boolean', default: false }, final: { type: 'boolean', default: false }, clear: { type: 'boolean', default: false }, refilm: { type: 'string' }, url: { type: 'string', default: 'http://localhost:5173' }, help: { type: 'boolean', default: false } },
   });
   const [film] = positionals;
   if (values.help || !film) console.log(HELP);
@@ -146,12 +147,13 @@ try {
     for (const shape of shapes) if (!all.includes(shape)) throw new Error(`films/${film}/ has no ${shape} edit. It has ${all.join(', ')}.`);
     const stages = (['board', 'rough', 'final', 'clear'] as const).filter(stage => values[stage]);
     if (stages.length !== 1) throw new Error('Name one stage: --board, --rough, --final or --clear.');
+    if (values.as && !(values.board && /^[a-z][\w-]*$/.test(values.as))) throw new Error('--as names a storyboard, such as --board --as v02.');
     const refilm = values.refilm?.split(',') ?? [];
     if (values.board) {
       const edits = editsOf(dir, shapes);
       const takes = undrawn(dir, edits, take => refilm.includes('all') || refilm.includes(take));
       await filmAll(takes.map(take => ({ take, args: [path.join(dir, `${take}.take.ts`), '--stills', '--shape', shapes.join(','), '--url', values.url] })));
-      await storyboard(dir, edits);
+      await storyboard(dir, edits, values.as);
     }
     else if (values.clear) clear(dir, all);
     else await make(dir, shapes, { rough: values.rough, refilm, url: values.url });

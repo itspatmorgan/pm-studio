@@ -70,8 +70,9 @@ const SHOW = `(t => {
   return said.join(' ');
 })`;
 
-/** Draws the sheet's pictures from the stills, which are all there by now. */
-export async function storyboard(dir: string, edits: Edit[]) {
+/** Draws the sheet's pictures from the stills, which are all there by now. `as` names the round, so each is kept beside the ones
+ *  before it. */
+export async function storyboard(dir: string, edits: Edit[], as?: string) {
   const pages = edits.map(edit => {
     const html = fs.readFileSync(edit.file, 'utf8');
     const pictures = Object.fromEntries(takesOf(html).flatMap(take => stillsFrom(html, take).map(s => [s.i, pathToFileURL(keptAs(dir, take, s.moment)).href])));
@@ -88,6 +89,7 @@ export async function storyboard(dir: string, edits: Edit[]) {
       await page.addInitScript('window.__timelines = {}');
       const draft = path.join(path.dirname(file), '.board.html');
       fs.writeFileSync(draft, withStills(html, pictures));
+      const named = `${shape}-board${as ? `-${as}` : ''}`;
       const board: Board = { length: filmOf(html).length, shots: [] };
       try {
         await page.goto(pathToFileURL(draft).href, { waitUntil: 'load' });
@@ -98,10 +100,11 @@ export async function storyboard(dir: string, edits: Edit[]) {
         const during = (a: { at: number; length: number }, b: { at: number; length: number }) => a.at < b.at + b.length - 0.01 && b.at < a.at + a.length - 0.01;
         // A shot is a piece of footage, or a card that's shown with none.
         const shots = clips.filter(c => c.shot || !clips.some(o => o.shot && during(o, c))).sort((a, b) => a.at - b.at);
-        for (const name of fs.readdirSync(out)) if (name.startsWith(`${shape}-board`)) fs.rmSync(path.join(out, name));
+        const its = new RegExp(`^${named}(-\\d+\\.jpg|\\.json)$`);
+        for (const name of fs.readdirSync(out)) if (its.test(name)) fs.rmSync(path.join(out, name));
         for (const [n, shot] of shots.entries()) {
           const words = (await page.evaluate(`${SHOW}(${shot.at + stillOf(shot.length, shot.still)})`)) as string;
-          const picture = `${shape}-board-${n + 1}.jpg`;
+          const picture = `${named}-${n + 1}.jpg`;
           await page.screenshot({ path: path.join(out, picture), type: 'jpeg', quality: 82 });
           board.shots.push({ picture, at: shot.at, length: shot.length, words, about: shot.about });
         }
@@ -109,7 +112,7 @@ export async function storyboard(dir: string, edits: Edit[]) {
         fs.rmSync(draft, { force: true });
         await page.close();
       }
-      fs.writeFileSync(path.join(out, `${shape}-board.json`), `${JSON.stringify(board, null, 2)}\n`);
+      fs.writeFileSync(path.join(out, `${named}.json`), `${JSON.stringify(board, null, 2)}\n`);
       console.log(`${shape}: ${board.shots.length} shots, ${board.length}s.`);
     }
   } finally {
