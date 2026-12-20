@@ -22,11 +22,6 @@
 .place span {
   text-box: trim-both cap alphabetic;
 }
-@media (max-width: 639.98px) {
-  .email {
-    display: none;
-  }
-}
 @media (min-width: 640px) {
   .place {
     padding-inline: 0.875rem;
@@ -44,6 +39,8 @@
   height: 3px;
   opacity: 0;
   pointer-events: none;
+}
+.line[data-settled] {
   transition:
     transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
     width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
@@ -56,6 +53,8 @@
   display: block;
   height: 100%;
   background: var(--pen);
+}
+.line i[data-draws] {
   animation: draw 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes draw {
@@ -69,20 +68,21 @@
 .end:active {
   background-color: var(--wash);
 }
-/* The shade waits beside the sun, touches it under the pointer, and covers most of it at night. */
+/* The shade waits beside the sun, touches it under the pointer, and covers most of it at night. It's set by the page's mode
+   here rather than by React, so a page opened at night opens with its moon already out. */
 .shade {
   transform: translate(12px, -9px);
 }
 .rays {
   transform-origin: center;
 }
-.light[data-dark] .shade {
+[data-color-mode="dark"] .light .shade {
   transform: translate(3.4px, -2.4px);
 }
-.light[data-dark] .disc {
+[data-color-mode="dark"] .light .disc {
   transform: scale(1.5);
 }
-.light[data-dark] .rays {
+[data-color-mode="dark"] .light .rays {
   opacity: 0;
   transform: rotate(-45deg) scale(0.4);
 }
@@ -103,24 +103,24 @@
   .end:hover {
     background-color: var(--wash);
   }
-  .light:not([data-dark]):hover .shade {
+  .light:hover .shade {
     transform: translate(5.5px, -4px);
   }
-  .light:not([data-dark]):hover .rays {
+  .light:hover .rays {
     transform: rotate(22.5deg);
   }
-  .light[data-dark]:hover .shade {
+  [data-color-mode="dark"] .light:hover .shade {
     transform: translate(6px, -4.4px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .line,
+  .line[data-settled],
   .shade,
   .disc,
   .rays {
     transition: none;
   }
-  .line i {
+  .line i[data-draws] {
     animation: none;
   }
 }

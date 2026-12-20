@@ -10,6 +10,11 @@
   ],
   "order": [
     "dividing-field",
+    "ovid-wings",
+    "ovid-binding",
+    "ovid-breeze",
+    "ovid-course",
+    "ovid-labyrinth",
     "portrait",
     "rua-street",
     "pattern-engine",

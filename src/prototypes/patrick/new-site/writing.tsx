@@ -1,5 +1,5 @@
 /** @studio-id vfat5bv7rvxbjkzk */
-import { memo, useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from '@module/prototypes';
 import { Button } from '@/systems/paper/components/button';
 import { EssayArt, EssayTimeline, everyEssay, themes, years, type Essay } from '@/systems/paper/components/essay-timeline';
@@ -41,6 +41,15 @@ export default function Writing() {
   const dark = useDark({ current: root });
   const still = useReduced();
   const archive = useRef<HTMLDivElement>(null);
+  const edge = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    if (!edge.current) return;
+    // Past the foot of the running head, which is 64px tall.
+    const watch = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 100), { rootMargin: '-66px 0px 0px 0px' });
+    watch.observe(edge.current);
+    return () => watch.disconnect();
+  }, []);
   const [shelf, setShelf] = useState(shelves[0]);
   const [at, setAt] = useState<number | null>(null);
   const point = useCallback((i: number | null) => setAt(i), []);
@@ -72,13 +81,15 @@ export default function Writing() {
         </div>
       </section>
 
-      <div ref={archive} className="scroll-mt-14 md:scroll-mt-16">
-        <div className="z-20 mt-6 bg-background md:sticky md:top-16">
+      <div ref={archive} className="mt-9 scroll-mt-14 md:mt-12 md:scroll-mt-16">
+        <div ref={edge} aria-hidden="true" className="h-px" />
+        {/* It keeps to the top of the window as the years go by, and only there does it need paper behind it. */}
+        <div data-stuck={stuck ? '' : undefined} className="z-20 border-b border-transparent py-3 md:sticky md:top-16 md:data-stuck:border-foreground/20 md:data-stuck:bg-background">
           <div className={wide}>
-            <ul aria-label="Themes" className="flex flex-wrap gap-x-6 gap-y-1 border-b border-foreground/20 pb-3 text-[15px] md:gap-x-8 md:pb-0">
+            <ul aria-label="Themes" className="flex flex-wrap pt-px pl-px text-[14px] md:text-[15px]">
               {shelves.map(s => (
-                <li key={s.name}>
-                  <button type="button" aria-pressed={s === shelf} onClick={() => pick(s)} className="-mb-px flex items-baseline gap-1.5 border-b-2 border-transparent py-1.5 text-muted-foreground hover:text-foreground aria-pressed:border-(--pen) aria-pressed:text-foreground md:py-4">
+                <li key={s.name} className="-mt-px -ml-px grow">
+                  <button type="button" aria-pressed={s === shelf} onClick={() => pick(s)} className="flex h-11 w-full items-center justify-center gap-2 border border-foreground/20 px-3.5 whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-(--stock) aria-pressed:text-(--on-stock)">
                     {s.name} <span className="text-[12px] tabular-nums opacity-80">{everyEssay.filter(s.has).length}</span>
                   </button>
                 </li>
@@ -90,9 +101,9 @@ export default function Writing() {
           {years.map(y => {
             const those = everyEssay.flatMap((e, i) => (e.date.startsWith(String(y)) && shelf.has(e) ? [i] : []));
             return those.length > 0 && (
-              <section key={y} id={`year-${y}`} aria-label={String(y)} className="scroll-mt-14 pt-9 not-first:pt-16 md:scroll-mt-20 md:not-first:pt-20">
+              <section key={y} id={`year-${y}`} aria-label={String(y)} className="scroll-mt-14 pt-9 not-first:pt-16 md:pt-12 md:scroll-mt-20 md:not-first:pt-20">
                 <h2 className={`${statement} text-[2rem] leading-none tabular-nums md:text-[2.5rem]`}>{y}</h2>
-                <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 md:mt-6 md:grid-cols-4 md:gap-x-7 md:gap-y-12 lg:grid-cols-5">
+                <ul className="mt-6 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 md:mt-8 md:grid-cols-4 md:gap-x-7 md:gap-y-12 lg:grid-cols-5">
                   {those.map(i => <Plate key={i} i={i} dark={dark} onPoint={point} />)}
                 </ul>
               </section>

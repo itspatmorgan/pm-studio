@@ -6,7 +6,6 @@ import { Slide } from '@/systems/paper/components/case-study';
 import { agentHarnesses, StudioAsk, StudioDocs, StudioHero, StudioRange, StudioShare, StudioSystems } from '@/systems/paper/components/design-studio';
 import { Cast } from '@/systems/paper/components/hatch';
 import { MediaCard } from '@/systems/paper/components/media-card';
-import { Passage } from '@/systems/paper/components/ovid';
 import { wide } from '@/systems/paper/components/section';
 import { Signature } from '@/systems/paper/components/signature';
 import { social } from '@/systems/paper/components/site-shell';
@@ -248,7 +247,6 @@ export default function DesignStudio() {
           {mode === 'human' ? <Human /> : <Agent />}
         </div>
       </div>
-      <Passage of="binding" />
     </Site>
   );
 }
