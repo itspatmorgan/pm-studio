@@ -37,6 +37,8 @@
   --pen: #4a3726;
   --wash: #dccbad;
   --accent: var(--pen);
+  --accent-foreground: var(--background);
+  --ring: var(--pen);
 
   /* The sheet: one column on every page, and the same space above what is in a section as below it. */
   --sheet: 1180px;
@@ -161,6 +163,10 @@
   --stock: #cebb9a;
   --pen: #dccbad;
   --wash: color-mix(in oklab, #dccbad 20%, transparent);
+  /* Again, since the kit sets its own gold for the dark. */
+  --accent: var(--pen);
+  --accent-foreground: var(--background);
+  --ring: var(--pen);
 }
 @media (min-width: 768px) {
   .paper-theme {
