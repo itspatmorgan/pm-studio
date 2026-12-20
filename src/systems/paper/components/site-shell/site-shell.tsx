@@ -1,11 +1,10 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from '@module/prototypes';
-import { HugeiconsIcon, Moon02Icon, Sun03Icon } from '../../libraries/icons';
 import { Button } from '../button';
 import { Mark } from '../mark';
 import { wide } from '../section';
-import { scrollParent, useDark } from '../theme-hooks';
-import { link, Out, statement } from '../type';
+import { scrollParent, useDark, useIsomorphicLayoutEffect } from '../theme-hooks';
+import { link, Out, serif, statement } from '../type';
 import styles from './site-shell.module.css';
 
 // What every page has around it: a running head with the few places there are, and a foot that asks one thing.
@@ -20,22 +19,85 @@ const EMAIL = 'mailto:pm@itspatmorgan.com';
 const ways = [['LinkedIn', social.linkedin], ['X', social.x], ['GitHub', social.github], ['Substack', social.newsletter]] as const;
 
 export type Page = { id: string; name: string; /** Its view in the prototype. */ to: string };
-const item = 'flex h-full items-center whitespace-nowrap border-b-2 border-transparent pt-0.5 transition-colors hover:border-(--pen) aria-[current=page]:border-(--pen)';
 
-export function ThemeToggle({ className = '' }: { className?: string }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const dark = useDark(ref);
-  const label = `Switch to ${dark ? 'light' : 'dark'} mode`;
-  const toggle = () => {
-    const el = ref.current?.closest<HTMLElement>('[data-color-mode]');
+// The running head is ruled like the rest of the page: his mark in a square at one end, the light in a square at the other, and the
+// places between them. One pen line marks the place you're in. It goes to the name you point at, and comes back.
+
+type Span = { x: number; w: number };
+
+function Places({ pages, current }: { pages: Page[]; current?: string }) {
+  const nav = useRef<HTMLElement>(null);
+  const [here, setHere] = useState<Span | null>(null);
+  const [over, setOver] = useState<Span | null>(null);
+  const span = (el: HTMLElement | null | undefined): Span | null => (el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+  useIsomorphicLayoutEffect(() => {
+    const el = nav.current;
     if (!el) return;
-    const next = el.dataset.colorMode === 'dark' ? 'light' : 'dark';
+    const measure = () => setHere(span(el.querySelector<HTMLElement>('[aria-current=page]')));
+    measure();
+    const sized = new ResizeObserver(measure);
+    for (const name of el.querySelectorAll('a')) sized.observe(name);
+    sized.observe(el);
+    return () => sized.disconnect();
+  }, [current]);
+  const at = over ?? here;
+  // Where it was last, so that with nowhere to go back to it fades where it is.
+  const last = useRef<Span>({ x: 0, w: 0 });
+  const [drawn, setDrawn] = useState(0);
+  const shown = useRef(false);
+  useIsomorphicLayoutEffect(() => {
+    if (at && !shown.current) setDrawn(n => n + 1);
+    shown.current = !!at;
+    if (at) last.current = at;
+  }, [at]);
+  const line = at ?? last.current;
+  const point = (e: { currentTarget: HTMLElement }) => setOver(span(e.currentTarget));
+  const follows = { onPointerEnter: point, onFocus: point };
+  return (
+    <nav ref={nav} aria-label="Main" onPointerLeave={() => setOver(null)} onBlur={() => setOver(null)} className={`${styles.places} ${serif} relative flex flex-1 items-stretch justify-between px-3 text-[0.9375rem] sm:justify-end sm:text-[1rem] sm:px-3 md:text-[1.125rem]`}>
+      {pages.map(p => <Link key={p.id} to={p.to} aria-current={current === p.id ? 'page' : undefined} className={styles.place} {...follows}><span>{p.name}</span></Link>)}
+      <a href={EMAIL} className={`${styles.place} ${styles.email}`} {...follows}><span>Email</span></a>
+      <span aria-hidden="true" className={styles.line} data-on={at ? '' : undefined} style={{ width: line.w, transform: `translateX(${line.x}px)` }}><i key={drawn} /></span>
+    </nav>
+  );
+}
+
+/** Changes the page's mode as a fade from one to the other, where the browser can. */
+function turn(el: HTMLElement) {
+  const next = el.dataset.colorMode === 'dark' ? 'light' : 'dark';
+  const apply = () => {
     el.dataset.colorMode = next;
     el.style.colorScheme = next;
   };
+  const doc = el.ownerDocument;
+  if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+  const change = doc.startViewTransition(apply);
+  change.ready
+    .then(() => {
+      for (const a of doc.documentElement.getAnimations({ subtree: true }))
+        if (a.effect instanceof KeyframeEffect && a.effect.pseudoElement?.startsWith('::view-transition')) a.effect.updateTiming({ duration: 450, easing: 'ease-in-out' });
+    })
+    .catch(() => {}); // Pressed again before it began, or the page is hidden: the mode has changed all the same.
+}
+
+/** The sun by day and the moon by night. Pointing at it starts the eclipse, and pressing it goes through with it. */
+export function ThemeToggle({ className = '' }: { className?: string }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const dark = useDark(ref);
+  const id = useId();
+  const label = `Switch to ${dark ? 'light' : 'dark'} mode`;
   return (
-    <button ref={ref} type="button" onClick={toggle} aria-label={label} title={label} className={`inline-flex items-center justify-center text-muted-foreground transition-colors hover:text-foreground ${className}`}>
-      <HugeiconsIcon icon={dark ? Sun03Icon : Moon02Icon} size={16} />
+    <button ref={ref} type="button" onClick={() => { const el = ref.current?.closest<HTMLElement>('[data-color-mode]'); if (el) turn(el); }} aria-label={label} title={label} data-dark={dark ? '' : undefined} className={`${styles.light} inline-grid place-items-center ${className}`}>
+      <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true">
+        <mask id={id}>
+          <rect width="24" height="24" fill="#fff" />
+          <circle className={styles.shade} cx="12" cy="12" r="6" fill="#000" />
+        </mask>
+        <circle className={styles.disc} cx="12" cy="12" r="5" fill="currentColor" mask={`url(#${id})`} />
+        <g className={styles.rays} fill="currentColor">
+          {[0, 45, 90, 135, 180, 225, 270, 315].map(a => <rect key={a} x="11.1" y="1.6" width="1.8" height="1.8" transform={`rotate(${a} 12 12)`} />)}
+        </g>
+      </svg>
     </button>
   );
 }
@@ -48,17 +110,13 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
   }, []);
   return (
     <div ref={page} className={styles.page}>
-      <header className="sticky top-0 z-30 border-b border-foreground/20 bg-background text-[14px]">
-        <div className={`${wide} flex h-14 items-stretch justify-between md:h-16`}>
-          <Link to={home} aria-label="Patrick Morgan, home" aria-current={current === 'home' ? 'page' : undefined} className="flex items-center gap-3 font-medium whitespace-nowrap">
-            <Mark className="size-9" />
-            <span className="max-md:hidden">Patrick Morgan</span>
+      <header className="sticky top-0 z-30 border-b border-foreground/20 bg-background">
+        <div className={`${wide} flex h-14 items-stretch max-sm:px-0! md:h-16`}>
+          <Link to={home} aria-label="Patrick Morgan, home" aria-current={current === 'home' ? 'page' : undefined} className={`${styles.end} grid w-11 shrink-0 place-items-center border-x border-foreground/20 max-sm:border-l-0 sm:w-14 md:w-16`}>
+            <Mark framed={false} className="size-9 md:size-10" />
           </Link>
-          <nav aria-label="Main" className="flex items-stretch gap-4 sm:gap-6 lg:gap-8">
-            {pages.map(p => <Link key={p.id} to={p.to} aria-current={current === p.id ? 'page' : undefined} className={item}>{p.name}</Link>)}
-            <a href={EMAIL} className={`${item} max-sm:hidden`}>Email</a>
-            <ThemeToggle className="-mr-2.5 size-9 self-center max-sm:-ml-2" />
-          </nav>
+          <Places pages={pages} current={current} />
+          <ThemeToggle className={`${styles.end} w-11 shrink-0 border-x border-foreground/20 max-sm:border-r-0 sm:w-14 md:w-16`} />
         </div>
       </header>
       <main className={styles.body}>{children}</main>

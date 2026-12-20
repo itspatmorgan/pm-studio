@@ -10,3 +10,117 @@
 .body {
   container-type: inline-size;
 }
+
+/* The running head. */
+.place {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+/* Its capitals sit level with the mark and the light. */
+.place span {
+  text-box: trim-both cap alphabetic;
+}
+@media (max-width: 639.98px) {
+  .email {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .place {
+    padding-inline: 0.875rem;
+  }
+}
+@media (min-width: 1024px) {
+  .place {
+    padding-inline: 1.125rem;
+  }
+}
+.line {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+.line[data-on] {
+  opacity: 1;
+}
+.line i {
+  display: block;
+  height: 100%;
+  background: var(--pen);
+  animation: draw 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+.end {
+  transition: background-color 0.2s ease;
+}
+.end:active {
+  background-color: var(--wash);
+}
+/* The shade waits beside the sun, touches it under the pointer, and covers most of it at night. */
+.shade {
+  transform: translate(12px, -9px);
+}
+.rays {
+  transform-origin: center;
+}
+.light[data-dark] .shade {
+  transform: translate(3.4px, -2.4px);
+}
+.light[data-dark] .disc {
+  transform: scale(1.5);
+}
+.light[data-dark] .rays {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.4);
+}
+.disc {
+  transform-origin: center;
+}
+.shade,
+.disc,
+.rays {
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+@media (hover: hover) {
+  .places:hover .place:not(:hover) {
+    color: var(--muted-foreground);
+  }
+  .end:hover {
+    background-color: var(--wash);
+  }
+  .light:not([data-dark]):hover .shade {
+    transform: translate(5.5px, -4px);
+  }
+  .light:not([data-dark]):hover .rays {
+    transform: rotate(22.5deg);
+  }
+  .light[data-dark]:hover .shade {
+    transform: translate(6px, -4.4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .shade,
+  .disc,
+  .rays {
+    transition: none;
+  }
+  .line i {
+    animation: none;
+  }
+}

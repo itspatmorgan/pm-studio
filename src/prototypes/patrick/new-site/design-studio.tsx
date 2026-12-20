@@ -68,14 +68,14 @@ function Head({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
           <path d="M8.914 0H0V24H8.914V0Z" />
           <path d="M11.314 0H13.029C16.211 0 19.264 1.264 21.514 3.515C23.764 5.765 25.029 8.817 25.029 12C25.029 15.183 23.764 18.235 21.514 20.485C19.264 22.736 16.211 24 13.029 24H11.314V0Z" />
         </svg>
-        <span className={`${serif} text-[1.25rem] leading-none max-sm:sr-only`}>Design Studio</span>
-        <span className="border border-foreground/25 px-1.5 py-0.5 text-[12px] leading-tight text-muted-foreground">Beta</span>
+        <span className={`${serif} text-[1.25rem] leading-none [text-box:trim-both_cap_alphabetic] max-sm:sr-only`}>Design Studio</span>
+        <span className="border border-foreground/25 px-1.5 py-[5px] text-[12px] leading-none [text-box:trim-both_cap_alphabetic] text-muted-foreground">Beta</span>
       </p>
       <div className="flex items-center gap-4 text-[14px] sm:gap-6">
         <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" aria-label={`View Design Studio on GitHub${stars ? `, ${stars} stars` : ''}`} className="inline-flex min-h-11 items-center gap-2 text-muted-foreground transition-colors hover:text-foreground">
           <HugeiconsIcon icon={GithubIcon} size={18} aria-hidden="true" />
-          <span className="max-sm:hidden">GitHub</span>
-          {stars && <span className="inline-flex items-center gap-1 tabular-nums"><HugeiconsIcon icon={StarIcon} size={13} aria-hidden="true" />{stars}</span>}
+          <span className="leading-none [text-box:trim-both_cap_alphabetic] max-sm:hidden">GitHub</span>
+          {stars && <span className="inline-flex items-center gap-1 tabular-nums"><HugeiconsIcon icon={StarIcon} size={13} aria-hidden="true" /><span className="leading-none [text-box:trim-both_cap_alphabetic]">{stars}</span></span>}
         </a>
         <div role="group" aria-label="Reading mode" className="flex border border-foreground/25">
           {(['human', 'agent'] as const).map(m => (
