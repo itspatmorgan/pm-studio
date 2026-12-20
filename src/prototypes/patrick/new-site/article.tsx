@@ -1,6 +1,5 @@
 /** @studio-id xqq9chpa0h15hx0a */
 import { useRef } from 'react';
-import { Link } from '@module/prototypes';
 import { Article } from '@/systems/paper/components/article';
 import { EssayArt, everyEssay, monthOf } from '@/systems/paper/components/essay-timeline';
 import { Opens } from '@/systems/paper/components/opens';
@@ -22,7 +21,7 @@ function Beside() {
   const root = useRef<HTMLElement>(null);
   const dark = useDark(root);
   return (
-    <nav ref={root} aria-label="More essays" className="mt-(--section) grid border-y border-foreground/20 md:grid-cols-2 md:gap-x-10">
+    <nav ref={root} aria-label="More essays" className="mt-12 grid border-y border-foreground/20 md:mt-16 md:grid-cols-2 md:gap-x-8">
       {[{ i: at + 1, says: '← Older' }, { i: at - 1, says: 'Newer →' }].map(({ i, says }, k) => {
         const e = everyEssay[i];
         return e && (
@@ -45,9 +44,8 @@ export default function EssayPage() {
     <Site in="writing">
       <Article
         essay={essay}
-        back={<Link to="writing" className={link}>All writing</Link>}
         opens={visual => <Opens name="Pattern Engine" label="Open in Pattern Engine" {...PATTERNS(visualSearch(visual, { article: essay.slug }))} />}
-        aside={<p>First published in <a href="https://www.unknownarts.com/p/how-i-rebuilt-my-portfolio-with-claude" target="_blank" rel="noopener noreferrer" className={`${link} whitespace-nowrap`}>Unknown Arts <Out /></a></p>}
+        source={<>First published in <a href="https://www.unknownarts.com/p/how-i-rebuilt-my-portfolio-with-claude" target="_blank" rel="noopener noreferrer" className={`${link} whitespace-nowrap`}>Unknown Arts <Out /></a></>}
         after={<Beside />}
       >
         <Words />

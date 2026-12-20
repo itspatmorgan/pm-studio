@@ -1,19 +1,15 @@
-/* Every tag Markdown makes, set once. Words keep to one measure, and what's looked at takes the whole column. */
+/* Every tag Markdown makes, set once. Its column is what keeps a line short, so everything is as wide as that. */
 .prose {
-  --measure: 41rem;
   font-family: var(--font-serif);
   font-size: 1.1875rem;
   line-height: 1.6;
   text-wrap: pretty;
 }
 .prose > * {
-  max-width: var(--measure);
   margin-block: 1.1em 0;
 }
 .prose > :first-child {
   margin-top: 0;
-  /* Level with the date beside it. */
-  margin-block-start: -0.2em;
 }
 .prose :is(h2, h3, h4) {
   text-wrap: balance;
@@ -94,7 +90,7 @@
   font-variant-numeric: tabular-nums;
   content: counter(item);
 }
-@media (min-width: 1240px) {
+@media (min-width: 768px) {
   .prose > :is(ul, ol) {
     padding-left: 0;
   }
@@ -112,7 +108,6 @@
 }
 .prose > hr {
   height: 1px;
-  max-width: none;
   margin-block: 3.25em;
   border: 0;
   background: color-mix(in oklab, var(--foreground) 20%, transparent);
@@ -123,7 +118,6 @@
 /* What's looked at: pictures, films and anything set in from somewhere else. */
 .prose > :is(figure, img, iframe, video, pre, table) {
   width: 100%;
-  max-width: none;
   margin-block: 2.25em;
 }
 .prose :is(figure, img, iframe, video, pre, table) + hr {

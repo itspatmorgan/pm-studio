@@ -4,7 +4,7 @@ import { Prose } from './article';
 
 /** Every tag Markdown makes. */
 export const Everything = () => (
-  <div className="w-full max-w-[768px] px-6">
+  <div className="w-full max-w-[45rem] px-6">
     <Prose>
       <p>A paragraph, with <a href="https://www.unknownarts.co">a link</a>, <strong>something strong</strong>, <em>something in italic</em> and <code>a little code</code> in it.</p>
       <h2>A part of the essay</h2>
