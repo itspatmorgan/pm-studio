@@ -3,8 +3,8 @@ import { defineVisual } from '@module/visuals';
 import { PassageDrawing } from '@/systems/paper/components/ovid';
 import { Sheet } from '../_components/Sheet';
 
-// Closed the Design Studio page, which has no part of the story now. Kept for another use.
-export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure' });
+// Closes Principles, with a feather for each of the fifty.
+export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure', status: 'selected' });
 
 export default function Version() {
   return (

@@ -12,8 +12,9 @@ Unknown Arts takes its name from Ovid’s line about Daedalus, and the pages abo
 | Home | `wings`, VIII.189 | The line right after the one the page opens with |
 | Writing | `breeze`, VIII.197 | Feathers are quills, and the writing is the play |
 | Work | `course`, VIII.203 | The line it has flown, and judgment on the way |
+| Principles | `binding`, VIII.193 | Many parts made into one thing that works, a feather for each of the fifty |
 | About | `labyrinth`, VIII.166 | His letter names it: paths through the creative maze |
 
-`binding`, VIII.193, isn’t on a page now. It’s many parts made into one thing that works. All of them are in the New site project in Visuals, drawn with `PassageDrawing`, which is the drawing without its caption.
+All of them are in the New site project in Visuals, drawn with `PassageDrawing`, which is the drawing without its caption.
 
 Each answers the pointer in its own way, and nothing says so. With reduced motion they’re drawn finished and still. The English is a paraphrase, so it has no quotation marks.

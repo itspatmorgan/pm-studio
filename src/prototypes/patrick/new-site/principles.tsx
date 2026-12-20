@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { everyEssay } from '@/systems/paper/components/essay-timeline';
 import { Block } from '@/systems/paper/components/hatch';
+import { Passage } from '@/systems/paper/components/ovid';
 import { PrincipleDrawing, PrincipleSheet, principles, sections } from '@/systems/paper/components/principle-drawing';
 import { wide } from '@/systems/paper/components/section';
 import { useReduced } from '@/systems/paper/components/theme-hooks';
@@ -93,7 +94,7 @@ export default function Principles() {
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
   return (
     <Site in="principles">
-      <article className={`${wide} pb-(--section)`}>
+      <article className={wide}>
         <header className="pt-(--section)">
           <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] text-[2.5rem] leading-[1.05] lg:text-[clamp(2.75rem,4.8vw,4.25rem)]`}>50 principles for makers</h1>
           <p className={`${serif} mt-4 text-[1.25rem] leading-snug italic md:mt-5 md:text-[1.375rem]`}>Learned over a lifetime of creative work. I’ve written about many of them in my essays.</p>
@@ -106,6 +107,7 @@ export default function Principles() {
           </section>
         ))}
       </article>
+      <Passage of="binding" />
     </Site>
   );
 }

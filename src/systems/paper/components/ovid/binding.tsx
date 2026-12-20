@@ -7,10 +7,11 @@ import { clamp, mix, smooth, toward, useStage, sheet, type Scene } from './stage
 const kinds: Kind[] = ['barbs', 'blank', 'half', 'barbs', 'stock', 'half', 'barbs', 'blank'];
 
 const scene: Scene = ({ colors, dark, phone }) => {
-  const count = phone ? 17 : 29;
+  // It closes the page of fifty principles, so there's a feather for each, or for every other one on a phone.
+  const count = phone ? 25 : 50;
   const feathers = Array.from({ length: count }, (_, i) => {
     const t = i / (count - 1);
-    return loose(mix(0.3, 1, smooth(t) * 0.6 + t * 0.4), phone ? 0.14 : 0.125, kinds[i % kinds.length]);
+    return loose(mix(0.3, 1, smooth(t) * 0.6 + t * 0.4), phone ? 0.11 : 0.09, kinds[i % kinds.length]);
   });
   let size = 0;
   let bend = 0;
@@ -86,7 +87,7 @@ const scene: Scene = ({ colors, dark, phone }) => {
       const wax = new Path2D();
       wax.moveTo(...at(0, 0.02));
       for (let i = 1; i <= through; i++) wax.lineTo(...at(i, 0.02));
-      const thick = phone ? 9 : 15;
+      const thick = phone ? 5 : 9;
       ctx.lineWidth = thick + 2;
       ctx.strokeStyle = dark ? colors.bg : colors.ink;
       ctx.stroke(wax);
