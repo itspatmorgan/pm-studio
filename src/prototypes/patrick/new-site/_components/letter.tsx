@@ -3,34 +3,16 @@ import { Alters, PassageDrawing, passages, type Scene } from '@/systems/paper/co
 import { Caption } from '@/systems/paper/components/figure';
 import { Prose } from '@/systems/paper/components/prose';
 import { wide } from '@/systems/paper/components/section';
-import { caption, heading, statement } from '@/systems/paper/components/type';
-import styles from './letter.module.css';
+import { caption, heading } from '@/systems/paper/components/type';
 
-// The About page's parts that aren't its words: three drawings of Daedalus's story across the page (the labyrinth, the line the two
-// stories share, and the way out), and the words between them in one column.
+// The About page's parts that aren't its words: two moments of Daedalus's story across the page (the line the two stories share, and
+// the way out that closes the letter), and the words between them in one column.
 
-/** How the letter opens, as a magazine sets a feature: what it is, the headline, the standfirst, and whose it is, all on the left edge
- *  of the words below. The headline may run past their right edge; nothing runs past their left. */
-export function Opening({ title, standfirst, by, role }: { title: ReactNode; standfirst: ReactNode; by: ReactNode; role: ReactNode }) {
+/** Words to be read, in one column on the page's left edge, under the title, as an article sets them. The room to its right is the
+ *  margin, where a note or a falling feather can go. */
+export function Beat({ children, first }: { children: ReactNode; /** It follows the title. */ first?: boolean }) {
   return (
-    <header className={`${wide} pt-(--section)`}>
-      <div className="mx-auto max-w-(--prose)">
-        <p className="border-t border-(--pen) pt-3 font-sans text-[12px] tracking-[0.14em] text-muted-foreground uppercase">About</p>
-        <h1 className={`${statement} mt-8 text-[2.75rem] leading-[1.04] text-pretty md:mt-10 md:text-[3.75rem] lg:-mr-[10rem]`}>{title}</h1>
-        <p className="mt-6 font-serif text-[1.25rem] leading-[1.4] text-pretty italic md:text-[1.4375rem]">{standfirst}</p>
-        <p className="mt-8 flex flex-wrap justify-between gap-x-6 gap-y-1 border-y border-(--line) py-3 font-sans text-[13px] text-muted-foreground">
-          <span className="text-foreground">{by}</span>
-          <span>{role}</span>
-        </p>
-      </div>
-    </header>
-  );
-}
-
-/** Words to be read, in the page's one column, as an article sets them. */
-export function Beat({ children, first }: { children: ReactNode; /** It opens the letter, its first line in small capitals. */ first?: boolean }) {
-  return (
-    <div className={`${wide} ${first ? `mt-12 md:mt-14 ${styles.first}` : 'mt-(--item)'}`}>
+    <div className={`${wide} ${first ? '' : 'mt-(--item)'} [&>div]:ml-0!`}>
       <Prose>{children}</Prose>
     </div>
   );

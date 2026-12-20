@@ -16,11 +16,11 @@ Unknown Arts takes its name from Ovid’s line about Daedalus, and the pages abo
 
 ## About
 
-About is read straight through in one column, and only three parts are drawn across it: `lost` where it opens, `Alters` at the line he put in his yearbook, and `away` at the sign-off. `Alters` is Home's first feather the other way: there a plan's cells become barbs, here barbs become cells, held on screen while it's scrolled past, as the Latin turns to English.
+About opens with the site's own title and is read straight through in one column on its left edge, and only two parts are drawn across it: `Alters` at the line he put in his yearbook, and `away`, which closes the letter. `Alters` is Home's first feather the other way: there a plan's cells become barbs, here barbs become the cells of a ruled sheet, and the sheet becomes a screen (a toolbar, a sidebar, the work, one piece selected under a pointer, and the shaft as the laptop's base), held on screen while it's scrolled past, as the Latin turns to English.
 
 Once, beside the words about the sun, `Wax` lets one feather fall in the margin and come apart barb by barb, and then nothing is left; it's the only part of the fall that's drawn. It plays once, only where there's a margin, and not at all with reduced motion.
 
-The rest (`plan`, `row`, `aloft`, `together`, `out`) were drawn for an earlier About and are kept in Visuals. Any drawing set under 480 pixels wide is drawn as it is on a phone.
+The rest (`lost`, `plan`, `row`, `aloft`, `together`, `out`) were drawn for an earlier About and are kept in Visuals. Any drawing set under 480 pixels wide is drawn as it is on a phone.
 
 All of them are in the New site project in Visuals, drawn with `PassageDrawing`, which is the drawing without its caption.
 

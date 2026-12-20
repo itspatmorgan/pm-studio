@@ -1,5 +1,0 @@
-/* The letter's first line, in small capitals, as a magazine opens a feature. */
-.first > div > p:first-child::first-line {
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
-}

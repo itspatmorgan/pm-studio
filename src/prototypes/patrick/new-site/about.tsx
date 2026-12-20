@@ -1,48 +1,38 @@
 /** @studio-id eetnt50c8jmcz957 */
-import { Link } from '@module/prototypes';
 import { Wax } from '@/systems/paper/components/ovid';
+import { PageTitle } from '@/systems/paper/components/page-title';
+import { wide } from '@/systems/paper/components/section';
 import { Signature } from '@/systems/paper/components/signature';
-import { social } from '@/systems/paper/components/site-shell';
-import { caption } from '@/systems/paper/components/type';
-import { Gloss, Prints, Small } from '@/systems/paper/components/gloss';
-import { Beat, Drawn, Line, Opening, Yearbook } from './_components/letter';
+import { Gloss, Prints, Shot, Small } from '@/systems/paper/components/gloss';
+import { Beat, Drawn, Line, Yearbook } from './_components/letter';
 import { Site } from './_components/site';
+import sublimeSite from './assets/sublime-site.jpg';
+import studioHome from './hosted-media/ds-home.jpg';
 import backyard from './assets/photos/backyard-host.jpg';
 import dinner from './assets/photos/dinner.jpg';
 import evening from './assets/photos/night-gathering.jpg';
 import park from './assets/photos/park-group-selfie.jpg';
 import patio from './assets/photos/patio-selfie.jpg';
 
-// About, and Community inside it: a letter from him, signed. It reads straight through, like an article, with only three drawings: the
-// labyrinth it starts in, the line he put in his yearbook, where a feather is taken apart into a plan as it's read, and the way out at
-// the end. Once, at the sun, a feather falls in the margin and comes apart, and then it's gone. What's behind a word (a place, a name,
-// the photos) opens from it, for whoever wants it.
-
-const PATHLESS = 'https://www.unknownarts.com/p/my-pathless-path-into-technology';
-const PORTRAIT = 'https://en.wikipedia.org/wiki/A_Portrait_of_the_Artist_as_a_Young_Man';
-const out = { target: '_blank', rel: 'noopener noreferrer' } as const;
-const quiet = 'underline decoration-current/40 underline-offset-4 hover:decoration-current';
+// About, and Community inside it: a letter from him, signed. It opens as every page does and reads straight through, like an article,
+// on the title's left edge, with the margin to its right. Two moments are drawn: the line he put in his yearbook, where a feather is
+// taken apart into a sheet and the sheet becomes a screen as it's read, and the way out, which closes the letter. Once, at the sun, a
+// feather falls in the margin and comes apart, and then it's gone. Nothing links away from the page: what's behind a word (a place, a
+// name, a page, the photos) opens from it, for whoever wants it.
 
 export default function About() {
   return (
     <Site in="about">
-      <Opening
-        title="I’m a product designer who took the long way here."
-        standfirst="Before design I was a brand strategist and then a software engineer. These days I get to use all of it, and honestly, it’s the most fun I’ve ever had at work."
-        by="Patrick Morgan"
-        role="Staff product designer, Sublime Security"
-      />
+      <div className={wide}>
+        <PageTitle title="I’m a product designer who took the long way here.">Before design I was a brand strategist and then a software engineer. These days I get to use all of it, and honestly, it’s the most fun I’ve ever had at work.</PageTitle>
+      </div>
 
       <Beat first>
         <p>
           It took me a long time to see it that way. For most of my career, my résumé felt like{' '}
           <Gloss on="something I had to explain">
-            The longer version, wrong turns and all, is in Unknown Arts.
-            <Small>
-              <a href={PATHLESS} {...out} className={quiet}>
-                My pathless path into technology
-              </a>
-            </Small>
+            The longer version, wrong turns and all, is an essay of mine.
+            <Small>“My pathless path into technology,” Unknown Arts</Small>
           </Gloss>
           .
         </p>
@@ -62,9 +52,9 @@ export default function About() {
         </p>
         <p>
           A couple of years later, at a small startup with no designers, I was the developer who cared most about how things looked and felt. When the founders gave me the choice, I switched to design full time. I’ve spent the decade since{' '}
-          <Link to="work" className={quiet}>
-            designing technical products
-          </Link>
+          <Gloss on="designing technical products">
+            Tenable, then Signal Sciences (now part of Fastly), JupiterOne, and now Sublime Security.
+          </Gloss>
           , mostly in cybersecurity, where knowing how software actually gets built has been a real advantage.
         </p>
         <p>
@@ -79,13 +69,8 @@ export default function About() {
 
       <Line
         note={
-          <Gloss on="and the first words of a novel" side="bottom">
-            The same line opens a novel about a young man becoming a new version of himself, phase by phase.
-            <Small>
-              <a href={PORTRAIT} {...out} className={quiet}>
-                The novel
-              </a>
-            </Small>
+          <Gloss on="and the epigraph of Joyce’s first novel" side="bottom">
+            James Joyce opens <em>A Portrait of the Artist as a Young Man</em> with it: a young man becoming a new version of himself, phase by phase.
           </Gloss>
         }
       />
@@ -96,23 +81,20 @@ export default function About() {
         <p>Now the whole industry is in the labyrinth. AI has changed how we design and build software more in the last couple of years than in my entire career, and a lot of what we thought we knew is up for grabs.</p>
         <p>
           For me, it’s been a homecoming. I’m building again, and for the first time the strategist, the engineer and the designer all get to work on the same thing. At{' '}
-          <Link to="case-studies/sublime-agents" className={quiet}>
-            Sublime Security
-          </Link>
+          <Gloss on="Sublime Security" wide>
+            <Shot src={sublimeSite} alt="Sublime Security’s home page: agentic email security tailored to your organization" from="sublime.security" />
+            Sublime makes agentic email security. I joined as its first individual contributor product designer.
+          </Gloss>
           , I design the AI agents that help security teams triage threats and write new detections. When my team needed a better way to prototype, I built{' '}
-          <Link to="design-studio" className={quiet}>
-            Design Studio
-          </Link>
+          <Gloss on="Design Studio" wide>
+            <Shot src={studioHome} alt="Design Studio’s home, with its prototypes and systems" from="Design Studio" />
+            An open-source prototype sandbox for designers and product managers who build with agents.
+          </Gloss>
           , and it’s now open source. And I write about all of it in{' '}
           <Gloss on="Unknown Arts">
             More than 7,700 people read it, and there are over 200 articles.
             <span className="mt-3 block border-t border-(--line) pt-3 font-serif italic">“You’re definitely in my top ~3 writers bucket right now.”</span>
-            <Small>
-              Michael Riddering, Dive Club ·{' '}
-              <a href={social.newsletter} {...out} className={quiet}>
-                Read it
-              </a>
-            </Small>
+            <Small>Michael Riddering, Dive Club</Small>
           </Gloss>
           , the newsletter I named after that line from Ovid.
         </p>
@@ -142,14 +124,9 @@ export default function About() {
           </Gloss>
           , talking shop with people who make things.
         </p>
-        <p className="pt-6">
-          If you’re finding your own way through this moment, <a href="mailto:pm@itspatmorgan.com">I’d love to hear from you</a>.
-        </p>
-        <div className="pt-2">
+        <p>If you’re finding your own way through this moment, I’d love to hear from you.</p>
+        <div className="pt-3">
           <Signature />
-          <p lang="la" className={`${caption} mt-4`}>
-            Et ignotas animum dimittit in artes.
-          </p>
         </div>
       </Beat>
 
