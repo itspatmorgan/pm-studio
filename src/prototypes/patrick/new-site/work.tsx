@@ -2,7 +2,6 @@
 import { Link } from '@module/prototypes';
 import { MediaRow } from '@/systems/paper/components/media-card';
 import { Passage } from '@/systems/paper/components/ovid';
-import { wide } from '@/systems/paper/components/section';
 import { social } from '@/systems/paper/components/site-shell';
 import { nameLink, serif, statement } from '@/systems/paper/components/type';
 import { WorkCard } from '@/systems/paper/components/work-card';
@@ -49,17 +48,17 @@ function Job({ role }: { role: Role }) {
 
 const talks = [{ title: 'Unknown Arts newsletter', sub: '200+ essays · 7,700+ subscribers · 800k views', href: social.newsletter, image: banner, alt: 'Unknown Arts collage: a figure on a mountain ridge pointing toward a bird in flight' }, ...features];
 
-/** The column everything under the drawing is read in. */
+/** The column the whole page is read in. */
 const column = 'mx-auto w-full max-w-[calc(52rem+3rem)] px-6';
 
 export default function Work() {
   return (
     <Site in="work">
-      <div className={`${wide} pt-(--section)`}>
+      <div className={`${column} pt-(--section)`}>
         <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] -ml-[0.03em] text-[3.25rem] leading-[1.05] md:text-[clamp(4rem,6.6vw,6rem)]`}>Work</h1>
         <p className={`${serif} mt-3 text-[1.375rem] leading-tight text-balance italic md:mt-4 md:text-[1.75rem]`}>14+ years moving between strategy, design, and code.</p>
       </div>
-      <div className={`${column} mt-24 md:mt-32`}>
+      <div className={`${column} mt-14 md:mt-20`}>
         <div className="relative">
           <ol>{roles.map(r => <Job key={r.company} role={r} />)}</ol>
         </div>
