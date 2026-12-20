@@ -18,9 +18,17 @@ const FPS = 10;
 type Edit = { shape: string; file: string };
 
 const scriptOf = (dir: string, take: string) => path.join(dir, `${take}.take.ts`);
+
+/** A take's script and those of the film's own files it's built from, so a change to any of them counts. */
+export function scriptsOf(file: string, seen = new Set<string>()): string[] {
+  if (seen.has(file) || !fs.existsSync(file)) return [...seen];
+  seen.add(file);
+  for (const [, from] of fs.readFileSync(file, 'utf8').matchAll(/from '(\.\/[^']+\.ts)'/g)) scriptsOf(path.join(path.dirname(file), from), seen);
+  return [...seen];
+}
 /** Where a moment's picture is kept until the moment or its script changes, so new words or a new order are drawn at once. */
 const keptAs = (dir: string, take: string, shape: string, moment: string) =>
-  path.join(dir, 'out', '.board', `${createHash('sha256').update(`${fs.readFileSync(scriptOf(dir, take), 'utf8')}\n${shape} ${moment}`).digest('hex').slice(0, 20)}.jpg`);
+  path.join(dir, 'out', '.board', `${createHash('sha256').update(`${scriptsOf(scriptOf(dir, take)).map(f => fs.readFileSync(f, 'utf8')).join('\n')}\n${shape} ${moment}`).digest('hex').slice(0, 20)}.jpg`);
 
 /** The takes with a picture still to be drawn. With `again`, those takes' pictures are forgotten first. */
 export function undrawn(dir: string, edits: Edit[], again: (take: string) => boolean) {

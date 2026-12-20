@@ -109,7 +109,7 @@ export default defineTake(import.meta, {
     await hold(400);
     await click({ x: 818, y: 422 }, 800);
     mark('branch');
-    await hold(3000);
+    await hold(3600);
     await page.evaluate('bringForward()');
     mark('forward');
     await hold(3200);

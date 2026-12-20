@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { filmOf, inStep, takesOf } from '../edit.ts';
 import type { Track } from '../take.ts';
-import { storyboard, undrawn } from './board.ts';
+import { scriptsOf, storyboard, undrawn } from './board.ts';
 import { SHAPES } from './cut.ts';
 
 const FILMS = fileURLToPath(new URL('../../../../films/', import.meta.url));
@@ -55,7 +55,7 @@ const trackOf = (dir: string, take: string): Track | null => {
 function stale(dir: string, take: string, shape: string, fps: number, rough: boolean) {
   const track = trackOf(dir, take);
   const cut = path.join(dir, 'out', take, `${shape}.mp4`);
-  return !track || !fs.existsSync(cut) || track.fps < fps || (track.half && !rough) || fs.statSync(path.join(dir, `${take}.take.ts`)).mtimeMs > fs.statSync(cut).mtimeMs;
+  return !track || !fs.existsSync(cut) || track.fps < fps || (track.half && !rough) || scriptsOf(path.join(dir, `${take}.take.ts`)).some(f => fs.statSync(f).mtimeMs > fs.statSync(cut).mtimeMs);
 }
 
 /** Runs takes two at a time. More than that and they only wait for each other. */
