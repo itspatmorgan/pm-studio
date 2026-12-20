@@ -55,3 +55,13 @@ export const roles: Role[] = [
       "At the ad agency Leo Burnett, I wrote brand strategy for Allstate, MillerCoors and Sprint, grounded in consumer research. It’s where I learned to start from the audience.",
   },
 ];
+
+/** Each job in a glance, for the timeline on Home: its case study's result, or what he did there, from its summary. */
+export const snapshots: Record<string, { slug?: 'sublime-agents' | 'query-language' | 'expansion'; note: string }> = {
+  'Sublime Security': { slug: 'sublime-agents', note: 'A missed attack now gets a fix in under 2 hours, not days.' },
+  JupiterOne: { slug: 'query-language', note: 'With a visual query builder, new customers ran their first query in 1 day, not 21.' },
+  'Signal Sciences / Fastly': { slug: 'expansion', note: 'Ready-made bot defense, built on the firewall customers already had.' },
+  Tenable: { note: 'I designed the dashboards and reports customers used to understand their risk.' },
+  'American Express': { note: 'I led prototyping in code for Amex Serve, Walmart Bluebird and Target REDcard.' },
+  'Leo Burnett': { note: 'I wrote brand strategy for Allstate, MillerCoors and Sprint, and learned to start from the audience.' },
+};

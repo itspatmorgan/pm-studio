@@ -18,11 +18,11 @@ import { COLUMNS, Item, Section, wide } from '@/systems/paper/components/section
 import { social } from '@/systems/paper/components/site-shell';
 import { House, Street, Wall } from '@/systems/paper/components/street';
 import { useReduced } from '@/systems/paper/components/theme-hooks';
-import { caption, nameLink, Out, serif, statement } from '@/systems/paper/components/type';
-import { WorkCard } from '@/systems/paper/components/work-card';
+import { caption, Out, serif, statement } from '@/systems/paper/components/type';
 import { HugeiconsIcon, StarIcon } from '@/systems/paper/libraries/icons';
 import { places } from './_data/films';
 import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, MY_STUDIO, PATTERNS, REPOSITORY, SITE, STREET } from './_data/site';
+import { Career } from './_components/career';
 import { Intro } from './_components/intro';
 import { useStars } from './_components/stars';
 import { Site } from './_components/site';
@@ -64,26 +64,6 @@ function Hero() {
         </blockquote>
       </FirstFeather>
     </section>
-  );
-}
-
-const work = [
-  { slug: 'sublime-agents', to: 'case-studies/sublime-agents', name: 'AI agent for email security', says: 'At Sublime, a missed attack now gets a fix in under 2 hours, not days.' },
-  { slug: 'query-language', to: 'case-studies/query-language', name: 'Visual query builder', says: 'At JupiterOne, new customers ran their first query in 1 day, not 21.' },
-] as const;
-
-function Work() {
-  return (
-    <div className={`${wide} mt-(--section) grid gap-x-14 max-md:gap-y-(--item) md:grid-cols-2`}>
-      {work.map(w => (
-        // Name, result and card share their rows, so the two cards stay level when one result runs longer.
-        <Link key={w.slug} to={w.to} className="group block md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0">
-          <h3 className={`${serif} text-[1.75rem] leading-[1.12] tracking-[-0.015em] md:text-[2rem]`}><span className={nameLink}>{w.name}</span></h3>
-          <p className="mt-2.5 mb-7 text-[16px] leading-[1.5] text-pretty">{w.says}</p>
-          <WorkCard of={w.slug} />
-        </Link>
-      ))}
-    </div>
   );
 }
 
@@ -264,7 +244,7 @@ export default function Home() {
   return (
     <Site in="home">
       <Hero />
-      <Section part="work" title="Work" hatch="diagonal"><Work /></Section>
+      <Section part="work" title="Work" hatch="diagonal"><div className={`${wide} mt-(--section)`}><Career /></div></Section>
       <Section part="design-studio" title="Design Studio" hatch="dots"><Studio /></Section>
       <Section part="projects" title="Independent projects" hatch="grid">
         <Rua />

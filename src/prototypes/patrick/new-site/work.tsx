@@ -1,9 +1,5 @@
 /** @studio-id t8xta0xmfn90ds57 */
-import { useState } from 'react';
 import { Link } from '@module/prototypes';
-import { everyEssay, through } from '@/systems/paper/components/essay-timeline';
-import { Caption } from '@/systems/paper/components/figure';
-import { Field as HatchField } from '@/systems/paper/components/hatch';
 import { MediaRow } from '@/systems/paper/components/media-card';
 import { Passage } from '@/systems/paper/components/ovid';
 import { wide } from '@/systems/paper/components/section';
@@ -14,77 +10,12 @@ import { roles, type Role } from './_data/career';
 import { caseStudies } from './_data/case-studies';
 import { features, work } from './_data/site';
 import { Site } from './_components/site';
-import styles from './_components/site.module.css';
 import banner from './assets/unknown-arts.webp';
 
 // Work, as itspatmorgan.com/work has it: one column down a line, each job with its case studies under it, then writing and talks in rows.
-// Over it is a drawing of the same career to scale, which is the way in to any job.
+// The same career drawn to scale is on Home.
 
-const FIRST = 2012;
-const END = 2027;
-const NOW = 2026.97;
-const place = (y: number) => `${((y - FIRST) / (END - FIRST)) * 100}%`;
-const span = ({ dateRange }: Role) => {
-  const [a, b] = dateRange.split('–');
-  return [Number(a), b === 'Now' ? NOW : Number(b) + 1] as const;
-};
 const idOf = (r: Role) => r.company.toLowerCase().replace(/[^a-z]+/g, '-');
-const YEARS = Array.from({ length: END - FIRST }, (_, i) => FIRST + i);
-
-const jump = (selector: string) => {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const to = document.querySelector<HTMLElement>(selector);
-  to?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-  to?.focus({ preventScroll: true });
-};
-
-/** Every job, to scale, and a line for each essay under them. Pressing one goes to it. */
-function Career() {
-  const [on, setOn] = useState(0);
-  return (
-    <figure>
-    <div className="relative pt-8">
-      {YEARS.map(y => (
-        <span key={y} aria-hidden="true" className="absolute inset-y-0 border-l border-foreground/12 text-[12px] leading-none text-muted-foreground tabular-nums" style={{ left: place(y) }}>
-          <span className={`absolute top-0 left-1.5 ${(y - FIRST) % 2 ? 'max-lg:hidden' : ''} ${(y - FIRST) % 4 ? 'max-sm:hidden' : ''}`}>{y}</span>
-        </span>
-      ))}
-      <ol className="relative flex flex-col gap-2.5 pb-3 md:gap-3">
-        {[...roles].reverse().map((r, k) => {
-          const i = roles.length - 1 - k;
-          const [a, b] = span(r);
-          // The later ones have their room on the left.
-          const late = a >= 2019;
-          return (
-            <li key={r.company}>
-              <button type="button" onClick={() => jump(`#${idOf(r)}`)} onPointerEnter={() => setOn(i)} onFocus={() => setOn(i)} onPointerLeave={() => setOn(0)} onBlur={() => setOn(0)} aria-label={`${r.company}, ${r.role}, ${r.dateRange}`} className="group relative block h-11 w-full cursor-pointer text-left md:h-[52px]">
-                <span className={`${styles.bar} absolute inset-y-0 border border-(--pen)/60`} style={{ left: place(a), width: `${((b - a) / (END - FIRST)) * 100}%`, animationDelay: `${k * 70}ms` }}>
-                  <HatchField hatch="diagonal" className="size-full" />
-                  <i aria-hidden="true" className={`absolute inset-0 bg-(--stock) transition-opacity duration-200 ${on === i ? '' : 'opacity-0'}`} />
-                </span>
-                <span className={`absolute inset-y-0 flex flex-col justify-center px-2.5 leading-tight whitespace-nowrap md:px-3.5 ${late ? 'items-end' : ''}`} style={late ? { right: `calc(100% - ${place(a)})` } : { left: place(b) }}>
-                  <span className={`${serif} [white-space:nowrap]! text-[0.9375rem] decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline sm:text-[1.0625rem] md:text-[1.375rem]`}>{r.company}</span>
-                  <span className="text-[12px] text-muted-foreground md:text-[14px]">{r.role}</span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-        <li>
-          <button type="button" onClick={() => jump('[data-part="talks"]')} aria-label="Unknown Arts, a line for every essay since 2022" className="group relative block h-11 w-full cursor-pointer md:h-[52px]">
-            {everyEssay.map(e => <i key={e.slug} className="absolute inset-y-0 w-px bg-(--pen)" style={{ left: place(Number(e.date.slice(0, 4)) + through(e.date)) }} />)}
-            <span className="absolute inset-y-0 flex flex-col items-end justify-center px-2.5 leading-tight whitespace-nowrap md:px-3.5" style={{ right: `calc(100% - ${place(2022.05)})` }}>
-              <span className={`${serif} [white-space:nowrap]! text-[0.9375rem] decoration-foreground/40 decoration-1 underline-offset-4 group-hover:underline sm:text-[1.0625rem] md:text-[1.375rem]`}>Unknown Arts</span>
-              <span className="text-[12px] text-muted-foreground md:text-[14px]">A line for every essay</span>
-            </span>
-          </button>
-        </li>
-      </ol>
-    </div>
-    <Caption>{roles[on].company}, {roles[on].dateRange}</Caption>
-    </figure>
-  );
-}
 
 /** One job on the line: when, where and as what, what it was, then its case studies. The one he has now is filled in. */
 function Job({ role }: { role: Role }) {
@@ -128,7 +59,6 @@ export default function Work() {
         <h1 className={`${statement} [text-box:trim-start_cap_alphabetic] -ml-[0.03em] text-[3.25rem] leading-[1.05] md:text-[clamp(4rem,6.6vw,6rem)]`}>Work</h1>
         <p className={`${serif} mt-3 text-[1.375rem] leading-tight text-balance italic md:mt-4 md:text-[1.75rem]`}>14+ years moving between strategy, design, and code.</p>
       </div>
-      <div className={`${wide} mt-14 md:mt-20`}><Career /></div>
       <div className={`${column} mt-24 md:mt-32`}>
         <div className="relative">
           <ol>{roles.map(r => <Job key={r.company} role={r} />)}</ol>
