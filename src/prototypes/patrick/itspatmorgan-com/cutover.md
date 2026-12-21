@@ -5,7 +5,7 @@ title: Cutover map
 
 # Cutover map
 
-Every address itspatmorgan.com serves at commit `c29a77f`, the version deployed on 2026-12-21, with the view that records it here and what the new edition (the [itspatmorgan.com redesign](/prototypes/q7s1y5bs2efbmad8/artifacts/eraqz1r5kvftbfjp) prototype) has for it. Use it to decide, address by address, what the new site serves, redirects or retires. Nothing here is decided until it says so.
+Every address itspatmorgan.com serves at commit `c29a77f`, the version deployed on 2026-12-21, with the view that records it here and what the new edition (the [itspatmorgan.com redesign](/prototypes/q7s1y5bs2efbmad8/artifacts/eraqz1r5kvftbfjp) prototype) has for it. Decisions come from the [migration plan](https://claude.ai/artifact/34zm5q8aKNCYjq8vTE285W) as of 2026-12-21; an open question says so. Before merge, the kept addresses become the list `check:site` tests.
 
 The record is the views in this prototype and the [screenshots of the live site](./archive-2026-12/live-site.excalidraw), taken the same day.
 
@@ -21,26 +21,28 @@ The record is the views in this prototype and the [screenshots of the live site]
 | `/work/design-studio` | [Design Studio case study](./work/design-studio.tsx) | [Design Studio case study](/prototypes/q7s1y5bs2efbmad8/artifacts/qcve2fst5acq0zpy) |
 | `/work/expansion` | [Expansion](./work/expansion.tsx) | [Expansion](/prototypes/q7s1y5bs2efbmad8/artifacts/z4g12scqm7cgxrds) |
 | `/design-studio` | [Design Studio](./design-studio.tsx) | [Design Studio](/prototypes/q7s1y5bs2efbmad8/artifacts/01w99kx8sxvhv9ca) |
-| `/design-studio/agent.txt` | The Design Studio view's Agent mode (`_data/design-studio-agent.ts`) | The new page's agent guide (`_data/agent-guide.ts`); the address itself to decide |
-| `/studio` | [Studio feed](./studio.tsx) | None yet: to decide |
+| `/design-studio/agent.txt` | The Design Studio view's Agent mode (`_data/design-studio-agent.ts`) | Kept as is: Design Studio's setup prompts link to it. The new page's guide is `_data/agent-guide.ts`. |
+| `/studio` | [Studio feed](./studio.tsx) | Open question: no page yet. If it goes, redirect it. |
 | `/writing` | [Writing](./writing/writing.tsx) | [Writing](/prototypes/q7s1y5bs2efbmad8/artifacts/vfat5bv7rvxbjkzk) |
-| `/writing/<id>` | [Article](./writing/article.tsx), with a sample; all 193 in `_data/writing.ts` | [Article](/prototypes/q7s1y5bs2efbmad8/artifacts/xqq9chpa0h15hx0a); whether every essay keeps its address here is to decide |
-| `/community` | [Community](./community.tsx) | None yet: to decide |
+| `/writing/<id>` | [Article](./writing/article.tsx), with a sample; all 193 in `_data/writing.ts` | [Article](/prototypes/q7s1y5bs2efbmad8/artifacts/xqq9chpa0h15hx0a), at the same 193 addresses |
+| `/community` | [Community](./community.tsx) | Folded into [About](/prototypes/q7s1y5bs2efbmad8/artifacts/eetnt50c8jmcz957); likely a redirect there |
 | `/colophon` | [Colophon](./colophon.tsx) | [Colophon](/prototypes/q7s1y5bs2efbmad8/artifacts/8kee0r2cha41r7m1) |
-| `/links` | [Links](./links.tsx) | None yet: to decide. The LinkedIn and X bios point here, so it needs an answer before cutover. |
-| `/style-guide` | Not recorded: an internal page, superseded by the systems here | To decide: retire or redirect |
-| `/design-studio-demo/` | Not recorded: a build of Design Studio the site deploys inside itself | To decide |
-| 404 | Not recorded | The new site needs its own |
+| `/links` | [Links](./links.tsx) | Open question: keep a page or redirect. The LinkedIn and X bios point here, so it needs an answer before cutover. |
+| `/style-guide` | Not recorded: an internal page, superseded by the systems here | Likely retired, with a redirect: the studio holds the system |
+| `/design-studio-demo/` | Not recorded: a build of Design Studio the site deploys inside itself | Kept: Design Studio's docs link to it |
+| `/design-studio-starter/*` | Not recorded: older Design Studio links | Kept, through the 404 page |
+| 404 | Not recorded | Kept, since it lets the demo's deep links and the starter links load |
+| `/writing/rss.xml`, sitemap, `robots.txt` | None today | New at launch |
 
 The new edition also has a page the old site had no address for: [Principles](/prototypes/q7s1y5bs2efbmad8/artifacts/d2tyfv5vnc1cke4n).
 
 ## Essays
 
-The site lists 193 essays at `/writing/<id>`, 27 of them featured; each one's id is its address. Their canonical home stays Unknown Arts on Substack for now: each essay names its Substack post as canonical, and the article footer says where it was first published. Whatever the new site does with these addresses, old links to them should keep landing somewhere.
+The site lists 193 essays at `/writing/<id>`, 27 of them featured; each one's id is its address. They keep these addresses, as Markdown in the site's `src/content/writing`, and their canonical home stays Unknown Arts on Substack: each essay names its Substack post as canonical, and the article footer says where it was first published.
 
 ## Redirects the site already serves
 
-From `public/_redirects`. The new site should carry them over, or answer the same addresses another way.
+From `public/_redirects`. The new site keeps them, query strings included.
 
 | From | To |
 | --- | --- |
