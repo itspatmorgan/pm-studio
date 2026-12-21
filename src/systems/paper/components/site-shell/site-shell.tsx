@@ -122,8 +122,8 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
             <Mark framed={false} className="size-9 md:size-10" />
           </Link>
           <Places pages={pages} current={current} />
-          <a href={EMAIL} className={`${styles.end} ${serif} flex items-center gap-2 border-l border-(--line) px-5 pt-[3px] text-[0.9375rem] max-sm:ml-auto sm:text-[1rem] md:text-[1.125rem] lg:px-6`}>
-            <HugeiconsIcon icon={Mail01Icon} size={16} aria-hidden="true" /> Email me
+          <a href={EMAIL} className={`${styles.end} ${serif} flex items-center gap-2 border-l border-(--line) px-5 text-[0.9375rem] max-sm:ml-auto sm:text-[1rem] md:text-[1.125rem] lg:px-6`}>
+            <HugeiconsIcon icon={Mail01Icon} size={16} aria-hidden="true" /> <span className={styles.label}>Email me</span>
           </a>
           <ThemeToggle className={`${styles.end} w-12 shrink-0 border-x border-(--line) max-sm:h-12 max-sm:border-r-0 sm:w-14 md:w-16`} />
         </div>

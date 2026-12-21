@@ -21,8 +21,9 @@
   white-space: nowrap;
   transition: color 0.2s ease;
 }
-/* Its capitals sit level with the mark and the light. */
-.place span {
+/* Its capitals sit level with the mark and the light, and with the envelope beside Email me. */
+.place span,
+.label {
   text-box: trim-both cap alphabetic;
 }
 @media (min-width: 640px) {
@@ -67,6 +68,11 @@
 }
 .end {
   transition: background-color 0.2s ease;
+}
+/* The light's icon is drawn on its own layer, so the shade and rays moving inside their mask never make the button repaint its
+   background halfway through its fade. */
+.light svg {
+  will-change: transform;
 }
 .end:active {
   background-color: var(--wash);
