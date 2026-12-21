@@ -24,9 +24,8 @@
   white-space: nowrap;
   transition: color 0.2s ease;
 }
-/* Its capitals sit level with the mark and the light, and with the envelope beside Email me. */
-.place span,
-.label {
+/* Its capitals sit level with the mark, the envelope and the light. */
+.place span {
   text-box: trim-both cap alphabetic;
 }
 @media (min-width: 640px) {
@@ -82,15 +81,65 @@
   }
 }
 .end {
-  transition: background-color 0.2s ease;
+  position: relative;
+  isolation: isolate;
 }
-/* The light's icon is drawn on its own layer, so the shade and rays moving inside their mask never make the button repaint its
-   background halfway through its fade. */
-.light svg {
-  will-change: transform;
+/* The sand under a square you point at is a layer of its own that only fades, so the browser never paints the square, or the head
+   and the grain under it, again while it comes and goes. Fading the square's own background repainted all of that every frame,
+   which some browsers showed as a flicker. */
+.end::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wash);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  will-change: opacity;
 }
-.end:active {
-  background-color: var(--wash);
+.end:active::before {
+  opacity: 1;
+}
+
+/* Sent, the plane flies off up and to the right. Back from its flight it fades in where it was, as an envelope. */
+.letter {
+  transition: opacity 0.2s ease;
+}
+.mail[data-sent] .letter {
+  opacity: 0;
+  transform: translate(10px, -10px);
+  transition:
+    transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s ease 0.2s;
+}
+
+/* A square's name, under it: set like the head, on the page's own paper, in a ruled box with square corners. It comes with a short
+   fade from just above, and changes at once when the pointer moves to the next square. */
+.tip {
+  border: 1px solid var(--line);
+  background: var(--background);
+  color: var(--foreground);
+  padding: 0.3rem 0.6rem 0.35rem;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px -10px color-mix(in oklab, var(--foreground) 35%, transparent);
+  transition:
+    opacity 0.14s ease,
+    transform 0.14s ease;
+}
+.tip[data-starting-style],
+.tip[data-ending-style] {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+.tip[data-instant] {
+  transition: none;
+}
+.address {
+  margin-left: 0.35em;
+  color: var(--muted-foreground);
 }
 /* The shade waits beside the sun, touches it under the pointer, and covers most of it at night. It's set by the page's mode
    here rather than by React, so a page opened at night opens with its moon already out. */
@@ -124,8 +173,8 @@
   .places:hover .place:not(:hover) {
     color: var(--muted-foreground);
   }
-  .end:hover {
-    background-color: var(--wash);
+  .end:hover::before {
+    opacity: 1;
   }
   .light:hover .shade {
     transform: translate(5.5px, -4px);
@@ -141,8 +190,18 @@
   .line[data-settled],
   .shade,
   .disc,
-  .rays {
+  .rays,
+  .tip,
+  .letter,
+  .mail[data-sent] .letter {
     transition: none;
+  }
+  .end::before {
+    transition-duration: 0.01s;
+  }
+  .mail[data-sent] .letter {
+    opacity: 1;
+    transform: none;
   }
   .line i[data-draws] {
     animation: none;
