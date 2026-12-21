@@ -46,7 +46,9 @@ const parts: { name: string; rows: { name: string; href?: string; text: ReactNod
   {
     name: 'AI agents',
     rows: [
-      { name: 'Claude Code', href: 'https://claude.ai/code', text: 'The agent I design and build with, in Design Studio and here, a feature at a time.' },
+      { name: 'Claude Code', href: 'https://claude.ai/code', text: 'The agent I design and build with most, in Design Studio and here, a feature at a time.' },
+      { name: 'Codex', href: 'https://openai.com/codex/', text: 'OpenAI’s agent, which I also design and build with.' },
+      { name: 'Google Antigravity', href: 'https://antigravity.google/', text: 'Google’s agent, which I use too.' },
     ],
   },
   {
