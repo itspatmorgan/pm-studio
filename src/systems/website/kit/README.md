@@ -5,4 +5,4 @@ scene player and stages, the demos moved so far, and the generative art engine. 
 stylesheets, and tokens as plain CSS variables in `src/tokens.css`. The site imports it from this workspace; Studio
 installs it from this repository at a pinned commit.
 
-Rules for kit code are in [agents/context/architecture.md](../../agents/context/architecture.md#the-kit).
+Rules for kit code are in [agents/context/architecture.md](https://github.com/itspatmorgan/itspatmorgan.com/blob/9507900e779c815fb3a1e1787a3752dc1231679b/agents/context/architecture.md#the-kit).
