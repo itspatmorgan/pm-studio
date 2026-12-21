@@ -29,7 +29,7 @@ export const MY_STUDIO = {
   src: (mode: 'light' | 'dark') => `${here}/?studio-frame=studio&studio-theme=${mode}`,
 };
 /** The design system this site is built with. */
-export const PAPER = `${STUDIO}/systems/h3km0jrgm7p9zny3`;
+export const UADS = `${STUDIO}/systems/h3km0jrgm7p9zny3`;
 export const REPOSITORY = 'https://github.com/itspatmorgan/design-studio';
 
 /** The case studies, by the slug the live site gives each, and where each is here. */

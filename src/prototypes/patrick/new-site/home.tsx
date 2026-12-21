@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from '@module/prototypes';
 import { Button, button } from '@/systems/uads/components/button';
-import { EssayTimeline, everyEssay, monthOf } from '@/systems/uads/components/essay-timeline';
+import { EssayTimeline, monthOf, useEssays } from '@/systems/uads/components/essay-timeline';
 import { FeatherFall } from '@/systems/uads/components/feather-fall';
 import { Detail, Details } from '@/systems/uads/components/figure';
 import { FirstFeather } from '@/systems/uads/components/first-feather';
@@ -97,9 +97,11 @@ const lisbon = () => {
 
 /** The street in the light it has in Lisbon right now, to walk along. Under it, how it's made. */
 function Rua() {
-  const [real, setReal] = useState(lisbon);
+  // Built ahead of time, the page can't know the visitor's hour: it's drawn at noon there and while it hydrates, then in Lisbon's light.
+  const [real, setReal] = useState(12);
   const [hour, setHour] = useState<number | null>(null);
   useEffect(() => {
+    setReal(lisbon());
     const t = window.setInterval(() => setReal(lisbon()), 30000);
     return () => window.clearInterval(t);
   }, []);
@@ -165,11 +167,11 @@ function Fifty() {
   );
 }
 
-// The ones to begin with.
-const picks = beginWith.map(slug => everyEssay.findIndex(e => e.slug === slug)).filter(i => i >= 0);
-
 /** Every essay on a timeline, and under it the ones to begin with. */
 function Essays() {
+  const everyEssay = useEssays();
+  // The ones to begin with.
+  const picks = beginWith.map(slug => everyEssay.findIndex(e => e.slug === slug)).filter(i => i >= 0);
   return (
     <div>
       <figure>
@@ -192,6 +194,7 @@ function Essays() {
 }
 
 function Writing() {
+  const everyEssay = useEssays();
   return (
     // Each of these ends in a list, so they stand as far apart as the projects do.
     <div className="[--item:var(--apart)]">

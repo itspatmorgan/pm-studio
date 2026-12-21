@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { listed, small } from '../type';
-import { everyEssay, monthOf, through, years, type Essay } from './essays';
+import { monthOf, through, yearsOf, type Essay } from './essays';
+import { useEssays } from './essays-provider';
 
 // Everything he's written, a line for each on the day it came out. Nothing is named until somebody asks. Pointing
 // anywhere along a year names the nearest one right there, and a press reads it. A finger names it first, and the name is the link.
@@ -9,7 +10,9 @@ const SITE = 'https://itspatmorgan.com';
 
 export function EssayTimeline({ picks = [], lit = null, onLit, named: says = true, only, art, onYear }: { /** Set taller than the rest. */ picks?: number[]; /** One to name from elsewhere on the page, while nothing here is pointed at. */ lit?: number | null; /** Told what's pointed at, or nothing. */ onLit?: (i: number | null) => void; /** Names it over its line. Not where the page names it already. */ named?: boolean; /** Leaves the rest faint and passes over them. */ only?: (essay: Essay) => boolean; /** Set beside the name, such as the essay's art. */ art?: (essay: Essay) => ReactNode; /** Makes each year a way to it. */ onYear?: (year: number) => void }) {
   const root = useRef<HTMLDivElement>(null);
-  const rows = useMemo(() => years.map(y => everyEssay.map((e, i) => ({ i, at: through(e.date), date: e.date })).filter(e => e.date.startsWith(String(y)))), []);
+  const everyEssay = useEssays();
+  const years = useMemo(() => yearsOf(everyEssay), [everyEssay]);
+  const rows = useMemo(() => years.map(y => everyEssay.map((e, i) => ({ i, at: through(e.date), date: e.date })).filter(e => e.date.startsWith(String(y)))), [everyEssay, years]);
   const [on, put] = useState<number | null>(null);
   const setOn = (i: number | null) => {
     put(i);

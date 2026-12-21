@@ -6,7 +6,7 @@ The Unknown Arts Design System: what Unknown Arts properties are built from. It 
 - [How the site is made](context/making.md): what this system, the Visuals project and the prototype each hold.
 - `components/`: the parts of a page, and the figures. [Provider](components/provider/provider.md) is how a host passes in its links and where popups attach, so nothing here imports from Studio.
 - `styles/theme.css`: the inks, stocks, type and spacing. The kit's tokens load first, since the products' demos need them.
-- `assets/`: Newsreader (OFL), the portrait and the signature. `assets/hosted-media/` holds the street and the pattern stills, kept by [Media](../../modules/media/README.md).
+- `assets/`: Newsreader (OFL), the portrait and the signature. `assets/hosted-media/` holds the street and the pattern stills, kept by [Media](../../modules/media/README.md) and released to the public shelf: each file's `media.json` entry has its `released` address at media.itspatmorgan.com, which a site uses in place of the file.
 - `kit/` (`@unknown-arts/kit`): shared code any Unknown Arts site runs: the theme hooks, the case study scene player, the pattern engine, the Unknown Arts mark and the color tokens. It began as itspatmorgan.com's `packages/kit` (commit `9507900e`) and is now owned here; change it freely.
 - `personal/` (`@itspatmorgan/personal`): what belongs to Patrick's site rather than to UADS, kept beside it because it is designed here: the case study demos, built on the kit.
 

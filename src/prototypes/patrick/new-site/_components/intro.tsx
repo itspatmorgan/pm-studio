@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { everyEssay } from '@/systems/uads/components/essay-timeline';
+import { useEssays } from '@/systems/uads/components/essay-timeline';
 import { inks } from '@/systems/uads/components/ink';
 import { Mark } from '@/systems/uads/components/mark';
 import { PatternArt } from '@/systems/uads/components/pattern-engine';
@@ -14,7 +14,10 @@ import { body, listed, nameLink } from '@/systems/uads/components/type';
 // shows it, moving, in a picture that follows the cursor, and a press goes to its part of the page. Touch has no hover, so there a
 // tap just goes.
 
-type Line = { id: string; name: string; says: string; note: string; picture: ReactNode };
+type Line = { id: string; name: string; says: string; note: ReactNode; picture: ReactNode };
+
+/** How many essays he's published, as the page has them. */
+const EssayCount = () => <>{useEssays().length}</>;
 
 const lines: Line[] = [
   {
@@ -54,7 +57,7 @@ const lines: Line[] = [
     id: 'writing',
     name: 'Unknown Arts',
     says: 'My newsletter on design and AI, with 7,700+ readers',
-    note: `I’ve written ${everyEssay.length} essays since 2022, on how AI is changing design and what it takes to keep making things.`,
+    note: <>I’ve written <EssayCount /> essays since 2022, on how AI is changing design and what it takes to keep making things.</>,
     picture: (
       <div className="grid size-full grid-cols-2 gap-px bg-(--line)">
         <div className="relative">

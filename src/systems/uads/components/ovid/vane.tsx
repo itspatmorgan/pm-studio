@@ -12,7 +12,7 @@ const cubic = (p: number[][], t: number) => {
   return { x: at[0], y: at[1], tx: go[0] / n, ty: go[1] / n };
 };
 
-const vane: Scene = ({ colors, phone }) => {
+const vane: Scene = ({ colors, dark, phone }) => {
   // Where a feather's vane has split, as worn ones do: the barbs there part a little further.
   const splits = [0.21, 0.47, 0.71, 0.88];
   let parted = new Float32Array(0);
@@ -78,9 +78,11 @@ const vane: Scene = ({ colors, phone }) => {
         }
       }
     }
-    ctx.globalAlpha = 1;
+    // The shaft, a little stronger than its barbs. Full brown on paper stood apart from the page's other line work, so in light it's
+    // softened; sand on night already sits with it.
+    ctx.globalAlpha = dark ? 1 : 0.6;
     ctx.strokeStyle = colors.ink;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = dark ? 1.6 : 1.4;
     ctx.beginPath();
     for (let i = 0; i <= 80; i++) {
       const { x, y } = cubic(shaft, (i / 80) * clamp(open * 1.4));

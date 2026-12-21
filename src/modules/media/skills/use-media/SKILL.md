@@ -10,3 +10,7 @@ Read the module's [README](../../README.md).
 3. Commit the folder's `hosted-media/media.json`. Never force-add a hosted file to Git.
 4. Check with `pnpm media`: every file should read `uploaded`. `pnpm check` fails otherwise. If a push or pull is refused, `pnpm media access` shows what this machine's GitHub access allows.
 5. To delete a hosted file, delete it and commit its manifest; the weekly cleanup deletes the stored copy once nothing reaches it. Run `pnpm media purge <file>` only when the person asks for a file to be gone everywhere now (shared by mistake), and only with `--yes` once they've confirmed: older commits then show it as missing.
+
+## Releasing to a public site
+
+A file a public site serves goes on the public shelf, not the studio's private bucket: `pnpm media release <path>` (an Admin, signed in to Cloudflare). It records each file's permanent public address as `released` in its `media.json`; commit that. See the README's Public shelf.

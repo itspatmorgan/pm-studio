@@ -6,7 +6,8 @@ import type { Essay } from './essays';
 
 // An essay's own art, small enough to show every essay's at once. A browser only keeps about sixteen WebGL canvases, so one renderer
 // off the page draws them all, a few a frame, each copied to a plain canvas as it nears the window and let go when it's far away.
-// The one pointed at plays, on a canvas that's only there while it does.
+// Each fades in as it's drawn, over the paper it sits on, rather than appearing a beat after the page. The one pointed at plays, on a
+// canvas that's only there while it does.
 
 const W = 384;
 const H = 480;
@@ -43,6 +44,7 @@ function pressed(job: Job) {
   job.to.width = W;
   job.to.height = H;
   job.to.getContext('2d')!.drawImage(press.canvas, -left * W, 0);
+  job.to.dataset.drawn = '';
 }
 
 function next() {
@@ -77,6 +79,7 @@ export function EssayArt({ essay, dark, plays, className = '' }: { essay: Essay;
       if (e.isIntersecting) ask({ essay, dark, colors: { bg, ink }, to });
       else {
         drop(to);
+        delete to.dataset.drawn;
         to.width = to.height = 0;
       }
     }, { root: scroller instanceof Element ? scroller : document, rootMargin: '800px 0px' });
@@ -129,7 +132,7 @@ export function EssayArt({ essay, dark, plays, className = '' }: { essay: Essay;
 
   return (
     <span ref={box} aria-hidden="true" className={`relative block aspect-[4/5] overflow-hidden bg-background ${className}`}>
-      <canvas ref={still} width={0} height={0} className="block size-full" />
+      <canvas ref={still} width={0} height={0} className="block size-full opacity-0 transition-opacity duration-300 ease-out data-drawn:opacity-100 motion-reduce:transition-none" />
     </span>
   );
 }

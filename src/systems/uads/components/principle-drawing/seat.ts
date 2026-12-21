@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import type { Drawing } from './pen';
 
 // Where each drawing sits on its sheet. They're different shapes, so each is measured as it ends up, then centred and brought to the same
@@ -11,6 +12,15 @@ const [LEAST, MOST] = [0.8, 1.2];
 
 const seats = new WeakMap<Drawing, string>();
 let rule: SVGPathElement | undefined;
+
+const sheet = `0 0 ${SHEET_W} ${SHEET_H}`;
+const still = () => () => {};
+
+/** The view box that seats it, measured in the browser. On a server (a site rendering its pages ahead) and while that page wakes up, the
+ * whole sheet; React then draws it seated. */
+export function useSeat(draw: Drawing) {
+  return useSyncExternalStore(still, () => seat(draw), () => sheet);
+}
 
 /** The view box that seats it. */
 export function seat(draw: Drawing) {

@@ -1,7 +1,7 @@
 /** @studio-id vfat5bv7rvxbjkzk */
 import { memo, useCallback, useMemo, useState } from 'react';
 import { Button, choice, outlined } from '@/systems/uads/components/button';
-import { EssayArt, EssayTimeline, everyEssay, monthOf, themes, type Essay } from '@/systems/uads/components/essay-timeline';
+import { EssayArt, EssayTimeline, monthOf, themes, useEssays, type Essay } from '@/systems/uads/components/essay-timeline';
 import { Passage } from '@/systems/uads/components/ovid';
 import { PageTitle } from '@/systems/uads/components/page-title';
 import { wide } from '@/systems/uads/components/section';
@@ -25,7 +25,7 @@ const shelves: { name: string; has: (e: Essay) => boolean }[] = [
 ];
 
 const Row = memo(function Row({ i, dark, onPoint }: { i: number; dark: boolean; onPoint: (i: number | null) => void }) {
-  const e = everyEssay[i];
+  const e = useEssays()[i];
   return (
     <li className="border-t border-(--line)">
       <EssayLink slug={e.slug} onPointerEnter={p => p.pointerType === 'mouse' && onPoint(i)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(i)} onBlur={() => onPoint(null)} className="group flex h-full items-center gap-5 py-4">
@@ -39,7 +39,9 @@ const Row = memo(function Row({ i, dark, onPoint }: { i: number; dark: boolean; 
   );
 });
 
-export default function Writing() {
+/** The page, inside the site, which hands it the essays. */
+function Archive() {
+  const everyEssay = useEssays();
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const dark = useDark({ current: root });
   const [shelf, setShelf] = useState(shelves[0]);
@@ -49,7 +51,7 @@ export default function Writing() {
   // A page of them at a time, so what comes after is never far down.
   const size = usePhone() ? 6 : 12;
   const [from, setFrom] = useState(0);
-  const those = useMemo(() => everyEssay.flatMap((e, i) => (shelf.has(e) ? [i] : [])), [shelf]);
+  const those = useMemo(() => everyEssay.flatMap((e, i) => (shelf.has(e) ? [i] : [])), [everyEssay, shelf]);
   // The last page is as long as any other, so nothing under it moves.
   const last = Math.max(0, those.length - size);
   const start = Math.min(from, last);
@@ -66,7 +68,7 @@ export default function Writing() {
   };
 
   return (
-    <Site in="writing">
+    <>
       <section ref={setRoot} className={wide}>
         <PageTitle
           title="Writing"
@@ -110,6 +112,14 @@ export default function Writing() {
       </section>
 
       <Passage of="breeze" near />
+    </>
+  );
+}
+
+export default function Writing() {
+  return (
+    <Site in="writing">
+      <Archive />
     </Site>
   );
 }

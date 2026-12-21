@@ -15,6 +15,7 @@
     "ovid/work",
     "ovid/writing",
     "ovid/principles",
+    "ovid/not-found",
     "ovid/about",
     "ovid/about/opening",
     "ovid/about/career",
@@ -30,7 +31,19 @@
     "essay-timeline",
     "work-cards",
     "mark",
-    "share-card"
+    "share-cards",
+    "share-cards/home",
+    "share-cards/work",
+    "share-cards/work-sublime-agents",
+    "share-cards/work-query-language",
+    "share-cards/work-design-studio",
+    "share-cards/work-expansion",
+    "share-cards/design-studio",
+    "share-cards/writing",
+    "share-cards/principles",
+    "share-cards/about",
+    "share-cards/colophon",
+    "share-cards/links"
   ],
   "studioId": "0avpze8gd451dk7b"
 }

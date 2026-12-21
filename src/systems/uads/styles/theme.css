@@ -109,6 +109,8 @@
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --aspect-video: 16 / 9;
   --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  /* How dark the shadow under something lifted off the page is (a note's card): faint on paper, deep enough to read in the dark. */
+  --lift: 0.14;
   --blur: 8px;
   --blur-sm: 8px;
 
@@ -179,6 +181,7 @@
   --accent: var(--pen);
   --accent-foreground: var(--background);
   --ring: var(--pen);
+  --lift: 0.7;
 }
 @media (min-width: 768px) {
   .paper-theme {

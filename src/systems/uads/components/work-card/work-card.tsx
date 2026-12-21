@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { DemoStart } from '@unknown-arts/kit/case-study/useDemoLoop';
 import SublimeCard from '@itspatmorgan/personal/sublime/SublimeCard';
 import QueryCard from '@itspatmorgan/personal/query-builder/QueryCard';
 import ExpansionCard from '@itspatmorgan/personal/expansion/ExpansionCard';
@@ -19,26 +20,17 @@ export function Product({ of }: { of: Work }) {
   );
 }
 
-/** A case study's own card, playing as it arrives. */
+/** A case study's own card, playing as it arrives. It starts on its first frame, which is how the page's HTML draws it, so a card
+ *  already on screen as the page opens plays forward from what's shown rather than jumping back to begin. */
 export function WorkCard({ of }: { of: Work }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const seen = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      el.dispatchEvent(new MouseEvent('mouseenter'));
-      seen.disconnect();
-    }, { threshold: 0.6 });
-    seen.observe(el);
-    return () => seen.disconnect();
-  }, []);
   return (
     <div className="relative">
       <Cast hatch="diagonal" />
       {/* The cards are drawn at 16 by 9, so this is too, with its edge laid over them. */}
-      <div ref={ref} data-project-card className="texture-bg relative aspect-[16/9] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-(--line)">
-        <Product of={of} />
+      <div data-project-card className="texture-bg relative aspect-[16/9] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-(--line)">
+        <DemoStart.Provider value="first">
+          <Product of={of} />
+        </DemoStart.Provider>
       </div>
     </div>
   );

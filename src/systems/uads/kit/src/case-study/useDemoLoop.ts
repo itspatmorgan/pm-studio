@@ -1,9 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+
+/** Where a demo that plays once starts: on its last step (a card that plays when hovered), or on its first, playing as it comes into
+ *  view (`first`, for a host that shows it arriving). Either way the page's HTML shows the step it starts on, so nothing jumps when
+ *  scripts run. */
+export const DemoStart = createContext<'last' | 'first'>('last');
 
 /** Deterministic, visible-only playback; manual interaction pauses the script. With `once`, it plays through a single time and holds the last step. */
 export function useDemoLoop(durations: readonly number[], initial = 0, resetFade = true, once = false) {
   const ref = useRef<HTMLElement>(null);
-  const [step, setStep] = useState(initial);
+  const start = useContext(DemoStart);
+  const [step, setStep] = useState(once && start === 'first' ? 0 : initial);
   const [playing, setPlaying] = useState(true);
   const [resetting, setResetting] = useState(false);
   const [visible, setVisible] = useState(false);

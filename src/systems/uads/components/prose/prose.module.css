@@ -6,11 +6,17 @@
   font-size: 1.1875rem;
   line-height: 1.6;
   text-wrap: pretty;
+  /* A bare address or a long word breaks rather than running out of the column on a phone. */
+  overflow-wrap: break-word;
 }
-.prose > * {
+/* An Astro site passes Markdown in through its slot element, so the words are a level down there: every rule for the article's
+   own blocks matches them in it too (.prose > astro-slot > …). */
+.prose > *,
+.prose > astro-slot > * {
   margin-block: 1.1em 0;
 }
-.prose > :first-child {
+.prose > :first-child,
+.prose > astro-slot > :first-child {
   margin-top: 0;
 }
 .prose :is(h2, h3, h4) {
@@ -36,8 +42,20 @@
   font-style: italic;
   line-height: 1.35;
 }
-.prose :is(h2, h3, h4) + * {
+.prose h5 {
+  /* The smallest heading is a label: the sans, a little smaller, so it can't be read as a sentence. */
+  margin-top: 1.6em;
+  font-family: var(--font-sans);
+  font-size: 0.8125em;
+  font-weight: 560;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+.prose :is(h2, h3, h4, h5) + * {
   margin-top: 0.7em;
+}
+.prose h5 + * {
+  margin-top: 0.45em;
 }
 .prose strong {
   font-weight: 600;
@@ -93,7 +111,8 @@
   content: counter(item);
 }
 @media (min-width: 768px) {
-  .prose > :is(ul, ol) {
+  .prose > :is(ul, ol),
+.prose > astro-slot > :is(ul, ol) {
     padding-left: 0;
   }
 }
@@ -108,7 +127,32 @@
 .prose blockquote p + p {
   margin-top: 0.6em;
 }
-.prose > hr {
+/* Words in italics in a quote, which is in italics, stand up instead. */
+.prose blockquote :is(em, i) {
+  font-style: normal;
+}
+/* A quoted passage, as against a line worth lifting: a site marks a long quote, or one with a list, with data-passage. It reads at
+   the size of the words around it, set in from a rule. */
+.prose blockquote[data-passage] {
+  padding-left: 1.25em;
+  border-left: 1px solid var(--line);
+  font-size: inherit;
+  font-style: normal;
+  line-height: inherit;
+  letter-spacing: normal;
+  text-wrap: pretty;
+}
+.prose blockquote[data-passage] :is(em, i) {
+  font-style: italic;
+}
+.prose blockquote[data-passage] p + p {
+  margin-top: 1.1em;
+}
+.prose blockquote :is(ul, ol) {
+  margin-top: 0.7em;
+}
+.prose > hr,
+.prose > astro-slot > hr {
   height: 1px;
   margin-block: 3.25em;
   border: 0;
@@ -118,15 +162,30 @@
   margin-top: 0;
 }
 /* What's looked at: pictures, films and anything set in from somewhere else. */
-.prose > :is(figure, img, iframe, video, pre, table) {
+.prose > :is(figure, img, iframe, video, pre, table),
+.prose > astro-slot > :is(figure, img, iframe, video, pre, table) {
   width: 100%;
   margin-block: 2.25em;
 }
 .prose :is(figure, img, iframe, video, pre, table) + hr {
   margin-top: 0;
 }
+.prose figcaption {
+  /* The site's caption, as under any figure: the serif in italics, small and quiet, close under the picture. */
+  margin-top: 0.85rem;
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.375;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+.prose figcaption em {
+  font-style: normal;
+}
 .prose :is(figure > img, figure > video, figure > iframe),
-.prose > :is(img, iframe, video) {
+.prose > :is(img, iframe, video),
+.prose > astro-slot > :is(img, iframe, video) {
   display: block;
   width: 100%;
   height: auto;
@@ -143,7 +202,10 @@
   padding: 0.15em 0.35em;
   background: color-mix(in oklab, var(--foreground) 7%, transparent);
 }
-.prose > pre {
+.prose > pre,
+.prose > astro-slot > pre {
+  /* In an essay a block of code is mostly words (a prompt, a file's few lines), so its lines wrap rather than run off. */
+  white-space: pre-wrap;
   overflow-x: auto;
   padding: 1.25rem 1.5rem;
   border: 1px solid var(--line);
@@ -153,7 +215,8 @@
 .prose pre code {
   font-size: inherit;
 }
-.prose > table {
+.prose > table,
+.prose > astro-slot > table {
   border-collapse: collapse;
   font-family: var(--font-sans);
   font-size: 0.9375rem;
