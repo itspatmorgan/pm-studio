@@ -7,7 +7,8 @@
   line-height: 1.6;
   text-wrap: pretty;
 }
-/* An Astro site passes Markdown in through its slot element, so the words are a level down there. */
+/* An Astro site passes Markdown in through its slot element, so the words are a level down there: every rule for the article's
+   own blocks matches them in it too (:is(.prose, .prose > astro-slot) > …). */
 .prose > *,
 .prose > astro-slot > * {
   margin-block: 1.1em 0;
@@ -96,7 +97,7 @@
   content: counter(item);
 }
 @media (min-width: 768px) {
-  .prose > :is(ul, ol) {
+  :is(.prose, .prose > astro-slot) > :is(ul, ol) {
     padding-left: 0;
   }
 }
@@ -111,7 +112,7 @@
 .prose blockquote p + p {
   margin-top: 0.6em;
 }
-.prose > hr {
+:is(.prose, .prose > astro-slot) > hr {
   height: 1px;
   margin-block: 3.25em;
   border: 0;
@@ -121,7 +122,7 @@
   margin-top: 0;
 }
 /* What's looked at: pictures, films and anything set in from somewhere else. */
-.prose > :is(figure, img, iframe, video, pre, table) {
+:is(.prose, .prose > astro-slot) > :is(figure, img, iframe, video, pre, table) {
   width: 100%;
   margin-block: 2.25em;
 }
@@ -129,7 +130,7 @@
   margin-top: 0;
 }
 .prose :is(figure > img, figure > video, figure > iframe),
-.prose > :is(img, iframe, video) {
+:is(.prose, .prose > astro-slot) > :is(img, iframe, video) {
   display: block;
   width: 100%;
   height: auto;
@@ -146,8 +147,7 @@
   padding: 0.15em 0.35em;
   background: color-mix(in oklab, var(--foreground) 7%, transparent);
 }
-.prose > pre,
-.prose > astro-slot > pre {
+:is(.prose, .prose > astro-slot) > pre {
   overflow-x: auto;
   padding: 1.25rem 1.5rem;
   border: 1px solid var(--line);
@@ -157,7 +157,7 @@
 .prose pre code {
   font-size: inherit;
 }
-.prose > table {
+:is(.prose, .prose > astro-slot) > table {
   border-collapse: collapse;
   font-family: var(--font-sans);
   font-size: 0.9375rem;

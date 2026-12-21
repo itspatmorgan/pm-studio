@@ -97,9 +97,11 @@ const lisbon = () => {
 
 /** The street in the light it has in Lisbon right now, to walk along. Under it, how it's made. */
 function Rua() {
-  const [real, setReal] = useState(lisbon);
+  // Built ahead of time, the page can't know the visitor's hour: it's drawn at noon there and while it hydrates, then in Lisbon's light.
+  const [real, setReal] = useState(12);
   const [hour, setHour] = useState<number | null>(null);
   useEffect(() => {
+    setReal(lisbon());
     const t = window.setInterval(() => setReal(lisbon()), 30000);
     return () => window.clearInterval(t);
   }, []);
