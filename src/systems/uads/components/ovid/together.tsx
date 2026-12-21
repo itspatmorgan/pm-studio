@@ -1,67 +1,120 @@
-import { fly, flyer, trail } from './flight';
+import { fly, flyer } from './flight';
 import { clamp, mix, smooth, toward, useStage, sheet, type Scene } from './stage';
 
-// Two in flight over the sea, one leading and one a little behind, as a bird leads its young out of the nest. The one behind goes where the
-// first has been, a moment later, and its line wanders off and comes back to it. The pointer says where the first goes.
+// Two in flight over the sea, one leading and one following, as a bird leads its young out of the nest. It plays once as it comes on
+// screen, as a closing should: the sea draws itself in, then the leader rises in from the left, low, as if from the nest, drawing its
+// line, and the young one comes in after it on that same line, a beat behind. Then they're under way: the sea moves under them, the
+// line runs out behind and fades, and the young one keeps to the leader's line, wherever the leader goes. The pointer says where.
+
+/** A place the leader has been, on the page, numbered so its dot stays put as the line runs back. */
+type Mark = { x: number; y: number; n: number };
+
+const ease = (t: number) => 1 - (1 - t) ** 3;
+/** How far apart the marks are, and so the line's dots (every other mark). */
+const STEP = 4;
 
 const scene: Scene = ({ colors, dark, phone }) => {
   const lead = flyer(0);
   const young = flyer(2.1);
-  /** The leader's height, a sample for every few pixels it has gone, newest first. */
-  const was: number[] = [];
-  const mine: number[] = [];
-  let y = 0.42;
-  let walked = 0;
-  let drift = 0;
-  return ({ ctx, w, h, t, dt, open, pointer, still }) => {
+  let marks: Mark[] = [];
+  let [age, sea, y, count, size] = [0, 0, 0.62, 0, ''];
+
+  /** The leader's height, as a share of the drawing's, from the pointer or its own slow wandering. */
+  const goal = (t: number, pointer: { on: boolean; y: number }, h: number, cruise: number) => {
+    const idle = 0.4 + Math.sin(t * 0.5) * 0.07 + Math.sin(t * 0.21 + 2) * 0.05;
+    // On the way in it climbs from low, as if from the nest.
+    return mix(0.6, pointer.on && cruise > 0.5 ? mix(0.2, 0.66, clamp(pointer.y / h)) : idle, smooth(clamp(age / 2.2)));
+  };
+
+  /** One step of the flight: the line runs back as they go on, and the leader moves and leaves a mark. */
+  const step = (dt: number, t: number, w: number, h: number, pointer: { on: boolean; y: number }) => {
     const span = phone ? Math.min(110, w * 0.3) : Math.min(170, h * 0.36);
     const lx = w * (phone ? 0.68 : 0.62);
-    const gap = Math.min(w * 0.26, span * 2.2);
-    const pace = 70;
-    const come = smooth(clamp(open * 1.6));
-    const shift = (1 - come) * -w * 0.4;
+    age += dt;
+    const cruise = smooth(clamp((age - 1.8) / 2));
+    const run = 70 * cruise * dt;
+    sea += 70 * dt * mix(0.25, 1, cruise);
+    for (const m of marks) m.x -= run;
+    while (marks.length > 2 && marks[1].x < -40) marks.shift();
+    y += (goal(t, pointer, h, cruise) - y) * toward(dt, 0.6);
+    const x = mix(-span * 0.8, lx, ease(clamp((age - 0.5) / 3.2)));
+    const last = marks[marks.length - 1];
+    if (!last) marks.push({ x, y: y * h, n: count++ });
+    else {
+      const d = Math.hypot(x - last.x, y * h - last.y);
+      for (let k = 1; k <= Math.floor(d / STEP); k++) {
+        const f = (k * STEP) / d;
+        marks.push({ x: mix(last.x, x, f), y: mix(last.y, y * h, f), n: count++ });
+      }
+    }
+    return { span, x };
+  };
 
-    // The sea, low, in a few lines.
+  /** Where on the line, `back` along it from the leader, and which way the line goes there. */
+  const along = (back: number, x: number, h: number): { x: number; y: number; lean: number } => {
+    let [gone, i] = [0, marks.length - 1];
+    let [px, py] = [x, y * h];
+    for (; i >= 0; i--) {
+      const d = Math.hypot(px - marks[i].x, py - marks[i].y);
+      if (gone + d >= back) {
+        const f = (back - gone) / (d || 1);
+        const [ax, ay] = [mix(px, marks[i].x, f), mix(py, marks[i].y, f)];
+        return { x: ax, y: ay, lean: Math.atan2(py - marks[i].y, px - marks[i].x) };
+      }
+      gone += d;
+      [px, py] = [marks[i].x, marks[i].y];
+    }
+    // Not yet on the page: still where the line starts, out past the left edge.
+    const first = marks[0] ?? { x, y: y * h };
+    return { x: first.x - (back - gone), y: first.y, lean: 0 };
+  };
+
+  return ({ ctx, w, h, t, dt, open, pointer, still }) => {
+    // Held still (reduced motion, a thumbnail), it's drawn as it is once under way.
+    const key = `${w}x${h}`;
+    if (still && size !== key) {
+      [marks, age, sea, y, count, size] = [[], 0, 0, 0.62, 0, key];
+      for (let i = 0; i < 9 * 60; i++) step(1 / 60, i / 60, w, h, { on: false, y: 0 });
+    }
+    const { span, x } = still ? { span: phone ? Math.min(110, w * 0.3) : Math.min(170, h * 0.36), x: w * (phone ? 0.68 : 0.62) } : open > 0 ? step(dt, t, w, h, pointer) : { span: 0, x: -999 };
+    const seaIn = still ? 1 : smooth(clamp(age / 1.6));
+
+    // The sea, low, in a few lines, drawn in from the left, nearer lines a little later and moving a little faster.
     ctx.save();
-    for (let r = 0; r < (phone ? 3 : 5); r++) {
+    const lines = phone ? 3 : 5;
+    for (let r = 0; r < lines; r++) {
+      const reach = w * smooth(clamp(seaIn * 1.4 - r * 0.08));
+      if (reach <= 0) continue;
       const v0 = h * (0.86 + r * 0.035);
-      ctx.globalAlpha = mix(0.8, 0.35, r / 5);
+      ctx.globalAlpha = mix(0.8, 0.35, r / lines);
       ctx.beginPath();
-      for (let x = 0; x <= w; x += 6) {
-        const v = v0 + Math.sin(x / (52 + r * 11) + t * 0.6 + r * 1.7) * (2 + r * 0.6);
-        if (x) ctx.lineTo(x, v);
-        else ctx.moveTo(x, v);
+      for (let sx = 0; sx <= reach; sx += 6) {
+        const v = v0 + Math.sin((sx + sea * (0.5 + r * 0.18)) / (52 + r * 11) + t * 0.5 + r * 1.7) * (2 + r * 0.6);
+        if (sx) ctx.lineTo(sx, v);
+        else ctx.moveTo(sx, v);
       }
       ctx.stroke();
     }
     ctx.restore();
+    if (!span) return;
 
-    const idle = 0.4 + Math.sin(t * 0.5) * 0.08 + Math.sin(t * 0.21 + 2) * 0.05;
-    const want = pointer.on ? clamp(pointer.y / h) : idle;
-    if (!was.length) for (let i = 0; i < 400; i++) was.push(0.4 + Math.sin(i / 30) * 0.06);
-    // Where the first was when it was where the second is now, and a little of its own.
-    const back = Math.min(was.length - 1, Math.round(gap / 4));
-    drift = mix(drift, Math.sin(t * 1.3) * 0.05 + Math.sin(t * 0.47 + 1) * 0.03, toward(dt || 1, 0.8));
-    const yy = (was[back] ?? y) + (still ? 0.02 : drift);
-    if (dt) {
-      y += (mix(0.18, 0.66, want) - y) * toward(dt, 0.6);
-      walked += dt * pace;
-      while (walked > 4) {
-        walked -= 4;
-        was.unshift(y);
-        mine.unshift(yy);
-        if (was.length > 600) was.pop();
-        if (mine.length > 600) mine.pop();
-      }
+    // The line, a dot for every other mark, fading out toward the left edge and faint just behind the leader, where it's fresh.
+    ctx.save();
+    ctx.fillStyle = colors.ink;
+    for (const m of marks) {
+      if (m.n % 2 || m.x < 0) continue;
+      ctx.globalAlpha = 0.95 * smooth(clamp(m.x / (w * 0.3))) * clamp((x - m.x) / (span * 0.5));
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, 1.1, 0, Math.PI * 2);
+      ctx.fill();
     }
+    ctx.restore();
 
-    const line = (list: number[], from: number) => list.map((v, i): [number, number] => [from + shift - i * 4 - walked, v * h]).filter(p => p[0] > -10);
-    trail(ctx, line(was, lx), -walked);
-    trail(ctx, line(mine.length ? mine : was.slice(back), lx - gap), -walked);
-
-    const lean = (list: number[]) => Math.max(-0.3, Math.min(0.3, ((list[0] ?? 0) - (list[6] ?? 0)) * 8));
-    fly(ctx, young, { x: lx - gap + shift, y: yy * h, span: span * 0.64, t, lean: lean(mine), still }, colors, dark);
-    fly(ctx, lead, { x: lx + shift, y: y * h, span, t, lean: lean(was), still }, colors, dark);
+    const gap = Math.min(w * 0.26, span * 2.2);
+    const behind = along(gap, x, h);
+    const leaning = along(span * 0.25, x, h);
+    if (behind.x > -span) fly(ctx, young, { x: behind.x, y: behind.y, span: span * 0.64, t, lean: Math.max(-0.35, Math.min(0.35, behind.lean)), still }, colors, dark);
+    fly(ctx, lead, { x, y: y * h, span, t, lean: Math.max(-0.35, Math.min(0.35, leaning.lean)), still }, colors, dark);
   };
 };
 
