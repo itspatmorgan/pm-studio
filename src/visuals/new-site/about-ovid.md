@@ -11,8 +11,8 @@ What the site already draws, and where. A new graphic for About should read as o
 
 - **The dividing field**, Home's hero: a plan's cells dividing and subdividing. `dividing-field` here.
 - **The first feather**, Home: the plan's cells becoming barbs. (Alters, on About before, was this the other way.)
-- **The Ovid set**, one to close each page: `wings` (Home), `breeze` (Writing), `course` (Work), `binding` (Principles), and on About before, `alters`, `away`, and the others below.
-- **The vane**, About's opening: the feather so close only its vane is left. `ovid-vane` here. The one we're keeping.
+- **The Ovid set**, in `ovid/`: one to close each page (`home`, `work`, `writing`, `principles`, each its page's pick), and About's in `ovid/about/`, a visual for each place on the page, its versions the ideas for that place: `opening` (the vane, the lost thread), `career` (the plan, the row, the Maeander), `the-line` (out, alters), `together`, `aloft`, and `closing` (the labyrinth, away, offing).
+- **The vane**, About's opening: the feather so close only its vane is left. `ovid/about/opening` v01 here. The one we’re keeping.
 - **The textures**: the hatches by the key (diagonal work, dots tools, grid his own projects, rules writing, cross people, plumes growth), the hatched shadow, and the dot grid behind Design Studio's hero.
 - **The mark**, the portrait, the pixel field, the essay timeline: Patrick's own things, drawn in the same ink.
 

@@ -1,7 +1,7 @@
 /** @studio-id dcxtp17q3hmahy97 */
 import { defineVisual } from '@module/visuals';
 import { PassageDrawing } from '@/systems/paper/components/ovid';
-import { Sheet } from '../_components/Sheet';
+import { Sheet } from '../../../_components/Sheet';
 
 // Closes About.
 export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected' });
