@@ -4,11 +4,38 @@ import { Caption, Press, Range } from '../figure';
 import { useInk } from '../ink';
 import { PatternCanvas, visualSearch } from '../pattern-engine';
 import { useDark, useReduced, held } from '../theme-hooks';
+import harmonograph_light from '../../assets/hosted-media/patterns/harmonograph-light.webp';
+import harmonograph_dark from '../../assets/hosted-media/patterns/harmonograph-dark.webp';
+import ridgelines_light from '../../assets/hosted-media/patterns/ridgelines-light.webp';
+import ridgelines_dark from '../../assets/hosted-media/patterns/ridgelines-dark.webp';
+import streamlines_light from '../../assets/hosted-media/patterns/streamlines-light.webp';
+import streamlines_dark from '../../assets/hosted-media/patterns/streamlines-dark.webp';
+import contours_light from '../../assets/hosted-media/patterns/contours-light.webp';
+import contours_dark from '../../assets/hosted-media/patterns/contours-dark.webp';
+import ripples_light from '../../assets/hosted-media/patterns/ripples-light.webp';
+import ripples_dark from '../../assets/hosted-media/patterns/ripples-dark.webp';
+import reaction_diffusion_light from '../../assets/hosted-media/patterns/reaction-diffusion-light.webp';
+import reaction_diffusion_dark from '../../assets/hosted-media/patterns/reaction-diffusion-dark.webp';
+import field_light from '../../assets/hosted-media/patterns/field-light.webp';
+import field_dark from '../../assets/hosted-media/patterns/field-dark.webp';
+import cells_light from '../../assets/hosted-media/patterns/cells-light.webp';
+import cells_dark from '../../assets/hosted-media/patterns/cells-dark.webp';
 
 // The Pattern Engine, there to be drawn with in the page: one drawing, large and live, beside seven others it can make.
 
 const still = held();
-const stills = import.meta.glob<string>('../../assets/hosted-media/patterns/*.webp', { eager: true, import: 'default', query: '?url' });
+// Each still by name, not by searching the folder: a site that installs UADS has only the folder's manifest, and its build turns an
+// import of a hosted file into the file's released address, which a search can't find.
+const stills = {
+  'harmonograph': { light: harmonograph_light, dark: harmonograph_dark },
+  'ridgelines': { light: ridgelines_light, dark: ridgelines_dark },
+  'streamlines': { light: streamlines_light, dark: streamlines_dark },
+  'contours': { light: contours_light, dark: contours_dark },
+  'ripples': { light: ripples_light, dark: ripples_dark },
+  'reaction-diffusion': { light: reaction_diffusion_light, dark: reaction_diffusion_dark },
+  'field': { light: field_light, dark: field_dark },
+  'cells': { light: cells_light, dark: cells_dark },
+} as const;
 const drawings = [
   { pattern: 'harmonograph', seed: 164, name: 'Harmonograph' },
   { pattern: 'ridgelines', seed: 801, name: 'Ridgelines' },
@@ -38,7 +65,7 @@ export function PatternField({ opens }: { /** The way into the workbench, in its
     return () => watch.disconnect();
   }, []);
   const d = drawings[at];
-  const image = (pattern: string) => stills[`../../assets/hosted-media/patterns/${pattern}-${dark ? 'dark' : 'light'}.webp`];
+  const image = (pattern: (typeof drawings)[number]['pattern']) => stills[pattern][dark ? 'dark' : 'light'];
   const ink = useInk(dark);
   return (
     <figure ref={root}>
