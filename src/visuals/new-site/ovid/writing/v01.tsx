@@ -1,6 +1,6 @@
 /** @studio-id 4jty44djzswjpyxd */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing } from '@/systems/paper/components/ovid';
+import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../_components/Sheet';
 
 // Closes Writing.

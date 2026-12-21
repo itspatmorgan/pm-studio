@@ -1,13 +1,13 @@
 /** @studio-id vfat5bv7rvxbjkzk */
 import { memo, useCallback, useMemo, useState } from 'react';
-import { Button, choice, outlined } from '@/systems/paper/components/button';
-import { EssayArt, EssayTimeline, everyEssay, monthOf, themes, type Essay } from '@/systems/paper/components/essay-timeline';
-import { Passage } from '@/systems/paper/components/ovid';
-import { PageTitle } from '@/systems/paper/components/page-title';
-import { wide } from '@/systems/paper/components/section';
-import { social } from '@/systems/paper/components/site-shell';
-import { useDark, usePhone } from '@/systems/paper/components/theme-hooks';
-import { listed, Out, rowLink, small } from '@/systems/paper/components/type';
+import { Button, choice, outlined } from '@/systems/uads/components/button';
+import { EssayArt, EssayTimeline, everyEssay, monthOf, themes, type Essay } from '@/systems/uads/components/essay-timeline';
+import { Passage } from '@/systems/uads/components/ovid';
+import { PageTitle } from '@/systems/uads/components/page-title';
+import { wide } from '@/systems/uads/components/section';
+import { social } from '@/systems/uads/components/site-shell';
+import { useDark, usePhone } from '@/systems/uads/components/theme-hooks';
+import { listed, Out, rowLink, small } from '@/systems/uads/components/type';
 import { EssayLink } from './_components/essay-link';
 import { Site } from './_components/site';
 

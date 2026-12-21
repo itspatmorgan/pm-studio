@@ -1,7 +1,7 @@
-import { PassageDrawing, passages, type Scene } from '@/systems/paper/components/ovid';
-import { Caption } from '@/systems/paper/components/figure';
-import { wide } from '@/systems/paper/components/section';
-import { caption } from '@/systems/paper/components/type';
+import { PassageDrawing, passages, type Scene } from '@/systems/uads/components/ovid';
+import { Caption } from '@/systems/uads/components/figure';
+import { wide } from '@/systems/uads/components/section';
+import { caption } from '@/systems/uads/components/type';
 
 // The About page's drawings of Daedalus's story: the way out, which closes the letter, the labyrinth and the wings aloft, small
 // section breaks where the story is stuck and where it gets out, and his yearbook's half page, which sits beside the line. Its scenes and their moments are in scenes.tsx.

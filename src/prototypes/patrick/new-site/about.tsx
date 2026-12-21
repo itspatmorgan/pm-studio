@@ -1,12 +1,12 @@
 /** @studio-id eetnt50c8jmcz957 */
 import type { ReactNode } from 'react';
-import { Gloss, Prints, Shot, Small } from '@/systems/paper/components/gloss';
-import { PageTitle } from '@/systems/paper/components/page-title';
-import { Prose } from '@/systems/paper/components/prose';
-import { wide } from '@/systems/paper/components/section';
-import { Signature } from '@/systems/paper/components/signature';
+import { Gloss, Prints, Shot, Small } from '@/systems/uads/components/gloss';
+import { PageTitle } from '@/systems/uads/components/page-title';
+import { Prose } from '@/systems/uads/components/prose';
+import { wide } from '@/systems/uads/components/section';
+import { Signature } from '@/systems/uads/components/signature';
 import { Break, Drawn, Yearbook } from './_components/letter';
-import { Vane } from '@/systems/paper/components/ovid';
+import { Vane } from '@/systems/uads/components/ovid';
 import { TheLine } from './_components/myth';
 import { Site } from './_components/site';
 import styles from './about.module.css';

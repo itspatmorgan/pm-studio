@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from '@module/prototypes';
-import { Caption } from '@/systems/paper/components/figure';
-import { Field as HatchField } from '@/systems/paper/components/hatch';
-import { rowLink, serif } from '@/systems/paper/components/type';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/paper/components/tooltip';
-import { Product } from '@/systems/paper/components/work-card';
+import { Caption } from '@/systems/uads/components/figure';
+import { Field as HatchField } from '@/systems/uads/components/hatch';
+import { rowLink, serif } from '@/systems/uads/components/type';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
+import { Product } from '@/systems/uads/components/work-card';
 import { roles, snapshots, type Role } from '../_data/career';
 import styles from './site.module.css';
 

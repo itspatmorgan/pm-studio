@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { wide } from '@/systems/paper/components/section';
-import { useReduced } from '@/systems/paper/components/theme-hooks';
-import { caption, heading } from '@/systems/paper/components/type';
+import { wide } from '@/systems/uads/components/section';
+import { useReduced } from '@/systems/uads/components/theme-hooks';
+import { caption, heading } from '@/systems/uads/components/type';
 import styles from './myth.module.css';
 
 // The About page's own moments, beside the vane under its title (Paper's Ovid set): the line, set large, its English arriving as

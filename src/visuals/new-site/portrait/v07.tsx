@@ -1,6 +1,6 @@
 /** @studio-id c6at04hwn7v4rt5e */
 import { defineVisual } from '@module/visuals';
-import { Print } from '@/systems/paper/components/portrait';
+import { Print } from '@/systems/uads/components/portrait';
 import { Sheet } from '../_components/Sheet';
 import room from '../_components/photos/room.jpg';
 

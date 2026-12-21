@@ -1,7 +1,7 @@
 /** @studio-id e6362bwvktam2hww */
 import { defineVisual, Frame } from '@module/visuals';
-import { patrick, Portrait } from '@/systems/paper/components/portrait';
-import { serif, statement } from '@/systems/paper/components/type';
+import { patrick, Portrait } from '@/systems/uads/components/portrait';
+import { serif, statement } from '@/systems/uads/components/type';
 
 // The portrait at full height beside the name, for a link a person sends about themself.
 export const visual = defineVisual({ format: 'share-card', type: 'feature-art' });

@@ -1,14 +1,14 @@
 /** @studio-id vqscxbcrzc3n7nbt */
-import { CropMarks } from '@/systems/paper/components/dividing-field';
-import { FeatherFall } from '@/systems/paper/components/feather-fall';
-import { Cast } from '@/systems/paper/components/hatch';
-import { inks } from '@/systems/paper/components/ink';
-import { Mark } from '@/systems/paper/components/mark';
-import { PatternArt } from '@/systems/paper/components/pattern-engine';
-import { PrintedPortrait } from '@/systems/paper/components/portrait';
-import { PrincipleDrawing, principles } from '@/systems/paper/components/principle-drawing';
-import { caption } from '@/systems/paper/components/type';
-import { Wings } from '@/systems/paper/components/wings';
+import { CropMarks } from '@/systems/uads/components/dividing-field';
+import { FeatherFall } from '@/systems/uads/components/feather-fall';
+import { Cast } from '@/systems/uads/components/hatch';
+import { inks } from '@/systems/uads/components/ink';
+import { Mark } from '@/systems/uads/components/mark';
+import { PatternArt } from '@/systems/uads/components/pattern-engine';
+import { PrintedPortrait } from '@/systems/uads/components/portrait';
+import { PrincipleDrawing, principles } from '@/systems/uads/components/principle-drawing';
+import { caption } from '@/systems/uads/components/type';
+import { Wings } from '@/systems/uads/components/wings';
 import { Entry, Sheet } from '../_components/sheet';
 
 export default function Drawings() {

@@ -1,0 +1,25 @@
+{
+  "name": "@unknown-arts/kit",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "UADS's shared code that any Unknown Arts site runs: the theme hooks, the case study scene player, the WebGL pattern engine, the Unknown Arts mark and the color tokens. Installed by UADS from kit/ so Studio fits its stylesheets to the theme.",
+  "exports": {
+    "./hooks": "./src/hooks.ts",
+    "./case-study/motion": "./src/case-study/motion.ts",
+    "./case-study/useDemoLoop": "./src/case-study/useDemoLoop.ts",
+    "./pattern-engine": "./src/pattern-engine/index.ts",
+    "./pattern-engine/PatternCanvas": "./src/pattern-engine/PatternCanvas.tsx",
+    "./pattern-engine/PatternArt": "./src/pattern-engine/PatternArt.tsx",
+    "./pattern-engine/*": "./src/pattern-engine/*.ts",
+    "./*.css": "./src/*.css",
+    "./*": "./src/*.tsx"
+  },
+  "files": ["src"],
+  "peerDependencies": {
+    "@hugeicons/core-free-icons": "*",
+    "@hugeicons/react": "*",
+    "motion": "^12.0.0 || ^14.0.0",
+    "react": "^19.0.0"
+  }
+}

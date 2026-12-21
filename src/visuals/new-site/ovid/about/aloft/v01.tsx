@@ -1,6 +1,6 @@
 /** @studio-id 1kc1ex4yg6q7vaqe */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing, passages } from '@/systems/paper/components/ovid';
+import { PassageDrawing, passages } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
 // About, now: the wings made and worn, small, in the margin on the thread.

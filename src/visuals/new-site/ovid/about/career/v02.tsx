@@ -1,6 +1,6 @@
 /** @studio-id 3qfa7p78v32shbgm */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing, passages } from '@/systems/paper/components/ovid';
+import { PassageDrawing, passages } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
 // About, code: feathers laid in order like a line being typed.

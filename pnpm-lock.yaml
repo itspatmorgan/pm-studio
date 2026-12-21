@@ -377,7 +377,7 @@ importers:
         specifier: ^0.4.0
         version: 0.4.0
 
-  src/systems/paper:
+  src/systems/uads:
     dependencies:
       '@base-ui/react':
         specifier: ^1.8.0
@@ -388,18 +388,30 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/comic-neue':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource/ibm-plex-mono':
+        specifier: ^5.3.0
+        version: 5.3.0
       '@hugeicons/core-free-icons':
         specifier: 4.2.3
         version: 4.2.3
       '@hugeicons/react':
         specifier: 1.1.9
         version: 1.1.9(react@19.3.0)
-      '@itspatmorgan/kit':
-        specifier: github:itspatmorgan/itspatmorgan.com#9507900e779c815fb3a1e1787a3752dc1231679b&path:/packages/kit
-        version: https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/9507900e779c815fb3a1e1787a3752dc1231679b#path:/packages/kit(@fontsource/comic-neue@5.3.0)(@fontsource/ibm-plex-mono@5.3.0)(@hugeicons/core-free-icons@4.2.3)(@hugeicons/react@1.1.9(react@19.3.0))(motion@14.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      '@itspatmorgan/personal':
+        specifier: file:./personal
+        version: file:src/systems/uads/personal(@fontsource/comic-neue@5.3.0)(@fontsource/ibm-plex-mono@5.3.0)(@hugeicons/core-free-icons@4.2.3)(@hugeicons/react@1.1.9(react@19.3.0))(motion@14.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      '@unknown-arts/kit':
+        specifier: file:./kit
+        version: file:src/systems/uads/kit(@hugeicons/core-free-icons@4.2.3)(@hugeicons/react@1.1.9(react@19.3.0))(motion@14.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       cn:
         specifier: ^0.4.0
         version: 0.4.0
+      motion:
+        specifier: ^14.13.0
+        version: 14.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
 
   src/systems/website:
     dependencies:
@@ -1339,9 +1351,8 @@ packages:
       motion: ^12.0.0 || ^14.0.0
       react: ^19.0.0
 
-  '@itspatmorgan/kit@https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/9507900e779c815fb3a1e1787a3752dc1231679b#path:/packages/kit':
-    resolution: {gitHosted: true, integrity: sha512-Kg4lVOHLvm1/ROZoU9cthDTcKld4Ez9YrcnnzH2TT5rpF8SnD4vZmnWYcNJ5eaoe28AqeyyC4g42avSs1h95bQ==, path: /packages/kit, tarball: https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/9507900e779c815fb3a1e1787a3752dc1231679b}
-    version: 0.0.0
+  '@itspatmorgan/personal@file:src/systems/uads/personal':
+    resolution: {directory: src/systems/uads/personal, type: directory}
     peerDependencies:
       '@fontsource/comic-neue': ^5.0.0
       '@fontsource/ibm-plex-mono': ^5.0.0
@@ -2778,6 +2789,14 @@ packages:
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
+
+  '@unknown-arts/kit@file:src/systems/uads/kit':
+    resolution: {directory: src/systems/uads/kit, type: directory}
+    peerDependencies:
+      '@hugeicons/core-free-icons': '*'
+      '@hugeicons/react': '*'
+      motion: ^12.0.0 || ^14.0.0
+      react: ^19.0.0
 
   '@vitejs/plugin-react@6.1.1':
     resolution: {integrity: sha512-yxLaQV9gkhS8ezJqCM6+ndU7mDY6gqAg75NQ+0IjwEI8IYOmQCgkRwHKVSfWXW076DsqMo0Dk+0FK1U+M5RgFw==}
@@ -6109,12 +6128,13 @@ snapshots:
       motion: 12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react: 19.3.0
 
-  '@itspatmorgan/kit@https://codeload.github.com/itspatmorgan/itspatmorgan.com/tar.gz/9507900e779c815fb3a1e1787a3752dc1231679b#path:/packages/kit(@fontsource/comic-neue@5.3.0)(@fontsource/ibm-plex-mono@5.3.0)(@hugeicons/core-free-icons@4.2.3)(@hugeicons/react@1.1.9(react@19.3.0))(motion@14.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
+  '@itspatmorgan/personal@file:src/systems/uads/personal(@fontsource/comic-neue@5.3.0)(@fontsource/ibm-plex-mono@5.3.0)(@hugeicons/core-free-icons@4.2.3)(@hugeicons/react@1.1.9(react@19.3.0))(motion@14.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@fontsource/comic-neue': 5.3.0
       '@fontsource/ibm-plex-mono': 5.3.0
       '@hugeicons/core-free-icons': 4.2.3
       '@hugeicons/react': 1.1.9(react@19.3.0)
+      '@unknown-arts/kit': file:src/systems/uads/kit(@hugeicons/core-free-icons@4.2.3)(@hugeicons/react@1.1.9(react@19.3.0))(motion@14.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       motion: 14.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react: 19.3.0
 
@@ -7506,6 +7526,13 @@ snapshots:
       '@types/yargs-parser': 21.0.3
 
   '@ungap/structured-clone@1.4.0': {}
+
+  '@unknown-arts/kit@file:src/systems/uads/kit(@hugeicons/core-free-icons@4.2.3)(@hugeicons/react@1.1.9(react@19.3.0))(motion@14.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      '@hugeicons/core-free-icons': 4.2.3
+      '@hugeicons/react': 1.1.9(react@19.3.0)
+      motion: 14.13.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react: 19.3.0
 
   '@vitejs/plugin-react@6.1.1(vite@8.3.1(@types/node@24.19.0)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:

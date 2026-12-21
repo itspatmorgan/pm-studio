@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { body, heading, name as named, small } from '@/systems/paper/components/type';
+import { body, heading, name as named, small } from '@/systems/uads/components/type';
 
 // A sheet of the design system's canvas. Everything on one is Paper's own, so it shows what the system is now.
 

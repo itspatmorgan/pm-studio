@@ -1,17 +1,17 @@
 /** @studio-id 01w99kx8sxvhv9ca */
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from '@module/prototypes';
-import { button, choice } from '@/systems/paper/components/button';
-import { Slide } from '@/systems/paper/components/case-study';
-import { agentHarnesses, StudioAsk, StudioDocs, StudioHero, StudioRange, StudioShare, StudioSystems } from '@/systems/paper/components/design-studio';
-import { Cast } from '@/systems/paper/components/hatch';
-import { MediaCard } from '@/systems/paper/components/media-card';
-import { Prose } from '@/systems/paper/components/prose';
-import { wide } from '@/systems/paper/components/section';
-import { Signature } from '@/systems/paper/components/signature';
-import { social } from '@/systems/paper/components/site-shell';
-import { body, heading, link, name, nameLink, Out, serif, statement } from '@/systems/paper/components/type';
-import { ArrowRight01Icon, Copy01Icon, GithubIcon, HugeiconsIcon, StarIcon } from '@/systems/paper/libraries/icons';
+import { button, choice } from '@/systems/uads/components/button';
+import { Slide } from '@/systems/uads/components/case-study';
+import { agentHarnesses, StudioAsk, StudioDocs, StudioHero, StudioRange, StudioShare, StudioSystems } from '@/systems/uads/components/design-studio';
+import { Cast } from '@/systems/uads/components/hatch';
+import { MediaCard } from '@/systems/uads/components/media-card';
+import { Prose } from '@/systems/uads/components/prose';
+import { wide } from '@/systems/uads/components/section';
+import { Signature } from '@/systems/uads/components/signature';
+import { social } from '@/systems/uads/components/site-shell';
+import { body, heading, link, name, nameLink, Out, serif, statement } from '@/systems/uads/components/type';
+import { ArrowRight01Icon, Copy01Icon, GithubIcon, HugeiconsIcon, StarIcon } from '@/systems/uads/libraries/icons';
 import { agentGuide } from './_data/agent-guide';
 import { agentText, communityTools, installationPrompt, liveDemo, publishingGuide, publishingPrompt, setupGuide } from './_data/design-studio';
 import { features, REPOSITORY } from './_data/site';

@@ -1,0 +1,221 @@
+/* Paper: a page printed in two inks. Words are near-black, drawings are brown, and sand is a second stock of paper, always a
+   surface and never a thin line. At night sand does the drawing. The products' own demos come from the shared kit and keep their
+   colors, so its tokens load first and Paper's go over them (cssFitting: 'fit' in system.ts). */
+@import "@unknown-arts/kit/tokens.css";
+@import "@unknown-arts/kit/case-study/case-study.css";
+@import "@unknown-arts/kit/case-study/project-card.css";
+@import "@itspatmorgan/personal/sublime/sublime.css";
+@import "@itspatmorgan/personal/query-builder/query-builder.css";
+@import "@itspatmorgan/personal/expansion/expansion.css";
+@import "@itspatmorgan/personal/design-studio/linework.css";
+@import "@itspatmorgan/personal/design-studio/studio-shapes.css";
+@import "@itspatmorgan/personal/studio-case/studio-case.css";
+@import "./stages.css";
+@import "./design-studio.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@font-face {
+  font-family: "Newsreader";
+  src: url("../assets/fonts/newsreader-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("../assets/fonts/newsreader-italic.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+.paper-theme {
+  /* The two inks and the two stocks. */
+  --background: #faf8f4;
+  --foreground: #1b1510;
+  --muted-foreground: #6f6255;
+  --stock: #dccbad;
+  --on-stock: #1b1510;
+  --pen: #4a3726;
+  --wash: #dccbad;
+  --accent: var(--pen);
+  --accent-foreground: var(--background);
+  --ring: var(--pen);
+  /* Every hairline: a frame, a rule, the edge of a control. */
+  --line: color-mix(in oklab, var(--foreground) 20%, transparent);
+
+  /* A headline inside a page. Its other sizes are class names, in components/type. */
+  --heading: 2rem;
+
+  /* The sheet: one column on every page, and the same space above what is in a section as below it. */
+  --sheet: 1180px;
+  --block: 1100px;
+  /* What's read from top to bottom: about 70 characters to a line. */
+  --prose: 38rem;
+  --section: 4.5rem;
+  --item: 3.5rem;
+  /* Between things in a part when each carries a lot (a project with its pictures, a list), so one is told from the next. */
+  --apart: 6rem;
+  /* Under a page's title, down to what the page is. */
+  --opening: 3rem;
+
+  /* Black and white for color utilities; the palette comes from the kit tokens. */
+  --color-black: #000;
+  --color-white: #fff;
+
+  /* Type: Newsreader says it, Geist explains it. */
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1;
+  --text-6xl: 3.75rem;
+  --text-6xl--line-height: 1;
+  --tracking-tight: -0.025em;
+  --tracking-wide: 0.025em;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-relaxed: 1.625;
+
+  /* Shape: one radius scale from --radius (0.5rem). */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-4xl: 2rem;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --aspect-video: 16 / 9;
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --blur: 8px;
+  --blur-sm: 8px;
+
+  /* Motion: easing curves shared by the site, cards and demos. Route transitions stay under ~250ms. */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  --animate-spin: paper-theme-spin 1s linear infinite;
+
+  /* Layout: Tailwind's default steps, limited to those the site uses. */
+  --spacing-0: 0rem;
+  --spacing-0_5: 0.125rem;
+  --spacing-1: 0.25rem;
+  --spacing-1_5: 0.375rem;
+  --spacing-2: 0.5rem;
+  --spacing-2_5: 0.625rem;
+  --spacing-3: 0.75rem;
+  --spacing-3_5: 0.875rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-7: 1.75rem;
+  --spacing-8: 2rem;
+  --spacing-9: 2.25rem;
+  --spacing-10: 2.5rem;
+  --spacing-11: 2.75rem;
+  --spacing-12: 3rem;
+  --spacing-14: 3.5rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+  --spacing-28: 7rem;
+  --spacing-32: 8rem;
+  --spacing-36: 9rem;
+  --spacing-40: 10rem;
+  --spacing-44: 11rem;
+  --spacing-48: 12rem;
+  --spacing-52: 13rem;
+  --spacing-64: 16rem;
+  --spacing-72: 18rem;
+  --container-xs: 20rem;
+  --container-sm: 24rem;
+  --container-md: 28rem;
+  --container-xl: 36rem;
+  --container-2xl: 42rem;
+  --container-3xl: 48rem;
+  --container-5xl: 64rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.paper-theme[data-color-mode="dark"] {
+  --background: #110d0a;
+  --foreground: #f4eee4;
+  --muted-foreground: #a89b8a;
+  --stock: #cebb9a;
+  --pen: #dccbad;
+  --wash: color-mix(in oklab, #dccbad 20%, transparent);
+  /* Again, since the kit sets its own gold for the dark. */
+  --accent: var(--pen);
+  --accent-foreground: var(--background);
+  --ring: var(--pen);
+}
+@media (min-width: 768px) {
+  .paper-theme {
+    --heading: 3rem;
+    --section: 7.5rem;
+    --item: 5rem;
+    --apart: 10rem;
+    --opening: 5rem;
+  }
+}
+@layer base {
+  .paper-theme :where(*) {
+    border-color: var(--border);
+  }
+}
+.paper-theme :where(button:not(:disabled), [role="button"]:not([aria-disabled="true"]), summary) {
+  cursor: pointer;
+}
+/* Where the keyboard is, the same on everything that can be pressed. */
+.paper-theme :where(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: 3px;
+}
+/* Behind a product's own screens. */
+.paper-theme .texture-bg {
+  background-image:
+    linear-gradient(oklch(0.93 0.01 80 / 0.55), oklch(0.93 0.01 80 / 0.55)),
+    url("../assets/images/debut_light.png");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+.paper-theme[data-color-mode="dark"] .texture-bg,
+.paper-theme [data-color-mode="dark"] .texture-bg {
+  background-image:
+    linear-gradient(oklch(0.16 0.01 60 / 0.7), oklch(0.16 0.01 60 / 0.7)),
+    url("../assets/images/debut_dark.png");
+}
+
+
+@keyframes paper-theme-spin { to { transform: rotate(360deg); } }

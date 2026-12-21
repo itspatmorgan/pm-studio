@@ -8,7 +8,7 @@ import systems from '../hosted-media/ds-systems.mp4';
 import systemsStill from '../hosted-media/ds-systems.jpg';
 import visuals from '../hosted-media/ds-visuals.mp4';
 import visualsStill from '../hosted-media/ds-visuals.jpg';
-import type { Place } from '@/systems/paper/components/film';
+import type { Place } from '@/systems/uads/components/film';
 
 // Design Studio in use: a film for each of its four places, all on one prototype, Rua dos Azulejos. They're made in the Design Studio in
 // use project in Visuals, from takes and edits in films/home-*/. Home has a dark cut; the other three show the same film in both modes,

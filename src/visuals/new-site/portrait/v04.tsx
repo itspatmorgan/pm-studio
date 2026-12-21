@@ -1,7 +1,7 @@
 /** @studio-id pp2tpjqxcjwarsqq */
 import { defineVisual } from '@module/visuals';
-import { Cast } from '@/systems/paper/components/hatch';
-import { close, Print } from '@/systems/paper/components/portrait';
+import { Cast } from '@/systems/uads/components/hatch';
+import { close, Print } from '@/systems/uads/components/portrait';
 import { Sheet } from '../_components/Sheet';
 
 // A photo printed in the page's two inks, with all its tones, so it's on brand and still plainly him.

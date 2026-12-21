@@ -1,7 +1,7 @@
 /** @studio-id 0x7wpg26yyhjpvmq */
 import { defineVisual, Frame } from '@module/visuals';
-import { DividingField } from '@/systems/paper/components/dividing-field';
-import { serif, statement } from '@/systems/paper/components/type';
+import { DividingField } from '@/systems/uads/components/dividing-field';
+import { serif, statement } from '@/systems/uads/components/type';
 
 // The name over the drawing the home page opens with.
 export const visual = defineVisual({ format: 'share-card', type: 'feature-art' });

@@ -1,15 +1,15 @@
 /** @studio-id d2tyfv5vnc1cke4n */
 import { useState } from 'react';
-import { everyEssay } from '@/systems/paper/components/essay-timeline';
-import { Block, type Hatch } from '@/systems/paper/components/hatch';
-import { Opens } from '@/systems/paper/components/opens';
-import { Passage } from '@/systems/paper/components/ovid';
-import { PageTitle } from '@/systems/paper/components/page-title';
-import { PrincipleDrawing, PrincipleSheet, principles, sections } from '@/systems/paper/components/principle-drawing';
-import { wide } from '@/systems/paper/components/section';
-import { useReduced } from '@/systems/paper/components/theme-hooks';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/paper/components/tooltip';
-import { body, listed, name, nameLink, rowLink, serif, small } from '@/systems/paper/components/type';
+import { everyEssay } from '@/systems/uads/components/essay-timeline';
+import { Block, type Hatch } from '@/systems/uads/components/hatch';
+import { Opens } from '@/systems/uads/components/opens';
+import { Passage } from '@/systems/uads/components/ovid';
+import { PageTitle } from '@/systems/uads/components/page-title';
+import { PrincipleDrawing, PrincipleSheet, principles, sections } from '@/systems/uads/components/principle-drawing';
+import { wide } from '@/systems/uads/components/section';
+import { useReduced } from '@/systems/uads/components/theme-hooks';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
+import { body, listed, name, nameLink, rowLink, serif, small } from '@/systems/uads/components/type';
 import { DRAWINGS, SITE } from './_data/site';
 import { Site } from './_components/site';
 

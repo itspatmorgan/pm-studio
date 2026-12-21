@@ -1,8 +1,8 @@
 /** @studio-id 8kee0r2cha41r7m1 */
 import type { ReactNode } from 'react';
-import { PageTitle } from '@/systems/paper/components/page-title';
-import { Item, wide } from '@/systems/paper/components/section';
-import { body, listed, nameLink, Out } from '@/systems/paper/components/type';
+import { PageTitle } from '@/systems/uads/components/page-title';
+import { Item, wide } from '@/systems/uads/components/section';
+import { body, listed, nameLink, Out } from '@/systems/uads/components/type';
 import { ENGINE, PAPER, REPOSITORY } from './_data/site';
 import { Site } from './_components/site';
 

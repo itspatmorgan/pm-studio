@@ -1,7 +1,7 @@
 /** @studio-id mnzh536s4bry3ynp */
 import { defineVisual } from '@module/visuals';
-import { Cast } from '@/systems/paper/components/hatch';
-import { PrintedPortrait } from '@/systems/paper/components/portrait';
+import { Cast } from '@/systems/uads/components/hatch';
+import { PrintedPortrait } from '@/systems/uads/components/portrait';
 import { Sheet } from '../_components/Sheet';
 
 // The print and the cutout as one: him in the page's two inks, who turns into himself in color.

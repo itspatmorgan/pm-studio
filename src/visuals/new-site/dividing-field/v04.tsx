@@ -1,7 +1,7 @@
 /** @studio-id x9reqgeqkr1ge4hg */
 import { defineVisual } from '@module/visuals';
-import { FirstFeather } from '@/systems/paper/components/first-feather';
-import { serif } from '@/systems/paper/components/type';
+import { FirstFeather } from '@/systems/uads/components/first-feather';
+import { serif } from '@/systems/uads/components/type';
 import { Sheet } from '../_components/Sheet';
 
 // What opens the home page now: the plan’s cells leave it and become a feather. Only the feather

@@ -1,7 +1,7 @@
 /** @studio-id xcrat2fgwp1z9vrx */
 import type { ReactNode } from 'react';
-import { Prose } from '@/systems/paper/components/prose';
-import { body, caption, heading, intro, listed, name, serif, small, statement } from '@/systems/paper/components/type';
+import { Prose } from '@/systems/uads/components/prose';
+import { body, caption, heading, intro, listed, name, serif, small, statement } from '@/systems/uads/components/type';
 import { Entry, Sheet } from '../_components/sheet';
 
 const Size = ({ children }: { children: ReactNode }) => <p className={`${small} mt-3`}>{children}</p>;

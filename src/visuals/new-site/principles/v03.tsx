@@ -1,6 +1,6 @@
 /** @studio-id j6cwcyg8xvfnxjk7 */
 import { defineVisual } from '@module/visuals';
-import { PrincipleSheet, principles } from '@/systems/paper/components/principle-drawing';
+import { PrincipleSheet, principles } from '@/systems/uads/components/principle-drawing';
 import { Sheet } from '../_components/Sheet';
 
 // One, as large as the figure, in the moments from before to after.

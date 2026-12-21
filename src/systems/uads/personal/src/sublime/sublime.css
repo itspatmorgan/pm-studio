@@ -1,0 +1,300 @@
+
+/* Sublime screens, ported from the prototype code in the Design Studio archive (patrick/mttc, patrick/ade-workflow, blueprints/ade).
+   Values come from the source's Tailwind classes and product palette; screens render at their frame size and scale to fit.
+   The product has no dark theme, so dark values are drawn to match the site's warm dark surfaces. */
+.sb {
+  --sb-card: #fff; --sb-subtle: #FAFAF9; --sb-strong: #1A1B16; --sb-weak: #666560; --sb-border: #E8E8E6; --sb-border-strong: #D1D1CF;
+  --sb-link: #4471D4; --sb-button: #4471D4; --sb-button-text: #fff; --sb-secondary: #F2F2F1; --sb-cell-head: #F2F2F1; --sb-hover: #F2F2F1; --sb-reject: #54534D; --sb-banner: linear-gradient(90deg, #72221F 0%, #CC4837 100%); --sb-agentic: linear-gradient(90deg, #4E81F4, #41FFC0, #B5F6FF, #4E81F4);
+  --sb-success: #0BC486; --sb-success-ink: #0EA471; --sb-brand: #04E69B; --sb-malicious: #CC4837; --sb-spam: #ED6E00; --sb-graymail: #31312D; --sb-box: #31312D; --sb-box-ink: #fff; --sb-benign: #A370FF;
+  /* Liberty taken: the product's MQL editor is always dark; here it follows the theme, light on the light page. */
+  --sb-code: #F7F7F6; --sb-code-border: var(--sb-border); --sb-code-line: #A3A29E; --sb-code-text: #2B2B28; --sb-code-keyword: #2F5FC4; --sb-code-fn: #1F7A73; --sb-code-path: #3B4A8C; --sb-code-string: #A3471F; --sb-code-number: #2F7D4F; --sb-code-caret: #2B2B28;
+  --sb-glow: rgba(176, 244, 229, .65); --sb-glow-2: rgba(176, 244, 229, .2);
+  --sb-ring: rgba(255, 255, 255, .15);
+  --sb-drop: 0 4px 4px rgba(0, 0, 0, .25);
+}
+.dark .sb {
+  --sb-card: #2a2725; --sb-subtle: #302d2a; --sb-strong: #ede9e4; --sb-weak: #a8a29b; --sb-border: #3d3a36; --sb-border-strong: #4b4742;
+  --sb-link: #8fb0f5; --sb-button: #5182EB; --sb-secondary: #34312e; --sb-cell-head: #322f2c; --sb-hover: #36332f; --sb-reject: #6b6862;
+  --sb-success: #0BC486; --sb-success-ink: #3fd7a4; --sb-malicious: #e0604f; --sb-spam: #fe8644; --sb-graymail: #d1d1cf; --sb-box: #171513; --sb-box-ink: #a8a29b; --sb-benign: #bc92ff;
+  --sb-code: #1d1b1a; --sb-code-border: transparent; --sb-code-line: #858585; --sb-code-text: #d4d4d4; --sb-code-keyword: #569cd6; --sb-code-fn: #4ec9b0; --sb-code-path: #9cdcfe; --sb-code-string: #ce9178; --sb-code-number: #b5cea8; --sb-code-caret: #e8e8e8;
+  --sb-glow: rgba(40, 120, 104, .45); --sb-glow-2: rgba(40, 120, 104, .14);
+  --sb-ring: rgba(255, 255, 255, .06);
+  --sb-drop: 0 4px 4px rgba(0, 0, 0, .4);
+}
+
+.sb .cs-frame .cs-native-stage, .sb .cs-frame .cs-native { background: transparent; }
+.sb .cs-native { font-family: 'Geist Variable', sans-serif; font-weight: 400; color: var(--sb-strong); letter-spacing: 0; font-feature-settings: 'cv11'; }
+.sb .cs-native-stage { transition: opacity 240ms ease; }
+/* The scene card takes the product's surface, ring and shadow. */
+.sb { --cs-card: var(--sb-card); --cs-ring: var(--sb-ring); --cs-drop: var(--sb-drop); }
+
+.sb-fade { transition: opacity 400ms ease, transform 500ms var(--motion-ease-out); }
+.sb-fade.is-out { opacity: 0; transform: translateY(8px); }
+/* A swap between two stacked layers: the outgoing one leaves first, so the two never show together. */
+.sb-swap { transition: opacity 280ms ease 200ms, visibility 0s linear 0s; }
+.sb-swap.is-out { opacity: 0; visibility: hidden; transition: opacity 180ms ease, visibility 0s linear 180ms; }
+.sb-dim { transition: opacity 350ms ease; }
+.sb-dim.is-dim { opacity: .4; }
+@media (prefers-reduced-motion: reduce) { .sb-swap, .sb-fade, .sb-dim, .sb-scroll { transition: none !important; } }
+
+/* Product primitives. */
+.sb-h { font-size: 18px; font-weight: 600; line-height: 27px; letter-spacing: -.18px; }
+.sb-label { font-size: 12px; line-height: 16px; color: var(--sb-weak); }
+.sb-body { font-size: 14px; line-height: 20px; }
+.sb-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 4px; font-size: 14px; font-weight: 500; background: var(--sb-button); color: var(--sb-button-text); }
+.sb-btn.is-secondary { background: var(--sb-secondary); color: var(--sb-strong); box-shadow: inset 0 0 0 1px var(--sb-border-strong); }
+.sb-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 4px; font-size: 12px; line-height: 16px; box-shadow: inset 0 0 0 1px var(--sb-border-strong); white-space: nowrap; }
+.sb-pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.sb-verdict { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.sb-verdict svg { flex: none; }
+.sb-severity { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--sb-malicious); color: #fff; font-size: 12px; font-weight: 500; }
+
+/* MQL, read-only, in the product editor's colors. */
+.sb-code { display: grid; grid-template-columns: 32px 1fr; column-gap: 16px; padding: 12px 0; background: var(--sb-code); border: 1px solid var(--sb-code-border); border-radius: 4px; font: 13px/20px 'Geist Mono Variable', ui-monospace, monospace; color: var(--sb-code-text); white-space: pre-wrap; overflow-wrap: anywhere; overflow: hidden; }
+.sb-code .n { text-align: right; color: var(--sb-code-line); }
+/* A line of a rule being written fades and slides in from the left, like text arriving from the agent. */
+.sb-code-line { display: contents; }
+.sb-code-line > span { transition: opacity 320ms var(--sb-ease-out), transform 420ms var(--sb-ease-out); }
+.sb-code-line.is-out > span { opacity: 0; transform: translateX(-6px); }
+.sb-code .k { color: var(--sb-code-keyword); }
+.sb-code .f { color: var(--sb-code-fn); }
+.sb-code .p { color: var(--sb-code-path); }
+.sb-code .s { color: var(--sb-code-string); }
+.sb-code .d { color: var(--sb-code-number); }
+
+/* Agent cards (AgentCard, Figma "Agent Hub R3"). */
+.sb-agent { position: relative; height: 529px; overflow: hidden; border-radius: 4px; border: 1px solid var(--sb-border); background: var(--sb-card); font-weight: 500; transition: background-color 150ms ease, box-shadow 150ms ease, border-color 150ms ease, transform 160ms var(--sb-ease-out); }
+.sb-agent::before { content: ''; position: absolute; inset: 0; opacity: .8; background: radial-gradient(ellipse 80% 45% at 70% 28%, var(--sb-glow) 0%, var(--sb-glow-2) 50%, transparent 80%); transition: opacity 500ms ease; }
+.sb-agent img { position: absolute; pointer-events: none; user-select: none; }
+.sb-agent-art { transform-origin: 50% 40%; transition: transform 500ms var(--sb-ease-out); }
+/* AgentCard hover: a faint mint fill on a teal shadow, the glow up, the art eased up and grown. */
+.sb-agent.is-hover { border-color: transparent; background: var(--sb-agent-hover); box-shadow: 0 4px 10px rgba(27, 86, 74, .2), 0 0 1px rgba(0, 0, 0, .3); }
+.sb-agent.is-hover::before { opacity: 1; }
+.sb-agent.is-hover .sb-agent-art { transform: scale(1.1) translateY(-6px); }
+.sb-agent.is-pressed { transform: scale(.99); }
+.sb-agent-stat { white-space: nowrap; font-size: 22px; font-weight: 600; line-height: 33px; letter-spacing: -.22px; }
+.sb { --sb-agent-hover: #f0fffb; }
+.dark .sb { --sb-agent-hover: #263431; }
+@media (prefers-reduced-motion: reduce) { .sb-agent, .sb-agent::before, .sb-agent-art { transition: none !important; } }
+.sb-agent-name { font-size: 54px; line-height: 1; letter-spacing: -.54px; font-weight: 500; }
+.sb-agent-caption { margin-top: 8px; font-size: 11px; line-height: 16px; letter-spacing: .11px; color: var(--sb-weak); }
+
+/* The agent renders carry a white bloom made for white cards; on dark surfaces, fade it out under the shape. */
+.dark .sb-art { mask-image: linear-gradient(to bottom, #000 50%, transparent 82%); }
+
+/* Product screens: one page shell for every slide, so the screens read as one product. */
+.sb-page { background: var(--sb-card); }
+.sb-crumbs { position: relative; z-index: 2; background: var(--sb-card); display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 32px; border-bottom: 1px solid var(--sb-border); font-size: 13px; line-height: 20px; color: var(--sb-weak); white-space: nowrap; }
+.sb-crumbs a { color: var(--sb-link); }
+.sb-crumbs b { font-weight: 500; color: var(--sb-strong); overflow: hidden; text-overflow: ellipsis; }
+.sb-cells { border: 1px solid var(--sb-border-strong); border-radius: 4px; overflow: hidden; background: var(--sb-card); }
+.sb-box { border: 1px solid var(--sb-border-strong); border-radius: 4px; background: var(--sb-card); }
+.sb-cells > * + * { border-top: 1px solid var(--sb-border-strong); }
+.sb-cell-head { display: flex; align-items: center; min-height: 40px; padding: 8px 16px; background: var(--sb-cell-head); font-size: 14px; font-weight: 600; line-height: 20px; }
+.sb-list-row { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 12px; font-size: 14px; transition: background 200ms ease; }
+.sb-list-row.is-hover { background: var(--sb-hover); }
+.sb-chev { flex: none; color: var(--sb-weak); }
+.sb-field { display: grid; gap: 8px; }
+.sb-field > span:first-child { font-size: 12px; line-height: 16px; color: var(--sb-weak); }
+.sb-pill.is-fill { height: 28px; padding: 0 10px; font-size: 13px; color: #fff; }
+.sb-pill.is-fill.is-success { background: var(--sb-success); box-shadow: none; }
+.sb-pill.is-fill.is-caution { background: var(--sb-spam); box-shadow: none; }
+.sb-pill.is-fill.is-rejected { background: var(--sb-reject); box-shadow: none; }
+.sb-pill.is-outline { height: 28px; padding: 0 10px; font-size: 13px; box-shadow: inset 0 0 0 1px var(--sb-border-strong); }
+.sb-ext { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 30px; padding: 0 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--sb-border-strong); font-size: 14px; white-space: nowrap; }
+.sb-ext span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* The ASA verdict banner. */
+.sb-banner { display: flex; justify-content: space-between; align-items: center; height: 96px; padding: 0 32px; background: var(--sb-banner); color: #fff; }
+
+/* A highlight for the part of a screen the slide is about. */
+.sb-mark { border-radius: 4px; transition: box-shadow 350ms ease, background 350ms ease; }
+.sb-mark.is-on { box-shadow: 0 0 0 2px var(--sb-spam); background: color-mix(in srgb, var(--sb-spam) 8%, transparent); }
+
+/* The ADÉ card in the message sidebar; an animated agentic border while a job runs (AnimatedGradientBorder). */
+.sb-ade-card { position: relative; border-radius: 5px; padding: 1px; background: var(--sb-border-strong); }
+.sb-ade-card > div { border-radius: 4px; overflow: hidden; background: var(--sb-card); }
+.sb-ade-card::before { content: ''; position: absolute; inset: 0; border-radius: 5px; background: var(--sb-agentic); background-size: 300% 100%; opacity: 0; transition: opacity 400ms ease; animation: sb-agentic 3s linear infinite; }
+.sb-ade-card.is-running::before { opacity: 1; }
+.sb-ade-card > div { position: relative; }
+@keyframes sb-agentic { to { background-position: 300% 0; } }
+@media (prefers-reduced-motion: reduce) { .sb-ade-card::before { animation: none; } }
+
+/* ADÉ job page: a timeline down the left. Each entry draws the rail from its own dot to the next one, so the line always connects. */
+.sb-timeline { display: flex; flex-direction: column; }
+/* AdeJobTimeline: a 24px mark column with a 24px gutter; the rail is the column's remaining height, so it meets the next mark exactly.
+   The last item is matched as the timeline's last child, since an item that expands sits inside Expand's wrapper. */
+.sb-tl-item { display: flex; }
+.sb-tl-rail { display: flex; flex-direction: column; align-items: center; width: 24px; flex-shrink: 0; margin-right: 24px; }
+.sb-tl-rail > i { flex: 1; width: 1px; background: var(--sb-border-strong); }
+.sb-timeline > :last-child .sb-tl-rail > i { display: none; }
+.sb-tl-body { flex: 1; min-width: 0; padding-bottom: 32px; }
+.sb-timeline > :last-child .sb-tl-body { padding-bottom: 0; }
+.sb-tl-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--sb-border-strong); background: var(--sb-card); color: var(--sb-weak); transition: background 300ms ease, border-color 300ms ease, color 300ms ease; }
+.sb-tl-dot.is-active { border-color: var(--sb-button); background: var(--sb-button); color: #fff; }
+.sb-tl-dot.is-success { border-color: var(--sb-success); background: var(--sb-success); color: #fff; }
+.sb-tl-dot.is-running { border-color: var(--sb-button); color: var(--sb-button); }
+.sb-tl-title { min-height: 24px; display: flex; align-items: center; font-size: 15px; font-weight: 600; line-height: 22px; }
+.sb-disclose { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--sb-border); color: var(--sb-weak); }
+.sb-disclose svg { transition: transform 300ms var(--sb-ease-out); }
+.sb-disclose.is-open svg { transform: rotate(-90deg) !important; }
+.sb-hunt-box { border: 1px solid var(--sb-border-strong); border-radius: 4px; background: var(--sb-card); overflow: hidden; }
+.sb-hunt-table { border-top: 1px solid var(--sb-border); }
+.sb-hunt-table .sb-row { min-height: 44px; padding: 0 16px; font-size: 13px; }
+.sb-accepted { border: 1px solid color-mix(in srgb, var(--sb-success) 45%, var(--sb-border)); border-radius: 4px; overflow: hidden; }
+/* Inverted like the verdict head: a tint with the outcome in its ink, instead of the product's solid green bar. */
+.sb-accepted-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: color-mix(in srgb, var(--sb-success) 9%, var(--sb-card)); border-bottom: 1px solid color-mix(in srgb, var(--sb-success) 22%, var(--sb-card)); color: var(--sb-strong); font-size: 14px; line-height: 20px; }
+.sb-accepted-head > span:last-child { color: var(--sb-weak); }
+.sb-collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 500ms var(--motion-ease-out), opacity 300ms ease, margin 500ms var(--motion-ease-out); }
+.sb-collapse > div { min-height: 0; overflow: hidden; }
+.sb-collapse.is-open { grid-template-rows: 1fr; opacity: 1; }
+.sb-scroll { transition: transform 900ms var(--motion-ease-in-out); }
+@media (prefers-reduced-motion: reduce) { .sb-collapse { transition: none; } }
+
+/* Modal over the page. */
+.sb-scrim { position: absolute; inset: 0; z-index: 20; display: grid; place-items: start center; padding-top: 140px; background: rgba(16, 17, 13, .35); transition: opacity 250ms ease, visibility 0s linear 0s; }
+.sb-scrim.is-out { opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 0s linear 200ms; }
+.sb-modal { width: 520px; border-radius: 6px; background: var(--sb-card); box-shadow: 0 16px 40px rgba(0, 0, 0, .25); overflow: hidden; }
+.sb-input { display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--sb-border-strong); background: var(--sb-card); font-size: 14px; white-space: nowrap; }
+.sb-textarea { height: 72px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--sb-border-strong); padding: 8px 10px; font-size: 14px; color: var(--sb-weak); }
+
+/* Automation settings: switch and select. */
+.sb-switch { position: relative; display: inline-block; width: 36px; height: 20px; border-radius: 10px; background: var(--sb-border-strong); transition: background 250ms ease; }
+.sb-switch i { position: absolute; top: 2px; left: 2px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #fff; color: var(--sb-weak); transition: transform 250ms var(--motion-ease-out), color 250ms ease; }
+.sb-switch.is-on { background: var(--sb-success); }
+.sb-switch.is-on i { transform: translateX(16px); color: var(--sb-success); }
+.sb-select { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 32px; padding: 0 10px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--sb-border-strong); background: var(--sb-card); font-size: 14px; white-space: nowrap; transition: box-shadow 200ms ease; }
+.sb-select.is-open { box-shadow: inset 0 0 0 1px var(--sb-button), 0 0 0 3px color-mix(in srgb, var(--sb-button) 20%, transparent); }
+.sb-menu { position: absolute; left: 0; right: 0; top: 36px; z-index: 5; padding: 4px; border-radius: 4px; background: var(--sb-card); box-shadow: 0 0 0 1px var(--sb-border-strong), 0 8px 20px rgba(0, 0, 0, .14); transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 0s; }
+.sb-menu.is-out { opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity 150ms ease, transform 150ms ease, visibility 0s linear 150ms; }
+.sb-menu > div { display: flex; align-items: center; height: 32px; padding: 0 8px; border-radius: 3px; font-size: 14px; }
+.sb-menu > div.is-hover { background: var(--sb-hover); }
+.sb-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--sb-weak); transition: background 250ms ease; }
+.sb-status-dot.is-on { background: var(--sb-success); }
+
+/* ADÉ jobs table. */
+.sb-row { display: grid; align-items: center; column-gap: 16px; min-height: 57px; padding: 0 24px; border-top: 1px solid var(--sb-border); font-size: 14px; line-height: 20px; white-space: nowrap; }
+.sb-row.is-head { min-height: 37px; border-top: 0; background: var(--sb-subtle); font-size: 11px; line-height: 16px; }
+
+/* Motion: one ease-out for things arriving, one ease-in-out for things moving on screen. */
+.sb { --sb-ease-out: var(--motion-ease-out-quick); --sb-ease-in-out: var(--motion-ease-in-out); }
+.sb-btn, .sb-select, .sb-switch, .sb-list-row { transition: transform 160ms var(--sb-ease-out), background 200ms ease, box-shadow 200ms ease, opacity 200ms ease; }
+.sb-btn.is-pressed, .sb-select.is-pressed { transform: scale(.97); }
+/* A list row fills its container, so a press darkens it instead of shrinking it away from the container's edges. */
+.sb-list-row.is-pressed { background: color-mix(in srgb, var(--sb-hover) 70%, var(--sb-border-strong)); }
+.sb-enter { transition: opacity 360ms var(--sb-ease-out), transform 480ms var(--sb-ease-out), filter 360ms var(--sb-ease-out); }
+.sb-enter.is-out { opacity: 0; transform: translateY(6px); filter: blur(2px); }
+@media (prefers-reduced-motion: reduce) { .sb-enter, .sb-btn, .sb-select { transition: none !important; } }
+
+/* The verdict head, inverted from the product's red banner so the page isn't shouting. */
+.sb-verdict-head { display: flex; align-items: center; gap: 14px; padding: 18px 24px; background: color-mix(in srgb, var(--sb-malicious) 7%, var(--sb-card)); border-bottom: 1px solid color-mix(in srgb, var(--sb-malicious) 18%, var(--sb-card)); }
+.sb-verdict-name { margin-top: 2px; font-size: 20px; font-weight: 600; line-height: 26px; color: var(--sb-malicious-ink); }
+.sb { --sb-malicious-ink: #A93127; }
+.dark .sb { --sb-malicious-ink: #f08a7d; }
+
+/* ADÉ card, redesigned for the sidebar: the agent's mark, and its working steps while a job runs. */
+.sb-ade-mark { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--sb-border); background: var(--sb-subtle); overflow: hidden; }
+.sb-ade-mark img { width: 26px; }
+.sb-work { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 18px; color: var(--sb-weak); transition: color 300ms ease; }
+.sb-work.is-now, .sb-work.is-done { color: var(--sb-strong); }
+.sb-work-icon { display: grid; place-items: center; width: 14px; height: 14px; flex: none; }
+.sb-work-icon > i { width: 6px; height: 6px; border-radius: 50%; background: var(--sb-border-strong); }
+.sb-work.is-done .sb-work-icon svg { animation: sb-pop 360ms var(--sb-ease-out); }
+.sb-tick-path { stroke-dasharray: 12; stroke-dashoffset: 0; animation: sb-draw 360ms var(--sb-ease-out) 80ms both; }
+.sb-spin { animation: sb-spin 900ms linear infinite; }
+@keyframes sb-spin { to { transform: rotate(360deg); } }
+@keyframes sb-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes sb-draw { from { stroke-dashoffset: 12; } }
+@media (prefers-reduced-motion: reduce) { .sb-spin, .sb-work-icon svg, .sb-tick-path { animation: none !important; } }
+.sb-mark-row { box-shadow: inset 0 0 0 2px var(--sb-spam); background: color-mix(in srgb, var(--sb-spam) 8%, var(--sb-card)) !important; }
+
+/* Message content preview. */
+.sb-tabs-row { display: flex; gap: 18px; font-size: 13px; color: var(--sb-weak); border-bottom: 1px solid var(--sb-border); padding-bottom: 8px; }
+.sb-tabs-row b { font-weight: 500; color: var(--sb-strong); box-shadow: 0 10px 0 -8px var(--sb-button); }
+.sb-mail { position: relative; padding: 16px 18px 120px; border: 1px solid var(--sb-border); border-radius: 4px; }
+.sb-mail-caution { margin: -16px -18px 12px; padding: 8px 18px; background: color-mix(in srgb, #F5C542 22%, var(--sb-card)); font-size: 13px; }
+.sb-mail-caution b { font-weight: 600; }
+.sb-mail-qr { position: absolute; left: 18px; bottom: 16px; width: 88px; height: 88px; border-radius: 4px; background: repeating-conic-gradient(var(--sb-strong) 0 25%, transparent 0 50%) 0 0 / 14px 14px; opacity: .85; }
+
+/* ADÉ page tiles and empty state. */
+.sb-tile { width: 180px; padding: 14px 16px; border: 1px solid var(--sb-border); }
+.sb-tile > p { font-size: 22px; font-weight: 500; line-height: 28px; font-variant-numeric: tabular-nums; }
+
+/* A modal rises in over its scrim. */
+.sb-scrim .sb-modal { transform-origin: 50% 40%; transition: transform 360ms var(--sb-ease-out); }
+.sb-scrim.is-out .sb-modal { transform: scale(.96); }
+
+/* Header info popover (the threshold explainer): opens from its icon, scale and fade from the anchor corner. */
+.sb-popover { position: absolute; right: 0; top: calc(100% + 8px); z-index: 6; width: 340px; padding: 14px 16px; display: grid; gap: 10px; border-radius: 6px; background: var(--sb-card); color: var(--sb-strong); font-size: 13px; line-height: 19px; font-weight: 400; text-transform: none; letter-spacing: 0; white-space: normal; box-shadow: 0 0 0 1px var(--sb-border-strong), 0 12px 28px rgba(0, 0, 0, .16); transform-origin: top right; transition: opacity 200ms var(--sb-ease-out), transform 200ms var(--sb-ease-out), visibility 0s linear 0s; }
+.sb-popover.is-out { opacity: 0; visibility: hidden; transform: scale(.96) translateY(-2px); transition: opacity 150ms ease, transform 150ms ease, visibility 0s linear 150ms; }
+.sb-popover.is-above { top: auto; bottom: calc(100% + 8px); transform-origin: bottom right; }
+.sb-popover.is-above.is-out { transform: scale(.96) translateY(2px); }
+.sb-popover dl { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; margin: 0; padding: 8px 10px; border-radius: 4px; background: var(--sb-secondary); }
+.sb-popover dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .sb-popover, .sb-menu { transition: none !important; } }
+
+/* The threshold line in the hunt summary (HuntSummaryContent). */
+.sb-meets { display: inline-flex; align-items: center; gap: 8px; }
+/* A job row that just arrived: tinted while it runs, then the tint fades once it lands. */
+.sb-row { transition: background 1200ms ease; }
+
+/* The Rule Editor, redrawn: the hand-written path a missed threat took before ADÉ. */
+/* The Rule Editor, drawn for the story: the hand-written path a missed threat took before ADÉ. */
+.sb-editor-code { display: grid; grid-template-columns: 32px 1fr; align-content: start; column-gap: 16px; min-height: 760px; padding: 14px 0; border-top: 1px solid var(--sb-border); background: var(--sb-code); font: 13px/22px 'Geist Mono Variable', ui-monospace, monospace; color: var(--sb-code-text); white-space: pre; }
+.sb-editor-code .n { text-align: right; color: var(--sb-code-line); }
+.sb-editor-code .k { color: var(--sb-code-keyword); }
+.sb-caret { display: inline-block; width: 2px; height: 16px; margin-left: 1px; vertical-align: -3px; background: var(--sb-code-caret); animation: sb-caret 1s steps(1) infinite; }
+@keyframes sb-caret { 50% { opacity: 0; } }
+/* The in-progress job (InProgressTimelineItem): ADÉ's mark over its working line, inside the agentic border. */
+.sb-working { position: relative; padding: 1.5px; border-radius: 6px; }
+.sb-working::before { content: ''; position: absolute; inset: 0; border-radius: 6px; background: var(--sb-agentic); background-size: 300% 100%; animation: sb-agentic 3s linear infinite; }
+.sb-working > div { position: relative; display: grid; place-items: center; align-content: center; gap: 18px; height: 168px; border-radius: 5px; background: var(--sb-card); }
+/* A monochrome shimmer: muted text with a brighter sweep, so the border's gradient stays the only color. */
+.sb-working-text { font-size: 16px; font-weight: 500; background: linear-gradient(90deg, var(--sb-weak) 0%, var(--sb-weak) 35%, var(--sb-strong) 50%, var(--sb-weak) 65%, var(--sb-weak) 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sb-shimmer 2.4s linear infinite; }
+@keyframes sb-shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+@keyframes sb-float { 50% { transform: translateY(-6px); } }
+.sb-working-phrase { animation: sb-phrase-in 360ms var(--sb-ease-out) both; }
+@keyframes sb-phrase-in { from { opacity: 0; transform: translateY(3px); filter: blur(2px); } }
+@media (prefers-reduced-motion: reduce) { .sb-caret, .sb-working::before, .sb-working-text, .sb-working-phrase { animation: none !important; } }
+/* The jobs filter (RecommendationStatusSelection): a lavender chip holding its value in an inset pill. */
+/* The jobs list's filter, as a compact dropdown: a filter icon, what it shows, and a chevron. */
+.sb-jobs-filter { justify-content: flex-start; gap: 7px; width: fit-content; height: 30px; padding: 0 8px 0 10px; font-size: 13px; }
+.sb-jobs-filter svg:first-child { color: var(--sb-weak); }
+.sb-disc { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--sb-secondary); color: var(--sb-strong); }
+.sb-disc i { position: absolute; right: -3px; top: -3px; display: flex; padding: 1px; border-radius: 50%; background: var(--sb-card); }
+.sb-btn.is-ghost { background: transparent; color: var(--sb-link); box-shadow: none; }
+
+/* Section headings sit flat on the page, the content in its container below (a liberty on the product's gray header bars). */
+.sb-sec { display: grid; gap: 10px; }
+.sb-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; line-height: 20px; }
+.sb-sec-h svg { color: var(--sb-weak); }
+
+
+/* The project card (SublimeCard), in the shared card frame: ADÉ's hub card behind, the rule it auto-accepted in front. */
+.sb-pc { --pc-surface: var(--sb-card); --pc-line: var(--sb-border); }
+.sb-pc .cs-native { font-family: 'Geist Variable', sans-serif; color: var(--sb-strong); letter-spacing: 0; }
+/* The hub card's glow and art, at card size; `is-up` is the hub card's hover: the glow comes up and the art eases up and grows. */
+.sb-pc .sb-pc-agent { top: 16px; right: 28px; bottom: 42px; padding: 20px 22px; -webkit-mask-image: none; mask-image: none; }
+.sb-pc-agent::before { content: ''; position: absolute; inset: 0; opacity: .7; background: radial-gradient(ellipse 60% 70% at 72% 34%, var(--sb-glow) 0%, var(--sb-glow-2) 50%, transparent 80%); transition: opacity 700ms ease; }
+.sb-pc-agent.is-up::before { opacity: 1; }
+.sb-pc-art { position: absolute; left: 176px; top: 16px; width: 196px; pointer-events: none; user-select: none; transform-origin: 50% 40%; transform: scale(.94) translateY(6px); transition: transform 900ms var(--sb-ease-out); }
+.sb-pc-agent.is-up .sb-pc-art { transform: scale(1.04) translateY(-4px); }
+.sb-pc-name { position: relative; font-size: 40px; line-height: 1; font-weight: 500; letter-spacing: -.02em; }
+.sb-pc-agent .sb-agent-caption { position: relative; margin-top: 6px; }
+/* In front: the rule, In Progress until it is auto-accepted. */
+/* Inset 14 from both sides of the agent card and over its bottom edge, 16 from the frame's bottom to match the 16 above the agent card. */
+.sb-pc-status { left: 42px; right: 42px; top: 142px; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 3px; align-items: center; padding: 14px 14px 14px 16px; white-space: nowrap; }
+.sb-pc-status .pc-title, .sb-pc-proof { grid-column: 1; }
+.sb-pc-state { grid-column: 2; grid-row: 1 / span 2; min-width: 112px; justify-items: end; }
+.sb-pc-status .sb-pill { height: 26px; padding: 0 10px 0 8px; font-size: 12px; gap: 5px; }
+.sb-pc-running { color: var(--sb-weak); }
+.sb-pc-proof { font-size: 12.5px; line-height: 18px; color: var(--sb-weak); }
+/* Two states stacked in one cell: the outgoing one fades out quickly, then the next fades and settles in, so they never sit on top of
+   each other and nothing pops. Accepting settles the green pill up from a touch smaller. */
+.sb-pc-swap { display: grid; align-items: center; }
+.sb-pc-swap > * { grid-area: 1 / 1; opacity: 0; transform: translateY(2px); transition: opacity 180ms var(--motion-ease-standard), transform 180ms var(--motion-ease-standard); }
+.sb-pc-swap > .is-on { opacity: 1; transform: none; transition: opacity 360ms var(--motion-ease-standard) 80ms, transform 520ms var(--sb-ease-out) 80ms; }
+.sb-pc-swap > .sb-pc-done { transform: scale(.94); }
+.sb-pc-swap > .sb-pc-done.is-on { transform: none; }
+.sb-pc-proof b { font-weight: 600; color: var(--sb-strong); }
+@media (prefers-reduced-motion: reduce) { .sb-pc-agent::before, .sb-pc-art { transition: none; } .sb-pc-swap > * { transition: none; } }

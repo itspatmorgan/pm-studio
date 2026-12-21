@@ -1,11 +1,11 @@
 /** @studio-id xqq9chpa0h15hx0a */
 import { useRef } from 'react';
-import { Article } from '@/systems/paper/components/article';
-import { EssayArt, everyEssay, monthOf } from '@/systems/paper/components/essay-timeline';
-import { Opens } from '@/systems/paper/components/opens';
-import { visualSearch } from '@/systems/paper/components/pattern-engine';
-import { useDark } from '@/systems/paper/components/theme-hooks';
-import { link, listed, Out, rowLink, small } from '@/systems/paper/components/type';
+import { Article } from '@/systems/uads/components/article';
+import { EssayArt, everyEssay, monthOf } from '@/systems/uads/components/essay-timeline';
+import { Opens } from '@/systems/uads/components/opens';
+import { visualSearch } from '@/systems/uads/components/pattern-engine';
+import { useDark } from '@/systems/uads/components/theme-hooks';
+import { link, listed, Out, rowLink, small } from '@/systems/uads/components/type';
 import { HERE, PATTERNS } from './_data/site';
 import { Words } from './_data/essays/how-i-rebuilt';
 import { EssayLink } from './_components/essay-link';

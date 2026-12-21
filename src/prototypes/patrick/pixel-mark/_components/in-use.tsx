@@ -1,5 +1,5 @@
-import type { Sheet } from '@/systems/paper/components/ink';
-import { serif } from '@/systems/paper/components/type';
+import type { Sheet } from '@/systems/uads/components/ink';
+import { serif } from '@/systems/uads/components/type';
 import { Used } from './picture';
 import type { Look } from './mark';
 

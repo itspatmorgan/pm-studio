@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
-import { everyEssay } from '@/systems/paper/components/essay-timeline';
-import { inks } from '@/systems/paper/components/ink';
-import { Mark } from '@/systems/paper/components/mark';
-import { PatternArt } from '@/systems/paper/components/pattern-engine';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/paper/components/tooltip';
-import { Product } from '@/systems/paper/components/work-card';
+import { everyEssay } from '@/systems/uads/components/essay-timeline';
+import { inks } from '@/systems/uads/components/ink';
+import { Mark } from '@/systems/uads/components/mark';
+import { PatternArt } from '@/systems/uads/components/pattern-engine';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
+import { Product } from '@/systems/uads/components/work-card';
 import rua from '../assets/rua.webp';
 import styles from './site.module.css';
-import { body, listed, nameLink } from '@/systems/paper/components/type';
+import { body, listed, nameLink } from '@/systems/uads/components/type';
 
 // What he does now, in four rows set as everything else on the page is: its name, then what it says about him to someone hiring: a job, an
 // open-source project, work of his own, and an audience. The note under each picture goes one step further, and never repeats the row. Hover

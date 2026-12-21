@@ -1,6 +1,6 @@
 /** @studio-id j3w3z2m4bqqmz302 */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing } from '@/systems/paper/components/ovid';
+import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../_components/Sheet';
 
 // Closes the home page.
