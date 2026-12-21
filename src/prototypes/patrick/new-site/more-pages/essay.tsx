@@ -6,10 +6,10 @@ import { Opens } from '@/systems/uads/components/opens';
 import { visualSearch } from '@/systems/uads/components/pattern-engine';
 import { useDark } from '@/systems/uads/components/theme-hooks';
 import { link, listed, Out, rowLink, small } from '@/systems/uads/components/type';
-import { HERE, PATTERNS } from './_data/site';
-import { Words } from './_data/essays/how-i-rebuilt';
-import { EssayLink } from './_components/essay-link';
-import { Site } from './_components/site';
+import { HERE, PATTERNS } from '../_data/site';
+import { Words } from '../_data/essays/how-i-rebuilt';
+import { EssayLink } from '../_components/essay-link';
+import { Site } from '../_components/site';
 
 // What every essay's page is, shown with one that has most of what an essay can: parts, pictures, lists and a lot of links. It has what
 // its page on itspatmorgan.com has, and ends with the essays on either side of it.

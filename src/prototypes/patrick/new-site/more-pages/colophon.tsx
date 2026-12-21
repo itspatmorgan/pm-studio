@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { PageTitle } from '@/systems/uads/components/page-title';
 import { Item, wide } from '@/systems/uads/components/section';
 import { body, listed, nameLink, Out } from '@/systems/uads/components/type';
-import { ENGINE, REPOSITORY, UADS } from './_data/site';
-import { Site } from './_components/site';
+import { ENGINE, REPOSITORY, UADS } from '../_data/site';
+import { Site } from '../_components/site';
 
 // What this site is made of. It keeps the live colophon's shape, and says what's true of this one.
 

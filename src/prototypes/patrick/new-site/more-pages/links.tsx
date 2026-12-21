@@ -9,13 +9,13 @@ import { useDark } from '@/systems/uads/components/theme-hooks';
 import { body, heading, listed, name, nameLink, Out, serif } from '@/systems/uads/components/type';
 import { Product, WorkCard } from '@/systems/uads/components/work-card';
 import { GithubIcon, HugeiconsIcon } from '@/systems/uads/libraries/icons';
-import { caseStudies } from './_data/case-studies';
-import { features, REPOSITORY } from './_data/site';
-import { EssayLink } from './_components/essay-link';
-import { Site } from './_components/site';
-import studioMark from './assets/design-studio.svg';
-import launch from './assets/launch-post.jpg';
-import banner from './assets/unknown-arts.webp';
+import { caseStudies } from '../_data/case-studies';
+import { features, REPOSITORY } from '../_data/site';
+import { EssayLink } from '../_components/essay-link';
+import { Site } from '../_components/site';
+import studioMark from '../assets/design-studio.svg';
+import launch from '../assets/launch-post.jpg';
+import banner from '../assets/unknown-arts.webp';
 
 // Where the LinkedIn and X bios point: the page a new visitor lands on. One narrow column, read on a phone, of what he'd have them see
 // first, Design Studio leading. Each part is a few ruled rows, a picture of where each goes beside its name, as the Work page lists talks.

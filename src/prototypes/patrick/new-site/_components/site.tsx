@@ -22,7 +22,7 @@ export function Site({ in: current, children }: { in: 'home' | 'work' | 'design-
   return (
     <UadsProvider link={studioLink} portal={usePortalContainer()}>
       <EssaysProvider essays={usePublishedEssays()}>
-        <SiteShell home="home" pages={pages} current={current} colophon="colophon">
+        <SiteShell home="home" pages={pages} current={current} colophon="more-pages/colophon">
           {children}
         </SiteShell>
       </EssaysProvider>
