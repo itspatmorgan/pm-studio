@@ -1,22 +1,10 @@
-import { useCallback, useRef, type ReactNode } from 'react';
-import { Alters, PassageDrawing, passages, type Scene } from '@/systems/paper/components/ovid';
+import { PassageDrawing, passages, type Scene } from '@/systems/paper/components/ovid';
 import { Caption } from '@/systems/paper/components/figure';
-import { Prose } from '@/systems/paper/components/prose';
 import { wide } from '@/systems/paper/components/section';
-import { caption, heading } from '@/systems/paper/components/type';
+import { caption } from '@/systems/paper/components/type';
 
-// The About page's parts that aren't its words: two moments of Daedalus's story across the page (the line the two stories share, and
-// the way out that closes the letter), and the words between them in one column.
-
-/** Words to be read, in one column on the page's left edge, under the title, as an article sets them. The room to its right is the
- *  margin, where a note or a falling feather can go. */
-export function Beat({ children, first }: { children: ReactNode; /** It follows the title. */ first?: boolean }) {
-  return (
-    <div className={`${wide} ${first ? '' : 'mt-(--item)'} [&>div]:ml-0!`}>
-      <Prose>{children}</Prose>
-    </div>
-  );
-}
+// The About page's drawings of Daedalus's story: the way out, which closes the letter, and his yearbook's half page, which sits beside
+// the line. Its scenes and their moments are in scenes.tsx.
 
 /** A part of the story drawn across the page, with Ovid's line under it. */
 export function Drawn({ of }: { of: Scene }) {
@@ -30,35 +18,6 @@ export function Drawn({ of }: { of: Scene }) {
         <Caption controls={<span className={`${caption} not-italic`}>Ovid, Metamorphoses {line}</span>}>{says}</Caption>
       </div>
     </figure>
-  );
-}
-
-/** The line the two stories share. The Latin is there with the feather; the English comes as it's taken apart. */
-export function Line({ note }: { note: ReactNode }) {
-  const latin = useRef<HTMLParagraphElement>(null);
-  const english = useRef<HTMLParagraphElement>(null);
-  const words = useCallback((k: number) => {
-    const [la, en] = [latin.current, english.current];
-    if (!la || !en) return;
-    la.style.opacity = String(1 - Math.max(0, Math.min(1, (k - 0.55) / 0.3)) * 0.45);
-    const e = Math.max(0, Math.min(1, (k - 0.5) / 0.3));
-    en.style.opacity = String(e);
-    en.style.transform = `translateY(${(1 - e) * 8}px)`;
-  }, []);
-  return (
-    <section aria-label="The line from Ovid" className="mt-(--item)">
-      <Alters words={words}>
-        <blockquote className={`${wide} pt-[11svh] text-center md:pt-[13svh]`}>
-          <p ref={latin} lang="la" className={`${heading} mx-auto max-w-[17em] italic`}>
-            Et ignotas animum dimittit in artes, naturamque novat.
-          </p>
-          <p ref={english} className="mt-5 font-serif text-[1.25rem] leading-[1.35] text-muted-foreground italic opacity-0 md:text-[1.5rem]">
-            He sets his mind to unknown arts, and alters nature.
-          </p>
-          <p className={`${caption} pointer-events-auto mt-4 text-[14px] not-italic`}>Ovid, Metamorphoses VIII.188–189 · {note}</p>
-        </blockquote>
-      </Alters>
-    </section>
   );
 }
 

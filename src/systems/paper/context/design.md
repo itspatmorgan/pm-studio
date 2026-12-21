@@ -19,7 +19,7 @@ Use sand for the one thing that’s picked out: the job you’re on, the choice 
 
 Newsreader says it and Geist explains it. Titles are light and tight, and large enough to lead without filling the screen. Write in sentence case.
 
-Every page opens with a [page title](../components/page-title/page-title.md), at one size: 80px, with one 24px line in italic under it. Inside a page there are three more sizes of Newsreader, 48px for a headline, 24px for a name and 20px for a name in a list, and three of Geist, 17px to introduce, 15px to describe and 14px for dates and controls. They’re class names in [Type](../components/type/type.md). If something needs a size between two of these, use the nearer one.
+Every page opens with a [page title](../components/page-title/page-title.md), at one size: 80px, with one 24px line under it, in roman a shade lighter (italic is hard to read at length, so it's kept for short captions). Inside a page there are three more sizes of Newsreader, 48px for a headline, 24px for a name and 20px for a name in a list, and three of Geist, 17px to introduce, 15px to describe and 14px for dates and controls. They’re class names in [Type](../components/type/type.md). If something needs a size between two of these, use the nearer one.
 
 ## Drawing
 

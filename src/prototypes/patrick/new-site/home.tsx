@@ -146,7 +146,7 @@ function Mark() {
         </>
       }
     >
-      My own logo, which I designed and animated. It began as the letter P in braille: four dots that hold together at any size, in any style.
+      My own logo, which I designed and animated. Inspired by the letter P in braille: four dots that hold together at any size, in any style.
     </Item>
   );
 }
@@ -175,7 +175,7 @@ function Essays() {
       <figure>
         {/* The first year’s line is on the baseline of the title beside it. A phone leaves room over them for the name. */}
         <div className="max-md:pt-10 md:-mt-[23px]"><EssayTimeline /></div>
-        <figcaption className={`${caption} mt-3 pl-11 lg:pl-14`}>{everyEssay.length} essays, each on the day it came out</figcaption>
+        <figcaption className={`${caption} mt-3 pl-11 lg:pl-14`}>Every essay I’ve published, {everyEssay.length} in all, each a line on the day it came out</figcaption>
       </figure>
       <ul className="mt-10 border-b border-(--line)">
         {picks.map(i => (
@@ -206,14 +206,14 @@ function Writing() {
         }
         figure={<Essays />}
       >
-        I write a newsletter about how AI is changing design. 7,700+ people read it.
+        Everything from my newsletter, Unknown Arts, on AI, design and systems thinking. 7,700+ people read it.
       </Item>
       <Item
         name="50 principles for makers"
         action={<Link to="principles" className={button()}>See all 50</Link>}
         figure={<Fifty />}
       >
-        How I work, from a lifetime of making things. Writing is how I put it into words.
+        How I work, from a lifetime of making things.
       </Item>
       <Item
         name="Interviews and features"

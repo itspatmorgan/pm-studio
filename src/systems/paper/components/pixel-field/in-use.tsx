@@ -33,7 +33,7 @@ export function InLockup() {
   return (
     <div className={`${room} group`}>
       <span className="flex items-center gap-3.5">
-        <Mark className="size-12 transition-transform duration-300 group-hover:-translate-x-1" />
+        <Mark className="size-14 transition-transform duration-300 group-hover:-translate-x-1" />
         <span className={`${serif} text-[1.375rem] leading-[1.02] tracking-[-0.015em]`}>Patrick<br />Morgan</span>
       </span>
     </div>

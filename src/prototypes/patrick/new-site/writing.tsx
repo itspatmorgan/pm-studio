@@ -109,7 +109,7 @@ export default function Writing() {
         )}
       </section>
 
-      <Passage of="breeze" />
+      <Passage of="breeze" near />
     </Site>
   );
 }

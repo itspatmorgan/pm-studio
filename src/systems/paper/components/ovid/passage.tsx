@@ -36,10 +36,11 @@ export const passages: Record<Scene, { draws: ReactNode; says: string; line: str
 /** Only the drawing, filling whatever frame it's in, for a picture of it. */
 export const PassageDrawing = ({ of }: { of: Scene }) => passages[of].draws;
 
-export function Passage({ of }: { of: Scene }) {
+/** `near` sets it a step closer to what's above, where that ends in its own space (a list's last rule). */
+export function Passage({ of, near }: { of: Scene; near?: boolean }) {
   const { draws, says, line, tall } = passages[of];
   return (
-    <figure className={of === 'wings' ? 'mt-12 md:mt-20' : 'mt-(--section)'}>
+    <figure className={of === 'wings' ? 'mt-12 md:mt-20' : near ? 'mt-(--item)' : 'mt-(--section)'}>
       <div className={`relative ${tall}`}>{draws}</div>
       <div className={wide}><Caption controls={<span className={`${caption} not-italic`}>Ovid, Metamorphoses {line}</span>}>{says}</Caption></div>
     </figure>
