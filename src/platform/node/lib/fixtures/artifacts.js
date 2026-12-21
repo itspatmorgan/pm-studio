@@ -4,6 +4,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { writeProfiles } from './contributors.js';
 import { linkSystemDependencies } from './workspace-dependencies.js';
+import { emptyPrototypes, emptySectionContent } from './section-content.js';
 
 // Disposable mixed-artifact studios exercise the public extension boundary.
 // Never register test modules or content in the person's checkout.
@@ -21,6 +22,8 @@ export function artifactFixture(original = process.cwd()) {
   });
   fs.symlinkSync(path.join(original, 'node_modules'), path.join(root, 'node_modules'));
   linkSystemDependencies(original, root);
+  emptySectionContent(root);
+  emptyPrototypes(root);
   writeProfiles(root, {
     'artifact-fixture': {
       name: 'Artifact Fixture',

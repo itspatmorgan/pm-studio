@@ -1,11 +1,12 @@
 // A copy of a studio for a test keeps the platform and its modules, but a team's own content is arbitrary: tests that
 // copy the studio own their fixture data. This empties the content folder of every module section of items (one folder
-// per item, like src/visuals/), keeping the folder itself, which a module with items needs. src/prototypes/, grouped by
-// person, and src/systems/ are left to each test.
+// per item), keeping the folder itself, which a module with items needs. src/prototypes/, grouped by
+// person, and src/systems/ are left to each test, with the helpers below.
 import fs from 'node:fs';
 import path from 'node:path';
 import { MODULES, MODULE_DIRS } from '../modules.js';
 import { sourceFiles } from '../imports.js';
+import { moduleBuilds } from '../module-builds.js';
 
 export function emptySectionContent(dir) {
   for (const module of Object.values(MODULES)) {
@@ -15,6 +16,21 @@ export function emptySectionContent(dir) {
     fs.rmSync(folder, { recursive: true, force: true });
     fs.mkdirSync(folder, { recursive: true });
   }
+}
+
+export function emptyPrototypes(dir) {
+  const folder = path.join(dir, 'src/prototypes');
+  fs.rmSync(folder, { recursive: true, force: true });
+  fs.mkdirSync(folder, { recursive: true });
+}
+
+// Files a module keeps outside Git (ModuleBuild.keeps) hold it in place too. Without its manifest beside them, the
+// copies are ordinary files, so do this just before turning it off or removing it.
+export function releaseKeptFiles(dir, id) {
+  for (const [module, build] of moduleBuilds())
+    if (module === id && build.keeps)
+      for (const file of fs.globSync(`src/**/${build.keeps.folder}/${build.keeps.manifest}`, { cwd: dir }))
+        fs.rmSync(path.join(dir, file));
 }
 
 // Removes the prototypes that rightly hold a module in place: ones importing an optional library that can't be rewritten
