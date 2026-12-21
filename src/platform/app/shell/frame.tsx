@@ -44,7 +44,7 @@ function chosen(): FrameName | null {
 }
 
 /** The frame the studio declares here: its local one in a local studio, its published one on the deployed site. */
-export const declaredFrame = (): FrameName => CONFIG.frame[import.meta.env.DEV ? 'local' : 'published'];
+const declaredFrame = (): FrameName => CONFIG.frame[import.meta.env.DEV ? 'local' : 'published'];
 
 /** The frame App.tsx provides, for a page deeper than a place or not (places.ts). A screen on a canvas asks for one in
  * its address (scenes.ts), and an embedded page never takes the tab's choice, which belongs to the page around it. */
