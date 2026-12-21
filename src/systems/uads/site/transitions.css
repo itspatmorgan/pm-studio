@@ -14,17 +14,13 @@ html:active-view-transition-type(page) {
   &::view-transition-new(root) {
     animation: uads-page-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  /* The head is the same on both pages, so it's held rather than faded. */
-  &::view-transition-old(site-head) {
-    animation: none;
-    opacity: 0;
-  }
+  /* The head is the same on both pages, so it stays where it is and only what differs (the place you're in, the names dimmed
+     beside the one you pointed at) eases from one to the other. */
+  &::view-transition-group(site-head),
+  &::view-transition-old(site-head),
   &::view-transition-new(site-head) {
-    animation: none;
-  }
-  &::view-transition-group(site-head) {
     animation-duration: 240ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-timing-function: ease-out;
   }
 }
 
