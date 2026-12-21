@@ -170,6 +170,7 @@ export function Live({
   height,
   interactive,
   still = false,
+  pictureOnly = false,
   at = version.format,
 }: {
   visual: Visual;
@@ -183,6 +184,8 @@ export function Live({
   still?: boolean;
   /** The format to draw it at: its first, or one of its others, which the view reads from `?format=` (useFormat). */
   at?: FormatId;
+  /** Show only its picture for now, so the live view can start when nothing else is moving (the Featured peek). */
+  pictureOnly?: boolean;
 }) {
   // A moving visual plays to its declared still moment before it is held, so it stops on the frame that tells its story
   // rather than partway through its entrance. One without a still moment is held as soon as it settles.
@@ -199,7 +202,7 @@ export function Live({
   // arrives long before the preview can: the front page shows the work at once and the live view takes over in place.
   const picture = useCoverPicture(at === version.format ? version.studioId : undefined);
   const frame = useRef<HTMLDivElement>(null);
-  const live = Boolean(origin && width);
+  const live = Boolean(origin && width && !pictureOnly);
   const drawn = useDrawn(frame, live);
   return (
     <div ref={frame} className='relative h-full w-full'>
@@ -236,7 +239,7 @@ export function Live({
 }
 
 // A prototype's file drawn live, for the board: laid out at `size` and scaled to the box, over its cover until it has drawn.
-export function LiveFile({ origin, size, label, width, height, interactive, still = false }: {
+export function LiveFile({ origin, size, label, width, height, interactive, still = false, pictureOnly = false }: {
   origin?: ArtifactContext;
   size: { width: number; height: number };
   label: string;
@@ -244,10 +247,12 @@ export function LiveFile({ origin, size, label, width, height, interactive, stil
   height: number;
   interactive?: boolean;
   still?: boolean;
+  /** Show only its picture for now (Live's `pictureOnly`). */
+  pictureOnly?: boolean;
 }) {
   const picture = useCoverPicture(origin?.item.studioId);
   const frame = useRef<HTMLDivElement>(null);
-  const live = Boolean(origin && width);
+  const live = Boolean(origin && width && !pictureOnly);
   const drawn = useDrawn(frame, live);
   return (
     <div ref={frame} className='relative h-full w-full'>

@@ -34,7 +34,7 @@ import { PeekEditor } from './PeekEditor.tsx';
 type Tile = { feature: FeaturedItem; id: string; size: { width: number; height: number }; visual?: Visual };
 
 // The tile's work, drawn live.
-function Work({ tile, origin, ...box }: { tile: Tile; origin?: ArtifactContext; width: number; height: number; still?: boolean; interactive?: boolean }) {
+function Work({ tile, origin, ...box }: { tile: Tile; origin?: ArtifactContext; width: number; height: number; still?: boolean; interactive?: boolean; pictureOnly?: boolean }) {
   return tile.visual ? <Live visual={tile.visual} origin={origin} {...box} /> : <LiveFile size={tile.size} origin={origin} label={tile.feature.title} {...box} />;
 }
 // The board's motion, for the animations run in script: an emphasized curve, and durations by what moves
@@ -521,7 +521,7 @@ function Peek({
                         )}
                         style={{ ...box, opacity: gone ? undefined : hidden }}
                       >
-                        <Work tile={t} origin={(gone ? leaving!.live : liveId === t.id) ? origins[t.id] : undefined} {...box} interactive />
+                        <Work tile={t} origin={origins[t.id]} pictureOnly={!(gone ? leaving!.live : liveId === t.id)} {...box} interactive />
                       </div>
                     );
                   })}
