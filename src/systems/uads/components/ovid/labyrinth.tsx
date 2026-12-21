@@ -170,9 +170,10 @@ const scenes = (mode: Way): Scene => ({ colors, dark, phone }) => {
       break;
     }
     if (shown > 0) {
-      const thick = Math.max(3, step * 0.3);
+      // A third of a corridor where there's room; narrower in a small labyrinth (a section break), so it never fills its way.
+      const thick = Math.max(2, step * 0.3 * Math.min(1, step / 22));
       if (!dark) {
-        ctx.lineWidth = thick + 1.5;
+        ctx.lineWidth = thick + Math.min(1.5, thick * 0.5);
         ctx.stroke(line);
       }
       ctx.strokeStyle = colors.stock;
