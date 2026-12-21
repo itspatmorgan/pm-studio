@@ -6,7 +6,7 @@ import { createRoute } from '@tanstack/react-router';
 import { Image02Icon } from '@hugeicons/core-free-icons';
 import { CommandGroup, CommandItem, CommandSeparator } from '#studio/components';
 import { allPrototypes } from '#studio/data';
-import { data, projectHref, visualName, visualsOf } from './shared.tsx';
+import { data, projectHref } from './shared.tsx';
 import type { ModuleApp, PaletteContext } from '#studio/ui';
 import { APP_NAME } from '#studio/data';
 import { Board } from './Board.tsx';
@@ -24,8 +24,8 @@ function VisualsPlaces({ go }: PaletteContext) {
   );
 }
 
-// Its projects in the palette, after Prototypes, by title, the archived left out. A project is found by its visuals'
-// names too, so searching for a visual finds the project it's in.
+// Its projects in the palette, after Prototypes, by title, the archived left out. Each is found by its title and its line,
+// and shows only its title: a line is often the company the title already names.
 function VisualsPalette({ manifest, go }: PaletteContext) {
   const index = data(manifest);
   if (!index) return null;
@@ -43,11 +43,11 @@ function VisualsPalette({ manifest, go }: PaletteContext) {
         {projects.map(project => (
           <CommandItem
             key={project.studioId}
-            value={`${project.title} ${project.line} ${visualsOf(index, project).map(visualName).join(' ')} ${project.studioId}`}
+            value={`${project.title} ${project.studioId}`}
+            keywords={[project.line]}
             onSelect={() => go({ to: projectHref(project) } as never)}
           >
             <span className='truncate'>{project.title}</span>
-            <span className='ml-auto shrink-0 truncate pl-3 text-xs text-muted-foreground'>{project.line}</span>
           </CommandItem>
         ))}
       </CommandGroup>
