@@ -4,7 +4,9 @@
 // policy (nav.tsx).
 import { createRoute } from '@tanstack/react-router';
 import { Image02Icon } from '@hugeicons/core-free-icons';
-import { CommandItem } from '#studio/components';
+import { CommandGroup, CommandItem, CommandSeparator } from '#studio/components';
+import { allPrototypes } from '#studio/data';
+import { data, projectHref, visualName, visualsOf } from './shared.tsx';
 import type { ModuleApp, PaletteContext } from '#studio/ui';
 import { APP_NAME } from '#studio/data';
 import { Board } from './Board.tsx';
@@ -19,6 +21,37 @@ function VisualsPlaces({ go }: PaletteContext) {
     <CommandItem value='visuals projects' onSelect={() => go({ to: '/visuals' } as never)}>
       Visuals
     </CommandItem>
+  );
+}
+
+// Its projects in the palette, after Prototypes, by title, the archived left out. A project is found by its visuals'
+// names too, so searching for a visual finds the project it's in.
+function VisualsPalette({ manifest, go }: PaletteContext) {
+  const index = data(manifest);
+  if (!index) return null;
+  const archived = new Set(
+    allPrototypes(manifest)
+      .filter(p => p.contributorKey === 'visuals' && p.status === 'archived')
+      .map(p => p.id),
+  );
+  const projects = index.projects.filter(p => !archived.has(p.id)).sort((a, b) => a.title.localeCompare(b.title));
+  if (!projects.length) return null;
+  return (
+    <>
+      <CommandSeparator />
+      <CommandGroup heading='Visuals'>
+        {projects.map(project => (
+          <CommandItem
+            key={project.studioId}
+            value={`${project.title} ${project.line} ${visualsOf(index, project).map(visualName).join(' ')} ${project.studioId}`}
+            onSelect={() => go({ to: projectHref(project) } as never)}
+          >
+            <span className='truncate'>{project.title}</span>
+            <span className='ml-auto shrink-0 truncate pl-3 text-xs text-muted-foreground'>{project.line}</span>
+          </CommandItem>
+        ))}
+      </CommandGroup>
+    </>
   );
 }
 
@@ -44,6 +77,8 @@ export default {
   ],
   homeBoard: Board,
   places: VisualsPlaces,
+  palette: VisualsPalette,
+  paletteOrder: 26, // after Prototypes (25)
   // A project opens on Overview, a contact sheet of its visuals at their picks, above its navigation's list; the visuals
   // follow, one row each. A version opens on the same page, on its visual's stage.
   itemType: {
