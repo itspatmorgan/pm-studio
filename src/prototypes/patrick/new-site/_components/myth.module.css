@@ -15,3 +15,15 @@
     transition: none;
   }
 }
+/* The sun's light, felt rather than drawn: a wash of sand behind the paragraph, tinting rather than covering what's around it. */
+.heat {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150vw;
+  height: 44rem;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--stock) var(--heat-strength, 55%), transparent), transparent);
+  pointer-events: none;
+  opacity: 0;
+}

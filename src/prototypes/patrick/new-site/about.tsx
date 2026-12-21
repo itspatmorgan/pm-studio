@@ -5,8 +5,8 @@ import { PageTitle } from '@/systems/paper/components/page-title';
 import { Prose } from '@/systems/paper/components/prose';
 import { wide } from '@/systems/paper/components/section';
 import { Signature } from '@/systems/paper/components/signature';
-import { Drawn, Yearbook } from './_components/letter';
-import { TheLine, Vane } from './_components/myth';
+import { Yearbook } from './_components/letter';
+import { Fall, Heat, Pipes, TheLine, Vane } from './_components/myth';
 import { Site } from './_components/site';
 import sublimeSite from './assets/sublime-site.jpg';
 import backyard from './assets/photos/backyard-host.jpg';
@@ -17,12 +17,12 @@ import patio from './assets/photos/patio-selfie.jpg';
 import studioHome from './hosted-media/ds-home.jpg';
 
 // About, and Community inside it: a letter from him, in one column down the middle of the page, read straight through. Its moments
-// are for beauty, not illustration: a feather's vane, close up, under the title; the line from Ovid, set large; and the way out to
-// close. What's behind a word (a place, a name, a page, the photos) opens from it, and nothing links away.
+// are for beauty, not illustration: a feather's vane, close up, under the title; the line from Ovid, set large; the feathers laid in
+// order, as Daedalus laid them; a warmth around the paragraph about the sun; and one barb come loose to close. What's behind a word (a place, a name, a page, the photos) opens from it, and nothing links away.
 
 /** Words to be read, in the letter's one column. */
 const Letter = ({ children }: { children: ReactNode }) => (
-  <div className={wide}>
+  <div className={`${wide} [&+&]:mt-[1.1em] text-[1.1875rem]`}>
     <Prose>{children}</Prose>
   </div>
 );
@@ -90,6 +90,8 @@ export default function About() {
         <p>It’s still how I make sense of my own path. Every time I felt stuck, the way out looked the same. Learn a new craft, and build my way through.</p>
       </Letter>
 
+      <Pipes />
+
       <Letter>
         <p>Now the whole industry is in the labyrinth. AI has changed how we design and build software more in the last couple of years than in my entire career, and a lot of what we thought we knew is up for grabs.</p>
         <p>
@@ -111,7 +113,10 @@ export default function About() {
           </Gloss>
           , the newsletter I named after that line from Ovid.
         </p>
-        <p>The story has a darker ending, of course. Icarus flies too close to the sun. I’ve had a few of those moments myself. These days I’m still ambitious, just more careful with the wax.</p>
+        <p className="relative">
+          <Heat />
+          The story has a darker ending, of course. Icarus flies too close to the sun. I’ve had a few of those moments myself. These days I’m still ambitious, just more careful with the wax.
+        </p>
       </Letter>
 
       <Letter>
@@ -143,7 +148,7 @@ export default function About() {
         </div>
       </Letter>
 
-      <Drawn of="away" />
+      <Fall />
     </Site>
   );
 }
