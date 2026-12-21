@@ -14,11 +14,13 @@ import { Row } from './row';
 import { Together } from './together';
 import { Meander } from './meander';
 import { Offing } from './offing';
+import { Tide } from './tide';
+import { Quill } from './quill';
 
 // Unknown Arts takes its name from a line of Ovid about Daedalus. Most pages end on another part of the same story, drawn, with what it
 // says in plain English and where it is in the Latin.
 
-export type Scene = 'wings' | 'binding' | 'breeze' | 'course' | 'labyrinth' | 'lost' | 'plan' | 'row' | 'out' | 'aloft' | 'together' | 'away' | 'meander' | 'offing';
+export type Scene = 'wings' | 'binding' | 'breeze' | 'course' | 'labyrinth' | 'lost' | 'plan' | 'row' | 'out' | 'aloft' | 'together' | 'away' | 'meander' | 'offing' | 'tide' | 'quill';
 export const passages: Record<Scene, { draws: ReactNode; says: string; line: string; tall: string }> = {
   labyrinth: { draws: <Labyrinth />, says: 'So many winding ways that Daedalus himself could hardly find the door again', line: 'VIII.166', tall: 'h-[340px] md:h-[clamp(440px,66svh,620px)]' },
   wings: { draws: <Wings />, says: 'He lays feathers in order, the smallest first, to make wings', line: 'VIII.189', tall: 'h-[clamp(170px,46vw,360px)] md:h-[clamp(360px,50svh,480px)]' },
@@ -34,6 +36,8 @@ export const passages: Record<Scene, { draws: ReactNode; says: string; line: str
   away: { draws: <Away />, says: 'Samos on the left, and Delos and Paros already behind them', line: 'VIII.220–221', tall: 'h-[260px] md:h-[clamp(340px,48svh,460px)]' },
   meander: { draws: <Meander />, says: 'Like the Maeander, which runs back into itself and sees the waves still to come', line: 'VIII.162–166', tall: 'h-[300px] md:h-[clamp(420px,60svh,560px)]' },
   offing: { draws: <Offing />, says: 'Samos on the left, and Delos and Paros already behind them', line: 'VIII.220–221', tall: 'h-[300px] md:h-[clamp(400px,58svh,540px)]' },
+  tide: { draws: <Tide />, says: 'Samos on the left, and Delos and Paros already behind them', line: 'VIII.220–221', tall: 'h-[320px] md:h-[clamp(420px,60svh,560px)]' },
+  quill: { draws: <Quill />, says: 'He lays feathers in order, the smallest first, to make wings', line: 'VIII.189', tall: 'h-[260px] md:h-[clamp(360px,52svh,480px)]' },
   course: { draws: <Course />, says: 'Fly the middle course: too low and the sea weighs the feathers down, too high and the sun burns them', line: 'VIII.203', tall: 'h-[320px] md:h-[clamp(400px,56svh,520px)]' },
 };
 
