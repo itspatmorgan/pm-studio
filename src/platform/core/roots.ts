@@ -127,6 +127,10 @@ export const isSystemContentSection = (id: string): id is keyof typeof SYSTEM_CO
 // The key of the section that holds everyone's prototypes (the Prototypes module): /prototypes.
 export const PROTOTYPES_KEY = 'prototypes';
 
+// The section an item is addressed under, by the key it's filed under: a module section's own, or, for a person's,
+// Prototypes. With its permanent ID, this gives its address (itemAddress, resourceIdentity.ts).
+export const itemSection = (key: string) => (isModuleSection(key) ? key : PROTOTYPES_KEY);
+
 // Whether a key names a section (systemContent, systems, or a module section) rather than a person. The first part of an item's
 // address is a section's key, or, for a prototype, "prototypes" and then the person's.
 export const isSectionKey = (key: string) => key === SYSTEM_CONTENT_KEY || key === SYSTEMS_KEY || sectionKeys.has(key);
