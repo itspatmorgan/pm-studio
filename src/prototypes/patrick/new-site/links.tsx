@@ -74,7 +74,7 @@ export default function Links() {
     <Site in="links">
       <div ref={root} className="mx-auto w-full max-w-[34rem] px-6 pt-14 md:pt-20">
         <header className="flex items-center gap-6">
-          <PrintedPortrait alt="Patrick Morgan" className="aspect-square w-24 shrink-0 sm:w-28" />
+          <div className="w-24 shrink-0 sm:w-28"><PrintedPortrait alt="Patrick Morgan" className="aspect-square" /></div>
           <div>
             <h1 className={`${statement} text-[2.5rem] leading-[1.05]`}>Patrick Morgan</h1>
             <p className={`${serif} mt-2 text-[1.125rem] italic text-muted-foreground`}>
