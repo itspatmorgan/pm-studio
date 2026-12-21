@@ -26,6 +26,13 @@ const parts: { name: string; rows: { name: string; href?: string; text: ReactNod
     ],
   },
   {
+    name: 'Video',
+    rows: [
+      { name: 'Film', text: 'Records a page from a script, a frame at a time, with a pointer and a camera, so every recording of my work can be made again. A part of Design Studio I built.' },
+      { name: 'HyperFrames', href: 'https://hyperframes.heygen.com', text: 'Edits the takes together into a finished video.' },
+    ],
+  },
+  {
     name: 'Stack',
     rows: [
       { name: 'Design Studio', href: REPOSITORY, text: 'The environment I designed and built this site in. I made it too, and it’s open source.' },
