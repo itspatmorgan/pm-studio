@@ -9,7 +9,7 @@ import { clamp, mix, smooth, toward, useStage, sheet, type Scene } from './stage
 /** A place the leader has been, on the page, numbered so its dot stays put as the line runs back. */
 type Mark = { x: number; y: number; n: number };
 
-const ease = (t: number) => 1 - (1 - t) ** 3;
+const ease = (t: number) => 1 - (1 - t) ** 2;
 /** How far apart the marks are, and so the line's dots (every other mark). */
 const STEP = 4;
 
@@ -23,7 +23,7 @@ const scene: Scene = ({ colors, dark, phone }) => {
   const goal = (t: number, pointer: { on: boolean; y: number }, h: number, cruise: number) => {
     const idle = 0.4 + Math.sin(t * 0.5) * 0.07 + Math.sin(t * 0.21 + 2) * 0.05;
     // On the way in it climbs from low, as if from the nest.
-    return mix(0.6, pointer.on && cruise > 0.5 ? mix(0.2, 0.66, clamp(pointer.y / h)) : idle, smooth(clamp(age / 2.2)));
+    return mix(0.6, pointer.on && cruise > 0.5 ? mix(0.2, 0.66, clamp(pointer.y / h)) : idle, smooth(clamp(age / 3.4)));
   };
 
   /** One step of the flight: the line runs back as they go on, and the leader moves and leaves a mark. */
@@ -31,13 +31,13 @@ const scene: Scene = ({ colors, dark, phone }) => {
     const span = phone ? Math.min(110, w * 0.3) : Math.min(170, h * 0.36);
     const lx = w * (phone ? 0.68 : 0.62);
     age += dt;
-    const cruise = smooth(clamp((age - 1.8) / 2));
+    const cruise = smooth(clamp((age - 2.6) / 2.4));
     const run = 70 * cruise * dt;
     sea += 70 * dt * mix(0.25, 1, cruise);
     for (const m of marks) m.x -= run;
     while (marks.length > 2 && marks[1].x < -40) marks.shift();
     y += (goal(t, pointer, h, cruise) - y) * toward(dt, 0.6);
-    const x = mix(-span * 0.8, lx, ease(clamp((age - 0.5) / 3.2)));
+    const x = mix(-span * 0.8, lx, ease(clamp((age - 0.7) / 4.6)));
     const last = marks[marks.length - 1];
     if (!last) marks.push({ x, y: y * h, n: count++ });
     else {
