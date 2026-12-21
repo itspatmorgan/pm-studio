@@ -1,0 +1,48 @@
+/* How a site built with UADS goes from one page to the next: the page gives way to the next one, which settles into place, under a
+   head that holds still. Cross-document view transitions, so it needs no script and a page is still a plain page; a browser without
+   them changes pages at once, as it always has. Only navigations are typed `page`, so the light's own fade between modes is untouched.
+   Import it once, beside tailwind.css. */
+@view-transition {
+  navigation: auto;
+  types: page;
+}
+
+html:active-view-transition-type(page) {
+  &::view-transition-old(root) {
+    animation: uads-page-out 140ms ease-out both;
+  }
+  &::view-transition-new(root) {
+    animation: uads-page-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* The head is the same on both pages, so it's held rather than faded. */
+  &::view-transition-old(site-head) {
+    animation: none;
+    opacity: 0;
+  }
+  &::view-transition-new(site-head) {
+    animation: none;
+  }
+  &::view-transition-group(site-head) {
+    animation-duration: 240ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes uads-page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes uads-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

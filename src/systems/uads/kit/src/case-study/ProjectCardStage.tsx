@@ -9,7 +9,8 @@ import type { DemoLoop } from './useDemoLoop';
 // A card rests on its last frame, which makes the point on its own, and plays only when hovered: from its first frame (always a
 // complete one, nothing blank or hidden) back to that last frame, with no fade. It never starts on its own, so a card half on screen as
 // the page loads is never caught mid-animation, and touch devices simply show the last frame. Cards pass a loop made with
-// `useDemoLoop(timings, timings.length - 1, false, true)`, which starts on the last step. Reduced motion shows the last frame only.
+// `useDemoLoop(timings, timings.length - 1, false, true)`, which starts on the last step, or, under `DemoStart` set to `first` (a
+// host that plays it as it arrives, such as WorkCard), on its first. Reduced motion shows the last frame only.
 // The card doesn't make itself inert: where it's one link (ProjectDemo, StudioHomeModule), its host wraps it in an inert element, and a
 // studio that reviews it can still hover and select its parts.
 export const CARD_W = 400;
