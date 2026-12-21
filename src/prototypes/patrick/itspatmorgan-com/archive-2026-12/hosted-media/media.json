@@ -1,0 +1,53 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "about.jpg": {
+      "sha256": "d159b49fd3d8d38179e7d0b95b6e5c7a948377a75812b7702ef33ea3666cb9ab",
+      "size": 227401
+    },
+    "case-study-sublime-agents.jpg": {
+      "sha256": "f3afd3c67113610b7b2a73d16f06b233783d2daab340420df772e5f48d84023f",
+      "size": 647151
+    },
+    "colophon.jpg": {
+      "sha256": "7be8be4e3013b30aa5521cb4c17b4676c95ee3972f6ac62627c003a66c8c3934",
+      "size": 97829
+    },
+    "community.jpg": {
+      "sha256": "aa36722158af63835f5483bacf1dedeae84027978ac67b3f39426a4f0c5f81ab",
+      "size": 392473
+    },
+    "design-studio.jpg": {
+      "sha256": "eb08625ba2850b7218c136c3493c3bb68806c66fcf1e16a3eb19c76dbd5e955f",
+      "size": 872091
+    },
+    "essay-build-a-design-os.jpg": {
+      "sha256": "66b8d3bf196114e6d69da31aa1589c57f3de108805006f92dd772c66524694fb",
+      "size": 687258
+    },
+    "home-phone.jpg": {
+      "sha256": "a8ceb5cb4f358617138ea323fb0c8c3f04da62e3f232af8c43fce8f21c8593af",
+      "size": 834508
+    },
+    "home.jpg": {
+      "sha256": "a3f0d75ca38623b241c6ae1ef5ff9ba961cbddad9bff4ad240b7008054516015",
+      "size": 467702
+    },
+    "links.jpg": {
+      "sha256": "9f62ea3acd42e059f00acd709e9480b169f9dfd7d3362514642ac6fe5846b101",
+      "size": 182641
+    },
+    "studio.jpg": {
+      "sha256": "50287c46ca8be4e9c67a2f6239d8085a1f816feda570cbf37b61754b7c48dec6",
+      "size": 266246
+    },
+    "work.jpg": {
+      "sha256": "7bd4f249341a75c246b293433acacf2d30889c3c876bb8bc3247319fade88dae",
+      "size": 266836
+    },
+    "writing.jpg": {
+      "sha256": "96b915d07a6ba58e7cd759e20b641cac401d28691e581cb88ba0efada71e6b84",
+      "size": 1611520
+    }
+  }
+}
