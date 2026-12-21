@@ -2,8 +2,8 @@
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
   "files": {
     "exports/share-cards-about-v01-1200x630.jpg": {
-      "sha256": "0096157ac1fef2aa5ea00d96fbc1217165dfff34265f54925876ed925ce339db",
-      "size": 36969
+      "sha256": "739e02fd5de114d2f9745e2397584ec335144ef16badd7baf88625852d72031b",
+      "size": 36625
     },
     "exports/share-cards-colophon-v01-1200x630.jpg": {
       "sha256": "81534247d6d627dcc27df86b7fcf06eeeeba47941feac71519a1ac0b5d51fd77",

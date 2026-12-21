@@ -26,7 +26,7 @@ function useSeen(ref: RefObject<Element | null>, at = 0.5) {
 
 /* --- The line, set large, its English as it's read. ------------------------------------------------------------------- */
 
-export function TheLine({ note }: { note: ReactNode }) {
+export function TheLine({ note }: { /** What follows its source, if anything. */ note?: ReactNode }) {
   const ref = useRef<HTMLQuoteElement>(null);
   const seen = useSeen(ref, 0.8);
   return (
@@ -35,7 +35,7 @@ export function TheLine({ note }: { note: ReactNode }) {
         Et ignotas animum dimittit in artes, naturamque novat.
       </p>
       <p className={`${styles.english} ${seen ? styles.on : ''} mt-5 font-serif text-[1.25rem] leading-[1.4] text-muted-foreground md:text-[1.5rem]`}>He sets his mind to unknown arts, and alters nature.</p>
-      <footer className={`${caption} mt-4 text-[14px] not-italic`}>Ovid, Metamorphoses VIII.188–189 · {note}</footer>
+      <footer className={`${caption} mt-4 text-[14px] not-italic`}>Ovid, Metamorphoses VIII.188–189{note && <> · {note}</>}</footer>
     </blockquote>
   );
 }

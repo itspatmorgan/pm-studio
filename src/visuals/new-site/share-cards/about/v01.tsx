@@ -7,5 +7,5 @@ import { ShareCard } from '../../_components/ShareCard';
 export const visual = defineVisual({ format: 'share-card', type: 'feature-art', status: 'selected' });
 
 export default function Version() {
-  return <ShareCard path="/about" title="About" line="I’m a product designer who took the long way here."><PassageDrawing of="away" /></ShareCard>;
+  return <ShareCard path="/about" title="About" line="I’m a software designer who took the long road."><PassageDrawing of="away" /></ShareCard>;
 }

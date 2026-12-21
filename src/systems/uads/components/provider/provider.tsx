@@ -26,7 +26,8 @@ function UadsProvider({ link = PlainLink, portal = null, children }: UadsProvide
 
 /** The host's link component. */
 const useLink = () => useContext(HostContext).link;
-/** The element popups attach to; null means document.body. */
-const usePortal = () => useContext(HostContext).portal;
+/** The element popups attach to; undefined means document.body. Base UI reads a null container as one still to come and opens
+ *  nothing, so a host with none gives undefined. */
+const usePortal = () => useContext(HostContext).portal ?? undefined;
 
 export { UadsProvider, useLink, usePortal, type UadsLink, type UadsLinkProps, type UadsProviderProps };
