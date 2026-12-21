@@ -8,11 +8,7 @@
 // wider screen a panel floating at the left, closed again by a click beside it (frame.tsx).
 // The sheet scales everything in it by the same step (text, icons, spacing), so it keeps the desktop
 // navigation's balance at a size read and tapped on a phone; rows also get more height (navRow.ts).
-// Immersive on a wider screen, the panel offers Keep open (appPrefs.ts, useSectionNav): kept, it's a column beside the
-// page, as in the studio frame, with the bar floating over its top, and it stays open from page to page.
 import { useContext, useEffect, type MouseEvent, type ReactNode } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { PinIcon } from '@hugeicons/core-free-icons';
 import {
   NAV_WIDTH,
   SectionNavPresenceContext,
@@ -22,32 +18,10 @@ import {
 } from '@/platform/app/shell/appPrefs';
 import { cn } from '#studio/runtime';
 import { useFrame } from '@/platform/app/shell/frame';
-import { navRow, navRowState } from './navRow';
-
-// The panel's last row: keep the navigation open beside the page, or let it open over the page again.
-function KeepOpen({ kept, onToggle }: { kept: boolean; onToggle: () => void }) {
-  return (
-    <div className='shrink-0 border-t border-sidebar-border py-1.5'>
-      <button
-        type='button'
-        aria-pressed={kept}
-        onClick={e => {
-          // Not a link, so it doesn't close the panel it's in.
-          e.stopPropagation();
-          onToggle();
-        }}
-        className={cn(navRow, navRowState(kept), 'px-2 font-normal')}
-      >
-        <HugeiconsIcon icon={PinIcon} aria-hidden='true' className='size-3.5 shrink-0' />
-        Keep open
-      </button>
-    </div>
-  );
-}
 
 export function SectionNav({ label, children }: { label: string; children: ReactNode }) {
   const { width, resizing, handleProps } = useSectionNavWidth();
-  const { open, close, overlay, keepable, kept, toggleKept } = useSectionNavState();
+  const { open, close, overlay } = useSectionNavState();
   const phone = usePhone();
   const { frame } = useFrame();
   const immersive = frame === 'immersive';
@@ -75,7 +49,7 @@ export function SectionNav({ label, children }: { label: string; children: React
         </div>
       </aside>
     );
-  if (overlay && !kept)
+  if (overlay)
     return (
       <>
         <div aria-hidden className='fixed inset-0 z-30' onClick={close} />
@@ -86,23 +60,16 @@ export function SectionNav({ label, children }: { label: string; children: React
           className='fixed top-16 bottom-3 left-3 z-40 flex flex-col overflow-hidden rounded-xl surface-panel animate-in fade-in-0 slide-in-from-top-1 duration-200 motion-reduce:animate-none'
         >
           {children}
-          {keepable && <KeepOpen kept={false} onToggle={toggleKept} />}
         </aside>
       </>
     );
-  // Beside the page: the studio frame's column, or the one kept open when immersive, whose top the bar floats over.
   return (
     <aside
       aria-label={label}
       style={{ width }}
-      data-nav-kept={kept ? '' : undefined}
-      className={cn(
-        'relative flex shrink-0 flex-col overflow-hidden border-r border-sidebar-border surface-docked',
-        kept && 'pt-16',
-      )}
+      className='relative flex shrink-0 flex-col overflow-hidden border-r border-sidebar-border surface-docked'
     >
       {children}
-      {kept && <KeepOpen kept onToggle={toggleKept} />}
       {/* The resize handle: a thin strip over the right border that highlights on hover. */}
       <div
         role='separator'

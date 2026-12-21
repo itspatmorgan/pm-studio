@@ -26,10 +26,9 @@ export default function App() {
   const where = useWhere();
   const frame = useFrameState(where.deep);
   const phone = usePhone();
-  // The section navigation opens over the page on a phone and in the immersive frame, where on a wider screen it can
-  // also be kept open beside the page.
+  // The section navigation opens over the page on a phone and in the immersive frame.
   const immersive = frame.frame === 'immersive';
-  const sectionNav = useSectionNav(phone || immersive || frame.frame === 'alone', immersive && !phone);
+  const sectionNav = useSectionNav(phone || immersive || frame.frame === 'alone');
   // How many section navigations are on the page (each SectionNav registers itself), so the rail
   // offers its hide/show toggle exactly when there is one.
   const [navs, setNavs] = useState(0);
@@ -38,10 +37,9 @@ export default function App() {
   const { pathname } = where;
   const { close } = sectionNav;
   useEffect(close, [pathname, close]);
-  const { open, overlay, keepable, kept, toggleKept } = sectionNav;
   const navState = useMemo(
-    () => ({ open, close, overlay, keepable, kept, toggleKept }),
-    [open, close, overlay, keepable, kept, toggleKept],
+    () => ({ open: sectionNav.open, close, overlay: sectionNav.overlay }),
+    [sectionNav.open, close, sectionNav.overlay],
   );
 
   return (
@@ -59,14 +57,12 @@ export default function App() {
                   {/* Immersive, the bar floats over the page's top left, so a page starts below it, by
                       --studio-bar-room. A page that fills the window itself (data-full-bleed: a view's own page, a
                       canvas, a system's pages) gets all of it, and keeps its top clear of the bar by that room, or
-                      its top left by --studio-bar-inset (MainNav.tsx). Beside a navigation that's kept open
-                      (data-nav-kept, SectionNav.tsx) the bar floats over the navigation instead, so the page needs
-                      neither. */}
+                      its top left by --studio-bar-inset (MainNav.tsx). */}
                   <div
                     className={cn(
                       'flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain',
                       immersive &&
-                        '[--studio-bar-room:4rem] pt-(--studio-bar-room) has-[[data-full-bleed]]:pt-0 has-[[data-nav-kept]]:[--studio-bar-inset:0px] has-[[data-nav-kept]]:[--studio-bar-room:0px]',
+                        '[--studio-bar-room:4rem] pt-(--studio-bar-room) has-[[data-full-bleed]]:pt-0',
                     )}
                   >
                     <Outlet />
