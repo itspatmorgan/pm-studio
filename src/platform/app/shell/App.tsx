@@ -27,7 +27,8 @@ export default function App() {
   const frame = useFrameState(where.deep);
   const phone = usePhone();
   // The section navigation opens over the page on a phone and in the immersive frame.
-  const sectionNav = useSectionNav(phone || frame.frame === 'immersive' || frame.frame === 'alone');
+  const immersive = frame.frame === 'immersive';
+  const sectionNav = useSectionNav(phone || immersive || frame.frame === 'alone');
   // How many section navigations are on the page (each SectionNav registers itself), so the rail
   // offers its hide/show toggle exactly when there is one.
   const [navs, setNavs] = useState(0);
@@ -53,13 +54,14 @@ export default function App() {
                   {frame.frame !== 'alone' && (
                     <MainNav sectionNav={navs > 0 ? sectionNav : null} phone={phone} where={where} />
                   )}
-                  {/* Immersive, the bar floats over the page's top left, so a page starts below it. A page that fills
-                      the window itself (data-full-bleed: a view's own page, a canvas) gets all of it, and keeps its
-                      top left clear of the bar by --studio-bar-inset (MainNav.tsx). */}
+                  {/* Immersive, the bar floats over the page's top left, so a page starts below it, by
+                      --studio-bar-room. A page that fills the window itself (data-full-bleed: a view's own page, a
+                      canvas, a system's pages) gets all of it, and keeps its top clear of the bar by that room, or
+                      its top left by --studio-bar-inset (MainNav.tsx). */}
                   <div
                     className={cn(
                       'flex min-h-0 min-w-0 flex-1 flex-col overflow-auto overscroll-contain',
-                      frame.frame === 'immersive' && 'pt-16 has-[[data-full-bleed]]:pt-0',
+                      immersive && '[--studio-bar-room:4rem] pt-(--studio-bar-room) has-[[data-full-bleed]]:pt-0',
                     )}
                   >
                     <Outlet />
