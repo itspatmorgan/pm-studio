@@ -3,8 +3,8 @@ import { defineVisual } from '@module/visuals';
 import { PassageDrawing } from '@/systems/paper/components/ovid';
 import { Sheet } from '../../_components/Sheet';
 
-// Closes Work.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected' });
+// Closed Work, before the compass; it now closes About (about/closing/v05).
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
 
 export default function Version() {
   return (

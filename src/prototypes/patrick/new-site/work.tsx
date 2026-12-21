@@ -65,7 +65,7 @@ export default function Work() {
         <h2 className={heading}>Writing and talks</h2>
         <ul className="mt-8 border-b border-(--line) md:mt-10">{talks.map(t => <li key={t.title} className="border-t border-(--line)"><MediaRow {...t} /></li>)}</ul>
       </section>
-      <Passage of="course" />
+      <Passage of="compass" />
     </Site>
   );
 }
