@@ -1,0 +1,1932 @@
+[
+ {
+  "date": "2026-10-31",
+  "slug": "design-studio-inside-an-open-source-prototyping-sandbox-for-design-teams",
+  "title": "Design Studio: Inside an Open-Source Prototyping Sandbox for Design Teams",
+  "about": "My interview with Xinran Ma for Design with AI, on building a shared prototyping sandbox and open-sourcing it",
+  "pattern": "attractor",
+  "seed": 478,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2026-10-21",
+  "slug": "design-studio-is-yours-to-try",
+  "title": "Design Studio is yours to try",
+  "about": "My open-source design sandbox is ready to share.",
+  "pattern": "planet",
+  "seed": 397,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2026-10-11",
+  "slug": "i-set-out-to-write-a-guide-i-built-a-tool-instead",
+  "title": "I set out to write a guide. I built a tool instead.",
+  "about": "How the open-source Design Studio came together, plus your invitation to try it first.",
+  "pattern": "sphere",
+  "seed": 229,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2026-08-30",
+  "slug": "build-a-design-os",
+  "title": "Build a Design OS",
+  "about": "How a prototype environment became a shared operating layer for design",
+  "pattern": "subdivision",
+  "seed": 915,
+  "theme": "Design",
+  "featured": true
+ },
+ {
+  "date": "2026-08-19",
+  "slug": "inside-my-ai-prototyping-environment",
+  "title": "Inside My AI Prototyping Environment",
+  "about": "A video tour of the AI-assisted prototyping tool I built at Sublime Security.",
+  "pattern": "attractor-3d",
+  "seed": 791,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2026-08-09",
+  "slug": "im-building-again",
+  "title": "I'm Building Again",
+  "about": "Building with code is central to my work again—and I'm documenting what this new era makes possible for designers.",
+  "pattern": "sphere",
+  "seed": 271,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2026-06-07",
+  "slug": "ai-needs-a-plan",
+  "title": "AI Needs a Plan",
+  "about": "Why the best agent work starts with a brief, not a one-shot prompt.",
+  "pattern": "sphere",
+  "seed": 997,
+  "theme": "AI",
+  "featured": true
+ },
+ {
+  "date": "2026-05-31",
+  "slug": "turn-your-portfolio-into-a-laboratory",
+  "title": "Turn Your Portfolio Into a Laboratory",
+  "about": "Why your site should be a space to build, not just a space to present",
+  "pattern": "subdivision",
+  "seed": 481,
+  "theme": "Design",
+  "featured": true
+ },
+ {
+  "date": "2026-05-24",
+  "slug": "how-i-rebuilt-my-portfolio-with-claude-code",
+  "title": "How I Rebuilt My Portfolio With Claude Code",
+  "about": "Why coding your own site is finally worth the effort and what it actually unlocks",
+  "pattern": "attractor-3d",
+  "seed": 218,
+  "theme": "AI",
+  "featured": true
+ },
+ {
+  "date": "2026-05-10",
+  "slug": "designers-are-a-rare-breed",
+  "title": "Designers are a Rare Breed",
+  "about": "AI is raising the floor. The ceiling is yours.",
+  "pattern": "planet",
+  "seed": 317,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2026-03-02",
+  "slug": "prototype-code-is-not-production-code-and-thats-okay",
+  "title": "Prototype Code Is Not Production Code (And That's Okay)",
+  "about": "Why the most important distinction in vibe coding is the one nobody's talking about",
+  "pattern": "iso-cells",
+  "seed": 809,
+  "theme": "Systems thinking",
+  "featured": true
+ },
+ {
+  "date": "2026-02-23",
+  "slug": "your-instructions-now-run-like-code",
+  "title": "Your Instructions Now Run Like Code",
+  "about": "Why your plain-English documentation is more valuable than ever.",
+  "pattern": "attractor",
+  "seed": 900,
+  "theme": "AI",
+  "featured": true
+ },
+ {
+  "date": "2026-02-16",
+  "slug": "curate-your-context",
+  "title": "Curate Your Context",
+  "about": "Your AI is only as good as the context you give it. Learn how curation—not collection—creates the leverage.",
+  "pattern": "planet",
+  "seed": 76,
+  "theme": "AI",
+  "featured": true
+ },
+ {
+  "date": "2026-02-09",
+  "slug": "voice-is-the-missing-link",
+  "title": "Voice is the Missing Link",
+  "about": "How speaking bridges the gap from thinking to text to AI.",
+  "pattern": "attractor-3d",
+  "seed": 275,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2026-02-02",
+  "slug": "ai-runs-on-text-so-should-you",
+  "title": "AI Runs on Text. So Should You.",
+  "about": "Why plain text is where human thinking and AI capability meet.",
+  "pattern": "sphere",
+  "seed": 290,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2025-12-28",
+  "slug": "2025-year-end-letter",
+  "title": "2025 Year-End Letter",
+  "about": "What worked and didn't work this year, and what's next for 2026.",
+  "pattern": "ridgelines",
+  "seed": 642,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2025-11-23",
+  "slug": "the-myth-of-the-perfect-setup",
+  "title": "The Myth of the Perfect Setup",
+  "about": "Why Gear Acquisition Syndrome makes creators busy, but not better.",
+  "pattern": "streamlines",
+  "seed": 304,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2025-11-16",
+  "slug": "the-rhythm-of-creative-progress",
+  "title": "The Rhythm of Creative Progress",
+  "about": "What endurance training taught me about the cycles of creative growth.",
+  "pattern": "cracks",
+  "seed": 297,
+  "theme": "Creative practice",
+  "featured": true
+ },
+ {
+  "date": "2025-11-09",
+  "slug": "when-work-stopped-being-a-place",
+  "title": "When Work Stopped Being a Place",
+  "about": "How we gained flexibility and lost apprenticeship.",
+  "pattern": "ridgelines",
+  "seed": 629,
+  "theme": "Career",
+  "featured": true
+ },
+ {
+  "date": "2025-11-02",
+  "slug": "solitude-is-no-longer-about-being-alone",
+  "title": "Solitude Is No Longer About Being Alone",
+  "about": "Solitude used to be a place. Now it’s a practice.",
+  "pattern": "streamlines",
+  "seed": 780,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2025-10-27",
+  "slug": "the-school-of-rejection",
+  "title": "The School of Rejection",
+  "about": "Don't fear rejection. Become fluent in it.",
+  "pattern": "field",
+  "seed": 686,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2025-10-20",
+  "slug": "power-law-careers",
+  "title": "Power Law Careers",
+  "about": "The collapse of tech's middle class in a winner-take-most world",
+  "pattern": "field",
+  "seed": 192,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2025-09-08",
+  "slug": "picassos-bull-the-art-of-earning-simplicity",
+  "title": "Picasso's Bull - The Art of Earning Simplicity",
+  "about": "The iterative path from complex to essential",
+  "pattern": "truchet",
+  "seed": 71,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2025-09-01",
+  "slug": "mac-miller-the-hollow-promise-of-success",
+  "title": "Mac Miller & The Hollow Promise of Success",
+  "about": "On wealth, work, and why comfort without connection leaves us empty",
+  "pattern": "ridgelines",
+  "seed": 436,
+  "theme": "Career",
+  "featured": true
+ },
+ {
+  "date": "2025-06-30",
+  "slug": "finding-my-way-back-to-unknown-arts",
+  "title": "Finding My Way Back to Unknown Arts",
+  "about": "Why I'm choosing curiosity and authenticity over career content",
+  "pattern": "harmonograph",
+  "seed": 584,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2025-06-15",
+  "slug": "be-a-skill-surfer",
+  "title": "Be a Skill Surfer",
+  "about": "Ride the waves of your curiosity to a more fulfilling career",
+  "pattern": "field",
+  "seed": 626,
+  "theme": "Career",
+  "featured": true
+ },
+ {
+  "date": "2025-06-08",
+  "slug": "why-i-went-video-first-with-my-design-portfolio-and-how-you-can-too",
+  "title": "Why I Went Video-First With My Design Portfolio — And How You Can, Too",
+  "about": "A practical guide to how I restructured my portfolio around video presentations.",
+  "pattern": "ridgelines",
+  "seed": 134,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2025-06-01",
+  "slug": "i-tried-three-ways-to-ship-a-design-system-heres-what-actually-worked",
+  "title": "I Tried Three Ways to Ship a Design System. Here's What Actually Worked.",
+  "about": "Shipping a successful system takes more than aesthetics - it takes a strategic rollout plan.",
+  "pattern": "reaction-diffusion",
+  "seed": 632,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2025-05-25",
+  "slug": "default-it-or-design-it",
+  "title": "Default It or Design It",
+  "about": "How I learned to stop sweating every UI detail and ship faster",
+  "pattern": "truchet",
+  "seed": 164,
+  "theme": "Design",
+  "featured": true
+ },
+ {
+  "date": "2025-05-18",
+  "slug": "no-country-for-junior-designers",
+  "title": "No Country for Junior Designers",
+  "about": "The structural reality behind disappearing entry-level design roles and some practical advice for finding ways in",
+  "pattern": "ripples",
+  "seed": 796,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2025-05-11",
+  "slug": "how-vibe-coding-improved-my-data-viz-prototypes",
+  "title": "How Vibe Coding Improved My Data Viz Prototypes",
+  "about": "Why I skipped Figma and rebuilt my data viz workflow in code instead",
+  "pattern": "sphere",
+  "seed": 579,
+  "theme": "AI",
+  "featured": true
+ },
+ {
+  "date": "2025-05-04",
+  "slug": "10-heuristics-to-simplify-design-decision-making",
+  "title": "10 Heuristics to Simplify Design Decision-Making",
+  "about": "How I use industry wisdom to guide my work and avoid the paradox of choice",
+  "pattern": "truchet",
+  "seed": 222,
+  "theme": "Design",
+  "featured": true
+ },
+ {
+  "date": "2025-04-20",
+  "slug": "when-creation-becomes-compulsion",
+  "title": "When Creation Becomes Compulsion",
+  "about": "How I mistook output for identity, and what I’m learning now",
+  "pattern": "cracks",
+  "seed": 946,
+  "theme": "Creative practice",
+  "featured": true
+ },
+ {
+  "date": "2025-03-30",
+  "slug": "50-principles-of-unknown-arts",
+  "title": "50 Principles of Unknown Arts",
+  "about": "A compass for creative builders navigating the frontier of technology and creativity.",
+  "pattern": "ridgelines",
+  "seed": 246,
+  "theme": "Career",
+  "featured": true
+ },
+ {
+  "date": "2025-03-09",
+  "slug": "the-end-of-my-sabbatical-and-whats-next",
+  "title": "The End of My Sabbatical (And What's Next)",
+  "about": "My 18-month sabbatical from product design is coming to a close",
+  "pattern": "ridgelines",
+  "seed": 221,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2025-03-02",
+  "slug": "the-project-driven-life",
+  "title": "The Project-Driven Life",
+  "about": "For creative builders, life is a series of projects, not a career path.",
+  "pattern": "harmonograph",
+  "seed": 155,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2025-02-23",
+  "slug": "ai-is-a-prism-not-a-source",
+  "title": "AI is a Prism, Not a Source",
+  "about": "Exploring the new dynamics of creative flow",
+  "pattern": "attractor",
+  "seed": 394,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2025-02-16",
+  "slug": "the-end-of-design-certainty",
+  "title": "The End of Design Certainty",
+  "about": "Why AI forces us to embrace emergence instead of clinging to control and understanding",
+  "pattern": "attractor",
+  "seed": 629,
+  "theme": "AI",
+  "featured": true
+ },
+ {
+  "date": "2025-02-09",
+  "slug": "when-ai-takes-the-drivers-seat",
+  "title": "When AI Takes the Driver's Seat",
+  "about": "OpenAI Operator and the shift to AI-first interfaces",
+  "pattern": "attractor-3d",
+  "seed": 792,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2025-02-02",
+  "slug": "8-design-breakthroughs-defining-ais-future",
+  "title": "8 Design Breakthroughs Defining AI's Future",
+  "about": "How key interface decisions are shaping the next era of human-computer interaction",
+  "pattern": "subdivision",
+  "seed": 676,
+  "theme": "Design",
+  "featured": true
+ },
+ {
+  "date": "2025-01-26",
+  "slug": "the-moment-ai-surpasses-you-and-what-comes-after",
+  "title": "The Moment AI Surpasses You — and What Comes After",
+  "about": "Recalibrating your worldview and learning to thrive when machines master what you do",
+  "pattern": "planet",
+  "seed": 952,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2025-01-19",
+  "slug": "turn-ai-conversations-into-creative-capital",
+  "title": "Turn AI Conversations Into Creative Capital",
+  "about": "How I'm building lasting value from everyday AI interactions",
+  "pattern": "sphere",
+  "seed": 210,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2025-01-12",
+  "slug": "computational-thinking-is-the-new-literacy",
+  "title": "Computational Thinking is the New Literacy",
+  "about": "Why software engineering still matters in an AI world",
+  "pattern": "iso-cells",
+  "seed": 390,
+  "theme": "Systems thinking",
+  "featured": true
+ },
+ {
+  "date": "2025-01-05",
+  "slug": "my-creative-technology-stack-for-2025",
+  "title": "My Creative Technology Stack for 2025",
+  "about": "The tools powering my experiments in AI, writing, and creative work",
+  "pattern": "attractor",
+  "seed": 210,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-12-29",
+  "slug": "review-8-2024-year-in-review",
+  "title": "Review 8 - 2024 Year in Review",
+  "about": "Navigating the S-Curve in a year of experimentation and slow growth",
+  "pattern": "streamlines",
+  "seed": 112,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-12-22",
+  "slug": "25-predictions-for-ai-and-creativity-in-2025",
+  "title": "25 Predictions for AI and Creativity in 2025",
+  "about": "Looking into the crystal ball of our creative future",
+  "pattern": "sphere",
+  "seed": 846,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-12-15",
+  "slug": "breaking-the-ai-agreeability-trap",
+  "title": "Breaking the AI Agreeability Trap",
+  "about": "How to push LLMs Beyond \"Yes-Man\" behavior for deeper collaboration",
+  "pattern": "sphere",
+  "seed": 56,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-12-04",
+  "slug": "voice-in-interface-out",
+  "title": "Voice In, Interface Out",
+  "about": "What Blade Runner understood about AI interfaces decades before ChatGPT",
+  "pattern": "truchet",
+  "seed": 742,
+  "theme": "Design",
+  "featured": true
+ },
+ {
+  "date": "2024-12-01",
+  "slug": "ai-study-guide-1",
+  "title": "AI Study Guide 1",
+  "about": "A fun, practical, 4-week program to sharpen your AI thinking",
+  "pattern": "planet",
+  "seed": 439,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-11-24",
+  "slug": "promptings-split-personality",
+  "title": "Prompting's Split Personality",
+  "about": "As millions chat casually with AI, a new kind of engineering emerges",
+  "pattern": "sphere",
+  "seed": 541,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-11-20",
+  "slug": "the-great-creative-unbundling",
+  "title": "The Great Creative Unbundling",
+  "about": "AI's dual impact on independent creators and corporate employees",
+  "pattern": "planet",
+  "seed": 373,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-11-17",
+  "slug": "teaching-ai-to-document-itself",
+  "title": "Teaching AI to Document Itself",
+  "about": "How I'm using model introspection to solve an important GPT Store UX problem",
+  "pattern": "attractor-3d",
+  "seed": 645,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-11-13",
+  "slug": "the-inconvenient-truth-about-ai-and-jobs",
+  "title": "The Inconvenient Truth About AI and Jobs",
+  "about": "Why the popular 'AI won't take your job' quote fundamentally oversimplifies our future",
+  "pattern": "attractor",
+  "seed": 727,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-11-10",
+  "slug": "narrowing-ais-field-of-view",
+  "title": "Narrowing AI's Field of View",
+  "about": "How I'm transforming general-purpose AI into my specialized project partner",
+  "pattern": "streamlines",
+  "seed": 492,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-11-06",
+  "slug": "the-rise-of-software-as-a-workforce",
+  "title": "The Rise of Software as a Workforce",
+  "about": "From SaaS to SaaW: The Dawn of AI Teammates",
+  "pattern": "planet",
+  "seed": 377,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-11-03",
+  "slug": "the-ai-teammate-hidden-in-every-prompt",
+  "title": "The AI Teammate Hidden in Every Prompt",
+  "about": "It turns out I'm not just building tools, I'm building a team.",
+  "pattern": "attractor-3d",
+  "seed": 901,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-10-30",
+  "slug": "the-best-prompts-start-as-conversations",
+  "title": "The Best Prompts Start as Conversations",
+  "about": "Using the SNAP method to unlock creative flow and richer ideas with AI",
+  "pattern": "attractor",
+  "seed": 958,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-10-27",
+  "slug": "guide-dont-command",
+  "title": "Guide, Don't Command.",
+  "about": "How sharing your thinking process leads to richer AI collaboration",
+  "pattern": "sphere",
+  "seed": 330,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-10-23",
+  "slug": "all-media-is-now-multimedia",
+  "title": "All Media is Now Multimedia",
+  "about": "How AI changes the creative landscape and expectations for modern creators",
+  "pattern": "attractor",
+  "seed": 376,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-10-20",
+  "slug": "diving-into-ai-prompting-patterns",
+  "title": "Diving Into AI Prompting Patterns",
+  "about": "Kickstarting my journey into the creative power of AI and laying the foundation for sharing it all.",
+  "pattern": "attractor-3d",
+  "seed": 669,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2024-10-13",
+  "slug": "train-your-creativity-like-an-olympic-athlete",
+  "title": "Train Your Creativity Like an Olympic Athlete",
+  "about": "How I use intentional training cycles to achieve peak creative performance",
+  "pattern": "streamlines",
+  "seed": 104,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-10-06",
+  "slug": "10-practical-lessons-for-becoming-a-prolific-creator",
+  "title": "10 Practical Lessons for Becoming a Prolific Creator",
+  "about": "Actionable strategies to boost your creative output.",
+  "pattern": "streamlines",
+  "seed": 821,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-09-29",
+  "slug": "creative-success-is-a-numbers-game",
+  "title": "Creative Success is a Numbers Game",
+  "about": "Don't overlook the mathematical edge that powers creative breakthrough",
+  "pattern": "streamlines",
+  "seed": 798,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-09-22",
+  "slug": "your-perfectionism-is-lying-to-you",
+  "title": "Your Perfectionism is Lying to You",
+  "about": "Unpacking the counterintuitive approach that actually drives creative success",
+  "pattern": "streamlines",
+  "seed": 572,
+  "theme": "Creative practice",
+  "featured": true
+ },
+ {
+  "date": "2024-09-15",
+  "slug": "the-next-chapter-introducing-unknown-arts",
+  "title": "The Next Chapter - Introducing Unknown Arts",
+  "about": "Retiring ‘Better by Design’ and revealing the mission driving this evolution.",
+  "pattern": "streamlines",
+  "seed": 806,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-09-08",
+  "slug": "review-7-6-000-subscribers",
+  "title": "Review 7 - 6,000 subscribers",
+  "about": "Lessons from the past 6 months, handling slower growth, and what's next",
+  "pattern": "cracks",
+  "seed": 873,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-09-01",
+  "slug": "why-i-really-got-into-tech-its-not-what-you-think",
+  "title": "Why I Really Got Into Tech (It's Not What You Think)",
+  "about": "Lessons from pursuing passions and paychecks in my quest for work-life harmony",
+  "pattern": "field",
+  "seed": 975,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2024-07-21",
+  "slug": "crafting-your-reality-distortion-field",
+  "title": "Crafting Your Reality Distortion Field",
+  "about": "Why feeling 'crazy' might just be your greatest asset as an innovator",
+  "pattern": "harmonograph",
+  "seed": 792,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-07-07",
+  "slug": "outside-the-ux-echo-chamber",
+  "title": "Outside the UX Echo Chamber",
+  "about": "A CEO's candid response shakes Figma's conference",
+  "pattern": "truchet",
+  "seed": 664,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2024-06-30",
+  "slug": "10-books-that-shaped-how-i-think-about-tech-life-and-creativity",
+  "title": "10 Books That Shaped How I Think About Tech, Life, and Creativity.",
+  "about": "Expanding my horizons through interdisciplinary reading",
+  "pattern": "field",
+  "seed": 440,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2024-06-23",
+  "slug": "10-lies-creatives-tell-themselves-and-how-to-reframe-them",
+  "title": "10 Lies Creatives Tell Themselves (And How to Reframe Them)",
+  "about": "A personal journey through Sahil Bloom's framework",
+  "pattern": "cracks",
+  "seed": 74,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-06-16",
+  "slug": "the-fender-stratocaster",
+  "title": "The Fender Stratocaster",
+  "about": "Exploring the iconic guitar's timeless design",
+  "pattern": "contours",
+  "seed": 351,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2024-06-09",
+  "slug": "improvise-processize-productize",
+  "title": "Improvise, Processize, Productize",
+  "about": "Balancing productization with other work models for business success",
+  "pattern": "iso-cells",
+  "seed": 927,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2024-06-02",
+  "slug": "the-design-founders-juggling-act",
+  "title": "The Design Founder's Juggling Act",
+  "about": "Q&A: How I'm balancing business and design in a tech startup",
+  "pattern": "field",
+  "seed": 165,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2024-05-26",
+  "slug": "the-creative-cold-start-problem",
+  "title": "The Creative Cold Start Problem",
+  "about": "Problems of starting and how you might unblock them",
+  "pattern": "harmonograph",
+  "seed": 691,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-05-19",
+  "slug": "escaping-the-creator-trap",
+  "title": "Escaping the Creator Trap",
+  "about": "Why I’m building a software business in my quest for freedom",
+  "pattern": "ripples",
+  "seed": 840,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2024-05-12",
+  "slug": "the-bittersweet-journey-of-growth",
+  "title": "The Bittersweet Journey of Growth",
+  "about": "Navigating the Grief and Excitement of Personal Evolution",
+  "pattern": "harmonograph",
+  "seed": 976,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-05-05",
+  "slug": "selling-the-vision-building-the-reality",
+  "title": "Selling the Vision, Building the Reality",
+  "about": "Lessons from Both Sides of the Enterprise B2B Sales-Product Divide",
+  "pattern": "reaction-diffusion",
+  "seed": 803,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2024-04-28",
+  "slug": "im-co-founding-a-tech-company",
+  "title": "I'm Co-Founding a Tech Company",
+  "about": "Making the leap from principal designer to startup co-founder",
+  "pattern": "ridgelines",
+  "seed": 714,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2024-04-21",
+  "slug": "3-models-for-framing-software-complexity",
+  "title": "3 Models for Framing Software Complexity",
+  "about": "Using 37 Signals' visual metaphors to strategically approach software projects",
+  "pattern": "reaction-diffusion",
+  "seed": 227,
+  "theme": "Systems thinking",
+  "featured": true
+ },
+ {
+  "date": "2024-04-14",
+  "slug": "24-hours-with-airchat",
+  "title": "24 Hours With Airchat",
+  "about": "First impressions of the design dynamics at play with Naval Ravikant's new voice-led social media app.",
+  "pattern": "truchet",
+  "seed": 342,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2024-04-07",
+  "slug": "3-keys-to-securing-great-work",
+  "title": "3 Keys to Securing Great Work",
+  "about": "Overcoming the objections that stand between you and your dream gig",
+  "pattern": "ripples",
+  "seed": 937,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2024-03-31",
+  "slug": "earn-the-right-to-abstract",
+  "title": "Earn the Right to Abstract",
+  "about": "Learning from Picasso's bull to avoid empty minimalism",
+  "pattern": "truchet",
+  "seed": 942,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2024-03-24",
+  "slug": "surviving-the-taste-gap",
+  "title": "Surviving the Taste Gap",
+  "about": "Learning to coexist with the tension between your taste and skills.",
+  "pattern": "streamlines",
+  "seed": 476,
+  "theme": "Creative practice",
+  "featured": true
+ },
+ {
+  "date": "2024-03-17",
+  "slug": "review-6-5-000-subscribers",
+  "title": "Review 6 - 5,000 Subscribers",
+  "about": "Slow, steady growth, new strategies, and fighting \"The Dip\"",
+  "pattern": "streamlines",
+  "seed": 160,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2024-03-10",
+  "slug": "the-extremes-inform-the-mean",
+  "title": "The Extremes Inform the Mean",
+  "about": "The power of exploring the fringes to unleash creative progress and innovation",
+  "pattern": "cells",
+  "seed": 617,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2024-03-03",
+  "slug": "7-insights-for-navigating-b2b-design",
+  "title": "7 Insights for Navigating B2B Design",
+  "about": "Key dynamics I wish I had known sooner in my enterprise design career.",
+  "pattern": "contours",
+  "seed": 445,
+  "theme": "Design",
+  "featured": true
+ },
+ {
+  "date": "2024-02-18",
+  "slug": "tech-s-continuum-of-control",
+  "title": "Tech’s Continuum of Control",
+  "about": "Centralization, decentralization, and the creators stuck in the middle",
+  "pattern": "cells",
+  "seed": 198,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2024-02-11",
+  "slug": "staking-my-claim-in-the-scalable-class",
+  "title": "Staking My Claim In The Scalable Class",
+  "about": "Using media and code to thrive in the new age of digital leverage",
+  "pattern": "ridgelines",
+  "seed": 897,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2024-01-28",
+  "slug": "24-things-i-know-after-10-years-in-tech-i-wish-i-d-known-in-year-1",
+  "title": "24 Things I Know After 10 Years in Tech, I Wish I’d Known in Year 1",
+  "about": "Lessons learned and wisdom gained in the tech trenches.",
+  "pattern": "ripples",
+  "seed": 212,
+  "theme": "Career",
+  "featured": true
+ },
+ {
+  "date": "2024-01-21",
+  "slug": "understanding-market-readiness-with-the-overton-window",
+  "title": "Understanding Market Readiness with the Overton Window",
+  "about": "Exploring how shifts in public perception shape tech innovation and how we can influence progress",
+  "pattern": "cells",
+  "seed": 336,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2024-01-14",
+  "slug": "from-equity-to-awakening",
+  "title": "From Equity to Awakening",
+  "about": "My story of professional loss and finding my way in a changing industry",
+  "pattern": "ripples",
+  "seed": 146,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2024-01-07",
+  "slug": "from-designer-to-business-visionary-10-entrepreneurs-transformative-insights",
+  "title": "From Designer to Business Visionary 10 Entrepreneurs' Transformative Insights",
+  "about": "Unveiling the lessons behind the creative employee to entrepreneur shift",
+  "pattern": "cells",
+  "seed": 117,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-12-31",
+  "slug": "the-dawn-of-the-tech-generalist-renaissance",
+  "title": "The Dawn of the Tech Generalist Renaissance",
+  "about": "Embracing multidisciplinary skills at the frontier of innovation",
+  "pattern": "field",
+  "seed": 828,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2023-12-24",
+  "slug": "better-by-design-community-digest-1",
+  "title": "Better by Design Community Digest 1",
+  "about": "Ideas that resonated with the community in November & December",
+  "pattern": "harmonograph",
+  "seed": 463,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-12-17",
+  "slug": "16-red-flags-to-spot-in-your-next-job-hunt",
+  "title": "16 Red Flags to Spot in Your Next Job Hunt",
+  "about": "Navigate your career path wisely by spotting these early warning signs in potential roles.",
+  "pattern": "ridgelines",
+  "seed": 190,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2023-12-10",
+  "slug": "how-i-elevate-my-presentations-with-figma",
+  "title": "How I Elevate My Presentations with Figma",
+  "about": "7 tactics that turn Figma into my presentation tool of choice",
+  "pattern": "truchet",
+  "seed": 938,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-12-03",
+  "slug": "the-design-impact-framework",
+  "title": "The Design IMPACT Framework",
+  "about": "A 6-step process for taking action and driving change in restrictive corporate environments",
+  "pattern": "reaction-diffusion",
+  "seed": 699,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-11-26",
+  "slug": "why-i-burned-out-and-how-im-recovering",
+  "title": "Why I Burned Out and How I'm Recovering",
+  "about": "Sharing my experience with career burnout so that others might avoid my fate.",
+  "pattern": "field",
+  "seed": 270,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2023-11-19",
+  "slug": "100-books-to-grow-as-a-creative-builder",
+  "title": "100 Books to Grow as a Creative Builder",
+  "about": "A community-vetted library to inspire design growth and innovation with suggested starting points. Includes FREE Notion database access.",
+  "pattern": "harmonograph",
+  "seed": 617,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-11-12",
+  "slug": "why-you-should-curate-not-create-a-design-system",
+  "title": "Why You Should *Curate*, Not Create, a Design System",
+  "about": "How strategic curation and targeted customization can elevate your design practice",
+  "pattern": "contours",
+  "seed": 206,
+  "theme": "Design",
+  "featured": true
+ },
+ {
+  "date": "2023-11-05",
+  "slug": "reverse-engineering-youtubes-video-grid-ui-in-figma",
+  "title": "Reverse engineering YouTube's video grid UI in Figma",
+  "about": "A step-by-step video walkthrough reverse engineering YouTube’s video grid UI, plus get exclusive access to the resulting Figma file.",
+  "pattern": "truchet",
+  "seed": 805,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-10-22",
+  "slug": "how-i-make-an-aesthetic-figma-thumbnail-component-that-scales",
+  "title": "How I Make an Aesthetic Figma Thumbnail Component That Scales",
+  "about": "A UI tutorial showing my process, including a video recording you can follow and a Figma community file you can save",
+  "pattern": "truchet",
+  "seed": 774,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-10-15",
+  "slug": "how-to-find-balance-as-a-maker-and-manager",
+  "title": "How to Find Balance as a Maker and Manager",
+  "about": "Improving your workflow with ideas from Paul Graham's seminal \"Maker's Schedule versus the Manager's Schedule\" concept.",
+  "pattern": "streamlines",
+  "seed": 546,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-10-08",
+  "slug": "liquid-death-selling-rebellion-one-sip-at-a-time",
+  "title": "Liquid Death Selling Rebellion, One Sip at a Time",
+  "about": "A look at how Liquid Death is 'Murdering Your Thirst' and industry norms",
+  "pattern": "reaction-diffusion",
+  "seed": 725,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-10-01",
+  "slug": "why-creatives-should-treat-their-work-like-athletic-training",
+  "title": "Why Creatives Should Treat Their Work Like Athletic Training",
+  "about": "Replacing the 40hr grind with deliberate cycles of focus and rest",
+  "pattern": "cracks",
+  "seed": 421,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-09-24",
+  "slug": "how-to-make-the-case-for-design-systems",
+  "title": "How to Make the Case for Design Systems",
+  "about": "Building support for design systems by framing their benefits for reluctant designers, engineers, and PMs",
+  "pattern": "iso-cells",
+  "seed": 16,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-09-17",
+  "slug": "a-tale-of-three-layoffs",
+  "title": "A Tale of Three Layoffs",
+  "about": "Lessons from my experience getting laid off... again",
+  "pattern": "field",
+  "seed": 6,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2023-09-14",
+  "slug": "special-edition-the-most-advanced-yet-acceptable-products-win",
+  "title": "Special Edition The most advanced yet acceptable products win",
+  "about": "A new article by me on making hit products. Out now on Every.",
+  "pattern": "subdivision",
+  "seed": 741,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-09-10",
+  "slug": "design-to-win-using-the-competition-to-unlock-better-design",
+  "title": "Design to Win - Using the Competition to Unlock Better Design",
+  "about": "The strategic use of competitive, complementary, and comparative research",
+  "pattern": "subdivision",
+  "seed": 522,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-09-03",
+  "slug": "the-design-execution-gap",
+  "title": "The Design Execution Gap",
+  "about": "Why it's hard to stick the landing with design execution and what we might do about it.",
+  "pattern": "contours",
+  "seed": 572,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-08-27",
+  "slug": "the-single-most-important-thing",
+  "title": "The Single Most Important Thing",
+  "about": "Practice the art of focus and prioritization with the help of a simple heuristic",
+  "pattern": "harmonograph",
+  "seed": 860,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-08-20",
+  "slug": "5-proven-sets-of-design-principles-and-how-i-use-them",
+  "title": "5 Proven Sets of Design Principles and How I Use Them",
+  "about": "Tried and true guidelines for crafting great quality, high impact designs",
+  "pattern": "truchet",
+  "seed": 563,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-08-13",
+  "slug": "4-tips-for-clear-communication",
+  "title": "4 Tips for Clear Communication",
+  "about": "How to build bridges, not barriers, with your words.",
+  "pattern": "ripples",
+  "seed": 560,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2023-08-06",
+  "slug": "the-gooseneck-kettle",
+  "title": "The Gooseneck Kettle",
+  "about": "#24: A classic blend of form and function that enriches my daily ritual",
+  "pattern": "subdivision",
+  "seed": 539,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-07-30",
+  "slug": "review-5-doubling-in-half-the-time",
+  "title": "Review 5 - Doubling in half the time",
+  "about": "A business check-in on growing from 1,000 to 2,000 subscribers",
+  "pattern": "harmonograph",
+  "seed": 249,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-07-26",
+  "slug": "embracing-life-as-a-creative-technology-misfit",
+  "title": "Embracing life as a creative technology misfit",
+  "about": "Where is a design technology hybrid supposed to go?",
+  "pattern": "field",
+  "seed": 253,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2023-07-23",
+  "slug": "the-amazon-smile-logo",
+  "title": "The Amazon \"Smile\" Logo",
+  "about": "#23 - A walk-through of the 5 years of iterations that led to today's design",
+  "pattern": "subdivision",
+  "seed": 449,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-07-19",
+  "slug": "the-era-of-design-entrepreneurship",
+  "title": "The Era of Design Entrepreneurship",
+  "about": "Emerging opportunities for entrepreneurial designers in the new age of work",
+  "pattern": "ripples",
+  "seed": 797,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2023-07-16",
+  "slug": "the-aluminum-can-innovation-hiding-in-plain-sight",
+  "title": "The aluminum can Innovation hiding in plain sight",
+  "about": "Lessons from Coors' pioneering design that became a market standard",
+  "pattern": "truchet",
+  "seed": 626,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-07-12",
+  "slug": "50-resources-to-grow-your-strategic-thinking",
+  "title": "50 Resources to Grow Your Strategic Thinking",
+  "about": "Shared by the community. Curated by me.",
+  "pattern": "reaction-diffusion",
+  "seed": 77,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-07-09",
+  "slug": "eames-shell-chair",
+  "title": "Eames Shell Chair",
+  "about": "Taste of Quality #22",
+  "pattern": "truchet",
+  "seed": 320,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-07-02",
+  "slug": "nintendo-switch-gamings-hybrid-darling",
+  "title": "Nintendo Switch Gaming's Hybrid Darling",
+  "about": "How Nintendo's breakthrough portable console rose from the ashes of its innovative, but unsuccessful predecessor.",
+  "pattern": "subdivision",
+  "seed": 971,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-06-25",
+  "slug": "the-sonicare-toothbrush",
+  "title": "The Sonicare Toothbrush",
+  "about": "Taste of Quality #21",
+  "pattern": "contours",
+  "seed": 881,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-06-18",
+  "slug": "google-search-a-paradigm-shift-for-internet-discovery",
+  "title": "Google Search A paradigm shift for internet discovery",
+  "about": "How a better algorithm led to a better user experience... and hundreds of billions of dollars in revenue",
+  "pattern": "truchet",
+  "seed": 371,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-06-11",
+  "slug": "the-anglepoise-lamp",
+  "title": "The Anglepoise Lamp",
+  "about": "Taste of Quality #20",
+  "pattern": "truchet",
+  "seed": 703,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-06-04",
+  "slug": "teenage-engineering-op-1-the-micro-synth-with-massive-impact",
+  "title": "Teenage Engineering OP-1 The micro synth with massive impact",
+  "about": "The unexpected journey of a portable synthesizer that captured the public imagination and launched a powerhouse design studio",
+  "pattern": "truchet",
+  "seed": 62,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-05-22",
+  "slug": "the-vitamix-blender",
+  "title": "The Vitamix Blender",
+  "about": "Taste of Quality #19",
+  "pattern": "contours",
+  "seed": 190,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-05-15",
+  "slug": "variety-the-spice-of-life-or-a-creative-distraction",
+  "title": "Variety the spice of life or a creative distraction?",
+  "about": "Harnessing the power of variety in creative work without losing focus",
+  "pattern": "streamlines",
+  "seed": 759,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-05-08",
+  "slug": "review-4-1-year-70-articles-28-000-growth",
+  "title": "Review 4 - 1 year, 70 articles, 28,000% growth",
+  "about": "Lessons from writing 100,000+ words in my first year on Substack and what’s to come in year 2",
+  "pattern": "cracks",
+  "seed": 290,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-05-01",
+  "slug": "10-youtube-channels-to-ignite-your-creative-spark",
+  "title": "10 YouTube channels to ignite your creative spark",
+  "about": "Multidisciplinary insights from Creators to help you on your creative path",
+  "pattern": "streamlines",
+  "seed": 706,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-04-24",
+  "slug": "interview-chase-adams",
+  "title": "Interview Chase Adams",
+  "about": "His journey, the practical impact of multidisciplinary skills, and what he's curious about right now",
+  "pattern": "ripples",
+  "seed": 583,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2023-04-20",
+  "slug": "the-creative-mba-13",
+  "title": "The Creative MBA 13",
+  "about": "Mental models, simplicity in code, the 4 P's of marketing, modal vs. dialog, and trusting your instincts",
+  "pattern": "cells",
+  "seed": 220,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-04-17",
+  "slug": "my-pathless-path-into-technology-design-and-beyond",
+  "title": "My Pathless Path Into Technology, Design and Beyond",
+  "about": "How a liberal arts kid becomes a brand strategist, an engineer, a designer and whatever's next",
+  "pattern": "ridgelines",
+  "seed": 801,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2023-04-13",
+  "slug": "the-creative-mba-12",
+  "title": "The Creative MBA 12",
+  "about": "Stated & revealed preferences, NNg principle #2, value propositions, Object-oriented programming, and why you should always be bargaining",
+  "pattern": "iso-cells",
+  "seed": 633,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-04-06",
+  "slug": "the-creative-mba-11",
+  "title": "The Creative MBA 11",
+  "about": "The Ship of Theseus, Gestalt closure, 5 steps to \"dating\" your customer, typeface vs. font, and the magnificent Garcia House",
+  "pattern": "cells",
+  "seed": 47,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-04-03",
+  "slug": "the-5-zones-of-peak-creative-fitness",
+  "title": "The 5 zones of peak creative fitness",
+  "about": "Using zone-based training to boost your creativity and unlock your potential",
+  "pattern": "cracks",
+  "seed": 966,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-03-30",
+  "slug": "the-creative-mba-10",
+  "title": "The Creative MBA 10",
+  "about": "The Social Me, A11y understandability, profit centers v. cost centers, style sheets, body of work",
+  "pattern": "cells",
+  "seed": 460,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-03-27",
+  "slug": "amazon-kindle-a-new-chapter-in-reading",
+  "title": "Amazon Kindle - A New Chapter in Reading",
+  "about": "Breaking down the design principles behind Amazon's hit device",
+  "pattern": "subdivision",
+  "seed": 798,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-03-23",
+  "slug": "the-creative-mba-9",
+  "title": "The Creative MBA 9",
+  "about": "The Middle Way, modularity, product-market fit, responsive design, and company-employee fit",
+  "pattern": "cells",
+  "seed": 933,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-03-16",
+  "slug": "the-creative-mba-8",
+  "title": "The Creative MBA 8",
+  "about": "The appeal to novelty, aesthetics, the 7 powers of business, box shadow, and earning the right to abstract",
+  "pattern": "cells",
+  "seed": 520,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-03-13",
+  "slug": "the-enduring-power-of-the-maya-rule",
+  "title": "The Enduring Power of the MAYA Rule",
+  "about": "Finding balance in the endless quest for breakthrough design",
+  "pattern": "contours",
+  "seed": 11,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-03-09",
+  "slug": "the-creative-mba-7",
+  "title": "The Creative MBA 7",
+  "about": "Cognitive bias vs. logical fallacy, respecting human vulnerabilities, permission marketing, and system status colors",
+  "pattern": "reaction-diffusion",
+  "seed": 721,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-03-06",
+  "slug": "porsche-911-a-dream-in-the-shape-of-a-sports-car",
+  "title": "Porsche 911 - A Dream in the Shape of a Sports Car",
+  "about": "Uncovering the key elements that define the sports car's timeless allure",
+  "pattern": "subdivision",
+  "seed": 393,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-03-02",
+  "slug": "the-creative-mba-6",
+  "title": "The Creative MBA 6",
+  "about": "The Ring of Gyges, Rams principle 1, the box model, land & expand, and “covering” your favorite work",
+  "pattern": "reaction-diffusion",
+  "seed": 308,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-02-27",
+  "slug": "7-rules-of-improv-comedy-that-made-me-a-better-creative-professional",
+  "title": "7 rules of improv comedy that made me a better creative professional",
+  "about": "The world of improv has much more to offer than just \"yes, and\"",
+  "pattern": "cracks",
+  "seed": 574,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-02-23",
+  "slug": "review-3-1-000-subscribers",
+  "title": "Review 3 - 1,000 subscribers",
+  "about": "The story and the data behind the journey so far, and what's next",
+  "pattern": "cracks",
+  "seed": 199,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-02-20",
+  "slug": "the-creative-mba-5",
+  "title": "The Creative MBA 5",
+  "about": "The double diamond, A11y principle 1, 5 interdependent processes of business, 8pt grid, design tokens and t-shaped skills",
+  "pattern": "cells",
+  "seed": 894,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-02-16",
+  "slug": "dr-bronners-soaps",
+  "title": "Dr. Bronner's Soaps",
+  "about": "Taste of Quality #18",
+  "pattern": "truchet",
+  "seed": 524,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-02-13",
+  "slug": "dangerous-lies-creators-tell-themselves",
+  "title": "Dangerous lies creators tell themselves",
+  "about": "Using Sahil Bloom's framework as a jumping-off point for talking about common creative struggles",
+  "pattern": "streamlines",
+  "seed": 832,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-02-06",
+  "slug": "the-creative-mba-4",
+  "title": "The Creative MBA 4",
+  "about": "Divergent/convergent thinking, type scales, NN/g heuristic #1, and more...",
+  "pattern": "reaction-diffusion",
+  "seed": 481,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-02-02",
+  "slug": "stardew-valley",
+  "title": "Stardew Valley",
+  "about": "Taste of Quality #17",
+  "pattern": "subdivision",
+  "seed": 10,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-01-30",
+  "slug": "10-types-of-tech-debt-that-have-broken-my-creative-heart",
+  "title": "10 Types of Tech Debt That Have Broken My Creative Heart",
+  "about": "A lighthearted breakdown of scenarios I’ve experienced to help you prepare for situations you might encounter",
+  "pattern": "iso-cells",
+  "seed": 444,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-01-23",
+  "slug": "be-prolific-why-more-is-more-for-creative-impact",
+  "title": "Be Prolific - Why More is More for Creative Impact",
+  "about": "Plus, 5 strategies for increasing your creative output",
+  "pattern": "cracks",
+  "seed": 267,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2023-01-19",
+  "slug": "the-concorde-jet",
+  "title": "The Concorde Jet",
+  "about": "Taste of Quality #16",
+  "pattern": "subdivision",
+  "seed": 880,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-01-16",
+  "slug": "the-creative-mba-3",
+  "title": "The Creative MBA 3",
+  "about": "The Golden Mean, wrangling scope, hex codes, and more",
+  "pattern": "iso-cells",
+  "seed": 68,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-01-09",
+  "slug": "the-creative-mba-2",
+  "title": "The Creative MBA 2",
+  "about": "The Seinfeld strategy, Gestalt similarity, color harmonies, and more...",
+  "pattern": "iso-cells",
+  "seed": 654,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2023-01-05",
+  "slug": "apple-fitness",
+  "title": "Apple Fitness+",
+  "about": "Taste of Quality #15",
+  "pattern": "contours",
+  "seed": 374,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2023-01-02",
+  "slug": "the-creative-mba-1",
+  "title": "The Creative MBA 1",
+  "about": "Kickstart the growth of your design toolkit in 2023.",
+  "pattern": "iso-cells",
+  "seed": 241,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2022-12-29",
+  "slug": "review-2-first-year-review",
+  "title": "Review 2 - First-year review",
+  "about": "Lessons from the newsletter in 2022 and a roadmap for what's to come in 2023.",
+  "pattern": "streamlines",
+  "seed": 234,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2022-12-26",
+  "slug": "you-need-a-budget",
+  "title": "You Need a Budget",
+  "about": "Taste of Quality #14",
+  "pattern": "contours",
+  "seed": 6,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-12-19",
+  "slug": "10-non-design-books-that-made-me-a-better-designer",
+  "title": "10 Non-Design Books that Made Me a Better Designer",
+  "about": "Design insights don't have to come from design books",
+  "pattern": "contours",
+  "seed": 439,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-12-12",
+  "slug": "the-chelsea-boot",
+  "title": "The Chelsea Boot",
+  "about": "Taste of Quality #13",
+  "pattern": "subdivision",
+  "seed": 249,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-12-05",
+  "slug": "the-3-perspectives-that-lead-to-product-innovation",
+  "title": "The 3 Perspectives that Lead to Product Innovation",
+  "about": "Encouraging design thinking through collaboration the IDEO Way",
+  "pattern": "reaction-diffusion",
+  "seed": 807,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2022-11-28",
+  "slug": "the-motorola-razr-v3",
+  "title": "The Motorola Razr v3",
+  "about": "Taste of Quality #12",
+  "pattern": "subdivision",
+  "seed": 711,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-11-21",
+  "slug": "how-to-flex-the-soft-power-of-design",
+  "title": "How to Flex the Soft Power of Design",
+  "about": "Making an impact when org structures aren't in your favor.",
+  "pattern": "ripples",
+  "seed": 348,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2022-11-14",
+  "slug": "dyson-cordless-vacuums",
+  "title": "Dyson Cordless Vacuums",
+  "about": "Taste of Quality #11",
+  "pattern": "contours",
+  "seed": 697,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-11-06",
+  "slug": "how-to-avoid-technical-lock-in-for-better-software-design",
+  "title": "How to Avoid Technical Lock-In for Better Software Design",
+  "about": "Making intentional design decisions to keep your options open",
+  "pattern": "cells",
+  "seed": 596,
+  "theme": "Systems thinking",
+  "featured": true
+ },
+ {
+  "date": "2022-10-30",
+  "slug": "the-nyc-subway-map",
+  "title": "The NYC Subway Map",
+  "about": "Taste of Quality #10",
+  "pattern": "subdivision",
+  "seed": 98,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-10-16",
+  "slug": "why-i-changed-my-mind-about-ai-for-creative-work",
+  "title": "Why I changed my mind about AI for creative work",
+  "about": "First impressions from the week AI took over my feed.",
+  "pattern": "attractor",
+  "seed": 850,
+  "theme": "AI",
+  "featured": false
+ },
+ {
+  "date": "2022-10-09",
+  "slug": "converse-all-stars",
+  "title": "Converse All-Stars",
+  "about": "Taste of Quality #9",
+  "pattern": "truchet",
+  "seed": 513,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-10-02",
+  "slug": "how-i-find-balance-with-creative-work",
+  "title": "How I Find Balance with Creative Work",
+  "about": "Keeping the ideas flowing in spite of the 40-hour week and hustle culture grind.",
+  "pattern": "harmonograph",
+  "seed": 30,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2022-09-18",
+  "slug": "apple-airpods",
+  "title": "Apple AirPods",
+  "about": "Taste of Quality #8",
+  "pattern": "truchet",
+  "seed": 309,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-09-12",
+  "slug": "how-i-prototype-to-communicate-not-complicate-in-figma",
+  "title": "How I Prototype to Communicate, Not Complicate, in Figma",
+  "about": "5 techniques for getting your message across without getting lost in the weeds.",
+  "pattern": "truchet",
+  "seed": 991,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-09-07",
+  "slug": "the-pedestal-collection",
+  "title": "The Pedestal Collection",
+  "about": "Taste of Quality #7",
+  "pattern": "subdivision",
+  "seed": 498,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-09-04",
+  "slug": "review-1-zero-to-one",
+  "title": "Review 1 - Zero to One",
+  "about": "\"Going pro\", creating momentum, and collecting small wins",
+  "pattern": "cracks",
+  "seed": 277,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2022-08-31",
+  "slug": "the-shure-sm7b-microphone",
+  "title": "The Shure SM7B Microphone",
+  "about": "Taste of Quality #6:",
+  "pattern": "truchet",
+  "seed": 835,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-08-24",
+  "slug": "the-nintendo-switch",
+  "title": "The Nintendo Switch",
+  "about": "Taste of Quality #5",
+  "pattern": "subdivision",
+  "seed": 921,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-08-17",
+  "slug": "the-fender-stratocaster-2022",
+  "title": "The Fender Stratocaster (2022)",
+  "about": "Taste of Quality #4",
+  "pattern": "contours",
+  "seed": 212,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-08-14",
+  "slug": "10-keyboard-shortcuts-that-will-give-you-figma-superpowers",
+  "title": "10 Keyboard Shortcuts that Will Give You Figma Superpowers",
+  "about": "As shared by over 85 designers in 225+ responses.",
+  "pattern": "contours",
+  "seed": 474,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-08-10",
+  "slug": "braun-alarm-clocks",
+  "title": "Braun Alarm Clocks",
+  "about": "Taste of Quality #3",
+  "pattern": "subdivision",
+  "seed": 137,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-08-03",
+  "slug": "the-aeropress",
+  "title": "The AeroPress",
+  "about": "Taste of Quality #2",
+  "pattern": "contours",
+  "seed": 773,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-07-31",
+  "slug": "aim-for-best-in-the-world-bar-none",
+  "title": "Aim for \"best in the world, bar none.\"",
+  "about": "The importance of quality, craftsmanship, and aspiration for designing great products and finding your place in tech.",
+  "pattern": "contours",
+  "seed": 870,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-07-27",
+  "slug": "the-cesca-chair",
+  "title": "The Cesca Chair",
+  "about": "Taste of Quality #1",
+  "pattern": "contours",
+  "seed": 390,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-07-25",
+  "slug": "introducing-the-us-wds-color-library-for-figma",
+  "title": "Introducing the US WDS color library for Figma",
+  "about": "A robust, multi-purpose color system for web UI projects",
+  "pattern": "contours",
+  "seed": 707,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-06-12",
+  "slug": "why-should-i-give-a-f-k-about-design-systems",
+  "title": "\"Why should I give a f**k about design systems?\"",
+  "about": "Directly answering the question your stakeholders will think but not ask",
+  "pattern": "cells",
+  "seed": 1,
+  "theme": "Systems thinking",
+  "featured": false
+ },
+ {
+  "date": "2022-06-01",
+  "slug": "1-figma-file-type-7-types-of-work",
+  "title": "1 Figma file type, 7 types of work",
+  "about": "How I bring more clarity and intention to my Figma design files",
+  "pattern": "truchet",
+  "seed": 906,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-05-16",
+  "slug": "figma-helpers-the-custom-library-i-use-to-kickstart-my-designs",
+  "title": "Figma Helpers the custom library I use to kickstart my designs",
+  "about": "Aka. design systems aren't just for the product anymore!",
+  "pattern": "truchet",
+  "seed": 695,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-03-01",
+  "slug": "how-to-run-a-brainstorm-like-a-ux-designer",
+  "title": "How to run a brainstorm like a UX designer",
+  "about": "If you’ve worked in business there’s a good chance you’ve been in a ‘brainstorm’ meeting where a lot of ideas are expressed but either a) people leave…",
+  "pattern": "contours",
+  "seed": 769,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-02-22",
+  "slug": "moving-past-your-own-design-decisions",
+  "title": "Moving past your own design decisions",
+  "about": "Last week one of the engineers I work with complimented me on my ability to move on from my past design decisions.",
+  "pattern": "subdivision",
+  "seed": 817,
+  "theme": "Design",
+  "featured": false
+ },
+ {
+  "date": "2022-02-15",
+  "slug": "the-junior-product-designer-dilemma",
+  "title": "The ‘Junior Product Designer’ Dilemma",
+  "about": "If you work in-house in product design right now I bet you’ve come across this issue: teams need product designers, there’s junior talent available, but the…",
+  "pattern": "field",
+  "seed": 887,
+  "theme": "Career",
+  "featured": false
+ },
+ {
+  "date": "2022-02-07",
+  "slug": "curation-is-creation",
+  "title": "Curation is Creation",
+  "about": "‘Curation is Creation’ is the name of a book I picked up last week by Colin Wright.",
+  "pattern": "streamlines",
+  "seed": 414,
+  "theme": "Creative practice",
+  "featured": false
+ },
+ {
+  "date": "2022-01-31",
+  "slug": "bullshit-jobs",
+  "title": "Bullshit Jobs",
+  "about": "I spent the first year and half of my working life at Leo Burnett, a big ad agency in Chicago.",
+  "pattern": "ridgelines",
+  "seed": 418,
+  "theme": "Career",
+  "featured": false
+ }
+]

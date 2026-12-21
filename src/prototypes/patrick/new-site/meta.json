@@ -21,6 +21,8 @@
     "principles.tsx",
     "about.tsx",
     "colophon.tsx",
+    "links.tsx",
+    "not-found.tsx",
     "system-sheets",
     "system-sheets/color.tsx",
     "system-sheets/type.tsx",

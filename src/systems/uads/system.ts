@@ -38,9 +38,9 @@ export default {
       id: 'itspatmorgan-personal',
       label: 'Patrick\'s own parts',
       package: '@itspatmorgan/personal',
-      description: 'What belongs to Patrick\'s site rather than to UADS, kept beside it in personal/: the case study demos',
+      description: 'What belongs to Patrick\'s site rather than to UADS, kept beside it in personal/: the case study demos and the essays the site publishes',
       docs: 'https://github.com/itspatmorgan/pm-studio/tree/main/src/systems/uads/personal',
-      components: ['sublime', 'query-builder', 'expansion', 'studio-case', 'design-studio', 'work-card'],
+      components: ['sublime', 'query-builder', 'expansion', 'studio-case', 'design-studio', 'work-card', 'published-essays'],
     },
     {
       kind: 'package',

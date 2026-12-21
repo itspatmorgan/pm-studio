@@ -1,7 +1,7 @@
 /** @studio-id xqq9chpa0h15hx0a */
 import { useRef } from 'react';
 import { Article } from '@/systems/uads/components/article';
-import { EssayArt, everyEssay, monthOf } from '@/systems/uads/components/essay-timeline';
+import { EssayArt, monthOf, useEssays } from '@/systems/uads/components/essay-timeline';
 import { Opens } from '@/systems/uads/components/opens';
 import { visualSearch } from '@/systems/uads/components/pattern-engine';
 import { useDark } from '@/systems/uads/components/theme-hooks';
@@ -14,10 +14,8 @@ import { Site } from './_components/site';
 // What every essay's page is, shown with one that has most of what an essay can: parts, pictures, lists and a lot of links. It has what
 // its page on itspatmorgan.com has, and ends with the essays on either side of it.
 
-const at = everyEssay.findIndex(e => e.slug === HERE);
-const essay = everyEssay[at];
-
-function Beside() {
+function Beside({ at }: { at: number }) {
+  const everyEssay = useEssays();
   const root = useRef<HTMLElement>(null);
   const dark = useDark(root);
   return (
@@ -39,17 +37,27 @@ function Beside() {
   );
 }
 
-export default function EssayPage() {
+function Essay() {
+  const everyEssay = useEssays();
+  const at = everyEssay.findIndex(e => e.slug === HERE);
+  const essay = everyEssay[at];
+  if (!essay) return null;
   return (
-    <Site in="writing">
       <Article
         essay={essay}
         opens={visual => <Opens name="Pattern Engine" label="Open in Pattern Engine" {...PATTERNS(visualSearch(visual, { article: essay.slug }))} />}
         source={<>First published in <a href="https://www.unknownarts.com/p/how-i-rebuilt-my-portfolio-with-claude" target="_blank" rel="noopener noreferrer" className={`${link} whitespace-nowrap`}>Unknown Arts <Out /></a></>}
-        after={<Beside />}
+        after={<Beside at={at} />}
       >
         <Words />
       </Article>
+  );
+}
+
+export default function EssayPage() {
+  return (
+    <Site in="writing">
+      <Essay />
     </Site>
   );
 }
