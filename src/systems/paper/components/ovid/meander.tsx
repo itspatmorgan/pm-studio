@@ -1,10 +1,11 @@
 import { drawFill, GAP, parts, plan, type Node, type Rect } from '../dividing-field/cells';
-import { clamp, sheet, smooth, toward, useStage, type Scene } from './stage';
+import { fly, flyer } from './flight';
+import { clamp, mix, sheet, smooth, toward, useStage, type Scene } from './stage';
 
 // The labyrinth as Ovid tells it, like the Maeander, which runs back into itself and sees the waves still to come (VIII.162–166). Drawn
 // in Home's plan: its cells, quiet, and one line winding through them that loops back on itself again and again. Each cell it passes
-// through keeps its pattern, so the field fills in behind it, and at last the line straightens, rises out of the plan and grows barbs:
-// the long way, become a feather. The pointer brings up the cells near it. It's finished and still where motion is reduced.
+// through keeps its pattern, so the field fills in behind it, and where the river leaves the plan a pair of wings rises from its end
+// and flies out, to hold in the air at the far corner: the long way, and then the way out. The pointer brings up the cells near it. It's finished and still where motion is reduced.
 
 type Cell = { node: Node; r: Rect; at: number; lit: number; near: number };
 
@@ -16,7 +17,8 @@ const leaves = (node: Node, r: Rect, out: Cell[]) => {
   leaves(node.kids[1], b, out);
 };
 
-const scene: Scene = ({ colors, phone }) => {
+const scene: Scene = ({ colors, dark, phone }) => {
+  const wings = flyer(0.2);
   let size = '';
   let cells: Cell[] = [];
   let path: number[][] = [];
@@ -37,7 +39,8 @@ const scene: Scene = ({ colors, phone }) => {
     for (let i = 1; i <= N; i++) {
       const u = i / N;
       const th0 = (1.75 + 0.45 * u) * (0.92 + 0.08 * Math.sin(u * 11));
-      const k = Math.PI * 2 * turns * u;
+      // A little past the last whole turn, so it ends climbing, toward the way out.
+      const k = Math.PI * 2 * (turns + 0.12) * u;
       head = th0 * Math.sin(k) + th0 ** 3 * (0.012 * Math.cos(3 * k) - 0.025 * Math.sin(3 * k)) - 0.18 * u;
       x += Math.cos(head);
       y -= Math.sin(head);
@@ -49,13 +52,17 @@ const scene: Scene = ({ colors, phone }) => {
     const oy = fy + fh * 0.52 - ((y0 + y1) / 2) * sc;
     path = raw.map(([px, py]) => [fx + 30 + (px - x0) * sc, oy + py * sc]);
     river = path.length;
-    // Then it straightens and rises out of the plan to the far corner, as a shaft.
+    // Then the way the wings go: out of the plan and up to the far corner, where they hold. It isn't drawn.
     const [ex, ey] = path[path.length - 1];
+    // It leaves the way the river was going, so the two are one line.
+    const [px, py] = path[path.length - 12];
+    const go = Math.hypot(ex - px, ey - py) || 1;
+    const reach = (w - ex) * 0.5;
     const ends = [
       [ex, ey],
-      [ex + (w - ex) * 0.35, ey - fh * 0.05],
-      [w * 0.93, fy + fh * 0.05],
-      [w * 1.02, -h * 0.1],
+      [ex + ((ex - px) / go) * reach, ey + ((ey - py) / go) * reach],
+      [w * 0.86, fy + fh * 0.15],
+      [w * (phone ? 0.84 : 0.9), h * 0.14],
     ];
     for (let i = 1; i <= 240; i++) {
       const s = i / 240;
@@ -67,7 +74,7 @@ const scene: Scene = ({ colors, phone }) => {
       for (const c of cells) if (c.at === Infinity && i < river && x > c.r.x + 2 && x < c.r.x + c.r.w - 2 && y > c.r.y + 2 && y < c.r.y + c.r.h - 2) c.at = i / path.length;
     });
   };
-  return ({ ctx, w, h, dt, open, pointer, still }) => {
+  return ({ ctx, w, h, t, dt, open, pointer, still }) => {
     if (size !== `${w}x${h}`) build(w, h), (size = `${w}x${h}`);
     const p = still ? 1 : clamp(open * 1.05);
     const ease = still ? 1 : toward(dt, 0.5);
@@ -93,33 +100,30 @@ const scene: Scene = ({ colors, phone }) => {
     ctx.strokeStyle = colors.ink;
     ctx.lineWidth = 1.35;
     ctx.beginPath();
-    for (let i = 0; i <= n; i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, path[i][0], path[i][1]);
+    for (let i = 0; i <= Math.min(n, river - 1); i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, path[i][0], path[i][1]);
     ctx.stroke();
-    // Barbs off the shaft once it's out of the plan, longest a little past its middle.
-    const tail = path.length - river;
-    for (let i = river + 8; i < Math.min(n, path.length - 2); i += 2) {
-      const u = (i - river) / tail;
-      const [x, y] = path[i];
-      const [nx, ny] = path[i + 1];
-      const len0 = Math.hypot(nx - x, ny - y) || 1;
-      const [tx, ty] = [(nx - x) / len0, (ny - y) / len0];
-      const reach = h * (phone ? 0.16 : 0.2) * Math.sin(Math.PI * Math.min(1, u * 1.1)) ** 0.8 * smooth(clamp((p * path.length - i) / 60));
-      for (const s of [-1, 1]) {
-        const a = 0.95 * s;
-        const [dx, dy] = [tx * Math.cos(a) - ty * Math.sin(a), tx * Math.sin(a) + ty * Math.cos(a)];
-        const len = reach * (s < 0 ? 1 : 0.62);
-        ctx.globalAlpha = 0.4;
-        ctx.lineWidth = 0.75;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.quadraticCurveTo(x + dx * len * 0.55, y + dy * len * 0.55, x + dx * len + tx * len * 0.3, y + dy * len + ty * len * 0.3);
-        ctx.stroke();
-      }
+    // Past the plan it thins and fades into the air, the way the wings went.
+    for (let i = river; i < Math.min(n, river + (path.length - river) * 0.4); i++) {
+      const f = 1 - (i - river) / ((path.length - river) * 0.4);
+      ctx.globalAlpha = f * f;
+      ctx.lineWidth = 1.35 * f;
+      ctx.beginPath();
+      ctx.moveTo(path[i - 1][0], path[i - 1][1]);
+      ctx.lineTo(path[i][0], path[i][1]);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // Where it ends, the wings: they rise from the river's end, smaller as they go, and hold at the corner, beating slowly.
+    if (n >= river - 1) {
+      const u = (n - river + 1) / (path.length - river);
+      const [x, y] = path[Math.min(n, path.length - 1)];
+      const settle = smooth(clamp(u));
+      fly(ctx, wings, { x, y: y + (still ? 0 : Math.sin(t * 0.8) * 3 * settle), span: mix(phone ? 56 : 84, phone ? 40 : 60, settle), t: t * 0.6, lean: 0.05, still, alpha: smooth(clamp(u * 6)) }, colors, dark);
     }
     ctx.globalAlpha = 1;
   };
 };
 
 export function Meander() {
-  return <canvas ref={useStage(scene, 7)} role="img" aria-label="A plan of cells, and one line winding through them, looping back on itself, until it rises out of the plan as a feather" {...sheet} />;
+  return <canvas ref={useStage(scene, 7)} role="img" aria-label="A plan of cells, and one line winding through them, looping back on itself, until a pair of wings rises from its end and flies out" {...sheet} />;
 }

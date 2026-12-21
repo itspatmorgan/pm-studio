@@ -4,7 +4,7 @@ import { Vane } from '@/systems/paper/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
 // Opens About, under its title: a feather so close only its vane is left.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected' });
 
 export default function Version() {
   return (

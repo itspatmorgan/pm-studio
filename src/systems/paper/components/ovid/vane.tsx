@@ -38,7 +38,7 @@ const vane: Scene = ({ colors, phone }) => {
         const grown = smooth(clamp(open * 1.7 - u * 0.7));
         if (grown <= 0) continue;
         // Breathed on: a slow wave runs along the vane, and a quicker one across it.
-        const sway = still ? 0 : 0.045 * Math.sin(t * 0.55 - u * 7) + 0.02 * Math.sin(t * 1.3 + u * 23 + side);
+        const sway = still ? 0 : 0.075 * Math.sin(t * 0.6 - u * 7) + 0.03 * Math.sin(t * 1.3 + u * 23 + side);
         const split = splits.reduce((a, at) => a + Math.exp(-(((u - at) * 70) ** 2)), 0) * 0.14;
         // Away from the hand, eased so it settles back.
         const len = reach[side] * (0.9 + 0.1 * Math.sin(u * 37 + side * 2)) * Math.sin(Math.min(1, (u + 0.05) * 1.15) * Math.PI * 0.5 + 0.35) * grown;

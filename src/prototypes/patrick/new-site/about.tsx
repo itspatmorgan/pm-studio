@@ -20,7 +20,7 @@ import studioHome from './hosted-media/ds-home.jpg';
 
 // About, and Community inside it: a letter from him, in one column down the middle of the page, read straight through. Its moments
 // are for beauty, not illustration: a feather's vane, close up, under the title; the line from Ovid, set large;
-// the labyrinth, small, where he's stuck, and the wings aloft where he gets out; a warmth around the paragraph about the sun; and the way out over the sea to close. Behind it all, a quiet field of dots in the
+// the labyrinth, small, where he's stuck, and the wings aloft where he gets out; a warmth around the paragraph about the sun; and, to close, the Maeander: his career's long way through Home's plan, and the wings out of it. Behind it all, a quiet field of dots in the
 // margins, fading out before the words, so the paper has some depth. What's behind a word (a place, a name, a page, the photos) opens from it, and nothing links away.
 
 /** Words to be read, in the letter's one column. */
@@ -153,7 +153,7 @@ export default function About() {
         </div>
       </Letter>
 
-      <Drawn of="away" />
+      <Drawn of="meander" />
       </div>
     </Site>
   );
