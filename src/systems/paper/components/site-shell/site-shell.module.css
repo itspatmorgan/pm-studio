@@ -2,6 +2,9 @@
 .page {
   position: relative;
   min-height: 100vh;
+  /* Nothing scrolls the page sideways: a hatched shadow, a band or a demo's panel that runs past the window's edge is cut there.
+     Clipped, not hidden, so sticky things inside still stick. */
+  overflow-x: clip;
   background-color: var(--background);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .34 0 0 0 .9 -.28'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
   color: var(--foreground);
