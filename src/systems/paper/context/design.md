@@ -33,7 +33,7 @@ A moving figure runs only while it’s on screen. With less motion asked for it 
 
 ## Space
 
-One column, `--sheet`, on every page. Words that read like an article have their own, `--prose`, which comes with [Prose](../components/prose/prose.md). The space above what’s in a section, `--section`, is the same as below it, and it’s the space above a page’s title too, down to the top of its capitals. The things in one are `--item` apart, two thirds as much, so a wider gap always means something new begins. Under a page’s title it’s `--opening`, which the title brings itself. Inside a thing it’s 40px to a closer look and 16px to a caption.
+One column, `--sheet`, on every page. Words that read like an article have their own, `--prose`, which comes with [Prose](../components/prose/prose.md). The space above what’s in a section, `--section`, is the same as below it, and it’s the space above a page’s title too, down to the top of its capitals. The things in one are `--item` apart, two thirds as much, so a wider gap always means something new begins. Where each thing carries a lot (a project with its pictures, a writing column that ends in a list), they're `--apart`, wider than a section's space, since the section's bar, not its space, is what says a new part begins. Under a page’s title it’s `--opening`, which the title brings itself. Inside a thing it’s 40px to a closer look and 16px to a caption.
 
 Everything in a row hangs from one line: the top of a name’s capitals is level with the top of its figure. A name stays beside a figure taller than itself as the page goes by, so the paper around it is never empty. Leave room rather than adding a rule or a box.
 

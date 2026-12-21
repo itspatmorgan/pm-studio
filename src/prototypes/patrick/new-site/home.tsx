@@ -193,8 +193,8 @@ function Essays() {
 
 function Writing() {
   return (
-    // Each of these ends in a list, so it takes as much room as a section does to tell one from the next.
-    <div className="[--item:var(--section)]">
+    // Each of these ends in a list, so they stand as far apart as the projects do.
+    <div className="[--item:var(--apart)]">
       <Item
         first
         name="Unknown Arts"
@@ -246,9 +246,12 @@ export default function Home() {
       <Section part="work" title="Work" hatch="diagonal"><div className={`${wide} mt-(--section)`}><Career /></div></Section>
       <Section part="design-studio" title="Design Studio" hatch="dots"><Studio /></Section>
       <Section part="projects" title="Independent projects" hatch="grid">
-        <Rua />
-        <Patterns />
-        <Mark />
+        {/* Each project has its pictures, so they stand further apart than things in a part usually do. */}
+        <div className="[--item:var(--apart)]">
+          <Rua />
+          <Patterns />
+          <Mark />
+        </div>
       </Section>
       <Section part="writing" title="Writing" hatch="ruled"><Writing /></Section>
       <Passage of="wings" />

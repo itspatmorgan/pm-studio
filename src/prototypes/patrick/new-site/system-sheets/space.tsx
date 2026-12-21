@@ -30,7 +30,7 @@ export default function Space() {
           <Bar>A part of the page</Bar>
           <Gap of="var(--section)" says="--section, 120px. The same under its bar" />
           <Item>Figure</Item>
-          <Gap of="var(--item)" says="--item, 80px. Between things in a part" />
+          <Gap of="var(--item)" says="--item, 80px. Between things in a part; --apart, 160px, when each carries a lot" />
           <Item>Figure</Item>
           <Gap of="40px" says="40px to closer looks at it" />
           <div className="grid grid-cols-12 gap-x-5"><div className="col-span-8 col-start-5 grid grid-cols-3 gap-2.5">{[1, 2, 3].map(i => <Box key={i} h={90} />)}</div></div>
@@ -39,7 +39,7 @@ export default function Space() {
         </div>
         <div>
           <p className={name}>On a phone</p>
-          <dl className={`${body} mt-3 grid grid-cols-[1fr_auto] gap-y-2 [&>dd]:text-foreground`}><dt>--section</dt><dd>72px</dd><dt>--item</dt><dd>56px</dd><dt>--opening</dt><dd>48px</dd></dl>
+          <dl className={`${body} mt-3 grid grid-cols-[1fr_auto] gap-y-2 [&>dd]:text-foreground`}><dt>--section</dt><dd>72px</dd><dt>--item</dt><dd>56px</dd><dt>--apart</dt><dd>96px</dd><dt>--opening</dt><dd>48px</dd></dl>
         </div>
       </div>
       <div className="mt-14">

@@ -53,6 +53,8 @@
   --prose: 38rem;
   --section: 4.5rem;
   --item: 3.5rem;
+  /* Between things in a part when each carries a lot (a project with its pictures, a list), so one is told from the next. */
+  --apart: 6rem;
   /* Under a page's title, down to what the page is. */
   --opening: 3rem;
 
@@ -183,6 +185,7 @@
     --heading: 3rem;
     --section: 7.5rem;
     --item: 5rem;
+    --apart: 10rem;
     --opening: 5rem;
   }
 }
