@@ -54,3 +54,14 @@ Line numbers to check against a text before they go on a page. The English is a 
 ## Next
 
 Pick which of these to draw. Each one becomes a visual here first, at the page's own size, light and dark, and goes onto About only once it holds up beside the others.
+
+## Blends to try
+
+What works in the wings is a blend: a natural shape (the feather) carrying the brand's mechanical parts (the hatch key, sand on paper, the plan's line). The drawings that fall short draw one side alone. The brand's two poles are the subdivision (the plan: mechanical, technical) and the feather (natural). The Pattern Engine has eight patterns between them: harmonograph, ridgelines, streamlines, contours, ripples, reaction, field and cells. Each blend below puts one side inside the other.
+
+1. **A feather cut by the plan.** A feather's outline divided by the subdivision's cells, each cell its own hatch from the key, like stained glass. The first feather runs the other way (cells becoming barbs); this is the plan cutting into the bird. Could replace the vane's still moments, or close a page.
+2. **The sea as a plan.** The way out, with the water made of subdivision cells, each holding ripples or ruled lines at its own pitch, finer toward the horizon, and the sun's road in sand across them. The closing as a field of the brand's own textures rather than a drawn sea.
+3. **A vane of contours.** A feather close up, its barbs drawn as the Pattern Engine's contours or ridgelines, so it reads as a feather and as a map at once. The vane's sibling; could be a section break.
+4. **The breeze as streamlines.** The air drawn as a streamlines field, with hatch-filled feathers carried along it. Writing's breeze, or a moment for the line.
+5. **The thread as a harmonograph.** The labyrinth's thread drawn by a machine's pendulum: a mechanical curve that looks grown. Could remake the Maeander: the river as a harmonograph through the plan.
+6. **Wings from the key.** Each feather in a pair of wings carries one hatch of the key (work, tools, his own projects, writing, people, growth), so the wings are made of the kinds of work. The wings do this loosely now; this would make it the point.
