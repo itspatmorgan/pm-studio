@@ -39,7 +39,8 @@ const Row = memo(function Row({ i, dark, onPoint }: { i: number; dark: boolean; 
   );
 });
 
-export default function Writing() {
+/** The page, inside the site, which hands it the essays. */
+function Archive() {
   const everyEssay = useEssays();
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const dark = useDark({ current: root });
@@ -67,7 +68,7 @@ export default function Writing() {
   };
 
   return (
-    <Site in="writing">
+    <>
       <section ref={setRoot} className={wide}>
         <PageTitle
           title="Writing"
@@ -111,6 +112,14 @@ export default function Writing() {
       </section>
 
       <Passage of="breeze" near />
+    </>
+  );
+}
+
+export default function Writing() {
+  return (
+    <Site in="writing">
+      <Archive />
     </Site>
   );
 }
