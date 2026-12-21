@@ -211,6 +211,18 @@ function pictureIn(el: HTMLElement) {
   return Promise.race([img.decode().catch(() => undefined), new Promise(resolve => setTimeout(resolve, 120))]);
 }
 
+// Resolves once everything moving in `root` has come to rest, and a frame has drawn after it. A live view boots on the
+// page's own thread (its frame is same-origin), which can hold up a frame or two, so it starts only once nothing is moving
+// and the hold has nothing to interrupt.
+function atRest(root: HTMLElement | null) {
+  // Endless motion (a spinner) never rests, so it doesn't count, and nothing waits long.
+  const moving = (root?.getAnimations({ subtree: true }) ?? [])
+    .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+    .map(animation => animation.finished.catch(() => undefined));
+  const cap = new Promise(resolve => setTimeout(resolve, 1200));
+  return Promise.race([Promise.all(moving), cap]).then(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+}
+
 function Peek({
   tiles,
   index,
@@ -236,7 +248,7 @@ function Peek({
 }) {
   const tile = tiles[index]!;
   const { feature, visual } = tile;
-  const { width: w, height: h } = tile.size;
+  const { height: h } = tile.size;
   const [room, roomSize] = useSize<HTMLDivElement>();
   const [aside, asideSize] = useSize<HTMLElement>();
   const art = useRef<HTMLDivElement>(null);
@@ -264,6 +276,28 @@ function Peek({
       : null;
   const [editing, setEditing] = useState(false);
   useEffect(() => setEditing(false), [index]);
+  // Stepping to another tile, the one before stays where it was, live, and fades out over the next one as it arrives, so
+  // the card never shows empty between them.
+  const [was, setWas] = useState(index);
+  const [leaving, setLeaving] = useState<{ index: number; live: boolean } | null>(null);
+  if (was !== index) {
+    setWas(index);
+    setLeaving(tiles[was] && tiles[was]!.id !== tile.id ? { index: was, live: liveId === tiles[was]!.id } : null);
+  }
+  const leavingEl = useRef<HTMLDivElement>(null);
+  const artBox = useRef<DOMRect | null>(null);
+  useLayoutEffect(() => {
+    const el = leavingEl.current;
+    if (!leaving || !el) return;
+    if (reducedMotion()) return setLeaving(null);
+    // It starts where it was and travels with the card to the next tile's place as it fades, so it never hangs outside the card.
+    const before = artBox.current;
+    const now = el.getBoundingClientRect();
+    const { ease, ms } = motionOf();
+    const from = before ? `translate(${before.left - now.left}px, ${before.top - now.top}px)` : 'none';
+    const fade = el.animate([{ opacity: 1, transform: from }, { opacity: 0, transform: 'none' }], { duration: ms('moderate'), easing: ease, fill: 'forwards' });
+    void fade.finished.then(() => setLeaving(current => (current === leaving ? null : current)), () => undefined);
+  }, [leaving]);
   const layout = peekLayout(roomSize, tile.size, asideSize.height);
   const { scale } = layout;
 
@@ -314,8 +348,8 @@ function Peek({
         easing: ease,
       }).finished.then(() => {
         if (closing.current) return;
-        setLiveId(tile.id);
         onLanded();
+        void atRest(dialog.current).then(() => !closing.current && setLiveId(current => current ?? tile.id));
       }, () => undefined);
     };
     const picture = pictureIn(el);
@@ -360,8 +394,8 @@ function Peek({
     const id = tile.id;
     const settle = () => {
       el.style.opacity = '';
-      if (motion) void el.animate([{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }], { duration: ms('moderate'), easing: ease }).finished.then(() => setLiveId(id), () => undefined);
-      else setLiveId(id);
+      if (motion) el.animate([{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }], { duration: ms('moderate'), easing: ease });
+      void atRest(dialog.current).then(() => !signal.cancelled && !closing.current && setLiveId(id));
     };
     el.style.opacity = '0';
     const picture = pictureIn(el);
@@ -375,9 +409,10 @@ function Peek({
       signal.cancelled = true;
     };
   }, [index]);
-  // Where the card is, for the next step to ease from.
+  // Where the card and the visual are, for the next step to ease from.
   useLayoutEffect(() => {
     if (card.current) cardBox.current = card.current.getBoundingClientRect();
+    if (art.current) artBox.current = art.current.getBoundingClientRect();
   });
 
   // Closing: back into its tile from wherever it is, when the tile is on screen; otherwise it settles away where it is.
@@ -464,18 +499,32 @@ function Peek({
           <div className='pointer-events-none absolute inset-3 flex items-center justify-center sm:inset-6 lg:inset-10'>
             <div ref={room} className='absolute inset-0' />
             {scale > 0 && (
-              <div className='pointer-events-auto relative flex max-h-full' style={{ padding: `${top}px ${pad}px ${pad}px`, gap, flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'center' : 'stretch', width: wide ? undefined : '100%' }}>
+              <div
+                // While one tile hands over to the next, the card holds both, so the one leaving never shows past its edge.
+                className={cn('pointer-events-auto relative flex max-h-full', leaving && 'overflow-hidden rounded-[calc(var(--radius)*2.2)]')}
+                style={{ padding: `${top}px ${pad}px ${pad}px`, gap, flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'center' : 'stretch', width: wide ? undefined : '100%' }}>
                 {/* The card is its own layer behind the work, so it can arrive and go without fading the visual with it. */}
                 <div ref={card} aria-hidden className='surface-overlay absolute inset-0 rounded-[calc(var(--radius)*2.2)]' style={{ opacity: hidden }} />
                 <div className='relative flex shrink-0 items-center justify-center' style={wide ? undefined : { height: h * scale }}>
-                  <div
-                    ref={art}
-                    key={tile.id}
-                    className='origin-top-left overflow-hidden rounded-[calc(var(--radius)*1.4)] ring-1 ring-foreground/10'
-                    style={{ width: w * scale, height: h * scale, opacity: hidden }}
-                  >
-                    <Work tile={tile} origin={liveId === tile.id ? origins[tile.id] : undefined} width={w * scale} height={h * scale} interactive />
-                  </div>
+                  {/* One list, keyed by tile, so the one stepped away from keeps its live view while it fades out. */}
+                  {[...(leaving && tiles[leaving.index] ? [{ shown: tiles[leaving.index]!, gone: true }] : []), { shown: tile, gone: false }].map(({ shown: t, gone }) => {
+                    const at = gone ? peekLayout(roomSize, t.size, asideSize.height).scale : scale;
+                    const box = { width: t.size.width * at, height: t.size.height * at };
+                    return (
+                      <div
+                        ref={gone ? leavingEl : art}
+                        key={t.id}
+                        aria-hidden={gone || undefined}
+                        className={cn(
+                          'origin-top-left overflow-hidden rounded-[calc(var(--radius)*1.4)] ring-1 ring-foreground/10',
+                          gone && 'pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2',
+                        )}
+                        style={{ ...box, opacity: gone ? undefined : hidden }}
+                      >
+                        <Work tile={t} origin={(gone ? leaving!.live : liveId === t.id) ? origins[t.id] : undefined} {...box} interactive />
+                      </div>
+                    );
+                  })}
                 </div>
                 <aside ref={aside} className='relative flex min-h-0 shrink-0 flex-col justify-center overflow-y-auto' style={{ width: wide ? WORDS : undefined }}>
                   <div ref={words} style={{ opacity: hidden }} className={wide ? 'py-12' : undefined}>

@@ -175,13 +175,13 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   (no tile widths are set by hand), where each tile grows by its format's aspect ratio, its name in the corner (shown on hover or focus where there's a pointer, always on touch), a soft spotlight once the pointer rests on a tile (the rest step back to 86%), and a
   peek: a card over Home, which stays in view around it, dimmed a little with no blur, so opening one never reads as
   leaving the page. The card hugs the visual and its words (beside it on a wide screen, under it on a narrow one). The
-  tile's picture grows out of its tile on the click's own frame and the live view takes over once it has landed, so
-  loading it never competes with the motion; a visual with no picture yet waits for its live view to draw (at most
+  tile's picture grows out of its tile on the click's own frame and the live view takes over once everything in the
+  peek is at rest, since a live view boots on the page's own thread and can hold up a frame or two; a visual with no picture yet waits for its live view to draw (at most
   0.8s) while the room dims. The tile's slot stays empty while its peek is open, the corners keep the tile's radius as
   it grows and shrinks, and the board's tiles hold still only once the peek has landed. Closing turns around from
   wherever the visual is: the card and words go first and the visual travels back alone as the room brightens on its
-  curve. Stepping between peeks eases the card to the next size, cross-fades the words and settles the next picture in,
-  its live view following. `shared.tsx` holds the live preview and origins.
+  curve. Stepping between peeks eases the card to the next size and cross-fades the words; the visual stepped away from
+  keeps its live view and travels with the card as it fades over the next picture, whose live view follows at rest. `shared.tsx` holds the live preview and origins.
 - **What can be featured**: a visual, or a prototype's own file, so the board shows the best of the studio wherever it
   lives. A file's entry gives `file` (its permanent address) and `size` (the width and height it's laid out at, which is
   its tile's shape) in place of `visual`. It's drawn live like a visual, over its cover until it has drawn, and can be
