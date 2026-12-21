@@ -7,6 +7,7 @@ import {
   GithubIcon,
   HugeiconsIcon,
   Robot01Icon,
+  StarIcon,
   UserIcon,
 } from '@/systems/website/libraries/icons';
 import { SiteLink, social } from '@/systems/website/components/site-shell';
@@ -36,6 +37,11 @@ import { agentGuide } from './_data/design-studio-agent';
 // Recreates itspatmorgan.com/design-studio (src/pages/design-studio.astro), showcase template, with its Human and Agent modes.
 // Page styles are the Website system's styles/site/ds-landing.css.
 const repository = 'https://github.com/itspatmorgan/design-studio';
+// The site reads the repository's star count from GitHub when it builds, and a daily deploy keeps it fresh. The record keeps the
+// number the live site showed on 2026-12-21, from the archive's screenshot, rather than asking GitHub.
+const stars = 229;
+const starLabel = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(stars).toLowerCase();
+const githubLabel = `View Design Studio on GitHub, ${stars.toLocaleString('en')} stars`;
 const liveDemo = 'https://itspatmorgan.com/design-studio-demo/';
 // Go deeper: the Dive Club interview, the Maven lesson and Xinran Ma's article, as the case study shows its press.
 const learnMore = mediaFeatures.filter(item => item.title !== 'Design Studio open-source launch');
@@ -235,11 +241,15 @@ export default function DesignStudio() {
             </span>
           </SiteLink>
           <div className="studio-header-controls ml-auto flex shrink-0 items-center gap-4 sm:gap-6">
-            <a href={repository} aria-label="View Design Studio on GitHub" title="View Design Studio on GitHub" className="studio-github inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+            <a href={repository} aria-label={githubLabel} title={githubLabel} className="studio-github inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
               <span aria-hidden="true">
                 <HugeiconsIcon icon={GithubIcon} size={20} />
               </span>
               <span className="studio-control-label">GitHub</span>
+              <span className="studio-stars" aria-hidden="true">
+                <HugeiconsIcon icon={StarIcon} size={14} />
+                {starLabel}
+              </span>
             </a>
             <ModeTabs mode={mode} onChange={setMode} />
           </div>
@@ -275,7 +285,7 @@ export default function DesignStudio() {
               Works with
               {agentHarnesses.map(harness => (
                 <span key={harness.title} className="ds-harness">
-                  <span className="hero-vendor-logo ds-logo" style={{ '--vendor-logo': `url(${harness.logo})` } as React.CSSProperties} aria-hidden="true" />
+                  <span className="hero-vendor-logo ds-logo" style={{ '--vendor-logo': `url("${harness.logo}")` } as React.CSSProperties} aria-hidden="true" />
                   {harness.title}
                 </span>
               ))}

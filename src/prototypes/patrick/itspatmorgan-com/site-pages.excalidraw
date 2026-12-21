@@ -125,25 +125,6 @@
         "viewport": 1440
       },
       "frameId": "mvyyne2uki3cb2",
-      "height": 260,
-      "id": "mvyxo7n08a7to3",
-      "link": "/prototypes/y8knn3kz54v0mvyb/artifacts/9ybp1tbz8ywz1apa",
-      "seed": 1897970785,
-      "strokeColor": "transparent",
-      "type": "embeddable",
-      "version": 5,
-      "versionNonce": 2093380883,
-      "width": 360,
-      "x": 2520,
-      "y": 140
-    },
-    {
-      "customData": {
-        "frame": true,
-        "hideLinkIcon": true,
-        "viewport": 1440
-      },
-      "frameId": "mvyyne2uki3cb2",
       "height": 666,
       "id": "mvyxo7n1mpb1fd",
       "link": "/prototypes/y8knn3kz54v0mvyb/artifacts/hdhbyagx12g00gsw",
@@ -200,11 +181,49 @@
       "name": "Site pages",
       "seed": 1328432973,
       "type": "frame",
-      "version": 1,
-      "versionNonce": 537160076,
-      "width": 3840,
+      "version": 2,
+      "versionNonce": 620751399,
+      "width": 4260,
       "x": -60,
       "y": 80
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 678,
+      "id": "mxxg5c3bdw6phe",
+      "link": "/prototypes/y8knn3kz54v0mvyb/artifacts/0nqn30vdpf1wkypp",
+      "seed": 45490330,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 2111447165,
+      "width": 360,
+      "x": 2520,
+      "y": 140,
+      "frameId": "mvyyne2uki3cb2"
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 665,
+      "id": "mxxg5c3bwawxzq",
+      "link": "/prototypes/y8knn3kz54v0mvyb/artifacts/mn68egtppf8j2ae0",
+      "seed": 14954462,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 462250458,
+      "width": 360,
+      "x": 3780,
+      "y": 140,
+      "frameId": "mvyyne2uki3cb2"
     }
   ],
   "appState": {

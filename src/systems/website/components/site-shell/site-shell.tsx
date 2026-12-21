@@ -21,7 +21,7 @@ import { Logo } from '../logo';
 // The itspatmorgan.com shell, ported from src/layouts/PageLayout.astro and src/components/layout/
 // (Sidebar, Header, MobileNav, PageHeader, Footer). Sidebar styles live in styles/theme.css.
 
-type NavKey = 'home' | 'about' | 'work' | 'design-studio' | 'writing' | 'lab' | 'community';
+type NavKey = 'home' | 'about' | 'work' | 'studio' | 'writing' | 'community' | 'design-studio';
 type SiteLinkProps = {
   /** A site path such as "/work/expansion", or a full URL. */
   href: string;
@@ -50,10 +50,10 @@ const navItems: { key: NavKey; href: string; label: string; icon: typeof Home01I
   { key: 'home', href: '/', label: 'Home', icon: Home01Icon },
   { key: 'about', href: '/about', label: 'About', icon: UserIcon },
   { key: 'work', href: '/work', label: 'Work', icon: Briefcase01Icon },
-  { key: 'design-studio', href: '/design-studio', label: 'Design Studio', icon: CanvasIcon },
+  { key: 'studio', href: '/studio', label: 'Studio feed', icon: TestTube01Icon },
   { key: 'writing', href: '/writing', label: 'Writing', icon: Pen01Icon },
-  { key: 'lab', href: '/lab', label: 'Lab', icon: TestTube01Icon },
   { key: 'community', href: '/community', label: 'Community', icon: UserGroupIcon },
+  { key: 'design-studio', href: '/design-studio', label: 'Design Studio', icon: CanvasIcon },
 ];
 
 const social = {
@@ -320,12 +320,20 @@ type SiteShellProps = {
   renderLink?: RenderSiteLink;
   /** false leaves out the footer, for full-height tools such as Pattern Engine. */
   footer?: boolean;
+  /** The site's BaseLayout alone, with no sidebar, header or footer: the Links page, which reads as a link-in-bio page. */
+  bare?: boolean;
   children: ReactNode;
 };
 
 /** The site frame: sidebar on desktop, header and full-screen nav on phones, and the footer. */
-function SiteShell({ current, template = 'reading', renderLink = liveSiteLink, footer = true, children }: SiteShellProps) {
+function SiteShell({ current, template = 'reading', renderLink = liveSiteLink, footer = true, bare = false, children }: SiteShellProps) {
   const [navOpen, setNavOpen] = useState(false);
+  if (bare)
+    return (
+      <SiteLinkContext.Provider value={renderLink}>
+        <div className="site-shell min-h-dvh bg-background text-foreground">{children}</div>
+      </SiteLinkContext.Provider>
+    );
   return (
     <SiteLinkContext.Provider value={renderLink}>
       <div className="site-shell min-h-dvh bg-background text-foreground">

@@ -1,0 +1,50 @@
+/* The Unknown Arts newsletter card, ported from the <style> block in itspatmorgan.com's src/components/NewsletterCard.astro. Composed
+   like an editorial page on the cover's own paper: the mark at the top left, the text at the bottom left, and the collage large on
+   the right, bleeding off the card. Its left edge dissolves into the paper, so no band or gradient sits behind the text. On phones
+   the collage moves up and the text takes the full width below it. */
+.newsletter-paper {
+  background: var(--card) url("../../assets/images/site/unknown-arts/paper-light.webp") center / cover;
+}
+.dark .newsletter-paper {
+  background-image: url("../../assets/images/site/unknown-arts/paper-dark.webp");
+}
+.newsletter-collage {
+  top: -14%;
+  right: -22%;
+  height: 78%;
+  width: auto;
+  transform-origin: right top;
+  mask-image: linear-gradient(180deg, #000 55%, transparent 92%);
+}
+@media (min-width: 40rem) {
+  /* Anchored just past the text column, so the collage never runs under the words at any card width; a wide card shows
+     more of it and a narrow one crops its right side. */
+  a:not([data-stacked]) .newsletter-paper {
+    container-type: inline-size;
+  }
+  a:not([data-stacked]) .newsletter-collage {
+    top: -17%;
+    right: auto;
+    left: 14rem;
+    height: 134%;
+    transform-origin: left center;
+    mask-image: linear-gradient(90deg, transparent 4%, #000 26%);
+  }
+  a:not([data-stacked]) .newsletter-text {
+    right: auto;
+    max-width: 16rem;
+  }
+  @container (max-width: 34rem) {
+    a:not([data-stacked]) .newsletter-collage {
+      top: -8%;
+      left: 14.5rem;
+      height: 116%;
+    }
+    a:not([data-stacked]) .newsletter-text {
+      max-width: 14.5rem;
+    }
+  }
+}
+.dark .newsletter-collage {
+  filter: brightness(0.92);
+}

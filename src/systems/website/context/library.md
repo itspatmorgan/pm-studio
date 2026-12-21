@@ -12,10 +12,10 @@ Website began as Design Studio's Marketing starter and was renamed and rebuilt f
 - **Images:** the `debut` card textures, used by the `.texture-bg` class.
 - **Button:** the site's shadcn base-nova button (`src/components/ui/button.tsx`).
 - **Site shell:** `PageLayout.astro` with the Sidebar, Header, MobileNav, PageHeader, and Footer, rewritten in React. Links render through a `renderLink` prop so prototypes can navigate between their own pages; the theme toggle flips the theme boundary rather than `<html>`.
-- **Lab page:** the frame from `src/layouts/LabLayout.astro`, without the site sidebar and footer.
 - **Pixel wave text:** `src/components/PixelWaveText.astro` and `src/scripts/pixel-wave.ts`, rewritten in React; the helpers return cleanup functions.
 - **Logo:** the four-pixel mark and its hover interactions (`src/components/layout/Logo.astro`, rewritten in React).
-- **Shared site pieces:** Badge, Print photo, Project card (with each case study's live visual), Lab card (with live previews), Article list item, Kind words, Section header, and Media row, extracted from the site's pages and components.
+- **Shared site pieces:** Badge, Print photo, Project card (with each case study's live visual), Article list item, Kind words, Section header, and Media row, extracted from the site's pages and components.
+- **Added on 2026-12-21, from `c29a77f`:** Newsletter card (`NewsletterCard.astro`), Contact links (`ContactLinks.astro`), Studio feed (`studio-feed/StudioFeedRow.astro`, `StudioFeedVisual.astro` and `src/scripts/studio-feed.ts`), and Link card (`LinkCard.astro`, `LinkList.astro`), with their `<style>` blocks in `styles/site/`. The site shell's navigation follows the site's: Studio feed after Work, Design Studio last, and no Lab. `SiteShell`'s `bare` stands in for `BaseLayout`, the Links page's frame.
 - **Pattern engine:** the WebGL pattern engine, `PatternCanvas`, `PatternArt` (an article's art) and the article art helpers, re-exported from the kit (see below). It draws every article's art; Pattern Engine, its editor, is its own prototype. The Unknown Arts mark (`UAMark`) comes from the kit through Logo.
 - **Theme hooks:** `useDark`, `useReduced`, and `usePhone`, imported from `@itspatmorgan/kit` (see below).
 - **Case study scenes and demos:** the scene player and stages (`case-study`), and the Sublime, query builder, expansion, Design Studio and Studio case demos, all from the kit. `CaseStudyPage` and `Slide` port `CaseStudyLayout.astro` and `Slide.astro`.
@@ -40,7 +40,9 @@ The kit is frozen. It records what the site ran, and the redesign removes `packa
 - Page styles the site writes in `<style>` blocks became files under `styles/site/`, imported by `styles/theme.css` as written. Studio fits them to the theme like any other imported CSS. One change: on the site, Astro's scoped styles outrank the kit's, so a rule here that overrides a kit stylesheet names its base (`.cs-hero.ds-hero`, `.cs-stage.sc-lesson`) to win on specificity rather than on load order.
 - `system.ts` declares `origin: null`: credit comes from the libraries list instead. shadcn/ui is credited on Button, Badge, Tabs, and Tooltip, and itspatmorgan.com on everything ported from the site. Add a new component's slug to the right library's `components`.
 - Internal component files start with `_`, so the Systems pages list one documented entry per folder; each folder's `index.ts` is its public surface.
-- `useDark` follows the theme boundary's `data-color-mode`, not `.dark` on `<html>`. Article art and Lab previews use it.
+- `useDark` follows the theme boundary's `data-color-mode`, not `.dark` on `<html>`. Article art and the Studio feed use it.
+- Home's dot halo (`src/scripts/hero-dots.ts`) is the prototype's `_components/hero-dots.ts`: it takes the hero element and its canvas class from Home's CSS module, reads the theme from the boundary, and returns a cleanup.
+- The Design Studio page's star count is the number the site showed on 2026-12-21, not a request to GitHub.
 - `StudioQuote`, `StudioPress`, and `StudioLesson` are the site's Astro components rewritten in React, with their styles in `styles/site/studio-case-astro.css`.
 
 The shadcn MIT notice is retained in `LICENSE`.

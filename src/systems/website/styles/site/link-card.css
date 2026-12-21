@@ -1,0 +1,8 @@
+/* The Links page's image cards, ported from the <style> block in itspatmorgan.com's src/components/LinkCard.astro. A share card's
+   visual sits on its right, past the headline: zoom in from the right edge to show it alone. */
+.link-card-zoom { transform: scale(1.8); transform-origin: 100% 35%; }
+.link-card:hover .link-card-zoom { transform: scale(1.85); }
+@media (prefers-reduced-motion: reduce) {
+  .link-card, .link-card-image { transition: none; }
+  .link-card:hover, .link-card:hover .link-card-image { transform: none; }
+}

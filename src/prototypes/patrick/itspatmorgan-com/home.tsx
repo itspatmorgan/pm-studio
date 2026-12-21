@@ -1,21 +1,22 @@
 /** @studio-id k62efqd419gm2pww */
 import { useEffect, useRef, useState } from 'react';
-import { HugeiconsIcon, Mail01Icon } from '@/systems/website/libraries/icons';
 import { SiteLink, social } from '@/systems/website/components/site-shell';
 import { PixelWaveText, dissolvePixelWave, enablePixelHover } from '@/systems/website/components/pixel-wave-text';
 import { ProjectCard, ProjectVisual } from '@/systems/website/components/project-card';
 import { SectionHeader } from '@/systems/website/components/section-header';
 import { PrintPhoto } from '@/systems/website/components/print-photo';
 import { KindWords } from '@/systems/website/components/kind-words';
-import { LabCard } from '@/systems/website/components/lab-card';
-import { UAMark } from '@/systems/website/components/logo';
+import { NewsletterCard } from '@/systems/website/components/newsletter-card';
+import { ContactLinks } from '@/systems/website/components/contact-links';
+import { StudioFeedRow } from '@/systems/website/components/studio-feed';
 import { useDark, useReduced } from '@/systems/website/components/theme-hooks';
 import { Shell, inlineLink, showcaseShell } from './_components/Shell';
 import { project, projects } from './_data/projects';
 import { posts } from './_data/writing';
 import { commendations, communityPhotos, featuredCommunityCommendations } from './_data/community';
-import { homeLabOrder } from './_data/lab';
-import { collageCutout, paperDark, paperLight, profileAvatar, profileLivingRoom } from './_data/images';
+import { feedItems } from './_components/feed';
+import { initHeroDots } from './_components/hero-dots';
+import { profileAvatar, profileLivingRoom } from './_data/images';
 import styles from './_components/home.module.css';
 
 // Recreates itspatmorgan.com's home page (src/pages/index.astro), showcase template.
@@ -29,12 +30,6 @@ const photoTilts = ['rotate-[-2deg]', 'rotate-[1.5deg]', 'rotate-[-1deg]', 'rota
 // The homepage's writing list drops a title's closing aside, like "(And That's Okay)", so each title fits on one line.
 const shortTitle = (title: string) => title.replace(/\s*\([^)]*\)$/, '');
 const monthYear = (date: string) => new Date(date).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', year: 'numeric' });
-
-const contactLinks = [
-  { label: 'Email', href: `mailto:${'pm@itspatmorgan.com'}`, path: null },
-  { label: 'LinkedIn', href: social.linkedin, path: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z' },
-  { label: 'X', href: social.x, path: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z' },
-];
 
 function CurrentWork() {
   return (
@@ -56,7 +51,7 @@ function CurrentWork() {
   );
 }
 
-function BuilderPortrait() {
+function BuilderPortrait({ onRun }: { onRun?: () => void }) {
   const [pressed, setPressed] = useState(false);
   return (
     <button
@@ -66,6 +61,7 @@ function BuilderPortrait() {
       onClick={() => {
         if (pressed) return;
         setPressed(true);
+        onRun?.();
         window.setTimeout(() => setPressed(false), 3000);
       }}
       className={`${styles.builder} group/builder block cursor-cell bg-white p-2 pb-8 text-left shadow-2xl shadow-black/20 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background lg:p-3 lg:pb-10 dark:bg-[#20201e] dark:shadow-black/50`}
@@ -117,26 +113,6 @@ function StudioHomeModule() {
   );
 }
 
-function NewsletterCard({ dark }: { dark: boolean }) {
-  return (
-    <a href={social.newsletter} target="_blank" rel="noopener noreferrer" className="group block h-full" aria-label="Unknown Arts newsletter">
-      <article className="h-full overflow-hidden rounded-xl border border-border bg-card transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-md group-hover:shadow-black/5 dark:group-hover:shadow-black/20">
-        <div className={`${styles.newsletterPaper} relative h-full min-h-[260px] w-full overflow-hidden`} data-dark={dark} style={{ backgroundImage: `url(${dark ? paperDark : paperLight})` }}>
-          <img src={collageCutout} alt="" width={1232} height={928} className={`${styles.newsletterCollage} pointer-events-none absolute max-w-none transition-transform duration-300 group-hover:scale-[1.03]`} />
-          <div className="pointer-events-none absolute top-6 left-6 text-[#b38b6d] dark:text-[#f7ccab]">
-            <UAMark color="currentColor" height={24} />
-          </div>
-          <div className={`${styles.newsletterText} pointer-events-none absolute right-6 bottom-6 left-6`}>
-            <p className="text-2xl leading-none font-medium tracking-tight text-foreground sm:text-[1.75rem] dark:text-[#ede9e3]">Unknown Arts</p>
-            <p className="mt-3 text-sm leading-relaxed text-pretty text-muted-foreground dark:text-[#ede9e3]/70">Essays on how design, craft and building are changing with AI.</p>
-            <p className="mt-2 font-mono text-xs text-muted-foreground/80 dark:text-[#ede9e3]/55">200+ published · 7,700+ readers</p>
-          </div>
-        </div>
-      </article>
-    </a>
-  );
-}
-
 export default function Home() {
   const rootRef = useRef<HTMLDivElement>(null);
   const dark = useDark(rootRef);
@@ -144,8 +120,11 @@ export default function Home() {
   const mobileWave = useRef<HTMLElement>(null);
   const desktopWave = useRef<HTMLElement>(null);
   const ctaWave = useRef<HTMLElement>(null);
+  const heroDesktop = useRef<HTMLDivElement>(null);
+  const dots = useRef<{ ripple: () => void } | null>(null);
 
   // The hero dissolves from pixel type on the first home visit of a session; the closing line dissolves when it scrolls into view.
+  // The hero's dot halo sends one soft ripple out with the first dissolve, and again when builder mode runs.
   useEffect(() => {
     const isMd = window.matchMedia('(min-width: 768px)').matches;
     const hero = (isMd ? desktopWave : mobileWave).current;
@@ -164,9 +143,15 @@ export default function Home() {
     } catch {
       /* unavailable */
     }
+    const halo = isMd && heroDesktop.current ? initHeroDots(heroDesktop.current, styles.heroDots) : null;
+    dots.current = halo;
+    if (halo) cleanups.push(() => halo.destroy());
     if (hero) {
       if (seen) cleanups.push(enablePixelHover(hero));
-      else dissolvePixelWave(hero);
+      else {
+        dissolvePixelWave(hero);
+        halo?.ripple();
+      }
     }
     let observer: IntersectionObserver | undefined;
     if (cta) {
@@ -187,6 +172,8 @@ export default function Home() {
   }, [reduced]);
 
   const work = projects.filter(p => p.type === 'professional').slice(0, 2);
+  // Hand-picked articles, the homepage's entry point into the writing.
+  const featuredPosts = posts.filter(post => post.featured);
   const featured = featuredCommunityCommendations.map(name => commendations.find(c => c.name === name)).filter(c => c !== undefined);
 
   return (
@@ -210,7 +197,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className={`${styles.heroDesktop} hidden md:flex md:items-center md:gap-10 lg:gap-14`} data-dark={dark}>
+          <div ref={heroDesktop} className={`${styles.heroDesktop} hidden md:flex md:items-center md:gap-10 lg:gap-14`} data-dark={dark}>
             <div className="min-w-0 flex-1">
               <PixelWaveText ref={desktopWave} text={heroHeadline} as="h1" initialSans className="mb-8 text-4xl leading-[1.2] font-medium tracking-tight lg:text-[2.6rem]" />
               <div className="max-w-xl space-y-4 text-base leading-relaxed xl:max-w-2xl">
@@ -223,7 +210,7 @@ export default function Home() {
               </div>
             </div>
             <div className="relative shrink-0 rotate-2 transition-transform duration-300 hover:scale-[1.02] hover:rotate-0">
-              <BuilderPortrait />
+              <BuilderPortrait onRun={() => dots.current?.ripple()} />
             </div>
           </div>
         </section>
@@ -240,12 +227,18 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Studio feed: craft from Patrick's own Design Studio, right after the work so it's seen early. */}
+        <section className={homeSection}>
+          <SectionHeader title="Studio feed" href="/studio" />
+          <StudioFeedRow items={feedItems.slice(0, 3)} />
+        </section>
+
         <section className={homeSection}>
           <SectionHeader title="Writing" href="/writing" />
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-6">
-            <NewsletterCard dark={dark} />
+            <NewsletterCard />
             <div className="flex flex-col divide-y divide-border">
-              {posts.slice(0, 6).map(post => (
+              {featuredPosts.slice(0, 6).map(post => (
                 <SiteLink key={post.id} href={`/writing/${post.id}`} className="group flex items-baseline justify-between gap-4 py-3 text-sm transition-colors hover:text-accent">
                   <span className="leading-snug font-medium">{shortTitle(post.title)}</span>
                   <span className="shrink-0 font-mono text-xs text-muted-foreground">{monthYear(post.publishedDate)}</span>
@@ -255,7 +248,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={homeSection}>
+        <section className={`${homeSection} pb-20 sm:pb-24 lg:pb-28`}>
           <SectionHeader title="Community" href="/community" />
           <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4 lg:gap-6">
             {communityPhotos.map((photo, i) => (
@@ -269,38 +262,11 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={`${homeSection} pb-20 sm:pb-24 lg:pb-28`}>
-          <SectionHeader title="Lab" href="/lab" />
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-            {homeLabOrder.slice(0, 3).map(entry => (
-              <div key={entry.slug} className="flex">
-                <LabCard title={entry.title} description={entry.description} href={`/lab/${entry.slug}`} preview={entry.preview} headingLevel="h3" />
-              </div>
-            ))}
-          </div>
-        </section>
 
         <section className={`${showcaseShell} pt-2 pb-20 text-center sm:pb-24 lg:pb-28`}>
           <PixelWaveText ref={ctaWave} text="Let's craft a better future, together." as="p" initialSans className="text-3xl font-medium tracking-tight sm:text-4xl" />
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm">
-            {contactLinks.map(link => (
-              <a
-                key={link.label}
-                href={link.href}
-                {...(link.path ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {link.path ? (
-                  <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d={link.path} />
-                  </svg>
-                ) : (
-                  <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.75} className="shrink-0" />
-                )}
-                {link.label}
-              </a>
-            ))}
-          </div>
+          {/* The next step for anyone the page convinced: three equal links, each an icon and a word. */}
+          <ContactLinks className="mt-8 justify-center" />
         </section>
       </div>
     </Shell>

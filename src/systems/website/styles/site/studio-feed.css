@@ -1,0 +1,51 @@
+/* Home's Studio feed row, ported from the <style> block in itspatmorgan.com's src/components/studio-feed/StudioFeedRow.astro: one row
+   of tiles that share a height, the lead wide and the rest square. On phones and tablets the row scrolls sideways at a fixed height
+   instead of shrinking, edge to edge. */
+.feed-row {
+  --tile-height: 15rem;
+  display: flex;
+  gap: 1rem;
+  margin: -0.5rem -1.5rem;
+  padding: 0.5rem 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 1.5rem;
+  scrollbar-width: none;
+}
+.feed-row::-webkit-scrollbar {
+  display: none;
+}
+.feed-tile {
+  flex: 0 0 min(calc(var(--tile-height) * var(--ratio)), 82%);
+  scroll-snap-align: start;
+}
+.feed-frame {
+  height: var(--tile-height);
+}
+
+@media (min-width: 640px) {
+  .feed-row {
+    --tile-height: 17rem;
+    margin-inline: -2rem;
+    padding-inline: 2rem;
+    scroll-padding-inline: 2rem;
+  }
+}
+
+/* From lg the row fits: each tile takes width in proportion to its shape, so they share one height. */
+@media (min-width: 1024px) {
+  .feed-row {
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .feed-tile {
+    flex: var(--ratio) 1 0%;
+    min-width: 0;
+  }
+  .feed-frame {
+    height: auto;
+    aspect-ratio: var(--ratio);
+  }
+}

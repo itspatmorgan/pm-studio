@@ -1,6 +1,6 @@
 import type { SystemSpec } from '#studio/system';
 
-// Website: itspatmorgan.com's tokens, type, icons, and motion, for prototyping the site and its labs.
+// Website: itspatmorgan.com's tokens, type, icons, and motion, the record of the site as deployed on 2026-12-21.
 export default {
   status: "active",
   role: 'prototype',
@@ -37,7 +37,7 @@ export default {
       "label": "itspatmorgan.com",
       "description": "The site's own components, demos, and styles, ported from its repository",
       "docs": "https://github.com/itspatmorgan/itspatmorgan.com",
-      "components": ["site-shell", "button", "badge", "logo", "lab-page", "pixel-wave-text", "print-photo", "project-card", "lab-card", "article-list-item", "kind-words", "section-header", "media-row"]
+      "components": ["site-shell", "button", "badge", "logo", "pixel-wave-text", "print-photo", "project-card", "article-list-item", "kind-words", "section-header", "media-row", "newsletter-card", "contact-links", "studio-feed", "link-card"]
     },
     {
       "kind": "package",
