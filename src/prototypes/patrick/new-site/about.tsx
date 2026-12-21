@@ -5,7 +5,7 @@ import { PageTitle } from '@/systems/paper/components/page-title';
 import { Prose } from '@/systems/paper/components/prose';
 import { wide } from '@/systems/paper/components/section';
 import { Signature } from '@/systems/paper/components/signature';
-import { Drawn, Yearbook } from './_components/letter';
+import { Break, Drawn, Yearbook } from './_components/letter';
 import { Vane } from '@/systems/paper/components/ovid';
 import { Heat, TheLine } from './_components/myth';
 import { Site } from './_components/site';
@@ -20,7 +20,7 @@ import studioHome from './hosted-media/ds-home.jpg';
 
 // About, and Community inside it: a letter from him, in one column down the middle of the page, read straight through. Its moments
 // are for beauty, not illustration: a feather's vane, close up, under the title; the line from Ovid, set large;
-// a warmth around the paragraph about the sun; and the way out over the sea to close. Behind it all, a quiet field of dots in the
+// the labyrinth, small, where he's stuck, and the wings aloft where he gets out; a warmth around the paragraph about the sun; and the way out over the sea to close. Behind it all, a quiet field of dots in the
 // margins, fading out before the words, so the paper has some depth. What's behind a word (a place, a name, a page, the photos) opens from it, and nothing links away.
 
 /** Words to be read, in the letter's one column. */
@@ -58,6 +58,8 @@ export default function About() {
         <p>I learned a ton there. But I was always one step removed from the making. I’d hand off the strategy, and the creative team would go make the thing. Eventually I couldn’t ignore that I wanted to be the one making it.</p>
       </Letter>
 
+      <Break of="lost" />
+
       <Letter>
         <p>
           So I started <Gloss on="teaching myself to code at a coffee shop in Chicago">It started with Codecademy.</Gloss>, and a few weeks in I was hooked. In 2013 I moved to New York for{' '}
@@ -92,6 +94,8 @@ export default function About() {
         <p>It’s about Daedalus, the inventor, trapped in a labyrinth with his son Icarus. There’s no way out, so he invents one. He takes everything he knows and builds wings.</p>
         <p>It’s still how I make sense of my own path. Every time I felt stuck, the way out looked the same. Learn a new craft, and build my way through.</p>
       </Letter>
+
+      <Break of="aloft" />
 
       <Letter>
         <p>Now the whole industry is in the labyrinth. AI has changed how we design and build software more in the last couple of years than in my entire career, and a lot of what we thought we knew is up for grabs.</p>

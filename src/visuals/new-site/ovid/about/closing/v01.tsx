@@ -3,8 +3,8 @@ import { defineVisual } from '@module/visuals';
 import { PassageDrawing } from '@/systems/paper/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
-// Closes About.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected' });
+// Closed About once, before the way out.
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
 
 export default function Version() {
   return (

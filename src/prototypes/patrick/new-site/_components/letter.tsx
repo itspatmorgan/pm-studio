@@ -3,8 +3,8 @@ import { Caption } from '@/systems/paper/components/figure';
 import { wide } from '@/systems/paper/components/section';
 import { caption } from '@/systems/paper/components/type';
 
-// The About page's drawings of Daedalus's story: the way out, which closes the letter, and his yearbook's half page, which sits beside
-// the line. Its scenes and their moments are in scenes.tsx.
+// The About page's drawings of Daedalus's story: the way out, which closes the letter, the labyrinth and the wings aloft, small
+// section breaks where the story is stuck and where it gets out, and his yearbook's half page, which sits beside the line. Its scenes and their moments are in scenes.tsx.
 
 /** A part of the story drawn across the page, with Ovid's line under it. */
 export function Drawn({ of }: { of: Scene }) {
@@ -18,6 +18,16 @@ export function Drawn({ of }: { of: Scene }) {
         <Caption controls={<span className={`${caption} not-italic`}>Ovid, Metamorphoses {line}</span>}>{says}</Caption>
       </div>
     </figure>
+  );
+}
+
+/** A small drawing between two parts of the letter, as a section break: centered, in the reading column, with no caption, and
+ *  no more room around it than a wider break would take, so it never stops the reading. */
+export function Break({ of }: { of: Scene }) {
+  return (
+    <div className="relative mx-auto my-6 h-[88px] w-[128px] md:my-8 md:h-[112px] md:w-[164px]">
+      <PassageDrawing of={of} />
+    </div>
   );
 }
 
