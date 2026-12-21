@@ -3,13 +3,16 @@ import { curve, fly, flyer, trail } from './flight';
 import { clamp, mix, smooth, useStage, sheet, type Scene } from './stage';
 
 // The labyrinth, with a thread through it. It's a real one: there's exactly one way from the door to anywhere in it, and the thread
-// always has it. Left alone, it goes to the middle. Pointing anywhere draws it back as far as it has to go, and out again to there.
+// always has it. Left alone, it goes to the middle. Pointing anywhere and resting there draws it back as far as it has to go, and out
+// again to there.
 // Lost, it never finds the middle: it goes from one dead end to the next, back as far as it has to each time. Out, it starts in the middle
 // and runs to the door, and past the walls the thread is a line of flight, with a pair of wings at its end going away.
 
 export type Way = 'middle' | 'lost' | 'out';
 /** How long the thread rests at a dead end before it tries another. */
 const REST = 0.7;
+/** How long the pointer stays on one corridor before the thread goes there, so passing over the walls doesn't pull it back and forth. */
+const SETTLE = 0.28;
 
 const TAU = Math.PI * 2;
 const RINGS = [1, 8, 16, 16, 32, 32, 32, 64, 64];
@@ -67,6 +70,10 @@ const scenes = (mode: Way): Scene => ({ colors, dark, phone }) => {
     .sort((a, b) => ((a.n * 7919 + a.ring * 31) % 101) - ((b.n * 7919 + b.ring * 31) % 101));
   let tried = 0;
   let rest = 0;
+  /** Where the pointer is, and how long it has been there. */
+  let over: Cell | null = null;
+  let held = 0;
+  let aim: Cell | null = null;
   let target = mode === 'lost' ? ends[0] : middle;
   let way: [number, number][] = [];
   let long: number[] = [];
@@ -128,7 +135,12 @@ const scenes = (mode: Way): Scene => ({ colors, dark, phone }) => {
     const end = long[long.length - 1];
     const [dx, dy] = [pointer.x - cx, pointer.y - cy];
     const ring = Math.floor(Math.hypot(dx, dy) / step);
-    const pointed = mode !== 'out' && pointer.on && ring < rings ? (ring < 1 ? middle : cells[ring][Math.floor((((Math.atan2(dy, dx) + TAU) % TAU) / TAU) * counts[ring])]) : null;
+    const under = mode !== 'out' && pointer.on && ring < rings ? (ring < 1 ? middle : cells[ring][Math.floor((((Math.atan2(dy, dx) + TAU) % TAU) / TAU) * counts[ring])]) : null;
+    if (under !== over) [over, held] = [under, 0];
+    else held += dt;
+    // The thread follows the pointer once it has settled on a corridor, and goes back to its own way once it has left.
+    if (held >= (over ? SETTLE : SETTLE * 2)) aim = over;
+    const pointed = aim;
     if (mode === 'lost' && !pointed && !still && shown >= end - 0.5 && open > 0.35) {
       rest += dt;
       if (rest > REST) [rest, tried] = [0, (tried + 1) % ends.length];
@@ -140,10 +152,10 @@ const scenes = (mode: Way): Scene => ({ colors, dark, phone }) => {
       while (same < way.length && same < there.length && Math.hypot(way[same][0] - there[same][0], way[same][1] - there[same][1]) < 0.01) same++;
       const back = long[Math.max(0, same - 1)] ?? 0;
       // Rewound to where the two ways part, then off down the other.
-      if (shown > back + 0.5) shown = Math.max(back, shown - Math.max(1400, (shown - back) * 7) * dt);
+      if (shown > back + 0.5) shown = Math.max(back, shown - Math.max(700, (shown - back) * 4) * dt);
       else [target, way, long] = [want, there, measure(there)];
     } else if (open > 0.35 && !still) {
-      shown = Math.min(end, shown + Math.max(mode === 'out' ? 380 : 500, (end - shown) * (mode === 'out' ? 1.4 : 2.2)) * dt);
+      shown = Math.min(end, shown + Math.max(mode === 'out' ? 380 : 420, (end - shown) * (mode === 'out' ? 1.4 : 1.8)) * dt);
       // Once it's through the door, it flies.
       if (mode === 'out' && shown >= end - 0.5) flown = Math.min(1, flown + dt / 4.2);
     }
@@ -170,9 +182,10 @@ const scenes = (mode: Way): Scene => ({ colors, dark, phone }) => {
       break;
     }
     if (shown > 0) {
-      const thick = Math.max(3, step * 0.3);
+      // A third of a corridor where there's room; narrower in a small labyrinth (a section break), so it never fills its way.
+      const thick = Math.max(2, step * 0.3 * Math.min(1, step / 22));
       if (!dark) {
-        ctx.lineWidth = thick + 1.5;
+        ctx.lineWidth = thick + Math.min(1.5, thick * 0.5);
         ctx.stroke(line);
       }
       ctx.strokeStyle = colors.stock;

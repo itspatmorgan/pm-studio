@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from '@module/prototypes';
 import { Caption } from '@/systems/uads/components/figure';
 import { Field as HatchField } from '@/systems/uads/components/hatch';
+import { held } from '@/systems/uads/components/theme-hooks';
 import { rowLink, serif } from '@/systems/uads/components/type';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
 import { Product } from '@/systems/uads/components/work-card';
@@ -24,7 +25,7 @@ const span = ({ dateRange }: Role) => {
 };
 
 // On a canvas it's a still picture, so it's there already drawn.
-const embedded = document.documentElement.dataset.previewSurface === 'embed';
+const embedded = held();
 /** In the order it's drawn. */
 const turn = (i: number) => ({ '--i': i }) as CSSProperties;
 

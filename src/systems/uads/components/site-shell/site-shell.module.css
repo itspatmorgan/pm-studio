@@ -14,7 +14,10 @@
   container-type: inline-size;
 }
 
-/* The running head. */
+/* The running head. It holds still while one page gives way to the next (UADS's site/transitions.css). */
+.head {
+  view-transition-name: site-head;
+}
 .place {
   display: flex;
   align-items: center;
@@ -35,6 +38,18 @@
   .place {
     padding-inline: 1.125rem;
   }
+}
+/* The current place's line as the page's HTML draws it, until the line that moves has measured where it goes. */
+.place {
+  position: relative;
+}
+.places:not([data-measured]) .place[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--pen);
 }
 .line {
   position: absolute;

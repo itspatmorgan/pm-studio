@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { everyEssay } from '@/systems/uads/components/essay-timeline';
+import { usePublishedEssays } from '@/systems/uads/components/published-essays';
 import { Press } from '@/systems/uads/components/figure';
 import { sheetOf } from '@/systems/uads/components/ink';
 import { changedSettings, createPatternRenderer, DEFAULT_SETTINGS, patternById, PatternCanvas, resolveSettings, settingsFor, visualYaml, type PatternRenderer, type RenderStats } from '@/systems/uads/components/pattern-engine';
@@ -31,6 +31,7 @@ export function Bench({ initial }: { initial: Drawing }) {
   const pattern = patternById(d.pattern)!;
   const settings = resolveSettings(d.settings);
   const changed = Object.keys(changedSettings(d.settings)).length > 0;
+  const everyEssay = usePublishedEssays();
   const at = everyEssay.findIndex(e => e.pattern === d.pattern && e.seed === d.seed);
   const essay = everyEssay[at];
   const last = useRef(Math.max(0, at));
