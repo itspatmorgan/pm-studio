@@ -4,14 +4,14 @@ import dusk from '../../assets/hosted-media/street/street-dusk.webp';
 import golden from '../../assets/hosted-media/street/street-golden.webp';
 import night from '../../assets/hosted-media/street/street-night.webp';
 import { Caption } from '../figure';
-import { useReduced } from '../theme-hooks';
+import { useReduced, held } from '../theme-hooks';
 import { clock, lightAt, skyAt } from './light';
 import { link } from '../type';
 
 // The street from Rua dos Azulejos, there to be walked in the page. The sun under it turns the day.
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const still = () => document.documentElement.dataset.previewSurface === 'embed';
+const still = () => held();
 
 const WIDE = 5200 / 592;
 const W = 960;

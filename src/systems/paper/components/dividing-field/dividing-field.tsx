@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { scrollParent, useDark, usePhone, useReduced } from '../theme-hooks';
+import { scrollParent, useDark, usePhone, useReduced, held } from '../theme-hooks';
 import { useInk } from '../ink';
 import { wide as sheetWidth } from '../section';
 import { parts, plan, random, drawCell, split, type Node, type Rect } from './cells';
@@ -10,7 +10,7 @@ import { CropMarks } from './crop-marks';
 // make room around the pointer and rise to meet it, and a press divides the one under it. The line, the fills and the ink are the
 // Pattern Engine's. Reduced motion and embeds get the finished drawing.
 
-const embedded = document.documentElement.dataset.previewSurface === 'embed';
+const embedded = held();
 /** `wide` runs it from edge to edge, without its frame. */
 export function DividingField({ wide = false, fill = false, seed = 31, at }: { /** Edge to edge of the page. */ wide?: boolean; /** As large as what it's in. */ fill?: boolean; seed?: number; /** Held at a moment from 0 to 1, for a picture of it. */ at?: number }) {
   const root = useRef<HTMLDivElement>(null);

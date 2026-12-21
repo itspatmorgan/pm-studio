@@ -3,11 +3,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Caption, Press, Range } from '../figure';
 import { useInk } from '../ink';
 import { PatternCanvas, visualSearch } from '../pattern-engine';
-import { useDark, useReduced } from '../theme-hooks';
+import { useDark, useReduced, held } from '../theme-hooks';
 
 // The Pattern Engine, there to be drawn with in the page: one drawing, large and live, beside seven others it can make.
 
-const still = document.documentElement.dataset.previewSurface === 'embed';
+const still = held();
 const stills = import.meta.glob<string>('../../assets/hosted-media/patterns/*.webp', { eager: true, import: 'default', query: '?url' });
 const drawings = [
   { pattern: 'harmonograph', seed: 164, name: 'Harmonograph' },

@@ -6,7 +6,7 @@ import { PatternArt } from '@/systems/paper/components/pattern-engine';
 import { Sheet } from '../_components/Sheet';
 
 // One drawing the width of the page, for when the engine is the whole story.
-export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
 
 export default function Version() {
   return (

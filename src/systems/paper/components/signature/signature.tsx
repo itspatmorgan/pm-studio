@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef } from 'react';
-import { useReduced } from '../theme-hooks';
+import { useReduced, held } from '../theme-hooks';
 import signature from '../../assets/images/signature.png';
 
 // His signature, written rather than placed. The ink is his own: these are only the lines the pen took, in the order it took them, and they
@@ -68,7 +68,7 @@ export function Signature() {
 
   useEffect(() => {
     const el = root.current;
-    if (!el || reduced || document.documentElement.dataset.previewSurface === 'embed') return;
+    if (!el || reduced || held()) return;
     show(0);
     const watch = new IntersectionObserver(
       ([e]) => {

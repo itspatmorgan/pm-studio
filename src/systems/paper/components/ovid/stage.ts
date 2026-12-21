@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useInk, type Ink } from '../ink';
-import { useDark, usePhone, useReduced } from '../theme-hooks';
+import { useDark, usePhone, useReduced, held } from '../theme-hooks';
 
 // What every one of these drawings stands on: a canvas as large as its frame, drawn only while it's seen, that knows where the pointer
 // is and how far along its opening it is. The canvas goes past its frame above and below, so nothing that flies off is cut short. A drawing says what it's made of once, and then what one frame of it looks like.
@@ -23,7 +23,7 @@ const ROOM = 96;
 export const sheet = { className: 'pointer-events-none absolute inset-x-0 w-full', style: { top: -ROOM, height: `calc(100% + ${ROOM * 2}px)` } };
 export type Scene = (at: { colors: Ink; dark: boolean; phone: boolean }) => (f: Frame) => void;
 
-const embedded = document.documentElement.dataset.previewSurface === 'embed';
+const embedded = held();
 export const clamp = (v: number) => Math.max(0, Math.min(1, v));
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const smooth = (t: number) => t * t * (3 - 2 * t);

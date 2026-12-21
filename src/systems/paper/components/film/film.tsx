@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Caption } from '../figure';
-import { useDark, useReduced } from '../theme-hooks';
+import { useDark, useReduced, held } from '../theme-hooks';
 import { caption, listed, rowLink } from '../type';
 
 // Silent films of real work. The line under one says what's happening in it as it happens, and where there are several their names are
@@ -22,7 +22,7 @@ export function Films({ places, note, opens }: { places: Place[]; /** The way in
   // What the visitor last chose. Until then it plays, unless they've asked for less motion.
   const [chosen, setChosen] = useState<boolean | null>(null);
   const playing = chosen ?? !reduced;
-  const embed = document.documentElement.dataset.previewSurface === 'embed';
+  const embed = held();
   const place = places[at];
   const [film, still] = dark ? place.dark : place.light;
 
@@ -107,7 +107,7 @@ export function Loop({ src, poster, label, className = '' }: { src: string; post
   const reduced = useReduced();
   useEffect(() => {
     const el = video.current;
-    if (!el || reduced || document.documentElement.dataset.previewSurface === 'embed') return;
+    if (!el || reduced || held()) return;
     const seen = new IntersectionObserver(([entry]) => (entry.isIntersecting ? void el.play().catch(() => {}) : el.pause()));
     seen.observe(el);
     return () => seen.disconnect();

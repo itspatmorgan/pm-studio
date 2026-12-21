@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { random } from '../dividing-field';
 import { useInk } from '../ink';
-import { useDark, usePhone, useReduced } from '../theme-hooks';
+import { useDark, usePhone, useReduced, held } from '../theme-hooks';
 import { bone, drawn, lay, make, pose } from './feathers';
 
 // What Daedalus does in the line after the one the page opens with: he lays feathers in order, the smallest first, and makes wings.
 // They're laid in that row as it comes into view, along a ruled line, and left there long enough to be seen. Then they lift off it,
 // smallest first, each to its place on one wing or the other, and the wings beat. They bank toward the pointer, and a press scatters them. Each feather is drawn once and only moved.
 
-const embedded = document.documentElement.dataset.previewSurface === 'embed';
+const embedded = held();
 /** Paper over and under the drawing, for feathers that fly off it. */
 const ROOM = 96;
 const TAU = Math.PI * 2;

@@ -13,7 +13,7 @@ import tile1880 from '../../assets/hosted-media/street/tile-1880.jpg';
 import tile1895 from '../../assets/hosted-media/street/tile-1895.jpg';
 import tile1960 from '../../assets/hosted-media/street/tile-1960.jpg';
 import { dots } from '../figure';
-import { useReduced } from '../theme-hooks';
+import { useReduced, held } from '../theme-hooks';
 import styles from './street.module.css';
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -31,7 +31,7 @@ export function Wall() {
     const el = canvas.current;
     const ctx = el?.getContext('2d');
     if (!el || !ctx) return;
-    const still = reduced || document.documentElement.dataset.previewSurface === 'embed';
+    const still = reduced || held();
     const pictures = traditions.map(src => {
       const img = new Image();
       img.src = src;

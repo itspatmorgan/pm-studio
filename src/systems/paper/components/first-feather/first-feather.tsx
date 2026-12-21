@@ -3,7 +3,7 @@ import { CropMarks } from '../dividing-field/crop-marks';
 import { drawCell, drawFill, GAP, parts, plan, random, split, type Node, type Rect } from '../dividing-field/cells';
 import { useInk } from '../ink';
 import { wide as sheetWidth } from '../section';
-import { scrollParent, useDark, usePhone, useReduced } from '../theme-hooks';
+import { scrollParent, useDark, usePhone, useReduced, held } from '../theme-hooks';
 import { square, vane, type Point, type Vane } from './vane';
 
 // The line from Ovid, drawn. Above it is a plan, divided into cells as the page goes by: the unknown arts. Then nearly half of its cells
@@ -11,7 +11,7 @@ import { square, vane, type Point, type Vane } from './vane';
 // the plan. It's the first of the feathers he lays in order at the end of the page. The barbs part around the pointer and close again,
 // and a press ruffles them.
 
-const embedded = document.documentElement.dataset.previewSurface === 'embed';
+const embedded = held();
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);

@@ -6,7 +6,7 @@ import { Sheet } from '../_components/Sheet';
 
 // What opens the home page now: the plan’s cells leave it and become a feather. Only the feather
 // is in the picture, with the plan above it left out. The plan as it opened the page before is v01.
-export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure', status: 'selected' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected' });
 
 export default function Version() {
   return (

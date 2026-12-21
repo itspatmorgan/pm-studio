@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { drawFill, random, type Fill } from '../dividing-field/cells';
 import { square, vane, type Point } from '../first-feather/vane';
 import { useInk } from '../ink';
-import { scrollParent, useDark, usePhone, useReduced } from '../theme-hooks';
+import { scrollParent, useDark, usePhone, useReduced, held } from '../theme-hooks';
 
 // “And alters nature,” drawn. Home's first feather is a plan whose cells leave and become barbs; this is the same change the other
 // way, held for as long as it takes to read the line. A feather as it grows, its barbs soft and leaning toward the tip, is taken apart
@@ -12,7 +12,7 @@ import { scrollParent, useDark, usePhone, useReduced } from '../theme-hooks';
 // along, once the feather's shaft, becomes the laptop's base. The pointer lifts the cells near it off the paper, as it does on Home,
 // and ruffles the barbs before that.
 
-const embedded = typeof document !== 'undefined' && document.documentElement.dataset.previewSurface === 'embed';
+const embedded = typeof document !== 'undefined' && held();
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);

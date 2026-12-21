@@ -4,7 +4,7 @@ import { PixelField } from '@/systems/paper/components/pixel-field';
 import { Sheet } from '../_components/Sheet';
 
 // As the home page has it: the letter repeated, and the dots and the word to change.
-export const visual = defineVisual({ format: 'figure', type: 'page-figure', status: 'selected' });
+export const visual = defineVisual({ format: 'figure', type: 'live-graphic', status: 'selected' });
 
 export default function Version() {
   return (

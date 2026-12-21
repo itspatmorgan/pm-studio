@@ -2,7 +2,7 @@ import { pick as picture } from '../button';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Caption, Press } from '../figure';
 import { useInk } from '../ink';
-import { useDark, useReduced } from '../theme-hooks';
+import { useDark, useReduced, held as heldStill } from '../theme-hooks';
 import { change, manners, PIXELS, tiles, WIDE, type Colors, type Manner } from './manners';
 
 // The logo, large, and beside it every way it's drawn. It's always the same four pixels: one way turns into the next a pixel at a time,
@@ -165,7 +165,7 @@ export function PixelField({ opens }: { /** The way into the workbench, in its c
   const [goes, setGoes] = useState(true);
   useEffect(() => {
     const el = root.current;
-    if (!el || document.documentElement.dataset.previewSurface === 'embed') return;
+    if (!el || heldStill()) return;
     const watch = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.15 });
     watch.observe(el);
     return () => watch.disconnect();

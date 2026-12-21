@@ -5,7 +5,7 @@ import { Frame as Box } from '@/systems/paper/components/figure';
 import { Sheet } from '../_components/Sheet';
 
 // How the home page opened before the first feather (v04), kept for reference: large cells that have divided about halfway.
-export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
 
 export default function Version() {
   return (

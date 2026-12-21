@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { random } from '../dividing-field';
 import { useInk } from '../ink';
-import { useDark, usePhone, useReduced } from '../theme-hooks';
+import { useDark, usePhone, useReduced, held } from '../theme-hooks';
 import { barbsOf, drawn, lay, loose } from '../wings';
 
 // “The wax softens,” and that's all of the fall that's drawn. Once, as the words about the sun are read, one feather drifts down in the
 // margin beside them, and on the way it comes loose, barb by barb from the tip, until nothing is left. No one falls; a feather does,
 // and then it's gone, as on Home. Nothing is left on the page afterward.
 
-const embedded = typeof document !== 'undefined' && document.documentElement.dataset.previewSurface === 'embed';
+const embedded = typeof document !== 'undefined' && held();
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 /** Seconds: after it's seen, before it's let go; in the air whole; coming apart while it still falls. */

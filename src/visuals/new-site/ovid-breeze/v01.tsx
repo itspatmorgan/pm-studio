@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/paper/components/ovid';
 import { Sheet } from '../_components/Sheet';
 
 // Closes Writing.
-export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure', status: 'selected' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected' });
 
 export default function Version() {
   return (

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useInk } from '../ink';
-import { useDark, usePhone, useReduced } from '../theme-hooks';
+import { useDark, usePhone, useReduced, held } from '../theme-hooks';
 import { random } from '../dividing-field';
 import { barbsOf, drawn, lay, loose } from '../wings';
 
@@ -8,7 +8,7 @@ import { barbsOf, drawn, lay, loose } from '../wings';
 // falls, wide at first and then less, and is slowest at the end. It lies there a moment, then comes apart as the wings in the story do,
 // barb by barb from the tip to the quill, and nothing of it is left.
 
-const embedded = document.documentElement.dataset.previewSurface === 'embed';
+const embedded = held();
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 /** Seconds before it's let go, in the air, lying there, and coming apart. */

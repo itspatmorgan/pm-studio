@@ -5,7 +5,7 @@ import { Frame as Box } from '@/systems/paper/components/figure';
 import { Sheet } from '../_components/Sheet';
 
 // The three moments it passes through, side by side, for a page that can’t be scrolled past.
-export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
 
 export default function Version() {
   return (
