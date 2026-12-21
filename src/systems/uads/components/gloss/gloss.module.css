@@ -23,9 +23,8 @@
    soft one under it all, warm black, raises it above them: a note held over the letter, not laid on it. Deeper in the dark, where a
    light one would glow. */
 .card {
-  --lift: 0.14;
   transform-origin: var(--transform-origin);
-  filter: drop-shadow(0 2px 4px rgb(28 20 12 / calc(var(--lift) * 0.6))) drop-shadow(0 14px 28px rgb(28 20 12 / var(--lift)));
+  filter: drop-shadow(0 2px 4px rgb(28 20 12 / calc(var(--lift, 0.14) * 0.6))) drop-shadow(0 14px 28px rgb(28 20 12 / var(--lift, 0.14)));
   transition:
     opacity 220ms ease,
     transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -34,11 +33,6 @@
 .card[data-ending-style] {
   opacity: 0;
   transform: translateY(6px) scale(0.97);
-}
-
-:global(.paper-theme[data-color-mode='dark']) .card,
-:global(.paper-theme [data-color-mode='dark']) .card {
-  --lift: 0.7;
 }
 
 /* Prints dropped in a stack, then fanned out across the card. */

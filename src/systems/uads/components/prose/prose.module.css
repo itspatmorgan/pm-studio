@@ -10,7 +10,7 @@
   overflow-wrap: break-word;
 }
 /* An Astro site passes Markdown in through its slot element, so the words are a level down there: every rule for the article's
-   own blocks matches them in it too (:is(.prose, .prose > astro-slot) > …). */
+   own blocks matches them in it too (.prose > astro-slot > …). */
 .prose > *,
 .prose > astro-slot > * {
   margin-block: 1.1em 0;
@@ -111,7 +111,8 @@
   content: counter(item);
 }
 @media (min-width: 768px) {
-  :is(.prose, .prose > astro-slot) > :is(ul, ol) {
+  .prose > :is(ul, ol),
+.prose > astro-slot > :is(ul, ol) {
     padding-left: 0;
   }
 }
@@ -150,7 +151,8 @@
 .prose blockquote :is(ul, ol) {
   margin-top: 0.7em;
 }
-:is(.prose, .prose > astro-slot) > hr {
+.prose > hr,
+.prose > astro-slot > hr {
   height: 1px;
   margin-block: 3.25em;
   border: 0;
@@ -160,7 +162,8 @@
   margin-top: 0;
 }
 /* What's looked at: pictures, films and anything set in from somewhere else. */
-:is(.prose, .prose > astro-slot) > :is(figure, img, iframe, video, pre, table) {
+.prose > :is(figure, img, iframe, video, pre, table),
+.prose > astro-slot > :is(figure, img, iframe, video, pre, table) {
   width: 100%;
   margin-block: 2.25em;
 }
@@ -181,7 +184,8 @@
   font-style: normal;
 }
 .prose :is(figure > img, figure > video, figure > iframe),
-:is(.prose, .prose > astro-slot) > :is(img, iframe, video) {
+.prose > :is(img, iframe, video),
+.prose > astro-slot > :is(img, iframe, video) {
   display: block;
   width: 100%;
   height: auto;
@@ -198,7 +202,8 @@
   padding: 0.15em 0.35em;
   background: color-mix(in oklab, var(--foreground) 7%, transparent);
 }
-:is(.prose, .prose > astro-slot) > pre {
+.prose > pre,
+.prose > astro-slot > pre {
   /* In an essay a block of code is mostly words (a prompt, a file's few lines), so its lines wrap rather than run off. */
   white-space: pre-wrap;
   overflow-x: auto;
@@ -210,7 +215,8 @@
 .prose pre code {
   font-size: inherit;
 }
-:is(.prose, .prose > astro-slot) > table {
+.prose > table,
+.prose > astro-slot > table {
   border-collapse: collapse;
   font-family: var(--font-sans);
   font-size: 0.9375rem;
