@@ -1,7 +1,7 @@
 /** @studio-id he2155f07ycsq1e0 */
 import { defineVisual } from '@module/visuals';
-import { DividingField } from '@/systems/paper/components/dividing-field';
-import { Frame as Box } from '@/systems/paper/components/figure';
+import { DividingField } from '@/systems/uads/components/dividing-field';
+import { Frame as Box } from '@/systems/uads/components/figure';
 import { Sheet } from '../_components/Sheet';
 
 // The three moments it passes through, side by side, for a page that can’t be scrolled past.

@@ -1,6 +1,6 @@
 /** @studio-id 6mykzyv4yf4thqz6 */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing, passages } from '@/systems/paper/components/ovid';
+import { PassageDrawing, passages } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
 // About, the room: one leads and one follows.

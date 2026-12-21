@@ -1,11 +1,11 @@
 /** @studio-id t8xta0xmfn90ds57 */
 import { Link } from '@module/prototypes';
-import { MediaRow } from '@/systems/paper/components/media-card';
-import { Passage } from '@/systems/paper/components/ovid';
-import { PageTitle } from '@/systems/paper/components/page-title';
-import { social } from '@/systems/paper/components/site-shell';
-import { body, heading, intro, listed, nameLink, serif, small } from '@/systems/paper/components/type';
-import { WorkCard } from '@/systems/paper/components/work-card';
+import { MediaRow } from '@/systems/uads/components/media-card';
+import { Passage } from '@/systems/uads/components/ovid';
+import { PageTitle } from '@/systems/uads/components/page-title';
+import { social } from '@/systems/uads/components/site-shell';
+import { body, heading, intro, listed, nameLink, serif, small } from '@/systems/uads/components/type';
+import { WorkCard } from '@/systems/uads/components/work-card';
 import { roles, type Role } from './_data/career';
 import { caseStudies } from './_data/case-studies';
 import { features, work } from './_data/site';

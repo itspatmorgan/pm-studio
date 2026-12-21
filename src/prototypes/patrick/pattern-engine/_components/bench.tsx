@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { everyEssay } from '@/systems/paper/components/essay-timeline';
-import { Press } from '@/systems/paper/components/figure';
-import { sheetOf } from '@/systems/paper/components/ink';
-import { changedSettings, createPatternRenderer, DEFAULT_SETTINGS, patternById, PatternCanvas, resolveSettings, settingsFor, visualYaml, type PatternRenderer, type RenderStats } from '@/systems/paper/components/pattern-engine';
-import { useDark, useReduced } from '@/systems/paper/components/theme-hooks';
-import { caption, serif } from '@/systems/paper/components/type';
-import { Choices, Group, pick, save, shapes, Sheets, Slider, Workbench } from '@/systems/paper/components/workbench';
-import { ArrowLeft01Icon, ArrowRight01Icon, HugeiconsIcon } from '@/systems/paper/libraries/icons';
+import { usePublishedEssays } from '@/systems/uads/components/published-essays';
+import { Press } from '@/systems/uads/components/figure';
+import { sheetOf } from '@/systems/uads/components/ink';
+import { changedSettings, createPatternRenderer, DEFAULT_SETTINGS, patternById, PatternCanvas, resolveSettings, settingsFor, visualYaml, type PatternRenderer, type RenderStats } from '@/systems/uads/components/pattern-engine';
+import { useDark, useReduced } from '@/systems/uads/components/theme-hooks';
+import { caption, serif } from '@/systems/uads/components/type';
+import { Choices, Group, pick, save, shapes, Sheets, Slider, Workbench } from '@/systems/uads/components/workbench';
+import { ArrowLeft01Icon, ArrowRight01Icon, HugeiconsIcon } from '@/systems/uads/libraries/icons';
 import { cover, ORDER, setTitle, type Drawing } from './drawing';
 import { room, useStills } from './stills';
 
@@ -31,6 +31,7 @@ export function Bench({ initial }: { initial: Drawing }) {
   const pattern = patternById(d.pattern)!;
   const settings = resolveSettings(d.settings);
   const changed = Object.keys(changedSettings(d.settings)).length > 0;
+  const everyEssay = usePublishedEssays();
   const at = everyEssay.findIndex(e => e.pattern === d.pattern && e.seed === d.seed);
   const essay = everyEssay[at];
   const last = useRef(Math.max(0, at));

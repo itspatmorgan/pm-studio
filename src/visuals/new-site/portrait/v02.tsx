@@ -1,6 +1,6 @@
 /** @studio-id 9cvtjf24nmb3a0jj */
 import { defineVisual } from '@module/visuals';
-import { patrick, Portrait } from '@/systems/paper/components/portrait';
+import { patrick, Portrait } from '@/systems/uads/components/portrait';
 import { Sheet } from '../_components/Sheet';
 
 // The hatch alone, on the page’s paper, standing on a line.

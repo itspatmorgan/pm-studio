@@ -1,0 +1,26 @@
+{
+  "name": "@itspatmorgan/personal",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "What belongs to Patrick's own site rather than to UADS: the case study demos (Sublime, Query Language, Expansion, Design Studio and its case study), and the essays his site publishes. Built on @unknown-arts/kit; kept beside UADS in the studio, where they are designed, so the site installs them from here.",
+  "exports": {
+    "./expansion/figma-bars": "./src/expansion/figma-bars.ts",
+    "./design-studio/harnesses": "./src/design-studio/harnesses.ts",
+    "./essays/published": "./src/essays/published.ts",
+    "./*.css": "./src/*.css",
+    "./*": "./src/*.tsx"
+  },
+  "files": ["src"],
+  "dependencies": {
+    "@unknown-arts/kit": "file:../kit"
+  },
+  "peerDependencies": {
+    "@fontsource/comic-neue": "^5.0.0",
+    "@fontsource/ibm-plex-mono": "^5.0.0",
+    "@hugeicons/core-free-icons": "*",
+    "@hugeicons/react": "*",
+    "motion": "^12.0.0 || ^14.0.0",
+    "react": "^19.0.0"
+  }
+}

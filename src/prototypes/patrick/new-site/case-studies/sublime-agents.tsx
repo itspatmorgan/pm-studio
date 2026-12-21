@@ -1,6 +1,6 @@
 /** @studio-id jkw8majc6sbh60ya */
-import { CaseStudyPage, Slide, slideCopy } from '@/systems/paper/components/case-study';
-import { AdeJobs, AutoAccepted, AutomationConfig, HeroRule, JobReview, MessageDetail } from '@/systems/paper/components/sublime';
+import { CaseStudyPage, Slide, slideCopy } from '@/systems/uads/components/case-study';
+import { AdeJobs, AutoAccepted, AutomationConfig, HeroRule, JobReview, MessageDetail } from '@/systems/uads/components/sublime';
 import { Site } from '../_components/site';
 import { caseStudies } from '../_data/case-studies';
 

@@ -1,6 +1,6 @@
 /** @studio-id zdc18r61gdgjhjx5 */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing, passages } from '@/systems/paper/components/ovid';
+import { PassageDrawing, passages } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
 // The way out with the sea made of the plan: Home's cells laid on the water in perspective, each ruled like the sea, and a low sun's

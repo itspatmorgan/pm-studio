@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Press } from '@/systems/paper/components/figure';
-import { sheetOf, sheets, type Sheet } from '@/systems/paper/components/ink';
-import { useDark, useReduced } from '@/systems/paper/components/theme-hooks';
-import { Choices, firstShape, Group, pick, save, shapes, Sheets, Slider, Workbench } from '@/systems/paper/components/workbench';
+import { Press } from '@/systems/uads/components/figure';
+import { sheetOf, sheets, type Sheet } from '@/systems/uads/components/ink';
+import { useDark, useReduced } from '@/systems/uads/components/theme-hooks';
+import { Choices, firstShape, Group, pick, save, shapes, Sheets, Slider, Workbench } from '@/systems/uads/components/workbench';
 import { began, draw, tiles, ways, type Look, type Moment, type Motion } from './mark';
 import { Held, Used } from './picture';
 import { InUse } from './in-use';

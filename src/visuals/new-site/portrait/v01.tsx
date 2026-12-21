@@ -1,7 +1,7 @@
 /** @studio-id sn3xcpvpe4sacbh2 */
 import { defineVisual } from '@module/visuals';
-import { Cast } from '@/systems/paper/components/hatch';
-import { patrick, Portrait } from '@/systems/paper/components/portrait';
+import { Cast } from '@/systems/uads/components/hatch';
+import { patrick, Portrait } from '@/systems/uads/components/portrait';
 import { Sheet } from '../_components/Sheet';
 
 // As the home page has it: a diagonal hatch on sand, casting a hatched shadow.

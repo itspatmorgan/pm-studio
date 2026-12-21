@@ -1,10 +1,10 @@
 /** @studio-id 9wz59as1hqkqgahz */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing } from '@/systems/paper/components/ovid';
+import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
-// Closes About: the middle course, moved from Work.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected' });
+// Closed About with the middle course, moved from Work, while the letter ended on Icarus. v06 replaced it.
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
 
 export default function Version() {
   return (

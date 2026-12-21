@@ -1,7 +1,7 @@
 /** @studio-id nt0nn22s62x9nea2 */
 import { defineVisual } from '@module/visuals';
-import { PrincipleSheet, principles } from '@/systems/paper/components/principle-drawing';
-import { caption } from '@/systems/paper/components/type';
+import { PrincipleSheet, principles } from '@/systems/uads/components/principle-drawing';
+import { caption } from '@/systems/uads/components/type';
 import { Sheet } from '../_components/Sheet';
 
 // As the home page has it: eight in boxes, each with its name as a caption.

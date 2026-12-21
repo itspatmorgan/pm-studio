@@ -1,0 +1,110 @@
+/* A case study keeps its words, its order and its demos. Only the setting changes. The class is tripled to outrank the kit's own
+   styles, which Studio scopes to the theme. */
+.study.study.study [class~='cs-page'] {
+  max-width: var(--sheet);
+  padding: 0 40px;
+}
+.study.study.study [class~='cs-nav'] {
+  display: none;
+}
+.study.study.study [class~='cs-slide'] {
+  display: grid;
+  padding-top: var(--section);
+  text-align: left;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 56px;
+  align-items: end;
+}
+.study.study.study [class~='cs-slide'] > * {
+  grid-column: 1 / -1;
+}
+.study.study.study [class~='cs-slide'] > :is(h1, h2) {
+  max-width: none;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-weight: 380;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.study.study.study [class~='cs-slide'] > h2 {
+  font-size: var(--heading);
+  line-height: 1.08;
+  grid-column: 1 / span 7;
+}
+.study.study.study [class~='cs-slide'] > h2 + p {
+  margin: 0 0 0.35em;
+  font-size: 17px;
+  line-height: 1.6;
+  grid-column: 8 / -1;
+}
+.study.study.study [class~='cs-hero'] {
+  padding-top: 72px;
+}
+.study.study.study [class~='cs-hero'] > h1 {
+  /* The longest of them fits the sheet on one line. */
+  font-size: clamp(2.375rem, 4.2vw, 3.125rem);
+  line-height: 1.06;
+}
+/* As wide as the title over it, so one line sits under one line. */
+.study.study.study [class~='cs-hero'] > p {
+  max-width: none;
+  margin: 28px 0 0;
+  color: var(--foreground);
+  font-style: italic;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.study.study.study [class~='cs-hero'] > [class~='cs-company'] {
+  margin: 0 0 24px;
+  color: var(--muted-foreground);
+  font-family: inherit;
+  font-size: 15px;
+  font-style: normal;
+}
+.study.study.study [class~='cs-brief'] {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  margin: 56px 0 0;
+  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.study.study.study [class~='cs-brief'] > div {
+  padding: 14px 20px 0 0;
+  border: 0;
+  text-align: left;
+}
+/* The first lines up with the page. The rest stand off the line before them. */
+.study.study.study [class~='cs-brief'] > div + div {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+@media (max-width: 900px) {
+  .study.study.study [class~='cs-page'] {
+    padding-inline: 24px;
+  }
+  .study.study.study [class~='cs-slide'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study.study.study [class~='cs-slide'] > :is(h2, h2 + p) {
+    grid-column: 1 / -1;
+  }
+  .study.study.study [class~='cs-slide'] > h2 + p {
+    margin-top: 14px;
+  }
+  .study.study.study [class~='cs-hero'] {
+    padding-top: 36px;
+  }
+  .study.study.study [class~='cs-brief'] {
+    margin-top: 36px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .study.study.study [class~='cs-brief'] > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+

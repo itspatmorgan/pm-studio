@@ -1,6 +1,6 @@
 /** @studio-id krgaek2hw5prswd5 */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing } from '@/systems/paper/components/ovid';
+import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../_components/Sheet';
 
 // Closes Principles, with a feather for each of the fifty.

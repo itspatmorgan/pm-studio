@@ -1,0 +1,170 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "patterns/cells-dark.webp": {
+      "sha256": "4c6201d3f1d7882765cc9bb2245c822e7f739e7bf452775c6ef44f5a39f9b658",
+      "size": 89704,
+      "released": "https://media.itspatmorgan.com/4c6201d3f1d7882765cc9bb2245c822e7f739e7bf452775c6ef44f5a39f9b658.webp"
+    },
+    "patterns/cells-light.webp": {
+      "sha256": "4744097dc44463f25d576a3bdb2f67ddffada8736b972751d6cf62e7ab82a9a8",
+      "size": 109840,
+      "released": "https://media.itspatmorgan.com/4744097dc44463f25d576a3bdb2f67ddffada8736b972751d6cf62e7ab82a9a8.webp"
+    },
+    "patterns/contours-dark.webp": {
+      "sha256": "cf315dcc187a5abb3e9d80ac939ae0e05ffdb8fe18336e541488a8bba098bc78",
+      "size": 45354,
+      "released": "https://media.itspatmorgan.com/cf315dcc187a5abb3e9d80ac939ae0e05ffdb8fe18336e541488a8bba098bc78.webp"
+    },
+    "patterns/contours-light.webp": {
+      "sha256": "4b4387a0d39217e19cdc8a6effedb85710e4316beefc0a44f3b81810d337d416",
+      "size": 54142,
+      "released": "https://media.itspatmorgan.com/4b4387a0d39217e19cdc8a6effedb85710e4316beefc0a44f3b81810d337d416.webp"
+    },
+    "patterns/field-dark.webp": {
+      "sha256": "6678ac05719eaeac6bf615378f453d2011760086807bcca718e9ca9f95322e50",
+      "size": 135600,
+      "released": "https://media.itspatmorgan.com/6678ac05719eaeac6bf615378f453d2011760086807bcca718e9ca9f95322e50.webp"
+    },
+    "patterns/field-light.webp": {
+      "sha256": "9f81814da00da559b37aefb517e8688ea8ed9f762e04a60864298b3087db4a2b",
+      "size": 142454,
+      "released": "https://media.itspatmorgan.com/9f81814da00da559b37aefb517e8688ea8ed9f762e04a60864298b3087db4a2b.webp"
+    },
+    "patterns/harmonograph-dark.webp": {
+      "sha256": "18852a3c7b267b52445c0efc44ba58e6064f4efd0f918a5ab49286c4ba7a75a5",
+      "size": 64886,
+      "released": "https://media.itspatmorgan.com/18852a3c7b267b52445c0efc44ba58e6064f4efd0f918a5ab49286c4ba7a75a5.webp"
+    },
+    "patterns/harmonograph-light.webp": {
+      "sha256": "08595ba3a4bbe0d9e0260c50ee83e76dd325383395d029727bc63f57373e3ab8",
+      "size": 65140,
+      "released": "https://media.itspatmorgan.com/08595ba3a4bbe0d9e0260c50ee83e76dd325383395d029727bc63f57373e3ab8.webp"
+    },
+    "patterns/reaction-diffusion-dark.webp": {
+      "sha256": "c9efbc1a94a50ce60054f4baea10b920b63014caa4f290ee78c167a6a27c7d9b",
+      "size": 78492,
+      "released": "https://media.itspatmorgan.com/c9efbc1a94a50ce60054f4baea10b920b63014caa4f290ee78c167a6a27c7d9b.webp"
+    },
+    "patterns/reaction-diffusion-light.webp": {
+      "sha256": "1f0d12758a1bf505dab995aed8e6daccfd3531535759acb231131d291abfd9e4",
+      "size": 92008,
+      "released": "https://media.itspatmorgan.com/1f0d12758a1bf505dab995aed8e6daccfd3531535759acb231131d291abfd9e4.webp"
+    },
+    "patterns/ridgelines-dark.webp": {
+      "sha256": "486fb1a1f6f2a3df4643b8d747062c911e31c1364b0c6dd4e27ad9076f6b5bce",
+      "size": 56828,
+      "released": "https://media.itspatmorgan.com/486fb1a1f6f2a3df4643b8d747062c911e31c1364b0c6dd4e27ad9076f6b5bce.webp"
+    },
+    "patterns/ridgelines-light.webp": {
+      "sha256": "0f8579ab0929ae8047a8b7dfbc84ce55253a04e9e6314fa0d30283c175b6d733",
+      "size": 65108,
+      "released": "https://media.itspatmorgan.com/0f8579ab0929ae8047a8b7dfbc84ce55253a04e9e6314fa0d30283c175b6d733.webp"
+    },
+    "patterns/ripples-dark.webp": {
+      "sha256": "ccba604b923daf6e0d1564b4a33d92a6678894a04c1d5428c3d344540bbed161",
+      "size": 67398,
+      "released": "https://media.itspatmorgan.com/ccba604b923daf6e0d1564b4a33d92a6678894a04c1d5428c3d344540bbed161.webp"
+    },
+    "patterns/ripples-light.webp": {
+      "sha256": "d064cb1be64f8b7a957c1a9901804f4385dec6621cc92c4552ebff89b8effe7d",
+      "size": 83086,
+      "released": "https://media.itspatmorgan.com/d064cb1be64f8b7a957c1a9901804f4385dec6621cc92c4552ebff89b8effe7d.webp"
+    },
+    "patterns/streamlines-dark.webp": {
+      "sha256": "cc93a9558d9c5a1ff2c3d74b4b9b02e40cde8f9b3eaaa1165d54067752761af0",
+      "size": 18880,
+      "released": "https://media.itspatmorgan.com/cc93a9558d9c5a1ff2c3d74b4b9b02e40cde8f9b3eaaa1165d54067752761af0.webp"
+    },
+    "patterns/streamlines-light.webp": {
+      "sha256": "202394ef5a30119de2061dcd4f3005690442140df8e7b89dc4a0c8a078d18b30",
+      "size": 22882,
+      "released": "https://media.itspatmorgan.com/202394ef5a30119de2061dcd4f3005690442140df8e7b89dc4a0c8a078d18b30.webp"
+    },
+    "street/house-1-house.webp": {
+      "sha256": "f69f1527a29e592cfbb220e08ee836a470888a2e7b9abfb2c2038644b5bb609b",
+      "size": 134980,
+      "released": "https://media.itspatmorgan.com/f69f1527a29e592cfbb220e08ee836a470888a2e7b9abfb2c2038644b5bb609b.webp"
+    },
+    "street/house-2-tiles.webp": {
+      "sha256": "8831daa2f7c6ddce670ca89258929b43050fffd4c5aa75990a37664a94153a5a",
+      "size": 170288,
+      "released": "https://media.itspatmorgan.com/8831daa2f7c6ddce670ca89258929b43050fffd4c5aa75990a37664a94153a5a.webp"
+    },
+    "street/house-3-windows.webp": {
+      "sha256": "dd001d3264c319dbd39d43086f9cf341c004831d0fdb09bb538636294aa10ecd",
+      "size": 21848,
+      "released": "https://media.itspatmorgan.com/dd001d3264c319dbd39d43086f9cf341c004831d0fdb09bb538636294aa10ecd.webp"
+    },
+    "street/house-4-sky.webp": {
+      "sha256": "3752c1f242bd265d0871f01ea84b6cb77734d96f9a8849b2af9e75350a536644",
+      "size": 7636,
+      "released": "https://media.itspatmorgan.com/3752c1f242bd265d0871f01ea84b6cb77734d96f9a8849b2af9e75350a536644.webp"
+    },
+    "street/house-5-pavement.webp": {
+      "sha256": "08c9f3fe0dad8538bc4355846a6f035fe8866d1107e8c3aaeed523c3cb34d6bb",
+      "size": 16592,
+      "released": "https://media.itspatmorgan.com/08c9f3fe0dad8538bc4355846a6f035fe8866d1107e8c3aaeed523c3cb34d6bb.webp"
+    },
+    "street/house-6-lamp.webp": {
+      "sha256": "53c33aa45c33f02c0ad507359eeb3b5e436568a913d7c9fce75a304d9eb53827",
+      "size": 12384,
+      "released": "https://media.itspatmorgan.com/53c33aa45c33f02c0ad507359eeb3b5e436568a913d7c9fce75a304d9eb53827.webp"
+    },
+    "street/street-day.webp": {
+      "sha256": "4b2af9b849d81f64745580e46d468dc71348a323b5483baf89a2643e003fe547",
+      "size": 940976,
+      "released": "https://media.itspatmorgan.com/4b2af9b849d81f64745580e46d468dc71348a323b5483baf89a2643e003fe547.webp"
+    },
+    "street/street-dusk.webp": {
+      "sha256": "cdde7e19bc8e59be46f1de68a30d710e89efd8f635a4ef23ae43675341a88ce0",
+      "size": 596374,
+      "released": "https://media.itspatmorgan.com/cdde7e19bc8e59be46f1de68a30d710e89efd8f635a4ef23ae43675341a88ce0.webp"
+    },
+    "street/street-golden.webp": {
+      "sha256": "ebb6d415ca25e421b3753a118df514d8cc07a512f52ed4368320590ffc30d57b",
+      "size": 2228662,
+      "released": "https://media.itspatmorgan.com/ebb6d415ca25e421b3753a118df514d8cc07a512f52ed4368320590ffc30d57b.webp"
+    },
+    "street/street-night.webp": {
+      "sha256": "22c553b1677ffedfc6f86e27b11865e3f10e7d5d5a92e0a980cb44799b5b3ad2",
+      "size": 506384,
+      "released": "https://media.itspatmorgan.com/22c553b1677ffedfc6f86e27b11865e3f10e7d5d5a92e0a980cb44799b5b3ad2.webp"
+    },
+    "street/tile-1500.jpg": {
+      "sha256": "8cc4d4c4556f4d4cfe1b1a796e962f87e2b6052f3194794179c70c0f885eff20",
+      "size": 154613,
+      "released": "https://media.itspatmorgan.com/8cc4d4c4556f4d4cfe1b1a796e962f87e2b6052f3194794179c70c0f885eff20.jpg"
+    },
+    "street/tile-1640.jpg": {
+      "sha256": "a8470fc2ae13e3bd5ff58406428867d11c303601343a80cea911e4893a5dfe0b",
+      "size": 103708,
+      "released": "https://media.itspatmorgan.com/a8470fc2ae13e3bd5ff58406428867d11c303601343a80cea911e4893a5dfe0b.jpg"
+    },
+    "street/tile-1700.jpg": {
+      "sha256": "98f638c24801b14a83769826210b8c0a763fecac7bfc6dc27ae2657fed9cffbd",
+      "size": 67076,
+      "released": "https://media.itspatmorgan.com/98f638c24801b14a83769826210b8c0a763fecac7bfc6dc27ae2657fed9cffbd.jpg"
+    },
+    "street/tile-1755.jpg": {
+      "sha256": "7c4e4fd1b11d912f1564a7d3c7b2a8e044e512eeb18dab176f4fd2b5d08b437c",
+      "size": 148388,
+      "released": "https://media.itspatmorgan.com/7c4e4fd1b11d912f1564a7d3c7b2a8e044e512eeb18dab176f4fd2b5d08b437c.jpg"
+    },
+    "street/tile-1880.jpg": {
+      "sha256": "f884e48d8518428f3ee309c65e79cf33e8029e86f46178fb47063796dbb80218",
+      "size": 155529,
+      "released": "https://media.itspatmorgan.com/f884e48d8518428f3ee309c65e79cf33e8029e86f46178fb47063796dbb80218.jpg"
+    },
+    "street/tile-1895.jpg": {
+      "sha256": "f53c666ce356476a258d825ce49176372e73fe26bfc719bfb9db9b620ad7492e",
+      "size": 151001,
+      "released": "https://media.itspatmorgan.com/f53c666ce356476a258d825ce49176372e73fe26bfc719bfb9db9b620ad7492e.jpg"
+    },
+    "street/tile-1960.jpg": {
+      "sha256": "87fa1f13ea2e19f7adb293e74a35d73a7739f9665a875338d25a615f0bdd579e",
+      "size": 92903,
+      "released": "https://media.itspatmorgan.com/87fa1f13ea2e19f7adb293e74a35d73a7739f9665a875338d25a615f0bdd579e.jpg"
+    }
+  }
+}

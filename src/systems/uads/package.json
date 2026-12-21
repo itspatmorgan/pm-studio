@@ -1,0 +1,22 @@
+{
+  "name": "@studio-system/h3km0jrgm7p9zny3",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@base-ui/react": "^1.8.0",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource/comic-neue": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@hugeicons/core-free-icons": "4.2.3",
+    "@hugeicons/react": "1.1.9",
+    "@itspatmorgan/personal": "file:./personal",
+    "@unknown-arts/kit": "file:./kit",
+    "cn": "^0.4.0",
+    "motion": "^14.13.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}

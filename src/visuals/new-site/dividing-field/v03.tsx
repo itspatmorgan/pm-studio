@@ -1,8 +1,8 @@
 /** @studio-id jdawa6bs40g5epgf */
 import { defineVisual } from '@module/visuals';
-import { DividingField } from '@/systems/paper/components/dividing-field';
-import { Frame as Box } from '@/systems/paper/components/figure';
-import { patrick, Portrait } from '@/systems/paper/components/portrait';
+import { DividingField } from '@/systems/uads/components/dividing-field';
+import { Frame as Box } from '@/systems/uads/components/figure';
+import { patrick, Portrait } from '@/systems/uads/components/portrait';
 import { Sheet } from '../_components/Sheet';
 
 // The portrait takes a place in the drawing, so the opening is one picture rather than two.

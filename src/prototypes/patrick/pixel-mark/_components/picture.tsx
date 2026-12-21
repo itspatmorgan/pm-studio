@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import type { Sheet } from '@/systems/paper/components/ink';
+import type { Sheet } from '@/systems/uads/components/ink';
 import { away, draw, measure, pixelAt, tiles, type Look, type Moment } from './mark';
 
 const still = () => document.documentElement.dataset.previewSurface === 'embed';

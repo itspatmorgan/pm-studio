@@ -1,0 +1,108 @@
+/* Design Studio's homepage visual (StudioCard). Tokens follow Design Studio's default look and the Echo app sample's cobalt, light and dark.
+   Rules that set margins on paragraphs are scoped under .dc so they outrank the canvas's own reset. */
+.dc {
+  --dc-surface: #fff; --dc-subtle: #f6f6f4; --dc-line: #e6e5e1; --dc-strong: #1b1b19; --dc-weak: #6b6a65; --dc-select: #efefed;
+  --dc-primary: #2f5bff;
+  --dc-gray: #4a4945; --dc-gray-bg: #ececea; --dc-lofi: #6f6e69; --dc-sticky: #f1ead0; --dc-sticky-ink: #4a4535; --dc-dot: #dddcd8; --dc-sketch: #b9b8b3;
+  --pc-surface: var(--dc-surface); --pc-line: var(--dc-line);
+}
+.dark .dc {
+  --dc-surface: #232220; --dc-subtle: #2a2927; --dc-line: #3a3835; --dc-strong: #ecebe7; --dc-weak: #a3a19b; --dc-select: #34322f;
+  --dc-primary: #4d74ff;
+  --dc-gray: #cfcdc8; --dc-gray-bg: #34322f; --dc-lofi: #5f5d58; --dc-sticky: #3d3a30; --dc-sticky-ink: #e6dfca; --dc-dot: #393734; --dc-sketch: #5c5a55;
+}
+.dc .cs-native { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; color: var(--dc-strong); letter-spacing: 0; }
+
+/* Behind: the selected artifact, in Studio's main area. The panel starts under the list and its content starts just past it. */
+.dc .dc-panel { left: 140px; top: 22px; }
+.dc .dc-view { padding: 20px 20px 0 100px; }
+.dc .dc-h { font-size: 14px; line-height: 20px; font-weight: 600; }
+/* The artifacts are stacked: the outgoing one fades out quickly, then the next fades in, so two never sit on top of each other. */
+.dc-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 240ms var(--motion-ease-standard); }
+.dc-layer.is-on { opacity: 1; transition: opacity 420ms var(--motion-ease-standard) 160ms; }
+
+/* In front: the artifact types, over the panel's left edge, on the shared front-card spec. */
+.dc .dc-list { left: 28px; top: 57px; width: 196px; padding: 16px 10px 10px; }
+.dc .dc-list .pc-title { padding-left: 8px; margin-bottom: 6px; }
+.dc-list ul { --dc-row: 30px; position: relative; list-style: none; margin: 0; padding: 0; }
+.dc-select { position: absolute; left: 0; right: 0; top: 0; height: var(--dc-row); border-radius: 6px; background: var(--dc-select); transform: translateY(calc(var(--dc-at) * var(--dc-row))); transition: transform 520ms cubic-bezier(.32, .72, 0, 1); }
+.dc-list li { position: relative; display: flex; align-items: center; gap: 9px; height: var(--dc-row); padding: 0 8px; font-size: 13px; white-space: nowrap; color: var(--dc-weak); transition: color 360ms ease; }
+.dc-list li svg { flex: none; }
+/* Weight stays put so the label never reflows; the selection reads through the glide and the color. */
+.dc-list li.is-on { color: var(--dc-strong); }
+
+/* Interactive prototype. */
+.dc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dc-btn { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 4px; font-size: 10.5px; font-weight: 500; white-space: nowrap; color: #fff; background: var(--dc-primary); }
+.dc-tabs { display: flex; gap: 4px; margin: 16px 0 12px; font-size: 11px; line-height: 22px; color: var(--dc-weak); }
+/* Each filter is padded the same, so the selected one's box lines up with the table's left edge below it. */
+.dc-tabs span { padding: 0 9px; border-radius: 4px; }
+.dc-tabs .is-on { color: var(--dc-strong); background: var(--dc-select); font-weight: 500; }
+.dc-table { border: 1px solid var(--dc-line); border-radius: 6px; overflow: hidden; }
+.dc-row { display: grid; grid-template-columns: 11px minmax(0, 1fr) 66px; align-items: center; column-gap: 9px; height: 30px; padding: 0 12px; font-size: 11.5px; border-top: 1px solid var(--dc-line); }
+.dc-th { border-top: 0; height: 27px; font-size: 10.5px; font-weight: 400; color: var(--dc-weak); background: var(--dc-subtle); }
+.dc-cell { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dc-pri, .dc-st { width: 11px; height: 11px; color: var(--dc-weak); }
+.dc-pri.is-high { color: #e5484d; }
+.dc-status { display: flex; align-items: center; gap: 5px; font-size: 10.5px; white-space: nowrap; }
+.dc-st.is-triaged { color: var(--dc-gray); }
+.dc-st.is-planned { color: var(--dc-primary); }
+
+/* Wireframe: the same screen in Studio's lo-fi grays and outlines. */
+.dc-inbox.is-lofi { --dc-line: var(--dc-sketch); color: var(--dc-gray); }
+.dc-inbox.is-lofi .dc-h { font-weight: 500; }
+.dc-inbox.is-lofi .dc-btn { color: var(--dc-gray); background: transparent; box-shadow: inset 0 0 0 1.5px var(--dc-sketch); }
+.dc-inbox.is-lofi .dc-pri, .dc-inbox.is-lofi .dc-st { color: var(--dc-weak); }
+.dc-inbox.is-lofi .dc-table { border-width: 1.5px; }
+.dc-inbox.is-lofi .dc-th { color: var(--dc-gray); background: transparent; }
+.dc-inbox.is-lofi .dc-tabs .is-on { background: transparent; box-shadow: inset 0 0 0 1px var(--dc-sketch); }
+
+/* Each artifact fills the panel about as the prototype does: it starts under the title, runs into the right fade, and reaches the
+   bottom fade, so no artifact reads as smaller than another. */
+
+/* Diagram: the flow at a readable size, centered in the space under its title, with the loop back from "Keep for review". */
+.dc .dc-flow { display: block; width: 320px; margin-top: 26px; overflow: visible; color: var(--dc-weak); }
+.dc-flow rect, .dc-flow > path { fill: var(--dc-subtle); stroke: var(--dc-line); }
+.dc-flow-lines path { fill: none; stroke: currentColor; stroke-width: 1.2; marker-end: url(#dc-arrow); }
+.dc-flow text { font-size: 12px; text-anchor: middle; fill: var(--dc-strong); }
+.dc-flow text.dc-flow-note { font-size: 10.5px; fill: var(--dc-weak); }
+.dc-flow text.is-start { text-anchor: start; }
+
+/* Canvas: the handoff canvas, screens linked by the click that joins them, a note under each, running off the panel's edges. */
+.dc-canvas .dc-board { display: flex; align-items: flex-start; gap: 10px; width: max-content; margin: 14px 0 0 -12px; padding: 16px 12px 60px; background: radial-gradient(var(--dc-dot) 1px, transparent 1.2px) 0 0 / 12px 12px; }
+.dc-step { flex: none; width: 124px; }
+.dc-screen { height: 96px; padding: 9px 10px; border-radius: 4px; background: var(--dc-surface); box-shadow: 0 0 0 1px var(--dc-line), 0 1px 2px rgba(0, 0, 0, .04); }
+.dc .dc-screen p { margin-bottom: 7px; font-size: 9.5px; line-height: 11px; font-weight: 600; }
+.dc-screen span { display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: var(--dc-gray-bg); }
+.dc .dc-sticky { width: 100px; margin-top: 10px; padding: 7px 8px; font-size: 10px; line-height: 13px; color: var(--dc-sticky-ink); background: var(--dc-sticky); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.dc-link { flex: none; margin-top: 42px; font-size: 10px; line-height: 12px; color: var(--dc-weak); white-space: nowrap; }
+.dc-link::after { content: ' →'; }
+
+/* Document. */
+.dc .dc-doc-h { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.01em; }
+.dc .dc-doc-h2 { margin-top: 14px; font-size: 12px; line-height: 16px; font-weight: 600; }
+.dc .dc-doc-p { margin-top: 4px; max-width: 300px; font-size: 11px; line-height: 16px; color: var(--dc-weak); }
+.dc .dc-doc-h + .dc-doc-p { margin-top: 6px; }
+.dc .dc-doc-list { margin: 4px 0 0; padding: 0; list-style: none; font-size: 11px; line-height: 16px; color: var(--dc-weak); }
+.dc .dc-doc-list li { position: relative; margin-top: 2px; padding-left: 12px; white-space: nowrap; }
+.dc .dc-doc-list li::before { content: ''; position: absolute; left: 2px; top: 7px; width: 3px; height: 3px; border-radius: 50%; background: var(--dc-sketch); }
+.dc-doc b { font-weight: 600; color: var(--dc-strong); }
+
+/* Phones, and the Work page's card: the same composition at the Work cards' 400 × 225, the artifact drawn a little smaller to keep its
+   proportions. The Work page's card is drawn at 400 × 225. On phones the wide card's 560 × 315 canvas holds a 400 × 225 frame scaled up to
+   fill it, in CSS, so the right drawing is there from the first paint. The compact rules follow the frame's width. */
+.dc-fit { position: absolute; inset: 0; container: dc-fit / inline-size; }
+@media (max-width: 639px) { .dc:not(.is-card) .dc-fit { right: auto; bottom: auto; width: 400px; height: 225px; transform: scale(1.4); transform-origin: 0 0; } }
+@container dc-fit (max-width: 480px) {
+  .dc .dc-fit .dc-panel { left: 110px; top: 16px; }
+  .dc .dc-fit .dc-view { zoom: .74; padding-left: 116px; padding-top: 18px; }
+  .dc .dc-fit .dc-flow { width: 280px; margin-top: 20px; }
+  .dc .dc-fit .dc-list { left: 18px; top: 32px; width: 164px; padding: 12px 8px 8px; }
+  .dc .dc-fit .dc-list .pc-title { padding-left: 6px; margin-bottom: 4px; font-size: 12px; line-height: 16px; }
+  .dc .dc-fit .dc-list ul { --dc-row: 24px; }
+  .dc .dc-fit .dc-select { border-radius: 5px; }
+  .dc .dc-fit .dc-list li { gap: 7px; padding: 0 6px; font-size: 11.5px; }
+  .dc .dc-fit .dc-list li svg { width: 12px; height: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .dc-list li, .dc-select, .dc-layer, .dc-layer.is-on { transition: none; } }

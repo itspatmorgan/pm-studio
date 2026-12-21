@@ -1,6 +1,6 @@
 /** @studio-id z4g12scqm7cgxrds */
-import { CaseStudyPage, Slide, slideCopy } from '@/systems/paper/components/case-study';
-import { AgentFlow, Dashboards, HeroBotSignals, Kits, RuleEditor, SignalChain, ThreePieces } from '@/systems/paper/components/expansion';
+import { CaseStudyPage, Slide, slideCopy } from '@/systems/uads/components/case-study';
+import { AgentFlow, Dashboards, HeroBotSignals, Kits, RuleEditor, SignalChain, ThreePieces } from '@/systems/uads/components/expansion';
 import { Site } from '../_components/site';
 import { caseStudies } from '../_data/case-studies';
 

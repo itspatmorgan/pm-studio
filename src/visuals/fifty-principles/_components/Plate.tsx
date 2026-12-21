@@ -1,6 +1,6 @@
 import { Frame, type FormatId } from '@module/visuals';
-import { Caption } from '@/systems/paper/components/figure';
-import { PrincipleDrawing, principles, type Drawing } from '@/systems/paper/components/principle-drawing';
+import { Caption } from '@/systems/uads/components/figure';
+import { PrincipleDrawing, principles, type Drawing } from '@/systems/uads/components/principle-drawing';
 
 const embedded = document.documentElement.dataset.previewSurface === 'embed';
 

@@ -1,6 +1,6 @@
 /** @studio-id pmenant3s3cxjksk */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing, passages } from '@/systems/paper/components/ovid';
+import { PassageDrawing, passages } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
 // About, advertising: the plan, then the feather made over it.

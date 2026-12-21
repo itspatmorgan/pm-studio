@@ -1,11 +1,11 @@
 /** @studio-id qcve2fst5acq0zpy */
 import { Link } from '@module/prototypes';
-import { button } from '@/systems/paper/components/button';
-import { CaseStudyPage, Moments, Quote, Slide, slideCopy, type Moment } from '@/systems/paper/components/case-study';
-import { MediaCard } from '@/systems/paper/components/media-card';
-import { GalleryGrowth, Handoff, OpenStudio, RulesMap, ScopeCheck, StudioRange, Workspace } from '@/systems/paper/components/studio-case';
-import { link, Out } from '@/systems/paper/components/type';
-import { GitMergeIcon, HugeiconsIcon, Tick02Icon } from '@/systems/paper/libraries/icons';
+import { button } from '@/systems/uads/components/button';
+import { CaseStudyPage, Moments, Quote, Slide, slideCopy, type Moment } from '@/systems/uads/components/case-study';
+import { MediaCard } from '@/systems/uads/components/media-card';
+import { GalleryGrowth, Handoff, OpenStudio, RulesMap, ScopeCheck, StudioRange, Workspace } from '@/systems/uads/components/studio-case';
+import { link, Out } from '@/systems/uads/components/type';
+import { GitMergeIcon, HugeiconsIcon, Tick02Icon } from '@/systems/uads/libraries/icons';
 import { Site } from '../_components/site';
 import { caseStudies } from '../_data/case-studies';
 import { features, REPOSITORY } from '../_data/site';

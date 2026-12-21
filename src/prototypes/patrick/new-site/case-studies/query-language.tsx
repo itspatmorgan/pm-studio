@@ -1,6 +1,6 @@
 /** @studio-id ah285hcejnk2vdc6 */
-import { CaseStudyPage, Quote, Slide, slideCopy } from '@/systems/paper/components/case-study';
-import { DaysSaved, FigmaFlow, QueryBuilderDemo, QueryNaturalLanguage, QuerySearchBlank, QuerySentence } from '@/systems/paper/components/query-builder';
+import { CaseStudyPage, Quote, Slide, slideCopy } from '@/systems/uads/components/case-study';
+import { DaysSaved, FigmaFlow, QueryBuilderDemo, QueryNaturalLanguage, QuerySearchBlank, QuerySentence } from '@/systems/uads/components/query-builder';
 import { Site } from '../_components/site';
 import { caseStudies } from '../_data/case-studies';
 
