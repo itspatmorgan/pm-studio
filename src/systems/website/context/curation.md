@@ -7,6 +7,16 @@ description: Source, decisions, and next steps for the Website system.
 
 itspatmorgan.com, the sibling checkout at `~/Developer/itspatmorgan.com` (commit `4280189`, 2026-11-01). An Astro 7 site with Tailwind 4, shadcn base-nova on Base UI, Hugeicons, and Motion.
 
+## The record
+
+Website and the itspatmorgan.com prototype are the record of the site before its 2026 redesign, which is built on Paper. The record has three parts, each from its own date:
+
+- **Code:** this system and the prototype, ported from the site at commit `4280189` (2026-11-01). The kit in `kit/` is from later, commit `9507900e` (2026-12-15), the site's last version of it, unchanged through the last deploy.
+- **Pictures:** `archive-2026-12/live-site.excalidraw` in the prototype, full-page screenshots of the deployed site on 2026-12-21 (commit `c29a77f`).
+- **Source:** the site's repository at `c29a77f`.
+
+The prototype predates two changes the site made on 2026-12-05: the Studio feed (`/studio`) replaced the Lab, and Links (`/links`) was added. The screenshots show those pages; the prototype still has the Lab and neither of them.
+
 ## Decisions
 
 - Marketing was renamed to Website and rebuilt from the site; its sample prototype, Design Studio Marketing, was deleted at Patrick's request.

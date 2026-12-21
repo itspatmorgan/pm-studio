@@ -28,8 +28,8 @@ export default {
       id: 'itspatmorgan-kit',
       label: 'itspatmorgan.com kit',
       package: '@itspatmorgan/kit',
-      description: 'Code shared with the live site: the case study demos, the pattern engine and the theme hooks, at the same pinned commit as the Website system',
-      docs: 'https://github.com/itspatmorgan/itspatmorgan.com/tree/main/packages/kit',
+      description: 'The case study demos, the pattern engine and the theme hooks, installed from the site\'s repository at the commit the Website system keeps a copy of, until UADS takes its own',
+      docs: 'https://github.com/itspatmorgan/itspatmorgan.com/tree/9507900e779c815fb3a1e1787a3752dc1231679b/packages/kit',
       components: ['theme-hooks', 'pattern-engine', 'case-study', 'sublime', 'query-builder', 'expansion', 'studio-case', 'design-studio', 'work-card'],
     },
     {
