@@ -6,6 +6,8 @@
   font-size: 1.1875rem;
   line-height: 1.6;
   text-wrap: pretty;
+  /* A bare address or a long word breaks rather than running out of the column on a phone. */
+  overflow-wrap: break-word;
 }
 /* An Astro site passes Markdown in through its slot element, so the words are a level down there: every rule for the article's
    own blocks matches them in it too (:is(.prose, .prose > astro-slot) > …). */
@@ -40,8 +42,20 @@
   font-style: italic;
   line-height: 1.35;
 }
-.prose :is(h2, h3, h4) + * {
+.prose h5 {
+  /* The smallest heading is a label: the sans, a little smaller, so it can't be read as a sentence. */
+  margin-top: 1.6em;
+  font-family: var(--font-sans);
+  font-size: 0.8125em;
+  font-weight: 560;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+.prose :is(h2, h3, h4, h5) + * {
   margin-top: 0.7em;
+}
+.prose h5 + * {
+  margin-top: 0.45em;
 }
 .prose strong {
   font-weight: 600;
@@ -112,6 +126,30 @@
 .prose blockquote p + p {
   margin-top: 0.6em;
 }
+/* Words in italics in a quote, which is in italics, stand up instead. */
+.prose blockquote :is(em, i) {
+  font-style: normal;
+}
+/* A quoted passage, as against a line worth lifting: a site marks a long quote, or one with a list, with data-passage. It reads at
+   the size of the words around it, set in from a rule. */
+.prose blockquote[data-passage] {
+  padding-left: 1.25em;
+  border-left: 1px solid var(--line);
+  font-size: inherit;
+  font-style: normal;
+  line-height: inherit;
+  letter-spacing: normal;
+  text-wrap: pretty;
+}
+.prose blockquote[data-passage] :is(em, i) {
+  font-style: italic;
+}
+.prose blockquote[data-passage] p + p {
+  margin-top: 1.1em;
+}
+.prose blockquote :is(ul, ol) {
+  margin-top: 0.7em;
+}
 :is(.prose, .prose > astro-slot) > hr {
   height: 1px;
   margin-block: 3.25em;
@@ -161,6 +199,8 @@
   background: color-mix(in oklab, var(--foreground) 7%, transparent);
 }
 :is(.prose, .prose > astro-slot) > pre {
+  /* In an essay a block of code is mostly words (a prompt, a file's few lines), so its lines wrap rather than run off. */
+  white-space: pre-wrap;
   overflow-x: auto;
   padding: 1.25rem 1.5rem;
   border: 1px solid var(--line);
