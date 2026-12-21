@@ -73,12 +73,13 @@ export default function Links() {
   return (
     <Site in="links">
       <div ref={root} className="mx-auto w-full max-w-[34rem] px-6 pt-(--section)">
-        <header className="flex items-center gap-5 sm:gap-6">
-          <div className="w-24 shrink-0 sm:w-28"><PrintedPortrait alt="Patrick Morgan" className="aspect-square" /></div>
-          <div className="min-w-0">
-            <h1 className={heading}>Patrick Morgan</h1>
+        {/* A lockup: his name hangs from the portrait's top edge by its capitals, and the last line sits on its bottom edge. */}
+        <header className="flex items-stretch gap-4 min-[24rem]:gap-5 sm:gap-7">
+          <div className="w-24 shrink-0 min-[24rem]:w-28 sm:w-36"><PrintedPortrait alt="Patrick Morgan" className="aspect-square" /></div>
+          <div className="flex min-w-0 flex-col justify-between gap-3">
+            <h1 className={`${heading} whitespace-nowrap [text-box:trim-both_cap_alphabetic]`}>Patrick Morgan</h1>
             {/* The line under a page's name, in roman a shade lighter, as every page's title has it. */}
-            <p className={`${serif} mt-2 text-[1.125rem] leading-[1.4] text-muted-foreground sm:text-[1.25rem]`}>
+            <p className={`${serif} text-[1.0625rem] leading-[1.35] text-muted-foreground [text-box:trim-both_cap_alphabetic] sm:text-[1.25rem]`}>
               {['Designing at Sublime.', 'Writing Unknown Arts.', 'Building Design Studio.'].map((beat, i) => <Fragment key={beat}>{i > 0 && ' '}<span className="inline-block">{beat}</span></Fragment>)}
             </p>
           </div>
