@@ -1,0 +1,13 @@
+/* The homepage's phone hero dot field, behind the profile, fading out before the cards (links.astro's <style> block). */
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26rem;
+  z-index: -1;
+  background-image: radial-gradient(currentColor 1px, transparent 1.5px);
+  background-size: 14px 14px;
+  color: var(--foreground);
+  opacity: 0.095;
+  mask-image: linear-gradient(to bottom, black 0%, black 35%, transparent 90%);
+}

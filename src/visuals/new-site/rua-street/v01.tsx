@@ -1,7 +1,7 @@
 /** @studio-id ryd9qgj3f70yv94m */
 import { defineVisual } from '@module/visuals';
 import { useState } from 'react';
-import { Street } from '@/systems/paper/components/street';
+import { Street } from '@/systems/uads/components/street';
 import { Sheet } from '../_components/Sheet';
 
 // As the home page has it: the street to walk along, with the sun to move under it.

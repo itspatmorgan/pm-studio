@@ -1,6 +1,6 @@
 /** @studio-id eqvqe3njk9m91bd6 */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing, passages } from '@/systems/paper/components/ovid';
+import { PassageDrawing, passages } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
 // About, the line: the thread finds the door and flies.

@@ -1,6 +1,6 @@
 /** @studio-id 3bap3ggsw467g1mv */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing } from '@/systems/paper/components/ovid';
+import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../_components/Sheet';
 
 // Closed Work, before the compass; it now closes About (about/closing/v05).

@@ -1,6 +1,6 @@
 /** @studio-id 2gmq7280dj0wes23 */
 import { defineVisual } from '@module/visuals';
-import { PixelField } from '@/systems/paper/components/pixel-field';
+import { PixelField } from '@/systems/uads/components/pixel-field';
 import { Sheet } from '../_components/Sheet';
 
 // As the home page has it: the letter repeated, and the dots and the word to change.

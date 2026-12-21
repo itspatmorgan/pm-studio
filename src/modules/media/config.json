@@ -5,5 +5,9 @@
   "worker": "pm-studio-media",
   "visibility": "private",
   "branch": "main",
-  "keepDays": 30
+  "keepDays": 30,
+  "shelf": {
+    "bucket": "unknown-arts-media",
+    "url": "https://media.itspatmorgan.com"
+  }
 }

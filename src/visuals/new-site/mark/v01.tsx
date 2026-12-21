@@ -1,6 +1,6 @@
 /** @studio-id pm2rtn2zd125hwst */
 import { defineVisual, Frame } from '@module/visuals';
-import { Mark } from '@/systems/paper/components/mark';
+import { Mark } from '@/systems/uads/components/mark';
 
 // Solid black, which was too heavy on paper beside everything that’s drawn in line.
 export const visual = defineVisual({ format: 'board-card', type: 'identity', status: 'rejected' });

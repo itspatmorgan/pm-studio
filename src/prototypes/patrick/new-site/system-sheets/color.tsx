@@ -1,7 +1,7 @@
 /** @studio-id 52be7vrpd6jrf52x */
 import { useLayoutEffect, useRef, useState } from 'react';
-import { choice, outlined } from '@/systems/paper/components/button';
-import { body, name, small } from '@/systems/paper/components/type';
+import { choice, outlined } from '@/systems/uads/components/button';
+import { body, name, small } from '@/systems/uads/components/type';
 import { Sheet } from '../_components/sheet';
 
 // Both modes side by side. The values are read from the theme, so they're always the ones in use.

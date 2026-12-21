@@ -224,14 +224,6 @@
     ".claude/skills/studio-module-visuals-use-visuals": {
       "kind": "link",
       "hash": "555a0464ef642056e7630f9952f3fc9e88c5c0cea8e928bec345d47958063ee0"
-    },
-    ".agents/skills/studio-system-website-sync-from-site/SKILL.md": {
-      "kind": "file",
-      "hash": "0e4a9a05502728ec29df949757422712843dde3befafbc5fc3c408c15d4d3b40"
-    },
-    ".claude/skills/studio-system-website-sync-from-site": {
-      "kind": "link",
-      "hash": "f6d3fb669945400a45fc07ea7d0cd748ae2a3d603fe758379592861fb0241a32"
     }
   }
 }

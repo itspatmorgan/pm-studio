@@ -17,6 +17,9 @@
 /* Page styles the site writes in its .astro files, ported as written (styles/site/). */
 @import "./site/studio-case-astro.css";
 @import "./site/ds-landing.css";
+@import "./site/newsletter-card.css";
+@import "./site/studio-feed.css";
+@import "./site/link-card.css";
 @font-face {
   font-family: "Geist Pixel Square";
   src: url("../assets/fonts/GeistPixel-Square.woff2") format("woff2");

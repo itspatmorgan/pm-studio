@@ -1,13 +1,13 @@
 /** @studio-id h0j5zczw2z9t90s4 */
-import { Quote } from '@/systems/paper/components/case-study';
-import { Caption, Detail, Details, Frame, Press } from '@/systems/paper/components/figure';
-import { inks } from '@/systems/paper/components/ink';
-import { MediaCard, MediaRow } from '@/systems/paper/components/media-card';
-import { PageTitle } from '@/systems/paper/components/page-title';
-import { PatternArt } from '@/systems/paper/components/pattern-engine';
-import { PrincipleDrawing } from '@/systems/paper/components/principle-drawing';
-import { Item } from '@/systems/paper/components/section';
-import { WorkCard } from '@/systems/paper/components/work-card';
+import { Quote } from '@/systems/uads/components/case-study';
+import { Caption, Detail, Details, Frame, Press } from '@/systems/uads/components/figure';
+import { inks } from '@/systems/uads/components/ink';
+import { MediaCard, MediaRow } from '@/systems/uads/components/media-card';
+import { PageTitle } from '@/systems/uads/components/page-title';
+import { PatternArt } from '@/systems/uads/components/pattern-engine';
+import { PrincipleDrawing } from '@/systems/uads/components/principle-drawing';
+import { Item } from '@/systems/uads/components/section';
+import { WorkCard } from '@/systems/uads/components/work-card';
 import { Entry, Sheet } from '../_components/sheet';
 import { features } from '../_data/site';
 

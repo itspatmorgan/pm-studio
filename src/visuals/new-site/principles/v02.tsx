@@ -1,6 +1,6 @@
 /** @studio-id srkzpb58t6vxe0yk */
 import { defineVisual } from '@module/visuals';
-import { PrincipleSheet, principles } from '@/systems/paper/components/principle-drawing';
+import { PrincipleSheet, principles } from '@/systems/uads/components/principle-drawing';
 import { Sheet } from '../_components/Sheet';
 
 // All fifty on one sheet, as a set to look over.

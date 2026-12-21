@@ -1,6 +1,6 @@
 # Website system
 
-Website supplies itspatmorgan.com's tokens, type, icons, motion, and shared pieces for prototyping the site. Components and their API pages live in `components/`; the theme lives in `styles/theme.css`; the Geist Pixel font and background textures live in `assets/`.
+Website supplies itspatmorgan.com's tokens, type, icons, motion, and shared pieces for prototyping the site. Components and their API pages live in `components/`; the theme lives in `styles/theme.css`; the Geist Pixel font and background textures live in `assets/`; `kit/` is the site's shared package, `@itspatmorgan/kit`, frozen as the site ran it (see [Library](context/library.md#kit)).
 
 Read `AGENTS.md` when maintaining Website or working on a prototype assigned to it. Context includes [Design](context/design.md), [Library](context/library.md), and [Curation](context/curation.md).
 

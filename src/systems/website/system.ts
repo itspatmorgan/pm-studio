@@ -1,6 +1,6 @@
 import type { SystemSpec } from '#studio/system';
 
-// Website: itspatmorgan.com's tokens, type, icons, and motion, for prototyping the site and its labs.
+// Website: itspatmorgan.com's tokens, type, icons, and motion, the record of the site as deployed on 2026-12-21.
 export default {
   status: "active",
   role: 'prototype',
@@ -37,15 +37,15 @@ export default {
       "label": "itspatmorgan.com",
       "description": "The site's own components, demos, and styles, ported from its repository",
       "docs": "https://github.com/itspatmorgan/itspatmorgan.com",
-      "components": ["site-shell", "button", "badge", "logo", "lab-page", "pixel-wave-text", "print-photo", "project-card", "lab-card", "article-list-item", "kind-words", "section-header", "media-row"]
+      "components": ["site-shell", "button", "badge", "logo", "pixel-wave-text", "print-photo", "project-card", "article-list-item", "kind-words", "section-header", "media-row", "newsletter-card", "contact-links", "studio-feed", "link-card"]
     },
     {
       "kind": "package",
       "id": "itspatmorgan-kit",
       "label": "itspatmorgan.com kit",
       "package": "@itspatmorgan/kit",
-      "description": "Code shared with the live site: theme hooks, the case study scene player, the case study and Design Studio demos, and the pattern engine that draws article art, installed from the site's repository at a pinned commit",
-      "docs": "https://github.com/itspatmorgan/itspatmorgan.com/tree/main/packages/kit",
+      "description": "The site's shared package, kept in kit/ as the site ran it: theme hooks, the case study scene player, the case study and Design Studio demos, and the pattern engine that draws article art",
+      "docs": "https://github.com/itspatmorgan/itspatmorgan.com/tree/9507900e779c815fb3a1e1787a3752dc1231679b/packages/kit",
       "components": ["theme-hooks", "pattern-engine", "case-study", "sublime", "query-builder", "expansion", "design-studio", "studio-case"]
     },
     {

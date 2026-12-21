@@ -1,16 +1,17 @@
 /** @studio-id d2tyfv5vnc1cke4n */
 import { useState } from 'react';
-import { everyEssay } from '@/systems/paper/components/essay-timeline';
-import { Block, type Hatch } from '@/systems/paper/components/hatch';
-import { Opens } from '@/systems/paper/components/opens';
-import { Passage } from '@/systems/paper/components/ovid';
-import { PageTitle } from '@/systems/paper/components/page-title';
-import { PrincipleDrawing, PrincipleSheet, principles, sections } from '@/systems/paper/components/principle-drawing';
-import { wide } from '@/systems/paper/components/section';
-import { useReduced } from '@/systems/paper/components/theme-hooks';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/paper/components/tooltip';
-import { body, listed, name, nameLink, rowLink, serif, small } from '@/systems/paper/components/type';
-import { DRAWINGS, SITE } from './_data/site';
+import { useEssays } from '@/systems/uads/components/essay-timeline';
+import { Block, type Hatch } from '@/systems/uads/components/hatch';
+import { Opens } from '@/systems/uads/components/opens';
+import { Passage } from '@/systems/uads/components/ovid';
+import { PageTitle } from '@/systems/uads/components/page-title';
+import { PrincipleDrawing, PrincipleSheet, principles, sections } from '@/systems/uads/components/principle-drawing';
+import { wide } from '@/systems/uads/components/section';
+import { useReduced } from '@/systems/uads/components/theme-hooks';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
+import { body, listed, name, nameLink, rowLink, serif, small } from '@/systems/uads/components/type';
+import { DRAWINGS } from './_data/site';
+import { EssayLink } from './_components/essay-link';
 import { Site } from './_components/site';
 
 // The fifty principles, to be read straight down. They're one ruled sheet: the rules of a part's title block carry on down its rows, and
@@ -20,7 +21,6 @@ import { Site } from './_components/site';
 const starts = sections.map((_, s) => sections.slice(0, s).reduce((n, x) => n + x.items.length, 0));
 /** Each part has its own, so it's known by its band: making, people, the steps of it, tools, feathers, and everything joined up. */
 const HATCHES: Hatch[] = ['diagonal', 'cross', 'ruled', 'dots', 'plumes', 'grid'];
-const essayOf = (address?: string) => everyEssay.find(e => e.slug === address?.split('#')[0]);
 
 /** Starts at the top of its capitals. */
 const TOP = '[text-box:trim-start_cap_alphabetic]';
@@ -29,7 +29,7 @@ const TOP = '[text-box:trim-start_cap_alphabetic]';
  * next, and what's in its cells starts on one line, from the top of the drawing to the top of the capitals. */
 function Row({ i }: { i: number }) {
   const p = principles[i];
-  const essay = essayOf(p.essay);
+  const essay = useEssays().find(e => e.slug === p.essay?.split('#')[0]);
   return (
     <li id={`p-${i + 1}`} className="grid scroll-mt-14 grid-cols-[7.5rem_minmax(0,1fr)] border-t border-(--line) first:border-t-0 md:scroll-mt-16 md:grid-cols-[14rem_minmax(0,1fr)] lg:min-h-[11.5rem] lg:grid-cols-[4.5rem_15rem_minmax(0,1fr)_14rem]">
       <span className={`${small} ${TOP} pt-6 pl-6 max-lg:hidden`}>{i + 1}</span>
@@ -39,10 +39,10 @@ function Row({ i }: { i: number }) {
         <p className={`${body} mt-2 max-w-[52ch]`}>{p.text}</p>
       </div>
       {essay ? (
-        <a href={`${SITE}/writing/${p.essay}`} className="group border-(--line) px-5 pb-7 max-lg:col-start-2 sm:px-6 lg:border-l lg:py-6">
+        <EssayLink slug={p.essay!} className="group border-(--line) px-5 pb-7 max-lg:col-start-2 sm:px-6 lg:border-l lg:py-6">
           <span className={`${serif} ${nameLink} ${TOP} block text-[15px] leading-[1.35]`}>{essay.title}</span>
           <span className={`${small} mt-2 block`}>Essay, {essay.date.slice(0, 4)}</span>
-        </a>
+        </EssayLink>
       ) : (
         <span className="border-l border-(--line) max-lg:hidden" />
       )}

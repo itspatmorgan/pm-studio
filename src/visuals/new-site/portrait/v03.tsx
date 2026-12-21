@@ -1,8 +1,8 @@
 /** @studio-id vqrdn0n7wjhswkvq */
 import { defineVisual } from '@module/visuals';
-import { Cast } from '@/systems/paper/components/hatch';
+import { Cast } from '@/systems/uads/components/hatch';
 import { Sheet } from '../_components/Sheet';
-import { close } from '@/systems/paper/components/portrait';
+import { close } from '@/systems/uads/components/portrait';
 
 // The photo, as it was taken. The shadow alone is drawn, so it sits in the page without being changed by it.
 export const visual = defineVisual({ format: 'figure', type: 'page-figure' });

@@ -1,7 +1,7 @@
 /** @studio-id k6hy0js1v4wpggvw */
-import { Frame } from '@/systems/paper/components/figure';
-import { Block, Cast, Field, type Hatch } from '@/systems/paper/components/hatch';
-import { body, name } from '@/systems/paper/components/type';
+import { Frame } from '@/systems/uads/components/figure';
+import { Block, Cast, Field, type Hatch } from '@/systems/uads/components/hatch';
+import { body, name } from '@/systems/uads/components/type';
 import { Entry, Sheet } from '../_components/sheet';
 
 const key: [Hatch, string, string][] = [

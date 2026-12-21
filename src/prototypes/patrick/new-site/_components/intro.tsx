@@ -1,20 +1,23 @@
 import type { ReactNode } from 'react';
-import { everyEssay } from '@/systems/paper/components/essay-timeline';
-import { inks } from '@/systems/paper/components/ink';
-import { Mark } from '@/systems/paper/components/mark';
-import { PatternArt } from '@/systems/paper/components/pattern-engine';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/paper/components/tooltip';
-import { Product } from '@/systems/paper/components/work-card';
+import { useEssays } from '@/systems/uads/components/essay-timeline';
+import { inks } from '@/systems/uads/components/ink';
+import { Mark } from '@/systems/uads/components/mark';
+import { PatternArt } from '@/systems/uads/components/pattern-engine';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
+import { Product } from '@/systems/uads/components/work-card';
 import rua from '../assets/rua.webp';
 import styles from './site.module.css';
-import { body, listed, nameLink } from '@/systems/paper/components/type';
+import { body, listed, nameLink } from '@/systems/uads/components/type';
 
 // What he does now, in four rows set as everything else on the page is: its name, then what it says about him to someone hiring: a job, an
 // open-source project, work of his own, and an audience. The note under each picture goes one step further, and never repeats the row. Hover
 // shows it, moving, in a picture that follows the cursor, and a press goes to its part of the page. Touch has no hover, so there a
 // tap just goes.
 
-type Line = { id: string; name: string; says: string; note: string; picture: ReactNode };
+type Line = { id: string; name: string; says: string; note: ReactNode; picture: ReactNode };
+
+/** How many essays he's published, as the page has them. */
+const EssayCount = () => <>{useEssays().length}</>;
 
 const lines: Line[] = [
   {
@@ -54,7 +57,7 @@ const lines: Line[] = [
     id: 'writing',
     name: 'Unknown Arts',
     says: 'My newsletter on design and AI, with 7,700+ readers',
-    note: `I’ve written ${everyEssay.length} essays since 2022, on how AI is changing design and what it takes to keep making things.`,
+    note: <>I’ve written <EssayCount /> essays since 2022, on how AI is changing design and what it takes to keep making things.</>,
     picture: (
       <div className="grid size-full grid-cols-2 gap-px bg-(--line)">
         <div className="relative">

@@ -1,0 +1,153 @@
+/* The landing page hero (StudioHero.tsx): the Studio window, its menus and the tour pointer. Menus follow the Studio's own
+   (shadcn) context menu: a small raised panel with icon rows. */
+.hx-window { user-select: none; -webkit-user-select: none; }
+/* Before the island measures its box, CSS holds the same size it will settle on (the window scales with the width, never below
+   0.62), so nothing jumps while the page scrolls; the scaled content fades in once it fits. */
+.hx-window:not(.is-fit) { aspect-ratio: 1120 / 700; min-height: 434px; max-height: 700px; }
+.hx-window .dx-native { transition: opacity 200ms ease; }
+/* Phones: the browse window's camera moves between the artifact pane and a closer look at the sidebar (StudioHero). */
+.hx.is-phone .dx-native { transition: opacity 200ms ease, transform 1200ms var(--motion-ease-in-out); }
+@media (prefers-reduced-motion: reduce) { .hx.is-phone .dx-native { transition: opacity 200ms ease; } }
+@media (max-width: 640px) { .hx > .hx-window:not(.is-fit) { aspect-ratio: 1; min-height: 0; } }
+.hx-os .ss-side h4 { gap: 8px; }
+.hx-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hx-os .ss-side li { display: flex; align-items: center; gap: 8px; padding-right: 4px; }
+.hx-label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hx-tag { padding: 0 5px; border-radius: 4px; background: var(--os-muted); font: 500 10.5px/16px 'Geist Variable', sans-serif; font-style: normal; color: var(--os-weak); }
+.hx-more { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 5px; color: var(--os-weak); opacity: 0; cursor: pointer; transition: opacity 120ms, background 120ms; }
+.hx-os .ss-side h4 .hx-more { opacity: 1; color: var(--os-weak); }
+.hx-os .ss-side li:hover .hx-more, .hx-os .ss-side li.is-on .hx-more { opacity: 1; }
+.hx-more:hover { background: color-mix(in oklch, var(--os-fg) 8%, transparent); color: var(--os-fg); }
+@media (hover: none) { .hx-more { opacity: .7; } }
+
+.hx-menu {
+  position: absolute; z-index: 5; min-width: 200px; padding: 4px; border-radius: 8px; background: var(--os-bg); color: var(--os-fg);
+  box-shadow: 0 0 0 1px var(--os-line), 0 10px 28px -6px rgb(0 0 0 / .18), 0 2px 6px rgb(0 0 0 / .06);
+  font-size: 13px; animation: hx-menu 140ms var(--motion-ease-arrival);
+}
+@keyframes hx-menu { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.hx-menu-head { padding: 6px 8px 4px; font-size: 12px; color: var(--os-weak); }
+.hx-item { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 8px; border-radius: 5px; text-align: left; color: var(--os-fg); }
+.hx-item:hover { background: var(--os-muted); }
+.hx-item > svg { color: var(--os-weak); }
+.hx-item span { flex: 1; }
+.hx-item em { display: flex; color: var(--os-fg); }
+.ss-ed-btn.is-pickable { cursor: pointer; }
+
+.hx-pointer { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; opacity: 0; transition: transform 820ms var(--motion-ease-travel), opacity 240ms; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .25)); }
+.hx-pointer path { fill: #111; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; transform-origin: 2px 2px; transition: transform 120ms; }
+.hx-pointer.is-shown { opacity: 1; }
+.hx-pointer.is-pressing path { transform: scale(.86); }
+
+
+.hx-os .ss-side h4 .hx-title { color: var(--os-fg); }
+
+/* How you work: one coding-agent window. The conversation runs on the left; the agent's own browser on the right shows the Studio
+   running locally, rendering each result. The window keeps one height; the thread scrolls inside it, as in any chat. */
+.hx-ask-wrap { margin-top: 56px; text-align: left; }
+.hx-agent { display: flex; flex-direction: column; height: 600px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent), 0 24px 48px -24px rgb(0 0 0 / .22); overflow: hidden; }
+.dark .hx-agent { box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 12%, transparent), 0 24px 48px -24px rgb(0 0 0 / .6); }
+.hx-agent.is-fading .hx-thread, .hx-agent.is-fading .hx-ask-window .ss-panes { opacity: 0; }
+.hx-agent-bar { display: flex; align-items: center; gap: 14px; flex: none; height: 40px; padding: 0 14px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 500; }
+.hx-agent-dots { display: flex; gap: 6px; }
+.hx-agent-dots i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in oklch, var(--foreground) 14%, transparent); }
+.hx-agent-name { flex: 1; min-width: 0; }
+.hx-chat-agents { display: flex; align-items: center; gap: 10px; color: var(--muted-foreground); }
+.hx-agent-body { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); flex: 1; min-height: 0; }
+.hx-chat { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--border); }
+.hx-thread { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; padding: 18px 16px; overflow-y: auto; scrollbar-width: none; transition: opacity 400ms; }
+.hx-thread::-webkit-scrollbar { display: none; }
+.hx-turn { display: flex; flex-direction: column; gap: 10px; animation: dx-in 300ms var(--motion-ease-arrival); }
+.hx-msg { align-self: flex-end; max-width: 88%; padding: 9px 13px; border-radius: 14px 14px 4px 14px; background: var(--muted); font-size: 14px; line-height: 20px; }
+.hx-reply { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 20px; color: var(--muted-foreground); animation: dx-in 300ms var(--motion-ease-arrival); }
+.hx-reply > svg { flex: none; margin-top: 3px; color: oklch(0.6 0.13 160); }
+.hx-reply code { font: 12px/20px 'Geist Mono Variable', ui-monospace, monospace; color: var(--foreground); overflow-wrap: anywhere; }
+.hx-reply.is-working i { flex: none; width: 12px; height: 12px; margin: 4px 1px 0; border-radius: 50%; border: 1.5px solid color-mix(in oklch, var(--foreground) 20%, transparent); border-top-color: var(--foreground); animation: hx-spin 700ms linear infinite; }
+@keyframes hx-spin { to { transform: rotate(360deg); } }
+.hx-composer { display: flex; align-items: flex-end; gap: 10px; flex: none; margin: 0 12px 12px; padding: 10px 8px 8px 14px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--border); background: var(--background); }
+.hx-composer p { flex: 1; height: 40px; overflow: hidden; font-size: 14px; line-height: 20px; }
+.hx-composer p.is-empty { color: var(--muted-foreground); }
+.hx-send { display: flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in oklch, var(--foreground) 12%, transparent); color: var(--background); transition: background 200ms; }
+.hx-send.is-ready { background: var(--foreground); }
+.hx-browser { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--background); }
+.hx-browser-bar { display: flex; align-items: center; gap: 12px; flex: none; height: 40px; padding: 0 12px; border-bottom: 1px solid var(--border); color: var(--muted-foreground); }
+.hx-browser-nav { display: flex; gap: 8px; flex: none; }
+.hx-browser-tools { display: flex; gap: 10px; flex: none; }
+.hx-url { flex: 1; min-width: 0; display: flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 6px; background: var(--muted); }
+.hx-url i { width: 38%; max-width: 220px; height: 6px; border-radius: 3px; background: color-mix(in oklch, var(--foreground) 14%, transparent); }
+.hx-browser-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.hx-browser .dx-window { border-radius: 0; box-shadow: none; }
+.hx-ask-window .ss-panes { transition: opacity 400ms; }
+.hx-ask-window.is-empty .ss-panes { opacity: 0; }
+/* Phones (StudioAsk's camera): the window keeps its desktop layout at 780 x 520 inside a square frame (every phone visual on this
+   page is square), and the camera's transform moves
+   between the chat and the browser. The frame carries the window's ring, so the ring stays a hairline at every zoom. */
+@media (max-width: 640px) {
+  .hx-cam { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent), 0 24px 48px -24px rgb(0 0 0 / .22); }
+  .dark .hx-cam { box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 12%, transparent), 0 24px 48px -24px rgb(0 0 0 / .6); }
+  .hx-cam .hx-agent { position: absolute; left: 0; top: 0; width: 780px; height: 520px; border-radius: 0; box-shadow: none; transform-origin: 0 0; opacity: 0; transition: opacity 240ms var(--motion-ease-arrival); }
+  .hx-cam.is-ready .hx-agent { opacity: 1; }
+  .hx-cam.is-settled .hx-agent { transition: opacity 240ms var(--motion-ease-arrival), transform 900ms var(--motion-ease-travel); }
+  /* The frame shows the window at about three quarters size, so the chat's type steps up to read at its desktop size. */
+  .hx-cam .hx-msg { font-size: 18px; line-height: 26px; }
+  .hx-cam .hx-reply { font-size: 17px; line-height: 25px; }
+  .hx-cam .hx-reply code { font-size: 15.5px; line-height: 25px; }
+  .hx-cam .hx-composer p { height: 52px; font-size: 18px; line-height: 26px; }
+  .hx-cam .hx-agent-body { grid-template-columns: 300px minmax(0, 1fr); }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) { .hx-cam .hx-agent { transition: none; } }
+
+/* The Studio windows on this page. A screen fills its pane, so the app's background runs to the bottom edge. The rail's mark sits on
+   the same line as the sidebar title and the app's top bar (28px down), and the rail's icons center on the column beside its hairline. */
+.dx-os .ss-pane > .ss-app { height: 100%; }
+.dx-os .sc-rail { box-sizing: content-box; padding-top: 16px; }
+
+/* The browse tour sits under a slide's copy with the same gap as the case-study stages. */
+.cs-slide .hx { margin-top: 48px; }
+@media (max-width: 760px) { .cs-slide .hx { margin-top: 28px; } }
+
+/* Share (StudioShare.tsx): one idea, a link. The ask and the link sit on the left; the browser it opens comes up on the right. */
+.ps { max-width: 1024px; margin: 48px auto 0; text-align: left; }
+.ps-stage { position: relative; display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 48px; align-items: center; min-height: 380px; padding: 40px 48px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; }
+.ps-chat { display: flex; flex-direction: column; gap: 12px; }
+.ps-composer { display: flex; align-items: center; gap: 10px; padding: 9px 9px 9px 14px; border-radius: 14px; background: var(--background); box-shadow: inset 0 0 0 1px var(--border); transition: opacity 300ms ease; }
+.ps-composer p { flex: 1; min-height: 20px; margin: 0; font-size: 14px; line-height: 20px; }
+.ps-composer.is-sent { order: 9; }
+.ps-composer.is-sent p::before { content: "Ask for a change"; color: var(--muted-foreground); }
+.ps-caret { display: inline-block; width: 1.5px; height: 15px; margin-left: 1px; vertical-align: -2px; background: var(--foreground); animation: ps-blink 1s steps(1) infinite; }
+@keyframes ps-blink { 50% { opacity: 0; } }
+.ps-ask { margin: 0; animation: dx-in 300ms var(--motion-ease-arrival); }
+.ps-reply { display: flex; gap: 8px; margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); animation: dx-in 300ms var(--motion-ease-arrival) 120ms both; }
+.ps-reply svg { flex: none; margin-top: 2px; color: oklch(0.6 0.13 160); }
+.ps-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px; background: var(--foreground); color: var(--background); font: 500 15px/20px 'Geist Mono Variable', ui-monospace, monospace; animation: dx-in 360ms var(--motion-ease-arrival) 260ms both; transition: transform 160ms ease; }
+.ps-link.is-opened { animation: ps-press 360ms ease; }
+@keyframes ps-press { 40% { transform: scale(.95); } }
+.ps-browser { overflow: hidden; border-radius: 10px; background: var(--background); box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 12%, transparent), 0 18px 40px -22px rgb(0 0 0 / .3); opacity: .35; transform: translateY(10px) scale(.98); transition: opacity 500ms ease 150ms, transform 600ms var(--motion-ease-arrival) 150ms; }
+.ps-browser.is-open { opacity: 1; transform: none; }
+/* The Studio the link opens, scaled to the browser's width. */
+/* It sits flush in the frame: the browser rounds the outer corners, so the window keeps none of its own corners or ring. */
+.ps-browser .ps-window { border-radius: 0; box-shadow: none; pointer-events: none; }
+.ps-bar { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 12px; border-bottom: 1px solid var(--border); }
+.ps-bar span { display: flex; gap: 5px; }
+.ps-bar span i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in oklch, var(--foreground) 14%, transparent); }
+.ps-bar em { flex: 1; display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 10px; border-radius: 6px; background: var(--muted); font: 12px/22px 'Geist Mono Variable', ui-monospace, monospace; font-style: normal; color: transparent; transition: color 300ms ease 300ms; }
+.ps-bar em svg { color: transparent; transition: color 300ms ease 300ms; }
+.ps-browser.is-open .ps-bar em, .ps-browser.is-open .ps-bar em svg { color: var(--foreground); }
+@media (max-width: 760px) {
+  .ps { margin-top: 28px; }
+  /* One box, one beat: the chat and the browser share a cell, and the browser slides in over the chat as the link opens. */
+  .ps-stage { grid-template-columns: minmax(0, 1fr); grid-template-areas: "beat"; min-height: 0; aspect-ratio: 1; padding: 24px 20px; overflow: hidden; }
+  .ps-chat, .ps-browser { grid-area: beat; }
+  .ps-chat { justify-content: flex-end; align-self: center; transition: opacity 360ms ease, transform 520ms var(--motion-ease-travel); }
+  .ps-browser { align-self: center; opacity: 0; transform: translateX(24px); pointer-events: none; }
+  .ps-browser.is-open { opacity: 1; transform: none; }
+  .ps-stage.is-opened .ps-chat { opacity: 0; transform: translateX(-24px); }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { .ps-chat { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ps-browser, .ps-bar em, .ps-bar em svg { transition: none; } .ps-ask, .ps-reply, .ps-link { animation: none; } }
+
+/* Every phone visual on the page is square, but these two islands render the desktop frame on the server and only switch to their
+   phone layout once they hydrate. Hold the square until then so nothing below them jumps. */
+@media (max-width: 640px) {
+  .ds-square astro-island[ssr] .cs-stage { aspect-ratio: 1; overflow: hidden; }
+}

@@ -1,6 +1,6 @@
 /** @studio-id 2rdbjztwthz34zgg */
 import { defineVisual } from '@module/visuals';
-import { WorkCard } from '@/systems/paper/components/work-card';
+import { WorkCard } from '@/systems/uads/components/work-card';
 import { Sheet } from '../_components/Sheet';
 
 // All four, for a page about nothing else.

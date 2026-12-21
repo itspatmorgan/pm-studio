@@ -26,9 +26,22 @@ public/hosted-media/pattern-engine.mp4                              served at /h
 | `pnpm media access` | Shows what this machine's GitHub access allows at the gateway. |
 | `pnpm media prune` | Shows what's in the bucket, what's still used, and what nothing reaches any more. `--apply` deletes that, as the weekly cleanup does. Admins only. |
 | `pnpm media purge <file> --yes` | Deletes one hosted file everywhere now: here, from its manifest and from the bucket. For something shared by mistake. Admins only. |
+| `pnpm media release <path>` | Copies the hosted files at or under a path to the public shelf and records each one's address in its `media.json` (Public shelf, below). Needs this machine's Cloudflare sign-in. |
 | `pnpm media setup` | Creates the bucket if it's missing and deploys the gateway from `config.json`, then records the gateway's address there. |
 
 Files are stored by SHA-256 hash, so the same file is stored once, and a move or rename changes only the manifest. A gateway request holds up to 100 MB, Cloudflare's request limit, so keep each file under that.
+
+## Public shelf
+
+The studio's bucket is a workspace: private, holding drafts and rejected versions, and cleaned weekly. A file a public site serves goes on the **shelf** instead (`shelf` in `config.json`): a second bucket anyone reads at its own domain, which never deletes. Each file is named by its SHA-256 hash and extension (`https://media.example/<sha256>.webp`) and served with `cache-control: immutable`, so an address always means the same bytes. Cloudflare answers range requests from a bucket itself, so videos play in Safari with no worker.
+
+`pnpm media release <path>` releases a file, or every hosted file under a folder: it uploads what the shelf doesn't have yet and writes the address beside the file's entry in its folder's `media.json`:
+
+```json
+"street/tile-1500.jpg": { "sha256": "…", "size": 151001, "released": "https://media.example/….jpg" }
+```
+
+A site that installs the folder's package (a design system, say) reads the address there. Saving the file again changes its hash and drops `released` until it's released again; the old address keeps serving the old file. Releasing is an Admin's act: it uses this machine's Cloudflare sign-in (`pnpm exec wrangler login`), not the gateway. The shelf is made in Cloudflare: a bucket (`wrangler r2 bucket create`) and its custom domain (`wrangler r2 bucket domain add`), or both left `""` for none.
 
 ## Video on the published site
 
@@ -72,6 +85,7 @@ Every setting is declared in [config.json](config.json), and `pnpm check` valida
 | `worker` | The gateway Worker's name on Cloudflare. |
 | `visibility` | `"private"`: only the repository's people read. `"public"`: anyone with a file's address reads. Uploading always needs push access. |
 | `branch` | The repository's default branch. Only the cleanup workflow run from it may delete from the bucket. |
+| `shelf` | The public shelf: `bucket`, its R2 bucket, and `url`, the https:// address it's served at with no path. Both `""` for none. |
 | `keepDays` | How long a stored copy outlives the last commit that uses it, and the least age at which an unused one is deleted. |
 
 ## Setup

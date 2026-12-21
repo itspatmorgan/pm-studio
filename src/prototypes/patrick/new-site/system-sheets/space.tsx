@@ -1,7 +1,7 @@
 /** @studio-id 705xfh5mzrdn5zdk */
 import type { ReactNode } from 'react';
-import { Field } from '@/systems/paper/components/hatch';
-import { body, name, small } from '@/systems/paper/components/type';
+import { Field } from '@/systems/uads/components/hatch';
+import { body, name, small } from '@/systems/uads/components/type';
 import { Entry, Sheet } from '../_components/sheet';
 
 // A page at half its size, with the gaps filled in. Each gap is the token itself, so it's always the one in use.

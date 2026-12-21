@@ -1,6 +1,6 @@
 /** @studio-id jgdk5q9kx1p5dy6s */
 import { defineVisual, Frame } from '@module/visuals';
-import { Mark } from '@/systems/paper/components/mark';
+import { Mark } from '@/systems/uads/components/mark';
 
 // Line work: a hairline tile with square corners and no fill, at the sizes it’s used.
 export const visual = defineVisual({ format: 'board-card', type: 'identity', status: 'selected' });

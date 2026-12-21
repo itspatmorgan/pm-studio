@@ -1,0 +1,17 @@
+/* Project card visuals (ProjectCardStage). Each card sets --pc-surface and --pc-line from its own product's tokens, on the element where
+   those tokens are defined. The base layer and title rules are wrapped in :where(), so they carry no specificity and a card's own rules
+   always win, whatever order production bundles the stylesheets in. */
+.pc { margin: 0; }
+.pc .cs-native-stage, .pc .cs-native { background: transparent; border-radius: 0; }
+.pc .cs-native-stage { transition: opacity 240ms ease; }
+.pc .cs-native { -webkit-font-smoothing: antialiased; }
+/* Behind: one large, simple panel, 28 px in from the left, running off the right and bottom edges, which fade rather than cut. */
+:where(.pc-bg) { position: absolute; left: 28px; top: 20px; right: -28px; bottom: -28px; overflow: hidden; border-radius: 12px; background: var(--pc-surface); box-shadow: 0 0 0 1px var(--pc-line), 0 1px 2px rgba(0, 0, 0, .03); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 92px), transparent calc(100% - 28px)), linear-gradient(to bottom, #000 calc(100% - 84px), transparent calc(100% - 28px)); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, #000 calc(100% - 92px), transparent calc(100% - 28px)), linear-gradient(to bottom, #000 calc(100% - 84px), transparent calc(100% - 28px)); mask-composite: intersect; }
+/* In front: one small, crisp card with the thing to read, lifted clear of the panel behind. Every card's front card shares this spec:
+   16 × 18 padding, a 10 px radius, the shadow, and a 13 px semibold title. */
+:where(.pc-fg) { position: absolute; padding: 16px 18px; border-radius: 10px; transition: transform 320ms var(--motion-ease-out-quick), box-shadow 320ms ease; background: var(--pc-surface); box-shadow: 0 0 0 1px var(--pc-line), 0 2px 4px rgba(0, 0, 0, .04), 0 20px 40px -16px rgba(0, 0, 0, .3); }
+/* Hovering the card lifts the front card a touch, so the visual answers the pointer before the click. */
+[data-project-card]:hover .pc-fg { transform: translateY(-3px); box-shadow: 0 0 0 1px var(--pc-line), 0 2px 4px rgba(0, 0, 0, .04), 0 26px 46px -16px rgba(0, 0, 0, .34); }
+:where(.pc-title) { display: flex; align-items: center; gap: 7px; font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: -.005em; }
+:where(.pc-cue) { transition: box-shadow 280ms var(--motion-ease-out-quick), background-color 280ms ease, color 280ms ease; }
+@media (prefers-reduced-motion: reduce) { .pc-cue, .pc-fg { transition: none; } [data-project-card]:hover .pc-fg { transform: none; } }

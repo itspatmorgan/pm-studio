@@ -65,6 +65,18 @@
 .heroDesktop[data-dark='true']::before {
   opacity: 0.11;
 }
+/* hero-dots.ts redraws the halo on a canvas that overhangs the hero, so the pointer's bloom can reach past it. The CSS halo
+   above stays for phones, reduced motion and before the script runs. */
+.heroDots {
+  position: absolute;
+  left: -160px;
+  top: -160px;
+  z-index: 0;
+  pointer-events: none;
+}
+.heroDesktop[data-hero-dots]::before {
+  display: none;
+}
 
 /* The portrait's "builder mode": a three-second develop effect when the photo is clicked. */
 .builderGrid {
@@ -128,50 +140,5 @@
   .builder[aria-pressed='true'] .builderSweep,
   .builder[aria-pressed='true'] .builderReadout {
     animation: none;
-  }
-}
-
-/* The newsletter card, composed like an editorial page on the cover's own paper. */
-.newsletterPaper {
-  background-color: var(--card);
-  background-position: center;
-  background-size: cover;
-}
-.newsletterCollage {
-  top: -14%;
-  right: -22%;
-  height: 78%;
-  width: auto;
-  transform-origin: right top;
-  mask-image: linear-gradient(180deg, #000 55%, transparent 92%);
-}
-.newsletterPaper[data-dark='true'] .newsletterCollage {
-  filter: brightness(0.92);
-}
-@media (min-width: 40rem) {
-  .newsletterPaper {
-    container-type: inline-size;
-  }
-  .newsletterCollage {
-    top: -17%;
-    right: auto;
-    left: 14rem;
-    height: 134%;
-    transform-origin: left center;
-    mask-image: linear-gradient(90deg, transparent 4%, #000 26%);
-  }
-  .newsletterText {
-    right: auto;
-    max-width: 16rem;
-  }
-  @container (max-width: 34rem) {
-    .newsletterCollage {
-      top: -8%;
-      left: 14.5rem;
-      height: 116%;
-    }
-    .newsletterText {
-      max-width: 14.5rem;
-    }
   }
 }

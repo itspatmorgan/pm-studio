@@ -1,6 +1,6 @@
 /** @studio-id 2sn0qcngc5r05f3c */
 import { defineVisual } from '@module/visuals';
-import { PassageDrawing, passages } from '@/systems/paper/components/ovid';
+import { PassageDrawing, passages } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
 // The way out, as About's closing, at the vane's scale and without its icons: the sea in fine lines, the islands as cells of the

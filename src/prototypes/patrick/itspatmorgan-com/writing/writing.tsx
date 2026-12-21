@@ -1,23 +1,21 @@
 /** @studio-id j1bdd8ehwk2abnx4 */
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { PageHeader, social } from '@/systems/website/components/site-shell';
 import { ArticleListItem } from '@/systems/website/components/article-list-item';
 import { Shell, inlineLink } from '../_components/Shell';
 import { posts } from '../_data/writing';
 
-// Recreates itspatmorgan.com/writing (src/pages/writing/index.astro), reading template, with its theme filter.
-const filterThemes = ['AI', 'Design', 'Systems Thinking', 'Creative Practice', 'Career'];
+// Recreates itspatmorgan.com/writing (src/pages/writing/index.astro), reading template: every article, with a filter for the
+// featured ones. Themes are only set on the featured articles so far, so the site waits to filter by them.
 const chip =
   'rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors duration-200 hover:border-foreground hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground';
 
 export default function Writing() {
-  const [filter, setFilter] = useState('all');
-  const counts = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const post of posts) if (post.theme) map.set(post.theme, (map.get(post.theme) ?? 0) + 1);
-    return map;
-  }, []);
-  const themes = filterThemes.filter(theme => counts.has(theme));
+  const [filter, setFilter] = useState<'all' | 'featured'>('all');
+  const filters = [
+    { id: 'all' as const, label: 'All', count: posts.length },
+    { id: 'featured' as const, label: 'Featured', count: posts.filter(post => post.featured).length },
+  ];
 
   return (
     <Shell current="writing">
@@ -25,21 +23,18 @@ export default function Writing() {
         title="Writing"
         lead={
           <>
-            A sample of articles focused on AI, design, and systems thinking. Subscribe to{' '}
+            Every article from my newsletter since 2022, on AI, design, and systems thinking. Subscribe to{' '}
             <a href={social.newsletter} target="_blank" rel="noopener noreferrer" className={inlineLink}>
               Unknown Arts
             </a>{' '}
-            for my entire catalog of 200+ articles.
+            for new ones.
           </>
         }
       >
-        <div className="mt-8 flex flex-wrap gap-2" aria-label="Filter articles by theme">
-          <button type="button" className={chip} aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
-            All <span className="text-muted-foreground/70">{posts.length}</span>
-          </button>
-          {themes.map(theme => (
-            <button key={theme} type="button" className={chip} aria-pressed={filter === theme} onClick={() => setFilter(theme)}>
-              {theme} <span className="text-muted-foreground/70">{counts.get(theme)}</span>
+        <div className="mt-8 flex flex-wrap gap-2" aria-label="Filter articles">
+          {filters.map(item => (
+            <button key={item.id} type="button" className={chip} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>
+              {item.label} <span className="text-muted-foreground/70">{item.count}</span>
             </button>
           ))}
         </div>
@@ -47,7 +42,7 @@ export default function Writing() {
       <section className="mx-auto max-w-3xl px-6 pb-24">
         <div className="flex flex-col gap-2">
           {posts
-            .filter(post => filter === 'all' || post.theme === filter)
+            .filter(post => filter === 'all' || post.featured)
             .map(post => (
               <ArticleListItem key={post.id} id={post.id} title={post.title} description={post.description} publishedDate={post.publishedDate} theme={post.theme} />
             ))}

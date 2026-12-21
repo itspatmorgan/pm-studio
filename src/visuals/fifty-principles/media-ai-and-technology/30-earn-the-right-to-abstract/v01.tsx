@@ -1,6 +1,6 @@
 /** @studio-id fm1tcnxkjwvyv0pq */
 import { defineVisual } from '@module/visuals';
-import { pen, type Drawing, type Stroke } from '@/systems/paper/components/principle-drawing';
+import { pen, type Drawing, type Stroke } from '@/systems/uads/components/principle-drawing';
 import { Plate } from '../../_components/Plate';
 
 // Earn the right to abstract: Picasso’s bull, down to what makes it a bull.

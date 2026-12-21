@@ -1,6 +1,6 @@
-import { DEFAULT_SETTINGS, patternById, type RenderMode, type SettingKey, type Settings } from '@/systems/paper/components/pattern-engine';
-import type { Sheet } from '@/systems/paper/components/ink';
-import { firstShape } from '@/systems/paper/components/workbench';
+import { DEFAULT_SETTINGS, patternById, type RenderMode, type SettingKey, type Settings } from '@/systems/uads/components/pattern-engine';
+import type { Sheet } from '@/systems/uads/components/ink';
+import { firstShape } from '@/systems/uads/components/workbench';
 
 /** All sixteen, with each beside the ones it's most like. */
 export const ORDER = ['contours', 'ripples', 'field', 'planet', 'reaction-diffusion', 'cells', 'cracks', 'subdivision', 'attractor', 'attractor-3d', 'harmonograph', 'sphere', 'streamlines', 'ridgelines', 'truchet', 'iso-cells'];

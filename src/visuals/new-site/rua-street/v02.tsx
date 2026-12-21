@@ -1,7 +1,7 @@
 /** @studio-id 2yktx604ngykx34f */
 import { defineVisual } from '@module/visuals';
-import { Detail } from '@/systems/paper/components/figure';
-import { House, Wall } from '@/systems/paper/components/street';
+import { Detail } from '@/systems/uads/components/figure';
+import { House, Wall } from '@/systems/uads/components/street';
 import { Sheet } from '../_components/Sheet';
 
 // How it’s made, in place of the street: a house in its layers, and the tiles on its wall.

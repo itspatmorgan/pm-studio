@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { cut } from '@/systems/paper/components/essay-timeline';
-import { createPatternRenderer, patternById, type PatternRenderer, type RenderMode, type Settings } from '@/systems/paper/components/pattern-engine';
-import type { Sheet } from '@/systems/paper/components/ink';
+import { cut } from '@/systems/uads/components/essay-timeline';
+import { createPatternRenderer, patternById, type PatternRenderer, type RenderMode, type Settings } from '@/systems/uads/components/pattern-engine';
+import type { Sheet } from '@/systems/uads/components/ink';
 
 export type Still = { key: string; pattern: string; seed: number };
 type How = { sheet: Sheet; mode: RenderMode; settings?: Partial<Settings>; w: number; h: number; ratio?: number };

@@ -6,6 +6,11 @@ import { sampledPosts } from '../_data/writing';
 // Every site path resolves to a page in this prototype or the live site. Only the sampled articles
 // have bodies here; the other articles open on the live site.
 const sampled = new Set(sampledPosts.map(post => post.id));
+const labRedirects: Record<string, string> = {
+  '/lab/pattern-engine': 'https://studio.itspatmorgan.com/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx',
+  '/lab/pixel-wave': 'https://studio.itspatmorgan.com/systems/v4576ka1mbpbqdp1/components/pixel-wave-text',
+  '/lab/pixel-mark': 'https://studio.itspatmorgan.com/systems/v4576ka1mbpbqdp1/components/logo',
+};
 // Keep the Link paths literal so Studio can repair them when a page is renamed.
 const renderLink: RenderSiteLink = ({ href, ...props }) => {
   const [path, query = ''] = href.split('?');
@@ -28,27 +33,28 @@ const renderLink: RenderSiteLink = ({ href, ...props }) => {
       return <Link to="design-studio" {...props} />;
     case '/writing':
       return query ? <Link to={`writing/writing?${query}`} {...props} /> : <Link to="writing/writing" {...props} />;
-    case '/lab':
-      return <Link to="lab/lab" {...props} />;
-    case '/lab/pattern-engine':
-      return <Link to="lab/pattern-engine" {...props} />;
-    case '/lab/pixel-mark':
-      return <Link to="lab/pixel-mark" {...props} />;
-    case '/lab/pixel-wave':
-      return <Link to="lab/pixel-wave" {...props} />;
+    case '/studio':
+      return <Link to="studio" {...props} />;
+    case '/links':
+      return <Link to="links" {...props} />;
     case '/community':
       return <Link to="community" {...props} />;
     case '/colophon':
       return <Link to="colophon" {...props} />;
+  }
+  // The site's public/_redirects: the Lab became the Studio feed, and each experiment lives on in Studio.
+  if (path === '/lab' || path.startsWith('/lab/')) {
+    const studio = labRedirects[path];
+    return studio ? <a href={`${studio}${query ? `?${query}` : ''}`} target="_blank" rel="noopener noreferrer" {...props} /> : <Link to="studio" {...props} />;
   }
   if (path.startsWith('/writing/') && sampled.has(path.slice('/writing/'.length)))
     return <Link to={`writing/article?article=${path.slice('/writing/'.length)}`} {...props} />;
   return <a href={`https://itspatmorgan.com${href}`} {...props} />;
 };
 
-export function Shell({ current, template, footer, children }: { current?: NavKey; template?: 'showcase' | 'reading'; footer?: boolean; children: ReactNode }) {
+export function Shell({ current, template, footer, bare, children }: { current?: NavKey; template?: 'showcase' | 'reading'; footer?: boolean; bare?: boolean; children: ReactNode }) {
   return (
-    <SiteShell current={current} template={template} footer={footer} renderLink={renderLink}>
+    <SiteShell current={current} template={template} footer={footer} bare={bare} renderLink={renderLink}>
       {children}
     </SiteShell>
   );

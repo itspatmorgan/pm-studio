@@ -10,6 +10,7 @@ import { sampledPosts } from '../_data/writing';
 // The article template (src/layouts/WritingLayout.astro), reading template, shown with a representative sample of articles.
 // Links from the Writing list carry ?article=<id>, and the picker switches between the sampled articles here.
 
+const linkClass = 'underline underline-offset-4 transition-colors hover:text-foreground';
 const PATTERN_ENGINE = '/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y98jv6nx';
 
 /** Studio renders views in a preview frame, so the article named in the page's address is read from the top window. */
@@ -87,6 +88,29 @@ export default function Article() {
         )}
 
         <div className="site-prose" dangerouslySetInnerHTML={{ __html: post.html ?? '' }} />
+        {post.crossPost ? (
+          <p className="mt-12 border-t border-border pt-6 text-sm text-muted-foreground">
+            First published in{' '}
+            <a href={post.crossPost.url} className={linkClass}>
+              {post.crossPost.publication}
+            </a>
+            , {post.crossPost.author}'s newsletter, and cross-posted to{' '}
+            <a href={post.crossPost.unknownArtsUrl ?? 'https://www.unknownarts.com'} className={linkClass}>
+              Unknown Arts
+            </a>
+            .
+          </p>
+        ) : (
+          post.canonicalUrl && (
+            <p className="mt-12 border-t border-border pt-6 text-sm text-muted-foreground">
+              First published in{' '}
+              <a href={post.canonicalUrl} className={linkClass}>
+                Unknown Arts
+              </a>
+              .
+            </p>
+          )
+        )}
       </article>
     </Shell>
   );

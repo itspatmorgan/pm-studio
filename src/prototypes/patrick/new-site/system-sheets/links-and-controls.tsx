@@ -1,10 +1,10 @@
 /** @studio-id f6nskbb67cwn27dg */
 import type { ReactNode } from 'react';
-import { button, choice, cornered, outlined, pick } from '@/systems/paper/components/button';
-import { body, link, listed, name, nameLink, Out, rowLink, small } from '@/systems/paper/components/type';
-import { ArrowExpand01Icon, HugeiconsIcon } from '@/systems/paper/libraries/icons';
-import { inks } from '@/systems/paper/components/ink';
-import { PatternArt } from '@/systems/paper/components/pattern-engine';
+import { button, choice, cornered, outlined, pick } from '@/systems/uads/components/button';
+import { body, link, listed, name, nameLink, Out, rowLink, small } from '@/systems/uads/components/type';
+import { ArrowExpand01Icon, HugeiconsIcon } from '@/systems/uads/libraries/icons';
+import { inks } from '@/systems/uads/components/ink';
+import { PatternArt } from '@/systems/uads/components/pattern-engine';
 import { Entry, Sheet } from '../_components/sheet';
 
 // Every state at once, so the ones that wait for a pointer or the keyboard are held.

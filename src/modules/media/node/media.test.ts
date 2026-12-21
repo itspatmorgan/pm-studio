@@ -151,13 +151,15 @@ test('processes changing one manifest at once keep every entry, and a lock left 
 });
 
 test('config is validated, with an empty gateway allowed until setup', () => {
-  const whole = { gateway: '', repo: 'owner/name', bucket: 'b', worker: 'w', visibility: 'private' as const, branch: 'main', keepDays: 30 };
+  const whole = { gateway: '', repo: 'owner/name', bucket: 'b', worker: 'w', visibility: 'private' as const, branch: 'main', keepDays: 30, shelf: { bucket: '', url: '' } };
   assert.deepEqual(configProblems(whole), []);
   assert.equal(configProblems({ ...whole, visibility: 'open' as never }).length, 1);
   assert.equal(configProblems({ ...whole, repo: 'name' }).length, 1);
   assert.equal(configProblems({ ...whole, gateway: 'http://insecure.example' }).length, 1);
   assert.equal(configProblems({ ...whole, keepDays: 0 }).length, 1);
-  assert.equal(configProblems({ gateway: '' }).length, 6);
+  assert.equal(configProblems({ gateway: '' }).length, 7);
+  assert.equal(configProblems({ ...whole, shelf: { bucket: 'b', url: '' } }).length, 1);
+  assert.equal(configProblems({ ...whole, shelf: { bucket: 'b', url: 'https://media.example/files' } }).length, 1);
 });
 
 test('hosted files keep Media from being turned off; an empty studio does not', async t => {

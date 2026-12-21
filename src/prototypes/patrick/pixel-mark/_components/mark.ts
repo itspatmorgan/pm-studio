@@ -1,5 +1,5 @@
-import type { Sheet } from '@/systems/paper/components/ink';
-import { change, manners, tiles, WIDE, type Colors } from '@/systems/paper/components/pixel-field';
+import type { Sheet } from '@/systems/uads/components/ink';
+import { change, manners, tiles, WIDE, type Colors } from '@/systems/uads/components/pixel-field';
 
 // The mark as a thing that can be drawn any size, in any of its ways, on any paper, and handled. Everything that shows it draws it here:
 // the sheet, each place it's in use, and the picture that's saved.
