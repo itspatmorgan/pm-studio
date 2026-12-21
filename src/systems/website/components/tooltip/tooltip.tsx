@@ -11,9 +11,9 @@ function Tooltip(props: TooltipPrimitive.Root.Props) {
 function TooltipTrigger(props: TooltipPrimitive.Trigger.Props) {
   return <TooltipPrimitive.Trigger {...props} />;
 }
-function TooltipContent({ className, children, ...props }: TooltipPrimitive.Popup.Props) {
+function TooltipContent({ className, children, side, sideOffset = 6, ...props }: TooltipPrimitive.Popup.Props & Pick<TooltipPrimitive.Positioner.Props, 'side' | 'sideOffset'>) {
   return <TooltipPrimitive.Portal container={usePortalContainer()}>
-    <TooltipPrimitive.Positioner sideOffset={6} className="isolate z-50">
+    <TooltipPrimitive.Positioner side={side} sideOffset={sideOffset} className="isolate z-50">
       <TooltipPrimitive.Popup data-slot="tooltip-content" className={cn('max-w-xs rounded-md bg-foreground px-3 py-2 text-xs text-background shadow-lg', className)} {...props}>
         {children}
       </TooltipPrimitive.Popup>

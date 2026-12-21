@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>First reel, tall</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: Newsreader; src: url("assets/fonts/newsreader-normal.woff2"); font-weight: 200 800; }
+      @font-face { font-family: Newsreader; src: url("assets/fonts/newsreader-italic.woff2"); font-weight: 200 800; font-style: italic; }
+      :root { --ground: #faf8f4; --ink: #1b1510; --quiet: #6f6255; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink); font-family: Newsreader; }
+      #window { position: absolute; left: 120px; top: 110px; width: 840px; height: 1493px; overflow: hidden; }
+      #window::after { content: ""; position: absolute; inset: 0; border: 1px solid rgb(27 21 16 / 0.16); }
+      .shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+      .caption { position: absolute; left: 120px; top: 1640px; width: 840px; font-size: 50px; line-height: 1.3; }
+      .caption b { font-weight: 400; display: block; }
+      .caption i { color: var(--quiet); }
+      #close { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #close svg { fill: var(--ink); }
+      #name { margin-top: 64px; font-size: 112px; line-height: 1.1; letter-spacing: -0.02em; }
+      #address { margin-top: 18px; font-size: 50px; font-style: italic; color: var(--quiet); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="26.3" data-width="1080" data-height="1920">
+      <div id="window" data-layout-allow-overflow>
+        <video id="shot-1" data-about="The street paints its name in tiles" class="clip shot" src="assets/footage/rua-tall.mp4" data-start="0" data-duration="5.6" data-still="5.2" data-from="sign" data-media-start="0" data-track-index="0" muted playsinline></video>
+        <video id="shot-2" data-about="A house is tiled three ways" class="clip shot" src="assets/footage/rua-tall.mp4" data-start="5.6" data-duration="4.9" data-from="tiles+1.55" data-media-start="12.683" data-track-index="0" muted playsinline></video>
+        <video id="shot-3" data-about="The tour goes from house to house" class="clip shot" src="assets/footage/rua-tall.mp4" data-start="10.5" data-duration="6" data-from="walk+0.27" data-media-start="18.337" data-track-index="0" muted playsinline></video>
+        <video id="shot-4" data-about="Down the front page and its featured work" class="clip shot" src="assets/footage/studio-tall.mp4" data-start="16.5" data-duration="2.9" data-from="home+0.7" data-media-start="0.7" data-track-index="0" muted playsinline></video>
+        <video id="shot-5" data-about="Into the prototypes, and down the list" class="clip shot" src="assets/footage/studio-tall.mp4" data-start="19.4" data-duration="3.7" data-from="open+0.72" data-media-start="5.653" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="caption-1" class="clip caption" data-start="4.1" data-duration="1.5" data-track-index="1"><p><b>Rua dos Azulejos</b> <i>An interactive street in Lisbon</i></p></div>
+      <div id="caption-2" class="clip caption" data-start="5.6" data-duration="4.9" data-track-index="1"><p><i>Choose a tradition and your house is tiled</i></p></div>
+      <div id="caption-3" class="clip caption" data-start="10.5" data-duration="6" data-track-index="1"><p><i>Walk the street, house by house</i></p></div>
+      <div id="caption-4" class="clip caption" data-start="16.5" data-duration="2.9" data-track-index="1"><p><b>Design Studio</b> <i>The open-source studio I design and build</i></p></div>
+      <div id="caption-5" class="clip caption" data-start="19.4" data-duration="3.7" data-track-index="1"><p><i>Everything I’m working on, live</i></p></div>
+      <div id="close" class="clip" data-about="The mark draws itself, then the name" data-start="23.1" data-duration="3.2" data-track-index="2">
+        <svg id="mark" width="96" height="152"><rect x="0" y="0" width="40" height="40" /><rect x="56" y="0" width="40" height="40" /><rect x="0" y="56" width="40" height="40" /><rect x="0" y="112" width="40" height="40" /></svg>
+        <p id="name">Patrick Morgan</p>
+        <p id="address">itspatmorgan.com</p>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // The sign fills the frame, then settles onto the page as the street comes into view.
+      tl.fromTo("#window", { scale: 1.2860, x: 0, y: 103.5 }, { scale: 1, x: 0, y: 0, duration: 1.1, ease: "power3.inOut" }, 3.2);
+      tl.fromTo("#caption-1 p", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 4.2);
+      tl.fromTo("#caption-2 p", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 5.7);
+      tl.fromTo("#caption-3 p", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 10.6);
+      tl.fromTo("#caption-4 p", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 16.6);
+      tl.fromTo("#caption-5 p", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 19.5);
+      tl.set("#window", { opacity: 0 }, 23.1);
+      tl.fromTo("#mark rect", { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.11 }, 23.25);
+      tl.fromTo("#name", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 23.8);
+      tl.fromTo("#address", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 24.1);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

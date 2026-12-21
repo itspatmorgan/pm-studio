@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>First reel, wide</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: Newsreader; src: url("assets/fonts/newsreader-normal.woff2"); font-weight: 200 800; }
+      @font-face { font-family: Newsreader; src: url("assets/fonts/newsreader-italic.woff2"); font-weight: 200 800; font-style: italic; }
+      :root { --ground: #faf8f4; --ink: #1b1510; --quiet: #6f6255; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--ground); color: var(--ink); font-family: Newsreader; }
+      #window { position: absolute; left: 176px; top: 56px; width: 1568px; height: 882px; overflow: hidden; }
+      #window::after { content: ""; position: absolute; inset: 0; border: 1px solid rgb(27 21 16 / 0.16); }
+      .shot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+      .caption { position: absolute; left: 176px; top: 966px; width: 1568px; font-size: 38px; line-height: 1.3; }
+      .caption b { font-weight: 400; margin-right: 0.5em; }
+      .caption i { color: var(--quiet); }
+      #close { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #close svg { fill: var(--ink); }
+      #name { margin-top: 48px; font-size: 92px; line-height: 1.1; letter-spacing: -0.02em; }
+      #address { margin-top: 18px; font-size: 38px; font-style: italic; color: var(--quiet); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="27.05" data-width="1920" data-height="1080">
+      <div id="window" data-layout-allow-overflow>
+        <video id="shot-1" data-about="The street paints its name in tiles, and the page settles around it" class="clip shot" src="assets/footage/rua.mp4" data-start="0" data-duration="5.8" data-still="5.2" data-from="sign" data-media-start="0" data-track-index="0" muted playsinline></video>
+        <video id="shot-2" data-about="A house is tiled three ways" class="clip shot" src="assets/footage/rua.mp4" data-start="5.8" data-duration="4.8" data-from="tiles+1.72" data-media-start="9.92" data-track-index="0" muted playsinline></video>
+        <video id="shot-3" data-about="The street slides past, house after house" class="clip shot" src="assets/footage/rua.mp4" data-start="10.6" data-duration="2.5" data-from="walk+0.67" data-media-start="15.803" data-track-index="0" muted playsinline></video>
+        <video id="shot-4" data-about="A tile comes off the wall and turns in the hand" class="clip shot" src="assets/footage/rua.mp4" data-start="13.1" data-duration="3.6" data-from="lift+0.58" data-media-start="19.78" data-track-index="0" muted playsinline></video>
+        <video id="shot-5" data-about="From the front page into the prototypes" class="clip shot" src="assets/footage/studio.mp4" data-start="16.7" data-duration="2.75" data-from="home+0.9" data-media-start="0.9" data-track-index="0" muted playsinline></video>
+        <video id="shot-6" data-about="The canvas zooms in on the new site’s pages" class="clip shot" src="assets/footage/studio.mp4" data-start="19.45" data-duration="4.4" data-from="canvas+0.72" data-media-start="4.387" data-track-index="0" muted playsinline></video>
+      </div>
+      <div id="caption-1" class="clip caption" data-start="4.1" data-duration="1.7" data-track-index="1"><p><b>Rua dos Azulejos</b> <i>An interactive street in Lisbon</i></p></div>
+      <div id="caption-2" class="clip caption" data-start="5.8" data-duration="4.8" data-track-index="1"><p><i>Choose a tradition and your house is tiled</i></p></div>
+      <div id="caption-3" class="clip caption" data-start="10.6" data-duration="2.5" data-track-index="1"><p><i>Walk the street, house by house</i></p></div>
+      <div id="caption-4" class="clip caption" data-start="13.1" data-duration="3.6" data-track-index="1"><p><i>Lift any tile to read its story</i></p></div>
+      <div id="caption-5" class="clip caption" data-start="16.7" data-duration="2.75" data-track-index="1"><p><b>Design Studio</b> <i>The open-source studio I design and build</i></p></div>
+      <div id="caption-6" class="clip caption" data-start="19.45" data-duration="4.4" data-track-index="1"><p><i>Every page of a site on one canvas</i></p></div>
+      <div id="close" class="clip" data-about="The mark draws itself, then the name" data-start="23.85" data-duration="3.2" data-track-index="2">
+        <svg id="mark" width="72" height="114"><rect x="0" y="0" width="30" height="30" /><rect x="42" y="0" width="30" height="30" /><rect x="0" y="42" width="30" height="30" /><rect x="0" y="84" width="30" height="30" /></svg>
+        <p id="name">Patrick Morgan</p>
+        <p id="address">itspatmorgan.com</p>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // The sign fills the frame, then settles onto the page as the street comes into view.
+      tl.fromTo("#window", { scale: 1.2245, x: 0, y: 43 }, { scale: 1, x: 0, y: 0, duration: 1.1, ease: "power3.inOut" }, 3.2);
+      tl.fromTo("#caption-1 p", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 4.2);
+      tl.fromTo("#caption-2 p", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 5.9);
+      tl.fromTo("#caption-3 p", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 10.7);
+      tl.fromTo("#caption-4 p", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 13.2);
+      tl.fromTo("#caption-5 p", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 16.8);
+      tl.fromTo("#caption-6 p", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 19.55);
+      tl.set("#window", { opacity: 0 }, 23.85);
+      tl.fromTo("#mark rect", { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.11 }, 24);
+      tl.fromTo("#name", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 24.55);
+      tl.fromTo("#address", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 24.85);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

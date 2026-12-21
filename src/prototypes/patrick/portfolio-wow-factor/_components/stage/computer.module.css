@@ -1,0 +1,144 @@
+/* Everything is measured in the room's own width, so the computer is the same at any size. */
+.room {
+  --metal: #cbc6be;
+  --metal-light: #e6e2db;
+  --metal-dark: #9f9990;
+  --edge: rgb(45 28 12 / 0.28);
+  --floor: #ebe7e0;
+  --shade: rgb(45 28 12 / 0.34);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: linear-gradient(#f6f3ee, #ebe7e0 64%);
+  perspective: 190cqw;
+  perspective-origin: 50% 50%;
+}
+[data-color-mode='dark'] .room {
+  --metal: #55504a;
+  --metal-light: #77716a;
+  --metal-dark: #34302c;
+  --edge: rgb(255 255 255 / 0.12);
+  --floor: #1a1613;
+  --shade: rgb(0 0 0 / 0.7);
+  background: linear-gradient(#26211d, #1a1613 64%);
+}
+.model,
+.lean {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.model {
+  transition: transform 1900ms cubic-bezier(0.6, 0, 0.12, 1);
+}
+.room[data-still] .model {
+  transition: none;
+}
+.room[data-pose='side'] .model {
+  transform: translate3d(3cqw, -9cqw, -150cqw) rotateX(-13deg) rotateY(33deg);
+}
+.room[data-pose='front'] .model {
+  transform: translate3d(0, -10cqw, -118cqw) rotateX(-8deg) rotateY(0deg);
+}
+.lean {
+  --lx: 0;
+  --ly: 0;
+  transform: rotateX(calc(var(--ly) * -4deg)) rotateY(calc(var(--lx) * 9deg));
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.room[data-pose='in'] .lean,
+.room[data-still] .lean {
+  transform: none;
+  transition-duration: 1900ms;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--background);
+}
+/* The black edge around the picture. */
+.glass {
+  position: absolute;
+  inset: -1.5cqw;
+  border: 1.5cqw solid #14110f;
+  border-radius: 1.9cqw;
+  pointer-events: none;
+}
+
+.block {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+}
+.block i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--metal);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  backface-visibility: hidden;
+}
+.block i[data-side='front'] {
+  width: var(--w);
+  height: var(--h);
+  transform: translate(-50%, -50%);
+}
+.block i[data-side='left'],
+.block i[data-side='right'] {
+  width: var(--d);
+  height: var(--h);
+}
+.block i[data-side='left'] {
+  background: linear-gradient(90deg, var(--metal-dark), var(--metal-light));
+  transform: translate(-50%, -50%) translate3d(calc(var(--w) / -2), 0, calc(var(--d) / -2)) rotateY(-90deg);
+}
+.block i[data-side='right'] {
+  background: linear-gradient(90deg, var(--metal), var(--metal-dark));
+  transform: translate(-50%, -50%) translate3d(calc(var(--w) / 2), 0, calc(var(--d) / -2)) rotateY(90deg);
+}
+.block i[data-side='top'],
+.block i[data-side='bottom'] {
+  width: var(--w);
+  height: var(--d);
+}
+.block i[data-side='top'] {
+  background: var(--metal-light);
+  transform: translate(-50%, -50%) translate3d(0, calc(var(--h) / -2), calc(var(--d) / -2)) rotateX(90deg);
+}
+.block i[data-side='bottom'] {
+  background: var(--metal-dark);
+  transform: translate(-50%, -50%) translate3d(0, calc(var(--h) / 2), calc(var(--d) / -2)) rotateX(-90deg);
+}
+.keys i[data-side='top'] {
+  background:
+    linear-gradient(90deg, transparent calc(100% - 0.35cqw), var(--metal) 0) 0.5cqw 0.5cqw / 3cqw 2.8cqw,
+    linear-gradient(transparent calc(100% - 0.35cqw), var(--metal) 0) 0.5cqw 0.5cqw / 3cqw 2.8cqw,
+    var(--metal-light);
+}
+.mouse i[data-side='top'] {
+  border-radius: 45%;
+}
+.mouse i:not([data-side='top']) {
+  display: none;
+}
+
+/* The desk, with what stands on it resting there. */
+.desk {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 420cqw;
+  height: 300cqw;
+  background:
+    radial-gradient(closest-side, var(--shade), transparent) 50% 47.5% / 108cqw 26cqw no-repeat,
+    radial-gradient(closest-side, var(--shade), transparent) calc(50% - 6cqw) 59.5% / 60cqw 20cqw no-repeat,
+    radial-gradient(circle, color-mix(in oklab, var(--foreground) 26%, transparent) 0.22cqw, transparent 0.26cqw) 50% 50% / 5cqw 5cqw,
+    var(--floor);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent);
+  transform: translate(-50%, -50%) translateY(44.95cqw) rotateX(90deg);
+}

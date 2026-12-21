@@ -27,7 +27,7 @@ export default function App() {
   const frame = useFrameState(where.deep);
   const phone = usePhone();
   // The section navigation opens over the page on a phone and in the immersive frame.
-  const sectionNav = useSectionNav(phone || frame.frame === 'immersive');
+  const sectionNav = useSectionNav(phone || frame.frame === 'immersive' || frame.frame === 'alone');
   // How many section navigations are on the page (each SectionNav registers itself), so the rail
   // offers its hide/show toggle exactly when there is one.
   const [navs, setNavs] = useState(0);
@@ -50,7 +50,9 @@ export default function App() {
             <FrameContext.Provider value={frame}>
               <CommandPaletteProvider>
                 <div className={phone ? 'flex h-dvh flex-col overflow-hidden' : 'flex h-dvh overflow-hidden'}>
-                  <MainNav sectionNav={navs > 0 ? sectionNav : null} phone={phone} where={where} />
+                  {frame.frame !== 'alone' && (
+                    <MainNav sectionNav={navs > 0 ? sectionNav : null} phone={phone} where={where} />
+                  )}
                   {/* Immersive, the bar floats over the page's top left, so a page starts below it. A page that fills
                       the window itself (data-full-bleed: a view's own page, a canvas) gets all of it, and keeps its
                       top left clear of the bar by --studio-bar-inset (MainNav.tsx). */}

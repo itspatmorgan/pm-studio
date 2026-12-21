@@ -83,6 +83,53 @@ test('only Admins change what the front page features', async () => {
   assert.equal((await call(root, ADA, 'featured', { op: 'move', version, by: 2 })).status, 400);
 });
 
+test('the front page features a prototype file, which is arranged and edited like a visual', async () => {
+  const root = studio();
+  const [prototypeId, view, other] = ['d'.repeat(16), 'e'.repeat(16), 'f'.repeat(16)];
+  const dir = path.join(root, 'src/prototypes/ada/clock');
+  fs.mkdirSync(dir, { recursive: true });
+  const meta = (status?: string) => fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ studioId: prototypeId, title: 'Clock', ...(status && { status }) }));
+  meta();
+  fs.writeFileSync(path.join(dir, 'clock.tsx'), `/** @studio-id ${view} */\n`);
+  fs.writeFileSync(path.join(dir, 'night.screen'), JSON.stringify({ address: '/systems', studioId: other }));
+  const size = { width: 1440, height: 900 };
+  const files = [view, other].map(id => ({ file: `/prototypes/${prototypeId}/artifacts/${id}`, size }));
+  fs.mkdirSync(path.join(root, section.folder), { recursive: true });
+  fs.writeFileSync(path.join(root, section.folder, 'featured.json'), JSON.stringify({ formatVersion: 1, featured: files }));
+
+  const problems: string[] = [];
+  const build_ = () => {
+    problems.length = 0;
+    return build.manifest!({ root, enabled: ['visuals'], out: { log() {}, warn() {}, error: (m: unknown) => void problems.push(String(m)) } });
+  };
+  const first = build_();
+  assert.deepEqual(problems, []);
+  assert.equal(first.data.featured[0]!.title, 'Clock');
+  assert.deepEqual(first.data.featured[0]!.links, [{ label: 'Open the prototype', href: files[0]!.file }]);
+
+  assert.equal((await call(root, ADA, 'featured', { op: 'edit', version: view, words: { title: 'Tide' } })).status, 200);
+  assert.equal((await call(root, ADA, 'featured', { op: 'move', version: view, by: 1 })).status, 200);
+  assert.deepEqual(JSON.parse(read(root, 'featured.json')).featured, [files[1], { ...files[0], title: 'Tide' }]);
+
+  // The published site leaves an archived prototype out, so the board can't lead to one.
+  meta('archived');
+  build_();
+  assert.equal(problems.length, 2);
+  assert.equal((await call(root, ADA, 'featured', { op: 'remove', version: view })).status, 200);
+  assert.equal(JSON.parse(read(root, 'featured.json')).featured.length, 1);
+});
+
+test('an archived project stays in a running studio and leaves the published one', async () => {
+  const root = studio();
+  const { body } = await call(root, SAM, 'create', { title: 'Old work', line: '', systemId: null });
+  const file = path.join(root, section.folder, (body as { project: string }).project, 'meta.json');
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), status: 'archived' }));
+  const projects = (deploy: boolean) =>
+    build.manifest!({ root, enabled: ['visuals'], deploy, out: { log() {}, warn() {}, error() {} } }).data.projects.length;
+  assert.equal(projects(false), 1);
+  assert.equal(projects(true), 0);
+});
+
 test('the build names each version and gives its format, for embeds and canvases', async () => {
   const root = studio();
   const made = await call(root, SAM, 'create', { title: 'Launch', line: 'The launch', systemId: null });

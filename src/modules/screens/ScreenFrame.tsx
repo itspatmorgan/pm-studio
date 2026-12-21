@@ -130,7 +130,7 @@ export function ScreenFrame({
   }, [loaded, still, interactive]);
   if (!src)
     return (
-      <div style={{ width, height }} className='flex flex-col items-center justify-center gap-1 bg-muted/40 p-4'>
+      <div data-preview-state='ready' style={{ width, height }} className='flex flex-col items-center justify-center gap-1 bg-muted/40 p-4'>
         {published && <p className='text-sm text-muted-foreground'>Only in a local studio</p>}
         <p className='max-w-full truncate font-mono text-xs text-muted-foreground'>
           {screen.address}
@@ -144,6 +144,8 @@ export function ScreenFrame({
     <div
       aria-hidden={!interactive || undefined}
       inert={!interactive || undefined}
+      // What a host that fades its embeds in waits for, as a view reports (Visuals' Featured).
+      data-preview-state={loaded ? 'ready' : undefined}
       className='relative overflow-hidden bg-background'
       style={{ width, height }}
     >

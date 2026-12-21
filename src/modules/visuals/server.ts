@@ -15,7 +15,8 @@
 // studio's Admins: adds a visual to the end ({ op: 'add', version }), takes it off ({ op: 'remove', version }), or moves
 // it one place earlier or later ({ op: 'move', version, by: -1 | 1 }), or changes what its peek says
 // ({ op: 'edit', version, words }), where each of line, title, summary and links is new words, or null to follow the
-// project again (featuredDefaults). A visual is named by any of its versions, and appears at most once.
+// project again (featuredDefaults). A visual is named by any of its versions, and appears at most once; a prototype's
+// file already on the board is named by its own ID.
 //
 // create-visual: adds a visual to a project. It takes a name, a visual type and a format that visual type uses, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
@@ -30,7 +31,7 @@
 //
 // save: draws them the same way into the project's hosted-media/exports/, which Media keeps in the cloud, and records
 // each file in the project's exports.json (saved.ts): its version, format, type, size, theme, drawing and who saved it. A
-// file saved again replaces the one before. For the project's maintainers, while Media is on.
+// file saved again replaces the one before. A film is saved as itself. For the project's maintainers, while Media is on.
 //
 // download-saved: hands back saved exports as one zip, as they were saved. For any contributor.
 //
@@ -43,15 +44,14 @@ import { createResourceId } from '#studio/files';
 import { loadVisualTypes } from './visualTypes.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
-import { EXPORTS_FILE, SAVED_DIR, withSaved, withoutSaved, type SavedFile } from './saved.ts';
-import { FILE_TYPES, isFileType, type Scale, type Theme } from './exportPlan.ts';
-import { FEATURED_FILE, FEATURED_LIMITS, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
+import { EXPORTS_FILE, SAVED_DIR, SAVED_NAME, withSaved, withoutSaved, type SavedFile } from './saved.ts';
+import { isFileType, TYPES, type Scale, type Theme } from './exportPlan.ts';
+import { FEATURED_FILE, FEATURED_LIMITS, featuredId, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
 
 const ID = /^[a-z][a-z0-9-]*$/;
 const STUDIO_ID = /^[a-z0-9]{16}$/;
 const MAX_DIRECTION = 2000;
 const VERSION = /^v\d{2,}\.tsx$/;
-const SAVED_NAME = /^[a-z0-9][a-z0-9.@-]*\.(webp|jpg|png)$/;
 
 // What to draw, in which file type, at which sizes and in which themes, from where: the request every export makes.
 function drawingInput(input: Input) {
@@ -74,10 +74,9 @@ function drawingInput(input: Input) {
 }
 
 // Loaded when asked, so the dev server only starts a browser for an export.
-async function draw({ versions, type, scales, themes, base }: ReturnType<typeof drawingInput>) {
-  // Loaded when asked, so the dev server only starts a browser for an export.
+async function draw({ versions, type, scales, themes, base }: ReturnType<typeof drawingInput>, saving = false) {
   const exporting = await import('./node/export.ts');
-  const drawn = await exporting.drawVisuals({ base, what: versions, type, scales, themes }).catch(error => {
+  const drawn = await exporting.drawVisuals({ base, what: versions, type, scales, themes, saving }).catch(error => {
     throw new RouteError((error as Error).message, 500);
   });
   return { drawn, exporting };
@@ -168,9 +167,9 @@ function withWords(entry: FeaturedEntry, words: unknown): FeaturedEntry {
       });
     }
   }
-  const { visual, line, title, summary, links, clip } = next;
+  const { line, title, summary, links, clip } = next;
   return {
-    visual,
+    ...('file' in next ? { file: next.file, size: next.size } : { visual: next.visual }),
     ...(line !== undefined && { line }),
     ...(title !== undefined && { title }),
     ...(summary !== undefined && { summary }),
@@ -295,7 +294,7 @@ export default function Visual() {
       const { drawn } = await draw(input);
       const bytes = drawn.reduce((sum, d) => sum + d.data.length, 0);
       if (drawn.length === 1)
-        return { name: drawn[0]!.name, type: FILE_TYPES[drawn[0]!.type].mime, data: drawn[0]!.data.toString('base64'), count: 1, bytes };
+        return { name: drawn[0]!.name, type: TYPES[drawn[0]!.type].mime, data: drawn[0]!.data.toString('base64'), count: 1, bytes };
       const { zip } = await import('./node/zip.ts');
       const projects = [...new Set(drawn.map(d => d.visual.project))];
       const name = `${projects.length === 1 ? projects[0] : 'visuals'}-exports.zip`;
@@ -313,7 +312,7 @@ export default function Visual() {
     run: async ({ input, item, asker, content, isEnabled }) => {
       // Saved exports are kept in the cloud, which is Media's. Without it, refuse before drawing anything.
       if (!isEnabled('media')) throw new RouteError('Saving keeps exports with the project in the cloud, which needs Media on. Download them instead.', 409);
-      const { drawn, exporting } = await draw(input);
+      const { drawn, exporting } = await draw(input, true);
       if (drawn.some(d => d.visual.project !== item!.folder)) throw new RouteError('Save exports to the project they belong to.');
       const entries = exporting.saveDrawn(drawn, asker.id).get(item!.folder) ?? [];
       content!.updateJson<SavedFile>(`${item!.folder}/${EXPORTS_FILE}`, file => withSaved(file, entries));
@@ -372,22 +371,25 @@ export default function Visual() {
       return { op, version, by: by as -1 | 1, words };
     },
     run: ({ input: { op, version, by, words }, content }) => {
+      // What's named is a visual, by any of its versions, or a featured prototype file, by its own ID.
       const visual = visualOf(content!, version);
-      if (!visual) throw new RouteError('This version no longer exists.', 404);
       content!.updateJson<FeaturedFile>(FEATURED_FILE, file => {
         const list: FeaturedFile = file ?? { formatVersion: 1, featured: [] };
         if (list.formatVersion !== 1 || !Array.isArray(list.featured)) throw new RouteError(`${FEATURED_FILE} can’t be read.`);
         const featured = [...list.featured];
-        const at = featured.findIndex(entry => visualOf(content!, entry.visual) === visual);
+        const at = featured.findIndex(entry =>
+          'file' in entry ? featuredId(entry) === version : visual !== null && visualOf(content!, entry.visual) === visual,
+        );
+        if (!visual && at < 0) throw new RouteError('This is no longer here.', 404);
         if (op === 'add') {
           if (at < 0) featured.push({ visual: version });
         } else if (op === 'remove') {
           if (at >= 0) featured.splice(at, 1);
         } else if (op === 'edit') {
-          if (at < 0) throw new RouteError('This visual isn’t featured.', 404);
+          if (at < 0) throw new RouteError('This isn’t featured.', 404);
           featured[at] = withWords(featured[at]!, words);
         } else {
-          if (at < 0) throw new RouteError('This visual isn’t featured.', 404);
+          if (at < 0) throw new RouteError('This isn’t featured.', 404);
           const to = at + by;
           if (to >= 0 && to < featured.length) featured.splice(to, 0, ...featured.splice(at, 1));
         }

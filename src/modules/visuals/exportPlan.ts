@@ -12,6 +12,15 @@ export const FILE_TYPES = {
   png: { label: 'PNG', extension: 'png', mime: 'image/png', note: 'Lossless, larger file' },
 } as const;
 export type FileType = keyof typeof FILE_TYPES;
+/** What a film's version saves instead of pictures: the film itself, or its storyboard, with its pictures inside. */
+export const FILM_TYPES = {
+  mp4: { label: 'Film', extension: 'mp4', mime: 'video/mp4' },
+  storyboard: { label: 'Storyboard', extension: 'json', mime: 'application/json' },
+} as const;
+export type FilmType = keyof typeof FILM_TYPES;
+export const isFilmType = (value: unknown): value is FilmType => typeof value === 'string' && value in FILM_TYPES;
+/** Every type a saved or downloaded file can have. */
+export const TYPES = { ...FILE_TYPES, ...FILM_TYPES };
 export const isFileType = (value: unknown): value is FileType => typeof value === 'string' && value in FILE_TYPES;
 
 /** Device pixels per CSS pixel: 1 for the format's exact size, 2 for a sharper file at twice the size. */
@@ -26,7 +35,9 @@ export type PlannedFile = {
   visual: Visual;
   version: VisualVersion;
   format: FormatId;
-  type: FileType;
+  type: FileType | FilmType;
+  /** The address of the film it is, when it's one rather than a picture. */
+  film?: string;
   scale: Scale;
   theme: Theme;
   /** The file's size in pixels: the format's, times the scale. */
@@ -46,7 +57,7 @@ export const leadOf = (visual: Visual) => visual.selected ?? visual.versions.at(
 export function fileName(
   visual: Visual,
   version: VisualVersion,
-  { format = version.format, type, scale, theme }: { format?: FormatId; type: FileType; scale: Scale; theme: Theme },
+  { format = version.format, type, scale, theme }: { format?: FormatId; type: FileType | FilmType; scale: Scale; theme: Theme },
 ) {
   const { width, height } = FORMATS[format];
   return [
@@ -56,7 +67,7 @@ export function fileName(
     `-${width}x${height}`,
     theme === 'dark' ? '-dark' : '',
     scale === 2 ? '@2x' : '',
-    `.${FILE_TYPES[type].extension}`,
+    `.${TYPES[type].extension}`,
   ].join('');
 }
 
@@ -79,11 +90,17 @@ export function chooseVersions(index: VisualsContribution, what: string[]) {
 }
 
 /** Every file an export of `what` writes with these settings: one for each format of each chosen version, in each theme
- * and at each scale. */
-export function planExport(index: VisualsContribution, what: string[], { type, scales, themes }: ExportSettings): PlannedFile[] {
+ * and at each scale. A film is itself, whatever the settings. Its storyboard is kept whole when it's saved, so its shots
+ * still open, and is a picture when it's downloaded. */
+export function planExport(index: VisualsContribution, what: string[], { type, scales, themes }: ExportSettings, saving = false): PlannedFile[] {
   return chooseVersions(index, what).flatMap(({ visual, version }) =>
-    version.formats.flatMap(format =>
-      themes.flatMap(theme =>
+    version.formats.flatMap((format): PlannedFile[] => {
+      const film = version.film?.[format];
+      if (film && (saving || film.endsWith('.mp4'))) {
+        const kept = { format, type: film.endsWith('.mp4') ? 'mp4' : 'storyboard', scale: 1, theme: 'light' } as const;
+        return [{ visual, version, ...kept, film, width: FORMATS[format].width, height: FORMATS[format].height, name: fileName(visual, version, kept) }];
+      }
+      return themes.flatMap(theme =>
         scales.map(scale => ({
           visual,
           version,
@@ -95,8 +112,8 @@ export function planExport(index: VisualsContribution, what: string[], { type, s
           height: FORMATS[format].height * scale,
           name: fileName(visual, version, { format, type, scale, theme }),
         })),
-      ),
-    ),
+      );
+    }),
   );
 }
 

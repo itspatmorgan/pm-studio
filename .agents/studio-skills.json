@@ -89,6 +89,14 @@
       "kind": "link",
       "hash": "1ac034ab4ecf96b0a167a2ab287157f0d7c7a380663fef9d3f410d179f22d520"
     },
+    ".agents/skills/studio-module-film-film-take/SKILL.md": {
+      "kind": "file",
+      "hash": "472aef3b45870d7cd777c8283604be47b6152d31553afb82e82d673efb20ff85"
+    },
+    ".claude/skills/studio-module-film-film-take": {
+      "kind": "link",
+      "hash": "824eaa8b693620e73eafe195f3580cf02ea684f2d9623bebbf11a216a8231e0a"
+    },
     ".agents/skills/studio-module-functions-write-function/SKILL.md": {
       "kind": "file",
       "hash": "7e03920ee2ef17f9dfa5201983d5183b300d823740499f99c252a5d700d3dce2"
@@ -177,6 +185,22 @@
       "kind": "link",
       "hash": "0c9c4b55c11e8cfc66b1cb93c0a87c13bb4b4245ccd6a4160a980a1b844b834c"
     },
+    ".agents/skills/studio-module-visuals-live-graphic/SKILL.md": {
+      "kind": "file",
+      "hash": "8a1f2c0240ce14d70bf0327e8825583789882be8fd1b45e1636860963f51528a"
+    },
+    ".claude/skills/studio-module-visuals-live-graphic": {
+      "kind": "link",
+      "hash": "6077f913d1f5364d8cc8a54bd57ec857bc6de717b54d7fca32ca258ed4d7482f"
+    },
+    ".agents/skills/studio-module-visuals-page-figure/SKILL.md": {
+      "kind": "file",
+      "hash": "25a8149b5d31a5fe17c23c8a05aaf0cf8c8624bef684b98c6053ad108dc2a94d"
+    },
+    ".claude/skills/studio-module-visuals-page-figure": {
+      "kind": "link",
+      "hash": "ea395b9e199d9d224eafb0b98e868142a171c5599ad8be383e8259997491e369"
+    },
     ".agents/skills/studio-module-visuals-project-card/SKILL.md": {
       "kind": "file",
       "hash": "ff64f9e10df151a1beebe821c3d7849b52a20d811cdc5c37818dc8eedd223a54"
@@ -184,6 +208,14 @@
     ".claude/skills/studio-module-visuals-project-card": {
       "kind": "link",
       "hash": "d867bfb202c6f3a7ae378a99281e083078d418f3d8a6ef36ddd68d821f462f14"
+    },
+    ".agents/skills/studio-module-visuals-reel/SKILL.md": {
+      "kind": "file",
+      "hash": "29876c893af5bbf32579459993bc63b828d789c51d0288c9edd5b5c7f8731175"
+    },
+    ".claude/skills/studio-module-visuals-reel": {
+      "kind": "link",
+      "hash": "d25b67af46d2beec82cd2dcd876e189c77c6fd19010e6dcd664b77629afc07c7"
     },
     ".agents/skills/studio-module-visuals-use-visuals/SKILL.md": {
       "kind": "file",

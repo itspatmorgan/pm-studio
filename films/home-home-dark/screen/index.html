@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1200" />
+    <title>Home: Home, dark</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/shared-copy/cuts.js"></script>
+    <link rel="stylesheet" href="assets/shared-copy/look.css" />
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="23.7" data-width="1920" data-height="1200">
+      <video id="shot-1" data-about="Back at your desk, you open Design Studio’s Home" class="clip shot" src="assets/footage/open.mp4" data-start="0" data-duration="4.3" data-still="2.9" data-from="home" data-track-index="0" muted playsinline data-media-start="0"></video>
+      <video id="shot-2" data-about="The last prototype you worked on is featured there. You click it" class="clip shot" src="assets/footage/open.mp4" data-start="4.3" data-duration="1.5" data-still="1" data-from="home+4.3" data-track-index="0" muted playsinline data-media-start="4.3"></video>
+      <video id="shot-3" data-about="It comes forward, and you open the prototype" data-enter="dissolve" class="clip shot" src="assets/footage/open.mp4" data-start="5.3" data-duration="2.7" data-still="1.9" data-from="peek" data-track-index="1" muted playsinline data-media-start="6.467"></video>
+      <video id="shot-4" data-about="Rua dos Azulejos, as you left it. You ask for its design system" data-enter="grow" data-box="140 223 974 748" data-focus="357 0 1563 1200" class="clip shot" src="assets/footage/street.mp4" data-start="7.1" data-duration="5" data-still="1.8" data-from="street" data-track-index="0" muted playsinline data-media-start="0.033"></video>
+      <video id="shot-5" data-about="Its design system, a click away. You ask for its share card" data-enter="push" class="clip shot" src="assets/footage/system.mp4" data-start="11.2" data-duration="3.7" data-still="2.8" data-from="system" data-track-index="1" muted playsinline data-media-start="0"></video>
+      <video id="shot-6" data-about="Its share card, a visual in Visuals" data-enter="push" class="clip shot" src="assets/footage/card.mp4" data-start="14" data-duration="2.7" data-still="1.5" data-from="card" data-track-index="0" muted playsinline data-media-start="0.033"></video>
+      <video id="shot-7" data-about="Back on Home, the prototype is right there" data-enter="into" data-box="96 133 962 505" data-focus="427 109 1424 748" class="clip shot" src="assets/footage/back.mp4" data-start="15.8" data-duration="4.3" data-still="3.4" data-from="back" data-track-index="1" muted playsinline data-media-start="0"></video>
+      <video id="shot-8" data-about="Home comes back to the top and rests" class="clip shot" src="assets/footage/back.mp4" data-start="20.1" data-duration="3.6" data-still="3" data-from="back+4.3" data-track-index="1" muted playsinline data-media-start="4.3"></video>
+      <div id="ask-1" data-say="ask" class="clip ask" style="left: 640px; top: 330px" data-start="1" data-duration="3" data-track-index="4"><p>Open the last prototype<br>I worked on.</p></div>
+      <div id="ask-2" data-say="ask" class="clip ask" style="left: 420px; top: 150px" data-start="7.9" data-duration="2.4" data-track-index="4"><p>Open its design system.</p></div>
+      <div id="ask-3" data-say="ask" class="clip ask" style="left: 900px; top: 170px" data-start="11.8" data-duration="2.4" data-track-index="4"><p>And its share card<br>in Visuals.</p></div>
+      <div id="ask-4" data-say="done" class="clip ask" style="left: 1130px; top: 560px" data-start="17" data-duration="3" data-track-index="4"><p>Right where<br>I left it.</p></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      film(tl);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

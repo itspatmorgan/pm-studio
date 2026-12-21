@@ -1,0 +1,27 @@
+.range {
+  height: 24px;
+  background: linear-gradient(color-mix(in oklab, var(--foreground) 35%, transparent), color-mix(in oklab, var(--foreground) 35%, transparent)) center / 100% 1px no-repeat;
+  cursor: ew-resize;
+  appearance: none;
+}
+.range::-webkit-slider-thumb {
+  width: 9px;
+  height: 18px;
+  border: 1px solid var(--pen);
+  border-radius: 0;
+  background: var(--stock, var(--background));
+  appearance: none;
+}
+.range::-moz-range-thumb {
+  width: 7px;
+  height: 16px;
+  border: 1px solid var(--pen);
+  border-radius: 0;
+  background: var(--stock, var(--background));
+}
+/* The dot grid under a figure, spaced so a whole number of dots fits each way. */
+.dots {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 26%, transparent) 0.75px, transparent 1.1px);
+  background-repeat: round;
+  background-size: 16px 16px;
+}

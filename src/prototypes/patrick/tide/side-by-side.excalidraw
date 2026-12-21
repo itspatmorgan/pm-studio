@@ -1,0 +1,174 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "studioVersion": 1,
+  "studioId": "6k2wzr9p4ntc7vdh",
+  "elements": [
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mxupaouj8rsbjh",
+      "link": "/prototypes/6amv31b85f0mv878/artifacts/2c8bw61t2dxskh9v",
+      "seed": 1929494175,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 588182783,
+      "width": 480,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mxupaoukuul20u",
+      "link": "/prototypes/6amv31b85f0mv878/artifacts/9t5wq3n7r4kbv2mx",
+      "seed": 347779963,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1179712436,
+      "width": 480,
+      "x": 520,
+      "y": 0
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mxupaoukwe9hl8",
+      "link": "/prototypes/6amv31b85f0mv878/artifacts/4hz8d2c6ypxg1jqa",
+      "seed": 1861440076,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1010870712,
+      "width": 480,
+      "x": 1040,
+      "y": 0
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mxupaouloyk07q",
+      "link": "/prototypes/6amv31b85f0mv878/artifacts/7n3vkt9f5bwm8rce",
+      "seed": 2083120243,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 476969046,
+      "width": 480,
+      "x": 0,
+      "y": 350
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mxupaoul44gpnh",
+      "link": "/prototypes/6amv31b85f0mv878/artifacts/cnt1czat9xm2znfm",
+      "seed": 1688792381,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1957045516,
+      "width": 480,
+      "x": 520,
+      "y": 350
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mxupaoulf62y4t",
+      "link": "/prototypes/6amv31b85f0mv878/artifacts/3y9pnw2v8ctr5fxe",
+      "seed": 681652229,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 485439645,
+      "width": 480,
+      "x": 1040,
+      "y": 350
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mxupaoumhul71k",
+      "link": "/prototypes/6amv31b85f0mv878/artifacts/5x1jgy6s9dhz4pqb",
+      "seed": 1920369731,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 332835574,
+      "width": 480,
+      "x": 0,
+      "y": 700
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mxupaoumkleuzb",
+      "link": "/prototypes/6amv31b85f0mv878/artifacts/8m6rfc3t2kwv9nya",
+      "seed": 271967756,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1551418056,
+      "width": 480,
+      "x": 520,
+      "y": 700
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "mxupaoumfjmui0",
+      "link": "/prototypes/6amv31b85f0mv878/artifacts/1q4hbz7x5gdj6msk",
+      "seed": 81771990,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1474470143,
+      "width": 480,
+      "x": 1040,
+      "y": 700
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}

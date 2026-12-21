@@ -24,9 +24,10 @@ export type FeaturedWords = {
 // Resolves whether the change was saved.
 export async function changeFeatured(
   change: { op: 'add' | 'remove' } | { op: 'move'; by: -1 | 1 } | { op: 'edit'; words: FeaturedWords },
-  visual: Visual,
+  /** A visual, or a featured entry's own ID (featuredId). */
+  what: Visual | string,
 ) {
-  const version = (visual.selected ?? visual.versions.at(-1))!.studioId;
+  const version = typeof what === 'string' ? what : (what.selected ?? what.versions.at(-1))!.studioId;
   try {
     const result = (await callModule('visuals', 'featured', { ...change, version })) as { ok?: boolean; error?: string };
     if (!result?.ok) throw new Error(result?.error ?? 'Couldn’t change the front page.');

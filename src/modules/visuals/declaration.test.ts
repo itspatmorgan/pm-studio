@@ -31,3 +31,11 @@ test('a version names the other formats it is drawn at', () => {
   assert.deepEqual(readDeclaration(source)?.alsoAt, ['social-portrait', 'board-wide']);
   assert.equal(readDeclaration(`defineVisual({ format: 'share-card', type: 'feature-art' })`)?.alsoAt, undefined);
 });
+
+test('a film’s addresses are read by format, and picking its version leaves them alone', () => {
+  const source = "export const visual = defineVisual({ format: 'video', type: 'reel', film: { video: '/films/a/wide.mp4', 'video-tall': '/films/a/tall.mp4' } });";
+  const film = { video: '/films/a/wide.mp4', 'video-tall': '/films/a/tall.mp4' };
+  assert.deepEqual(readDeclaration(source)!.film, film);
+  const picked = readDeclaration(withDeclared(source, 'status', 'selected'))!;
+  assert.deepEqual([picked.status, picked.film], ['selected', film]);
+});

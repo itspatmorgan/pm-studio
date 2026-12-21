@@ -8,9 +8,9 @@ Patrick Morgan's personal studio: where he prototypes, makes the visuals for his
 
 ## What's here
 
-- **Prototypes** in `src/prototypes/`: Pattern Engine, Rua dos Azulejos, the Snapshots board, and maps of Design Studio and itspatmorgan.com.
+- **Prototypes** in `src/prototypes/`: the redesign of itspatmorgan.com and the explorations that led to it, Rua dos Azulejos, Pattern Engine, Pixel Mark, Tide, and maps of Design Studio and the current itspatmorgan.com.
 - **Visuals** in `src/visuals/`: projects of brand and creative visuals (case study scenes, feature art, project cards, identity), each drawn at the formats it's used in and exported from here.
-- **Systems** in `src/systems/`: Website, the design system of [itspatmorgan.com](https://itspatmorgan.com), is the default; Material is there to test against.
+- **Systems** in `src/systems/`: Website, the design system of [itspatmorgan.com](https://itspatmorgan.com), is the default; Paper is the one its redesign is built with; Material is there to test against.
 
 ## A lab for Design Studio
 

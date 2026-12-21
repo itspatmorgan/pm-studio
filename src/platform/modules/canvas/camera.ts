@@ -12,14 +12,16 @@ export const cameraKey = (file: string) => `design-studio:canvas-camera:${file}`
 type Camera = { scrollX: number; scrollY: number; zoom: { value: number } };
 type Box = { x: number; y: number; width: number; height: number; isDeleted?: boolean };
 
-// The saved camera, else the whole canvas fitted to the container (undefined if unknown).
+// The part asked for, else the saved camera, else the whole canvas fitted to the container (undefined if unknown).
+// Opened alone (frame.tsx), a canvas has no saved camera: it's inside someone else's page.
 export function initialCamera(
   elements: readonly Box[],
   key: string,
   container: HTMLElement | null,
+  { part = null, remembers = true }: { part?: Box | null; remembers?: boolean } = {},
 ): Camera | undefined {
   try {
-    const saved = JSON.parse(localStorage.getItem(key) || 'null');
+    const saved = JSON.parse((remembers && !part && localStorage.getItem(key)) || 'null');
     // A bad saved camera (zoom 0, a null scroll) would open the canvas blank every time.
     if (
       saved &&
@@ -34,7 +36,7 @@ export function initialCamera(
   } catch {
     /* fit instead */
   }
-  const live = elements.filter(el => !el.isDeleted);
+  const live = part ? [part] : elements.filter(el => !el.isDeleted);
   const rect = container?.getBoundingClientRect();
   if (!live.length || !rect?.width || !rect?.height) return undefined;
   const minX = Math.min(...live.map(el => el.x));
@@ -53,7 +55,7 @@ export function initialCamera(
 }
 
 // An `onScrollChange` handler that remembers the camera, a moment after it stops moving.
-export function useRememberCamera(key: string) {
+export function useRememberCamera(key: string, remembers = true) {
   const timer = useRef(0);
   const pending = useRef<Camera | null>(null);
   const write = useCallback(() => {
@@ -74,10 +76,11 @@ export function useRememberCamera(key: string) {
   useEffect(() => write, [write]);
   return useCallback(
     (scrollX: number, scrollY: number, zoom: { value: number }) => {
+      if (!remembers) return;
       window.clearTimeout(timer.current);
       pending.current = { scrollX, scrollY, zoom };
       timer.current = window.setTimeout(write, SAVE_DELAY_MS);
     },
-    [write],
+    [write, remembers],
   );
 }

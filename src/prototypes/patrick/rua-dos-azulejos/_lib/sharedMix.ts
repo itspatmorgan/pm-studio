@@ -43,6 +43,8 @@ class SharedMix {
   private timer = 0;
   private arrivedTimer = 0;
   private work: Promise<void> = Promise.resolve();
+  /** Being tried, so nothing moved here reaches the file. */
+  trying = false;
   /** What was just written here, and until when it's checked that nobody writing at the same moment undid it. */
   private claims = new Map<string, number>();
   private checkTimer = 0;
@@ -106,6 +108,7 @@ class SharedMix {
   };
 
   private save() {
+    if (this.trying) return;
     this.show({ status: 'saving' });
     window.clearTimeout(this.timer);
     this.timer = window.setTimeout(this.sync, 350);
@@ -116,6 +119,7 @@ class SharedMix {
    * right before it writes, does one round at a time, and looks again soon after, so neither side's changes are lost.
    */
   sync = () => {
+    if (this.trying) return;
     this.work = this.work.then(async () => {
       try {
         const found = await fetch(address, { cache: 'no-store' });

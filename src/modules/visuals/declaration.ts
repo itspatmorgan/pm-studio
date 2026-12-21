@@ -1,7 +1,7 @@
 // Reading and changing what a version declares in its own file: the object passed to defineVisual (lib/visual.ts).
 // The build reads it (build.ts) and the module's route changes it (server.ts), as the view type reads and sets a view's
 // /** @lofi */ marker. Only the plain fields are read here, written as literals: a format, the formats it's also drawn
-// at, a visual type, a status, a direction and a still moment. A change rewrites one field in place and leaves the rest of the file as its author wrote it.
+// at, a visual type, a status, a direction, a still moment and a film's addresses. A change rewrites one field in place and leaves the rest of the file as its author wrote it.
 // Plain code with no imports, so Node and the browser share it.
 
 const STRING = String.raw`'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"`;
@@ -15,6 +15,8 @@ export type Declaration = {
   status?: string;
   direction?: string;
   still?: number;
+  /** `film`, when the version declares it: an address for each format. */
+  film?: Record<string, string>;
 };
 
 // Where the object passed to defineVisual( starts and ends ({ to }), or null when the file has none.
@@ -56,6 +58,8 @@ export function readDeclaration(source: string): Declaration | null {
   };
   const still = field('still', NUMBER).exec(body)?.[2];
   const list = field('alsoAt', String.raw`\[[^\]]*\]`).exec(body)?.[2];
+  const film = field('film', String.raw`\{[^}]*\}`).exec(body)?.[2];
+  const pairs = film?.matchAll(new RegExp(String.raw`(?:([\w-]+)|'([^']+)'|"([^"]+)")\s*:\s*(${STRING})`, 'g'));
   return {
     format: text('format'),
     ...(list !== undefined && { alsoAt: [...list.matchAll(new RegExp(STRING, 'g'))].map(m => unquote(m[0])) }),
@@ -63,6 +67,7 @@ export function readDeclaration(source: string): Declaration | null {
     status: text('status'),
     direction: text('direction'),
     ...(still && { still: Number(still) }),
+    ...(pairs && { film: Object.fromEntries([...pairs].map(m => [m[1] ?? m[2] ?? m[3]!, unquote(m[4]!)])) }),
   };
 }
 

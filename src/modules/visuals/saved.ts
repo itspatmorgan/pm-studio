@@ -3,7 +3,7 @@
 // file type, at what size and in which theme, and whether that version's drawing has changed since. Plain data and pure
 // functions, so the build, the routes, the command line and the browser share them.
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import { isFileType, type FileType, type Scale, type Theme } from './exportPlan.ts';
+import { isFileType, isFilmType, type FileType, type FilmType, type Scale, type Theme } from './exportPlan.ts';
 
 /** The record, at the top of each project that has saved exports: src/visuals/<project>/exports.json. */
 export const EXPORTS_FILE = 'exports.json';
@@ -17,12 +17,14 @@ export type SavedEntry = {
   version: string;
   /** The format it was drawn at: the version's own, or one of its others. */
   format: FormatId;
-  type: FileType;
+  type: FileType | FilmType;
+  /** For a film or storyboard, the address its page plays it from, /films/<film>/<file>. */
+  film?: string;
   scale: Scale;
   theme: Theme;
   /** Its size in bytes. */
   bytes: number;
-  /** The SHA-256 of the version's drawing when it was saved (drawingHash in node/drawing.ts). */
+  /** The SHA-256 of the version's drawing when it was saved (drawingHash in node/drawing.ts), or of the film itself. */
   drawing: string;
   /** When it was saved, as an ISO date and time. */
   saved: string;
@@ -34,7 +36,10 @@ export type SavedFile = { formatVersion: 1; exports: SavedEntry[] };
 
 const SCALES: readonly unknown[] = [1, 2];
 const THEMES: readonly unknown[] = ['light', 'dark'];
-const FILE = /^[a-z0-9][a-z0-9.@-]*\.(webp|jpg|png)$/;
+/** A saved file's name. */
+export const SAVED_NAME = /^[a-z0-9][a-z0-9.@-]*\.(webp|jpg|png|mp4|json)$/;
+/** Where a page plays a film from, or reads its storyboard. */
+export const FILM_ADDRESS = /^\/films\/[a-z0-9-]+\/[a-z0-9-]+\.(mp4|json)$/;
 
 /** What's wrong with an exports.json's contents, if anything. */
 export function savedProblems(value: unknown): string[] {
@@ -45,10 +50,11 @@ export function savedProblems(value: unknown): string[] {
     const where = `exports[${i}]`;
     if (!entry || typeof entry !== 'object') return [`${where} isn't an entry.`];
     const problems: string[] = [];
-    if (typeof entry.file !== 'string' || !FILE.test(entry.file)) problems.push(`${where} needs "file": a .webp, .jpg or .png file name.`);
+    if (typeof entry.file !== 'string' || !SAVED_NAME.test(entry.file)) problems.push(`${where} needs "file": a .webp, .jpg, .png, .mp4 or .json file name.`);
     if (typeof entry.version !== 'string') problems.push(`${where} needs "version": the permanent ID of the version it shows.`);
     if (!(entry.format in FORMATS)) problems.push(`${where} needs "format": a format from lib/formats.ts.`);
-    if (!isFileType(entry.type)) problems.push(`${where} needs "type": "webp", "jpeg" or "png".`);
+    if (!isFileType(entry.type) && !isFilmType(entry.type)) problems.push(`${where} needs "type": "webp", "jpeg", "png", "mp4" or "storyboard".`);
+    if (isFilmType(entry.type) !== FILM_ADDRESS.test(entry.film ?? '')) problems.push(`${where} needs "film", its address, when it's a film, and not otherwise.`);
     if (!Number.isInteger(entry.bytes) || entry.bytes <= 0) problems.push(`${where} needs "bytes": its size.`);
     if (!SCALES.includes(entry.scale)) problems.push(`${where} needs "scale": 1 or 2.`);
     if (!THEMES.includes(entry.theme)) problems.push(`${where} needs "theme": "light" or "dark".`);

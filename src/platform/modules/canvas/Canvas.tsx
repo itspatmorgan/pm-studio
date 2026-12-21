@@ -9,6 +9,8 @@ import '@excalidraw/excalidraw/index.css';
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { AppState, ExcalidrawImperativeAPI, ExcalidrawProps } from '@excalidraw/excalidraw/types';
 import { ownsPrototype, useMe } from '@/platform/app/data/files';
+import { useFrame } from '@/platform/app/shell/frame';
+import { addressPart } from '@/platform/app/shell/scenes';
 import { useManifest } from '@/platform/app/data/useManifest';
 import type { Artifact, Prototype } from '@/platform/app/data/types';
 import './canvas.css';
@@ -69,6 +71,7 @@ export default function Canvas(props: Props) {
 function OpenCanvas({ proto, item, text, version }: Props) {
   const file = `${proto.contributorKey}/${proto.id}/${item.path}`;
   const me = useMe();
+  const alone = useFrame().frame === 'alone';
   const manifest = useManifest();
   const dark = useCanvasDark();
   const container = useRef<HTMLDivElement>(null);
@@ -88,8 +91,9 @@ function OpenCanvas({ proto, item, text, version }: Props) {
   }, [text]);
   if ('error' in loaded) return <CanvasError message={loaded.error} />;
 
-  // Editing is dev-only and only in your own prototypes; a file from a newer app is never saved over.
-  const editable = import.meta.env.DEV && ownsPrototype(proto, me) && !loaded.parsed.tooNew;
+  // Editing is dev-only and only in your own prototypes; a file from a newer app is never saved over, and a canvas
+  // opened alone is for looking.
+  const editable = import.meta.env.DEV && !alone && ownsPrototype(proto, me) && !loaded.parsed.tooNew;
   return <Editor {...{ proto, item, file, version, text, manifest, dark, container, api, setApi, editable, loaded }} />;
 }
 
@@ -130,6 +134,7 @@ function Editor({
   loaded: Loaded;
 }) {
   useHelpDialogPruning();
+  const alone = useFrame().frame === 'alone';
   const {
     onChange: saveChanges,
     persist,
@@ -145,7 +150,7 @@ function Editor({
     initial: { text, version, elements: loaded.elements, sceneVersion: loaded.sceneVersion },
   });
   usePictures(api, proto, item);
-  const onScrollChange = useRememberCamera(cameraKey(file));
+  const onScrollChange = useRememberCamera(cameraKey(file), !alone);
   const { controlsHidden, toggleControls } = useCanvasShortcuts(api, container);
   const [itemsOnly, setItemsOnly] = useState(false);
   const [empty, setEmpty] = useState(!loaded.elements.some(el => !el.isDeleted));
@@ -156,7 +161,10 @@ function Editor({
   // The opening camera needs the container's size, so Excalidraw mounts once that is known.
   const [initialData, setInitialData] = useState<ExcalidrawProps['initialData']>(null);
   useLayoutEffect(() => {
-    const camera = initialCamera(loaded.elements, cameraKey(file), container.current);
+    const camera = initialCamera(loaded.elements, cameraKey(file), container.current, {
+      part: addressPart(),
+      remembers: !alone,
+    });
     setInitialData({
       elements: loaded.elements,
       appState: {
@@ -379,6 +387,7 @@ function Editor({
       className='canvas relative min-h-0 min-w-0 flex-1 overflow-hidden bg-muted/30'
       // A canvas fills the window, immersive too (App.tsx); its top left moves clear of the bar (canvas.css).
       data-full-bleed=''
+      data-alone={alone ? '' : undefined}
       data-items-only={itemsOnly ? '' : undefined}
       data-controls-hidden={controlsHidden ? '' : undefined}
       data-canvas-opening={revealed ? 'ready' : 'loading'}

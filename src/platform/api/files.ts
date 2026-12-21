@@ -42,5 +42,7 @@ export { identityFromDeclarations } from '../core/resourceIdentity.ts';
 
 /** An owner-declared artifact host policy. */
 export type { HostSurfaceSpec } from '../core/fileTypes.ts';
+/** The name people see for a file or folder, from its name on disk, as the navigation writes it. */
+export { nameFrom } from '../core/names.ts';
 /** A prototype's order (meta.json "order"): parse it, and sort one folder's entries by it, as its navigation does. */
 export { byOrder, parseOrder } from '../core/order.ts';

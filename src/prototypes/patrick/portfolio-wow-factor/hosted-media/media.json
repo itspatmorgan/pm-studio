@@ -1,0 +1,437 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "in-home-dark.jpg": {
+      "sha256": "7268924cd86c414f23a783333a7887dcad783d5617fa784180beb04b4144e855",
+      "size": 92337
+    },
+    "in-home-dark.mp4": {
+      "sha256": "8d8044d3a488221518d4b83eb29781dc17b2bf18666795b1fef59e45e677280a",
+      "size": 1290991
+    },
+    "in-home.jpg": {
+      "sha256": "71175d595732a54aa36bb0b87c242584ee87c0b463d9d3626bb19a9606b7492b",
+      "size": 108180
+    },
+    "in-home.mp4": {
+      "sha256": "38f7915b618de8111dcf6e9738ab0c6b3f4bb3074ec93576b28794d47b989385",
+      "size": 1510544
+    },
+    "in-systems-dark.jpg": {
+      "sha256": "f6ed30c2430105f9ec803fde2aec45d082d1b7311c6661566c9d2ead19981e9b",
+      "size": 64202
+    },
+    "in-systems-dark.mp4": {
+      "sha256": "5c70295bf63a0bfb6d6cbbc6998c9313bd7983593247111ef6c9fb6611bb6554",
+      "size": 1146998
+    },
+    "in-systems.jpg": {
+      "sha256": "ac5201478537b87faaf20211350cc0145330f2af40d0243ef4fea24d75b689ac",
+      "size": 62454
+    },
+    "in-systems.mp4": {
+      "sha256": "c1c8e6a88096da8e33a8b217b7659405f1561b681665120909ae5fb25b2bdf04",
+      "size": 1165219
+    },
+    "in-visuals-dark.jpg": {
+      "sha256": "ed188ff8ceabf9ea2942cae316b449ae8b74ee28c26adfd6bb11106a41fab13b",
+      "size": 88240
+    },
+    "in-visuals-dark.mp4": {
+      "sha256": "89c286db70004d7009882fee9fd7e730a9d2d0d53406e38886dd116c53a85a1f",
+      "size": 1042135
+    },
+    "in-visuals.jpg": {
+      "sha256": "10fb540bf5a8ea0e097d8fb0fba377352af42db4f055803cfb0d45c91f3e733f",
+      "size": 89381
+    },
+    "in-visuals.mp4": {
+      "sha256": "050c83b9ced6cea92adb16fc8869357b3eb7ac6b9e3fd180691defd2ebf51a9a",
+      "size": 1134727
+    },
+    "mixer.jpg": {
+      "sha256": "20c4530f798eed32a3151a2f6b1989190b14ec555a09027c07dccfcf38ee1573",
+      "size": 116380
+    },
+    "mixer.mp4": {
+      "sha256": "ec638e45cd08c3252b1bfd1fa7aafd2e91c2cd4d4e2c5207a77c56743744c670",
+      "size": 296467
+    },
+    "patterns-sand/cells-dark.webp": {
+      "sha256": "4c6201d3f1d7882765cc9bb2245c822e7f739e7bf452775c6ef44f5a39f9b658",
+      "size": 89704
+    },
+    "patterns-sand/cells-light.webp": {
+      "sha256": "4744097dc44463f25d576a3bdb2f67ddffada8736b972751d6cf62e7ab82a9a8",
+      "size": 109840
+    },
+    "patterns-sand/contours-dark.webp": {
+      "sha256": "cf315dcc187a5abb3e9d80ac939ae0e05ffdb8fe18336e541488a8bba098bc78",
+      "size": 45354
+    },
+    "patterns-sand/contours-light.webp": {
+      "sha256": "4b4387a0d39217e19cdc8a6effedb85710e4316beefc0a44f3b81810d337d416",
+      "size": 54142
+    },
+    "patterns-sand/field-dark.webp": {
+      "sha256": "6678ac05719eaeac6bf615378f453d2011760086807bcca718e9ca9f95322e50",
+      "size": 135600
+    },
+    "patterns-sand/field-light.webp": {
+      "sha256": "9f81814da00da559b37aefb517e8688ea8ed9f762e04a60864298b3087db4a2b",
+      "size": 142454
+    },
+    "patterns-sand/harmonograph-dark.webp": {
+      "sha256": "18852a3c7b267b52445c0efc44ba58e6064f4efd0f918a5ab49286c4ba7a75a5",
+      "size": 64886
+    },
+    "patterns-sand/harmonograph-light.webp": {
+      "sha256": "08595ba3a4bbe0d9e0260c50ee83e76dd325383395d029727bc63f57373e3ab8",
+      "size": 65140
+    },
+    "patterns-sand/reaction-diffusion-dark.webp": {
+      "sha256": "c9efbc1a94a50ce60054f4baea10b920b63014caa4f290ee78c167a6a27c7d9b",
+      "size": 78492
+    },
+    "patterns-sand/reaction-diffusion-light.webp": {
+      "sha256": "1f0d12758a1bf505dab995aed8e6daccfd3531535759acb231131d291abfd9e4",
+      "size": 92008
+    },
+    "patterns-sand/ridgelines-dark.webp": {
+      "sha256": "486fb1a1f6f2a3df4643b8d747062c911e31c1364b0c6dd4e27ad9076f6b5bce",
+      "size": 56828
+    },
+    "patterns-sand/ridgelines-light.webp": {
+      "sha256": "0f8579ab0929ae8047a8b7dfbc84ce55253a04e9e6314fa0d30283c175b6d733",
+      "size": 65108
+    },
+    "patterns-sand/ripples-dark.webp": {
+      "sha256": "ccba604b923daf6e0d1564b4a33d92a6678894a04c1d5428c3d344540bbed161",
+      "size": 67398
+    },
+    "patterns-sand/ripples-light.webp": {
+      "sha256": "d064cb1be64f8b7a957c1a9901804f4385dec6621cc92c4552ebff89b8effe7d",
+      "size": 83086
+    },
+    "patterns-sand/streamlines-dark.webp": {
+      "sha256": "cc93a9558d9c5a1ff2c3d74b4b9b02e40cde8f9b3eaaa1165d54067752761af0",
+      "size": 18880
+    },
+    "patterns-sand/streamlines-light.webp": {
+      "sha256": "202394ef5a30119de2061dcd4f3005690442140df8e7b89dc4a0c8a078d18b30",
+      "size": 22882
+    },
+    "patterns/cells-dark.webp": {
+      "sha256": "4afbbca94994d3f51d7ca0e33d0b2e016bd7a478f34a6e00adec2d5ebf68fbcf",
+      "size": 77424
+    },
+    "patterns/cells-light.webp": {
+      "sha256": "a7936c85e671de39e8a449679fec52b3e673428ccbdb419931307e8a56fbede0",
+      "size": 96582
+    },
+    "patterns/contours-dark.webp": {
+      "sha256": "17aa36b9c6cac7384ecde3ecd6ec6ce37ca7ab2f0f896a59258ec58170d7f39c",
+      "size": 39780
+    },
+    "patterns/contours-light.webp": {
+      "sha256": "177de1bc2c082896b753f8777a14219f9a5ea1ae2867d05f8fb55af1a292c733",
+      "size": 48228
+    },
+    "patterns/field-dark.webp": {
+      "sha256": "373aaecbe83b2ce59e5cf10ce26c8cfff51ca9361329fa02db04e6d181bd0d03",
+      "size": 118184
+    },
+    "patterns/field-light.webp": {
+      "sha256": "5ed7815cbdd8b3a009309f5bb851a5752bd41a9db0c595290ffc143316cd409c",
+      "size": 120904
+    },
+    "patterns/harmonograph-dark.webp": {
+      "sha256": "e41b6b1e8cf395506c0f2c4eef5c89a92ac51301a126cb2dcbca104da040f12f",
+      "size": 54398
+    },
+    "patterns/harmonograph-light.webp": {
+      "sha256": "da96d0b47cddd13657807ef5b5f4eba8ed84945da8394c1559fb47c3345c827e",
+      "size": 56858
+    },
+    "patterns/reaction-diffusion-dark.webp": {
+      "sha256": "4b55d9b6b22c8d677f7989a34fbaffab1b576f74eb6f55cca0592b9f253132ce",
+      "size": 68908
+    },
+    "patterns/reaction-diffusion-light.webp": {
+      "sha256": "7b0a868df8b571acfb2472d4d5ab0b5017b28a14dc579572b971d009ab9fd2ca",
+      "size": 81518
+    },
+    "patterns/ridgelines-dark.webp": {
+      "sha256": "3dd669c46725c3012f2d6dba52ecc3dda2f60d61004fa0107004bfc3f5addbfb",
+      "size": 49126
+    },
+    "patterns/ridgelines-light.webp": {
+      "sha256": "cc6f4661d470a00b78aa7c53e93b177ce26a6044cd6ee6679028ff0d0afe6a1c",
+      "size": 57630
+    },
+    "patterns/ripples-dark.webp": {
+      "sha256": "152c1faaf3c9fadc154b6d720b5e78f52323ae861a6bf0a2ee8bbed7547f5a0f",
+      "size": 59492
+    },
+    "patterns/ripples-light.webp": {
+      "sha256": "843a17b37993bfc6a524e5180fb85dc7a80b9f4916172d9eef9a75da6423c18a",
+      "size": 73946
+    },
+    "patterns/streamlines-dark.webp": {
+      "sha256": "92a85d6c99c4e88e5fb0fd24b054948e62ada67e8fcae24e5aa1e2fbcb7eebb7",
+      "size": 15868
+    },
+    "patterns/streamlines-light.webp": {
+      "sha256": "7c5b02430d66e7e1923223556c0c4a93ca1f3d676a50e92bad42b98e3f9b63c1",
+      "size": 19620
+    },
+    "rua.jpg": {
+      "sha256": "fa1bb39a0557041627407ebc02541262514c07aab6394caa9ab572560d1a2253",
+      "size": 323434
+    },
+    "rua.mp4": {
+      "sha256": "41f59f2e8850d0da535a3ac79385aba0165513c70761325f1f8aee42df53e752",
+      "size": 4957457
+    },
+    "rua/house-1-house.webp": {
+      "sha256": "f69f1527a29e592cfbb220e08ee836a470888a2e7b9abfb2c2038644b5bb609b",
+      "size": 134980
+    },
+    "rua/house-2-tiles.webp": {
+      "sha256": "8831daa2f7c6ddce670ca89258929b43050fffd4c5aa75990a37664a94153a5a",
+      "size": 170288
+    },
+    "rua/house-3-windows.webp": {
+      "sha256": "dd001d3264c319dbd39d43086f9cf341c004831d0fdb09bb538636294aa10ecd",
+      "size": 21848
+    },
+    "rua/house-4-sky.webp": {
+      "sha256": "3752c1f242bd265d0871f01ea84b6cb77734d96f9a8849b2af9e75350a536644",
+      "size": 7636
+    },
+    "rua/house-5-pavement.webp": {
+      "sha256": "08c9f3fe0dad8538bc4355846a6f035fe8866d1107e8c3aaeed523c3cb34d6bb",
+      "size": 16592
+    },
+    "rua/house-6-lamp.webp": {
+      "sha256": "53c33aa45c33f02c0ad507359eeb3b5e436568a913d7c9fce75a304d9eb53827",
+      "size": 12384
+    },
+    "rua/phone-design.webp": {
+      "sha256": "225879fac215f8c24811f7712965d686bf44e71b783db7231a50945026068f96",
+      "size": 250496
+    },
+    "rua/phone-rain.webp": {
+      "sha256": "3ee7ca767f0a1eff77a23be4d4ea14c2e84a08a95ee8b8ad81572fbbfddc58f2",
+      "size": 54320
+    },
+    "rua/phone-tile.webp": {
+      "sha256": "c8d23b9fa10afffab30eaf31900c801e71d33d0682e4bbe6983c185f8f729325",
+      "size": 151182
+    },
+    "rua/street-day.webp": {
+      "sha256": "4b2af9b849d81f64745580e46d468dc71348a323b5483baf89a2643e003fe547",
+      "size": 940976
+    },
+    "rua/street-dusk.webp": {
+      "sha256": "cdde7e19bc8e59be46f1de68a30d710e89efd8f635a4ef23ae43675341a88ce0",
+      "size": 596374
+    },
+    "rua/street-golden.webp": {
+      "sha256": "ebb6d415ca25e421b3753a118df514d8cc07a512f52ed4368320590ffc30d57b",
+      "size": 2228662
+    },
+    "rua/street-night.webp": {
+      "sha256": "22c553b1677ffedfc6f86e27b11865e3f10e7d5d5a92e0a980cb44799b5b3ad2",
+      "size": 506384
+    },
+    "rua/strip-day.webp": {
+      "sha256": "6e6ffb998f25de89cffad415cdd31a50d0ef651288d1e76bc453b3d2428aff9c",
+      "size": 178124
+    },
+    "rua/strip-dusk.webp": {
+      "sha256": "55b993f9e8fe6dd72eab6de0058e4cc700330a7c636291652ac5f0a58534b578",
+      "size": 130444
+    },
+    "rua/strip-golden.webp": {
+      "sha256": "5faac3f4b490a06a78db6cef0f0327580d39b59dc53ffdc93cddb309ab72ee7e",
+      "size": 201324
+    },
+    "rua/strip-night.webp": {
+      "sha256": "0e269f4561417672b415b3e5cc6350860733501fd7251ef58ad2ca115ddaf234",
+      "size": 108356
+    },
+    "rua/tile-1500.jpg": {
+      "sha256": "8cc4d4c4556f4d4cfe1b1a796e962f87e2b6052f3194794179c70c0f885eff20",
+      "size": 154613
+    },
+    "rua/tile-1640.jpg": {
+      "sha256": "a8470fc2ae13e3bd5ff58406428867d11c303601343a80cea911e4893a5dfe0b",
+      "size": 103708
+    },
+    "rua/tile-1700.jpg": {
+      "sha256": "98f638c24801b14a83769826210b8c0a763fecac7bfc6dc27ae2657fed9cffbd",
+      "size": 67076
+    },
+    "rua/tile-1755.jpg": {
+      "sha256": "7c4e4fd1b11d912f1564a7d3c7b2a8e044e512eeb18dab176f4fd2b5d08b437c",
+      "size": 148388
+    },
+    "rua/tile-1880.jpg": {
+      "sha256": "f884e48d8518428f3ee309c65e79cf33e8029e86f46178fb47063796dbb80218",
+      "size": 155529
+    },
+    "rua/tile-1895.jpg": {
+      "sha256": "f53c666ce356476a258d825ce49176372e73fe26bfc719bfb9db9b620ad7492e",
+      "size": 151001
+    },
+    "rua/tile-1960.jpg": {
+      "sha256": "87fa1f13ea2e19f7adb293e74a35d73a7739f9665a875338d25a615f0bdd579e",
+      "size": 92903
+    },
+    "rua/tile-limao.jpg": {
+      "sha256": "14f24850d0429c3c20bb710231d4bb99f179634977c08a3e634f3e76d3fe95c2",
+      "size": 126834
+    },
+    "rua/tile-portugal.jpg": {
+      "sha256": "e56c09ac11462a798d730b3bd73ea3b9143c77a645d691aa8d0ade75e9284bd2",
+      "size": 89715
+    },
+    "rua/wide-night.webp": {
+      "sha256": "d5c8e657cebc2b9449dbd2a987e325e5c511c527915cf4b307203aef34947e14",
+      "size": 203170
+    },
+    "rua/wide-rain.webp": {
+      "sha256": "33c909add6862ea1da6bdce65878b523185d0900e240e5a0be1d39001ab494c9",
+      "size": 166126
+    },
+    "studio-tour-dark.jpg": {
+      "sha256": "b6a6697218066db82ed6141052ca1cbfb3eab1cb0ef04d280b43ae38113850de",
+      "size": 138960
+    },
+    "studio-tour-dark.mp4": {
+      "sha256": "7834ca03a02cbbb19bb447ecd98ae181d8c2f729d791030468795e8bf855cadb",
+      "size": 4540763
+    },
+    "studio-tour.jpg": {
+      "sha256": "786b52b93d111506de4a075763d95efdd02335ef387090a726a12963a56c8ca7",
+      "size": 140625
+    },
+    "studio-tour.mp4": {
+      "sha256": "f06a2069cf813c7d9262d8dfb9c436ab4fe332d8cdca2d54588e97a88eb775f8",
+      "size": 4825981
+    },
+    "studio.jpg": {
+      "sha256": "941e7bf29145d16d9454775a9c542cb2e75632372c64e12ca87969b27b816c67",
+      "size": 69251
+    },
+    "studio.mp4": {
+      "sha256": "c76afdf6ea27b03d2cedf2d1f0f071b46fc008bd80f8c7bd2a9fbac27feed906",
+      "size": 3902912
+    },
+    "tide-dark.jpg": {
+      "sha256": "51250d1d6dd5e06ffa5b5108fdd422374ffc7e9fd8d0e996ada6e71fcaa89fc6",
+      "size": 115206
+    },
+    "tide-dark.mp4": {
+      "sha256": "1e195607d3bb5bebbd14f46ff6ab532def3ec2d74f212644854ecd08216ea4ad",
+      "size": 5693975
+    },
+    "tide.jpg": {
+      "sha256": "99424ec9c10e2e372db8bd45043c5031f2c98c5c45cde3bd787972415c552735",
+      "size": 111290
+    },
+    "tide.mp4": {
+      "sha256": "50faa0510c6529fa78c12610346252aedaf30dbc4a5d5e09ab9f91eab3601e96",
+      "size": 5687360
+    },
+    "walls/design-studio-card.webp": {
+      "sha256": "4b7cbf4beda5c92f316dc184e8bbc121cb24d3c15164ca1c7527c60a44913276",
+      "size": 28798
+    },
+    "walls/design-studio-growth.webp": {
+      "sha256": "5e9dfe56e5819571ae5d6d98c5455c26ddfec2e8867041d95e4d6a851661e4ec",
+      "size": 64022
+    },
+    "walls/design-studio-scope.webp": {
+      "sha256": "1fba5ca70e92ec769df0ab3f0bd5ace747dfef7880bb84e6535d36d1363fecf4",
+      "size": 38500
+    },
+    "walls/essay-ai-needs-a-plan.webp": {
+      "sha256": "0c21d7831ce4b04621aece24f0a5f48d4592bfdb5de60d31df902d7545eefc42",
+      "size": 70666
+    },
+    "walls/essay-build-a-design-os.webp": {
+      "sha256": "e4ece63d654b6596bef1221afda1a5c2dbfa04aedc0c8922f7cbea8df6c68fb3",
+      "size": 82662
+    },
+    "walls/essay-curate-your-context.webp": {
+      "sha256": "8c044a2c7b643f2176fdc125d5d3a6bcb146e1e7364f1861972eb98b5a917605",
+      "size": 120922
+    },
+    "walls/essay-how-i-rebuilt-my-portfolio-with-claude-code.webp": {
+      "sha256": "8b15deaf830ddd5395846b82fcd9ce5d3e5effd67ad2a0aa85cd703cad850706",
+      "size": 38448
+    },
+    "walls/essay-prototype-code-is-not-production-code-and-thats-okay.webp": {
+      "sha256": "1d9cf89283068d0b6fa27733c54df8325ff78e10fbe3fe934c6f20471d363724",
+      "size": 58816
+    },
+    "walls/essay-the-rhythm-of-creative-progress.webp": {
+      "sha256": "f7242f98289a8e667b272b5dda58159acde1d512b0e6ba130df86144634a4128",
+      "size": 62634
+    },
+    "walls/essay-turn-your-portfolio-into-a-laboratory.webp": {
+      "sha256": "6ca04e6817f7735b91d7d0e990593b6efdd6e84c3b63298a591f8fd80c2a6312",
+      "size": 69692
+    },
+    "walls/essay-your-instructions-now-run-like-code.webp": {
+      "sha256": "154672315faa5391c8f3f277501f9b42017613691855dda638d064fb27259719",
+      "size": 217408
+    },
+    "walls/expansion-card.webp": {
+      "sha256": "255ddae50d5ddfeb4f079f4483c469134c4723c39bf79a1e2d65dc6653cd2d8e",
+      "size": 17016
+    },
+    "walls/expansion-dashboards.webp": {
+      "sha256": "92bfa36cde9cabc149e281a8562df38749366bbd3b9b3a8097667c03bd252416",
+      "size": 51242
+    },
+    "walls/expansion-rules.webp": {
+      "sha256": "0c0eacf970e42b4e43c5ee59f5e8a999fc9f436ef271c3482706344d463d70a8",
+      "size": 24758
+    },
+    "walls/portrait.webp": {
+      "sha256": "0455c020a4172fbaf5518911e7702b55509b7cf5a49defa61b4f80f26441139a",
+      "size": 206836
+    },
+    "walls/query-language-builder.webp": {
+      "sha256": "6e3ccb771cf686cde55664ab52ef9a93b4d7e6996c13d902a7a93adb27426fc2",
+      "size": 21462
+    },
+    "walls/query-language-card.webp": {
+      "sha256": "6d4edb0985cb009ceaf2906d7eab0a2e7eb7ac83cf8291f9078a32eebe50fa60",
+      "size": 15736
+    },
+    "walls/query-language-today.webp": {
+      "sha256": "7b118be0d725e6fec983cf12e515239923cca2d1b34d83a32ad91582a9164f3a",
+      "size": 20692
+    },
+    "walls/studio-plate.webp": {
+      "sha256": "019f4209baec1d1b86112d658f0047f25647b51551fdad42f9424117e0c38281",
+      "size": 84738
+    },
+    "walls/sublime-agents-card.webp": {
+      "sha256": "a8ce3ba43c6eca87649874fb235aa568f8748e1221e1aeb87a5a72e46aacf4b4",
+      "size": 17892
+    },
+    "walls/sublime-agents-job.webp": {
+      "sha256": "891dc1e3dac58742f8e4818d432ea5155d02ee09954ed3b549e0b6cd72129f98",
+      "size": 68192
+    },
+    "walls/sublime-agents-limits.webp": {
+      "sha256": "b97e9a78a562bec8365fc94d6a12ae560cd326029a94065214178f157f4a3378",
+      "size": 30064
+    }
+  }
+}

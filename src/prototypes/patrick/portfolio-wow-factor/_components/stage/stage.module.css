@@ -1,0 +1,423 @@
+/* Two inks, as a book has: black for the words, and this brown for everything that's drawn. */
+.ink,
+.stage {
+  --pen: var(--brand-pen, #6d4a30);
+  --wash: var(--brand-wash, color-mix(in oklab, var(--pen) 11%, transparent));
+  --sheet: var(--brand-wide, 1320px);
+  --block: var(--brand-block, 1224px);
+  --mark: var(--brand-stock, var(--pen));
+  --on-mark: var(--brand-on-stock, var(--background));
+}
+[data-color-mode='dark'] .ink,
+[data-color-mode='dark'] .stage {
+  --pen: var(--brand-pen, #c3ab8d);
+  --wash: var(--brand-wash, color-mix(in oklab, var(--pen) 17%, transparent));
+}
+.field[class] {
+  background: color-mix(in oklab, var(--pen) 46%, transparent);
+}
+/* Drawn at the size of the screen, however far in the table is. */
+.fine[class] {
+  background: color-mix(in oklab, var(--pen) 85%, transparent);
+  mask-size: calc(6px / var(--z, 1)) calc(6px / var(--z, 1));
+}
+.cast {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  box-shadow: 0 0 0 calc(1px / var(--z, 1)) color-mix(in oklab, var(--pen) 42%, transparent);
+  transform: translate(9px, 9px);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.up {
+  transform: translate(12px, 13px);
+}
+/* Held off its shadow while it's pointed at. */
+.held {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.held[data-up='true'] {
+  transform: translate(-3px, -4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cast,
+  .held {
+    transition: none;
+  }
+}
+/* Clears the dots from behind words. */
+.clear {
+  background: var(--background);
+  box-shadow: 0 0 0 6px var(--background);
+}
+/* The sheet under the table. */
+.sheet {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--pen) 34%, transparent) 0.75px, transparent 1.1px);
+  background-position: center top;
+  background-size: 16px 16px;
+}
+/* From edge to edge of the page, whatever column it's in. */
+.bleed {
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
+}
+
+/* A film and everything around it. */
+.stage {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--background);
+  outline: none;
+}
+.stage figure canvas {
+  color: var(--pen);
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  animation: appear 420ms ease both;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+/* Lines the figures measure against. */
+.ruled [data-pen] {
+  border-top: 1.5px solid var(--pen);
+}
+
+/* A sentence arrives a little before its picture does. */
+.said {
+  animation: say 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* One column, as wide as the frame, so it's all taken in at once: the sentence, the picture, the steps. */
+.view {
+  --wide: min(calc(100vw - 208px), calc((100dvh - 264px) * 1.6), 1200px);
+  display: flex;
+  flex-direction: column;
+  width: var(--wide);
+  min-height: calc(100%);
+  margin: 0 auto;
+  padding-bottom: 12px;
+  justify-content: center;
+}
+.words {
+  display: flex;
+  flex: none;
+  height: 100px;
+  padding-bottom: 16px;
+  align-items: flex-end;
+}
+.row {
+  position: relative;
+  flex: none;
+}
+/* The shape of the screens and recordings it shows, so they fill it and nothing's cut. */
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--background);
+}
+.frame::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
+  content: '';
+  pointer-events: none;
+}
+.before,
+.after {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.before {
+  right: calc(100% + 24px);
+}
+.after {
+  left: calc(100% + 24px);
+}
+.foot {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  height: 78px;
+  padding-top: 14px;
+  align-items: flex-start;
+}
+.steps {
+  display: flex;
+  gap: 8px;
+}
+.steps li {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.steps button {
+  display: block;
+  width: 100%;
+  padding: 8px 0;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: color 160ms;
+}
+.steps button:hover,
+.steps button[aria-current] {
+  color: var(--foreground);
+}
+.steps i {
+  position: relative;
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--foreground) 18%, var(--background));
+  transition: background-color 160ms;
+}
+.steps button:hover i {
+  background: color-mix(in oklab, var(--foreground) 42%, var(--background));
+}
+.steps b {
+  position: absolute;
+  inset: 0;
+  background: var(--foreground);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.steps span {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+}
+.steps small {
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+/* Upright, the frame is too, and the way through it is at the thumb. */
+@media (max-width: 719px), (max-aspect-ratio: 9 / 10) {
+  .view {
+    --wide: min(calc(100vw - 32px), 640px);
+  }
+  .words {
+    height: 106px;
+  }
+  .frame {
+    height: min(calc(100dvh - 268px), calc(var(--wide) * 1.32));
+    aspect-ratio: auto;
+  }
+  .foot {
+    height: 84px;
+    padding-top: 14px;
+  }
+}
+
+/* The same, as a panel over the page it was opened from: as big as leaves the page showing all the way round it. */
+.box[class] {
+  position: relative;
+  inset: auto;
+  width: max-content;
+  overflow: visible;
+  box-shadow:
+    0 0 0 1px var(--pen),
+    0 24px 80px rgb(0 0 0 / 0.28);
+}
+.box .page {
+  flex: none;
+  overflow: visible;
+  container-type: normal;
+}
+.box .view {
+  --wide: min(calc(100vw - 288px), calc((100dvh - 352px) * 1.6), 960px);
+  min-height: 0;
+  margin: 0 32px;
+  padding-bottom: 8px;
+}
+.box .words {
+  height: 76px;
+}
+.box .frame {
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+.box .steps button {
+  font-size: 14px;
+}
+.box .steps small {
+  display: none;
+}
+/* The arrows stand outside it, on the page. */
+.box .before {
+  right: calc(100% + 52px);
+}
+.box .after {
+  left: calc(100% + 52px);
+}
+
+/* The same, as a figure in the page: as wide as its column, with its sentence level with the name beside it. */
+.inline[class] {
+  position: relative;
+  z-index: auto;
+  inset: auto;
+  overflow: visible;
+  background: none;
+}
+.inline .page {
+  flex: none;
+  overflow: visible;
+  container-type: normal;
+}
+.inline .view {
+  --wide: 100%;
+  min-height: 0;
+  padding-bottom: 0;
+}
+.inline .words {
+  height: 56px;
+  padding-bottom: 0;
+  align-items: flex-start;
+}
+.inline .frame {
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+.inline .foot {
+  height: auto;
+}
+.inline .steps button {
+  font-size: 14px;
+}
+.inline .steps small {
+  display: none;
+}
+@media (max-width: 719px) {
+  .inline .words {
+    height: 80px;
+    align-items: flex-end;
+    padding-bottom: 16px;
+  }
+  .inline .frame {
+    aspect-ratio: 1;
+  }
+}
+
+/* A page to look through, in place of a film. */
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  container-type: inline-size;
+}
+
+.hatched {
+  background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--pen) 70%, transparent) 0 1px, transparent 1px 6px);
+  border: 1px solid color-mix(in oklab, var(--pen) 70%, transparent);
+}
+
+/* On the table. */
+.over {
+  transition:
+    opacity 260ms,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .said {
+    animation: none;
+  }
+  .over {
+    transition: none;
+  }
+}
+
+/* A point and its picture, sized so both are seen at once. */
+.point {
+  width: 100%;
+  max-width: max(680px, calc((100dvh - 300px) * 1.6));
+  margin: 0 auto;
+}
+/* The product's own demo, with its words and steps under it, squared to this page. */
+.proof[class] {
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
+}
+.proof [class~='cs-stage'],
+.proof [class~='cs-tour'] {
+  max-width: none;
+  margin-inline: 0;
+}
+.proof [class~='cs-stage'] {
+  margin-top: 0;
+  border-radius: 0;
+}
+
+/* What a visitor has asked for, going by. */
+.runs {
+  animation: run var(--in) linear infinite;
+}
+@keyframes run {
+  to {
+    transform: translateX(var(--by));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .runs {
+    animation: none;
+  }
+}
+
+/* The page whose own parts can be changed: its type, its ink and its corners. The product's demos keep theirs. */
+/* It says it's in black, so it is. */
+.remade {
+  --pen: var(--foreground);
+  --wash: color-mix(in oklab, var(--foreground) 9%, transparent);
+  transition: color 300ms;
+}
+.remade[data-type='sans'] :is(h2, h3, p, button, span) {
+  font-family: var(--font-sans, sans-serif);
+}
+.remade[data-type='mono'] :is(h2, h3, p, button, span, dd, dt) {
+  font-family: var(--font-mono, monospace);
+  letter-spacing: -0.05em;
+}
+.remade[data-inked] {
+  --foreground: var(--ink);
+  --primary: var(--ink);
+  --pen: var(--ink);
+  color: var(--ink);
+}
+[data-color-mode='dark'] .remade[data-inked] {
+  --foreground: var(--ink-dark);
+  --primary: var(--ink-dark);
+  --pen: var(--ink-dark);
+  color: var(--ink-dark);
+}
+.remade .frame,
+.remade .point > div:not(:first-child),
+.remade .proof [class~='cs-stage'],
+.remade section :is(button, [role='slider']) {
+  border-radius: var(--round);
+}
+.remade .frame::after {
+  border-radius: inherit;
+}

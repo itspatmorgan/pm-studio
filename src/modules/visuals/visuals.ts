@@ -1,7 +1,7 @@
 // What the Visuals build puts in the manifest (contributions.visuals), read by the Visuals pages, the Featured board, and
 // a website through the published manifest. Plain data, so Node and the browser share it.
 import type { FormatId } from './lib/formats.ts';
-import type { FeaturedVisual } from './featured.ts';
+import type { FeaturedItem } from './featured.ts';
 import type { SavedEntry } from './saved.ts';
 
 // Where a version stands: in the running (exploring, when its defineVisual declares no status), picked (selected) or
@@ -19,6 +19,8 @@ export type VisualVersion = {
   formats: FormatId[];
   /** A moving visual's still moment, in seconds (its defineVisual `still`), where a held preview stops. Absent for a still. */
   still?: number;
+  /** A film's version: where each format's film or storyboard plays from (its defineVisual `film`). */
+  film?: Partial<Record<FormatId, string>>;
   status: Status;
   /** What the next version should change from this one (its defineVisual `direction`). */
   direction?: string;
@@ -67,7 +69,7 @@ export type SavedExport = SavedEntry & {
   path: string;
   /** The visual its version belongs to (<project>/<folder>), or null once that version is gone. */
   visual: string | null;
-  /** Whether the version's drawing differs from the one this file was drawn from. */
+  /** Whether the version's drawing, or its film, differs from the one this file was made from. */
   changed: boolean;
 };
 
@@ -91,5 +93,5 @@ export type VisualsContribution = {
   visuals: Visual[];
   types: readonly VisualType[];
   /** The featured visuals on the front page board, in order (featured.ts). */
-  featured: FeaturedVisual[];
+  featured: FeaturedItem[];
 };

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "title": "Brand",
+  "title": "Personal brand",
   "line": "Patrick Morgan",
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
@@ -13,5 +13,6 @@
     "mark-sizes",
     "article-art"
   ],
-  "studioId": "46jyvagv7n71f46d"
+  "studioId": "46jyvagv7n71f46d",
+  "status": "archived"
 }

@@ -89,6 +89,28 @@ export function useOrigins(manifest: Manifest, visuals: Visual[]) {
   return origins;
 }
 
+// Each featured prototype file, by its permanent address, as the origin its preview resolves from.
+export function useFileOrigins(manifest: Manifest, files: string[]) {
+  const [origins, setOrigins] = useState<Record<string, ArtifactContext>>({});
+  const key = files.join(',');
+  useEffect(() => {
+    let live = true;
+    for (const file of key ? key.split(',') : []) {
+      const [, , prototypeId, , fileId] = file.split('/');
+      const proto = allPrototypes(manifest).find(p => p.studioId === prototypeId);
+      if (!proto) continue;
+      void withItems(proto).then(loaded => {
+        const item = loaded.artifacts.find(a => a.studioId === fileId);
+        if (live && item) setOrigins(current => ({ ...current, [file]: { proto: loaded, item } }));
+      });
+    }
+    return () => {
+      live = false;
+    };
+  }, [manifest, key]);
+  return origins;
+}
+
 // A ref that also re-renders when its element attaches, so what measures or watches it starts whenever that happens:
 // at mount, or later, inside a wrapper that draws its children after its first pass (a menu's trigger). Pass it as `ref`.
 export type ElementRef<T> = ((el: T | null) => void) & { current: T | null };
@@ -177,17 +199,8 @@ export function Live({
   // arrives long before the preview can: the front page shows the work at once and the live view takes over in place.
   const picture = useCoverPicture(at === version.format ? version.studioId : undefined);
   const frame = useRef<HTMLDivElement>(null);
-  const [drawn, setDrawn] = useState(false);
   const live = Boolean(origin && width);
-  useEffect(() => {
-    const el = frame.current;
-    if (!live || drawn || !el) return;
-    const settled = () => Boolean(el.querySelector(SETTLED));
-    if (settled()) return setDrawn(true);
-    const watch = new MutationObserver(() => settled() && setDrawn(true));
-    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: SETTLED_ATTRIBUTES });
-    return () => watch.disconnect();
-  }, [live, drawn]);
+  const drawn = useDrawn(frame, live);
   return (
     <div ref={frame} className='relative h-full w-full'>
       {picture ? (
@@ -220,6 +233,57 @@ export function Live({
       )}
     </div>
   );
+}
+
+// A prototype's file drawn live, for the board: laid out at `size` and scaled to the box, over its cover until it has drawn.
+export function LiveFile({ origin, size, label, width, height, interactive, still = false }: {
+  origin?: ArtifactContext;
+  size: { width: number; height: number };
+  label: string;
+  width: number;
+  height: number;
+  interactive?: boolean;
+  still?: boolean;
+}) {
+  const picture = useCoverPicture(origin?.item.studioId);
+  const frame = useRef<HTMLDivElement>(null);
+  const live = Boolean(origin && width);
+  const drawn = useDrawn(frame, live);
+  return (
+    <div ref={frame} className='relative h-full w-full'>
+      {picture ? <CoverPicture coverKey={picture} className='absolute inset-0 h-full w-full' /> : <div aria-hidden className='absolute inset-0 bg-muted' />}
+      {live && (
+        <div className={cn('relative h-full w-full transition-opacity duration-500 ease-out motion-reduce:transition-none', drawn ? 'opacity-100' : 'opacity-0')}>
+          <ArtifactHost
+            request={{ reference: origin!.item.path.split('/').at(-1)!, origin: origin!, surface: 'visuals/board' }}
+            width={width}
+            height={height}
+            viewport={size.width}
+            chrome='bare'
+            interaction={interactive ? 'interactive' : 'inert'}
+            still={still}
+            label={label}
+            className='h-full w-full'
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Whether the live preview inside `frame` has drawn, once `live` puts one there.
+function useDrawn(frame: { current: HTMLElement | null }, live: boolean) {
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const el = frame.current;
+    if (!live || drawn || !el) return;
+    const settled = () => Boolean(el.querySelector(SETTLED));
+    if (settled()) return setDrawn(true);
+    const watch = new MutationObserver(() => settled() && setDrawn(true));
+    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: SETTLED_ATTRIBUTES });
+    return () => watch.disconnect();
+  }, [frame, live, drawn]);
+  return drawn;
 }
 
 // A preview has drawn once it reports ready, or an error to show (the same signal Canvas waits on).

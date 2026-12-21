@@ -1,5 +1,6 @@
-// Featured: the visuals this studio leads with, on the front page board. Featuring is curation, not a visual type: any
-// visual can be featured, by an Admin, with Add to Featured on its menu (server.ts, feature), and stays one visual.
+// Featured: the work this studio leads with, on the front page board: visuals, and prototypes' own files shown live.
+// Featuring is curation, not a visual type: any visual can be featured, by an Admin, with Add to Featured on its menu
+// (server.ts, feature), and stays one visual. A prototype's file is added in featured.json, and arranged in the app.
 // The list is content, not code: src/visuals/featured.json, in board order, which the app writes and anyone may edit.
 // Studio's front page shows the board live below the search, and a website can mirror it through the published manifest
 // (contributions.visuals.featured).
@@ -9,9 +10,21 @@
 // line and links to the project until the entry says more.
 
 /** An entry as featured.json stores it. */
-export type FeaturedEntry = {
-  /** A version of the visual, by its permanent ID. The board draws the visual's current pick. */
-  visual: string;
+export type FeaturedEntry = (
+  | {
+      /** A version of the visual, by its permanent ID. The board draws the visual's current pick. */
+      visual: string;
+    }
+  | {
+      /** A prototype's file, by its permanent address, drawn live: a view, or a screen, which can show any page of the
+       *  studio, a system's among them. */
+      file: string;
+      /** The size it's laid out at, which gives its tile its shape. */
+      size: { width: number; height: number };
+    }
+) &
+  FeaturedWording;
+type FeaturedWording = {
   /** A few words above the title in the peek. The project's line by default. */
   line?: string;
   /** The peek's title. The project's title by default. */
@@ -31,7 +44,16 @@ export type FeaturedFile = { formatVersion: 1; featured: FeaturedEntry[] };
 
 /** An entry as the manifest publishes it, with every field filled in, so the board and a website read one shape. Its
  *  clip is given by address (clipAddress), from the site's root. */
-export type FeaturedVisual = Required<Omit<FeaturedEntry, 'clip'>> & { clip: { video: string; poster: string } | null };
+export type FeaturedItem = Required<Omit<FeaturedWording, 'clip'>> & { clip: { video: string; poster: string } | null } & (
+    | { visual: string; file?: undefined }
+    | { file: string; size: { width: number; height: number }; visual?: undefined }
+  );
+
+/** The permanent ID that names an entry to the module's route: its visual's version, or its file. */
+export const featuredId = (entry: { visual?: string; file?: string }) => entry.visual ?? entry.file!.split('/').at(-1)!;
+
+/** A prototype file's permanent address, as `file` gives it. */
+export const FEATURED_FILE_ADDRESS = /^\/prototypes\/([a-z0-9]{16})\/artifacts\/([a-z0-9]{16})$/;
 
 /** A clip's path in its project: plain folder and file names, nothing that leaves the project. */
 export const CLIP_FILE = /^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*\.(?:mp4|webm|jpg|jpeg|png|webp)$/;
@@ -48,6 +70,15 @@ export const FEATURED_FILE = 'featured.json';
 
 /** How each featured clip is played, for node/record.ts: the studio's own, beside featured.json. */
 export const SCENES_FILE = 'featured-scenes.js';
+
+// The same for a prototype's file: its prototype's title, and a link to the file itself.
+export const featuredFileDefaults = (file: string, title: string) => ({
+  line: 'Prototype',
+  title,
+  summary: '',
+  links: [{ label: 'Open the prototype', href: file }],
+});
+export type FeaturedDefaults = ReturnType<typeof featuredDefaults>;
 
 // What an entry says where it doesn't say its own: its project's line and title, no summary, and a link to the project.
 // The build fills these in, and the peek's editor shows them, so leaving a field as its default keeps it following the

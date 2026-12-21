@@ -3,7 +3,7 @@
 Brand and creative visuals in this studio, built here first and shaped to move upstream into Design Studio. The full
 direction is the Visuals brief (Notion TASK-18). This build has the section, projects, visuals and their versions,
 visual types, the index, a project's page, a visual's page of versions, the navigation, and Featured (the front page board).
-Export draws picks as web-ready WebP, JPEG or PNG files; the media store, video renders and posters come later.
+Export draws picks as web-ready WebP, JPEG or PNG files; finished films are shown as the type Reel ([Films](#films)).
 
 The interface grows out of Prototypes' rather than standing apart: the index is built like the Prototypes gallery, and a
 project opens in the prototype viewer, with Visuals' own file tree policy and a page of its visuals where a prototype
@@ -177,6 +177,12 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   behind it. The tile's slot stays empty while its peek is open, the corners keep the tile's radius as it grows and
   shrinks, and closing lifts the scrim on the same curve as the visual's return. Stepping between peeks cross-fades the
   words and fades the next visual in only once it has drawn. `shared.tsx` holds the live preview and origins.
+- **What can be featured**: a visual, or a prototype's own file, so the board shows the best of the studio wherever it
+  lives. A file's entry gives `file` (its permanent address) and `size` (the width and height it's laid out at, which is
+  its tile's shape) in place of `visual`. It's drawn live like a visual, over its cover until it has drawn, and can be
+  used in its peek. A view is the usual one; a `.screen` shows any page of the studio, which is how a system is featured.
+  A file is added in `featured.json`; moving it, removing it and editing its words work in the app as a visual's do. The
+  build refuses an entry whose prototype or project is archived, since the published site leaves those out.
 - **Featuring** is curation, not a visual type, and an action rather than code. An Admin features a picked visual with
   **Add to Featured** on its card's menu in Overview, and arranges the board from it: each tile's right-click menu
   moves it earlier or later or removes it (`feature.ts`, through the module's `featured` route in `server.ts`, for
@@ -188,7 +194,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   view may end in `?immersive`, so the piece opens filling the window, from the board and from a website's feed alike:
   use it for an experience meant to be met on its own (Rua dos Azulejos), not for a tool or a component page, whose
   studio around it is part of what's shown. The build fills in the
-  defaults and publishes every entry in one shape (`FeaturedVisual` in `featured.ts`), which the board and a website
+  defaults and publishes every entry in one shape (`FeaturedItem` in `featured.ts`), which the board and a website
   read. Removing a visual drops its entry, words included. An Admin edits the words in the peek itself: **Edit** turns
   them into a form (`PeekEditor.tsx`) for the line, title, summary and up to four links, checked as you type and saved
   with the route's `edit` (⌘↵ saves, Escape leaves editing). A field left as its project's default, or cleared, is saved
@@ -238,12 +244,12 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   selected as Overview's cards are, and a bar downloads them (one file as itself, several as a zip from the
   `download-saved` route, as they were saved) or removes them; each row's menu does the same for one, and opens its
   version. Saving happens where the visual is (Overview, a version's page), not from its files. Saved exports stay out of
-  the published site, which shows none of this. From the command line, `node src/modules/visuals/node/export.ts
+  the published site, which shows none of this, except [films](#films). From the command line, `node src/modules/visuals/node/export.ts
   <what…> (--out <folder> | --save) [--type webp|jpeg|png] [--scale 1|2|both] [--theme light|dark|both] [--url]`:
   `--out` is a download to a folder, `--save` saves to the project (with no dev server running, `pnpm media push`
   uploads them after). Every export draws from this computer: the routes take the studio's own address and refuse any
   other. Export and `record.ts` launch the same browser (`node/browser.ts`): `CHROME_PATH` names one of your own;
-  otherwise Playwright's (`pnpm exec playwright install chromium` once, or wherever `PLAYWRIGHT_BROWSERS_PATH` says). Video renders come next, from `record.ts`.
+  otherwise Playwright's (`pnpm exec playwright install chromium` once, or wherever `PLAYWRIGHT_BROWSERS_PATH` says). Films are the Film module's ([Films](#films)).
 
 ## The design system, and where Visuals leaves it
 
@@ -261,6 +267,45 @@ The index, Overview, the New dialogs, the peek editor, the navigation and the st
 
 The Featured board's depth and motion are its own, since Studio's theme has no tokens for them: its lifted and floating shadows, corner radius and backdrop blurs are explicit classes, and its curve and durations (quick 150ms, moderate 250ms, slow 450ms, slower 700ms) are constants beside the script animations in `Board.tsx`, matching the duration classes on its tiles.
 
+## Films
+
+A film is a visual like any other: the type **Reel** (`skills/reel/`), at `video`, `video-screen`, `video-tall` or `video-square`. Its versions are
+its stages, so it's agreed on before it's made: a storyboard, a rough cut, then the film. Each is a view with one component from
+the library in its `Frame`:
+
+```tsx
+export const visual = defineVisual({ format: 'video', type: 'reel', still: 3, film: { video: '/films/first-reel/wide.mp4' } });
+
+<Storyboard format={format} film={visual.film} />
+<Video format={format} film={visual.film} still={visual.still} label='…' />
+```
+
+- `Storyboard` draws every shot on one sheet at the film's format, as large as they fit, each with its length and what happens.
+  Press one to see it as large as the film; the arrow keys go through them, Escape goes back.
+- `Video` plays a film silently, with the player's controls on hover or focus. Someone who asked for less motion sees its `still`.
+
+So a stage is picked, rejected, given direction and put on a canvas with nothing new. A storyboard's file is
+`{ length, shots: [{ picture, at, length, words, about }] }`, times in seconds and pictures beside it. Visuals doesn't make
+these: the Film module does (its README), and any other editor's files work as well, put in `films/<film>/renders/`.
+
+### Where a film plays from
+
+`film` gives each format an address, `/films/<film>/<file>`, and the address never changes (`vite.ts`, `node/films.ts`):
+
+| Where | What answers |
+| --- | --- |
+| On the computer making it | The latest cut, from `films/<film>/renders/`, which Git ignores |
+| On any other computer | The copy saved to the cloud |
+| In the published studio, and on any site that links to it | The copy saved to the cloud, put there by the build |
+
+**Save to cloud** keeps a film the way it keeps a picture: same button, same Exports page, same marks. There's nothing to
+draw or choose, so the dialog only lists the files. A storyboard is saved with its pictures inside, so its shots still open.
+A film made again says **Changed since** until it's saved again. Removing it from Exports takes it off the published studio
+at the next deploy. Until a stage is saved, its page elsewhere says so.
+
+A film over 25 MB isn't saved: that's the largest file the published site's host takes. Download gives a film as itself, and a
+storyboard as a picture.
+
 ## With Media
 
 Visuals works on its own; with Media on, it also keeps exports in the cloud. It declares this in `module.ts` (`worksWith`, beside Canvas's Add to canvas) and never imports Media: it asks the platform whether Media is on and writes to the folder Media hosts.
@@ -270,13 +315,14 @@ Visuals works on its own; with Media on, it also keeps exports in the cloud. It 
 | Download (Export dialog, the command line's `--out`) | Yes | Yes |
 | Save to cloud, the Exports page, a card's cloud mark | Hidden | Yes: files go to the project's `hosted-media/exports/`, recorded in `exports.json` |
 | Cloud states on saved files | None | From `useFileStatus` |
+| Films | Play on the computer that made them, and download | Saved like any export, and play everywhere |
 | Featured clips | In the visual's project, in a plain folder, kept in Git like any asset | In the project's `hosted-media/featured/`, kept in the cloud and pulled before the build checks they exist |
 
 Every check of Media is `canSave()` (`exporting.ts` in the app, `node/export.ts` in Node), so the table has one source in code.
 
 ## Library
 
-`@module/visuals` exports `FORMATS`, `formatOf`, `aspectOf`, `Frame`, `Stage`, `defineVisual` and `useFormat`. While the module is
+`@module/visuals` exports `FORMATS`, `formatOf`, `aspectOf`, `Frame`, `Stage`, `Video`, `defineVisual` and `useFormat`. While the module is
 off, `lib/off.ts` serves the same exports, since nothing in them depends on Studio. There is no `detach.ts` yet, so
 removing the module is refused while views import it.
 

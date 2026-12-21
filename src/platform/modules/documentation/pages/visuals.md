@@ -36,6 +36,16 @@ The filters above the panel show the versions in the running, the pick, or the r
 
 The project's **Overview** shows every visual at its pick, side by side, so you can judge the set together.
 
+## Films
+
+A film is a visual too, of the type **Reel**. Ask your agent for a reel of your work. With Film on, it goes in three stages, each a version on the visual's page for you to pick, reject or give direction before the next is made:
+
+- **Storyboard**: every shot in order, with its length and what happens. Click a shot to see it large, and use the arrow keys to go through them.
+- **Rough cut**: a small, choppy video, for its pace.
+- **Final**: the film. Point at it for its controls, which include sound and full screen. **Download** gives you the film.
+
+While you're working, a film stays on your computer. **Save to cloud** keeps a stage the way it keeps a picture, and it then plays for everyone, including in the published studio. If you change the film afterwards, it says **Changed since** until you save it again.
+
 ## Put a version on a canvas
 
 Right-click a version and choose **Add to canvas** to place it on one of the project's canvases, drawn whole at its format, for a review with others.

@@ -1,0 +1,53 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "ds-home-dark.jpg": {
+      "sha256": "3eda07c2f3a9c34fff24e70039e7102b6d3c3a51c1cf9687bd1cedcd106098a4",
+      "size": 117529
+    },
+    "ds-home-dark.mp4": {
+      "sha256": "d200979926644aba5704d6fd5e141d217bcdbbb73cccaec24e6bbba1bc0f7289",
+      "size": 1928859
+    },
+    "ds-home.jpg": {
+      "sha256": "85ea66486e2ba3958d97cf04efec404c551fbd71204477ca3c92d15e0cc98088",
+      "size": 146121
+    },
+    "ds-home.mp4": {
+      "sha256": "897415eef7b011145f2e39e343b14a8fadeb7ca64a625c3e46be4c06b134a2c8",
+      "size": 2560997
+    },
+    "ds-prototypes.jpg": {
+      "sha256": "ae9b139d7171a312c80d0af1c8f1d3cf33621eef927cf3031517aeda3ad2dc78",
+      "size": 246308
+    },
+    "ds-prototypes.mp4": {
+      "sha256": "6f702bd07c6d076d06c79fca4cae76d53ba97bc8315fb8b395c5fc380590f05f",
+      "size": 2889238
+    },
+    "ds-systems.jpg": {
+      "sha256": "1781eba3cccb7421fc9523c53cb8d45ee28cef7a74004a620817e75a3aae5803",
+      "size": 267934
+    },
+    "ds-systems.mp4": {
+      "sha256": "e5697326b64f536fa3f4520f780f2d033ccfc08c096ee31d081ab91074b0a523",
+      "size": 2286727
+    },
+    "ds-visuals.jpg": {
+      "sha256": "4de0b7666f18b2bce4f42a9e331f10bb575ffe9bac6ca14da64b7d84a9ce2cc7",
+      "size": 169891
+    },
+    "ds-visuals.mp4": {
+      "sha256": "2814d5a9800a1f4ecae664d8e3e43dc0588f39c39316c37b0fc3f66f99765ce1",
+      "size": 1869504
+    },
+    "mixer.jpg": {
+      "sha256": "20c4530f798eed32a3151a2f6b1989190b14ec555a09027c07dccfcf38ee1573",
+      "size": 116380
+    },
+    "mixer.mp4": {
+      "sha256": "ec638e45cd08c3252b1bfd1fa7aafd2e91c2cd4d4e2c5207a77c56743744c670",
+      "size": 296467
+    }
+  }
+}

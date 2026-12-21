@@ -145,7 +145,7 @@ export function VisualsIndex() {
         <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Visuals</h1>
         <div className='mt-0.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3'>
           <p className='min-w-0 truncate text-sm leading-8 text-muted-foreground'>
-            Case studies, social posts, and website art.
+            Case studies, social posts, website art, and films.
           </p>
           <div className='flex flex-wrap items-center gap-2 max-sm:w-full max-sm:flex-nowrap'>
             {!none && <SearchBox value={search.q ?? ''} />}

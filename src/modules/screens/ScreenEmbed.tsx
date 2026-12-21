@@ -3,8 +3,9 @@ import type { EmbedProps } from '#studio/data';
 import { loadScreen, type LoadedScreen } from './load';
 import { ScreenFrame } from './ScreenFrame';
 
-// A screen on a canvas or in a document: the page, inert, scaled to the box and cropped at its height.
-export default function ScreenEmbed({ proto, item, width, height, still }: EmbedProps) {
+// A screen on a canvas, in a document or on the Featured board: the page, scaled to the box and cropped at its height, and
+// inert unless its host asks for it to be used (a Featured peek).
+export default function ScreenEmbed({ proto, item, width, height, still, interactive }: EmbedProps) {
   const [loaded, setLoaded] = useState<LoadedScreen | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -21,7 +22,7 @@ export default function ScreenEmbed({ proto, item, width, height, still }: Embed
   }, [proto, item]);
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return null;
   if (loaded?.screen) return (
-      <ScreenFrame screen={loaded.screen} width={width} height={height} still={still} title={item.path} />
+      <ScreenFrame screen={loaded.screen} width={width} height={height} still={still} interactive={interactive} title={item.path} />
     );
   return (
     <div style={{ width, height }} className='overflow-hidden'>

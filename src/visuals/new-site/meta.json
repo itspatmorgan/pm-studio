@@ -1,0 +1,36 @@
+{
+  "formatVersion": 1,
+  "title": "itspatmorgan.com redesign",
+  "line": "Interactive figures for my new site",
+  "created": "2026-12-19",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "h3km0jrgm7p9zny3",
+  "maintainers": [
+    "patrick"
+  ],
+  "order": [
+    "dividing-field",
+    "ovid",
+    "ovid/home",
+    "ovid/work",
+    "ovid/writing",
+    "ovid/principles",
+    "ovid/about",
+    "ovid/about/opening",
+    "ovid/about/career",
+    "ovid/about/the-line",
+    "ovid/about/together",
+    "ovid/about/aloft",
+    "ovid/about/closing",
+    "portrait",
+    "rua-street",
+    "pattern-engine",
+    "pixel-mark",
+    "principles",
+    "essay-timeline",
+    "work-cards",
+    "mark",
+    "share-card"
+  ],
+  "studioId": "0avpze8gd451dk7b"
+}

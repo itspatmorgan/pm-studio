@@ -1,0 +1,9 @@
+{
+  "name": "films",
+  "private": true,
+  "type": "module",
+  "description": "Editing tools for films. Separate from the studio's own packages.",
+  "dependencies": {
+    "hyperframes": "0.10.55"
+  }
+}

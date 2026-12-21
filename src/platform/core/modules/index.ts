@@ -158,6 +158,8 @@ export type ModuleBuild<Data = unknown> = {
   manifest?(context: {
     root: string;
     enabled: string[];
+    /** Whether this is the published site's manifest, which leaves archived items out. */
+    deploy?: boolean;
     out: { log(...args: unknown[]): void; warn(...args: unknown[]): void; error(...args: unknown[]): void };
   }): {
     data: Data;

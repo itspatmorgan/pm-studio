@@ -1,0 +1,27 @@
+/* One house, taken apart along the line it was drawn on. Pointing at it brings its layers back together. */
+.house {
+  position: relative;
+  aspect-ratio: 1;
+}
+.house > img {
+  position: absolute;
+  top: calc(4% + var(--i) * 5%);
+  left: calc(5% + var(--i) * 11.2%);
+  width: 34%;
+  max-width: none;
+  transition:
+    top 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .house:hover > img {
+    top: 16.5%;
+    left: 33%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .house > img {
+    transition: none;
+  }
+}
+

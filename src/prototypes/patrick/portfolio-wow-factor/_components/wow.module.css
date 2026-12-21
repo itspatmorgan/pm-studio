@@ -1,0 +1,540 @@
+.serif {
+  font-family: 'Wow Instrument Serif', Georgia, serif;
+  font-weight: 400;
+}
+.newsreader {
+  font-family: 'Wow Newsreader', Georgia, serif;
+  font-optical-sizing: auto;
+}
+.bricolage {
+  font-family: 'Wow Bricolage', var(--font-sans);
+  font-optical-sizing: auto;
+}
+
+.balance {
+  text-wrap: balance;
+}
+
+/* The reel: slides dealt from a tilted deck. */
+.deck {
+  position: relative;
+  perspective: 1600px;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 640ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: opacity 180ms linear;
+  }
+}
+
+/* The playground's live light: a slow breath. */
+.pulse {
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+/* The Unknown Arts wordmark: the serif in small caps, opened up a little. */
+.wordmark {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.02em;
+}
+
+/* A line pointed out as you read: small gold squares, like the mark's, draw in beneath it. */
+.highlight {
+  --gold: #a9823a;
+  background-image: repeating-linear-gradient(90deg, var(--gold) 0 5px, transparent 5px 8px);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0% 3px;
+  padding-bottom: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+.highlight[data-on='true'] {
+  background-size: 100% 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .highlight {
+    transition: none;
+  }
+}
+
+/* The stacked work: each card shrinks back a little as the next one slides over it. */
+.stackCard {
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+/* The book: lines that draw themselves when their figure comes into view, and figures that settle onto the page. */
+.draw [data-draw] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.draw [data-fill] {
+  opacity: 0;
+  transition: opacity 0.6s ease 0.9s;
+}
+.draw[data-on='true'] [data-draw] {
+  stroke-dashoffset: 0;
+}
+.draw[data-on='true'] [data-fill] {
+  opacity: 1;
+}
+.settle {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s ease,
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.settle[data-on='true'] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw [data-draw] {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .draw [data-fill] {
+    opacity: 1;
+    transition: none;
+  }
+  .settle {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Texture, the way a drawing has it: the paper's grain, and a hatch for each part of the page. */
+.paper {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .34 0 0 0 .9 -.28'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+}
+/* Each hatch is one 12px tile, cut from a mask so it takes the page's ink. A tile's lines sit on its far edges, where
+   the next tile or a rule begins, so none is ever doubled or cut. */
+.hatch {
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  mask-image: var(--tile);
+  mask-size: 12px 12px;
+  mask-position: left top;
+}
+/* Laid right to left, as a mirror of the other side. */
+.leftward {
+  transform: scaleX(-1);
+}
+.middle {
+  mask-position: center top;
+}
+.diagonal {
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M-3 3L3-3M0 12L12 0M9 15L15 9' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E");
+}
+.cross {
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 12L12 0M0 0L12 12' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E");
+}
+.grid {
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M11 0h1v12H0v-1h11z'/%3E%3C/svg%3E");
+}
+.ruled {
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 5h12v1H0zM0 11h12v1H0z'/%3E%3C/svg%3E");
+}
+.hatch.dots {
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ccircle cx='6' cy='6' r='1'/%3E%3C/svg%3E");
+  background: color-mix(in oklab, var(--foreground) 34%, transparent);
+}
+/* Trims a line of type to its capitals and baseline, so it can be centered by eye and not by its line box. */
+.trim {
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+/* The dot grid under a figure, spaced so a whole number of dots fits each way. */
+.dots {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 26%, transparent) 0.75px, transparent 1.1px);
+  background-repeat: round;
+  background-size: 16px 16px;
+}
+/* The hero's dot grid: the sheet showing through wherever there are no words. */
+.sheet {
+  position: relative;
+  isolation: isolate;
+}
+.sheet::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 30%, transparent) 0.75px, transparent 1.1px);
+  background-position: center top;
+  background-size: 16px 16px;
+  content: '';
+  mask-image: linear-gradient(90deg, black, transparent calc(50% - 34rem), transparent 50%, black 80%), linear-gradient(black 60%, transparent);
+  mask-composite: intersect;
+}
+/* A phone has no room beside the words, so the dots keep to the top corner, next to the portrait. */
+@media (max-width: 767px) {
+  .sheet::before {
+    mask-image: linear-gradient(90deg, transparent 45%, black 90%), linear-gradient(transparent 7rem, black 11rem 15rem, transparent 22rem);
+  }
+}
+/* The knolled plate: square units, one gap. */
+.knoll > li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: var(--tall);
+  grid-column: var(--phone);
+}
+/* By its own width, not the window's: a plate lies on the drafting table at full size on a phone too. */
+@container (min-width: 660px) {
+  .knoll {
+    --gap: 24px;
+    --edge: 40px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: calc((100cqw - 2 * var(--edge) - 11 * var(--gap)) / 12);
+    gap: var(--gap);
+    padding: var(--edge);
+  }
+  .knoll > li {
+    height: auto;
+    grid-area: auto;
+    grid-column: var(--column);
+    grid-row: var(--row);
+  }
+}
+/* Out of place, then squared up. Only the part turns; its name stays put. */
+.knoll[data-state='loose'] .part {
+  transform: translate(var(--x), var(--y)) rotate(var(--turn));
+}
+.knoll[data-state='settling'] .part {
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--after);
+}
+/* Something that arrives with a soft diagonal sweep, across the portrait's lines, and leaves the same way. */
+.sweep {
+  mask-image: linear-gradient(135deg, black 34%, transparent 66%);
+  mask-position: 100% 100%;
+  mask-size: 300% 300%;
+  transition: mask-position 700ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sweep[data-shown] {
+  mask-position: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    transition: none;
+  }
+}
+/* A part lying on the plate, lit from above. */
+.sheetOfPaper {
+  box-shadow: 0 1px 2px rgb(45 28 12 / 0.06), 0 6px 14px -6px rgb(45 28 12 / 0.18);
+}
+/* A dot field that fades out before it reaches anything. */
+.field {
+  position: relative;
+  isolation: isolate;
+}
+.field::before {
+  position: absolute;
+  z-index: -1;
+  inset: -3rem 0;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 30%, transparent) 0.75px, transparent 1.1px);
+  background-size: 16px 16px;
+  content: '';
+  mask-image: linear-gradient(90deg, transparent 25%, black 90%), linear-gradient(transparent, black 30% 70%, transparent);
+  mask-composite: intersect;
+}
+
+/* One house, taken apart along the line it was drawn on. Pointing at it brings its layers back together. */
+.house {
+  position: relative;
+  aspect-ratio: 1;
+}
+.house > img {
+  position: absolute;
+  top: calc(4% + var(--i) * 5%);
+  left: calc(5% + var(--i) * 11.2%);
+  width: 34%;
+  max-width: none;
+  transition:
+    top 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .house:hover > img {
+    top: 16.5%;
+    left: 33%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .house > img {
+    transition: none;
+  }
+}
+
+/* Depth: the page is paper in layers, lit from above. Things you can use are lifted off it. */
+.lift {
+  box-shadow:
+    0 1px 2px rgb(var(--shade, 45 28 12) / 0.06),
+    0 10px 20px -8px rgb(var(--shade, 45 28 12) / 0.12),
+    0 44px 70px -28px rgb(var(--shade, 45 28 12) / 0.3);
+}
+[data-color-mode='dark'] .lift {
+  --shade: 0 0 0;
+}
+
+/* A card held above the page: its own lighter surface and a deep shadow, while the rows it came from step back. */
+.card {
+  background: color-mix(in oklab, var(--foreground) 3%, var(--background));
+  box-shadow:
+    0 2px 6px rgb(var(--shade, 45 28 12) / 0.14),
+    0 24px 48px -8px rgb(var(--shade, 45 28 12) / 0.32),
+    0 60px 100px -20px rgb(var(--shade, 45 28 12) / 0.4);
+}
+[data-color-mode='dark'] .card {
+  --shade: 0 0 0;
+  background: color-mix(in oklab, var(--foreground) 13%, var(--background));
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.5),
+    0 24px 56px rgb(0 0 0 / 0.85);
+}
+.rows > li {
+  transition: opacity 0.2s ease;
+}
+.rows:has([data-popup-open]) > li:not(:has([data-popup-open])) {
+  opacity: 0.28;
+}
+
+/* The drafting table. `--z` is how far in the camera is, so lines and names keep their size on screen at any zoom. */
+.frame {
+  box-shadow: 0 0 0 calc(1px / var(--z)) color-mix(in oklab, var(--foreground) 20%, transparent);
+}
+.tag {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: calc(100% * var(--z));
+  padding-bottom: 7px;
+  transform: scale(calc(1 / var(--z)));
+  transform-origin: 0 100%;
+}
+/* The parts start a little out of place and are squared up once, one after another. */
+.arrive {
+  animation: square-up 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--after) backwards;
+}
+@keyframes square-up {
+  from {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrive {
+    animation: none;
+  }
+}
+/* The table's own dot grid, running past its edges so there's always more table. */
+.ground {
+  inset: -1200px;
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 22%, transparent) calc(0.75px / var(--z)), transparent calc(1.1px / var(--z)));
+  background-position: 4px 4px;
+  background-size: 16px 16px;
+}
+/* Clears the dots from under something that has no sheet of its own. */
+.clear {
+  box-shadow: 0 0 0 5px var(--background);
+}
+
+/* One drawing. A cell is placed by its script each frame; under it a canvas draws its lines. What it holds is on paper, so it
+   covers the lines, and goes when the cell is too small for it. */
+.cell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  contain: strict;
+}
+.strip {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  height: var(--strip);
+  align-items: center;
+  padding-right: 28px;
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 250ms;
+}
+.cell[data-named] .strip {
+  opacity: 1;
+}
+.piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  contain: strict;
+}
+.figure {
+  opacity: 0;
+  transition: opacity 450ms;
+}
+.piece[data-shown] .figure {
+  opacity: 1;
+}
+[data-moving] .stage > [data-body] {
+  will-change: transform;
+}
+.stage {
+  position: absolute;
+  inset: calc(1px + var(--head, 0px)) 1px 1px;
+  overflow: hidden;
+  background: var(--background);
+}
+.partName {
+  position: absolute;
+  inset: 1px 1px auto;
+  height: var(--head, 0px);
+  overflow: hidden;
+  padding: 0 8px;
+  background: var(--background);
+  font-size: 12px;
+  line-height: var(--head, 0px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+/* A new part's picture comes in on the diagonal, across the lines it replaces. The mask lasts only as long as the sweep. */
+.sweepIn .figure {
+  opacity: 1;
+  visibility: hidden;
+}
+.sweepIn[data-shown] .figure {
+  visibility: visible;
+  animation: sweep-in 800ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes sweep-in {
+  from {
+    mask-image: linear-gradient(135deg, black 34%, transparent 66%);
+    mask-position: 100% 100%;
+    mask-size: 300% 300%;
+  }
+  to {
+    mask-image: linear-gradient(135deg, black 34%, transparent 66%);
+    mask-position: 0 0;
+    mask-size: 300% 300%;
+  }
+}
+@media (max-width: 719px) {
+  .strip {
+    font-size: 11px;
+  }
+  .partName {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .figure,
+  .sweepIn[data-shown] .figure {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* The building. Room names float over their rooms, and the hours are a thin line with the sun on it. */
+.roomNames {
+  transition: opacity 500ms;
+}
+.away {
+  pointer-events: none;
+  opacity: 0;
+}
+.roomNames button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--background) 88%, transparent);
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+/* The names are lettered on the floors; these say which one you're over, or have tabbed to. */
+.roomNames button[data-on],
+.roomNames button:focus-visible {
+  opacity: 1;
+  background: var(--foreground);
+  color: var(--background);
+}
+@media (max-width: 719px) {
+  .roomNames button {
+    padding: 2px 6px;
+    font-size: 11px;
+    opacity: 1;
+  }
+}
+.hours {
+  width: clamp(110px, 16vw, 210px);
+  height: 20px;
+  appearance: none;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  cursor: ew-resize;
+}
+.hours::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  appearance: none;
+  border-radius: 999px;
+  background: var(--foreground);
+}
+.hours::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--foreground);
+}
+
+/* A slider: a hairline with a small square on it. */
+.range {
+  height: 24px;
+  background: linear-gradient(color-mix(in oklab, var(--foreground) 35%, transparent), color-mix(in oklab, var(--foreground) 35%, transparent)) center / 100% 1px no-repeat;
+  cursor: ew-resize;
+  appearance: none;
+}
+.range::-webkit-slider-thumb {
+  width: 9px;
+  height: 18px;
+  border: 1px solid var(--pen);
+  border-radius: 0;
+  background: var(--brand-stock, var(--background));
+  appearance: none;
+}
+.range::-moz-range-thumb {
+  width: 7px;
+  height: 16px;
+  border: 1px solid var(--pen);
+  border-radius: 0;
+  background: var(--brand-stock, var(--background));
+}

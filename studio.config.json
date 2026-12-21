@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "name": "PM Studio",
   "usage": "personal",
-  "tagline": "Patrick's personal prototype sandbox",
+  "tagline": "Where Patrick Morgan designs and builds, made with Design Studio",
   "frame": {
     "local": "studio",
     "published": "immersive"
@@ -27,15 +27,18 @@
     "visuals": true,
     "screens": true,
     "media": true,
-    "functions": true
+    "functions": true,
+    "film": true
   },
   "systems": [
     "website",
-    "material"
+    "material",
+    "paper"
   ],
   "systemMaintainers": {
     "v4576ka1mbpbqdp1": [],
-    "mjtm3petbytyk4py": []
+    "mjtm3petbytyk4py": [],
+    "h3km0jrgm7p9zny3": []
   },
   "defaultSystem": "v4576ka1mbpbqdp1",
   "admins": [],
