@@ -21,7 +21,12 @@ const ABOUT =
 // Each hosted-media/ folder ignores its own files, so the rule lives with the content rather than in the studio's .gitignore.
 const GITIGNORE = `# Kept in the studio's media bucket, not in Git (src/modules/media). Only this file and media.json are committed.\n*\n!.gitignore\n!${MANIFEST}\n`;
 
-export type Entry = { sha256: string; size: number };
+export type Entry = {
+  sha256: string;
+  size: number;
+  /** Its address on the public shelf, once released (`pnpm media release`). A changed file loses it until released again. */
+  released?: string;
+};
 export type Manifest = { about?: string; files: Record<string, Entry> };
 export type State = 'uploaded' | 'not uploaded' | 'missing here' | 'changed here';
 export type Row = { file: string; state: State; size: number };
@@ -37,6 +42,8 @@ export type Config = {
   branch: string;
   /** How long a stored file outlives the last commit that uses it, so a revert or an older preview still renders. */
   keepDays: number;
+  /** The public shelf: a bucket anyone reads, at its own domain, for files released to a public site. Both "" for none. */
+  shelf: { bucket: string; url: string };
 };
 export const CONFIG_FILE = fileURLToPath(new URL('../config.json', import.meta.url));
 
@@ -56,6 +63,11 @@ export function configProblems(config: Partial<Config>): string[] {
     problems.push('config.json "visibility" should be "private" or "public".');
   if (config.gateway && !/^https:\/\/[^/]+$/.test(config.gateway.replace(/\/+$/, '')))
     problems.push('config.json "gateway" should be the gateway\'s https:// address, or "" until `pnpm media setup` runs.');
+  const shelf = config.shelf;
+  if (typeof shelf?.bucket !== 'string' || typeof shelf?.url !== 'string')
+    problems.push('config.json needs "shelf": { "bucket", "url" } (strings; both "" for no public shelf).');
+  else if (!!shelf.bucket !== !!shelf.url || (shelf.url && !/^https:\/\/[^/]+$/.test(shelf.url)))
+    problems.push('config.json "shelf" needs both a bucket and its https:// address (no path), or neither.');
   return problems;
 }
 
