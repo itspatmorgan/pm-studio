@@ -40,7 +40,7 @@ const parts: { name: string; rows: { name: string; href?: string; text: ReactNod
   {
     name: 'AI agents',
     rows: [
-      { name: 'Claude Code', href: 'https://claude.ai/code', text: 'AI coding agent for interactive sessions, where I design and build features collaboratively.' },
+      { name: 'Claude Code', href: 'https://claude.ai/code', text: 'The agent I design and build with, in Design Studio and here, a feature at a time.' },
     ],
   },
   {
