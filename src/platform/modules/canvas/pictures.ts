@@ -1,5 +1,5 @@
 // A picture on a canvas is a file beside it, in the same prototype, and never part of the canvas file. Excalidraw names
-// each image's bytes with a `fileId`; here that is the picture's path from the canvas ("./hosted-media/wall.webp"), so
+// each image's bytes with a `fileId`; here that is the picture's path from the canvas ("./images/wall.webp"), so
 // a canvas, a view and a document can all show one file. Pure, and shared by the app, the build and the command line.
 
 /** What a picture can be. SVG isn't here: Excalidraw needs one's text, where these only need an address. */

@@ -253,12 +253,12 @@ const ELEMENT_TYPES: Record<string, { summary: string; args: Record<string, stri
     summary:
       'A picture from this prototype, shown from its own file, so a canvas and a view can share one. To show a view, use an artifact, not a screenshot of it.',
     args: {
-      image: 'its path from the canvas ("./hosted-media/wall.webp"): png, jpg, webp, gif or avif',
+      image: 'its path from the canvas ("./images/wall.webp"): png, jpg, webp, gif or avif',
       width: "its width, in the picture's own proportions",
       height: 'its height',
       opacity: '0 to 100',
     },
-    example: { type: 'image', image: './hosted-media/wall.webp', width: 320, height: 240 },
+    example: { type: 'image', image: './images/wall.webp', width: 320, height: 240 },
   },
   arrow: {
     summary:

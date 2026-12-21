@@ -123,7 +123,7 @@ try {
 } catch {
   /* No trusted declarations grant no section authority. */
 }
-// Files a section's module owns at its top (section.owns, like src/visuals/featured.json): studio-wide, so only Admins
+// Files a section's module owns at its top (section.owns): studio-wide, so only Admins
 // change them, as in the app and in the module's routes (node/lib/module-routes.ts).
 const OWNED = new Set(
   beforeModules.flatMap(m =>

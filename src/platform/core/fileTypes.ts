@@ -29,6 +29,9 @@ export type HostSurfaceSpec = {
   id: EmbedSurface;
   scopes: readonly ArtifactAvailabilityContext['scope'][];
   references: 'same-prototype';
+  // File types it shows live, by ID, beside the ones that name it in their capabilities.embeds. A module's host lists the
+  // types it was made for here, so those types needn't know the module.
+  fileTypes?: readonly string[];
 };
 export const validHostSurface = (id: unknown): id is EmbedSurface =>
   typeof id === 'string' && /^(document|canvas|[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*)$/.test(id);
@@ -142,6 +145,10 @@ export type FileTypeSpec = {
     isLofi(source: string): boolean;
     setLofi(source: string, on: boolean): string;
   };
+  // Set if a card or a shared link can show a picture of a file of this type (core/cover.ts): 'preview' for one drawn on
+  // the platform's preview page (a view), or, for one that stands for a page of the studio itself, a plain function that
+  // reads that page's address, in light mode, and its width from the file's text, or null when it names none.
+  cover?: 'preview' | ((source: string) => { address: string; width: number } | null);
   // The contents of a new file called `name` ("user-settings.tsx"). Without it, the "+" menu
   // doesn't offer to make this type.
   template?: (name: string) => string;
@@ -208,6 +215,8 @@ export const defineFileType = (spec: FileTypeSpec) => {
     (caps.fidelity && (typeof spec.fidelity?.isLofi !== 'function' || typeof spec.fidelity?.setLofi !== 'function'))
   )
     throw new Error(`File type ${spec.label}: fidelity capability must match its fidelity implementation.`);
+  if (spec.cover !== undefined && spec.cover !== 'preview' && typeof spec.cover !== 'function')
+    throw new Error(`File type ${spec.label}: cover must be 'preview' or a function, or left out.`);
   return spec;
 };
 

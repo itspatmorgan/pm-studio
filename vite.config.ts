@@ -71,7 +71,7 @@ const moduleLibs = LIBRARY_MODULES.map((m: { id: string; off?: boolean }) => ({
 }));
 
 // An enabled module can add Vite plugins with a vite.ts beside its module.ts (default export: a function returning them),
-// such as Media pulling hosted files before the build. A module that is off adds none.
+// such as one that pulls files kept outside Git. A module that is off adds none.
 const modulePlugins = (
   await Promise.all(
     ENABLED_MODULES.map(async (m: { id: string }) => {

@@ -45,7 +45,7 @@ export const allPrototypes = (m: Manifest): PrototypeRef[] => [
   ...m.systemContent,
 ];
 
-// An item of a module's section is found by its permanent identity, as its address names it (/visuals/<studioId>);
+// An item of a module's section is found by its permanent identity, as its address names it (/<section>/<studioId>);
 // anything else by its folder's name.
 export const findPrototype = (m: Manifest, contributor: string, prototype: string): PrototypeRef | undefined =>
   allPrototypes(m).find(

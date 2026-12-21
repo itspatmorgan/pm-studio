@@ -72,14 +72,14 @@ function locate(request: ArtifactRequest, manifest: Manifest) {
     const target = resolveArtifactPath(manifest, path);
     if (target && !same(target.proto, origin))
       return { error: unavailable('unsupported_scope', 'Choose an artifact inside this prototype.') };
-    return { target, origin, scope };
+    return { target, origin, scope, host };
   }
   const folder = originItem.path.includes('/') ? originItem.path.slice(0, originItem.path.lastIndexOf('/')) : '';
   const base = `/prototypes/${origin.contributorKey}/${origin.id}${folder ? '/' + folder : ''}`;
   const reference = artifactReference(request.reference, base);
   if (!reference) return { error: unavailable('invalid_reference', 'Choose a file inside this prototype.') };
   const item = origin.artifacts.find(i => i.path === reference.path);
-  return { target: item ? { proto: origin as Prototype, item } : null, origin, scope };
+  return { target: item ? { proto: origin as Prototype, item } : null, origin, scope, host };
 }
 export function inspectArtifact(request: ArtifactRequest, manifest: Manifest): ArtifactResolution {
   const found = locate(request, manifest);
@@ -93,7 +93,12 @@ export function inspectArtifact(request: ArtifactRequest, manifest: Manifest): A
       MODULES.some(m => m.id === target.item.fileType) ? 'inactive_format' : 'unavailable',
       'This artifact format is unavailable.',
     );
-  const state = artifactAvailability(spec, {
+  const { capabilities } = spec;
+  // A host can also name the types it shows (HostSurfaceSpec.fileTypes), beside those that name it.
+  const hosted = found.host!.fileTypes?.includes(target.item.fileType)
+    ? { ...spec, capabilities: { ...capabilities, embeds: [...capabilities.embeds, request.surface] } }
+    : spec;
+  const state = artifactAvailability(hosted, {
     local: false,
     editable: false,
     present: true,

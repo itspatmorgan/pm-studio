@@ -8,21 +8,28 @@ const artifacts = [
   { path: 'home.tsx', fileType: 'view', studioId: 'bbbbbbbbbbbbbbbb' },
   { path: 'detail.tsx', fileType: 'view', studioId: 'cccccccccccccccc' },
 ];
+const coverOf = (type: string) => (type === 'view' ? 'preview' : undefined);
 
 test('a missing or "auto" setting shows its cover, or its first view', () => {
-  assert.deepEqual(resolveShare(undefined, artifacts), { view: 'bbbbbbbbbbbbbbbb', auto: true });
-  assert.deepEqual(resolveShare('auto', artifacts, 'cccccccccccccccc'), { view: 'cccccccccccccccc', auto: true });
+  assert.deepEqual(resolveShare(undefined, artifacts, coverOf), { view: 'bbbbbbbbbbbbbbbb', auto: true });
+  assert.deepEqual(resolveShare('auto', artifacts, coverOf, 'cccccccccccccccc'), {
+    view: 'cccccccccccccccc',
+    auto: true,
+  });
   // A cover that isn't a view (a screen) leaves the first view.
-  assert.deepEqual(resolveShare('auto', artifacts, 'aaaaaaaaaaaaaaaa'), { view: 'bbbbbbbbbbbbbbbb', auto: true });
+  assert.deepEqual(resolveShare('auto', artifacts, coverOf, 'aaaaaaaaaaaaaaaa'), {
+    view: 'bbbbbbbbbbbbbbbb',
+    auto: true,
+  });
 });
 
 test('a picked view, an image, or none', () => {
-  assert.deepEqual(resolveShare('cccccccccccccccc', artifacts), { view: 'cccccccccccccccc' });
-  assert.deepEqual(resolveShare('assets/share.jpg', artifacts), { image: 'assets/share.jpg' });
-  assert.equal(resolveShare(null, artifacts), null);
+  assert.deepEqual(resolveShare('cccccccccccccccc', artifacts, coverOf), { view: 'cccccccccccccccc' });
+  assert.deepEqual(resolveShare('assets/share.jpg', artifacts, coverOf), { image: 'assets/share.jpg' });
+  assert.equal(resolveShare(null, artifacts, coverOf), null);
   // A picked file that isn't a view falls back, and an item with no view shows the studio's card.
-  assert.deepEqual(resolveShare('aaaaaaaaaaaaaaaa', artifacts), { view: 'bbbbbbbbbbbbbbbb', auto: true });
-  assert.equal(resolveShare('auto', [artifacts[0]!]), null);
+  assert.deepEqual(resolveShare('aaaaaaaaaaaaaaaa', artifacts, coverOf), { view: 'bbbbbbbbbbbbbbbb', auto: true });
+  assert.equal(resolveShare('auto', [artifacts[0]!], coverOf), null);
 });
 
 test('an image stays inside its folder and is a PNG or JPEG', () => {

@@ -146,7 +146,7 @@ export function auditResourceIdentities(root, types) {
     }
   }
 
-  // A module's section of prototype-shaped folders (src/<section>/<item>/, such as src/visuals/ade/) holds items with
+  // A module's section of prototype-shaped folders (src/<section>/<item>/) holds items with
   // the same identities as prototypes: the item's meta.json and every artifact in it, under the same rules. An item's
   // owner is a registered contributor, but not the folder's (a section's folder is its key, not a person).
   for (const key of prototypeSectionKeys()) {

@@ -188,7 +188,7 @@ export function configProblems(
 }
 
 // What is wrong with frame: it must be declared, naming a frame for a local studio and one for the published site.
-export function frameProblems(frame: unknown): string[] {
+function frameProblems(frame: unknown): string[] {
   const f = frame as Record<string, unknown> | null;
   const named = (value: unknown) => (FRAMES as readonly unknown[]).includes(value);
   return f &&

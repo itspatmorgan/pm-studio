@@ -9,7 +9,7 @@ import { cn } from '#studio/runtime';
 // a link from manifest.ts (prototypeLink). `menu` is drawn beside the link, not inside it (PrototypeCardMenu), so the card
 // sits in a "card-wrap" group.
 //
-// `cover` is for a collection whose items are pictures (Visuals): drawn edge to edge across the card's top in place of the
+// `cover` is for a collection whose items are pictures: drawn edge to edge across the card's top in place of the
 // icon tile, at the collection's own shape, so the item is seen rather than named. The rest of the card is unchanged, so
 // collections with and without covers still read as one family.
 export function CollectionCard({

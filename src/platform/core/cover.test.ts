@@ -9,24 +9,27 @@ const files = [
   { studioId: 'cccccccccccccccc', fileType: 'screens' },
   { fileType: 'view' },
 ];
+// A view draws on the preview page; a screen stands for a page of the studio; a document can't be a cover.
+const coverOf = (type: string) =>
+  type === 'view' ? 'preview' : type === 'screens' ? () => ({ address: '/', width: 1440 }) : undefined;
 
 test('auto shows the first view or screen in navigation order', () => {
-  assert.equal(resolveCover('auto', files), 'bbbbbbbbbbbbbbbb');
+  assert.equal(resolveCover('auto', files, coverOf), 'bbbbbbbbbbbbbbbb');
 });
 
 test('a picked view or screen is shown', () => {
-  assert.equal(resolveCover('cccccccccccccccc', files), 'cccccccccccccccc');
+  assert.equal(resolveCover('cccccccccccccccc', files, coverOf), 'cccccccccccccccc');
 });
 
 test('a picked file that is gone or not a page falls back to auto', () => {
-  assert.equal(resolveCover('dddddddddddddddd', files), 'bbbbbbbbbbbbbbbb');
-  assert.equal(resolveCover('aaaaaaaaaaaaaaaa', files), 'bbbbbbbbbbbbbbbb');
+  assert.equal(resolveCover('dddddddddddddddd', files, coverOf), 'bbbbbbbbbbbbbbbb');
+  assert.equal(resolveCover('aaaaaaaaaaaaaaaa', files, coverOf), 'bbbbbbbbbbbbbbbb');
 });
 
 test('null, a missing field, or no pages show no cover', () => {
-  assert.equal(resolveCover(null, files), undefined);
-  assert.equal(resolveCover(undefined, files), undefined);
-  assert.equal(resolveCover('auto', [files[0]]), undefined);
+  assert.equal(resolveCover(null, files, coverOf), undefined);
+  assert.equal(resolveCover(undefined, files, coverOf), undefined);
+  assert.equal(resolveCover('auto', [files[0]], coverOf), undefined);
 });
 
 test('settings are "auto", a permanent ID, or null', () => {

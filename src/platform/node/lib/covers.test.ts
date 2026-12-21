@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { coverKey, prototypeCoverRequest, readyCovers } from './covers.ts';
+import { coverKey, prototypeCoverRequest } from './covers.ts';
+import { readyCovers } from './cover-pictures.ts';
 
 const entry = (fileType = 'view') => ({
   id: 'demo',

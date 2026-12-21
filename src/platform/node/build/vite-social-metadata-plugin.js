@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SHARE_HEIGHT, SHARE_PATH, SHARE_WIDTH } from '../../core/share.ts';
 import { readPersistedStudioConfig } from '../lib/persisted-studio-config.js';
-import { COVERS_DIR, readyShares } from '../lib/covers.ts';
+import { COVERS_DIR, readyShares } from '../lib/cover-pictures.ts';
 import { buildManifest } from './build-manifest.js';
 import { SYSTEM_SOURCES, SYSTEM_SPECS } from '../../modules/systems/node/systems.js';
 
@@ -144,7 +144,7 @@ export default function socialMetadata({ publicUrl = process.env.STUDIO_PUBLIC_U
 }
 
 /** Writes each item's and system's pages into `outDir`, and copies the pictures they name into its share/ folder. */
-export function writeItemPages({ outDir, address, siteUrl, card, studioName }) {
+function writeItemPages({ outDir, address, siteUrl, card, studioName }) {
   const { siteName } = card;
   const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
   const { manifest, coverRequests } = buildManifest({ write: false, quiet: true, deploy: true });

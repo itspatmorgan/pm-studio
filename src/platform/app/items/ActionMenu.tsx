@@ -36,7 +36,7 @@ export function ActionMenu({
   triggerClassName,
   children,
 }: {
-  /** What the menu is for, read out on its trigger: "Actions for Pattern Engine". */
+  /** What the menu is for, read out on its trigger: "Actions for Checkout". */
   label: string;
   groups: (MenuAction | false | null | undefined)[][];
   placement: 'card' | 'row' | 'header';
