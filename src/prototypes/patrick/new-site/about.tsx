@@ -7,7 +7,7 @@ import { wide } from '@/systems/paper/components/section';
 import { Signature } from '@/systems/paper/components/signature';
 import { Break, Drawn, Yearbook } from './_components/letter';
 import { Vane } from '@/systems/paper/components/ovid';
-import { Heat, TheLine } from './_components/myth';
+import { TheLine } from './_components/myth';
 import { Site } from './_components/site';
 import styles from './about.module.css';
 import sublimeSite from './assets/sublime-site.jpg';
@@ -20,7 +20,7 @@ import studioHome from './hosted-media/ds-home.jpg';
 
 // About, and Community inside it: a letter from him, in one column down the middle of the page, read straight through. Its moments
 // are for beauty, not illustration: a feather's vane, close up, under the title; the line from Ovid, set large;
-// the labyrinth, small, where he's stuck, and the wings aloft where he gets out; a warmth around the paragraph about the sun; and, to close, the Maeander: his career's long way through Home's plan, and the wings out of it. Behind it all, a quiet field of dots in the
+// the wings aloft, small, where he gets out; and, to close, the middle course from Work. Behind it all, a quiet field of dots in the
 // margins, fading out before the words, so the paper has some depth. What's behind a word (a place, a name, a page, the photos) opens from it, and nothing links away.
 
 /** Words to be read, in the letter's one column. */
@@ -57,8 +57,6 @@ export default function About() {
         </p>
         <p>I learned a ton there. But I was always one step removed from the making. I’d hand off the strategy, and the creative team would go make the thing. Eventually I couldn’t ignore that I wanted to be the one making it.</p>
       </Letter>
-
-      <Break of="lost" />
 
       <Letter>
         <p>
@@ -119,7 +117,6 @@ export default function About() {
           , the newsletter I named after that line from Ovid.
         </p>
         <p className="relative">
-          <Heat />
           The story has a darker ending, of course. Icarus flies too close to the sun. I’ve had a few of those moments myself. These days I’m still ambitious, just more careful with the wax.
         </p>
       </Letter>
@@ -153,7 +150,7 @@ export default function About() {
         </div>
       </Letter>
 
-      <Drawn of="meander" />
+      <Drawn of="course" />
       </div>
     </Site>
   );
