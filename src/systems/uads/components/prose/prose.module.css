@@ -129,6 +129,19 @@
 .prose :is(figure, img, iframe, video, pre, table) + hr {
   margin-top: 0;
 }
+.prose figcaption {
+  /* The site's caption, as under any figure: the serif in italics, small and quiet, close under the picture. */
+  margin-top: 0.85rem;
+  font-family: var(--font-serif);
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.375;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+.prose figcaption em {
+  font-style: normal;
+}
 .prose :is(figure > img, figure > video, figure > iframe),
 :is(.prose, .prose > astro-slot) > :is(img, iframe, video) {
   display: block;

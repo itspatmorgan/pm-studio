@@ -1,5 +1,5 @@
 /** @studio-id xqq9chpa0h15hx0a */
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Article } from '@/systems/uads/components/article';
 import { EssayArt, monthOf, useEssays } from '@/systems/uads/components/essay-timeline';
 import { Opens } from '@/systems/uads/components/opens';
@@ -14,6 +14,35 @@ import { Site } from './_components/site';
 // What every essay's page is, shown with one that has most of what an essay can: parts, pictures, lists and a lot of links. It has what
 // its page on itspatmorgan.com has, and ends with the essays on either side of it.
 
+/**
+ * A title cut at a word to fit its lines, measured where it's drawn: CSS's line clamp drops its ellipsis on right-aligned text in
+ * Chrome, as the Newer column is. Until the page runs, CSS clamps it.
+ */
+function Fitted({ title, className }: { title: string; className: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.textContent = title;
+      const words = title.split(' ');
+      while (words.length > 1 && el.scrollHeight > el.clientHeight + 1) {
+        words.pop();
+        el.textContent = `${words.join(' ').replace(/[\s:,;.—–-]+$/, '')}…`;
+      }
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el.parentElement ?? el);
+    return () => watch.disconnect();
+  }, [title]);
+  return (
+    <span ref={ref} aria-hidden="true" title={title} className={className}>
+      {title}
+    </span>
+  );
+}
+
 function Beside({ at }: { at: number }) {
   const everyEssay = useEssays();
   const root = useRef<HTMLElement>(null);
@@ -27,7 +56,8 @@ function Beside({ at }: { at: number }) {
             <EssayArt essay={e} dark={dark} plays className="w-16 shrink-0 border border-(--line) transition-colors group-hover:border-(--pen)" />
             <span>
               <span className={`${small} block`}>{says}</span>
-              <span className={`${listed} ${rowLink} mt-1 block`}>{e.title}</span>
+              <Fitted title={e.title} className={`${listed} ${rowLink} mt-1 line-clamp-2`} />
+              <span className="sr-only">{e.title}</span>
               <span className="sr-only">{monthOf(e.date)}</span>
             </span>
           </EssayLink>
