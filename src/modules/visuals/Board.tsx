@@ -3,6 +3,7 @@
 // share one height exactly, whatever their shapes. Each tile's name sits in its corner; resting on a tile lights it and
 // lets the rest step back slightly, and opening it grows the peek out of the tile.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, ArrowLeft02Icon, ArrowRight01Icon, ArrowRight02Icon, Cancel01Icon, PencilEdit02Icon, StarOffIcon } from '@hugeicons/core-free-icons';
 import {
@@ -185,6 +186,31 @@ function Tile({
   );
 }
 
+// The peek's layout, from the room it has: the visual as large as fits (never past PEEK_MAX of its own size, so a small
+// format isn't blown up), with the words beside it on a wide screen and under it on a narrow one. The card hugs the two,
+// so Home stays in view around it.
+const PEEK_MAX = 1.25;
+const WORDS = 320;
+function peekLayout(room: { width: number; height: number }, size: { width: number; height: number }, words: number) {
+  const wide = room.width >= 900;
+  const pad = wide ? 32 : room.width >= 560 ? 24 : 16;
+  // On a narrow screen the close button has its own strip above the visual rather than sitting on it.
+  const top = wide ? pad : 60;
+  const gap = wide ? 40 : 20;
+  const width = wide ? room.width - pad * 2 - gap - WORDS : room.width - pad * 2;
+  const height = wide ? room.height - pad - top : room.height - pad - top - gap - words;
+  const scale = Math.max(0, Math.min(width / size.width, height / size.height, PEEK_MAX));
+  return { wide, pad, top, gap, scale };
+}
+
+// The picture shown in `el` (Live shows its cover until the live view draws), if it has one, once it's ready to paint,
+// so a peek can move at once with the picture rather than wait for the live view. Never waits more than a few frames.
+function pictureIn(el: HTMLElement) {
+  const img = [...el.querySelectorAll('img')].find(img => img.getClientRects().length > 0);
+  if (!img) return null;
+  return Promise.race([img.decode().catch(() => undefined), new Promise(resolve => setTimeout(resolve, 120))]);
+}
+
 function Peek({
   tiles,
   index,
@@ -192,6 +218,8 @@ function Peek({
   from,
   tileRect,
   onIndex,
+  onLift,
+  onLanded,
   onClosed,
 }: {
   tiles: Tile[];
@@ -200,19 +228,31 @@ function Peek({
   from: DOMRect;
   tileRect: (i: number) => DOMRect | undefined;
   onIndex: (i: number) => void;
+  /** The visual has left this tile: its slot shows empty until the visual lands back. */
+  onLift: (i: number) => void;
+  /** The peek has opened, so the board behind it can rest. */
+  onLanded: () => void;
   onClosed: () => void;
 }) {
   const tile = tiles[index]!;
   const { feature, visual } = tile;
   const { width: w, height: h } = tile.size;
-  const [stage, size] = useSize<HTMLDivElement>();
+  const [room, roomSize] = useSize<HTMLDivElement>();
+  const [aside, asideSize] = useSize<HTMLElement>();
   const art = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
-  const aside = useRef<HTMLElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const words = useRef<HTMLDivElement>(null);
+  const corner = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const opened = useRef(false);
-  const [ready, setReady] = useState(false);
   const closing = useRef(false);
+  // Hidden until it moves: the visual, the words and the card all arrive together.
+  const [shown, setShown] = useState(false);
+  const [dimmed, setDimmed] = useState(false);
+  // The live view mounts once the visual has landed, so loading it never competes with the motion; until then the peek
+  // shows the tile's picture. Keyed by tile, so stepping to the next starts from its picture too.
+  const [liveId, setLiveId] = useState<string | null>(null);
   // An Admin can change what the peek says, in place (PeekEditor.tsx). Moving to another visual leaves editing.
   const me = useMe();
   const manifest = useManifest();
@@ -224,107 +264,177 @@ function Peek({
       : null;
   const [editing, setEditing] = useState(false);
   useEffect(() => setEditing(false), [index]);
-  const scale = size.width && size.height ? Math.min(size.width / w, size.height / h) : 0;
+  const layout = peekLayout(roomSize, tile.size, asideSize.height);
+  const { scale } = layout;
 
   // The transform that puts the visual where a tile is.
   const toward = (rect: DOMRect) => {
     const target = art.current!.getBoundingClientRect();
     return `translate(${rect.left - target.left}px, ${rect.top - target.top}px) scale(${rect.width / target.width}, ${rect.height / target.height})`;
   };
-  // Opening: the scrim acknowledges the click at once, then, once the live view has drawn (so a blank frame never grows,
-  // and never for long), the visual grows out of its tile and the words arrive with it. Its corners keep the tile's
-  // radius as it grows, since the scale would otherwise shrink them.
-  useEffect(() => {
-    if (reducedMotion()) return;
-    if (!scrim.current) return;
-    scrim.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionOf().ms('moderate'), easing: 'ease-out' });
-  }, []);
-  useEffect(() => {
-    if (ready || !scale) return;
-    const signal = { cancelled: false };
-    void whenDrawn(() => art.current, signal).then(() => setReady(true));
-    return () => {
-      signal.cancelled = true;
-    };
-  }, [scale, ready]);
-  useLayoutEffect(() => {
-    if (!ready || opened.current || !art.current) return;
-    opened.current = true;
-    if (reducedMotion()) return;
-    const target = art.current.getBoundingClientRect();
-    const start = TILE_RADIUS * (target.width / from.width);
+  const radiusOf = (el: HTMLElement) => getComputedStyle(el).borderTopLeftRadius;
+  // What arrives with the visual, on its curve: the room dims a little (Home stays in view), the card settles in behind
+  // the visual, and the words follow just after it.
+  const dim = () => scrim.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionOf().ms('moderate'), easing: 'ease-out' });
+  const arrive = (dimmed: boolean) => {
     const { ease, ms } = motionOf();
-    art.current.animate([{ transform: toward(from), borderRadius: `${start}px` }, { transform: 'none' }], { duration: ms('slow'), easing: ease });
-    aside.current?.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
+    if (!dimmed) dim();
+    card.current?.animate([{ opacity: 0, transform: 'scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: ms('slow'), easing: ease });
+    words.current?.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
       duration: ms('slow'),
-      delay: 140,
+      delay: 120,
       easing: ease,
       fill: 'backwards',
     });
-  }, [ready]);
-  // Moving between featured tiles: the words cross-fade, and the next visual stays hidden until it has drawn, then settles
-  // in, so an empty frame never fades up.
-  const shown = useRef(index);
-  const [settled, setSettled] = useState(true);
-  useEffect(() => {
-    if (shown.current === index) return;
-    shown.current = index;
+    corner.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms('moderate'), delay: 120, easing: 'ease-out', fill: 'backwards' });
+  };
+  // Opening: on the click's own frame where it can, the tile's picture grows out of its tile into the card (its corners
+  // keeping the tile's radius, which the scale would otherwise shrink). Moving the picture costs the page nothing; the
+  // live view takes over once it has landed. A visual with no picture yet waits for its live view to draw instead (never
+  // long), so a blank frame never grows.
+  useLayoutEffect(() => {
+    if (opened.current || !scale || !art.current) return;
+    opened.current = true;
+    const el = art.current;
+    const go = (dimmed: boolean) => {
+      if (closing.current) return;
+      flushSync(() => {
+        onLift(index);
+        setShown(true);
+      });
+      if (reducedMotion()) {
+        setLiveId(tile.id);
+        return onLanded();
+      }
+      const { ease, ms } = motionOf();
+      const start = TILE_RADIUS * (el.getBoundingClientRect().width / from.width);
+      arrive(dimmed);
+      el.animate([{ transform: toward(from), borderRadius: `${start}px` }, { transform: 'none', borderRadius: radiusOf(el) }], {
+        duration: ms('slow'),
+        easing: ease,
+      }).finished.then(() => {
+        if (closing.current) return;
+        setLiveId(tile.id);
+        onLanded();
+      }, () => undefined);
+    };
+    const picture = pictureIn(el);
+    if (picture) void picture.then(() => go(false));
+    else {
+      // The room dims at once, so the click is answered while the live view draws.
+      setLiveId(tile.id);
+      if (!reducedMotion()) {
+        setDimmed(true);
+        dim();
+      }
+      void whenDrawn(() => art.current, { cancelled: false }).then(() => go(true));
+    }
+  }, [scale]);
+
+  // Moving between featured tiles: the card eases to the next one's size, the words cross-fade, and the next picture
+  // settles in, its live view following once it has (or, with no picture, once that has drawn).
+  const shownIndex = useRef(index);
+  const cardBox = useRef<DOMRect | null>(null);
+  useLayoutEffect(() => {
+    if (shownIndex.current === index || !card.current || !art.current) return;
+    shownIndex.current = index;
+    onLift(index);
     const motion = !reducedMotion();
     const { ease, ms } = motionOf();
-    if (motion) aside.current?.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: ms('moderate'), easing: ease });
-    setSettled(false);
+    const before = cardBox.current;
+    const after = card.current.getBoundingClientRect();
+    if (motion && before && (before.width !== after.width || before.height !== after.height || before.left !== after.left)) {
+      card.current.animate(
+        [
+          {
+            transformOrigin: 'top left',
+            transform: `translate(${before.left - after.left}px, ${before.top - after.top}px) scale(${before.width / after.width}, ${before.height / after.height})`,
+          },
+          { transformOrigin: 'top left', transform: 'none' },
+        ],
+        { duration: ms('moderate'), easing: ease },
+      );
+    }
+    if (motion) words.current?.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: ms('moderate'), easing: ease });
+    const el = art.current;
+    const id = tile.id;
+    const settle = () => {
+      el.style.opacity = '';
+      if (motion) void el.animate([{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }], { duration: ms('moderate'), easing: ease }).finished.then(() => setLiveId(id), () => undefined);
+      else setLiveId(id);
+    };
+    el.style.opacity = '0';
+    const picture = pictureIn(el);
     const signal = { cancelled: false };
-    void whenDrawn(() => art.current, signal).then(() => {
-      setSettled(true);
-      if (motion) art.current?.animate([{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }], { duration: ms('moderate'), easing: ease });
-    });
+    if (picture) void picture.then(() => !signal.cancelled && settle());
+    else {
+      setLiveId(id);
+      void whenDrawn(() => art.current, signal).then(() => !signal.cancelled && settle());
+    }
     return () => {
       signal.cancelled = true;
     };
   }, [index]);
+  // Where the card is, for the next step to ease from.
+  useLayoutEffect(() => {
+    if (card.current) cardBox.current = card.current.getBoundingClientRect();
+  });
 
-  // Closing: back into its tile, when the tile is on screen; otherwise a fade.
+  // Closing: back into its tile from wherever it is, when the tile is on screen; otherwise it settles away where it is.
+  // The card and the words go first, quickly, so the visual travels alone over Home as the room brightens behind it.
   const close = useCallback(() => {
     if (closing.current) return;
     closing.current = true;
+    const el = art.current;
+    if (reducedMotion() || !el) return onClosed();
+    // Closed before the visual left its tile: only the dim has to go.
+    if (!shown) {
+      const lift = scrim.current?.animate([{ opacity: getComputedStyle(scrim.current).opacity }, { opacity: 0 }], { duration: motionOf().ms('quick'), fill: 'forwards' });
+      return lift ? void lift.finished.then(onClosed, onClosed) : onClosed();
+    }
     const rect = tileRect(index);
-    if (reducedMotion() || !art.current) return onClosed();
     const visible = rect && rect.bottom > 0 && rect.top < window.innerHeight;
     const { ease, ms } = motionOf();
+    // From where it is now, so closing partway through opening turns around rather than jumping.
+    const now = { transform: getComputedStyle(el).transform, borderRadius: radiusOf(el) };
+    el.getAnimations().forEach(animation => animation.cancel());
     const done = visible
-      ? art.current.animate(
-          [
-            { transform: 'none' },
-            { transform: toward(rect), borderRadius: `${TILE_RADIUS * (art.current.getBoundingClientRect().width / rect.width)}px` },
-          ],
-          { duration: ms('slow'), easing: ease, fill: 'forwards' },
-        )
-      : art.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms('quick'), fill: 'forwards' });
-    // The scrim lifts on the same curve as the visual's return, so the board shows as the visual lands.
-    scrim.current?.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: visible ? ms('slow') : ms('quick'),
-      easing: visible ? ease : 'ease-out',
+      ? el.animate([now, { transform: toward(rect), borderRadius: `${TILE_RADIUS * (el.getBoundingClientRect().width / rect.width)}px` }], {
+          duration: ms('slow'),
+          easing: ease,
+          fill: 'forwards',
+        })
+      : el.animate([{ ...now, opacity: 1 }, { transform: 'scale(0.96)', opacity: 0 }], { duration: ms('moderate'), easing: ease, fill: 'forwards' });
+    const fade = (target: HTMLElement | null, duration: number, extra: Keyframe = {}) => {
+      if (!target) return;
+      const from = getComputedStyle(target).opacity;
+      target.getAnimations().forEach(animation => animation.cancel());
+      target.animate([{ opacity: from }, { opacity: 0, ...extra }], { duration, easing: 'ease-out', fill: 'forwards' });
+    };
+    fade(words.current, ms('quick'));
+    fade(corner.current, ms('quick'));
+    fade(card.current, ms('moderate'), { transform: 'scale(0.98)' });
+    // The room brightens on the visual's curve, so Home is whole again as it lands.
+    scrim.current?.animate([{ opacity: getComputedStyle(scrim.current).opacity }, { opacity: 0 }], {
+      duration: visible ? ms('slow') : ms('moderate'),
+      easing: ease,
       fill: 'forwards',
     });
-    aside.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms('quick'), fill: 'forwards' });
     done.finished.then(onClosed, onClosed);
-  }, [index, tileRect, onClosed]);
+  }, [index, tileRect, onClosed, shown]);
 
   const step = useCallback((by: number) => onIndex((index + by + tiles.length) % tiles.length), [index, onIndex, tiles.length]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (editing) return; // the editor has the keys while it's open
+      if (editing || closing.current) return; // the editor has the keys while it's open
       if (event.key === 'ArrowRight') step(1);
       else if (event.key === 'ArrowLeft') step(-1);
     };
     // Captured, since the dialog's popup stops arrow keys on their way up (Base UI); the editor has them while it's open.
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
-  }, [close, step, editing]);
+  }, [step, editing]);
 
-  // The peek's own controls: the platform's outline button (its hover, press and focus states) made round and floating,
-  // each with its key in a tooltip.
-  const control = 'rounded-full';
   const tip = (label: string, key: string, button: React.ReactElement) => (
     <Tooltip>
       <TooltipTrigger render={button} />
@@ -334,104 +444,98 @@ function Peek({
       </TooltipContent>
     </Tooltip>
   );
+  const { wide, pad, top, gap } = layout;
+  const hidden = shown ? undefined : 0;
   return (
     // The system's dialog, for what a modal owes: the page behind it inert, focus kept inside and returned, Escape. Its
-    // popup is unstyled, so the peek keeps its own scrim and grows from its tile and back (open and close, above). The
-    // dialog stays open until the closing motion ends; asking to close (Escape) starts it, except while editing.
+    // popup is unstyled, so the peek draws its own: Home stays in view, dimmed a little, with the work in a card over it
+    // that grows from its tile and goes back (open and close, above). The dialog stays open until the closing motion
+    // ends; asking to close (Escape) starts it, except while editing.
     <Dialog open onOpenChange={next => !next && !editing && close()}>
       <DialogPortal>
         {/* Focus starts on the peek itself, not on the first thing that takes it: the live visual is an interactive frame,
             and keys pressed inside a frame stay there, so the arrows and Escape would do nothing. Clicking into the visual
             gives it the keys; clicking beside it gives them back. Focus goes back to the tile it came from, which the board
             does as the visual lands (closed, below). */}
-        <DialogPopup
-          ref={dialog}
-          aria-label={feature.title}
-          initialFocus={dialog}
-          finalFocus={false}
-          className='fixed inset-0 z-50 outline-none'
-        >
-      <div ref={scrim} className='absolute inset-0 bg-background/92 backdrop-blur-[16px]' onClick={close} />
-      <div className='pointer-events-none relative grid h-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-6 p-4 sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-1 lg:gap-12 lg:p-12'>
-        <div ref={stage} className='flex min-h-0 items-center justify-center'>
-          {scale > 0 && (
-            <div
-              ref={art}
-              key={tile.id}
-              className='pointer-events-auto origin-top-left overflow-hidden rounded-[calc(var(--radius)*2.2)] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45)] ring-1 ring-border'
-              style={{ width: w * scale, height: h * scale, opacity: ready && settled ? 1 : 0 }}
-            >
-              <Work tile={tile} origin={origins[tile.id]} width={w * scale} height={h * scale} interactive />
-            </div>
-          )}
-        </div>
-        <aside
-          ref={aside}
-          className='pointer-events-auto flex flex-col justify-center pb-2 lg:pb-0'
-          // The words wait for the visual, and arrive with it.
-          style={{ opacity: ready ? undefined : 0 }}
-        >
-          {editing && defaults ? (
-            <PeekEditor feature={feature} defaults={defaults} onDone={() => setEditing(false)} />
-          ) : (
-            <>
-              <div className='text-sm text-muted-foreground'>{feature.line}</div>
-              <h2 className='mt-1.5 text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground'>{feature.title}</h2>
-              {feature.summary && <p className='mt-4 text-base leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>}
-              {/* One action, the entry's first link, so the peek leads somewhere rather than offering a menu. */}
-              {feature.links[0] && (
-                <Go
-                  href={feature.links[0].href}
-                  className={cn(buttonVariants({ size: 'lg' }), 'mt-7 h-11 justify-between gap-3 rounded-full px-5')}
-                >
-                  {feature.links[0].label}
-                </Go>
-              )}
-            </>
-          )}
-          {/* Quiet controls under the action: step through the board around where you are in it, and, for an Admin, edit
-              these words. Closing is the corner's, as in any overlay. */}
-          {!editing && (
-            <div className='mt-6 flex items-center gap-1 text-muted-foreground'>
-              {tip(
-                'Previous',
-                '←',
-                <Button variant='ghost' size='icon-sm' onClick={() => step(-1)} aria-label='Previous'>
-                  <HugeiconsIcon icon={ArrowLeft02Icon} />
-                </Button>,
-              )}
-              <span className='min-w-12 text-center text-xs tabular-nums'>
-                {index + 1} of {tiles.length}
-              </span>
-              {tip(
-                'Next',
-                '→',
-                <Button variant='ghost' size='icon-sm' onClick={() => step(1)} aria-label='Next'>
-                  <HugeiconsIcon icon={ArrowRight02Icon} />
-                </Button>,
-              )}
-              {canFeature(me) && defaults && (
-                <Button variant='ghost' size='sm' className='ml-auto' onClick={() => setEditing(true)}>
-                  <HugeiconsIcon icon={PencilEdit02Icon} data-icon='inline-start' /> Edit
-                </Button>
-              )}
-            </div>
-          )}
-        </aside>
-      </div>
-      {tip(
-        'Close',
-        'Esc',
-        <Button
-          variant='outline'
-          size='icon-lg'
-          onClick={close}
-          aria-label='Close'
-          className={cn(control, 'absolute top-4 right-4 shadow-sm sm:top-6 sm:right-6')}
-        >
-          <HugeiconsIcon icon={Cancel01Icon} />
-        </Button>,
-      )}
+        <DialogPopup ref={dialog} aria-label={feature.title} initialFocus={dialog} finalFocus={false} className='fixed inset-0 z-50 outline-none'>
+          {/* A dim, not a curtain: no blur, so Home reads as the place you are still in, and the page stays cheap to draw
+              while the visual moves over it. */}
+          <div ref={scrim} className='absolute inset-0 bg-black/30 dark:bg-black/55' style={{ opacity: shown || dimmed ? undefined : 0 }} onClick={close} />
+          <div className='pointer-events-none absolute inset-3 flex items-center justify-center sm:inset-6 lg:inset-10'>
+            <div ref={room} className='absolute inset-0' />
+            {scale > 0 && (
+              <div className='pointer-events-auto relative flex max-h-full' style={{ padding: `${top}px ${pad}px ${pad}px`, gap, flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'center' : 'stretch', width: wide ? undefined : '100%' }}>
+                {/* The card is its own layer behind the work, so it can arrive and go without fading the visual with it. */}
+                <div ref={card} aria-hidden className='surface-overlay absolute inset-0 rounded-[calc(var(--radius)*2.2)]' style={{ opacity: hidden }} />
+                <div className='relative flex shrink-0 items-center justify-center' style={wide ? undefined : { height: h * scale }}>
+                  <div
+                    ref={art}
+                    key={tile.id}
+                    className='origin-top-left overflow-hidden rounded-[calc(var(--radius)*1.4)] ring-1 ring-foreground/10'
+                    style={{ width: w * scale, height: h * scale, opacity: hidden }}
+                  >
+                    <Work tile={tile} origin={liveId === tile.id ? origins[tile.id] : undefined} width={w * scale} height={h * scale} interactive />
+                  </div>
+                </div>
+                <aside ref={aside} className='relative flex min-h-0 shrink-0 flex-col justify-center overflow-y-auto' style={{ width: wide ? WORDS : undefined }}>
+                  <div ref={words} style={{ opacity: hidden }} className={wide ? 'py-12' : undefined}>
+                    {editing && defaults ? (
+                      <PeekEditor feature={feature} defaults={defaults} onDone={() => setEditing(false)} />
+                    ) : (
+                      <>
+                        <div className='text-sm text-muted-foreground'>{feature.line}</div>
+                        <h2 className='mt-1.5 text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground'>{feature.title}</h2>
+                        {feature.summary && <p className='mt-4 text-base leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>}
+                        {/* One action, the entry's first link, so the peek leads somewhere rather than offering a menu. */}
+                        {feature.links[0] && (
+                          <Go href={feature.links[0].href} className={cn(buttonVariants({ size: 'lg' }), 'mt-7 h-11 justify-between gap-3 rounded-full px-5')}>
+                            {feature.links[0].label}
+                          </Go>
+                        )}
+                      </>
+                    )}
+                    {/* Quiet controls under the action: step through the board around where you are in it, and, for an
+                        Admin, edit these words. Closing is the corner's, as in any overlay. */}
+                    {!editing && (
+                      <div className='mt-6 flex items-center gap-1 text-muted-foreground'>
+                        {tip(
+                          'Previous',
+                          '←',
+                          <Button variant='ghost' size='icon-sm' onClick={() => step(-1)} aria-label='Previous'>
+                            <HugeiconsIcon icon={ArrowLeft02Icon} />
+                          </Button>,
+                        )}
+                        <span className='min-w-12 text-center text-xs tabular-nums'>
+                          {index + 1} of {tiles.length}
+                        </span>
+                        {tip(
+                          'Next',
+                          '→',
+                          <Button variant='ghost' size='icon-sm' onClick={() => step(1)} aria-label='Next'>
+                            <HugeiconsIcon icon={ArrowRight02Icon} />
+                          </Button>,
+                        )}
+                        {canFeature(me) && defaults && (
+                          <Button variant='ghost' size='sm' className='ml-auto' onClick={() => setEditing(true)}>
+                            <HugeiconsIcon icon={PencilEdit02Icon} data-icon='inline-start' /> Edit
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </aside>
+                <div ref={corner} className='absolute top-3 right-3' style={{ opacity: hidden }}>
+                  {tip(
+                    'Close',
+                    'Esc',
+                    <Button variant='ghost' size='icon' onClick={close} aria-label='Close' className='rounded-[calc(var(--radius)*1.2)] text-muted-foreground hover:text-foreground'>
+                      <HugeiconsIcon icon={Cancel01Icon} />
+                    </Button>,
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         </DialogPopup>
       </DialogPortal>
     </Dialog>
@@ -456,6 +560,10 @@ export function Board({ manifest }: { manifest: Manifest }) {
   const fileOrigins = useFileOrigins(manifest, tiles.flatMap(p => p.feature.file ?? []));
   const origins = { ...visualOrigins, ...fileOrigins };
   const [open, setOpen] = useState<{ index: number; from: DOMRect } | null>(null);
+  // The tile whose visual is out in the peek, and whether the peek has landed, so the board behind it rests (its tiles
+  // hold still) only once the motion is over, never during it.
+  const [lifted, setLifted] = useState<number | null>(null);
+  const [resting, setResting] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   // The spotlight starts only once the pointer rests on a tile, so passing over the board on the way elsewhere leaves it
   // alone; moving from one tile to the next follows at once. Leaving clears it a moment later, so crossing the gap to the
@@ -478,6 +586,8 @@ export function Board({ manifest }: { manifest: Manifest }) {
       }
       return null;
     });
+    setLifted(null);
+    setResting(false);
   }, []);
   // The tiles rise in, one after another, the first time the board appears, showing the work rather than empty frames: the
   // board waits, hidden, for the pictures on screen to decode (Live shows each tile's picture until its live view draws),
@@ -531,8 +641,8 @@ export function Board({ manifest }: { manifest: Manifest }) {
                 tile={tile}
                 origin={origins[tile.id]}
                 dimmed={hovered !== null && hovered !== i}
-                paused={open !== null}
-                lifted={open?.index === i}
+                paused={resting}
+                lifted={lifted === i}
                 onHover={on => hover(i, on)}
                 onOpen={from => setOpen({ index: i, from })}
                 tileRef={el => {
@@ -570,6 +680,8 @@ export function Board({ manifest }: { manifest: Manifest }) {
           origins={origins}
           tileRect={tileRect}
           onIndex={i => setOpen(current => current && { ...current, index: i })}
+          onLift={setLifted}
+          onLanded={() => setResting(true)}
           onClosed={closed}
         />
       )}

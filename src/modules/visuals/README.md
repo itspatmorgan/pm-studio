@@ -173,10 +173,15 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   through `Live`, so the index, Overview, the versions panel and the board load the same way.
 - `Board.tsx` is Featured on the front page: justified rows, split where they come out most even by the tiles' shapes
   (no tile widths are set by hand), where each tile grows by its format's aspect ratio, its name in the corner (shown on hover or focus where there's a pointer, always on touch), a soft spotlight once the pointer rests on a tile (the rest step back to 86%), and a
-  peek that grows out of its tile once the live view has drawn (waiting at most 0.8s), with the words arriving just
-  behind it. The tile's slot stays empty while its peek is open, the corners keep the tile's radius as it grows and
-  shrinks, and closing lifts the scrim on the same curve as the visual's return. Stepping between peeks cross-fades the
-  words and fades the next visual in only once it has drawn. `shared.tsx` holds the live preview and origins.
+  peek: a card over Home, which stays in view around it, dimmed a little with no blur, so opening one never reads as
+  leaving the page. The card hugs the visual and its words (beside it on a wide screen, under it on a narrow one). The
+  tile's picture grows out of its tile on the click's own frame and the live view takes over once it has landed, so
+  loading it never competes with the motion; a visual with no picture yet waits for its live view to draw (at most
+  0.8s) while the room dims. The tile's slot stays empty while its peek is open, the corners keep the tile's radius as
+  it grows and shrinks, and the board's tiles hold still only once the peek has landed. Closing turns around from
+  wherever the visual is: the card and words go first and the visual travels back alone as the room brightens on its
+  curve. Stepping between peeks eases the card to the next size, cross-fades the words and settles the next picture in,
+  its live view following. `shared.tsx` holds the live preview and origins.
 - **What can be featured**: a visual, or a prototype's own file, so the board shows the best of the studio wherever it
   lives. A file's entry gives `file` (its permanent address) and `size` (the width and height it's laid out at, which is
   its tile's shape) in place of `visual`. It's drawn live like a visual, over its cover until it has drawn, and can be
@@ -255,7 +260,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 
 Visuals uses Studio's interface system everywhere except one place.
 
-The index, Overview, the New dialogs, the peek editor, the navigation and the stage all use Studio's components and tokens: `Button`, `Toggle`, `Kbd`, `Tooltip`, `Dialog` and the shared item pieces. The Featured peek is a `Dialog` (an unstyled `DialogPopup`, so it keeps its own scrim and its grow-from-tile motion), so the page behind it is inert and focus stays inside and returns to its tile.
+The index, Overview, the New dialogs, the peek editor, the navigation and the stage all use Studio's components and tokens: `Button`, `Toggle`, `Kbd`, `Tooltip`, `Dialog` and the shared item pieces. The Featured peek is a `Dialog` (an unstyled `DialogPopup`, so it keeps its own dim, card and grow-from-tile motion), so the page behind it is inert and focus stays inside and returns to its tile.
 
 **The versions panel is the deliberate exception** (`Versions` and the direction sheet it opens, in `VisualPage.tsx`). Reviewing versions is a workflow of its own, dense and keyboard-driven, so the panel keeps its own look, with sizes of its own:
 
