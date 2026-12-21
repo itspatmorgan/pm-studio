@@ -5,9 +5,11 @@ import { PageTitle } from '@/systems/paper/components/page-title';
 import { Prose } from '@/systems/paper/components/prose';
 import { wide } from '@/systems/paper/components/section';
 import { Signature } from '@/systems/paper/components/signature';
-import { Yearbook } from './_components/letter';
-import { Fall, Heat, Pipes, TheLine, Vane } from './_components/myth';
+import { Drawn, Yearbook } from './_components/letter';
+import { Vane } from '@/systems/paper/components/ovid';
+import { Heat, TheLine } from './_components/myth';
 import { Site } from './_components/site';
+import styles from './about.module.css';
 import sublimeSite from './assets/sublime-site.jpg';
 import backyard from './assets/photos/backyard-host.jpg';
 import dinner from './assets/photos/dinner.jpg';
@@ -17,8 +19,9 @@ import patio from './assets/photos/patio-selfie.jpg';
 import studioHome from './hosted-media/ds-home.jpg';
 
 // About, and Community inside it: a letter from him, in one column down the middle of the page, read straight through. Its moments
-// are for beauty, not illustration: a feather's vane, close up, under the title; the line from Ovid, set large; the feathers laid in
-// order, as Daedalus laid them; a warmth around the paragraph about the sun; and one barb come loose to close. What's behind a word (a place, a name, a page, the photos) opens from it, and nothing links away.
+// are for beauty, not illustration: a feather's vane, close up, under the title; the line from Ovid, set large;
+// a warmth around the paragraph about the sun; and the way out over the sea to close. Behind it all, a quiet field of dots in the
+// margins, fading out before the words, so the paper has some depth. What's behind a word (a place, a name, a page, the photos) opens from it, and nothing links away.
 
 /** Words to be read, in the letter's one column. */
 const Letter = ({ children }: { children: ReactNode }) => (
@@ -30,10 +33,10 @@ const Letter = ({ children }: { children: ReactNode }) => (
 export default function About() {
   return (
     <Site in="about">
+      <div className="relative isolate">
+      <i aria-hidden="true" className={styles.dots} />
       <div className={wide}>
-        <div className="mx-auto max-w-(--prose)">
-          <PageTitle title="I’m a product designer who took the long way here.">Before design I was a brand strategist and then a software engineer. These days I get to use all of it, and honestly, it’s the most fun I’ve ever had at work.</PageTitle>
-        </div>
+        <PageTitle title="I’m a product designer who took the long way here.">Before design I was a brand strategist and then a software engineer. These days I get to use all of it, and honestly, it’s the most fun I’ve ever had at work.</PageTitle>
       </div>
       <Vane />
 
@@ -89,8 +92,6 @@ export default function About() {
         <p>It’s about Daedalus, the inventor, trapped in a labyrinth with his son Icarus. There’s no way out, so he invents one. He takes everything he knows and builds wings.</p>
         <p>It’s still how I make sense of my own path. Every time I felt stuck, the way out looked the same. Learn a new craft, and build my way through.</p>
       </Letter>
-
-      <Pipes />
 
       <Letter>
         <p>Now the whole industry is in the labyrinth. AI has changed how we design and build software more in the last couple of years than in my entire career, and a lot of what we thought we knew is up for grabs.</p>
@@ -148,7 +149,8 @@ export default function About() {
         </div>
       </Letter>
 
-      <Fall />
+      <Drawn of="away" />
+      </div>
     </Site>
   );
 }
