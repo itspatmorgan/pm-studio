@@ -6,7 +6,7 @@ import { Mark } from '@/systems/uads/components/mark';
 import { PrintedPortrait } from '@/systems/uads/components/portrait';
 import { social } from '@/systems/uads/components/site-shell';
 import { useDark } from '@/systems/uads/components/theme-hooks';
-import { body, listed, nameLink, Out, serif, statement } from '@/systems/uads/components/type';
+import { body, heading, listed, name, nameLink, Out, serif } from '@/systems/uads/components/type';
 import { Product, WorkCard } from '@/systems/uads/components/work-card';
 import { GithubIcon, HugeiconsIcon } from '@/systems/uads/libraries/icons';
 import { caseStudies } from './_data/case-studies';
@@ -24,7 +24,7 @@ import banner from './assets/unknown-arts.webp';
 function Row({ to, href, essay, picture, title, sub }: { to?: string; href?: string; essay?: string; picture: ReactNode; title: string; sub: string }) {
   const inner = (
     <>
-      <span className="relative block aspect-video w-28 shrink-0 overflow-hidden border border-(--line) sm:w-36">{picture}</span>
+      <span className="relative block aspect-video w-24 shrink-0 overflow-hidden border border-(--line) sm:w-36">{picture}</span>
       <span className="min-w-0">
         <span className={`${listed} block`}><span className={nameLink}>{title}</span></span>
         <span className={`${body} mt-1 block`}>{sub}</span>
@@ -43,8 +43,8 @@ function Row({ to, href, essay, picture, title, sub }: { to?: string; href?: str
 }
 
 const Part = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section aria-label={title} className="mt-14">
-    <h2 className={`${serif} text-[1.125rem] italic text-muted-foreground`}>{title}</h2>
+  <section aria-label={title} className="mt-(--item)">
+    <h2 className={name}>{title}</h2>
     <ul className="mt-4 border-b border-(--line)">{children}</ul>
   </section>
 );
@@ -72,24 +72,25 @@ export default function Links() {
   const dark = useDark(root);
   return (
     <Site in="links">
-      <div ref={root} className="mx-auto w-full max-w-[34rem] px-6 pt-14 md:pt-20">
-        <header className="flex items-center gap-6">
+      <div ref={root} className="mx-auto w-full max-w-[34rem] px-6 pt-(--section)">
+        <header className="flex items-center gap-5 sm:gap-6">
           <div className="w-24 shrink-0 sm:w-28"><PrintedPortrait alt="Patrick Morgan" className="aspect-square" /></div>
-          <div>
-            <h1 className={`${statement} text-[2.5rem] leading-[1.05]`}>Patrick Morgan</h1>
-            <p className={`${serif} mt-2 text-[1.125rem] italic text-muted-foreground`}>
+          <div className="min-w-0">
+            <h1 className={heading}>Patrick Morgan</h1>
+            {/* The line under a page's name, in roman a shade lighter, as every page's title has it. */}
+            <p className={`${serif} mt-2 text-[1.125rem] leading-[1.4] text-muted-foreground sm:text-[1.25rem]`}>
               {['Designing at Sublime.', 'Writing Unknown Arts.', 'Building Design Studio.'].map((beat, i) => <Fragment key={beat}>{i > 0 && ' '}<span className="inline-block">{beat}</span></Fragment>)}
             </p>
           </div>
         </header>
 
-        <section aria-label="Design Studio" className="mt-12">
+        <section aria-label="Design Studio" className="mt-(--opening)">
           <Link to="design-studio" className="group block">
             <WorkCard of="design-studio" />
-            <span className={`${listed} mt-5 block`}><span className={nameLink}>Design Studio</span></span>
+            <span className={`${name} mt-6 block`}><span className={nameLink}>Design Studio</span></span>
             <span className={`${body} mt-1 block`}>An open-source prototyping environment</span>
           </Link>
-          <ul className="mt-6 border-b border-(--line)">
+          <ul className="mt-8 border-b border-(--line)">
             <Row href={REPOSITORY} title="Source on GitHub" sub="itspatmorgan/design-studio" picture={<Plain><HugeiconsIcon icon={GithubIcon} size={30} aria-hidden="true" /></Plain>} />
             <Row to="case-studies/design-studio" title="Design Studio case study" sub="How I designed and built it" picture={<Product of="design-studio" />} />
           </ul>
