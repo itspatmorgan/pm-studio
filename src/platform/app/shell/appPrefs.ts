@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -15,6 +16,7 @@ import { addressTheme } from '@/platform/app/shell/scenes';
 
 const COLOR_MODE_KEY = 'design-studio:color-mode'; // "light" | "dark"; unset = follow the system
 const SECTION_NAV_KEY = 'design-studio:section-nav'; // "open" | "closed"
+const SECTION_NAV_KEPT_KEY = 'design-studio:section-nav-kept'; // "kept" | unset: kept open beside the page when immersive
 const SECTION_NAV_WIDTH_KEY = 'design-studio:section-nav-width'; // pixels
 const SHOW_ALL_FILES_KEY = 'design-studio:show-all-files'; // "shown" | "hidden"
 
@@ -91,20 +93,43 @@ export function usePhone() {
 // Systems, and any module's section). ⌘; (Ctrl+; on Windows) and the rail's toggle change it. Over the page
 // instead (`overlay`: on a phone, and in the immersive frame, frame.tsx) it is closed until asked for, not saved,
 // and closed again by Escape or by going somewhere (App.tsx, SectionNav.tsx).
-export function useSectionNav(overlay: boolean) {
+// Where it can be kept (`keepable`: the immersive frame on a wider screen), a person can keep it open instead: it then
+// sits beside the page, stays open as they go from page to page, and opens by itself on the next visit (`kept`, saved).
+// The bar's toggle still hides and shows it; turning keeping off makes it a panel over the page again.
+export function useSectionNav(overlay: boolean, keepable: boolean) {
   const [open, setOpen] = useState(() => localStorage.getItem(SECTION_NAV_KEY) !== 'closed');
-  const [sheet, setSheet] = useState(false);
+  const [keep, setKeep] = useState(() => localStorage.getItem(SECTION_NAV_KEPT_KEY) === 'kept');
+  const kept = overlay && keepable && keep;
+  const [sheet, setSheet] = useState(kept);
+  const keptRef = useRef(kept);
+  useLayoutEffect(() => {
+    keptRef.current = kept;
+  }, [kept]);
 
   useEffect(() => {
     localStorage.setItem(SECTION_NAV_KEY, open ? 'open' : 'closed');
   }, [open]);
 
   const toggle = useCallback(() => (overlay ? setSheet(o => !o) : setOpen(o => !o)), [overlay]);
-  const close = useCallback(() => setSheet(false), []);
-  // Leaving the overlay (a wider window, or the studio frame) closes it, so it doesn't reappear by itself.
+  // Going somewhere, Escape and a click beside it close it over the page, but not where it's kept.
+  const close = useCallback(() => {
+    if (!keptRef.current) setSheet(false);
+  }, []);
+  const toggleKept = useCallback(() => {
+    setKeep(k => {
+      if (k) localStorage.removeItem(SECTION_NAV_KEPT_KEY);
+      else localStorage.setItem(SECTION_NAV_KEPT_KEY, 'kept');
+      return !k;
+    });
+  }, []);
+  // Leaving the overlay (a wider window, or the studio frame) closes it, so it doesn't reappear by itself; coming
+  // where it's kept opens it.
   useEffect(() => {
     if (!overlay) setSheet(false);
   }, [overlay]);
+  useEffect(() => {
+    if (kept) setSheet(true);
+  }, [kept]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -130,12 +155,12 @@ export function useSectionNav(overlay: boolean) {
 
   useEffect(() => {
     if (!overlay || !sheet) return;
-    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && setSheet(false);
+    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && close();
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [overlay, sheet]);
+  }, [overlay, sheet, close]);
 
-  return { open: overlay ? sheet : open, toggle, close, overlay };
+  return { open: overlay ? sheet : open, toggle, close, overlay, keepable: overlay && keepable, kept, toggleKept };
 }
 
 // Whether the prototype navigation lists every file, not just what the app opens (dev only). Shared
@@ -158,12 +183,22 @@ export function useShowAllFiles() {
   return [showAll, toggle] as const;
 }
 
-// Whether the section navigation is showing, whether it opens over the page, and how to close it there. Each
-// SectionNav (shell/nav/) reads it and hides itself.
-export const SectionNavContext = createContext<{ open: boolean; close: () => void; overlay: boolean }>({
+// Whether the section navigation is showing, whether it opens over the page, and how to close it there, and whether
+// it can be kept open beside the page instead, and is. Each SectionNav (shell/nav/) reads it and hides itself.
+export const SectionNavContext = createContext<{
+  open: boolean;
+  close: () => void;
+  overlay: boolean;
+  keepable: boolean;
+  kept: boolean;
+  toggleKept: () => void;
+}>({
   open: true,
   close: () => {},
   overlay: false,
+  keepable: false,
+  kept: false,
+  toggleKept: () => {},
 });
 export const useSectionNavState = () => useContext(SectionNavContext);
 
