@@ -69,6 +69,10 @@
 .drawn.drawn.drawn > [class~='cs-slide'] {
   padding-top: 0;
 }
+/* Nor the room a slide leaves between its words and its picture, so the picture sits centred in what holds it. */
+.drawn.drawn.drawn :is([class~='cs-scene'], [class~='cs-slide'] > [class~='cs-stage']) {
+  margin-top: 0;
+}
 .bare.bare.bare [class~='cs-tour'] {
   display: none;
 }

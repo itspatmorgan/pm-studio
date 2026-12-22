@@ -4,7 +4,7 @@ import { ArrowExpand01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, Hug
 import { outlined } from '../button';
 import { dots } from '../figure';
 import sheet from '../opens/opens.module.css';
-import { TourBar, TourCaption, TourHost, type Tour } from '@unknown-arts/kit/case-study/scene';
+import { TourBar, TourCaption, TourHost, TourPlay, type Tour } from '@unknown-arts/kit/case-study/scene';
 import { usePortal } from '../provider';
 import { body, name as named, serif, small } from '../type';
 import study from './case-study.module.css';
@@ -165,7 +165,7 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
           >
             {/* Read top down: where you are (the case study, the slide, the way on), then what this slide says, then the picture that
                 shows it, with the step it's on said under it like a subtitle. A rule closes the bar; the picture has a field of its own. */}
-            <header className="flex h-14 shrink-0 items-center gap-4 border-b border-(--line) pr-2 pl-5 md:gap-6">
+            <header className="flex h-14 shrink-0 items-center gap-4 border-b border-(--line) pr-2 pl-5 md:gap-6 md:pr-5 md:pl-8">
               <Dialog.Title className={`${serif} min-w-0 truncate [white-space:nowrap]! text-[1.25rem] leading-[1.3]`}>{title}</Dialog.Title>
               <span className={`${small} ml-auto shrink-0 max-md:hidden`}>{at === null ? '' : `${at + 1} of ${frames.length}`}</span>
               <div className="max-md:hidden"><div className="flex">
@@ -180,9 +180,11 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
               <p className={`${named} text-balance max-md:text-[1.25rem]`}>{shown?.title}</p>
               {shown?.line && <p className={`${body} mt-1.5 max-w-[62ch] text-pretty`}>{shown.line}</p>}
             </div>
+            {/* The picture's field: the picture centered in it, its step said under it, and the field's corner holding pause, as a slide's
+                corner holds expand on the page. */}
             <div className={`relative flex min-h-0 flex-1 flex-col border-t border-(--line) ${dots}`}>
               <div className="relative min-h-0 flex-1">
-                <div className="absolute inset-4 [container-type:size] md:inset-x-8 md:top-8 md:bottom-4">
+                <div className="absolute inset-5 [container-type:size] md:inset-8">
                   {shown?.cover ? (
                     <div className="grid size-full place-items-center">
                       <div key={at} style={{ width: 'min(100cqw, 100cqh * 16 / 9)' }} className="texture-bg relative aspect-[16/9] border border-(--line)">{shown.demo}</div>
@@ -193,11 +195,12 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
                 </div>
               </div>
               {tour && !shown?.cover && (
-                <div className="flex shrink-0 flex-col items-center gap-1 px-5 pb-4 text-center md:pb-6">
+                <div className="flex shrink-0 flex-col items-center gap-4 px-14 pb-6 text-center md:pb-8">
                   <TourCaption tour={tour} className="relative min-h-6 w-full max-w-[56ch] text-[15px] leading-6 text-balance" />
-                  <TourBar tour={tour} />
+                  <TourBar tour={tour} play={false} />
                 </div>
               )}
+              {tour && !shown?.cover && <TourPlay tour={tour} size={14} className="absolute right-0 bottom-0 z-10 grid size-10 cursor-pointer place-items-center border-t border-l border-(--line) bg-background text-muted-foreground transition-colors hover:bg-(--stock) hover:text-(--on-stock) focus-visible:bg-(--stock) focus-visible:text-(--on-stock)" />}
             </div>
             {/* On a phone the way on sits under the thumb. */}
             <nav aria-label="Slides" className="flex h-14 shrink-0 items-center justify-between border-t border-(--line) px-3 md:hidden">

@@ -181,8 +181,8 @@ export function useHostedTour(tour: Tour): boolean {
 
 /** The segments (when there is more than one step) and the button. `still` draws them as a picture of progress with nothing to
  *  press, for a tour shown inside something that is itself a button. */
-export function TourBar({ tour, still = false }: { tour: Tour; still?: boolean }) {
-  const label = tour.button === 'replay' ? `Replay ${tour.title}` : `${tour.button === 'pause' ? 'Pause' : 'Play'} ${tour.title}`;
+export function TourBar({ tour, still = false, play = true }: { tour: Tour; still?: boolean; /** Draw the button here; a host that places it elsewhere uses TourPlay. */ play?: boolean }) {
+  const label = tourLabel(tour);
   const Segment = still ? 'span' : 'button';
   return <div className="cs-tour-controls">
     {tour.steps.length > 1 && <ol className="cs-beats" aria-hidden={still || undefined}>
@@ -193,10 +193,22 @@ export function TourBar({ tour, still = false }: { tour: Tour; still?: boolean }
         </Segment>
       </li>)}
     </ol>}
-    {!still && tour.button && <button type="button" className="cs-tour-play" aria-label={label} title={label} onClick={tour.press}>
-      <HugeiconsIcon icon={tour.button === 'replay' ? ArrowReloadHorizontalIcon : tour.button === 'pause' ? PauseIcon : PlayIcon} size={14} strokeWidth={1.8} />
+    {!still && play && tour.button && <button type="button" className="cs-tour-play" aria-label={label} title={label} onClick={tour.press}>
+      <TourPlayIcon tour={tour} />
     </button>}
   </div>;
+}
+
+const tourLabel = (tour: Tour) => tour.button === 'replay' ? `Replay ${tour.title}` : `${tour.button === 'pause' ? 'Pause' : 'Play'} ${tour.title}`;
+function TourPlayIcon({ tour, size = 14 }: { tour: Tour; size?: number }) {
+  return <HugeiconsIcon icon={tour.button === 'replay' ? ArrowReloadHorizontalIcon : tour.button === 'pause' ? PauseIcon : PlayIcon} size={size} strokeWidth={1.8} />;
+}
+
+/** The play, pause or replay button on its own, for a host that sets it apart from the segments; nothing under reduced motion. */
+export function TourPlay({ tour, className, size }: { tour: Tour; className: string; size?: number }) {
+  if (!tour.button) return null;
+  const label = tourLabel(tour);
+  return <button type="button" className={className} aria-label={label} title={label} onClick={tour.press}><TourPlayIcon tour={tour} size={size} /></button>;
 }
 
 /** The current step's caption, easing in as the step changes. */
