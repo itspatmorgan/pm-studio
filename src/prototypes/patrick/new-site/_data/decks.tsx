@@ -3,6 +3,7 @@ import { AgentFlow, Dashboards, HeroBotSignals, Kits, RuleEditor, SignalChain, T
 import { DaysSaved, FigmaFlow, QueryBuilderDemo, QueryNaturalLanguage, QuerySearchBlank, QuerySentence } from '@/systems/uads/components/query-builder';
 import { GalleryGrowth, Handoff, OpenStudio, RulesMap, ScopeCheck, StudioRange, Workspace } from '@/systems/uads/components/studio-case';
 import { AdeJobs, AutoAccepted, AutomationConfig, HeroRule, JobReview, MessageDetail } from '@/systems/uads/components/sublime';
+import { Product } from '@/systems/uads/components/work-card';
 import { caseStudies } from './case-studies';
 
 /** Each case study's product at work: its hero, then the demo for each of its points, by the point's id in its copy. Its page and
@@ -33,13 +34,15 @@ export const decks = {
 
 type Slug = keyof typeof decks;
 
-/** A case study's slides for its row on Work: the hero, under what came of it, then each point with a demo, in its copy's order. */
+/** A case study's slides for its row on Work: its card, the summary Home shows, under what came of it; then the hero, under what it
+ *  is; then each point with a demo, in its copy's order. */
 export function framesOf(slug: Slug) {
   const { caseStudy } = caseStudies[slug];
   const demos: Record<string, ReactNode> = decks[slug].demos;
   const slides: Record<string, { title: string; line?: string }> = caseStudy.slides;
   return [
-    { title: caseStudy.brief.outcome, demo: decks[slug].hero },
+    { title: caseStudy.brief.outcome, demo: <Product of={slug} />, cover: true },
+    { title: caseStudy.subline, demo: decks[slug].hero },
     ...Object.entries(slides).flatMap(([id, s]) => (demos[id] ? [{ ...s, demo: demos[id] }] : [])),
   ];
 }

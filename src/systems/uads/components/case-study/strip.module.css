@@ -44,10 +44,10 @@
     margin-top: 0;
   }
 }
-/* Every slide is cut to one frame, the stage's usual shape on the product's own ground, and its demo is drawn whole in it, centred,
+/* Every slide is cut to one frame, 16 by 9 as a project's card is, on the product's own ground, and its demo is drawn whole in it, centred,
    so a short one isn't left high and a tall one isn't cut off. Until it's made, the frame holds its place. */
 .frame {
-  aspect-ratio: 1100 / 675;
+  aspect-ratio: 16 / 9;
   border: 1px solid var(--line);
   transition: border-color 150ms;
 }

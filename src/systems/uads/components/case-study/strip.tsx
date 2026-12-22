@@ -1,7 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowExpand01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, HugeiconsIcon, PlayIcon } from '../../libraries/icons';
-import { button, outlined } from '../button';
+import { ArrowExpand01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, HugeiconsIcon } from '../../libraries/icons';
+import { outlined } from '../button';
 import { dots } from '../figure';
 import sheet from '../opens/opens.module.css';
 import { usePortal } from '../provider';
@@ -64,7 +64,8 @@ function useNear<T extends Element>() {
   return [ref, near] as const;
 }
 
-export type Frame = { title: string; line?: string; demo: ReactNode };
+/** `cover` is a picture made to fill a 16 by 9 frame as it is, such as a project's card, rather than a demo drawn and scaled to fit. */
+export type Frame = { title: string; line?: string; demo: ReactNode; cover?: boolean };
 type Copy = { company: { name: string; logo: string }; subline: string; brief: { when: string; role: string; team: string; outcome: string } };
 
 function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: string; n: number; of: number; onOpen: () => void }) {
@@ -72,11 +73,14 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
   return (
     <li ref={ref} className={styles.slide}>
       <button type="button" onClick={onOpen} aria-label={`Show: ${frame.title}`} className={`group block w-full cursor-pointer text-left ${styles.shot}`}>
-        <span inert className={`texture-bg relative block ${styles.frame}`}>{near && <Fitted product={product} bare>{frame.demo}</Fitted>}</span>
-        <span className={`${small} mt-5 flex items-center gap-2`}>
-          {n} of {of}
-          <HugeiconsIcon icon={ArrowExpand01Icon} size={13} aria-hidden="true" className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+        <span className={`texture-bg relative block ${styles.frame}`}>
+          <span inert className="contents">{near && (frame.cover ? <span className="absolute inset-0">{frame.demo}</span> : <Fitted product={product} bare>{frame.demo}</Fitted>)}</span>
+          {/* The corner Home's pictures open from, so a slide says it opens the same way. */}
+          <span aria-hidden="true" className="absolute right-0 bottom-0 z-10 grid size-8 place-items-center border-t border-l border-(--line) bg-background text-muted-foreground transition-colors group-hover:bg-(--stock) group-hover:text-(--on-stock) group-focus-visible:bg-(--stock) group-focus-visible:text-(--on-stock)">
+            <HugeiconsIcon icon={ArrowExpand01Icon} size={14} />
+          </span>
         </span>
+        <span className={`${small} mt-5 block`}>{n} of {of}</span>
         <span className={`${named} mt-2 block max-md:text-[1.125rem]`}>{frame.title}</span>
         {frame.line && <span className={`${body} mt-2 block max-w-[52ch] max-md:hidden`}>{frame.line}</span>}
       </button>
@@ -90,27 +94,12 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
   const container = usePortal();
   const [at, setAt] = useState<number | null>(null);
   const [from, setFrom] = useState('50% 50%');
-  const [edge, setEdge] = useState({ start: true, end: false });
-  useEffect(() => {
-    const t = track.current;
-    if (!t) return;
-    const read = () => setEdge({ start: t.scrollLeft < 8, end: t.scrollLeft + t.clientWidth > t.scrollWidth - 8 });
-    read();
-    t.addEventListener('scroll', read, { passive: true });
-    return () => t.removeEventListener('scroll', read);
-  }, []);
   const open = (i: number, el?: Element | null) => {
     const box = el?.getBoundingClientRect();
     if (box) setFrom(`${box.left + box.width / 2}px ${box.top + box.height / 2}px`);
     setAt(i);
   };
   const step = (by: number) => setAt(i => (i === null ? i : Math.min(frames.length - 1, Math.max(0, i + by))));
-  /** A slide along, the way the arrows go. */
-  const along = (by: number) => {
-    const t = track.current;
-    const slide = t?.children[1] as HTMLElement | undefined;
-    if (t && slide) t.scrollBy({ left: by * (slide.offsetWidth + 40), behavior: 'smooth' });
-  };
   const shown = at === null ? null : frames[at];
   const { subline, brief } = caseStudy;
   return (
@@ -130,25 +119,20 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
             <div><dt className="text-muted-foreground">Role</dt><dd className="mt-1">{brief.role}</dd></div>
             <div><dt className="text-muted-foreground">Team</dt><dd className="mt-1">{brief.team}</dd></div>
           </dl>
-          <div className="mt-8 flex items-center justify-between gap-6">
-            <button type="button" onClick={e => open(0, e.currentTarget)} className={`${button()} cursor-pointer`}>
-              <HugeiconsIcon icon={PlayIcon} size={14} aria-hidden="true" />
-              Step through it
-            </button>
-            <span className="flex">
-              <button type="button" aria-label="Back a slide" disabled={edge.start} onClick={() => along(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
-              <button type="button" aria-label="On a slide" disabled={edge.end} onClick={() => along(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
-            </span>
-          </div>
+          {/* An extra way in, for whoever wants the slides large and one at a time: the slides themselves are the first. */}
+          <button type="button" onClick={e => open(0, e.currentTarget)} className={`${outlined} mt-8 cursor-pointer`}>
+            View as slideshow
+            <HugeiconsIcon icon={ArrowExpand01Icon} size={14} aria-hidden="true" />
+          </button>
         </li>
         {frames.map((f, i) => (
           <Slide key={f.title} frame={f} product={product} n={i + 1} of={frames.length} onOpen={() => open(i, track.current?.children[i + 1])} />
         ))}
       </ol>
       <div className="mt-6 px-(--inset) md:hidden">
-        <button type="button" onClick={e => open(0, e.currentTarget)} className={`${button()} cursor-pointer`}>
-          <HugeiconsIcon icon={PlayIcon} size={14} aria-hidden="true" />
-          Step through it
+        <button type="button" onClick={e => open(0, e.currentTarget)} className={`${outlined} cursor-pointer`}>
+          View as slideshow
+          <HugeiconsIcon icon={ArrowExpand01Icon} size={14} aria-hidden="true" />
         </button>
       </div>
       <Dialog.Root open={at !== null} onOpenChange={o => !o && setAt(null)}>
@@ -170,7 +154,15 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
               </Dialog.Close>
             </header>
             <div className={`relative min-h-0 flex-1 ${dots}`}>
-              <div className="absolute inset-4 md:inset-8">{shown && <Fitted key={at} product={product}>{shown.demo}</Fitted>}</div>
+              <div className="absolute inset-4 [container-type:size] md:inset-8">
+                {shown?.cover ? (
+                  <div className="grid size-full place-items-center">
+                    <div key={at} style={{ width: 'min(100cqw, 100cqh * 16 / 9)' }} className="texture-bg relative aspect-[16/9] border border-(--line)">{shown.demo}</div>
+                  </div>
+                ) : (
+                  shown && <Fitted key={at} product={product}>{shown.demo}</Fitted>
+                )}
+              </div>
             </div>
             <footer className="flex shrink-0 items-end gap-6 border-t border-(--line) px-5 py-4 md:px-8 md:py-5">
               <div className="min-w-0 flex-1">
