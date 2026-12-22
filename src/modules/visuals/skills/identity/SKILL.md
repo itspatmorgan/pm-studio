@@ -7,7 +7,7 @@ metadata:
   formats: board-card, board-companion
   ask: "Show the mark at each size it's drawn at."
   gives: "A board tile showing one part of the brand in use (the mark, the type, the colour), from the design system's own tokens and assets."
-  ships: "It stays here as the reference: the parts it shows already live in the design system."
+  ships: "Into the design system as the mark, type or colour it shows, which everything else draws."
 ---
 
 # Identity

@@ -20,6 +20,7 @@ import {
   Image02Icon,
   Link01Icon,
   Tick02Icon,
+  Rocket01Icon,
 } from '@hugeicons/core-free-icons';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { artifactLabel, canChangePrototype, revealInFinder, useManifest, useMe, type Prototype } from '#studio/data';
@@ -43,6 +44,7 @@ import {
   Cover,
   data,
   leadOf,
+  putToUsePrompt,
   ownerOf,
   useOrigins,
   useStable,
@@ -58,11 +60,14 @@ import { exportsLink } from './SavedExports.tsx';
 
 const HEADING = 'mb-3 text-sm font-semibold text-foreground';
 
-// Which version a card shows, and how many there are: "Picked v03 · 8 versions", or "No pick yet · 3 versions". The
-// rest of the review (what's rejected, what's in the running) is the visual's own page's to show.
+// Which version a card shows, whether it's the one in use, and how many there are: "Picked v03, live · 8 versions",
+// "Picked v04 · v03 live · 8 versions" while a new pick waits to be put to use, or "No pick yet · 3 versions". The rest
+// of the review (what's rejected, what's in the running) is the visual's own page's to show.
 const standing = (visual: Visual) => {
   const count = `${visual.versions.length} ${visual.versions.length === 1 ? 'version' : 'versions'}`;
-  return [visual.selected ? `Picked ${versionName(visual.selected)}` : 'No pick yet', count].join(' · ');
+  const { selected, live } = visual;
+  const pick = !selected ? 'No pick yet' : live?.studioId === selected.studioId ? `Picked ${versionName(selected)}, live` : `Picked ${versionName(selected)}`;
+  return [pick, live && live.studioId !== selected?.studioId && `${versionName(live)} live`, count].filter(Boolean).join(' · ');
 };
 
 // Whether the version a card shows is saved to the cloud: a quiet cloud, named on hover, at the line's end. Words only
@@ -314,6 +319,21 @@ function VisualMenu({ visual, proto, project }: { visual: Visual; proto: Prototy
         icon: Link01Icon,
         onSelect: () => copy(new URL(router.buildLocation({ to: versionHref(visual) as never }).href, location.origin).href, 'Link copied'),
       },
+    ],
+    // A pick that isn't in use yet: the job that puts it there, for your agent (putToUsePrompt, as on the visual's page).
+    [
+      local &&
+        canChangePrototype(proto, me) &&
+        visual.selected &&
+        visual.live?.studioId !== visual.selected.studioId && {
+          label: `Put ${versionName(visual.selected)} to use`,
+          icon: Rocket01Icon,
+          onSelect: () =>
+            copy(
+              putToUsePrompt(project, visual, visual.selected!, data(manifest)?.types.find(t => t.id === visual.type)),
+              `Prompt copied. Your agent puts ${versionName(visual.selected!)} to use.`,
+            ),
+        },
     ],
     // The front page board shows a visual's pick, so only a picked visual can be featured (feature.ts).
     [

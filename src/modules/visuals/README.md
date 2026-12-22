@@ -62,6 +62,13 @@ export default function AdeCard() {
 }
 ```
 
+- **Live** in `defineVisual` (`live: 'itspatmorgan.com/work'`) marks the version the design system and the site draw now,
+  and where: at most one per visual (`build.ts` checks), listed as the visual's `live`. It can trail the pick while a new
+  direction is explored. A visual's page shows Live on that version, "v03 is live" on the others, and **Put to use** on a
+  pick that isn't live yet; its card on Overview reads "Picked v04 · v03 live" and offers the same in its menu. Put to use
+  copies the job for an agent (`putToUsePrompt` in `shared.tsx`, the use-visuals skill's step 8), since moving a
+  drawing into the system is code: keep the live version drawing what shipped, put the pick where its type ships, move
+  `live`. The next-version prompt reminds the agent to change copies in the project, never the system, while one is live.
 - **Status** in `defineVisual`: `status: 'selected'` (picked; at most one per visual) or `status: 'rejected'`, and absent
   while the version is in the running. `direction` is a sentence or two on what the next version should change.
   `declaration.ts` reads and changes these fields in place, for the build and the module's route.

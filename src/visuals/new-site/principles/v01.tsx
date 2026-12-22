@@ -5,7 +5,7 @@ import { caption } from '@/systems/uads/components/type';
 import { Sheet } from '../_components/Sheet';
 
 // As the home page has it: eight in boxes, each with its name as a caption.
-export const visual = defineVisual({ format: 'figure', type: 'page-figure', status: 'selected' });
+export const visual = defineVisual({ format: 'figure', type: 'page-figure', status: 'selected', live: 'itspatmorgan.com' });
 
 export default function Version() {
   return (

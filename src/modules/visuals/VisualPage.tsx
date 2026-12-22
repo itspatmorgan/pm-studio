@@ -63,13 +63,13 @@ import {
   toast,
 } from '#studio/components';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import { Live, StatusGlyph, data, nextName, nextPrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
+import { Live, StatusGlyph, data, nextName, nextPrompt, putToUsePrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
 import { ProjectOverview } from './ProjectOverview.tsx';
 import { addVersionToCanvas, canvasesOf } from './canvas.ts';
 import { canExport, canSave } from './exporting.ts';
 import { ExportDialog, requestExport } from './ExportDialog.tsx';
 import { exportsLink, SavedExports } from './SavedExports.tsx';
-import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
+import { STATUSES, type Status, type Visual, type VisualProject, type VisualType, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
 // Unset, a flag is its outline icon; set, it becomes the status's own filled glyph (StatusGlyph's ● and ⊘, drawn solid),
@@ -872,6 +872,11 @@ function Versions({
                               {versionName(version)}
                             </span>
                             {held && <span className='text-[11px] leading-[16px] text-muted-foreground'>pinned</span>}
+                            {version.live && (
+                              <Tip label={`Live on ${version.live}`}>
+                                <span role='img' aria-label='Live' className='inline-block size-1.5 shrink-0 rounded-full bg-foreground' />
+                              </Tip>
+                            )}
                             <SavedGlyph project={project} version={version} />
                             {version.direction && (
                               // Its direction for the next version: read it on hover, edit it on click.
@@ -933,6 +938,70 @@ function Versions({
  * to date (a cloud with a tick), or changed since it was saved (a dot: its drawing differs from the saved images', as
  * when it was edited in place rather than as a new version, and saving again brings them up to date). The same
  * fingerprint marks the file "changed since" on the Exports page, so the two always agree. */
+// Where the visual is in use, and the step that changes it. The live version (its defineVisual `live`) is what the design
+// system and the site draw now; the pick can be ahead of it while a new direction is explored. On the live version: a
+// Live mark naming where. On any other: a link back to the live one. On the pick, while it isn't live: Put to use, which
+// copies the job for your agent (putToUsePrompt, use-visuals step 8), since moving a drawing into the system is code.
+function InUse({
+  project,
+  visual,
+  version,
+  visualType,
+  editable,
+}: {
+  project: VisualProject;
+  visual: Visual;
+  version: VisualVersion;
+  visualType?: VisualType;
+  editable: boolean;
+}) {
+  const navigate = useNavigate();
+  const live = visual.live;
+  const name = versionName(version);
+  if (live?.studioId === version.studioId)
+    return (
+      <Tip label={`${name} is what ${live.live} shows now`}>
+        <span className='mr-1 inline-flex h-7 max-w-64 items-center gap-1.5 rounded-md px-2 text-xs text-foreground'>
+          <span aria-hidden className='size-1.5 shrink-0 rounded-full bg-foreground' />
+          <span className='font-medium'>Live</span>
+          <span className='truncate text-muted-foreground'>on {live.live}</span>
+        </span>
+      </Tip>
+    );
+  const promote = editable && version.status === 'selected';
+  return (
+    <>
+      {live && (
+        <Tip label={`Open ${versionName(live)}, what ${live.live} shows now`}>
+          <button
+            type='button'
+            onClick={() => void navigate({ to: versionHref(visual, live) as never })}
+            className='mr-1 inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
+          >
+            <span aria-hidden className='size-1.5 shrink-0 rounded-full bg-foreground' />
+            {versionName(live)} is live
+          </button>
+        </Tip>
+      )}
+      {promote && (
+        <Tip label={live ? `Replace ${versionName(live)} on ${live.live} with ${name}` : `Put ${name} where a ${visualType?.label.toLowerCase() ?? 'visual'} ships`}>
+          <Button
+            size='sm'
+            className='mr-1'
+            onClick={() =>
+              void navigator.clipboard
+                .writeText(putToUsePrompt(project, visual, version, visualType))
+                .then(() => toast.add({ title: `Prompt copied. Your agent puts ${name} to use.` }))
+            }
+          >
+            Put to use
+          </Button>
+        </Tip>
+      )}
+    </>
+  );
+}
+
 function SaveToCloud({ project, visual, version }: { project: VisualProject; visual: Visual; version: VisualVersion }) {
   const navigate = useNavigate();
   const saved = project.saved.filter(entry => entry.version === version.studioId);
@@ -1012,7 +1081,7 @@ function VisualDetail({
     });
   };
   const versions = visual.versions.map(v => (pending[v.studioId] ? { ...v, ...pending[v.studioId] } : v));
-  const shownVisual = { ...visual, versions, selected: versions.find(v => v.status === 'selected') ?? null };
+  const shownVisual = { ...visual, versions, selected: versions.find(v => v.status === 'selected') ?? null, live: versions.find(v => v.live) ?? null };
   const current = versions.find(v => v.path === item.path)!;
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [directing, setDirecting] = useState<string | null>(null);
@@ -1149,6 +1218,7 @@ function VisualDetail({
           </div>
         )}
         <div className='ml-auto flex shrink-0 items-center gap-1'>
+          <InUse project={project} visual={shownVisual} version={current} visualType={visualType} editable={editable} />
           {canExport() && (
             // The version on the stage at each of its formats, downloaded (ExportDialog.tsx). Saving it to the project is on
             // its card's menu in the versions panel, as on Overview.

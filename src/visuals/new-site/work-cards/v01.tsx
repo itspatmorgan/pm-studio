@@ -4,7 +4,7 @@ import { WorkCard } from '@/systems/uads/components/work-card';
 import { Sheet } from '../_components/Sheet';
 
 // As the home page has it: two pieces of work, each at work in its own card.
-export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure', status: 'selected' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure', status: 'selected', live: 'itspatmorgan.com/work' });
 
 export default function Version() {
   return (

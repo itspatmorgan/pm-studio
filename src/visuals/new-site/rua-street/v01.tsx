@@ -5,7 +5,7 @@ import { Street } from '@/systems/uads/components/street';
 import { Sheet } from '../_components/Sheet';
 
 // As the home page has it: the street to walk along, with the sun to move under it.
-export const visual = defineVisual({ format: 'figure', type: 'live-graphic', status: 'selected' });
+export const visual = defineVisual({ format: 'figure', type: 'live-graphic', status: 'selected', live: 'itspatmorgan.com' });
 
 export default function Version() {
   const [hour, setHour] = useState<number | null>(18.4);

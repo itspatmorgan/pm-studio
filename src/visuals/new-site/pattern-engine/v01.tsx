@@ -4,7 +4,7 @@ import { PatternField } from '@/systems/uads/components/pattern-field';
 import { Sheet } from '../_components/Sheet';
 
 // As the home page has it: one drawing, large and live, beside seven more.
-export const visual = defineVisual({ format: 'figure', type: 'live-graphic', status: 'selected' });
+export const visual = defineVisual({ format: 'figure', type: 'live-graphic', status: 'selected', live: 'itspatmorgan.com' });
 
 export default function Version() {
   return (

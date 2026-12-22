@@ -45,11 +45,13 @@ To make a visual:
    and change the copy. The versions before it, and what the site shows, hold still.
 7. Link to things by ID: `/visuals/<project studioId>/artifacts/<version studioId>`, never by folder name. Check it on
    `/visuals/<project studioId>` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
-8. Put a pick to use only when the person says to (picking alone doesn't). Its visual type's `ships` says where it goes.
-   For one that goes into the design system: first copy the code the outgoing version draws into the project, so it keeps
-   showing what shipped; then move the new version's drawing into the system in place of the component the site uses, and
-   point the new version at the system's component again, so the pick and the site draw the same code. For an exported
-   one: export the pick and put the file where the site reads it. Check the page it's on.
+8. Put a pick to use only when the person says to (Put to use on the visual's page copies the job; picking alone doesn't).
+   Its visual type's `ships` says where it goes, and the live version's `live` says where it's in use now
+   (`live: 'itspatmorgan.com/work'`, on at most one version of a visual). For one that goes into the design system: first
+   copy the code the live version draws into the project, so it keeps showing what shipped; then move the new version's
+   drawing into the system in place of the component the site uses, and point the new version at the system's component
+   again, so the pick and the site draw the same code. For an exported one: export the pick and put the file where the
+   site reads it. Then move `live` from the old version to the new one, and check the page it's on.
 
 To feature a visual on the front page board, the person uses Add to Featured on its card in the project's Overview
 (an Admin, once it has a pick). By hand, add `{ "visual": "<its pick's studioId>" }` to the end of

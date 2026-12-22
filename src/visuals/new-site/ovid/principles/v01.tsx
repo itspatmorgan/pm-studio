@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../_components/Sheet';
 
 // Closes Principles, with a feather for each of the fifty.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected', live: 'itspatmorgan.com/principles' });
 
 export default function Version() {
   return (

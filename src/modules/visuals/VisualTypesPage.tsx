@@ -126,6 +126,7 @@ function TypeSection({
   const [open, setOpen] = useState(false);
   const overrides = overridesOf(manifest, visualType);
   const total = uses.reduce((sum, u) => sum + u.count, 0);
+  const live = (manifest ? data(manifest)?.visuals : undefined)?.filter(v => v.type === visualType.id && v.live).length ?? 0;
   const origins = useOrigins(manifest as Manifest, useStable(example ? [example] : []));
   return (
     <section id={visualType.id} className='scroll-mt-6 py-8 first:pt-4'>
@@ -211,7 +212,8 @@ function TypeSection({
               <dd className='text-foreground'>
                 {total ? (
                   <>
-                    {total === 1 ? '1 visual' : `${total} visuals`}, in{' '}
+                    {total === 1 ? '1 visual' : `${total} visuals`}
+                    {live > 0 && <span className='text-muted-foreground'> ({live} live)</span>}, in{' '}
                     {uses.map((u, i) => (
                       <Fragment key={u.project.id}>
                         {i > 0 && (i === uses.length - 1 ? ' and ' : ', ')}

@@ -24,6 +24,8 @@ export type VisualVersion = {
   status: Status;
   /** What the next version should change from this one (its defineVisual `direction`). */
   direction?: string;
+  /** Where it's in use, when it's the version the system and the site draw now (its defineVisual `live`). */
+  live?: string;
 };
 
 // A visual: one image in a project, drawn at one format and made better version by version. It is a folder of versions
@@ -43,6 +45,8 @@ export type Visual = {
   versions: VisualVersion[];
   /** The selected version's view, or null while none is. */
   selected: VisualVersion | null;
+  /** The version in use on the site, or null while none has been put to use. It can differ from the pick. */
+  live: VisualVersion | null;
 };
 
 // A project: the work a set of visuals is for, such as a case study, a product, or a series. It is the folder

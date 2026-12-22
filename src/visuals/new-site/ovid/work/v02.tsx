@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../_components/Sheet';
 
 // Closes Work: the compass, one arm still while the other draws a circle over the plan.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected', live: 'itspatmorgan.com/work' });
 
 export default function Version() {
   return (

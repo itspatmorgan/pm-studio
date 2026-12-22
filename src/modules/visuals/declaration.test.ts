@@ -39,3 +39,10 @@ test('a film’s addresses are read by format, and picking its version leaves th
   const picked = readDeclaration(withDeclared(source, 'status', 'selected'))!;
   assert.deepEqual([picked.status, picked.film], ['selected', film]);
 });
+
+test('a version declares where it is live, and the live mark moves like any field', () => {
+  const source = "export const visual = defineVisual({ format: 'figure', type: 'live-graphic', status: 'selected', live: 'itspatmorgan.com/work' });";
+  assert.equal(readDeclaration(source)?.live, 'itspatmorgan.com/work');
+  assert.equal(readDeclaration(withDeclared(source, 'live', undefined))?.live, undefined);
+  assert.equal(readDeclaration(withDeclared("defineVisual({ format: 'figure', type: 'live-graphic' })", 'live', 'itspatmorgan.com'))?.live, 'itspatmorgan.com');
+});
