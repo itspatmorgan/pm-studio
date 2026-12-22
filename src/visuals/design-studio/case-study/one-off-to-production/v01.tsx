@@ -1,9 +1,9 @@
 /** @studio-id gk7aafyjzhzrnc39 */
 import { Stage, defineVisual } from '@module/visuals';
-import { StudioRange } from '@/systems/website/components/design-studio';
+import { StudioRange } from '@/systems/uads/components/design-studio';
 
 // The case study's bet slide, whole: its headline and line above the range, since the range alone is a thin strip.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected', live: 'itspatmorgan.com/work/design-studio' });
 
 export default function View() {
   return (

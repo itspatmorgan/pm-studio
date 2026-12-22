@@ -38,10 +38,10 @@ to read the project's documents first, if it has any.
 ```
 src/visuals/ade/
   meta.json            title, line, systemId, maintainers, order
-  missed-threats/      a visual
+  work-card/           a visual: one place a picture is used
     v01.tsx            a version: a view drawn at a format
-    v02.tsx
-  scenes/              a folder grouping visuals
+    v02.tsx            another for the same place
+  case-study/          a folder grouping visuals, here one page's
     team-control/
       v01.tsx
 ```
@@ -49,9 +49,9 @@ src/visuals/ade/
 ```tsx
 /** @studio-id txcgzk5n4kcghqpv */
 import { Frame, defineVisual } from '@module/visuals';
-import { SublimeCard } from '@/systems/website/components/sublime';
+import { SublimeCard } from '@/systems/uads/components/sublime';
 
-export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected', live: 'itspatmorgan.com/work' });
 
 export default function AdeCard() {
   return (

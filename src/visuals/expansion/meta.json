@@ -4,19 +4,20 @@
   "line": "Signal Sciences",
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
-  "systemId": "v4576ka1mbpbqdp1",
+  "systemId": "h3km0jrgm7p9zny3",
   "maintainers": [
     "patrick"
   ],
   "order": [
-    "bot-signals",
-    "hero",
-    "bending-the-firewall",
-    "bet-on-the-platform",
-    "where-signals-act",
-    "detection-and-response",
-    "defense-working",
-    "extending-the-platform"
+    "work-card",
+    "case-study",
+    "case-study/hero",
+    "case-study/bending-the-firewall",
+    "case-study/bet-on-the-platform",
+    "case-study/where-signals-act",
+    "case-study/detection-and-response",
+    "case-study/defense-working",
+    "case-study/extending-the-platform"
   ],
   "studioId": "5b8zmvct95rmw2mj"
 }

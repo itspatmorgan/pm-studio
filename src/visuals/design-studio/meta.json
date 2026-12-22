@@ -4,12 +4,12 @@
   "line": "Open-source prototyping environment",
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
-  "systemId": "v4576ka1mbpbqdp1",
+  "systemId": "h3km0jrgm7p9zny3",
   "maintainers": [
     "patrick"
   ],
   "order": [
-    "at-a-glance",
+    "work-card",
     "case-study",
     "case-study/workspace",
     "case-study/one-off-to-production",

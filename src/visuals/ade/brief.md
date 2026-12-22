@@ -32,14 +32,14 @@ Use the real product and its words, from Sublime's prototypes. Never stand-ins.
 
 | Visual | Where it plays | What it says |
 | --- | --- | --- |
-| [Work card](./auto-accepted/v07.tsx) | Work page, home page, Featured board | ADÉ, and a rule it finished on its own |
-| [Hero](./hero/v01.tsx) | Under the case study's title | ADÉ writing a rule |
-| [Missed threats](./missed-threats/v01.tsx) | Problem slide | Each missed threat needed a new rule |
-| [Readable rules](./readable-rules/v01.tsx) | Bet slide | Rules people can read and change |
-| [Starts at the threat](./starts-at-the-threat/v01.tsx) | Handoff slide | One click beside the verdict starts a job |
-| [Preview before live](./preview-before-live/v01.tsx) | Evidence slide | What a rule would catch before it goes live |
-| [Team control](./team-control/v01.tsx) | Limits slide | Each team sets how much ADÉ does alone |
-| [Under 2 hours](./under-2-hours/v01.tsx) | Outcome slide | A fix in under 2 hours, not days |
+| [Work card](./work-card/v07.tsx) | Work page, home page, Featured board | ADÉ, and a rule it finished on its own |
+| [Hero](./case-study/hero/v01.tsx) | Under the case study's title | ADÉ writing a rule |
+| [Missed threats](./case-study/missed-threats/v01.tsx) | Problem slide | Each missed threat needed a new rule |
+| [Readable rules](./case-study/readable-rules/v01.tsx) | Bet slide | Rules people can read and change |
+| [Starts at the threat](./case-study/starts-at-the-threat/v01.tsx) | Handoff slide | One click beside the verdict starts a job |
+| [Preview before live](./case-study/preview-before-live/v01.tsx) | Evidence slide | What a rule would catch before it goes live |
+| [Team control](./case-study/team-control/v01.tsx) | Limits slide | Each team sets how much ADÉ does alone |
+| [Under 2 hours](./case-study/under-2-hours/v01.tsx) | Outcome slide | A fix in under 2 hours, not days |
 
 ## Decided
 

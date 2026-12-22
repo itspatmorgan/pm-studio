@@ -4,19 +4,20 @@
   "line": "Sublime Security",
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
-  "systemId": "v4576ka1mbpbqdp1",
+  "systemId": "h3km0jrgm7p9zny3",
   "maintainers": [
     "patrick"
   ],
   "order": [
-    "auto-accepted",
-    "hero",
-    "missed-threats",
-    "readable-rules",
-    "starts-at-the-threat",
-    "preview-before-live",
-    "team-control",
-    "under-2-hours"
+    "work-card",
+    "case-study",
+    "case-study/hero",
+    "case-study/missed-threats",
+    "case-study/readable-rules",
+    "case-study/starts-at-the-threat",
+    "case-study/preview-before-live",
+    "case-study/team-control",
+    "case-study/under-2-hours"
   ],
   "studioId": "qfyt3y16jwwywj5x"
 }
