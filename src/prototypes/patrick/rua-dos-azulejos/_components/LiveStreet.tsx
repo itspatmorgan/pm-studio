@@ -7,7 +7,7 @@ import { filesOf } from '../_data/guestHouses';
 import type { SavedHouse } from '../_data/savedHouses';
 import { inviteLink } from '../_lib/invite';
 import meta from '../meta.json';
-import styles from './MakerSheet.module.css';
+import { Note, Row, Section } from './MakerParts';
 
 const HOUSES_EACH = 5;
 const MOST_NAME = 28;
@@ -17,7 +17,7 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 function CopyInvite({ link }: { link: string }) {
   const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
   return copied === 'failed' ? (
-    <input className={styles.link} readOnly value={link} aria-label="Invite link" onFocus={event => event.target.select()} />
+    <input className="min-w-0 bg-transparent text-body-medium text-on-surface" readOnly value={link} aria-label="Invite link" onFocus={event => event.target.select()} />
   ) : (
     <Button
       variant="tonal"
@@ -70,16 +70,14 @@ export function LiveStreet({ address }: { /** The street's own address on any si
 
   if (!live)
     return (
-      <section>
-        <p className={styles.note} role="status">
-          {error ? 'The live street couldn’t be reached.' : 'Checking the live street…'}
-        </p>
+      <div className="flex flex-col items-start gap-2">
+        <Note isAlert={Boolean(error)}>{error ? 'The live street couldn’t be reached.' : 'Checking the live street…'}</Note>
         {error && (
-          <Button variant="text" className={styles.again} onClick={() => setTries(tries + 1)}>
+          <Button variant="tonal" onClick={() => setTries(tries + 1)}>
             Try again
           </Button>
         )}
-      </section>
+      </div>
     );
 
   const { invites, houses, site } = live;
@@ -92,87 +90,90 @@ export function LiveStreet({ address }: { /** The street's own address on any si
 
   return (
     <>
-      <section>
-        <p className={styles.note}>
+      <section className="flex flex-col gap-4">
+        <Note>
           Each link lets someone build {HOUSES_EACH} houses on the live street. {dollars(live.cents)} spent this month.
-        </p>
+        </Note>
         <form
-          className={styles.invite}
           onSubmit={event => {
             event.preventDefault();
             if (name.trim() && !isBusy) void invite();
           }}
         >
-          <TextField label="Who it’s for" value={name} maxLength={MOST_NAME} autoComplete="off" onChange={event => setName(event.target.value)} />
-          <Button type="submit" disabled={!name.trim() || isBusy}>
-            Invite
-          </Button>
-        </form>
-        {error && (
-          <p className={styles.note} role="alert">
-            {error}
-          </p>
-        )}
-        <ul>
-          {invites.map(pass => (
-            <li key={pass.token} className={styles.row}>
-              <span className={styles.words}>
-                <strong>{pass.name}</strong>
-                <small>
-                  {pass.calls.tile ?? 0} of {pass.uses} built{pass.isOff && ', turned off'}
-                </small>
-              </span>
-              {!pass.isOff && <CopyInvite link={inviteLink(new URL(address, site).href, pass.token)} />}
-              <Button
-                variant="text"
-                disabled={isBusy}
-                aria-label={`Turn ${pass.isOff ? 'on' : 'off'} ${pass.name}’s invite`}
-                onClick={() =>
-                  change(async () => {
-                    await switchPass(meta, pass.token, !pass.isOff);
-                    return { invites: invites.map(each => (each.token === pass.token ? { ...each, isOff: !pass.isOff } : each)) };
-                  })
-                }
-              >
-                {pass.isOff ? 'Turn on' : 'Turn off'}
+          <TextField
+            label="Who it’s for"
+            value={name}
+            maxLength={MOST_NAME}
+            autoComplete="off"
+            onChange={event => setName(event.target.value)}
+            trailing={
+              <Button type="submit" disabled={!name.trim() || isBusy}>
+                Invite
               </Button>
-            </li>
-          ))}
-        </ul>
+            }
+          />
+        </form>
+        {error && <Note isAlert>{error}</Note>}
+        {invites.length > 0 && (
+          <ul>
+            {invites.map(pass => (
+              <Row key={pass.token} title={pass.name} status={`${pass.calls.tile ?? 0} of ${pass.uses} built${pass.isOff ? ', turned off' : ''}`}>
+                {!pass.isOff && <CopyInvite link={inviteLink(new URL(address, site).href, pass.token)} />}
+                <Button
+                  variant="text"
+                  className={pass.isOff ? '-mr-4' : 'min-[600px]:-mr-4'}
+                  disabled={isBusy}
+                  aria-label={`Turn ${pass.isOff ? 'on' : 'off'} ${pass.name}’s invite`}
+                  onClick={() =>
+                    change(async () => {
+                      await switchPass(meta, pass.token, !pass.isOff);
+                      return { invites: invites.map(each => (each.token === pass.token ? { ...each, isOff: !pass.isOff } : each)) };
+                    })
+                  }
+                >
+                  {pass.isOff ? 'Turn on' : 'Turn off'}
+                </Button>
+              </Row>
+            ))}
+          </ul>
+        )}
       </section>
 
       {houses.length > 0 && (
-        <section>
-          <h3>Guests’ houses</h3>
+        <Section title="Guests’ houses">
           <ul>
-            {houses.map(house => (
-              <li key={house.id} className={styles.row}>
-                <span className={styles.words}>
-                  <strong>{house.title}</strong>
-                  <small>{asked === house.id ? 'This can’t be undone.' : house.creatorName ? `By ${house.creatorName}` : 'No name given'}</small>
-                </span>
-                {asked === house.id && (
-                  <Button variant="text" onClick={() => setAsked(null)}>
-                    Keep
-                  </Button>
-                )}
-                <Button
-                  variant="tonal"
-                  disabled={isBusy}
-                  onClick={() => {
-                    if (asked !== house.id) return setAsked(house.id);
-                    return change(async () => {
-                      await removeOnline(meta, Object.values(filesOf(house.id)));
-                      return { houses: houses.filter(each => each.id !== house.id) };
-                    });
-                  }}
+            {houses.map(house => {
+              const isAsked = asked === house.id;
+              return (
+                <Row
+                  key={house.id}
+                  title={house.title}
+                  status={isAsked ? 'Take it down for good? This can’t be undone.' : house.creatorName ? `By ${house.creatorName}` : 'No name given'}
                 >
-                  Take down
-                </Button>
-              </li>
-            ))}
+                  {isAsked && (
+                    <Button variant="text" onClick={() => setAsked(null)}>
+                      Keep
+                    </Button>
+                  )}
+                  <Button
+                    variant={isAsked ? 'tonal' : 'text'}
+                    className={isAsked ? undefined : '-mr-4'}
+                    disabled={isBusy}
+                    onClick={() => {
+                      if (!isAsked) return setAsked(house.id);
+                      return change(async () => {
+                        await removeOnline(meta, Object.values(filesOf(house.id)));
+                        return { houses: houses.filter(each => each.id !== house.id) };
+                      });
+                    }}
+                  >
+                    Take down
+                  </Button>
+                </Row>
+              );
+            })}
           </ul>
-        </section>
+        </Section>
       )}
     </>
   );

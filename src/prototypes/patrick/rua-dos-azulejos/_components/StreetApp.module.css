@@ -30,6 +30,7 @@
   /* Tooltips are the inverse of the controls they name. */
   --color-inverse-surface: #303030;
   --color-inverse-on-surface: #f2f2f2;
+  --color-inverse-primary: #a8c7fa;
   transition:
     --primary 700ms var(--ease-standard),
     --color-on-primary 700ms var(--ease-standard),
@@ -71,6 +72,7 @@
 .root.uiDark {
   --color-inverse-surface: #e3e3e3;
   --color-inverse-on-surface: #303030;
+  --color-inverse-primary: #0b57d0;
   --primary: #a8c7fa;
   --color-on-primary: #062e6f;
   --color-primary-container: #0842a0;

@@ -68,10 +68,7 @@ A house is credited to whoever designed it, by `creatorName` in its details. An 
 
 In a local studio, **Maker** at the street's top right has three tabs:
 
-- **Build** follows a design to the street, with what's nearest done at the top:
-  - **Designs** are the one on the blank house and those visitors sent. Each shows its tiles, colors and any words. Add it to the queue, or decline it. What's been handled is remembered in this browser.
-  - **Queue** is what Nano Banana gets, and nothing goes to it until you press Build, which has the cost on it. Houses are built one after another, and each says which step it's at. One added meanwhile waits for another press. Taking a sent design out puts it back among the designs.
-  - **Ready to look at** holds built houses until you add them to the street or discard them. A reload doesn't lose them.
+- **Build** lists the designs people sent, with their tiles, colors and any words. Pick some and press **Build**: the bar below says how many, what they'll cost and how long they'll take. Nothing goes to Nano Banana before that. They're built one after another, each saying in its row which step it's at, and one picked meanwhile waits for another press. One that fails stays in the list to pick again. Built houses wait at the top, under **Ready to look at**, until you add them to the street or discard them, and a reload doesn't lose them. What's been picked or declined is remembered in this browser. The maker's own design is built from its card, as an invited guest's is.
 - **Invites** makes links for the live street, five houses each, and shows what's been built and spent this month. Turning one off stops it building; its houses stay. **Guests' houses**, below, lists what invited people built. **Take down** deletes one from the live street for good.
 - **Replays** shows how a finished house was made. It sends nothing to a model, so it's free and can't fail in a demo.
 

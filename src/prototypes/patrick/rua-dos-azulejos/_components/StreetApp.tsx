@@ -2506,12 +2506,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 if (queued.from) take(queued.from);
               }}
               onKeep={keepQueued}
-              onDesign={() => openOnStreetComposer()}
-              design={started && finished ? choice : null}
-              onQueueDesign={() => {
-                queue.add(choice, { creatorName: ownerName.trim(), from: '' });
-                blankSlate();
-              }}
               taken={taken}
               onTake={each => {
                 queue.add(each.choice, { creatorName: each.name, from: each.id });
