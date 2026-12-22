@@ -3,11 +3,11 @@ import { Link } from '@module/prototypes';
 import { button } from '@/systems/uads/components/button';
 import { CaseStudyPage, Moments, Quote, Slide, slideCopy, type Moment } from '@/systems/uads/components/case-study';
 import { MediaCard } from '@/systems/uads/components/media-card';
-import { GalleryGrowth, Handoff, OpenStudio, RulesMap, ScopeCheck, StudioRange, Workspace } from '@/systems/uads/components/studio-case';
 import { link, Out } from '@/systems/uads/components/type';
 import { GitMergeIcon, HugeiconsIcon, Tick02Icon } from '@/systems/uads/libraries/icons';
 import { Site } from '../_components/site';
 import { caseStudies } from '../_data/case-studies';
+import { decks } from '../_data/decks';
 import { features, REPOSITORY } from '../_data/site';
 import launch from '../assets/launch-post.jpg';
 
@@ -15,6 +15,7 @@ import launch from '../assets/launch-post.jpg';
 // the press, the timeline) is set here as the rest of this site sets them.
 const { title, caseStudy } = caseStudies['design-studio'];
 const slide = (id: string) => slideCopy(caseStudy.slides, id);
+const { product, hero, demos } = decks['design-studio'];
 
 const press = [
   ...features.filter(f => f.title !== 'Design with AI article'),
@@ -47,28 +48,28 @@ export default function DesignStudioCaseStudy() {
       <CaseStudyPage
         title={title}
         caseStudy={caseStudy}
-        product="sc"
+        product={product}
         actions={
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px]">
             <Link to="design-studio" className={button()}>Explore Design Studio</Link>
             <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1`}>Open source on GitHub <Out /></a>
           </div>
         }
-        hero={<Workspace />}
+        hero={hero}
       >
-        <Slide {...slide('bet')}><StudioRange /></Slide>
-        <Slide {...slide('adoption')}><GalleryGrowth /></Slide>
-        <Slide {...slide('agents')}><RulesMap /></Slide>
+        <Slide {...slide('bet')}>{demos.bet}</Slide>
+        <Slide {...slide('adoption')}>{demos.adoption}</Slide>
+        <Slide {...slide('agents')}>{demos.agents}</Slide>
         <Slide {...slide('scope')}>
-          <ScopeCheck />
+          {demos.scope}
           <Quote by={<>Joe Salowitz, Product Designer at Sublime, <a href="https://x.com/JoeSalowitz/status/2114915923283120187" target="_blank" rel="noopener noreferrer" className={link}>on X</a></>}>“This isn’t just some little side project y’all — we have essentially replaced Figma with this at Sublime.”</Quote>
           <Merged />
         </Slide>
-        <Slide {...slide('handoff')}><Handoff /></Slide>
+        <Slide {...slide('handoff')}>{demos.handoff}</Slide>
         <Slide {...slide('press')}>
           <ul className="mt-10 grid gap-x-9 gap-y-12 sm:grid-cols-2 md:mt-14 lg:grid-cols-3">{press.map(p => <li key={p.title}><MediaCard {...p} /></li>)}</ul>
         </Slide>
-        <Slide {...slide('rebuild')}><OpenStudio /></Slide>
+        <Slide {...slide('rebuild')}>{demos.rebuild}</Slide>
         <Slide {...slide('lesson')}><Moments label="Design Studio, month by month" items={moments} /></Slide>
       </CaseStudyPage>
     </Site>

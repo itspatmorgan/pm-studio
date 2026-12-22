@@ -57,7 +57,7 @@
   line-height: 1.25;
   text-wrap: balance;
 }
-.study.study.study :is([class~='cs-hero'], .glance) > [class~='cs-company'] {
+.study.study.study [class~='cs-hero'] > [class~='cs-company'] {
   margin: 0 0 24px;
   color: var(--muted-foreground);
   font-family: inherit;
@@ -82,30 +82,7 @@
   padding-left: 20px;
   border-left: 1px solid var(--line);
 }
-.study.study.study .glance > [class~='cs-company'] img {
-  display: inline-block;
-  margin-right: 10px;
-  vertical-align: middle;
-}
-.study.study.study .glance.first {
-  padding-top: 0;
-}
-/* Its points, in order, under the product: three across, each its headline and its line. */
-.study.study.study .points {
-  display: grid;
-  margin: 56px 0 0;
-  padding: 0;
-  list-style: none;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px 56px;
-}
 @media (max-width: 900px) {
-  .study.study.study .points {
-    margin-top: 36px;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
-
   .study.study.study [class~='cs-page'] {
     padding-inline: 24px;
   }

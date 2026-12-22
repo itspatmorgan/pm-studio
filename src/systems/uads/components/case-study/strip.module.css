@@ -1,0 +1,58 @@
+/* The strip starts where the page's words do and runs off the right edge, so the next demo shows that there's more. */
+.study {
+  --inset: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
+  --tall: clamp(14rem, 32vw, 28rem);
+}
+/* One after another, a section apart. The first takes the space its page's title leaves. */
+.study + .study {
+  padding-top: var(--section);
+}
+@media (min-width: 40rem) {
+  .study {
+    --inset: max(2.5rem, calc((100vw - var(--sheet)) / 2 + 2.5rem));
+  }
+}
+.head {
+  margin-inline: auto;
+  max-width: var(--sheet);
+  padding-inline: calc(var(--inset) - max(0px, (100vw - var(--sheet)) / 2));
+}
+.strip {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+  padding: 0 var(--inset) 0.75rem;
+  overflow-x: auto;
+  scroll-padding-inline: var(--inset);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.tile {
+  flex: none;
+  width: calc(var(--tall) * 1.3);
+  scroll-snap-align: start;
+}
+/* The hero leads, wider at the same height. */
+.lead {
+  width: calc(var(--tall) * 1.7);
+}
+.frame {
+  height: var(--tall);
+}
+@media (max-width: 40rem) {
+  .tile {
+    width: 72vw;
+  }
+  .lead {
+    width: 84vw;
+  }
+}
+/* In a frame, a demo keeps its page's setting but none of a slide's room above it. */
+.drawn.drawn.drawn {
+  max-width: none;
+  padding: 24px;
+}
+.drawn.drawn.drawn > :global(.cs-slide) {
+  padding-top: 0;
+}
