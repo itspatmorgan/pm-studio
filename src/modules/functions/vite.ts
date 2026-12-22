@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import type { Plugin } from 'vite';
 import { functionFile, isFunctionFile, writeInPrototype } from './files.ts';
-import { readSaved, savedQuery } from './node/saved.ts';
+import { askLive, liveQuery } from './node/live.ts';
 
 const RUN = fileURLToPath(new URL('./run.ts', import.meta.url));
 // Room for a few images sent inline.
@@ -59,15 +59,19 @@ export default function functions(): Plugin[] {
           // Only the studio's own pages: another site open in this browser must not spend this machine's keys.
           if (req.headers['sec-fetch-site'] !== 'same-origin')
             return answer(403, { error: 'Only the studio can use this.' });
-          const [, savedBy = '', saved, ...folder] = (req.url ?? '').split('?')[0]!.split('/');
-          if (req.method === 'GET' && saved === 'saved') {
-            const query = savedQuery(savedBy, folder.join('/'));
-            if (!query) return answer(404, { error: 'That isn’t a folder functions save in.' });
+          const [, prototype = '', live, action = '', ...folder] = (req.url ?? '').split('?')[0]!.split('/');
+          if (live === 'live') {
+            // Reading is a GET and changing is a POST, so nothing changes by opening an address.
+            const isRead = action === 'saved' || action === 'passes';
+            if (req.method !== (isRead ? 'GET' : 'POST')) return answer(405, { error: 'That isn’t how to ask.' });
             try {
-              return answer(200, { files: await readSaved(root, query) });
+              const body = isRead ? {} : JSON.parse((await readBody(req)) || '{}');
+              const query = liveQuery(prototype, action, folder.join('/'), body);
+              if (!query) return answer(400, { error: 'That can’t be done on the live site.' });
+              return answer(200, await askLive(root, query));
             } catch (error) {
               server.config.logger.error(`functions: ${error instanceof Error ? error.message : String(error)}`);
-              return answer(502, { error: 'The live site couldn’t be read. The dev server’s log says why.' });
+              return answer(502, { error: 'The live site couldn’t be reached. The dev server’s log says why.' });
             }
           }
           if (req.method !== 'POST') return answer(405, { error: 'Call a function with POST.' });
@@ -95,6 +99,8 @@ export default function functions(): Plugin[] {
               body,
               secret: secretIn(root),
               write: async (saved, content) => writeInPrototype(path.dirname(path.dirname(file)), saved, content),
+              // Your own key, on your own machine.
+              spend: async () => {},
               report,
             });
             answer(result.status, result.body);

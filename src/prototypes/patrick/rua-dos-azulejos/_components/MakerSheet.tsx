@@ -9,6 +9,7 @@ import { houseName } from '../_data/houseChoice';
 import { INBOX, type SentDesign, wholeInbox } from '../_data/inbox';
 import { CENTS_A_HOUSE } from '../_lib/houseBuilder';
 import type { QueuedHouse } from '../_lib/useHouseQueue';
+import { LiveStreet } from './LiveStreet';
 import styles from './MakerSheet.module.css';
 
 interface MakerSheetProps {
@@ -30,6 +31,8 @@ interface MakerSheetProps {
   /** Generated houses already on the street. */
   built: { id: string; title: string; tileUrl: string }[];
   onReplay: (id: string) => void;
+  /** The street's own address, for invites. */
+  address: string;
   onClose: () => void;
 }
 
@@ -56,6 +59,7 @@ export function MakerSheet({
   onDecline,
   built,
   onReplay,
+  address,
   onClose,
 }: MakerSheetProps) {
   const [inbox, setInbox] = useState({ designs: INBOX, note: 'Checking for new designs…' });
@@ -161,6 +165,8 @@ export function MakerSheet({
           </div>
         </section>
       )}
+
+      {isMaker && <LiveStreet address={address} />}
 
       {built.length > 0 && (
         <section>

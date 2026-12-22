@@ -28,6 +28,9 @@ export function imagePart(dataUrl: unknown): Part | null {
   return match ? { inlineData: { mimeType: match[1]!, data: match[2]! } } : null;
 }
 
+/** What an image costs at Google's published prices, rounded up, with the little writing that goes with it. */
+export const CENTS_AN_IMAGE = 5;
+
 /** Draws one image, as a data URL. Without a shape, it's the shape of the last image sent. */
 export async function generateImage(apiKey: string, parts: Part[], aspectRatio?: '9:16' | '3:4' | '1:1'): Promise<string> {
   const answer = await generate(apiKey, IMAGE_MODEL, parts, {

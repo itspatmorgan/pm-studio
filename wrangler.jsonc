@@ -35,7 +35,8 @@
       "migrations_dir": "src/modules/functions/site/migrations"
     }
   ],
-  "vars": { "FUNCTIONS_SITE": "live" },
+  // Functions stop spending at this much in a month: $10.
+  "vars": { "FUNCTIONS_SITE": "live", "FUNCTIONS_MONTHLY_CENTS": "1000" },
   // Lets each pull request get a preview (`wrangler preview`). It shares the database, and what's sent from it is marked as
   // a preview's, so it never reaches what the live site was sent.
   "previews": {

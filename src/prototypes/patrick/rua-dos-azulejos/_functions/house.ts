@@ -1,7 +1,7 @@
 // Photographs a Lisbon townhouse clad in a tile, to stand beside the newest house on the street.
 import { defineFunction, FunctionError } from '@module/functions';
 import { PLANS } from '../_data/layouts';
-import { generateImage, generateJson, imagePart, type Part } from './_gemini';
+import { CENTS_AN_IMAGE, generateImage, generateJson, imagePart, type Part } from './_gemini';
 
 /** Every house on the street has this many, the ground floor included, so they all read as the same height. */
 const FLOORS = 3;
@@ -25,7 +25,7 @@ async function countFloors(apiKey: string, photo: Part): Promise<number | null> 
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
   saves: [],
-  published: false,
+  published: { perPass: 1, shares: [] },
   input(body: unknown) {
     const fields = (body ?? {}) as Record<string, unknown>;
     if (!imagePart(fields.tileDataUrl)) throw new FunctionError('Send the tile to clad the house in.');
@@ -41,7 +41,7 @@ export default defineFunction({
       title: String(fields.title || 'Lisbon Azulejo').slice(0, 120),
     };
   },
-  async run({ input: { planId, tileDataUrl, elevationDataUrl, neighborEdgeDataUrl, title }, secrets }) {
+  async run({ input: { planId, tileDataUrl, elevationDataUrl, neighborEdgeDataUrl, title }, secrets, spend }) {
     const plan = PLANS.find(each => each.id === planId);
     if (!plan) throw new FunctionError('Send the plan to build the house to.');
     const tile = imagePart(tileDataUrl);
@@ -64,6 +64,7 @@ export default defineFunction({
       .join(' ');
     const parts = [tile, elevation, neighbor, { text }].filter((part): part is Part => part !== null);
     for (let tries = 0; tries < MOST_TRIES; tries++) {
+      await spend(CENTS_AN_IMAGE);
       const streetDataUrl = await generateImage(secrets.GEMINI_API_KEY, parts, SHAPES[plan.width]);
       const floors = await countFloors(secrets.GEMINI_API_KEY, imagePart(streetDataUrl)!);
       // A count that fails doesn't throw away a house that's already paid for.

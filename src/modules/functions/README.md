@@ -43,8 +43,12 @@ const { greeting } = await callFunction<typeof greet>(meta, 'greet', { name: 'An
   in `saves`, whole or not at all. The view reads saved files with `import.meta.glob`, so they reach the published site
   too. Keep text in a helper folder such as `_houses/`, for Git, and pictures or video in `hosted-media/`, which Media
   uploads while it's on. Functions doesn't need Media: the folder is the whole agreement between them.
-- **Publishing is each function's own to say.** `published: false` keeps it to a local studio. `{ perVisitor, perDay }` lets
-  the published site's visitors call it, that many times a day (UTC) each and altogether.
+- **Publishing is each function's own to say.** `published: false` keeps it to a local studio. `{ perVisitor, perDay, shares }`
+  lets the published site's visitors call it, that many times a day (UTC) each and altogether. `{ perPass, shares }` lets
+  only someone with a pass call it, that many times for each use their pass gives. `shares` lists which of its `saves`
+  folders anyone on the published site can read; `[]` shares none.
+- **Spending is said first.** Call `spend(cents)` before anything that costs money, with the most it could cost. It does
+  nothing in a local studio. On the published site it throws once the month's cap would be passed.
 - **Input is checked.** `input` takes whatever was sent and returns it typed, or throws a `FunctionError`.
 - **Errors.** A `FunctionError`'s sentence reaches the view, so write it for the person using the prototype. Any other
   error is logged by the dev server and answered without its message.
@@ -66,10 +70,21 @@ function, so publish one that spends a key only with limits you would pay for.
 - **Limits.** Counted in the database in one step, so calls sent at once can't slip past. A visitor is a hash of their
   address (for IPv6, their network) and a salt that is deleted the next day with the counts; addresses are never kept.
   People behind one address share a limit. Over it, `callFunction` throws a `FunctionError` with status 429. A call holds up
-  to 64 KB.
-- **What it saves** goes to a Cloudflare database (D1), text only, up to 256 KB a file. It isn't in Git, and the site has no
-  way to read it back. In a local studio, `savedOnline(meta, '_inbox')` reads a folder of it with this machine's Cloudflare
-  sign-in (`pnpm exec wrangler login`).
+  to 64 KB, or 8 MB with a pass.
+- **Passes.** A pass is a name, a number of uses and a secret token, made in a local studio (`makePass`) and given to someone
+  in a link. The view hands the token to `keepPass`, which keeps it in that browser and sends it with every call;
+  `passStatus` says whose it is and what's left. Calls are counted in one step, and one that fails is given back. Anyone with
+  the link can use the pass, so keep its uses to what you'd pay for. `switchPass` turns one off.
+- **The month's cap** is `FUNCTIONS_MONTHLY_CENTS` in `wrangler.jsonc`, for every function together (UTC). Without one, a
+  function that spends can't run, which is how previews are set. Money noted for a call that then fails still counts.
+- **What it saves** goes to a Cloudflare database (D1), up to 1.9 MB a file. It isn't in Git or Media. Views read a shared
+  folder's text files with `sharedFiles`, and show a shared picture at `sharedFileUrl`. A file can be replaced only with the
+  pass that saved it.
+- **Looking after it.** In a local studio, `savedOnline` reads a folder, shared or not, `removeOnline` deletes files for good,
+  and `passes` lists the passes and the month's spending. They use this machine's Cloudflare sign-in
+  (`pnpm exec wrangler login`).
+- **Processor time.** Cloudflare's free plan allows about 10 ms a request, not counting waiting. Passing a large picture on
+  takes more, so measure a function that does before publishing it.
 - **Secrets** a published function names are set on Cloudflare by the person who owns them (`wrangler secret put`).
 - **Previews** of pull requests use the same database, marked as a preview's, so they never mix with the live site's.
 
@@ -83,10 +98,10 @@ file, before deploying: a deploy doesn't.
 
 | File | What it does |
 | --- | --- |
-| `lib/` | `@module/functions`: `defineFunction`, `FunctionError` and `callFunction`. `off.ts` is used while the module is off. |
+| `lib/` | `@module/functions`: declaring functions (`define.ts`), calling them (`call.ts`, `pass.ts`), and looking after the live site from a local studio (`manage.ts`). `off.ts` is used while the module is off. |
 | `run.ts` | Runs one function for one request. It knows nothing of the dev server. |
 | `files.ts` | Finds functions, and says what's wrong with misplaced or misnamed ones. |
 | `site/` | Runs published functions on the published site, with its database's tables. |
-| `node/` | Bundles functions for the site, and reads what they saved there. |
-| `vite.ts` | Serves functions and what the live site saved in the dev server, and keeps their code out of the browser. |
+| `node/` | Bundles functions for the site, and reaches its database from a local studio. |
+| `vite.ts` | Serves functions, and `live/` for looking after the live site, in the dev server, and keeps their code out of the browser. |
 | `check.ts` | Adds `files.ts`'s problems to `pnpm check`. |

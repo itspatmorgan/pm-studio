@@ -3,7 +3,7 @@
 import { defineFunction, FunctionError } from '@module/functions';
 import { colorName, inWords, isHex, MOST_COLORS } from '../_data/colors';
 import { paintsPictures } from '../_data/painted';
-import { generateImage, generateJson, imagePart, type Part } from './_gemini';
+import { CENTS_AN_IMAGE, generateImage, generateJson, imagePart, type Part } from './_gemini';
 
 const ERA_ART_DIRECTION: Record<string, string> = {
   'hispano-moresque':
@@ -59,7 +59,7 @@ async function writeNote(apiKey: string, prompt: string, motif: string) {
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
   saves: [],
-  published: false,
+  published: { perPass: 1, shares: [] },
   input(body: unknown) {
     const fields = (body ?? {}) as Record<string, unknown>;
     const text = (value: unknown, most: number) => (typeof value === 'string' ? value.trim().slice(0, most) : '');
@@ -74,7 +74,8 @@ export default defineFunction({
       sketchDataUrl: sketchDataUrl as string | null,
     };
   },
-  async run({ input, secrets }) {
+  async run({ input, secrets, spend }) {
+    await spend(CENTS_AN_IMAGE);
     const { prompt: promptText, primaryEraId, fusionEraId, reliefMode, colors, sketchDataUrl } = input;
     const primaryStyle = ERA_ART_DIRECTION[primaryEraId] || ERA_ART_DIRECTION['pombaline-bica'];
     const fusionStyle = fusionEraId && fusionEraId !== primaryEraId ? ERA_ART_DIRECTION[fusionEraId] : null;

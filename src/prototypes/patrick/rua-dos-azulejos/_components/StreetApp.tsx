@@ -9,6 +9,7 @@ import { colorName } from '../_data/colors';
 import { FIRST_CHOICE, type HouseChoice, houseName } from '../_data/houseChoice';
 import { EMPTY_LAYOUT, ERA_LAYOUTS, type Layout } from '../_data/layouts';
 import { decodeHouse, type SharedHouse } from '../_data/houseLink';
+import { guestHouses } from '../_data/guestHouses';
 import { SAVED_HOUSES } from '../_data/savedHouses';
 import { SEED_TILES } from '../_data/tiles';
 import { closeOnSign, isWideStreet, openingScroll, setPast } from '../_lib/arrival';
@@ -50,6 +51,7 @@ import streetEmpty from '../hosted-media/pictures/street-empty.jpg';
 import streetEmptyWindows from '../hosted-media/pictures/street-empty-windows.webp';
 import { AboutSheet } from './AboutSheet';
 import { HouseMaker } from './HouseMaker';
+import { type Invite, openInvite, readInvite } from '../_lib/invite';
 import { MakerSheet } from './MakerSheet';
 import { ShareSheet } from './ShareSheet';
 import { type NavHouse, StreetNav } from './StreetNav';
@@ -123,7 +125,7 @@ interface StreetAppProps {
   sources: string;
 }
 
-// Functions answer only in a local studio, so only there can the model build a house.
+// A local studio has the maker's tools. On the live site, only someone with an invite can build.
 const HAS_MODEL = import.meta.env.DEV;
 const MAKER_KEY = 'rua-dos-azulejos:maker';
 /** Sent designs the maker has queued or declined, so the inbox shows only what's still waiting. */
@@ -180,6 +182,9 @@ const onTheStreet = (built: BuiltHouse, creatorName: string): StreetBuilding => 
   tileUrl: built.tileUrl,
   reliefMode: built.reliefMode,
 });
+
+/** A photo's width when it's 1280 tall, for each shape a house is photographed in (_functions/house.ts). */
+const SHAPE_WIDTHS: Record<Layout['width'], number> = { narrow: 720, regular: 960, wide: 1280 };
 
 const ownHouseName = ({ choice, name }: SharedHouse) => (name ? `${name}’s house` : houseName(choice));
 
@@ -435,8 +440,13 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   /** Whether the model can build here. A local studio can turn it off, to see the street as visitors do. */
   const [isMaker, setIsMaker] = useState(() => HAS_MODEL && localStorage.getItem(MAKER_KEY) !== 'off');
   const queue = useHouseQueue({ enabled: HAS_MODEL && !isEmbedded(), besides: () => builtBeside });
-  /** Building is the maker's, in a local studio. Everyone else sends their design to the street. */
-  const canBuild = isMaker;
+  /** Undefined until it's been read. */
+  const [invite, setInvite] = useState<Invite | null>();
+  /** A tile that's painted and paid for, whose house didn't come: trying the same design again starts from it. */
+  const paintedRef = useRef<{ choice: HouseChoice; tile: PaintedTile } | null>(null);
+  const housesLeft = invite ? invite.left + (paintedRef.current ? 1 : 0) : 0;
+  /** Building is for the maker, in a local studio, and anyone with an invite. Everyone else sends their design in. */
+  const canBuild = isMaker || housesLeft > 0;
   const [sending, setSending] = useState<{ isSending: boolean; error: string | null }>({ isSending: false, error: null });
   /** The house you just built or sent, whose card offers the next one. */
   const [justMade, setJustMade] = useState<string | null>(null);
@@ -982,6 +992,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return undefined;
   }, [viewState]);
 
+  /** The laid tiles fade from in front of the street, and are taken down once they're out of sight. */
+  const giveWay = () => {
+    setIsGivingWay(true);
+    window.setTimeout(() => {
+      setIsGivingWay(false);
+      engineRef.current?.clearCladding();
+    }, GIVES_WAY + 100);
+  };
+
   /** Makes a house in front of you. `paint` and `photograph` do the work, or hand back what they made before. */
   const raiseHouse = async (
     paint: () => Promise<PaintedTile>,
@@ -1034,34 +1053,36 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       moveInNextDoor(raised, () => setBuildings(prev => [raised, ...prev]));
       await nextFrames(3);
       setPendingPreview(null);
-      setIsGivingWay(true);
-      window.setTimeout(() => {
-        setIsGivingWay(false);
-        engine?.clearCladding();
-      }, GIVES_WAY + 100);
+      giveWay();
       setViewState('street');
       getAudio().houseArrives();
       return raised;
     } catch (err) {
       setGenError(err instanceof Error ? err.message : 'The house couldn’t be made. Try again.');
       setFirstStep(2);
+      // Whatever was laid fades where it is, as a finished front does.
+      giveWay();
       setViewState('studio');
-      engine?.setMode('wall');
       return null;
     }
   };
 
   /** The house stands either way; a failed save only means it goes with the page. */
   const keep = (built: BuiltHouse, creatorName: string) =>
-    keepHouse(built, creatorName).catch(() =>
+    // Once more if it fails, since it's paid for.
+    keepHouse(built, creatorName).catch(() => wait(1500).then(() => keepHouse(built, creatorName))).catch(() =>
       setSaveError('This house couldn’t be saved, so it won’t be here next time.'),
     );
 
   const handleBuildOnStreet = async () => {
     const raised = await raiseHouse(
-      () => paintTile(choice),
+      async () => {
+        if (paintedRef.current?.choice !== choice) paintedRef.current = { choice, tile: await paintTile(choice) };
+        return paintedRef.current.tile;
+      },
       async tile => {
         const built = await photographHouse(tile, builtBeside);
+        paintedRef.current = null;
         const signedBy = ownerNameRef.current;
         void keep(built, signedBy);
         // The house is up and saved already. Its windows light when they're ready, if it's night.
@@ -1075,6 +1096,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         return onTheStreet(built, signedBy);
       },
     );
+    if (invite) void readInvite().then(now => now && setInvite(now));
     if (!raised) return;
     setChoice(FIRST_CHOICE);
     setFinished(false);
@@ -1182,6 +1204,68 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     street.scrollTo({ left: street.scrollLeft + box.left + box.width / 2 - hold.center, behavior: 'instant' });
     window.setTimeout(() => street.style.removeProperty('scroll-snap-type'), SETTLES + 150);
   }, [buildings]);
+
+  // Guests' houses are kept online, so they join the street a moment after it opens: behind the opening shot, or, if
+  // you're already walking, without moving what you're looking at.
+  const [arrivals, setArrivals] = useState<StreetBuilding[]>([]);
+  useEffect(() => {
+    if (isEmbedded()) return;
+    void guestHouses().then(houses =>
+      setArrivals(
+        houses.map(house => ({
+          ...onTheStreet(house, house.creatorName),
+          creatorUrl: house.creatorUrl,
+          width: SHAPE_WIDTHS[house.layout.width],
+        })),
+      ),
+    );
+  }, []);
+  useLayoutEffect(() => {
+    if (!arrivals.length || (arrival === 'done' && viewState !== 'street')) return;
+    setArrivals([]);
+    const root = rootRef.current?.getBoundingClientRect();
+    if (root && arrival === 'done') {
+      const middle = root.left + root.width / 2;
+      for (const [id, front] of houseRefs.current) {
+        const box = front.getBoundingClientRect();
+        if (box.left <= middle && box.right > middle) holdRef.current = { id, center: box.left + box.width / 2 };
+      }
+    }
+    setBuildings(prev => {
+      const isHere = new Set(prev.map(house => house.id));
+      const isNew = (house: StreetBuilding) => house.isRemix && !house.own;
+      const built = [...prev.filter(isNew), ...arrivals.filter(house => !isHere.has(house.id))];
+      // Newest first, after yours: an ID says when its house was made.
+      built.sort((a, b) => b.id.localeCompare(a.id));
+      return [...prev.filter(house => house.own), ...built, ...prev.filter(house => !house.own && !house.isRemix)];
+    });
+  }, [arrivals, arrival, viewState]);
+
+  // An invite says so once the street has opened.
+  const [isInvited] = useState(() => !isEmbedded() && openInvite());
+  // biome-ignore lint/correctness/useExhaustiveDependencies: read once, as the street opens.
+  useEffect(() => {
+    if (HAS_MODEL || isEmbedded()) return;
+    void readInvite().then(now => {
+      setInvite(now);
+      if (now) setOwnerName(name => name || now.name);
+    });
+  }, []);
+  const [isWelcomed, setIsWelcomed] = useState(!isInvited);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: said once.
+  useEffect(() => {
+    if (isWelcomed || arrival !== 'done' || viewState !== 'street' || invite === undefined) return;
+    setIsWelcomed(true);
+    setUndo({
+      note: !invite
+        ? 'This invite isn’t working. You can still design a house.'
+        : invite.left
+          ? `Welcome, ${invite.name}. You can build ${invite.left} ${invite.left === 1 ? 'house' : 'houses'}.`
+          : 'You’ve built all your houses. You can still design one and send it in.',
+      action: 'Design one',
+      run: () => openOnStreetComposer(),
+    });
+  }, [isWelcomed, arrival, viewState, invite]);
 
   /**
    * Your design is mailed: a snapshot is taken of it where it stands, and its postcard rises, is stamped and postmarked.
@@ -2430,6 +2514,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               onDecline={take}
               built={buildings.flatMap(({ id, title, isRemix, own, tileUrl }) => (isRemix && !own && tileUrl ? [{ id, title, tileUrl }] : []))}
               onReplay={id => void replayBuild(id)}
+              address={address}
               onClose={() => setViewState('street')}
             />
           )}
@@ -2463,7 +2548,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               }}
               next={
                 canBuild
-                  ? { kind: 'build', onBuild: () => void handleBuildOnStreet(), left: null }
+                  ? { kind: 'build', onBuild: () => void handleBuildOnStreet(), left: isMaker ? null : housesLeft }
                   : { kind: 'send', onSend: () => void handleSend(), ...sending }
               }
               onClose={returnToStreet}

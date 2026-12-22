@@ -8,7 +8,7 @@ import type { SentHouse } from '../_data/inbox';
 export default defineFunction({
   secrets: [],
   saves: ['_inbox'],
-  published: { perVisitor: 10, perDay: 200 },
+  published: { perVisitor: 10, perDay: 200, shares: [] },
   input(body: unknown) {
     const fields = (body ?? {}) as Record<string, unknown>;
     const house = typeof fields.house === 'string' ? fields.house.slice(0, 4000) : '';

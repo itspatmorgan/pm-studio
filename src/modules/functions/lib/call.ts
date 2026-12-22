@@ -1,4 +1,5 @@
 import { FunctionError, type StudioFunction } from './define.ts';
+import { passHeader } from './pass.ts';
 
 // biome-ignore lint/suspicious/noExplicitAny: any function's types, read back below.
 type AnyFunction = StudioFunction<any, any, any>;
@@ -16,7 +17,7 @@ export async function callFunction<F extends AnyFunction>(
 ): Promise<OutputOf<F>> {
   const response = await fetch(`${import.meta.env.BASE_URL}__functions/${prototype.studioId}/${name}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...passHeader(prototype) },
     body: JSON.stringify(input),
   });
   const answer = await response.json().catch(() => null);
@@ -26,12 +27,29 @@ export async function callFunction<F extends AnyFunction>(
   return answer;
 }
 
-/** The text files functions on the live site saved in one of a prototype's folders, newest first. For a local studio only,
- *  signed in to the Cloudflare account the site is in (`pnpm exec wrangler login`). */
-export async function savedOnline(prototype: { studioId: string }, folder: string): Promise<{ path: string; content: string }[]> {
-  if (!import.meta.env.DEV) throw new FunctionError('This only works in a local studio.', 501);
-  const response = await fetch(`${import.meta.env.BASE_URL}__functions/${prototype.studioId}/saved/${folder}`);
-  const answer = await response.json().catch(() => null);
-  if (!response.ok || !answer) throw new FunctionError(answer?.error ?? 'The live site couldn’t be read.', response.status);
-  return answer.files;
+const addressOf = (prototype: { studioId: string }, path: string) =>
+  `${import.meta.env.BASE_URL}__functions/${prototype.studioId}/${path}`;
+
+/** Whose pass this browser has, and the calls it has left for each function. Null without one that works. */
+export async function passStatus(prototype: { studioId: string }): Promise<{ name: string; left: Record<string, number> } | null> {
+  const headers = passHeader(prototype);
+  if (import.meta.env.DEV || !Object.keys(headers).length) return null;
+  const answer = await fetch(addressOf(prototype, 'pass'), { headers }).then(
+    response => (response.ok ? response.json() : null),
+    () => null,
+  );
+  return answer?.pass ?? null;
 }
+
+/** The text files in a folder functions share on the published site, newest first. None in a local studio. */
+export async function sharedFiles(prototype: { studioId: string }, folder: string): Promise<{ path: string; content: string }[]> {
+  if (import.meta.env.DEV) return [];
+  const answer = await fetch(addressOf(prototype, `shared/${folder}`)).then(
+    response => (response.ok ? response.json() : null),
+    () => null,
+  );
+  return answer?.files ?? [];
+}
+
+/** The address of a file functions share, such as a picture. */
+export const sharedFileUrl = (prototype: { studioId: string }, file: string) => addressOf(prototype, `shared/${file}`);

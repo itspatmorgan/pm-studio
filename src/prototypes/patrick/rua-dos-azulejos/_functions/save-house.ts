@@ -1,18 +1,26 @@
-// Keeps a generated house: its details in _houses/, in Git, and its pictures in hosted-media/houses/, which Media keeps
-// in the cloud. _data/savedHouses.ts puts saved houses back on the street.
+// Keeps a generated house: its details in _houses/, and its pictures in hosted-media/houses/. In a local studio those are
+// files, in Git and in Media, and _data/savedHouses.ts puts them on the street. On the live site they're kept online, and
+// _data/guestHouses.ts does.
 import { defineFunction, FunctionError } from '@module/functions';
 import type { SavedHouse } from '../_data/savedHouses';
 
 const JPEG = 'data:image/jpeg;base64,';
 
+// A plain loop: online, there's little time to work in, and a picture is a million characters.
+const bytesOf = (base64: string) => {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let at = 0; at < binary.length; at++) bytes[at] = binary.charCodeAt(at);
+  return bytes;
+};
 const jpeg = (value: unknown, what: string) => {
   if (typeof value !== 'string' || !value.startsWith(JPEG)) throw new FunctionError(`Send the ${what} as a JPEG.`);
-  return Uint8Array.from(atob(value.slice(JPEG.length)), character => character.charCodeAt(0));
+  return bytesOf(value.slice(JPEG.length));
 };
 const webp = (value: unknown) => {
   const start = 'data:image/webp;base64,';
   return typeof value === 'string' && value.startsWith(start)
-    ? Uint8Array.from(atob(value.slice(start.length)), character => character.charCodeAt(0))
+    ? bytesOf(value.slice(start.length))
     : null;
 };
 const text = (value: unknown, most: number) => (typeof value === 'string' ? value.trim().slice(0, most) : '');
@@ -20,7 +28,8 @@ const text = (value: unknown, most: number) => (typeof value === 'string' ? valu
 export default defineFunction({
   secrets: [],
   saves: ['_houses', 'hosted-media/houses'],
-  published: false,
+  // Twice for each house: as it's built, and again once its windows light.
+  published: { perPass: 2, shares: ['_houses', 'hosted-media/houses'] },
   input(body: unknown) {
     const fields = (body ?? {}) as Record<string, unknown>;
     const id = text(fields.id, 32);
@@ -65,8 +74,10 @@ export default defineFunction({
     await save(`hosted-media/houses/${house.id}-tile.jpg`, pictures.tile);
     const lit = webp(windows);
     if (lit) await save(`hosted-media/houses/${house.id}-windows.webp`, lit);
+    // Said here because nothing can look in the folder online.
+    const details = { ...house, ...(lit && { hasWindows: true }) };
     // Last, so a house is listed only once its pictures are there.
-    await save(`_houses/${house.id}.json`, `${JSON.stringify(house, null, 2)}\n`);
+    await save(`_houses/${house.id}.json`, `${JSON.stringify(details, null, 2)}\n`);
     return { id: house.id };
   },
 });
