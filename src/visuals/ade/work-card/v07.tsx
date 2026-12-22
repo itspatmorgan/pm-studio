@@ -4,7 +4,7 @@ import { SublimeCard } from '@/systems/uads/components/sublime';
 
 // The card the site ships on Work: ADÉ's hub card, and in front the rule it writes, In Progress while it works, then
 // Auto-Accepted at a 99% match after a 14-day hunt.
-export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected', live: 'itspatmorgan.com, on Home and Links' });
 
 export default function View() {
   return (

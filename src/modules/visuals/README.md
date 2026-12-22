@@ -51,7 +51,7 @@ src/visuals/ade/
 import { Frame, defineVisual } from '@module/visuals';
 import { SublimeCard } from '@/systems/uads/components/sublime';
 
-export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected', live: 'itspatmorgan.com, on Home' });
 
 export default function AdeCard() {
   return (

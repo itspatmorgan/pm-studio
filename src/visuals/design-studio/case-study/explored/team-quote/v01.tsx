@@ -1,14 +1,14 @@
-/** @studio-id 743p1355mwwf48nw */
+/** @studio-id e57hq84hdh02zj3z */
 import { Stage, defineVisual } from '@module/visuals';
-import StudioLesson from '../../_components/StudioLesson';
+import StudioQuote from '../../../_components/StudioQuote';
 
-// The case study's lesson slide, as a visual; its title is the slide's own headline.
+// The quote between the scope and handoff slides, as a visual.
 export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', direction: 'The site now sets this in Paper, as its own parts do. Draw it that way, from UADS.' });
 
 export default function View() {
   return (
     <Stage format='scene' className='cs-page sc bg-background'>
-      <StudioLesson />
+      <StudioQuote />
     </Stage>
   );
 }

@@ -1,10 +1,10 @@
 /** @studio-id 2rdbjztwthz34zgg */
 import { defineVisual } from '@module/visuals';
 import { WorkCard } from '@/systems/uads/components/work-card';
-import { Sheet } from '../../_components/Sheet';
+import { Sheet } from '../../../_components/Sheet';
 
 // All four, for a page about nothing else.
-export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure' });
 
 export default function Version() {
   return (

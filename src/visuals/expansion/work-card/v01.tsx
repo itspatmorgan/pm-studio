@@ -3,7 +3,7 @@ import { Frame, defineVisual } from '@module/visuals';
 import { ExpansionCard } from '@/systems/uads/components/expansion';
 
 // The case study's Work card visual, featured on the board.
-export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected', live: 'itspatmorgan.com, on Home' });
 
 export default function Card() {
   return (
