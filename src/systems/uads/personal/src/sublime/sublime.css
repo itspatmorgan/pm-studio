@@ -12,7 +12,7 @@
   --sb-ring: rgba(255, 255, 255, .15);
   --sb-drop: 0 4px 4px rgba(0, 0, 0, .25);
 }
-:is(.dark, [data-color-mode="dark"]) .sb {
+.paper-theme[data-color-mode="dark"] .sb {
   --sb-card: #2a2725; --sb-subtle: #302d2a; --sb-strong: #ede9e4; --sb-weak: #a8a29b; --sb-border: #3d3a36; --sb-border-strong: #4b4742;
   --sb-link: #8fb0f5; --sb-button: #5182EB; --sb-secondary: #34312e; --sb-cell-head: #322f2c; --sb-hover: #36332f; --sb-reject: #6b6862;
   --sb-success: #0BC486; --sb-success-ink: #3fd7a4; --sb-malicious: #e0604f; --sb-spam: #fe8644; --sb-graymail: #d1d1cf; --sb-box: #171513; --sb-box-ink: #a8a29b; --sb-benign: #bc92ff;
@@ -74,13 +74,13 @@
 .sb-agent.is-pressed { transform: scale(.99); }
 .sb-agent-stat { white-space: nowrap; font-size: 22px; font-weight: 600; line-height: 33px; letter-spacing: -.22px; }
 .sb { --sb-agent-hover: #f0fffb; }
-:is(.dark, [data-color-mode="dark"]) .sb { --sb-agent-hover: #263431; }
+.paper-theme[data-color-mode="dark"] .sb { --sb-agent-hover: #263431; }
 @media (prefers-reduced-motion: reduce) { .sb-agent, .sb-agent::before, .sb-agent-art { transition: none !important; } }
 .sb-agent-name { font-size: 54px; line-height: 1; letter-spacing: -.54px; font-weight: 500; }
 .sb-agent-caption { margin-top: 8px; font-size: 11px; line-height: 16px; letter-spacing: .11px; color: var(--sb-weak); }
 
 /* The agent renders carry a white bloom made for white cards; on dark surfaces, fade it out under the shape. */
-:is(.dark, [data-color-mode="dark"]) .sb-art { mask-image: linear-gradient(to bottom, #000 50%, transparent 82%); }
+.paper-theme[data-color-mode="dark"] .sb-art { mask-image: linear-gradient(to bottom, #000 50%, transparent 82%); }
 
 /* Product screens: one page shell for every slide, so the screens read as one product. */
 .sb-page { background: var(--sb-card); }
@@ -190,7 +190,7 @@
 .sb-verdict-head { display: flex; align-items: center; gap: 14px; padding: 18px 24px; background: color-mix(in srgb, var(--sb-malicious) 7%, var(--sb-card)); border-bottom: 1px solid color-mix(in srgb, var(--sb-malicious) 18%, var(--sb-card)); }
 .sb-verdict-name { margin-top: 2px; font-size: 20px; font-weight: 600; line-height: 26px; color: var(--sb-malicious-ink); }
 .sb { --sb-malicious-ink: #A93127; }
-:is(.dark, [data-color-mode="dark"]) .sb { --sb-malicious-ink: #f08a7d; }
+.paper-theme[data-color-mode="dark"] .sb { --sb-malicious-ink: #f08a7d; }
 
 /* ADÉ card, redesigned for the sidebar: the agent's mark, and its working steps while a job runs. */
 .sb-ade-mark { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--sb-border); background: var(--sb-subtle); overflow: hidden; }
