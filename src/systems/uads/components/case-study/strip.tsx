@@ -84,9 +84,8 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
   );
 }
 
-/** One case study: `frames` are the hero first, then each point. Stepping through it is the way in; `more`, a link to its page, is
- *  there for whoever wants it whole. */
-export function CaseStudyRow({ id, title, caseStudy, product, frames, more, credit }: { id: string; title: string; caseStudy: Copy; /** What he was on it, over its title, where that isn't what its company's block already says. */ credit?: boolean; /** The demos' own class, as on its page. */ product?: string; frames: Frame[]; more: ReactNode }) {
+/** One case study, told whole by its slides: `frames` are the hero first, then each point, and stepping through them is the way in. */
+export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: string; title: string; caseStudy: Copy; /** The demos' own class, as on its page. */ product?: string; frames: Frame[] }) {
   const track = useRef<HTMLOListElement>(null);
   const container = usePortal();
   const [at, setAt] = useState<number | null>(null);
@@ -118,12 +117,13 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames, more, cred
     <section aria-labelledby={id} className={styles.study}>
       <ol ref={track} aria-label={`${title}, a slide at a time`} className={styles.track}>
         <li className={styles.cover}>
-          {credit && <p className={`${small} mb-3`}>{brief.role} · {brief.when.replace(' to now', '–now')}</p>}
-          <h3 id={id} className={`${serif} text-(length:--heading) leading-[1.08] tracking-[-0.02em] text-balance`}>{title}</h3>
-          <p className={`${body} mt-6 text-[17px]!`}>{subline}</p>
+          {/* One voice from title to line: the title a step up in the serif, the line in the words' own ink and size, close under it. */}
+          <h3 id={id} className={`${serif} text-[1.75rem] leading-[1.15] tracking-[-0.015em] text-balance`}>{title}</h3>
+          <p className="mt-4 text-[16px] leading-[1.55] text-pretty">{subline}</p>
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-(--line) pt-4 text-[14px]">
+            {/* The outcome is the hero's own line, so it isn't said twice. */}
+            <div><dt className="text-muted-foreground">Role</dt><dd className="mt-1">{brief.role}</dd></div>
             <div><dt className="text-muted-foreground">Team</dt><dd className="mt-1">{brief.team}</dd></div>
-            <div><dt className="text-muted-foreground">Outcome</dt><dd className="mt-1">{brief.outcome}</dd></div>
           </dl>
           <div className="mt-8 flex items-center justify-between gap-6">
             <button type="button" onClick={e => open(0, e.currentTarget)} className={`${button()} cursor-pointer`}>
@@ -135,7 +135,6 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames, more, cred
               <button type="button" aria-label="On a slide" disabled={edge.end} onClick={() => along(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
             </span>
           </div>
-          <p className={`${small} mt-5`}>{frames.length} slides · {more}</p>
         </li>
         {frames.map((f, i) => (
           <Slide key={f.title} frame={f} product={product} n={i + 1} of={frames.length} onOpen={() => open(i, track.current?.children[i + 1])} />
@@ -168,7 +167,6 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames, more, cred
                 {shown?.line && <p className={`${body} mt-1 max-w-[62ch]`}>{shown.line}</p>}
               </div>
               <div className="flex shrink-0 items-center gap-5">
-                <span className="max-sm:hidden">{more}</span>
                 <div className="flex">
                   <button type="button" aria-label="Previous" disabled={!at} onClick={() => step(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
                   <button type="button" aria-label="Next" disabled={at === frames.length - 1} onClick={() => step(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
