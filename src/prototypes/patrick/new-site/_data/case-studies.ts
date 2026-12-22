@@ -44,8 +44,8 @@ export const caseStudies = {
           line: 'A team sets when ADÉ starts a job and the score a rule needs to go live.',
         },
         outcome: {
-          title: 'New customers were querying on day one',
-          line: 'Their first query took 1 day, not 21.',
+          title: 'Now a missed threat gets a rule in under 2 hours',
+          line: 'A fix that took an engineer days or weeks arrives as a rule ready to accept.',
         },
       },
     },
@@ -89,8 +89,8 @@ export const caseStudies = {
           line: 'Even direction, << or >> in a query, became a control people could see and switch.',
         },
         outcome: {
-          title: 'Extending the platform beat building a new product',
-          line: 'It became a repeatable kit pattern. More kits were underway when the company was acquired and the work paused.',
+          title: 'New customers were querying on day one',
+          line: 'Their first query took 1 day, not 21.',
         },
         today: {
           title: 'Today, I’d start with natural language',
@@ -116,17 +116,14 @@ export const caseStudies = {
       /** What the first two slides say: the project's card, then the product at work. */
       opening: { title: 'Customers wanted bot defense. We already had the pieces.', line: 'This is how we turned that into something to sell, without building a new product.' },
       hero: { title: 'Bot defense, built from the platform’s own parts', line: 'Bot traffic tagged by type, with the same Signals and rules as the rest of the platform.' },
-      /** What the first two slides say: the project's card, then the product at work. */
-      opening: { title: 'Sublime’s product team needed one place to prototype with AI', line: 'So I built Design Studio, where people and coding agents design with the product’s real parts.' },
-      hero: { title: 'A prototype in it, made from Sublime’s own product', line: 'Real components and rules, so a design looks like the product it will become.' },
       slides: {
         problem: {
           title: 'Customers were bending the firewall to fight bots',
           line: 'They wrote their own Signals to tag bot traffic, stretching the firewall beyond its original focus.',
         },
         bet: {
-          title: 'AI prototypes were isolated, and product code too heavy',
-          line: 'Design Studio is the middle ground: the product’s real components, in a repo of its own, so trying ideas stays fast.',
+          title: 'The expected answer was a separate bot product. I bet on the platform.',
+          line: 'A dozen customer interviews showed we already had the pieces. Customers needed them connected.',
         },
         mapping: {
           title: 'First, I mapped where Signals and rules act on a request',
@@ -141,8 +138,8 @@ export const caseStudies = {
           line: 'Ready‑made dashboards tracked bot activity before and after rules took effect.',
         },
         outcome: {
-          title: 'Extending the platform beat rebuilding it',
-          line: 'More kits were underway when the company was acquired and the work paused.',
+          title: 'Extending the platform beat building a new product',
+          line: 'It became a repeatable kit pattern. More kits were underway when the company was acquired and the work paused.',
         },
       },
     },
@@ -161,10 +158,13 @@ export const caseStudies = {
         team: 'About 12 at Sublime',
         outcome: 'Adopted team-wide',
       },
+      /** What the first two slides say: the project's card, then the product at work. */
+      opening: { title: 'Sublime’s product team needed one place to prototype with AI', line: 'So I built Design Studio, where people and coding agents design with the product’s real parts.' },
+      hero: { title: 'A prototype in it, made from Sublime’s own product', line: 'Real components and rules, so a design looks like the product it will become.' },
       slides: {
         bet: {
           title: 'AI prototypes were isolated, and product code too heavy',
-          line: 'Design Studio is the middle ground. It uses the product’s real components and rules, so designs look real, but lives in its own repo, so trying ideas stays fast.',
+          line: 'Design Studio is the middle ground: the product’s real components, in a repo of its own, so trying ideas stays fast.',
         },
         adoption: {
           title: 'Now the whole product team designs in one place',
