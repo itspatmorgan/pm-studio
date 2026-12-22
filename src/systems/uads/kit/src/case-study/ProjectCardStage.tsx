@@ -1,6 +1,9 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { NativeStage } from './NativeStage';
+import { useHostedTour } from './scene';
 import type { DemoLoop } from './useDemoLoop';
+// How a host sets a card playing comes with the card's frame.
+export { DemoStart } from './useDemoLoop';
 
 // The frame every project card's visual shares, after the feature cards on Stripe's and Linear's sites. Cards run 330 to 450 px wide, so
 // a card is drawn at 400 × 225, close to the size it shows at, so type stays at real UI sizes and lines stay crisp. Two layers, no more:
@@ -10,7 +13,8 @@ import type { DemoLoop } from './useDemoLoop';
 // complete one, nothing blank or hidden) back to that last frame, with no fade. It never starts on its own, so a card half on screen as
 // the page loads is never caught mid-animation, and touch devices simply show the last frame. Cards pass a loop made with
 // `useDemoLoop(timings, timings.length - 1, false, true)`, which starts on the last step, or, under `DemoStart` set to `first` (a
-// host that plays it as it arrives, such as WorkCard), on its first. Reduced motion shows the last frame only.
+// host that plays it as it arrives, such as WorkCard), on its first. Set to `loop` (a case study's first slide, among demos that cycle)
+// it plays over and over, and hands the TourHost around it a single step, so the slideshow can pause it like the rest. Reduced motion shows the last frame only.
 // The card doesn't make itself inert: where it's one link (ProjectDemo, StudioHomeModule), its host wraps it in an inert element, and a
 // studio that reviews it can still hover and select its parts.
 export const CARD_W = 400;
@@ -30,6 +34,11 @@ export function ProjectCardStage({ loop, label, className = '', width = CARD_W, 
     card.addEventListener('mouseenter', replay);
     return () => card.removeEventListener('mouseenter', replay);
   }, []);
+  useHostedTour({
+    title: 'the picture', steps: [{ caption: label, ms: 0 }], current: 0, complete: false, cut: '',
+    running: loop.playing && loop.visible && !loop.reduced, button: loop.reduced ? null : loop.playing ? 'pause' : 'play',
+    jump: () => {}, press: loop.toggle,
+  });
   return <figure className={`pc ${className}`} ref={loop.ref as RefObject<HTMLElement>} aria-label={label}>
     <NativeStage width={width} height={height}>{children}</NativeStage>
   </figure>;
