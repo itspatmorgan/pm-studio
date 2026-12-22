@@ -77,8 +77,8 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
           {n} of {of}
           <HugeiconsIcon icon={ArrowExpand01Icon} size={13} aria-hidden="true" className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
         </span>
-        <span className={`${named} mt-2 block`}>{frame.title}</span>
-        {frame.line && <span className={`${body} mt-2 block max-w-[52ch]`}>{frame.line}</span>}
+        <span className={`${named} mt-2 block max-md:text-[1.125rem]`}>{frame.title}</span>
+        {frame.line && <span className={`${body} mt-2 block max-w-[52ch] max-md:hidden`}>{frame.line}</span>}
       </button>
     </li>
   );
@@ -115,8 +115,13 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
   const { subline, brief } = caseStudy;
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`${styles.study} scroll-mt-24 md:scroll-mt-28`}>
+      {/* On a phone there's no room beside the slides, so what it is comes first, in a line, and the slides lead. */}
+      <header className="px-(--inset) md:hidden">
+        <h3 aria-hidden="true" className={`${serif} text-[1.5rem] leading-[1.15] tracking-[-0.01em]`}>{title}</h3>
+        <p className="mt-3 text-[15px] leading-[1.55] text-pretty">{subline}</p>
+      </header>
       <ol ref={track} aria-label={`${title}, a slide at a time`} className={styles.track}>
-        <li className={styles.cover}>
+        <li className={`${styles.cover} max-md:hidden`}>
           {/* One voice from title to line: the title a step up in the serif, the line in the words' own ink and size, close under it. */}
           <h3 id={`${id}-title`} className={`${serif} text-[1.75rem] leading-[1.15] tracking-[-0.015em] text-balance`}>{title}</h3>
           <p className="mt-4 text-[16px] leading-[1.55] text-pretty">{subline}</p>
@@ -140,6 +145,12 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
           <Slide key={f.title} frame={f} product={product} n={i + 1} of={frames.length} onOpen={() => open(i, track.current?.children[i + 1])} />
         ))}
       </ol>
+      <div className="mt-6 px-(--inset) md:hidden">
+        <button type="button" onClick={e => open(0, e.currentTarget)} className={`${button()} cursor-pointer`}>
+          <HugeiconsIcon icon={PlayIcon} size={14} aria-hidden="true" />
+          Step through it
+        </button>
+      </div>
       <Dialog.Root open={at !== null} onOpenChange={o => !o && setAt(null)}>
         <Dialog.Portal container={container}>
           <Dialog.Backdrop className={`${sheet.behind} fixed inset-0 z-40 bg-background/85`} />

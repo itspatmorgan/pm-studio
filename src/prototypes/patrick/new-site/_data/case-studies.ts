@@ -141,7 +141,7 @@ export const caseStudies = {
         name: 'Design Studio',
         logo: designStudio,
       },
-      subline: 'Design Studio is an AI prototype sandbox for designers and product managers who build. I built it on my own for Sublime’s product team, then rebuilt it as open source.',
+      subline: 'An AI prototype sandbox I built for Sublime’s product team, then rebuilt as open source.',
       brief: {
         when: '2026 to now',
         role: 'Sole designer and builder',

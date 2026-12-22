@@ -1,11 +1,8 @@
 /* A row of slides that starts where the page's words do and runs off its right edge, so the next one shows that there's more. */
+/* A section's room under its company's block, between two rows under one block, and after the last before the next block, so a row
+   sits evenly between what's above and below it. */
 .study {
   --inset: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
-}
-/* A section's room under its company's block, between two rows under one block, and after the last before the next block, so a row
-   sits evenly between what's above and below it. The track's bottom padding keeps a focused slide's ring in view; the margin under it
-   gives that room back. */
-.study + .study {
   margin-top: var(--section);
 }
 @media (min-width: 40rem) {
@@ -15,8 +12,8 @@
 }
 .track {
   display: flex;
-  gap: 2.5rem;
-  margin-top: var(--section);
+  gap: 1rem;
+  margin-top: 1.5rem;
   margin-bottom: -1rem;
   padding: 0 var(--inset) 1rem;
   overflow-x: auto;
@@ -36,8 +33,16 @@
 }
 .slide {
   flex: none;
-  width: min(44rem, 80vw);
+  width: min(44rem, 84vw);
   scroll-snap-align: start;
+}
+/* The track's bottom padding keeps a focused slide's ring in view; the margin under it gives that room back. On a wide page the row
+   is the cover and its slides side by side, so it opens the study. */
+@media (min-width: 48rem) {
+  .track {
+    gap: 2.5rem;
+    margin-top: 0;
+  }
 }
 /* Every slide is cut to one frame, the stage's usual shape on the product's own ground, and its demo is drawn whole in it, centred,
    so a short one isn't left high and a tall one isn't cut off. Until it's made, the frame holds its place. */
