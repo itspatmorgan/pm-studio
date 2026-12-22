@@ -1,7 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowExpand01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, HugeiconsIcon } from '../../libraries/icons';
-import { outlined } from '../button';
+import { ArrowExpand01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, HugeiconsIcon, PlayIcon } from '../../libraries/icons';
+import { button, outlined } from '../button';
 import { dots } from '../figure';
 import sheet from '../opens/opens.module.css';
 import { usePortal } from '../provider';
@@ -84,7 +84,8 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
   );
 }
 
-/** One case study: `frames` are the hero first, then each point. `more` is the way into its page. */
+/** One case study: `frames` are the hero first, then each point. Stepping through it is the way in; `more`, a link to its page, is
+ *  there for whoever wants it whole. */
 export function CaseStudyRow({ id, title, caseStudy, product, frames, more, credit }: { id: string; title: string; caseStudy: Copy; /** What he was on it, over its title, where that isn't what its company's block already says. */ credit?: boolean; /** The demos' own class, as on its page. */ product?: string; frames: Frame[]; more: ReactNode }) {
   const track = useRef<HTMLOListElement>(null);
   const container = usePortal();
@@ -125,15 +126,16 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames, more, cred
             <div><dt className="text-muted-foreground">Outcome</dt><dd className="mt-1">{brief.outcome}</dd></div>
           </dl>
           <div className="mt-8 flex items-center justify-between gap-6">
-            {more}
-            <span className="flex items-center gap-3">
-              <span className={small}>{frames.length} slides</span>
-              <span className="flex">
-                <button type="button" aria-label="Back a slide" disabled={edge.start} onClick={() => along(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
-                <button type="button" aria-label="On a slide" disabled={edge.end} onClick={() => along(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
-              </span>
+            <button type="button" onClick={e => open(0, e.currentTarget)} className={`${button()} cursor-pointer`}>
+              <HugeiconsIcon icon={PlayIcon} size={14} aria-hidden="true" />
+              Step through it
+            </button>
+            <span className="flex">
+              <button type="button" aria-label="Back a slide" disabled={edge.start} onClick={() => along(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
+              <button type="button" aria-label="On a slide" disabled={edge.end} onClick={() => along(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
             </span>
           </div>
+          <p className={`${small} mt-5`}>{frames.length} slides · {more}</p>
         </li>
         {frames.map((f, i) => (
           <Slide key={f.title} frame={f} product={product} n={i + 1} of={frames.length} onOpen={() => open(i, track.current?.children[i + 1])} />

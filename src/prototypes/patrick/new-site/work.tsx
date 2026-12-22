@@ -1,12 +1,11 @@
 /** @studio-id t8xta0xmfn90ds57 */
 import { Link } from '@module/prototypes';
-import { button } from '@/systems/uads/components/button';
 import { CaseStudyRow } from '@/systems/uads/components/case-study';
 import { Block } from '@/systems/uads/components/hatch';
 import { Passage } from '@/systems/uads/components/ovid';
 import { PageTitle } from '@/systems/uads/components/page-title';
 import { COLUMNS, wide } from '@/systems/uads/components/section';
-import { body, listed, small } from '@/systems/uads/components/type';
+import { body, link, listed, small } from '@/systems/uads/components/type';
 import { overviews, roles } from './_data/career';
 import { caseStudies } from './_data/case-studies';
 import { decks, framesOf } from './_data/decks';
@@ -33,11 +32,17 @@ export default function Work() {
         const role = roles.find(r => r.company === e.at)!;
         const { company } = caseStudies[e.studies[0]].caseStudy;
         return (
-          <section key={e.at} data-part={e.studies[0]} className="mt-(--section)">
+          <section key={e.at} data-part={e.studies[0]} className="not-first-of-type:mt-(--apart)">
             <Block
               as="h2"
               hatch="diagonal"
-              title={<span className="inline-flex items-center gap-3"><img src={company.logo} width={30} height={30} alt="" className="size-[0.9em] invert dark:invert-0" />{company.name}</span>}
+              title={
+                <span className="flex items-center gap-4 lg:gap-5">
+                  {/* Each logo draws its mark with its own margin, so each has the same square to sit in, its edge where the words start. */}
+                  <span className="grid size-10 shrink-0 place-items-center border border-(--line) bg-background lg:size-12"><img src={company.logo} width={32} height={32} alt="" className="size-7 invert lg:size-8 dark:invert-0" /></span>
+                  {company.name}
+                </span>
+              }
               side={<span className="max-md:hidden">{role.dateRange} · {role.role}</span>}
             />
             {e.studies.map(slug => {
@@ -52,14 +57,14 @@ export default function Work() {
                   product={decks[slug].product}
                   frames={framesOf(slug)}
                   credit={caseStudy.brief.role !== role.role}
-                  more={<Link to={w.to} className={button()}>Read the case study</Link>}
+                  more={<Link to={w.to} className={link}>Read the full case study</Link>}
                 />
               );
             })}
           </section>
         );
       })}
-      <section data-part="career" className="mt-(--section)">
+      <section data-part="career" className="mt-(--apart)">
         <Block as="h2" hatch="plumes" title="Career" side="2012–now" />
         <ol className={`${wide} mt-(--opening)`}>
           {roles.map(r => (

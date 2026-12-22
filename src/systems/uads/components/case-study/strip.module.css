@@ -2,9 +2,10 @@
 .study {
   --inset: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
 }
-/* Under its company's block, and a part's room after the one before it under the same block. */
+/* Close under its company's block, so the block reads as its title, and a section's room between two under one block. The track's
+   bottom padding keeps a focused slide's ring in view; the margin under it gives that room back. */
 .study + .study {
-  margin-top: var(--apart, 6rem);
+  margin-top: var(--section);
 }
 @media (min-width: 40rem) {
   .study {
@@ -14,7 +15,8 @@
 .track {
   display: flex;
   gap: 2.5rem;
-  margin-top: var(--opening, 3rem);
+  margin-top: var(--opening);
+  margin-bottom: -1rem;
   padding: 0 var(--inset) 1rem;
   overflow-x: auto;
   scroll-padding-inline: var(--inset);
