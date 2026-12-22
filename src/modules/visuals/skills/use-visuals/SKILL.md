@@ -23,7 +23,10 @@ To make a visual:
    `missed-threats`. Prefer New visual (the first choice under the + beside a project's Artifacts heading), which asks for
    the name, visual type and format and writes the folder with an empty v01. By hand, create `<visual>/v01.tsx`; the dev server
    gives the view its `@studio-id`. Group visuals in plain folders when a project needs it, and arrange them in
-   `meta.json` `order` (or by dragging in the tree). A visual's folder holds only its versions.
+   `meta.json` `order` (or by dragging in the tree). A visual's folder holds only its versions. A visual is one place a picture is used (a page's
+   closing, a page's share card), and its versions are the alternatives for that place: a drawing tried in another
+   place is a version of that place's visual, never of this one. For a site, group the visuals by page, in the page's
+   order from the top, and keep places the page no longer has in an `explored` folder under it.
 3. In the view, export `visual = defineVisual({ format, type })` beside the default export: a format from
    `lib/formats.ts` and the visual's type, which sets the formats it may take; every version of a visual names the same
    one. Each visual type has a skill that says how to make it: follow it before drawing. That's the project's system's

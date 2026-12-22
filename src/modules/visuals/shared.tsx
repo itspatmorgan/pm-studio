@@ -56,8 +56,9 @@ export function putToUsePrompt(project: VisualProject, visual: Visual, version: 
     .join(' ');
 }
 
-// The next version's name: v09 after eight.
-export const nextName = (visual: Visual) => `v${String(visual.versions.length + 1).padStart(2, '0')}`;
+// The next version's name: one past the highest, so a visual whose early versions moved elsewhere never reuses a name.
+export const nextName = (visual: Visual) =>
+  `v${String(Math.max(0, ...visual.versions.map(v => Number(/v(\d+)\.tsx$/.exec(v.path)?.[1] ?? 0))) + 1).padStart(2, '0')}`;
 
 export type Owner = { name: string; github?: string; avatar?: string };
 

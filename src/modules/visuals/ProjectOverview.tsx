@@ -242,8 +242,21 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
         )}
 
         {groups.map(group => (
-          <section key={group.folder} className='mb-10' aria-label={group.folder ? artifactLabel(group.folder) : 'Visuals'}>
-            {group.folder && <h2 className={HEADING}>{artifactLabel(group.folder)}</h2>}
+          <section key={group.folder} className='mb-10' aria-label={group.folder ? group.folder.split('/').map(f => artifactLabel(f)).join(', ') : 'Visuals'}>
+            {group.folder && (
+              // A folder in a folder names its parents first, quietly, so "Explored" reads as About's.
+              <h2 className={HEADING}>
+                {group.folder
+                  .split('/')
+                  .slice(0, -1)
+                  .map((parent, i) => (
+                    <span key={i} className='font-normal text-muted-foreground'>
+                      {artifactLabel(parent)} /{' '}
+                    </span>
+                  ))}
+                {artifactLabel(group.folder.split('/').at(-1)!)}
+              </h2>
+            )}
             <ItemGrid>
               {group.visuals.map(visual => (
                 <li key={visual.id}>{card(visual)}</li>
