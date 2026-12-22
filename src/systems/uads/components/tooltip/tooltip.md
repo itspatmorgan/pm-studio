@@ -1,6 +1,6 @@
 ---
 title: Tooltip
-description: What a pointer lifts off the page: a label that names a thing, or a card that says more about it.
+description: What a pointer lifts off the page, a label that names a thing or a card that says more about it.
 ---
 
 ## When to use
