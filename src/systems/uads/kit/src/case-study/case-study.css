@@ -80,7 +80,7 @@
 .cs-beats { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .cs-beats :is(button, span) { display: block; padding: 11px 0; background: none; border: 0; cursor: pointer; }
 .cs-beats :is(button, span) > i { position: relative; display: block; width: 28px; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--foreground) 18%, transparent); overflow: hidden; transition: background 150ms ease; }
-.cs-beats :is(button, span) > i::after { content: ''; position: absolute; inset: 0; background: var(--foreground); transform: scaleX(0); transform-origin: left; }
+.cs-beats :is(button, span) > i::after { content: ''; position: absolute; inset: 0; background: var(--muted-foreground); transform: scaleX(0); transform-origin: left; }
 .cs-beats button:hover > i { background: color-mix(in srgb, var(--foreground) 28%, transparent); }
 .cs-beats .is-done > i::after { transform: scaleX(1); }
 .cs-beats .is-current > i::after { animation: cs-fill linear forwards; animation-duration: inherit; animation-play-state: inherit; }

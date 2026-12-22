@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Cursor01Icon } from '@hugeicons/core-free-icons';
 import './case-study.css';
 
 // Shared plumbing for case-study demos: a source frame scaled crisply to its stage, and a demo cursor. Playback lives in scene.tsx.
+// `--cs-hairline` is one real pixel at whatever scale the frame is drawn, for lines that should match the page's own.
 // A `crop` shows one region of the frame at a larger scale (a phone's closer look); a new crop eases to it.
 
 /** How far a phone zooms in for a closer look, keeping the frame's proportions. */
@@ -41,7 +42,7 @@ export function NativeStage({ width, height, children, className = '', interacti
     return () => cancelAnimationFrame(id);
   }, [!!crop, !!box]);
   return <div className={`cs-native-stage ${crop && crop.width < width ? 'is-cropped' : ''} ${pans ? 'is-panning' : ''} ${className}`} ref={ref} style={{ aspectRatio: `${viewportWidth} / ${viewportHeight}`, containerType: 'inline-size' }}>
-    <div className="cs-native cs-canvas" inert={!interactive} style={{ width, height, transform: `${scale ? `scale(${scale})` : `scale(calc(100cqw / ${viewportWidth}px))`} ${offset}` }}><MotionConfig reducedMotion="user">{children}</MotionConfig></div>
+    <div className="cs-native cs-canvas" inert={!interactive} style={{ width, height, transform: `${scale ? `scale(${scale})` : `scale(calc(100cqw / ${viewportWidth}px))`} ${offset}`, '--cs-hairline': `${scale ? 1 / scale : 1}px` } as CSSProperties}><MotionConfig reducedMotion="user">{children}</MotionConfig></div>
   </div>;
 }
 
