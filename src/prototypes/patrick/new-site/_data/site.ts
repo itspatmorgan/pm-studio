@@ -34,10 +34,10 @@ export const REPOSITORY = 'https://github.com/itspatmorgan/design-studio';
 
 /** The case studies, by the slug the live site gives each, and where each is here. */
 export const work = [
-  { slug: 'sublime-agents', to: 'case-studies/sublime-agents' },
-  { slug: 'query-language', to: 'case-studies/query-language' },
-  { slug: 'design-studio', to: 'case-studies/design-studio' },
-  { slug: 'expansion', to: 'case-studies/expansion' },
+  { slug: 'sublime-agents', to: 'work#sublime-agents' },
+  { slug: 'query-language', to: 'work#query-language' },
+  { slug: 'design-studio', to: 'work#design-studio' },
+  { slug: 'expansion', to: 'work#expansion' },
 ] as const;
 
 /** Ovid, Metamorphoses VIII.188: Daedalus turns to the craft that will get him out. */

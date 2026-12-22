@@ -60,7 +60,7 @@ export function Career() {
                 <li key={r.company} style={turn(k)}>
                   <Tooltip trackCursorAxis="both">
                     {/* Only the bar and its name answer to the pointer, not the empty row around them. */}
-                    <TooltipTrigger render={<Link to={slug ? `case-studies/${slug}` : 'work'} />} aria-label={`${r.company}, ${r.role}, ${r.dateRange}`} className="group pointer-events-none relative block h-11 w-full text-left md:h-[52px]">
+                    <TooltipTrigger render={<Link to={slug ? `work#${slug}` : 'work'} />} aria-label={`${r.company}, ${r.role}, ${r.dateRange}`} className="group pointer-events-none relative block h-11 w-full text-left md:h-[52px]">
                       <span className={`${styles.bar} pointer-events-auto absolute inset-y-0 border border-(--pen)/60`} style={{ left: place(a), width: `${((b - a) / (END - FIRST)) * 100}%` }}>
                         <HatchField hatch="diagonal" className={`${styles.hatching} size-full`} />
                         <i aria-hidden="true" className={`absolute inset-0 bg-(--stock) transition-opacity duration-200 ${now ? styles.filled : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}`} />

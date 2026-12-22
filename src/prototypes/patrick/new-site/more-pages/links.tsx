@@ -93,7 +93,7 @@ export default function Links() {
           </Link>
           <ul className="mt-8 border-b border-(--line)">
             <Row href={REPOSITORY} title="Source on GitHub" sub="itspatmorgan/design-studio" picture={<Plain><HugeiconsIcon icon={GithubIcon} size={30} aria-hidden="true" /></Plain>} />
-            <Row to="case-studies/design-studio" title="Design Studio case study" sub="How I designed and built it" picture={<Product of="design-studio" />} />
+            <Row to="work#design-studio" title="Design Studio case study" sub="How I designed and built it" picture={<Product of="design-studio" />} />
           </ul>
         </section>
 
@@ -110,7 +110,7 @@ export default function Links() {
 
         <Part title="Work">
           {(['sublime-agents', 'query-language'] as const).map(slug => (
-            <Row key={slug} to={`case-studies/${slug}`} title={caseStudies[slug].title} sub={caseStudies[slug].caseStudy.company.name} picture={<Product of={slug} />} />
+            <Row key={slug} to={`work#${slug}`} title={caseStudies[slug].title} sub={caseStudies[slug].caseStudy.company.name} picture={<Product of={slug} />} />
           ))}
           <Row to="work" title="All work" sub="Case studies from 14+ years of work" picture={<Plain><Mark framed={false} className="size-9" /></Plain>} />
         </Part>

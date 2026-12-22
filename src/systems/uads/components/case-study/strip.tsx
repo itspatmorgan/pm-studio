@@ -114,11 +114,11 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
   const shown = at === null ? null : frames[at];
   const { subline, brief } = caseStudy;
   return (
-    <section aria-labelledby={id} className={styles.study}>
+    <section id={id} aria-labelledby={`${id}-title`} className={`${styles.study} scroll-mt-24 md:scroll-mt-28`}>
       <ol ref={track} aria-label={`${title}, a slide at a time`} className={styles.track}>
         <li className={styles.cover}>
           {/* One voice from title to line: the title a step up in the serif, the line in the words' own ink and size, close under it. */}
-          <h3 id={id} className={`${serif} text-[1.75rem] leading-[1.15] tracking-[-0.015em] text-balance`}>{title}</h3>
+          <h3 id={`${id}-title`} className={`${serif} text-[1.75rem] leading-[1.15] tracking-[-0.015em] text-balance`}>{title}</h3>
           <p className="mt-4 text-[16px] leading-[1.55] text-pretty">{subline}</p>
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-(--line) pt-4 text-[14px]">
             {/* The outcome is the hero's own line, so it isn't said twice. */}
