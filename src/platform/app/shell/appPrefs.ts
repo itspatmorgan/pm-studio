@@ -15,7 +15,7 @@ import { addressTheme } from '@/platform/app/shell/scenes';
 
 const COLOR_MODE_KEY = 'design-studio:color-mode'; // "light" | "dark"; unset = follow the system
 const SECTION_NAV_KEY = 'design-studio:section-nav'; // "open" | "closed", docked
-const FLOATING_NAV_KEY = 'design-studio:floating-nav'; // "open" | "closed", floating
+const FLOATING_NAV_KEY = 'design-studio:floating-panel'; // "open" | "closed", floating
 const SECTION_NAV_WIDTH_KEY = 'design-studio:section-nav-width'; // pixels
 const SHOW_ALL_FILES_KEY = 'design-studio:show-all-files'; // "shown" | "hidden"
 
@@ -92,17 +92,17 @@ export function usePhone() {
 // (the immersive frame, frame.tsx), or a sheet over the page on a phone.
 export type SectionNavMode = 'column' | 'floating' | 'sheet';
 
-const saved = (key: string) => localStorage.getItem(key) !== 'closed';
+const saved = (key: string, first: 'open' | 'closed') => (localStorage.getItem(key) ?? first) === 'open';
 
 // The section navigation's open/closed state, shared by every section (Prototypes, the system content,
 // Systems, and any module's section). ⌘; (Ctrl+; on Windows) and the rail's or bar's button change it. Docked and
-// floating each keep their own, remembered by the browser and open until hidden: floating, the panel stays over the
-// page as you pick what to open, so a prototype shows its other parts when it opens, and once hidden the page has the
-// window until you show it again. As a sheet (a phone, where it covers the screen) it is closed until asked for, not
+// floating each keep their own, remembered by the browser. Docked, it's open until hidden. Floating, it's closed until
+// shown, so a link opens on the work with nothing over it, and then stays over the page as you pick what to open until you
+// hide it. As a sheet (a phone, where it covers the screen) it is closed until asked for, not
 // saved, and closed again by Escape or by going somewhere (App.tsx, SectionNav.tsx).
 export function useSectionNav(mode: SectionNavMode) {
-  const [docked, setDocked] = useState(() => saved(SECTION_NAV_KEY));
-  const [floating, setFloating] = useState(() => saved(FLOATING_NAV_KEY));
+  const [docked, setDocked] = useState(() => saved(SECTION_NAV_KEY, 'open'));
+  const [floating, setFloating] = useState(() => saved(FLOATING_NAV_KEY, 'closed'));
   const [sheet, setSheet] = useState(false);
 
   useEffect(() => {
