@@ -1,24 +1,48 @@
-/* The row of points runs from the figure's left edge off the page's right one, so the next shows that there's more. */
-.row {
-  --bleed: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
-  display: flex;
-  gap: 1.25rem;
-  margin: 2.5rem calc(-1 * var(--bleed)) 0 0;
-  padding: 0 var(--bleed) 0.75rem 0;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  overscroll-behavior-x: contain;
+/* A row of slides that starts where the page's words do and runs off its right edge, so the next one shows that there's more. */
+.study {
+  --inset: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
+  --stage: clamp(15rem, 31vw, 27rem);
+  margin-top: var(--section);
 }
 @media (min-width: 40rem) {
-  .row {
-    --bleed: max(2.5rem, calc((100vw - var(--sheet)) / 2 + 2.5rem));
+  .study {
+    --inset: max(2.5rem, calc((100vw - var(--sheet)) / 2 + 2.5rem));
   }
 }
-.thumb {
+.track {
+  display: flex;
+  gap: 2.5rem;
+  margin-top: var(--opening, 3rem);
+  padding: 0 var(--inset) 1rem;
+  overflow-x: auto;
+  scroll-padding-inline: var(--inset);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+/* What it is, first, as wide as the page's words column. */
+.cover {
   flex: none;
-  width: clamp(13rem, 21vw, 17.5rem);
+  width: min(26rem, 74vw);
   scroll-snap-align: start;
+}
+.slide {
+  flex: none;
+  width: min(calc(var(--stage) * 1.6), 80vw);
+  scroll-snap-align: start;
+}
+.stage {
+  height: var(--stage);
+}
+.controls {
+  display: flex;
+  justify-content: flex-end;
+  max-width: var(--sheet);
+  margin: 1.5rem auto 0;
+  padding-inline: calc(var(--inset) - max(0px, (100vw - var(--sheet)) / 2));
 }
 /* In a frame, a demo keeps its page's setting but none of a slide's room above it. */
 .drawn.drawn.drawn {

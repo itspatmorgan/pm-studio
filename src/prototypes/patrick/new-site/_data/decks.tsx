@@ -33,13 +33,13 @@ export const decks = {
 
 type Slug = keyof typeof decks;
 
-/** A case study's frames for a strip: the hero under its subline, then each point with a demo, in its copy's order. */
+/** A case study's slides for its row on Work: the hero, under what came of it, then each point with a demo, in its copy's order. */
 export function framesOf(slug: Slug) {
   const { caseStudy } = caseStudies[slug];
   const demos: Record<string, ReactNode> = decks[slug].demos;
   const slides: Record<string, { title: string; line?: string }> = caseStudy.slides;
   return [
-    { title: caseStudy.brief.outcome, line: caseStudy.subline, demo: decks[slug].hero },
+    { title: caseStudy.brief.outcome, demo: decks[slug].hero },
     ...Object.entries(slides).flatMap(([id, s]) => (demos[id] ? [{ ...s, demo: demos[id] }] : [])),
   ];
 }

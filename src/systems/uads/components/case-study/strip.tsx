@@ -1,17 +1,18 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowExpand01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, HugeiconsIcon } from '../../libraries/icons';
-import { cornered, outlined } from '../button';
+import { outlined } from '../button';
 import { dots } from '../figure';
+import { Block } from '../hatch';
 import sheet from '../opens/opens.module.css';
 import { usePortal } from '../provider';
-import { body, caption, name as named, serif, small } from '../type';
+import { body, name as named, serif, small } from '../type';
 import study from './case-study.module.css';
 import styles from './strip.module.css';
 
-// A case study's product at work, as a figure for a page that gathers them: its hero, large, then each point's demo in a row under it
-// that runs off the page's right edge to say there's more. Pressing any opens the case study as a show over the page, at that point,
-// to step through a point at a time. Each demo is made only as it nears the screen.
+// A case study as a row of its slides, for a page that gathers them. It opens with a title block naming the company, then runs off
+// the page to the right: first what it is, then the product at work, then each point with its demo, to scroll along a slide at a
+// time. Any slide opens the case study over the page, as a show, from that point. Each demo is made only as it nears the screen.
 
 /** The width a demo is drawn at: a laptop's column, or a phone's where its box is a phone's, so it lays itself out as it would there.
  *  It's then scaled down whole to fit its box. */
@@ -65,50 +66,89 @@ function useNear<T extends Element>() {
 }
 
 export type Frame = { title: string; line?: string; demo: ReactNode };
+type Copy = { company: { name: string; logo: string }; subline: string; brief: { when: string; role: string; team: string; outcome: string } };
 
-function Thumb({ frame, product, onOpen }: { frame: Frame; product?: string; onOpen: () => void }) {
+function Slide({ frame, product, n, onOpen }: { frame: Frame; product?: string; n: number; onOpen: () => void }) {
   const [ref, near] = useNear<HTMLLIElement>();
   return (
-    <li ref={ref} className={styles.thumb}>
-      <button type="button" onClick={onOpen} aria-label={`Show: ${frame.title}`} className="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden border border-(--line) transition-colors hover:border-(--pen) focus-visible:border-(--pen)">
+    <li ref={ref} className={styles.slide}>
+      <button type="button" onClick={onOpen} aria-label={`Show: ${frame.title}`} className={`group relative block w-full cursor-pointer overflow-hidden border border-(--line) transition-colors hover:border-(--pen) focus-visible:border-(--pen) ${styles.stage}`}>
         <span inert>{near && <Fitted product={product}>{frame.demo}</Fitted>}</span>
         <span aria-hidden="true" className="absolute right-0 bottom-0 grid size-8 place-items-center border-t border-l border-(--line) bg-background text-muted-foreground transition-colors group-hover:bg-(--stock) group-hover:text-(--on-stock) group-focus-visible:bg-(--stock) group-focus-visible:text-(--on-stock)">
           <HugeiconsIcon icon={ArrowExpand01Icon} size={14} />
         </span>
       </button>
-      <p className={`${caption} mt-3`}>{frame.title}</p>
+      <div className="mt-5 flex gap-4">
+        <span className={`${small} w-5 shrink-0 pt-1`}>{n}</span>
+        <div>
+          <p className={named}>{frame.title}</p>
+          {frame.line && <p className={`${body} mt-2 max-w-[52ch]`}>{frame.line}</p>}
+        </div>
+      </div>
     </li>
   );
 }
 
-/** The figure for a case study in an Item: `frames` are the hero first, then each point. `title` names the show. */
-export function CaseStudyFigure({ title, product, frames, more }: { title: string; /** The demos' own class, as on its page. */ product?: string; frames: Frame[]; /** The way into the full page, in the show. */ more?: ReactNode }) {
+/** One case study: `frames` are the hero first, then each point. `more` is the way into its page. */
+export function CaseStudyRow({ id, title, caseStudy, product, frames, more }: { id: string; title: string; caseStudy: Copy; /** The demos' own class, as on its page. */ product?: string; frames: Frame[]; more: ReactNode }) {
+  const track = useRef<HTMLOListElement>(null);
   const container = usePortal();
   const [at, setAt] = useState<number | null>(null);
   const [from, setFrom] = useState('50% 50%');
-  const [heroRef, heroNear] = useNear<HTMLDivElement>();
+  const [edge, setEdge] = useState({ start: true, end: false });
+  useEffect(() => {
+    const t = track.current;
+    if (!t) return;
+    const read = () => setEdge({ start: t.scrollLeft < 8, end: t.scrollLeft + t.clientWidth > t.scrollWidth - 8 });
+    read();
+    t.addEventListener('scroll', read, { passive: true });
+    return () => t.removeEventListener('scroll', read);
+  }, []);
   const open = (i: number, el?: Element | null) => {
     const box = el?.getBoundingClientRect();
     if (box) setFrom(`${box.left + box.width / 2}px ${box.top + box.height / 2}px`);
     setAt(i);
   };
   const step = (by: number) => setAt(i => (i === null ? i : Math.min(frames.length - 1, Math.max(0, i + by))));
-  const [hero, ...points] = frames;
+  /** A slide along, the way the arrows go. */
+  const along = (by: number) => {
+    const t = track.current;
+    const slide = t?.children[1] as HTMLElement | undefined;
+    if (t && slide) t.scrollBy({ left: by * (slide.offsetWidth + 40), behavior: 'smooth' });
+  };
   const shown = at === null ? null : frames[at];
+  const { company, subline, brief } = caseStudy;
   return (
-    <div>
-      <div ref={heroRef} className="relative min-h-40">
-        <div inert>{heroNear && <Fitted product={product} fill>{hero.demo}</Fitted>}</div>
-        <button type="button" onClick={e => open(0, e.currentTarget.parentElement)} className={cornered}>
-          Step through it
-          <HugeiconsIcon icon={ArrowExpand01Icon} size={14} aria-hidden="true" />
-        </button>
-      </div>
-      <ol aria-label="Its points, each with the product doing it" className={styles.row}>
-        {points.map((f, i) => (
-          <Thumb key={f.title} frame={f} product={product} onOpen={() => open(i + 1, document.activeElement)} />
+    <section aria-labelledby={id} className={styles.study}>
+      <Block
+        as="h2"
+        hatch="diagonal"
+        title={<span className="inline-flex items-center gap-3"><img src={company.logo} width={30} height={30} alt="" className="size-[0.9em] invert dark:invert-0" />{company.name}</span>}
+        side={<span className="max-sm:hidden">{brief.when.replace(' to now', '–now')} · {brief.role}</span>}
+      />
+      <ol ref={track} aria-label={`${title}, a slide at a time`} className={styles.track}>
+        <li className={styles.cover}>
+          <h3 id={id} className={`${serif} text-(length:--heading) leading-[1.08] tracking-[-0.02em] text-balance`}>{title}</h3>
+          <p className={`${body} mt-6 text-[17px]!`}>{subline}</p>
+          <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-(--line) pt-4 text-[14px]">
+            <div><dt className="text-muted-foreground">Team</dt><dd className="mt-1">{brief.team}</dd></div>
+            <div><dt className="text-muted-foreground">Outcome</dt><dd className="mt-1">{brief.outcome}</dd></div>
+          </dl>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {more}
+            <button type="button" onClick={() => along(1)} className={`${small} inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-foreground`}>
+              {frames.length} slides <HugeiconsIcon icon={ArrowRight01Icon} size={14} aria-hidden="true" />
+            </button>
+          </div>
+        </li>
+        {frames.map((f, i) => (
+          <Slide key={f.title} frame={f} product={product} n={i + 1} onOpen={() => open(i, track.current?.children[i + 1])} />
         ))}
       </ol>
+      <div className={styles.controls}>
+        <button type="button" aria-label="Back a slide" disabled={edge.start} onClick={() => along(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
+        <button type="button" aria-label="On a slide" disabled={edge.end} onClick={() => along(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
+      </div>
       <Dialog.Root open={at !== null} onOpenChange={o => !o && setAt(null)}>
         <Dialog.Portal container={container}>
           <Dialog.Backdrop className={`${sheet.behind} fixed inset-0 z-40 bg-background/85`} />
@@ -146,6 +186,6 @@ export function CaseStudyFigure({ title, product, frames, more }: { title: strin
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>
-    </div>
+    </section>
   );
 }
