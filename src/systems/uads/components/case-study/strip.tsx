@@ -111,19 +111,29 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
       </header>
       <ol ref={track} aria-label={`${title}, a slide at a time`} className={styles.track}>
         <li className={`${styles.cover} max-md:hidden`}>
-          {/* One voice from title to line: the title a step up in the serif, the line in the words' own ink and size, close under it. */}
-          <h3 id={`${id}-title`} className={`${serif} text-[1.75rem] leading-[1.15] tracking-[-0.015em] text-balance`}>{title}</h3>
-          <p className="mt-4 text-[16px] leading-[1.55] text-pretty">{subline}</p>
-          <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-(--line) pt-4 text-[14px]">
-            {/* The outcome is the hero's own line, so it isn't said twice. */}
-            <div><dt className="text-muted-foreground">Role</dt><dd className="mt-1">{brief.role}</dd></div>
-            <div><dt className="text-muted-foreground">Team</dt><dd className="mt-1">{brief.team}</dd></div>
-          </dl>
-          {/* An extra way in, for whoever wants the slides large and one at a time: the slides themselves are the first. */}
-          <button type="button" onClick={e => open(0, e.currentTarget)} className={`${outlined} mt-8 cursor-pointer`}>
-            View as slideshow
-            <HugeiconsIcon icon={ArrowExpand01Icon} size={14} aria-hidden="true" />
-          </button>
+          {/* One unit, as tall as the slide's frame beside it: the title's capitals start at the frame's top edge and the button ends on
+              its bottom one. What it is reads down from the top; who made it and the way in sit together at the foot, on the same rules
+              as a slide's caption, all one width. */}
+          <div className={styles.lockup}>
+            <h3 id={`${id}-title`} className={`${serif} text-[1.75rem] leading-[1.15] tracking-[-0.015em] text-balance [text-box:trim-both_cap_alphabetic]`}>{title}</h3>
+            <p className="mt-5 text-[15px] leading-[1.6] text-pretty">{subline}</p>
+            <div className="mt-auto pt-6">
+              <dl className="text-[14px] leading-snug">
+                {/* The outcome is the first slide's own line, so it isn't said twice. */}
+                {[['Role', brief.role], ['Team', brief.team]].map(([k, v]) => (
+                  <div key={k} className="grid grid-cols-[4.5rem_1fr] gap-4 border-t border-(--line) py-2.5">
+                    <dt className="text-muted-foreground">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              {/* An extra way in, for whoever wants the slides large and one at a time: the slides themselves are the first. */}
+              <button type="button" onClick={e => open(0, e.currentTarget)} className={`${outlined} w-full cursor-pointer justify-between!`}>
+                View as slideshow
+                <HugeiconsIcon icon={ArrowExpand01Icon} size={14} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </li>
         {frames.map((f, i) => (
           <Slide key={f.title} frame={f} product={product} n={i + 1} of={frames.length} onOpen={() => open(i, track.current?.children[i + 1])} />

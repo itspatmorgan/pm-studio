@@ -11,6 +11,8 @@
   }
 }
 .track {
+  /* A slide's width, and so its frame's height, which the cover's lockup takes. */
+  --slide: min(44rem, 84vw);
   display: flex;
   gap: 1rem;
   margin-top: 1.5rem;
@@ -28,12 +30,17 @@
 /* What it is, first, as wide as the page's words column. */
 .cover {
   flex: none;
-  width: min(26rem, 74vw);
+  width: min(24rem, 74vw);
   scroll-snap-align: start;
+}
+.lockup {
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--slide) * 9 / 16);
 }
 .slide {
   flex: none;
-  width: min(44rem, 84vw);
+  width: var(--slide);
   scroll-snap-align: start;
 }
 /* The track's bottom padding keeps a focused slide's ring in view; the margin under it gives that room back. On a wide page the row
