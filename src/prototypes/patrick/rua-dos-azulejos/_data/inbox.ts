@@ -10,8 +10,6 @@ export interface SentHouse {
   id: string;
   /** The design, as the end of its link (_data/houseLink.ts). */
   house: string;
-  /** What they asked for in their own words, which a link doesn't carry. */
-  words: string;
   /** Who to credit, if they said. */
   name: string;
   sentAt: number;
@@ -27,9 +25,7 @@ const readBack = (houses: SentHouse[]): SentDesign[] =>
     .sort((a, b) => a.id.localeCompare(b.id))
     .flatMap(each => {
       const read = decodeHouse(each.house);
-      if (!read) return [];
-      const choice = each.words ? { ...read.choice, subject: 'own', words: each.words } : read.choice;
-      return [{ ...each, choice, name: each.name }];
+      return read ? [{ ...each, choice: read.choice }] : [];
     });
 
 export const INBOX = readBack(Object.values(sent));

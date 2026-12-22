@@ -14,9 +14,8 @@ export default defineFunction({
     const house = typeof fields.house === 'string' ? fields.house.slice(0, 4000) : '';
     const decoded = decodeHouse(house);
     if (!decoded) throw new FunctionError('That design couldn’t be read. Try sending it again.');
-    const words = typeof fields.words === 'string' ? fields.words.trim().slice(0, 400) : '';
     const name = typeof fields.name === 'string' ? fields.name.trim().slice(0, MOST_NAME) : decoded.name;
-    return { house, words, name };
+    return { house, name };
   },
   async run({ input, save }) {
     const sentAt = Date.now();

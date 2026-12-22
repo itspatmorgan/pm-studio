@@ -457,13 +457,14 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       return [];
     }
   });
-  const take = (id: string) => {
-    const next = [...taken, id];
+  const keepTaken = (next: string[]) => {
     setTaken(next);
     try {
       localStorage.setItem(TAKEN_KEY, JSON.stringify(next));
     } catch {}
   };
+  const take = (id: string) => keepTaken([...taken.filter(each => each !== id), id]);
+  const giveBack = (id: string) => keepTaken(taken.filter(each => each !== id));
 
   const activeBuilding = useMemo(
     () => buildings.find(b => b.id === activeBuildingId) ?? buildings[0]!,
@@ -2184,7 +2185,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       {HAS_MODEL && !isEmbedded() && arrival === 'done' && viewState === 'street' && (
         <button type="button" className={`${styles.makerButton} ${isMaker ? '' : styles.makerButtonQuiet}`} onClick={() => setViewState('maker')}>
           <Icon name="construction" size={20} />
-          {queue.isRunning ? 'Building…' : 'Maker'}
+          {queue.running ? 'Building…' : 'Maker'}
         </button>
       )}
 
@@ -2492,26 +2493,26 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 localStorage.setItem(MAKER_KEY, next ? 'on' : 'off');
               }}
               queue={queue.houses}
-              isRunning={queue.isRunning}
+              running={queue.running}
               onRun={() => void queue.run()}
               onRetry={queue.retry}
-              onRemove={queue.remove}
+              onRemove={({ id, from }) => {
+                queue.remove(id);
+                // A sent design goes back among the designs.
+                if (from) giveBack(from);
+              }}
+              onRestore={queued => {
+                queue.restore(queued);
+                if (queued.from) take(queued.from);
+              }}
               onKeep={keepQueued}
-              onDesign={() => openOnStreetComposer()}
-              onQueueDesign={
-                started && finished
-                  ? () => {
-                      queue.add(choice, { creatorName: ownerName.trim(), from: '' });
-                      blankSlate();
-                    }
-                  : null
-              }
               taken={taken}
               onTake={each => {
                 queue.add(each.choice, { creatorName: each.name, from: each.id });
                 take(each.id);
               }}
               onDecline={take}
+              onUndecline={giveBack}
               built={buildings.flatMap(({ id, title, isRemix, own, tileUrl }) => (isRemix && !own && tileUrl ? [{ id, title, tileUrl }] : []))}
               onReplay={id => void replayBuild(id)}
               address={address}
@@ -2574,7 +2575,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 setFinished(true);
                 openWall();
               }}
-              canDescribe
               onStartOver={started ? clearDesign : null}
               onClose={returnToStreet}
             />

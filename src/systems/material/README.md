@@ -3,7 +3,7 @@
 Google's Material 3 as a base for prototypes: its published color, type, shape and motion, and a few core components.
 
 - `styles/theme.css`: the tokens, light and dark.
-- `components/`: Button, Icon button, Icon, Tabs, Switch and Text field.
+- `components/`: Button, Icon button, Icon, Tabs, Checkbox, Switch and Text field.
 - `context/foundations.md`: how to use the foundations, and where they came from.
 - `AGENTS.md`: instructions for agents working with it.
 

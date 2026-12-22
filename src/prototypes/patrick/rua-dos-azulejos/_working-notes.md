@@ -42,10 +42,10 @@ The blank house is tiled as you choose, with all of it in view beside the form, 
 When it's finished, its card has a name to sign it with and one next step, and nothing else, so nothing unfinished goes out (`_components/WallSheet.tsx`). **Keep editing** goes back to the form, which has **Start over**.
 
 - **Build with Nano Banana,** where building is allowed. That's the maker's local studio, and anyone with an invite. The house is painted, fired and photographed in front of you and joins the street for everyone.
-- **Send to the street,** for everyone else. The design goes to Patrick's inbox (`_functions/send-house.ts`, kept in `_inbox/`, with any words, which a link can't carry). If it can't be sent, it's kept anyway and can be sent again from its card.
+- **Send to the street,** for everyone else. The design goes to Patrick's inbox (`_functions/send-house.ts`, kept in `_inbox/`). If it can't be sent, it's kept anyway and can be sent again from its card.
 - **An invite** lets someone else build with Nano Banana on the live street: a link ending in `#invite=…`, with a name and a number of houses. It's kept in their browser and taken out of the address, so copying the address doesn't pass it on (`_lib/invite.ts`). Their houses go live for everyone right away, credited to them, and are kept online rather than in this folder (`_data/guestHouses.ts`). If a build fails after its tile is painted, trying the same design again reuses that tile.
 
-Either way, that's where making a house ends. The card goes, and the house stays where it stood on screen while the blank house beside it is freed (the street stops snapping to houses for that moment, or it would jump). The street settles on it as it does when any card closes, and then its postcard is handed over. Closing the postcard leaves the street, with the house in the middle. Its tile comes out only if you open it. Another house starts from the blank house, as the first did; the house's card doesn't offer it again. Its buttons run from the main one, Remix it, to Remove, last. Houses next door are kept in the visitor's own browser (`_lib/ownHouses.ts`) and can be removed. Describing a tile in words is offered to everyone now, since only Nano Banana paints from words and a sent design reaches it too.
+Either way, that's where making a house ends. The card goes, and the house stays where it stood on screen while the blank house beside it is freed (the street stops snapping to houses for that moment, or it would jump). The street settles on it as it does when any card closes, and then its postcard is handed over. Closing the postcard leaves the street, with the house in the middle. Its tile comes out only if you open it. Another house starts from the blank house, as the first did; the house's card doesn't offer it again. Its buttons run from the main one, Remix it, to Remove, last. Houses next door are kept in the visitor's own browser (`_lib/ownHouses.ts`) and can be removed. Every choice shows on the wall at once, so there's no describing a tile in words: only Nano Banana could paint it.
 
 ### Postcards
 
@@ -59,21 +59,20 @@ A house's postcard is on the house's own card. The bar along the street is for t
 
 The street's own houses are built here, in a local studio. This is the only part that costs anything:
 
-1. **[Nano Banana 3](https://ai.google.dev/gemini-api/docs/image-generation)** paints the tile, from your choices or your own words. **[Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models)** writes its name, caption and colors.
+1. **[Nano Banana 3](https://ai.google.dev/gemini-api/docs/image-generation)** paints the tile, from your choices. **[Gemini 3.8 Flash](https://ai.google.dev/gemini-api/docs/models)** writes its name, caption and colors.
 2. The tile is fired, then flies into the middle of a wall of it, and the rest are laid outward from it, while **Nano Banana 3** photographs the finished house. The laying fills the screen in at most eight seconds; a longer wait is spent sealing it, a gleam of glaze crossing the front again and again, so nothing ever sits finished and waiting. The wait is learned from the last five photographs. When the photo is ready the last tiles go in quickly, the house goes up behind the front, and the front gives way to it in a focus pull: the house comes sharp first, then the street around it. **Play** on a finished house in Maker replays all of this at today's pace, with nothing sent.
    The tile is laid in 3D while **Nano Banana 3** photographs the finished house, matched to the edge of the one beside it. That edge is sent gray and soft, because the model otherwise copies the neighbor's tiles. Every house has **three floors**, at the same heights along the street. The rest comes from a plan, picked to differ from the houses on both sides (`_data/layouts.ts`). The model gets a plain drawing of those floors (`_lib/elevation.ts`), and **Gemini 3.8 Flash** counts them in the photo. A house with the wrong number is photographed once more, then refused. Every photo is then scaled a little so all the roofs and pavements line up.
 3. The house joins the street beside the blank one and is saved, with its details in `_houses/` and its pictures in `hosted-media/houses/`.
 
 A house is credited to whoever designed it, by `creatorName` in its details. An optional `creatorUrl`, added by hand, makes that name a link on the house's card. Flor de Limão Pombalina is Patrick's. Dia de Portugal is credited to Google Doodles, because the pattern comes from their 2023 Doodle for Portugal Day. Its border, blue shutters and the line by Camões under the roof were added to the finished photo in a second pass. The frieze was lettered by hand first, so the model had the right spelling to paint.
 
-In a local studio, **Maker** at the street's top right has three tools for this:
+In a local studio, **Maker** at the street's top right has three tabs:
 
-- **Build with Nano Banana** turns building on or off. Off, the street is as visitors see it, and the Maker button hides until you point at its corner.
-- **Sent to the street** lists designs visitors sent. **Queue** one to build it, credited to whoever sent it, or decline it. What's been handled is remembered in this browser.
-- **Invites** makes links for the live street, five houses each, and shows what's been built and spent this month. Turning one off stops it building; its houses stay.
-- **Guests' houses** lists what invited people built. **Take down** deletes one from the live street for good.
-- **Queue** holds several designs and builds them one after another, with the cost on the button. A design on the blank house is queued from here, not from its card, which is the same for everyone. Built houses wait there until you keep or remove them, and a reload doesn't lose them.
-- **Play a build again** shows how a finished house was made. It sends nothing to a model, so it's free and can't fail in a demo.
+- **Build** lists the designs people sent, with their tiles and colors. Pick some and press **Build**: the bar below says how many, what they'll cost and how long they'll take. Nothing goes to Nano Banana before that. They're built one after another, each saying in its row which step it's at, and one picked meanwhile waits for another press. One that fails stays in the list to pick again. Built houses wait at the top, under **Ready to look at**, until you add them to the street or discard them, and a reload doesn't lose them. What's been picked or declined is remembered in this browser. The maker's own design is built from its card, as an invited guest's is.
+- **Invites** makes links for the live street, five houses each, and shows what's been built and spent this month. Turning one off stops it building; its houses stay. **Guests' houses**, below, lists what invited people built. **Take down** deletes one from the live street for good.
+- **Replays** shows how a finished house was made. It sends nothing to a model, so it's free and can't fail in a demo.
+
+**See it as a visitor** turns all of this off. The Maker button then hides until you point at its corner.
 
 The seven historical houses, their tiles, the sign, the lookout, the drainpipes and the lamps were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
 

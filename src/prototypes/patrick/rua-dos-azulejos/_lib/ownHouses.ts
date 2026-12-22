@@ -64,10 +64,9 @@ export async function tileOwnHouse({ choice }: SharedHouse, crop: number) {
   return { photoUrl, windowsUrl, tileUrl };
 }
 
-/** Sends a design to the street, for Patrick to build with Nano Banana. Words go too, since a link can't hold them. */
+/** Sends a design to the street, for Patrick to build with Nano Banana. */
 export async function sendToStreet({ choice, name }: SharedHouse) {
-  const words = choice.subject === 'own' && !choice.drawing ? choice.words.trim() : '';
-  await callFunction<typeof send>(meta, 'send-house', { house: encodeHouse({ choice, name }), words, name: name.trim() });
+  await callFunction<typeof send>(meta, 'send-house', { house: encodeHouse({ choice, name }), name: name.trim() });
 }
 
 /** Only a day's limit is worth telling apart: trying again in a moment wouldn't help. */

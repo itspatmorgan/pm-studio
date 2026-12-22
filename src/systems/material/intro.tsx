@@ -5,7 +5,7 @@ export default {
   overview: {
     starter: false,
     guidance: 'What each foundation is for, how a prototype sets its own colors, and what has been built so far.',
-    code: 'Button, Icon button, Icon, Tabs, Switch and Text field, at the sizes Google publishes, in Google Sans with Material Symbols.',
+    code: 'Button, Icon button, Icon, Tabs, Checkbox, Switch and Text field, at the sizes Google publishes, in Google Sans with Material Symbols.',
     curation: {
       stage: 'components',
       summary: 'A baseline for explorations in Material 3. Foundations are complete; components are added when a prototype needs one.',

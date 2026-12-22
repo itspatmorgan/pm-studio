@@ -25,6 +25,7 @@ const COLORS = [
   ['--color-outline-variant', '#c4c7c5'],
   ['--color-inverse-surface', '#303030'],
   ['--color-inverse-on-surface', '#f2f2f2'],
+  ['--color-inverse-primary', '#a8c7fa'],
 ] as const;
 
 export function registerUiColors() {
