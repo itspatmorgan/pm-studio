@@ -1,6 +1,6 @@
 // How the shell frames the page: the one place that decides what of the studio is around it (README of the prototypes
 // module, "Frames"). App.tsx draws the rail or the immersive bar by it (MainNav.tsx), and the section navigation
-// (shell/nav/SectionNav.tsx) is a column beside the page or a panel over it.
+// (shell/nav/SectionNav.tsx) is a column or a floating panel beside the page, or a sheet over it on a phone.
 //   studio      the rail, and each section's navigation beside the page: for building
 //   immersive   the page gets the whole window, with a small floating bar for the places, search and the page's
 //               navigation, which opens over the page when asked for: for viewing
@@ -11,7 +11,8 @@
 // a person can switch an item's frame for the rest of the visit (Immersive and Exit immersive, offered only inside an
 // item or a page of a section, since Home and a section's index are where you choose what to open, not view it).
 // The choice is kept for the tab, never in an address, so every link opens as the studio declares, and Home and the
-// indexes keep the declared frame.
+// indexes keep the declared frame. The one exception is a view's full-screen address (places.ts), which opens it
+// immersive with its navigation hidden: it's a link to the view, as it's meant to be met.
 import { createContext, useCallback, useContext, useState } from 'react';
 import { CONFIG } from '@/platform/app/data/config';
 import { downloaded } from '@/platform/app/data/downloaded';
@@ -46,10 +47,11 @@ function chosen(): FrameName | null {
 /** The frame the studio declares here: its local one in a local studio, its published one on the deployed site. */
 const declaredFrame = (): FrameName => CONFIG.frame[import.meta.env.DEV ? 'local' : 'published'];
 
-/** The frame App.tsx provides, for a page deeper than a place or not (places.ts). A screen on a canvas asks for one in
- * its address (scenes.ts), and an embedded page never takes the tab's choice, which belongs to the page around it. */
-export function useFrameState(deep: boolean): FrameState {
-  const asked = addressFrame();
+/** The frame App.tsx provides, for where the page is (places.ts). A screen on a canvas asks for one in its address
+ * (scenes.ts), as a view's full-screen address does, and an embedded page never takes the tab's choice, which belongs to
+ * the page around it. */
+export function useFrameState({ deep, fullScreen }: { deep: boolean; fullScreen: boolean }): FrameState {
+  const asked = addressFrame() ?? (fullScreen ? 'immersive' : null);
   const switchable = import.meta.env.DEV && deep && !asked && !downloaded;
   const [choice, setChoice] = useState<FrameName | null>(() => (window.top === window ? chosen() : null));
   const own = asked ?? (switchable ? choice : null) ?? declaredFrame();

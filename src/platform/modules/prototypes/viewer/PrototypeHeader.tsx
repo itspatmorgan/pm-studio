@@ -5,7 +5,8 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Archive02Icon, MoreHorizontalIcon, ViewIcon, ViewOffSlashIcon } from '@hugeicons/core-free-icons';
 import { useShowAllFiles } from '@/platform/app/shell/appPrefs';
-import type { Prototype } from '@/platform/app/data/types';
+import type { Artifact, Prototype } from '@/platform/app/data/types';
+import { artifactUrl } from '@/platform/app/artifacts/artifactLinks';
 import { Input } from '@/platform/systems/studio/components/input';
 import { toast } from '@/platform/systems/studio/components/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/platform/systems/studio/components/tooltip';
@@ -29,7 +30,7 @@ import { useRenamePrototype } from '@/platform/modules/prototypes/viewer/useRena
 import { usePrototypeActions, type Action } from '@/platform/modules/prototypes/viewer/usePrototypeActions';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { NavHeader } from '@/platform/app/shell/nav';
-import { isSectionKey } from '@/platform/core/roots';
+import { isModuleSection, isSectionKey } from '@/platform/core/roots';
 import { itemTypeOf, offersAction } from '#studio/data';
 import { menuGroups } from '@/platform/app/shell/menuGroups';
 import { isScene } from '#studio/ui';
@@ -72,9 +73,15 @@ function TitleInput({ initial, onDone }: { initial: string; onDone: (title: stri
   );
 }
 
-export default function PrototypeHeader({ proto }: { proto: Prototype }) {
+// `open` is the file open beside it: a view there can be linked to full screen (router.tsx), except in the system
+// content, whose files are addressed by path.
+export default function PrototypeHeader({ proto, open }: { proto: Prototype; open: Artifact | undefined }) {
   const applyRename = useRenamePrototype(proto);
-  const actions = usePrototypeActions(proto);
+  const fullScreen =
+    open?.fileType === 'view' && (!isSectionKey(proto.contributorKey) || isModuleSection(proto.contributorKey))
+      ? `${artifactUrl(proto, open)}/full-screen`
+      : undefined;
+  const actions = usePrototypeActions(proto, fullScreen);
   const { local, editable } = actions;
   const [renaming, setRenaming] = useState(false);
   const [showAll, toggleShowAll] = useShowAllFiles();

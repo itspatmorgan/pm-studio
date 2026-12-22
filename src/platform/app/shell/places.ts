@@ -17,6 +17,10 @@ export type Where = {
   deep: boolean;
   /** The place's own page, to step back up to, where it has one. */
   up: string | null;
+  /** The item the page is in (/<section>/<item>), if it's deeper than a place. */
+  item: string | null;
+  /** Whether the address opens its view full screen (…/full-screen, router.tsx). */
+  fullScreen: boolean;
   pathname: string;
 };
 
@@ -56,5 +60,7 @@ export function useWhere(): Where {
   const routes = router.routesByPath as Record<string, { options: { component?: unknown } } | undefined>;
   const hasPage = (to: string) => Boolean(routes[to]?.options.component || routes[`${to}/`]?.options.component);
   const up = deep && place && hasPage(place.to) ? place.to : null;
-  return { places, place, deep, up, pathname };
+  const item = deep ? pathname.split('/').slice(0, 3).join('/') : null;
+  const fullScreen = deep && /\/full-screen\/?$/.test(pathname);
+  return { places, place, deep, up, item, fullScreen, pathname };
 }

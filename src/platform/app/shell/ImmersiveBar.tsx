@@ -86,14 +86,18 @@ function useContentWidth(contents: RefObject<HTMLElement | null>) {
   return width;
 }
 
-// The bar's right edge, on the document while the bar is there, for a page that keeps its own controls beside it.
-function useBarInset(bar: RefObject<HTMLElement | null>) {
+// The bar's right edge, on the document while the bar is there, for a page that keeps its own controls beside it. With
+// the navigation floating beside the page, the bar is over the navigation, and the page has nothing to keep clear of.
+function useBarInset(bar: RefObject<HTMLElement | null>, overNav: boolean) {
   useLayoutEffect(() => {
     const el = bar.current;
     if (!el) return;
     const root = document.documentElement;
     const measure = () =>
-      root.style.setProperty('--studio-bar-inset', `${Math.round(el.getBoundingClientRect().right)}px`);
+      root.style.setProperty(
+        '--studio-bar-inset',
+        overNav ? '0px' : `${Math.round(el.getBoundingClientRect().right)}px`,
+      );
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -101,13 +105,13 @@ function useBarInset(bar: RefObject<HTMLElement | null>) {
       observer.disconnect();
       root.style.removeProperty('--studio-bar-inset');
     };
-  }, [bar]);
+  }, [bar, overNav]);
 }
 
 // The immersive frame's whole navigation (frame.tsx): a small bar floating at the top left, over the page.
 // It keeps the phone top bar's order, so a control is where it was in either frame: the logo (Home), where you are
 // (the menu of places named after this one; inside an item, as a design tool opens one file, only a step back up to
-// its section's index, where it has one), the page's navigation if it has one (a panel over the page), search, and
+// its section's index, where it has one), the page's navigation if it has one (a panel beside the page), search, and
 // last Exit immersive, in the spot where the top bar has Immersive. Each is there only where it helps: no search on a
 // page that shows the search itself (Home), and Exit immersive only where switching is offered (frame.tsx). Deeper
 // than a place the bar settles to the logo, so the work has the window: shortly after a page opens, and a moment after
@@ -135,7 +139,7 @@ export default function ImmersiveBar({
   const contents = useRef<HTMLDivElement>(null);
   const { settled, held, wake, hold } = useSettling(bar, { deep, pathname, navOpen: Boolean(sectionNav?.open) });
   const width = useContentWidth(contents);
-  useBarInset(bar);
+  useBarInset(bar, Boolean(sectionNav?.open) && !phone);
   const control = 'size-9 rounded-lg';
   return (
     <TooltipSide.Provider value='bottom'>

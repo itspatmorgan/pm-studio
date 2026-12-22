@@ -33,10 +33,11 @@ const policyFor = (key: string) => {
   return policies.get(key)!;
 };
 
+// An item with one part to open has nothing to move between, so it opens full screen (appPrefs.ts useSectionNav).
 export default function PrototypeNav({ proto, current }: { proto: Prototype; current: Artifact | undefined }) {
   return (
-    <SectionNav label='Prototype navigation'>
-      <PrototypeHeader proto={proto} />
+    <SectionNav label='Prototype navigation' onePart={proto.artifacts.length === 1}>
+      <PrototypeHeader proto={proto} open={current} />
       <FileTree policy={policyFor(proto.contributorKey)} proto={proto} current={current} />
     </SectionNav>
   );
