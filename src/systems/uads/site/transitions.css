@@ -7,6 +7,12 @@
   types: page;
 }
 
+/* While the pages cross, what shows between them is the page's own ground, not the browser's white: without this, a dark page flashed
+   light as the old one faded out before the new one came in. */
+html::view-transition {
+  background-color: var(--background);
+}
+
 html:active-view-transition-type(page) {
   &::view-transition-old(root) {
     animation: uads-page-out 140ms ease-out both;
