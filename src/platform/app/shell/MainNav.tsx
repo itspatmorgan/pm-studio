@@ -12,8 +12,8 @@ import { NavButton, PlaceMenu, RailButton, RailLink, TooltipSide, type SectionNa
 
 // Main navigation: a narrow icon rail, visible on every page. On a phone it is a top bar: the logo, a menu of
 // the places named after the current one, the button that opens the page's navigation as a sheet below it, search,
-// and last Immersive, in the spot where the immersive bar has Exit immersive.
-// Top: the logo (the front page), search, then the places: Home and the modules' sections. Bottom: Immersive,
+// and last Float navigation, in the spot where the immersive bar has Dock navigation.
+// Top: the logo (the front page), search, then the places: Home and the modules' sections. Bottom: Float navigation,
 // navigation visibility, the modules that sit there, and Studio settings. Light and dark follow the device, or a choice
 // in search (Appearance). Module entries come from <module folder>/app.tsx, so the rail has exactly the ones installed
 // and on. sectionNav is set only while a page has a section navigation (shell/nav/), to show or hide it.
@@ -54,12 +54,12 @@ export default function MainNav({ sectionNav, phone, where }: MainNavProps) {
       <HugeiconsIcon icon={Settings01Icon} size={16} />
     </RailLink>
   );
-  // Gives an item the whole window (frame.tsx), for the rest of the visit, where switching is offered. The immersive
-  // bar's Exit immersive comes back.
+  // Gives an item the whole window (frame.tsx), remembered, where switching is offered. The immersive
+  // bar's Dock navigation comes back.
   const frame = useFrame();
   if (frame.frame === 'immersive') return <ImmersiveBar where={where} sectionNav={sectionNav} phone={phone} />;
   const immersiveButton = frame.switchable && (
-    <RailButton label='Immersive' onClick={frame.toggle}>
+    <RailButton label='Float navigation' onClick={frame.toggle}>
       <HugeiconsIcon icon={ArrowExpand01Icon} size={16} />
     </RailButton>
   );

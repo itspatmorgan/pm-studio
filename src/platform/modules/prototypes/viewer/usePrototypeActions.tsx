@@ -8,7 +8,6 @@ import { useState, type ReactNode } from 'react';
 import { useRouter } from '@tanstack/react-router';
 import {
   Archive02Icon,
-  ArrowExpand01Icon,
   ArchiveRestoreIcon,
   Copy01Icon,
   Delete02Icon,
@@ -42,9 +41,7 @@ import DeletePrototypeDialog from '@/platform/modules/prototypes/viewer/DeletePr
 /** An ActionMenu entry, with the key that runs it from the header. */
 export type Action = MenuAction & { shortcut?: string };
 
-// `fullScreen` is the full-screen address of the view open in the prototype, where there is one (its navigation's menu,
-// PrototypeHeader.tsx), for a link that drops people straight into the view (router.tsx).
-export function usePrototypeActions(proto: PrototypeInfo, fullScreen?: string) {
+export function usePrototypeActions(proto: PrototypeInfo) {
   const router = useRouter();
   const me = useMe();
   // import.meta.env.DEV is false in the build, so editing isn't in the deployed site.
@@ -89,10 +86,6 @@ export function usePrototypeActions(proto: PrototypeInfo, fullScreen?: string) {
     navigator.clipboard.writeText(new URL(href, location.origin).href);
     toast.add({ title: 'Link copied' });
   };
-  const copyFullScreenLink = (href: string) => () => {
-    navigator.clipboard.writeText(href);
-    toast.add({ title: 'Full-screen link copied' });
-  };
 
   // The groups of a menu, in the order they appear (see menuGroups.ts): reach it; change it; delete it, last and alone.
   // Each platform action shows when the item's type lists it (ItemType.actions) and you may do it.
@@ -130,13 +123,6 @@ export function usePrototypeActions(proto: PrototypeInfo, fullScreen?: string) {
             },
           // A downloaded prototype has no address to share.
           !downloaded && offers('copyLink') && { label: 'Copy link', icon: Link01Icon, onSelect: copyLink },
-          !downloaded &&
-            fullScreen !== undefined &&
-            offers('copyLink') && {
-              label: 'Copy full-screen link',
-              icon: ArrowExpand01Icon,
-              onSelect: copyFullScreenLink(fullScreen),
-            },
           local &&
             offers('copyPath') && {
               label: 'Copy path',

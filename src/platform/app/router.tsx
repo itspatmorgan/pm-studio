@@ -479,18 +479,6 @@ const itemRoute = createRoute({
   notFoundComponent: NotFound,
 });
 
-// A view at its full-screen address (…/artifacts/<id>/full-screen): the same page, opened immersive with its item's
-// navigation hidden until asked for (places.ts, frame.tsx), for a link that drops people straight into the view.
-const fullScreenItemRoute = createRoute({
-  getParentRoute: () => prototypeRoute,
-  path: 'artifacts/$artifact/full-screen',
-  loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps }) => itemLoader(params, deps.mode),
-  head: titleOf,
-  component: () => <ItemPage data={fullScreenItemRoute.useLoaderData()} />,
-  notFoundComponent: NotFound,
-});
-
 // Only registered sections use these routes. Old contributor routes fail. A module section's item is addressed by its
 // permanent identity, as a prototype is (/<section>/<studioId>), and its files by theirs (/…/artifacts/<studioId>); a
 // folder's name or a file's path names nothing there. The system content keeps its addresses by path.
@@ -532,42 +520,26 @@ const sectionItemIndexRoute = createRoute({
   notFoundComponent: NotFound,
 });
 // A module section item's file, by its permanent identity.
-async function sectionArtifactLoader(
-  params: { contributor: string; prototype: string; artifact: string },
-  mode: ItemSearch['mode'],
-): Promise<ItemData | LandingData> {
-  const { proto } = await loadProto(params);
-  const item = findArtifactByIdentity(proto, params.artifact);
-  if (!item) throw notFound();
-  const type = itemTypeExtension(params.contributor);
-  if (type?.landing && type.shows?.(item) && !mode)
-    return {
-      landing: true,
-      title: [proto.title, artifactLabel(item.path, proto), APP_NAME].join(' — '),
-      path: item.path,
-    };
-  return itemLoader(params, mode);
-}
 const sectionItemArtifactRoute = createRoute({
   getParentRoute: () => sectionItemRoute,
   path: 'artifacts/$artifact',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps }) => sectionArtifactLoader(params, deps.mode),
+  loader: async ({ params, deps }): Promise<ItemData | LandingData> => {
+    const { proto } = await loadProto(params);
+    const item = findArtifactByIdentity(proto, params.artifact);
+    if (!item) throw notFound();
+    const type = itemTypeExtension(params.contributor);
+    if (type?.landing && type.shows?.(item) && !deps.mode)
+      return {
+        landing: true,
+        title: [proto.title, artifactLabel(item.path, proto), APP_NAME].join(' — '),
+        path: item.path,
+      };
+    return itemLoader(params, deps.mode);
+  },
   head: titleOf,
   component: () => (
     <SectionItemPage data={sectionItemArtifactRoute.useLoaderData()} proto={sectionItemRoute.useLoaderData().proto} />
-  ),
-  notFoundComponent: NotFound,
-});
-// …and at its full-screen address, as a prototype's view is.
-const sectionFullScreenRoute = createRoute({
-  getParentRoute: () => sectionItemRoute,
-  path: 'artifacts/$artifact/full-screen',
-  loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps }) => sectionArtifactLoader(params, deps.mode),
-  head: titleOf,
-  component: () => (
-    <SectionItemPage data={sectionFullScreenRoute.useLoaderData()} proto={sectionItemRoute.useLoaderData().proto} />
   ),
   notFoundComponent: NotFound,
 });
@@ -592,13 +564,8 @@ const coreRoutes = [
   homeRoute,
   documentationRoute,
   contextRoute.addChildren([contextIndexRoute, ownerRoute, ownerReferenceRoute, contextPageRoute, contextItemRoute]),
-  prototypeRoute.addChildren([prototypeIndexRoute, itemRoute, fullScreenItemRoute]),
-  sectionItemRoute.addChildren([
-    sectionItemIndexRoute,
-    sectionItemArtifactRoute,
-    sectionFullScreenRoute,
-    sectionItemSplatRoute,
-  ]),
+  prototypeRoute.addChildren([prototypeIndexRoute, itemRoute]),
+  sectionItemRoute.addChildren([sectionItemIndexRoute, sectionItemArtifactRoute, sectionItemSplatRoute]),
 ] as const;
 const routeTree = rootRoute.addChildren([
   ...coreRoutes,

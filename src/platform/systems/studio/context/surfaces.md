@@ -4,7 +4,7 @@ Every piece of Studio's chrome (the rail, a phone's top bar, the immersive bar, 
 
 ## Background says what it is
 
-- **Navigation** is the sidebar color wherever it sits: docked on an edge, floating as the immersive bar or as the immersive navigation panel beside the page, or opened over the page as a sheet.
+- **Navigation** is the sidebar color wherever it sits: docked on an edge, floating as the immersive bar, or opened over the page as a panel or sheet.
 - **A choice** (a menu, a select, the palette, a dialog, an action bar for a selection) is the popover color.
 - **A label** (a tooltip) is the foreground color, inverted, and has no edge.
 
@@ -14,7 +14,7 @@ Every piece of Studio's chrome (the rail, a phone's top bar, the immersive bar, 
 | --- | --- | --- | --- | --- |
 | Docked | `surface-docked` | `border-sidebar-border` on the side it shares with the page | none | the rail, a phone's top bar, a section's navigation column, the phone sheet |
 | Floating | `surface-floating` (sidebar at 90%, `backdrop-blur-xs`) | hairline ring, `ring-foreground/10` | none at rest; `shadow-md` raised over the work | the immersive bar, canvas controls, the canvas save chip, "Opening page" |
-| Over chrome | `surface-panel` (navigation) or `surface-overlay` (choices) | the same hairline | `shadow-lg` | the immersive navigation panel (raised above the page beside it); menus, selects, context menus, dialogs, the palette's results |
+| Over chrome | `surface-panel` (navigation) or `surface-overlay` (choices) | the same hairline | `shadow-lg` | the immersive navigation panel; menus, selects, context menus, dialogs, the palette's results |
 
 Floating chrome rests flat where nothing is under it (Home, an index) and is raised over the work (inside an item, or while it's being used). What opens from chrome is a level above it, so a menu from a raised bar never sits on the same plane. In dark mode shadows barely show, so height reads from color, one step lighter per level: the page (`--background`, 0.145), navigation (`--sidebar`, 0.205), and what opens over it (`--popover`, 0.24), so a menu stands off the rail or bar it opens from. The hairline is a ring, never a border, so it adds nothing to a control's size.
 

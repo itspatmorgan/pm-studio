@@ -3,46 +3,37 @@
 // width you can drag (remembered, and the same for every section), and it hides when the rail's
 // toggle (or ⌘;) hides navigation, for every section alike. What goes inside is up to the
 // section: a NavHeader (NavHeader.tsx) on top, then a list or tree (NavList.tsx, FileTree.tsx).
-// How it sits is useSectionNav's mode (appPrefs.ts): a column beside the page in the studio frame; in the immersive
-// frame on a wider screen a panel floating at the left, below the bar, with the page beside it (frame.tsx); and on a
-// phone a sheet that fills the screen below the top bar (or the immersive bar), open only when asked for, which
-// following a link in closes. `onePart` says what it navigates has only one part to open, which then opens full
-// screen, with the navigation hidden until asked for.
+// Over the page (useSectionNav's overlay) it opens only when asked for, and following a link in it closes it: on a
+// phone a sheet that fills the screen below the top bar (or the immersive bar), and in the immersive frame on a
+// wider screen a panel floating at the left, closed again by a click beside it (frame.tsx).
 // The sheet scales everything in it by the same step (text, icons, spacing), so it keeps the desktop
 // navigation's balance at a size read and tapped on a phone; rows also get more height (navRow.ts).
-import { useContext, useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
+import { useContext, useEffect, type MouseEvent, type ReactNode } from 'react';
 import {
   NAV_WIDTH,
   SectionNavPresenceContext,
+  usePhone,
   useSectionNavState,
   useSectionNavWidth,
 } from '@/platform/app/shell/appPrefs';
 import { cn } from '#studio/runtime';
 import { useFrame } from '@/platform/app/shell/frame';
 
-export function SectionNav({
-  label,
-  onePart = false,
-  children,
-}: {
-  label: string;
-  onePart?: boolean;
-  children: ReactNode;
-}) {
+export function SectionNav({ label, children }: { label: string; children: ReactNode }) {
   const { width, resizing, handleProps } = useSectionNavWidth();
-  const { open, close, mode } = useSectionNavState();
+  const { open, close, overlay } = useSectionNavState();
+  const phone = usePhone();
   const { frame } = useFrame();
   const immersive = frame === 'immersive';
   // Present on the page even while hidden, so the rail can offer to show it again.
   const register = useContext(SectionNavPresenceContext);
-  // Before the first paint, so a page that opens full screen never shows its navigation first.
-  useLayoutEffect(() => {
-    register({ present: true, onePart });
-    return () => register({ present: false, onePart });
-  }, [register, onePart]);
+  useEffect(() => {
+    register(true);
+    return () => register(false);
+  }, [register]);
   if (!open || frame === 'alone') return null;
   const closeOnLink = (e: MouseEvent) => e.target instanceof Element && e.target.closest('a[href]') && close();
-  if (mode === 'sheet')
+  if (overlay && phone)
     return (
       <aside
         aria-label={label}
@@ -58,18 +49,25 @@ export function SectionNav({
         </div>
       </aside>
     );
-  // Beside the page: a column, or immersive a panel floating below the bar (rounded, inset from the window's edges).
-  const floating = mode === 'floating';
+  if (overlay)
+    return (
+      <>
+        <div aria-hidden className='fixed inset-0 z-30' onClick={close} />
+        <aside
+          aria-label={label}
+          onClick={closeOnLink}
+          style={{ width }}
+          className='fixed top-16 bottom-3 left-3 z-40 flex flex-col overflow-hidden rounded-xl surface-panel animate-in fade-in-0 slide-in-from-top-1 duration-200 motion-reduce:animate-none'
+        >
+          {children}
+        </aside>
+      </>
+    );
   return (
     <aside
       aria-label={label}
       style={{ width }}
-      className={cn(
-        'relative flex shrink-0 flex-col overflow-hidden',
-        // Above the page beside it, so its shadow isn't painted over.
-        floating && 'z-10',
-        floating ? 'mt-16 mb-3 ml-3 rounded-xl surface-panel' : 'border-r border-sidebar-border surface-docked',
-      )}
+      className='relative flex shrink-0 flex-col overflow-hidden border-r border-sidebar-border surface-docked'
     >
       {children}
       {/* The resize handle: a thin strip over the right border that highlights on hover. */}

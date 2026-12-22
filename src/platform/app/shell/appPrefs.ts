@@ -87,46 +87,24 @@ export function usePhone() {
   );
 }
 
-// How the section navigation sits: a column beside the page (the studio frame), a panel floating beside it (the
-// immersive frame, frame.tsx), or a sheet over the page (a phone).
-export type SectionNavMode = 'column' | 'floating' | 'sheet';
-
 // The section navigation's open/closed state, shared by every section (Prototypes, the system content,
-// Systems, and any module's section). ⌘; (Ctrl+; on Windows), the rail's toggle and the bar's change it. Beside the
-// page (a column or a floating panel) it is open until you hide it, and remembered, the same in either frame. A view
-// that opens full screen (`fullScreen`: its item's only part, or a full-screen address, places.ts) opens with it
-// hidden, without changing what's remembered; showing it there lasts while you stay in that item (`item`). As a sheet
-// (a phone) it is closed until asked for, not saved, and closed again by Escape or by going somewhere (App.tsx,
-// SectionNav.tsx).
-export function useSectionNav(
-  mode: SectionNavMode,
-  { item, fullScreen }: { item: string | null; fullScreen: boolean },
-) {
+// Systems, and any module's section). ⌘; (Ctrl+; on Windows) and the rail's toggle change it. Over the page
+// instead (`overlay`: on a phone, and in the immersive frame, frame.tsx) it is closed until asked for, not saved,
+// and closed again by Escape or by going somewhere (App.tsx, SectionNav.tsx).
+export function useSectionNav(overlay: boolean) {
   const [open, setOpen] = useState(() => localStorage.getItem(SECTION_NAV_KEY) !== 'closed');
   const [sheet, setSheet] = useState(false);
-  // An item opened full screen, and whether its navigation has been shown there since.
-  const [full, setFull] = useState<{ item: string | null; shown: boolean } | null>(null);
-  const fullHere = fullScreen || (full !== null && full.item === item);
-  const shownHere = full !== null && full.item === item && full.shown;
-  useLayoutEffect(() => {
-    if (fullScreen && full?.item !== item) setFull({ item, shown: false });
-    else if (!fullScreen && full && full.item !== item) setFull(null);
-  }, [fullScreen, item, full]);
 
   useEffect(() => {
     localStorage.setItem(SECTION_NAV_KEY, open ? 'open' : 'closed');
   }, [open]);
 
-  const toggle = useCallback(() => {
-    if (mode === 'sheet') setSheet(o => !o);
-    else if (mode === 'floating' && fullHere) setFull({ item, shown: !shownHere });
-    else setOpen(o => !o);
-  }, [mode, fullHere, shownHere, item]);
+  const toggle = useCallback(() => (overlay ? setSheet(o => !o) : setOpen(o => !o)), [overlay]);
   const close = useCallback(() => setSheet(false), []);
-  // Leaving the sheet (a wider window) closes it, so it doesn't reappear by itself.
+  // Leaving the overlay (a wider window, or the studio frame) closes it, so it doesn't reappear by itself.
   useEffect(() => {
-    if (mode !== 'sheet') setSheet(false);
-  }, [mode]);
+    if (!overlay) setSheet(false);
+  }, [overlay]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -151,14 +129,13 @@ export function useSectionNav(
   }, [toggle]);
 
   useEffect(() => {
-    if (mode !== 'sheet' || !sheet) return;
+    if (!overlay || !sheet) return;
     const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && setSheet(false);
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mode, sheet]);
+  }, [overlay, sheet]);
 
-  const shown = mode === 'sheet' ? sheet : mode === 'floating' && fullHere ? shownHere : open;
-  return { open: shown, toggle, close, mode };
+  return { open: overlay ? sheet : open, toggle, close, overlay };
 }
 
 // Whether the prototype navigation lists every file, not just what the app opens (dev only). Shared
@@ -181,20 +158,18 @@ export function useShowAllFiles() {
   return [showAll, toggle] as const;
 }
 
-// Whether the section navigation is showing, how it sits, and how to close its sheet. Each SectionNav (shell/nav/)
-// reads it and hides itself.
-export const SectionNavContext = createContext<{ open: boolean; close: () => void; mode: SectionNavMode }>({
+// Whether the section navigation is showing, whether it opens over the page, and how to close it there. Each
+// SectionNav (shell/nav/) reads it and hides itself.
+export const SectionNavContext = createContext<{ open: boolean; close: () => void; overlay: boolean }>({
   open: true,
   close: () => {},
-  mode: 'column',
+  overlay: false,
 });
 export const useSectionNavState = () => useContext(SectionNavContext);
 
 // A SectionNav tells the shell it is on the page, hidden or not, so the rail shows the toggle
-// exactly when there is a navigation to toggle, and whether what it navigates has only one part to open, which then
-// opens full screen.
-export type NavPresence = { present: boolean; onePart: boolean };
-export const SectionNavPresenceContext = createContext<(presence: NavPresence) => void>(() => {});
+// exactly when there is a navigation to toggle.
+export const SectionNavPresenceContext = createContext<(present: boolean) => void>(() => {});
 
 // The section navigation's width, the same for every section. Drag its right edge (or focus the edge and use the
 // arrow keys) to resize; double-click or Enter resets it. Saved when you let go.

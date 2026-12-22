@@ -86,18 +86,14 @@ function useContentWidth(contents: RefObject<HTMLElement | null>) {
   return width;
 }
 
-// The bar's right edge, on the document while the bar is there, for a page that keeps its own controls beside it. With
-// the navigation floating beside the page, the bar is over the navigation, and the page has nothing to keep clear of.
-function useBarInset(bar: RefObject<HTMLElement | null>, overNav: boolean) {
+// The bar's right edge, on the document while the bar is there, for a page that keeps its own controls beside it.
+function useBarInset(bar: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const el = bar.current;
     if (!el) return;
     const root = document.documentElement;
     const measure = () =>
-      root.style.setProperty(
-        '--studio-bar-inset',
-        overNav ? '0px' : `${Math.round(el.getBoundingClientRect().right)}px`,
-      );
+      root.style.setProperty('--studio-bar-inset', `${Math.round(el.getBoundingClientRect().right)}px`);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -105,15 +101,15 @@ function useBarInset(bar: RefObject<HTMLElement | null>, overNav: boolean) {
       observer.disconnect();
       root.style.removeProperty('--studio-bar-inset');
     };
-  }, [bar, overNav]);
+  }, [bar]);
 }
 
 // The immersive frame's whole navigation (frame.tsx): a small bar floating at the top left, over the page.
 // It keeps the phone top bar's order, so a control is where it was in either frame: the logo (Home), where you are
 // (the menu of places named after this one; inside an item, as a design tool opens one file, only a step back up to
-// its section's index, where it has one), the page's navigation if it has one (a panel beside the page), search, and
-// last Exit immersive, in the spot where the top bar has Immersive. Each is there only where it helps: no search on a
-// page that shows the search itself (Home), and Exit immersive only where switching is offered (frame.tsx). Deeper
+// its section's index, where it has one), the page's navigation if it has one (a panel over the page), search, and
+// last Dock navigation, in the spot where the top bar has Float navigation. Each is there only where it helps: no search on a
+// page that shows the search itself (Home), and Dock navigation only where switching is offered (frame.tsx). Deeper
 // than a place the bar settles to the logo, so the work has the window: shortly after a page opens, and a moment after
 // the pointer leaves it. It opens the instant the pointer comes back, or on a keyboard focus, and stays open while a
 // menu or the navigation it opened is. On a touch screen a tap on the logo opens it, and a tap on the page, or a few
@@ -139,7 +135,7 @@ export default function ImmersiveBar({
   const contents = useRef<HTMLDivElement>(null);
   const { settled, held, wake, hold } = useSettling(bar, { deep, pathname, navOpen: Boolean(sectionNav?.open) });
   const width = useContentWidth(contents);
-  useBarInset(bar, Boolean(sectionNav?.open) && !phone);
+  useBarInset(bar);
   const control = 'size-9 rounded-lg';
   return (
     <TooltipSide.Provider value='bottom'>
@@ -208,7 +204,7 @@ export default function ImmersiveBar({
               </RailButton>
             )}
             {frame.switchable && (
-              <RailButton label='Exit immersive' onClick={frame.toggle} className={control}>
+              <RailButton label='Dock navigation' onClick={frame.toggle} className={control}>
                 <HugeiconsIcon icon={ArrowShrink01Icon} size={16} />
               </RailButton>
             )}
