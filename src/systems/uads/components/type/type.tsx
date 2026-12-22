@@ -8,6 +8,8 @@ export const serif = 'font-serif text-balance';
 export const statement = `${serif} font-[380] tracking-[-0.02em]`;
 /** The headline of a part of a page, and someone's words set large: 48px, and 32px on a phone. */
 export const heading = `${statement} text-(length:--heading) leading-[1.08]`;
+/** The name a part of a page hangs from, with its own things under it, such as a job on Work: 32px, and 28px on a phone. */
+export const lead = `${serif} text-[1.75rem] leading-[1.12] tracking-[-0.015em] md:text-[2rem]`;
 /** The name of a thing that has its own description: 24px. */
 export const name = `${serif} text-[1.5rem] leading-[1.15] tracking-[-0.01em]`;
 /** A name in a list of them: 20px. */

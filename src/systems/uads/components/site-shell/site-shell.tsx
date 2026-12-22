@@ -4,6 +4,7 @@ import { Mark } from '../mark';
 import { wide } from '../section';
 import { scrollParent, useDark, useIsomorphicLayoutEffect } from '../theme-hooks';
 import { Tooltip } from '@base-ui/react/tooltip';
+import { label as tipLabel } from '../tooltip';
 import { usePortal, useLink } from '../provider';
 import { link, Out, serif, statement } from '../type';
 import styles from './site-shell.module.css';
@@ -200,7 +201,7 @@ function HeadTip({ label, children }: { label: ReactNode; children: ReactElement
       <Tooltip.Trigger render={children} />
       <Tooltip.Portal container={usePortal()}>
         <Tooltip.Positioner side="bottom" sideOffset={8} collisionPadding={8} className="z-50">
-          <Tooltip.Popup className={`${styles.tip} ${serif}`}>{label}</Tooltip.Popup>
+          <Tooltip.Popup className={tipLabel}>{label}</Tooltip.Popup>
         </Tooltip.Positioner>
       </Tooltip.Portal>
     </Tooltip.Root>

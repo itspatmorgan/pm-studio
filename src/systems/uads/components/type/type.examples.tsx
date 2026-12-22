@@ -1,8 +1,9 @@
-import { body, caption, heading, intro, link, listed, name, nameLink, Out, rowLink, small } from './type';
+import { body, caption, heading, intro, lead, link, listed, name, nameLink, Out, rowLink, small } from './type';
 
 export const Sizes = () => (
   <div className="space-y-6">
     <p className={heading}>He sets his mind to unknown arts</p>
+    <p className={lead}>Sublime Security</p>
     <p className={name}>Rua dos Azulejos</p>
     <p className={listed}>Design Studio is yours to try</p>
     <p className={caption}>18:23, the light turns gold</p>

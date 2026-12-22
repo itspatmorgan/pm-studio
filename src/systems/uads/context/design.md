@@ -19,7 +19,11 @@ Use sand for the one thing that’s picked out: the job you’re on, the choice 
 
 Newsreader, the serif, is the voice: what's read as writing. Titles and names, the line under a page's title, a letter or essay, captions, and the running head, whose every entry (Email me too) reads as one line of places. Geist, the sans, is the apparatus: what labels, describes or works something. A project's description beside its name, buttons and toggles, dates, counts and figures. When unsure, ask whether it would be read aloud as part of the story (Newsreader) or glanced at to use (Geist). Titles are light and tight, and large enough to lead without filling the screen. Write in sentence case.
 
-Every page opens with a [page title](../components/page-title/page-title.md), at one size: 80px, with one 24px line under it, in roman a shade lighter (italic is hard to read at length, so it's kept for short captions). Inside a page there are three more sizes of Newsreader, 48px for a headline, 24px for a name and 20px for a name in a list, and three of Geist, 17px to introduce, 15px to describe and 14px for dates and controls. They’re class names in [Type](../components/type/type.md). If something needs a size between two of these, use the nearer one.
+Every page opens with a [page title](../components/page-title/page-title.md), at one size: 80px, with one 24px line under it, in roman a shade lighter (italic is hard to read at length, so it's kept for short captions). Inside a page there are four more sizes of Newsreader, 48px for a headline, 32px for a name with its own things under it (a job on Work, with its case studies), 24px for a name and 20px for a name in a list, and three of Geist, 17px to introduce, 15px to describe and 14px for dates and controls. They’re class names in [Type](../components/type/type.md). If something needs a size between two of these, use the nearer one.
+
+A name leads what's under it, and its description reads as one: Geist at 15px in the words' own color, kept to a readable measure, with when and as what on one small line above the name.
+
+What a pointer lifts off the page is one of two things, both on the page's paper and hairline: a label naming it in a line of Newsreader, or a card with a note (and a picture, if there is one) that casts the page's hatched shadow. [Tooltip](../components/tooltip/tooltip.md) has both, and Gloss and the running head use them. A card is as wide as its longest line, never wider.
 
 ## Drawing
 

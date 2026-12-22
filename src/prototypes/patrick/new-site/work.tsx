@@ -4,7 +4,7 @@ import { MediaRow } from '@/systems/uads/components/media-card';
 import { Passage } from '@/systems/uads/components/ovid';
 import { PageTitle } from '@/systems/uads/components/page-title';
 import { social } from '@/systems/uads/components/site-shell';
-import { body, heading, intro, listed, nameLink, serif, small } from '@/systems/uads/components/type';
+import { body, heading, lead, listed, nameLink, small } from '@/systems/uads/components/type';
 import { WorkCard } from '@/systems/uads/components/work-card';
 import { roles, type Role } from './_data/career';
 import { caseStudies } from './_data/case-studies';
@@ -17,7 +17,7 @@ import banner from './assets/unknown-arts.webp';
 
 const idOf = (r: Role) => r.company.toLowerCase().replace(/[^a-z]+/g, '-');
 
-/** One job on the line: when, where and as what, what it was, then its case studies. The one he has now is filled in. */
+/** One job on the line: when and as what, where, what it was, then its case studies. The one he has now is filled in. */
 function Job({ role }: { role: Role }) {
   const shown = (role.projects ?? []).flatMap(slug => work.filter(w => w.slug === slug));
   return (
@@ -25,12 +25,9 @@ function Job({ role }: { role: Role }) {
       {/* To the next one, so the line stops at the last. */}
       <i aria-hidden="true" className="absolute top-[17px] -bottom-1 left-[6px] w-px bg-(--line) group-last/job:hidden" />
       <i aria-hidden="true" className={`absolute top-1 left-0 size-[13px] border border-(--pen) ${role.dateRange.endsWith('Now') ? 'bg-(--stock)' : 'bg-background'}`} />
-      <p className={small}>{role.dateRange}</p>
-      <div className="mt-3 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
-        <h2 className={`${serif} text-[1.75rem] leading-[1.12] tracking-[-0.015em] md:text-[2rem]`}><a href={role.url} target="_blank" rel="noopener noreferrer" className={nameLink}>{role.company}</a></h2>
-        <span className={body}>{role.role}</span>
-      </div>
-      <p className={`${intro} mt-4`}>{role.summary}</p>
+      <p className={small}>{role.dateRange} · {role.role}</p>
+      <h2 className={`${lead} mt-2.5`}><a href={role.url} target="_blank" rel="noopener noreferrer" className={nameLink}>{role.company}</a></h2>
+      <p className={`${body} mt-4 max-w-[62ch] text-foreground!`}>{role.summary}</p>
       {shown.length > 0 && (
         <ul className="mt-8 grid gap-x-9 gap-y-12 sm:grid-cols-2">
           {shown.map(w => (

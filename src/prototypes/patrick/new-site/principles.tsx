@@ -80,7 +80,7 @@ function Contents({ go }: { go: (id: string) => void }) {
                       >
                         <PrincipleSheet i={i} t={at === i ? across : 0.85} className="w-full" />
                       </TooltipTrigger>
-                      <TooltipContent className={`${serif} rounded-none text-[15px]`}>{p.title}</TooltipContent>
+                      <TooltipContent>{p.title}</TooltipContent>
                     </Tooltip>
                   </li>
                 );

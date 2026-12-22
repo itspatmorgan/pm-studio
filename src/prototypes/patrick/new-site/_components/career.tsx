@@ -4,7 +4,7 @@ import { Caption } from '@/systems/uads/components/figure';
 import { Field as HatchField } from '@/systems/uads/components/hatch';
 import { held } from '@/systems/uads/components/theme-hooks';
 import { rowLink, serif } from '@/systems/uads/components/type';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
+import { Note, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
 import { Product } from '@/systems/uads/components/work-card';
 import { roles, snapshots, type Role } from '../_data/career';
 import styles from './site.module.css';
@@ -70,9 +70,9 @@ export function Career() {
                         <span className="text-[12px] text-muted-foreground md:text-[14px]">{r.role}</span>
                       </span>
                     </TooltipTrigger>
-                    <TooltipContent side="right" sideOffset={28} className={`${styles.card} ${slug ? 'w-[340px]' : 'w-[280px]'} max-w-none rounded-none border border-(--line) p-0 text-foreground transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none`}>
-                      {slug && <div aria-hidden="true" className="relative aspect-[16/9] overflow-hidden border-b border-(--line)"><Product of={slug} /></div>}
-                      <p className={`${serif} px-4 py-3 text-[15px] leading-snug text-pretty`}>{note}</p>
+                    <TooltipContent card side="right" sideOffset={28} className={slug ? 'w-[340px]' : 'w-[280px]'}>
+                      {slug && <div aria-hidden="true" className="relative aspect-[16/9] overflow-hidden"><Product of={slug} /></div>}
+                      <Note>{note}</Note>
                     </TooltipContent>
                   </Tooltip>
                 </li>

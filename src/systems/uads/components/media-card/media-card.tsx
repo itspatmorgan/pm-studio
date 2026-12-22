@@ -29,7 +29,7 @@ export function MediaCard({ title, sub, href, image, alt }: Media) {
 export function MediaRow({ title, sub, href, image, alt }: Media) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-4 sm:gap-7 sm:py-5">
-      <span className="block w-28 shrink-0 sm:w-44"><Cover image={image} alt={alt} title={title} small /></span>
+      <span className="block w-24 shrink-0 sm:w-44"><Cover image={image} alt={alt} title={title} small /></span>
       <span className="min-w-0">
         <span className={`${listed} block`}><span className={nameLink}>{title}</span></span>
         <span className={`${body} mt-1 block`}>{sub}</span>
