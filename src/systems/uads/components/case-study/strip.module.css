@@ -1,7 +1,8 @@
 /* A row of slides that starts where the page's words do and runs off its right edge, so the next one shows that there's more. */
 /* A section's room under its company's block, between two rows under one block, and after the last before the next block, so a row
-   sits evenly between what's above and below it. */
+   sits evenly between what's above and below it. It keeps its track's margins to itself, so they never join the next row's. */
 .study {
+  display: flow-root;
   --inset: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
   margin-top: var(--section);
 }
@@ -15,9 +16,9 @@
   --slide: min(44rem, 84vw);
   display: flex;
   gap: 1rem;
-  margin-top: 1.5rem;
+  margin-top: 0.5rem;
   margin-bottom: -1rem;
-  padding: 0 var(--inset) 1rem;
+  padding: 1rem var(--inset);
   overflow-x: auto;
   scroll-padding-inline: var(--inset);
   scroll-snap-type: x mandatory;
@@ -43,12 +44,13 @@
   width: var(--slide);
   scroll-snap-align: start;
 }
-/* The track's bottom padding keeps a focused slide's ring in view; the margin under it gives that room back. On a wide page the row
-   is the cover and its slides side by side, so it opens the study. */
+/* A row that scrolls sideways cuts off what stands past its top and bottom too, so the track's padding keeps a focused slide's ring
+   and the tops of the cover's letters, which stand above its trimmed capitals, in view; its margins give that room back. On a wide
+   page the row is the cover and its slides side by side, so it opens the study. */
 @media (min-width: 48rem) {
   .track {
     gap: 2.5rem;
-    margin-top: 0;
+    margin-top: -1rem;
   }
 }
 /* Every slide is cut to one frame, 16 by 9 as a project's card is, on the product's own ground, and its demo is drawn whole in it, centred,

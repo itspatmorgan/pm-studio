@@ -110,7 +110,7 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
   const shown = at === null ? null : frames[at];
   // The slide on show's steps: the demo plays in the middle and its narration runs under it, in the show's own type.
   const [tour, setTour] = useState<Tour | null>(null);
-  const { subline, brief } = caseStudy;
+  const { company, subline, brief } = caseStudy;
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`${styles.study} scroll-mt-24 md:scroll-mt-28`}>
       {/* On a phone there's no room beside the slides, so what it is comes first, in a line, and the slides lead. */}
@@ -163,10 +163,12 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
             className={`${sheet.sheet} fixed inset-0 z-50 flex flex-col border-(--line) bg-background text-foreground outline-none md:inset-6 md:border lg:inset-x-12 lg:inset-y-8`}
             style={{ '--from': from } as never}
           >
-            {/* Read top down: where you are (the case study, the slide, the way on), then what this slide says, then the picture that
+            {/* Read top down: where you are (the company, the slide, the way on), then what this slide says, then the picture that
                 shows it, with the step it's on said under it like a subtitle. A rule closes the bar; the picture has a field of its own. */}
             <header className="flex h-14 shrink-0 items-center gap-4 border-b border-(--line) pr-2 pl-5 md:gap-6 md:pr-5 md:pl-8">
-              <Dialog.Title className={`${serif} min-w-0 truncate [white-space:nowrap]! text-[1.25rem] leading-[1.3]`}>{title}</Dialog.Title>
+              {/* The company is enough to say where you are; the slide's own title is the one to read. */}
+              <Dialog.Title className="sr-only">{title}</Dialog.Title>
+              <span className={`${small} min-w-0 truncate`}>{company.name}</span>
               <span className={`${small} ml-auto shrink-0 max-md:hidden`}>{at === null ? '' : `${at + 1} of ${frames.length}`}</span>
               <div className="max-md:hidden"><div className="flex">
                   <button type="button" aria-label="Previous" disabled={!at} onClick={() => step(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
@@ -176,9 +178,10 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
                 <HugeiconsIcon icon={Cancel01Icon} size={18} />
               </Dialog.Close>
             </header>
+            {/* The line has the show's whole width, so it stays one line, and is evened out where a narrow screen wraps it. */}
             <div className="shrink-0 px-5 pt-5 pb-5 md:px-8 md:pt-6">
               <p className={`${named} text-balance max-md:text-[1.25rem]`}>{shown?.title}</p>
-              {shown?.line && <p className={`${body} mt-1.5 max-w-[62ch] text-pretty`}>{shown.line}</p>}
+              {shown?.line && <p className={`${body} mt-1.5 text-balance!`}>{shown.line}</p>}
             </div>
             {/* The picture's field: the picture centered in it, its step said under it, and the field's corner holding pause, as a slide's
                 corner holds expand on the page. */}
