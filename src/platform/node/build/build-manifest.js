@@ -15,29 +15,30 @@ import { fileURLToPath } from 'node:url';
 import { PROTOTYPE_SYSTEMS, SYSTEM_SOURCES, SYSTEM_SPECS, refreshSystems } from '../../modules/systems/node/systems.js';
 import { PLATFORM_ID } from '../../modules/systems/node/systems.js';
 import { isHelper, artifactSlug } from '../../core/fileTypes.ts';
-import { jsonIdentity } from '../../core/resourceIdentity.ts';
+import { itemAddress, jsonIdentity } from '../../core/resourceIdentity.ts';
 import {
   SYSTEM_CONTENT_KEY,
   SYSTEM_CONTENT_SECTIONS,
   TEAM_SYSTEMS_ROOT,
   rootOf,
   contentId,
-  isModuleSection,
+  itemSection,
 } from '../../core/roots.ts';
 import { STATUSES, forDeploy, linksToArchived, parseStatus } from '../../core/archive.ts';
 import { byOrder, parseOrder } from '../../core/order.ts';
 import { isCoverSetting, resolveCover } from '../../core/cover.ts';
-import {
-  fetchCovers,
-  moduleCoverRequest,
-  moduleShareRequest,
-  prototypeCoverRequest,
-  readyCovers,
-  shareRequest,
-} from '../lib/covers.ts';
+import { moduleCoverRequest, moduleShareRequest, prototypeCoverRequest, shareRequest } from '../lib/covers.ts';
+import { fetchCovers, readyCovers } from '../lib/cover-pictures.ts';
 import { isShareSetting, resolveShare } from '../../core/share.ts';
 import { parseMaintainers } from '../../core/permissions.ts';
-import { FILE_TYPES, INSTALLED_FILE_TYPES, fileTypeOf, systemContentTypeOf, isTextFile } from '../lib/file-types.js';
+import {
+  FILE_TYPES,
+  INSTALLED_FILE_TYPES,
+  coverOf,
+  fileTypeOf,
+  systemContentTypeOf,
+  isTextFile,
+} from '../lib/file-types.js';
 import { auditResourceIdentities } from '../lib/resource-identity-audit.js';
 import { ENABLED_MODULES, MODULES, MODULE_DIRS, PROTOTYPE_SECTIONS, SECTION_KEYS } from '../lib/modules.js';
 import { frontmatter } from '../lib/frontmatter.js';
@@ -233,9 +234,7 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
     id,
     ...(studioId && { studioId }),
     // Its permanent address, which its files' links start with: a module section's item is under the section's own.
-    ...(studioId && {
-      address: isModuleSection(contributorKey) ? `/${contributorKey}/${studioId}` : `/prototypes/${studioId}`,
-    }),
+    ...(studioId && { address: itemAddress(itemSection(contributorKey), studioId) }),
     artifacts: artifacts.map(item => ({ studioId: item.studioId, systemUsage: FILE_TYPES[item.fileType].systemUsage })),
   });
   // systemId is an explicit permanent assignment; source keys are derived for runtime imports.
@@ -262,12 +261,10 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
   else if (
     typeof meta.cover === 'string' &&
     meta.cover !== 'auto' &&
-    resolveCover(meta.cover, artifacts) !== meta.cover
+    resolveCover(meta.cover, artifacts, coverOf) !== meta.cover
   )
-    out.warn(
-      `[manifest] ${metaFile}: "cover" names a file that isn't a view or screen here, so the card shows its first one.`,
-    );
-  const cover = resolveCover(meta.cover, artifacts);
+    out.warn(`[manifest] ${metaFile}: "cover" names a file a card can't show, so the card shows its first one.`);
+  const cover = resolveCover(meta.cover, artifacts, coverOf);
   const share = shareOf(meta.share, artifacts, cover, dir, metaFile, out);
   return {
     errors,
@@ -314,16 +311,16 @@ function shareOf(setting, artifacts, cover, dir, metaFile, out) {
     out.warn(
       `[manifest] ${metaFile}: "share" should be "auto", a view's permanent ID, a PNG or JPEG in its folder, or null; its link shows its first view.`,
     );
-    return resolveShare('auto', artifacts, cover);
+    return resolveShare('auto', artifacts, coverOf, cover);
   }
-  const share = resolveShare(setting, artifacts, cover);
+  const share = resolveShare(setting, artifacts, coverOf, cover);
   if (share && 'image' in share) {
     const file = path.join(dir, share.image);
     if (fs.existsSync(file)) return { ...share, file: path.relative(ROOT, file).split(path.sep).join('/') };
     out.warn(
       `[manifest] ${metaFile}: "share" names ${share.image}, which isn't in its folder; its link shows its first view.`,
     );
-    return resolveShare('auto', artifacts, cover);
+    return resolveShare('auto', artifacts, coverOf, cover);
   }
   if (typeof setting === 'string' && setting !== 'auto' && share?.view !== setting)
     out.warn(`[manifest] ${metaFile}: "share" names a file that isn't a view here, so its link shows its first view.`);
@@ -740,7 +737,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
 
 /** Fetches the cover pictures the manifest's cards want from the modules that keep them (ModuleBuild.covers), and
  * writes the manifest again with the ones that came. */
-export async function fetchManifestCovers({ manifest, coverRequests }, out = console) {
+async function fetchManifestCovers({ manifest, coverRequests }, out = console) {
   if (!(await fetchCovers(coverRequests, out))) return manifest;
   const next = { ...manifest, covers: readyCovers(coverRequests) };
   writeManifest(next);
@@ -749,7 +746,7 @@ export async function fetchManifestCovers({ manifest, coverRequests }, out = con
 
 // Run as a script: node src/platform/node/build/build-manifest.js [--strict] [--deploy] [--identify]
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  // Modules' prepare steps (ModuleBuild.prepare), such as Media downloading hosted files, before anything reads the files.
+  // Modules' prepare steps (ModuleBuild.prepare), before anything reads the files.
   for (const [, build] of moduleBuilds()) await build.prepare?.({ root: ROOT, out: console });
   // pnpm dev passes --identify: like the dev server, it first gives files written while it was stopped their identity.
   if (process.argv.includes('--identify')) {

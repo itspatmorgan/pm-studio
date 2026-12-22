@@ -122,7 +122,7 @@ export type { AvailabilityCode } from '../app/artifacts/resolveArtifact.ts';
 export { loadModuleAsset, subscribeModuleAsset } from '../app/data/buildAssets.ts';
 /** Whether a module is on in this studio, so a module offers what depends on another only while that one is. */
 export { isEnabled } from '../app/data/config.ts';
-/** How files stand with the modules that keep them somewhere besides Git, such as Media's "In the cloud", by repository
+/** How files stand with the modules that keep them somewhere besides Git, by repository
  * path (ModuleApp.useFileStatus). A hook. */
 export { useFileStatus } from '../app/extensions.ts';
 export type { FileStatus } from '../app/modules.ts';

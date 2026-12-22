@@ -32,9 +32,9 @@ Canvas declares `systemUsage: 'independent'`. Its scene remains readable locally
   a third of their screen width and 900 px of height, so views at different screens compare at one scale.
   Resizing the element changes the crop, not the screen. Nothing in it takes clicks.
 - **Pictures are files.** An Excalidraw `image` whose `fileId` is a picture's path from the canvas
-  (`./hosted-media/wall.webp`) shows that file, so a canvas, a view and a document can share one, and a changed file
+  (`./images/wall.webp`) shows that file, so a canvas, a view and a document can share one, and a changed file
   changes everywhere it's shown. Its bytes are never in the canvas file. The file is in the canvas's own prototype, in any
-  folder, including Media's `hosted-media/`. In dev the picture loads from where it is. The build publishes the
+  folder, including one a module keeps outside Git. In dev the picture loads from where it is. The build publishes the
   pictures its canvases show and stops if one is missing. Moving a picture or a canvas in the app updates the path.
   Agents add one with `create`'s `image` type. Pasting or dropping an image in stays off, since its bytes would have to
   be stored.

@@ -48,7 +48,7 @@ export type SystemSpec = {
   themeClass: string;
   // Select the declared utility contract, or own scoped CSS without Tailwind token requirements.
   styling: 'tailwind' | 'custom';
-  // Lab feature (pm-studio): 'fit' lets theme.css import plain production CSS (shadcn's :root and .dark variables, a
+  // 'fit' lets theme.css import plain production CSS (shadcn's :root and .dark variables, a
   // package's own stylesheets) and has Studio scope it at build time (src/platform/node/lib/css-fit.js), reading tokens
   // from what it imports. 'strict' loads theme.css as written, already scoped.
   cssFitting: 'fit' | 'strict';

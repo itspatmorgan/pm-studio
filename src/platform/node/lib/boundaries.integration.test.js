@@ -1,4 +1,5 @@
 import { linkSystemDependencies } from './fixtures/workspace-dependencies.js';
+import { emptyPrototypes, emptySectionContent } from './fixtures/section-content.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -29,6 +30,8 @@ test('private module consumers and symlink scopes are rejected; disabled app and
     });
     fs.symlinkSync(path.join(original, 'node_modules'), path.join(root, 'node_modules'));
     linkSystemDependencies(original, root);
+    emptySectionContent(root);
+    emptyPrototypes(root);
     writeProfiles(root, { 'boundary-fixture': { name: 'Boundary Fixture', email: 'boundary@example.test' } });
     const configFile = path.join(root, 'studio.config.json');
     fs.writeFileSync(

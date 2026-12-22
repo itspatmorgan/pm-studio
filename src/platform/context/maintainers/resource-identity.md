@@ -60,7 +60,7 @@ Prototype routes are:
 /prototypes/<prototype-id>/artifacts/<artifact-id>
 ```
 
-An item of a module's section of prototype-shaped folders (such as a Visuals project) has the same routes under its section's key:
+An item of a module's section of prototype-shaped folders has the same routes under its section's key:
 
 ```text
 /<section>/<item-id>

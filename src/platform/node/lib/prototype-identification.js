@@ -24,7 +24,7 @@ export function planPrototypeIdentification(
   const absolute = path.resolve(root, folder),
     relative = path.relative(root, absolute).split(path.sep).join('/');
   const match = /^src\/prototypes\/([a-z0-9][a-z0-9-]*)\/([a-z0-9][a-z0-9._-]*)$/i.exec(relative);
-  // An item of a module's section (src/<section>/<item>), such as a Visuals project, is identified the same way. Its
+  // An item of a module's section (src/<section>/<item>) is identified the same way. Its
   // section names no person, so its owner is the one its meta.json declares, and its maintainers may identify it.
   const section = /^src\/([a-z][a-z0-9-]*)\/([a-z0-9][a-z0-9._-]*)$/i.exec(relative);
   const inSection = !match && section !== null && prototypeSectionKeys().includes(section[1]);

@@ -9,7 +9,7 @@ import type { ModuleCoverRequest } from '../cover.ts';
 
 // This copy's API version. A module's `requires` declares the oldest platform it works with.
 // Current declarations and #studio/* entries are authoritative; see context/modules.md.
-export const PLATFORM_VERSION = '0.6.1';
+export const PLATFORM_VERSION = '0.7.0';
 export const CORE_PAGE_KEYS = ['settings'] as const;
 
 // A bounded schema: every named primitive field is required; module checks may add domain constraints.
@@ -29,7 +29,7 @@ export function preferenceProblems(value: unknown, schema: PreferenceSpec): stri
 
 // The platform's actions on an item, as its menus offer them (the item menu and its navigation's header). An item type
 // lists the ones it offers, so a platform action added later never appears on an item type that didn't ask for it.
-export const ITEM_ACTIONS = [
+const ITEM_ACTIONS = [
   'openInEditor',
   'reveal',
   'copyLink',
@@ -91,7 +91,7 @@ export type ModuleSpec = {
   // `policy` is for a section without items: "open" lets anyone running the app change its files (a pull request reviews
   // it). Without one, nobody can: the module's files are changed in the repo. An item section's authority is its
   // item type's.
-  // `owns` names files at the top of the section folder that the module keeps (Visuals' featured.json): studio-wide
+  // `owns` names files at the top of the section folder that the module keeps (what it features): studio-wide
   // files only the studio's Admins change, in the app, in its routes (content, routes.ts) and in CI (check-scope.js).
   // An edit to one rebuilds the manifest in the dev server, as an edit to an item's meta.json does.
   section?: {
@@ -149,7 +149,7 @@ export type ArtifactDescription = {
 
 export type ModuleBuild<Data = unknown> = {
   /** Runs once before the manifest is built for the dev server or the production build, before anything reads the
-   *  working tree, such as Media downloading hosted files that other modules' builds check for. */
+   *  working tree, such as downloading files kept outside Git that other modules' builds check for. */
   prepare?(context: {
     root: string;
     out: { log(...args: unknown[]): void; warn(...args: unknown[]): void };
@@ -175,8 +175,12 @@ export type ModuleBuild<Data = unknown> = {
   };
   watch?: string[];
   sourceFiles?(data: Data | undefined, context: { root: string }): string[];
-  /** Keeps captured cover pictures for everyone, somewhere besides Git (src/platform/node/lib/covers.ts), such as Media's
-   *  bucket. `fetch` writes the named pictures it has into `dir` and says how many; `save` keeps the named pictures from
+  /** A folder name whose files it keeps somewhere besides Git, and the file in such a folder that says what they are,
+   *  which Git holds. Where the platform fingerprints a folder (a cover's key), that file stands for the rest, since a
+   *  clone may not have them all. */
+  keeps?: { folder: string; manifest: string };
+  /** Keeps captured cover pictures for everyone, somewhere besides Git (src/platform/node/lib/cover-pictures.ts), such as
+   *  a bucket. `fetch` writes the named pictures it has into `dir` and says how many; `save` keeps the named pictures from
    *  `dir`. Both may skip what they can't do (no access) and say so through `out`. */
   covers?: CoverStore;
 };
@@ -260,9 +264,13 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
           !Array.isArray(host.scopes) ||
           !host.scopes.length ||
           host.scopes.some((scope: string) => !['prototype', 'systemContent'].includes(scope)) ||
-          new Set(host.scopes).size !== host.scopes.length
+          new Set(host.scopes).size !== host.scopes.length ||
+          (host.fileTypes !== undefined &&
+            (!Array.isArray(host.fileTypes) || host.fileTypes.some((type: unknown) => !ID.test(String(type)))))
         )
-          problems.push(`${where}: hosts need an owner-prefixed ID, unique scopes, and same-prototype references.`);
+          problems.push(
+            `${where}: hosts need an owner-prefixed ID, unique scopes, same-prototype references, and file type IDs if they list any.`,
+          );
       }
   }
   if (m.instructions !== undefined) {
@@ -359,7 +367,7 @@ const NOUN = /^[a-z][a-z -]{0,30}$/;
 const TYPE_ID = /^[a-z][a-z0-9-]*$/;
 
 // What is wrong with an item type (ItemType), each as a sentence that says what to fix. Every field is required.
-export function itemTypeProblems(value: unknown, where: string): string[] {
+function itemTypeProblems(value: unknown, where: string): string[] {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     return [`${where} declares the item type: { noun, authority, grouping, system, actions, files }.`];
   const t = value as Record<string, unknown>;

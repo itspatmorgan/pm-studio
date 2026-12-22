@@ -26,7 +26,7 @@ export default defineFileType({
     source: true,
     create: true,
     fidelity: true,
-    embeds: ['document', 'canvas', 'visuals/board'],
+    embeds: ['document', 'canvas'],
     actions: [],
   },
   systemUsage: 'assigned',
@@ -38,6 +38,7 @@ export default defineFileType({
   extensions: ['.tsx', '.jsx'],
   language: 'tsx',
   fidelity: { isLofi, setLofi },
+  cover: 'preview',
 
   // View owns the runtime sentinel; the host supplies the empty-state presentation.
   template: () =>
