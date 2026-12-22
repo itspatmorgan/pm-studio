@@ -4,6 +4,7 @@ import { ArrowExpand01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, Hug
 import { outlined } from '../button';
 import { dots } from '../figure';
 import sheet from '../opens/opens.module.css';
+import { TourBar, TourCaption, TourHost, type Tour } from '@unknown-arts/kit/case-study/scene';
 import { usePortal } from '../provider';
 import { body, name as named, serif, small } from '../type';
 import study from './case-study.module.css';
@@ -41,7 +42,8 @@ function Fitted({ product, fill = false, bare = false, children }: { product?: s
     <div ref={box} style={fill ? { height: height * scale } : undefined} className={`grid overflow-hidden ${fill ? 'relative place-items-start' : 'absolute inset-0 place-items-center'}`}>
       <div style={{ width: width * scale, height: height * scale }} className="relative">
         <div ref={drawn} className={study.study} style={{ width, transform: `scale(${scale})`, transformOrigin: 'top left', visibility: scale ? 'visible' : 'hidden' }}>
-          <div className={`cs-page ${product ?? ''} ${styles.drawn} ${bare ? styles.bare : ''}`}>
+          {/* Room under the stage for its cast shadow, now that the steps show outside the picture rather than under it. */}
+          <div className={`cs-page ${product ?? ''} ${styles.drawn} ${bare ? styles.bare : ''}`} style={bare ? undefined : { paddingBottom: 12 }}>
             <div className="cs-slide">{children}</div>
           </div>
         </div>
@@ -70,17 +72,22 @@ type Copy = { company: { name: string; logo: string }; subline: string; brief: {
 
 function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: string; n: number; of: number; onOpen: () => void }) {
   const [ref, near] = useNear<HTMLLIElement>();
+  // The demo's steps, shown beside its number rather than under its picture: the slide's own words tell the story.
+  const [tour, setTour] = useState<Tour | null>(null);
   return (
     <li ref={ref} className={styles.slide}>
       <button type="button" onClick={onOpen} aria-label={`Show: ${frame.title}`} className={`group block w-full cursor-pointer text-left ${styles.shot}`}>
         <span className={`texture-bg relative block ${styles.frame}`}>
-          <span inert className="contents">{near && (frame.cover ? <span className="absolute inset-0">{frame.demo}</span> : <Fitted product={product} bare>{frame.demo}</Fitted>)}</span>
+          <span inert className="contents">{near && (frame.cover ? <span className="absolute inset-0">{frame.demo}</span> : <TourHost.Provider value={setTour}><Fitted product={product} bare>{frame.demo}</Fitted></TourHost.Provider>)}</span>
           {/* The corner Home's pictures open from, so a slide says it opens the same way. */}
           <span aria-hidden="true" className="absolute right-0 bottom-0 z-10 grid size-8 place-items-center border-t border-l border-(--line) bg-background text-muted-foreground transition-colors group-hover:bg-(--stock) group-hover:text-(--on-stock) group-focus-visible:bg-(--stock) group-focus-visible:text-(--on-stock)">
             <HugeiconsIcon icon={ArrowExpand01Icon} size={14} />
           </span>
         </span>
-        <span className={`${small} mt-5 block`}>{n} of {of}</span>
+        <span className={`${small} mt-5 flex h-6 items-center justify-between gap-6`}>
+          {n} of {of}
+          {tour && <TourBar tour={tour} still />}
+        </span>
         <span className={`${named} mt-2 block max-md:text-[1.125rem]`}>{frame.title}</span>
         {frame.line && <span className={`${body} mt-2 block max-w-[52ch] max-md:hidden`}>{frame.line}</span>}
       </button>
@@ -101,6 +108,8 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
   };
   const step = (by: number) => setAt(i => (i === null ? i : Math.min(frames.length - 1, Math.max(0, i + by))));
   const shown = at === null ? null : frames[at];
+  // The slide on show's steps: the demo plays in the middle and its narration runs under it, in the show's own type.
+  const [tour, setTour] = useState<Tour | null>(null);
   const { subline, brief } = caseStudy;
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`${styles.study} scroll-mt-24 md:scroll-mt-28`}>
@@ -168,10 +177,16 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
                     <div key={at} style={{ width: 'min(100cqw, 100cqh * 16 / 9)' }} className="texture-bg relative aspect-[16/9] border border-(--line)">{shown.demo}</div>
                   </div>
                 ) : (
-                  shown && <Fitted key={at} product={product}>{shown.demo}</Fitted>
+                  shown && <TourHost.Provider value={setTour}><Fitted key={at} product={product}>{shown.demo}</Fitted></TourHost.Provider>
                 )}
               </div>
             </div>
+            {tour && !shown?.cover && (
+              <div className="flex shrink-0 items-center justify-between gap-8 px-5 pb-3 md:px-8">
+                <TourCaption tour={tour} className="relative min-h-6 min-w-0 flex-1 text-[15px] leading-6 text-pretty" />
+                <TourBar tour={tour} />
+              </div>
+            )}
             <footer className="flex shrink-0 items-end gap-6 border-t border-(--line) px-5 py-4 md:px-8 md:py-5">
               <div className="min-w-0 flex-1">
                 <p className={named}>{shown?.title}</p>

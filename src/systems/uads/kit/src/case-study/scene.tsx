@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { createContext, useContext, type Context, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowReloadHorizontalIcon, Cursor01Icon, PauseIcon, PlayIcon } from '@hugeicons/core-free-icons';
@@ -142,41 +142,97 @@ export function DemoFrame({ scene, label, title, stage = '', caption = true, chi
   </figure>;
 }
 
+/** A scene's steps as whatever holds it shows them: the current step's caption, a segment per step that fills as it plays, and the
+ *  play, pause or replay button (`null` under reduced motion). Scenes that run their own steps (not `useScene`) describe them the same
+ *  way, so every tour looks and behaves alike. */
+export type Tour = {
+  title: string;
+  /** The current step's caption, or none where the picture explains itself (it stays for screen readers). */
+  caption?: string;
+  steps: { caption: string; ms: number }[];
+  current: number;
+  /** Every segment shows filled. */
+  complete: boolean;
+  /** Changes whenever the current step starts over, so its segment refills from empty. */
+  cut: string;
+  running: boolean;
+  button: 'play' | 'pause' | 'replay' | null;
+  jump: (i: number) => void;
+  press: () => void;
+};
+
+/** Where a scene's tour goes when something around it tells the story: a slide, say, that sets its own words beside the picture. Under
+ *  a TourHost a scene draws no caption or controls of its own; it hands its tour up, and the host shows it in its own type, outside the
+ *  picture. Without one, a scene shows its tour under its stage as before. The context is registered once per page, so a scene and the
+ *  slide around it share it even where they reach this file through different installs. */
+const hostKey = Symbol.for('@unknown-arts/kit/case-study/tour-host');
+export const TourHost: Context<((tour: Tour | null) => void) | null> = ((globalThis as Record<symbol, unknown>)[hostKey] ??= createContext<((tour: Tour | null) => void) | null>(null)) as never;
+
+/** Hands `tour` to the TourHost around it, if there is one, and says whether it did, so the caller draws nothing of its own. */
+export function useHostedTour(tour: Tour): boolean {
+  const host = useContext(TourHost);
+  const latest = useRef(tour);
+  latest.current = tour;
+  useEffect(() => { host?.({ ...latest.current, jump: i => latest.current.jump(i), press: () => latest.current.press() }); },
+    [host, tour.caption, tour.current, tour.complete, tour.cut, tour.running, tour.button, tour.steps.length]);
+  useEffect(() => () => host?.(null), [host]);
+  return !!host;
+}
+
+/** The segments (when there is more than one step) and the button. `still` draws them as a picture of progress with nothing to
+ *  press, for a tour shown inside something that is itself a button. */
+export function TourBar({ tour, still = false }: { tour: Tour; still?: boolean }) {
+  const label = tour.button === 'replay' ? `Replay ${tour.title}` : `${tour.button === 'pause' ? 'Pause' : 'Play'} ${tour.title}`;
+  const Segment = still ? 'span' : 'button';
+  return <div className="cs-tour-controls">
+    {tour.steps.length > 1 && <ol className="cs-beats" aria-hidden={still || undefined}>
+      {tour.steps.map((s, i) => <li key={i}>
+        <Segment {...(still ? {} : { type: 'button' as const, 'aria-label': `Step ${i + 1} of ${tour.steps.length}: ${s.caption}`, 'aria-current': i === tour.current ? 'step' as const : undefined, onClick: () => tour.jump(i) })}
+          className={tour.complete || i < tour.current ? 'is-done' : i === tour.current ? 'is-current' : ''}>
+          <i key={i === tour.current ? `on-${tour.cut}` : 'idle'} style={i === tour.current && !tour.complete ? { animationDuration: `${s.ms}ms`, animationPlayState: tour.running ? 'running' : 'paused' } : undefined} />
+        </Segment>
+      </li>)}
+    </ol>}
+    {!still && tour.button && <button type="button" className="cs-tour-play" aria-label={label} title={label} onClick={tour.press}>
+      <HugeiconsIcon icon={tour.button === 'replay' ? ArrowReloadHorizontalIcon : tour.button === 'pause' ? PauseIcon : PlayIcon} size={14} strokeWidth={1.8} />
+    </button>}
+  </div>;
+}
+
+/** The current step's caption, easing in as the step changes. */
+export function TourCaption({ tour, className = 'cs-tour-caption' }: { tour: Tour; className?: string }) {
+  return <figcaption className={className} aria-live={tour.running ? 'off' : 'polite'}>
+    <AnimatePresence mode="popLayout" initial={false}>
+      <motion.span key={tour.caption ?? ''} style={{ display: 'block' }} initial={{ opacity: 0, y: 4, filter: 'blur(2px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -4, filter: 'blur(2px)' }} transition={{ duration: .26, ease: EASE.arrival }}>{tour.caption}</motion.span>
+    </AnimatePresence>
+  </figcaption>;
+}
+
+/** A tour under its stage: the caption on the left, the segments and button on the right. Without a caption the controls sit alone at
+ *  the right. Under a TourHost, nothing: the host shows it. */
+export function TourUnder({ tour }: { tour: Tour }) {
+  if (useHostedTour(tour)) return null;
+  if (tour.caption === undefined) return <div className="cs-tour is-quiet">
+    <figcaption className="sr-only">{tour.steps[tour.current]?.caption}</figcaption>
+    <TourBar tour={tour} />
+  </div>;
+  return <div className="cs-tour">
+    <TourCaption tour={tour} />
+    <TourBar tour={tour} />
+  </div>;
+}
+
 /** Under the stage: what the current chapter shows, and a segment per chapter that fills as it plays. Segments jump to their chapter;
  *  the button pauses or plays, and replays a finished scene that doesn't cycle. */
 export function SceneTour({ scene, title, caption = true }: { scene: Scene; title: string; caption?: boolean }) {
   const finished = scene.done && !scene.reduced && !scene.cycle;
-  const label = finished ? `Replay ${title}` : `${scene.playing ? 'Pause' : 'Play'} ${title}`;
-  const running = scene.playing && scene.visible && !scene.reduced;
-  // Without a visible caption (a demo the picture already explains), the controls sit alone at the right and the caption stays for screen readers.
-  if (!caption) return <div className="cs-tour is-quiet">
-    <figcaption className="sr-only">{scene.beats[scene.beat]?.caption}</figcaption>
-    <TourControls scene={scene} label={label} finished={finished} running={running} />
-  </div>;
-  return <div className="cs-tour">
-    <figcaption className="cs-tour-caption" aria-live={scene.playing && !scene.done ? 'off' : 'polite'}>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span key={scene.beat} initial={{ opacity: 0, y: 4, filter: 'blur(2px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -4, filter: 'blur(2px)' }} transition={{ duration: .26, ease: EASE.arrival }}>{scene.beats[scene.beat]?.caption}</motion.span>
-      </AnimatePresence>
-    </figcaption>
-    <TourControls scene={scene} label={label} finished={finished} running={running} />
-  </div>;
-}
-
-/** The step segments (when there is more than one step) and the play, pause or replay button. */
-function TourControls({ scene, label, finished, running }: { scene: Scene; label: string; finished: boolean; running: boolean }) {
-  return <div className="cs-tour-controls">
-    {scene.beats.length > 1 && <ol className="cs-beats">
-      {scene.beats.map((b, i) => <li key={i}>
-        <button type="button" className={i < scene.beat ? 'is-done' : i === scene.beat ? 'is-current' : ''} aria-current={i === scene.beat ? 'step' : undefined} aria-label={`Step ${i + 1} of ${scene.beats.length}: ${b.caption}`} onClick={() => scene.jumpTo(i)}>
-          <i key={i === scene.beat ? `${scene.cut}-${scene.take}` : 'idle'} style={i === scene.beat ? { animationDuration: `${b.duration}ms`, animationPlayState: running ? 'running' : 'paused' } : undefined} />
-        </button>
-      </li>)}
-    </ol>}
-    {!scene.reduced && <button type="button" className="cs-tour-play" aria-label={label} title={label} onClick={finished ? scene.replay : scene.toggle}>
-      <HugeiconsIcon icon={finished ? ArrowReloadHorizontalIcon : scene.playing ? PauseIcon : PlayIcon} size={14} strokeWidth={1.8} />
-    </button>}
-  </div>;
+  return <TourUnder tour={{
+    title, caption: caption ? scene.beats[scene.beat]?.caption : undefined,
+    steps: scene.beats.map(b => ({ caption: b.caption, ms: b.duration })), current: scene.beat, complete: false, cut: `${scene.cut}-${scene.take}`,
+    running: scene.playing && scene.visible && !scene.reduced,
+    button: scene.reduced ? null : finished ? 'replay' : scene.playing ? 'pause' : 'play',
+    jump: scene.jumpTo, press: finished ? scene.replay : scene.toggle,
+  }} />;
 }
 
 export type View = { x: number; y: number; s: number };
