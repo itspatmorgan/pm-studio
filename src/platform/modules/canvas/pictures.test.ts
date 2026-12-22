@@ -6,7 +6,7 @@ import { stringifyScene } from './slim.ts';
 import { run } from './tools.ts';
 import type from './type.ts';
 
-const wall = './hosted-media/wall.webp';
+const wall = './images/wall.webp';
 const image = (fileId: string) => ({ id: fileId, type: 'image', x: 0, y: 0, width: 10, height: 10, fileId });
 const ctx = { base: '/prototypes/a', artifact: () => null, artifacts: () => [] };
 
@@ -47,6 +47,6 @@ test('moving a picture updates its path, and a copied canvas keeps its own', () 
     appTarget: (value: string) => value,
     relativeTarget: (value: string) => value.replace('wall', 'front'),
   } as never);
-  assert.deepEqual(picturesIn(moved), ['./hosted-media/front.webp']);
+  assert.deepEqual(picturesIn(moved), ['./images/front.webp']);
   assert.equal(adapter!.copy(source, 'a.excalidraw', { target: () => assert.fail('a picture is not a link') }), source);
 });

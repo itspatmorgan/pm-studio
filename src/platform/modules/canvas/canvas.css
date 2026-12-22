@@ -315,7 +315,7 @@
   display: none !important;
 }
 
-/* Immersive, the studio's bar floats at the window's top left (MainNav.tsx), so the canvas's menu sits 8px to its
+/* Immersive, the studio's bar floats at the window's top left (ImmersiveBar.tsx), so the canvas's menu sits 8px to its
    right (past the 12px inset it already has), following it as it opens and settles. --studio-bar-inset, the bar's
    right edge, is set only while the bar is there. */
 .canvas .App-menu_top__left {

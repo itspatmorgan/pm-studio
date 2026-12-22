@@ -1,26 +1,29 @@
 // A prototype's cover: the file its card shows on the gallery (README of the prototypes module, "Covers").
 // meta.json "cover" declares it, as one of:
-//   "auto"            the first view or screen in its navigation; what a new prototype is created with
+//   "auto"            the first file in its navigation a card can show, such as a view; what a new prototype gets
 //   "<permanent ID>"  a file someone picked ("Use as cover")
 //   null              no cover: the card shows the module's icon
 // A missing field also shows no cover, so a prototype made before covers is unchanged until someone sets one.
+import type { FileTypeSpec } from './fileTypes.ts';
+import { isResourceId } from './resourceIdentity.ts';
 
-// The kinds of file a card can show: ones drawn as a page.
-export const COVER_FILE_TYPES: readonly string[] = ['view', 'screens'];
+/** How a file type's files are pictured (FileTypeSpec.cover), by the type's ID: undefined for one a card can't show. */
+export type CoverOf = (fileType: string) => FileTypeSpec['cover'];
 
-export type CoverSetting = 'auto' | string | null;
+type CoverSetting = 'auto' | string | null;
 
 export const isCoverSetting = (value: unknown): value is CoverSetting =>
-  value === null || (typeof value === 'string' && (value === 'auto' || /^[0-9a-hjkmnp-tv-z]{16}$/.test(value)));
+  value === null || (typeof value === 'string' && (value === 'auto' || isResourceId(value)));
 
 /** The permanent ID of the file a cover setting shows, among a prototype's files in navigation order, or undefined. A
  * picked file that's gone falls back to "auto", so a card never breaks. */
 export function resolveCover(
   setting: unknown,
   artifacts: readonly { studioId?: string; fileType: string }[],
+  coverOf: CoverOf,
 ): string | undefined {
   if (setting === undefined || setting === null || !isCoverSetting(setting)) return undefined;
-  const eligible = artifacts.filter(a => a.studioId && COVER_FILE_TYPES.includes(a.fileType));
+  const eligible = artifacts.filter(a => a.studioId && coverOf(a.fileType));
   if (setting !== 'auto') {
     const picked = eligible.find(a => a.studioId === setting);
     if (picked) return picked.studioId;
@@ -46,7 +49,7 @@ export const COVER_PICTURE = /^([0-9a-f]{64})-(light|dark)\.webp$/;
 /** A picture a card wants: what to draw, at what size, under which key. */
 export type CoverRequest = {
   key: string;
-  /** Who shows it, for messages: "patrick/onboarding" or "visuals/ade". */
+  /** Who shows it, for messages: "samples/onboarding" or "examples/sample". */
   label: string;
   /** The view's page, as the app embeds it (address.ts Target and href). */
   target: {

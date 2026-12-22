@@ -33,7 +33,7 @@ export default {
   },
   optional: true,
   // A board: a page of visuals shown live, each one its own origin, such as Featured on the front page.
-  hosts: [{ id: 'visuals/board', scopes: ['prototype'], references: 'same-prototype' }],
+  hosts: [{ id: 'visuals/board', scopes: ['prototype'], references: 'same-prototype', fileTypes: ['view', 'screens'] }],
   instructions: [{ path: 'skills/use-visuals/', when: 'asks to make a visual, add a format, or draw a view at a format' }],
   // What other modules add while they're on. Visuals works without either (README, With Media).
   worksWith: {

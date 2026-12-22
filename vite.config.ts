@@ -70,9 +70,8 @@ const moduleLibs = LIBRARY_MODULES.map((m: { id: string; off?: boolean }) => ({
   replacement: fileURLToPath(new URL(`./${MODULE_DIRS[m.id]}lib/${m.off ? 'off' : 'index'}`, import.meta.url)),
 }));
 
-// An enabled module can add Vite plugins with a vite.ts beside its module.ts (default export: a function returning them),
-// such as Media pulling hosted files before the build, or DialKit's helper that saves tuned values into source. A module
-// that is off adds none.
+// An enabled module can add Vite plugins with a vite.ts beside its module.ts (default export: a function returning
+// them), such as DialKit's helper that saves tuned values into source. A module that is off adds none.
 const modulePlugins = (
   await Promise.all(
     ENABLED_MODULES.map(async (m: { id: string }) => {
@@ -145,7 +144,6 @@ export default defineConfig({
     alias: [{ find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) }],
   },
   plugins: [
-    ...modulePlugins,
     ...artifactRevisions(),
     // Markdown pages (Manual pages in src/platform/modules/documentation/pages/, and prototype documents), as plain
     // Markdown (no JSX or expressions, so any .md file compiles; raw HTML shows as text): frontmatter (a first heading is the title when there's no `title`), GitHub-style Markdown, heading ids, and code highlighting with Shiki in both color modes.

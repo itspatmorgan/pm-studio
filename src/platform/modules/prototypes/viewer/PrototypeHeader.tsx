@@ -79,7 +79,7 @@ export default function PrototypeHeader({ proto }: { proto: Prototype }) {
   const [renaming, setRenaming] = useState(false);
   const [showAll, toggleShowAll] = useShowAllFiles();
   const system = proto.system === null ? undefined : PROTOTYPE_SYSTEMS[proto.system];
-  // A module section's item (a Visuals project) isn't a prototype, so its menu is named plainly.
+  // A module section's item isn't a prototype, so its menu is named plainly.
   const actionsLabel = isSectionKey(proto.contributorKey) ? 'Actions' : 'Prototype actions';
 
   async function rename(title: string | null) {

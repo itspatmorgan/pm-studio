@@ -25,7 +25,7 @@ So this studio differs from Design Studio on purpose. The main differences:
 - **Patrick's mark**: the four-pixel P replaces Design Studio's logo in the rail and the favicons.
 - **Deployment**: a GitHub Actions workflow rather than Cloudflare's Workers Builds, so the build can pull hosted media (below).
 
-Every change to Design Studio's own files, why it's here and whether it's meant for upstream is listed in [`AGENTS.team.md`](AGENTS.team.md), which is the record to review when taking a new release.
+Every change to Design Studio's own files, why it's here and whether it's meant for upstream is listed in [`UPSTREAM.md`](UPSTREAM.md), which is the record to review when taking a new release.
 
 ## Working in it
 

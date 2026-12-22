@@ -99,7 +99,7 @@ export function planSettings({
       problems.push(
         `${module.label} is still used by ${users.slice(0, 3).join(', ')}${users.length > 3 ? ` and ${users.length - 3} more` : ''}. Take it out of ${users.length === 1 ? 'that file' : 'those files'} before turning it off.`,
       );
-    // Anything else the module says still needs it (its uses.ts), such as Media's hosted files.
+    // Anything else the module says still needs it (its uses.ts).
     if (next.modules?.[module.id] === false && current.config.modules?.[module.id] === true)
       problems.push(...moduleUses(root, module.id));
   }

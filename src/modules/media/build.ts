@@ -1,11 +1,12 @@
 import type { ModuleBuild } from '#studio/module';
-import { pull, readConfig } from './node/media.ts';
+import { FOLDER, MANIFEST, pull, readConfig } from './node/media.ts';
 import { fetchCached, saveCached } from './node/cache.ts';
 
 // Hosted files are downloaded before the manifest is built for pnpm dev or pnpm build, so every check and build step after
 // it, such as another module's check that a file it names exists, finds them where they belong. Captured covers are kept in the
 // bucket's cache (node/cache.ts), so a picture taken on one machine is shown on every other and on the published site.
 export default {
+  keeps: { folder: FOLDER, manifest: MANIFEST },
   covers: {
     async fetch({ names, dir, out }) {
       const { gateway } = readConfig();

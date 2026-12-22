@@ -328,7 +328,7 @@ removing the module is refused while views import it.
 
 ## Upstream candidates
 
-These platform changes were made in this studio for Visuals and Featured, and are candidates to send upstream once they hold up:
+These platform changes were made in this studio for Visuals and Featured, and are candidates to send upstream once they hold up. `UPSTREAM.md` at the root groups them with the rest, by package:
 
 - **Collections for picture-first sections.** `CollectionCard` takes an optional `cover`, drawn edge to edge in place of
   its icon tile, and the item menu is exported as `ItemMenu`, so a module section's index matches Prototypes' (and a
@@ -341,7 +341,7 @@ These platform changes were made in this studio for Visuals and Featured, and ar
 - **An embed's address search.** `ArtifactHost` takes `search`, which `ViewEmbed` adds to the preview page's `href`
   (`EmbedProps.search`), so a host opens a view with settings in its own address, as a shared link can. Visuals draws a
   version at each of its formats with `?format=`. Prototypes could use it for a view's states.
-- **A board surface for views.** `src/platform/modules/view/type.ts` lists `visuals/board` in the view type's `embeds`, so a view can be hosted on the board this module declares.
+- **A board surface for views.** This module's host, `visuals/board`, names the types it shows (`hosts` in `module.ts`, `fileTypes`), so the view type doesn't have to know it.
 - **Bare hosting.** `ArtifactHost` takes `chrome: 'frame' | 'bare'`. `bare` draws the artifact without the embed frame, for places where the visual is the whole tile.
 - **A front page board slot.** A module app can declare `homeBoard`, which takes over the front page (`src/platform/app/modules.ts`, `src/platform/app/pages/home/Home.tsx`): the greeting and search become one row above the board, and the panel's lists stay in the ⌘K palette.
 - **Section items are prototypes when hosted.** `src/platform/app/artifacts/resolveArtifact.ts` decided a hosted artifact's scope with `isSectionKey`, so a view in a module's own section of prototype-shaped folders counted as system content and could not be embedded. It now uses `SYSTEM_CONTENT_KEY`, as the item page and the source editor do.

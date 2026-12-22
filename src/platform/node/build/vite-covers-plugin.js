@@ -1,4 +1,4 @@
-// Captured covers in the dev server and the build (src/platform/node/lib/covers.ts).
+// Captured covers in the dev server and the build (src/platform/node/lib/cover-pictures.ts).
 //
 // pnpm dev serves the pictures kept here at <base>covers/, and takes a cover's picture again a few seconds after the
 // files it's drawn from change, saving it with the modules that keep pictures for everyone (ModuleBuild.covers). Only
@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COVERS_PATH, COVER_PICTURE, COVER_THEMES, coverPictureName } from '../../core/cover.ts';
-import { COVERS_DIR, captureCovers, fetchCovers, missingPictures, saveCovers } from '../lib/covers.ts';
+import { COVERS_DIR, captureCovers, fetchCovers, missingPictures, saveCovers } from '../lib/cover-pictures.ts';
 import { buildManifest } from './build-manifest.js';
 import { publishManifest } from './vite-manifest-watch-plugin.js';
 

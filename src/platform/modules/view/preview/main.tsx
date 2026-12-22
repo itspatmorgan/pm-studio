@@ -261,7 +261,7 @@ function start() {
       (state: Status['state'], render: number, detail = '') => {
         lastRender = Math.max(lastRender, render);
         rendered = state === 'ready';
-        // Also on the page itself, for a browser that opens it on its own to take its picture (covers.ts).
+        // Also on the page itself, for a browser that opens it on its own to take its picture (cover-pictures.ts).
         document.documentElement.dataset.previewState = state;
         updateMotion();
         if (hosted)

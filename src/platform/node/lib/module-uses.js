@@ -1,6 +1,6 @@
 // What keeps a module from being turned off or removed, beyond code that imports its library: its uses.ts (default
 // export, ModuleUses in src/platform/core/modules/index.ts) returns a sentence for each thing that still needs it, such
-// as Media's hosted files, which no clone could fetch with Media gone. Loaded synchronously, like a module's build.ts.
+// as files it keeps outside Git, which no clone could fetch without it. Loaded synchronously, like a module's build.ts.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';

@@ -48,7 +48,6 @@ import {
 } from '@/platform/app/data/files';
 import type { Artifact, Manifest, Prototype } from '@/platform/app/data/types';
 import { artifactAvailability, isHelper } from '@/platform/core/fileTypes';
-import { COVER_FILE_TYPES } from '@/platform/core/cover';
 import { isModuleSection } from '@/platform/core/roots';
 import {
   artifactActions,
@@ -283,7 +282,7 @@ export type FileTreePolicy = {
   // The list's heading, when it names what a section's items hold better than "Artifacts", such as a project's visuals.
   heading?: string;
   // The item's own pages, above the list and its heading: fixed rows that aren't its contents, so they're never renamed,
-  // moved or deleted, such as a visual project's Overview. The list below holds what you make and change.
+  // moved or deleted, such as an overview. The list below holds what you make and change.
   Above?: ComponentType<FileTreeContext>;
   reorder: boolean;
   canChange(proto: Prototype, actor: string | null): boolean;
@@ -818,26 +817,23 @@ export default function FileTree({
                 </ContextMenuItem>
               )),
               // A prototype's cover, the file its card shows on the gallery (src/platform/core/cover.ts).
-              changeable &&
-                menuItem?.studioId &&
-                COVER_FILE_TYPES.includes(menuItem.fileType) &&
-                !isModuleSection(proto.contributorKey) && (
-                  <ContextMenuItem
-                    key='cover'
-                    onClick={() =>
-                      setTimeout(
-                        () =>
-                          void run({
-                            op: 'meta',
-                            cover: proto.cover === menuItem.studioId ? null : menuItem.studioId!,
-                          }),
-                      )
-                    }
-                  >
-                    <HugeiconsIcon icon={proto.cover === menuItem.studioId ? ImageRemove01Icon : Image01Icon} />{' '}
-                    {proto.cover === menuItem.studioId ? 'Remove cover' : 'Use as cover'}
-                  </ContextMenuItem>
-                ),
+              changeable && menuItem?.studioId && spec?.cover && !isModuleSection(proto.contributorKey) && (
+                <ContextMenuItem
+                  key='cover'
+                  onClick={() =>
+                    setTimeout(
+                      () =>
+                        void run({
+                          op: 'meta',
+                          cover: proto.cover === menuItem.studioId ? null : menuItem.studioId!,
+                        }),
+                    )
+                  }
+                >
+                  <HugeiconsIcon icon={proto.cover === menuItem.studioId ? ImageRemove01Icon : Image01Icon} />{' '}
+                  {proto.cover === menuItem.studioId ? 'Remove cover' : 'Use as cover'}
+                </ContextMenuItem>
+              ),
               changeable && (
                 <ContextMenuItem
                   key='rename'

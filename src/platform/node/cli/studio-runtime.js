@@ -326,7 +326,7 @@ async function remove() {
       else if (fs.existsSync(rel(spec.section.folder)))
         notes.push(`Its content in ${spec.section.folder} stays. Add --content to delete that too.`);
     }
-    // Anything the module says still needs it (its uses.ts), such as Media's hosted files, keeps it.
+    // Anything the module says still needs it (its uses.ts) keeps it.
     const held = moduleUses(ROOT, id);
     if (held.length) fail(held.join('\n'));
     // Code that uses the module's library is rewritten into plain code by the module's detach.ts, all or nothing.

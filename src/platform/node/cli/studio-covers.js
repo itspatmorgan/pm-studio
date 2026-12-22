@@ -1,9 +1,9 @@
 // pnpm studio covers --keys: prints the key of every picture the studio's cards want now, one a line, for a module that
-// keeps pictures and deletes the ones nothing wants (Media's cleanup), without importing the manifest build.
+// keeps pictures and deletes the ones nothing wants (its cleanup), without importing the manifest build.
 //
-// pnpm studio covers [--all] [--url <studio>]: takes the cover pictures index cards show (src/platform/node/lib/covers.ts),
+// pnpm studio covers [--all] [--url <studio>]: takes the cover pictures index cards show (src/platform/node/lib/cover-pictures.ts),
 // and the pictures shared links show (src/platform/core/share.ts), that this studio doesn't have yet, after fetching any
-// a module keeps for everyone (Media), and keeps every picture they want with that module, so ones taken while it
+// a module keeps for everyone (ModuleBuild.covers), and keeps every picture they want with that module, so ones taken while it
 // couldn't (no access yet) reach everyone too. --all takes every one again, such as after a change to a shared component
 // a key doesn't follow. Run it against a running studio: pnpm dev, or pnpm build && pnpm preview
 // (--url http://localhost:4173/).
@@ -19,7 +19,7 @@ import {
   readyCovers,
   readyShares,
   saveCovers,
-} from '../lib/covers.ts';
+} from '../lib/cover-pictures.ts';
 
 const args = process.argv.slice(3);
 const option = name => {

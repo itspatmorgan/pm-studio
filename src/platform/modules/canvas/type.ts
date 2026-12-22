@@ -46,7 +46,7 @@ export default defineFileType({
     if (!Array.isArray(canvas.elements)) problems.push('"elements" must be a list (use [] for an empty canvas).');
     else if (canvas.elements.some(el => (el as { type?: string })?.type === 'image' && !pictureOf(el as object)))
       problems.push(
-        "an image on it isn't a file. A canvas shows pictures from its own prototype by path: give the image's `fileId` the picture's path from the canvas, such as \"./hosted-media/wall.webp\" (png, jpg, webp, gif or avif), or remove it. To show a view, put the view itself on the canvas.",
+        "an image on it isn't a file. A canvas shows pictures from its own prototype by path: give the image's `fileId` the picture's path from the canvas, such as \"./images/wall.webp\" (png, jpg, webp, gif or avif), or remove it. To show a view, put the view itself on the canvas.",
       );
     if (canvas.files && Object.keys(canvas.files).length)
       problems.push('"files" must be empty. A picture\'s bytes aren\'t stored in a canvas.');

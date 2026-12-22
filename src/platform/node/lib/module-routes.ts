@@ -65,7 +65,7 @@ function itemsIn(dir: string): { folder: string; meta: Record<string, unknown> }
 }
 
 /** A section item by its permanent ID, or null. */
-export function findItem(sectionDir: string, id: string): RouteItem | null {
+function findItem(sectionDir: string, id: string): RouteItem | null {
   if (!STUDIO_ID.test(id)) return null;
   const found = itemsIn(sectionDir).find(item => item.meta.studioId === id);
   return found ? { id, folder: found.folder, meta: found.meta } : null;

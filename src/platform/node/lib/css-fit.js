@@ -1,4 +1,4 @@
-// Lab feature (pm-studio): fit common production stylesheets into a system's scope at build time, so a team can
+// Fits common production stylesheets into a system's scope at build time, so a team can
 // import a package's plain CSS (shadcn's :root and .dark variables, a component package's own stylesheet) instead
 // of writing its own scoping script. A system opts in with `cssFitting: 'fit'` in system.ts.
 //
@@ -110,7 +110,7 @@ const relative = (from, to) => {
 };
 
 /** The output folder for a system's fitted stylesheets: inside its own node_modules, so packages resolve from it. */
-export const fitFolder = systemDir => path.join(systemDir, 'node_modules', '.studio-fit');
+const fitFolder = systemDir => path.join(systemDir, 'node_modules', '.studio-fit');
 
 /**
  * Fit a system's theme.css and every stylesheet it reaches, writing changed copies into fitFolder(systemDir).
@@ -120,7 +120,10 @@ export const fitFolder = systemDir => path.join(systemDir, 'node_modules', '.stu
  */
 export function fitTheme({ systemDir: dir, themeClass, packageProblem }) {
   const systemDir = path.resolve(dir);
-  const out = fitFolder(systemDir);
+  // Its real path, since node_modules can be a link (a linked worktree, a copied studio): the copies' relative imports
+  // are resolved from where the files really are.
+  fs.mkdirSync(fitFolder(systemDir), { recursive: true });
+  const out = fs.realpathSync(fitFolder(systemDir));
   const entry = path.join(systemDir, 'styles', 'theme.css');
   const results = new Map();
   const inputs = new Set();
@@ -189,7 +192,6 @@ export function fitTheme({ systemDir: dir, themeClass, packageProblem }) {
   }
 
   const fitted = visit(entry);
-  fs.mkdirSync(out, { recursive: true });
   for (const [file, code] of writes)
     if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== code) fs.writeFileSync(file, code);
   return { entry: fitted, inputs: [...inputs], problems };

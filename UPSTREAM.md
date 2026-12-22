@@ -1,0 +1,104 @@
+# Changes to the platform
+
+This studio is the lab for [Design Studio](https://github.com/itspatmorgan/design-studio). These are the changes it carries on purpose to upstream-owned paths, grouped into packages in the order to propose them, easiest first. Each package is one upstream pull request unless it says otherwise, and lists what it needs, where it lives and what to settle first. What a change does and why is in the documents each package names; this file only says how to lift it out.
+
+- **When merging a release**, go through the packages that touch the conflicting files. A package that arrived upstream comes off this list.
+- **When a platform file changes here**, add it to its package, or add a package.
+- **When proposing one**, take its files from this list, leave out hunks that belong to other packages (shared files are listed in each), and add the changelog entry and Manual changes upstream asks for.
+
+The platform names no team module. Where it needs to know something a module decides, the module declares it (`src/platform/context/modules.md`), so a package can go upstream without the module that prompted it.
+
+## 1. Fixes
+
+Small and independent: one pull request each.
+
+- **Large assets in a live preview.** A view importing a file over 2 MB said "Preview inputs could not be verified" for good, and styles compiled twice at once lost their evidence. `vite-artifact-revisions-plugin.js` and its test in `src/platform/node/build/`, `src/platform/context/maintainers/source.md`. Design Studio 0.7.0 fixed two other causes of the same notice (lazy imports and moved views) in the same plugin, so this is only the size limit and the double compile.
+- **Tall views with no system scroll.** `min-h-[0px]` in `src/platform/modules/view/preview/PreviewSurface.tsx`, since `min-h-0` reads the view's own theme, which a prototype with no system doesn't have.
+- **Embeds load as they come near.** `src/platform/modules/view/ViewEmbed.tsx`, `src/platform/modules/view/README.md`: a long document no longer starts every view at once.
+- **The canvas takes the keyboard on a drop**, so Delete no longer reaches the row it was dragged from: `src/platform/modules/canvas/Canvas.tsx`.
+- **The tree's filter field, balanced.** `src/platform/app/files/FileTree.tsx`.
+- **Tests keep their own Vite cache.** `pnpm test` replaced a running dev server's dependencies. `fixtures/vite-server.js` in `src/platform/node/lib/`, used by `src/platform/app/artifacts/resolveArtifact.test.js`, `src/platform/app/files/fileTreePolicy.test.ts`, `src/platform/app/data/mutations.test.js`, `src/platform/modules/onboarding/progress.test.ts`.
+- **Tests own their content.** A team's own items decided the release suite. In `src/platform/node/lib/`: `fixtures/section-content.js`, `fixtures/artifacts.js`, and the `artifact-foundation`, `boundaries`, `module-removal` and `onboarding` integration tests; `reference-links.test.js` follows `MODULE_DIRS`, so an enabled team module passes. `releaseKeptFiles` belongs with package 9.
+
+## 2. CSS fitting
+
+A system's `theme.css` can import a package's plain production CSS, scoped at build time (`cssFitting: 'fit'`). Documented in `src/platform/modules/systems/README.md`.
+
+- `src/platform/node/lib/css-fit.js` and its test, `src/platform/node/build/vite-css-plugin.js`, `src/platform/modules/systems/spec.ts` and its test, `src/platform/node/templates/system/system.ts`, `src/platform/systems/studio/system.ts`, and the token reads in `build-manifest.js` and `check-modules.js`.
+- `cssFitting` is a new required field: `src/platform/skills/configure-studio/SKILL.md` has the upgrade step.
+
+## 3. Pictures on a canvas
+
+A canvas shows a picture file from its own prototype by its path, so no bytes are stored in the canvas. Documented in `src/platform/modules/canvas/README.md`.
+
+- In `src/platform/modules/canvas/`: `pictures.ts` and its test, `usePictures.ts`, `vite.ts`, `loader.ts`, the `image` type in `tools.ts`, the guards in `slim.ts`, `type.ts` and `references.ts`, `format.ts`, and `skills/use-canvas/SKILL.md`.
+- Loaded through the canvas's own `vite.ts`, which Design Studio supports since 0.7.0.
+
+## 4. Views opened with settings
+
+A view opens from settings in its address, in the app, embedded, or drawn from Node. Documented in the Prototypes and Views READMEs.
+
+- `useSearchParams` in `src/platform/modules/prototypes/lib/index.ts`.
+- `EmbedProps.search` and `EmbedProps.interactive` in `src/platform/app/data/fileTypeModule.ts`, passed by `src/platform/app/artifacts/ArtifactHost.tsx` to `ViewEmbed.tsx` and `preview/PreviewHost.tsx`; the preview configuration's required `inert` in `preview/protocol.ts` (and its test) and `preview/main.tsx`.
+- `preview/address.ts`, free of browser types, with `previewUrl` on `#studio/server`.
+
+## 5. Chrome surfaces
+
+One system for navigation, menus and floating controls. Documented in `src/platform/systems/studio/context/surfaces.md`, linked from the Studio system's `AGENTS.md`. Visible, so it needs before and after shots.
+
+- `surface-*` utilities in `src/platform/app/styles.css`, `src/platform/systems/studio/styles/theme.css`, and in `src/platform/systems/studio/components/`: `context-menu`, `dropdown-menu`, `select`, `dialog`.
+- `src/platform/app/shell/NavigationProgress.tsx`, and in `src/platform/modules/canvas/`: `canvas.css`, `menu.tsx`, `Canvas.tsx`.
+
+## 6. Frames, and Home on the rail
+
+How much of the studio is around a page: the rail, or the page alone with a floating bar. Documented in `src/platform/modules/prototypes/README.md` (Frames), `src/platform/context/publishing.md` and the Manual's `prototypes.md` and `share.md`. Visible, and needs package 5.
+
+- In `src/platform/app/shell/`: `frame.tsx` (decides), `places.ts` (where you are), `pageSearch.ts`, `App.tsx`, `appPrefs.ts`, `MainNav.tsx` (the rail and the phone's top bar), `ImmersiveBar.tsx`, `navControls.tsx` (what both are made of), `nav/SectionNav.tsx`.
+- The `frame` setting: `src/platform/core/config.ts` and its tests, `studio.config.schema.json`, `studio-settings.js` and its test, `src/platform/app/pages/settings/Settings.tsx`, and `fixtures/identities.js`.
+- Pages that fill the window: `PreviewHost.tsx`, `Canvas.tsx`, `canvas.css`, `src/platform/modules/systems/pages/SystemsPage.tsx`, `src/platform/modules/prototypes/viewer/PrototypeLayout.tsx`.
+- To settle: Home on the rail and the phone's menu of places can go first, on their own. `alone` (the page and nothing else, for another site to frame) is asked for only by an address (package 7).
+
+## 7. Scenes
+
+An address can open a declared state of the studio (`?studio-scene=`), a color mode for one load (`?studio-theme=`) or a frame (`?studio-frame=`), so a page of the studio can be shown live elsewhere. Documented in `src/modules/screens/README.md`. Lab only until Screens is proposed.
+
+- `src/platform/app/shell/scenes.ts`, read by `appPrefs.ts`, `frame.tsx`, `CommandPalette.tsx`, `NewPrototypeDialog.tsx`, `PrototypeHeader.tsx` and `src/platform/node/build/vite-preview-theme-plugin.js`; a canvas opened alone, at one part of it (`Canvas.tsx`, `src/platform/modules/canvas/camera.ts`); `installStillness` on `#studio/runtime` (`src/platform/api/runtime.ts`).
+
+## 8. Module contracts
+
+What lets a module have its own section, items, pages and server routes on the same footing as Prototypes. Documented in `src/platform/context/modules.md`, `src/platform/context/file-types.md` and `src/platform/context/maintainers/resource-identity.md`. One proposal, best sent as these pull requests in order. Upgrade steps are in `src/platform/skills/configure-studio/SKILL.md`.
+
+1. **Extension points read one way.** `src/platform/app/extensions.ts`, `src/platform/app/modules.ts`, `src/platform/app/docs/DocumentationHeader.tsx`, `src/platform/app/pages/home/Home.tsx`, `src/platform/app/shell/CommandPaletteDialog.tsx`.
+2. **Item types.** `section.items` declares what an item is called, who may change it, its grouping, its menu's actions and its files. `src/platform/core/modules/index.ts` with `item-types.test.ts` and `modules.test.ts`, `src/platform/api/module.ts`, `src/platform/core/modules/globs.ts` and its test, `src/platform/core/permissions.ts` and its test, `src/platform/app/data/modules.ts`, `src/platform/modules/prototypes/module.ts`, `src/platform/node/lib/modules.js`, `studio-runtime.js`, `check-scope.js`, `section-authority.integration.test.js`, `source-permissions.test.js`; in `src/platform/modules/prototypes/`: `viewer/usePrototypeActions.tsx`, `viewer/PrototypeNav.tsx`, `viewer/PrototypeHeader.tsx`, `viewer/DeletePrototypeDialog.tsx`, `viewer/RenamePrototypeDialog.tsx`; `FileTree.tsx`, `src/platform/app/shell/FileActionItems.tsx`.
+3. **Permanent addresses for every section's items.** `itemAddress` and `parseItemAddress` in `src/platform/core/resourceIdentity.ts` and `itemSection` in `src/platform/core/roots.ts` are the one place an address is written or read, used by `src/platform/app/artifacts/artifactLinks.ts`, `src/platform/app/data/manifest.ts`, `src/platform/app/router.tsx`, `build-manifest.js`, `src/platform/modules/canvas/cli.ts` and `agent.ts`. Identity: `resource-identity-audit.js`, `prototype-identification.js`, `studio-identity.js`, `resourceReferences.test.ts`. Renaming a section item (`src/platform/app/data/files.ts`) is a fix that comes with it.
+4. **Routes.** `defineRoutes` in `src/platform/core/modules/routes.ts`, run by `src/platform/node/lib/module-routes.ts` (and its test) and `src/platform/node/build/vite-files-plugin.js`, on the new `#studio/server` (`src/platform/api/server.ts`, `src/platform/core/modules/boundaries.ts`). Systems, DialKit and Onboarding's `server.ts` moved onto it.
+5. **Modules that work with others.** `worksWith`, checked by `src/platform/node/lib/module-works-with.js` (and its test) from `src/platform/node/check/check-modules.js`.
+6. **An item's files shown elsewhere.** Hosts name the types they show (`HostSurfaceSpec.fileTypes` in `src/platform/core/fileTypes.ts`, read by `src/platform/app/artifacts/resolveArtifact.ts`); a build describes its files (`describes`), which `ArtifactEmbed.tsx`, `ArtifactHost.tsx`, and the canvas's `tools.ts`, `embeds.tsx`, `CanvasEmbed.tsx` and `cli.ts` read (`src/platform/modules/document/README.md`); `placeArtifact` (`src/platform/app/data/placeArtifact.ts`, the canvas's `addToCanvas.ts` and `open.tsx`) puts one on a canvas.
+7. **Shared pieces on the public API.** `src/platform/app/items/ActionMenu.tsx`, now behind `PrototypeCardMenu.tsx` and `SystemMenu.tsx`; `CollectionCard.tsx`'s `cover`; `DialogPopup`, `Toggle` and `Kbd`; names from file names in `src/platform/core/names.ts` and its test; `src/platform/api/components.ts`, `data.ts`, `files.ts`, `ui.ts`. Add only what an upstream module uses.
+
+The front page as a board (`homeBoard`, with the larger search and its results on focus: `Home.tsx`, `CommandPaletteDialog.tsx`, `pageSearch.ts`) goes with Visuals. The search opening on focus can go alone.
+
+## 9. Files kept outside Git
+
+What a module that hosts files needs from the platform. Documented in `src/platform/context/modules.md` (build.ts and Files the platform runs whole) and `src/platform/context/assets.md`.
+
+- `ModuleBuild.prepare` and `keeps` (`src/platform/core/modules/index.ts`, `build-manifest.js`), `uses.ts` (`src/platform/node/lib/module-uses.js`, `studio-settings.js`, `studio-runtime.js`), `useFileStatus` (`app/modules.ts`, `app/extensions.ts`), `moduleEnabled` on `#studio/server`, and `section.owns` in `src/platform/node/build/vite-manifest-watch-plugin.js`.
+- Media itself (`src/modules/media/`) has its own list in its README, Toward Design Studio. Here it also adds the `media` script and `wrangler` in `package.json`, `allowBuilds` in `pnpm-workspace.yaml`, and the credential in `.github/workflows/checks.yml`.
+
+## 10. Covers and share images
+
+A picture on every card and every shared link, captured from the item itself. Documented in `src/platform/modules/prototypes/README.md` (Covers, Share images), `src/platform/context/publishing.md` and `src/platform/context/file-types.md` (Covers). Needs package 9, since pictures don't belong in Git and live covers don't hold up past a small studio.
+
+- What is shown: `src/platform/core/cover.ts` and `share.ts` and their tests, `cover` on a file type (`view/type.ts`), `file-types.js`, `src/platform/app/data/types.ts`, `src/platform/node/templates/prototype/meta.json`, the `meta` op in `src/platform/node/build/files/ops.js`.
+- Which pictures are wanted: `src/platform/node/lib/covers.ts` and its test. Taking and keeping them: `cover-pictures.ts`, `src/platform/node/cli/studio-covers.js` (`studio.js`), `src/platform/node/build/vite-covers-plugin.js`.
+- `vite.config.ts` adds the covers plugin.
+- Drawing them: `src/platform/app/items/ItemCover.tsx`, `PrototypeCard.tsx`, `src/platform/modules/systems/pages/SystemCover.tsx`, `SystemsIndex.tsx`. A system's cover is drawn live and could go first.
+- Links: `src/platform/node/build/vite-social-metadata-plugin.js` and its test, and `share` in `studio.config.json`.
+
+## Stays here
+
+- **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx`, `src/index.html`, and the icons and share image in `public/`.
+- **Deploying**: `wrangler.jsonc`, `public/_headers`, `.github/workflows/deploy.yml`, `.github/workflows/media-cleanup.yml`. `wrangler.jsonc` runs Media's worker for videos only, because Safari plays a video only from a server that answers for part of one.
+- **Team content in platform tests**: `agent-skills.test.js`, `contributor-preferences.test.js` and `src/platform/modules/systems/content/content.test.ts` name this studio's own system, since the samples they named were deleted.
+- **Tooling**: `.claude/launch.json`, `src/visuals` left out of `biome.json`, `sharp` and `packageManager` in `package.json`.
+- **The Visuals chapter of the Manual**, `src/platform/modules/documentation/pages/visuals.md`, which travels with Visuals.
