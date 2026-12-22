@@ -3,7 +3,7 @@
 // create-visual), and opens its v01 once the manifest has it. v01 is an empty frame for an
 // agent to draw, so creating it also copies the prompt that asks for it.
 import { useEffect, useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { callModule, useManifest, type Manifest, type Prototype } from '#studio/data';
 import {
   Button,
@@ -157,9 +157,17 @@ export function NewVisualDialog({
               </Select>
             </div>
           </div>
-          <p className='-mt-2 text-xs text-muted-foreground'>
-            {visualTypes.find(f => f.id === visualType)?.description ??
-              'This studio has no visual types yet. An Admin adds them on Visual types.'}
+          {/* What the chosen visual type gives, and where to read about each. */}
+          <p className='-mt-2 text-xs leading-5 text-muted-foreground'>
+            {visualTypes.find(f => f.id === visualType)?.gives ?? 'This studio has no visual types yet. An Admin adds them on Visual types.'}{' '}
+            <Link
+              to={'/visuals/types' as never}
+              hash={visualType || undefined}
+              onClick={() => onOpenChange(false)}
+              className='text-foreground underline decoration-foreground/25 underline-offset-2 hover:decoration-foreground'
+            >
+              About visual types
+            </Link>
           </p>
           {error && (
             <p role='alert' className='text-sm text-destructive'>

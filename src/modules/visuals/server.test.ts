@@ -154,12 +154,12 @@ test('a version drawn at several formats lists them, and the build refuses one i
       `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-wide', alsoAt: [${also}], type: 'feature-art' });\n`,
     );
   fs.mkdirSync(path.join(root, section.folder, project, 'art'));
-  write('v01', 'c'.repeat(16), "'share-card'");
+  write('v01', 'c'.repeat(16), "'social-portrait'");
   const problems: string[] = [];
   const out = { log() {}, warn() {}, error: (m: string) => problems.push(m) };
   const good = build.manifest!({ root, enabled: ['visuals'], out });
   assert.equal(good.errors, 0, problems.join('\n'));
-  assert.deepEqual(good.data!.visuals[0]!.versions[0]!.formats, ['board-wide', 'share-card']);
+  assert.deepEqual(good.data!.visuals[0]!.versions[0]!.formats, ['board-wide', 'social-portrait']);
   write('v02', 'd'.repeat(16), "'slide', 'board-wide'");
   const bad = build.manifest!({ root, enabled: ['visuals'], out });
   assert.equal(bad.errors, 2);

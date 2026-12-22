@@ -39,9 +39,17 @@ To make a visual:
    `status: 'rejected'`, or no status while it's in the running, and `direction`, what the next version should change.
    When you pick one, take `status: 'selected'` off the previous pick. The person usually sets these on the visual's page.
 6. For a new version, copy the lead one to the next number in the same folder (its `@studio-id` line removed, so it gets
-   its own), take its status and direction off, and change it as the latest version's direction asks.
+   its own), take its status and direction off, and change it as the latest version's direction asks. What ships stays in
+   the design system and on the site until the person decides, so explore in Visuals, never in the system: when a version
+   changes a drawing it takes from the system, copy that drawing into the project's `_components` (or the version itself)
+   and change the copy. The versions before it, and what the site shows, hold still.
 7. Link to things by ID: `/visuals/<project studioId>/artifacts/<version studioId>`, never by folder name. Check it on
    `/visuals/<project studioId>` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
+8. Put a pick to use only when the person says to (picking alone doesn't). Its visual type's `ships` says where it goes.
+   For one that goes into the design system: first copy the code the outgoing version draws into the project, so it keeps
+   showing what shipped; then move the new version's drawing into the system in place of the component the site uses, and
+   point the new version at the system's component again, so the pick and the site draw the same code. For an exported
+   one: export the pick and put the file where the site reads it. Check the page it's on.
 
 To feature a visual on the front page board, the person uses Add to Featured on its card in the project's Overview
 (an Admin, once it has a pick). By hand, add `{ "visual": "<its pick's studioId>" }` to the end of
@@ -54,7 +62,8 @@ keyed by the clip's name, when a new clip is wanted.
 Add a format to `lib/formats.ts` only for a new channel or board shape, with its real pixel size.
 
 To change a visual type, edit its skill in `src/modules/visuals/skills/`; to add one, add a skill there with
-`label`, `short` and `formats` in its `metadata`, like the others (`visualTypes.ts`). To change how one design system
+`label`, `short`, `formats`, `ask` (a request someone would make for one), `gives` (what they get back) and `ships`
+(where its pick goes) in its `metadata`, like the others (`visualTypes.ts`). To change how one design system
 makes a visual type, give that system a skill with the type's name instead. A visual type's skill says what it's for, then
 `## Compose it` and `## Check it` as short, concrete bullets.
 

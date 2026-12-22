@@ -4,7 +4,10 @@ description: One point of a case study told with the real product, as it plays o
 metadata:
   label: Case study scene
   short: Scene
-  formats: scene, board-square
+  formats: scene
+  ask: "Make a scene for the ADÉ case study that shows a detection rule going live with no reviewer."
+  gives: "One scene at 1120×720, built from the product's real components, that sits beside the words making the same point. If it moves, it plays once through the point and holds on the result."
+  ships: "Into the design system as a component, which the case study page draws in place of the one it had."
 ---
 
 # Case study scene
@@ -22,8 +25,6 @@ feature earns its place. It sits beside the words that make the same point, so i
 - Draw it in `<Stage>` for the page, centred with a margin; a scene larger than the stage is scaled down whole, never
   cropped.
 - If it plays, it plays once through the point and holds on the result. Declare that moment as `still`.
-- A square tile of the same scene (`board-square`) crops to the heart of it; draw it with `useFormat` and lay it out
-  again, not shrink it.
 
 ## Check it
 

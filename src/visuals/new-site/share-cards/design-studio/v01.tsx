@@ -4,7 +4,7 @@ import { Product } from '@/systems/uads/components/work-card';
 import { ShareCard } from '../../_components/ShareCard';
 
 // Design Studio's card: the product's own headline, and the product.
-export const visual = defineVisual({ format: 'share-card', type: 'feature-art', status: 'selected' });
+export const visual = defineVisual({ format: 'share-card', type: 'share-card', status: 'selected' });
 
 export default function Version() {
   return (

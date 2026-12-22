@@ -4,7 +4,7 @@ import { PrintedPortrait } from '@/systems/uads/components/portrait';
 import { ShareCard } from '../../_components/ShareCard';
 
 // Links' card, for the bios: the portrait the page opens with.
-export const visual = defineVisual({ format: 'share-card', type: 'feature-art', status: 'selected' });
+export const visual = defineVisual({ format: 'share-card', type: 'share-card', status: 'selected' });
 
 export default function Version() {
   return (

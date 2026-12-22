@@ -13,7 +13,7 @@
 //
 // Performance: only the stage plays; thumbnails are still; contact sheet cells play while pointed at.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
-import { useNavigate, useRouterState } from '@tanstack/react-router';
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   Alert02Icon,
@@ -1104,16 +1104,25 @@ function VisualDetail({
             {visualName(visual)}
           </h1>
           {/* Each format's line in the same cell, only the one shown visible, so the formats beside it hold still. */}
-          <div className='grid text-xs text-muted-foreground tabular-nums'>
-            {current.formats.map(id => (
-              <p
-                key={id}
-                aria-hidden={id !== atFor(current) || undefined}
-                className={`col-start-1 row-start-1 truncate ${id === atFor(current) ? '' : 'invisible'}`}
-              >
-                {[visualType?.label, `${FORMATS[id].width}×${FORMATS[id].height}`].filter(Boolean).join(' · ')}
-              </p>
-            ))}
+          {/* Its visual type, a link to what that type is, then its size. */}
+          <div className='flex min-w-0 text-xs text-muted-foreground tabular-nums'>
+            {visualType && (
+              <Link to={'/visuals/types' as never} hash={visualType.id} className='shrink-0 hover:text-foreground hover:underline'>
+                {visualType.label}
+              </Link>
+            )}
+            <div className='grid min-w-0'>
+              {current.formats.map(id => (
+                <p
+                  key={id}
+                  aria-hidden={id !== atFor(current) || undefined}
+                  className={`col-start-1 row-start-1 truncate ${id === atFor(current) ? '' : 'invisible'}`}
+                >
+                  {visualType && <>&nbsp;·&nbsp;</>}
+                  {FORMATS[id].width}×{FORMATS[id].height}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
         {current.formats.length > 1 && (

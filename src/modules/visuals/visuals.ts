@@ -82,6 +82,12 @@ export type VisualType = {
   short: string;
   formats: readonly FormatId[];
   description: string;
+  /** A request someone would make for one, in their own words: shown as "Ask for one" on the Visual types page. */
+  ask: string;
+  /** What they get back, in a sentence or two: "What you get". */
+  gives: string;
+  /** Where its pick goes when it's put to use (into the system, or exported into the site): "Once picked". */
+  ships: string;
   file: string;
   /** How to make it (the skill's body), in Markdown, for the Visual types page. */
   text: string;

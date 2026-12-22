@@ -5,6 +5,9 @@ metadata:
   label: Project card
   short: Card
   formats: board-card
+  ask: "Make the project card for the Bot defense case study."
+  gives: "One 800×450 card for the grid of work and the board, showing the product's most recognizable moment from its real interface."
+  ships: "Into the design system as the card the grid of work draws."
 ---
 
 # Project card
