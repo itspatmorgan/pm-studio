@@ -56,9 +56,8 @@ const SENT_ON = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'sho
 const creditOf = (name?: string) => (name ? `By ${name}` : 'No name given');
 const STEPS = { tile: 'Painting the tile', house: 'Photographing the house', night: 'Lighting the windows' };
 
-/** What a design asks for beyond its name: the maker's own words, and colors. */
-const asksFor = ({ subject, words, colors }: HouseChoice) =>
-  [subject === 'own' && words.trim() && `“${words.trim()}”`, colors.length > 0 && `in ${inWords(colors.map(colorName))}`].filter(Boolean).join(' ');
+/** The colors a design asks for, if any. */
+const asksFor = ({ colors }: HouseChoice) => (colors.length ? `In ${inWords(colors.map(colorName))}` : '');
 
 export function MakerSheet({
   isMaker,

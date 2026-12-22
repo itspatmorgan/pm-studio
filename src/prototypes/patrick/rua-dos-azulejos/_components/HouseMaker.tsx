@@ -5,7 +5,6 @@ import { Icon } from '@/systems/material/components/icon';
 import { IconButton } from '@/systems/material/components/icon-button';
 import { Switch } from '@/systems/material/components/switch';
 import { Tab, TabList, TabPanel, Tabs } from '@/systems/material/components/tabs';
-import { TextField } from '@/systems/material/components/text-field';
 import { colorName, GLAZES, inWords, MOST_COLORS } from '../_data/colors';
 import { ERAS } from '../_data/eras';
 import { drawingCanvas } from '../_data/drawing';
@@ -27,8 +26,6 @@ interface HouseMakerProps {
   onStroke: () => void;
   /** Puts the house on the street as it's drawn here. */
   onFinish: () => void;
-  /** Offers describing a tile in words, for someone who can build. Only Nano Banana paints from words, so the wall wouldn't change. */
-  canDescribe: boolean;
   /** Clears the house. Null while there's nothing to clear. */
   onStartOver: (() => void) | null;
   onClose: () => void;
@@ -49,7 +46,6 @@ export function HouseMaker({
   onTouch,
   onStroke,
   onFinish,
-  canDescribe,
   onStartOver,
   onClose,
 }: HouseMakerProps) {
@@ -76,8 +72,6 @@ export function HouseMaker({
   const steps = ['Tradition', paints ? 'Picture' : 'Pattern', 'Colors'];
   const { prompt, drawing: strokes } = subjectOf(choice);
   const usedDrawing = useMemo(() => strokes && drawingCanvas(strokes, 96).toDataURL(), [strokes]);
-  // Only the model can paint from words.
-  const needsModel = Boolean(prompt) && choice.subject === 'own' && !usedDrawing;
   const isTraditional = !prompt && !usedDrawing;
   const isBlend = traditions.length > 1;
   /** In a blend, a tile with this on it beside the other tradition's own, as they'll sit on the wall. */
@@ -120,20 +114,7 @@ export function HouseMaker({
     <span key='c' className={styles.tabWheel} style={wheelOf(choice.colors.length ? choice.colors : ownColors)} />,
   ];
 
-  const subjectName = motif?.name ?? (prompt ? `“${prompt}”` : usedDrawing ? 'Your drawing' : null);
-
-  const drawButton = (variant: 'text' | 'outlined') => (
-    <Button
-      variant={variant}
-      icon='draw'
-      onClick={() => {
-        set({ subject: 'own' });
-        setDrawing(true);
-      }}
-    >
-      {choice.drawing ? 'Edit drawing' : variant === 'text' ? 'Draw it' : 'Draw your own'}
-    </Button>
-  );
+  const subjectName = motif?.name ?? (usedDrawing ? 'Your drawing' : null);
 
   return (
     <form
@@ -240,19 +221,18 @@ export function HouseMaker({
                 </button>
               ))}
             </div>
-            {canDescribe ? (
-              <TextField
-                label='Or describe your own'
-                supportingText='Painted when you build your house.'
-                value={choice.subject === 'own' ? choice.words : ''}
-                onChange={event => onChange({ ...choice, subject: 'own', words: event.target.value })}
-                maxLength={400}
-                autoComplete='off'
-                trailing={drawButton('text')}
-              />
-            ) : (
-              <div>{drawButton('outlined')}</div>
-            )}
+            <div>
+              <Button
+                variant='outlined'
+                icon='draw'
+                onClick={() => {
+                  set({ subject: 'own' });
+                  setDrawing(true);
+                }}
+              >
+                {choice.drawing ? 'Edit drawing' : 'Draw your own'}
+              </Button>
+            </div>
           </>
         )}
 
@@ -304,7 +284,7 @@ export function HouseMaker({
           ) : subjectName ? (
             <>
               <strong>{subjectName}</strong>
-              {isBlend && !needsModel ? houseName(choice).slice(houseName(choice).indexOf(' in ')) : ` in ${traditionNames}`}
+              {isBlend ? houseName(choice).slice(houseName(choice).indexOf(' in ')) : ` in ${traditionNames}`}
             </>
           ) : (
             <strong>{traditionNames}</strong>

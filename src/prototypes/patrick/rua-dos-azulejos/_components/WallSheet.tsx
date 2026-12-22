@@ -37,14 +37,12 @@ export function WallSheet({
   next,
   onClose,
 }: WallSheetProps) {
-  // The wall can't show a tile that's only in words, so the card says what they asked for.
-  const words = whose === 'mine' && choice.subject === 'own' && !choice.drawing ? choice.words.trim() : '';
   const title = whose === 'mine' ? 'Your house' : name ? `${name}’s house` : 'A house for you';
   const about =
     whose === 'guest'
       ? 'Someone designed this house for you.'
       : next.kind === 'build'
-        ? `${words ? 'Build it to see your tile painted, and it' : 'Build it, and it'} joins the street for everyone.${next.left === null ? '' : ` You can build ${next.left} more.`}`
+        ? `Build it, and it joins the street for everyone.${next.left === null ? '' : ` You can build ${next.left} more.`}`
         : 'Send it in, and it could join the street.';
 
   return (
@@ -52,7 +50,7 @@ export function WallSheet({
       <div className={styles.inspectHeader}>
         <div className={styles.inspectTitleGroup}>
           <h2 className={styles.inspectTitle}>{title}</h2>
-          <p className={`${styles.origin} line-clamp-2`}>{words ? `“${words}” in ${houseName(choice)}` : houseName(choice)}</p>
+          <p className={styles.origin}>{houseName(choice)}</p>
         </div>
         <IconButton icon="close" label="Back to street" onClick={onClose} />
       </div>

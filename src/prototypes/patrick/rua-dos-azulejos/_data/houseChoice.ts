@@ -8,9 +8,8 @@ export interface HouseChoice {
   /** One tradition, or two while blending. */
   styleIds: string[];
   blending: boolean;
-  /** A picture's or pattern's ID, your own words or drawing, or the tradition's own tile. Words and a drawing are kept meanwhile. */
+  /** A picture's or pattern's ID, your own drawing, or the tradition's own tile. A drawing is kept meanwhile. */
   subject: 'traditional' | 'own' | (string & {});
-  words: string;
   /** Its strokes (drawing.ts). */
   drawing: string | null;
   /** Colors to use instead of the tradition's own, when there are any. */
@@ -21,7 +20,6 @@ export const FIRST_CHOICE: HouseChoice = {
   styleIds: [ERAS[0]!.id],
   blending: false,
   subject: 'traditional',
-  words: '',
   drawing: null,
   colors: [],
 };
@@ -39,7 +37,7 @@ export const motifOf = (choice: HouseChoice) => motifsOf(choice.styleIds).find(m
  */
 export function wearerOf(choice: HouseChoice): string | null {
   const motif = motifOf(choice);
-  if (!motif && !(choice.subject === 'own' && (choice.drawing || choice.words.trim()))) return null;
+  if (!motif && !(choice.subject === 'own' && choice.drawing)) return null;
   const { styleIds } = choice;
   return (
     styleIds.find(id => paintsPictures([id])) ??
@@ -48,9 +46,9 @@ export function wearerOf(choice: HouseChoice): string | null {
   );
 }
 
-/** What the model is asked to paint: a picture or pattern, or your own words and drawing's strokes. Both empty means the tradition's own tile. */
+/** What the model is asked to paint: a picture or pattern, or your own drawing's strokes. Both empty means the tradition's own tile. */
 export function subjectOf(choice: HouseChoice): { prompt: string; drawing: string | null } {
-  if (choice.subject === 'own') return { prompt: choice.words.trim(), drawing: choice.drawing };
+  if (choice.subject === 'own') return { prompt: '', drawing: choice.drawing };
   return { prompt: motifOf(choice)?.prompt ?? '', drawing: null };
 }
 

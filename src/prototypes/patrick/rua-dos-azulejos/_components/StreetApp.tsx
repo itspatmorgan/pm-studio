@@ -2575,7 +2575,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 setFinished(true);
                 openWall();
               }}
-              canDescribe={canBuild}
               onStartOver={started ? clearDesign : null}
               onClose={returnToStreet}
             />
