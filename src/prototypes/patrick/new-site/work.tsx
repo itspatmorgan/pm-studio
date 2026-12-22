@@ -13,8 +13,8 @@ import { Site } from './_components/site';
 
 // Work is the page a shared link most often opens, for someone deciding in a few minutes how he works. Each company opens with a title
 // block, as Home opens each part, and each case study made there is a row of its slides under it: what it is, then the product at work a point at a time,
-// to scroll along or open as a show, so its quality comes across without leaving the page. Then the career behind them, a line a
-// job, since Home draws it to scale. Writing and Home have the essays and talks.
+// to scroll along or open as a show, so its quality comes across without leaving the page. Then the career behind them, a ledger with a row
+// a job, since Home draws it to scale. Writing and Home have the essays and talks.
 
 /** Where each case study was made: Design Studio is the tool he built for Sublime's product team, so it's Sublime's second. */
 const employers: { at: string; studies: (typeof work)[number]['slug'][]; /** How much larger its mark is set than a square one. */ mark?: number }[] = [
@@ -26,7 +26,7 @@ const employers: { at: string; studies: (typeof work)[number]['slug'][]; /** How
 export default function Work() {
   return (
     <Site in="work">
-      <div className={wide}><PageTitle title="Work">14+ years moving between strategy, design, and code.</PageTitle></div>
+      <div className={wide}><PageTitle title="Work">14+ years moving between design, code, and strategy.</PageTitle></div>
       {employers.map(e => {
         const role = roles.find(r => r.company === e.at)!;
         const { company } = caseStudies[e.studies[0]].caseStudy;
@@ -43,7 +43,8 @@ export default function Work() {
                   {company.name}
                 </>
               }
-              side={<span className="max-md:hidden">{role.dateRange} · {role.role}</span>}
+              // Its dates are in the career below.
+              side={<span className="max-md:hidden">{role.role}</span>}
             />
             {e.studies.map(slug => {
               const { title, caseStudy } = caseStudies[slug];
@@ -62,15 +63,18 @@ export default function Work() {
         );
       })}
       <section data-part="career" className="mt-(--section)">
-        <Block as="h2" hatch="plumes" title="Career" side="2012–now" />
+        <Block as="h2" hatch="plumes" title="Career" side="2012 – now" />
+        {/* A ledger: when, where and as what, and what it was. The last is held to two even lines, as the name and role are, so every row
+            is one height and reads straight across. */}
         <ol className={`${wide} mt-(--opening)`}>
           {roles.map(r => (
-            <li key={r.company} className={`${COLUMNS} border-t border-(--line) py-6 last:border-b`}>
+            <li key={r.company} className={`${COLUMNS} items-baseline gap-y-2.5! border-t border-(--line) py-7 last:border-b`}>
+              <p className={`${small} whitespace-nowrap md:col-span-2`}>{r.dateRange}</p>
               <div className="md:col-span-4">
                 <h3 className={listed}>{r.company}</h3>
-                <p className={`${small} mt-1.5`}>{r.dateRange} · {r.role}</p>
+                <p className={`${small} mt-1`}>{r.role}</p>
               </div>
-              <p className={`${body} md:col-span-7 md:col-start-5`}>{overviews[r.company]}</p>
+              <p className={`${body} max-w-[30.5rem] text-balance! md:col-span-6`}>{overviews[r.company]}</p>
             </li>
           ))}
         </ol>

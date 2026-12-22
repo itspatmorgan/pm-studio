@@ -69,7 +69,7 @@ export function Opens({ name, src, href, label, apart, children }: { /** What op
           <header className="flex h-14 shrink-0 items-center gap-6 border-b border-(--line) pr-2 pl-5">
             <Dialog.Title className={`${serif} min-w-0 truncate [white-space:nowrap]! text-[1.25rem] leading-[1.3]`}>{name}</Dialog.Title>
             <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} ml-auto inline-flex shrink-0 items-center gap-1 text-[14px]`}><span><span className="max-sm:hidden">Open in </span>Design Studio</span> <Out /></a>
-            <Dialog.Close aria-label="Close" className="-ml-3 grid size-10 shrink-0 cursor-pointer sm:ml-0 place-items-center text-muted-foreground transition-colors hover:text-foreground">
+            <Dialog.Close aria-label="Close" className={`${outlined} -ml-3 w-10 shrink-0 px-0! sm:ml-0`}>
               <HugeiconsIcon icon={Cancel01Icon} size={18} />
             </Dialog.Close>
           </header>

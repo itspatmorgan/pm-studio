@@ -16,7 +16,7 @@ const art = (pattern: string, seed: number) => <PatternArt visual={{ pattern, se
 export default function PageParts() {
   return (
     <Sheet title="Parts of a page" says="Name a thing before it’s seen, then show it working. Every figure has a caption that says what’s on screen, and never what to do.">
-      <Entry name="Page title" code="PageTitle" says="Brings the space over and under it."><div className="-mt-(--section) -mb-(--opening)"><PageTitle title="Work">14+ years moving between strategy, design, and code.</PageTitle></div></Entry>
+      <Entry name="Page title" code="PageTitle" says="Brings the space over and under it."><div className="-mt-(--section) -mb-(--opening)"><PageTitle title="Work">14+ years moving between design, code, and strategy.</PageTitle></div></Entry>
       <div className="-mx-10 py-14 [--sheet:1400px]">
         <Item
           first="page"

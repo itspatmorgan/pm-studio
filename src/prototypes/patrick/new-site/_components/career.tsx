@@ -20,7 +20,7 @@ const NOW = 2026.97;
 const YEARS = Array.from({ length: END - FIRST }, (_, i) => FIRST + i);
 const place = (y: number) => `${((y - FIRST) / (END - FIRST)) * 100}%`;
 const span = ({ dateRange }: Role) => {
-  const [a, b] = dateRange.split('–');
+  const [a, b] = dateRange.split(' – ');
   return [Number(a), b === 'Now' ? NOW : Number(b) + 1] as const;
 };
 

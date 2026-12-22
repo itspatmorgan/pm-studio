@@ -125,8 +125,8 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
               foot. */}
           <div className={styles.lockup}>
             <h3 id={`${id}-title`} className={`${serif} text-[1.75rem] leading-[1.15] tracking-[-0.015em] text-balance [text-box:trim-both_cap_alphabetic]`}>{title}</h3>
-            <p className="mt-5 text-[15px] leading-[1.6] text-pretty">{subline}</p>
-            <dl className="mt-6 border-b border-(--line) text-[14px] leading-snug">
+            <p className="mt-5 text-[15px] leading-[1.6] text-pretty lg:mt-7">{subline}</p>
+            <dl className="mt-6 lg:mt-8 border-b border-(--line) text-[14px] leading-snug">
               {/* The outcome is the first slide's own line, so it isn't said twice. */}
               {[['Role', brief.role], ['Team', brief.team]].map(([k, v]) => (
                 <div key={k} className="grid grid-cols-[4.5rem_1fr] gap-4 border-t border-(--line) py-2.5">
@@ -165,7 +165,7 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
           >
             {/* Read top down: where you are (the company, the slide, the way on), then what this slide says, then the picture that
                 shows it, with the step it's on said under it like a subtitle. A rule closes the bar; the picture has a field of its own. */}
-            <header className="flex h-14 shrink-0 items-center gap-4 border-b border-(--line) pr-2 pl-5 md:gap-6 md:pr-5 md:pl-8">
+            <header className="flex h-14 shrink-0 items-center gap-4 border-b border-(--line) pr-2 pl-5 md:gap-6 md:px-8">
               {/* The company is enough to say where you are; the slide's own title is the one to read. */}
               <Dialog.Title className="sr-only">{title}</Dialog.Title>
               <span className={`${small} min-w-0 truncate`}>{company.name}</span>
@@ -174,7 +174,7 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
                   <button type="button" aria-label="Previous" disabled={!at} onClick={() => step(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
                   <button type="button" aria-label="Next" disabled={at === frames.length - 1} onClick={() => step(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
                 </div></div>
-              <Dialog.Close aria-label="Close" className="max-md:ml-auto grid size-10 shrink-0 cursor-pointer place-items-center text-muted-foreground transition-colors hover:text-foreground">
+              <Dialog.Close aria-label="Close" className={`${outlined} w-10 shrink-0 px-0! max-md:ml-auto`}>
                 <HugeiconsIcon icon={Cancel01Icon} size={18} />
               </Dialog.Close>
             </header>
