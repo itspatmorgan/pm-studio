@@ -6,6 +6,7 @@ import { TextField } from '@/systems/material/components/text-field';
 import { filesOf } from '../_data/guestHouses';
 import type { SavedHouse } from '../_data/savedHouses';
 import { inviteLink } from '../_lib/invite';
+import { useCopyLink } from '../_lib/useCopyLink';
 import meta from '../meta.json';
 import { Note, Row, Section } from './MakerParts';
 
@@ -15,19 +16,18 @@ const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'That didn’t work. Try again.');
 
 function CopyInvite({ link }: { link: string }) {
-  const [copied, setCopied] = useState<'yes' | 'failed' | null>(null);
-  return copied === 'failed' ? (
-    <input className="min-w-0 bg-transparent text-body-medium text-on-surface" readOnly value={link} aria-label="Invite link" onFocus={event => event.target.select()} />
-  ) : (
-    <Button
-      variant="tonal"
-      onClick={() =>
-        navigator.clipboard.writeText(link).then(
-          () => setCopied('yes'),
-          () => setCopied('failed'),
-        )
-      }
-    >
+  const { copied, copy, reset } = useCopyLink(link);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: timed from the copy, not from each render.
+  useEffect(() => {
+    if (copied !== 'yes') return;
+    const timer = window.setTimeout(reset, 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  // Where nothing can copy for them, it's there to copy by hand.
+  if (copied === 'failed')
+    return <TextField label="Copy this link" readOnly autoFocus value={link} className="w-[240px]" onFocus={event => event.target.select()} />;
+  return (
+    <Button variant="tonal" icon={copied ? 'check' : undefined} onClick={() => void copy()}>
       {copied ? 'Copied' : 'Copy link'}
     </Button>
   );
