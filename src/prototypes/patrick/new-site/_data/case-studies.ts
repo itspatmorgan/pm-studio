@@ -22,27 +22,27 @@ export const caseStudies = {
       slides: {
         problem: {
           title: 'Each missed threat needed a new rule',
-          line: 'An engineer wrote and tested each rule by hand, so a fix took days or weeks.',
+          line: 'An engineer wrote and tested each by hand, so a fix took days or weeks.',
         },
         bet: {
-          title: 'The agent writes rules that people can read and change',
-          line: 'Other vendors update a central model. ADÉ writes a rule each team can read, edit and turn off.',
+          title: 'The agent writes rules people can read and change',
+          line: 'Not a central model: a rule each team can read, edit and turn off.',
         },
         handoff: {
           title: 'The agent starts where the team finds the threat',
-          line: 'One click beside the verdict starts a job, and the job page shows each step ADÉ does.',
+          line: 'One click beside the verdict starts a job, and its page shows each step.',
         },
         evidence: {
-          title: 'Each rule shows what it would catch before it goes live',
-          line: 'ADÉ runs each rule on the last 14 days of email and shows what it catches and wrongly blocks.',
+          title: 'Each rule is tested before it goes live',
+          line: 'ADÉ replays 14 days of email and shows what the rule catches and wrongly blocks.',
         },
         limits: {
           title: 'Each team decides how much the agent does alone',
-          line: 'A team sets when ADÉ starts a job and the test score a rule needs to go live.',
+          line: 'A team sets when ADÉ starts and the score a rule needs to go live.',
         },
         outcome: {
           title: 'Missed threats now get a rule in under 2 hours',
-          line: 'A fix that took an engineer days or weeks now arrives as a rule ready to accept.',
+          line: 'A fix that took days now arrives as a rule ready to accept.',
         },
       },
     },
@@ -64,30 +64,30 @@ export const caseStudies = {
       slides: {
         problem: {
           title: 'A blank box. No guidance.',
-          line: 'Every question had to be written in J1QL, a proprietary graph query language. New customers didn’t know what to ask, or how.',
+          line: 'Every question had to be written in J1QL, a proprietary graph query language.',
         },
         insight: {
           title: 'I bet the language was worth teaching',
-          line: 'The language was feature-rich but simple at its core. Getting the most out of the platform meant learning it.',
+          line: 'Simple at its core, and the key to getting the most from the platform.',
         },
         explore: {
-          title: 'First, I showed people what they could ask',
-          line: 'With our security team and customers, I organized hundreds of cyber asset types into categories anyone could browse.',
+          title: 'First, show people what they can ask',
+          line: 'With customers and our security team, I sorted hundreds of asset types into categories anyone could browse.',
         },
         filtering: {
-          title: 'Then, I showed them how to ask for it',
-          line: 'They built the query visually, and every control mapped to a piece of the language.',
+          title: 'Then, show them how to ask',
+          line: 'They built queries visually, and every control mapped to the language.',
         },
         relationships: {
-          title: 'And I pushed toward full parity with the language',
-          line: 'Even direction, written as << or >> in a query, became a control people could see and switch.',
+          title: 'Then, match the language in full',
+          line: 'Even direction, << or >> in a query, became a control people could switch.',
         },
         outcome: {
           title: 'New customers were querying on day one',
         },
         today: {
           title: 'Today, I’d start with natural language',
-          line: 'I’d let people ask in plain language, translate it into a query, and teach the language through that translation.',
+          line: 'Ask in plain language, see it as a query, and learn J1QL from the translation.',
         },
       },
     },
@@ -109,22 +109,22 @@ export const caseStudies = {
       slides: {
         problem: {
           title: 'Customers were bending the firewall to fight bots',
-          line: 'They wrote their own Signals to tag bot traffic, stretching the firewall beyond its original focus.',
+          line: 'They wrote their own Signals to tag bot traffic.',
         },
         bet: {
-          title: 'The expected answer was a separate bot product. I bet on the platform.',
-          line: 'A dozen customer interviews showed we already had the pieces. Customers needed them connected.',
+          title: 'Not a separate bot product: I bet on the platform',
+          line: 'A dozen customer interviews showed we had the pieces. They needed connecting.',
         },
         mapping: {
-          title: 'I mapped where Signals and rules could act on a request',
-          line: 'With our tech lead, I diagrammed the agent so the team could align before building the content.',
+          title: 'I mapped where Signals and rules act on a request',
+          line: 'A diagram, made with our tech lead, aligned the team before we built.',
         },
         response: {
-          title: 'I paired ready‑made detection with automatic response',
-          line: 'Templated Signals tagged common bots, and rules blocked them without customers writing their own.',
+          title: 'Ready‑made detection, with automatic response',
+          line: 'Templated Signals tagged common bots, and rules blocked them, with nothing for customers to write.',
         },
         monitoring: {
-          title: 'I made it easy to see the defense working',
+          title: 'The defense, easy to see working',
           line: 'Ready‑made dashboards tracked bot activity before and after rules took effect.',
         },
         outcome: {
@@ -151,19 +151,19 @@ export const caseStudies = {
       slides: {
         bet: {
           title: 'AI prototypes were isolated, and product code too heavy',
-          line: 'Design Studio is the middle ground. It uses the product’s real components and rules, so designs look real, but lives in its own repo, so trying ideas stays fast.',
+          line: 'Design Studio sits between: the product’s real components, in a repo of its own, so ideas stay fast.',
         },
         adoption: {
           title: 'The whole product team designs in one place',
-          line: 'About a dozen people have made hundreds of prototypes, with several more each week.',
+          line: 'About a dozen people have made hundreds of prototypes, with more each week.',
         },
         agents: {
-          title: 'Agents work from context and skills designed for the team',
-          line: 'People build by asking coding agents. A deliberate suite of rules, product context and skills shapes what each agent knows and does.',
+          title: 'Agents work from context built for the team',
+          line: 'People build by asking coding agents, guided by the team’s rules, context and skills.',
         },
         scope: {
           title: 'No one can break anyone else’s work',
-          line: 'A deliberate scoping system knows who each contributor is and what they own. Changes in their scope approve themselves; anything shared gets a review.',
+          line: 'Changes in your own scope approve themselves; anything shared gets a review.',
         },
         handoff: {
           title: 'Engineering builds from the prototype itself',
@@ -175,7 +175,7 @@ export const caseStudies = {
         },
         rebuild: {
           title: 'Open source, so anyone can make their own',
-          line: 'I rebuilt Design Studio from scratch for the design community, so any team can run one of its own.',
+          line: 'I rebuilt it from scratch so any team can run its own.',
         },
         lesson: {
           title: 'From one folder to the whole team, and beyond',
