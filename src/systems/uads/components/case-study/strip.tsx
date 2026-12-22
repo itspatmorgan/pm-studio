@@ -186,8 +186,9 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
                   shown && <TourHost.Provider value={setTour}><Fitted key={at} product={product} upTo={1.5}>{shown.demo}</Fitted></TourHost.Provider>
                 )}
               </div>
-              {/* The picture's progress is the line under it, so it can't be taken for the slide's number in the bar. */}
-              {playing && <div className={styles.steps}><TourBar tour={playing} play={false} /></div>}
+              {/* The picture's progress is the line under it, so it can't be taken for the slide's number in the bar. With one step
+                  or none there's nothing to count, and the bar's own rule shows. */}
+              {playing && playing.steps.length > 1 && <div className={styles.steps}><TourBar tour={playing} play={false} /></div>}
             </div>
             {/* Where the foot has no room for a step's words they're over it, laid in one place, so it's as tall as the longest from the start. */}
             {playing?.caption !== undefined && (
