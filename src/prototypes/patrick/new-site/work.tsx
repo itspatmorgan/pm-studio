@@ -13,27 +13,50 @@ import { decks, framesOf } from './_data/decks';
 import { work } from './_data/site';
 import { Site } from './_components/site';
 
-// Work is the page a shared link most often opens, for someone deciding in a few minutes how he works. Each case study is a row of its
-// slides under a title block naming the company, as Home opens each part: what it is, then the product at work a point at a time,
+// Work is the page a shared link most often opens, for someone deciding in a few minutes how he works. Each company opens with a title
+// block, as Home opens each part, and each case study made there is a row of its slides under it: what it is, then the product at work a point at a time,
 // to scroll along or open as a show, so its quality comes across without leaving the page. Then the career behind them, a line a
 // job, since Home draws it to scale. Writing and Home have the essays and talks.
+
+/** Where each case study was made: Design Studio is the tool he built for Sublime's product team, so it's Sublime's second. */
+const employers: { at: string; studies: (typeof work)[number]['slug'][] }[] = [
+  { at: 'Sublime Security', studies: ['sublime-agents', 'design-studio'] },
+  { at: 'JupiterOne', studies: ['query-language'] },
+  { at: 'Signal Sciences / Fastly', studies: ['expansion'] },
+];
 
 export default function Work() {
   return (
     <Site in="work">
       <div className={wide}><PageTitle title="Work">14+ years moving between strategy, design, and code.</PageTitle></div>
-      {work.map(w => {
-        const { title, caseStudy } = caseStudies[w.slug];
+      {employers.map(e => {
+        const role = roles.find(r => r.company === e.at)!;
+        const { company } = caseStudies[e.studies[0]].caseStudy;
         return (
-          <CaseStudyRow
-            key={w.slug}
-            id={w.slug}
-            title={title}
-            caseStudy={caseStudy}
-            product={decks[w.slug].product}
-            frames={framesOf(w.slug)}
-            more={<Link to={w.to} className={button()}>Read the case study</Link>}
-          />
+          <section key={e.at} data-part={e.studies[0]} className="mt-(--section)">
+            <Block
+              as="h2"
+              hatch="diagonal"
+              title={<span className="inline-flex items-center gap-3"><img src={company.logo} width={30} height={30} alt="" className="size-[0.9em] invert dark:invert-0" />{company.name}</span>}
+              side={<span className="max-md:hidden">{role.dateRange} · {role.role}</span>}
+            />
+            {e.studies.map(slug => {
+              const w = work.find(x => x.slug === slug)!;
+              const { title, caseStudy } = caseStudies[slug];
+              return (
+                <CaseStudyRow
+                  key={slug}
+                  id={slug}
+                  title={title}
+                  caseStudy={caseStudy}
+                  product={decks[slug].product}
+                  frames={framesOf(slug)}
+                  credit={caseStudy.brief.role !== role.role}
+                  more={<Link to={w.to} className={button()}>Read the case study</Link>}
+                />
+              );
+            })}
+          </section>
         );
       })}
       <section data-part="career" className="mt-(--section)">

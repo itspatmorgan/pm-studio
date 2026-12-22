@@ -3,15 +3,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowExpand01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, HugeiconsIcon } from '../../libraries/icons';
 import { outlined } from '../button';
 import { dots } from '../figure';
-import { Block } from '../hatch';
 import sheet from '../opens/opens.module.css';
 import { usePortal } from '../provider';
 import { body, name as named, serif, small } from '../type';
 import study from './case-study.module.css';
 import styles from './strip.module.css';
 
-// A case study as a row of its slides, for a page that gathers them. It opens with a title block naming the company, then runs off
-// the page to the right: first what it is, then the product at work, then each point with its demo, to scroll along a slide at a
+// A case study as a row of its slides, for a page that gathers them, under its company's title block. It runs off the page to the
+// right: first what it is, then the product at work, then each point with its demo, to scroll along a slide at a
 // time. Any slide opens the case study over the page, as a show, from that point. Each demo is made only as it nears the screen.
 
 /** The width a demo is drawn at: a laptop's column, or a phone's where its box is a phone's, so it lays itself out as it would there.
@@ -86,7 +85,7 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
 }
 
 /** One case study: `frames` are the hero first, then each point. `more` is the way into its page. */
-export function CaseStudyRow({ id, title, caseStudy, product, frames, more }: { id: string; title: string; caseStudy: Copy; /** The demos' own class, as on its page. */ product?: string; frames: Frame[]; more: ReactNode }) {
+export function CaseStudyRow({ id, title, caseStudy, product, frames, more, credit }: { id: string; title: string; caseStudy: Copy; /** What he was on it, over its title, where that isn't what its company's block already says. */ credit?: boolean; /** The demos' own class, as on its page. */ product?: string; frames: Frame[]; more: ReactNode }) {
   const track = useRef<HTMLOListElement>(null);
   const container = usePortal();
   const [at, setAt] = useState<number | null>(null);
@@ -113,36 +112,27 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames, more }: { 
     if (t && slide) t.scrollBy({ left: by * (slide.offsetWidth + 40), behavior: 'smooth' });
   };
   const shown = at === null ? null : frames[at];
-  const { company, subline, brief } = caseStudy;
+  const { subline, brief } = caseStudy;
   return (
     <section aria-labelledby={id} className={styles.study}>
-      <Block
-        as="h2"
-        hatch="diagonal"
-        title={<span className="inline-flex items-center gap-3"><img src={company.logo} width={30} height={30} alt="" className="size-[0.9em] invert dark:invert-0" />{company.name}</span>}
-        side={
-          <span className="flex items-center gap-6">
-            <span className="max-md:hidden">{brief.when.replace(' to now', '–now')} · {brief.role}</span>
-            <span className="flex">
-              <button type="button" aria-label="Back a slide" disabled={edge.start} onClick={() => along(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
-              <button type="button" aria-label="On a slide" disabled={edge.end} onClick={() => along(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
-            </span>
-          </span>
-        }
-      />
       <ol ref={track} aria-label={`${title}, a slide at a time`} className={styles.track}>
         <li className={styles.cover}>
+          {credit && <p className={`${small} mb-3`}>{brief.role} · {brief.when.replace(' to now', '–now')}</p>}
           <h3 id={id} className={`${serif} text-(length:--heading) leading-[1.08] tracking-[-0.02em] text-balance`}>{title}</h3>
           <p className={`${body} mt-6 text-[17px]!`}>{subline}</p>
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-(--line) pt-4 text-[14px]">
             <div><dt className="text-muted-foreground">Team</dt><dd className="mt-1">{brief.team}</dd></div>
             <div><dt className="text-muted-foreground">Outcome</dt><dd className="mt-1">{brief.outcome}</dd></div>
           </dl>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="mt-8 flex items-center justify-between gap-6">
             {more}
-            <button type="button" onClick={() => along(1)} className={`${small} inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-foreground`}>
-              {frames.length} slides <HugeiconsIcon icon={ArrowRight01Icon} size={14} aria-hidden="true" />
-            </button>
+            <span className="flex items-center gap-3">
+              <span className={small}>{frames.length} slides</span>
+              <span className="flex">
+                <button type="button" aria-label="Back a slide" disabled={edge.start} onClick={() => along(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
+                <button type="button" aria-label="On a slide" disabled={edge.end} onClick={() => along(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
+              </span>
+            </span>
           </div>
         </li>
         {frames.map((f, i) => (

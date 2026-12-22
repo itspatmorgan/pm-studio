@@ -1,7 +1,10 @@
 /* A row of slides that starts where the page's words do and runs off its right edge, so the next one shows that there's more. */
 .study {
   --inset: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
-  margin-top: var(--section);
+}
+/* Under its company's block, and a part's room after the one before it under the same block. */
+.study + .study {
+  margin-top: var(--apart, 6rem);
 }
 @media (min-width: 40rem) {
   .study {
