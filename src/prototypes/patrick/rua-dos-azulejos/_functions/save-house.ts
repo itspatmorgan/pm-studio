@@ -20,6 +20,7 @@ const text = (value: unknown, most: number) => (typeof value === 'string' ? valu
 export default defineFunction({
   secrets: [],
   saves: ['_houses', 'hosted-media/houses'],
+  published: false,
   input(body: unknown) {
     const fields = (body ?? {}) as Record<string, unknown>;
     const id = text(fields.id, 32);

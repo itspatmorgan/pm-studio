@@ -14,7 +14,9 @@ Read this module's [README](../../README.md) for the contract.
    it, or write it in a file Git tracks. Send keys in headers, not addresses.
 5. To keep what it makes, list the folders in `saves` and write with `save`: text in a helper folder, such as `_houses/`, and
    pictures in `hosted-media/`. Keep anything that cost money to make. Write the file that lists an item last.
-6. Call it from the view with `callFunction<typeof fn>(meta, '<name>', input)`, importing only the function's type. Show the
+6. Set `published: false` unless the person asks for visitors to use it. Then set `perVisitor` and `perDay`, and say what a
+   full day could cost.
+7. Call it from the view with `callFunction<typeof fn>(meta, '<name>', input)`, importing only the function's type. Show the
    error's message, and what is happening while it runs.
-7. Run `pnpm check`, then call it once in the running studio. A call to a paid service costs money: say what you'll run, and
+8. Run `pnpm check`, then call it once in the running studio. A call to a paid service costs money: say what you'll run, and
    keep it to one.

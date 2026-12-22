@@ -46,7 +46,7 @@ A site that installs the folder's package (a design system, say) reads the addre
 ## Video on the published site
 
 Safari plays a video only from a server that answers for part of a file, and Cloudflare serves a Worker's static files whole. So
-[site/worker.js](site/worker.js) answers for the published site's videos, set in `wrangler.jsonc` (`main`, `run_worker_first`). It runs for
+[site/worker.js](site/worker.js) answers for the published site's videos, set in `wrangler.jsonc` (`main`, by way of `site-worker.js`, and `run_worker_first`). It runs for
 `.mp4` and `.webm` addresses only; every other file is served as before. Another host that answers for parts itself needs none of this.
 
 ## Deleting

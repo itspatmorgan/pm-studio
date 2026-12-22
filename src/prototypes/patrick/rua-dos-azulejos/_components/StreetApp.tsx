@@ -16,7 +16,7 @@ import { type BuiltHouse, keepHouse, lightHouse, loadTileCanvas, type PaintedTil
 import { type Level, levelStyle } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
 import { lisbonLight, lisbonNow } from '../_lib/lisbon';
-import { keepOwnHouses, ownHouses, sendToStreet, tileOwnHouse } from '../_lib/ownHouses';
+import { keepOwnHouses, ownHouses, sendToStreet, tileOwnHouse, whyNotSent } from '../_lib/ownHouses';
 import { drawPanorama, drawPostcard, drawPostcardParts, goldenHouse, POSTMARK_INK, type PostcardParts, type PostcardStory, standing, tilePicture } from '../_lib/postcard';
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { drawForeground, type Foreground } from '../_lib/foreground';
@@ -1195,7 +1195,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const [sent, pictures] = await Promise.all([
       sendToStreet(own).then(
         () => null,
-        () => 'It couldn’t be sent. Try again in a moment.',
+        whyNotSent,
       ),
       tileOwnHouse(own, EMPTY_CROP).catch(() => null),
     ]);
@@ -1230,8 +1230,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       await sendToStreet(house.own);
       setSending({ isSending: false, error: null });
       keepOwn(buildings.map(each => (each.id === house.id ? { ...each, own: { ...house.own!, sent: true } } : each)));
-    } catch {
-      setSending({ isSending: false, error: 'It couldn’t be sent. Try again in a moment.' });
+    } catch (error) {
+      setSending({ isSending: false, error: whyNotSent(error) });
     }
   };
 

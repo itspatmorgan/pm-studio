@@ -14,13 +14,24 @@ export async function callFunction<F extends AnyFunction>(
   name: string,
   input: InputOf<F>,
 ): Promise<OutputOf<F>> {
-  if (!import.meta.env.DEV) throw new FunctionError('This only works in a local studio.', 501);
   const response = await fetch(`${import.meta.env.BASE_URL}__functions/${prototype.studioId}/${name}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   });
   const answer = await response.json().catch(() => null);
+  // A site served without the functions' Worker (site/worker.ts).
+  if (!answer && !import.meta.env.DEV) throw new FunctionError('This only works in a local studio.', 501);
   if (!response.ok || !answer) throw new FunctionError(answer?.error ?? `${name} didn’t answer.`, response.status);
   return answer;
+}
+
+/** The text files functions on the live site saved in one of a prototype's folders, newest first. For a local studio only,
+ *  signed in to the Cloudflare account the site is in (`pnpm exec wrangler login`). */
+export async function savedOnline(prototype: { studioId: string }, folder: string): Promise<{ path: string; content: string }[]> {
+  if (!import.meta.env.DEV) throw new FunctionError('This only works in a local studio.', 501);
+  const response = await fetch(`${import.meta.env.BASE_URL}__functions/${prototype.studioId}/saved/${folder}`);
+  const answer = await response.json().catch(() => null);
+  if (!response.ok || !answer) throw new FunctionError(answer?.error ?? 'The live site couldn’t be read.', response.status);
+  return answer.files;
 }

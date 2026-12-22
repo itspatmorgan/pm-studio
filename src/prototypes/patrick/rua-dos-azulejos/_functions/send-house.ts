@@ -1,5 +1,6 @@
 // Sends a visitor's design to the street: it waits in _inbox/ until Patrick builds it with Nano Banana from Maker, credited
-// to them. Nothing is built or paid for here. _data/inbox.ts reads what's waiting.
+// to them. Nothing is built or paid for here, so visitors to the published site can call it, and what they send is kept
+// online. _data/inbox.ts reads what's waiting.
 import { defineFunction, FunctionError } from '@module/functions';
 import { decodeHouse, MOST_NAME } from '../_data/houseLink';
 import type { SentHouse } from '../_data/inbox';
@@ -7,6 +8,7 @@ import type { SentHouse } from '../_data/inbox';
 export default defineFunction({
   secrets: [],
   saves: ['_inbox'],
+  published: { perVisitor: 10, perDay: 200 },
   input(body: unknown) {
     const fields = (body ?? {}) as Record<string, unknown>;
     const house = typeof fields.house === 'string' ? fields.house.slice(0, 4000) : '';

@@ -10,6 +10,7 @@ const line = (value: unknown, most: number) => (typeof value === 'string' ? valu
 export default defineFunction({
   secrets: [],
   saves: ['_sound'],
+  published: false,
   input(body: unknown): Mix & { version?: { id: string; name: string } } {
     if (!body || typeof body !== 'object') throw new FunctionError('Send the mix.');
     const given = body as Record<string, Record<string, Record<string, unknown>>>;

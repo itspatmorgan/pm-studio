@@ -25,6 +25,7 @@ async function countFloors(apiKey: string, photo: Part): Promise<number | null> 
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
   saves: [],
+  published: false,
   input(body: unknown) {
     const fields = (body ?? {}) as Record<string, unknown>;
     if (!imagePart(fields.tileDataUrl)) throw new FunctionError('Send the tile to clad the house in.');

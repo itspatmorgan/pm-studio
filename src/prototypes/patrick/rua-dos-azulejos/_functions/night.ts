@@ -12,6 +12,7 @@ Photorealistic 35mm film photograph with natural grain.`;
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
   saves: [],
+  published: false,
   input(body: unknown) {
     const { photoDataUrl } = (body ?? {}) as Record<string, unknown>;
     if (!imagePart(photoDataUrl)) throw new FunctionError('Send the house to photograph at night.');

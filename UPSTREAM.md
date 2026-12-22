@@ -100,7 +100,7 @@ A picture on every card and every shared link, captured from the item itself. Do
 ## Stays here
 
 - **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx`, `src/index.html`, and the icons and share image in `public/`.
-- **Deploying**: `wrangler.jsonc`, `public/_headers`, `.github/workflows/deploy.yml`, `.github/workflows/media-cleanup.yml`. `wrangler.jsonc` runs Media's worker for videos only, because Safari plays a video only from a server that answers for part of one.
+- **Deploying**: `wrangler.jsonc`, `site-worker.js`, `public/_headers`, `.github/workflows/deploy.yml`, `.github/workflows/media-cleanup.yml`. `site-worker.js` runs for published functions (`src/modules/functions/`), and for videos, because Safari plays a video only from a server that answers for part of one.
 - **Team content in platform tests**: `agent-skills.test.js`, `contributor-preferences.test.js` and `src/platform/modules/systems/content/content.test.ts` name this studio's own system, since the samples they named were deleted.
 - **Tooling**: `.claude/launch.json`, `src/visuals` left out of `biome.json`, `sharp` and `packageManager` in `package.json`.
 - **The Visuals chapter of the Manual**, `src/platform/modules/documentation/pages/visuals.md`, which travels with Visuals.

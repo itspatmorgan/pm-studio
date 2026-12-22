@@ -1,16 +1,15 @@
 // The maker's side of the street, in a local studio only: switches between what visitors see and building with Nano
 // Banana, takes in designs visitors sent, works through a queue of houses, and plays a finished house's build again.
+import { useEffect, useState } from 'react';
 import { Button } from '@/systems/material/components/button';
 import { IconButton } from '@/systems/material/components/icon-button';
 import { Switch } from '@/systems/material/components/switch';
 import { houseName } from '../_data/houseChoice';
 // Read here, not in the street: a design sent while the studio runs adds a file, and only this sheet reloads for it.
-import { INBOX } from '../_data/inbox';
+import { INBOX, type SentDesign, wholeInbox } from '../_data/inbox';
 import { CENTS_A_HOUSE } from '../_lib/houseBuilder';
 import type { QueuedHouse } from '../_lib/useHouseQueue';
 import styles from './MakerSheet.module.css';
-
-type SentDesign = (typeof INBOX)[number];
 
 interface MakerSheetProps {
   isMaker: boolean;
@@ -59,7 +58,19 @@ export function MakerSheet({
   onReplay,
   onClose,
 }: MakerSheetProps) {
-  const sent = INBOX.filter(each => !taken.includes(each.id));
+  const [inbox, setInbox] = useState({ designs: INBOX, note: 'Checking for new designs…' });
+  useEffect(() => {
+    if (!isMaker) return;
+    let isOpen = true;
+    wholeInbox().then(
+      designs => isOpen && setInbox({ designs, note: '' }),
+      () => isOpen && setInbox({ designs: INBOX, note: 'Designs from the live site couldn’t be loaded.' }),
+    );
+    return () => {
+      isOpen = false;
+    };
+  }, [isMaker]);
+  const sent = inbox.designs.filter(each => !taken.includes(each.id));
   const waiting = queue.filter(house => house.status === 'waiting').length;
   return (
     <div className={styles.sheet}>
@@ -76,10 +87,12 @@ export function MakerSheet({
         <Switch checked={isMaker} onCheckedChange={onMaker} />
       </label>
 
-      {isMaker && sent.length > 0 && (
+      {isMaker && (
         <section>
           <h3>Sent to the street</h3>
-          <p className={styles.empty}>Designs visitors sent. Queue one to build it, credited to them.</p>
+          <p className={styles.empty} role="status">
+            {inbox.note || (sent.length ? 'Queue a design to build it, credited to whoever sent it.' : 'Nothing waiting.')}
+          </p>
           <ul>
             {sent.map(each => (
               <li key={each.id} className={styles.row}>
