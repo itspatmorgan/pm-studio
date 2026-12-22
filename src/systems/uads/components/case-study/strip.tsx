@@ -90,7 +90,7 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
           {tour && <TourBar tour={tour} still />}
         </span>
         <span className={`${named} mt-2 block max-md:text-[1.125rem]`}>{frame.title}</span>
-        {frame.line && <span className={`${body} mt-2 block max-w-[52ch] text-balance! max-md:hidden`}>{frame.line}</span>}
+        {frame.line && <span className={`${body} mt-2 block max-md:hidden`}>{frame.line}</span>}
       </button>
     </li>
   );
@@ -99,6 +99,7 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
 /** One case study, told whole by its slides: `frames` are the hero first, then each point, and stepping through them is the way in. */
 export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: string; title: string; caseStudy: Copy; /** The demos' own class, as on its page. */ product?: string; frames: Frame[] }) {
   const track = useRef<HTMLOListElement>(null);
+  const show = useRef<HTMLDivElement>(null);
   const container = usePortal();
   const [at, setAt] = useState<number | null>(null);
   const [from, setFrom] = useState('50% 50%');
@@ -156,8 +157,16 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
       <Dialog.Root open={at !== null} onOpenChange={o => !o && setAt(null)}>
         <Dialog.Portal container={container}>
           <Dialog.Backdrop className={`${sheet.behind} fixed inset-0 z-40 bg-background/85`} />
+          {/* The show itself has the keyboard when it opens, so the arrows work and no button lights up until Tab goes to it. A click
+              doesn't leave a button with the keyboard either, or the next arrow would light whichever was last pressed. */}
           <Dialog.Popup
+            ref={show}
+            initialFocus={show}
+            onMouseDown={e => {
+              if ((e.target as Element).closest('button')) e.preventDefault();
+            }}
             onKeyDown={e => {
+              if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
               if (e.key === 'ArrowRight') step(1);
               if (e.key === 'ArrowLeft') step(-1);
             }}
@@ -167,10 +176,9 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
             {/* A ruled bar, the picture on its field, and a ruled bar. On top is only what this slide says; what works the show is at the foot. */}
             <Dialog.Title className="sr-only">{title}</Dialog.Title>
             <header className="flex shrink-0 items-stretch border-b border-(--line)">
-              {/* The line stays one line where there's room, and is evened out where it wraps. */}
-              <div className="min-w-0 flex-1 px-5 py-5 md:px-8">
+              <div aria-live="polite" className="min-w-0 flex-1 px-5 py-5 md:px-8">
                 <p className={`${named} text-balance max-md:text-[1.25rem]`}>{shown?.title}</p>
-                {shown?.line && <p className={`${body} mt-2 text-balance!`}>{shown.line}</p>}
+                {shown?.line && <p className={`${body} mt-2`}>{shown.line}</p>}
               </div>
               <Dialog.Close aria-label="Close" className={celled}>
                 <HugeiconsIcon icon={Cancel01Icon} size={18} />
@@ -190,9 +198,9 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
                   or none there's nothing to count, and the bar's own rule shows. */}
               {playing && playing.steps.length > 1 && <div className={styles.steps}><TourBar tour={playing} play={false} /></div>}
             </div>
-            {/* Where the foot has no room for a step's words they're over it, laid in one place, so it's as tall as the longest from the start. */}
+            {/* On a phone the foot has no room for a step's words, so they're over it, laid in one place, so it's as tall as the longest from the start. */}
             {playing?.caption !== undefined && (
-              <div className={`${small} grid shrink-0 border-t border-(--line) px-5 py-3 text-balance md:px-8 min-[68rem]:hidden`}>
+              <div className={`${small} grid shrink-0 border-t border-(--line) px-5 py-3 md:hidden`}>
                 {playing.steps.map((s, i) => <span key={i} aria-hidden="true" className="invisible col-start-1 row-start-1">{s.caption}</span>)}
                 <TourCaption tour={playing} className="relative col-start-1 row-start-1" />
               </div>
@@ -202,13 +210,14 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
               {playing && (
                 <>
                   <TourPlay tour={playing} size={14} className={`${celled} border-r border-l-0!`} />
-                  {playing.caption !== undefined && <TourCaption tour={playing} className={`${small} relative self-center pl-5 whitespace-nowrap max-[68rem]:hidden`} />}
+                  {playing.caption !== undefined && <TourCaption tour={playing} className={`${small} relative min-w-0 flex-1 self-center pl-5 text-pretty max-md:hidden`} />}
                 </>
               )}
-              <nav aria-label="Slides" className="ml-auto flex shrink-0 items-stretch">
+              {/* At either end the button is only marked as off, so it keeps the keyboard and the arrows still work. */}
+              <nav aria-label="Slides" className="ml-auto flex shrink-0 items-stretch pl-5">
                 <span className={`${small} mr-5 self-center`}>{at === null ? '' : `${at + 1} of ${frames.length}`}</span>
-                <button type="button" aria-label="Previous" disabled={!at} onClick={() => step(-1)} className={celled}><HugeiconsIcon icon={ArrowLeft01Icon} size={18} /></button>
-                <button type="button" aria-label="Next" disabled={at === frames.length - 1} onClick={() => step(1)} className={celled}><HugeiconsIcon icon={ArrowRight01Icon} size={18} /></button>
+                <button type="button" aria-label="Previous" aria-disabled={!at} onClick={() => step(-1)} className={celled}><HugeiconsIcon icon={ArrowLeft01Icon} size={18} /></button>
+                <button type="button" aria-label="Next" aria-disabled={at === frames.length - 1} onClick={() => step(1)} className={celled}><HugeiconsIcon icon={ArrowRight01Icon} size={18} /></button>
               </nav>
             </footer>
           </Dialog.Popup>

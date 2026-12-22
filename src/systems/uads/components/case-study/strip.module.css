@@ -116,3 +116,10 @@
   width: 100%;
   border-radius: 0;
 }
+/* Where the keyboard is looks as it does on the bar's cells: sand, and an outline inside a square edge. */
+.steps.steps [class~='cs-beats'] button:focus-visible {
+  background: var(--stock);
+  outline: 2px solid var(--pen);
+  outline-offset: -2px;
+  border-radius: 0;
+}

@@ -57,8 +57,7 @@ export default function Work() {
       })}
       <section data-part="career" className="mt-(--section)">
         <Block as="h2" hatch="plumes" title="Career" />
-        {/* A ledger: when, where and as what, and what it was. The last is held to two even lines, as the name and role are, so every row
-            is one height and reads straight across. */}
+        {/* A ledger: when, where and as what, and what it was, each filling its column. */}
         <ol className={`${wide} mt-(--opening)`}>
           {roles.map(r => (
             <li key={r.company} className={`${COLUMNS} items-baseline gap-y-2.5! border-t border-(--line) py-7 last:border-b`}>
@@ -67,7 +66,7 @@ export default function Work() {
                 <h3 className={listed}>{r.company}</h3>
                 <p className={`${small} mt-1`}>{r.role}</p>
               </div>
-              <p className={`${body} max-w-[30.5rem] text-balance! md:col-span-6`}>{overviews[r.company]}</p>
+              <p className={`${body} md:col-span-6`}>{overviews[r.company]}</p>
             </li>
           ))}
         </ol>
