@@ -203,8 +203,8 @@ export default function Settings() {
                     ))}
                   </div>
                   <p id='frame-description' className='text-xs text-muted-foreground'>
-                    Immersive gives a page the whole window, with a small bar for getting around. Studio keeps the rail
-                    and navigation beside it. Anyone can switch for the rest of their visit.
+                    Immersive gives a page the whole window, with a small floating bar for getting around. Studio keeps
+                    the rail and navigation docked beside it. Anyone can switch, and their browser remembers it.
                   </p>
                 </fieldset>
                 <div className='space-y-2'>

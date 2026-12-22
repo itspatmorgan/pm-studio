@@ -56,6 +56,7 @@ How much of the studio is around a page: the rail, or the page alone with a floa
 - In `src/platform/app/shell/`: `frame.tsx` (decides), `places.ts` (where you are), `pageSearch.ts`, `App.tsx`, `appPrefs.ts`, `MainNav.tsx` (the rail and the phone's top bar), `ImmersiveBar.tsx`, `navControls.tsx` (what both are made of), `nav/SectionNav.tsx`.
 - The `frame` setting: `src/platform/core/config.ts` and its tests, `studio.config.schema.json`, `studio-settings.js` and its test, `src/platform/app/pages/settings/Settings.tsx`, and `fixtures/identities.js`.
 - Pages that fill the window: `PreviewHost.tsx`, `Canvas.tsx`, `canvas.css`, `src/platform/modules/systems/pages/SystemsPage.tsx`, `src/platform/modules/prototypes/viewer/PrototypeLayout.tsx`.
+- Floating and docked for everyone: visitors can switch frames too (**Float navigation** on the rail, **Dock navigation** on the bar), remembered in local storage and held on every page (`frame.tsx`, `MainNav.tsx`, `ImmersiveBar.tsx`, `Settings.tsx`).
 - To settle: Home on the rail and the phone's menu of places can go first, on their own. `alone` (the page and nothing else, for another site to frame) is asked for only by an address (package 7).
 
 ## 7. Scenes

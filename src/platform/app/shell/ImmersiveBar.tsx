@@ -107,9 +107,10 @@ function useBarInset(bar: RefObject<HTMLElement | null>) {
 // The immersive frame's whole navigation (frame.tsx): a small bar floating at the top left, over the page.
 // It keeps the phone top bar's order, so a control is where it was in either frame: the logo (Home), where you are
 // (the menu of places named after this one; inside an item, as a design tool opens one file, only a step back up to
-// its section's index, where it has one), the page's navigation if it has one (a panel over the page), search, and
-// last Exit immersive, in the spot where the top bar has Immersive. Each is there only where it helps: no search on a
-// page that shows the search itself (Home), and Exit immersive only where switching is offered (frame.tsx). Deeper
+// its section's index, where it has one), then the navigation's two controls side by side: the page's navigation if it
+// has one (a panel over the page, which stays until hidden) and Dock navigation, and search last, at the far right, as
+// on Home and the indexes. Each is there only where it helps: no search on a
+// page that shows the search itself (Home), and Dock navigation only where switching is offered (frame.tsx). Deeper
 // than a place the bar settles to the logo, so the work has the window: shortly after a page opens, and a moment after
 // the pointer leaves it. It opens the instant the pointer comes back, or on a keyboard focus, and stays open while a
 // menu or the navigation it opened is. On a touch screen a tap on the logo opens it, and a tap on the page, or a few
@@ -198,14 +199,14 @@ export default function ImmersiveBar({
               <PlaceMenu places={places} className='h-9 rounded-lg' />
             )}
             {sectionNav && <NavButton nav={sectionNav} className={control} />}
+            {frame.switchable && (
+              <RailButton label='Dock navigation' onClick={frame.toggle} className={control}>
+                <HugeiconsIcon icon={ArrowShrink01Icon} size={16} />
+              </RailButton>
+            )}
             {!pageSearch && (
               <RailButton label={phone ? 'Search' : 'Search (⌘K)'} onClick={openPalette} className={control}>
                 <HugeiconsIcon icon={Search01Icon} size={16} />
-              </RailButton>
-            )}
-            {frame.switchable && (
-              <RailButton label='Exit immersive' onClick={frame.toggle} className={control}>
-                <HugeiconsIcon icon={ArrowShrink01Icon} size={16} />
               </RailButton>
             )}
           </div>
