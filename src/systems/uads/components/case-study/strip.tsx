@@ -163,42 +163,48 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
             className={`${sheet.sheet} fixed inset-0 z-50 flex flex-col border-(--line) bg-background text-foreground outline-none md:inset-6 md:border lg:inset-x-12 lg:inset-y-8`}
             style={{ '--from': from } as never}
           >
-            <header className="flex h-14 shrink-0 items-center gap-6 border-b border-(--line) pr-2 pl-5">
+            {/* Read top down: where you are (the case study, the slide, the way on), then what this slide says, then the picture that
+                shows it, with the step it's on said under it like a subtitle. A rule closes the bar; the picture has a field of its own. */}
+            <header className="flex h-14 shrink-0 items-center gap-4 border-b border-(--line) pr-2 pl-5 md:gap-6">
               <Dialog.Title className={`${serif} min-w-0 truncate [white-space:nowrap]! text-[1.25rem] leading-[1.3]`}>{title}</Dialog.Title>
-              <span className={`${small} ml-auto shrink-0`}>{at === null ? '' : `${at + 1} of ${frames.length}`}</span>
-              <Dialog.Close aria-label="Close" className="grid size-10 shrink-0 cursor-pointer place-items-center text-muted-foreground transition-colors hover:text-foreground">
+              <span className={`${small} ml-auto shrink-0 max-md:hidden`}>{at === null ? '' : `${at + 1} of ${frames.length}`}</span>
+              <div className="max-md:hidden"><div className="flex">
+                  <button type="button" aria-label="Previous" disabled={!at} onClick={() => step(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
+                  <button type="button" aria-label="Next" disabled={at === frames.length - 1} onClick={() => step(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
+                </div></div>
+              <Dialog.Close aria-label="Close" className="max-md:ml-auto grid size-10 shrink-0 cursor-pointer place-items-center text-muted-foreground transition-colors hover:text-foreground">
                 <HugeiconsIcon icon={Cancel01Icon} size={18} />
               </Dialog.Close>
             </header>
-            <div className={`relative min-h-0 flex-1 ${dots}`}>
-              <div className="absolute inset-4 [container-type:size] md:inset-8">
-                {shown?.cover ? (
-                  <div className="grid size-full place-items-center">
-                    <div key={at} style={{ width: 'min(100cqw, 100cqh * 16 / 9)' }} className="texture-bg relative aspect-[16/9] border border-(--line)">{shown.demo}</div>
-                  </div>
-                ) : (
-                  shown && <TourHost.Provider value={setTour}><Fitted key={at} product={product}>{shown.demo}</Fitted></TourHost.Provider>
-                )}
-              </div>
+            <div className="shrink-0 px-5 pt-5 pb-5 md:px-8 md:pt-6">
+              <p className={`${named} text-balance max-md:text-[1.25rem]`}>{shown?.title}</p>
+              {shown?.line && <p className={`${body} mt-1.5 max-w-[62ch] text-pretty`}>{shown.line}</p>}
             </div>
-            {tour && !shown?.cover && (
-              <div className="flex shrink-0 items-center justify-between gap-8 px-5 pb-3 md:px-8">
-                <TourCaption tour={tour} className="relative min-h-6 min-w-0 flex-1 text-[15px] leading-6 text-pretty" />
-                <TourBar tour={tour} />
-              </div>
-            )}
-            <footer className="flex shrink-0 items-end gap-6 border-t border-(--line) px-5 py-4 md:px-8 md:py-5">
-              <div className="min-w-0 flex-1">
-                <p className={named}>{shown?.title}</p>
-                {shown?.line && <p className={`${body} mt-1 max-w-[62ch]`}>{shown.line}</p>}
-              </div>
-              <div className="flex shrink-0 items-center gap-5">
-                <div className="flex">
-                  <button type="button" aria-label="Previous" disabled={!at} onClick={() => step(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
-                  <button type="button" aria-label="Next" disabled={at === frames.length - 1} onClick={() => step(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
+            <div className={`relative flex min-h-0 flex-1 flex-col border-t border-(--line) ${dots}`}>
+              <div className="relative min-h-0 flex-1">
+                <div className="absolute inset-4 [container-type:size] md:inset-x-8 md:top-8 md:bottom-4">
+                  {shown?.cover ? (
+                    <div className="grid size-full place-items-center">
+                      <div key={at} style={{ width: 'min(100cqw, 100cqh * 16 / 9)' }} className="texture-bg relative aspect-[16/9] border border-(--line)">{shown.demo}</div>
+                    </div>
+                  ) : (
+                    shown && <TourHost.Provider value={setTour}><Fitted key={at} product={product}>{shown.demo}</Fitted></TourHost.Provider>
+                  )}
                 </div>
               </div>
-            </footer>
+              {tour && !shown?.cover && (
+                <div className="flex shrink-0 flex-col items-center gap-1 px-5 pb-4 text-center md:pb-6">
+                  <TourCaption tour={tour} className="relative min-h-6 w-full max-w-[56ch] text-[15px] leading-6 text-balance" />
+                  <TourBar tour={tour} />
+                </div>
+              )}
+            </div>
+            {/* On a phone the way on sits under the thumb. */}
+            <nav aria-label="Slides" className="flex h-14 shrink-0 items-center justify-between border-t border-(--line) px-3 md:hidden">
+              <button type="button" aria-label="Previous" disabled={!at} onClick={() => step(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
+              <span className={small}>{at === null ? '' : `${at + 1} of ${frames.length}`}</span>
+              <button type="button" aria-label="Next" disabled={at === frames.length - 1} onClick={() => step(1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
+            </nav>
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>
