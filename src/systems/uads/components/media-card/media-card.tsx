@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { body, listed, name, nameLink, Out, serif } from '../type';
+import { body, listed, name, nameLink, Out, rowLink, serif } from '../type';
 
 // Something of his that's published elsewhere: its cover, its name and where it was. It opens beside the site.
 
@@ -31,7 +31,7 @@ export function MediaRow({ title, sub, href, image, alt }: Media) {
     <a href={href} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 py-4 sm:gap-7 sm:py-5">
       <span className="block w-24 shrink-0 sm:w-44"><Cover image={image} alt={alt} title={title} small /></span>
       <span className="min-w-0">
-        <span className={`${listed} block`}><span className={nameLink}>{title}</span></span>
+        <span className={`${listed} ${rowLink} block`}>{title}</span>
         <span className={`${body} mt-1 block`}>{sub}</span>
       </span>
       <Out size={18} className="ml-auto text-muted-foreground transition-colors group-hover:text-foreground" />

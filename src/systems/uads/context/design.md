@@ -21,7 +21,7 @@ Newsreader, the serif, is the voice: what's read as writing. Titles and names, t
 
 Every page opens with a [page title](../components/page-title/page-title.md), at one size: 80px, with one 24px line under it, in roman a shade lighter (italic is hard to read at length, so it's kept for short captions). Inside a page there are three more sizes of Newsreader, 48px for a headline, 24px for a name and 20px for a name in a list, and three of Geist, 17px to introduce, 15px to describe and 14px for dates and controls. They’re class names in [Type](../components/type/type.md). If something needs a size between two of these, use the nearer one.
 
-A thing with pictures is an [item](../components/section/section.md): its name and what it is on the left, the pictures on the right, as Home sets its projects and Work its jobs. Things without pictures are a list of rows, a name on the left and when or what on the right. Two faces and four sizes cover both: a name, a name in a list, what it is, and when.
+Two faces and two tones do the work inside a page: Newsreader in ink names things (24px for a thing, 20px for one in a list or under a picture), and Geist in the muted tone says when, as what, and what it is (15px to describe, 14px for when). A card or a row that's a link from end to end underlines its name under the pointer, since the whole thing says it's a link.
 
 What a pointer lifts off the page is one of two things, both on the page's paper and hairline: a label naming it in a line of Newsreader, or a card with a note (and a picture, if there is one) that casts the page's hatched shadow. [Tooltip](../components/tooltip/tooltip.md) has both, and Gloss and the running head use them. A card is as wide as its longest line, never wider.
 
@@ -43,7 +43,7 @@ Everything in a row hangs from one line: the top of a name’s capitals is level
 
 ## Links and controls
 
-A link is always underlined, and there’s one underline. A row in a list that’s a link from end to end shows it under the pointer. One [black button](../components/button/button.md) to a section, and everything else that’s pressed is outlined and turns to sand. The keyboard’s place is a 2px line in the pen’s color, set once for the whole system in `theme.css`.
+A link is always underlined, and there’s one underline. A row in a list or a card that’s a link from end to end shows it under the pointer. One [black button](../components/button/button.md) to a section, and everything else that’s pressed is outlined and turns to sand. The keyboard’s place is a 2px line in the pen’s color, set once for the whole system in `theme.css`.
 
 ## Words
 
