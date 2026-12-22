@@ -108,3 +108,21 @@
   gap: 8px;
   margin-top: 8px;
 }
+
+.invite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.invite > :first-child {
+  flex: 1;
+}
+
+.link {
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  font-size: 13px;
+}

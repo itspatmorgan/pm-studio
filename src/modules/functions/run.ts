@@ -18,6 +18,8 @@ export async function runFunction(
     secret(name: string): string | undefined;
     /** Writes a file at a path inside the prototype, which is already checked. */
     write(file: string, content: string | Uint8Array): Promise<void>;
+    /** Notes money about to be spent, or throws when there's no more to spend. */
+    spend(cents: number): Promise<void>;
     /** Told about an error whose message isn't sent to the browser. */
     report(error: unknown): void;
   },
@@ -34,7 +36,7 @@ export async function runFunction(
       if (!maySave(fn.saves, file)) throw new Error(`${call.name} can't save ${file}: name its folder in saves.`);
       await call.write(file, content);
     };
-    return { status: 200, body: await fn.run({ input, secrets, save }) };
+    return { status: 200, body: await fn.run({ input, secrets, save, spend: call.spend }) };
   } catch (error) {
     if (error instanceof FunctionError) return { status: error.status, body: { error: error.message } };
     call.report(error);

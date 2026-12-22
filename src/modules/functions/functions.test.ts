@@ -30,6 +30,7 @@ function call(body: unknown, env: Record<string, string> = { KEY: 'k', OTHER: 'o
     body,
     secret: name => env[name],
     write: async () => {},
+    spend: async () => {},
     report: error => reported.push(error),
   });
   return answer.then(result => ({ ...result, reported }));

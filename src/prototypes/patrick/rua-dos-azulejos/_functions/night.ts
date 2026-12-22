@@ -1,6 +1,6 @@
 // Photographs a finished house again at night, with some of its windows lit. _lib/litWindows.ts keeps only those.
 import { defineFunction, FunctionError } from '@module/functions';
-import { generateImage, imagePart } from './_gemini';
+import { CENTS_AN_IMAGE, generateImage, imagePart } from './_gemini';
 
 const PROMPT = `Relight this exact photograph of a house front to DEEP NIGHT, with people at home. It must overlay the original pixel for pixel: same framing, tiles, windows, shutters, balconies, plants, door, roof and pavement, every edge in exactly the same place and size. Add, remove and move nothing. Change ONLY the light.
 - The front is dark, in cool, dim, even night light with no sun and no shadows cast by the sun.
@@ -12,13 +12,14 @@ Photorealistic 35mm film photograph with natural grain.`;
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
   saves: [],
-  published: false,
+  published: { perPass: 1, shares: [] },
   input(body: unknown) {
     const { photoDataUrl } = (body ?? {}) as Record<string, unknown>;
     if (!imagePart(photoDataUrl)) throw new FunctionError('Send the house to photograph at night.');
     return { photoDataUrl: photoDataUrl as string };
   },
-  async run({ input: { photoDataUrl }, secrets }) {
+  async run({ input: { photoDataUrl }, secrets, spend }) {
+    await spend(CENTS_AN_IMAGE);
     return { nightDataUrl: await generateImage(secrets.GEMINI_API_KEY, [imagePart(photoDataUrl)!, { text: PROMPT }]) };
   },
 });
