@@ -178,9 +178,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `overview` | app | 0.x | A block of its own on the front page, usually a few of its items. |
 | `homeOrder` | app | 0.x | Where its front page block sits, locally and on the published site, when that differs from `order`. |
 | `homeBoard` | app | experimental | A full-width area under the front page's panel, for a contribution that is visual rather than a list. |
-| `places` | app | 0.x | Entries it adds to the ⌘K palette's Places group. |
-| `palette` | app | 0.x | Groups of its own in the ⌘K palette. |
-| `paletteOrder` | app | 0.x | Where its palette groups sit among the other modules', when that differs from `order`. |
+| `palette` | app | 0.x | Groups of its own in the ⌘K palette and the front page's search, in `order`, each entry a `PaletteItem` (`#studio/ui`), found by its label and keywords. The shell draws the dividers, and lists every section the navigation goes to under Places. |
 | `itemType` | app | experimental | The browser half of its section's item type, for items that need more than the prototype viewer (members below). |
 | `landing` | app | stable | Where the shared `/documentation` address opens, or undefined to leave the default. |
 
