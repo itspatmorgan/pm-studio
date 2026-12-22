@@ -10,7 +10,6 @@ Newsreader sets names, titles and anything said in his own voice. Geist sets des
 | Class name | Size | For |
 | --- | --- | --- |
 | `heading` | 48px, 32px on a phone | The headline of a part of a page, and someone’s words set large |
-| `lead` | 32px, 28px on a phone | A name with its own things under it, such as a job on Work |
 | `name` | 24px | A thing with its own description |
 | `listed` | 20px | A name in a list of them |
 | `caption` | 15px, italic | The line under a figure |
