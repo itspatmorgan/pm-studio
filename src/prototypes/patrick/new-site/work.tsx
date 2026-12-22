@@ -3,67 +3,73 @@ import { Link } from '@module/prototypes';
 import { MediaRow } from '@/systems/uads/components/media-card';
 import { Passage } from '@/systems/uads/components/ovid';
 import { PageTitle } from '@/systems/uads/components/page-title';
+import { Section, wide } from '@/systems/uads/components/section';
 import { social } from '@/systems/uads/components/site-shell';
-import { body, heading, listed, name, rowLink, small } from '@/systems/uads/components/type';
+import { body, listed, name, rowLink, small } from '@/systems/uads/components/type';
 import { WorkCard } from '@/systems/uads/components/work-card';
-import { roles, type Role } from './_data/career';
+import { roles, snapshots } from './_data/career';
 import { caseStudies } from './_data/case-studies';
 import { features, work } from './_data/site';
 import { Site } from './_components/site';
 import banner from './assets/unknown-arts.webp';
 
-// Work, as itspatmorgan.com/work has it: one column down a line, each job with its case studies under it, then writing and talks in rows.
-// The same career drawn to scale is on Home. Its type is the system's, two faces and two tones: Newsreader in ink names things (a job,
-// a case study, a talk), and Geist in the muted tone says when, as what, and what it was. A case study's or a talk's name is underlined
-// under the pointer, since the whole card or row is the link.
+// Work is the page a shared link most often opens, for someone deciding in a couple of minutes how he works. So it leads with the
+// proof: the case studies, the real product at work, each with the one result it's worth reading for. The career behind them follows
+// as a ledger, a line a job, since Home draws it to scale; then the writing and talks. Its type is the system's, two faces and two
+// tones: Newsreader in ink names things, and Geist in the muted tone says where, when and what came of it.
 
-const idOf = (r: Role) => r.company.toLowerCase().replace(/[^a-z]+/g, '-');
+type Study = (typeof work)[number];
 
-/** One job on the line: when and as what, where, what it was, then its case studies. The one he has now is filled in. */
-function Job({ role }: { role: Role }) {
-  const shown = (role.projects ?? []).flatMap(slug => work.filter(w => w.slug === slug));
+/** A case study: its product, then where and when, its name, and what came of it. The whole card is the link. */
+function Study({ of, lead = false }: { of: Study; lead?: boolean }) {
+  const { title, caseStudy } = caseStudies[of.slug];
+  const words = (
+    <>
+      <p className={small}>{caseStudy.company.name} · {caseStudy.brief.when.replace(' to now', '–Now')}</p>
+      <h3 className={`${lead ? name : listed} ${rowLink} mt-2`}>{title}</h3>
+      <p className={`${body} mt-2`}>{caseStudy.brief.outcome}</p>
+    </>
+  );
   return (
-    <li id={idOf(role)} tabIndex={-1} className="group/job relative scroll-mt-28 pb-16 pl-8 outline-none last:pb-0 md:pb-20 md:pl-12">
-      {/* To the next one, so the line stops at the last. */}
-      <i aria-hidden="true" className="absolute top-[17px] -bottom-1 left-[6px] w-px bg-(--line) group-last/job:hidden" />
-      <i aria-hidden="true" className={`absolute top-1 left-0 size-[13px] border border-(--pen) ${role.dateRange.endsWith('Now') ? 'bg-(--stock)' : 'bg-background'}`} />
-      <p className={small}>{role.dateRange} · {role.role}</p>
-      <h2 className={`${name} mt-2.5`}>{role.company}</h2>
-      <p className={`${body} mt-3 max-w-[62ch]`}>{role.summary}</p>
-      {shown.length > 0 && (
-        <ul className="mt-8 grid gap-x-9 gap-y-12 sm:grid-cols-2">
-          {shown.map(w => (
-            <li key={w.slug}>
-              <Link to={w.to} className="group block">
-                <WorkCard of={w.slug} />
-                <span className={`${listed} ${rowLink} mt-5 block`}>{caseStudies[w.slug].title}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </li>
+    <Link to={of.to} className={lead ? 'group grid gap-x-10 gap-y-6 md:grid-cols-12 md:items-end' : 'group block'}>
+      <div className={lead ? 'md:col-span-8' : ''}><WorkCard of={of.slug} /></div>
+      <div className={lead ? 'md:col-span-4' : 'mt-5'}>{words}</div>
+    </Link>
   );
 }
 
 const talks = [{ title: 'Unknown Arts newsletter', sub: '200+ essays · 7,700+ subscribers · 800k views', href: social.newsletter, image: banner, alt: 'Unknown Arts collage: a figure on a mountain ridge pointing toward a bird in flight' }, ...features];
 
-/** The column the whole page is read in. */
-const column = 'mx-auto w-full max-w-[calc(52rem+3rem)] px-6';
-
 export default function Work() {
+  const [first, ...rest] = work;
   return (
     <Site in="work">
-      <div className={column}><PageTitle title="Work">14+ years moving between strategy, design, and code.</PageTitle></div>
-      <div className={column}>
-        <div className="relative">
-          <ol>{roles.map(r => <Job key={r.company} role={r} />)}</ol>
-        </div>
+      <div className={wide}><PageTitle title="Work">14+ years moving between strategy, design, and code.</PageTitle></div>
+      <div data-part="case-studies" className={wide}>
+        <Study of={first} lead />
+        <ul className="mt-16 grid gap-x-10 gap-y-14 md:mt-20 md:grid-cols-3">
+          {rest.map(w => <li key={w.slug}><Study of={w} /></li>)}
+        </ul>
       </div>
-      <section data-part="talks" className={`${column} mt-(--section) scroll-mt-28`}>
-        <h2 className={heading}>Writing and talks</h2>
-        <ul className="mt-8 border-b border-(--line) md:mt-10">{talks.map(t => <li key={t.title} className="border-t border-(--line)"><MediaRow {...t} /></li>)}</ul>
-      </section>
+      <Section part="career" title="Career" hatch="diagonal">
+        <ol className={`${wide} mt-(--section)`}>
+          {roles.map(r => (
+            <li key={r.company} className="grid gap-x-10 gap-y-1 border-t border-(--line) py-5 last:border-b md:grid-cols-12 md:py-6">
+              <p className={`${small} md:col-span-2 md:pt-1`}>{r.dateRange}</p>
+              <div className="md:col-span-4">
+                <h3 className={listed}>{r.company}</h3>
+                <p className={`${small} mt-1`}>{r.role}</p>
+              </div>
+              <p className={`${body} mt-2 md:col-span-6 md:mt-0 md:pt-1`}>{snapshots[r.company]?.note}</p>
+            </li>
+          ))}
+        </ol>
+      </Section>
+      <Section part="talks" title="Writing and talks" hatch="ruled">
+        <div className={`${wide} mt-(--section)`}>
+          <ul className="border-b border-(--line)">{talks.map(t => <li key={t.title} className="border-t border-(--line)"><MediaRow {...t} /></li>)}</ul>
+        </div>
+      </Section>
       <Passage of="compass" />
     </Site>
   );
