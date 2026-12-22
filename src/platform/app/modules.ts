@@ -13,8 +13,9 @@ import { MODULES } from '@/platform/app/data/modules';
 import { installModuleApps } from '@/platform/app/extensions';
 import { isEnabled } from '@/platform/app/data/config';
 
-// What the palette gives a module to draw its entries: the manifest, the open prototype and item (so an
-// entry for the page you're on can be disabled), and a function that goes somewhere and closes the palette.
+// What the palette gives a module to draw its entries: the manifest, the open prototype or section item and the open
+// file (so the entry for the page you're on can be marked current), and a function that goes somewhere and closes the
+// palette. A module draws its entries with PaletteItem (#studio/ui), and its group without dividers: the shell adds those.
 export type PaletteContext = {
   manifest: Manifest;
   current: Prototype | undefined;
@@ -70,11 +71,9 @@ export type ModuleApp = {
   // A full-width area below the front page's panel, for a module whose front page contribution is visual rather than a
   // list: the panel stays narrow and first, and this fills the space under it. Modules with one show in `homeOrder`.
   homeBoard?: ComponentType<{ manifest: Manifest }>;
-  // CommandItems it adds to the palette's Places group, and groups of its own.
-  places?: ComponentType<PaletteContext>;
+  // Groups of its own in the palette, drawn with PaletteItem. Its section is already among the palette's places, which
+  // are the navigation's (src/platform/app/shell/places.ts).
   palette?: ComponentType<PaletteContext>;
-  // Where its palette groups sit among the other modules' groups, low first, when that differs from `order`.
-  paletteOrder?: number;
   // The browser half of its section's item type (module.ts declares the rest, ItemType), for items that need more than a
   // prototype's viewer. All optional: `tree` adjusts the item's file tree (it gets the policy its type's declaration
   // makes and returns its own, to add bundles, its own pages or a creation dialog); `landing` is the module's own page for an item, shown at the item's own address
