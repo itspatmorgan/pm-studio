@@ -169,7 +169,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   unless it is the one being looked at: the stage plays; index tiles play while pointed at; board tiles play while on
   screen and pause behind the peek. A moving visual that declares a still moment (`defineVisual({ still: <seconds> })`)
   plays to that moment before its first hold, so a held preview shows the finished frame, not one partway through.
-- **Loading.** Until a preview has drawn, `Live` shows a quiet placeholder at the visual's shape, then fades the preview in once it reports ready or an error, the signal Canvas waits on. Every preview goes
+- **Loading.** Until a preview has drawn, `Live` shows a quiet placeholder at the visual's shape, then fades the preview in once it reports ready or an error (the signal Canvas waits on) and the page is idle, since a same-origin preview finishing its first drawing would hold the fade up. Every preview goes
   through `Live`, so the index, Overview, the versions panel and the board load the same way.
 - `Board.tsx` is Featured on the front page: justified rows, split where they come out most even by the tiles' shapes
   (no tile widths are set by hand), where each tile grows by its format's aspect ratio, its name in the corner (shown on hover or focus where there's a pointer, always on touch), a soft spotlight once the pointer rests on a tile (the rest step back to 86%), and a

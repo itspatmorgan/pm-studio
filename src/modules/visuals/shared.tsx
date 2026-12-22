@@ -283,10 +283,22 @@ function useDrawn(frame: { current: HTMLElement | null }, live: boolean) {
     const el = frame.current;
     if (!live || drawn || !el) return;
     const settled = () => Boolean(el.querySelector(SETTLED));
-    if (settled()) return setDrawn(true);
-    const watch = new MutationObserver(() => settled() && setDrawn(true));
-    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: SETTLED_ATTRIBUTES });
-    return () => watch.disconnect();
+    // A view that reports ready often still has work to finish (its first drawing, its fonts), on the page's own thread
+    // since its frame is same-origin. The fade waits for the page to be idle, so it isn't held up partway through.
+    let idle: number | ReturnType<typeof setTimeout> = 0;
+    const show = () => {
+      if (idle) return;
+      // Safari has no idle callback; a short wait stands in for it.
+      idle = 'requestIdleCallback' in window ? requestIdleCallback(() => setDrawn(true), { timeout: 600 }) : setTimeout(() => setDrawn(true), 120);
+    };
+    const watch = new MutationObserver(() => settled() && show());
+    if (settled()) show();
+    else watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: SETTLED_ATTRIBUTES });
+    return () => {
+      watch.disconnect();
+      if ('cancelIdleCallback' in window) cancelIdleCallback(idle as number);
+      else clearTimeout(idle);
+    };
   }, [frame, live, drawn]);
   return drawn;
 }
