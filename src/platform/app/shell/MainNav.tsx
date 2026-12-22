@@ -11,8 +11,9 @@ import ImmersiveBar from './ImmersiveBar';
 import { NavButton, PlaceMenu, RailButton, RailLink, TooltipSide, type SectionNavControl } from './navControls';
 
 // Main navigation: a narrow icon rail, visible on every page. On a phone it is a top bar: the logo, a menu of
-// the places named after the current one, the button that opens the page's navigation as a sheet below it, search,
-// and last Float navigation, in the spot where the immersive bar has Dock navigation.
+// the places named after the current one, the navigation's two controls side by side (the button that opens the
+// page's navigation as a sheet below it, and Float navigation, in the spot where the immersive bar has Dock
+// navigation), and search last, at the far right.
 // Top: the logo (the front page), search, then the places: Home and the modules' sections. Bottom: Float navigation,
 // navigation visibility, the modules that sit there, and Studio settings. Light and dark follow the device, or a choice
 // in search (Appearance). Module entries come from <module folder>/app.tsx, so the rail has exactly the ones installed
@@ -90,12 +91,12 @@ export default function MainNav({ sectionNav, phone, where }: MainNavProps) {
             <PlaceMenu places={places} />
           </div>
           {sectionNav && <NavButton nav={sectionNav} />}
+          {immersiveButton}
           {!pageSearch && (
             <RailButton label='Search' onClick={openPalette}>
               <HugeiconsIcon icon={Search01Icon} size={16} />
             </RailButton>
           )}
-          {immersiveButton}
         </nav>
       </TooltipSide.Provider>
     );

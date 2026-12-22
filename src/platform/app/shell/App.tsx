@@ -26,9 +26,10 @@ export default function App() {
   const where = useWhere();
   const frame = useFrameState(where.deep);
   const phone = usePhone();
-  // The section navigation opens over the page on a phone and in the immersive frame.
+  // The section navigation is a sheet over the page on a phone, a panel floating over it immersive, and a column docked
+  // beside it in the studio (appPrefs.ts).
   const immersive = frame.frame === 'immersive';
-  const sectionNav = useSectionNav(phone || immersive || frame.frame === 'alone');
+  const sectionNav = useSectionNav(phone ? 'sheet' : immersive || frame.frame === 'alone' ? 'floating' : 'column');
   // How many section navigations are on the page (each SectionNav registers itself), so the rail
   // offers its hide/show toggle exactly when there is one.
   const [navs, setNavs] = useState(0);
@@ -38,8 +39,8 @@ export default function App() {
   const { close } = sectionNav;
   useEffect(close, [pathname, close]);
   const navState = useMemo(
-    () => ({ open: sectionNav.open, close, overlay: sectionNav.overlay }),
-    [sectionNav.open, close, sectionNav.overlay],
+    () => ({ open: sectionNav.open, close, mode: sectionNav.mode }),
+    [sectionNav.open, close, sectionNav.mode],
   );
 
   return (

@@ -14,7 +14,8 @@ import { flushSync } from 'react-dom';
 import { addressTheme } from '@/platform/app/shell/scenes';
 
 const COLOR_MODE_KEY = 'design-studio:color-mode'; // "light" | "dark"; unset = follow the system
-const SECTION_NAV_KEY = 'design-studio:section-nav'; // "open" | "closed"
+const SECTION_NAV_KEY = 'design-studio:section-nav'; // "open" | "closed", docked
+const FLOATING_NAV_KEY = 'design-studio:floating-nav'; // "open" | "closed", floating
 const SECTION_NAV_WIDTH_KEY = 'design-studio:section-nav-width'; // pixels
 const SHOW_ALL_FILES_KEY = 'design-studio:show-all-files'; // "shown" | "hidden"
 
@@ -87,24 +88,39 @@ export function usePhone() {
   );
 }
 
+// How the section navigation sits: a column docked beside the page (the studio frame), a panel floating over the page
+// (the immersive frame, frame.tsx), or a sheet over the page on a phone.
+export type SectionNavMode = 'column' | 'floating' | 'sheet';
+
+const saved = (key: string) => localStorage.getItem(key) !== 'closed';
+
 // The section navigation's open/closed state, shared by every section (Prototypes, the system content,
-// Systems, and any module's section). ⌘; (Ctrl+; on Windows) and the rail's toggle change it. Over the page
-// instead (`overlay`: on a phone, and in the immersive frame, frame.tsx) it is closed until asked for, not saved,
-// and closed again by Escape or by going somewhere (App.tsx, SectionNav.tsx).
-export function useSectionNav(overlay: boolean) {
-  const [open, setOpen] = useState(() => localStorage.getItem(SECTION_NAV_KEY) !== 'closed');
+// Systems, and any module's section). ⌘; (Ctrl+; on Windows) and the rail's or bar's button change it. Docked and
+// floating each keep their own, remembered by the browser and open until hidden: floating, the panel stays over the
+// page as you pick what to open, so a prototype shows its other parts when it opens, and once hidden the page has the
+// window until you show it again. As a sheet (a phone, where it covers the screen) it is closed until asked for, not
+// saved, and closed again by Escape or by going somewhere (App.tsx, SectionNav.tsx).
+export function useSectionNav(mode: SectionNavMode) {
+  const [docked, setDocked] = useState(() => saved(SECTION_NAV_KEY));
+  const [floating, setFloating] = useState(() => saved(FLOATING_NAV_KEY));
   const [sheet, setSheet] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem(SECTION_NAV_KEY, open ? 'open' : 'closed');
-  }, [open]);
-
-  const toggle = useCallback(() => (overlay ? setSheet(o => !o) : setOpen(o => !o)), [overlay]);
-  const close = useCallback(() => setSheet(false), []);
-  // Leaving the overlay (a wider window, or the studio frame) closes it, so it doesn't reappear by itself.
+    localStorage.setItem(SECTION_NAV_KEY, docked ? 'open' : 'closed');
+  }, [docked]);
   useEffect(() => {
-    if (!overlay) setSheet(false);
-  }, [overlay]);
+    localStorage.setItem(FLOATING_NAV_KEY, floating ? 'open' : 'closed');
+  }, [floating]);
+
+  const toggle = useCallback(
+    () => ({ column: setDocked, floating: setFloating, sheet: setSheet })[mode](o => !o),
+    [mode],
+  );
+  const close = useCallback(() => setSheet(false), []);
+  // Leaving the sheet (a wider window) closes it, so it doesn't reappear by itself.
+  useEffect(() => {
+    if (mode !== 'sheet') setSheet(false);
+  }, [mode]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -129,13 +145,13 @@ export function useSectionNav(overlay: boolean) {
   }, [toggle]);
 
   useEffect(() => {
-    if (!overlay || !sheet) return;
+    if (mode !== 'sheet' || !sheet) return;
     const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && setSheet(false);
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [overlay, sheet]);
+  }, [mode, sheet]);
 
-  return { open: overlay ? sheet : open, toggle, close, overlay };
+  return { open: { column: docked, floating, sheet }[mode], toggle, close, mode };
 }
 
 // Whether the prototype navigation lists every file, not just what the app opens (dev only). Shared
@@ -158,12 +174,12 @@ export function useShowAllFiles() {
   return [showAll, toggle] as const;
 }
 
-// Whether the section navigation is showing, whether it opens over the page, and how to close it there. Each
-// SectionNav (shell/nav/) reads it and hides itself.
-export const SectionNavContext = createContext<{ open: boolean; close: () => void; overlay: boolean }>({
+// Whether the section navigation is showing, how it sits, and how to close its sheet. Each SectionNav (shell/nav/)
+// reads it and hides itself.
+export const SectionNavContext = createContext<{ open: boolean; close: () => void; mode: SectionNavMode }>({
   open: true,
   close: () => {},
-  overlay: false,
+  mode: 'column',
 });
 export const useSectionNavState = () => useContext(SectionNavContext);
 

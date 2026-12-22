@@ -3,16 +3,16 @@
 // width you can drag (remembered, and the same for every section), and it hides when the rail's
 // toggle (or ⌘;) hides navigation, for every section alike. What goes inside is up to the
 // section: a NavHeader (NavHeader.tsx) on top, then a list or tree (NavList.tsx, FileTree.tsx).
-// Over the page (useSectionNav's overlay) it opens only when asked for, and following a link in it closes it: on a
-// phone a sheet that fills the screen below the top bar (or the immersive bar), and in the immersive frame on a
-// wider screen a panel floating at the left, closed again by a click beside it (frame.tsx).
+// How it sits is useSectionNav's mode (appPrefs.ts): docked, a column beside the page; floating (the immersive frame on a
+// wider screen, frame.tsx), a panel over the page at the left, below the bar, which stays as you pick what to open and
+// hides only with its button; and on a phone a sheet that fills the screen below the top bar (or the immersive bar),
+// which following a link in closes.
 // The sheet scales everything in it by the same step (text, icons, spacing), so it keeps the desktop
 // navigation's balance at a size read and tapped on a phone; rows also get more height (navRow.ts).
 import { useContext, useEffect, type MouseEvent, type ReactNode } from 'react';
 import {
   NAV_WIDTH,
   SectionNavPresenceContext,
-  usePhone,
   useSectionNavState,
   useSectionNavWidth,
 } from '@/platform/app/shell/appPrefs';
@@ -21,8 +21,7 @@ import { useFrame } from '@/platform/app/shell/frame';
 
 export function SectionNav({ label, children }: { label: string; children: ReactNode }) {
   const { width, resizing, handleProps } = useSectionNavWidth();
-  const { open, close, overlay } = useSectionNavState();
-  const phone = usePhone();
+  const { open, close, mode } = useSectionNavState();
   const { frame } = useFrame();
   const immersive = frame === 'immersive';
   // Present on the page even while hidden, so the rail can offer to show it again.
@@ -33,7 +32,7 @@ export function SectionNav({ label, children }: { label: string; children: React
   }, [register]);
   if (!open || frame === 'alone') return null;
   const closeOnLink = (e: MouseEvent) => e.target instanceof Element && e.target.closest('a[href]') && close();
-  if (overlay && phone)
+  if (mode === 'sheet')
     return (
       <aside
         aria-label={label}
@@ -49,19 +48,15 @@ export function SectionNav({ label, children }: { label: string; children: React
         </div>
       </aside>
     );
-  if (overlay)
+  if (mode === 'floating')
     return (
-      <>
-        <div aria-hidden className='fixed inset-0 z-30' onClick={close} />
-        <aside
-          aria-label={label}
-          onClick={closeOnLink}
-          style={{ width }}
-          className='fixed top-16 bottom-3 left-3 z-40 flex flex-col overflow-hidden rounded-xl surface-panel animate-in fade-in-0 slide-in-from-top-1 duration-200 motion-reduce:animate-none'
-        >
-          {children}
-        </aside>
-      </>
+      <aside
+        aria-label={label}
+        style={{ width }}
+        className='fixed top-16 bottom-3 left-3 z-40 flex flex-col overflow-hidden rounded-xl surface-panel animate-in fade-in-0 slide-in-from-top-1 duration-200 motion-reduce:animate-none'
+      >
+        {children}
+      </aside>
     );
   return (
     <aside
