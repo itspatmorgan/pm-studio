@@ -1,10 +1,10 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { useLink } from '../provider';
-import { HugeiconsIcon, Mail01Icon } from '../../libraries/icons';
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { Button } from '../button';
 import { Mark } from '../mark';
 import { wide } from '../section';
 import { scrollParent, useDark, useIsomorphicLayoutEffect } from '../theme-hooks';
+import { Tooltip } from '@base-ui/react/tooltip';
+import { usePortal, useLink } from '../provider';
 import { link, Out, serif, statement } from '../type';
 import styles from './site-shell.module.css';
 
@@ -22,7 +22,7 @@ const ways = [['LinkedIn', social.linkedin], ['X', social.x], ['GitHub', social.
 export type Page = { id: string; name: string; /** Its view in the prototype. */ to: string };
 
 // The running head is ruled like the rest of the page: his mark in a square at one end, the light in a square at the other, and the
-// places between them. On a phone the places have a row of their own, which is the part that stays as the page is scrolled. Writing to him isn't a place, so it's in a box of its own, as the light is. One pen line marks the place you're in. It goes to the name you point at, and comes back.
+// places between them. On a phone the places have a row of their own, which is the part that stays as the page is scrolled. Writing to him isn't a place, so it's in a square of its own, as the light is. One pen line marks the place you're in. It goes to the name you point at, and comes back.
 
 type Span = { x: number; w: number };
 
@@ -89,13 +89,19 @@ function turn(el: HTMLElement) {
 }
 
 /** The sun by day and the moon by night. Pointing at it starts the eclipse, and pressing it goes through with it. */
-export function ThemeToggle({ className = '' }: { className?: string }) {
+export function ThemeToggle({ className = '', ref: given, ...props }: { className?: string } & Omit<ComponentProps<'button'>, 'className' | 'children'>) {
   const ref = useRef<HTMLButtonElement>(null);
+  // A tooltip around it needs the button too.
+  const both = (el: HTMLButtonElement | null) => {
+    ref.current = el;
+    if (typeof given === 'function') given(el);
+    else if (given) given.current = el;
+  };
   const dark = useDark(ref);
   const id = useId();
   const label = `Switch to ${dark ? 'light' : 'dark'} mode`;
   return (
-    <button ref={ref} type="button" onClick={() => { const el = ref.current?.closest<HTMLElement>('[data-color-mode]'); if (el) turn(el); }} aria-label={label} title={label} className={`${styles.light} inline-grid place-items-center ${className}`}>
+    <button {...props} ref={both} type="button" onClick={e => { props.onClick?.(e); const el = ref.current?.closest<HTMLElement>('[data-color-mode]'); if (el) turn(el); }} aria-label={label} className={`${styles.light} inline-grid place-items-center ${className}`}>
       <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true">
         <mask id={id}>
           <rect width="24" height="24" fill="#fff" />
@@ -110,6 +116,97 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
   );
 }
 
+/** What the light does when pressed, read from the page's mode as the tip opens. */
+function ModeName() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const dark = useDark(ref);
+  return <span ref={ref}>{dark ? 'Light mode' : 'Dark mode'}</span>;
+}
+
+// The envelope and the paper plane it folds into, as the same four corners and the same three points of one fold: its flap is the
+// plane's crease. Drawn a little smaller, the plane weighs what the envelope does.
+type Pt = readonly [number, number];
+const ENVELOPE: { edge: Pt[]; fold: Pt[] } = {
+  edge: [[3.8, 6.6], [20.2, 6.6], [20.2, 17.4], [3.8, 17.4]],
+  fold: [[3.8, 6.6], [12, 12.4], [20.2, 6.6]],
+};
+const PLANE: typeof ENVELOPE = {
+  edge: [[3.1, 9.45], [20.3, 3.1], [14.55, 19.65], [10, 12.3]],
+  fold: [[10, 12.3], [15.15, 7.7], [20.3, 3.1]],
+};
+const between = (from: Pt[], to: Pt[], t: number) => from.map(([x, y], i) => `${(x + (to[i][0] - x) * t).toFixed(2)},${(y + (to[i][1] - y) * t).toFixed(2)}`).join(' ');
+const ease = (t: number) => 1 - (1 - t) ** 3;
+
+/** The envelope. Pointing at it folds it into a paper plane, and pressing it sends the plane off, as the light's eclipse goes
+    through when it's pressed. It's an envelope again once the pointer has left, since the letter has gone. The corners move by
+    script, since not every browser can ease a shape's outline from one to another in CSS. */
+export function MailButton({ href, className = '', ...props }: { href: string; className?: string } & Omit<ComponentProps<'a'>, 'href' | 'className' | 'children'>) {
+  const edge = useRef<SVGPolygonElement>(null);
+  const fold = useRef<SVGPolylineElement>(null);
+  const shape = useRef({ t: 0, frame: 0 });
+  const [sent, setSent] = useState(false);
+  const shapeTo = (to: 0 | 1, at = false) => {
+    const s = shape.current;
+    cancelAnimationFrame(s.frame);
+    const draw = (t: number) => {
+      s.t = t;
+      edge.current?.setAttribute('points', between(ENVELOPE.edge, PLANE.edge, t));
+      fold.current?.setAttribute('points', between(ENVELOPE.fold, PLANE.fold, t));
+    };
+    if (at || matchMedia('(prefers-reduced-motion: reduce)').matches) return draw(to);
+    const from = s.t, start = performance.now(), length = 380 * Math.abs(to - from);
+    const step = (now: number) => {
+      const k = length ? Math.min(1, (now - start) / length) : 1;
+      draw(from + (to - from) * ease(k));
+      if (k < 1) s.frame = requestAnimationFrame(step);
+    };
+    s.frame = requestAnimationFrame(step);
+  };
+  useEffect(() => () => cancelAnimationFrame(shape.current.frame), []);
+  const leave = () => {
+    if (sent) {
+      setSent(false);
+      shapeTo(0, true);
+    } else shapeTo(0);
+  };
+  return (
+    <a
+      {...props}
+      href={href}
+      aria-label="Email me"
+      data-sent={sent ? '' : undefined}
+      onPointerEnter={e => { props.onPointerEnter?.(e); if (e.pointerType === 'mouse' && !sent) shapeTo(1); }}
+      onPointerLeave={e => { props.onPointerLeave?.(e); if (e.pointerType === 'mouse') leave(); }}
+      onFocus={e => { props.onFocus?.(e); if (e.currentTarget.matches(':focus-visible') && !sent) shapeTo(1); }}
+      onBlur={e => { props.onBlur?.(e); leave(); }}
+      onClick={e => { props.onClick?.(e); shapeTo(1, shape.current.t > 0.5); setSent(true); }}
+      className={`${styles.mail} inline-grid place-items-center ${className}`}
+    >
+      <svg viewBox="0 0 24 24" className="size-7 overflow-visible" aria-hidden="true">
+        <g className={styles.letter} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
+          <polygon ref={edge} points={between(ENVELOPE.edge, PLANE.edge, 0)} />
+          <polyline ref={fold} points={between(ENVELOPE.fold, PLANE.fold, 0)} />
+        </g>
+      </svg>
+    </a>
+  );
+}
+
+/** A name for a square in the head, shown under it a moment after it's pointed at or reached with the keyboard, and at once when the
+    pointer moves on to the next. A phone never shows one, so each square also says what it is to a screen reader. */
+function HeadTip({ label, children }: { label: ReactNode; children: ReactElement }) {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger render={children} />
+      <Tooltip.Portal container={usePortal()}>
+        <Tooltip.Positioner side="bottom" sideOffset={8} collisionPadding={8} className="z-50">
+          <Tooltip.Popup className={`${styles.tip} ${serif}`}>{label}</Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  );
+}
+
 export function SiteShell({ home, pages, current, colophon, children }: { /** The front page's view. */ home: string; pages: Page[]; /** The place this page is in. */ current?: string; /** The view that says how the site is made, linked from the foot. */ colophon?: string; children: ReactNode }) {
   const Link = useLink();
   const page = useRef<HTMLDivElement>(null);
@@ -121,14 +218,20 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
     <div ref={page} className={styles.page}>
       <header className={`${styles.head} sticky top-0 z-30 max-sm:-top-12 border-b border-(--line) bg-background`}>
         <div className={`${wide} flex items-stretch max-sm:flex-wrap max-sm:px-0! sm:h-14 md:h-16`}>
-          <Link to={home} aria-label="Patrick Morgan, home" aria-current={current === 'home' ? 'page' : undefined} className={`${styles.end} grid w-12 shrink-0 place-items-center border-x border-(--line) max-sm:h-12 max-sm:border-l-0 sm:w-14 md:w-16`}>
-            <Mark framed={false} className="size-9 md:size-10" />
-          </Link>
-          <Places pages={pages} current={current} />
-          <a href={EMAIL} className={`${styles.end} ${serif} flex items-center gap-2 border-l border-(--line) px-5 text-[0.9375rem] max-sm:ml-auto sm:text-[1rem] md:text-[1.125rem] lg:px-6`}>
-            <HugeiconsIcon icon={Mail01Icon} size={16} aria-hidden="true" /> <span className={styles.label}>Email me</span>
-          </a>
-          <ThemeToggle className={`${styles.end} w-12 shrink-0 border-x border-(--line) max-sm:h-12 max-sm:border-r-0 sm:w-14 md:w-16`} />
+          <Tooltip.Provider delay={450} closeDelay={0}>
+            <HeadTip label="Home">
+              <Link to={home} aria-label="Patrick Morgan, home" aria-current={current === 'home' ? 'page' : undefined} className={`${styles.end} grid w-12 shrink-0 place-items-center border-x border-(--line) max-sm:h-12 max-sm:border-l-0 sm:w-14 md:w-16`}>
+                <Mark framed={false} className="size-9 md:size-10" />
+              </Link>
+            </HeadTip>
+            <Places pages={pages} current={current} />
+            <HeadTip label={<>Email me <span className={styles.address}>{EMAIL.replace('mailto:', '')}</span></>}>
+              <MailButton href={EMAIL} className={`${styles.end} w-12 shrink-0 border-l border-(--line) max-sm:ml-auto max-sm:h-12 sm:w-14 md:w-16`} />
+            </HeadTip>
+            <HeadTip label={<ModeName />}>
+              <ThemeToggle className={`${styles.end} w-12 shrink-0 border-x border-(--line) max-sm:h-12 max-sm:border-r-0 sm:w-14 md:w-16`} />
+            </HeadTip>
+          </Tooltip.Provider>
         </div>
       </header>
       <main className={styles.body}>{children}</main>

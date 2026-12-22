@@ -12,7 +12,7 @@ The platform names no team module. Where it needs to know something a module dec
 
 Small and independent: one pull request each.
 
-- **Large assets in a live preview.** A view importing a file over 2 MB said "Preview inputs could not be verified" for good, and styles compiled twice at once lost their evidence. `vite-artifact-revisions-plugin.js` and its test in `src/platform/node/build/`, `src/platform/context/maintainers/source.md`. Design Studio #130 changed the same plugin after 0.6.1 (views that import files lazily): merge that first, then see what is left.
+- **Large assets in a live preview.** A view importing a file over 2 MB said "Preview inputs could not be verified" for good, and styles compiled twice at once lost their evidence. `vite-artifact-revisions-plugin.js` and its test in `src/platform/node/build/`, `src/platform/context/maintainers/source.md`. Design Studio 0.7.0 fixed two other causes of the same notice (lazy imports and moved views) in the same plugin, so this is only the size limit and the double compile.
 - **Tall views with no system scroll.** `min-h-[0px]` in `src/platform/modules/view/preview/PreviewSurface.tsx`, since `min-h-0` reads the view's own theme, which a prototype with no system doesn't have.
 - **Embeds load as they come near.** `src/platform/modules/view/ViewEmbed.tsx`, `src/platform/modules/view/README.md`: a long document no longer starts every view at once.
 - **The canvas takes the keyboard on a drop**, so Delete no longer reaches the row it was dragged from: `src/platform/modules/canvas/Canvas.tsx`.
@@ -32,7 +32,7 @@ A system's `theme.css` can import a package's plain production CSS, scoped at bu
 A canvas shows a picture file from its own prototype by its path, so no bytes are stored in the canvas. Documented in `src/platform/modules/canvas/README.md`.
 
 - In `src/platform/modules/canvas/`: `pictures.ts` and its test, `usePictures.ts`, `vite.ts`, `loader.ts`, the `image` type in `tools.ts`, the guards in `slim.ts`, `type.ts` and `references.ts`, `format.ts`, and `skills/use-canvas/SKILL.md`.
-- Needs module Vite plugins (`vite.ts`, package 9).
+- Loaded through the canvas's own `vite.ts`, which Design Studio supports since 0.7.0.
 
 ## 4. Views opened with settings
 
@@ -82,7 +82,7 @@ The front page as a board (`homeBoard`, with the larger search and its results o
 
 What a module that hosts files needs from the platform. Documented in `src/platform/context/modules.md` (build.ts and Files the platform runs whole) and `src/platform/context/assets.md`.
 
-- A module's `vite.ts` (`vite.config.ts`), `ModuleBuild.prepare` and `keeps` (`src/platform/core/modules/index.ts`, `build-manifest.js`), `uses.ts` (`src/platform/node/lib/module-uses.js`, `studio-settings.js`, `studio-runtime.js`), `useFileStatus` (`app/modules.ts`, `app/extensions.ts`), `moduleEnabled` on `#studio/server`, and `section.owns` in `src/platform/node/build/vite-manifest-watch-plugin.js`.
+- `ModuleBuild.prepare` and `keeps` (`src/platform/core/modules/index.ts`, `build-manifest.js`), `uses.ts` (`src/platform/node/lib/module-uses.js`, `studio-settings.js`, `studio-runtime.js`), `useFileStatus` (`app/modules.ts`, `app/extensions.ts`), `moduleEnabled` on `#studio/server`, and `section.owns` in `src/platform/node/build/vite-manifest-watch-plugin.js`.
 - Media itself (`src/modules/media/`) has its own list in its README, Toward Design Studio. Here it also adds the `media` script and `wrangler` in `package.json`, `allowBuilds` in `pnpm-workspace.yaml`, and the credential in `.github/workflows/checks.yml`.
 
 ## 10. Covers and share images
@@ -91,6 +91,7 @@ A picture on every card and every shared link, captured from the item itself. Do
 
 - What is shown: `src/platform/core/cover.ts` and `share.ts` and their tests, `cover` on a file type (`view/type.ts`), `file-types.js`, `src/platform/app/data/types.ts`, `src/platform/node/templates/prototype/meta.json`, the `meta` op in `src/platform/node/build/files/ops.js`.
 - Which pictures are wanted: `src/platform/node/lib/covers.ts` and its test. Taking and keeping them: `cover-pictures.ts`, `src/platform/node/cli/studio-covers.js` (`studio.js`), `src/platform/node/build/vite-covers-plugin.js`.
+- `vite.config.ts` adds the covers plugin.
 - Drawing them: `src/platform/app/items/ItemCover.tsx`, `PrototypeCard.tsx`, `src/platform/modules/systems/pages/SystemCover.tsx`, `SystemsIndex.tsx`. A system's cover is drawn live and could go first.
 - Links: `src/platform/node/build/vite-social-metadata-plugin.js` and its test, and `share` in `studio.config.json`.
 
