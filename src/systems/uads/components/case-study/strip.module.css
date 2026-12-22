@@ -12,7 +12,7 @@
   }
 }
 .track {
-  /* A slide's width, and so its frame's height, which the cover's lockup takes. */
+  /* A slide's width. */
   --slide: min(44rem, 84vw);
   display: flex;
   gap: 1rem;
@@ -33,11 +33,6 @@
   flex: none;
   width: min(24rem, 74vw);
   scroll-snap-align: start;
-}
-.lockup {
-  display: flex;
-  flex-direction: column;
-  height: calc(var(--slide) * 9 / 16);
 }
 .slide {
   flex: none;

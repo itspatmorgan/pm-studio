@@ -63,7 +63,7 @@ export default function Work() {
         );
       })}
       <section data-part="career" className="mt-(--section)">
-        <Block as="h2" hatch="plumes" title="Career" side="2012 – now" />
+        <Block as="h2" hatch="plumes" title="Career" />
         {/* A ledger: when, where and as what, and what it was. The last is held to two even lines, as the name and role are, so every row
             is one height and reads straight across. */}
         <ol className={`${wide} mt-(--opening)`}>

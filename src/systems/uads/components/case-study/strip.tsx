@@ -89,7 +89,7 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
           {tour && <TourBar tour={tour} still />}
         </span>
         <span className={`${named} mt-2 block max-md:text-[1.125rem]`}>{frame.title}</span>
-        {frame.line && <span className={`${body} mt-2 block max-w-[52ch] max-md:hidden`}>{frame.line}</span>}
+        {frame.line && <span className={`${body} mt-2 block max-w-[52ch] text-balance! max-md:hidden`}>{frame.line}</span>}
       </button>
     </li>
   );
@@ -120,10 +120,9 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
       </header>
       <ol ref={track} aria-label={`${title}, a slide at a time`} className={styles.track}>
         <li className={`${styles.cover} max-md:hidden`}>
-          {/* One unit, as tall as the slide's frame beside it: the title's capitals start at the frame's top edge and the button ends on
-              its bottom one. What it is reads down from the top, its facts closed between two rules; the way in stands apart at the
-              foot. */}
-          <div className={styles.lockup}>
+          {/* The title's capitals start at the top edge of the slide's frame beside it, and the rest reads down from there: what it is, its
+              facts closed between two rules, then the way in. */}
+          <div className="flex flex-col">
             <h3 id={`${id}-title`} className={`${serif} text-[1.75rem] leading-[1.15] tracking-[-0.015em] text-balance [text-box:trim-both_cap_alphabetic]`}>{title}</h3>
             <p className="mt-5 text-[15px] leading-[1.6] text-pretty lg:mt-7">{subline}</p>
             <dl className="mt-6 lg:mt-8 border-b border-(--line) text-[14px] leading-snug">
@@ -136,7 +135,7 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
               ))}
             </dl>
             {/* An extra way in, for whoever wants the slides large and one at a time: the slides themselves are the first. */}
-            <button type="button" onClick={e => open(0, e.currentTarget)} className={`${outlined} mt-auto cursor-pointer self-start`}>
+            <button type="button" onClick={e => open(0, e.currentTarget)} className={`${outlined} mt-6 cursor-pointer self-start lg:mt-8`}>
               View as slideshow
               <HugeiconsIcon icon={ArrowExpand01Icon} size={14} aria-hidden="true" />
             </button>
