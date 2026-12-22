@@ -243,6 +243,7 @@ export function HouseMaker({
             {canDescribe ? (
               <TextField
                 label='Or describe your own'
+                supportingText='Painted when you build your house.'
                 value={choice.subject === 'own' ? choice.words : ''}
                 onChange={event => onChange({ ...choice, subject: 'own', words: event.target.value })}
                 maxLength={400}
