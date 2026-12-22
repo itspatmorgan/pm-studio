@@ -38,14 +38,14 @@
   width: min(44rem, 80vw);
   scroll-snap-align: start;
 }
-/* A slide is its demo, recut to the row: the stage's own hairline is its edge, with nothing of its page's caption or shadow. Until
-   it's made, a box holds its place at the stage's usual shape. */
-.held {
+/* Every slide is cut to one frame, the stage's usual shape on the product's own ground, and its demo is drawn whole in it, centred,
+   so a short one isn't left high and a tall one isn't cut off. Until it's made, the frame holds its place. */
+.frame {
   aspect-ratio: 1100 / 675;
   border: 1px solid var(--line);
+  transition: border-color 150ms;
 }
-.shot:hover .held,
-.shot:hover [class~='cs-stage'] {
+.shot:hover .frame {
   border-color: var(--pen);
 }
 /* In a frame, a demo keeps its page's setting but none of a slide's room above it. */
@@ -66,9 +66,8 @@
 .bare.bare.bare [class~='cs-scene'] {
   margin: 0;
 }
-/* Every slide in a row is cut to one shape, the stage's usual one, so the row reads as one strip of film. */
+/* The frame is its edge and its ground: the stage inside keeps its own shape and room, but none of its own. */
 .bare.bare.bare :is([class~='cs-stage'], [class~='ps-stage']) {
-  aspect-ratio: 1100 / 675;
-  height: auto;
-  min-height: 0;
+  border-color: transparent;
+  background: none;
 }

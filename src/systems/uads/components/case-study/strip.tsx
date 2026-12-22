@@ -72,7 +72,7 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
   return (
     <li ref={ref} className={styles.slide}>
       <button type="button" onClick={onOpen} aria-label={`Show: ${frame.title}`} className={`group block w-full cursor-pointer text-left ${styles.shot}`}>
-        <span inert className="block">{near ? <Fitted product={product} fill bare>{frame.demo}</Fitted> : <span className={`block ${styles.held}`} />}</span>
+        <span inert className={`texture-bg relative block ${styles.frame}`}>{near && <Fitted product={product} bare>{frame.demo}</Fitted>}</span>
         <span className={`${small} mt-5 flex items-center gap-2`}>
           {n} of {of}
           <HugeiconsIcon icon={ArrowExpand01Icon} size={13} aria-hidden="true" className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
