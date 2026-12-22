@@ -8,7 +8,7 @@ import { TourBar, TourCaption, TourHost, TourPlay, type Tour } from '@unknown-ar
 import { usePortal } from '../provider';
 import { body, name as named, serif, small } from '../type';
 import study from './case-study.module.css';
-import { CompanyName, type Company } from './company';
+import type { Company } from './company';
 import styles from './strip.module.css';
 
 // A case study as a row of its slides, for a page that gathers them, under its company's title block. It runs off the page to the
@@ -109,10 +109,10 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
   };
   const step = (by: number) => setAt(i => (i === null ? i : Math.min(frames.length - 1, Math.max(0, i + by))));
   const shown = at === null ? null : frames[at];
-  // The slide on show's steps: the demo has the field to itself, and its narration and controls are in the bar.
+  // The slide on show's steps: the demo has the field to itself, and its narration and controls are at the foot.
   const [tour, setTour] = useState<Tour | null>(null);
   const playing = shown && !shown.cover ? tour : null;
-  const { company, subline, brief } = caseStudy;
+  const { subline, brief } = caseStudy;
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`${styles.study} scroll-mt-24 md:scroll-mt-28`}>
       {/* On a phone there's no room beside the slides, so what it is comes first, in a line, and the slides lead. */}
@@ -164,36 +164,18 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
             className={`${sheet.sheet} fixed inset-0 z-50 flex flex-col border-(--line) bg-background text-foreground outline-none md:inset-6 md:border lg:inset-x-12 lg:inset-y-8`}
             style={{ '--from': from } as never}
           >
-            {/* Read top down: where you are and the way on, then what this slide says, then the picture that shows it, which has the rest to
-                itself. Everything that only works the show is small and in the bar: the step it's on, pause, and the way on. */}
-            <header className="flex h-14 shrink-0 items-stretch border-b border-(--line) pl-5 md:pl-8">
-              {/* The company is enough to say where you are; the slide's own title is the one to read. */}
-              <Dialog.Title className="sr-only">{title}</Dialog.Title>
-              <span className={`${serif} min-w-0 self-center truncate [white-space:nowrap]! text-[1.125rem] leading-[1.3] md:text-[1.25rem]`}><CompanyName company={company} /></span>
-              <div className="ml-auto flex min-w-0 shrink-0 items-center gap-3 pl-3 max-md:gap-2 max-md:pr-1 md:pl-4">
-                {playing?.caption !== undefined && <TourCaption tour={playing} className={`${small} relative whitespace-nowrap max-[74rem]:hidden`} />}
-                {playing && <div className={styles.steps}><TourBar tour={playing} play={false} /></div>}
-                {playing && <TourPlay tour={playing} size={14} className="grid size-8 shrink-0 cursor-pointer place-items-center transition-colors hover:bg-(--stock) hover:text-(--on-stock) focus-visible:bg-(--stock) focus-visible:text-(--on-stock)" />}
+            {/* A ruled bar, the picture on its field, and a ruled bar. On top is only what this slide says; what works the show is at the foot. */}
+            <Dialog.Title className="sr-only">{title}</Dialog.Title>
+            <header className="flex shrink-0 items-stretch border-b border-(--line)">
+              {/* The line stays one line where there's room, and is evened out where it wraps. */}
+              <div className="min-w-0 flex-1 px-5 py-5 md:px-8">
+                <p className={`${named} text-balance max-md:text-[1.25rem]`}>{shown?.title}</p>
+                {shown?.line && <p className={`${body} mt-2 text-balance!`}>{shown.line}</p>}
               </div>
-              <span className={`${small} mr-4 ml-2 shrink-0 self-center max-md:hidden`}>{at === null ? '' : `${at + 1} of ${frames.length}`}</span>
-              <button type="button" aria-label="Previous" disabled={!at} onClick={() => step(-1)} className={`${celled} max-md:hidden`}><HugeiconsIcon icon={ArrowLeft01Icon} size={18} /></button>
-              <button type="button" aria-label="Next" disabled={at === frames.length - 1} onClick={() => step(1)} className={`${celled} max-md:hidden`}><HugeiconsIcon icon={ArrowRight01Icon} size={18} /></button>
               <Dialog.Close aria-label="Close" className={celled}>
                 <HugeiconsIcon icon={Cancel01Icon} size={18} />
               </Dialog.Close>
             </header>
-            {/* The line stays one line where there's room, and is evened out where it wraps. */}
-            <div className="shrink-0 border-b border-(--line) px-5 py-5 md:px-8">
-              <p className={`${named} text-balance max-md:text-[1.25rem]`}>{shown?.title}</p>
-              {shown?.line && <p className={`${body} mt-2 text-balance!`}>{shown.line}</p>}
-              {/* Where the bar has no room for a step's words they're here, laid in one place, so it's as tall as the longest from the start. */}
-              {playing?.caption !== undefined && (
-                <div className={`${small} mt-3 grid text-balance min-[74rem]:hidden`}>
-                  {playing.steps.map((s, i) => <span key={i} aria-hidden="true" className="invisible col-start-1 row-start-1">{s.caption}</span>)}
-                  <TourCaption tour={playing} className="relative col-start-1 row-start-1" />
-                </div>
-              )}
-            </div>
             <div className={`relative min-h-0 flex-1 ${dots}`}>
               <div className="absolute inset-5 [container-type:size] md:inset-8">
                 {shown?.cover ? (
@@ -205,12 +187,30 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
                 )}
               </div>
             </div>
-            {/* On a phone the way on sits under the thumb. */}
-            <nav aria-label="Slides" className="flex h-14 shrink-0 items-stretch justify-between border-t border-(--line) md:hidden">
-              <button type="button" aria-label="Previous" disabled={!at} onClick={() => step(-1)} className={`${celled} border-r border-l-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={18} /></button>
-              <span className={`${small} self-center`}>{at === null ? '' : `${at + 1} of ${frames.length}`}</span>
-              <button type="button" aria-label="Next" disabled={at === frames.length - 1} onClick={() => step(1)} className={celled}><HugeiconsIcon icon={ArrowRight01Icon} size={18} /></button>
-            </nav>
+            {/* Where the foot has no room for a step's words they're over it, laid in one place, so it's as tall as the longest from the start. */}
+            {playing?.caption !== undefined && (
+              <div className={`${small} grid shrink-0 border-t border-(--line) px-5 py-3 text-balance md:px-8 min-[68rem]:hidden`}>
+                {playing.steps.map((s, i) => <span key={i} aria-hidden="true" className="invisible col-start-1 row-start-1">{s.caption}</span>)}
+                <TourCaption tour={playing} className="relative col-start-1 row-start-1" />
+              </div>
+            )}
+            {/* On the left the step the picture is on, its controls first so they hold still as its words change; on the right the slide. */}
+            <footer className="flex h-14 shrink-0 items-stretch border-t border-(--line)">
+              {playing && (
+                <>
+                  <TourPlay tour={playing} size={14} className={`${celled} border-r border-l-0!`} />
+                  <div className="flex items-center gap-4 pl-5">
+                    <div className={styles.steps}><TourBar tour={playing} play={false} /></div>
+                    {playing.caption !== undefined && <TourCaption tour={playing} className={`${small} relative whitespace-nowrap max-[68rem]:hidden`} />}
+                  </div>
+                </>
+              )}
+              <nav aria-label="Slides" className="ml-auto flex shrink-0 items-stretch">
+                <span className={`${small} mr-5 self-center`}>{at === null ? '' : `${at + 1} of ${frames.length}`}</span>
+                <button type="button" aria-label="Previous" disabled={!at} onClick={() => step(-1)} className={celled}><HugeiconsIcon icon={ArrowLeft01Icon} size={18} /></button>
+                <button type="button" aria-label="Next" disabled={at === frames.length - 1} onClick={() => step(1)} className={celled}><HugeiconsIcon icon={ArrowRight01Icon} size={18} /></button>
+              </nav>
+            </footer>
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>

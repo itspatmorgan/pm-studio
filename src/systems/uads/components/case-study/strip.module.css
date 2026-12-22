@@ -86,7 +86,7 @@
   border-color: transparent;
   background: none;
 }
-/* In the show's bar the steps are small, since they only say how far along the picture is. */
+/* At the show's foot the steps are small, since they only say how far along the picture is. */
 .steps.steps [class~='cs-beats'] i {
   width: 0.625rem;
 }
