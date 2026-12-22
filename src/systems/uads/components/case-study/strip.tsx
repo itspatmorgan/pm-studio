@@ -186,6 +186,8 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
                   shown && <TourHost.Provider value={setTour}><Fitted key={at} product={product} upTo={1.5}>{shown.demo}</Fitted></TourHost.Provider>
                 )}
               </div>
+              {/* The picture's progress is the line under it, so it can't be taken for the slide's number in the bar. */}
+              {playing && <div className={styles.steps}><TourBar tour={playing} play={false} /></div>}
             </div>
             {/* Where the foot has no room for a step's words they're over it, laid in one place, so it's as tall as the longest from the start. */}
             {playing?.caption !== undefined && (
@@ -194,15 +196,12 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
                 <TourCaption tour={playing} className="relative col-start-1 row-start-1" />
               </div>
             )}
-            {/* On the left the step the picture is on, its controls first so they hold still as its words change; on the right the slide. */}
+            {/* On the left the step the picture is on, pause first so it holds still as the words change; on the right the slide. */}
             <footer className="flex h-14 shrink-0 items-stretch border-t border-(--line)">
               {playing && (
                 <>
                   <TourPlay tour={playing} size={14} className={`${celled} border-r border-l-0!`} />
-                  <div className="flex items-center gap-4 pl-5">
-                    <div className={styles.steps}><TourBar tour={playing} play={false} /></div>
-                    {playing.caption !== undefined && <TourCaption tour={playing} className={`${small} relative whitespace-nowrap max-[68rem]:hidden`} />}
-                  </div>
+                  {playing.caption !== undefined && <TourCaption tour={playing} className={`${small} relative self-center pl-5 whitespace-nowrap max-[68rem]:hidden`} />}
                 </>
               )}
               <nav aria-label="Slides" className="ml-auto flex shrink-0 items-stretch">
