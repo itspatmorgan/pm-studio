@@ -1,7 +1,7 @@
 import type { ModuleSpec } from '#studio/module';
 
 // Functions: server code a prototype keeps in its own _functions/ folder, for work a browser can't do, such as calling a
-// model with a secret key. The dev server runs it (vite.ts); the published site doesn't yet. See README.md.
+// model with a secret key. The dev server runs it (vite.ts), and the published site runs the ones that say so (site/). See README.md.
 export default {
   lib: true,
   id: 'functions',

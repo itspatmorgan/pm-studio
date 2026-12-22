@@ -14,6 +14,9 @@ export type StudioFunction<Input = unknown, Output extends object = object, Secr
   secrets: readonly Secret[];
   /** The prototype's folders it may save files in, such as 'hosted-media/houses'. An empty list for none. */
   saves: readonly string[];
+  /** Whether visitors to the published site can call it, and how often in a day (UTC): each visitor, and everyone together.
+   *  `false` keeps it to a local studio. Anyone with the link can call a published one. */
+  published: false | { perVisitor: number; perDay: number };
   /** Checks the request's JSON and returns it typed, or throws a FunctionError saying what's wrong. */
   input(body: unknown): Input;
   /** Does the work, and returns the JSON to answer with. */

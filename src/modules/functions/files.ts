@@ -55,6 +55,20 @@ export function functionFile(root: string, studioId: string, name: string): stri
   return file && fs.existsSync(file) ? file : null;
 }
 
+/** Every active prototype's functions, for the published site. */
+export const publishable = (root: string) =>
+  prototypeFolders(root).flatMap(prototype => {
+    const folder = path.join(prototype, FOLDER);
+    if (!fs.existsSync(folder)) return [];
+    const { studioId, status } = JSON.parse(fs.readFileSync(path.join(prototype, 'meta.json'), 'utf8'));
+    if (typeof studioId !== 'string' || status === 'archived') return [];
+    const functions = fs
+      .readdirSync(folder)
+      .filter(file => file.endsWith('.ts') && NAME.test(file.slice(0, -3)))
+      .map(file => ({ name: file.slice(0, -3), file: path.join(folder, file) }));
+    return [{ studioId, functions }];
+  });
+
 /** What is wrong with the functions in the studio's prototypes, each as a sentence saying what to fix. */
 export function functionProblems(root: string): string[] {
   const problems: string[] = [];

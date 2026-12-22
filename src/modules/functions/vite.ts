@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
 import type { Plugin } from 'vite';
 import { functionFile, isFunctionFile, writeInPrototype } from './files.ts';
+import { readSaved, savedQuery } from './node/saved.ts';
 
 const RUN = fileURLToPath(new URL('./run.ts', import.meta.url));
 // Room for a few images sent inline.
@@ -58,6 +59,17 @@ export default function functions(): Plugin[] {
           // Only the studio's own pages: another site open in this browser must not spend this machine's keys.
           if (req.headers['sec-fetch-site'] !== 'same-origin')
             return answer(403, { error: 'Only the studio can use this.' });
+          const [, savedBy = '', saved, ...folder] = (req.url ?? '').split('?')[0]!.split('/');
+          if (req.method === 'GET' && saved === 'saved') {
+            const query = savedQuery(savedBy, folder.join('/'));
+            if (!query) return answer(404, { error: 'That isn’t a folder functions save in.' });
+            try {
+              return answer(200, { files: await readSaved(root, query) });
+            } catch (error) {
+              server.config.logger.error(`functions: ${error instanceof Error ? error.message : String(error)}`);
+              return answer(502, { error: 'The live site couldn’t be read. The dev server’s log says why.' });
+            }
+          }
           if (req.method !== 'POST') return answer(405, { error: 'Call a function with POST.' });
           const [, studioId = '', name = '', ...rest] = (req.url ?? '').split('?')[0]!.split('/');
           const file = rest.length ? null : functionFile(root, studioId, name);

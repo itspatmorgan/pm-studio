@@ -1,6 +1,6 @@
 // The houses you've added to your own street. Each is kept in this browser as the end of its link (_data/houseLink.ts)
 // and tiled again when the street opens, so nothing is sent anywhere.
-import { callFunction } from '@module/functions';
+import { callFunction, FunctionError } from '@module/functions';
 import type send from '../_functions/send-house';
 import { decodeHouse, encodeHouse, type SharedHouse } from '../_data/houseLink';
 import meta from '../meta.json';
@@ -69,3 +69,9 @@ export async function sendToStreet({ choice, name }: SharedHouse) {
   const words = choice.subject === 'own' && !choice.drawing ? choice.words.trim() : '';
   await callFunction<typeof send>(meta, 'send-house', { house: encodeHouse({ choice, name }), words, name: name.trim() });
 }
+
+/** Only a day's limit is worth telling apart: trying again in a moment wouldn't help. */
+export const whyNotSent = (error: unknown) =>
+  error instanceof FunctionError && error.status === 429
+    ? 'The street can’t take any more today. Try again tomorrow.'
+    : 'It couldn’t be sent. Try again in a moment.';

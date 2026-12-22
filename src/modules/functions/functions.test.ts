@@ -3,13 +3,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { functionFile, functionProblems, isFunctionFile, writeInPrototype } from './files.ts';
+import { functionFile, functionProblems, isFunctionFile, publishable, writeInPrototype } from './files.ts';
 import { defineFunction, FunctionError } from './lib/define.ts';
 import { maySave, runFunction } from './run.ts';
 
 const greet = defineFunction({
   secrets: ['KEY'],
   saves: [],
+  published: false,
   input(body: unknown) {
     const name = (body as { name?: unknown } | null)?.name;
     if (typeof name !== 'string') throw new FunctionError('Say who to greet.');
@@ -71,6 +72,12 @@ test('functions are found by permanent ID, and misplaced or unnamed ones are rep
       assert.equal(functionFile(root, '0123456789abcdef', name), null);
     assert.equal(functionFile(root, 'fedcba9876543210', 'tile'), null);
     assert.deepEqual(functionProblems(root), []);
+    assert.deepEqual(publishable(root), [
+      { studioId: '0123456789abcdef', functions: [{ name: 'tile', file: path.join(prototype, '_functions/tile.ts') }] },
+    ]);
+    write('meta.json', '{ "studioId": "0123456789abcdef", "status": "archived" }');
+    assert.deepEqual(publishable(root), []);
+    write('meta.json', '{ "studioId": "0123456789abcdef" }');
 
     write('_functions/BadName.ts', '');
     write('_functions/empty.ts', '');

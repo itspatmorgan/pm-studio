@@ -10,6 +10,7 @@ const time = (value: unknown) => (typeof value === 'number' && value >= 0 && val
 export default defineFunction({
   secrets: [],
   saves: ['_sound/notes'],
+  published: false,
   input(body: unknown): SoundNote {
     const fields = (body ?? {}) as Record<string, unknown>;
     const id = text(fields.id, 32);
