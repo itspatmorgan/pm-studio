@@ -66,14 +66,16 @@ The street's own houses are built here, in a local studio. This is the only part
 
 A house is credited to whoever designed it, by `creatorName` in its details. An optional `creatorUrl`, added by hand, makes that name a link on the house's card. Flor de Limão Pombalina is Patrick's. Dia de Portugal is credited to Google Doodles, because the pattern comes from their 2023 Doodle for Portugal Day. Its border, blue shutters and the line by Camões under the roof were added to the finished photo in a second pass. The frieze was lettered by hand first, so the model had the right spelling to paint.
 
-In a local studio, **Maker** at the street's top right has three tools for this:
+In a local studio, **Maker** at the street's top right has three tabs:
 
-- **Build with Nano Banana** turns building on or off. Off, the street is as visitors see it, and the Maker button hides until you point at its corner.
-- **Sent to the street** lists designs visitors sent. **Queue** one to build it, credited to whoever sent it, or decline it. What's been handled is remembered in this browser.
-- **Invites** makes links for the live street, five houses each, and shows what's been built and spent this month. Turning one off stops it building; its houses stay.
-- **Guests' houses** lists what invited people built. **Take down** deletes one from the live street for good.
-- **Queue** holds several designs and builds them one after another, with the cost on the button. A design on the blank house is queued from here, not from its card, which is the same for everyone. Built houses wait there until you keep or remove them, and a reload doesn't lose them.
-- **Play a build again** shows how a finished house was made. It sends nothing to a model, so it's free and can't fail in a demo.
+- **Build** follows a design to the street, with what's nearest done at the top:
+  - **Designs** are the one on the blank house and those visitors sent. Each shows its tiles, colors and any words. Add it to the queue, or decline it. What's been handled is remembered in this browser.
+  - **Queue** is what Nano Banana gets, and nothing goes to it until you press Build, which has the cost on it. Houses are built one after another, and each says which step it's at. One added meanwhile waits for another press. Taking a sent design out puts it back among the designs.
+  - **Ready to look at** holds built houses until you add them to the street or discard them. A reload doesn't lose them.
+- **Invites** makes links for the live street, five houses each, and shows what's been built and spent this month. Turning one off stops it building; its houses stay. **Guests' houses**, below, lists what invited people built. **Take down** deletes one from the live street for good.
+- **Replays** shows how a finished house was made. It sends nothing to a model, so it's free and can't fail in a demo.
+
+**See it as a visitor** turns all of this off. The Maker button then hides until you point at its corner.
 
 The seven historical houses, their tiles, the sign, the lookout, the drainpipes and the lamps were made with Nano Banana too. They show what each tradition looks like and aren't photographs of real buildings or tiles.
 

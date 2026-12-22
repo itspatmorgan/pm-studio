@@ -1,8 +1,22 @@
 .sheet {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-height: min(560px, 100dvh - 160px);
+  gap: 8px;
+  max-height: min(600px, 100dvh - 120px);
+}
+
+.tabs,
+.panel {
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  /* Out to the sheet's edges, so its scrollbar isn't over the buttons. */
+  margin: 0 -20px;
+  padding: 16px 20px 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -10,10 +24,11 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
 }
 
 .header h2 {
+  flex: 1;
   margin: 0;
   font-size: 22px;
   font-weight: 400;
@@ -31,34 +46,42 @@
   list-style: none;
 }
 
-.mode {
+.visitor {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
+  color: var(--color-on-surface-variant);
+  font-size: 13px;
   cursor: pointer;
 }
 
-.mode > span:first-child,
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .words {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.mode strong,
 .words strong {
   font-size: 15px;
   font-weight: 500;
 }
 
-.mode small,
 .words small,
-.empty {
+.note {
   margin: 0;
   color: var(--color-on-surface-variant);
   font-size: 13px;
   line-height: 1.45;
+}
+
+.words .failed {
+  color: var(--color-error);
 }
 
 .row {
@@ -72,57 +95,74 @@
   flex: 1;
 }
 
-.photo,
-.tile {
+.rowActions {
+  display: flex;
   flex: none;
-  width: 54px;
-  height: 72px;
+  align-items: center;
+  gap: 4px;
+}
+
+.photo,
+.picture {
+  flex: none;
+  width: 56px;
+  height: 56px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--color-on-surface-variant) 12%, transparent);
   object-fit: cover;
 }
 
-.tile {
-  height: 54px;
+.photo {
+  width: 72px;
+  height: 96px;
 }
 
-.photo[data-building] {
-  animation: building 1.6s ease-in-out infinite alternate;
+.building {
+  animation: building 1.2s ease-in-out infinite alternate;
 }
 
 @keyframes building {
   to {
-    background: color-mix(in srgb, var(--primary) 28%, transparent);
+    opacity: 0.45;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo[data-building] {
+  .building {
     animation: none;
   }
 }
 
-.actions {
+.build {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 8px;
   margin-top: 8px;
 }
 
-.invite {
+.again {
+  margin-left: -16px;
+}
+
+.undo {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  justify-content: space-between;
+  margin: 0;
+  border-top: 1px solid var(--color-outline-variant);
+  padding-top: 8px;
+  font-size: 14px;
 }
 
-.invite > :first-child {
-  flex: 1;
-}
+@media (max-width: 599px) {
+  /* A row with a worded button puts its buttons under the words, in line with them. A lone icon stays beside. */
+  .row:has(.rowActions > :nth-child(2)) {
+    flex-wrap: wrap;
+  }
 
-.link {
-  min-width: 0;
-  flex: 1;
-  font: inherit;
-  font-size: 13px;
+  .rowActions:has(> :nth-child(2)) {
+    width: 100%;
+    padding-left: 68px;
+  }
 }

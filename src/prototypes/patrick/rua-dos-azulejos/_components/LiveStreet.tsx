@@ -38,10 +38,13 @@ export function LiveStreet({ address }: { /** The street's own address on any si
   const [error, setError] = useState('');
   const [name, setName] = useState('');
   const [isBusy, setIsBusy] = useState(false);
+  const [tries, setTries] = useState(0);
   const [asked, setAsked] = useState<string | null>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `tries` asks again.
   useEffect(() => {
     let isOpen = true;
+    setError('');
     Promise.all([passes(meta), savedOnline(meta, '_houses')]).then(
       ([{ passes: invites, cents, site }, files]) =>
         isOpen && setLive({ invites, cents, site, houses: files.map(file => JSON.parse(file.content) as SavedHouse) }),
@@ -50,7 +53,7 @@ export function LiveStreet({ address }: { /** The street's own address on any si
     return () => {
       isOpen = false;
     };
-  }, []);
+  }, [tries]);
 
   /** Changes the live site, and then what's shown here. */
   const change = async (act: () => Promise<Partial<NonNullable<typeof live>>>) => {
@@ -68,10 +71,14 @@ export function LiveStreet({ address }: { /** The street's own address on any si
   if (!live)
     return (
       <section>
-        <h3>Invites</h3>
-        <p className={styles.empty} role="status">
-          {error || 'Checking the live street…'}
+        <p className={styles.note} role="status">
+          {error ? 'The live street couldn’t be reached.' : 'Checking the live street…'}
         </p>
+        {error && (
+          <Button variant="text" className={styles.again} onClick={() => setTries(tries + 1)}>
+            Try again
+          </Button>
+        )}
       </section>
     );
 
@@ -86,9 +93,8 @@ export function LiveStreet({ address }: { /** The street's own address on any si
   return (
     <>
       <section>
-        <h3>Invites</h3>
-        <p className={styles.empty}>
-          Each link builds {HOUSES_EACH} houses on the live street. {dollars(live.cents)} spent this month.
+        <p className={styles.note}>
+          Each link lets someone build {HOUSES_EACH} houses on the live street. {dollars(live.cents)} spent this month.
         </p>
         <form
           className={styles.invite}
@@ -103,7 +109,7 @@ export function LiveStreet({ address }: { /** The street's own address on any si
           </Button>
         </form>
         {error && (
-          <p className={styles.empty} role="alert">
+          <p className={styles.note} role="alert">
             {error}
           </p>
         )}
