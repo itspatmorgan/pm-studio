@@ -67,8 +67,9 @@
 .bare.bare.bare [class~='cs-scene'] {
   margin: 0;
 }
-/* The frame is its edge and its ground: the stage inside keeps its own shape and room, but none of its own. */
-.bare.bare.bare :is([class~='cs-stage'], [class~='ps-stage']) {
+/* The frame is its edge and its ground: the stage inside keeps its own shape and room, but none of its own. One class more than the
+   stages' own rule, whose :is() counts as two. */
+.bare.bare.bare.bare :is([class~='cs-stage'], [class~='ps-stage']) {
   border-color: transparent;
   background: none;
 }
