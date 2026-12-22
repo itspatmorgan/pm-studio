@@ -1,5 +1,5 @@
 import { defineRoutes, objectInput, RouteError } from '#studio/module';
-import { addDials, applyDials, removeDials, type PanelValues } from './node/source.ts';
+import { addDials, removeDials, type PanelValues } from './node/source.ts';
 
 const MAX_SOURCE = 750 * 1024;
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -26,8 +26,7 @@ export default defineRoutes({
         throw new RouteError('Invalid DialKit request.', 422);
       if (input.action === 'add' && (typeof input.group !== 'string' || !input.group.trim()))
         throw new RouteError('Invalid DialKit request.', 422);
-      if (input.action !== 'apply' && input.action !== 'add' && input.action !== 'remove')
-        throw new RouteError('Invalid DialKit request.', 422);
+      if (input.action !== 'add' && input.action !== 'remove') throw new RouteError('Invalid DialKit request.', 422);
       return {
         action: input.action,
         source: input.source,
@@ -37,10 +36,6 @@ export default defineRoutes({
     },
     run: ({ input: { action, source, group, panels } }) => {
       try {
-        if (action === 'apply') {
-          const { source: content, applied } = applyDials(source, panels);
-          return { content, applied };
-        }
         if (action === 'add') return { content: addDials(source, group) };
         return { content: removeDials(source, panels) };
       } catch (error) {
