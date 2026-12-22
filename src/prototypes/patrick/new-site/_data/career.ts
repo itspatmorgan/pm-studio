@@ -2,6 +2,16 @@
 // but for American Express, which he corrected to 2014.
 export type Role = { company: string; url?: string; role: string; dateRange: string; summary?: string; projects?: string[] };
 
+/** What he did at each, in a line, for Work's ledger: his story, from each summary above. */
+export const overviews: Record<string, string> = {
+  'Sublime Security': 'I design Sublime’s AI agents, which triage threats and write detections, and I built Design Studio, the tool its product team prototypes in.',
+  JupiterOne: 'I led design, made the query language approachable to new customers, and helped roll out a new design system.',
+  'Signal Sciences / Fastly': 'I designed how customers write firewall rules, set rate limits and stop bots.',
+  Tenable: 'I designed the reporting: the dashboards and reports customers used to understand their risk.',
+  'American Express': 'I led prototyping in code and delivered the front end of Serve, the platform behind Amex Serve, Walmart Bluebird and Target REDcard.',
+  'Leo Burnett': 'I wrote brand strategy for Allstate, MillerCoors and Sprint, grounded in consumer research.',
+};
+
 export const roles: Role[] = [
   {
     company: 'Sublime Security',
