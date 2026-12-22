@@ -1,58 +1,30 @@
-/* The strip starts where the page's words do and runs off the right edge, so the next demo shows that there's more. */
-.study {
-  --inset: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
-  --tall: clamp(14rem, 32vw, 28rem);
-}
-/* One after another, a section apart. The first takes the space its page's title leaves. */
-.study + .study {
-  padding-top: var(--section);
-}
-@media (min-width: 40rem) {
-  .study {
-    --inset: max(2.5rem, calc((100vw - var(--sheet)) / 2 + 2.5rem));
-  }
-}
-.head {
-  margin-inline: auto;
-  max-width: var(--sheet);
-  padding-inline: calc(var(--inset) - max(0px, (100vw - var(--sheet)) / 2));
-}
-.strip {
+/* The row of points runs from the figure's left edge off the page's right one, so the next shows that there's more. */
+.row {
+  --bleed: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
   display: flex;
-  gap: 1.5rem;
-  margin-top: 2.5rem;
-  padding: 0 var(--inset) 0.75rem;
+  gap: 1.25rem;
+  margin: 2.5rem calc(-1 * var(--bleed)) 0 0;
+  padding: 0 var(--bleed) 0.75rem 0;
   overflow-x: auto;
-  scroll-padding-inline: var(--inset);
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
   overscroll-behavior-x: contain;
 }
-.tile {
+@media (min-width: 40rem) {
+  .row {
+    --bleed: max(2.5rem, calc((100vw - var(--sheet)) / 2 + 2.5rem));
+  }
+}
+.thumb {
   flex: none;
-  width: calc(var(--tall) * 1.3);
+  width: clamp(13rem, 21vw, 17.5rem);
   scroll-snap-align: start;
-}
-/* The hero leads, wider at the same height. */
-.lead {
-  width: calc(var(--tall) * 1.7);
-}
-.frame {
-  height: var(--tall);
-}
-@media (max-width: 40rem) {
-  .tile {
-    width: 72vw;
-  }
-  .lead {
-    width: 84vw;
-  }
 }
 /* In a frame, a demo keeps its page's setting but none of a slide's room above it. */
 .drawn.drawn.drawn {
   max-width: none;
-  padding: 24px;
+  padding: 0;
 }
-.drawn.drawn.drawn > :global(.cs-slide) {
+.drawn.drawn.drawn > [class~='cs-slide'] {
   padding-top: 0;
 }

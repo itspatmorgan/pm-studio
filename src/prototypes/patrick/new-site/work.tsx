@@ -1,9 +1,10 @@
 /** @studio-id t8xta0xmfn90ds57 */
 import { Link } from '@module/prototypes';
-import { CaseStudyStrip } from '@/systems/uads/components/case-study';
+import { button } from '@/systems/uads/components/button';
+import { CaseStudyFigure } from '@/systems/uads/components/case-study';
 import { Passage } from '@/systems/uads/components/ovid';
 import { PageTitle } from '@/systems/uads/components/page-title';
-import { Section, wide } from '@/systems/uads/components/section';
+import { COLUMNS, Item, Section, wide } from '@/systems/uads/components/section';
 import { body, link, listed, small } from '@/systems/uads/components/type';
 import { overviews, roles } from './_data/career';
 import { caseStudies } from './_data/case-studies';
@@ -11,36 +12,49 @@ import { decks, framesOf } from './_data/decks';
 import { work } from './_data/site';
 import { Site } from './_components/site';
 
-// Work is the page a shared link most often opens, for someone deciding in a few minutes how he works. So it is the work: each case
-// study as a strip of its product at work, its hero first and each point's demo after it, to scroll along or open as a show and step
-// through, so its quality comes across without reading the whole case study. The career behind them follows as a ledger, a line a job. Home draws that career to scale, and Writing
-// and Home have the essays and talks, so they aren't repeated here.
+// Work is the page a shared link most often opens, for someone deciding in a few minutes how he works. It's built as Home is: a title
+// block for each part, and in it each thing named on the left before it's shown on the right. Each case study is its product at work,
+// the hero large and each point's demo in a row under it, to scroll along or step through as a show, so its quality comes across
+// without reading it. Then the career behind them, a line a job, since Home draws it to scale. Writing and Home have the essays and talks.
 
 export default function Work() {
   return (
     <Site in="work">
       <div className={wide}><PageTitle title="Work">14+ years moving between strategy, design, and code.</PageTitle></div>
-      {work.map(w => (
-        <CaseStudyStrip
-          key={w.slug}
-          id={w.slug}
-          title={caseStudies[w.slug].title}
-          caseStudy={caseStudies[w.slug].caseStudy}
-          product={decks[w.slug].product}
-          frames={framesOf(w.slug)}
-          more={<Link to={w.to} className={`${link} shrink-0 text-[14px]`}>Read the case study</Link>}
-        />
-      ))}
-      <Section part="career" title="Career" hatch="diagonal">
+      <Section part="case-studies" title="Case studies" hatch="diagonal">
+        {/* Each has its product at work, so they stand further apart than things in a part usually do. */}
+        <div className="[--item:var(--apart)]">
+          {work.map((w, i) => {
+            const { title, caseStudy } = caseStudies[w.slug];
+            const more = <Link to={w.to} className={`${link} shrink-0 text-[14px]`}>Read the case study</Link>;
+            return (
+              <Item
+                key={w.slug}
+                first={i === 0}
+                name={title}
+                action={
+                  <>
+                    <p className={small}>{caseStudy.company.name} · {caseStudy.brief.when.replace(' to now', '–now')}<br />{caseStudy.brief.role}</p>
+                    <Link to={w.to} className={`${button()} mt-6`}>Read the case study</Link>
+                  </>
+                }
+                figure={<CaseStudyFigure title={title} product={decks[w.slug].product} frames={framesOf(w.slug)} more={more} />}
+              >
+                {caseStudy.subline}
+              </Item>
+            );
+          })}
+        </div>
+      </Section>
+      <Section part="career" title="Career" hatch="plumes">
         <ol className={`${wide} mt-(--section)`}>
           {roles.map(r => (
-            <li key={r.company} className="grid gap-x-10 gap-y-1 border-t border-(--line) py-5 last:border-b md:grid-cols-12 md:py-6">
-              <p className={`${small} md:col-span-2 md:pt-1`}>{r.dateRange}</p>
+            <li key={r.company} className={`${COLUMNS} border-t border-(--line) py-6 last:border-b`}>
               <div className="md:col-span-4">
                 <h3 className={listed}>{r.company}</h3>
-                <p className={`${small} mt-1`}>{r.role}</p>
+                <p className={`${small} mt-1.5`}>{r.dateRange} · {r.role}</p>
               </div>
-              <p className={`${body} mt-2 md:col-span-6 md:mt-0 md:pt-1`}>{overviews[r.company]}</p>
+              <p className={`${body} md:col-span-7 md:col-start-5`}>{overviews[r.company]}</p>
             </li>
           ))}
         </ol>
