@@ -211,9 +211,11 @@ function HeadTip({ label, children }: { label: ReactNode; children: ReactElement
 export function SiteShell({ home, pages, current, colophon, children }: { /** The front page's view. */ home: string; pages: Page[]; /** The place this page is in. */ current?: string; /** The view that says how the site is made, linked from the foot. */ colophon?: string; children: ReactNode }) {
   const Link = useLink();
   const page = useRef<HTMLDivElement>(null);
-  // A page come to from another starts at its top.
+  // A page come to from another starts at its top, or at the place its address names, such as a case study's row on Work.
   useEffect(() => {
-    if (page.current) (scrollParent(page.current) ?? window).scrollTo(0, 0);
+    const named = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (named) named.scrollIntoView();
+    else if (page.current) (scrollParent(page.current) ?? window).scrollTo(0, 0);
   }, []);
   return (
     <div ref={page} className={styles.page}>
