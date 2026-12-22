@@ -27,7 +27,7 @@ interface HouseMakerProps {
   onStroke: () => void;
   /** Puts the house on the street as it's drawn here. */
   onFinish: () => void;
-  /** Offers describing a tile in words, which only Nano Banana can paint: built here, or sent to the street. */
+  /** Offers describing a tile in words, for someone who can build. Only Nano Banana paints from words, so the wall wouldn't change. */
   canDescribe: boolean;
   /** Clears the house. Null while there's nothing to clear. */
   onStartOver: (() => void) | null;
