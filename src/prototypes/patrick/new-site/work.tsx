@@ -1,5 +1,5 @@
 /** @studio-id t8xta0xmfn90ds57 */
-import { CaseStudyRow } from '@/systems/uads/components/case-study';
+import { CaseStudyRow, CompanyName } from '@/systems/uads/components/case-study';
 import { Block } from '@/systems/uads/components/hatch';
 import { Passage } from '@/systems/uads/components/ovid';
 import { PageTitle } from '@/systems/uads/components/page-title';
@@ -17,8 +17,8 @@ import { Site } from './_components/site';
 // a job, since Home draws it to scale. Writing and Home have the essays and talks.
 
 /** Where each case study was made: Design Studio is the tool he built for Sublime's product team, so it's Sublime's second. */
-const employers: { at: string; studies: (typeof work)[number]['slug'][]; /** How much larger its mark is set than a square one. */ mark?: number }[] = [
-  { at: 'Sublime Security', studies: ['sublime-agents', 'design-studio'], mark: 1.25 },
+const employers: { at: string; studies: (typeof work)[number]['slug'][] }[] = [
+  { at: 'Sublime Security', studies: ['sublime-agents', 'design-studio'] },
   { at: 'JupiterOne', studies: ['query-language'] },
   { at: 'Signal Sciences / Fastly', studies: ['expansion'] },
 ];
@@ -35,14 +35,7 @@ export default function Work() {
             <Block
               as="h2"
               hatch="diagonal"
-              title={
-                <>
-                  {/* Each mark sits centred in its square with room around it, so the square is set a little taller than the capitals and centred on
-                      them; a mark much wider than it is tall is set up a step, so the marks look one size. */}
-                  <img src={company.logo} width={64} height={64} alt="" style={{ scale: e.mark }} className="mr-[0.4em] inline-block size-[0.9em] align-[-0.1em] invert dark:invert-0" />
-                  {company.name}
-                </>
-              }
+              title={<CompanyName company={company} />}
               // Its dates are in the career below.
               side={<span className="max-md:hidden">{role.role}</span>}
             />

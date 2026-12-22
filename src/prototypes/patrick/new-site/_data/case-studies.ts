@@ -11,6 +11,7 @@ export const caseStudies = {
       company: {
         name: 'Sublime Security',
         logo: sublime,
+        mark: 1.25,
       },
       subline: 'I lead design for ADÉ, Sublime’s agent that writes detection rules to address missed threats.',
       brief: {
