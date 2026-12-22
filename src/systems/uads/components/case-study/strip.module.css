@@ -1,7 +1,6 @@
 /* A row of slides that starts where the page's words do and runs off its right edge, so the next one shows that there's more. */
 .study {
   --inset: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
-  --stage: clamp(15rem, 31vw, 27rem);
   margin-top: var(--section);
 }
 @media (min-width: 40rem) {
@@ -31,18 +30,18 @@
 }
 .slide {
   flex: none;
-  width: min(calc(var(--stage) * 1.6), 80vw);
+  width: min(44rem, 80vw);
   scroll-snap-align: start;
 }
-.stage {
-  height: var(--stage);
+/* A slide is its demo, recut to the row: the stage's own hairline is its edge, with nothing of its page's caption or shadow. Until
+   it's made, a box holds its place at the stage's usual shape. */
+.held {
+  aspect-ratio: 1100 / 675;
+  border: 1px solid var(--line);
 }
-.controls {
-  display: flex;
-  justify-content: flex-end;
-  max-width: var(--sheet);
-  margin: 1.5rem auto 0;
-  padding-inline: calc(var(--inset) - max(0px, (100vw - var(--sheet)) / 2));
+.shot:hover .held,
+.shot:hover [class~='cs-stage'] {
+  border-color: var(--pen);
 }
 /* In a frame, a demo keeps its page's setting but none of a slide's room above it. */
 .drawn.drawn.drawn {
@@ -51,4 +50,20 @@
 }
 .drawn.drawn.drawn > [class~='cs-slide'] {
   padding-top: 0;
+}
+.bare.bare.bare [class~='cs-tour'] {
+  display: none;
+}
+.bare.bare.bare :is([class~='cs-scene'], [class~='ps'], [class~='hx'], [class~='hx-ask-wrap'])::before,
+.bare.bare.bare :is([class~='cs-scene'], [class~='ps'], [class~='hx'], [class~='hx-ask-wrap'])::after {
+  display: none;
+}
+.bare.bare.bare [class~='cs-scene'] {
+  margin: 0;
+}
+/* Every slide in a row is cut to one shape, the stage's usual one, so the row reads as one strip of film. */
+.bare.bare.bare :is([class~='cs-stage'], [class~='ps-stage']) {
+  aspect-ratio: 1100 / 675;
+  height: auto;
+  min-height: 0;
 }

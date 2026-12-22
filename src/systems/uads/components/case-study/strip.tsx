@@ -19,7 +19,7 @@ import styles from './strip.module.css';
 const drawnAt = (box: number) => (box < 480 ? 600 : 960);
 
 /** A demo, drawn as on its page and scaled down whole to fit its box, in the setting its own page gives it. */
-function Fitted({ product, fill = false, children }: { product?: string; /** Drawn at its box's own width, as tall as it is, rather than scaled whole into the box. */ fill?: boolean; children: ReactNode }) {
+function Fitted({ product, fill = false, bare = false, children }: { product?: string; /** Scaled to its box's width and as tall as that makes it, rather than scaled whole into a box of its own height. */ fill?: boolean; /** Without its own caption, controls and shadow, where what holds it says what it is. */ bare?: boolean; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const drawn = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 960, scale: 0, height: 0 });
@@ -27,7 +27,7 @@ function Fitted({ product, fill = false, children }: { product?: string; /** Dra
     const [b, d] = [box.current, drawn.current];
     if (!b || !d) return;
     const fit = () => {
-      const width = fill ? b.clientWidth : drawnAt(b.clientWidth);
+      const width = drawnAt(b.clientWidth);
       d.style.width = `${width}px`;
       const height = d.offsetHeight;
       setSize({ width, height, scale: fill ? b.clientWidth / width : Math.min(1, b.clientWidth / width, b.clientHeight / Math.max(1, height)) });
@@ -42,7 +42,7 @@ function Fitted({ product, fill = false, children }: { product?: string; /** Dra
     <div ref={box} style={fill ? { height: height * scale } : undefined} className={`grid overflow-hidden ${fill ? 'relative place-items-start' : 'absolute inset-0 place-items-center'}`}>
       <div style={{ width: width * scale, height: height * scale }} className="relative">
         <div ref={drawn} className={study.study} style={{ width, transform: `scale(${scale})`, transformOrigin: 'top left', visibility: scale ? 'visible' : 'hidden' }}>
-          <div className={`cs-page ${product ?? ''} ${styles.drawn}`}>
+          <div className={`cs-page ${product ?? ''} ${styles.drawn} ${bare ? styles.bare : ''}`}>
             <div className="cs-slide">{children}</div>
           </div>
         </div>
@@ -68,23 +68,19 @@ function useNear<T extends Element>() {
 export type Frame = { title: string; line?: string; demo: ReactNode };
 type Copy = { company: { name: string; logo: string }; subline: string; brief: { when: string; role: string; team: string; outcome: string } };
 
-function Slide({ frame, product, n, onOpen }: { frame: Frame; product?: string; n: number; onOpen: () => void }) {
+function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: string; n: number; of: number; onOpen: () => void }) {
   const [ref, near] = useNear<HTMLLIElement>();
   return (
     <li ref={ref} className={styles.slide}>
-      <button type="button" onClick={onOpen} aria-label={`Show: ${frame.title}`} className={`group relative block w-full cursor-pointer overflow-hidden border border-(--line) transition-colors hover:border-(--pen) focus-visible:border-(--pen) ${styles.stage}`}>
-        <span inert>{near && <Fitted product={product}>{frame.demo}</Fitted>}</span>
-        <span aria-hidden="true" className="absolute right-0 bottom-0 grid size-8 place-items-center border-t border-l border-(--line) bg-background text-muted-foreground transition-colors group-hover:bg-(--stock) group-hover:text-(--on-stock) group-focus-visible:bg-(--stock) group-focus-visible:text-(--on-stock)">
-          <HugeiconsIcon icon={ArrowExpand01Icon} size={14} />
+      <button type="button" onClick={onOpen} aria-label={`Show: ${frame.title}`} className={`group block w-full cursor-pointer text-left ${styles.shot}`}>
+        <span inert className="block">{near ? <Fitted product={product} fill bare>{frame.demo}</Fitted> : <span className={`block ${styles.held}`} />}</span>
+        <span className={`${small} mt-5 flex items-center gap-2`}>
+          {n} of {of}
+          <HugeiconsIcon icon={ArrowExpand01Icon} size={13} aria-hidden="true" className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
         </span>
+        <span className={`${named} mt-2 block`}>{frame.title}</span>
+        {frame.line && <span className={`${body} mt-2 block max-w-[52ch]`}>{frame.line}</span>}
       </button>
-      <div className="mt-5 flex gap-4">
-        <span className={`${small} w-5 shrink-0 pt-1`}>{n}</span>
-        <div>
-          <p className={named}>{frame.title}</p>
-          {frame.line && <p className={`${body} mt-2 max-w-[52ch]`}>{frame.line}</p>}
-        </div>
-      </div>
     </li>
   );
 }
@@ -124,7 +120,15 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames, more }: { 
         as="h2"
         hatch="diagonal"
         title={<span className="inline-flex items-center gap-3"><img src={company.logo} width={30} height={30} alt="" className="size-[0.9em] invert dark:invert-0" />{company.name}</span>}
-        side={<span className="max-sm:hidden">{brief.when.replace(' to now', '–now')} · {brief.role}</span>}
+        side={
+          <span className="flex items-center gap-6">
+            <span className="max-md:hidden">{brief.when.replace(' to now', '–now')} · {brief.role}</span>
+            <span className="flex">
+              <button type="button" aria-label="Back a slide" disabled={edge.start} onClick={() => along(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
+              <button type="button" aria-label="On a slide" disabled={edge.end} onClick={() => along(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
+            </span>
+          </span>
+        }
       />
       <ol ref={track} aria-label={`${title}, a slide at a time`} className={styles.track}>
         <li className={styles.cover}>
@@ -142,13 +146,9 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames, more }: { 
           </div>
         </li>
         {frames.map((f, i) => (
-          <Slide key={f.title} frame={f} product={product} n={i + 1} onOpen={() => open(i, track.current?.children[i + 1])} />
+          <Slide key={f.title} frame={f} product={product} n={i + 1} of={frames.length} onOpen={() => open(i, track.current?.children[i + 1])} />
         ))}
       </ol>
-      <div className={styles.controls}>
-        <button type="button" aria-label="Back a slide" disabled={edge.start} onClick={() => along(-1)} className={`${outlined} w-10 px-0!`}><HugeiconsIcon icon={ArrowLeft01Icon} size={16} /></button>
-        <button type="button" aria-label="On a slide" disabled={edge.end} onClick={() => along(1)} className={`${outlined} -ml-px w-10 px-0!`}><HugeiconsIcon icon={ArrowRight01Icon} size={16} /></button>
-      </div>
       <Dialog.Root open={at !== null} onOpenChange={o => !o && setAt(null)}>
         <Dialog.Portal container={container}>
           <Dialog.Backdrop className={`${sheet.behind} fixed inset-0 z-40 bg-background/85`} />
