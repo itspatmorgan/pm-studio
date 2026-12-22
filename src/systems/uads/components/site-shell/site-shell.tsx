@@ -212,8 +212,10 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
   const Link = useLink();
   const page = useRef<HTMLDivElement>(null);
   // A page come to from another starts at its top, or at the place its address names, such as a case study's row on Work.
+  // The address is read from the page's base, which is its own on a site and the view's in a studio, where a view runs in a frame.
   useEffect(() => {
-    const named = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const { hash } = new URL(document.baseURI);
+    const named = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
     if (named) named.scrollIntoView();
     else if (page.current) (scrollParent(page.current) ?? window).scrollTo(0, 0);
   }, []);

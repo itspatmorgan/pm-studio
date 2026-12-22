@@ -55,7 +55,7 @@ export default function Work() {
           </section>
         );
       })}
-      <section data-part="career" className="mt-(--section)">
+      <section id="career" data-part="career" className="mt-(--section) scroll-mt-24 md:scroll-mt-28">
         <Block as="h2" hatch="plumes" title="Career" />
         {/* A ledger: when, where and as what, and what it was, each filling its column. */}
         <ol className={`${wide} mt-(--opening)`}>
