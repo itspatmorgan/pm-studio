@@ -16,12 +16,15 @@ export function Figure({ caption: says, controls, label, className = '', childre
   );
 }
 
-/** The line under a figure, by itself. */
-export function Caption({ children, controls, className = '' }: { children: ReactNode; controls?: ReactNode; className?: string }) {
+/** The line under a figure, by itself. `aside` is a second line of words across from it, such as its source; on a phone it's right
+ * under it, in roman, so the two don't read as one. With `spread`, a phone puts the last control across from the words, and the rest
+ * share the line under them. */
+export function Caption({ children, controls, aside, spread, className = '' }: { children: ReactNode; controls?: ReactNode; aside?: ReactNode; spread?: boolean; className?: string }) {
   return (
-    <figcaption className={`mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-[14px] ${className}`}>
-      <span className={caption}>{children}</span>
-      {controls && <span className="flex flex-wrap items-center gap-x-6 gap-y-3">{controls}</span>}
+    <figcaption className={`mt-4 flex flex-wrap items-center justify-between gap-x-8 ${aside ? 'gap-y-1.5' : 'gap-y-3'} text-[14px] ${spread ? 'max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-5 max-sm:gap-y-4' : ''} ${className}`}>
+      <span className={`${caption} ${spread ? 'max-sm:-order-2' : ''}`}>{children}</span>
+      {aside && <span className={`${caption} max-md:not-italic`}>{aside}</span>}
+      {controls && <span className={`flex flex-wrap items-center gap-x-6 gap-y-3 ${spread ? 'max-sm:contents max-sm:*:last:-order-1 max-sm:*:last:justify-self-end' : ''}`}>{controls}</span>}
     </figcaption>
   );
 }
@@ -36,7 +39,7 @@ export function Range({ name, value, min, max, step = 0.05, onChange }: { name: 
   return (
     <label className="flex items-center gap-3">
       <span>{name}</span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} className={`${styles.range} w-20 sm:w-28`} />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} className={`${styles.range} w-20 max-sm:min-w-0 max-sm:flex-1 sm:w-28`} />
     </label>
   );
 }

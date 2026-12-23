@@ -96,7 +96,7 @@ const vane: Scene = ({ colors, dark, phone }) => {
 /** A feather's vane, close up, across the page under its title. */
 export function Vane() {
   return (
-    <div aria-hidden="true" className="relative mb-10 h-[200px] md:mb-16 md:h-[340px]">
+    <div aria-hidden="true" className="relative mt-5 mb-10 h-[200px] md:mt-0 md:mb-16 md:h-[340px]">
       <canvas ref={useStage(vane, 3.2)} {...sheet} />
     </div>
   );

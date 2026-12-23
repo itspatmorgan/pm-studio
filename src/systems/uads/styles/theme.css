@@ -57,6 +57,9 @@
   --apart: 6rem;
   /* Under a page's title, down to what the page is. */
   --opening: 3rem;
+  /* Under a part's title block, down to what it opens. A phone shows one thing at a time, so there it's closer than the room above the
+     block, and the title reads with what's under it. */
+  --under: 3rem;
 
   /* Black and white for color utilities; the palette comes from the kit tokens. */
   --color-black: #000;
@@ -190,6 +193,7 @@
     --item: 5rem;
     --apart: 10rem;
     --opening: 5rem;
+    --under: var(--section);
   }
 }
 @layer base {

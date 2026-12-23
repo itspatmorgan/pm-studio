@@ -120,8 +120,8 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
     <section id={id} aria-labelledby={`${id}-title`} className={`${styles.study} scroll-mt-24 md:scroll-mt-28`}>
       {/* On a phone there's no room beside the slides, so what it is comes first, in a line, and the slides lead. */}
       <header className="px-(--inset) md:hidden">
-        <h3 aria-hidden="true" className={`${serif} text-[1.5rem] leading-[1.15] tracking-[-0.01em]`}>{title}</h3>
-        <p className="mt-3 text-[15px] leading-[1.55] text-pretty">{subline}</p>
+        <h3 aria-hidden="true" className={named}>{title}</h3>
+        <p className={`${body} mt-3`}>{subline}</p>
       </header>
       <ol ref={track} aria-label={`${title}, a slide at a time`} className={styles.track}>
         <li className={`${styles.cover} max-md:hidden`}>
@@ -172,7 +172,7 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
               if (e.key === 'ArrowRight') step(1);
               if (e.key === 'ArrowLeft') step(-1);
             }}
-            className={`${sheet.sheet} fixed inset-0 z-50 flex flex-col border-(--line) bg-background text-foreground outline-none md:inset-6 md:border lg:inset-x-12 lg:inset-y-8`}
+            className={`${sheet.sheet} ${styles.show} fixed inset-0 z-50 flex flex-col border-(--line) bg-background text-foreground outline-none md:inset-6 md:border lg:inset-x-12 lg:inset-y-8`}
             style={{ '--from': from } as never}
           >
             {/* A ruled bar, the picture on its field, and a ruled bar. On top is only what this slide says; what works the show is at the foot. */}
@@ -186,7 +186,7 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
                 <HugeiconsIcon icon={Cancel01Icon} size={18} />
               </Dialog.Close>
             </header>
-            <div className={`relative min-h-0 flex-1 ${corners}`}>
+            <div className={`${styles.picture} relative min-h-0 flex-1 ${corners}`}>
               <div className="absolute inset-5 [container-type:size] md:inset-8">
                 <TourHost.Provider value={setTour}>{shown?.cover ? (
                   <div className="grid size-full place-items-center">
@@ -202,7 +202,7 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
             </div>
             {/* On a phone the foot has no room for a step's words, so they're over it, laid in one place, so it's as tall as the longest from the start. */}
             {playing?.caption !== undefined && (
-              <div className={`${small} grid shrink-0 border-t border-(--line) px-5 py-3 md:hidden`}>
+              <div className={`${styles.said} ${small} grid shrink-0 border-t border-(--line) px-5 py-3 md:hidden`}>
                 {playing.steps.map((s, i) => <span key={i} aria-hidden="true" className="invisible col-start-1 row-start-1">{s.caption}</span>)}
                 <TourCaption tour={playing} className="relative col-start-1 row-start-1" />
               </div>
@@ -212,7 +212,7 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
               {playing && (
                 <>
                   <TourPlay tour={playing} size={14} className={`${celled} border-r border-l-0!`} />
-                  {playing.caption !== undefined && <TourCaption tour={playing} className={`${small} relative min-w-0 flex-1 self-center pl-5 text-pretty max-md:hidden`} />}
+                  {playing.caption !== undefined && <TourCaption tour={playing} className={`${styles.beside} ${small} relative min-w-0 flex-1 self-center pl-5 text-pretty max-md:hidden`} />}
                 </>
               )}
               {/* At either end the button is only marked as off, so it keeps the keyboard and the arrows still work. */}

@@ -16,7 +16,7 @@ const Pixels = ({ className }: { className?: string }) => (
 /** At sixteen pixels, its smallest. */
 export function InTab() {
   return (
-    <div className={`${room} place-items-end!`}>
+    <div className={`${room} place-items-end! max-sm:aspect-[2/1]!`}>
       <div className="h-[62%] w-[88%] border-t border-l border-foreground/25">
         <div className="flex h-9 items-end border-b border-foreground/25 bg-foreground/4 pl-3">
           <span className="-mb-px flex h-7 items-center gap-2 border border-b-0 border-foreground/25 bg-background pr-5 pl-2 text-[11px] whitespace-nowrap">

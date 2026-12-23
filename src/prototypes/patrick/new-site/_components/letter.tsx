@@ -1,7 +1,6 @@
 import { PassageDrawing, passages, type Scene } from '@/systems/uads/components/ovid';
 import { Caption } from '@/systems/uads/components/figure';
 import { wide } from '@/systems/uads/components/section';
-import { caption } from '@/systems/uads/components/type';
 
 // The About page's drawings of Daedalus's story: the way out, which closes the letter, the labyrinth and the wings aloft, small
 // section breaks where the story is stuck and where it gets out, and his yearbook's half page, which sits beside the line. Its scenes and their moments are in scenes.tsx.
@@ -15,7 +14,7 @@ export function Drawn({ of }: { of: Scene }) {
         <PassageDrawing of={of} />
       </div>
       <div className={wide}>
-        <Caption controls={<span className={`${caption} not-italic`}>Ovid, Metamorphoses {line}</span>}>{says}</Caption>
+        <Caption aside={<span className="not-italic">Ovid, Metamorphoses {line}</span>}>{says}</Caption>
       </div>
     </figure>
   );

@@ -97,6 +97,7 @@ export function PatternField({ opens }: { /** The way into the workbench, in its
         ))}
       </div>
       <Caption
+        spread
         controls={
           <>
             <Range name="Scale" value={scale} min={0.5} max={2} onChange={setScale} />
@@ -105,7 +106,7 @@ export function PatternField({ opens }: { /** The way into the workbench, in its
           </>
         }
       >
-        {d.name}, no. {seed}
+        {d.name}, <span className="whitespace-nowrap">no. {seed}</span>
       </Caption>
     </figure>
   );

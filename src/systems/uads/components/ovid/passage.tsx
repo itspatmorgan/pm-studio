@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Wings } from '../wings';
 import { Caption } from '../figure';
 import { wide } from '../section';
-import { caption } from '../type';
 import { Binding } from './binding';
 import { Breeze } from './breeze';
 import { Course } from './course';
@@ -52,7 +51,7 @@ export function Passage({ of, near }: { of: Scene; near?: boolean }) {
   return (
     <figure className={of === 'wings' ? 'mt-12 md:mt-20' : near ? 'mt-(--item)' : 'mt-(--section)'}>
       <div className={`relative ${tall}`}>{draws}</div>
-      <div className={wide}><Caption controls={<span className={`${caption} not-italic`}>Ovid, Metamorphoses {line}</span>}>{says}</Caption></div>
+      <div className={wide}><Caption aside={<span className="not-italic">Ovid, Metamorphoses {line}</span>}>{says}</Caption></div>
     </figure>
   );
 }

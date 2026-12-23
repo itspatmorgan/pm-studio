@@ -19,7 +19,7 @@ import './studio-case.css';
 // order: the canvas, its two documents, then the lo-fi and hi-fi private-beta screens by their canvas labels (the real one also lists
 // the archive canvas, the public-beta groups and the archive, and names views by their meta.json descriptions).
 const says = [
-  'One canvas holds the brief, the lo-fi sketch and the hi-fi flow',
+  'One canvas holds the brief, the lo‑fi sketch and the hi‑fi flow',
   'Documents carry the why',
   'Lo-fi sketches the structure',
   'Hi-fi uses the product’s own components',
