@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { HuntEntry, WINDOW, JobHeading, Page, Recommendation, TimelineItem, Triggered, Worked, job } from './SublimeUI';
+import { JOB_LEFT, HuntEntry, WINDOW, JobHeading, Page, Recommendation, TimelineItem, Triggered, Worked, job } from './SublimeUI';
 import { Camera, HOME, SceneFrame, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import './sublime.css';
 
@@ -27,7 +27,7 @@ export default function HeroRule() {
   }, [start, scene.reduced, scene.take]);
   return <SceneFrame scene={scene} stage={stage} controls={false} title="the recommended rule" label="An ADÉ job page: ADÉ's recommendation shows the rule's name, severity, description, labels, action and the MQL it wrote, with Accept and Reject">
     <Camera view={HOME} width={stage.W} height={stage.box.height} cameraRef={t.ref} reduced={scene.reduced}>
-      <Page crumbs={['Agents', 'ADÉ', job.subject]} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 36, padding: '36px 40px 48px' }}>
+      <Page crumbs={['Agents', 'ADÉ', job.subject]} left={JOB_LEFT} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 36, padding: '36px 40px 48px' }}>
         <JobHeading />
         {/* The rest of the job's timeline runs on below the fold, so the recommendation reads as one entry on it. */}
         <div className="sb-timeline">

@@ -79,11 +79,14 @@ export const Icon = {
 /** The window every screen is in: 1120 px of the product, at Sublime's own address. */
 export const WINDOW = { wide: 1120, address: 'platform.sublime.security' };
 
-/** The page shell every screen shares: the product's breadcrumb bar, which stays put, over the page content, which scrolls. */
-export function Page({ crumbs, children, style }: { crumbs: string[]; children: ReactNode; style?: CSSProperties }) {
+/** Where a job page's heading and cards start: the page's 40 px margin, then the timeline's icons (24) and their gap (24). */
+export const JOB_LEFT = 88;
+/** The page shell every screen shares: the product's breadcrumb bar, which stays put, over the page content, which scrolls.
+ *  `left` is where the page's content starts, so the breadcrumb lines up with it. */
+export function Page({ crumbs, left = 32, children, style }: { crumbs: string[]; left?: number; children: ReactNode; style?: CSSProperties }) {
   const y = usePageScroll();
   return <div className="sb-page">
-    <motion.nav className="sb-crumbs" aria-hidden="true" style={{ y }}>{crumbs.map((c, i) => <span key={c} style={{ display: 'contents' }}>{i > 0 && Icon.chevron()}{i < crumbs.length - 1 ? <a>{c}</a> : <b>{c}</b>}</span>)}</motion.nav>
+    <motion.nav className="sb-crumbs" aria-hidden="true" style={{ y, paddingLeft: left }}>{crumbs.map((c, i) => <span key={c} style={{ display: 'contents' }}>{i > 0 && Icon.chevron()}{i < crumbs.length - 1 ? <a>{c}</a> : <b>{c}</b>}</span>)}</motion.nav>
     <div style={style}>{children}</div>
   </div>;
 }

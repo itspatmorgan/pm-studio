@@ -252,7 +252,7 @@
 
 /* The Rule Editor, redrawn: the hand-written path a missed threat took before ADÉ. */
 /* The Rule Editor, drawn for the story: the hand-written path a missed threat took before ADÉ. */
-.sb-editor-code { display: grid; grid-template-columns: 32px 1fr; align-content: start; column-gap: 16px; min-height: 760px; padding: 14px 0; border-top: 1px solid var(--sb-border); background: var(--sb-code); font: 13px/22px 'Geist Mono Variable', ui-monospace, monospace; color: var(--sb-code-text); white-space: pre; }
+.sb-editor-code { display: grid; grid-template-columns: 48px 1fr; align-content: start; column-gap: 16px; min-height: 760px; padding: 14px 0; border-top: 1px solid var(--sb-border); background: var(--sb-code); font: 13px/22px 'Geist Mono Variable', ui-monospace, monospace; color: var(--sb-code-text); white-space: pre; }
 .sb-editor-code .n { text-align: right; color: var(--sb-code-line); }
 .sb-editor-code .k { color: var(--sb-code-keyword); }
 .sb-caret { display: inline-block; width: 2px; height: 16px; margin-left: 1px; vertical-align: -3px; background: var(--sb-code-caret); animation: sb-caret 1s steps(1) infinite; }

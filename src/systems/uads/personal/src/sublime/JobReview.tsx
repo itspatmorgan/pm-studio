@@ -1,4 +1,4 @@
-import { Accepted, HuntEntry, JobHeading, Page, Recommendation, TimelineItem, Triggered, WINDOW, Worked, job } from './SublimeUI';
+import { JOB_LEFT, Accepted, HuntEntry, JobHeading, Page, Recommendation, TimelineItem, Triggered, WINDOW, Worked, job } from './SublimeUI';
 import { Camera, HOME, Pointer, SceneFrame, Typing, frame, onCard, useCursor, useScene, useShot, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import './sublime.css';
 
@@ -47,7 +47,7 @@ export default function JobReview() {
   const at = useCursor(step === 0 ? recs && { x: recs.x + recs.w * .32, y: recs.y + 210 } : key ? t.at(key) : null, view);
   return <SceneFrame scene={scene} stage={stage} focus={focus} title="the rule review" label="An ADÉ job page: the recommendation shows the rule's name, severity, description, labels, action and MQL. Scrolling down shows the hunt that tested it. Accept opens a confirmation, where the reviewer leaves a comment, then the rule is accepted and activated">
     <Camera view={view} width={stage.W} height={stage.box.height} cameraRef={t.ref} reduced={scene.reduced} page={t.height}>
-      <Page crumbs={['Agents', 'ADÉ', job.subject]} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 36, padding: '32px 40px 48px' }}>
+      <Page crumbs={['Agents', 'ADÉ', job.subject]} left={JOB_LEFT} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 36, padding: '32px 40px 48px' }}>
         <JobHeading />
         <div className="sb-timeline">
           <TimelineItem open={accepted} icon="check" tone="success"><div data-frame="accepted"><Accepted by="Patrick Morgan" comment={note} hover={step === 9} /></div></TimelineItem>

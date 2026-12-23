@@ -1,4 +1,4 @@
-import { Accepted, HuntEntry, JobHeading, Page, Recommendation, TimelineItem, Triggered, WINDOW, Worked, job } from './SublimeUI';
+import { JOB_LEFT, Accepted, HuntEntry, JobHeading, Page, Recommendation, TimelineItem, Triggered, WINDOW, Worked, job } from './SublimeUI';
 import { Camera, Pointer, SceneFrame, frame, onCard, useCursor, useScene, useShot, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import './sublime.css';
 
@@ -29,7 +29,7 @@ export default function AutoAccepted() {
   const at = useCursor(step === 0 ? rest : step >= 2 ? t.at('hunt-toggle') : null, view);
   return <SceneFrame scene={scene} stage={stage} focus={focus} title="the auto-accepted job" label="An ADÉ job page with automation on: ADÉ auto-accepted and activated the recommended rule. Scrolling down, the hunt says the rule is a 99% match with 40 malicious matches and meets the threshold to auto-accept, and opens onto the matched messages">
     <Camera view={view} width={stage.W} height={stage.box.height} cameraRef={t.ref} reduced={scene.reduced} page={t.height}>
-      <Page crumbs={['Agents', 'ADÉ', job.subject]} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 36, padding: '32px 40px 48px' }}>
+      <Page crumbs={['Agents', 'ADÉ', job.subject]} left={JOB_LEFT} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 36, padding: '32px 40px 48px' }}>
         <JobHeading />
         <div className="sb-timeline">
           <TimelineItem icon="check" tone="success"><div data-frame="accepted"><Accepted by="ADÉ" auto /></div></TimelineItem>

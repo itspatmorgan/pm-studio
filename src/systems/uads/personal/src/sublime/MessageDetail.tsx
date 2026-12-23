@@ -1,4 +1,4 @@
-import { Icon, JobHeading, Page, TimelineItem, TimelineTitle, Triggered, ART, VerdictIcon, VerdictPanel, WINDOW, job } from './SublimeUI';
+import { JOB_LEFT, Icon, JobHeading, Page, TimelineItem, TimelineTitle, Triggered, ART, VerdictIcon, VerdictPanel, WINDOW, job } from './SublimeUI';
 import { useEffect, useState } from 'react';
 import { Camera, Expand, Pointer, SceneFrame, Screens, Typing, frame, onCard, useCursor, useScene, useShot, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import './sublime.css';
@@ -62,7 +62,7 @@ function AdeCard({ phase, pressed, viewPressed }: { phase: 'ready' | 'starting' 
 
 /** The job page while ADÉ works. */
 function JobInProgress() {
-  return <Page crumbs={['Agents', 'ADÉ', job.subject]} style={{ display: 'grid', gap: 40, padding: '40px 40px 48px' }}>
+  return <Page crumbs={['Agents', 'ADÉ', job.subject]} left={JOB_LEFT} style={{ display: 'grid', gap: 40, padding: '40px 40px 48px' }}>
     <JobHeading status="running" />
     <div className="sb-timeline">
       <TimelineItem icon="spinner" tone="running">
@@ -86,7 +86,7 @@ function RuleEditor({ run, reduced }: { run: boolean; reduced: boolean }) {
   const [second, setSecond] = useState(false);
   useEffect(() => { const timer = window.setTimeout(() => setSecond(run), 1100); return () => window.clearTimeout(timer); }, [run]);
   return <Page crumbs={['Detection Rules', 'Rule Editor']}>
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '16px 24px' }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '16px 32px' }}>
       <span style={{ whiteSpace: 'nowrap' }}><b style={{ fontSize: 18, fontWeight: 600 }}>Untitled rule</b><span className="sb-label" style={{ marginLeft: 10 }}>Draft</span></span>
       <span style={{ display: 'flex', gap: 8 }}><span className="sb-btn is-secondary">Test Rule</span><span className="sb-btn" style={{ opacity: .45 }}>Save Rule</span></span>
     </div>
