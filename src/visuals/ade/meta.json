@@ -4,12 +4,13 @@
   "line": "Sublime Security",
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
-  "systemId": "v4576ka1mbpbqdp1",
+  "systemId": "h3km0jrgm7p9zny3",
   "maintainers": [
     "patrick"
   ],
   "order": [
     "auto-accepted",
+    "storyboard",
     "hero",
     "missed-threats",
     "readable-rules",

@@ -272,6 +272,28 @@ The index, Overview, the New dialogs, the peek editor, the navigation and the st
 
 The Featured board's depth and motion are its own, since Studio's theme has no tokens for them: its lifted and floating shadows, corner radius and backdrop blurs are explicit classes, and its curve and durations (quick 150ms, moderate 250ms, slow 450ms, slower 700ms) are constants beside the script animations in `Board.tsx`, matching the duration classes on its tiles.
 
+## Storyboards
+
+A storyboard tells a story with the visuals beside it in its project: the type **Storyboard** (`skills/storyboard/`), at the
+`storyboard` format. It holds the words and the order, and nothing about how a scene looks:
+
+```tsx
+export const story = defineStory({ title: '…', line: '…', moments: [{ scene: 'hero', title: '…', line: '…' }] });
+const scenes = import.meta.glob<Scenes[string]>(['../*/v*.tsx', '!../storyboard/*'], { eager: true });
+
+<StoryScenes format={visual.format} story={story} scenes={scenes} steps={TourHost.Provider} />
+```
+
+- A moment names its scene by folder, and the board shows that visual's pick, or its newest version not rejected (`pickOf` in
+  `lib/story.ts`). So a scene is made better in versions of its own, and a storyboard's versions are about the words and order.
+  A moment with no `scene` holds a place for one still to be made.
+- `steps` is optional: the provider a design system's scenes hand their steps to (`SceneSteps`). With it, the board draws a picture
+  of each step with what it says and how long it runs. Without it, each scene is one picture.
+- Press a picture to play that moment large, from there. The arrow keys go through the moments, and Escape goes back.
+- `story` is plain data, so a page or a film can be made from it.
+
+A film's own storyboard is different: stills of its shots, as the first stage of a [Reel](#films). Use that when only a film is wanted.
+
 ## Films
 
 A film is a visual like any other: the type **Reel** (`skills/reel/`), at `video`, `video-screen`, `video-tall` or `video-square`. Its versions are

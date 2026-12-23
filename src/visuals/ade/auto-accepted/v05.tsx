@@ -1,8 +1,8 @@
 /** @studio-id wgw4r268q20mex8a */
 import type { CSSProperties, ReactNode } from 'react';
 import { Frame, defineVisual } from '@module/visuals';
-import { ProjectCardStage, useDemoLoop } from '@/systems/website/components/case-study';
-import { ART, StatusPill } from '@/systems/website/components/sublime';
+import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/case-study';
+import { ART, StatusPill } from '@/systems/uads/components/sublime';
 
 // The rule auto-accepted, its card over the top of ADÉ's art. Built from the card's own parts (ProjectCardStage, ADÉ's hub card, the rule's status) at the card's size.
 export const visual = defineVisual({ format: 'board-card', type: 'project-card', direction: 'The rule covers the art. Move it over the card’s bottom edge, inset from its sides.' });

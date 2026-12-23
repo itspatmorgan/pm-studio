@@ -217,6 +217,14 @@
       "kind": "link",
       "hash": "d25b67af46d2beec82cd2dcd876e189c77c6fd19010e6dcd664b77629afc07c7"
     },
+    ".agents/skills/studio-module-visuals-storyboard/SKILL.md": {
+      "kind": "file",
+      "hash": "6ed9c29944ed6d86a5f3f3eee52c13a7c4318f48c012c10d27c563aa420b27ea"
+    },
+    ".claude/skills/studio-module-visuals-storyboard": {
+      "kind": "link",
+      "hash": "a026f9affa2361a8e4e7a918f1a1d654a8160cedbe939f63b7b8a27281695190"
+    },
     ".agents/skills/studio-module-visuals-use-visuals/SKILL.md": {
       "kind": "file",
       "hash": "85dff0121582dd540d58083dd73dc9861a9b8332b36e8a4949646a2d1c0c7f2c"

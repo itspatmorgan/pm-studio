@@ -29,6 +29,8 @@ Someone meets a reel with the sound off, between other things. In half a minute 
 
 ## Agree on it in stages
 
+When the project has a picked [Storyboard](../storyboard/SKILL.md) of its scenes, take the film's words, order and scenes from it.
+
 Its versions are its history, in order: each round of the storyboard, then the rough cut, then the film. A stage is made once the one
 before is picked:
 

@@ -313,6 +313,14 @@ export default {
       const saved = projects.find(p => p.id === visual.project)?.saved.find(entry => entry.film === address);
       return [filmPrint(address) ?? saved?.drawing ?? 'no film'];
     };
+    // A storyboard is drawn from its project's other visuals, so its picture is taken again when one of their leads changes.
+    const scenesOf = (visual: Visual) =>
+      visual.type !== 'storyboard'
+        ? []
+        : visuals
+            .filter(other => other.project === visual.project && other !== visual)
+            .map(leadOf)
+            .map(scene => `${scene.path} ${drawingHash(fs.readFileSync(path.join(base, visual.project, scene.path), 'utf8'))}`);
     const covers: ModuleCoverRequest[] = visuals.map(visual => {
       const lead = leadOf(visual);
       const format = FORMATS[lead.format];
@@ -323,7 +331,7 @@ export default {
         width: format.width,
         height: format.height,
         ...(lead.still && { still: lead.still }),
-        parts: [drawingHash(source), ...filmOf(visual, lead, lead.format)],
+        parts: [drawingHash(source), ...filmOf(visual, lead, lead.format), ...scenesOf(visual)],
         inputs: [...sharedFiles(visual.project), KIT],
       };
     });
@@ -344,7 +352,7 @@ export default {
         height: FORMATS[format].height,
         ...(lead.still && { still: lead.still }),
         ...(format !== lead.format && { search: `format=${format}` }),
-        parts: [drawingHash(source), ...filmOf(visual, lead, format)],
+        parts: [drawingHash(source), ...filmOf(visual, lead, format), ...scenesOf(visual)],
         inputs: [...sharedFiles(project), KIT],
       });
     }
