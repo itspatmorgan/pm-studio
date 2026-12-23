@@ -537,3 +537,34 @@ test('the API entries match the files in src/platform/api', async () => {
   const declarations = await import('#studio/files');
   assert.equal(typeof declarations.defineFileType, 'function');
 });
+
+test("a system's own package is a package: imported by name, and limited to its own files", () => {
+  const root = temporary();
+  try {
+    const kit = 'src/systems/product/kit';
+    write(root, 'src/systems/product/package.json', JSON.stringify({ dependencies: { '@product/kit': 'file:./kit' } }));
+    write(root, `${kit}/package.json`, JSON.stringify({ name: '@product/kit' }));
+    fs.mkdirSync(path.join(root, 'src/systems/product/node_modules/@product'), { recursive: true });
+    fs.symlinkSync(path.join(root, kit), path.join(root, 'src/systems/product/node_modules/@product/kit'));
+    const policy = scopePolicy({
+      root,
+      systems: { product: { studioId: '0123456789abcdef', role: 'prototype', dir: 'src/systems/product' } },
+      modules: [],
+    });
+    const file = p => path.join(root, p);
+    const button = 'src/systems/product/components/button.tsx';
+    const cases = [
+      ['@product/kit/scene', button, `${kit}/src/scene.tsx`, true],
+      ['../kit/src/scene', button, `${kit}/src/scene.tsx`, false],
+      ['./motion', `${kit}/src/scene.tsx`, `${kit}/src/motion.ts`, true],
+      ['../../components/button', `${kit}/src/scene.tsx`, button, false],
+      ['../../../../platform/app/router', `${kit}/src/scene.tsx`, 'src/platform/app/router.tsx', false],
+      ['../../../../lib/shared', `${kit}/src/scene.tsx`, 'src/lib/shared.ts', false],
+    ];
+    for (const [source, from, to, allowed] of cases)
+      assert.equal(policy.problem(source, file(from), file(to)) === null, allowed, `${from} → ${source}`);
+    assert.equal(policy.packageProblem('motion/react', file(`${kit}/src/scene.tsx`)), null);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

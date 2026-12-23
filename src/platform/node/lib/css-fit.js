@@ -17,6 +17,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import postcss from 'postcss';
+import { ownPackageOf } from './system-dependencies.js';
 
 // Packages whose CSS Studio's own stylesheet already loads for every system.
 const SUPPLIED = new Set(['tailwindcss', 'tw-animate-css', 'shadcn/tailwind.css']);
@@ -129,7 +130,7 @@ export function fitTheme({ systemDir: dir, themeClass, packageProblem }) {
   const inputs = new Set();
   const problems = [];
   const writes = new Map();
-  const own = file => !file.split(path.sep).includes('node_modules');
+  const own = file => !file.split(path.sep).includes('node_modules') && !ownPackageOf(file, systemDir);
 
   function visit(file) {
     if (results.has(file)) return results.get(file);
