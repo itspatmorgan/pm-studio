@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Caption } from '../figure';
 import { useDark, useReduced, held } from '../theme-hooks';
-import { caption, listed, rowLink } from '../type';
+import { listed, rowLink } from '../type';
 
 // Silent films of real work. The line under one says what's happening in it as it happens, and where there are several their names are
 // the way between them. Films play while they're on screen. With less motion asked for they wait to be started.
@@ -74,7 +74,7 @@ export function Films({ places, note, opens }: { places: Place[]; /** The way in
         </button>
         {opens}
       </div>
-      <Caption controls={note && <span className={caption}>{note}</span>}>{place.beats[beat]?.says}</Caption>
+      <Caption aside={note}>{place.beats[beat]?.says}</Caption>
       {places.length > 1 && <ol className="mt-6 grid grid-cols-2 gap-x-5 gap-y-7 md:mt-8 md:grid-cols-4">
         {places.map((p, i) => (
           <li key={p.name}>

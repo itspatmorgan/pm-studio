@@ -230,6 +230,11 @@
 .xp-part.xp-stage.is-main { background: var(--stock, var(--accent)); color: var(--on-stock, var(--foreground)); font-weight: 500; }
 .xp-flow-name { left: 414px; translate: 0 -50%; font-size: 21px; font-weight: 500; }
 .xp-flow-note { left: 662px; translate: 0 -50%; font-size: 16px; color: var(--muted-foreground); }
+/* On a phone it stands on end. */
+.xp-flow.is-tall { width: 520px; height: 640px; }
+.xp-flow.is-tall > p { left: 24px; top: 20px; font-size: 25px; }
+.xp-flow.is-tall > .xp-flow-name { left: 260px; translate: -50% -50%; }
+.xp-flow.is-tall > .xp-flow-note { translate: -50% -50%; }
 .xp-flow > :not(p) { transition: left 700ms var(--motion-ease-in-out), top 700ms var(--motion-ease-in-out), width 700ms var(--motion-ease-in-out), height 700ms var(--motion-ease-in-out), opacity 400ms ease; }
 .xp-flow.is-jump > * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .xp-flow > *, .xp-matrix *, .xp-cross::after { transition: none !important; } }

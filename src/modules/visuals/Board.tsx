@@ -24,7 +24,8 @@ import {
 } from '#studio/components';
 import { useManifest, useMe, type ArtifactContext, type Manifest } from '#studio/data';
 import { cn } from '#studio/runtime';
-import { Go, Live, LiveFile, data, sizeOf, useFileOrigins, useNear, useOrigins, useSize, useStable } from './shared.tsx';
+import { useCoverPicture } from '#studio/ui';
+import { Go, Live, LiveFile, data, leadOf, sizeOf, useFileOrigins, useHover, useNear, useOrigins, useSize, useStable } from './shared.tsx';
 import { featuredDefaults, featuredFileDefaults, featuredId, type FeaturedItem } from './featured.ts';
 import type { Visual } from './visuals.ts';
 import { canFeature, changeFeatured } from './feature.ts';
@@ -132,10 +133,16 @@ function Tile({
   menu?: React.ReactNode;
 }) {
   const [box, { width }] = useSize<HTMLDivElement>();
-  // The board is the showcase, so its tiles play, but only while on screen, and not while a peek covers them.
+  // The board is the showcase, so its tiles play, but only while on screen, and not while a peek covers them. Each live
+  // tile is a whole page in a frame, and a phone's browser closes a page that holds more than a few of those. So without
+  // a pointer to rest on them the tiles are their pictures, and opening one plays it; a tile with no picture taken yet is
+  // drawn live, but only while it's on screen.
   const visible = useNear(box, { release: true });
+  const hover = useHover();
   const { width: w, height: h } = tile.size;
   const { feature } = tile;
+  const picture = useCoverPicture(tile.visual ? leadOf(tile.visual).studioId : origin?.item.studioId);
+  const pictureOnly = !hover && (Boolean(picture) || !visible);
   // The tile's place on the board (its share of the row, by its shape); the button fills it.
   const frame = 'relative block w-full min-w-0 lg:[flex:var(--grow)_1_0%]';
   const place = { '--grow': w / h, aspectRatio: `${w} / ${h}` } as React.CSSProperties;
@@ -157,7 +164,7 @@ function Tile({
       )}
     >
       <div ref={box} className='absolute inset-0'>
-        <Work tile={tile} origin={origin} width={width} height={(width * h) / w} still={!visible || paused} />
+        <Work tile={tile} origin={origin} width={width} height={(width * h) / w} still={!visible || paused} pictureOnly={pictureOnly} />
       </div>
       {/* The name sits in the corner. Where there's a pointer it fades in on hover or focus, so the board reads as pictures
           first; on touch screens, with no hover, it always shows. It only fades, so nothing moves under the pointer. */}

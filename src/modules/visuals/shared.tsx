@@ -1,7 +1,7 @@
 // What the Visuals pages share: the manifest's index, each visual's live origin, and the live preview itself.
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight01Icon, ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArtifactHost, ContributorAvatar, CoverPicture, useCoverPicture } from '#studio/ui';
 import { cn } from '#studio/runtime';
@@ -183,6 +183,19 @@ export function useNear<T extends HTMLElement>(ref: { current: T | null }, { rel
   }, [node, near, release]);
   return near;
 }
+
+// Whether there's a pointer that can rest on things, as a mouse does and a finger doesn't.
+const HOVER = '(hover: hover)';
+export const useHover = () =>
+  useSyncExternalStore(
+    changed => {
+      const query = window.matchMedia(HOVER);
+      query.addEventListener('change', changed);
+      return () => query.removeEventListener('change', changed);
+    },
+    () => window.matchMedia(HOVER).matches,
+    () => true,
+  );
 
 // A visual drawn live: one version (its lead by default) laid out at its format's width and scaled to the box.
 export function Live({

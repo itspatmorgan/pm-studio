@@ -243,16 +243,17 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
       <footer className="mt-(--section) border-t border-(--line)">
         <div className={`${wide} pt-16 pb-8 md:pt-24`}>
           <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-10">
-            <p className={`${statement} text-[3rem] leading-[1.05] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
+            <p className={`${statement} text-[clamp(2.5rem,11.25vw,3rem)] leading-[1.05] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
             <Button href={EMAIL} size="large">Email me</Button>
           </div>
-          <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-t border-(--line) pt-5 text-[15px] md:mt-16">
+          {/* On a phone they stand in columns, each with room for a thumb. */}
+          <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-t border-(--line) pt-5 text-[15px] max-sm:grid max-sm:grid-cols-3 max-sm:gap-0 max-sm:pt-3 md:mt-16">
             {ways.map(([name, href]) => (
               <li key={name}>
-                <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1`}>{name} <Out /></a>
+                <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1 max-sm:min-h-11`}>{name} <Out /></a>
               </li>
             ))}
-            {colophon && <li className="sm:ml-auto"><Link to={colophon} aria-current={current === 'colophon' ? 'page' : undefined} className={link}>Colophon</Link></li>}
+            {colophon && <li className="sm:ml-auto"><Link to={colophon} aria-current={current === 'colophon' ? 'page' : undefined} className={`${link} max-sm:inline-flex max-sm:min-h-11 max-sm:items-center`}>Colophon</Link></li>}
           </ul>
         </div>
       </footer>

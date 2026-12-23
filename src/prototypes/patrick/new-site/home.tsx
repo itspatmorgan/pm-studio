@@ -41,10 +41,10 @@ function Hero() {
   return (
     <section className={styles.beat}>
       <div className={styles.sheet}>
-        <div className={`${wide} pt-[calc(var(--beat)*4.5)] pb-[calc(var(--beat)*2.5)]`}>
-          <h1 className={`${statement} ${trim} -ml-[0.04em] text-[3.25rem] md:text-[clamp(4.5rem,7.6vw,7rem)]`}>Patrick Morgan</h1>
+        <div className={`${wide} pt-[calc(var(--beat)*4.5)] pb-[calc(var(--beat)*2.5)] max-md:pb-(--section)`}>
+          <h1 className={`${statement} ${trim} -ml-[0.04em] text-[clamp(2.75rem,13.3vw,3.25rem)] md:text-[clamp(4.5rem,7.6vw,7rem)]`}>Patrick Morgan</h1>
           <p className={`${serif} ${trim} mt-[calc(var(--beat)*2)] text-[1.375rem] italic md:text-[2rem]`}>A staff product designer who builds.</p>
-          <div className={`${COLUMNS} mt-[calc(var(--beat)*2.5)] gap-y-(--beat)!`}>
+          <div className={`${COLUMNS} mt-[calc(var(--beat)*2.5)] gap-y-[calc(var(--beat)*3)]!`}>
             <div className="md:col-span-8"><Intro go={go} /></div>
             <div className="relative w-40 max-md:order-first md:col-span-4 md:col-start-9 md:w-full md:max-w-[272px] md:self-start md:justify-self-end">
               <Cast hatch="cross" />
@@ -59,7 +59,7 @@ function Hero() {
       <FirstFeather>
         <blockquote className={wide}>
           <p className={`${serif} ${trim} max-w-[24ch] text-[2rem] leading-[1.08]! tracking-[-0.015em] italic md:text-[3.25rem]`}>{epigraph.english}</p>
-          <footer className={`${caption} ${trim} mt-(--beat) not-italic`}>{epigraph.source}</footer>
+          <footer className={`${caption} ${trim} mt-[calc(var(--beat)*1.5)] not-italic md:mt-(--beat)`}>{epigraph.source}</footer>
         </blockquote>
       </FirstFeather>
     </section>
@@ -69,7 +69,7 @@ function Hero() {
 function Studio() {
   const stars = useStars();
   return (
-    <div className={`${wide} mt-(--section)`}>
+    <div className={`${wide} mt-(--under)`}>
       <div className={`${COLUMNS} items-end`}>
         <div className="md:col-span-7">
           <p className={`${heading} [text-box:trim-end_cap_alphabetic]`}>The prototyping tool I built for my team, now open source</p>
@@ -175,14 +175,14 @@ function Essays() {
   return (
     <div>
       <figure>
-        {/* The first year’s line is on the baseline of the title beside it. A phone leaves room over them for the name. */}
-        <div className="max-md:pt-10 md:-mt-[23px]"><EssayTimeline /></div>
-        <figcaption className={`${caption} mt-3 pl-11 lg:pl-14`}>Every essay I’ve published, {everyEssay.length} in all, each a line on the day it came out</figcaption>
+        {/* The first year’s line is on the baseline of the title beside it. A phone’s stand clear of the way in above them. */}
+        <div className="max-md:pt-4 md:-mt-[23px]"><EssayTimeline /></div>
+        <figcaption className={`${caption} mt-5 md:mt-3 md:pl-11 lg:pl-14`}>Every essay I’ve published, {everyEssay.length} in all, each a line on the day it came out</figcaption>
       </figure>
       <ul className="mt-10 border-b border-(--line)">
         {picks.map(i => (
           <li key={i} className="border-t border-(--line)">
-            <EssayLink slug={everyEssay[i].slug} className="group flex items-baseline justify-between gap-x-8 py-4">
+            <EssayLink slug={everyEssay[i].slug} className="group flex items-baseline justify-between gap-x-8 gap-y-1 py-4 max-sm:flex-col">
               <span className={`${listed} ${rowLink}`}>{everyEssay[i].title}</span>
               <span className={`${small} shrink-0`}>{monthOf(everyEssay[i].date)}</span>
             </EssayLink>
@@ -246,7 +246,7 @@ export default function Home() {
   return (
     <Site in="home">
       <Hero />
-      <Section part="work" title="Work" hatch="diagonal"><div className={`${wide} mt-(--section)`}><Career /></div></Section>
+      <Section part="work" title="Work" hatch="diagonal"><div className={`${wide} mt-(--under)`}><Career /></div></Section>
       <Section part="design-studio" title="Design Studio" hatch="dots"><Studio /></Section>
       <Section part="projects" title="Independent projects" hatch="grid">
         {/* Each project has its pictures, so they stand further apart than things in a part usually do. */}

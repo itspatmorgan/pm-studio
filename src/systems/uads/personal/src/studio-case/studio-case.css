@@ -460,6 +460,12 @@
 .cs-native .sd-group ul { display: grid; gap: 8px; margin: 18px 0 0; padding: 18px 0 0; border-top: var(--cs-hairline) solid color-mix(in srgb, var(--foreground) 24%, transparent); list-style: none; }
 .sd-group li { font: 400 15px/22px 'Geist Mono Variable', monospace; letter-spacing: 0; }
 
+/* On a phone, one trunk from the agents down to the groups, which are a ruled list. */
+.sd-map.is-tall { width: 440px; }
+.sd-map.is-tall > .cs-tile:not(.is-entry) { width: 176px; padding: 0 8px; }
+.sd-map.is-tall > .sd-group { display: grid; grid-template-columns: 1fr auto; gap: 16px; width: 392px; height: 104px; padding: 14px 18px; }
+.cs-native .sd-map.is-tall .sd-group ul { gap: 4px; margin: 0; padding: 0; border: 0; }
+
 /* Whose folder a change is in, and what the check says of it. */
 .sd-scope { display: grid; align-content: center; padding: 0 76px; }
 .sd-scope-in { position: relative; }
@@ -474,6 +480,16 @@
 .sd-change h3 { display: flex; align-items: center; gap: 9px; margin: 0; font: 500 19px/26px 'Geist Variable', sans-serif; letter-spacing: -.015em; white-space: nowrap; }
 .sd-change h3 span { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 15px; font-weight: 400; letter-spacing: 0; }
 .cs-native .sd-change p { margin-top: 4px; font-size: 16px; line-height: 25px; color: var(--muted-foreground); }
+
+/* On a phone the note is under its folder, held to it by a line down its side. */
+.sd-scope.is-tall { padding: 0 32px; }
+.sd-scope.is-tall .sd-row { width: 100%; transition: background-color 300ms ease, top 450ms var(--motion-ease-travel); }
+.sd-scope.is-tall .sd-change { left: 38px; padding: 10px 0 8px 18px; }
+.sd-scope.is-tall .sd-change > div { transition-delay: 300ms; }
+.sd-scope.is-tall .sd-change::before { content: ''; position: absolute; left: 9px; top: 6px; bottom: 6px; width: var(--cs-hairline); background: color-mix(in srgb, var(--foreground) 45%, transparent); opacity: 0; transition: opacity 350ms ease 300ms; }
+.sd-scope.is-tall .sd-change.is-drawn::before { opacity: 1; }
+.sd-scope.is-tall .sd-change h3 { flex-wrap: wrap; gap: 4px 9px; }
+.sd-scope.is-tall .sd-change h3 span { width: 100%; margin-left: 28px; color: var(--muted-foreground); }
 
 /* Two fields, and what stands where they cross. */
 .sd-ground { position: relative; width: 1000px; }
@@ -502,7 +518,7 @@
 .sd-ground.is-tall > .is-left { top: 106px; }
 .sd-ground.is-tall > .is-right { top: 322px; }
 .sd-ground.is-tall > .is-main { left: 50%; top: 208px; height: 64px; }
-@media (prefers-reduced-motion: reduce) { .sd-map *, .sd-map > *, .sd-row, .sd-change *, .sd-field, .sd-ground > * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sd-map *, .sd-map > *, .sd-row, .sd-change *, .sd-change::before, .sd-field, .sd-ground > * { transition: none !important; } }
 
 /* In the dark the open-source Studio's window is near-black too, as Sublime's is. */
 .paper-theme[data-color-mode="dark"] .cs-stage.is-window .sc-os { --os-bg: #121110; --os-side: #181716; --os-muted: #232220; --os-line: #2e2c29; --os-select: #2a2826; }

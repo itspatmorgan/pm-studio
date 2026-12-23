@@ -6,6 +6,9 @@
   --inset: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
   margin-top: var(--section);
 }
+.study:first-of-type {
+  margin-top: var(--under);
+}
 @media (min-width: 40rem) {
   .study {
     --inset: max(2.5rem, calc((100vw - var(--sheet)) / 2 + 2.5rem));
@@ -126,4 +129,48 @@
   outline: 2px solid var(--pen);
   outline-offset: -2px;
   border-radius: 0;
+}
+
+/* A phone on its side is too short to stack the show, so the words and the controls stand beside the picture, which gets the full height. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .show {
+    inset: 0;
+    display: grid;
+    grid-template: 1fr auto auto / minmax(0, 2fr) minmax(0, 3fr);
+    border: 0;
+  }
+
+  .show > header {
+    grid-area: 1 / 1;
+    align-items: flex-start;
+    overflow-y: auto;
+    border-bottom: 0;
+  }
+
+  .show > header > div {
+    padding-inline: 1.25rem;
+  }
+
+  .show > header > button {
+    height: 3.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .show > .picture {
+    grid-area: 1 / 2 / -1;
+    border-left: 1px solid var(--line);
+  }
+
+  .show > .said {
+    display: grid;
+    grid-area: 2 / 1;
+  }
+
+  .show > footer {
+    grid-area: 3 / 1;
+  }
+
+  .show .beside {
+    display: none;
+  }
 }

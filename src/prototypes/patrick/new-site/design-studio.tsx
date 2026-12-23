@@ -49,7 +49,7 @@ type Mode = 'human' | 'agent';
 function Head({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
   const stars = useStars();
   return (
-    <div className="flex items-center justify-between gap-4 pt-8 md:pt-12">
+    <div className="flex items-center justify-between gap-3 pt-8 sm:gap-4 md:pt-12">
       <p className="flex items-center gap-3 whitespace-nowrap" title="Public beta · Under active development">
         <svg viewBox="0 0 25.1 24" className="h-[18px] w-auto" fill="currentColor" aria-hidden="true">
           <path d="M8.914 0H0V24H8.914V0Z" />
@@ -58,7 +58,7 @@ function Head({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
         <span className={`${serif} text-[1.25rem] leading-none [text-box:trim-both_cap_alphabetic] max-sm:sr-only`}>Design Studio</span>
         <span className="border border-(--line) px-1.5 py-[5px] text-[12px] leading-none [text-box:trim-both_cap_alphabetic] text-muted-foreground">Beta</span>
       </p>
-      <div className="flex items-center gap-4 text-[14px] sm:gap-6">
+      <div className="flex items-center gap-3 text-[14px] sm:gap-6">
         <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" aria-label={`View Design Studio on GitHub${stars ? `, ${stars} stars` : ''}`} className="inline-flex min-h-11 items-center gap-2 text-muted-foreground transition-colors hover:text-foreground">
           <HugeiconsIcon icon={GithubIcon} size={18} aria-hidden="true" />
           <span className="leading-none [text-box:trim-both_cap_alphabetic] max-sm:hidden">GitHub</span>
@@ -66,7 +66,7 @@ function Head({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
         </a>
         <div role="group" aria-label="Reading mode" className="flex border border-(--line)">
           {(['human', 'agent'] as const).map(m => (
-            <button key={m} type="button" aria-pressed={mode === m} onClick={() => onMode(m)} className={`${choice} px-4 capitalize not-last:border-r`}>{m}</button>
+            <button key={m} type="button" aria-pressed={mode === m} onClick={() => onMode(m)} className={`${choice} px-3 capitalize sm:px-4 not-last:border-r`}>{m}</button>
           ))}
         </div>
       </div>
@@ -116,7 +116,7 @@ function Prompt({ step, title, prompt, guide, guideLabel, tools, label }: { step
         <p ref={words} className={`text-[14px] leading-relaxed [overflow-wrap:anywhere] text-muted-foreground ${open ? '' : 'line-clamp-3'}`}>
           {prompt.split(/(https:\/\/\S+?)(?=[.,]?(?:\s|$))/).map((part, i) => (i % 2 ? part.split(/(?<=\/)/).map((bit, j) => <Fragment key={`${i}-${j}`}>{j > 0 && <wbr />}{bit}</Fragment>) : part))}
         </p>
-        {long && <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)} className={`${link} mt-2 text-[14px]`}>{open ? 'Show less' : 'Show full prompt'}</button>}
+        {long && <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)} className={`${link} mt-2 text-[14px] max-sm:-mb-2 max-sm:py-2`}>{open ? 'Show less' : 'Show full prompt'}</button>}
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px]">
         <button type="button" aria-label={label} onClick={() => copy(prompt)} className={button()}><span aria-live="polite">{copied ? 'Copied' : 'Copy prompt'}</span></button>
@@ -183,7 +183,7 @@ function Human() {
       <section className="ds-note" aria-labelledby="note-title">
         <h2 id="note-title" className={heading}>A note from the creator</h2>
         <div className="mt-10 grid items-start gap-x-20 gap-y-10 md:grid-cols-[minmax(0,1fr)_auto]">
-          <Link to="about" aria-label="About Patrick Morgan" className="relative block size-[240px] md:order-2 md:mt-2 lg:size-[320px]">
+          <Link to="about" aria-label="About Patrick Morgan" className="relative block aspect-[4/3] w-full sm:size-[240px] md:order-2 md:mt-2 lg:size-[320px]">
             <Cast hatch="cross" />
             <span className="relative block size-full overflow-hidden border border-(--line)"><img src={livingRoom} alt="Patrick Morgan" loading="lazy" className="size-full scale-[1.55] object-cover object-[43%_54%]" /></span>
           </Link>
@@ -199,7 +199,7 @@ function Human() {
             </Prose>
             <nav aria-label="More about Design Studio" className="mt-9 text-[15px]">
               <Away href="https://www.unknownarts.com/p/build-a-design-os">Read the Design Studio story</Away>
-              <ul className="mt-4 flex flex-wrap gap-x-7 gap-y-3">
+              <ul className="mt-4 flex flex-wrap gap-x-7 gap-y-3 max-sm:flex-col">
                 <li><Away href={social.x}>X profile</Away></li>
                 <li><Away href={social.newsletter}>Unknown Arts newsletter</Away></li>
                 <li><Away href={REPOSITORY}>GitHub repo</Away></li>

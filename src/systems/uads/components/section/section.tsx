@@ -6,7 +6,7 @@ import { body, name as named, nameLink } from '../type';
 // block, as a drawing does, and the space between things comes in two steps: between sections, and between the things in one.
 
 const ITEM = 'mt-(--item)';
-const FIRST = 'mt-(--section)';
+const FIRST = 'mt-(--under)';
 /** The sheet's twelve columns: words in the first four, the figure in the other eight. */
 export const COLUMNS = 'grid gap-x-10 gap-y-7 md:grid-cols-12';
 /** The width everything on a page is set to. */

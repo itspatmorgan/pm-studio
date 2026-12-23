@@ -182,9 +182,10 @@ const scenes = (mode: Way): Scene => ({ colors, dark, phone }) => {
       break;
     }
     if (shown > 0) {
-      // A third of a corridor where there's room; narrower in a small labyrinth (a section break), so it never fills its way.
-      const thick = Math.max(2, step * 0.3 * Math.min(1, step / 22));
-      if (!dark) {
+      // A third of a corridor where there's room. In a small labyrinth (a section break) a corridor is only a few pixels, so the thread is
+      // a fine line with no edge, and paper shows on both sides of it.
+      const thick = Math.max(1.5, step * 0.3 * Math.min(1, step / 22));
+      if (!dark && thick > 2) {
         ctx.lineWidth = thick + Math.min(1.5, thick * 0.5);
         ctx.stroke(line);
       }
@@ -193,6 +194,9 @@ const scenes = (mode: Way): Scene => ({ colors, dark, phone }) => {
       ctx.stroke(line);
       ctx.strokeStyle = colors.ink;
     }
+    // At night the walls are sand too, so where the thread is as fine as they are, they step back from it.
+    const wall = ctx.globalAlpha;
+    if (dark && step < 10) ctx.globalAlpha = wall * 0.5;
     ctx.lineWidth = 1.25;
     ctx.beginPath();
     cells.forEach((row, r) => {
@@ -218,6 +222,7 @@ const scenes = (mode: Way): Scene => ({ colors, dark, phone }) => {
       }
     });
     ctx.stroke();
+    ctx.globalAlpha = wall;
     if (mode === 'out' && flown > 0) {
       // Past the walls the thread is a line of flight, and its end a pair of wings going away, smaller as they go.
       const k = smooth(flown);

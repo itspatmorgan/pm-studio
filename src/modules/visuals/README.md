@@ -199,7 +199,9 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   project's saved exports (`SavedExports.tsx`, at the project's address with `?show=exports`).
 - **Performance.** Every live preview is mounted only near the screen and held still (the view module's still embeds)
   unless it is the one being looked at: the stage plays; index tiles play while pointed at; board tiles play while on
-  screen and pause behind the peek. A moving visual that declares a still moment (`defineVisual({ still: <seconds> })`)
+  screen and pause behind the peek. On a touch screen a board tile shows its cover picture instead and only its peek goes live:
+  each live preview is a whole page of its own, and a phone's browser closes the tab when it runs out of memory for them. A tile with
+  no picture yet is live only while it's on screen (`useHover` in `shared.tsx`). A moving visual that declares a still moment (`defineVisual({ still: <seconds> })`)
   plays to that moment before its first hold, so a held preview shows the finished frame, not one partway through.
 - **Loading.** Until a preview has drawn, `Live` shows a quiet placeholder at the visual's shape, then fades the preview in once it reports ready or an error (the signal Canvas waits on) and the page is idle, since a same-origin preview finishing its first drawing would hold the fade up. Every preview goes
   through `Live`, so the index, Overview, the versions panel and the board load the same way.

@@ -4,7 +4,7 @@ import { Caption } from '@/systems/uads/components/figure';
 import { PassageDrawing, passages } from '@/systems/uads/components/ovid';
 import { PageTitle } from '@/systems/uads/components/page-title';
 import { COLUMNS, wide } from '@/systems/uads/components/section';
-import { caption, listed, rowLink } from '@/systems/uads/components/type';
+import { listed, rowLink } from '@/systems/uads/components/type';
 import { ArrowRight01Icon, HugeiconsIcon } from '@/systems/uads/libraries/icons';
 import { Site } from '../_components/site';
 
@@ -25,7 +25,7 @@ export default function NotFound() {
     <Site in="not-found">
       <div className={wide}>
         <PageTitle title="Page not found">There’s nothing at this address. These are the ways back.</PageTitle>
-        <div className={COLUMNS}>
+        <div className={`${COLUMNS} max-md:gap-y-(--opening)`}>
           {/* Each way is a row that's a link from end to end, so it's underlined only under the pointer. */}
           <nav aria-label="Ways back" className="md:col-span-4">
             <ul className="border-b border-(--line)">
@@ -46,7 +46,7 @@ export default function NotFound() {
                 <PassageDrawing of="lost" />
               </div>
             </div>
-            <Caption controls={<span className={`${caption} not-italic`}>Ovid, Metamorphoses {line}</span>}>{says}</Caption>
+            <Caption aside={<span className="not-italic">Ovid, Metamorphoses {line}</span>}>{says}</Caption>
           </figure>
         </div>
       </div>

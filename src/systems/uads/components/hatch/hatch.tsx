@@ -36,7 +36,7 @@ export function Block({ hatch, title, side, grid, as: Tag = 'h3' }: { hatch: Hat
     <div className={`grid border-y border-(--line) ${across}`}>
       <Field quiet hatch={hatch} className={`${styles.leftward} ${beside}`} />
       <div className={`flex min-h-[71px] items-center justify-between gap-6 border-(--line) py-4 lg:min-h-[95px] ${cell}`}>
-        <Tag className={`${serif} ${styles.trim} text-[1.75rem] tracking-[-0.02em] lg:text-[2.5rem]`}>{title}</Tag>
+        <Tag className={`${serif} ${styles.trim} ${grid ? 'text-[1.75rem]' : 'text-[1.75rem] max-md:text-(length:--heading)'} tracking-[-0.02em] lg:text-[2.5rem]`}>{title}</Tag>
         {side && <span className={`${small} ${styles.trim} shrink-0`}>{side}</span>}
       </div>
       <Field quiet hatch={hatch} className={beside} />

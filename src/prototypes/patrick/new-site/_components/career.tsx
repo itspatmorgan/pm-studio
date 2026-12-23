@@ -66,7 +66,7 @@ export function Career() {
                         <i aria-hidden="true" className={`absolute inset-0 bg-(--stock) transition-opacity duration-200 ${now ? styles.filled : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}`} />
                       </span>
                       <span className={`${styles.named} pointer-events-auto absolute inset-y-0 flex flex-col justify-center px-2.5 leading-tight whitespace-nowrap md:px-3.5 ${late ? 'items-end' : ''}`} style={late ? { right: `calc(100% - ${place(a)})` } : { left: place(b) }}>
-                        <span className={`${serif} [white-space:nowrap]! text-[0.9375rem] ${rowLink} sm:text-[1.0625rem] md:text-[1.25rem]`}>{r.company}</span>
+                        <span className={`${serif} [white-space:nowrap]! text-[clamp(0.8125rem,3.85vw,0.9375rem)] ${rowLink} sm:text-[1.0625rem] md:text-[1.25rem]`}>{r.company}</span>
                         <span className="text-[12px] text-muted-foreground md:text-[14px]">{r.role}</span>
                       </span>
                     </TooltipTrigger>
