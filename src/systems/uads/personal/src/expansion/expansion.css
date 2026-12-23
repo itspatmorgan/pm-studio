@@ -237,6 +237,8 @@
 /* The off radio reads as a control, and in the dark the window is a near-black page rather than a brown one, as ADÉ's is. */
 .cs-stage.is-window .xp-radio:not(.is-on) { border-color: var(--x-gray); }
 .paper-theme[data-color-mode="dark"] .cs-stage.is-window .xp, .paper-theme[data-color-mode="dark"] .xp .cs-stage.is-window { --x-card: #1a1918; --x-block: #121110; --x-box: #232220; --x-line: #33312e; }
+/* The same near black as the other projects' windows, said here so it holds whichever project's styles a page loads last. */
+.paper-theme[data-color-mode="dark"] :is(.cs-stage.is-window .xp, .xp .cs-stage.is-window) .cs-window:not(.cs-sheet) { background: #121110; }
 
 /* On its sheet (kit project-card.css): where each panel stands. These only add to the rules above, which the published card uses. */
 .xc-at-chart { left: 112px; right: 28px; top: 24px; bottom: 28px; }
