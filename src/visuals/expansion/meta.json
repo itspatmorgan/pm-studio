@@ -9,6 +9,7 @@
     "patrick"
   ],
   "order": [
+    "story.excalidraw",
     "bot-signals",
     "hero",
     "bending-the-firewall",

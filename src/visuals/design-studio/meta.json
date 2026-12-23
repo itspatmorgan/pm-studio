@@ -9,6 +9,7 @@
     "patrick"
   ],
   "order": [
+    "story.excalidraw",
     "at-a-glance",
     "case-study",
     "case-study/workspace",

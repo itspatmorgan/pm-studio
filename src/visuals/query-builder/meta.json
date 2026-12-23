@@ -9,6 +9,7 @@
     "patrick"
   ],
   "order": [
+    "story.excalidraw",
     "visual-query",
     "hero",
     "a-blank-box",
