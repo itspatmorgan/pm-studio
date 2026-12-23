@@ -1,0 +1,14 @@
+/** @studio-id 3k44gg5qzh0tr7a2 */
+import { Stage, defineVisual } from '@module/visuals';
+import { ScopeCheck } from '@/systems/uads/components/studio-case';
+
+// The case study's scope slide, as a visual; its title is the slide's own headline.
+export const visual = defineVisual({ format: 'scene', type: 'product-scene' });
+
+export default function View() {
+  return (
+    <Stage format='scene' className='cs-page sc bg-background'>
+      <ScopeCheck />
+    </Stage>
+  );
+}

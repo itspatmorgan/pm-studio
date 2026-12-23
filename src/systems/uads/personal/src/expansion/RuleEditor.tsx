@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import { NativeStage, zoomCrop } from '@unknown-arts/kit/case-study/NativeStage';
-import { DemoFrame, usePhone, useScene } from '@unknown-arts/kit/case-study/scene';
+import { Camera, HOME, Pointer, SceneFrame, onCard, useCursor, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import { T, Box, Select, IconButton } from './ExpansionUI';
-import '@unknown-arts/kit/case-study/case-study.css';
+import { WINDOW } from './window';
 import './expansion.css';
 
 // Frame 700's rule editor, filled in as a customer's workaround: a rule that exists only to tag likely bot traffic with a signal of their own.
@@ -13,16 +12,23 @@ const typed = [
   { key: 'signal', text: 'suspected-bot' },
   { key: 'limit', text: '100' },
 ] as const;
-type Frame = { chars: number[]; focus: number; ms: number };
-const frames: Frame[] = [{ chars: typed.map(() => 0), focus: -1, ms: 900 }];
-typed.forEach((field, f) => {
-  const before = typed.map((t, i) => (i < f ? t.text.length : 0));
-  for (let c = 1; c <= field.text.length; c++) frames.push({ chars: before.map((n, i) => (i === f ? c : n)), focus: f, ms: c === field.text.length ? 650 : 70 });
-});
-frames.push({ chars: typed.map(t => t.text.length), focus: -1, ms: 3600 });
-const durations = frames.map(f => f.ms);
+// The page is longer than its window: the conditions are typed, the page scrolls to what happens when they match, and a click turns
+// on blocking.
+const PAGE = 880;
+type Frame = { chars: number[]; focus: number; down: boolean; ms: number; block?: boolean; to?: 'block'; press?: boolean; caption: string };
 const fieldCaptions = ['The rule matches a scripted user agent', 'It looks only at product pages', 'It tags those requests with a custom signal', 'It blocks IPs over 100 signals a minute'];
-const captions = frames.map((f, i) => (f.focus >= 0 ? fieldCaptions[f.focus] : i === 0 ? fieldCaptions[0] : 'A rule built only to tag and block likely bots'));
+const all = typed.map(t => t.text.length);
+const upTo = (f: number) => typed.map((t, i) => (i < f ? t.text.length : 0));
+const frames: Frame[] = [{ chars: upTo(0), focus: -1, down: false, ms: 900, caption: fieldCaptions[0] }];
+typed.forEach((field, f) => {
+  if (f === 2) frames.push({ chars: upTo(2), focus: -1, down: true, ms: 1300, caption: fieldCaptions[2] });
+  for (let c = 1; c <= field.text.length; c++) frames.push({ chars: upTo(f).map((n, i) => (i === f ? c : n)), focus: f, down: f >= 2, ms: c === field.text.length ? 650 : 70, caption: fieldCaptions[f] });
+});
+frames.push({ chars: all, focus: -1, down: true, to: 'block', ms: 1100, caption: fieldCaptions[3] },
+  { chars: all, focus: -1, down: true, to: 'block', press: true, block: true, ms: 700, caption: fieldCaptions[3] },
+  { chars: all, focus: -1, down: true, to: 'block', block: true, ms: 3600, caption: 'A rule built only to tag and block likely bots' });
+const durations = frames.map(f => f.ms);
+const captions = frames.map(f => f.caption);
 
 const label = (x: number, y: number, text: string) => <T x={x} y={y} size={11.97} lh={21} ls={-.13}>{text}</T>;
 const strong = (x: number, y: number, text: ReactNode, className = '') => <T x={x} y={y} size={11.97} lh={21} ls={-.13} weight={600} className={className}>{text}</T>;
@@ -33,17 +39,18 @@ const bar = (x: number, y: number, h: number) => <i className="xp-hair" style={{
 
 /** The workaround: a hand-built rule whose job is to tag bot traffic. */
 export default function RuleEditor() {
-  const scene = useScene(durations, captions, { loop: false });
-  const { chars, focus } = frames[scene.step];
-  // On a phone, the typing zooms in a little: on the conditions (gently, so each value keeps its field), then on the signal and rate
-  // limit. The rest shows the whole rule.
-  const phone = usePhone();
-  const conditions = focus === 0 || focus === 1;
-  const near = conditions ? [620, 300] as const : focus >= 2 ? [400, 640] as const : null;
+  const scene = useScene(durations, captions);
+  const stage = useStage(WINDOW);
+  const { chars, focus, down, to, press, block: blocks } = frames[scene.step];
+  const t = useTargets(scene.step);
+  const view = down ? { x: 0, y: PAGE - stage.box.height, s: 1 } : HOME;
+  const at = useCursor(to ? t.at(to) : null, view);
+  // On a phone, the typing zooms in on what's being typed.
+  const near = onCard(down ? { x: 27, y: 383 } : { x: 330, y: 68 }, view);
   const value = (i: number) => <>{typed[i].text.slice(0, chars[i])}{focus === i && <i className="xp-caret" />}</>;
-  return <DemoFrame scene={scene} stage="xp-frame" title="the custom rule" label="A custom rule: requests from a python-requests user agent to /products/* are tagged with a suspected-bot signal, and IPs over 100 signals a minute are blocked"><div className="cs-demo xp-rule-editor">
-    <NativeStage width={1240} height={900} crop={phone ? zoomCrop(1240, 900, near, conditions ? 1.3 : undefined) : undefined}>
-      <div className="xp-card">
+  return <SceneFrame scene={scene} stage={stage} title="the custom rule" focus={near} label="Signal Sciences’ rule editor, filled in as a workaround: requests from a python-requests user agent to /products/* are tagged with a suspected-bot signal, and IPs over 100 signals a minute are blocked">
+    <Camera view={view} width={stage.W} height={stage.box.height} cameraRef={t.ref} reduced={scene.reduced} page={PAGE}>
+      <div className="xp-page xp-form" style={{ width: stage.W, height: PAGE }}>
         {heading(27.38, 'Conditions')}
         {block(68.46, 294.36)}
         <Select x={47.92} y={88.99} w={136.91}>All of</Select>
@@ -70,18 +77,20 @@ export default function RuleEditor() {
         {strong(47.92, 544.23, 'Add signal', 'xp-link')}{strong(241.31, 544.23, 'Preview signal', 'xp-link')}
 
         {help(605.84, 'When the signal above exceeds a rate limit.')}
-        {block(650.38, 421.86)}
-        {bar(47.92, 670.91, 346.56)}
+        {block(650.38, 202)}
+        {bar(47.92, 670.91, 161)}
         <Box x={65.03} y={670.91} w={136.91} className="xp-field">{value(3)}</Box>
         {label(215.64, 681.18, 'signals in 1 minute')}
-        {bar(65.03, 725.68, 119.8)}
+        {bar(65.03, 725.68, 106)}
         {strong(85.57, 725.68, 'Action')}
-        <i className="xp-radio" style={{ left: 85.57, top: 756.48 }} />
+        <i className={`xp-radio ${blocks ? '' : 'is-on'}`} style={{ left: 85.57, top: 756.48 }} />
         {strong(112.95, 753.06, 'Log')}
         {label(112.95, 777.02, 'Monitor IPs that exceed the rate limit and log a sample of their subsequent requests with the signal below')}
-        <i className="xp-radio is-on" style={{ left: 85.57, top: 804.4 }} />
+        <i className={`xp-radio ${blocks ? 'is-on' : ''}`} style={{ left: 85.57, top: 804.4 }} />
         {strong(112.95, 800.98, 'Block')}
+        <i data-target="block" data-aim="4" style={{ position: 'absolute', left: 112.95, top: 800.98, width: 58, height: 20 }} />
       </div>
-    </NativeStage>
-  </div></DemoFrame>;
+    </Camera>
+    <Pointer at={at} visible pressing={!!press} reduced={scene.reduced} />
+  </SceneFrame>;
 }

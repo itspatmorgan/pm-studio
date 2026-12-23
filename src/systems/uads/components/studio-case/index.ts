@@ -1,6 +1,6 @@
 // Design Studio case study demos, from @itspatmorgan/personal (personal/), Patrick's own layer beside UADS. The quote and the timeline are
 // Paper's own setting of the live site's words.
-export { default as StudioRange } from '@itspatmorgan/personal/design-studio/StudioRange';
+export { default as MiddleGround } from '@itspatmorgan/personal/studio-case/MiddleGround';
 export { default as GalleryGrowth } from '@itspatmorgan/personal/studio-case/GalleryGrowth';
 export { default as Handoff } from '@itspatmorgan/personal/studio-case/Handoff';
 export { default as OpenStudio } from '@itspatmorgan/personal/studio-case/OpenStudio';

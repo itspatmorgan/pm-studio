@@ -1,6 +1,6 @@
 /** @studio-id rd3g4v7ss6n5bqbw */
 import { Stage, defineVisual } from '@module/visuals';
-import { ScopeCheck } from '@/systems/uads/components/studio-case';
+import { ScopeCheck } from '@/systems/uads/components/studio-case/published';
 
 // The case study's scope slide, as a visual; its title is the slide's own headline.
 export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/work' });

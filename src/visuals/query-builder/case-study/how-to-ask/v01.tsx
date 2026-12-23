@@ -1,6 +1,6 @@
 /** @studio-id 9ftpqkttz1mvbcgt */
 import { Stage, defineVisual } from '@module/visuals';
-import { FigmaFlow } from '@/systems/uads/components/query-builder';
+import { FigmaFlow } from '@/systems/uads/components/query-builder/published';
 
 // The case study's filtering slide, as a visual; its title is the slide's own headline.
 export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/work' });

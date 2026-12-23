@@ -1,6 +1,6 @@
 /** @studio-id v1cdzy2p8n2et3ra */
 import { Stage, defineVisual } from '@module/visuals';
-import { DaysSaved } from '@/systems/uads/components/query-builder';
+import { DaysSaved } from '@/systems/uads/components/query-builder/published';
 
 // The case study's outcome: the days from a data integration to a first custom query, before the builder and after, as its
 // row on Work shows it.

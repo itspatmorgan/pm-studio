@@ -1,24 +1,25 @@
-import { NativeStage } from '@unknown-arts/kit/case-study/NativeStage';
-import { DemoFrame, useScene } from '@unknown-arts/kit/case-study/scene';
-import '@unknown-arts/kit/case-study/case-study.css';
+import { SceneFrame, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
 import './expansion.css';
 
-// The deck's "Defense Kits" diagram: the same three pieces, regrouped for each use case. No ship status.
+// The deck's "Defense Kits" diagram: the same three pieces, regrouped for each use case. The pieces run down the sheet once, and each kit
+// draws across all three. No ship status.
 const kits = ['Bot Kit', 'API Security Kit', 'OWASP Attack Kit'];
 const pieces = ['Signals', 'Rules & Alerts', 'Dashboards'];
-const timings = [700, 1300, 1300, 1300, 3600];
-const captions = ['A Bot Kit from Signals, rules and dashboards', 'A Bot Kit from Signals, rules and dashboards', 'An API Security Kit from the same pieces', 'An OWASP Attack Kit from the same pieces', 'An OWASP Attack Kit from the same pieces'];
+const timings = [900, 1500, 1500, 3800];
+const captions = ['Three pieces: Signals, rules and dashboards', 'Together they make a Bot Kit', 'An API Security Kit from the same pieces', 'An OWASP Attack Kit from the same pieces'];
 
 /** One pattern, many kits. */
 export default function Kits() {
   const scene = useScene(timings, captions, { loop: false });
-  const built = scene.step;
-  return <DemoFrame scene={scene} caption={false} stage="xp-frame" title="the kits" label="Bot, API Security, and OWASP Attack kits, each made of Signals, Rules and Alerts, and Dashboards"><div className="cs-demo xp-kits">
-    <NativeStage width={960} height={697}>
-      <div className="xp-kits">{kits.map((kit, k) => <div key={kit} className={`xp-fade ${k < built ? '' : 'xp-dim'}`}>
-        <span className="xp-kitname">{kit}</span>
-        <div className="xp-kitrow">{pieces.map((piece, i) => <span key={piece} style={{ display: 'contents' }}>{i > 0 && <b aria-hidden="true">+</b>}<span>{piece}</span></span>)}</div>
-      </div>)}</div>
-    </NativeStage>
-  </div></DemoFrame>;
+  const stage = useStage({ wide: 1000, sheet: true });
+  const built = scene.reduced ? kits.length : scene.step;
+  return <SceneFrame scene={scene} stage={stage} title="the kits" label="Bot, API Security, and OWASP Attack kits, each made of Signals, Rules and Alerts, and Dashboards">
+    <div className="xp-matrix" style={{ height: stage.box.height }}>
+      <div className="xp-matrix-row is-head"><span />{pieces.map(piece => <span key={piece} className="cs-tile">{piece}</span>)}</div>
+      {kits.map((kit, k) => <div key={kit} className={`xp-matrix-row ${k < built ? 'is-drawn' : ''} ${k === kits.length - 1 ? 'is-last' : ''}`}>
+        <b>{kit}</b>
+        {pieces.map((piece, i) => <span key={piece} className="xp-cross" style={{ transitionDelay: `${250 + i * 170}ms` }}><i /></span>)}
+      </div>)}
+    </div>
+  </SceneFrame>;
 }

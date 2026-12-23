@@ -1,7 +1,6 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, DashboardSquare01Icon, File01Icon, Menu01Icon, SquareIcon } from '@hugeicons/core-free-icons';
-import { motion, useReducedMotion } from 'motion/react';
-import { SceneFrame, Screens, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
+import { Camera, HOME, SceneFrame, Screens, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import { Filters, PrototypeCard, Rail, icon, type Prototype } from './StudioUI';
 import logoLight from './assets/logo-light-mode.svg?url';
 import logoDark from './assets/logo-dark-mode.svg?url';
@@ -9,12 +8,11 @@ import './studio-case.css';
 
 // Day one, then today. The first gallery (Drive: sublime-humble-beginning.jpg) held one project, Agent Configuration, in a list view
 // under a Sublime header; today's (Drive: sublime-team-prototypes.png) is the catalog every teammate publishes to, newest first,
-// with team tabs. The scene crossfades from one to the other.
+// with team tabs. The scene goes from one to the other, and the window's title says when.
 // Liberties: the first gallery's card is dated Jan 26, 2026; its meta.json reads 2025, a typo, since the initial commit names a model
 // released in late 2025. Descriptions end where the screenshot's two-line clamp does.
-const timings = [3000, 4200];
-const eras = [['Day one', 'Jan 2026'], ['Today', 'Oct 2026']] as const;
-const captions = ['One project, in one folder', 'The whole product team publishes here'];
+const timings = [3000, 2600, 3800];
+const captions = ['One project, in one folder', 'The whole product team publishes here', 'The whole product team publishes here'];
 
 const today: Prototype[] = [
   { who: 'Patrick', title: 'Mailbox Takeover Signals', desc: 'Patrick’s simplified iteration of AJ’s Mailbox Takeover Signals, private beta first. Scaffolded…', date: 'Updated Oct 29, 2026' },
@@ -56,42 +54,33 @@ function FirstGallery() {
   </div>;
 }
 
-function TodayGallery() {
+function TodayGallery({ down, width, height, reduced }: { down: boolean; width: number; height: number; reduced: boolean }) {
+  const t = useTargets(down ? 1 : 0);
   return <div className="sc-app">
     <Rail on="prototypes" />
     <div className="sc-main">
-      <div>
-        <div className="sc-gallery">
+      <Camera view={down && t.height ? { x: 0, y: t.height - height, s: 1 } : HOME} width={width - 48} height={height} cameraRef={t.ref} reduced={reduced} page={t.height || height}>
+        <div className="sc-gallery sd-gallery">
           <h2 className="sc-title">Prototypes</h2>
           <Filters />
           <div className="sc-grid">{today.map(p => <PrototypeCard key={p.who + p.title} p={p} />)}</div>
         </div>
-      </div>
+      </Camera>
     </div>
   </div>;
 }
 
-/** Sublime's first gallery, then the team catalog today. */
+/** Sublime's first gallery, then the team catalog today, scrolled to show there's more of it. */
 export default function GalleryGrowth() {
   const scene = useScene(timings, captions);
-  const stage = useStage({ wide: 1000, height: 760 });
-  const step = scene.step;
-  const reduced = useReducedMotion();
-  // The pressed thumb slides between the two sides as the gallery changes, on the same beat as the screen's crossfade; the labels
-  // keep one weight so nothing shifts while it moves.
-  const bar = <div className="sc-era" role="group" aria-label="Which gallery">
-    {eras.map(([what, when], i) => <button type="button" key={what} aria-pressed={step === i} onClick={() => scene.choose(i)}>
-      {step === i && <motion.i className="sc-era-thumb" layoutId="sc-era-thumb" transition={reduced ? { duration: 0 } : { type: 'spring', duration: .5, bounce: .12 }} />}
-      <span><b>{what}</b>{when}</span>
-    </button>)}
-  </div>;
-  return <SceneFrame scene={scene} stage={stage} bar={bar} title="the gallery, then and now"
-    label="Sublime's Design Studio as first built, in January 2026: a list with one project, Agent Configuration, by Patrick, January 2026. Then nine months later, today: a catalog of prototypes from Patrick, Joe, Ahry, AJ and Samantha across product design, product management and creative, newest first">
-    <div style={{ position: 'relative', height: stage.box.height }} aria-hidden="true">
-      <Screens id={step === 0 ? 'first' : 'today'}>
-        <div style={{ position: 'relative', height: stage.box.height, overflow: 'hidden' }}>
-          {step === 0 ? <FirstGallery /> : <TodayGallery />}
-        </div>
+  const first = scene.step === 0 && !scene.reduced;
+  const stage = useStage({ wide: 1060, address: `Design Studio, ${first ? 'January' : 'October'} 2026` });
+  const h = stage.box.height;
+  return <SceneFrame scene={scene} stage={stage} title="the gallery, then and now"
+    label="Sublime's Design Studio as first built, in January 2026: a list with one project, Agent Configuration, by Patrick. Then nine months later, in October: a catalog of prototypes from Patrick, Joe, Ahry, AJ and Samantha across product design, product management and creative, newest first">
+    <div style={{ position: 'relative', height: h, overflow: 'hidden' }} aria-hidden="true">
+      <Screens id={first ? 'first' : 'today'} load>
+        {first ? <FirstGallery /> : <TodayGallery down={scene.step === 2 && !scene.reduced} width={stage.W} height={h} reduced={scene.reduced} />}
       </Screens>
     </div>
   </SceneFrame>;

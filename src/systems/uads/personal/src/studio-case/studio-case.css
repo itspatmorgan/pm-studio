@@ -428,3 +428,63 @@
   .sc-era button { min-height: 26px; padding: 0 12px; font-size: 12px; }
   .sc-era button > span { height: 26px; gap: 5px; }
 }
+
+/* ── In a window, or on a sheet (kit case-study/scene.tsx) ───────────────────────────────────
+   Both Studios edge to edge, square and unframed, and the diagrams in the site's own line work. These rules only add to the ones above,
+   which the published scenes (published/2026-12-23) still use. */
+.sd-board { zoom: 1.16; }
+.cs-stage.is-window .sd-gallery { padding-top: 36px; }
+.sd-caret { display: inline-block; width: 1px; height: 15px; margin-left: 1px; vertical-align: -2px; background: currentColor; }
+.cs-stage.is-window .sc-app, .cs-stage.is-window .sc-first, .cs-stage.is-window .sc-os, .cs-stage.is-window .sc-editor { --sc-line: color-mix(in srgb, var(--sc-fg) 12%, transparent); }
+
+/* The rules every agent reads. */
+.sd-map { position: relative; width: 1120px; }
+.sd-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sd-map path { fill: none; stroke: color-mix(in srgb, var(--foreground) 45%, transparent); stroke-width: var(--cs-hairline); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 700ms var(--motion-ease-travel); }
+.sd-map path.is-drawn { stroke-dashoffset: 0; }
+.sd-map > :not(svg) { position: absolute; transform: translateX(-50%); transition: opacity 350ms ease 420ms; }
+.sd-map > .cs-tile { width: 200px; }
+.sd-map > .is-entry { width: 260px; height: 72px; align-content: center; background: var(--stock, var(--accent)); color: var(--on-stock, var(--foreground)); }
+.sd-map .is-entry b { font: 500 18px/24px 'Geist Mono Variable', monospace; letter-spacing: 0; }
+.sd-map .is-entry small { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; }
+.sd-map > .is-off { opacity: 0; }
+.sd-group { width: 300px; padding: 22px 24px 24px; border: var(--cs-hairline) solid color-mix(in srgb, var(--foreground) 45%, transparent); background: var(--background); }
+.sd-group h3 { margin: 0; font: 500 20px/26px 'Geist Variable', sans-serif; letter-spacing: -.015em; }
+.sd-group p { margin: 2px 0 0; font-size: 15px; line-height: 22px; color: var(--muted-foreground); }
+.sd-group ul { display: grid; gap: 8px; margin: 18px 0 0; padding: 18px 0 0; border-top: var(--cs-hairline) solid color-mix(in srgb, var(--foreground) 24%, transparent); list-style: none; }
+.sd-group li { font: 400 15px/22px 'Geist Mono Variable', monospace; letter-spacing: 0; }
+
+/* Whose folder a change is in, and what the check says of it. */
+.sd-scope { display: grid; align-content: center; padding: 0 76px; }
+.sd-scope-in { position: relative; }
+.sd-row { position: absolute; left: 0; width: 370px; display: flex; align-items: center; gap: 10px; font: 400 17px/24px 'Geist Mono Variable', monospace; letter-spacing: 0; white-space: nowrap; background: color-mix(in srgb, var(--stock, var(--accent)) 0%, transparent); transition: background-color 300ms ease; }
+.sd-row svg { flex: none; }
+.sd-row.is-changed { background: var(--stock, var(--accent)); color: var(--on-stock, var(--foreground)); }
+.sd-change { position: absolute; left: 370px; right: 0; padding-left: 110px; }
+.sd-change > i { position: absolute; left: 0; width: 92px; height: var(--cs-hairline); background: color-mix(in srgb, var(--foreground) 45%, transparent); transform: scaleX(0); transform-origin: left; transition: transform 450ms var(--motion-ease-travel) 200ms; }
+.sd-change > div { opacity: 0; transition: opacity 350ms ease 550ms; }
+.sd-change.is-drawn > i { transform: none; }
+.sd-change.is-drawn > div { opacity: 1; }
+.sd-change h3 { display: flex; align-items: center; gap: 9px; margin: 0; font: 500 19px/26px 'Geist Variable', sans-serif; letter-spacing: -.015em; white-space: nowrap; }
+.sd-change h3 span { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 15px; font-weight: 400; letter-spacing: 0; }
+.sd-change p { margin-top: 4px; font-size: 16px; line-height: 25px; color: var(--muted-foreground); }
+
+/* Two fields, and what stands where they cross. */
+.sd-ground { position: relative; width: 1000px; }
+.sd-field { position: absolute; top: 186px; width: 540px; height: 236px; border: var(--cs-hairline) solid color-mix(in srgb, var(--foreground) 45%, transparent); transition: clip-path 800ms var(--motion-ease-travel); }
+.sd-field.is-left { left: 84px; }
+.sd-field.is-right { right: 84px; clip-path: inset(-60px 0 0 100%); }
+.sd-field.is-right.is-drawn { clip-path: inset(-60px 0 0 0); }
+.sd-field > p { position: absolute; top: -44px; font-size: 20px; line-height: 28px; letter-spacing: -.015em; white-space: nowrap; }
+.sd-field.is-right > p { right: 0; }
+.sd-field > i { position: absolute; inset: 0; background: color-mix(in srgb, var(--pen, var(--foreground)) 46%, transparent); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M-3 3L3-3M0 12L12 0M9 15L15 9' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E") left top / 12px 12px; }
+.sd-field.is-right > i { transform: scaleX(-1); }
+.sd-ground > .cs-tile { position: absolute; top: 278px; opacity: 0; transition: opacity 350ms ease 400ms; }
+.sd-ground > .cs-tile.is-on { opacity: 1; }
+.sd-ground > .cs-tile.is-left { left: 128px; }
+.sd-ground > .cs-tile.is-right { right: 122px; }
+.sd-ground > .cs-tile.is-main { left: 500px; top: 268px; height: 72px; padding: 0 26px; transform: translateX(-50%); background: var(--stock, var(--accent)); color: var(--on-stock, var(--foreground)); font-size: 21px; }
+@media (prefers-reduced-motion: reduce) { .sd-map *, .sd-map > *, .sd-row, .sd-change *, .sd-field, .sd-ground > * { transition: none !important; } }
+
+/* In the dark the open-source Studio's window is near-black too, as Sublime's is. */
+.paper-theme[data-color-mode="dark"] .cs-stage.is-window .sc-os { --os-bg: #121110; --os-side: #181716; --os-muted: #232220; --os-line: #2e2c29; --os-select: #2a2826; }

@@ -2,7 +2,7 @@ import {
   ArrowDown01Icon, ArrowRight01Icon, CodeIcon, CursorInWindowIcon, File01Icon, FileEditIcon, Flowchart01Icon,  
   Link01Icon, MoreHorizontalIcon, PaintBoardIcon, PlusSignIcon, Presentation01Icon, Search01Icon, Shapes01Icon,
 } from '@hugeicons/core-free-icons';
-import { Pointer, SceneFrame, Screens, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
+import { HOME, Pointer, SceneFrame, useCursor, Screens, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import { OsRail, icon } from './StudioUI';
 import { EchoMark, Logo, PriorityIcon, StatusLabel } from '../design-studio/StudioShapes';
 import './studio-case.css';
@@ -13,15 +13,14 @@ import './studio-case.css';
 // tree's menu ("Make lo-fi"), which draws it in grayscale with handwritten type (modules/view/lofi.css).
 // Copy, names and sample data are the product's (Drive: 02-home.png, 12-view-feedback-inbox.png). Liberties: the context menu shows
 // three of its items; the inbox shows five of its twelve rows.
-const timings = [2200, 1300, 2800, 1500, 700, 3400];
-const captions = [
-  'The open-source Studio: prototypes and systems in one place',
-  'The open-source Studio: prototypes and systems in one place',
-  'A prototype keeps its screens, states and discovery side by side',
-  'Any screen switches to lo-fi from its menu',
-  'Any screen switches to lo-fi from its menu',
-  'Any screen switches to lo-fi from its menu',
+const says = ['The open-source Studio: prototypes and systems in one place', 'A prototype keeps its screens, states and discovery side by side', 'Any screen switches to lo-fi from its menu'];
+const steps: { say: number; page: 'home' | 'proto'; to?: 'inbox' | 'view' | 'lofi'; press?: boolean; menu?: boolean; lofi?: boolean; ms: number }[] = [
+  { say: 0, page: 'home', ms: 1500 }, { say: 0, page: 'home', to: 'inbox', ms: 1100 }, { say: 0, page: 'home', to: 'inbox', press: true, ms: 700 },
+  { say: 1, page: 'proto', ms: 2400 }, { say: 2, page: 'proto', to: 'view', ms: 1100 }, { say: 2, page: 'proto', to: 'view', press: true, ms: 700 },
+  { say: 2, page: 'proto', menu: true, to: 'lofi', ms: 1300 }, { say: 2, page: 'proto', menu: true, to: 'lofi', press: true, ms: 700 },
+  { say: 2, page: 'proto', lofi: true, ms: 3600 },
 ];
+const timings = steps.map(s => s.ms), captions = steps.map(s => says[s.say]);
 
 const rows = [
   ['Slack alerts for high-value accounts', 'Chat', 'Arcadia Bank', '$18.9k', 'high', 'new'],
@@ -111,22 +110,22 @@ function Prototype({ lofi, menu, pick }: { lofi: boolean; menu: boolean; pick: b
 /** The open-source Studio: its home, the Echo app sample prototype, and a view made lo-fi. */
 export default function OpenStudio() {
   const scene = useScene(timings, captions);
-  const stage = useStage({ wide: 1000, height: 760 });
-  const step = scene.reduced ? 5 : scene.step;
-  const t = useTargets(step);
-  const at = step === 1 ? t.at('inbox') : step === 3 ? t.at('view') : step === 4 ? t.at('lofi') : null;
-  return <SceneFrame scene={scene} stage={stage} title="the open-source Studio" focus={step >= 3 ? { x: 0, y: 80, w: 760, align: 'start', zoom: 1.3 } : null}
+  const stage = useStage({ wide: 1080, address: 'localhost:5173' });
+  const { page, to, press, menu = false, lofi = false } = steps[scene.step];
+  const t = useTargets(scene.step);
+  const at = useCursor(to ? t.at(to) : null, HOME);
+  return <SceneFrame scene={scene} stage={stage} title="the open-source Studio" focus={scene.step >= 4 ? { x: 0, y: 80, w: 760, align: 'start', zoom: 1.3 } : null}
     label="The open-source Design Studio: a home that lists the latest prototypes and the systems; the Echo app sample prototype, with its views, states and discovery work in a sidebar beside a working inbox; then the same inbox switched to lo-fi, in grayscale with handwritten type">
     <div ref={t.ref} style={{ position: 'relative', height: stage.box.height }} aria-hidden="true">
       <div className="sc-os">
-        <OsRail on={step >= 2 ? 'prototypes' : 'home'} />
-        <Screens id={step >= 2 ? 'proto' : 'home'}>
-          <div style={{ position: 'relative', display: 'flex', height: stage.box.height, width: 952 }}>
-            {step >= 2 ? <Prototype lofi={step >= 5} menu={step === 3 || step === 4} pick={step === 4} /> : <Home hover={step === 1} />}
+        <OsRail on={page === 'proto' ? 'prototypes' : 'home'} />
+        <Screens id={page} load>
+          <div style={{ position: 'relative', display: 'flex', height: stage.box.height, width: stage.W - 48 }}>
+            {page === 'proto' ? <Prototype lofi={lofi} menu={menu} pick={menu} /> : <Home hover={to === 'inbox'} />}
           </div>
         </Screens>
       </div>
-      <Pointer at={at} visible={!!at} pressing={step === 4} reduced={scene.reduced} />
     </div>
+    <Pointer at={at} visible pressing={!!press} reduced={scene.reduced} />
   </SceneFrame>;
 }

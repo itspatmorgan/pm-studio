@@ -1,6 +1,6 @@
 /** @studio-id j6x20r5hw7zjde6a */
 import { Stage, defineVisual } from '@module/visuals';
-import { SignalChain } from '@/systems/uads/components/expansion';
+import { SignalChain } from '@/systems/uads/components/expansion/published';
 
 // The case study's response slide, as a visual; its title is the slide's own headline.
 export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/work' });

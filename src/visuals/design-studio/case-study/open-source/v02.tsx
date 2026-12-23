@@ -1,0 +1,14 @@
+/** @studio-id qjt4q4qzc4jnz704 */
+import { Stage, defineVisual } from '@module/visuals';
+import { OpenStudio } from '@/systems/uads/components/studio-case';
+
+// The case study's rebuild slide, as a visual; its title is the slide's own headline.
+export const visual = defineVisual({ format: 'scene', type: 'product-scene' });
+
+export default function View() {
+  return (
+    <Stage format='scene' className='cs-page sc bg-background'>
+      <OpenStudio />
+    </Stage>
+  );
+}

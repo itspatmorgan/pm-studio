@@ -159,3 +159,69 @@
 .xc-name i { width: 8px; height: 8px; border-radius: 2px; }
 .xc-row b { font: 500 13px 'IBM Plex Mono', monospace; letter-spacing: .01em; }
 @media (prefers-reduced-motion: reduce) { .xc-bars span { transition: none; } }
+
+/* ── In a window, or on a sheet (kit case-study/scene.tsx) ───────────────────────────────────
+   Signal Sciences' pages edge to edge, square and unframed, and the diagrams in the site's own line work. These rules only add to the
+   ones above, which the published scenes (published/2026-12-23) still use. */
+.xp .cs-stage.is-window .cs-native-stage, .xp .cs-stage.is-window .cs-native { background: transparent; }
+.xp .cs-window:not(.cs-sheet) { background: var(--x-card); }
+.xp-page { position: relative; background: var(--x-card); color: var(--x-ink); }
+.xp-page > * { position: absolute; }
+/* The dashboards' own ground, and cards that stand on it by a hairline. */
+.xp-page:has(> .xp-dash) { background: var(--x-block); }
+.xp-page .xp-dash { box-shadow: none; outline: var(--cs-hairline) solid var(--x-line); }
+.xp-page .xp-radio.is-on::after { display: block; }
+
+.xp-pieces-drawn p { font-size: 23px; line-height: 32px; letter-spacing: -.015em; white-space: nowrap; }
+.xp-pieces-drawn p b { font-weight: 600; }
+.xp-pieces-drawn .cs-tile { width: 178px; }
+
+/* The pieces across the top, a line down from each, and a kit drawn across all three. */
+.xp-matrix { display: grid; align-content: center; padding: 0 84px; }
+.xp-matrix-row { position: relative; display: grid; grid-template-columns: 1fr repeat(3, 202px); align-items: center; height: 104px; }
+.xp-matrix-row.is-head { height: 52px; }
+.xp-matrix-row .cs-tile { width: 170px; justify-self: center; }
+.xp-matrix-row > b { position: relative; z-index: 1; font-size: 23px; line-height: 32px; font-weight: 500; letter-spacing: -.015em; white-space: nowrap; opacity: 0; transition: opacity 350ms ease; }
+.xp-matrix-row.is-drawn > b { opacity: 1; }
+.xp-cross { position: relative; align-self: stretch; opacity: 1; }
+/* The piece's line, from the row above to this one's middle, and on down unless this is the last. */
+.xp-cross::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: var(--cs-hairline); background: color-mix(in srgb, var(--foreground) 45%, transparent); }
+.xp-matrix-row.is-last .xp-cross::before { bottom: 50%; }
+/* The kit's line, across to the piece from the one before it. */
+.xp-cross::after { content: ''; position: absolute; right: 50%; top: 50%; width: 100%; height: var(--cs-hairline); background: color-mix(in srgb, var(--foreground) 45%, transparent); transform: scaleX(0); transform-origin: left; transition: transform 260ms linear; transition-delay: inherit; }
+.xp-cross:first-of-type::after { width: 56%; }
+.xp-cross > i { position: absolute; z-index: 1; left: 50%; top: 50%; width: 17px; height: 17px; margin: -8px 0 0 -8px; border: var(--cs-hairline) solid var(--pen, currentColor); background: var(--stock, var(--accent)); opacity: 0; transition: opacity 200ms ease 220ms; }
+.is-drawn .xp-cross::after { transform: none; }
+.is-drawn .xp-cross > i { opacity: 1; }
+.xp-cross:nth-of-type(2) > i { transition-delay: 390ms; } .xp-cross:nth-of-type(3) > i { transition-delay: 560ms; }
+
+/* The agent's flow. */
+.xp-flow { position: relative; width: 1240px; height: 698px; font-size: 19px; line-height: 26px; letter-spacing: -.01em; }
+.xp-flow > * { position: absolute; }
+.xp-flow > p { left: 64px; top: 48px; font-size: 27px; line-height: 36px; letter-spacing: -.02em; white-space: nowrap; opacity: 0; transition: opacity 200ms ease; }
+.xp-flow > p b { font-weight: 600; }
+/* The title that's leaving goes before the next one comes, so two are never read at once. */
+.xp-flow > p.is-on { opacity: 1; transition-delay: 240ms; }
+.xp-run { --run: color-mix(in srgb, var(--foreground) 60%, transparent); }
+.xp-run.is-across { border-top: 1.25px solid var(--run); }
+.xp-run.is-down { border-left: 1.25px solid var(--run); }
+.xp-run.is-dashed { border-style: dashed; }
+.xp-point { width: 12px; height: 12px; background: var(--foreground); }
+.xp-point.is-right { translate: -12px -5.5px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.xp-point.is-left { translate: 0 -5.5px; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.xp-point.is-up { translate: -5.5px 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.xp-point.is-down { translate: -5.5px -12px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.xp-part { display: grid; place-items: center; border: var(--cs-hairline) solid color-mix(in srgb, var(--foreground) 55%, transparent); background: var(--background); white-space: nowrap; font-weight: 500; }
+.xp-part.is-message { font-size: 17px; font-weight: 400; }
+.xp-part.is-agent { background: color-mix(in srgb, var(--stock, var(--accent)) 26%, var(--background)); }
+.xp-part.xp-stage { font-size: 16px; font-weight: 400; }
+.xp-part.xp-stage.is-main { background: var(--stock, var(--accent)); color: var(--on-stock, var(--foreground)); font-weight: 500; }
+.xp-flow-name { left: 414px; translate: 0 -50%; font-size: 21px; font-weight: 500; }
+.xp-flow-note { left: 662px; translate: 0 -50%; font-size: 16px; color: var(--muted-foreground); }
+.xp-flow > :not(p) { transition: left 700ms var(--motion-ease-in-out), top 700ms var(--motion-ease-in-out), width 700ms var(--motion-ease-in-out), height 700ms var(--motion-ease-in-out), opacity 400ms ease; }
+.xp-flow.is-jump > * { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .xp-flow > *, .xp-matrix *, .xp-cross::after { transition: none !important; } }
+
+/* The off radio reads as a control, and in the dark the window is a near-black page rather than a brown one, as ADÉ's is. */
+.cs-stage.is-window .xp-radio:not(.is-on) { border-color: var(--x-gray); }
+.paper-theme[data-color-mode="dark"] .cs-stage.is-window .xp, .paper-theme[data-color-mode="dark"] .xp .cs-stage.is-window { --x-card: #1a1918; --x-block: #121110; --x-box: #232220; --x-line: #33312e; }

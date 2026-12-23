@@ -1,6 +1,4 @@
-import { NativeStage } from '@unknown-arts/kit/case-study/NativeStage';
-import { DemoFrame, useScene } from '@unknown-arts/kit/case-study/scene';
-import '@unknown-arts/kit/case-study/case-study.css';
+import { SceneFrame, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
 import './studio-case.css';
 
 // How every agent learns the team's rules, drawn from Patrick's map of the internal Studio's agent setup (Drive:
@@ -12,36 +10,37 @@ import './studio-case.css';
 const timings = [1200, 1400, 3800];
 const captions = ['Every coding agent starts from the same place', 'AGENTS.md, the shared entry point', 'Rules load always, on demand, or as skills'];
 
-const agents = [[200, 'Codex'], [480, 'Claude Code'], [760, 'Cursor']] as const;
+// In the sheet's pixels: three columns, and the line each row sits on.
+const COLS = [200, 560, 920], MID = COLS[1];
+const agents = ['Codex', 'Claude Code', 'Cursor'];
 const groups = [
-  [190, 'Always loaded', 'On every task', ['systems.md', 'fidelity.md', 'conventions.md']],
-  [480, 'On demand', 'When the task calls for it', ['product-prototyping.md', 'canvases.md', 'documents.md']],
-  [770, 'Skills', 'When an ask matches', ['critique-design', 'explore-designs', 'write-design-handoff']],
+  ['Always loaded', 'On every task', ['systems.md', 'fidelity.md', 'conventions.md']],
+  ['On demand', 'When the task calls for it', ['product-prototyping.md', 'canvases.md', 'documents.md']],
+  ['Skills', 'When an ask matches', ['critique-design', 'explore-designs', 'write-design-handoff']],
 ] as const;
 
 /** Every coding agent reads AGENTS.md, which loads rules always, on demand, or as skills. */
 export default function RulesMap() {
   const scene = useScene(timings, captions, { loop: false });
-  const step = scene.step;
-  const curve = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${y1} C ${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2}`;
-  return <DemoFrame scene={scene} caption={false} stage="sc-plain" title="the agent rules map"
+  const stage = useStage({ wide: 1120, sheet: true });
+  const step = scene.reduced ? 2 : scene.step;
+  // Square turns, as the site's other line work: down to a shared line, along it, and down again.
+  const elbow = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${y1} V${(y1 + y2) / 2} H${x2} V${y2}`;
+  const line = (d: string, on: boolean) => <path key={d} d={d} pathLength={1} className={on ? 'is-drawn' : ''} />;
+  return <SceneFrame scene={scene} stage={stage} title="the agent rules map"
     label="Codex, Claude Code and Cursor all read AGENTS.md, the shared entry point. It loads some rules on every task, such as systems and conventions; opens others when a task calls for them, such as product prototyping; and links skills such as critique-design when an ask matches">
-    <div className="cs-demo">
-      <NativeStage width={960} height={697}>
-        <div className="sc-dia sc-rules">
-          <svg className="sc-line" viewBox="0 0 960 697" aria-hidden="true">
-            {agents.map(([x]) => <path key={x} className={step >= 1 ? '' : 'is-off'} d={curve(x, 146, 480, 226)} />)}
-            {groups.map(([x]) => <path key={x} className={step >= 2 ? '' : 'is-off'} d={curve(480, 290, x, 376)} />)}
-          </svg>
-          {agents.map(([x, name]) => <div key={name} className="sc-rule is-agent" style={{ left: x - 110, top: 94, width: 220, height: 52 }}><b>{name}</b></div>)}
-          <div className={`sc-rule is-entry ${step >= 1 ? '' : 'is-off'}`} style={{ left: 360, top: 226, width: 240, height: 64 }}><b>AGENTS.md</b><span>The shared entry point</span></div>
-          {groups.map(([x, title, when, files]) => <div key={title} className={`sc-rule-group ${step >= 2 ? '' : 'is-off'}`} style={{ left: x - 130, top: 376, width: 260 }}>
-            <h3>{title}</h3>
-            <p>{when}</p>
-            <ul>{files.map(f => <li key={f}>{f}</li>)}</ul>
-          </div>)}
-        </div>
-      </NativeStage>
+    <div className="sd-map" style={{ height: stage.box.height }} aria-hidden="true">
+      <svg viewBox={`0 0 1120 ${stage.box.height}`}>
+        {COLS.map(x => line(elbow(x, 114, MID, 178), step >= 1))}
+        {COLS.map(x => line(elbow(MID, 250, x, 326), step >= 2))}
+      </svg>
+      {agents.map((name, i) => <span key={name} className="cs-tile" style={{ left: COLS[i], top: 62 }}>{name}</span>)}
+      <span className={`cs-tile is-entry ${step >= 1 ? '' : 'is-off'}`} style={{ left: MID, top: 178 }}><b>AGENTS.md</b><small>The shared entry point</small></span>
+      {groups.map(([title, when, files], i) => <div key={title} className={`sd-group ${step >= 2 ? '' : 'is-off'}`} style={{ left: COLS[i], top: 326 }}>
+        <h3>{title}</h3>
+        <p>{when}</p>
+        <ul>{files.map(f => <li key={f}>{f}</li>)}</ul>
+      </div>)}
     </div>
-  </DemoFrame>;
+  </SceneFrame>;
 }

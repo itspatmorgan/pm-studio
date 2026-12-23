@@ -1,5 +1,5 @@
 import { ArrowDown01Icon, ArrowRight01Icon, CanvasIcon, CodeIcon, File01Icon, Folder01Icon, Note01Icon } from '@hugeicons/core-free-icons';
-import { SceneFrame, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
+import { SceneFrame, Typing, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
 import { icon } from './StudioUI';
 import './studio-case.css';
 
@@ -11,7 +11,8 @@ import './studio-case.css';
 // private-beta-product/) and hold the three private-beta screens under short names; _components, archive, assets and the public-beta
 // group are left out; joe/ and vendor-management/ stand for the other folders. The engineer's prompt and the agent's lines are
 // illustrative, not a transcript. The open file is the canvas's own JSON (landing-page-flow.json, lines 84 to 101).
-const timings = [3000, 2600, 4400];
+const ask = 'Build src/prototypes/patrick/phishing-training-beta in production';
+const timings = [3000, 3200, 4600];
 const captions = [
   'A prototype is just a folder: its documents, its canvas, its screens',
   'An engineer pulls the repo and points their agent at it',
@@ -88,13 +89,13 @@ function Code({ step }: { step: number }) {
   </div>;
 }
 
-function Terminal({ step }: { step: number }) {
+function Terminal({ step, reduced }: { step: number; reduced: boolean }) {
   const later = (ms: number) => ({ transitionDelay: step >= 2 ? `${ms}ms` : '0ms' });
   return <div className="sc-term" aria-hidden="true">
     <div className="sc-term-tabs"><span>Terminal</span></div>
     <div className="sc-term-body">
       <p><i>~/design-studio</i> git pull</p>
-      <p className={step >= 1 ? '' : 'is-off'}><b>›</b> Build src/prototypes/patrick/phishing-training-beta in production</p>
+      <p className={step >= 1 ? '' : 'is-off'}><b>›</b> <Typing text={ask} run={step >= 1} every={34} reduced={reduced} />{step === 1 && <i className="sd-caret" />}</p>
       {reads.map(([file, note], i) => <p key={file} className={`sc-term-read ${step >= 2 ? '' : 'is-off'}`} style={later(300 + i * 600)}><b>●</b>Read {file}<span> · {note}</span></p>)}
       <p className={`sc-term-read ${step >= 2 ? '' : 'is-off'}`} style={later(2300)}><b className="is-accent">●</b>Porting with engineering’s skills</p>
     </div>
@@ -104,15 +105,15 @@ function Terminal({ step }: { step: number }) {
 /** The Phishing Training Beta prototype as a folder in the Studio repo, and an engineer's agent reading it to build it in production. */
 export default function Handoff() {
   const scene = useScene(timings, captions);
-  const stage = useStage({ wide: 1000, height: 760 });
+  const stage = useStage({ wide: 1120, address: 'design-studio' });
   const step = scene.step;
-  return <SceneFrame scene={scene} stage={stage} title="the engineering handoff" focus={step >= 1 ? { x: 346, y: 330, w: 640, align: 'start', zoom: 1.65 } : null}
+  return <SceneFrame scene={scene} stage={stage} title="the engineering handoff" focus={step >= 1 ? { x: 346, y: 311, w: 640, align: 'start', zoom: 1.65 } : null}
     label="The Phishing Training Beta prototype is a folder in the Design Studio repo: meta.json, a documents folder with the design handoff and design context, a canvases folder with the flow, and lofi and hifi folders of screens. An engineer pulls the repo and asks their agent to build Phishing Training Beta from that folder. The agent reads the metadata, the handoff and the canvas with its notes, then ports it with skills the engineering team wrote">
     <div className="sc-editor" style={{ height: stage.box.height }}>
       <Tree step={step} />
       <div className="sc-editor-main">
         <Code step={step} />
-        <Terminal step={step} />
+        <Terminal step={step} reduced={scene.reduced} />
       </div>
     </div>
   </SceneFrame>;

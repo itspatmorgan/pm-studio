@@ -1,6 +1,6 @@
 /** @studio-id ywkfjkz5nrvp7ddf */
 import { Stage, defineVisual } from '@module/visuals';
-import { RulesMap } from '@/systems/uads/components/studio-case';
+import { RulesMap } from '@/systems/uads/components/studio-case/published';
 
 // The case study's agents slide, as a visual; its title is the slide's own headline.
 export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/work' });

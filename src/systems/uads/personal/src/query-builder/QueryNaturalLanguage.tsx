@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { SourceIcon } from './NativeUI';
-import { NativeStage } from '@unknown-arts/kit/case-study/NativeStage';
-import { DemoFrame, useScene } from '@unknown-arts/kit/case-study/scene';
-import '@unknown-arts/kit/case-study/case-study.css';
+import { SceneFrame, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
+import { ADDRESS } from './window';
 import './query-builder.css';
 
 // A plain-language question, then its J1QL translation one clause at a time; each clause lights the words it came from.
@@ -33,20 +32,19 @@ const captions = frames.map(f => (f.active >= 0 ? clauseCaptions[f.active] : f.s
 export default function QueryNaturalLanguage() {
   const scene = useScene(durations, captions);
   const { typed, shown, active } = frames[scene.step];
+  const stage = useStage({ wide: 1000, address: ADDRESS });
   const complete = typed === question.length;
-  return <DemoFrame scene={scene} caption={false} title="the translation" label="A plain-language question translated into J1QL"><div className="cs-demo qb-nl">
-    <div className="qb-film-stage"><NativeStage width={960} height={400}>
-      <div className="q-nl-canvas">
-        <div className="q-blank-field q-nl-field">
-          <SourceIcon name="Search" size={24} />
-          <span className="q-nl-question">{complete
-            ? segments.map((s, i) => s.clause === undefined ? <span key={i}>{s.text}</span> : <span key={i} className={`q-nl-phrase ${s.clause === active ? 'is-active' : ''} ${s.clause < shown && s.clause !== active ? 'is-done' : ''}`}>{s.text}</span>)
-            : <>{question.slice(0, typed)}<i className="q-blank-caret" /></>}</span>
-        </div>
-        <div className="q-nl-output">
-          <code>{clauses.map((clause, i) => <span key={i} className={`q-nl-clause ${i === 2 ? 'q-code-indent' : ''} ${i < shown ? 'is-shown' : ''} ${i === active ? 'is-active' : ''}`}>{clause}</span>)}</code>
-        </div>
+  return <SceneFrame scene={scene} stage={stage} title="the translation" label="JupiterOne’s search box: a plain-language question, translated into J1QL one clause at a time" focus={{ x: 100, y: 60, zoom: 1.35 }}>
+    <div className="qs-search">
+      <div className="q-blank-field q-nl-field">
+        <SourceIcon name="Search" size={24} />
+        <span className="q-nl-question">{complete
+          ? segments.map((s, i) => s.clause === undefined ? <span key={i}>{s.text}</span> : <span key={i} className={`q-nl-phrase ${s.clause === active ? 'is-active' : ''} ${s.clause < shown && s.clause !== active ? 'is-done' : ''}`}>{s.text}</span>)
+          : <>{question.slice(0, typed)}<i className="q-blank-caret" /></>}</span>
       </div>
-    </NativeStage></div>
-  </div></DemoFrame>;
+      <div className="q-nl-output">
+        <code>{clauses.map((clause, i) => <span key={i} className={`q-nl-clause ${i === 2 ? 'q-code-indent' : ''} ${i < shown ? 'is-shown' : ''} ${i === active ? 'is-active' : ''}`}>{clause}</span>)}</code>
+      </div>
+    </div>
+  </SceneFrame>;
 }
