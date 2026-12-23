@@ -357,9 +357,8 @@ export function useStable(visuals: Visual[]) {
   return ref.current.visuals;
 }
 
-// A project's cover on its collection card (CollectionCard's `cover`): its lead visual, fitted into a frame of one
-// shape for every project, with a mat around it when its shape differs, so a grid of projects lines up whatever the
-// visuals' shapes. A picture of it when one has been taken of it as it is now (build.ts `covers`); otherwise drawn live,
+// A project's cover on its collection card (CollectionCard's `cover`): its lead visual, whole, on a mat in a frame of
+// one shape for every project. Every visual has the mat, whatever its shape, so a grid of them reads as one set. A picture of it when one has been taken of it as it is now (build.ts `covers`); otherwise drawn live,
 // only near the screen, playing while the pointer is on its card. A project with no visual yet shows the frame empty.
 export function Cover({ visual, origin, aspect = 16 / 10 }: { visual?: Visual; origin?: ArtifactContext; aspect?: number }) {
   const [box, { width }] = useSize<HTMLDivElement>();
@@ -370,9 +369,8 @@ export function Cover({ visual, origin, aspect = 16 / 10 }: { visual?: Visual; o
   const size = visual ? sizeOf(visual) : null;
   const mat = Math.round(width * 0.06);
   const scale = size ? Math.min((width - mat * 2) / size.width, (height - mat * 2) / size.height) : 0;
-  const fits = size ? Math.abs(size.width / size.height - aspect) < 0.08 : false;
-  const w = !size ? 0 : fits ? width : size.width * scale;
-  const h = !size ? 0 : fits ? height : size.height * scale;
+  const w = size ? size.width * scale : 0;
+  const h = size ? size.height * scale : 0;
   return (
     <div
       ref={box}
@@ -383,7 +381,7 @@ export function Cover({ visual, origin, aspect = 16 / 10 }: { visual?: Visual; o
     >
       {visual && width > 0 && (
         <div
-          className={cn('shrink-0 overflow-hidden bg-muted', !fits && 'rounded-sm shadow-sm ring-1 ring-foreground/[0.06]')}
+          className='shrink-0 overflow-hidden rounded-sm bg-muted shadow-sm ring-1 ring-foreground/[0.06]'
           style={{ width: w, height: h }}
         >
           {picture ? (

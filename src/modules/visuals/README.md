@@ -136,7 +136,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 - `app.tsx` adds Visuals to the rail, the `/visuals` route, a project's page and navigation, and the front page board.
 - `VisualsIndex.tsx` is the index, an entity index like Prototypes' and Systems': title, a line, search and the shared
   cards/list toggle. It lists projects through the platform's `Collection`, each as a `CollectionCard` whose `cover` is its
-  lead visual (`Cover` in `shared.tsx`), with its owner and created date; in list view, an `ItemRow` with its count of
+  lead visual, whole, on the same mat whatever its shape (`Cover` in `shared.tsx`), with its owner and created date; in list view, an `ItemRow` with its count of
   visuals. Each project has the platform's `ItemMenu` (open in editor, reveal, copy link or path; for maintainers, rename,
   archive or restore, and delete), and archived projects show under the platform's Archived heading. Search (`?q=`)
   matches projects (their line too) and their visuals. **New project** (`NewProjectDialog.tsx`, dev only, for a contributor)
