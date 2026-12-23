@@ -104,7 +104,8 @@ export default {
       const readVisual = (folder: string, files: string[]) => {
         const at = `${where}/${folder}`;
         const versions: VisualVersion[] = [];
-        let visualType: VisualType | undefined;
+        // Its visual type, or none: undefined until its first version says.
+        let visualType: VisualType | null | undefined;
         for (const file of files.sort()) {
           const where = `${at}/${file}`;
           const source = fs.readFileSync(path.join(dir, folder, file), 'utf8');
@@ -114,13 +115,14 @@ export default {
           const declared = readDeclaration(source);
           const format = declared?.format as FormatId | undefined;
           if (!format || !(format in FORMATS)) {
-            fail(where, 'needs `export const visual = defineVisual({ format: …, type: … })` with a format from lib/formats.ts.');
+            fail(where, 'needs `export const visual = defineVisual({ format: … })` with a format from lib/formats.ts.');
             continue;
           }
-          const own = TYPES.find(f => f.id === declared?.type);
-          if (!own)
-            fail(where, `declares no known visual type: use one this studio has (${TYPES.map(f => f.id).join(', ') || 'none yet'}).`);
-          else if (visualType && own !== visualType) fail(where, `declares the visual type ${own.id}, but ${folder}'s other versions are ${visualType.id}.`);
+          const own = declared?.type === undefined ? null : TYPES.find(f => f.id === declared.type);
+          if (own === undefined)
+            fail(where, `declares the visual type "${declared?.type}", which this studio doesn't have: use one it does (${TYPES.map(f => f.id).join(', ') || 'none yet'}), or leave it out.`);
+          else if (visualType !== undefined && own !== visualType)
+            fail(where, `declares ${own ? `the visual type ${own.id}` : 'no visual type'}, but ${folder}'s other versions declare ${visualType?.id ?? 'none'}.`);
           else visualType = own;
           // Its other formats: each one its visual type uses, none twice and none its own `format`.
           const alsoAt = (declared?.alsoAt ?? []) as FormatId[];
@@ -167,7 +169,7 @@ export default {
           project,
           projectStudioId: String(meta.studioId ?? ''),
           folder,
-          type: visualType?.id ?? '',
+          type: visualType?.id ?? null,
           versions,
           selected: selected[0] ?? null,
           live: live[0] ?? null,

@@ -177,14 +177,6 @@
       "kind": "link",
       "hash": "af8d19ad618c121fc7f5e8dc6f24e6804213afd74e89d57ea28bdb1282b6434a"
     },
-    ".agents/skills/studio-module-visuals-identity/SKILL.md": {
-      "kind": "file",
-      "hash": "9a3b9c0733c39392cf472949606830f2c04c30dbc35ba79e1e6361dbcb80230c"
-    },
-    ".claude/skills/studio-module-visuals-identity": {
-      "kind": "link",
-      "hash": "0c9c4b55c11e8cfc66b1cb93c0a87c13bb4b4245ccd6a4160a980a1b844b834c"
-    },
     ".agents/skills/studio-module-visuals-live-graphic/SKILL.md": {
       "kind": "file",
       "hash": "b54205468250bec60f7790832e872f1a901e749101a07a84d9faa22048c3cbd7"

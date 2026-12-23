@@ -19,7 +19,7 @@ with its `meta.json`. A **visual is a folder** of versions in it, named by its f
 prototype ("missed-threats" shows as "Missed Threats"), so it's renamed, moved, deleted and dragged into the project's
 order (`meta.json` `order`) in the tree, with its links repaired. A folder that holds no versions groups visuals. A
 **version** is a view, and **each version declares its own facts** in its `defineVisual`, as a view declares
-`/** @lofi */`: its format, its visual type, its status and the direction for the next version. There is no list of visuals
+`/** @lofi */`: its format, its visual type if it has one, its status and the direction for the next version. There is no list of visuals
 and no separate record to keep in step with the files.
 
 Every project and version has a permanent ID, so links survive renames and moves, as a prototype's do. A project's is
@@ -72,7 +72,9 @@ export default function AdeCard() {
 - **Status** in `defineVisual`: `status: 'selected'` (picked; at most one per visual) or `status: 'rejected'`, and absent
   while the version is in the running. `direction` is a sentence or two on what the next version should change.
   `declaration.ts` reads and changes these fields in place, for the build and the module's route.
-- **Visual types** say what a visual is, which formats it may take, and how to make it. Each visual type is a skill in
+- **Visual types** are the kinds of visual the studio makes again and again: what each is, which formats it may take, and how
+  to make it. A type is optional. A one-off or something new has none, takes any format, and shows only its name; when the
+  same kind of thing keeps being made, it's promoted to a type (the use-visuals skill). Each visual type is a skill in
   `skills/`, in the Agent Skills format, so an agent finds it by its description and follows it: what it's for, how to
   compose it and how to check it. A visual type's skill carries `label`, `short` (its word in the navigation),
   `formats`, `ask` (a request someone would make for one), `gives` (what they get back) and `ships` (where its pick goes) in
@@ -85,11 +87,11 @@ export default function AdeCard() {
   it, what you get, the example request, its formats drawn at their shapes, the projects it's in use in, how your agent
   makes it (its skill), and the systems that override it; Edit and New visual type copy a prompt for an agent. Each type
   has an anchor (`#<id>`): the index's line links the page, and New visual and a visual's header link their type. The
-  set is the types this studio really makes: a format no visual uses isn't listed on a type until one needs it. Every
-  version names one visual type in `defineVisual` (`type`), the same as its visual's other versions. "Visual type" is
+  set is the types this studio really makes: a format no visual uses isn't listed on a type until one needs it. A
+  visual with a type names it in every version's `defineVisual` (`type`); one without leaves it out of all of them. "Visual type" is
   the one name for this everywhere: in the interface, the docs, the code (`VisualType`) and the declaration.
 - **Formats** (`lib/formats.ts`) are one shared library of named canvas sizes. A view never invents a size. A version
-  can be drawn at more than one: `alsoAt` in its `defineVisual` names its other formats (each one its visual type uses), and
+  can be drawn at more than one: `alsoAt` in its `defineVisual` names its other formats (each one its visual type uses, when it has one), and
   the view reads the one it's asked for with `useFormat(visual)`, which reads `?format=` from the view's own address and
   falls back to `format`. The build lists them as the version's `formats` (its `format` first). The visual's page shows
   them as chips beside its size (F steps through them), and export writes a file for each. One view, so a change to
@@ -114,7 +116,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 ## Files
 
 - `build.ts` reads every project's folders in its order (a folder with versions is a visual; one without groups visuals)
-  and validates each version's declaration (its format, a visual type its visual's other versions share, its status), one
+  and validates each version's declaration (its format, a known visual type or none, the same as its visual's other versions, its status), one
   pick per visual, nothing but versions inside a visual's folder (any other file there would be hidden in the
   navigation), and the Featured list, and puts the index in the manifest as `contributions.visuals`. The published manifest
   carries it, so a website reads the same list. The list is `featured`. An entry's clip (a loop and its poster, for a
@@ -136,8 +138,8 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
 - **New visual** is the first choice under the "+" beside a project's Artifacts heading (the file tree's `newOptions`,
   `creationTarget` and `CreationDialog`, in `nav.tsx` and `NewVisualDialog.tsx`), followed by New document and New
   canvas and New folder, the other artifacts a project holds (plain views and diagrams aren't offered). It asks for a
-  short name, a visual type and a format that type uses. The module's `create-visual` route (maintainers only)
-  writes `<visual>/v01.tsx` in a folder named from the name: an empty frame at that format and visual type with its
+  short name, a visual type (None to start with) and a format, one the type uses or any. The module's `create-visual` route (maintainers only)
+  writes `<visual>/v01.tsx` in a folder named from the name: an empty frame at that format, with its type if it has one and its
   permanent identity (`createResourceId`), in the running. The visual opens, and the prompt asking an agent to draw v01 is copied. Visual rows carry an image mark
   (`bundleRow`).
 - `ProjectOverview.tsx` is a project's Overview (`/visuals/<project>`): the project's title and byline (`Byline`,
@@ -182,7 +184,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   another is picked. `server.test.ts` runs them as the dev server does (`callRoute` from `#studio/server`). An edit to a view rebuilds
   the manifest, as the lofi marker does, so the change shows at once.
 - `nav.tsx` is the project's navigation: Overview above (`Above`), then the prototype file tree with Visuals' policy.
-  A visual's folder bundles its versions into one row named by its visual type's word and its folder's name ("Scene · Missed
+  A visual's folder bundles its versions into one row named by its visual type's word, if it has one, and its folder's name ("Scene · Missed
   Threats") with an image mark (`bundleRow`); the row opens the lead version and stays lit on any of
   them. Rows are renamed, moved and dragged like a prototype's, and `hosted-media/` stays last and fixed. The visual
   page's versions panel lists the versions. In a running studio, **Exports** sits under Overview with its count: the

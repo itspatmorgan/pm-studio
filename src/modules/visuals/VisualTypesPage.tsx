@@ -292,8 +292,8 @@ export function VisualTypesPage() {
         <div className='min-w-0'>
           <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Visual types</h1>
           <p className='mt-1 text-sm leading-6 text-muted-foreground'>
-            What you can ask for. Each visual you make is one of these: it sets the sizes it’s drawn at, and your agent follows
-            its way of making one, so you can ask in a sentence and know what comes back.
+            The kinds of visual this studio makes often, each with its sizes and a recipe your agent follows, so you can ask in a
+            sentence and know what comes back. Anything else needs no type. When you find you keep making the same thing, add it here.
           </p>
         </div>
         {admin && (

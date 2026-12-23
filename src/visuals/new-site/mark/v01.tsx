@@ -3,7 +3,7 @@ import { defineVisual, Frame } from '@module/visuals';
 import { Mark } from '@/systems/uads/components/mark';
 
 // Solid black, which was too heavy on paper beside everything that’s drawn in line.
-export const visual = defineVisual({ format: 'board-card', type: 'identity', status: 'rejected' });
+export const visual = defineVisual({ format: 'board-card', status: 'rejected' });
 
 export default function Version() {
   return (

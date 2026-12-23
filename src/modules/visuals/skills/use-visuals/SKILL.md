@@ -28,13 +28,14 @@ To make a visual:
    place is a version of that place's visual, never of this one. For a site, group the visuals by page, in the page's
    order from the top, and keep places the page no longer has in an `explored` folder under it.
 3. In the view, export `visual = defineVisual({ format, type })` beside the default export: a format from
-   `lib/formats.ts` and the visual's type, which sets the formats it may take; every version of a visual names the same
-   one. Each visual type has a skill that says how to make it: follow it before drawing. That's the project's system's
+   `lib/formats.ts`, and the visual's type when it's one of the kinds this studio makes often. Leave `type` out for anything
+   else, such as a one-off image or a new idea; never pick the nearest type to fill it in. A type sets the formats a visual
+   may take, and all its versions say the same. Each visual type has a skill that says how to make it: follow it before drawing. That's the project's system's
    `skills/<type>/SKILL.md` if it has one (the system named by the project's `meta.json` `systemId`), otherwise the
    module's `src/modules/visuals/skills/<type>/SKILL.md`. Visual types (`/visuals/types`) lists them. Draw it in `<Frame format={visual.format}>` (or `<Stage>` for a scene made for a page),
    composed at the format's pixel size.
    When the same piece is needed at other sizes (a social post of an article's art), add `alsoAt: ['social-portrait']`
-   with formats its visual type uses, and draw `<Frame format={useFormat(visual)}>` so each format lays out at its own size.
+   with formats its visual type uses (any, without one), and draw `<Frame format={useFormat(visual)}>` so each format lays out at its own size.
    Check every format on the visual's page (the chips beside its size). When a format needs a different composition,
    not just a different shape, make it a separate visual instead.
 4. Use the system's components for everything drawn. Show real product and real words; never stand-ins.
@@ -54,7 +55,7 @@ To make a visual:
 7. Link to things by ID: `/visuals/<project studioId>/artifacts/<version studioId>`, never by folder name. Check it on
    `/visuals/<project studioId>` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
 8. Put a pick to use only when the person says to (Put to use on the visual's page copies the job; picking alone doesn't).
-   Its visual type's `ships` says where it goes, and the live version's `live` says where it's in use now
+   Its visual type's `ships` says where it goes (without a type, the person does), and the live version's `live` says where it's in use now
    (`live: 'itspatmorgan.com/work'`, on at most one version of a visual). For one that goes into the design system: make
    sure the live version draws from a copy of its own (step 6), so it keeps showing what shipped; then put the new version's
    drawing in the system in place of the component the site uses, if it isn't there already, and point the new version at
@@ -70,6 +71,11 @@ to feature it, and a featured visual has to be compelling on its own. A featured
 keyed by the clip's name, when a new clip is wanted.
 
 Add a format to `lib/formats.ts` only for a new channel or board shape, with its real pixel size.
+
+A visual type is for something the studio makes again and again: people ask for it by name, it has one job and a known place to
+go, and enough have been made to know what makes a good one. Explore freely without one. When a third visual of the same kind
+is being made, suggest promoting it to a type, and write its recipe from what worked in the picks and what the directions
+kept asking for; then give those visuals the type. Add or remove a type only when the person agrees.
 
 To change a visual type, edit its skill in `src/modules/visuals/skills/`; to add one, add a skill there with
 `label`, `short`, `formats`, `ask` (a request someone would make for one), `gives` (what they get back) and `ships`

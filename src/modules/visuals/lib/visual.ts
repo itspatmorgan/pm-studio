@@ -11,8 +11,9 @@ export type VisualMeta = {
   /** Other formats the same idea ships at, such as a share card's social post: each one its visual type uses. The view draws
    *  whichever useFormat(visual) returns, so one version covers every size and the versions stay one story. */
   alsoAt?: FormatId[];
-  /** The visual type (visualTypes.ts), which sets the formats it may take. Every version of a visual names the same one. */
-  type: string;
+  /** The visual type (visualTypes.ts), when it's one of the kinds this studio makes again and again: it sets the formats it may
+   *  take, and has a recipe. Left out for anything else, which may take any format. A visual's versions all say the same. */
+  type?: string;
   /** Where this version stands: picked ('selected') or 'rejected'. Absent while it's in the running. A visual has one pick. */
   status?: 'selected' | 'rejected';
   /** What the next version should change from this one, in a sentence or two. */

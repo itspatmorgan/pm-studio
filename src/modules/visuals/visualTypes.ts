@@ -18,7 +18,8 @@
 //
 // To change a visual type, edit its skill; to add one, add a skill with this metadata. A design system overrides a
 // visual type for the projects that use it with a skill of its own of the same name (shared.tsx, instructionsFor).
-// Every version of a visual names exactly one in its defineVisual (`type`). Other skills here (use-visuals) aren't
+// A visual names one in its versions' defineVisual (`type`), or none: a type is for a thing the studio makes again and again,
+// with a clear job and a recipe worth writing down. Other skills here (use-visuals) aren't
 // visual types.
 import fs from 'node:fs';
 import path from 'node:path';

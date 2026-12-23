@@ -1018,7 +1018,7 @@ function InUse({
         </Tip>
       )}
       {promote && (
-        <Tip label={live ? `Replace ${versionName(live)} on ${live.live} with ${name}` : `Put ${name} where a ${visualType?.label.toLowerCase() ?? 'visual'} ships`}>
+        <Tip label={live ? `Replace ${versionName(live)} on ${live.live} with ${name}` : visualType ? `Put ${name} where a ${visualType.label.toLowerCase()} ships` : `Put ${name} where it’s for`}>
           <Button
             size='sm'
             className='mr-1'

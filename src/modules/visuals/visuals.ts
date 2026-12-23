@@ -30,7 +30,7 @@ export type VisualVersion = {
 
 // A visual: one image in a project, drawn at one format and made better version by version. It is a folder of versions
 // (src/visuals/<project>/<visual>/v01.tsx…), named by the folder's name (visualName in shared.tsx, as the navigation names any folder), moved and renamed like any folder. Folders that
-// hold no versions group visuals. Its versions declare its visual type, and at most one is picked.
+// hold no versions group visuals. Its versions declare its visual type, if it has one, and at most one is picked.
 export type Visual = {
   /** Its name in the section: <project>/<folder path>, such as ade/missed-threats, as the Featured board keys it. */
   id: string;
@@ -40,7 +40,8 @@ export type Visual = {
   projectStudioId: string;
   /** The visual's folder in the project, such as missed-threats or scenes/missed-threats. */
   folder: string;
-  type: string;
+  /** Its visual type's id, or null when it has none. */
+  type: string | null;
   /** Versions in order, v01 first. */
   versions: VisualVersion[];
   /** The selected version's view, or null while none is. */

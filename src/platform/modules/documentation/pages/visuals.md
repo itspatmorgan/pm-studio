@@ -8,19 +8,21 @@ toc: true
 
 ## Projects and visuals
 
-Visuals keeps a studio's brand and marketing images: project cards, case study scenes, article art, identity work. Each **project** is a folder of visuals at its own address under **Visuals** in the rail, made by its maintainers. A **visual** is a view drawn at a named format, such as a share card or a board tile, so it looks the same on a board, in a peek, on a website and in an export.
+Visuals keeps a studio's brand and marketing images: project cards, case study scenes, article art, films. Each **project** is a folder of visuals at its own address under **Visuals** in the rail, made by its maintainers. A **visual** is a view drawn at a named format, such as a share card or a board tile, so it looks the same on a board, in a peek, on a website and in an export.
 
 A visual is a folder of **versions**. Point at part of the version on stage, with your agent's element selector or annotations, and your agent refines that version. Write a direction or ask for another idea, and your agent starts the next version, so the earlier ones stay for comparison. A pick or a rejected version is settled: changes to it start a new version.
 
-To start a project, choose **New project** on the Visuals page and give it a name, a line and a system. To add a visual, choose **New visual** from the "+" in a project's navigation. Give it a name, its visual type and a format that type uses, then ask your agent to draw it.
+To start a project, choose **New project** on the Visuals page and give it a name, a line and a system. To add a visual, choose **New visual** from the "+" in a project's navigation. Give it a name and a format, and a visual type if it's one of the kinds you make often, then ask your agent to draw it.
 
 ## Visual types
 
-Every visual has a **visual type**, such as a project card, a share card or feature art. It sets the formats a visual can be drawn at and says what you get, where it goes once you pick it, and how to make it. That's a skill, which your agent finds and follows whenever it makes a visual of that type.
+A **visual type** is a kind of visual you make again and again, such as a project card or a share card. It sets the formats a visual can be drawn at and says what you get, where it goes once you pick it, and how to make it. That's a skill, which your agent finds and follows whenever it makes a visual of that type.
 
 Visuals comes with a set of visual types. Follow the link in the line at the top of the Visuals page to see them, most used first. Each shows an example, what you get, its formats, and a request you could make, with a button that copies a prompt to start from. A visual's type, under its name, links to the same place. Each visual type is a skill in `src/modules/visuals/skills/`. To change one, edit its skill. To make a new one, add a skill. An Admin can choose **Edit** or **New visual type** to copy a prompt for their agent.
 
 A design system can make a visual type its own way. Give the system a skill with the type's name, such as `skills/project-card/SKILL.md`, and projects that use that system follow it instead. Visual types shows which systems do this, with a link to each one's skill.
+
+A visual doesn't need a type. A one-off image or a new idea can have none, and take any format. When you notice you keep making the same kind of thing, ask your agent to make it a visual type: it writes the recipe from the versions you picked and the directions you gave.
 
 ## Review versions
 

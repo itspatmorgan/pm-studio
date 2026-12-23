@@ -38,6 +38,13 @@ test('a contributor starts a project they maintain, and adds a visual to it', as
   assert.equal(visual.status, 200);
   assert.match(read(root, `${project}/hero/v01.tsx`), /defineVisual\(\{ format: 'board-card', type: 'project-card' \}\)/);
 
+  // A type is optional: without one, any format will do. A type the studio doesn't have is refused.
+  const plain = await call(root, SAM, 'create-visual', { item: studioId, name: 'Sketch', type: null, format: 'slide' });
+  assert.equal(plain.status, 200);
+  assert.match(read(root, `${project}/sketch/v01.tsx`), /defineVisual\(\{ format: 'slide' \}\)/);
+  const unknown = await call(root, SAM, 'create-visual', { item: studioId, name: 'Odd', type: 'poster', format: 'slide' });
+  assert.equal(unknown.status, 400);
+
   // Someone who doesn't maintain it can't add to it.
   const refused = await call(root, ADA, 'create-visual', {
     item: studioId,

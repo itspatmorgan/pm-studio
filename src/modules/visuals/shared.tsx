@@ -49,7 +49,7 @@ export function putToUsePrompt(project: VisualProject, visual: Visual, version: 
     visualType && `It's a ${visualType.label.toLowerCase()}, which ships: ${visualType.ships}`,
     was
       ? `${versionName(was)} is live on ${where} now: first make sure it keeps drawing what shipped (step 6), then put ${name}'s drawing where it ships, in place of ${versionName(was)}'s, so the site shows it and ${name} draws from there too, and move \`live: '${where}'\` from ${versionName(was)} to ${name}.`
-      : `No version is live yet: put ${name}'s drawing where it ships, and give ${name} \`live\` naming where it's in use, such as 'itspatmorgan.com/work'.`,
+      : `No version is live yet: put ${name}'s drawing where it ${visualType ? 'ships' : 'belongs (ask me where, if nothing says)'}, and give ${name} \`live\` naming where it's in use, such as 'itspatmorgan.com/work'.`,
     `Then check ${where ?? 'the page it ships to'} in light and dark, and at phone width.`,
   ]
     .filter(Boolean)
