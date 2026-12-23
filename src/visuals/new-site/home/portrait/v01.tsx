@@ -5,7 +5,7 @@ import { patrick, Portrait } from '@/systems/uads/components/portrait';
 import { Sheet } from '../../_components/Sheet';
 
 // As the home page has it: a diagonal hatch on sand, casting a hatched shadow.
-export const visual = defineVisual({ format: 'figure', type: 'page-figure' });
+export const visual = defineVisual({ format: 'figure' });
 
 export default function Version() {
   return (

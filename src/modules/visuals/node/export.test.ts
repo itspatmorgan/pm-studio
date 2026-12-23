@@ -100,7 +100,7 @@ test('a drawing’s fingerprint ignores where the version stands, what comes nex
   const source = `export const visual = defineVisual({ format: 'board-card', type: 'project-card' });\nexport default () => null;\n`;
   const picked = source.replace("type: 'project-card'", "type: 'project-card', status: 'selected', direction: 'Bigger'");
   assert.equal(drawingHash(picked), drawingHash(source));
-  assert.equal(drawingHash(source.replace('project-card', 'feature-art')), drawingHash(source));
+  assert.equal(drawingHash(source.replace('project-card', 'article-cover')), drawingHash(source));
   assert.equal(drawingHash(withDeclared(source, 'live', 'example.com/work')), drawingHash(source));
   assert.notEqual(drawingHash(source.replace('null', '<div />')), drawingHash(source));
 });

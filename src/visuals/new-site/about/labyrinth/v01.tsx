@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../_components/Sheet';
 
 // Breaks About after its first letter: the labyrinth. It closed the page once, before the way out.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected', live: 'itspatmorgan.com/about' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-graphic', status: 'selected', live: 'itspatmorgan.com/about' });
 
 export default function Version() {
   return (

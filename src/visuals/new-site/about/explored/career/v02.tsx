@@ -4,7 +4,7 @@ import { PassageDrawing, passages } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
 // About, code: feathers laid in order like a line being typed.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-graphic' });
 
 export default function Version() {
   return (

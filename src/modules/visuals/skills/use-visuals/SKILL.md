@@ -24,7 +24,7 @@ To make a visual:
    the name, visual type and format and writes the folder with an empty v01. By hand, create `<visual>/v01.tsx`; the dev server
    gives the view its `@studio-id`. Group visuals in plain folders when a project needs it, and arrange them in
    `meta.json` `order` (or by dragging in the tree). A visual's folder holds only its versions. A visual is one place a picture is used (a page's
-   closing, a page's share card), and its versions are the alternatives for that place: a drawing tried in another
+   closing, a page's link preview), and its versions are the alternatives for that place: a drawing tried in another
    place is a version of that place's visual, never of this one. For a site, group the visuals by page, in the page's
    order from the top, and keep places the page no longer has in an `explored` folder under it.
 3. In the view, export `visual = defineVisual({ format, type })` beside the default export: a format from
@@ -78,7 +78,7 @@ is being made, suggest promoting it to a type, and write its recipe from what wo
 kept asking for; then give those visuals the type. Add or remove a type only when the person agrees.
 
 To change a visual type, edit its skill in `src/modules/visuals/skills/`; to add one, add a skill there with
-`label`, `short`, `formats`, `ask` (a request someone would make for one), `gives` (what they get back) and `ships`
+`label`, `short`, `group` (Website, Writing, Social or Video), `formats`, `ask` (a request someone would make for one), `gives` (what they get back) and `ships`
 (where its pick goes) in its `metadata`, like the others (`visualTypes.ts`). To change how one design system
 makes a visual type, give that system a skill with the type's name instead. A visual type's skill says what it's for, then
 `## Compose it` and `## Check it` as short, concrete bullets.

@@ -2,17 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readDeclaration, withDeclared } from './declaration.ts';
 
-const one = "export const visual = defineVisual({ format: 'scene', type: 'case-study-scene' });\n";
-const many = "export const visual = defineVisual({\n  format: 'board-wide',\n  type: 'feature-art',\n  loop: { seconds: 8 },\n  still: 2.5,\n});\n";
+const one = "export const visual = defineVisual({ format: 'scene', type: 'product-scene' });\n";
+const many = "export const visual = defineVisual({\n  format: 'board-wide',\n  type: 'article-cover',\n  loop: { seconds: 8 },\n  still: 2.5,\n});\n";
 
 test('reads what a version declares', () => {
-  assert.deepEqual(readDeclaration(many), { format: 'board-wide', type: 'feature-art', status: undefined, direction: undefined, still: 2.5 });
+  assert.deepEqual(readDeclaration(many), { format: 'board-wide', type: 'article-cover', status: undefined, direction: undefined, still: 2.5 });
   assert.equal(readDeclaration('export default 1;'), null);
 });
 
 test('sets and clears a field in place, and leaves the rest as written', () => {
   const picked = withDeclared(one, 'status', 'selected');
-  assert.equal(picked, "export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected' });\n");
+  assert.equal(picked, "export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected' });\n");
   const directed = withDeclared(picked, 'direction', 'It\'s "closer"\nin');
   assert.equal(readDeclaration(directed)?.direction, 'It\'s "closer"\nin');
   assert.equal(readDeclaration(withDeclared(directed, 'status', 'rejected'))?.status, 'rejected');
@@ -27,9 +27,9 @@ test('refuses a file that declares no visual', () => {
 });
 
 test('a version names the other formats it is drawn at', () => {
-  const source = `export const visual = defineVisual({ format: 'share-card', alsoAt: ['social-portrait', "board-wide"], type: 'feature-art' });`;
+  const source = `export const visual = defineVisual({ format: 'share-card', alsoAt: ['social-portrait', "board-wide"], type: 'article-cover' });`;
   assert.deepEqual(readDeclaration(source)?.alsoAt, ['social-portrait', 'board-wide']);
-  assert.equal(readDeclaration(`defineVisual({ format: 'share-card', type: 'feature-art' })`)?.alsoAt, undefined);
+  assert.equal(readDeclaration(`defineVisual({ format: 'share-card', type: 'article-cover' })`)?.alsoAt, undefined);
 });
 
 test('a film’s addresses are read by format, and picking its version leaves them alone', () => {
@@ -41,8 +41,8 @@ test('a film’s addresses are read by format, and picking its version leaves th
 });
 
 test('a version declares where it is live, and the live mark moves like any field', () => {
-  const source = "export const visual = defineVisual({ format: 'figure', type: 'live-graphic', status: 'selected', live: 'itspatmorgan.com/work' });";
+  const source = "export const visual = defineVisual({ format: 'figure', type: 'interactive-graphic', status: 'selected', live: 'itspatmorgan.com/work' });";
   assert.equal(readDeclaration(source)?.live, 'itspatmorgan.com/work');
   assert.equal(readDeclaration(withDeclared(source, 'live', undefined))?.live, undefined);
-  assert.equal(readDeclaration(withDeclared("defineVisual({ format: 'figure', type: 'live-graphic' })", 'live', 'itspatmorgan.com'))?.live, 'itspatmorgan.com');
+  assert.equal(readDeclaration(withDeclared("defineVisual({ format: 'figure', type: 'interactive-graphic' })", 'live', 'itspatmorgan.com'))?.live, 'itspatmorgan.com');
 });

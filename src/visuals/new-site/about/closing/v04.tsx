@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../_components/Sheet';
 
 // Closed About with the middle course, moved from Work, while the letter ended on Icarus. v05 replaced it.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-graphic' });
 
 export default function Version() {
   return (

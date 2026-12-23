@@ -158,7 +158,7 @@ test('a version drawn at several formats lists them, and the build refuses one i
   const write = (name: string, id: string, also: string) =>
     fs.writeFileSync(
       path.join(root, section.folder, project, 'art', `${name}.tsx`),
-      `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-wide', alsoAt: [${also}], type: 'feature-art' });\n`,
+      `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-wide', alsoAt: [${also}], type: 'article-cover' });\n`,
     );
   fs.mkdirSync(path.join(root, section.folder, project, 'art'));
   write('v01', 'c'.repeat(16), "'social-portrait'");
@@ -170,7 +170,7 @@ test('a version drawn at several formats lists them, and the build refuses one i
   write('v02', 'd'.repeat(16), "'slide', 'board-wide'");
   const bad = build.manifest!({ root, enabled: ['visuals'], out });
   assert.equal(bad.errors, 2);
-  assert.match(problems.join('\n'), /slide, which the feature-art type doesn/);
+  assert.match(problems.join('\n'), /slide, which the article-cover type doesn/);
   assert.match(problems.join('\n'), /names board-wide twice/);
 });
 
@@ -182,7 +182,7 @@ test('a visual has at most one live version, and the build lists it beside the p
   const write = (name: string, id: string, rest: string) =>
     fs.writeFileSync(
       path.join(root, section.folder, project, 'art', `${name}.tsx`),
-      `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-wide', type: 'feature-art'${rest} });\n`,
+      `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-wide', type: 'article-cover'${rest} });\n`,
     );
   write('v01', 'e'.repeat(16), ", live: 'itspatmorgan.com'");
   write('v02', 'f'.repeat(16), ", status: 'selected'");

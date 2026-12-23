@@ -4,7 +4,7 @@ import { Sheet } from '../../_components/Sheet';
 import { cutout } from '@/systems/uads/components/portrait';
 
 // The photo in its own color, cut out and set on a sheet of sand.
-export const visual = defineVisual({ format: 'figure', type: 'page-figure' });
+export const visual = defineVisual({ format: 'figure' });
 
 export default function Version() {
   return (

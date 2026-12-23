@@ -14,7 +14,7 @@ const bull: Drawing = t => [
   ['M27 37C52 30 80 30 97 38L97 77M27 37C18 42 16 50 24 51C36 55 40 60 42 77M42 60C62 64 80 63 94 56M98 40C107 44 105 56 108 62', 1.8, clip(t, 0.45, 0.85)],
 ];
 
-export const visual = defineVisual({ format: 'figure', type: 'page-figure' });
+export const visual = defineVisual({ format: 'figure', type: 'illustration' });
 
 export default function Version() {
   return <Plate format={visual.format} number={30} draw={bull} />;

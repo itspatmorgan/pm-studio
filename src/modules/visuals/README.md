@@ -77,17 +77,18 @@ export default function AdeCard() {
   same kind of thing keeps being made, it's promoted to a type (the use-visuals skill). Each visual type is a skill in
   `skills/`, in the Agent Skills format, so an agent finds it by its description and follows it: what it's for, how to
   compose it and how to check it. A visual type's skill carries `label`, `short` (its word in the navigation),
-  `formats`, `ask` (a request someone would make for one), `gives` (what they get back) and `ships` (where its pick goes) in
+  `group` (what it's for: Website, Writing, Social or Video, `GROUPS` in `visuals.ts`), `formats`, `ask` (a request someone would make for one), `gives` (what they get back) and `ships` (where its pick goes) in
   its `metadata`, all required; that metadata is what makes a skill a visual type (`visualTypes.ts`), so `use-visuals`
   isn't one. To change a visual type, edit its skill; to add one, add a skill. A design system overrides a visual type
   for the projects that use it with a skill of its own of the same name, as any system skill applies to its own
   projects; the formats stay the module's. Visuals finds those in the manifest's system content (`overridesOf` and
   `instructionsFor` in `shared.tsx`), so it needs nothing from the platform for it. **Visual types** (`/visuals/types`,
-  `VisualTypesPage.tsx`) is what someone can ask Visuals for: each visual type, most used first, with a picked visual of
+  `VisualTypesPage.tsx`) is what someone can ask Visuals for: each visual type, under its group and most used first, with a picked visual of
   it, what you get, the example request, its formats drawn at their shapes, the projects it's in use in, how your agent
   makes it (its skill), and the systems that override it; Edit and New visual type copy a prompt for an agent. Each type
   has an anchor (`#<id>`): the index's line links the page, and New visual and a visual's header link their type. The
-  set is the types this studio really makes: a format no visual uses isn't listed on a type until one needs it. A
+  set is the types this studio really makes, each named for what it is rather than how it's made: a format no visual uses isn't
+  listed on a type until one needs it, and a group with no types isn't shown. A
   visual with a type names it in every version's `defineVisual` (`type`); one without leaves it out of all of them. "Visual type" is
   the one name for this everywhere: in the interface, the docs, the code (`VisualType`) and the declaration.
 - **Formats** (`lib/formats.ts`) are one shared library of named canvas sizes. A view never invents a size. A version
@@ -242,7 +243,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   one the app embeds (`previewUrl` from `#studio/server`), in a browser window exactly the format's size, so `Frame` draws
   at scale 1; a moving visual is drawn at its declared still moment. The browser's lossless capture is then encoded with
   sharp (`encode`), the way the site prepares its images: **WebP** at quality 82 (the default, the smallest file, for
-  websites), **JPEG** through mozjpeg at 85 with full colour detail (for social posts and share cards, which some apps
+  websites), **JPEG** through mozjpeg at 85 with full colour detail (for social posts and link previews, which some apps
   need), or **PNG** lossless at the strongest compression (for slides and editing), with no metadata. What's drawn goes
   one of two places, and the action says which:
   - **Download** hands the files to the browser, one file or a zip (`node/zip.ts`, stored, since images are already
@@ -298,7 +299,8 @@ The Featured board's depth and motion are its own, since Studio's theme has no t
 
 ## Films
 
-A film is a visual like any other: the type **Reel** (`skills/reel/`), at `video`, `video-screen` or `video-tall`. Its versions are
+A film is a visual like any other: the type **Reel** (`skills/reel/`, a whole project), at `video`,
+`video-screen` or `video-tall`, or **Demo clip** (`skills/demo-clip/`, one feature), at `video-square`. Its versions are
 its stages, so it's agreed on before it's made: a storyboard, a rough cut, then the film. Each is a view with one component from
 the library in its `Frame`:
 

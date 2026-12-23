@@ -5,7 +5,7 @@ import { PrintedPortrait } from '@/systems/uads/components/portrait';
 import { Sheet } from '../../_components/Sheet';
 
 // The print and the cutout as one: him in the page's two inks, who turns into himself in color.
-export const visual = defineVisual({ format: 'figure', type: 'page-figure', status: 'selected', live: 'itspatmorgan.com and /links' });
+export const visual = defineVisual({ format: 'figure', status: 'selected', live: 'itspatmorgan.com and /links' });
 
 export default function Version() {
   return (

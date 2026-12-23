@@ -1,6 +1,6 @@
 // Visual types, at /visuals/types: what someone can ask Visuals for. Each visual type (visualTypes.ts) shows a picked
 // visual of it, what you get, a request you could make, the formats it's drawn at, the projects it's in use in, and how
-// your agent makes one (its skill), with the design systems that override it. Most used first. Each has an anchor
+// your agent makes one (its skill), with the design systems that override it. They're grouped by what they're for, most used first. Each has an anchor
 // (#<id>), which the index, New visual and a visual's page link to. Edit and New visual type copy a prompt for an agent,
 // since a visual type is a skill in the module.
 import { Fragment, useState, type ReactNode } from 'react';
@@ -12,7 +12,7 @@ import { Button, toast } from '#studio/components';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { canFeature as canChangeStudio } from './feature.ts';
 import { Cover, data, overridesOf, projectHref, useOrigins, useStable, versionHref, visualName } from './shared.tsx';
-import type { Visual, VisualProject, VisualType } from './visuals.ts';
+import { GROUPS, type Visual, type VisualProject, type VisualType } from './visuals.ts';
 
 const FOLDER = 'src/modules/visuals/skills/';
 const code = (text: string) => <code className='font-mono text-[0.85em]'>{text}</code>;
@@ -150,7 +150,7 @@ function TypeSection({
         <div className='min-w-0'>
           <div className='flex items-start justify-between gap-4'>
             <div className='min-w-0'>
-              <h2 className='text-lg font-semibold tracking-tight text-foreground'>{visualType.label}</h2>
+              <h3 className='text-lg font-semibold tracking-tight text-foreground'>{visualType.label}</h3>
               <p className='mt-1 text-sm leading-6 text-muted-foreground'>{visualType.description.replace(/\s*Use it to .*$/, '')}</p>
             </div>
             {admin && (
@@ -282,6 +282,7 @@ export function VisualTypesPage() {
       return { visualType, uses, example, total: visuals.length };
     })
     .sort((a, b) => b.total - a.total);
+  const groups = GROUPS.map(group => ({ group, types: types.filter(t => t.visualType.group === group) })).filter(g => g.types.length);
   return (
     <main className='mx-auto w-full max-w-4xl px-6 pt-12 pb-16'>
       <Link to={'/visuals' as never} className='mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground'>
@@ -303,7 +304,7 @@ export function VisualTypesPage() {
             className='mt-1 shrink-0'
             onClick={() =>
               copyPrompt(
-                `Add a visual type: a skill in ${FOLDER}<type>/SKILL.md with a label, a short word, formats, an ask, what it gives and where its pick ships in its metadata, like the visual types already there (src/modules/visuals/visualTypes.ts). It's for: `,
+                `Add a visual type: a skill in ${FOLDER}<type>/SKILL.md with a label, a short word, a group, formats, an ask, what it gives and where its pick ships in its metadata, like the visual types already there (src/modules/visuals/visualTypes.ts). It's for: `,
                 `Visual types are skills in ${FOLDER}.`,
               )
             }
@@ -312,27 +313,41 @@ export function VisualTypesPage() {
           </Button>
         )}
       </header>
-      <nav aria-label='Visual types' className='mt-6 flex flex-wrap gap-1.5 border-b border-border pb-6'>
-        {types.map(({ visualType, total }) => (
-          <a
-            key={visualType.id}
-            href={`#${visualType.id}`}
-            className='inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-foreground hover:bg-muted'
-          >
-            {visualType.label}
-            <span className='text-muted-foreground tabular-nums'>{total}</span>
-          </a>
+      <nav aria-label='Visual types' className='mt-6 grid gap-2 border-b border-border pb-6'>
+        {groups.map(({ group, types }) => (
+          <div key={group} className='flex items-baseline gap-2 max-sm:flex-col'>
+            <span className='w-16 shrink-0 text-xs text-muted-foreground'>{group}</span>
+            <div className='flex flex-wrap gap-1.5'>
+              {types.map(({ visualType, total }) => (
+                <a
+                  key={visualType.id}
+                  href={`#${visualType.id}`}
+                  className='inline-flex h-7 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs text-foreground hover:bg-muted'
+                >
+                  {visualType.label}
+                  <span className='text-muted-foreground tabular-nums'>{total}</span>
+                </a>
+              ))}
+            </div>
+          </div>
         ))}
       </nav>
-      <div className='divide-y divide-border'>
-        {types.map(({ visualType, uses, example }) => (
-          <TypeSection key={visualType.id} manifest={manifest} visualType={visualType} uses={uses} example={example} admin={admin} />
-        ))}
-      </div>
+      {groups.map(({ group, types }) => (
+        <section key={group} aria-labelledby={`group-${group.toLowerCase()}`} className='border-b border-border pt-8 last-of-type:border-b-0'>
+          <h2 id={`group-${group.toLowerCase()}`} className='text-sm font-medium text-muted-foreground'>
+            {group}
+          </h2>
+          <div className='divide-y divide-border'>
+            {types.map(({ visualType, uses, example }) => (
+              <TypeSection key={visualType.id} manifest={manifest} visualType={visualType} uses={uses} example={example} admin={admin} />
+            ))}
+          </div>
+        </section>
+      ))}
       <section className='mt-8 rounded-lg border border-border px-5 py-4 text-sm leading-6 text-muted-foreground'>
         <h2 className='mb-1 text-sm font-medium text-foreground'>Changing them</h2>
         <p>
-          Each visual type is a skill in {code(FOLDER)}. Its metadata sets its name, its formats, the example request, what it gives
+          Each visual type is a skill in {code(FOLDER)}. Its metadata sets its name, its group, its formats, the example request, what it gives
           and where its pick goes; the skill’s text is how your agent makes one. Edit a skill to change a visual type, or add one to make a new
           visual type. To give one design system its own way of making a visual type, add a skill with the same name to that
           system’s {code('skills/')}; projects that use the system follow it instead.

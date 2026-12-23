@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { FigmaFlow } from '@/systems/uads/components/query-builder';
 
 // The case study's relationships slide, as a visual; its title is the slide's own headline.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/work' });
 
 export default function View() {
   return (

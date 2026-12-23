@@ -5,7 +5,7 @@ import { Sheet } from '../../_components/Sheet';
 
 // Closes Work: the compass stands up off the paper, seen from a little in front, its knot straight above the middle of its
 // points, so it turns smoothly all the way round while its arms lengthen and shorten.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-graphic', status: 'selected', live: 'itspatmorgan.com/work' });
 
 export default function Version() {
   return (

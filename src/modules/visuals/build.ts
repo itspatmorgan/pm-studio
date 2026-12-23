@@ -336,7 +336,7 @@ export default {
         inputs: [...sharedFiles(visual.project), KIT],
       };
     });
-    // What a link to a project shows when it's shared: a visual drawn at a share card's shape where one is (a share card,
+    // What a link to a project shows when it's shared: a visual drawn at a link preview's shape where one is (a link preview,
     // then the board's wide tile), otherwise its first visual at its own format, fitted to the card.
     const CARD_SHAPES: FormatId[] = ['share-card', 'board-wide'];
     const shares: ModuleCoverRequest[] = [];

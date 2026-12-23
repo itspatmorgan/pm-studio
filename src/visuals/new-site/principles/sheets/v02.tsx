@@ -4,7 +4,7 @@ import { PrincipleSheet, principles } from '@/systems/uads/components/principle-
 import { Sheet } from '../../_components/Sheet';
 
 // One, as large as the figure, in the moments from before to after.
-export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure' });
+export const visual = defineVisual({ format: 'figure-wide' });
 
 export default function Version() {
   return (

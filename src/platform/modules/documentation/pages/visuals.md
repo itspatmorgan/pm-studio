@@ -8,7 +8,7 @@ toc: true
 
 ## Projects and visuals
 
-Visuals keeps a studio's brand and marketing images: project cards, case study scenes, article art, films. Each **project** is a folder of visuals at its own address under **Visuals** in the rail, made by its maintainers. A **visual** is a view drawn at a named format, such as a share card or a board tile, so it looks the same on a board, in a peek, on a website and in an export.
+Visuals keeps a studio's brand and marketing images: project cards, product scenes, illustrations, article covers, films. Each **project** is a folder of visuals at its own address under **Visuals** in the rail, made by its maintainers. A **visual** is a view drawn at a named format, such as a share card or a board tile, so it looks the same on a board, in a peek, on a website and in an export.
 
 A visual is a folder of **versions**. Point at part of the version on stage, with your agent's element selector or annotations, and your agent refines that version. Write a direction or ask for another idea, and your agent starts the next version, so the earlier ones stay for comparison. A pick or a rejected version is settled: changes to it start a new version.
 
@@ -16,9 +16,9 @@ To start a project, choose **New project** on the Visuals page and give it a nam
 
 ## Visual types
 
-A **visual type** is a kind of visual you make again and again, such as a project card or a share card. It sets the formats a visual can be drawn at and says what you get, where it goes once you pick it, and how to make it. That's a skill, which your agent finds and follows whenever it makes a visual of that type.
+A **visual type** is a kind of visual you make again and again, such as a project card or a link preview. It sets the formats a visual can be drawn at and says what you get, where it goes once you pick it, and how to make it. That's a skill, which your agent finds and follows whenever it makes a visual of that type.
 
-Visuals comes with a set of visual types. Follow the link in the line at the top of the Visuals page to see them, most used first. Each shows an example, what you get, its formats, and a request you could make, with a button that copies a prompt to start from. A visual's type, under its name, links to the same place. Each visual type is a skill in `src/modules/visuals/skills/`. To change one, edit its skill. To make a new one, add a skill. An Admin can choose **Edit** or **New visual type** to copy a prompt for their agent.
+Visuals comes with a set of visual types. Follow the link in the line at the top of the Visuals page to see them, grouped by what they're for. Each shows an example, what you get, its formats, and a request you could make, with a button that copies a prompt to start from. A visual's type, under its name, links to the same place. Each visual type is a skill in `src/modules/visuals/skills/`. To change one, edit its skill. To make a new one, add a skill. An Admin can choose **Edit** or **New visual type** to copy a prompt for their agent.
 
 A design system can make a visual type its own way. Give the system a skill with the type's name, such as `skills/project-card/SKILL.md`, and projects that use that system follow it instead. Visual types shows which systems do this, with a link to each one's skill.
 
@@ -48,7 +48,7 @@ When you want a new pick on your site, choose **Put to use** on its page, or in 
 
 ## Films
 
-A film is a visual too, of the type **Reel**. Ask your agent for a reel of your work. With Film on, it goes in three stages, each a version on the visual's page for you to pick, reject or give direction before the next is made:
+A film is a visual too: a **Reel** shows a whole project in about half a minute, and a **Demo clip** shows one feature in a short square video for a post. Ask your agent for either. With Film on, it goes in three stages, each a version on the visual's page for you to pick, reject or give direction before the next is made:
 
 - **Storyboard**: every shot in order, with its length and what happens. Click a shot to see it large, and use the arrow keys to go through them.
 - **Rough cut**: a small, choppy video, for its pace.

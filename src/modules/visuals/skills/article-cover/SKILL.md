@@ -1,21 +1,23 @@
 ---
-name: feature-art
-description: Art for an article or a launch, made to stop a scroll and set its tone. Use it to make feature art in Visuals.
+name: article-cover
+description: The picture that opens an article, on the site or in a newsletter, and travels with it into a feed. Use it to make an article's cover in Visuals.
 metadata:
-  label: Feature art
-  short: Art
+  label: Article cover
+  short: Cover
+  group: Writing
   formats: board-wide, social-portrait
-  ask: "Make feature art for the essay on taste, for the article and its social post."
-  gives: "Art with no words, drawn once and laid out at each format: the wide tile for the article and the board, and a 4:5 post for X and LinkedIn."
-  ships: "Exported into the site: WebP for the article and the board, JPEG for the social post."
+  ask: "Make the cover for the essay on taste, for the article and its social post."
+  gives: "A picture with no words, drawn once and laid out at each format: wide for the article and its newsletter, and 4:5 for a post on X and LinkedIn."
+  ships: "Exported: WebP for the article on the site, JPEG for the newsletter and the social post."
 ---
 
-# Feature art
+# Article cover
 
 How to make one. The [use-visuals skill](../use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and export. A design system that has a skill with this one's name overrides it for its projects.
 
-Feature art opens an article or announces a launch. It sets a tone and makes someone stop, and it often travels on its own, so it has to work small, in a feed, without the headline beside it. The picture a
-page shows when its link is shared is a share card.
+An article cover opens an article. It sets a tone and makes someone stop, and it travels with the article into inboxes and
+feeds, so it has to work small and without the headline beside it. The picture with a page's name on it, shown when its
+link is shared, is a link preview.
 
 ## Compose it
 
@@ -32,4 +34,4 @@ page shows when its link is shared is a share card.
 
 - At every format on the visual's page, and as a thumbnail about 300px wide.
 - In light and dark.
-- Export as JPEG for social posts, which every app accepts; WebP for the website.
+- Export as JPEG for newsletters and social posts, which every app accepts; WebP for the website.

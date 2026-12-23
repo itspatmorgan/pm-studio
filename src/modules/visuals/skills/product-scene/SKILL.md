@@ -1,27 +1,28 @@
 ---
-name: case-study-scene
-description: One point of a case study told with the real product, as it plays on the page. Use it to make a case study scene in Visuals.
+name: product-scene
+description: One point about a product, made by showing the real product as it plays on the page. Use it to make a product scene, such as a case study's or a product page's, in Visuals.
 metadata:
-  label: Case study scene
+  label: Product scene
   short: Scene
+  group: Website
   formats: scene
   ask: "Make a scene for the ADÉ case study that shows a detection rule going live with no reviewer."
   gives: "One scene at 1120×720, built from the product's real components, that sits beside the words making the same point. If it moves, it plays once through the point and holds on the result."
-  ships: "Into the design system as a component, which the page telling the case study draws in place of the one it had."
+  ships: "Into the design system as a component, which the case study or product page draws in place of the one it had."
 ---
 
-# Case study scene
+# Product scene
 
 How to make one. The [use-visuals skill](../use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and export. A design system that has a skill with this one's name overrides it for its projects.
 
-A scene makes one point of a case study by showing the product doing it: a decision, a before and after, the moment a
+A product scene makes one point of a case study or a product page by showing the product doing it: a decision, a before and after, the moment a
 feature earns its place. It sits beside the words that make the same point, so it shows rather than repeats.
 
 ## Compose it
 
 - Start from the point, in one sentence, and show only what proves it. Everything else on screen is quieter or gone.
 - Use the product's real interface and the project's design system, recreated as components rather than pasted as a
-  screenshot, so it stays sharp at every size and can move.
+  screenshot, so it stays sharp at every size and can move. Draw a diagram only when the point isn't something on screen.
 - Draw it in `<Stage>` for the page, centred with a margin; a scene larger than the stage is scaled down whole, never
   cropped.
 - If it plays, it plays once through the point and holds on the result. Declare that moment as `still`.

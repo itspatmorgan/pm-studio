@@ -5,7 +5,7 @@ import { Sheet } from '../../_components/Sheet';
 
 // The way out, as About's closing, at the vane's scale and without its icons: the sea in fine lines, the islands as cells of the
 // plan, a low sun's light on the water, and the two of them going into it. v01 drew it as a small picture.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-graphic' });
 
 export default function Version() {
   return (

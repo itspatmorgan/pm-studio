@@ -4,7 +4,7 @@ import { patrick, Portrait } from '@/systems/uads/components/portrait';
 import { Sheet } from '../../_components/Sheet';
 
 // The hatch alone, on the page’s paper, standing on a line.
-export const visual = defineVisual({ format: 'figure', type: 'page-figure' });
+export const visual = defineVisual({ format: 'figure' });
 
 export default function Version() {
   return (

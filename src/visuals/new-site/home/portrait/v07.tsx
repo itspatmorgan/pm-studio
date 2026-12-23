@@ -5,7 +5,7 @@ import { Sheet } from '../../_components/Sheet';
 import room from '../../_components/photos/room.jpg';
 
 // The whole room, printed in the page's two inks.
-export const visual = defineVisual({ format: 'figure', type: 'page-figure', status: 'rejected' });
+export const visual = defineVisual({ format: 'figure', status: 'rejected' });
 
 export default function Version() {
   return (

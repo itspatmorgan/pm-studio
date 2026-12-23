@@ -5,7 +5,7 @@ import { Sheet } from '../../_components/Sheet';
 
 // The way out with the sea made of the plan: Home's cells laid on the water in perspective, each ruled like the sea, and a low sun's
 // road of sand across them. Calm: it divides slowly as it opens, and the lines breathe.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'rejected' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-graphic', status: 'rejected' });
 
 export default function Version() {
   return (

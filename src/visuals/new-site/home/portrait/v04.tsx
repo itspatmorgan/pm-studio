@@ -5,7 +5,7 @@ import { close, Print } from '@/systems/uads/components/portrait';
 import { Sheet } from '../../_components/Sheet';
 
 // A photo printed in the page's two inks, with all its tones, so it's on brand and still plainly him.
-export const visual = defineVisual({ format: 'figure', type: 'page-figure' });
+export const visual = defineVisual({ format: 'figure' });
 
 export default function Version() {
   return (

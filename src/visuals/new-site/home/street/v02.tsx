@@ -5,7 +5,7 @@ import { House, Wall } from '@/systems/uads/components/street';
 import { Sheet } from '../../_components/Sheet';
 
 // How it’s made, in place of the street: a house in its layers, and the tiles on its wall.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-graphic' });
 
 export default function Version() {
   return (

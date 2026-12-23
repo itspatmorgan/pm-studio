@@ -5,7 +5,7 @@ import { link } from '@/systems/uads/components/type';
 import { GitMergeIcon, HugeiconsIcon, Tick02Icon } from '@/systems/uads/libraries/icons';
 
 // Joe's words under the scope slide, then his own pull request going in, set in Paper as the case study sets them.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected' });
 
 export default function View() {
   return (

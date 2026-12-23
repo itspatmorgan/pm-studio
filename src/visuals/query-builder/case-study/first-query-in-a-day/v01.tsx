@@ -4,7 +4,7 @@ import { DaysSaved } from '@/systems/uads/components/query-builder';
 
 // The case study's outcome: the days from a data integration to a first custom query, before the builder and after, as its
 // row on Work shows it.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/work' });
 
 export default function View() {
   return (

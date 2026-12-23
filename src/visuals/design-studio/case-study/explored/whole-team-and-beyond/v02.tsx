@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { Moments, type Moment } from '@/systems/uads/components/case-study';
 
 // The lesson as the case study sets it: month by month, what happened, as rows of Paper's own list.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected' });
 
 const moments: Moment[] = [
   { when: 'Jan 2026', what: 'One folder of screens', note: 'A place to try agent configuration ideas without building a new app each time.' },

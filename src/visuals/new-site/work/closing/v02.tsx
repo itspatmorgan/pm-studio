@@ -6,7 +6,7 @@ import { Sheet } from '../../_components/Sheet';
 // Closes Work: the compass, one arm still while the other draws a circle over the plan. Drawn as it was, from a copy.
 export const visual = defineVisual({
   format: 'figure-wide',
-  type: 'live-graphic',
+  type: 'interactive-graphic',
   direction: 'The knot flips to the other side partway round, which reads as a bug. It should turn smoothly all the way, and the joint can flex.',
 });
 

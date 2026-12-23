@@ -146,7 +146,7 @@ export function VisualsIndex() {
           {/* What Visuals makes, and a way into the visual types that define it: information in the line, not another
               control in the row beside it. */}
           <p className='min-w-0 text-sm leading-6 text-muted-foreground sm:truncate sm:leading-8'>
-            Case studies, website art, share cards and films, in{' '}
+            Case studies, illustrations, covers and films, with{' '}
             <Link
               to={'/visuals/types' as never}
               className='text-foreground underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground'

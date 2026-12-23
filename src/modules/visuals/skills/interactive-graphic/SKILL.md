@@ -1,21 +1,22 @@
 ---
-name: live-graphic
-description: A drawing that runs on the site itself, answering the reader's scroll and pointer as it plays; a still one is a page figure. Use it to work out a site's live graphics in Visuals and review them together as a set.
+name: interactive-graphic
+description: A drawing that runs on the site itself, answering the reader's scroll and pointer as it plays; a still one is an illustration. Use it to work out a site's interactive graphics in Visuals and review them together as a set.
 metadata:
-  label: Live graphic
+  label: Interactive graphic
   short: Graphic
+  group: Website
   formats: figure-wide, figure
-  ask: "Work out a live graphic for the About page's opening that the reader's scroll draws in."
+  ask: "Work out an interactive graphic for the About page's opening that the reader's scroll draws in."
   gives: "A design system component that moves and answers the pointer or the scroll, shown at the page's width, with one finished moment for its card, exports and reduced motion."
   ships: "Into the design system as the component the site runs, replacing the one it had."
 ---
 
-# Live graphic
+# Interactive graphic
 
 How to make one. The [use-visuals skill](../use-visuals/SKILL.md) covers the rest: starting the visual, its versions, and export. A design system that has a skill with this one's name overrides it for its projects.
 
-A live graphic is code that draws, not a picture or a film: it opens as it comes into view, moves on its own, and answers
-the pointer, the scroll or a press. It isn't a still figure, a video or a motion piece made to be watched. It's a part of
+An interactive graphic is code that draws, not a picture or a film: it opens as it comes into view, moves on its own, and answers
+the pointer, the scroll or a press. It isn't a still drawing, a video or a motion piece made to be watched. It's a part of
 the site, made here so its versions can be compared and the whole set judged as one family.
 
 ## Compose it

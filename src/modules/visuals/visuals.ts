@@ -78,6 +78,10 @@ export type SavedExport = SavedEntry & {
   changed: boolean;
 };
 
+/** What visual types are made for, in the order the Visual types page shows them. One with no types isn't shown. */
+export const GROUPS = ['Website', 'Writing', 'Social', 'Video'] as const;
+export type Group = (typeof GROUPS)[number];
+
 /** A visual type, with how to make it. `short` is its word in a project's navigation ("Scene · Missed threats"); `file`
  * is its skill in the module, which an agent follows to make one (unless the project's system overrides it:
  * visualTypes.ts). */
@@ -85,6 +89,8 @@ export type VisualType = {
   id: string;
   label: string;
   short: string;
+  /** What it's for, one of GROUPS: how the Visual types page is arranged. */
+  group: Group;
   formats: readonly FormatId[];
   description: string;
   /** A request someone would make for one, in their own words: shown as "Ask for one" on the Visual types page. */

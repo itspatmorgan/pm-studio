@@ -6,7 +6,7 @@ import { patrick, Portrait } from '@/systems/uads/components/portrait';
 import { Sheet } from '../../_components/Sheet';
 
 // The portrait takes a place in the drawing, so the opening is one picture rather than two.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-graphic' });
 
 export default function Version() {
   return (

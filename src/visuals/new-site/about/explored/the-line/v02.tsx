@@ -4,7 +4,7 @@ import { Alters } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../../_components/Sheet';
 
 // The line on About: a feather taken apart into a ruled sheet as the page passes. It plays on the stage; its card holds the start.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-graphic' });
 
 export default function Version() {
   return (

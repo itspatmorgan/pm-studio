@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { HeroRule } from '@/systems/uads/components/sublime';
 
 // The case study's hero, under its title and brief.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/work' });
 
 export default function View() {
   return (

@@ -8,7 +8,7 @@ import type { FormatId } from './formats';
 export type VisualMeta = {
   /** The format it's composed at first: where boards, thumbnails and a link to it draw it. */
   format: FormatId;
-  /** Other formats the same idea ships at, such as a share card's social post: each one its visual type uses. The view draws
+  /** Other formats the same idea ships at, such as an article cover's social post: each one its visual type uses. The view draws
    *  whichever useFormat(visual) returns, so one version covers every size and the versions stay one story. */
   alsoAt?: FormatId[];
   /** The visual type (visualTypes.ts), when it's one of the kinds this studio makes again and again: it sets the formats it may

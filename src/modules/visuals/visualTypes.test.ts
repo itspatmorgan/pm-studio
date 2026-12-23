@@ -22,13 +22,14 @@ test('every visual type Visuals ships reads, with its instructions', () => {
   assert.deepEqual(
     types.map(f => [f.id, f.file]),
     [
-      ['case-study-scene', 'src/modules/visuals/skills/case-study-scene/SKILL.md'],
-      ['feature-art', 'src/modules/visuals/skills/feature-art/SKILL.md'],
-      ['live-graphic', 'src/modules/visuals/skills/live-graphic/SKILL.md'],
-      ['page-figure', 'src/modules/visuals/skills/page-figure/SKILL.md'],
+      ['article-cover', 'src/modules/visuals/skills/article-cover/SKILL.md'],
+      ['demo-clip', 'src/modules/visuals/skills/demo-clip/SKILL.md'],
+      ['illustration', 'src/modules/visuals/skills/illustration/SKILL.md'],
+      ['interactive-graphic', 'src/modules/visuals/skills/interactive-graphic/SKILL.md'],
+      ['link-preview', 'src/modules/visuals/skills/link-preview/SKILL.md'],
+      ['product-scene', 'src/modules/visuals/skills/product-scene/SKILL.md'],
       ['project-card', 'src/modules/visuals/skills/project-card/SKILL.md'],
       ['reel', 'src/modules/visuals/skills/reel/SKILL.md'],
-      ['share-card', 'src/modules/visuals/skills/share-card/SKILL.md'],
     ],
   );
   for (const visualType of types) assert.match(visualType.text, /## Compose it[\s\S]*## Check it/, visualType.id);
@@ -40,7 +41,7 @@ test('an added visual type reads, a skill that isn’t one is left alone, and a 
     fs.mkdirSync(path.join(dir, name));
     fs.writeFileSync(path.join(dir, name, 'SKILL.md'), text);
   };
-  const meta = (formats: string, more = '  ask: Make one.\n  gives: One.\n  ships: Exported.\n') => `metadata:\n  label: K\n  short: K\n  formats: ${formats}\n${more}`;
+  const meta = (formats: string, more = '  ask: Make one.\n  gives: One.\n  ships: Exported.\n') => `metadata:\n  label: K\n  short: K\n  group: Website\n  formats: ${formats}\n${more}`;
   write('use-it', '---\nname: use-it\ndescription: Not a visual type.\n---\n# Use it\n');
   write('launch', `---\nname: launch\ndescription: For launches.\n${meta('share-card')}---\n# Launch\n\nDo this.`);
   write('broken', `---\nname: broken\ndescription: x\n${meta('poster')}---\n# Broken\n`);

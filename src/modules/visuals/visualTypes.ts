@@ -8,6 +8,7 @@
 //   metadata:
 //     label: Project card
 //     short: Card                   (its word in a project's navigation, "Card · Missed threats")
+//     group: Website                (what it's for: Website, Writing, Social or Video)
 //     formats: board-card           (from lib/formats.ts, separated by commas)
 //     ask: "Make the project card for the Bot defense case study."   (a request someone would make, in their words)
 //     gives: "One 800×450 card for the grid of work…"                (what they get back, in a sentence or two)
@@ -25,7 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import type { VisualType } from './visuals.ts';
+import { GROUPS, type Group, type VisualType } from './visuals.ts';
 
 export type { VisualType };
 
@@ -65,12 +66,13 @@ function readVisualType(id: string, source: string, file: string): VisualType | 
   const [label, short, description, ask, gives, ships] = [metadata.label, metadata.short, fields.description, metadata.ask, metadata.gives, metadata.ships];
   if (!label || !short || !description)
     return 'needs a description, and a label and a short word for the navigation in its metadata.';
+  if (!GROUPS.includes(metadata.group as Group)) return `needs a group in its metadata: ${GROUPS.join(', ')}.`;
   if (!ask || !gives || !ships)
     return 'needs `ask` (a request someone would make for one), `gives` (what they get back) and `ships` (where its pick goes) in its metadata.';
   if (!formats.length || formats.some(f => !(f in FORMATS)))
     return `needs formats from lib/formats.ts (${Object.keys(FORMATS).join(', ')}).`;
   if (!text) return 'needs its instructions after the frontmatter: how to compose one, and how to check it.';
-  return { id, label, short, description, ask, gives, ships, formats: formats as FormatId[], file, text };
+  return { id, label, short, group: metadata.group as Group, description, ask, gives, ships, formats: formats as FormatId[], file, text };
 }
 
 /** Every visual type, in folder order. `problems` names each visual type's skill that can't be read, with the reason. */

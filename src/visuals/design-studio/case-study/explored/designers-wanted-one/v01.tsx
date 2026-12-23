@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import StudioPress from '../../../_components/StudioPress';
 
 // The case study's press slide, whole: its headline and line above the press, since the press alone is a thin strip.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', direction: 'The site now sets this in Paper, as its own parts do. Draw it that way, from UADS.' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', direction: 'The site now sets this in Paper, as its own parts do. Draw it that way, from UADS.' });
 
 export default function View() {
   return (

@@ -5,7 +5,7 @@ import { Sheet } from '../../../_components/Sheet';
 
 // For the middle of About, at the career: one line through Home's plan, looping back on itself a turn for each place, until it
 // rises out of the plan as a feather.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-graphic' });
 
 export default function Version() {
   return (

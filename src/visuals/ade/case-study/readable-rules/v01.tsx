@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { JobReview } from '@/systems/uads/components/sublime/published';
 
 // The case study's bet slide, as a visual; its title is the slide's own headline.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene' });
 
 export default function View() {
   return (

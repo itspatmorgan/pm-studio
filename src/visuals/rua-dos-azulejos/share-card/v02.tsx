@@ -4,7 +4,7 @@ import { Crop } from '../_components/Crop';
 import golden from '../assets/street-golden.webp';
 
 // The sign and nothing else, as close as the card allows.
-export const visual = defineVisual({ format: 'share-card', type: 'share-card', direction: 'Better. Now show Lisbon behind it, as the lamps come on.' });
+export const visual = defineVisual({ format: 'share-card', type: 'link-preview', direction: 'Better. Now show Lisbon behind it, as the lamps come on.' });
 
 export default function ShareCard() {
   return (
