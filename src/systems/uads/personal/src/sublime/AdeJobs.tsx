@@ -6,7 +6,7 @@ import './sublime.css';
 // Rows are sample data from the prototypes' job lists; one of the visible rows was started by a person, so the list shows people start
 // jobs too, not only ADÉ. The Performance tiles are neutral sample values for one team's 30 days, sized to
 // agree with the stated outcome (under 2 hours on average): they are placeholders, not Sublime's figures.
-// The page is there from the start, as a page is. The hand then goes to Time to Coverage's info icon, which says what it opens.
+// The page is there from the start, as a page is. The hand then goes to Time to Coverage's info icon, which says what the number means, in the words of the product's own dialog.
 const timings = [1800, 3600];
 const captions = ['ADÉ’s page: the time to cover a missed threat, and the jobs behind it', 'ADÉ’s page: the time to cover a missed threat, and the jobs behind it'];
 const tiles = [
@@ -57,7 +57,7 @@ export default function AdeJobs() {
             <div style={{ display: 'flex', marginTop: 10 }} data-frame="tiles">
               {tiles.map((tile, i) => <div key={tile.label} className="sb-tile" style={{ position: 'relative', marginLeft: i ? -1 : 0 }}><p>{tile.value}</p>
                 <span className="sb-label" style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, whiteSpace: 'nowrap' }}>{tile.label}<span data-target={i === 0 ? 'coverage' : undefined} data-aim="2" style={{ display: 'inline-flex', color: i === 0 && step >= 1 ? 'var(--sb-link)' : undefined }}>{Icon.info}</span></span>
-                {i === 0 && <span className={`sb-tip ${step >= 1 ? '' : 'is-out'}`}>How Time to Coverage is measured</span>}
+                {i === 0 && <span className={`sb-tip ${step >= 1 ? '' : 'is-out'}`}>How long ADÉ takes to produce a rule that covers a missed threat</span>}
               </div>)}
             </div>
             <div style={{ display: 'grid', gap: 8, marginTop: 48 }} data-frame="jobs">

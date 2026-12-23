@@ -96,13 +96,13 @@ export default function AutomationConfig() {
                 <p className="sb-body">ADÉ can run automatically when a message group is unflagged but has a disposition of Malicious, Spam, or Graymail. It can also automatically accept a new generated Rule based on how well its Hunt results match the disposition of the originating message group.</p>
                 <div className="sb-cells" style={{ marginTop: 8, overflow: 'visible' }} data-frame="table">
                   <div className="sb-row is-head" style={{ gridTemplateColumns: cols, ...rowPad, background: 'var(--sb-cell-head)', borderRadius: '4px 4px 0 0', overflow: 'visible' }}>
-                    <span>Disposition</span><span>Automatically start ADÉ job</span><span>Alerts</span>
+                    <span>Verdict</span><span>Automatically start ADÉ job</span><span>Alerts</span>
                     <span>Rule auto-acceptance threshold</span>
                   </div>
                   {rows.map((row, i) => {
                     const first = i === 0;
                     return <div key={row.verdict} className="sb-row" data-frame={first ? 'row' : undefined} style={{ gridTemplateColumns: cols, ...rowPad, minHeight: 60, borderTop: '1px solid var(--sb-border-strong)', overflow: 'visible' }}>
-                      <span className="sb-chip" style={{ width: 'fit-content', gap: 6 }}><VerdictIcon verdict={row.verdict} size={14} />{row.label}</span>
+                      <span className="sb-chip" style={{ width: 'fit-content', height: 32, gap: 8, padding: '0 10px', fontSize: 14, lineHeight: '20px' }}><VerdictIcon verdict={row.verdict} />{row.label}</span>
                       <span data-target={first ? 'switch' : undefined} data-aim="6" style={{ width: 'fit-content' }}><Switch on={first && autoStart} /></span>
                       <Alerts alert={first && alert} live={first} open={first && now.menu === 'alerts'} pressed={first && now.at === 'alerts' && !!now.press} hover={first && now.at === 'alert-option' && !!now.hover} />
                       <span style={{ position: 'relative' }}>
