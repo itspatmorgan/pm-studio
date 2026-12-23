@@ -1,8 +1,8 @@
 import { Popover } from '@base-ui/react/popover';
 import type { ReactNode } from 'react';
 import { usePortal } from '../provider';
-import { Cast } from '../hatch';
 import { caption } from '../type';
+import { Card, Note, lifted } from '../tooltip';
 import styles from './gloss.module.css';
 
 // A gloss: a note on a word. The word is dotted under, and pointing at it (or tapping it) lifts a small card off the page, on the one
@@ -17,9 +17,10 @@ export function Gloss({ on, children, wide, side = 'top' }: { /** The words in t
       </Popover.Trigger>
       <Popover.Portal container={container}>
         <Popover.Positioner side={side} sideOffset={14} collisionPadding={16} className="z-50">
-          <Popover.Popup className={`${styles.card} relative ${wide ? 'w-[min(28rem,calc(100vw-2rem))]' : 'w-[min(19rem,calc(100vw-2rem))]'} outline-none`}>
-            <Cast hatch="cross" />
-            <div className="relative border border-(--line) bg-background p-4 font-serif text-[16px] leading-[1.45] text-pretty">{children}</div>
+          <Popover.Popup className={`${lifted} ${styles.card} outline-none`}>
+            <Card className={wide ? 'w-[min(28rem,calc(100vw-2rem))]' : 'w-[min(19rem,calc(100vw-2rem))]'}>
+              <Note className="py-4">{children}</Note>
+            </Card>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

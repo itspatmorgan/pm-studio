@@ -32,14 +32,14 @@ Use the real product and its words, from Sublime's prototypes. Never stand-ins.
 
 | Visual | Where it plays | What it says |
 | --- | --- | --- |
-| [Work card](./auto-accepted/v07.tsx) | Work page, home page, Featured board | ADÉ, and a rule it finished on its own |
-| [Hero](./hero/v01.tsx) | Under the case study's title | ADÉ writing a rule |
-| [Missed threats](./missed-threats/v01.tsx) | Problem slide | Each missed threat needed a new rule |
-| [Readable rules](./readable-rules/v01.tsx) | Bet slide | Rules people can read and change |
-| [Starts at the threat](./starts-at-the-threat/v01.tsx) | Handoff slide | One click beside the verdict starts a job |
-| [Preview before live](./preview-before-live/v01.tsx) | Evidence slide | What a rule would catch before it goes live |
-| [Team control](./team-control/v01.tsx) | Limits slide | Each team sets how much ADÉ does alone |
-| [Under 2 hours](./under-2-hours/v01.tsx) | Outcome slide | A fix in under 2 hours, not days |
+| [Work card](./auto-accepted/v08.tsx) | Work page, home page, Featured board | ADÉ, and a rule it finished on its own |
+| [Hero](./hero/v02.tsx) | Rule slide | ADÉ writes a rule the team can read |
+| [Missed threats](./missed-threats/v02.tsx) | Problem slide | Every missed threat used to wait on an engineer |
+| [Readable rules](./readable-rules/v02.tsx) | Review slide | A human decides whether a rule goes live |
+| [Starts at the threat](./starts-at-the-threat/v02.tsx) | Handoff slide | One click beside the verdict starts a job |
+| [Preview before live](./preview-before-live/v02.tsx) | On its own slide | A strong rule goes live on its own |
+| [Team control](./team-control/v02.tsx) | Trust slide | Once the team trusts ADÉ, it can do more alone |
+| [Under 2 hours](./under-2-hours/v02.tsx) | Outcome slide | A fix in under 2 hours, not days |
 
 ## Decided
 

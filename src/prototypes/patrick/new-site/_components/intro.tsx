@@ -3,7 +3,7 @@ import { useEssays } from '@/systems/uads/components/essay-timeline';
 import { inks } from '@/systems/uads/components/ink';
 import { Mark } from '@/systems/uads/components/mark';
 import { PatternArt } from '@/systems/uads/components/pattern-engine';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
+import { Note, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
 import { Product } from '@/systems/uads/components/work-card';
 import rua from '../assets/rua.webp';
 import styles from './site.module.css';
@@ -85,11 +85,11 @@ export function Intro({ go }: { go: (id: string) => void }) {
                   </span>
                   <span className={`${body} md:col-span-5`}>{line.says}</span>
                 </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={28} className={`${styles.card} w-[340px] max-w-none rounded-none border border-(--line) p-0 text-foreground transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none`}>
+                <TooltipContent card side="right" sideOffset={28} className="w-[340px]">
                   <div aria-hidden="true" className="relative aspect-[16/9] overflow-hidden">
                     {line.picture}
                   </div>
-                  <p className={`${'font-serif'} border-t border-(--line) px-4 py-3 text-[15px] leading-snug text-pretty`}>{line.note}</p>
+                  <Note>{line.note}</Note>
                 </TooltipContent>
               </Tooltip>
             </li>

@@ -13,7 +13,7 @@
   --x-drop: 0 4px 4px rgba(0, 0, 0, .25);
   --x-inner-shadow: rgba(0, 0, 0, .16);
 }
-.dark .xp {
+.paper-theme[data-color-mode="dark"] .xp {
   --x-card: #2a2725; --x-ink: #ede9e4; --x-ink-2: #a8a29b; --x-line: #45413c; --x-block: #34312e; --x-black: #f5f2ee; --x-dark-ink: #ede9e4;
   --x-indigo: #8f86ff; --x-indigo-08: rgba(143, 134, 255, .1); --x-indigo-16: rgba(143, 134, 255, .2); --x-indigo-40: rgba(143, 134, 255, .45);
   --x-client: rgba(92, 230, 138, .14); --x-cloud: #4a4131; --x-box: #34312e;

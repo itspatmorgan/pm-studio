@@ -5,7 +5,13 @@ import { moduleDirOf } from './module-folders.js';
 import { apiEntryOf, apiSpecifier, isTeamCode } from '../../core/modules/boundaries.ts';
 import { apiEnvironmentPolicy } from './api-environments.js';
 import { prototypeAssignment } from './prototype-assignment.js';
-import { packageName, systemPackage, SHARED_RUNTIME_PACKAGES, SYSTEM_RUNTIME_PACKAGES } from './system-dependencies.js';
+import {
+  ownPackageOf,
+  packageName,
+  systemPackage,
+  SHARED_RUNTIME_PACKAGES,
+  SYSTEM_RUNTIME_PACKAGES,
+} from './system-dependencies.js';
 
 export const systemDocumentation = (file, dir) =>
   file === path.join(dir, 'system.ts') ||
@@ -41,7 +47,16 @@ export function scopePolicy({ root, systems, modules, prototypeDirs = [] }) {
     }
     return null;
   };
-  const runtimeSystem = file => entries.find(s => inside(file, s.dir) && !systemDocumentation(file, s.dir));
+  // A package a system keeps in its own folder: its files and the packages it names, and nothing else in the studio.
+  const ownPackage = file => {
+    for (const { id, dir } of entries) {
+      const folder = inside(file, dir) && ownPackageOf(file, dir);
+      if (folder) return { kind: 'System package', id, dir: folder };
+    }
+    return null;
+  };
+  const runtimeSystem = file =>
+    entries.find(s => inside(file, s.dir) && !systemDocumentation(file, s.dir) && !ownPackageOf(file, s.dir));
   const publicLibrary = (source, target) =>
     libraries.find(
       m => source === `@module/${m.id}` && /^(?:index|off)\.(?:[cm]?[jt]sx?)$/.test(path.relative(m.dir, target)),
@@ -66,6 +81,8 @@ export function scopePolicy({ root, systems, modules, prototypeDirs = [] }) {
       }
       return { kind: 'Prototype', dir: proto, system, missing };
     }
+    const own = ownPackage(file);
+    if (own) return own;
     const system = runtimeSystem(file);
     if (system) return { kind: 'Design system', ...system };
     if (inside(file, shared)) return { kind: 'Shared utility', dir: shared };
@@ -74,7 +91,8 @@ export function scopePolicy({ root, systems, modules, prototypeDirs = [] }) {
   };
   const packageProblem = (source, importer) => {
     const name = packageName(source);
-    if (!name) return null;
+    // A system's own package is governed by its own declarations, like any installed package.
+    if (!name || ownPackage(realFile(importer))) return null;
     const scope = scopeOf(realFile(importer));
     // Documentation examples also belong to their system's package workspace.
     const owner = entries.find(s => inside(realFile(importer), s.dir));
@@ -125,10 +143,11 @@ export function scopePolicy({ root, systems, modules, prototypeDirs = [] }) {
       if (dependencyProblem) return dependencyProblem;
       const scope = scopeOf(importer);
       if (!scope) return null;
-      if (target.split(path.sep).includes('node_modules'))
+      const targetPackage = ownPackage(target);
+      if (target.split(path.sep).includes('node_modules') || (targetPackage && targetPackage.dir !== scope.dir))
         return packageName(source)
           ? null
-          : `${scope.kind} scope: import packages by their declared name, not a node_modules file path.`;
+          : `${scope.kind} scope: import packages by their declared name, not a file path into them.`;
       const system = runtimeSystem(target);
       if (
         scope.kind === 'Prototype' &&
@@ -144,7 +163,7 @@ export function scopePolicy({ root, systems, modules, prototypeDirs = [] }) {
         inside(target, scope.dir) && (scope.kind !== 'Design system' || !systemDocumentation(target, scope.dir));
       const allowed =
         own ||
-        (scope.kind !== 'Shared utility' && inside(target, shared)) ||
+        (!['Shared utility', 'System package'].includes(scope.kind) && inside(target, shared)) ||
         (scope.kind === 'Prototype' && system?.id === scope.system) ||
         (lib &&
           (scope.kind === 'Prototype' ||

@@ -6,7 +6,7 @@
   --dc-gray: #4a4945; --dc-gray-bg: #ececea; --dc-lofi: #6f6e69; --dc-sticky: #f1ead0; --dc-sticky-ink: #4a4535; --dc-dot: #dddcd8; --dc-sketch: #b9b8b3;
   --pc-surface: var(--dc-surface); --pc-line: var(--dc-line);
 }
-.dark .dc {
+.paper-theme[data-color-mode="dark"] .dc {
   --dc-surface: #232220; --dc-subtle: #2a2927; --dc-line: #3a3835; --dc-strong: #ecebe7; --dc-weak: #a3a19b; --dc-select: #34322f;
   --dc-primary: #4d74ff;
   --dc-gray: #cfcdc8; --dc-gray-bg: #34322f; --dc-lofi: #5f5d58; --dc-sticky: #3d3a30; --dc-sticky-ink: #e6dfca; --dc-dot: #393734; --dc-sketch: #5c5a55;

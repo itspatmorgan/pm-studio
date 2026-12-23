@@ -28,7 +28,7 @@ const line = 'decoration-foreground/40 decoration-1 underline-offset-[5px]';
 export const link = `text-foreground underline ${line} transition-colors hover:decoration-foreground`;
 /** A name that's a link, or the name on something that is. */
 export const nameLink = `underline ${line} transition-colors hover:decoration-foreground group-hover:decoration-foreground`;
-/** A name in a list where the whole row is the link. The row says so itself, so it's only underlined under the pointer. */
+/** A name in a list or on a card where the whole row or card is the link. That says so itself, so it's only underlined under the pointer. */
 export const rowLink = `${line} group-hover:underline`;
 
 /** Marks a link that leaves his own sites, which opens in a new tab. A link that stays gets a plain arrow. */

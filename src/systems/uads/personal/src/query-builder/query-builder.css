@@ -9,7 +9,7 @@
 /* Source UI: measured Lato / Ubuntu Mono, Material-era dimensions and colors. */
 .cs-native, .cs-native-stage, .qb-film-stage { --q-bg: #fff; --q-popover: #fff; --q-paper: #fafafa; --q-code-bg: #f8f8f8; --q-text: #212121; --q-secondary: #757575; --q-disabled: #bdbdbd; --q-line: #e0e0e0; --q-field-line: #d3d3d3; --q-hover: #f5f5f5; --q-hover-strong: #ebebeb; --q-selected: #f5f5f5; --q-teal: #009688; --q-blue: #0d47a1; --q-green: #4caf50; --q-gold: #ffc107; --q-cyan: #03a9f4; --q-check: #3f51b5; --q-optional: #b8cfff; --q-unchecked: #858585; --q-row-action: #aaa; --q-tooltip: #242424; --q-tooltip-text: #fff; --q-specific: #e3edff; --q-specific-hover: #d5e4ff; --q-anything: #e1f2f2; --q-shadow: 0 2px 4px #0004, 0 4px 7px #0002; }
 /* Dark adaptation: surfaces step lighter as they stack (page, stage, window, popover); lighter tints of the source semantic colors. */
-.dark :is(.cs-native, .cs-native-stage, .qb-film-stage) { --q-bg: #2a2725; --q-paper: #302d2a; --q-code-bg: #262422; --q-text: #ede9e4; --q-secondary: #a8a29b; --q-disabled: #6f6a64; --q-line: #3d3a36; --q-field-line: #4b4742; --q-hover: #34312e; --q-hover-strong: #3d3a36; --q-selected: #34312e; --q-popover: #33302d; --q-teal: #4db6ac; --q-blue: #8ab4ff; --q-green: #81c784; --q-gold: #ffd54f; --q-cyan: #4fc3f7; --q-check: #9fa8ff; --q-optional: #4f6290; --q-unchecked: #8a857f; --q-row-action: #8a857f; --q-tooltip: #46423e; --q-tooltip-text: #f5f2ee; --q-specific: #22314d; --q-specific-hover: #2a3c5e; --q-anything: #1f3533; --q-shadow: 0 2px 6px #0009, 0 8px 18px #0006; }
+.paper-theme[data-color-mode="dark"] :is(.cs-native, .cs-native-stage, .qb-film-stage) { --q-bg: #2a2725; --q-paper: #302d2a; --q-code-bg: #262422; --q-text: #ede9e4; --q-secondary: #a8a29b; --q-disabled: #6f6a64; --q-line: #3d3a36; --q-field-line: #4b4742; --q-hover: #34312e; --q-hover-strong: #3d3a36; --q-selected: #34312e; --q-popover: #33302d; --q-teal: #4db6ac; --q-blue: #8ab4ff; --q-green: #81c784; --q-gold: #ffd54f; --q-cyan: #4fc3f7; --q-check: #9fa8ff; --q-optional: #4f6290; --q-unchecked: #8a857f; --q-row-action: #8a857f; --q-tooltip: #46423e; --q-tooltip-text: #f5f2ee; --q-specific: #22314d; --q-specific-hover: #2a3c5e; --q-anything: #1f3533; --q-shadow: 0 2px 6px #0009, 0 8px 18px #0006; }
 .cs-native { background: var(--q-bg); color: var(--q-text); font: 400 16px/1.5 'Geist Variable', sans-serif; letter-spacing: .15px; }
 .cs-native button:focus-visible { outline: 2px solid var(--q-teal); outline-offset: 2px; }
 .q-icon { display: inline-block; vertical-align: middle; flex: 0 0 auto; }
@@ -262,11 +262,11 @@
 
 /* On the case-study page. */
 .cs-page { --qb-window-shadow: 0 1px 2px #0000000d, 0 12px 32px -12px #2a201426; }
-.dark .cs-page { --qb-window-shadow: 0 1px 2px #0006, 0 18px 40px -16px #000c; }
+.paper-theme[data-color-mode="dark"] .cs-page { --qb-window-shadow: 0 1px 2px #0006, 0 18px 40px -16px #000c; }
 .cs-slide > .qb-days { margin-top: 48px; }
 .cs-page .qb-query-stage, .cs-page .qb-film-stage { border: 0; border-radius: 10px; box-shadow: var(--qb-window-shadow); }
 .cs-page .qb-film-stage { background: var(--q-bg); padding: 24px; }
-.dark .cs-page :is(.qb-query-stage, .qb-film-stage) { box-shadow: 0 0 0 1px #ffffff14, var(--qb-window-shadow); }
+.paper-theme[data-color-mode="dark"] .cs-page :is(.qb-query-stage, .qb-film-stage) { box-shadow: 0 0 0 1px #ffffff14, var(--qb-window-shadow); }
 /* Outcome: every day counted. */
 .qb-days { display: grid; gap: 16px; max-width: 960px; margin: 0 auto; text-align: left; }
 .qb-days-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 80px; gap: 20px; align-items: center; }

@@ -16,7 +16,7 @@
   --sc-ring: rgba(255, 255, 255, .15); --sc-drop: 0 4px 4px rgba(0, 0, 0, .18);
   --cs-card: var(--sc-bg); --cs-ring: var(--sc-ring); --cs-drop: var(--sc-drop);
 }
-.dark .sc {
+.paper-theme[data-color-mode="dark"] .sc {
   --sc-bg: #1f1d1b; --sc-fg: #f2efea; --sc-muted: #2c2a27; --sc-weak: #a39e97; --sc-line: #36332f; --sc-side: #24221f; --sc-side-fg: #d6d1ca;
   --sc-select: #34312d; --sc-primary: #10b981; --sc-link: #8fb0f5; --sc-dot: #34312d;
   --sc-ink: #ede9e4; --sc-ink-weak: #a8a29b; --sc-node: #2a2725; --sc-node-line: #45413c; --sc-accent: #3fd7a4; --sc-accent-soft: #1f3a32; --sc-warm: #c9a27e; --sc-warm-soft: #3a3029;
@@ -67,8 +67,8 @@
 /* The header is centered as a group: the logo (its theme's version) and the title share a cap height, split by a short rule. */
 .sc-first-head { display: flex; align-items: center; justify-content: center; gap: 14px; height: 56px; padding: 0; background: var(--sc-bg); border-bottom: 1px solid var(--sc-line); font-size: 15px; font-weight: 500; letter-spacing: -.01em; color: var(--sc-fg); }
 .sc-first-head img { display: block; height: 19px; margin-top: 1px; }
-.sc-first-head img.is-dark, .dark .sc-first-head img.is-light { display: none; }
-.dark .sc-first-head img.is-dark { display: block; }
+.sc-first-head img.is-dark, .paper-theme[data-color-mode="dark"] .sc-first-head img.is-light { display: none; }
+.paper-theme[data-color-mode="dark"] .sc-first-head img.is-dark { display: block; }
 .sc-first-head i { width: 1px; height: 18px; background: var(--sc-line); }
 .sc-first-body { width: 800px; margin: 0 auto; padding: 32px 0; }
 .sc-first-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; font-size: 14px; color: var(--sc-weak); }
@@ -122,7 +122,7 @@
 
 /* ── The open-source Studio ──────────────────────────────────────────────────────────────── */
 .sc-os { --os-bg: #fff; --os-fg: #0a0a0a; --os-muted: #f5f5f5; --os-weak: #737373; --os-line: #e5e5e5; --os-side: #fafafa; --os-select: #ebebeb; --os-btn: #525252; }
-.dark .sc-os { --os-bg: #1f1d1b; --os-fg: #f2efea; --os-muted: #2c2a27; --os-weak: #a39e97; --os-line: #36332f; --os-side: #24221f; --os-select: #34312d; --os-btn: #6b6862; }
+.paper-theme[data-color-mode="dark"] .sc-os { --os-bg: #1f1d1b; --os-fg: #f2efea; --os-muted: #2c2a27; --os-weak: #a39e97; --os-line: #36332f; --os-side: #24221f; --os-select: #34312d; --os-btn: #6b6862; }
 .sc-os { position: absolute; inset: 0; display: flex; background: var(--os-bg); color: var(--os-fg); }
 .sc-os .sc-rail { background: var(--os-side); border-color: var(--os-line); color: var(--os-fg); }
 .sc-os .sc-rail .sc-rail-item.is-on { background: var(--os-select); }
@@ -143,7 +143,7 @@
 
 /* The Echo app prototype (parker/echo-app/app): cobalt, zinc and a top bar. Lo-fi is Studio's own override: grayscale and Comic Neue. */
 .sc-echo { --echo: #2f5bff; position: relative; flex: 1; min-width: 0; background: var(--os-bg); transition: filter 350ms ease; }
-.dark .sc-echo { --echo: #4d74ff; }
+.paper-theme[data-color-mode="dark"] .sc-echo { --echo: #4d74ff; }
 .sc-echo-top { display: flex; align-items: center; gap: 20px; height: 52px; padding: 0 28px; background: var(--os-bg); border-bottom: 1px solid var(--os-line); font-size: 13px; color: var(--os-weak); }
 .sc-echo-top b { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--os-fg); }
 .sc-echo-top b i { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: var(--echo); color: #fff; }
@@ -172,7 +172,7 @@
 .sc-echo .ss-label { display: flex; align-items: center; gap: 7px; }
 .sc-echo .ss-pri, .sc-echo .ss-st { flex: none; width: 14px; height: 14px; color: var(--os-weak); }
 .sc-echo .ss-pri.is-high { color: #dc2626; }
-.dark .sc-echo .ss-pri.is-high { color: #f87171; }
+.paper-theme[data-color-mode="dark"] .sc-echo .ss-pri.is-high { color: #f87171; }
 .sc-echo .ss-st.is-triaged { color: color-mix(in oklch, var(--os-fg) 70%, transparent); }
 .sc-echo .ss-st.is-planned { color: var(--echo); }
 .sc-echo.is-lofi { filter: grayscale(1); }
@@ -331,7 +331,7 @@
   min-height: 100%; padding: 40px 24px; background: var(--pt-page); color: var(--pt-strong);
   font-family: 'Geist Variable', sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; font-feature-settings: 'cv11';
 }
-.dark .pt {
+.paper-theme[data-color-mode="dark"] .pt {
   --pt-page: #24221f; --pt-card: #2a2725; --pt-line: #4b4742; --pt-line-weak: #3d3a36; --pt-strong: #ede9e4; --pt-weak: #a8a29b; --pt-icon: #c3bdb5;
   --pt-muted: #34312e; --pt-muted-2: #3d3a36; --pt-mail: #302d2a; --pt-button: #5182EB;
   --pt-sign-bg: #1f2a3d; --pt-sign-line: #6891E3; --pt-dot: #6891E3; --pt-ok-bg: #173a2e; --pt-ok-line: #3fd7a4; --pt-ok-ink: #6fe0b5;
@@ -341,7 +341,7 @@
   --pt-mail: #fff; --pt-button: #20201d; --pt-button-ink: #fafafa; --pt-sign-bg: rgba(32, 32, 29, .1); --pt-sign-line: #20201d; --pt-dot: #20201d;
   --pt-ok-bg: var(--pt-muted); --pt-ok-line: #D1D1CF; --pt-ok-ink: #474642; --pt-radius: 18px; --pt-box-radius: 12px;
 }
-.dark .pt.is-lofi {
+.paper-theme[data-color-mode="dark"] .pt.is-lofi {
   --pt-page: #1f1d1b; --pt-card: #2a2725; --pt-line: #45413c; --pt-strong: #ede9e4; --pt-weak: #a39e97; --pt-icon: #a39e97;
   --pt-mail: #2a2725; --pt-button: #ede9e4; --pt-button-ink: #1f1d1b; --pt-sign-bg: rgba(237, 233, 228, .1); --pt-sign-line: #ede9e4; --pt-dot: #ede9e4;
   --pt-ok-line: #4b4742; --pt-ok-ink: #d6d1ca;
@@ -389,7 +389,7 @@
 .pt-signs-head span { display: flex; gap: 6px; }
 .pt-signs-head i { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid #ADACAA; border-radius: 50%; background: var(--pt-muted); color: var(--pt-icon); font-size: 10px; font-weight: 700; font-style: normal; }
 .pt-signs-head i.is-on { border-color: var(--pt-dot); background: var(--pt-dot); color: var(--pt-button-ink); }
-.dark .pt:not(.is-lofi) .pt-signs-head i.is-on { color: #fff; }
+.paper-theme[data-color-mode="dark"] .pt:not(.is-lofi) .pt-signs-head i.is-on { color: #fff; }
 .pt-sign { padding: 16px; border: 1px solid var(--pt-sign-line); border-radius: var(--pt-box-radius); background: var(--pt-sign-bg); }
 .pt.is-lofi .pt-sign { border-width: 2px; }
 .pt-sign small { display: block; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .01em; color: var(--pt-weak); }
@@ -407,8 +407,8 @@
 .pt-done > p { margin-top: 12px; }
 .pt-attrib { margin-top: 32px; padding: 16px 20px; border: 1px solid var(--pt-line-weak); border-radius: var(--pt-box-radius); background: var(--pt-page); font-size: 11px; line-height: 16px; letter-spacing: .01em; }
 .pt-attrib img { display: block; width: 88px; margin: 16px auto 0; }
-.pt-attrib img.is-dark, .dark .pt-attrib img.is-light { display: none; }
-.dark .pt-attrib img.is-dark { display: block; }
+.pt-attrib img.is-dark, .paper-theme[data-color-mode="dark"] .pt-attrib img.is-light { display: none; }
+.paper-theme[data-color-mode="dark"] .pt-attrib img.is-dark { display: block; }
 .pt.is-open { padding-top: 28px; }
 /* Then and now: which gallery the demo shows, a toggle inside the stage, above the card (as the query builder case study's Code / Visual). */
 .sc-era { display: flex; width: max-content; margin: 0; padding: 3px; gap: 2px; border-radius: 99px; background: color-mix(in oklch, var(--foreground) 7%, transparent); }

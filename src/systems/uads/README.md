@@ -10,7 +10,7 @@ The Unknown Arts Design System: what Unknown Arts properties are built from. It 
 - `kit/` (`@unknown-arts/kit`): shared code any Unknown Arts site runs: the theme hooks, the case study scene player, the pattern engine, the Unknown Arts mark and the color tokens. It began as itspatmorgan.com's `packages/kit` (commit `9507900e`) and is now owned here; change it freely.
 - `personal/` (`@itspatmorgan/personal`): what belongs to Patrick's site rather than to UADS, kept beside it because it is designed here: the case study demos, built on the kit.
 
-Both are installed with `file:`, so Studio fits their stylesheets to the theme as it does for any installed package. Nothing in the studio installs from the site's repository.
+Both are declared with `file:`, so a site that installs UADS gets them, and linked to their folders here (`overrides` in `pnpm-workspace.yaml`), so an edit shows at once. Studio fits their stylesheets to the theme as it does for [any system's own packages](../../platform/modules/systems/context/libraries.md#a-systems-own-packages). Nothing in the studio installs from the site's repository.
 
 ## What a site gets
 

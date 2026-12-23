@@ -4,9 +4,9 @@ import { REPOSITORY, SITE } from './site';
 
 export const liveDemo = `${SITE}/design-studio-demo/`;
 export const agentText = `${SITE}/design-studio/agent.txt`;
-export const setupGuide = `${REPOSITORY}/blob/v0.6.1/src/platform/context/installing.md`;
+export const setupGuide = `${REPOSITORY}/blob/v0.7.1/src/platform/context/installing.md`;
 export const publishingGuide = `${REPOSITORY}/blob/main/src/platform/context/publishing.md`;
-export const installationPrompt = `Install Design Studio from release v0.6.1 using ${setupGuide}. Use the repository installation guide without a plugin installer. Help me choose a folder, preserve existing files, and verify the running preview. Then help me open the Design Studio folder in my agent harness.`;
+export const installationPrompt = `Install Design Studio from release v0.7.1 using ${setupGuide}. Use the repository installation guide without a plugin installer. Help me choose a folder, preserve existing files, and verify the running preview. Then help me open the Design Studio folder in my agent harness.`;
 export const publishingPrompt = "Help me publish my Design Studio with [hosting service] so [audience] can explore it. Follow my Design Studio's publishing instructions and guide me through setting up hosting. Review what will be shared and verify the published link.";
 
 /** Community tools that pair with Design Studio. */

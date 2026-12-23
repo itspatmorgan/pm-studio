@@ -10,6 +10,8 @@ const control = 'flex h-10 cursor-pointer items-center justify-center gap-2.5 bo
 export const outlined = `${control} border`;
 /** The same, in the bottom corner of a frame, whose own edge is its other two sides. */
 export const cornered = `${control} absolute right-0 bottom-0 z-10 border-t border-l`;
+/** An icon in a cell of a ruled bar, as in the running head: as tall as the bar, a hairline on its left, and sand under the pointer. */
+export const celled = 'grid w-14 shrink-0 cursor-pointer place-items-center border-l border-(--line) transition-colors hover:bg-(--stock) hover:text-(--on-stock) focus-visible:bg-(--stock) focus-visible:text-(--on-stock) focus-visible:-outline-offset-2! aria-disabled:pointer-events-none aria-disabled:not-focus-visible:text-muted-foreground/60 aria-disabled:focus-visible:text-(--on-stock)/50';
 /** One of a few, side by side in a ruled row. The one it's on is in sand. */
 export const choice = 'flex h-10 items-center justify-center gap-2 border-(--line) text-[14px] whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-(--stock) aria-pressed:text-(--on-stock)';
 /** One of a few pictures. Sand would be lost behind it, so the one it's on is outlined. */

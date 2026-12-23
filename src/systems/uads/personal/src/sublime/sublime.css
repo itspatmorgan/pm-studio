@@ -1,22 +1,23 @@
 
 /* Sublime screens, ported from the prototype code in the Design Studio archive (patrick/mttc, patrick/ade-workflow, blueprints/ade).
    Values come from the source's Tailwind classes and product palette; screens render at their frame size and scale to fit.
-   The product has no dark theme, so dark values are drawn to match the site's warm dark surfaces. */
+   The product has no dark theme, so its dark values are drawn here: the hue of its own ink (#1A1B16) taken down to near black for the
+   page, with cards, rows and controls each a step lighter, so surfaces separate by tone and not by outline alone. */
 .sb {
-  --sb-card: #fff; --sb-subtle: #FAFAF9; --sb-strong: #1A1B16; --sb-weak: #666560; --sb-border: #E8E8E6; --sb-border-strong: #D1D1CF;
+  --sb-page: #fff; --sb-card: #fff; --sb-subtle: #FAFAF9; --sb-strong: #1A1B16; --sb-weak: #666560; --sb-border: #E8E8E6; --sb-border-strong: #D1D1CF;
   --sb-link: #4471D4; --sb-button: #4471D4; --sb-button-text: #fff; --sb-secondary: #F2F2F1; --sb-cell-head: #F2F2F1; --sb-hover: #F2F2F1; --sb-reject: #54534D; --sb-banner: linear-gradient(90deg, #72221F 0%, #CC4837 100%); --sb-agentic: linear-gradient(90deg, #4E81F4, #41FFC0, #B5F6FF, #4E81F4);
-  --sb-success: #0BC486; --sb-success-ink: #0EA471; --sb-brand: #04E69B; --sb-malicious: #CC4837; --sb-spam: #ED6E00; --sb-graymail: #31312D; --sb-box: #31312D; --sb-box-ink: #fff; --sb-benign: #A370FF;
+  --sb-success: #0BC486; --sb-success-ink: #0EA471; --sb-brand: #04E69B; --sb-malicious: #CC4837; --sb-spam: #ED6E00; --sb-graymail: #31312D; --sb-graymail-ink: #fff; --sb-box: #31312D; --sb-box-ink: #fff; --sb-benign: #A370FF;
   /* Liberty taken: the product's MQL editor is always dark; here it follows the theme, light on the light page. */
   --sb-code: #F7F7F6; --sb-code-border: var(--sb-border); --sb-code-line: #A3A29E; --sb-code-text: #2B2B28; --sb-code-keyword: #2F5FC4; --sb-code-fn: #1F7A73; --sb-code-path: #3B4A8C; --sb-code-string: #A3471F; --sb-code-number: #2F7D4F; --sb-code-caret: #2B2B28;
   --sb-glow: rgba(176, 244, 229, .65); --sb-glow-2: rgba(176, 244, 229, .2);
   --sb-ring: rgba(255, 255, 255, .15);
   --sb-drop: 0 4px 4px rgba(0, 0, 0, .25);
 }
-.dark .sb {
-  --sb-card: #2a2725; --sb-subtle: #302d2a; --sb-strong: #ede9e4; --sb-weak: #a8a29b; --sb-border: #3d3a36; --sb-border-strong: #4b4742;
-  --sb-link: #8fb0f5; --sb-button: #5182EB; --sb-secondary: #34312e; --sb-cell-head: #322f2c; --sb-hover: #36332f; --sb-reject: #6b6862;
-  --sb-success: #0BC486; --sb-success-ink: #3fd7a4; --sb-malicious: #e0604f; --sb-spam: #fe8644; --sb-graymail: #d1d1cf; --sb-box: #171513; --sb-box-ink: #a8a29b; --sb-benign: #bc92ff;
-  --sb-code: #1d1b1a; --sb-code-border: transparent; --sb-code-line: #858585; --sb-code-text: #d4d4d4; --sb-code-keyword: #569cd6; --sb-code-fn: #4ec9b0; --sb-code-path: #9cdcfe; --sb-code-string: #ce9178; --sb-code-number: #b5cea8; --sb-code-caret: #e8e8e8;
+.paper-theme[data-color-mode="dark"] .sb {
+  --sb-page: #0f1110; --sb-card: #191c1b; --sb-subtle: #1f2321; --sb-strong: #eef0ee; --sb-weak: #9da3a0; --sb-border: #272b29; --sb-border-strong: #303533;
+  --sb-link: #8fb0f5; --sb-button: #5182EB; --sb-secondary: #262b29; --sb-cell-head: #1f2321; --sb-hover: #232826; --sb-reject: #686d6a;
+  --sb-success: #0BC486; --sb-success-ink: #3fd7a4; --sb-malicious: #e0604f; --sb-spam: #fe8644; --sb-graymail: #d1d1cf; --sb-graymail-ink: #191c1b; --sb-box: #0f1110; --sb-box-ink: #9da3a0; --sb-benign: #bc92ff;
+  --sb-code: #0c0e0d; --sb-code-border: transparent; --sb-code-line: #858585; --sb-code-text: #d4d4d4; --sb-code-keyword: #569cd6; --sb-code-fn: #4ec9b0; --sb-code-path: #9cdcfe; --sb-code-string: #ce9178; --sb-code-number: #b5cea8; --sb-code-caret: #e8e8e8;
   --sb-glow: rgba(40, 120, 104, .45); --sb-glow-2: rgba(40, 120, 104, .14);
   --sb-ring: rgba(255, 255, 255, .06);
   --sb-drop: 0 4px 4px rgba(0, 0, 0, .4);
@@ -26,7 +27,7 @@
 .sb .cs-native { font-family: 'Geist Variable', sans-serif; font-weight: 400; color: var(--sb-strong); letter-spacing: 0; font-feature-settings: 'cv11'; }
 .sb .cs-native-stage { transition: opacity 240ms ease; }
 /* The scene card takes the product's surface, ring and shadow. */
-.sb { --cs-card: var(--sb-card); --cs-ring: var(--sb-ring); --cs-drop: var(--sb-drop); }
+.sb { --cs-card: var(--sb-page); --cs-ring: var(--sb-ring); --cs-drop: var(--sb-drop); }
 
 .sb-fade { transition: opacity 400ms ease, transform 500ms var(--motion-ease-out); }
 .sb-fade.is-out { opacity: 0; transform: translateY(8px); }
@@ -74,17 +75,21 @@
 .sb-agent.is-pressed { transform: scale(.99); }
 .sb-agent-stat { white-space: nowrap; font-size: 22px; font-weight: 600; line-height: 33px; letter-spacing: -.22px; }
 .sb { --sb-agent-hover: #f0fffb; }
-.dark .sb { --sb-agent-hover: #263431; }
+.paper-theme[data-color-mode="dark"] .sb { --sb-agent-hover: #263431; }
 @media (prefers-reduced-motion: reduce) { .sb-agent, .sb-agent::before, .sb-agent-art { transition: none !important; } }
 .sb-agent-name { font-size: 54px; line-height: 1; letter-spacing: -.54px; font-weight: 500; }
 .sb-agent-caption { margin-top: 8px; font-size: 11px; line-height: 16px; letter-spacing: .11px; color: var(--sb-weak); }
 
 /* The agent renders carry a white bloom made for white cards; on dark surfaces, fade it out under the shape. */
-.dark .sb-art { mask-image: linear-gradient(to bottom, #000 50%, transparent 82%); }
+.paper-theme[data-color-mode="dark"] .sb-art { mask-image: linear-gradient(to bottom, #000 50%, transparent 82%); }
 
 /* Product screens: one page shell for every slide, so the screens read as one product. */
-.sb-page { background: var(--sb-card); }
-.sb-crumbs { position: relative; z-index: 2; background: var(--sb-card); display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 32px; border-bottom: 1px solid var(--sb-border); font-size: 13px; line-height: 20px; color: var(--sb-weak); white-space: nowrap; }
+.sb-page { background: var(--sb-page); }
+/* On the dark page the window's bar is lifted like the cards, so it reads as the browser around the product. */
+.paper-theme[data-color-mode="dark"] .sb .cs-window-bar { background: var(--sb-card); }
+.sb-crumbs { position: relative; z-index: 2; background: var(--sb-page); display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 32px; border-bottom: 1px solid var(--sb-border); font-size: 13px; line-height: 20px; color: var(--sb-weak); white-space: nowrap; }
+/* The bar follows the page's scroll by a transform, which can land part way through a pixel: this covers the hairline above it. */
+.sb-crumbs { box-shadow: 0 -2px 0 var(--sb-page); }
 .sb-crumbs a { color: var(--sb-link); }
 .sb-crumbs b { font-weight: 500; color: var(--sb-strong); overflow: hidden; text-overflow: ellipsis; }
 .sb-cells { border: 1px solid var(--sb-border-strong); border-radius: 4px; overflow: hidden; background: var(--sb-card); }
@@ -96,11 +101,11 @@
 .sb-chev { flex: none; color: var(--sb-weak); }
 .sb-field { display: grid; gap: 8px; }
 .sb-field > span:first-child { font-size: 12px; line-height: 16px; color: var(--sb-weak); }
-.sb-pill.is-fill { height: 28px; padding: 0 10px; font-size: 13px; color: #fff; }
-.sb-pill.is-fill.is-success { background: var(--sb-success); box-shadow: none; }
-.sb-pill.is-fill.is-caution { background: var(--sb-spam); box-shadow: none; }
-.sb-pill.is-fill.is-rejected { background: var(--sb-reject); box-shadow: none; }
 .sb-pill.is-outline { height: 28px; padding: 0 10px; font-size: 13px; box-shadow: inset 0 0 0 1px var(--sb-border-strong); }
+/* The caution and rejected icons are drawn as a white disc with a colored mark; here they swap. */
+.sb-pill.is-outline.is-review circle { fill: var(--sb-spam); }
+.sb-pill.is-outline.is-rejected circle { fill: var(--sb-reject); }
+.sb-pill.is-outline:is(.is-review, .is-rejected) path { stroke: #fff; }
 .sb-ext { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 30px; padding: 0 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--sb-border-strong); font-size: 14px; white-space: nowrap; }
 .sb-ext span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
@@ -130,7 +135,7 @@
 .sb-timeline > :last-child .sb-tl-rail > i { display: none; }
 .sb-tl-body { flex: 1; min-width: 0; padding-bottom: 32px; }
 .sb-timeline > :last-child .sb-tl-body { padding-bottom: 0; }
-.sb-tl-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--sb-border-strong); background: var(--sb-card); color: var(--sb-weak); transition: background 300ms ease, border-color 300ms ease, color 300ms ease; }
+.sb-tl-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--sb-border-strong); background: var(--sb-page); color: var(--sb-weak); transition: background 300ms ease, border-color 300ms ease, color 300ms ease; }
 .sb-tl-dot.is-active { border-color: var(--sb-button); background: var(--sb-button); color: #fff; }
 .sb-tl-dot.is-success { border-color: var(--sb-success); background: var(--sb-success); color: #fff; }
 .sb-tl-dot.is-running { border-color: var(--sb-button); color: var(--sb-button); }
@@ -141,7 +146,7 @@
 .sb-hunt-box { border: 1px solid var(--sb-border-strong); border-radius: 4px; background: var(--sb-card); overflow: hidden; }
 .sb-hunt-table { border-top: 1px solid var(--sb-border); }
 .sb-hunt-table .sb-row { min-height: 44px; padding: 0 16px; font-size: 13px; }
-.sb-accepted { border: 1px solid color-mix(in srgb, var(--sb-success) 45%, var(--sb-border)); border-radius: 4px; overflow: hidden; }
+.sb-accepted { border: 1px solid color-mix(in srgb, var(--sb-success) 45%, var(--sb-border)); border-radius: 4px; overflow: hidden; background: var(--sb-card); }
 /* Inverted like the verdict head: a tint with the outcome in its ink, instead of the product's solid green bar. */
 .sb-accepted-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; background: color-mix(in srgb, var(--sb-success) 9%, var(--sb-card)); border-bottom: 1px solid color-mix(in srgb, var(--sb-success) 22%, var(--sb-card)); color: var(--sb-strong); font-size: 14px; line-height: 20px; }
 .sb-accepted-head > span:last-child { color: var(--sb-weak); }
@@ -190,7 +195,7 @@
 .sb-verdict-head { display: flex; align-items: center; gap: 14px; padding: 18px 24px; background: color-mix(in srgb, var(--sb-malicious) 7%, var(--sb-card)); border-bottom: 1px solid color-mix(in srgb, var(--sb-malicious) 18%, var(--sb-card)); }
 .sb-verdict-name { margin-top: 2px; font-size: 20px; font-weight: 600; line-height: 26px; color: var(--sb-malicious-ink); }
 .sb { --sb-malicious-ink: #A93127; }
-.dark .sb { --sb-malicious-ink: #f08a7d; }
+.paper-theme[data-color-mode="dark"] .sb { --sb-malicious-ink: #f08a7d; }
 
 /* ADÉ card, redesigned for the sidebar: the agent's mark, and its working steps while a job runs. */
 .sb-ade-mark { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--sb-border); background: var(--sb-subtle); overflow: hidden; }
@@ -201,6 +206,9 @@
 .sb-work-icon > i { width: 6px; height: 6px; border-radius: 50%; background: var(--sb-border-strong); }
 .sb-work.is-done .sb-work-icon svg { animation: sb-pop 360ms var(--sb-ease-out); }
 .sb-tick-path { stroke-dasharray: 12; stroke-dashoffset: 0; animation: sb-draw 360ms var(--sb-ease-out) 80ms both; }
+.sb-moved { animation: sb-moved 1600ms var(--sb-ease-out); }
+@keyframes sb-moved { 0% { opacity: 0; transform: translateY(8px); color: var(--sb-success); } 25% { opacity: 1; transform: none; } 60% { color: var(--sb-success); } }
+@media (prefers-reduced-motion: reduce) { .sb-moved { animation: none; } }
 .sb-spin { animation: sb-spin 900ms linear infinite; }
 @keyframes sb-spin { to { transform: rotate(360deg); } }
 @keyframes sb-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -209,15 +217,27 @@
 .sb-mark-row { box-shadow: inset 0 0 0 2px var(--sb-spam); background: color-mix(in srgb, var(--sb-spam) 8%, var(--sb-card)) !important; }
 
 /* Message content preview. */
-.sb-tabs-row { display: flex; gap: 18px; font-size: 13px; color: var(--sb-weak); border-bottom: 1px solid var(--sb-border); padding-bottom: 8px; }
-.sb-tabs-row b { font-weight: 500; color: var(--sb-strong); box-shadow: 0 10px 0 -8px var(--sb-button); }
-.sb-mail { position: relative; padding: 16px 18px 120px; border: 1px solid var(--sb-border); border-radius: 4px; }
-.sb-mail-caution { margin: -16px -18px 12px; padding: 8px 18px; background: color-mix(in srgb, #F5C542 22%, var(--sb-card)); font-size: 13px; }
-.sb-mail-caution b { font-weight: 600; }
-.sb-mail-qr { position: absolute; left: 18px; bottom: 16px; width: 88px; height: 88px; border-radius: 4px; background: repeating-conic-gradient(var(--sb-strong) 0 25%, transparent 0 50%) 0 0 / 14px 14px; opacity: .85; }
+.sb-tabs-row { display: flex; gap: 24px; height: 40px; padding: 0 16px; font-size: 13px; color: var(--sb-weak); }
+.sb-tabs-row > * { display: flex; align-items: center; border-block: 2px solid transparent; }
+.sb-tabs-row b { font-weight: 500; color: var(--sb-strong); border-bottom-color: var(--sb-button); }
+/* The reported email, on the gray the product sets a message against. Its colors are its own, the same in both themes. */
+.sb-mail-well { padding: 20px; background: var(--sb-secondary); }
+.sb-mail { max-width: 600px; margin: 0 auto; background: #fff; color: #24262b; font-size: 14px; line-height: 21px; }
+.sb-mail b { font-weight: 600; }
+.sb-mail-brand { display: flex; align-items: center; gap: 9px; padding: 14px 28px; background: #14305c; color: #fff; font-size: 18px; letter-spacing: -.2px; }
+.sb-mail-brand span { margin-left: auto; font-size: 12px; letter-spacing: 0; opacity: .8; }
+.sb-mail-body { display: grid; gap: 18px; padding: 26px 28px 24px; }
+.sb-mail-title { font-size: 22px; font-weight: 600; line-height: 28px; letter-spacing: -.3px; color: #14305c; }
+.sb-mail-cols { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: start; }
+.sb-mail-copy { display: grid; gap: 12px; }
+.sb-mail-qr { width: 128px; height: 128px; fill: #16181c; }
+.sb-mail-facts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 12px 0; border-block: 1px solid #dfe3ea; }
+.sb-mail-facts dt { font-size: 12px; line-height: 16px; color: #656b76; }
+.sb-mail-facts dd { margin: 2px 0 0; font-weight: 600; }
+.sb-mail-foot { padding: 14px 28px 18px; background: #f3f5f8; font-size: 12px; line-height: 18px; color: #656b76; }
 
 /* ADÉ page tiles and empty state. */
-.sb-tile { width: 180px; padding: 14px 16px; border: 1px solid var(--sb-border); }
+.sb-tile { width: 180px; padding: 14px 16px; border: 1px solid var(--sb-border); background: var(--sb-card); }
 .sb-tile > p { font-size: 22px; font-weight: 500; line-height: 28px; font-variant-numeric: tabular-nums; }
 
 /* A modal rises in over its scrim. */
@@ -240,7 +260,7 @@
 
 /* The Rule Editor, redrawn: the hand-written path a missed threat took before ADÉ. */
 /* The Rule Editor, drawn for the story: the hand-written path a missed threat took before ADÉ. */
-.sb-editor-code { display: grid; grid-template-columns: 32px 1fr; align-content: start; column-gap: 16px; min-height: 760px; padding: 14px 0; border-top: 1px solid var(--sb-border); background: var(--sb-code); font: 13px/22px 'Geist Mono Variable', ui-monospace, monospace; color: var(--sb-code-text); white-space: pre; }
+.sb-editor-code { display: grid; grid-template-columns: 48px 1fr; align-content: start; column-gap: 16px; min-height: 760px; padding: 14px 0; border-top: 1px solid var(--sb-border); background: var(--sb-code); font: 13px/22px 'Geist Mono Variable', ui-monospace, monospace; color: var(--sb-code-text); white-space: pre; }
 .sb-editor-code .n { text-align: right; color: var(--sb-code-line); }
 .sb-editor-code .k { color: var(--sb-code-keyword); }
 .sb-caret { display: inline-block; width: 2px; height: 16px; margin-left: 1px; vertical-align: -3px; background: var(--sb-code-caret); animation: sb-caret 1s steps(1) infinite; }
@@ -248,18 +268,12 @@
 /* The in-progress job (InProgressTimelineItem): ADÉ's mark over its working line, inside the agentic border. */
 .sb-working { position: relative; padding: 1.5px; border-radius: 6px; }
 .sb-working::before { content: ''; position: absolute; inset: 0; border-radius: 6px; background: var(--sb-agentic); background-size: 300% 100%; animation: sb-agentic 3s linear infinite; }
-.sb-working > div { position: relative; display: grid; place-items: center; align-content: center; gap: 18px; height: 168px; border-radius: 5px; background: var(--sb-card); }
+.sb-working > div { position: relative; display: grid; place-items: center; align-content: center; gap: 18px; height: 330px; border-radius: 5px; background: var(--sb-card); }
 /* A monochrome shimmer: muted text with a brighter sweep, so the border's gradient stays the only color. */
 .sb-working-text { font-size: 16px; font-weight: 500; background: linear-gradient(90deg, var(--sb-weak) 0%, var(--sb-weak) 35%, var(--sb-strong) 50%, var(--sb-weak) 65%, var(--sb-weak) 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sb-shimmer 2.4s linear infinite; }
 @keyframes sb-shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
 @keyframes sb-float { 50% { transform: translateY(-6px); } }
-.sb-working-phrase { animation: sb-phrase-in 360ms var(--sb-ease-out) both; }
-@keyframes sb-phrase-in { from { opacity: 0; transform: translateY(3px); filter: blur(2px); } }
-@media (prefers-reduced-motion: reduce) { .sb-caret, .sb-working::before, .sb-working-text, .sb-working-phrase { animation: none !important; } }
-/* The jobs filter (RecommendationStatusSelection): a lavender chip holding its value in an inset pill. */
-/* The jobs list's filter, as a compact dropdown: a filter icon, what it shows, and a chevron. */
-.sb-jobs-filter { justify-content: flex-start; gap: 7px; width: fit-content; height: 30px; padding: 0 8px 0 10px; font-size: 13px; }
-.sb-jobs-filter svg:first-child { color: var(--sb-weak); }
+@media (prefers-reduced-motion: reduce) { .sb-caret, .sb-working::before, .sb-working-text { animation: none !important; } }
 .sb-disc { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--sb-secondary); color: var(--sb-strong); }
 .sb-disc i { position: absolute; right: -3px; top: -3px; display: flex; padding: 1px; border-radius: 50%; background: var(--sb-card); }
 .sb-btn.is-ghost { background: transparent; color: var(--sb-link); box-shadow: none; }
@@ -277,7 +291,7 @@
 .sb-pc .sb-pc-agent { top: 16px; right: 28px; bottom: 42px; padding: 20px 22px; -webkit-mask-image: none; mask-image: none; }
 .sb-pc-agent::before { content: ''; position: absolute; inset: 0; opacity: .7; background: radial-gradient(ellipse 60% 70% at 72% 34%, var(--sb-glow) 0%, var(--sb-glow-2) 50%, transparent 80%); transition: opacity 700ms ease; }
 .sb-pc-agent.is-up::before { opacity: 1; }
-.sb-pc-art { position: absolute; left: 176px; top: 16px; width: 196px; pointer-events: none; user-select: none; transform-origin: 50% 40%; transform: scale(.94) translateY(6px); transition: transform 900ms var(--sb-ease-out); }
+.sb-pc-art { position: absolute; left: 145px; top: -20px; width: 288px; max-width: none; pointer-events: none; user-select: none; transform-origin: 50% 40%; transform: scale(.94) translateY(6px); transition: transform 900ms var(--sb-ease-out); }
 .sb-pc-agent.is-up .sb-pc-art { transform: scale(1.04) translateY(-4px); }
 .sb-pc-name { position: relative; font-size: 40px; line-height: 1; font-weight: 500; letter-spacing: -.02em; }
 .sb-pc-agent .sb-agent-caption { position: relative; margin-top: 6px; }
@@ -298,3 +312,15 @@
 .sb-pc-swap > .sb-pc-done.is-on { transform: none; }
 .sb-pc-proof b { font-weight: 600; color: var(--sb-strong); }
 @media (prefers-reduced-motion: reduce) { .sb-pc-agent::before, .sb-pc-art { transition: none; } .sb-pc-swap > * { transition: none; } }
+
+/* What the pointer is over. */
+.sb-hunt-head { transition: background 160ms ease; }
+.sb-hunt-head.is-hover, .sb-ext.is-hover { background: var(--sb-hover); }
+.sb-textarea.is-focus { color: var(--sb-strong); box-shadow: inset 0 0 0 1px var(--sb-button), 0 0 0 3px color-mix(in srgb, var(--sb-button) 20%, transparent); }
+/* The jobs filter (RecommendationStatusSelection): the product's lavender chip, its value in an inset pill. */
+.sb-filter { display: inline-flex; align-items: center; gap: 6px; width: fit-content; height: 28px; padding: 0 4px 0 10px; border-radius: 4px; background: var(--sb-secondary); font-size: 13px; }
+.sb-filter span { padding: 0 8px; border-radius: 3px; line-height: 20px; background: var(--sb-card); }
+.sb-working-art { width: 84px; }
+/* The prism's light spreads wider than the prism, so the text sits up under its foot, and the space above its tip matches the space below Cancel. */
+.sb-prism { width: 500px; height: 260px; margin: -54px 0 -62px; pointer-events: none; }
+.sb-prism canvas { display: block; width: 100%; height: 100%; }

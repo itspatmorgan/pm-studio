@@ -6,7 +6,7 @@ import { wide as sheetWidth } from '../section';
 import { scrollParent, useDark, usePhone, useReduced, held } from '../theme-hooks';
 import { square, vane, type Point, type Vane } from './vane';
 
-// The line from Ovid, drawn. Above it is a plan, divided into cells as the page goes by: the unknown arts. Then nearly half of its cells
+// The line from Ovid, drawn. It moves only for the reader (the scroll, the pointer, a press) and holds still when left alone. Above it is a plan, divided into cells as the page goes by: the unknown arts. Then nearly half of its cells
 // leave, keeping their hatching, and become the barbs of one feather beside the line: nature, altered. Where each was stays marked on
 // the plan. It's the first of the feathers he lays in order at the end of the page. The barbs part around the pointer and close again,
 // and a press ruffles them.
@@ -85,6 +85,9 @@ export function FirstFeather({ children, at }: { /** What it's drawn beside, at 
 
     const render = (now: number) => {
       raf = 0;
+      // How much anything moved this frame. Left alone, the drawing holds still: frames run only while something is settling, and
+      // the scroll or the pointer wakes them again.
+      let busy = 0;
       const dt = Math.min(40, now - then) / 1000;
       then = now;
       const [w, h] = [canvas.offsetWidth, canvas.offsetHeight];
@@ -108,14 +111,20 @@ export function FirstFeather({ children, at }: { /** What it's drawn beside, at 
       ctx.lineWidth = 1;
       ctx.lineJoin = 'round';
       // However fast the page is thrown, they take their time.
-      if (!still) made += Math.max(-dt * 0.8, Math.min(dt * 0.5, want - made));
+      if (!still) {
+        const step = Math.max(-dt * 0.8, Math.min(dt * 0.5, want - made));
+        made += step;
+        busy = Math.max(busy, Math.abs(step) * 100);
+      }
 
       const follow = first || still ? 1 : 1 - Math.exp(-dt * 7);
       const cells: [Node, Rect][] = [];
       goers.forEach(g => (g.from = undefined));
       const cell = (node: Node, r: Rect) => {
         const away = pointer.on ? Math.hypot(r.x + r.w / 2 - pointer.x, r.y + r.h / 2 - pointer.y) : Infinity;
-        node.rise += (node.rest + 13 * Math.exp(-((away / 150) ** 2)) - node.rise) * (first || still ? 1 : 1 - Math.exp(-dt * 8));
+        const rise = (node.rest + 13 * Math.exp(-((away / 150) ** 2)) - node.rise) * (first || still ? 1 : 1 - Math.exp(-dt * 8));
+        node.rise += rise;
+        busy = Math.max(busy, Math.abs(rise));
         const g = going.get(node);
         if (!g) return void cells.push([node, r]);
         g.k = smooth(clamp(made * 2.1 - g.wait * 1.1));
@@ -127,44 +136,47 @@ export function FirstFeather({ children, at }: { /** What it's drawn beside, at 
           ctx.globalAlpha = 1;
         }
       };
-      const walk = (node: Node, r: Rect, depth: number) => {
+      const walk = (node: Node, r: Rect) => {
         if (!node.kids) return cell(node, r);
-        node.grown += ((node.at <= divided ? 1 : 0) - node.grown) * follow;
+        const grow = ((node.at <= divided ? 1 : 0) - node.grown) * follow;
+        node.grown += grow;
+        busy = Math.max(busy, Math.abs(grow) * 100);
         if (node.grown < 0.002) return cell(node, r);
         const [a, b] = parts(node, r);
-        let lean = still ? 0 : Math.sin(now / 2600 + depth * 1.7 + node.ratio * 40) * 0.012;
+        let lean = 0;
         const inside = (q: Rect) => pointer.on && pointer.x >= q.x && pointer.x <= q.x + q.w && pointer.y >= q.y && pointer.y <= q.y + q.h;
         if (inside(r)) lean += inside(a) ? 0.07 : -0.11;
-        node.lean += (lean - node.lean) * (still ? 1 : 1 - Math.exp(-dt * 4));
-        walk(node.kids[0], a, depth + 1);
-        walk(node.kids[1], b, depth + 1);
+        const toward = (lean - node.lean) * (still ? 1 : 1 - Math.exp(-dt * 4));
+        node.lean += toward;
+        busy = Math.max(busy, Math.abs(toward) * 100);
+        walk(node.kids[0], a);
+        walk(node.kids[1], b);
       };
       const pad = phone ? 10 : 22;
-      walk(tree, { x: sheet.x + pad, y: sheet.y + pad, w: sheet.w - pad * 2, h: sheet.h - pad * 2 }, 0);
+      walk(tree, { x: sheet.x + pad, y: sheet.y + pad, w: sheet.w - pad * 2, h: sheet.h - pad * 2 });
       cells.sort((a, b) => a[0].rise - b[0].rise).forEach(([node, r]) => drawCell(ctx, node, r, brand.bg, dark, brand.stock));
       first = false;
-      if (shape) feather(shape, dt, still ? 0 : now / 1000);
-      if (seen && !still) raf = requestAnimationFrame(render);
+      if (shape) busy = Math.max(busy, feather(shape, dt));
+      if (seen && !still && busy > 0.01) raf = requestAnimationFrame(render);
     };
 
-    /** How a breath of air moves the feather, more toward its tip. */
-    const sway = (u: number, t: number) => (t ? Math.sin(t * 0.9 - u * 1.8) * 7 * u * u : 0);
-
-    const feather = ({ shaft, barbs }: Vane, dt: number, t: number) => {
+    /** Draws the feather, and says how much its barbs are still moving. */
+    const feather = ({ shaft, barbs }: Vane, dt: number) => {
+      let moving = 0;
       // The one shaft the rest of them find their places along. It's drawn from the quill up.
       const grown = smooth(clamp((made - 0.12) / 0.6));
       for (const g of goers) {
         if (!g.k || !g.from) continue;
         const { barb, k, node, from } = { ...g, barb: barbs[g.barb], from: g.from };
-        const down = sway(barb.u, t) * k;
         if (dt && !still) {
-          const [dx, dy] = [barb.at[0] - pointer.x, barb.at[1] + down - pointer.y];
+          const [dx, dy] = [barb.at[0] - pointer.x, barb.at[1] - pointer.y];
           const near = pointer.on && k > 0.95 ? Math.exp(-(dx * dx + dy * dy) / (phone ? 1600 : 3600)) : 0;
           // Those before the pointer turn back toward the quill and those past it on toward the tip.
           const past = Math.sign((barb.at[0] - pointer.x) * Math.cos(0.5) - (barb.at[1] - pointer.y) * Math.sin(0.5)) || 1;
-          const turn = -barb.side * past * near * 0.42 + (k > 0.95 ? Math.sin(t * 1.6 - barb.u * 5) * 0.012 : 0);
+          const turn = -barb.side * past * near * 0.42;
           g.quick += ((turn - g.open) * 90 - g.quick * 9) * dt;
           g.open += g.quick * dt;
+          moving = Math.max(moving, Math.abs(g.quick), Math.abs(turn - g.open) * 100);
         }
         const z = node.rise * (1 - k);
         const [cx, cy] = [from.x + from.w / 2 - z * 0.25, from.y + from.h / 2 - z * 0.6];
@@ -172,7 +184,7 @@ export function FirstFeather({ children, at }: { /** What it's drawn beside, at 
         const flat = square(Math.max(2, from.w - GAP), Math.max(2, from.h - GAP));
         const points = flat.map((p, i): Point => [mix(p[0], barb.points[i][0], k), mix(p[1], barb.points[i][1], k)]);
         ctx.save();
-        ctx.translate(mix(cx, barb.at[0], k) + air * g.drift, mix(cy, barb.at[1], k) + down);
+        ctx.translate(mix(cx, barb.at[0], k) + air * g.drift, mix(cy, barb.at[1], k));
         ctx.rotate(barb.angle * k + air * g.spin);
         ctx.translate(...barb.root);
         ctx.rotate(g.open);
@@ -207,8 +219,8 @@ export function FirstFeather({ children, at }: { /** What it's drawn beside, at 
           const half = thick * (1 - u * 0.85) * clamp(0.25 + u * 12);
           const [nx, ny] = [(-(b[1] - a[1]) / far) * half, ((b[0] - a[0]) / far) * half];
           const [x, y] = shaft(u);
-          left.push([x + nx, y + ny + sway(u, t)]);
-          right.unshift([x - nx, y - ny + sway(u, t)]);
+          left.push([x + nx, y + ny]);
+          right.unshift([x - nx, y - ny]);
         }
         ctx.beginPath();
         [...left, ...right].forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p)));
@@ -218,11 +230,13 @@ export function FirstFeather({ children, at }: { /** What it's drawn beside, at 
         ctx.strokeStyle = dark ? brand.bg : brand.ink;
         ctx.stroke();
       }
+      return moving;
     };
 
     const wake = () => {
       if (!raf) raf = requestAnimationFrame(render);
     };
+    const scrolled = () => { read(); wake(); };
     const point = (e: PointerEvent | MouseEvent) => {
       const box = el.getBoundingClientRect();
       pointer.x = e.clientX - box.left;
@@ -231,10 +245,12 @@ export function FirstFeather({ children, at }: { /** What it's drawn beside, at 
     const move = (e: PointerEvent) => {
       point(e);
       pointer.on = e.pointerType === 'mouse';
+      wake();
     };
-    const leave = () => void (pointer.on = false);
+    const leave = () => { pointer.on = false; wake(); };
     const press = (e: MouseEvent) => {
       point(e);
+      wake();
       const [box, base] = [frame.getBoundingClientRect(), el.getBoundingClientRect()];
       if (e.clientY > box.bottom) {
         // Blown about, hardest where it was pressed.
@@ -272,7 +288,7 @@ export function FirstFeather({ children, at }: { /** What it's drawn beside, at 
     watch.observe(canvas);
     size.observe(canvas);
     if (!still) {
-      scroller.addEventListener('scroll', read, { passive: true });
+      scroller.addEventListener('scroll', scrolled, { passive: true });
       el.addEventListener('pointermove', move);
       el.addEventListener('pointerleave', leave);
       el.addEventListener('click', press);
@@ -281,7 +297,7 @@ export function FirstFeather({ children, at }: { /** What it's drawn beside, at 
       cancelAnimationFrame(raf);
       watch.disconnect();
       size.disconnect();
-      scroller.removeEventListener('scroll', read);
+      scroller.removeEventListener('scroll', scrolled);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerleave', leave);
       el.removeEventListener('click', press);

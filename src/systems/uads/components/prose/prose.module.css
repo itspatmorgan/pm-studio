@@ -57,6 +57,11 @@
 .prose h5 + * {
   margin-top: 0.45em;
 }
+/* A heading that opens straight onto a smaller one keeps a little air between them, so the smaller reads as the first of its part
+   rather than a second line of the title. */
+.prose :is(h2, h3) + :is(h3, h4) {
+  margin-top: 1em;
+}
 .prose strong {
   font-weight: 600;
 }

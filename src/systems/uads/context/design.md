@@ -21,6 +21,10 @@ Newsreader, the serif, is the voice: what's read as writing. Titles and names, t
 
 Every page opens with a [page title](../components/page-title/page-title.md), at one size: 80px, with one 24px line under it, in roman a shade lighter (italic is hard to read at length, so it's kept for short captions). Inside a page there are three more sizes of Newsreader, 48px for a headline, 24px for a name and 20px for a name in a list, and three of Geist, 17px to introduce, 15px to describe and 14px for dates and controls. They’re class names in [Type](../components/type/type.md). If something needs a size between two of these, use the nearer one.
 
+Two faces and two tones do the work inside a page: Newsreader in ink names things (24px for a thing, 20px for one in a list or under a picture), and Geist in the muted tone says when, as what, and what it is (15px to describe, 14px for when). A card or a row that's a link from end to end underlines its name under the pointer, since the whole thing says it's a link.
+
+What a pointer lifts off the page is one of two things, both on the page's paper and hairline: a label naming it in a line of Newsreader, or a card with a note (and a picture, if there is one) that casts the page's hatched shadow. [Tooltip](../components/tooltip/tooltip.md) has both, and Gloss and the running head use them. A card is as wide as its longest line, never wider.
+
 ## Drawing
 
 Line work, square corners and hairlines, as in a technical drawing. Every hairline is `--line`, and what stands off the page casts one [hatched shadow](../components/hatch/hatch.md). Textures are hatches, and each has [one meaning](../components/hatch/hatch.md). Crop marks go on one drawing to a page.
@@ -35,11 +39,13 @@ A moving figure runs only while it’s on screen. With less motion asked for it 
 
 One column, `--sheet`, on every page. Words that read like an article have their own, `--prose`, which comes with [Prose](../components/prose/prose.md). The space above what’s in a section, `--section`, is the same as below it, and it’s the space above a page’s title too, down to the top of its capitals. The things in one are `--item` apart, two thirds as much, so a wider gap always means something new begins. Where each thing carries a lot (a project with its pictures, a writing column that ends in a list), they're `--apart`, wider than a section's space, since the section's bar, not its space, is what says a new part begins. Under a page’s title it’s `--opening`, which the title brings itself. Inside a thing it’s 40px to a closer look and 16px to a caption.
 
+Text fills the column it’s in and wraps where the column ends. Don’t give a line its own maximum width, balance a description into short even lines, or add a breakpoint measured to fit one sentence: each breaks somewhere no one expects as soon as the words or the window change. Change the column instead. Only headings are balanced.
+
 Everything in a row hangs from one line: the top of a name’s capitals is level with the top of its figure. A name stays beside a figure taller than itself as the page goes by, so the paper around it is never empty. Leave room rather than adding a rule or a box.
 
 ## Links and controls
 
-A link is always underlined, and there’s one underline. A row in a list that’s a link from end to end shows it under the pointer. One [black button](../components/button/button.md) to a section, and everything else that’s pressed is outlined and turns to sand. The keyboard’s place is a 2px line in the pen’s color, set once for the whole system in `theme.css`.
+A link is always underlined, and there’s one underline. A row in a list or a card that’s a link from end to end shows it under the pointer. One [black button](../components/button/button.md) to a section, and everything else that’s pressed is outlined and turns to sand. The keyboard’s place is a 2px line in the pen’s color, set once for the whole system in `theme.css`.
 
 ## Words
 

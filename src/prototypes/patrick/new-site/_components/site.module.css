@@ -28,21 +28,7 @@
     mask-image: linear-gradient(90deg, transparent 45%, black 90%), linear-gradient(transparent 7rem, black 11rem 15rem, transparent 22rem);
   }
 }
-/* A card held above the page: its own lighter surface and a deep shadow, while the rows it came from step back. */
-.card {
-  background: color-mix(in oklab, var(--foreground) 3%, var(--background));
-  box-shadow:
-    0 2px 6px rgb(var(--shade, 45 28 12) / 0.14),
-    0 24px 48px -8px rgb(var(--shade, 45 28 12) / 0.32),
-    0 60px 100px -20px rgb(var(--shade, 45 28 12) / 0.4);
-}
-[data-color-mode='dark'] .card {
-  --shade: 0 0 0;
-  background: color-mix(in oklab, var(--foreground) 13%, var(--background));
-  box-shadow:
-    0 2px 6px rgb(0 0 0 / 0.5),
-    0 24px 56px rgb(0 0 0 / 0.85);
-}
+/* While a card is held over the page, the rows it didn't come from step back. */
 .rows > li {
   transition: opacity 0.2s ease;
 }
@@ -50,10 +36,14 @@
   opacity: 0.28;
 }
 
-/* The career is drawn when it's reached. Until then every part waits at its first frame. */
+/* The career is drawn when it's reached. Until then every part waits at its first frame. Each part names its own animation below, so
+   these are set one by one: the site's minifier reads an animation shorthand without a name as no animation at all. */
 .drawing :is(.year, .bar, .hatching, .named, .filled) {
   --row: calc(260ms + var(--i) * 120ms);
-  animation: 420ms cubic-bezier(0.3, 0, 0.1, 1) both paused;
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+  animation-fill-mode: both;
+  animation-play-state: paused;
 }
 .drawing[data-drawn] :is(.year, .bar, .hatching, .named, .filled) {
   animation-play-state: running;

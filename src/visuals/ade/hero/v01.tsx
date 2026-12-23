@@ -1,9 +1,9 @@
-/** @studio-id q5ae1gxddy4e0yc2 */
+/** @studio-id t0frgw43r0ewc9y4 */
 import { Stage, defineVisual } from '@module/visuals';
-import { HeroRule } from '@/systems/website/components/sublime';
+import { HeroRule } from '@/systems/uads/components/sublime/published';
 
 // The case study's hero, under its title and brief.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', published: '2026-12-21' });
 
 export default function View() {
   return (

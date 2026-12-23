@@ -93,14 +93,12 @@ const scene: Scene = ({ colors, phone }) => {
     const g = rings[k];
     const a = g.from + done[k] * Math.PI * 2;
     const [px, py] = [g.x + Math.cos(a) * g.r, g.y + Math.sin(a) * g.r];
-    // The knot stands above the middle of its two points, as far as its arms reach.
+    // The compass stands up off the paper, its knot over the middle of its two points, as high as its arms reach. Seen from a
+    // little in front, as the rest of the drawing is, height reads as up the page, so the knot rides straight above that middle
+    // all the way round and the arms lengthen and shorten as they turn toward and away from us, with nothing to flip.
     const arm = g.r * 0.62;
     const lift = Math.sqrt(arm * arm - (g.r / 2) ** 2);
-    const [mx, my] = [(g.x + px) / 2, (g.y + py) / 2];
-    // Square to the line between the points, on the side above them, so both arms are the same length.
-    let [nx, ny] = [-(py - g.y) / g.r, (px - g.x) / g.r];
-    if (ny > 0) [nx, ny] = [-nx, -ny];
-    const [kx, ky] = [mx + nx * lift, my + ny * lift];
+    const [kx, ky] = [(g.x + px) / 2, (g.y + py) / 2 - lift];
     ctx.globalAlpha = seen * 0.9;
     ctx.strokeStyle = colors.ink;
     ctx.lineWidth = 1.4;

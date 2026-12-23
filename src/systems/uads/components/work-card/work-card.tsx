@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { DemoStart } from '@unknown-arts/kit/case-study/useDemoLoop';
+import { DemoStart } from '@unknown-arts/kit/case-study/ProjectCardStage';
 import SublimeCard from '@itspatmorgan/personal/sublime/SublimeCard';
 import QueryCard from '@itspatmorgan/personal/query-builder/QueryCard';
 import ExpansionCard from '@itspatmorgan/personal/expansion/ExpansionCard';

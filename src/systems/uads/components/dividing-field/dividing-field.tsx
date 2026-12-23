@@ -47,6 +47,9 @@ export function DividingField({ wide = false, fill = false, seed = 31, at }: { /
 
     const render = (now: number) => {
       raf = 0;
+      // How much anything moved this frame: frames run only while something is still settling, and the scroll or the pointer wakes
+      // them again.
+      let busy = 0;
       const dt = Math.min(50, now - then) / 1000;
       then = now;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -68,29 +71,36 @@ export function DividingField({ wide = false, fill = false, seed = 31, at }: { /
       const cell = (node: Node, r: Rect) => {
         const away = pointer.on ? Math.hypot(r.x + r.w / 2 - pointer.x, r.y + r.h / 2 - pointer.y) : Infinity;
         const want = node.rest + 13 * Math.exp(-((away / 150) ** 2));
-        node.rise += (want - node.rise) * (first || still ? 1 : 1 - Math.exp(-dt * 8));
+        const rise = (want - node.rise) * (first || still ? 1 : 1 - Math.exp(-dt * 8));
+        node.rise += rise;
+        busy = Math.max(busy, Math.abs(rise));
         cells.push([node, r]);
       };
-      const walk = (node: Node, r: Rect, depth: number) => {
+      const walk = (node: Node, r: Rect) => {
         if (!node.kids) return cell(node, r);
-        node.grown += ((node.at <= progress ? 1 : 0) - node.grown) * follow;
+        const grow = ((node.at <= progress ? 1 : 0) - node.grown) * follow;
+        node.grown += grow;
+        busy = Math.max(busy, Math.abs(grow) * 100);
         if (node.grown < 0.002) return cell(node, r);
         const [a, b] = parts(node, r);
-        // Room goes to whichever part holds the pointer, more at the top of the tree where there's more to give.
-        let want = still ? 0 : Math.sin(now / 2600 + depth * 1.7 + node.ratio * 40) * 0.012;
+        // Room goes to whichever part holds the pointer. Left alone, the drawing holds still: it moves only for the scroll and the
+        // pointer.
+        let want = 0;
         if (pointer.on && pointer.x >= r.x && pointer.x <= r.x + r.w && pointer.y >= r.y && pointer.y <= r.y + r.h) {
           const inA = pointer.x >= a.x && pointer.x <= a.x + a.w && pointer.y >= a.y && pointer.y <= a.y + a.h;
           want += inA ? 0.07 : -0.11;
         }
-        node.lean += (want - node.lean) * (still ? 1 : 1 - Math.exp(-dt * 4));
-        walk(node.kids[0], a, depth + 1);
-        walk(node.kids[1], b, depth + 1);
+        const lean = (want - node.lean) * (still ? 1 : 1 - Math.exp(-dt * 4));
+        node.lean += lean;
+        busy = Math.max(busy, Math.abs(lean) * 100);
+        walk(node.kids[0], a);
+        walk(node.kids[1], b);
       };
       const pad = phone ? 10 : 22;
-      walk(tree, { x: pad, y: pad, w: w - pad * 2, h: h - pad * 2 }, 0);
+      walk(tree, { x: pad, y: pad, w: w - pad * 2, h: h - pad * 2 });
       cells.sort((a, b) => a[0].rise - b[0].rise).forEach(([node, r]) => drawCell(ctx, node, r, bg, dark, brand.stock));
       first = false;
-      if (seen && !still) raf = requestAnimationFrame(render);
+      if (seen && !still && busy > 0.01) raf = requestAnimationFrame(render);
     };
     const wake = () => {
       if (!raf) raf = requestAnimationFrame(render);
@@ -101,8 +111,9 @@ export function DividingField({ wide = false, fill = false, seed = 31, at }: { /
       pointer.x = ((e.clientX - at.left) / at.width) * canvas.offsetWidth;
       pointer.y = ((e.clientY - at.top) / at.height) * canvas.offsetHeight;
       pointer.on = e.pointerType === 'mouse';
+      wake();
     };
-    const leave = () => void (pointer.on = false);
+    const leave = () => { pointer.on = false; wake(); };
     const press = (e: PointerEvent | MouseEvent) => {
       if ('pointerType' in e) point(e as PointerEvent);
       const pad = phone ? 10 : 22;
@@ -118,8 +129,10 @@ export function DividingField({ wide = false, fill = false, seed = 31, at }: { /
       // A cell the scroll was going to divide later divides now; any other gets a new division.
       if (node.kids) node.at = -1;
       else split(node, r, rand, -1);
+      wake();
     };
 
+    const scrolled = () => { read(); wake(); };
     const watch = new IntersectionObserver(([entry]) => {
       seen = entry.isIntersecting;
       if (seen) wake();
@@ -132,7 +145,7 @@ export function DividingField({ wide = false, fill = false, seed = 31, at }: { /
     watch.observe(canvas);
     size.observe(canvas);
     if (!still) {
-      scroller.addEventListener('scroll', read, { passive: true });
+      scroller.addEventListener('scroll', scrolled, { passive: true });
       canvas.addEventListener('pointermove', point);
       canvas.addEventListener('pointerleave', leave);
       canvas.addEventListener('click', press);
@@ -141,7 +154,7 @@ export function DividingField({ wide = false, fill = false, seed = 31, at }: { /
       cancelAnimationFrame(raf);
       watch.disconnect();
       size.disconnect();
-      scroller.removeEventListener('scroll', read);
+      scroller.removeEventListener('scroll', scrolled);
       canvas.removeEventListener('pointermove', point);
       canvas.removeEventListener('pointerleave', leave);
       canvas.removeEventListener('click', press);

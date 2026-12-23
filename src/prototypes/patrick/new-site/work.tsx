@@ -1,69 +1,75 @@
 /** @studio-id t8xta0xmfn90ds57 */
-import { Link } from '@module/prototypes';
-import { MediaRow } from '@/systems/uads/components/media-card';
+import { CaseStudyRow, CompanyName } from '@/systems/uads/components/case-study';
+import { Block } from '@/systems/uads/components/hatch';
 import { Passage } from '@/systems/uads/components/ovid';
 import { PageTitle } from '@/systems/uads/components/page-title';
-import { social } from '@/systems/uads/components/site-shell';
-import { body, heading, intro, listed, nameLink, serif, small } from '@/systems/uads/components/type';
-import { WorkCard } from '@/systems/uads/components/work-card';
-import { roles, type Role } from './_data/career';
+import { COLUMNS, wide } from '@/systems/uads/components/section';
+import { body, listed, small } from '@/systems/uads/components/type';
+import { overviews, roles } from './_data/career';
 import { caseStudies } from './_data/case-studies';
-import { features, work } from './_data/site';
+import { decks, framesOf } from './_data/decks';
+import { work } from './_data/site';
 import { Site } from './_components/site';
-import banner from './assets/unknown-arts.webp';
 
-// Work, as itspatmorgan.com/work has it: one column down a line, each job with its case studies under it, then writing and talks in rows.
-// The same career drawn to scale is on Home.
+// Work is the page a shared link most often opens, for someone deciding in a few minutes how he works. Each company opens with a title
+// block, as Home opens each part, and each case study made there is a row of its slides under it: what it is, then the product at work a point at a time,
+// to scroll along or open as a show, so its quality comes across without leaving the page. Then the career behind them, a ledger with a row
+// a job, since Home draws it to scale. Writing and Home have the essays and talks.
 
-const idOf = (r: Role) => r.company.toLowerCase().replace(/[^a-z]+/g, '-');
-
-/** One job on the line: when, where and as what, what it was, then its case studies. The one he has now is filled in. */
-function Job({ role }: { role: Role }) {
-  const shown = (role.projects ?? []).flatMap(slug => work.filter(w => w.slug === slug));
-  return (
-    <li id={idOf(role)} tabIndex={-1} className="group/job relative scroll-mt-28 pb-16 pl-8 outline-none last:pb-0 md:pb-20 md:pl-12">
-      {/* To the next one, so the line stops at the last. */}
-      <i aria-hidden="true" className="absolute top-[17px] -bottom-1 left-[6px] w-px bg-(--line) group-last/job:hidden" />
-      <i aria-hidden="true" className={`absolute top-1 left-0 size-[13px] border border-(--pen) ${role.dateRange.endsWith('Now') ? 'bg-(--stock)' : 'bg-background'}`} />
-      <p className={small}>{role.dateRange}</p>
-      <div className="mt-3 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
-        <h2 className={`${serif} text-[1.75rem] leading-[1.12] tracking-[-0.015em] md:text-[2rem]`}><a href={role.url} target="_blank" rel="noopener noreferrer" className={nameLink}>{role.company}</a></h2>
-        <span className={body}>{role.role}</span>
-      </div>
-      <p className={`${intro} mt-4`}>{role.summary}</p>
-      {shown.length > 0 && (
-        <ul className="mt-8 grid gap-x-9 gap-y-12 sm:grid-cols-2">
-          {shown.map(w => (
-            <li key={w.slug}>
-              <Link to={w.to} className="group block">
-                <WorkCard of={w.slug} />
-                <span className={`${listed} mt-6 block`}><span className={nameLink}>{caseStudies[w.slug].title}</span></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </li>
-  );
-}
-
-const talks = [{ title: 'Unknown Arts newsletter', sub: '200+ essays · 7,700+ subscribers · 800k views', href: social.newsletter, image: banner, alt: 'Unknown Arts collage: a figure on a mountain ridge pointing toward a bird in flight' }, ...features];
-
-/** The column the whole page is read in. */
-const column = 'mx-auto w-full max-w-[calc(52rem+3rem)] px-6';
+/** Where each case study was made: Design Studio is the tool he built for Sublime's product team, so it's Sublime's second. */
+const employers: { at: string; studies: (typeof work)[number]['slug'][] }[] = [
+  { at: 'Sublime Security', studies: ['sublime-agents', 'design-studio'] },
+  { at: 'JupiterOne', studies: ['query-language'] },
+  { at: 'Signal Sciences / Fastly', studies: ['expansion'] },
+];
 
 export default function Work() {
   return (
     <Site in="work">
-      <div className={column}><PageTitle title="Work">14+ years moving between strategy, design, and code.</PageTitle></div>
-      <div className={column}>
-        <div className="relative">
-          <ol>{roles.map(r => <Job key={r.company} role={r} />)}</ol>
-        </div>
-      </div>
-      <section data-part="talks" className={`${column} mt-(--section) scroll-mt-28`}>
-        <h2 className={heading}>Writing and talks</h2>
-        <ul className="mt-8 border-b border-(--line) md:mt-10">{talks.map(t => <li key={t.title} className="border-t border-(--line)"><MediaRow {...t} /></li>)}</ul>
+      <div className={wide}><PageTitle title="Work">14+ years moving between design, code, and strategy.</PageTitle></div>
+      {employers.map(e => {
+        const role = roles.find(r => r.company === e.at)!;
+        const { company } = caseStudies[e.studies[0]].caseStudy;
+        return (
+          <section key={e.at} data-part={e.studies[0]} className="not-first-of-type:mt-(--section)">
+            <Block
+              as="h2"
+              hatch="diagonal"
+              title={<CompanyName company={company} />}
+              // Its dates are in the career below.
+              side={<span className="max-md:hidden">{role.role}</span>}
+            />
+            {e.studies.map(slug => {
+              const { title, caseStudy } = caseStudies[slug];
+              return (
+                <CaseStudyRow
+                  key={slug}
+                  id={slug}
+                  title={title}
+                  caseStudy={caseStudy}
+                  product={decks[slug].product}
+                  frames={framesOf(slug)}
+                />
+              );
+            })}
+          </section>
+        );
+      })}
+      <section id="career" data-part="career" className="mt-(--section) scroll-mt-24 md:scroll-mt-28">
+        <Block as="h2" hatch="plumes" title="Career" />
+        {/* A ledger: when, where and as what, and what it was, each filling its column. */}
+        <ol className={`${wide} mt-(--opening)`}>
+          {roles.map(r => (
+            <li key={r.company} className={`${COLUMNS} items-baseline gap-y-2.5! border-t border-(--line) py-7 last:border-b`}>
+              <p className={`${small} whitespace-nowrap md:col-span-2`}>{r.dateRange}</p>
+              <div className="md:col-span-4">
+                <h3 className={listed}>{r.company}</h3>
+                <p className={`${small} mt-1`}>{r.role}</p>
+              </div>
+              <p className={`${body} md:col-span-6`}>{overviews[r.company]}</p>
+            </li>
+          ))}
+        </ol>
       </section>
       <Passage of="compass" />
     </Site>

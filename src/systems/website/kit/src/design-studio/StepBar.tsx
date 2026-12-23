@@ -1,5 +1,6 @@
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowReloadHorizontalIcon, PauseIcon, PlayIcon } from '@hugeicons/core-free-icons';
+import { useFramedPlayback } from '../case-study/scene';
 import '../case-study/case-study.css';
 
 // The case studies' controls under a stage (SceneTour in case-study/scene.tsx), for demos on this page that run their own steps:
@@ -23,6 +24,11 @@ type Props = {
 
 export default function StepBar({ title, caption, steps, current, done, playing, cut, reduced, onJump, onToggle }: Props) {
   const label = done ? `Replay ${title}` : `${playing ? 'Pause' : 'Play'} ${title}`;
+  const framed = useFramedPlayback({
+    title, caption, steps: steps.map(s => ({ caption: s.label, ms: s.ms })), current, complete: done, cut: String(cut), running: playing,
+    button: reduced ? null : done ? 'replay' : playing ? 'pause' : 'play', jump: onJump, press: onToggle,
+  });
+  if (framed) return null;
   return <div className={`cs-tour ${caption === undefined ? 'is-quiet' : ''}`}>
     {caption !== undefined && <p className="cs-tour-caption" aria-live="polite"><span>{caption}</span></p>}
     <div className="cs-tour-controls">

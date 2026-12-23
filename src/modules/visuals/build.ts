@@ -136,6 +136,9 @@ export default {
           const status = declared?.status ?? 'exploring';
           if (!STATUSES.includes(status as Status) || status === 'exploring' && declared?.status)
             fail(where, `declares the status "${status}": use 'selected' or 'rejected', or leave it out while it's in the running.`);
+          const published = declared?.published;
+          if (published !== undefined && !(/^\d{4}-\d{2}-\d{2}$/.test(published) && !Number.isNaN(Date.parse(published))))
+            fail(where, `declares published: "${published}": use the day it went live, like 2026-12-21.`);
           // A film's version says where each of its formats plays from.
           const film = declared?.film;
           if (film)
@@ -150,6 +153,7 @@ export default {
             ...(declared?.still !== undefined && { still: declared.still }),
             ...(film && { film }),
             status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
+            ...(published && { published }),
             ...(declared?.direction && { direction: declared.direction }),
           });
         }

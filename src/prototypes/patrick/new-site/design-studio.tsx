@@ -140,7 +140,7 @@ function Human() {
             <span><span className="block font-medium">Joe Salowitz</span><span className="text-muted-foreground">Product Designer at Sublime, <a href="https://x.com/JoeSalowitz/status/2114915923283120187" target="_blank" rel="noopener noreferrer" className={link}>on X</a></span></span>
           </figcaption>
         </figure>
-        <Link to="case-studies/design-studio" className={`${link} mt-8 inline-flex items-center gap-1.5 text-[15px]`}>How Sublime’s product team uses it <HugeiconsIcon icon={ArrowRight01Icon} size={14} aria-hidden="true" /></Link>
+        <Link to="work#design-studio" className={`${link} mt-8 inline-flex items-center gap-1.5 text-[15px]`}>How Sublime’s product team uses it <HugeiconsIcon icon={ArrowRight01Icon} size={14} aria-hidden="true" /></Link>
       </section>
       <Slide id="why-title" title="The flexibility of a one‑off, the truth of production" line="Design Studio builds with your product’s real components, so designs look true. It lives in its own repo, so you can explore freely."><StudioRange /></Slide>
       <Slide id="systems-title" title="Define a system, then build with it" line="A system holds your theme, components and rules. Keep one for each job, like Product and Marketing, both on your brand. Each prototype names the system it builds with."><div className="ds-square"><StudioSystems /></div></Slide>

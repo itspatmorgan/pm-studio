@@ -17,7 +17,7 @@ Newsreader sets names, titles and anything said in his own voice. Geist sets des
 | `body` | 15px | What describes it. Links and buttons that stand alone are this size too |
 | `small` | 14px | Dates, counts, and what’s on a control |
 
-A page’s own title is a [page title](../page-title/page-title.md), the name on a hatched bar comes with the [bar](../hatch/hatch.md), and anything read like an article is [prose](../prose/prose.md). `serif` and `statement` are what these are made from, for the few things with a size of their own: his name on Home, the jobs on Work, a figure’s labels.
+A page’s own title is a [page title](../page-title/page-title.md), the name on a hatched bar comes with the [bar](../hatch/hatch.md), and anything read like an article is [prose](../prose/prose.md). `serif` and `statement` are what these are made from, for the few things with a size of their own: his name on Home, a figure’s labels.
 
 ## Links
 

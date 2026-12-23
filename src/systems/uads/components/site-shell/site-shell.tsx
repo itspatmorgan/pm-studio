@@ -4,6 +4,7 @@ import { Mark } from '../mark';
 import { wide } from '../section';
 import { scrollParent, useDark, useIsomorphicLayoutEffect } from '../theme-hooks';
 import { Tooltip } from '@base-ui/react/tooltip';
+import { label as tipLabel } from '../tooltip';
 import { usePortal, useLink } from '../provider';
 import { link, Out, serif, statement } from '../type';
 import styles from './site-shell.module.css';
@@ -200,7 +201,7 @@ function HeadTip({ label, children }: { label: ReactNode; children: ReactElement
       <Tooltip.Trigger render={children} />
       <Tooltip.Portal container={usePortal()}>
         <Tooltip.Positioner side="bottom" sideOffset={8} collisionPadding={8} className="z-50">
-          <Tooltip.Popup className={`${styles.tip} ${serif}`}>{label}</Tooltip.Popup>
+          <Tooltip.Popup className={tipLabel}>{label}</Tooltip.Popup>
         </Tooltip.Positioner>
       </Tooltip.Portal>
     </Tooltip.Root>
@@ -210,9 +211,13 @@ function HeadTip({ label, children }: { label: ReactNode; children: ReactElement
 export function SiteShell({ home, pages, current, colophon, children }: { /** The front page's view. */ home: string; pages: Page[]; /** The place this page is in. */ current?: string; /** The view that says how the site is made, linked from the foot. */ colophon?: string; children: ReactNode }) {
   const Link = useLink();
   const page = useRef<HTMLDivElement>(null);
-  // A page come to from another starts at its top.
+  // A page come to from another starts at its top, or at the place its address names, such as a case study's row on Work.
+  // The address is read from the page's base, which is its own on a site and the view's in a studio, where a view runs in a frame.
   useEffect(() => {
-    if (page.current) (scrollParent(page.current) ?? window).scrollTo(0, 0);
+    const { hash } = new URL(document.baseURI);
+    const named = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (named) named.scrollIntoView();
+    else if (page.current) (scrollParent(page.current) ?? window).scrollTo(0, 0);
   }, []);
   return (
     <div ref={page} className={styles.page}>

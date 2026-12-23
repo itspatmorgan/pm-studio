@@ -64,6 +64,8 @@ export default function AdeCard() {
 
 - **Status** in `defineVisual`: `status: 'selected'` (picked; at most one per visual) or `status: 'rejected'`, and absent
   while the version is in the running. `direction` is a sentence or two on what the next version should change.
+  `published: '2026-12-21'` is the day a version went live where the visual is used, shown as a globe on its card and chip.
+  It's a record, not a decision: it stays when a later version is picked, and the latest one is what's public now.
   `declaration.ts` reads and changes these fields in place, for the build and the module's route.
 - **Visual types** say what a visual is, which formats it may take, and how to make it. Each visual type is a skill in
   `skills/`, in the Agent Skills format, so an agent finds it by its description and follows it: what it's for, how to
@@ -86,6 +88,17 @@ export default function AdeCard() {
 - **Frame** lays its children out on the format's exact pixel canvas and scales it to the space it is given; **Stage**
   is a frame with the composition centred and a margin, for a scene made for a page. A scene has its own natural size,
   so one larger than the canvas inside the margin is scaled down, whole, to fit; it's never cropped.
+
+### Playback
+
+A frame holds the picture and nothing else. A visual that plays in steps hands its playback (title, caption, steps, where it
+is, and how to jump or press) to the frame around it, and the stage draws it as a bar of Studio's own outside the picture
+(`Playback.tsx`): play, pause or replay (Space), a segment per step that fills and jumps, and the step's caption, labelled as
+one, since those words go wherever the visual is used. The contract is a React context under a shared name
+(`lib/playback.ts`), so a design system meets it without importing this module, and its code draws its own controls on a page
+with no frame. The view reports from its own frame by message, and the page sends back what's pressed. Everywhere else a
+visual is shown (a thumbnail, a cover, an export, a canvas) it's the picture alone. The strip's room is always kept, so a
+visual keeps its size when its playback arrives.
 
 No new file types: every version is a view (`.tsx`), as the brief decides.
 
@@ -130,7 +143,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   stays live: its visuals are features, so they move.
 - `VisualPage.tsx` is a project's page: Overview at the project's address, and at a version's address (`/visuals/<project>/artifacts/<version>`) it shows that visual in three layers: the header names the visual and holds the
   stage's Tune (which opens the ordinary viewer, `?mode=viewer`, with its DialKit dials, when it has any); the stage
-  plays the version, with an **Add direction** pill under it for the version on stage: it opens the direction
+  plays the version, with its **playback bar** under it when it plays in steps ([Playback](#playback)) and an **Add direction** pill for the version on stage: it opens the direction
   sheet (D too), which saves the direction on that version and copies the prompt for the next one, and once written the
   pill shows it. The next version always starts from the one you're looking at, since the agent makes it; the versions panel is the review's control plane, built like an effect chain. A toolbar names
   it and holds a chip per status (In the running, Picked, Rejected) with its count; clicking one shows only those

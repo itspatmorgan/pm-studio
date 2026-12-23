@@ -54,6 +54,8 @@
   .cs-native-stage.is-panning .cs-canvas { transition: transform 900ms var(--motion-ease-in-out); }
   .cs-native-stage.is-cropped { --fade: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 32px), transparent), linear-gradient(to bottom, #000 calc(100% - 48px), transparent); -webkit-mask-image: var(--fade); -webkit-mask-composite: source-in; mask-image: var(--fade); mask-composite: intersect; }
 }
+/* A window has its own hard edge, so a closer look is a plain crop. */
+@media (max-width: 640px) { .cs-stage.is-window .cs-native-stage.is-cropped { -webkit-mask-image: none; mask-image: none; } }
 .cs-native button, .cs-native input { font: inherit; letter-spacing: inherit; color: inherit; }
 .cs-native button { border: 0; background: transparent; cursor: pointer; }
 .cs-native h4, .cs-native p, .cs-native ul { margin: 0; padding: 0; font-family: inherit; }.cs-native ul { list-style: none; }
@@ -71,6 +73,14 @@
 .cs-shell.is-contained .cs-card { border-radius: 24px; }
 .cs-card { position: relative; height: 100%; overflow: hidden; background: var(--cs-card); border-radius: 24px 24px 0 0; box-shadow: 0 0 0 16px var(--cs-ring), var(--cs-drop); }
 
+/* A stage that is a browser window (`address`): our own line drawing of one, around the product as it is. */
+.cs-window { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--cs-card); }
+.cs-window-bar { position: relative; flex: none; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: var(--background); border-bottom: var(--cs-hairline) solid var(--line, var(--border)); }
+.cs-window-bar i { width: 9px; height: 9px; border: var(--cs-hairline) solid color-mix(in srgb, var(--foreground) 45%, transparent); }
+.cs-window-bar span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--muted-foreground); }
+.cs-window-page { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.cs-scrollbar { position: absolute; right: 3px; top: 0; z-index: 45; width: 7px; border-radius: 4px; background: color-mix(in srgb, var(--foreground) 42%, transparent); }
+
 /* Under each stage: the chapter's caption on the left, a segment per chapter and the play button on the right. */
 .cs-tour { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; max-width: 1024px; margin: 18px auto 0; padding: 0 4px; text-align: left; }
 .cs-tour-caption { position: relative; flex: 1; min-width: 0; min-height: 24px; font-size: 15px; line-height: 24px; letter-spacing: -.01em; color: var(--foreground); }
@@ -78,12 +88,12 @@
 .cs-tour.is-quiet { justify-content: flex-end; }
 .cs-tour-controls { display: flex; align-items: center; gap: 14px; flex-shrink: 0; height: 24px; }
 .cs-beats { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.cs-beats button { display: block; padding: 11px 0; background: none; border: 0; cursor: pointer; }
-.cs-beats button > i { position: relative; display: block; width: 28px; height: 2px; border-radius: 1px; background: var(--border); overflow: hidden; transition: background 150ms ease; }
-.cs-beats button > i::after { content: ''; position: absolute; inset: 0; background: var(--foreground); transform: scaleX(0); transform-origin: left; }
+.cs-beats :is(button, span) { display: block; padding: 11px 0; background: none; border: 0; cursor: pointer; }
+.cs-beats :is(button, span) > i { position: relative; display: block; width: 28px; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--foreground) 18%, transparent); overflow: hidden; transition: background 150ms ease; }
+.cs-beats :is(button, span) > i::after { content: ''; position: absolute; inset: 0; background: var(--muted-foreground); transform: scaleX(0); transform-origin: left; }
 .cs-beats button:hover > i { background: color-mix(in srgb, var(--foreground) 28%, transparent); }
-.cs-beats button.is-done > i::after { transform: scaleX(1); }
-.cs-beats button.is-current > i::after { animation: cs-fill linear forwards; animation-duration: inherit; animation-play-state: inherit; }
+.cs-beats .is-done > i::after { transform: scaleX(1); }
+.cs-beats .is-current > i::after { animation: cs-fill linear forwards; animation-duration: inherit; animation-play-state: inherit; }
 .cs-beats button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 2px; }
 @keyframes cs-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .cs-tour-play { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); background: var(--background); color: var(--foreground); cursor: pointer; transition: transform 150ms var(--motion-ease-out-quick), background 150ms ease; }
@@ -97,11 +107,15 @@
   .cs-tour-caption { font-size: 14px; line-height: 20px; }
   .cs-tour-controls { flex-direction: row-reverse; justify-content: flex-end; gap: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .cs-beats button.is-current > i::after { animation: none; transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .cs-beats .is-current > i::after { animation: none; transform: scaleX(1); } }
 /* Content is laid out in source pixels and zoomed to fill the card, so type keeps the product's proportions at a readable size. */
 .cs-zoom { position: absolute; top: 0; left: 0; transform-origin: top left; }
 .cs-camera { position: relative; transform-origin: 0 0; }
-.cs-pointer { position: absolute; z-index: 50; }
+.cs-pointer { position: absolute; z-index: 50; width: 0; height: 0; filter: none; }
+/* The arrow's tip, not its box's corner, is what points: the icon's tip sits an eighth of the way in. */
+.cs-pointer svg { display: block; color: #fff; fill: #161616; margin: -5px 0 0 -5px; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .22)); overflow: visible; }
+.cs-press { position: absolute; left: 0; top: 0; z-index: 49; width: 0; height: 0; pointer-events: none; }
+.cs-press i { position: absolute; display: block; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--foreground) 70%, transparent); background: color-mix(in srgb, var(--foreground) 14%, transparent); }
 
 @media (max-width: 1050px) { .cs-page { padding-inline: 30px; } }
 

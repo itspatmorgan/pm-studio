@@ -36,15 +36,7 @@ Outside the navigation. [All four on a canvas](./more-pages/more-pages.excalidra
 
 ## Case studies
 
-The four from Work. [All four on a canvas](./case-studies/case-studies.excalidraw).
-
-![Sublime Agents](./case-studies/sublime-agents.tsx)
-
-![Query Language](./case-studies/query-language.tsx)
-
-![Design Studio case study](./case-studies/design-studio.tsx)
-
-![Expansion](./case-studies/expansion.tsx)
+The four are told on [Work](./work.tsx), a row of slides each; their long pages were retired on 2026-12-22.
 
 ## Design system
 
