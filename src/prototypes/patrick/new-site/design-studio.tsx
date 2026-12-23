@@ -1,27 +1,31 @@
 /** @studio-id 01w99kx8sxvhv9ca */
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from '@module/prototypes';
-import { button, choice } from '@/systems/uads/components/button';
-import { Slide } from '@/systems/uads/components/case-study';
-import { agentHarnesses, StudioAsk, StudioDocs, StudioHero, StudioRange, StudioShare, StudioSystems } from '@/systems/uads/components/design-studio';
+import { button, choice, outlined } from '@/systems/uads/components/button';
+import { agentHarnesses, Fidelity, Ground, OneLink, StudioAsk, Systems, Thinking } from '@/systems/uads/components/design-studio';
+import { Films } from '@/systems/uads/components/film';
 import { Cast } from '@/systems/uads/components/hatch';
-import { MediaCard } from '@/systems/uads/components/media-card';
+import { Opens } from '@/systems/uads/components/opens';
 import { Prose } from '@/systems/uads/components/prose';
-import { wide } from '@/systems/uads/components/section';
+import { COLUMNS, Item, Section, wide } from '@/systems/uads/components/section';
 import { Signature } from '@/systems/uads/components/signature';
 import { social } from '@/systems/uads/components/site-shell';
-import { body, heading, link, name, nameLink, Out, serif, statement } from '@/systems/uads/components/type';
-import { ArrowRight01Icon, Copy01Icon, GithubIcon, HugeiconsIcon, StarIcon } from '@/systems/uads/libraries/icons';
+import { body, heading, link, listed, name, Out, rowLink, serif, small, statement } from '@/systems/uads/components/type';
+import { Copy01Icon, GithubIcon, HugeiconsIcon, StarIcon } from '@/systems/uads/libraries/icons';
 import { agentGuide } from './_data/agent-guide';
-import { agentText, communityTools, installationPrompt, liveDemo, publishingGuide, publishingPrompt, setupGuide } from './_data/design-studio';
-import { features, REPOSITORY } from './_data/site';
+import { agentText, communityTools, DEMO, installationPrompt, publishingGuide, publishingPrompt, setupGuide } from './_data/design-studio';
+import { places } from './_data/films';
+import { features, MY_STUDIO, REPOSITORY } from './_data/site';
 import { Site } from './_components/site';
 import { useStars } from './_components/stars';
+import site from './_components/site.module.css';
 import joe from './assets/photos/joe.avif';
 import livingRoom from './assets/photos/living-room.jpg';
 
-// Design Studio's own page, one to one with itspatmorgan.com/design-studio: the same sections in the same order, the same words, demos and
-// layout, and its Human and Agent sides. Only the style is Paper's, which is in the system's styles/design-studio.css.
+// Design Studio's own page. It's a product's page and not a part of his story, so it asks for one thing: take the prompt to your agent, or
+// try it first. It reads in the order someone decides: what it is, why it's needed, how the work goes in it, what's been made with it, what
+// you can change, and how to begin. It's set as the rest of the site is, since it's an Unknown Arts project too: words on the left, title
+// blocks, and drawings on dotted paper. It has its own opening, the one band that crosses the whole sheet, and no part of Ovid's story.
 
 /** A link that leaves, in a run of words. */
 function Away({ href, children }: { href: string; children: ReactNode }) {
@@ -77,30 +81,121 @@ function Head({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void }) {
 function Hero() {
   const { copied, copy } = useCopy();
   return (
-    <header className="cs-slide cs-hero ds-hero" aria-labelledby="studio-title">
-      <span className="lw-dots" aria-hidden="true" />
-      <h1 id="studio-title">Design with intent.<br />Build with an agent.</h1>
-      <p>An open-source prototype sandbox for designers and product managers who build with agents.</p>
-      <div className="mt-12 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 text-[15px]">
-        <button type="button" onClick={async () => (await copy(installationPrompt)) || document.querySelector('#get-started')?.scrollIntoView()} className={button()}>
-          <HugeiconsIcon icon={Copy01Icon} size={16} aria-hidden="true" />
-          <span aria-live="polite">{copied ? 'Copied. Paste it into your agent' : 'Copy setup prompt'}</span>
-        </button>
-        <Away href={liveDemo}>Try the live demo</Away>
+    <header aria-labelledby="studio-title" className={wide}>
+      <h1 id="studio-title" className={`${statement} -ml-[0.04em] mt-12 text-[min(10.4vw,3.5rem)] leading-[1] md:mt-14 md:text-[clamp(4.25rem,8vw,6.5rem)]`}>Design with intent.<br />Build with an agent.</h1>
+      <div className={`${COLUMNS} mt-7 items-end md:mt-9`}>
+        <p className={`${serif} text-[1.25rem] leading-[1.4] text-muted-foreground md:col-span-7 md:text-[1.5rem]`}>An open-source prototype sandbox for designers and product managers who build with agents.</p>
+        <div className="md:col-span-5 md:justify-self-end">
+          <button type="button" onClick={async () => (await copy(installationPrompt)) || document.querySelector('#get-started')?.scrollIntoView()} className={button('large')}>
+            <HugeiconsIcon icon={Copy01Icon} size={18} aria-hidden="true" />
+            <span aria-live="polite">{copied ? 'Copied. Paste it into your agent' : 'Copy setup prompt'}</span>
+          </button>
+        </div>
       </div>
-      <p className="ds-works">
+      <div className="mt-9 md:mt-12">
+        <div className="cs-page sc ds-figures">
+          <StudioAsk start={2} plain opens={<Opens name="Design Studio demo" label="Try the live demo" {...DEMO} />} />
+        </div>
+      </div>
+      <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] text-muted-foreground">
         Works with
         {agentHarnesses.map(h => (
-          <span key={h.title} className="ds-harness"><span className="ds-logo" style={{ '--vendor-logo': `url("${h.logo}")` } as CSSProperties} aria-hidden="true" />{h.title}</span>
+          <span key={h.title} className="inline-flex items-center gap-1.5 text-foreground"><span className="ds-logo" style={{ '--vendor-logo': `url("${h.logo}")` } as CSSProperties} aria-hidden="true" />{h.title}</span>
         ))}
       </p>
-      <div className="ds-hero-studio"><StudioAsk /></div>
     </header>
   );
 }
 
+/** What it's for, said once and drawn across the whole sheet. */
+function Why() {
+  return (
+    <section aria-labelledby="why-title" className="mt-(--section)">
+      <div className={`${wide} ${COLUMNS} items-end`}>
+        <h2 id="why-title" className={`${heading} md:col-span-7`}>The flexibility of a one‑off, the truth of production</h2>
+        <p className={`${body} md:col-span-4 md:col-start-9`}>Design Studio builds with your product’s real components, so designs look true. It lives in its own repo, so you can explore freely.</p>
+      </div>
+      <div className="mt-10 md:mt-16"><Ground /></div>
+    </section>
+  );
+}
+
+/** How the work goes, on one idea from its first question to a link. The same project is in all four. */
+function How() {
+  return (
+    <Section part="how" title="From a question to a link" hatch="dots">
+      <div className="cs-page sc ds-figures">
+        <Item first name="Keep the thinking with the work" figure={<Thinking />}>
+          Briefs, decisions and open questions sit beside the prototype as Markdown. Your team reads them on the page, and your agent edits the same files.
+        </Item>
+        <Item name="Sketch it, then make it real" figure={<Fidelity />}>
+          Settle the layout in lo‑fi. Then ask for hi‑fi, and the same screen comes back in your product’s components.
+        </Item>
+        <Item name="Build with your own system" figure={<Systems />}>
+          A system holds your theme, components and rules. Keep one for each job, like Product and Marketing, both on your brand. Each prototype names the one it builds with.
+        </Item>
+        <Item name="Share one lasting link" figure={<OneLink />}>
+          Your agent publishes the Studio to your host and gives you one link. Your team opens it in any browser, with nothing to install.
+        </Item>
+      </div>
+    </Section>
+  );
+}
+
+/** Who works in it, and what's come of it. */
+function InUse() {
+  return (
+    <Section part="in-use" title="In use" hatch="diagonal">
+      <div className={`${wide} mt-(--under)`}>
+        <figure className={`${COLUMNS} items-end`}>
+          <blockquote className={`${heading} md:col-span-8`}>“We have essentially replaced Figma with this at Sublime.”</blockquote>
+          <figcaption className="flex items-center gap-3 text-[15px] leading-snug md:col-span-4 md:justify-self-end">
+            <img src={joe} alt="" width={44} height={44} loading="lazy" className="size-11 border border-(--line) object-cover" />
+            <span><span className="block font-medium">Joe Salowitz</span><span className="text-muted-foreground">Product Designer at Sublime, <a href="https://x.com/JoeSalowitz/status/2114915923283120187" target="_blank" rel="noopener noreferrer" className={link}>on X</a></span></span>
+          </figcaption>
+        </figure>
+        <p className="mt-8"><Link to="work#design-studio" className={`${outlined} w-fit`}>How Sublime’s product team uses it</Link></p>
+        <div className="mt-(--item)">
+          <Films places={places.slice(1, 2)} note="Rua dos Azulejos, being made in my own studio" opens={<Opens name="My studio" label="Open my studio" {...MY_STUDIO} />} />
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/** What's yours: the code, and whatever you add to it. */
+function Yours() {
+  return (
+    <Section part="yours" title="Yours to change" hatch="grid">
+      <Item
+        first
+        name="A home for community‑built design tools"
+        action={<Away href={`${REPOSITORY}/discussions`}>Share what you build</Away>}
+        figure={
+          <ul>
+            {communityTools.map(t => (
+              <li key={t.name} className="border-t border-(--line) last:border-b">
+                <a href={t.href} target="_blank" rel="noopener noreferrer" className="group grid gap-x-8 gap-y-1.5 py-6 lg:grid-cols-[13rem_minmax(0,1fr)_auto]">
+                  <span>
+                    <span className={`${listed} ${rowLink} block`}>{t.name}</span>
+                    <span className={`${small} mt-1.5 block`}>{t.by}</span>
+                  </span>
+                  <span className={body}>{t.does}</span>
+                  <Out size={16} className="mt-1 text-muted-foreground transition-colors group-hover:text-foreground max-lg:hidden" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        }
+      >
+        Design Studio is open source, in a folder you own. Add a skill or library from the community, and your agent uses it in every prototype. A few that pair well.
+      </Item>
+    </Section>
+  );
+}
+
 /** A prompt to take to your agent. A long address in it breaks at its slashes. */
-function Prompt({ step, title, prompt, guide, guideLabel, tools, label }: { step: number; title: string; prompt: string; guide: string; guideLabel: string; tools: string; label: string }) {
+function Prompt({ step, title, prompt, guide, guideLabel, tools, label, first }: { first?: boolean; step: number; title: string; prompt: string; guide: string; guideLabel: string; tools: string; label: string }) {
   const words = useRef<HTMLParagraphElement>(null);
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
@@ -110,16 +205,16 @@ function Prompt({ step, title, prompt, guide, guideLabel, tools, label }: { step
     if (el) setLong(el.scrollHeight > el.clientHeight + 1);
   }, []);
   return (
-    <li className="flex min-w-0 flex-col border border-(--line) p-5 md:p-7">
+    <li className="flex min-w-0 flex-col border-(--line) p-6 not-last:border-b md:p-10 lg:not-last:border-r lg:not-last:border-b-0">
       <h3 className={`${name} flex items-baseline gap-3`}><span aria-hidden="true" className="text-muted-foreground italic tabular-nums">{step}</span>{title}</h3>
-      <div className="mt-5 border-t border-(--line) pt-4">
-        <p ref={words} className={`text-[14px] leading-relaxed [overflow-wrap:anywhere] text-muted-foreground ${open ? '' : 'line-clamp-3'}`}>
+      <div className="mt-5">
+        <p ref={words} className={`text-[15px] leading-relaxed [overflow-wrap:anywhere] text-muted-foreground ${open ? '' : 'line-clamp-4'}`}>
           {prompt.split(/(https:\/\/\S+?)(?=[.,]?(?:\s|$))/).map((part, i) => (i % 2 ? part.split(/(?<=\/)/).map((bit, j) => <Fragment key={`${i}-${j}`}>{j > 0 && <wbr />}{bit}</Fragment>) : part))}
         </p>
         {long && <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)} className={`${link} mt-2 text-[14px] max-sm:-mb-2 max-sm:py-2`}>{open ? 'Show less' : 'Show full prompt'}</button>}
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px]">
-        <button type="button" aria-label={label} onClick={() => copy(prompt)} className={button()}><span aria-live="polite">{copied ? 'Copied' : 'Copy prompt'}</span></button>
+        <button type="button" aria-label={label} onClick={() => copy(prompt)} className={first ? button() : `${outlined} h-11!`}><span aria-live="polite">{copied ? 'Copied' : 'Copy prompt'}</span></button>
         <Away href={guide}>{guideLabel}</Away>
       </div>
       <p className="mt-auto pt-6 text-[14px] text-muted-foreground">{tools}</p>
@@ -127,62 +222,27 @@ function Prompt({ step, title, prompt, guide, guideLabel, tools, label }: { step
   );
 }
 
-function Human() {
+/** The two prompts, on one ruled sheet. */
+function Start() {
   return (
-    <div id="studio-human" className="cs-page sc ds-landing">
-      <Hero />
-      <Slide id="browse-title" title="One workspace for you and your agent" line="Context, flows, screens and canvases sit side by side. Your agent builds them, and you refine them in the same place."><StudioHero /></Slide>
-      <section className="cs-slide" aria-label="Who uses Design Studio">
-        <figure>
-          <blockquote className={`${heading} mx-auto max-w-[24ch]`}>“We have essentially replaced Figma with this at Sublime.”</blockquote>
-          <figcaption className="mt-8 flex items-center justify-center gap-3 text-left text-[15px] leading-snug">
-            <img src={joe} alt="" width={44} height={44} loading="lazy" className="size-11 border border-(--line) object-cover" />
-            <span><span className="block font-medium">Joe Salowitz</span><span className="text-muted-foreground">Product Designer at Sublime, <a href="https://x.com/JoeSalowitz/status/2114915923283120187" target="_blank" rel="noopener noreferrer" className={link}>on X</a></span></span>
-          </figcaption>
-        </figure>
-        <Link to="work#design-studio" className={`${link} mt-8 inline-flex items-center gap-1.5 text-[15px]`}>How Sublime’s product team uses it <HugeiconsIcon icon={ArrowRight01Icon} size={14} aria-hidden="true" /></Link>
-      </section>
-      <Slide id="why-title" title="The flexibility of a one‑off, the truth of production" line="Design Studio builds with your product’s real components, so designs look true. It lives in its own repo, so you can explore freely."><StudioRange /></Slide>
-      <Slide id="systems-title" title="Define a system, then build with it" line="A system holds your theme, components and rules. Keep one for each job, like Product and Marketing, both on your brand. Each prototype names the system it builds with."><div className="ds-square"><StudioSystems /></div></Slide>
-      <Slide id="context-title" title="Keep the thinking with the work" line="Briefs, decisions and open questions sit beside the prototype as Markdown. Your team reads them on the page, and your agent edits the same files."><div className="ds-square"><StudioDocs /></div></Slide>
-      <section className="cs-slide ds-share" aria-labelledby="share-title">
-        <h2 id="share-title">Share a lasting link with your team</h2>
-        <p>Your agent publishes the Studio to your host and gives you one link. Your team opens it in any browser, with nothing to install. <Away href={liveDemo}>See a published Studio</Away></p>
-        <StudioShare />
-      </section>
-      <section className="cs-slide" aria-labelledby="tools-title">
-        <h2 id="tools-title">A home for community-built design tools</h2>
-        <p>Design Studio is a community project, built as a base for other people’s tools. Add a skill or library from the community, and your agent uses it in every prototype. A few that pair well:</p>
-        <ul className="mx-auto mt-12 grid max-w-[560px] gap-x-9 gap-y-12 text-left lg:max-w-none lg:grid-cols-3">
-          {communityTools.map(t => (
-            <li key={t.name}>
-              <a href={t.href} target="_blank" rel="noopener noreferrer" className="group block">
-                <img src={t.image} alt="" loading="lazy" className="aspect-[1200/630] w-full border border-(--line) object-cover" />
-                <span className={`${name} mt-5 block`}><span className={nameLink}>{t.name}</span> <Out size={18} className="align-baseline text-muted-foreground" /></span>
-                <span className={`${body} mt-2 block`}>{t.by}</span>
-                <span className={`${body} mt-3 block text-foreground!`}>{t.does}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section id="get-started" className="cs-slide" aria-labelledby="setup-title">
-        <h2 id="setup-title">Get started with your agent</h2>
-        <p>Two prompts: one runs the Studio on your computer, the other publishes a link your team can open.</p>
-        <ol className="mx-auto mt-12 grid max-w-[560px] gap-5 text-left lg:max-w-none lg:grid-cols-2">
-          <Prompt step={1} title="Install and run locally" prompt={installationPrompt} guide={setupGuide} guideLabel="Installation guide" tools="Agents like Claude Code, Codex, Grok Build and Google Antigravity" label="Copy Design Studio installation prompt" />
-          <Prompt step={2} title="Publish and share" prompt={publishingPrompt} guide={publishingGuide} guideLabel="Publishing guide" tools="Hosts like Cloudflare, Vercel and Netlify" label="Copy Design Studio publishing prompt" />
-        </ol>
-        <p className="pt-6">Built something? <a href={`${REPOSITORY}/discussions`} target="_blank" rel="noopener noreferrer" className={link}>Share it with the community on GitHub</a>, or tag <a href={social.x} target="_blank" rel="noopener noreferrer" className={link}>@itspatmorgan</a> on X.</p>
-      </section>
-      <section className="cs-slide" aria-labelledby="learn-title">
-        <h2 id="learn-title">Go deeper</h2>
-        <p>An interview, a live lesson and an article on why Design Studio exists and how teams use it.</p>
-        <ul className="mx-auto mt-12 grid max-w-[560px] gap-x-9 gap-y-12 text-left lg:max-w-none lg:grid-cols-3">{features.map(f => <li key={f.title}><MediaCard {...f} /></li>)}</ul>
-      </section>
-      <section className="ds-note" aria-labelledby="note-title">
-        <h2 id="note-title" className={heading}>A note from the creator</h2>
-        <div className="mt-10 grid items-start gap-x-20 gap-y-10 md:grid-cols-[minmax(0,1fr)_auto]">
+    <div id="get-started" className="scroll-mt-14 md:scroll-mt-16">
+      <Section part="get-started" title="Get started with your agent" hatch="dots">
+        <div className={`${wide} mt-(--under)`}>
+          <ol className="grid border border-(--line) lg:grid-cols-2">
+            <Prompt first step={1} title="Install and run locally" prompt={installationPrompt} guide={setupGuide} guideLabel="Installation guide" tools="Agents like Claude Code, Codex, Grok Build and Google Antigravity" label="Copy Design Studio installation prompt" />
+            <Prompt step={2} title="Publish and share" prompt={publishingPrompt} guide={publishingGuide} guideLabel="Publishing guide" tools="Hosts like Cloudflare, Vercel and Netlify" label="Copy Design Studio publishing prompt" />
+          </ol>
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+function Letter() {
+  return (
+    <Section part="note" title="A note from the creator" hatch="cross">
+      <div className={`${wide} mt-(--under)`}>
+        <div className="grid items-start gap-x-20 gap-y-10 md:grid-cols-[minmax(0,1fr)_auto]">
           <Link to="about" aria-label="About Patrick Morgan" className="relative block aspect-[4/3] w-full sm:size-[240px] md:order-2 md:mt-2 lg:size-[320px]">
             <Cast hatch="cross" />
             <span className="relative block size-full overflow-hidden border border-(--line)"><img src={livingRoom} alt="Patrick Morgan" loading="lazy" className="size-full scale-[1.55] object-cover object-[43%_54%]" /></span>
@@ -207,8 +267,28 @@ function Human() {
             </nav>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+      <Item
+        name="Interviews and features"
+        figure={
+          <ul>
+            {features.map(f => (
+              <li key={f.href} className="border-t border-(--line) last:border-b">
+                <a href={f.href} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 py-4">
+                  <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+                    <span className={listed}><span className={rowLink}>{f.title}</span></span>
+                    <span className={small}>{f.sub}</span>
+                  </span>
+                  <Out size={16} className="text-muted-foreground transition-colors group-hover:text-foreground" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        }
+      >
+        Why Design Studio exists, and how teams use it.
+      </Item>
+    </Section>
   );
 }
 
@@ -231,11 +311,21 @@ export default function DesignStudio() {
   const [mode, setMode] = useState<Mode>('human');
   return (
     <Site in="design-studio">
-      <div className={wide}>
-        <div className="studio-page">
-          <Head mode={mode} onMode={setMode} />
-          {mode === 'human' ? <Human /> : <Agent />}
+      <div className={site.beat}>
+        <div className={mode === 'human' ? site.sheet : ''}>
+          <div className={wide}><Head mode={mode} onMode={setMode} /></div>
+          {mode === 'human' ? <Hero /> : <div className={wide}><Agent /></div>}
         </div>
+        {mode === 'human' && (
+          <>
+            <Why />
+            <How />
+            <InUse />
+            <Yours />
+            <Start />
+            <Letter />
+          </>
+        )}
       </div>
     </Site>
   );

@@ -1,0 +1,150 @@
+/* The close-ups on Design Studio's own page (Plate.tsx). Their ground and panels are the kit's project card sheet; what's in them is set
+   here, in the page's own pixels, with the Studio's neutrals. */
+.sg {
+  --sg-surface: #fff; --sg-strong: #1b1b19; --sg-weak: #6b6a65; --sg-line: #e6e5e1; --sg-select: #efefed; --sg-pick: var(--stock);
+  --pc-surface: var(--sg-surface); --pc-line: var(--sg-line);
+  margin: 0;
+}
+.paper-theme[data-color-mode="dark"] .sg { --sg-surface: #1a1918; --sg-strong: #ecebe7; --sg-weak: #a3a19b; --sg-line: #33312e; --sg-select: #2a2826; }
+.sg *, .sg *::before, .sg *::after { box-sizing: border-box; }
+.sg-plate.pc.is-sheet { height: auto; border: 1px solid var(--line); }
+.sg .cs-native { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; color: var(--sg-strong); letter-spacing: 0; }
+.sg-in { position: absolute; inset: 0; }
+.sg.cs-loop-reset .cs-native-stage { opacity: 1; }
+.sg-in { transition: opacity 240ms ease; }
+.sg.cs-loop-reset .sg-in { opacity: 0; }
+:is(.sg-md-in, .sg-ask, .sg-chat-in) em { display: inline-block; width: 1.5px; height: 1.1em; margin-left: 2px; vertical-align: -.18em; background: var(--sg-strong); }
+.sg h4 { font-weight: 600; }
+
+/* A screen at the size it's drawn. */
+.sg-screen { position: relative; overflow: hidden; }
+.sg-screen > .sc-os { position: absolute; left: 0; top: 0; border-radius: 0; transform-origin: 0 0; }
+.sg-screen .ss-app { height: 100%; }
+
+/* What takes turns in one place: the one leaving goes first, then the next comes up. */
+.sg-layers, .sg-layers > div:only-child { display: grid; }
+.sg-built .sg-layers > div > div, .sg-parts > p { grid-area: 1 / 1; opacity: 0; transition: opacity 220ms ease; }
+.sg-built .sg-layers > div > .is-on, .sg-parts > .is-on { opacity: 1; transition: opacity 420ms ease 140ms; }
+
+/* The document, and the Markdown it's made from. */
+.sg-doc { left: 36px; top: 28px; width: 548px; height: 316px; }
+.sg-doc-in { padding: 26px 32px 0; }
+.sg-doc-in h4 { font-size: 25px; line-height: 32px; letter-spacing: -.025em; }
+.cs-native .sg-doc-in .is-lead { margin-top: 6px; font-size: 15px; line-height: 22px; color: var(--sg-weak); }
+.sg-doc-in h5 { margin: 22px 0 8px; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -.01em; }
+.sg-doc-in ul { display: grid; gap: 2px; font-size: 15px; line-height: 25px; }
+.sg-doc-in li { position: relative; padding-left: 18px; }
+.sg-doc-in li::before { content: ''; position: absolute; left: 4px; top: 11px; width: 4px; height: 4px; border-radius: 50%; background: var(--sg-weak); }
+.sg-doc-in .is-new { opacity: 0; transition: opacity 300ms ease; }
+.sg-doc-in .is-new.is-on { opacity: 1; }
+/* What was just added is on sand for a moment. */
+.sg-doc-in li > span { padding: 2px 5px; margin: 0 -5px; }
+.sg-doc-in .is-new.is-on > span { animation: sg-added 2600ms ease both; }
+@keyframes sg-added { 0%, 45% { background: var(--sg-pick); color: var(--on-stock); } 100% { background: transparent; } }
+.sg-md { left: 218px; top: 276px; width: 466px; height: 160px; }
+.sg-md-in { font: 400 13.5px/22px 'Geist Mono Variable', ui-monospace, monospace; }
+.sg-md-in header { height: 34px; padding: 0 16px; border-bottom: var(--cs-hairline) solid var(--sg-line); font: 500 13px/34px 'Geist Variable', sans-serif; }
+.sg-md-in ol { margin: 0; padding: 8px 0 0; list-style: none; counter-reset: sg 24; }
+.sg-md-in li { display: flex; min-height: 22px; padding-right: 10px; white-space: nowrap; counter-increment: sg; }
+.sg-md-in li::before { content: counter(sg); flex: none; width: 42px; padding-right: 14px; text-align: right; color: var(--sg-weak); opacity: .6; }
+.sg-md-in li.is-current { background: var(--sg-select); }
+.sg-md-in b { font-weight: 500; color: #a6431f; }
+.paper-theme[data-color-mode="dark"] .sg-md-in b { color: #f0a07c; }
+.sg-md-in span i { font-style: normal; color: var(--sg-weak); }
+
+/* The sketch, and the finished screen drawn across it. */
+.sg-screen-at { left: 36px; top: 28px; width: 648px; height: 386px; }
+.sg-both > div { position: relative; }
+.sg-over { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--at)) 0 0); transition: clip-path 1500ms cubic-bezier(.6, 0, .2, 1); }
+.sg-seam { position: absolute; top: 0; bottom: 0; left: var(--at); width: 2px; margin-left: -1px; background: var(--pen); opacity: 0; transition: left 1500ms cubic-bezier(.6, 0, .2, 1), opacity 200ms ease; }
+.sg-seam.is-on { opacity: 1; }
+.is-held > :is(.sg-over, .sg-seam) { transition-duration: 90ms; transition-timing-function: ease-out; }
+.sg-ask-at { left: 180px; top: 384px; width: 360px; height: 52px; }
+.sg-ask-at > .sg-ask, .sg-chat-in > p.is-ask { font-size: 16px; line-height: 24px; }
+.sg-ask { display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 18px; white-space: nowrap; }
+.sg-ask span, .sg-chat-in > span { display: grid; place-items: center; width: 30px; height: 30px; background: var(--sg-select); color: var(--sg-weak); transition: background-color 200ms ease, color 200ms ease; }
+.sg-ask span.is-ready, .sg-chat-in > span.is-ready { background: var(--sg-strong); color: var(--sg-surface); }
+
+/* The systems, and what the one that's picked builds. */
+.sg-built { left: 208px; top: 32px; width: 476px; height: 400px; }
+.sg-systems { left: 36px; top: 112px; width: 184px; }
+.sg-systems-in { padding: 18px 12px 14px; }
+.sg-systems-in h4 { padding: 0 10px; font-size: 16px; line-height: 22px; letter-spacing: -.01em; }
+.sg-systems-in ul { position: relative; margin-top: 10px !important; }
+.sg-systems-in li { position: relative; height: 38px; padding: 0 10px; font-size: 16px; line-height: 38px; color: var(--sg-weak); transition: color 300ms ease; }
+.sg-systems-in li.is-on { color: var(--sg-strong); }
+.sg-systems-in ul > i { position: absolute; left: 0; right: 0; top: 0; height: 38px; background: var(--sg-select); transform: translateY(calc(var(--on) * 100%)); transition: transform 520ms cubic-bezier(.32, .72, 0, 1); }
+.cs-native .sg-parts > p { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 12px; margin-top: 14px; padding: 16px 10px 4px; border-top: var(--cs-hairline) solid var(--sg-line); color: var(--sg-strong); }
+.sg-parts i { width: 22px; height: 22px; background: var(--e-primary); }
+.sg-parts b { font-size: 17px; line-height: 40px; font-weight: 600; letter-spacing: -.02em; }
+.sg-parts span { grid-column: 1 / -1; justify-self: start; display: grid; align-items: center; height: 30px; padding: 0 12px; border-radius: 6px; background: var(--e-primary); color: #fff; font-size: 13px; font-weight: 500; }
+.sg-parts .is-marketing b { font-size: 38px; letter-spacing: -.04em; }
+.sg-parts .is-marketing span { height: 42px; padding: 0 20px; border-radius: 8px; font-size: 16px; }
+.sg-parts > p { grid-template-rows: 40px 42px; }
+
+/* The ask, the link it comes back with, and what the link opens. */
+.sg-link { position: absolute; inset: 0; }
+.sg-browser { left: 128px; top: 28px; width: 556px; height: 372px; opacity: 0; translate: 0 14px; transition: opacity 320ms ease, translate 600ms cubic-bezier(.22, 1, .36, 1); }
+.is-open > .sg-browser { opacity: 1; translate: none; }
+.sg-browser-in > header { position: relative; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-bottom: var(--cs-hairline) solid var(--sg-line); }
+.sg-browser-in > header i { width: 8px; height: 8px; border: var(--cs-hairline) solid var(--sg-weak); }
+.sg-browser-in > header span { position: absolute; inset: 0; text-align: center; font-size: 13px; line-height: 34px; }
+.sg-browser-in .dx-window.dx-window { border-radius: 0; box-shadow: none; }
+.sg-chat { left: 36px; top: 264px; width: 344px; height: 168px; translate: 152px -116px; transition: translate 700ms cubic-bezier(.32, .72, 0, 1), height 420ms cubic-bezier(.32, .72, 0, 1); }
+/* While it's only the message, the card is only as tall as the message. */
+.is-asking > .sg-chat { height: 64px; translate: 152px -64px; }
+.is-open > .sg-chat { translate: none; }
+.sg-chat-in { padding: 20px 20px 18px; }
+.sg-chat-in > p.is-ask { min-height: 24px; font-weight: 500; }
+.sg-chat-in > div { opacity: 0; transition: opacity 320ms ease 160ms; }
+.sg-chat-in > div.is-on { opacity: 1; }
+.cs-native .sg-chat-in > div p { display: flex; align-items: center; gap: 8px; margin-top: 22px; font-size: 14px; line-height: 20px; color: var(--sg-weak); white-space: nowrap; }
+.sg-chat-in > div svg { color: #2b8a5f; }
+.sg-chat-in b { display: block; margin-top: 12px; padding: 0 16px; background: var(--sg-pick); color: var(--on-stock); font: 500 17px/48px 'Geist Mono Variable', ui-monospace, monospace; }
+.sg-chat-in > span { position: absolute; right: 14px; top: 17px; }
+
+/* A phone's plate is a square, with the one in front under the one behind rather than beside it. */
+.is-tall .sg-doc { left: 20px; top: 20px; width: 360px; height: 262px; }
+.is-tall .sg-doc-in { padding: 18px 20px 0; }
+.is-tall .sg-doc-in h4 { font-size: 21px; line-height: 28px; }
+.is-tall .sg-doc-in .is-lead { font-size: 14px; line-height: 20px; }
+.is-tall .sg-doc-in h5 { margin: 14px 0 4px; font-size: 16px; }
+.is-tall .sg-doc-in ul { font-size: 13px; line-height: 24px; white-space: nowrap; }
+.is-tall .sg-doc-in li { padding-left: 14px; }
+.is-tall .sg-doc-in li::before { left: 1px; }
+.is-tall .sg-md { left: 20px; top: 234px; width: 360px; height: 146px; }
+.is-tall .sg-md-in { font-size: 13px; line-height: 20px; }
+.is-tall .sg-md-in li { padding-right: 12px; }
+.is-tall .sg-md-in li::before { content: none; }
+.is-tall .sg-md-in li { min-height: 20px; padding-left: 14px; }
+.is-tall .sg-md-in li:nth-child(2) { display: none; }
+.is-tall .sg-md-in li { white-space: normal; }
+.is-tall .sg-screen-at { left: 24px; top: 24px; width: 352px; height: 306px; }
+.is-tall .sg-ask-at { left: 32px; top: 318px; width: 336px; height: 56px; }
+.is-tall .sg-built { left: 24px; top: 24px; width: 352px; height: 240px; }
+.is-tall .sg-systems { left: 24px; top: 178px; width: 196px; }
+.is-tall .sg-systems-in { padding: 14px 10px 10px; }
+.is-tall .sg-systems-in ul { margin-top: 4px !important; }
+.is-tall .sg-systems-in li, .is-tall .sg-systems-in ul > i { height: 32px; line-height: 32px; }
+.is-tall .sg-parts > p { grid-template-rows: 36px 36px; gap: 2px 12px; margin-top: 6px; padding: 4px 10px 0; }
+.is-tall .sg-parts .is-marketing b { font-size: 30px; }
+.is-tall .sg-parts .is-marketing span { height: 36px; }
+.is-tall .sg-browser { left: 20px; top: 20px; width: 360px; height: 266px; }
+.is-tall .sg-chat { left: 28px; top: 212px; width: 344px; height: 168px; translate: 0 -96px; }
+.is-tall .is-asking > .sg-chat { height: 64px; translate: 0 -44px; }
+
+@media (prefers-reduced-motion: reduce) { .sg *, .sg *::before, .sg *::after { animation: none !important; transition: none !important; } }
+
+/* The agent's window at the top of the page, drawn as the site draws its others: square, in hairlines, on paper. */
+.is-plain { --card: #fff; --muted: #f1efea; }
+.paper-theme[data-color-mode="dark"] .is-plain { --card: #161412; --muted: #26231f; }
+.is-plain .hx-agent-bar { gap: 14px; background: var(--background); }
+.is-plain :is(.hx-agent-bar, .hx-chat, .hx-browser-bar) { border-color: var(--line); }
+.is-plain .hx-agent-dots i { width: 9px; height: 9px; border: 1px solid color-mix(in srgb, var(--foreground) 45%, transparent); border-radius: 0; background: none; }
+.is-plain :is(.hx-msg, .hx-composer, .hx-send, .hx-url, .hx-url i) { border-radius: 0; }
+.is-plain .hx-msg { background: var(--muted); font-size: 15px; line-height: 22px; }
+.is-plain .hx-reply { font-size: 14px; }
+.is-plain .hx-composer { box-shadow: inset 0 0 0 1px var(--line); }
+.is-plain .hx-composer p { height: 44px; font-size: 15px; line-height: 22px; }
+.is-plain .hx-send { width: 28px; height: 28px; }
+.is-plain .hx-browser { background: var(--card); }

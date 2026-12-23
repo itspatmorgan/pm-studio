@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUp02Icon, ArrowLeft01Icon, ArrowRight01Icon, Comment01Icon, CursorMagicSelection02Icon, Refresh01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { icon } from '../studio-case/StudioUI';
 import { agentHarnesses } from './harnesses';
@@ -33,7 +33,9 @@ type Phase = 'typing' | 'working' | 'done';
 // Each message's segment fills over its whole turn: typing, the send pause, the work, and the hold (the last one holds a little longer).
 const steps = turns.map((t, i) => ({ label: t.ask, ms: Math.ceil(t.ask.length / 2) * TYPE_MS * 2 + 380 + WORK_MS + HOLD_MS + (i === turns.length - 1 ? 800 : 0) }));
 
-export default function StudioAsk() {
+/** `start` is the message it opens on, already answered, with the ones before it in the thread. `plain` draws the window as the site draws its
+ *  others, square and in hairlines. `opens` is a way into the real one, for the window's corner. */
+export default function StudioAsk({ start = 0, plain = false, opens }: { start?: number; plain?: boolean; opens?: ReactNode }) {
   const reduced = useReduced();
   const ref = useRef<HTMLDivElement>(null);
   const thread = useRef<HTMLDivElement>(null);
@@ -41,9 +43,9 @@ export default function StudioAsk() {
   const [playing, setPlaying] = useState(true);
   // The page opens on the first result, not an empty thread: the first frame a visitor sees shows the Studio at work. It holds
   // there, then the conversation carries on; after the loop it starts again from an empty thread, as a chat does.
-  const [turn, setTurn] = useState(0);
+  const [turn, setTurn] = useState(start);
   const [phase, setPhase] = useState<Phase>('done');
-  const [typed, setTyped] = useState(turns[0].ask.length);
+  const [typed, setTyped] = useState(turns[start].ask.length);
   const [opening, setOpening] = useState(true);
   // The server renders the Studio at its full desktop size; it scales to the browser pane only once it hydrates. Until then its
   // content stays hidden, then fades in at the right size, so the first result never jumps in scale on load.
@@ -125,7 +127,7 @@ export default function StudioAsk() {
   const onBrowser = reduced || phase === 'done';
   const k = camW * PHONE_RATIO / PHONE_H;
   const camStyle = phone && camW ? { transform: `scale(${k}) translateX(${onBrowser ? camW / k - PHONE_W : 0}px)` } : undefined;
-  return <div className="hx-ask-wrap" ref={ref}>
+  return <div className={`hx-ask-wrap ${plain ? 'is-plain' : ''}`} ref={ref}>
   <div className={`hx-cam ${phone && camW ? 'is-ready' : ''} ${settled ? 'is-settled' : ''}`} ref={cam} data-stage>
   <div className={`hx-agent ${fading ? 'is-fading' : ''}`} style={camStyle}>
     <header className="hx-agent-bar">
@@ -161,8 +163,9 @@ export default function StudioAsk() {
       </div>
     </div>
   </div>
+  {opens}
   </div>
-  <StepBar title="the conversation" steps={opening ? [{ ...steps[0], ms: HOLD_MS }, ...steps.slice(1)] : steps} current={turn} done={false} playing={playing && visible && !reduced} cut={cut} reduced={reduced}
+  <StepBar title="the conversation" steps={opening ? steps.map((s, i) => i === start ? { ...s, ms: HOLD_MS } : s) : steps} current={turn} done={false} playing={playing && visible && !reduced} cut={cut} reduced={reduced}
     onJump={i => { goTo(i); setPlaying(true); }} onToggle={() => setPlaying(p => !p)} />
   </div>;
 }

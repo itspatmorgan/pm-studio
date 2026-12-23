@@ -1,0 +1,149 @@
+/* The band is as wide as the page, and its three places are the page's column in thirds. Each hatch covers its own edge of the paper and
+   two of the thirds, so the middle one has both. */
+.ground {
+  --column: min(100%, var(--sheet));
+  --third: calc((var(--column) - 5rem) / 3);
+  --edge: calc((100% - var(--column)) / 2 + 2.5rem);
+  --band: 17rem;
+  position: relative;
+  width: 100%;
+}
+.left,
+.right {
+  position: absolute;
+  top: 0;
+  height: var(--band);
+  width: calc(var(--edge) + var(--third) * 2);
+  border-block: 1px solid var(--line);
+  transition: clip-path 1100ms cubic-bezier(0.6, 0, 0.2, 1);
+}
+.left {
+  left: 0;
+  border-right: 1px solid var(--line);
+}
+.right {
+  right: 0;
+  border-left: 1px solid var(--line);
+}
+.left::before,
+.right::before {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--pen) 46%, transparent);
+  content: '';
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M-3 3L3-3M0 12L12 0M9 15L15 9' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E") left top / 12px 12px;
+}
+.right::before {
+  transform: scaleX(-1);
+}
+.places {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.places li {
+  display: grid;
+  grid-template-rows: var(--band) auto;
+  place-items: center;
+  text-align: center;
+}
+.tile {
+  display: grid;
+  width: fit-content;
+  height: 3.5rem;
+  place-items: center;
+  padding-inline: 1.5rem;
+  border: 1px solid color-mix(in oklab, var(--pen) 55%, transparent);
+  background: var(--background);
+  white-space: nowrap;
+}
+.main .tile {
+  height: 5rem;
+  padding-inline: 2.25rem;
+  background: var(--stock);
+  color: var(--on-stock);
+  font-size: 2rem;
+  transition: opacity 500ms ease 800ms;
+}
+.says {
+  margin-top: 1.5rem;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.says span {
+  display: block;
+}
+.main .says {
+  color: var(--foreground);
+}
+/* A tablet's thirds are narrower, so the names are smaller in them. */
+@media (max-width: 1023px) {
+  .tile {
+    padding-inline: 0.875rem;
+    font-size: 1.125rem;
+  }
+  .main .tile {
+    padding-inline: 1.25rem;
+    font-size: 1.5rem;
+  }
+}
+/* A phone stands them one over the other: the two hatches come from the top and the bottom, and cross in the middle. */
+@media (max-width: 767px) {
+  .ground {
+    --row: 9.5rem;
+  }
+  .left,
+  .right {
+    width: 100%;
+    height: calc(var(--row) * 2);
+    border-inline: 0;
+  }
+  .right {
+    top: var(--row);
+  }
+  .places {
+    grid-template-columns: 1fr;
+  }
+  .places li {
+    display: grid;
+    height: var(--row);
+    grid-template-rows: auto auto;
+    place-content: center;
+  }
+  .tile,
+  .main .tile {
+    height: auto;
+    padding: 0.625rem 1.25rem;
+  }
+  .main .tile {
+    font-size: 1.75rem;
+  }
+  .says {
+    margin-top: 0.5rem;
+    padding-inline: 0.625rem;
+    background: var(--background);
+    font-size: 14px;
+  }
+  .says span {
+    display: inline;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .ground:not([data-drawn]) .left {
+    clip-path: inset(0 100% 0 0);
+  }
+  .ground:not([data-drawn]) .right {
+    clip-path: inset(0 0 0 100%);
+  }
+  .ground:not([data-drawn]) .main .tile {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .left,
+  .right,
+  .main .tile {
+    transition: none;
+  }
+}

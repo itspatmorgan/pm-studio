@@ -42,3 +42,6 @@ Use the real product and its words. Never stand-ins.
 - The coding agent in the visuals is a plain chat, not any one product's screen, since the Studio works with several.
 - What a visual opens is the real Studio, never a wireframe of it.
 - On phones, every visual on the page is square.
+- The page is one of the site's own, an Unknown Arts project: the same type, title blocks and dotted paper. What's its own is the size of its opening, the hatched band that crosses the whole sheet, and one thing to ask for.
+- It reads in the order someone decides: what it is, why it's needed, how the work goes, what's made with it, what they can change, then how to begin.
+- The opening shows the whole window, once. The four pictures under "From a question to a link" are close-ups, and each makes one point.
