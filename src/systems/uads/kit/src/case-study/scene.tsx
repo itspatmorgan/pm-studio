@@ -1,5 +1,5 @@
-import { createContext, useContext, type Context, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
-import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react';
+import { Fragment, createContext, useContext, type Context, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { AnimatePresence, animate, cubicBezier, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowReloadHorizontalIcon, Cursor01Icon, PauseIcon, PlayIcon } from '@hugeicons/core-free-icons';
 import { usePhone } from '../hooks';
@@ -61,15 +61,18 @@ export function Zoom({ width, to = 1020, children, style, zoomRef }: { width: nu
 
 /** Stage geometry, in stage pixels: a 1240 px stage with the card inset 64 px, so a 1000 px screen renders at about its true size on a
  *  laptop. The card bleeds off the stage's bottom edge, as a page that goes on; a `contained` screen that ends sits whole inside the
- *  stage instead. Phones get the same stage (see `phoneCrop`). */
-export function useStage({ wide, height = 760, contained = false }: { wide: number; height?: number; contained?: boolean }) {
+ *  stage instead. Phones get the same stage (see `phoneCrop`).
+ *  With an `address`, the stage is a browser window: 16 by 9, square, and the screen's only container. The page under its bar ends at
+ *  the window's edge and scrolls, as the product does. */
+const WINDOW = { width: 1240, height: 698, inset: 0, top: 36, ring: 0, bottom: 0 };
+export function useStage({ wide, height = 760, contained = false, address }: { wide: number; height?: number; contained?: boolean; address?: string }) {
   const format = useContext(FormatContext);
   const phone = usePhone() && !format;
   const g = format
     ? { width: format.width, height: format.height, inset: format.inset, top: format.top, ring: format.ring, bottom: contained ? format.inset : 0 }
-    : { width: 1240, height, inset: 64, top: 64, ring: 16, bottom: contained ? 64 : 0 };
+    : address ? WINDOW : { width: 1240, height, inset: 64, top: 64, ring: 16, bottom: contained ? 64 : 0 };
   const card = g.width - g.inset * 2;
-  return { phone, W: wide, g, card, box: { width: wide, height: (g.height - g.top - g.bottom) * wide / card } };
+  return { phone, address: format ? undefined : address, W: wide, g, card, box: { width: wide, height: (g.height - g.top - g.bottom) * wide / card } };
 }
 
 /** A format outside the site, such as a slide or a social post: the stage's size and the card's inset, top and ring, in that format's
@@ -109,11 +112,14 @@ export function SceneFrame({ scene, stage, label, title, size = 'wide', controls
   const { g, card } = stage;
   const format = useContext(FormatContext);
   const screen = (crop?: Format['crop']) => <NativeStage width={g.width} height={g.height} crop={crop}>
-    <div className={`cs-shell ${g.bottom ? 'is-contained' : ''}`} style={{ left: g.inset - g.ring, top: g.top - g.ring, bottom: g.bottom ? g.bottom - g.ring : 0, width: card + g.ring * 2, padding: g.bottom ? g.ring : `${g.ring}px ${g.ring}px 0` }}>
+    {stage.address ? <div className="cs-window">
+      <div className="cs-window-bar" style={{ height: g.top }}><i /><i /><i /><span>{stage.address}</span></div>
+      <div className="cs-window-page"><Zoom key={scene.take} width={stage.W} to={card}>{children}</Zoom></div>
+    </div> : <div className={`cs-shell ${g.bottom ? 'is-contained' : ''}`} style={{ left: g.inset - g.ring, top: g.top - g.ring, bottom: g.bottom ? g.bottom - g.ring : 0, width: card + g.ring * 2, padding: g.bottom ? g.ring : `${g.ring}px ${g.ring}px 0` }}>
       <div className="cs-card">
         <Zoom key={scene.take} width={stage.W} to={card}>{children}</Zoom>
       </div>
-    </div>
+    </div>}
   </NativeStage>;
   // In a format, the stage alone at the format's size: no tour, and what the recorder needs to know about the scene's playback.
   if (format) return <figure className={`cs-scene ${scene.fade ? 'cs-loop-reset' : ''}`} ref={scene.ref as RefObject<HTMLElement>} aria-label={label} data-cycle={scene.cycle} data-done={scene.done} data-step={scene.step} data-steps={scene.count}>
@@ -124,7 +130,7 @@ export function SceneFrame({ scene, stage, label, title, size = 'wide', controls
     <figcaption className="sr-only">{scene.caption}</figcaption>
   </figure>;
   return <figure className={`cs-scene ${scene.fade ? 'cs-loop-reset' : ''}`} ref={scene.ref as RefObject<HTMLElement>} aria-label={label}>
-    <div className={`cs-stage texture-bg cs-frame is-${size}`}>
+    <div className={`cs-stage texture-bg cs-frame is-${size} ${stage.address ? 'is-window' : ''}`}>
       {bar && <div className="cs-stage-bar">{bar}</div>}
       {screen(stage.phone ? phoneCrop(scene.step > 0 && !scene.reduced ? focus : null, stage) : undefined)}
     </div>
@@ -250,15 +256,24 @@ export function SceneTour({ scene, title, caption = true }: { scene: Scene; titl
 export type View = { x: number; y: number; s: number };
 export const HOME: View = { x: 0, y: 0, s: 1 };
 const CameraScale = createContext<MotionValue<number> | null>(null);
+const PageScroll = createContext<MotionValue<number> | null>(null);
+/** How far a scrolling page has gone, for a bar that stays at the window's top: set it as the bar's `y`. */
+export function usePageScroll() { const still = useMotionValue(0); return useContext(PageScroll) ?? still; }
+
+/** A flick of a trackpad: off fast, then a long glide to a stop. */
+const FLICK = cubicBezier(.22, .61, .2, 1), FLICK_S = .8, FLICK_PX = 380;
 
 /** A camera over the screen: `view` puts source point (x, y) at the frame's top left at scale `s`, for a `width` × `height` frame.
  *  A move keeps the point under the frame's center travelling in a straight line while the scale changes geometrically, so a zoom
  *  reads as one gesture rather than a pan and a zoom fighting each other. Moves ease in and out and take longer the further they go.
  *  The first view it is given lands without a move, so a scene never opens on a jump. */
-export function Camera({ view, width, height, children, cameraRef, style, reduced = false }: { view: View; width: number; height: number; children: ReactNode; cameraRef?: RefObject<HTMLDivElement | null>; style?: CSSProperties; reduced?: boolean }) {
+export function Camera({ view, width, height, children, cameraRef, style, reduced = false, page = 0 }: { view: View; width: number; height: number; children: ReactNode; cameraRef?: RefObject<HTMLDivElement | null>; style?: CSSProperties; reduced?: boolean; /** The page's full height, for a page that scrolls in its window rather than a camera that moves over it. */ page?: number }) {
   const s = useMotionValue(view.s);
   const cx = useMotionValue(view.x + width / 2 / view.s);
   const cy = useMotionValue(view.y + height / 2 / view.s);
+  const thumb = useMotionValue(0);
+  const top = useTransform(() => cy.get() - height / 2 / s.get());
+  const thumbTop = useTransform(top, y => page ? y / page * height : 0);
   const transform = useTransform(() => {
     const k = s.get();
     return `scale(${k}) translate(${-(cx.get() - width / 2 / k)}px, ${-(cy.get() - height / 2 / k)}px)`;
@@ -273,15 +288,26 @@ export function Camera({ view, width, height, children, cameraRef, style, reduce
     // Distance in on-screen pixels: the center's travel plus how much the zoom changes.
     const travel = Math.hypot(to.cx - from.cx, to.cy - from.cy) * Math.max(from.s, to.s) + Math.abs(Math.log(to.s / from.s)) * width;
     if (travel < 1) { jump(); return; }
+    if (page) {
+      // A page scrolls the way a hand moves it: in flicks, each quick to start and slow to stop, with its scrollbar showing.
+      const flicks = Math.max(1, Math.round(travel / FLICK_PX));
+      thumb.jump(1);
+      const scroll = animate(0, flicks, { duration: flicks * FLICK_S, ease: 'linear', onUpdate: p => {
+        const i = Math.min(flicks - 1, Math.floor(p));
+        cy.set(from.cy + (to.cy - from.cy) * (i + FLICK(p - i)) / flicks);
+      }, onComplete: () => { animate(thumb, 0, { delay: .5, duration: .3 }); } });
+      return () => scroll.stop();
+    }
     const controls = animate(0, 1, {
       duration: travelTime(travel, { min: .55 }), ease: EASE.travel,
       onUpdate: p => { s.set(from.s * Math.pow(to.s / from.s, p)); cx.set(from.cx + (to.cx - from.cx) * p); cy.set(from.cy + (to.cy - from.cy) * p); },
     });
     return () => controls.stop();
   }, [view.x, view.y, view.s, width, height, reduced]);
-  return <CameraScale.Provider value={s}>
+  return <PageScroll.Provider value={page ? top : null}><CameraScale.Provider value={s}>
     <motion.div ref={cameraRef} className="cs-camera" style={{ transform, ...style }}>{children}</motion.div>
-  </CameraScale.Provider>;
+    {page > height && <motion.i className="cs-scrollbar" aria-hidden="true" style={{ y: thumbTop, height: height * height / page, opacity: thumb }} />}
+  </CameraScale.Provider></PageScroll.Provider>;
 }
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -346,19 +372,12 @@ export function useShot(key: string | null, view: View | null): View {
   return held.current?.view ?? HOME;
 }
 
-/** Quiets everything on the page but `on`, for a step whose point is something to read rather than something to click. It fades in
- *  where it's needed and glides from one thing to the next. Goes inside the Camera, with a rect from `useTargets`. */
-export function Spotlight({ on, pad = 10 }: { on: Rect | null; pad?: number }) {
-  const held = useRef<Rect | null>(null);
-  const lit = useRef(false);
-  const arriving = !lit.current;
-  useEffect(() => { lit.current = !!on; }, [!!on]);
-  if (on) held.current = on;
-  const r = held.current;
-  if (!r) return null;
-  return <motion.div className="cs-spotlight" aria-hidden="true" initial={{ opacity: 0 }}
-    animate={{ x: r.x - pad, y: r.y - pad, width: r.w + pad * 2, height: r.h + pad * 2, opacity: on ? 1 : 0 }}
-    transition={{ default: arriving ? { duration: 0 } : { duration: .45, ease: EASE.travel }, opacity: { duration: .4 } }} />;
+/** Where the pointer is on the screen: a page's point as the window shows it, or, once that's gone (the click opened another page),
+ *  where it was left. A pointer drawn over the page, not in it, holds still while the page scrolls under it. */
+export function useCursor(at: { x: number; y: number } | null, view: View) {
+  const left = useRef<{ x: number; y: number } | null>(null);
+  if (at) left.current = { x: (at.x - view.x) * view.s, y: (at.y - view.y) * view.s };
+  return left.current;
 }
 
 /** The cursor's size and its press ring's, in stage pixels: large enough to follow at a glance, as in our films (src/modules/film). */
@@ -476,7 +495,8 @@ export function CountUp({ to, run, duration = 1.1, format = (n: number) => Strin
 
 /** One screen at a time, keyed by `id`: going to the next screen fades the old one out and brings the new one up, like a page load
  *  that has already happened. */
-export function Screens({ id, children }: { id: string; children: ReactNode }) {
+export function Screens({ id, children, load = false }: { id: string; children: ReactNode; /** Another page in a browser: it's there, with no entrance. */ load?: boolean }) {
+  if (load) return <Fragment key={id}>{children}</Fragment>;
   // popLayout lifts the outgoing screen out of the flow, so the two crossfade over each other and the card is never empty.
   return <AnimatePresence mode="popLayout" initial={false}>
     <motion.div key={id} initial={{ opacity: 0, y: 8, filter: 'blur(3px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, filter: 'blur(2px)', transition: { duration: .3, ease: EASE.travel } }}

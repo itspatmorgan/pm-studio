@@ -86,6 +86,10 @@
   border-color: transparent;
   background: none;
 }
+/* A stage that is itself a browser window keeps its edge: it's the picture's own. */
+.bare.bare.bare.bare [class~='cs-stage'][class~='is-window'] {
+  border-color: var(--line);
+}
 /* In the show the steps are the rule between the picture and the bar under it, broken where one ends and the next begins. They reach
    up over the picture's field to be easy to press, and barely down, so they take nothing from the bar's own buttons. */
 .steps {

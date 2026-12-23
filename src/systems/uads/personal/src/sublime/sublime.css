@@ -209,24 +209,24 @@
 .sb-mark-row { box-shadow: inset 0 0 0 2px var(--sb-spam); background: color-mix(in srgb, var(--sb-spam) 8%, var(--sb-card)) !important; }
 
 /* Message content preview. */
-.sb-tabs-row { display: flex; gap: 18px; font-size: 13px; color: var(--sb-weak); border-bottom: 1px solid var(--sb-border); padding-bottom: 8px; }
-.sb-tabs-row b { font-weight: 500; color: var(--sb-strong); box-shadow: 0 10px 0 -8px var(--sb-button); }
-/* The reported email, as a mail client shows it: sender row, the gateway's warning edge to edge, then the message. */
-.sb-mail { border: 1px solid var(--sb-border); border-radius: 4px; overflow: hidden; font-size: 14px; line-height: 20px; }
-.sb-mail-head { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; padding: 14px 18px; }
-.sb-mail-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--sb-secondary); color: var(--sb-weak); box-shadow: inset 0 0 0 1px var(--sb-border-strong); font-size: 12px; font-weight: 500; }
-.sb-mail-from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sb-mail-from b { font-weight: 600; }
-.sb-mail-from span { font-size: 12px; color: var(--sb-weak); }
-.sb-mail-caution { padding: 8px 18px; background: color-mix(in srgb, #F5C542 22%, var(--sb-card)); font-size: 13px; }
-.sb-mail-caution b { font-weight: 600; }
-.sb-mail-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 24px; align-items: start; padding: 20px 18px; }
+.sb-tabs-row { display: flex; gap: 24px; height: 40px; padding: 0 16px; font-size: 13px; color: var(--sb-weak); }
+.sb-tabs-row > * { display: flex; align-items: center; border-block: 2px solid transparent; }
+.sb-tabs-row b { font-weight: 500; color: var(--sb-strong); border-bottom-color: var(--sb-button); }
+/* The reported email, on the gray the product sets a message against. Its colors are its own, the same in both themes. */
+.sb-mail-well { padding: 20px; background: var(--sb-secondary); }
+.sb-mail { max-width: 600px; margin: 0 auto; background: #fff; color: #24262b; font-size: 14px; line-height: 21px; }
+.sb-mail b { font-weight: 600; }
+.sb-mail-brand { display: flex; align-items: center; gap: 9px; padding: 14px 28px; background: #14305c; color: #fff; font-size: 18px; letter-spacing: -.2px; }
+.sb-mail-brand span { margin-left: auto; font-size: 12px; letter-spacing: 0; opacity: .8; }
+.sb-mail-body { display: grid; gap: 18px; padding: 26px 28px 24px; }
+.sb-mail-title { font-size: 22px; font-weight: 600; line-height: 28px; letter-spacing: -.3px; color: #14305c; }
+.sb-mail-cols { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: start; }
 .sb-mail-copy { display: grid; gap: 12px; }
-.sb-mail-title { font-size: 20px; font-weight: 600; line-height: 26px; letter-spacing: -.2px; }
-/* Dark on light in both themes, as a code has to be to scan. */
-.sb-mail-qr { width: 124px; height: 124px; background: #fff; fill: #1A1B16; }
-.paper-theme[data-color-mode="dark"] .sb-mail-qr { background: #ede9e4; }
-.sb-mail-foot { grid-column: 1 / -1; padding-top: 12px; border-top: 1px solid var(--sb-border); font-size: 12px; line-height: 16px; color: var(--sb-weak); }
+.sb-mail-qr { width: 128px; height: 128px; fill: #16181c; }
+.sb-mail-facts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 12px 0; border-block: 1px solid #dfe3ea; }
+.sb-mail-facts dt { font-size: 12px; line-height: 16px; color: #656b76; }
+.sb-mail-facts dd { margin: 2px 0 0; font-weight: 600; }
+.sb-mail-foot { padding: 14px 28px 18px; background: #f3f5f8; font-size: 12px; line-height: 18px; color: #656b76; }
 
 /* ADÉ page tiles and empty state. */
 .sb-tile { width: 180px; padding: 14px 16px; border: 1px solid var(--sb-border); }
@@ -260,18 +260,12 @@
 /* The in-progress job (InProgressTimelineItem): ADÉ's mark over its working line, inside the agentic border. */
 .sb-working { position: relative; padding: 1.5px; border-radius: 6px; }
 .sb-working::before { content: ''; position: absolute; inset: 0; border-radius: 6px; background: var(--sb-agentic); background-size: 300% 100%; animation: sb-agentic 3s linear infinite; }
-.sb-working > div { position: relative; display: grid; place-items: center; align-content: center; gap: 18px; height: 168px; border-radius: 5px; background: var(--sb-card); }
+.sb-working > div { position: relative; display: grid; place-items: center; align-content: center; gap: 18px; height: 250px; border-radius: 5px; background: var(--sb-card); }
 /* A monochrome shimmer: muted text with a brighter sweep, so the border's gradient stays the only color. */
 .sb-working-text { font-size: 16px; font-weight: 500; background: linear-gradient(90deg, var(--sb-weak) 0%, var(--sb-weak) 35%, var(--sb-strong) 50%, var(--sb-weak) 65%, var(--sb-weak) 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sb-shimmer 2.4s linear infinite; }
 @keyframes sb-shimmer { from { background-position: 100% 0; } to { background-position: -200% 0; } }
 @keyframes sb-float { 50% { transform: translateY(-6px); } }
-.sb-working-phrase { animation: sb-phrase-in 360ms var(--sb-ease-out) both; }
-@keyframes sb-phrase-in { from { opacity: 0; transform: translateY(3px); filter: blur(2px); } }
-@media (prefers-reduced-motion: reduce) { .sb-caret, .sb-working::before, .sb-working-text, .sb-working-phrase { animation: none !important; } }
-/* The jobs filter (RecommendationStatusSelection): a lavender chip holding its value in an inset pill. */
-/* The jobs list's filter, as a compact dropdown: a filter icon, what it shows, and a chevron. */
-.sb-jobs-filter { justify-content: flex-start; gap: 7px; width: fit-content; height: 30px; padding: 0 8px 0 10px; font-size: 13px; }
-.sb-jobs-filter svg:first-child { color: var(--sb-weak); }
+@media (prefers-reduced-motion: reduce) { .sb-caret, .sb-working::before, .sb-working-text { animation: none !important; } }
 .sb-disc { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--sb-secondary); color: var(--sb-strong); }
 .sb-disc i { position: absolute; right: -3px; top: -3px; display: flex; padding: 1px; border-radius: 50%; background: var(--sb-card); }
 .sb-btn.is-ghost { background: transparent; color: var(--sb-link); box-shadow: none; }
@@ -310,3 +304,14 @@
 .sb-pc-swap > .sb-pc-done.is-on { transform: none; }
 .sb-pc-proof b { font-weight: 600; color: var(--sb-strong); }
 @media (prefers-reduced-motion: reduce) { .sb-pc-agent::before, .sb-pc-art { transition: none; } .sb-pc-swap > * { transition: none; } }
+
+/* What the pointer is over. */
+.sb-hunt-head { transition: background 160ms ease; }
+.sb-hunt-head.is-hover, .sb-ext.is-hover { background: var(--sb-hover); }
+.sb-textarea.is-focus { color: var(--sb-strong); box-shadow: inset 0 0 0 1px var(--sb-button), 0 0 0 3px color-mix(in srgb, var(--sb-button) 20%, transparent); }
+.sb-tip { position: absolute; left: 12px; top: calc(100% + 8px); z-index: 6; padding: 6px 10px; border-radius: 4px; background: var(--sb-strong); color: var(--sb-card); font-size: 12px; line-height: 16px; white-space: nowrap; transition: opacity 150ms ease 450ms; }
+.sb-tip.is-out { opacity: 0; transition: none; }
+/* The jobs filter (RecommendationStatusSelection): the product's lavender chip, its value in an inset pill. */
+.sb-filter { display: inline-flex; align-items: center; gap: 6px; width: fit-content; height: 28px; padding: 0 4px 0 10px; border-radius: 4px; background: color-mix(in srgb, #7c3aed 14%, var(--sb-card)); font-size: 13px; }
+.sb-filter span { padding: 0 8px; border-radius: 3px; line-height: 20px; background: color-mix(in srgb, #7c3aed 5%, var(--sb-card)); }
+.sb-working-art { width: 84px; }

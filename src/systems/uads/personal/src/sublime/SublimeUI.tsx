@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { CountUp, Expand } from '@unknown-arts/kit/case-study/scene';
+import { motion } from 'motion/react';
+import { Expand, usePageScroll } from '@unknown-arts/kit/case-study/scene';
 import adeArt from './assets/ade_triangle.webp?url';
 import asaArt from './assets/asa_cube.webp?url';
 import './sublime.css';
@@ -61,6 +62,7 @@ export function RuleCode({ lines = rule.length, style }: { lines?: number; style
 // Small product icons, drawn to the Font Awesome shapes the product uses.
 export const Icon = {
   chevron: (dir: 'right' | 'down' = 'right') => <svg className="sb-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style={{ transform: dir === 'down' ? 'rotate(90deg)' : undefined }}><path d="M4.5 2.5L8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  info: <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" /><path d="M6 5.4v3M6 3.4v.2" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" /></svg>,
   external: <svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 1.5h4v4M12.5 1.5L6.5 7.5M11 8.5v3a1 1 0 0 1-1 1H2.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h3" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>,
   user: <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M2.5 14.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg>,
   stopwatch: <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9.2" r="5.6" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M6 1.5h4M8 1.5v2M8 9.2V6.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" /></svg>,
@@ -74,10 +76,14 @@ export const Icon = {
   rejected: <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#fff" /><path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4" stroke="var(--sb-reject)" strokeWidth="1.5" strokeLinecap="round" /></svg>,
 };
 
-/** The page shell every screen shares: the product's breadcrumb bar over the page content. */
+/** The window every screen is in: 1120 px of the product, at Sublime's own address. */
+export const WINDOW = { wide: 1120, address: 'platform.sublime.security' };
+
+/** The page shell every screen shares: the product's breadcrumb bar, which stays put, over the page content, which scrolls. */
 export function Page({ crumbs, children, style }: { crumbs: string[]; children: ReactNode; style?: CSSProperties }) {
+  const y = usePageScroll();
   return <div className="sb-page">
-    <nav className="sb-crumbs" aria-hidden="true">{crumbs.map((c, i) => <span key={c} style={{ display: 'contents' }}>{i > 0 && Icon.chevron()}{i < crumbs.length - 1 ? <a>{c}</a> : <b>{c}</b>}</span>)}</nav>
+    <motion.nav className="sb-crumbs" aria-hidden="true" style={{ y }}>{crumbs.map((c, i) => <span key={c} style={{ display: 'contents' }}>{i > 0 && Icon.chevron()}{i < crumbs.length - 1 ? <a>{c}</a> : <b>{c}</b>}</span>)}</motion.nav>
     <div style={style}>{children}</div>
   </div>;
 }
@@ -98,20 +104,18 @@ export function Switch({ on }: { on: boolean }) {
 // minutes Patrick gave as typical, and still under the real two-hour Time to Coverage average.
 export const job = { subject: 'Action required: payroll profile verification', id: '019f3d5a-ff42-7706-b615-a83297b00479', took: '48m', done: 'Jul 3, 2026, 3:00 PM' };
 
-/** ADÉ's recommendation (JobCompletedCard): rule fields beside the MQL, with Accept and Reject while it waits for review.
- *  Liberty taken: the header reads "ADÉ Recommended Rule" and carries the hunt's result in place of the source's "Create a new rule…"
- *  line, so the reason to accept or reject sits beside the buttons. */
+/** ADÉ's recommendation (JobCompletedCard): rule fields beside the MQL, with Accept and Reject while it waits for review. */
 export function Recommendation({ actions = false, pressed = false, style, codeLines, fields = true }: { actions?: boolean; pressed?: boolean; style?: CSSProperties; codeLines?: number; fields?: boolean }) {
   return <div className="sb-cells" style={style}>
     <div data-frame="rec-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, padding: 24, background: 'var(--sb-cell-head)' }}>
       <div>
-        <p className="sb-body" style={{ fontWeight: 600 }}>ADÉ Recommended Rule</p>
-        <p className="sb-body" style={{ marginTop: 4 }} data-target="proof"><b style={{ fontWeight: 600 }}>99% match</b> in a 14-day hunt, with 40 malicious matches and 2 possible false positives.</p>
+        <p className="sb-body" style={{ fontWeight: 600 }}>ADÉ Recommendation</p>
+        <p className="sb-body" style={{ marginTop: 4 }}>Create a new rule and set it as active in your environment.</p>
       </div>
-      <div className={`sb-fade ${actions ? '' : 'is-out'}`} style={{ display: 'flex', gap: 8 }}><span className={`sb-btn ${pressed ? 'is-pressed' : ''}`} data-target="accept" data-aim="8">Accept</span><span className="sb-btn is-secondary">Reject</span></div>
+      <div className={`sb-fade ${actions ? '' : 'is-out'}`} style={{ display: 'flex', gap: 8 }}><span className={`sb-btn ${pressed ? 'is-pressed' : ''}`} data-target="accept" data-aim="3">Accept</span><span className="sb-btn is-secondary">Reject</span></div>
     </div>
     {/* Without fields (the project card), the rule's MQL stands alone under the recommendation. */}
-    <div style={{ display: 'grid', gridTemplateColumns: fields ? '280px minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: 40, padding: 24 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: fields ? '300px minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: 40, padding: 24 }}>
       {fields && <div style={{ display: 'grid', gap: 20, alignContent: 'start' }}>
         <div className="sb-field"><span>Rule Name</span><span className="sb-body">{ruleName}</span></div>
         <div className="sb-field"><span>Severity</span><span className="sb-severity" style={{ width: 'fit-content' }}>High Severity</span></div>
@@ -127,13 +131,12 @@ export function Recommendation({ actions = false, pressed = false, style, codeLi
   </div>;
 }
 
-/** ASA's verdict, quieter than the product's full-bleed red banner: a tinted head with the verdict in its color. Liberty taken: the label
- *  reads "ASA Verdict" without the source's info icon, and the summary below it is labeled "Executive Summary". */
+/** ASA's verdict (AttackScoreVerdictSection), quieter than the product's full-bleed red banner: a tinted head with the verdict in its color. */
 export function VerdictPanel({ children }: { children?: ReactNode }) {
   return <div className="sb-box" style={{ overflow: 'hidden' }}>
     <div className="sb-verdict-head">
       <svg width="30" height="33" viewBox="0 0 16 17.6" aria-hidden="true"><path d="M8 .8l6.6 3.8v8.4L8 16.8 1.4 13V4.6z" fill="var(--sb-malicious)" /><path d="M8 5.4v4.6M8 12.4v.2" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" /></svg>
-      <div><span className="sb-label">ASA Verdict</span><p className="sb-verdict-name">Malicious</p></div>
+      <div><span className="sb-label">Verdict (ASA)</span><p className="sb-verdict-name">Malicious</p></div>
     </div>
     {children}
   </div>;
@@ -171,22 +174,23 @@ export function TimelineTitle({ children }: { children: ReactNode }) {
 export function JobHeading({ status = 'done' }: { status?: 'done' | 'running' }) {
   return <div style={{ display: 'grid', gap: 10, paddingLeft: 48 }}>
     <p style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 24, fontWeight: 600, lineHeight: '32px', letterSpacing: '-.2px' }}>{job.subject}<span style={{ color: 'var(--sb-link)', display: 'inline-flex' }}>{Icon.external}</span></p>
-    <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-      {status === 'done'
-        ? <span className="sb-verdict sb-body"><CheckCircle size={14} color="var(--sb-button)" />Completed in {job.took}</span>
-        : <span className="sb-verdict sb-body">{Icon.progress}In Progress</span>}
-      <span className="sb-label">Job ID: {job.id}</span>
-    </div>
+    <span className="sb-label">Job ID: {job.id}</span>
+    {status === 'done'
+      ? <span className="sb-verdict sb-body"><CheckCircle size={14} color="var(--sb-button)" />Completed in {job.took}</span>
+      : <span className="sb-verdict sb-body" style={{ color: 'var(--sb-weak)' }}>{Icon.progress}<span style={{ color: 'var(--sb-strong)' }}>In Progress</span>• Started on July 3, 2026 at 2:12 PM</span>}
   </div>;
 }
 
-/** The accepted outcome at the top of the timeline (AcceptedTimelineItem). */
-export function Accepted({ by, auto = false }: { by: string; auto?: boolean }) {
+/** The accepted outcome at the top of the timeline (AcceptedTimelineItem), with the reviewer's comment if they left one. */
+export function Accepted({ by, auto = false, comment, hover = false }: { by: string; auto?: boolean; comment?: string; hover?: boolean }) {
   return <div className="sb-accepted">
     <div className="sb-accepted-head"><span><b style={{ fontWeight: 700 }}>{by}</b> {auto ? 'auto-' : ''}accepted and activated the recommended rule</span><span style={{ fontSize: 12 }}>{job.done}</span></div>
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 40, padding: '16px 20px 18px' }}>
-      <div className="sb-field" style={{ minWidth: 0, maxWidth: '100%' }}><span>Rule Detail</span><span className="sb-ext" style={{ maxWidth: 380 }}><span>{ruleName}</span>{Icon.external}</span></div>
-      <div className="sb-field"><span>Flagged Message</span><span className="sb-ext" style={{ width: 'fit-content' }}>View Flagged Messages{Icon.external}</span></div>
+    <div style={{ display: 'grid', gridTemplateColumns: comment ? 'minmax(0, 1.3fr) minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: 40, padding: '16px 20px 18px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
+        <div className="sb-field" style={{ gridTemplateColumns: 'minmax(0, 1fr)' }}><span>Rule Detail</span><span className={`sb-ext ${hover ? 'is-hover' : ''}`} data-target="rule" data-aim="4" style={{ width: 'fit-content' }}><span>{ruleName}</span>{Icon.external}</span></div>
+        <div className="sb-field"><span>Flagged Message</span><span className="sb-ext" style={{ width: 'fit-content' }}><span>View Flagged Messages</span>{Icon.external}</span></div>
+      </div>
+      {comment && <div className="sb-field" style={{ alignContent: 'start' }}><span>Comment</span><span className="sb-body">{comment}</span></div>}
     </div>
   </div>;
 }
@@ -202,10 +206,10 @@ export function Worked() {
   </div>;
 }
 
-/** "Patrick Morgan triggered ADÉ" (TriggeredTimelineItem): the message the job started from. */
-export function Triggered({ when = 'Jul 3, 2026, 2:12 PM' }: { when?: string }) {
+/** "Patrick Morgan triggered ADÉ", or "ADÉ triggered automatically" (TriggeredTimelineItem): the message the job started from. */
+export function Triggered({ when = 'Jul 3, 2026, 2:12 PM', auto = false }: { when?: string; auto?: boolean }) {
   return <div style={{ display: 'grid', gap: 16 }}>
-    <TimelineTitle>Patrick Morgan triggered ADÉ at {when}</TimelineTitle>
+    <TimelineTitle>{auto ? 'ADÉ triggered automatically' : 'Patrick Morgan triggered ADÉ'} at {when}</TimelineTitle>
     <div className="sb-box sb-body" style={{ display: 'grid', gridTemplateColumns: '96px minmax(0, 1fr)', rowGap: 12, columnGap: 16, padding: 16 }}>
       <span className="sb-label">Subject</span><span>{job.subject}</span>
       <span className="sb-label">Sender</span><span style={{ overflowWrap: 'anywhere' }}>payroll-verify@employee-benefits.co</span>
@@ -215,36 +219,37 @@ export function Triggered({ when = 'Jul 3, 2026, 2:12 PM' }: { when?: string }) 
   </div>;
 }
 
-const huntRows = [
-  { subject: 'Action required: payroll profile verification', sender: 'payroll-security@adp-verify.com', received: 'Jul 2', verdict: 'malicious' as const },
-  { subject: 'New direct deposit document shared with you', sender: 'hr-notify@payroll-docs.co', received: 'Jul 1', verdict: 'malicious' as const },
-  { subject: 'Reminder: update your payroll information', sender: 'benefits@company-payroll-support.net', received: 'Jun 29', verdict: 'benign' as const },
+// The first, second and last rows are the prototype's sample hunt; the rest are more of the same, so the table is as full as its count.
+const huntRows: { subject: string; sender: string; received: string; verdict: Verdict }[] = [
+  { subject: 'Action required: payroll profile verification', sender: 'payroll-security@adp-verify.com', received: '1d ago', verdict: 'malicious' },
+  { subject: 'New direct deposit document shared with you', sender: 'hr-notify@payroll-docs.co', received: '2d ago', verdict: 'malicious' },
+  { subject: 'Confirm your payroll details before Friday', sender: 'payroll@workday-verify.co', received: '3d ago', verdict: 'malicious' },
+  { subject: 'Reminder: update your payroll information', sender: 'benefits@company-payroll-support.net', received: '4d ago', verdict: 'benign' },
+  { subject: 'Your direct deposit change is pending', sender: 'no-reply@deposit-review.com', received: '5d ago', verdict: 'malicious' },
+  { subject: 'Scan to view your updated pay statement', sender: 'statements@paystub-portal.co', received: '6d ago', verdict: 'malicious' },
+  { subject: 'Open enrollment: verify your profile', sender: 'hr@benefits-enroll.co', received: '8d ago', verdict: 'malicious' },
 ];
 
-/** The hunt entry (HuntTimelineItem): the hunt's summary, which opens onto its results (HuntResultsTable). Counts are the source's sample
- *  data; with `run` false they wait at zero, and `run` counts them up. `meets` adds the auto-accept line. */
-export function HuntEntry({ run = true, reduced = false, meets = false, open = false }: { run?: boolean; reduced?: boolean; meets?: boolean; open?: boolean }) {
-  const n = (to: number) => <CountUp to={to} run={run} reduced={reduced} />;
-  const cols = 'minmax(0, 1fr) 210px 64px 110px';
+/** The hunt entry (HuntTimelineItem): the hunt's summary, which opens onto its results (HuntResultsTable). `meets` adds the line an
+ *  auto-accepted job has. */
+export function HuntEntry({ meets = false, open = false, hover = false }: { meets?: boolean; open?: boolean; hover?: boolean }) {
+  const cols = 'minmax(0, 1fr) 280px 90px 110px';
   return <div style={{ display: 'grid', gap: 16 }} data-frame="hunt">
-    <TimelineTitle>ADÉ hunted across 14 days and found {n(43)}&nbsp;message groups ({n(58)}&nbsp;total messages)</TimelineTitle>
+    <TimelineTitle>ADÉ hunted across 14 days and found 43 message groups (58 total messages)</TimelineTitle>
     <div className="sb-hunt-box">
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: 16 }}>
+      <div className={`sb-hunt-head ${hover ? 'is-hover' : ''}`} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: 16 }}>
         <div className="sb-body" style={{ display: 'grid', gap: 12 }}>
-          {/* The match line and its threshold note share one grid item, so the note's spacing slides with it rather than appearing at once. */}
-          <div data-frame="match">
-            <span className="sb-verdict">{Icon.bullseye}<span>Recommended Rule is a <b style={{ fontWeight: 600 }}><CountUp to={99} run={run} reduced={reduced} format={v => `${Math.round(v)}%`} /></b> match with {n(40)} malicious matches and may introduce {n(2)} false positives (Benign).</span></span>
-            <Expand open={meets}><div style={{ paddingTop: 12 }}><span className="sb-meets">{Icon.sparkles}It meets the threshold to auto-accept the Rule.</span></div></Expand>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 20px' }}><span className="sb-verdict"><VerdictIcon verdict="malicious" />{n(40)} Malicious</span><span className="sb-verdict"><VerdictIcon verdict="spam" />{n(1)} Spam</span><span className="sb-verdict"><VerdictIcon verdict="benign" />{n(2)} Benign</span></div>
+          <span className="sb-verdict">{Icon.bullseye}<span>Recommended Rule is a 99% match with 40 malicious matches and may introduce 2 false positives (Benign).</span></span>
+          {meets && <span className="sb-meets">{Icon.sparkles}It meets the threshold to auto-accept the Rule.</span>}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 20px' }}><span className="sb-verdict"><VerdictIcon verdict="malicious" />40 Malicious</span><span className="sb-verdict"><VerdictIcon verdict="spam" />1 Spam</span><span className="sb-verdict"><VerdictIcon verdict="benign" />2 Benign</span></div>
         </div>
-        <span className={`sb-disclose ${open ? 'is-open' : ''}`} data-target="hunt-toggle">{Icon.chevron('down')}</span>
+        <span className={`sb-disclose ${open ? 'is-open' : ''}`} data-target="hunt-toggle" data-aim="3">{Icon.chevron('down')}</span>
       </div>
       <Expand open={open}>
-        <div className="sb-hunt-table" data-frame="results">
+        <div className="sb-hunt-table">
+          <div className="sb-body" style={{ padding: '14px 16px', borderBottom: '1px solid var(--sb-border)' }}>Displaying 43 message groups</div>
           <div className="sb-row is-head" style={{ gridTemplateColumns: cols }}><span>Subject</span><span>Sender</span><span>Received</span><span>ASA Verdict</span></div>
-          {huntRows.map(r => <div key={r.subject} className="sb-row" style={{ gridTemplateColumns: cols }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.subject}</span><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.sender}</span><span>{r.received}</span><VerdictLabel verdict={r.verdict} /></div>)}
-          <div className="sb-label" style={{ padding: '10px 16px', borderTop: '1px solid var(--sb-border)' }}>Showing 3 of 43 message groups</div>
+          <div style={{ maxHeight: 290, overflow: 'hidden' }}>{huntRows.map(r => <div key={r.subject} className="sb-row" style={{ gridTemplateColumns: cols }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.subject}</span><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.sender}</span><span>{r.received}</span><VerdictLabel verdict={r.verdict} /></div>)}</div>
         </div>
       </Expand>
     </div>

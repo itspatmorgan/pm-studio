@@ -1,22 +1,18 @@
-import { motion } from 'motion/react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { FilterHorizontalIcon } from '@hugeicons/core-free-icons';
-import { ART, CheckCircle, Icon, Page, StatusPill, VerdictLabel, type Status } from './SublimeUI';
-import { Camera, CountUp, HOME, SceneFrame, Spotlight, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
+import { ART, CheckCircle, Icon, Page, StatusPill, VerdictLabel, WINDOW, type Status } from './SublimeUI';
+import { Camera, HOME, Pointer, SceneFrame, onCard, useCursor, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import './sublime.css';
 
 // The ADÉ page with data (patrick/mttc ade-states/active): the agent header and its jobs, most of them started and accepted by ADÉ.
 // Rows are sample data from the prototypes' job lists; one of the visible rows was started by a person, so the list shows people start
 // jobs too, not only ADÉ. The Performance tiles are neutral sample values for one team's 30 days, sized to
 // agree with the stated outcome (under 2 hours on average): they are placeholders, not Sublime's figures.
-// The scene holds still: the slide is about the metric, and the auto-accept moment belongs to the evidence slide. The page settles, and
-// on a phone the crop then moves from the Performance tiles down to the jobs' right-hand columns: who started each job, and where its rule stands.
-const timings = [1300, 2400];
+// The page is there from the start, as a page is. The hand then goes to Time to Coverage's info icon, which says what it opens.
+const timings = [1800, 3600];
 const captions = ['ADÉ’s page: the time to cover a missed threat, and the jobs behind it', 'ADÉ’s page: the time to cover a missed threat, and the jobs behind it'];
 const tiles = [
-  { to: 1.6, format: (n: number) => `${n.toFixed(1)} hrs`, label: 'Time to Coverage' },
-  { to: 240, format: (n: number) => `${Math.round(n)}`, label: 'Hours Saved' },
-  { to: 1.2, format: (n: number) => `${n.toFixed(1)}k`, label: 'Attacks Blocked' },
+  { value: '1.6 hrs', label: 'Time to Coverage' },
+  { value: '240', label: 'Hours Saved' },
+  { value: '1.2k', label: 'Attacks Blocked' },
 ];
 const jobs: { subject: string; verdict: 'malicious' | 'spam' | 'graymail'; by: string; started: string; report: 'Completed' | 'In Progress'; status: Status | null }[] = [
   { subject: 'Invoice payment confirmation required today', verdict: 'malicious', by: 'ADÉ', started: '9h ago', report: 'In Progress', status: null },
@@ -34,23 +30,19 @@ const cols = 'minmax(0, 1fr) 96px 112px 64px 108px 144px';
 /** The agent's work, to monitor and steer. */
 export default function AdeJobs() {
   const scene = useScene(timings, captions, { loop: false });
-  const stage = useStage({ wide: 1000 });
+  const stage = useStage(WINDOW);
   const step = scene.step;
   const t = useTargets(step);
-  const shown = scene.reduced || scene.seen;
-  const row = (job: typeof jobs[number], i: number) => {
-    return <motion.div key={job.subject} className="sb-row" style={{ gridTemplateColumns: cols }}
-      initial={scene.reduced ? false : { opacity: 0, y: 6 }} animate={shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 6 }}
-      transition={{ delay: .25 + i * .06, duration: .4, ease: [.23, 1, .32, 1] }}>
-      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{job.subject}</span>
-      <VerdictLabel verdict={job.verdict} />
-      <span>{job.by}</span>
-      <span>{job.started}</span>
-      <span className="sb-verdict">{job.report === 'Completed' ? <CheckCircle size={13} color="var(--sb-button)" /> : <span className="sb-spin" style={{ display: 'inline-flex' }}>{Icon.progress}</span>}{job.report}</span>
-      <span>{job.status ? <StatusPill status={job.status} /> : '—'}</span>
-    </motion.div>;
-  };
-  return <SceneFrame scene={scene} stage={stage} title="the ADÉ page" label="The ADÉ page: Performance shows 1.6 hrs Time to Coverage, 240 Hours Saved and 1.2k Attacks Blocked; below it, the jobs list shows a job in progress and jobs whose rules were auto-accepted, accepted, rejected or are waiting for review">
+  const at = useCursor(step === 0 ? { x: 560, y: 250 } : t.at('coverage'), HOME);
+  const row = (job: typeof jobs[number]) => <div key={job.subject} className="sb-row" style={{ gridTemplateColumns: cols }}>
+    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{job.subject}</span>
+    <VerdictLabel verdict={job.verdict} />
+    <span>{job.by}</span>
+    <span>{job.started}</span>
+    <span className="sb-verdict">{job.report === 'Completed' ? <CheckCircle size={13} color="var(--sb-button)" /> : <span className="sb-spin" style={{ display: 'inline-flex' }}>{Icon.progress}</span>}{job.report}</span>
+    <span>{job.status ? <StatusPill status={job.status} /> : '—'}</span>
+  </div>;
+  return <SceneFrame scene={scene} stage={stage} focus={step >= 1 ? onCard(t.rect('tiles'), HOME) : null} title="the ADÉ page" label="The ADÉ page: Performance shows 1.6 hrs Time to Coverage, 240 Hours Saved and 1.2k Attacks Blocked; below it, the jobs list shows a job in progress and jobs whose rules were auto-accepted, accepted, rejected or are waiting for review">
     <Camera view={HOME} width={stage.W} height={stage.box.height} cameraRef={t.ref} reduced={scene.reduced}>
           <Page crumbs={['Agents', 'ADÉ']} style={{ padding: '28px 32px 0' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 20 }}>
@@ -63,23 +55,23 @@ export default function AdeJobs() {
             </div>
             <p style={{ marginTop: 28, fontSize: 14, fontWeight: 600 }}>Performance <span className="sb-label" style={{ fontWeight: 400, marginLeft: 4 }}>(Last 30 days)</span></p>
             <div style={{ display: 'flex', marginTop: 10 }} data-frame="tiles">
-              {tiles.map((tile, i) => <div key={tile.label} className="sb-tile" data-frame={i === 0 ? 'coverage' : undefined} style={{ marginLeft: i ? -1 : 0 }}><p><CountUp to={tile.to} run={shown} duration={1.3} format={tile.format} reduced={scene.reduced} /></p><span className="sb-label" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>{tile.label}</span></div>)}
+              {tiles.map((tile, i) => <div key={tile.label} className="sb-tile" style={{ position: 'relative', marginLeft: i ? -1 : 0 }}><p>{tile.value}</p>
+                <span className="sb-label" style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, whiteSpace: 'nowrap' }}>{tile.label}<span data-target={i === 0 ? 'coverage' : undefined} data-aim="2" style={{ display: 'inline-flex', color: i === 0 && step >= 1 ? 'var(--sb-link)' : undefined }}>{Icon.info}</span></span>
+                {i === 0 && <span className={`sb-tip ${step >= 1 ? '' : 'is-out'}`}>How Time to Coverage is measured</span>}
+              </div>)}
             </div>
-            {/* Liberty taken: the source's purple "Recommendation Status | All" chip becomes a filter dropdown that says what it shows, with a
-                filter icon, on the Jobs heading's line rather than below it. */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 28 }} data-frame="jobs">
+            <div style={{ display: 'grid', gap: 8, marginTop: 48 }} data-frame="jobs">
               <p style={{ fontSize: 14, fontWeight: 600 }}>Jobs</p>
-              <span className="sb-select sb-jobs-filter"><HugeiconsIcon icon={FilterHorizontalIcon} size={14} strokeWidth={1.8} /><span>All recommendation statuses</span>{Icon.chevron('down')}</span>
+              <span className="sb-filter">Recommendation Status<span>All</span></span>
             </div>
             <div style={{ marginTop: 12, border: '1px solid var(--sb-border)', borderRadius: 4 }}>
               <div className="sb-row is-head" style={{ gridTemplateColumns: cols }}>
                 {['Message Subject', 'ASA Verdict', 'Started By', 'Started', 'Report Status', 'Recommendation Status'].map(h => <span key={h} data-frame={h === 'Started By' ? 'started-by' : undefined}>{h}</span>)}
               </div>
-              {jobs.map((job, i) => row(job, i))}
+              {jobs.map(row)}
             </div>
           </Page>
-      {/* Once the page has settled, the time to coverage is what's left to read. A phone crops to the jobs instead. */}
-      <Spotlight on={step >= 1 && !stage.phone && !scene.reduced ? t.rect('coverage') : null} pad={8} />
     </Camera>
+    <Pointer at={at} visible reduced={scene.reduced} />
   </SceneFrame>;
 }
