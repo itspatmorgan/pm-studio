@@ -7,7 +7,7 @@ import '@unknown-arts/kit/case-study/project-card.css';
 import './studio-card.css';
 
 // The homepage's Design Studio visual: one idea, in every shape Studio can give it. In front, the five kinds of artifact its landing page
-// names; behind, the artifact selected. It rests on the interactive prototype; hovering walks the list from the wireframe down and the
+// names; behind, the artifact selected. It rests on the prototype; hovering walks the list from the wireframe down and the
 // panel becomes each artifact in turn, so the hover shows what the list only names.
 // Drawn at 560 × 315 because the homepage's wide Design Studio card has a visual column is wider than a Work card, which puts type at the Work cards' size.
 // Phones, where that column is a Work card's width, get the same composition drawn at the Work cards' 400 × 225, and so does the Work
@@ -100,7 +100,7 @@ function Doc() {
 
 // Listed in the landing page's order. The hover walks them from the wireframe down, then comes back up to rest on the prototype.
 const artifacts: { name: string; icon: typeof CodeIcon; view: ReactNode }[] = [
-  { name: 'Interactive prototype', icon: CodeIcon, view: <Prototype /> },
+  { name: 'Prototype', icon: CodeIcon, view: <Prototype /> },
   { name: 'Wireframe', icon: Layers01Icon, view: <Prototype lofi /> },
   { name: 'Diagram', icon: Flowchart01Icon, view: <Diagram /> },
   { name: 'Canvas', icon: CanvasIcon, view: <Canvas /> },
@@ -115,7 +115,7 @@ export default function StudioCard({ size = 'wide' }: { size?: 'wide' | 'card' }
   const current = order[loop.reduced ? order.length - 1 : loop.step];
   const card = size === 'card';
   // Phones switch to the compact drawing in CSS (studio-card.css), not after hydration, so the card never loads wide and then jumps.
-  return <ProjectCardStage loop={loop} width={card ? 400 : 560} height={card ? 225 : 315} sheet className={`dc ${card ? 'is-card' : ''}`} label="Design Studio's artifact types, interactive prototype, wireframe, diagram, canvas and document, each shown in turn">
+  return <ProjectCardStage loop={loop} width={card ? 400 : 560} height={card ? 225 : 315} sheet className={`dc ${card ? 'is-card' : ''}`} label="Design Studio's artifact types, prototype, wireframe, diagram, canvas and document, each shown in turn">
     <div className="dc-fit">
       {/* Every artifact stays mounted, stacked, so the outgoing one fades away before the next fades in, with nothing remounting. */}
       <Panel at="dc-at-panel" className="dc-panel">{artifacts.map((a, n) => <div key={a.name} className={`dc-layer ${n === current ? 'is-on' : ''}`}>{a.view}</div>)}</Panel>
