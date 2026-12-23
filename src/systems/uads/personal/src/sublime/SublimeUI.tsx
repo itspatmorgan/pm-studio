@@ -94,12 +94,9 @@ export function Page({ crumbs, left = 32, children, style }: { crumbs: string[];
 
 export type Status = 'auto' | 'accepted' | 'review' | 'rejected';
 const statusName: Record<Status, string> = { auto: 'Auto-Accepted', accepted: 'Accepted', review: 'Needs Review', rejected: 'Rejected' };
-/** The recommendation status pill (AdeRecommendationStatusPill). `outline` keeps the color to its icon, for a column of them. */
-export function StatusPill({ status, outline = false }: { status: Status; outline?: boolean }) {
-  if (outline) return <span className={`sb-pill is-outline is-${status}`}>{status === 'review' ? Icon.caution : status === 'rejected' ? Icon.rejected : <CheckCircle size={14} />}{statusName[status]}</span>;
-  if (status === 'review') return <span className="sb-pill is-fill is-caution">{Icon.caution}Needs Review</span>;
-  if (status === 'rejected') return <span className="sb-pill is-fill is-rejected">{Icon.rejected}Rejected</span>;
-  return <span className="sb-pill is-fill is-success"><CheckCircle size={14} color="#fff" check="var(--sb-success)" />{status === 'auto' ? 'Auto-Accepted' : 'Accepted'}</span>;
+/** The recommendation status pill (AdeRecommendationStatusPill). Its color is kept to its icon. */
+export function StatusPill({ status }: { status: Status }) {
+  return <span className={`sb-pill is-outline is-${status}`}>{status === 'review' ? Icon.caution : status === 'rejected' ? Icon.rejected : <CheckCircle size={14} />}{statusName[status]}</span>;
 }
 
 export function Switch({ on }: { on: boolean }) {

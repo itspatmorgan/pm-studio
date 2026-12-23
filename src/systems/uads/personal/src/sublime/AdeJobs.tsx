@@ -40,7 +40,7 @@ export default function AdeJobs() {
     <span>{job.by}</span>
     <span>{job.started}</span>
     <span className="sb-verdict">{job.report === 'Completed' ? <CheckCircle size={13} color="var(--sb-button)" /> : <span className="sb-spin" style={{ display: 'inline-flex' }}>{Icon.progress}</span>}{job.report}</span>
-    <span>{job.status ? <StatusPill status={job.status} outline /> : '—'}</span>
+    <span>{job.status ? <StatusPill status={job.status} /> : '—'}</span>
   </div>;
   return <SceneFrame scene={scene} stage={stage} focus={step >= 1 ? onCard(t.rect('tiles'), HOME) : null} title="the ADÉ page" label="The ADÉ page: Performance shows 1.6 hrs Time to Coverage, 240 Hours Saved and 1.2k Attacks Blocked; below it, the jobs list shows a job in progress and jobs whose rules were auto-accepted, accepted, rejected or are waiting for review">
     <Camera view={HOME} width={stage.W} height={stage.box.height} cameraRef={t.ref} reduced={scene.reduced}>

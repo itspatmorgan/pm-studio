@@ -17,7 +17,7 @@ export default function SublimeCard() {
   const step = loop.reduced ? 2 : loop.step;
   return <ProjectCardStage loop={loop} className="sb sb-pc" label="ADÉ, the Autonomous Detection Engineer, with a detection rule it auto-accepted at a 99% match">
     <div className={`pc-bg sb-pc-agent ${step >= 1 ? 'is-up' : ''}`}>
-      <img src={ART.ade} alt="" draggable={false} className="sb-art sb-pc-art" />
+      <img src={ART.adeMark} alt="" draggable={false} className="sb-pc-art" />
       <p className="sb-pc-name">ADÉ</p>
       <p className="sb-agent-caption">Autonomous Detection Engineer</p>
     </div>
