@@ -2,7 +2,7 @@
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from '@module/prototypes';
 import { button, outlined } from '@/systems/uads/components/button';
-import { Fidelity, Ground, OneLink, PatternGround, StudioAsk, Systems, Thinking, Weave } from '@/systems/uads/components/design-studio';
+import { Close, Fidelity, Ground, OneLink, PatternGround, StudioAsk, Systems, Thinking, Weave } from '@/systems/uads/components/design-studio';
 import { Films } from '@/systems/uads/components/film';
 import { Cast } from '@/systems/uads/components/hatch';
 import { Opens } from '@/systems/uads/components/opens';
@@ -131,7 +131,7 @@ function How() {
           Briefs and open questions are Markdown. Your team reads them on the page, and your agent edits the same files.
         </Item>
         <Item name="Sketch it, then make it real" figure={<Fidelity />}>
-          Settle the layout in lo‑fi, then ask for the same screen in your product’s components.
+          Settle the layout in lo‑fi, then ask for the same screen in your product’s styles.
         </Item>
         <Item name="Build with your own system" figure={<Systems />}>
           Your theme, components and rules, for each job you design for.
@@ -286,6 +286,7 @@ export default function DesignStudio() {
       <Community />
       <Start />
       <Letter />
+      <Close />
     </Site>
   );
 }

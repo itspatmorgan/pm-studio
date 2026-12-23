@@ -39,7 +39,7 @@ Briefs and open questions are Markdown. Your team reads them on the page, and yo
 
 ## Sketch it, then make it real
 
-Settle the layout in lo‑fi, then ask for the same screen in your product’s components.
+Settle the layout in lo‑fi, then ask for the same screen in your product’s styles.
 
 ![Sketch to real](./product-page/sketch-to-real/v01.tsx)
 

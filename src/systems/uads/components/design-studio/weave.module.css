@@ -6,3 +6,10 @@
   height: 57px;
   pointer-events: none;
 }
+/* It stands on the footer's line, so it takes back the space the footer leaves over itself. */
+.close {
+  display: block;
+  width: 100%;
+  height: clamp(13rem, 26cqw, 24rem);
+  margin: 2rem 0 calc(-1 * var(--section));
+}
