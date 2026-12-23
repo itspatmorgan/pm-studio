@@ -93,7 +93,7 @@ export default function AutomationConfig() {
               </div>
               <div style={{ display: 'grid', gap: 12, padding: '28px 32px 40px', borderTop: '1px solid var(--sb-border)' }}>
                 <p style={{ fontSize: 15, fontWeight: 600 }}>Configure ADÉ Jobs</p>
-                <p className="sb-body">ADÉ can run automatically when a message group is unflagged but has a disposition of Malicious, Spam, or Graymail. It can also automatically accept a new generated Rule based on how well its Hunt results match the disposition of the originating message group.</p>
+                <p className="sb-body">When your rules miss a message, ADÉ can start a job and accept the new rule automatically, based on the message’s verdict.</p>
                 <div className="sb-cells" style={{ marginTop: 8, overflow: 'visible' }} data-frame="table">
                   <div className="sb-row is-head" style={{ gridTemplateColumns: cols, ...rowPad, background: 'var(--sb-cell-head)', borderRadius: '4px 4px 0 0', overflow: 'visible' }}>
                     <span>Verdict</span><span>Automatically start ADÉ job</span><span>Alerts</span>
