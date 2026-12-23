@@ -272,31 +272,6 @@ The index, Overview, the New dialogs, the peek editor, the navigation and the st
 
 The Featured board's depth and motion are its own, since Studio's theme has no tokens for them: its lifted and floating shadows, corner radius and backdrop blurs are explicit classes, and its curve and durations (quick 150ms, moderate 250ms, slow 450ms, slower 700ms) are constants beside the script animations in `Board.tsx`, matching the duration classes on its tiles.
 
-## Storyboards
-
-A storyboard tells a story with the visuals beside it in its project: the type **Storyboard** (`skills/storyboard/`). Its version
-holds the words and the order, and nothing about how a scene looks:
-
-```tsx
-export const story = defineStory({ title: '…', line: '…', moments: [{ scene: 'hero', title: '…', line: '…' }] });
-```
-
-- **The board is Visuals' own interface.** `StoryStage.tsx` draws it on the visual's page with Studio's system. Only the scenes are in
-  the project's system, each in its own preview, so the tool and what's being designed never share a surface.
-- The build reads `story` from the file without running it (`readStory` in `declaration.ts`), so it's written as plain literals. It's
-  in the manifest as the version's `story`, where a page or a film can read it too.
-- A moment names its scene by folder, and the board shows that visual's lead version: its pick, or its newest while it has none. So a
-  scene is made better in versions of its own, and a storyboard's versions are about the words and order. A moment with no `scene`
-  holds a place for one still to be made.
-- A scene that plays in steps passes `steps` to its `Frame` or `Stage`: the provider its design system's scenes hand their steps to
-  (`SceneSteps`). The board then asks for one step at a time in the scene's address (`?step=2`, and `&hold=1` for its picture), and
-  the scene tells it each step's words and length (`lib/Stepped.tsx`). Without it, a scene is one picture. Opened any other way, a
-  scene is itself, with its own controls.
-- Press a picture to play that moment large, from there. The arrow keys go through the moments, and Escape goes back.
-- In a thumbnail, on a canvas and in an export, a storyboard is its outline: `StoryOutline`, which its view draws.
-
-A film's own storyboard is different: stills of its shots, as the first stage of a [Reel](#films). Use that when only a film is wanted.
-
 ## Films
 
 A film is a visual like any other: the type **Reel** (`skills/reel/`), at `video`, `video-screen`, `video-tall` or `video-square`. Its versions are

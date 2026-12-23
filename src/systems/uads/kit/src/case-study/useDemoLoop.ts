@@ -68,8 +68,6 @@ export function useDemoLoop(durations: readonly number[], initial = 0, resetFade
   // Jump to a step and keep playing from there (a chapter picked from a scene's progress).
   const jump = (next: number) => { version.current++; elapsed.current = 0; setResetting(false); setStep(Math.max(0, Math.min(durations.length - 1, next))); setPlaying(true); setGeneration(g => g + 1); };
   const replay = () => { version.current++; elapsed.current = 0; setStep(0); setResetting(false); setPlaying(true); setGeneration(g => g + 1); };
-  // How long one time through takes, its rest included.
-  const ms = durations.reduce((sum, d) => sum + d, 0) + (cycles ? Math.max(0, REST_MS - durations[durations.length - 1]) : 0);
-  return { ref, ms, step, playing, reduced, seen, visible: visible && foreground, resetting, count: durations.length, choose, jump, replay, toggle: () => setPlaying(p => !p), pause: () => setPlaying(false) };
+  return { ref, step, playing, reduced, seen, visible: visible && foreground, resetting, count: durations.length, choose, jump, replay, toggle: () => setPlaying(p => !p), pause: () => setPlaying(false) };
 }
 export type DemoLoop = ReturnType<typeof useDemoLoop>;

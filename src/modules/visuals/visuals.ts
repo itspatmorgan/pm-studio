@@ -1,7 +1,6 @@
 // What the Visuals build puts in the manifest (contributions.visuals), read by the Visuals pages, the Featured board, and
 // a website through the published manifest. Plain data, so Node and the browser share it.
 import type { FormatId } from './lib/formats.ts';
-import type { Story } from './lib/story.ts';
 import type { FeaturedItem } from './featured.ts';
 import type { SavedEntry } from './saved.ts';
 
@@ -22,8 +21,6 @@ export type VisualVersion = {
   still?: number;
   /** A film's version: where each format's film or storyboard plays from (its defineVisual `film`). */
   film?: Partial<Record<FormatId, string>>;
-  /** A storyboard's version: its words, its order and its scenes (its defineStory). */
-  story?: Story;
   status: Status;
   /** What the next version should change from this one (its defineVisual `direction`). */
   direction?: string;

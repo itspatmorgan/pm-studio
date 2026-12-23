@@ -9,8 +9,8 @@
     "patrick"
   ],
   "order": [
+    "story.excalidraw",
     "auto-accepted",
-    "storyboard",
     "hero",
     "missed-threats",
     "readable-rules",

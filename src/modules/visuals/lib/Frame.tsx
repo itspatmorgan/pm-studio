@@ -1,7 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { FORMATS, type FormatId } from './formats';
-import { Stepped } from './Stepped';
-import type { StepsHost } from './story';
 
 // Draws a visual at its format. The children are laid out on a canvas of the format's exact pixel size, and the canvas
 // is scaled to fill the frame's width (or to fit inside it with `fit="contain"`). So a visual composed once looks the same
@@ -12,7 +10,6 @@ export function Frame({
   fit = 'width',
   className,
   style,
-  steps,
 }: {
   format: FormatId;
   children: ReactNode;
@@ -20,8 +17,6 @@ export function Frame({
   fit?: 'width' | 'contain';
   className?: string;
   style?: CSSProperties;
-  /** For a scene that plays in steps: how its design system's scenes hand them up, so a storyboard can show each one. */
-  steps?: StepsHost;
 }) {
   const { width, height } = FORMATS[format];
   const box = useRef<HTMLDivElement>(null);
@@ -56,7 +51,7 @@ export function Frame({
           visibility: scale ? 'visible' : 'hidden',
         }}
       >
-        {steps ? <Stepped host={steps}>{children}</Stepped> : children}
+        {children}
       </div>
     </div>
   );

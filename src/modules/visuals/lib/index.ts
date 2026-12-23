@@ -6,8 +6,6 @@ export { FORMATS, aspectOf, formatOf, type Format, type FormatId } from './forma
 export { Frame } from './Frame';
 export { Stage } from './Stage';
 export { Storyboard } from './Storyboard';
-export { StoryOutline } from './StoryOutline';
-export { defineStory, type Moment, type SceneSteps, type StepsHost, type Story } from './story';
 export { Video } from './Video';
 export { defineVisual, type VisualMeta } from './visual';
 export { useFormat } from './useFormat';

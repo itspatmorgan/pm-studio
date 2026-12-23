@@ -35,7 +35,7 @@ export function ProjectCardStage({ loop, label, className = '', width = CARD_W, 
     return () => card.removeEventListener('mouseenter', replay);
   }, []);
   useHostedTour({
-    title: 'the picture', steps: [{ caption: label, ms: loop.ms }], current: 0, complete: false, cut: '',
+    title: 'the picture', steps: [{ caption: label, ms: 0 }], current: 0, complete: false, cut: '',
     running: loop.playing && loop.visible && !loop.reduced, button: loop.reduced ? null : loop.playing ? 'pause' : 'play',
     jump: () => {}, press: loop.toggle,
   });

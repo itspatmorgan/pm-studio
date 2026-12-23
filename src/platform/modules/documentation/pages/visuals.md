@@ -36,12 +36,6 @@ The filters above the panel show the versions in the running, the pick, or the r
 
 The project's **Overview** shows every visual at its pick, side by side, so you can judge the set together.
 
-## Storyboards
-
-A **Storyboard** tells a story with the project's own visuals, such as a case study from start to finish. Ask your agent for one. It shows each moment's title and line beside pictures of its scene, step by step. Click a picture to play that moment large, and use the arrow keys to go through them.
-
-Each scene stays a visual of its own, with its own versions, and the storyboard shows whichever you pick. To change the words or the order, ask for a new version of the storyboard. To change how a scene looks, ask for a new version of the scene.
-
 ## Films
 
 A film is a visual too, of the type **Reel**. Ask your agent for a reel of your work. With Film on, it goes in three stages, each a version on the visual's page for you to pick, reject or give direction before the next is made:

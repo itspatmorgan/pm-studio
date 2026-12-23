@@ -6,7 +6,7 @@ import { CLIP_FILE, FEATURED_FILE, clipAddress, FEATURED_FILE_ADDRESS, featuredD
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, type VisualType } from './visualTypes.ts';
-import { readDeclaration, readStory } from './declaration.ts';
+import { readDeclaration } from './declaration.ts';
 import { EXPORTS_FILE, FILM_ADDRESS, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
 import { drawingHash } from './node/drawing.ts';
 import { filmPrint } from './node/films.ts';
@@ -142,9 +142,6 @@ export default {
             for (const each of new Set([...formats, ...Object.keys(film)]))
               if (!formats.includes(each as FormatId)) fail(where, `gives a film for ${each}, a format it isn't drawn at.`);
               else if (!FILM_ADDRESS.test(film[each] ?? '')) fail(where, `needs "film" to give ${each} an address like /films/<film>/wide.mp4.`);
-          const story = own?.id === 'storyboard' ? readStory(source) : null;
-          if (own?.id === 'storyboard' && !story)
-            fail(where, 'needs `export const story = defineStory({ title, moments: [{ scene, title, line }] })`, written as plain literals.');
           versions.push({
             studioId,
             path: `${folder}/${file}`,
@@ -152,7 +149,6 @@ export default {
             formats,
             ...(declared?.still !== undefined && { still: declared.still }),
             ...(film && { film }),
-            ...(story && { story }),
             status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
             ...(declared?.direction && { direction: declared.direction }),
           });

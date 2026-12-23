@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Frame } from './Frame';
 import { FORMATS, type FormatId } from './formats';
-import type { StepsHost } from './story';
 
 const MARGIN = 24;
 
@@ -14,14 +13,11 @@ export function Stage({
   className,
   inner = 'w-full',
   children,
-  steps,
 }: {
   format: FormatId;
   className?: string;
   inner?: string;
   children: ReactNode;
-  /** As Frame's. */
-  steps?: StepsHost;
 }) {
   const block = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -42,7 +38,7 @@ export function Stage({
     return () => observer.disconnect();
   }, [width, height]);
   return (
-    <Frame format={format} className={className} steps={steps}>
+    <Frame format={format} className={className}>
       <div style={{ display: 'flex', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', padding: MARGIN }}>
         <div ref={block} className={inner} style={scale < 1 ? { transform: `scale(${scale})`, flexShrink: 0 } : { flexShrink: 0 }}>
           {children}
