@@ -446,7 +446,9 @@
 .sd-map path { fill: none; stroke: color-mix(in srgb, var(--foreground) 45%, transparent); stroke-width: var(--cs-hairline); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 700ms var(--motion-ease-travel); }
 .sd-map path.is-drawn { stroke-dashoffset: 0; }
 .sd-map > :not(svg) { position: absolute; transform: translateX(-50%); transition: opacity 350ms ease 420ms; }
-.sd-map > .cs-tile { width: 200px; }
+.sd-map > .cs-tile { width: 210px; }
+/* Whichever agent comes next. */
+.sd-map > .is-any { border-style: dashed; }
 .sd-map > .is-entry { width: 260px; height: 72px; align-content: center; background: var(--stock, var(--accent)); color: var(--on-stock, var(--foreground)); }
 .sd-map .is-entry b { font: 500 18px/24px 'Geist Mono Variable', monospace; letter-spacing: 0; }
 .sd-map .is-entry small { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; }
