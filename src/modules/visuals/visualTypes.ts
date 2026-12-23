@@ -9,6 +9,9 @@
 //     label: Project card
 //     short: Card                   (its word in a project's navigation, "Card · Missed threats")
 //     formats: board-card           (from lib/formats.ts, separated by commas)
+//     ask: "Make the project card for the Bot defense case study."   (a request someone would make, in their words)
+//     gives: "One 800×450 card for the grid of work…"                (what they get back, in a sentence or two)
+//     ships: "Into the design system as the card the grid of work draws."   (where the pick goes when it's put to use)
 //   ---
 //   # Project card
 //   …how to make one: compose it, check it…
@@ -58,13 +61,15 @@ function readVisualType(id: string, source: string, file: string): VisualType | 
   const { fields, metadata, text } = parsed;
   if (!ID.test(id)) return 'should be named in lowercase words and dashes, like project-card.';
   const formats = metadata.formats.split(',').map(f => f.trim()).filter(Boolean);
-  const [label, short, description] = [metadata.label, metadata.short, fields.description];
+  const [label, short, description, ask, gives, ships] = [metadata.label, metadata.short, fields.description, metadata.ask, metadata.gives, metadata.ships];
   if (!label || !short || !description)
     return 'needs a description, and a label and a short word for the navigation in its metadata.';
+  if (!ask || !gives || !ships)
+    return 'needs `ask` (a request someone would make for one), `gives` (what they get back) and `ships` (where its pick goes) in its metadata.';
   if (!formats.length || formats.some(f => !(f in FORMATS)))
     return `needs formats from lib/formats.ts (${Object.keys(FORMATS).join(', ')}).`;
   if (!text) return 'needs its instructions after the frontmatter: how to compose one, and how to check it.';
-  return { id, label, short, description, formats: formats as FormatId[], file, text };
+  return { id, label, short, description, ask, gives, ships, formats: formats as FormatId[], file, text };
 }
 
 /** Every visual type, in folder order. `problems` names each visual type's skill that can't be read, with the reason. */

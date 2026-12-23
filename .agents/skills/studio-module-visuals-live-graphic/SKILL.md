@@ -1,6 +1,6 @@
 ---
 name: studio-module-visuals-live-graphic
-description: "A drawing that runs on the site itself, answering the reader's scroll and pointer as it plays. Use it to work out a site's live graphics in Visuals and review them together as a set."
+description: "A drawing that runs on the site itself, answering the reader's scroll and pointer as it plays; a still one is a page figure. Use it to work out a site's live graphics in Visuals and review them together as a set."
 ---
 
 <!-- studio:generated-skill -->

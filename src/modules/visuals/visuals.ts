@@ -26,6 +26,8 @@ export type VisualVersion = {
   published?: string;
   /** What the next version should change from this one (its defineVisual `direction`). */
   direction?: string;
+  /** Where it's in use, when it's the version the system and the site draw now (its defineVisual `live`). */
+  live?: string;
 };
 
 // A visual: one image in a project, drawn at one format and made better version by version. It is a folder of versions
@@ -45,6 +47,8 @@ export type Visual = {
   versions: VisualVersion[];
   /** The selected version's view, or null while none is. */
   selected: VisualVersion | null;
+  /** The version in use on the site, or null while none has been put to use. It can differ from the pick. */
+  live: VisualVersion | null;
 };
 
 // A project: the work a set of visuals is for, such as a case study, a product, or a series. It is the folder
@@ -84,6 +88,12 @@ export type VisualType = {
   short: string;
   formats: readonly FormatId[];
   description: string;
+  /** A request someone would make for one, in their own words: shown as "Ask for one" on the Visual types page. */
+  ask: string;
+  /** What they get back, in a sentence or two: "What you get". */
+  gives: string;
+  /** Where its pick goes when it's put to use (into the system, or exported into the site): "Once picked". */
+  ships: string;
   file: string;
   /** How to make it (the skill's body), in Markdown, for the Visual types page. */
   text: string;

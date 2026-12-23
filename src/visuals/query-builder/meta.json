@@ -4,20 +4,22 @@
   "line": "JupiterOne",
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
-  "systemId": "v4576ka1mbpbqdp1",
+  "systemId": "h3km0jrgm7p9zny3",
   "maintainers": [
     "patrick"
   ],
   "order": [
     "story.excalidraw",
-    "visual-query",
-    "hero",
-    "a-blank-box",
-    "worth-teaching",
-    "what-to-ask",
-    "how-to-ask",
-    "full-parity",
-    "natural-language"
+    "work-card",
+    "case-study",
+    "case-study/hero",
+    "case-study/a-blank-box",
+    "case-study/worth-teaching",
+    "case-study/what-to-ask",
+    "case-study/how-to-ask",
+    "case-study/full-parity",
+    "case-study/first-query-in-a-day",
+    "case-study/natural-language"
   ],
   "studioId": "xtrc3vfmg5c5d94x"
 }

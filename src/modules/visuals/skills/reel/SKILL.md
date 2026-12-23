@@ -4,7 +4,10 @@ description: "A short film of finished work, cut together from recordings of the
 metadata:
   label: Reel
   short: Reel
-  formats: video, video-screen, video-tall, video-square
+  formats: video, video-screen, video-tall
+  ask: "Make a 30-second reel of Rua dos Azulejos for the home page."
+  gives: "A storyboard first, then a rough cut, then the film, recorded from the real product at a screen, wide or tall format. Each round you review is a version."
+  ships: "Saved as a film to hosted media, and set on the page that plays it."
 ---
 
 # Reel

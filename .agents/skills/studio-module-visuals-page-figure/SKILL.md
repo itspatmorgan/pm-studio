@@ -1,6 +1,6 @@
 ---
 name: studio-module-visuals-page-figure
-description: "A figure made for a page, with its caption, often one to be used where it stands. Use it to work out a page's figure in Visuals."
+description: "A still figure for a page, with its caption, often one used where it stands; one that moves or answers the reader is a live graphic. Use it to work out a page's figure in Visuals."
 ---
 
 <!-- studio:generated-skill -->

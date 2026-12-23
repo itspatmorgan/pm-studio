@@ -155,10 +155,16 @@ export default {
             status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
             ...(published && { published }),
             ...(declared?.direction && { direction: declared.direction }),
+            ...(declared?.live && { live: declared.live }),
           });
+          if (declared?.live !== undefined && !declared.live.trim())
+            fail(where, "declares live without where: name where it's in use, such as 'itspatmorgan.com/work'.");
         }
         const selected = versions.filter(v => v.status === 'selected');
         if (selected.length > 1) fail(at, 'has more than one selected version; select one.');
+        const live = versions.filter(v => v.live);
+        if (live.length > 1)
+          fail(at, `has more than one live version (${live.map(v => v.path.split('/').at(-1)).join(', ')}); only the one in use keeps live.`);
         if (!versions.length) return;
         projectVisuals.push({
           id: `${project}/${folder}`,
@@ -168,6 +174,7 @@ export default {
           type: visualType?.id ?? '',
           versions,
           selected: selected[0] ?? null,
+          live: live[0] ?? null,
         });
       };
 

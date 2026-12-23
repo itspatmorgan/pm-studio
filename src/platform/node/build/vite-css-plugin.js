@@ -81,7 +81,8 @@ function fitImportedPackageCss(code, id) {
     return null;
   const installed = file.split(/[\\/]/).includes('node_modules');
   if (file.includes(`${path.sep}.studio-fit${path.sep}`)) return null;
-  if (!installed && !Object.values(PROTOTYPE_SYSTEMS).some(spec => ownPackageOf(file, path.join(ROOT, spec.dir)))) return null;
+  if (!installed && !Object.values(PROTOTYPE_SYSTEMS).some(spec => ownPackageOf(file, path.join(ROOT, spec.dir))))
+    return null;
   const name = packageNameOf(file);
   const themeClasses = name ? fittingClasses(name) : [];
   if (!themeClasses.length) return null;

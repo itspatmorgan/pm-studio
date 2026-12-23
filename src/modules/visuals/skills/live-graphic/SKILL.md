@@ -1,10 +1,13 @@
 ---
 name: live-graphic
-description: A drawing that runs on the site itself, answering the reader's scroll and pointer as it plays. Use it to work out a site's live graphics in Visuals and review them together as a set.
+description: A drawing that runs on the site itself, answering the reader's scroll and pointer as it plays; a still one is a page figure. Use it to work out a site's live graphics in Visuals and review them together as a set.
 metadata:
   label: Live graphic
   short: Graphic
   formats: figure-wide, figure
+  ask: "Work out a live graphic for the About page's opening that the reader's scroll draws in."
+  gives: "A design system component that moves and answers the pointer or the scroll, shown at the page's width, with one finished moment for its card, exports and reduced motion."
+  ships: "Into the design system as the component the site runs, replacing the one it had."
 ---
 
 # Live graphic
@@ -17,8 +20,9 @@ the site, made here so its versions can be compared and the whole set judged as 
 
 ## Compose it
 
-- Draw it in the design system as a component, and make the version only set it in its frame, so the version and the
-  page draw the same thing. A page can't import a visual.
+- What ships is a component in the design system, and the shipped version sets it in its frame, so it and the page draw
+  the same thing. A page can't import a visual. A new version draws its own copy in the project's `_components` until
+  it's put to use (the use-visuals skill), so exploring never changes what the site shows.
 - Give it the page's own background and real width, and a caption from the page it's for.
 - Make the reader's part plain: what the pointer, the scroll or a press changes, and what it does with none of them.
 - Draw it with what the family already has (its line, inks, fills and pieces) so it reads as one more of the set, not a

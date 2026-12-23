@@ -32,10 +32,33 @@ export function nextPrompt(project: VisualProject, visual: Visual, from: VisualV
   const text = direction.trim();
   return `Make ${next} of "${visualName(visual)}", a visual in the project ${project.title} (src/visuals/${visual.id}/), from ${versionName(from)}${
     text ? `: ${text}` : '.'
-  } Read the project's documents first, if it has any.`;
+  } Read the project's documents first, if it has any.${
+    visual.live ? ` ${versionName(visual.live)} is live on ${visual.live.live}: change copies in the project, never the design system it draws from, so the site holds still until a version is put to use.` : ''
+  }`;
 }
-// The next version's name: v09 after eight.
-export const nextName = (visual: Visual) => `v${String(visual.versions.length + 1).padStart(2, '0')}`;
+
+// The prompt that puts a version to use (use-visuals step 8): the agent moves its drawing to where its visual type ships
+// (the design system, or an export into the site), keeps the outgoing live version drawing what shipped, and moves `live`
+// to it. Put to use on the visual's page and its card on Overview copy the same words.
+export function putToUsePrompt(project: VisualProject, visual: Visual, version: VisualVersion, visualType: VisualType | undefined) {
+  const name = versionName(version);
+  const was = visual.live && visual.live.studioId !== version.studioId ? visual.live : null;
+  const where = was?.live ?? version.live;
+  return [
+    `Put ${name} of "${visualName(visual)}" (src/visuals/${visual.id}/${version.path.split('/').at(-1)}), a visual in the project ${project.title}, to use, following step 8 of the use-visuals skill.`,
+    visualType && `It's a ${visualType.label.toLowerCase()}, which ships: ${visualType.ships}`,
+    was
+      ? `${versionName(was)} is live on ${where} now: first copy what it draws into the project so it keeps showing what shipped, then put ${name}'s drawing where it ships, in place of ${versionName(was)}'s, so the site shows it and ${name} draws from there too, and move \`live: '${where}'\` from ${versionName(was)} to ${name}.`
+      : `No version is live yet: put ${name}'s drawing where it ships, and give ${name} \`live\` naming where it's in use, such as 'itspatmorgan.com/work'.`,
+    `Then check ${where ?? 'the page it ships to'} in light and dark, and at phone width.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+// The next version's name: one past the highest, so a visual whose early versions moved elsewhere never reuses a name.
+export const nextName = (visual: Visual) =>
+  `v${String(Math.max(0, ...visual.versions.map(v => Number(/v(\d+)\.tsx$/.exec(v.path)?.[1] ?? 0))) + 1).padStart(2, '0')}`;
 
 export type Owner = { name: string; github?: string; avatar?: string };
 

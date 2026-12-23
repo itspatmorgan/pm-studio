@@ -1,9 +1,9 @@
 /** @studio-id xsnkm0d2tr9qphps */
 import { Stage, defineVisual } from '@module/visuals';
-import { Workspace } from '@/systems/website/components/studio-case';
+import { Workspace } from '@/systems/uads/components/studio-case';
 
 // The case study's hero, under its title and brief.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected', live: 'itspatmorgan.com/work' });
 
 export default function View() {
   return (

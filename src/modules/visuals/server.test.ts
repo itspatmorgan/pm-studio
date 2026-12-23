@@ -154,17 +154,43 @@ test('a version drawn at several formats lists them, and the build refuses one i
       `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-wide', alsoAt: [${also}], type: 'feature-art' });\n`,
     );
   fs.mkdirSync(path.join(root, section.folder, project, 'art'));
-  write('v01', 'c'.repeat(16), "'share-card'");
+  write('v01', 'c'.repeat(16), "'social-portrait'");
   const problems: string[] = [];
   const out = { log() {}, warn() {}, error: (m: string) => problems.push(m) };
   const good = build.manifest!({ root, enabled: ['visuals'], out });
   assert.equal(good.errors, 0, problems.join('\n'));
-  assert.deepEqual(good.data!.visuals[0]!.versions[0]!.formats, ['board-wide', 'share-card']);
+  assert.deepEqual(good.data!.visuals[0]!.versions[0]!.formats, ['board-wide', 'social-portrait']);
   write('v02', 'd'.repeat(16), "'slide', 'board-wide'");
   const bad = build.manifest!({ root, enabled: ['visuals'], out });
   assert.equal(bad.errors, 2);
   assert.match(problems.join('\n'), /slide, which the feature-art type doesn/);
   assert.match(problems.join('\n'), /names board-wide twice/);
+});
+
+test('a visual has at most one live version, and the build lists it beside the pick', async () => {
+  const root = studio();
+  const { body } = await call(root, SAM, 'create', { title: 'Live', line: '', systemId: null });
+  const { project } = body as { project: string };
+  fs.mkdirSync(path.join(root, section.folder, project, 'art'));
+  const write = (name: string, id: string, rest: string) =>
+    fs.writeFileSync(
+      path.join(root, section.folder, project, 'art', `${name}.tsx`),
+      `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-wide', type: 'feature-art'${rest} });\n`,
+    );
+  write('v01', 'e'.repeat(16), ", live: 'itspatmorgan.com'");
+  write('v02', 'f'.repeat(16), ", status: 'selected'");
+  const problems: string[] = [];
+  const out = { log() {}, warn() {}, error: (m: string) => problems.push(m) };
+  const good = build.manifest!({ root, enabled: ['visuals'], out });
+  assert.equal(good.errors, 0, problems.join('\n'));
+  const visual = good.data!.visuals[0]!;
+  assert.equal(visual.live?.path, 'art/v01.tsx');
+  assert.equal(visual.live?.live, 'itspatmorgan.com');
+  assert.equal(visual.selected?.path, 'art/v02.tsx');
+  write('v02', 'f'.repeat(16), ", status: 'selected', live: 'itspatmorgan.com'");
+  const bad = build.manifest!({ root, enabled: ['visuals'], out });
+  assert.equal(bad.errors, 1);
+  assert.match(problems.join('\n'), /more than one live version \(v01\.tsx, v02\.tsx\)/);
 });
 
 test('exports draw only from a studio on this computer, and need something to draw', async () => {

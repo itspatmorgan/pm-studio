@@ -20,6 +20,10 @@ export type VisualMeta = {
   published?: string;
   /** What the next version should change from this one, in a sentence or two. */
   direction?: string;
+  /** Where this version is in use, such as 'itspatmorgan.com/work': it's the one the design system and the site draw now.
+   *  At most one version of a visual is live. It moves to another only when that one is put to use (the use-visuals
+   *  skill), so the pick and what ships can differ while a new version is explored. Absent on every version until one is. */
+  live?: string;
   /** Moving visuals: how long one loop runs, so a render records a whole one. Absent for a still. */
   loop?: { seconds: number };
   /** For a still of a moving visual (a poster, reduced motion): the moment that tells the story on its own, in seconds. */

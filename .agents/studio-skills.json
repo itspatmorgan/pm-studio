@@ -187,7 +187,7 @@
     },
     ".agents/skills/studio-module-visuals-live-graphic/SKILL.md": {
       "kind": "file",
-      "hash": "8a1f2c0240ce14d70bf0327e8825583789882be8fd1b45e1636860963f51528a"
+      "hash": "b54205468250bec60f7790832e872f1a901e749101a07a84d9faa22048c3cbd7"
     },
     ".claude/skills/studio-module-visuals-live-graphic": {
       "kind": "link",
@@ -195,7 +195,7 @@
     },
     ".agents/skills/studio-module-visuals-page-figure/SKILL.md": {
       "kind": "file",
-      "hash": "25a8149b5d31a5fe17c23c8a05aaf0cf8c8624bef684b98c6053ad108dc2a94d"
+      "hash": "04f8ef29311032a7fa416903252d79016eb164259c10ad02c55c9f549cc6d2d5"
     },
     ".claude/skills/studio-module-visuals-page-figure": {
       "kind": "link",
@@ -216,6 +216,14 @@
     ".claude/skills/studio-module-visuals-reel": {
       "kind": "link",
       "hash": "d25b67af46d2beec82cd2dcd876e189c77c6fd19010e6dcd664b77629afc07c7"
+    },
+    ".agents/skills/studio-module-visuals-share-card/SKILL.md": {
+      "kind": "file",
+      "hash": "eefd6295c928f6b087d8e116a3875246121eeb9d48be783da31f7bf082f1412c"
+    },
+    ".claude/skills/studio-module-visuals-share-card": {
+      "kind": "link",
+      "hash": "e4f86b85e8f0142b6c553e6e6befda73e674611a0b46117a6c6f4040d58e8aa5"
     },
     ".agents/skills/studio-module-visuals-use-visuals/SKILL.md": {
       "kind": "file",

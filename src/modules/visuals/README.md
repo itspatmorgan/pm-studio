@@ -38,10 +38,10 @@ to read the project's documents first, if it has any.
 ```
 src/visuals/ade/
   meta.json            title, line, systemId, maintainers, order
-  missed-threats/      a visual
+  work-card/           a visual: one place a picture is used
     v01.tsx            a version: a view drawn at a format
-    v02.tsx
-  scenes/              a folder grouping visuals
+    v02.tsx            another for the same place
+  case-study/          a folder grouping visuals, here one page's
     team-control/
       v01.tsx
 ```
@@ -49,9 +49,9 @@ src/visuals/ade/
 ```tsx
 /** @studio-id txcgzk5n4kcghqpv */
 import { Frame, defineVisual } from '@module/visuals';
-import { SublimeCard } from '@/systems/website/components/sublime';
+import { SublimeCard } from '@/systems/uads/components/sublime';
 
-export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected', live: 'itspatmorgan.com, on Home' });
 
 export default function AdeCard() {
   return (
@@ -62,6 +62,13 @@ export default function AdeCard() {
 }
 ```
 
+- **Live** in `defineVisual` (`live: 'itspatmorgan.com/work'`) marks the version the design system and the site draw now,
+  and where: at most one per visual (`build.ts` checks), listed as the visual's `live`. It can trail the pick while a new
+  direction is explored. A visual's page shows Live on that version, "v03 is live" on the others, and **Put to use** on a
+  pick that isn't live yet; its card on Overview reads "Picked v04 · v03 live" and offers the same in its menu. Put to use
+  copies the job for an agent (`putToUsePrompt` in `shared.tsx`, the use-visuals skill's step 8), since moving a
+  drawing into the system is code: keep the live version drawing what shipped, put the pick where its type ships, move
+  `live`. The next-version prompt reminds the agent to change copies in the project, never the system, while one is live.
 - **Status** in `defineVisual`: `status: 'selected'` (picked; at most one per visual) or `status: 'rejected'`, and absent
   while the version is in the running. `direction` is a sentence or two on what the next version should change.
   `published: '2026-12-21'` is the day a version went live where the visual is used, shown as a globe on its card and chip.
@@ -69,14 +76,17 @@ export default function AdeCard() {
   `declaration.ts` reads and changes these fields in place, for the build and the module's route.
 - **Visual types** say what a visual is, which formats it may take, and how to make it. Each visual type is a skill in
   `skills/`, in the Agent Skills format, so an agent finds it by its description and follows it: what it's for, how to
-  compose it and how to check it. A visual type's skill carries `label`, `short` (its word in the navigation) and
-  `formats` in its `metadata`; that metadata is what makes a skill a visual type (`visualTypes.ts`), so `use-visuals`
+  compose it and how to check it. A visual type's skill carries `label`, `short` (its word in the navigation),
+  `formats`, `ask` (a request someone would make for one) and `gives` (what they get back) in its `metadata`, all required; that metadata is what makes a skill a visual type (`visualTypes.ts`), so `use-visuals`
   isn't one. To change a visual type, edit its skill; to add one, add a skill. A design system overrides a visual type
   for the projects that use it with a skill of its own of the same name, as any system skill applies to its own
   projects; the formats stay the module's. Visuals finds those in the manifest's system content (`overridesOf` and
   `instructionsFor` in `shared.tsx`), so it needs nothing from the platform for it. **Visual types** (`/visuals/types`,
-  `VisualTypesPage.tsx`, linked from the index) shows every visual type, its formats, how many visuals use it, how to
-  make it (its skill), and the systems that override it; Edit and New visual type copy a prompt for an agent. Every
+  `VisualTypesPage.tsx`) is what someone can ask Visuals for: each visual type, most used first, with a picked visual of
+  it, what you get, the example request, its formats drawn at their shapes, the projects it's in use in, how your agent
+  makes it (its skill), and the systems that override it; Edit and New visual type copy a prompt for an agent. Each type
+  has an anchor (`#<id>`): the index's line links the page, and New visual and a visual's header link their type. The
+  set is the types this studio really makes: a format no visual uses isn't listed on a type until one needs it. Every
   version names one visual type in `defineVisual` (`type`), the same as its visual's other versions. "Visual type" is
   the one name for this everywhere: in the interface, the docs, the code (`VisualType`) and the declaration.
 - **Formats** (`lib/formats.ts`) are one shared library of named canvas sizes. A view never invents a size. A version
@@ -287,7 +297,7 @@ The Featured board's depth and motion are its own, since Studio's theme has no t
 
 ## Films
 
-A film is a visual like any other: the type **Reel** (`skills/reel/`), at `video`, `video-screen`, `video-tall` or `video-square`. Its versions are
+A film is a visual like any other: the type **Reel** (`skills/reel/`), at `video`, `video-screen` or `video-tall`. Its versions are
 its stages, so it's agreed on before it's made: a storyboard, a rough cut, then the film. Each is a view with one component from
 the library in its `Frame`:
 

@@ -26,8 +26,9 @@ const card: Visual = {
   type: 'project-card',
   versions: [version('a', 1), picked, version('d', 3)],
   selected: picked,
+  live: null,
 };
-const scene: Visual = { ...card, id: 'ade/scenes/hero', folder: 'scenes/hero', versions: [version('c', 1), version('e', 2)], selected: null };
+const scene: Visual = { ...card, id: 'ade/scenes/hero', folder: 'scenes/hero', versions: [version('c', 1), version('e', 2)], selected: null, live: null };
 const index: VisualsContribution = {
   projects: [{ studioId: 'p'.repeat(16), id: 'ade', title: 'ADÉ', line: '', visuals: [card.id, scene.id], saved: [] }],
   visuals: [card, scene],
