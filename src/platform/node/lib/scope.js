@@ -5,7 +5,13 @@ import { moduleDirOf } from './module-folders.js';
 import { apiEntryOf, apiSpecifier, isTeamCode } from '../../core/modules/boundaries.ts';
 import { apiEnvironmentPolicy } from './api-environments.js';
 import { prototypeAssignment } from './prototype-assignment.js';
-import { ownPackageOf, packageName, systemPackage, SHARED_RUNTIME_PACKAGES, SYSTEM_RUNTIME_PACKAGES } from './system-dependencies.js';
+import {
+  ownPackageOf,
+  packageName,
+  systemPackage,
+  SHARED_RUNTIME_PACKAGES,
+  SYSTEM_RUNTIME_PACKAGES,
+} from './system-dependencies.js';
 
 export const systemDocumentation = (file, dir) =>
   file === path.join(dir, 'system.ts') ||
