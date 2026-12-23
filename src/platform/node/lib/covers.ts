@@ -1,80 +1,33 @@
 // Captured covers (src/platform/core/cover.ts): pictures of the pages index cards show, so an index costs what its
 // pictures do instead of booting a page for every card. This says which pictures the studio wants; cover-pictures.ts
 // takes and keeps them.
-// - Each is named by a key, a fingerprint of what it's drawn from: the item's folder, its system, the app's styles, the
-//   page's address and size, and the recipe. Any change there makes a new key, and the card draws the page live until a
-//   picture for it is taken. Something drawn from files outside those (a view importing another prototype's code) can
-//   keep an old picture; `pnpm studio covers --all` takes every picture again.
+// - Each is named by a key, a fingerprint of what it's drawn from: its file and everything that imports (drawn-from.ts),
+//   its system's theme, the app's styles, the page's address and size, and the recipe. Any change there makes a new key,
+//   and the card draws the page live until a picture for it is taken. `pnpm studio covers --all` takes every picture again.
 // - Shared links' pictures (src/platform/core/share.ts) are asked for and kept the same way.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COVER_RECIPE, type CoverRequest, type ModuleCoverRequest } from '../../core/cover.ts';
-import type { ModuleBuild } from '../../core/modules/index.ts';
 import { itemAddress, resourceId } from '../../core/resourceIdentity.ts';
 import { itemSection } from '../../core/roots.ts';
 import { SHARE_HEIGHT, SHARE_RECIPE, SHARE_WIDTH, type ShareSource } from '../../core/share.ts';
 import { PLATFORM_ID, SYSTEM_SPECS } from '../../modules/systems/node/systems.js';
 import { coverOf } from './file-types.js';
-import { moduleBuilds } from './module-builds.js';
+import { drawnFrom } from './drawn-from.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const STYLES = path.join(ROOT, 'src', 'platform', 'app', 'styles.css');
 const APP = path.join(ROOT, 'src', 'platform', 'app');
-const SKIP = new Set(['node_modules', '.git', '.DS_Store']);
-
-// File hashes by path, reused while a file's size and modification time stay the same, so working out every key again
-// (as the dev server does after each change) reads only what changed.
-const hashes = new Map<string, { size: number; mtime: number; hash: string }>();
-function fileHash(file: string) {
-  const stat = fs.statSync(file);
-  const known = hashes.get(file);
-  if (known && known.size === stat.size && known.mtime === stat.mtimeMs) return known.hash;
-  const hash = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-  hashes.set(file, { size: stat.size, mtime: stat.mtimeMs, hash });
-  return hash;
-}
-
-// Folders whose files a module keeps somewhere besides Git (ModuleBuild.keeps), and the file in each that says what they
-// are: it stands for them, since a clone may not have them all yet.
-const keptFolders = () =>
-  new Map(
-    (moduleBuilds() as [string, ModuleBuild][]).flatMap(([, { keeps }]) =>
-      keeps ? [[keeps.folder, keeps.manifest] as const] : [],
-    ),
-  );
-
-function treeLines(dir: string, base: string, lines: string[], keptIn: ReadonlyMap<string, string>) {
-  if (!fs.existsSync(dir)) return lines;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (SKIP.has(entry.name)) continue;
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      const manifestName = keptIn.get(entry.name);
-      if (manifestName) {
-        const manifest = path.join(full, manifestName);
-        if (fs.existsSync(manifest)) lines.push(`${path.relative(base, manifest)}\0${fileHash(manifest)}`);
-      } else treeLines(full, base, lines, keptIn);
-    } else if (entry.isFile()) lines.push(`${path.relative(base, full)}\0${fileHash(full)}`);
-  }
-  return lines;
-}
-
-/** A cover's key: the recipe, what it draws (`parts`), and the contents of the files and folders it's drawn from. Paths
- * are taken relative to the studio, so the same files give the same key on every machine. */
-export function coverKey(parts: unknown[], inputs: string[]): string {
-  const hash = crypto.createHash('sha256').update(JSON.stringify([COVER_RECIPE, ...parts]));
-  const keptIn = keptFolders();
-  for (const input of inputs) {
-    const rel = path.relative(ROOT, input).split(path.sep).join('/');
-    hash.update(`\n#${rel}\n`);
-    if (!fs.existsSync(input)) continue;
-    if (fs.statSync(input).isDirectory()) hash.update(treeLines(input, ROOT, [], keptIn).join('\n'));
-    else hash.update(fileHash(input));
-  }
-  return hash.digest('hex');
-}
+/** A cover's key: the recipe, what it draws (`parts`), and what it's drawn from (drawn-from.ts). Paths are taken relative to
+ * the studio, so the same files give the same key on every machine. */
+export const coverKey = (parts: unknown[], inputs: string[], importsOf: string[] = []): string =>
+  crypto
+    .createHash('sha256')
+    .update(JSON.stringify([COVER_RECIPE, ...parts]))
+    .update(drawnFrom(inputs, importsOf).join('\n'))
+    .digest('hex');
 
 type PrototypeEntry = {
   id: string;
@@ -95,7 +48,11 @@ export function prototypeCoverRequest(entry: PrototypeEntry, dir: string, aspect
   if (!file?.studioId || coverOf(file.fileType) !== 'preview') return undefined;
   const width = entry.screens[0]?.width ?? 1440;
   const artifact = { path: file.path, studioId: file.studioId };
-  return itemCoverRequest(entry, artifact, { width, height: Math.round(width / aspect), inputs: [dir] });
+  return itemCoverRequest(entry, artifact, {
+    width,
+    height: Math.round(width / aspect),
+    inputs: [path.join(dir, file.path)],
+  });
 }
 
 /** The picture a link to an item shows when it's shared (src/platform/core/share.ts), when it's of a file: a view at its
@@ -109,7 +66,7 @@ export function shareRequest(entry: PrototypeEntry, dir: string): CoverRequest |
   const drawn = (width: number) => ({ width, height: Math.round((width * SHARE_HEIGHT) / SHARE_WIDTH) });
   const cover = coverOf(file.fileType);
   if (typeof cover !== 'function')
-    return asShare(entry, artifact, { ...drawn(entry.screens[0]?.width ?? 1440), inputs: [dir] });
+    return asShare(entry, artifact, { ...drawn(entry.screens[0]?.width ?? 1440), inputs: [path.join(dir, file.path)] });
   const source = path.join(dir, file.path);
   const page = cover(fs.readFileSync(source, 'utf8'));
   if (!page) return undefined;
@@ -132,12 +89,12 @@ function asShare(entry: PrototypeEntry, file: PicturedFile, drawing: Drawing): C
 }
 
 type PicturedFile = { path: string; studioId: string };
-type Drawing = Pick<ModuleCoverRequest, 'width' | 'height' | 'still' | 'parts' | 'inputs' | 'search'>;
+type Drawing = Pick<ModuleCoverRequest, 'width' | 'height' | 'still' | 'parts' | 'inputs' | 'importsOf' | 'search'>;
 
 function itemCoverRequest(
   entry: PrototypeEntry,
   file: PicturedFile,
-  { width, height, still, parts = [], inputs, search }: Drawing,
+  { width, height, still, parts = [], inputs, importsOf, search }: Drawing,
 ): CoverRequest | undefined {
   if (!entry.studioId) return undefined;
   const target = {
@@ -149,9 +106,12 @@ function itemCoverRequest(
   };
   const address = itemAddress(itemSection(entry.contributorKey), resourceId(entry.studioId), resourceId(file.studioId));
   const href = search ? `${address}?${search}` : address;
-  const specs = SYSTEM_SPECS as Record<string, { dir: string }>;
+  const specs = SYSTEM_SPECS as Record<string, { dir: string; themeClass?: string; cssFitting?: string }>;
   const system = specs[entry.system] ?? specs[PLATFORM_ID as string]!;
-  const key = coverKey([target, href, width, height, ...parts], [...inputs, path.join(ROOT, system.dir), STYLES]);
+  // Of its system, only the theme is on every page: the parts a page uses come with its imports.
+  const theme = path.join(ROOT, system.dir, 'styles', 'theme.css');
+  const look = [system.themeClass, system.cssFitting];
+  const key = coverKey([target, href, width, height, look, ...parts], [...inputs, theme, STYLES], importsOf);
   return {
     key,
     label: `${entry.contributorKey}/${entry.id}/${file.path}`,

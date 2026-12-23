@@ -26,6 +26,11 @@ const drawnFrom = file =>
     file === path.join(PLATFORM, 'app', 'styles.css'));
 // How long files must stay still before a cover is taken again: an agent writes a view in a burst of saves.
 const QUIET_MS = 4000;
+// Few at once, so it stays out of the way of the work it follows.
+const PAGES_AT_ONCE = 2;
+// More than this at once is a change to something they all share, such as a theme, often one of many while someone tunes
+// it: those wait for `pnpm studio covers`, or for the deploy, rather than taking every picture on every save.
+const MOST = 24;
 
 export default function covers() {
   let outDir = '';
@@ -76,11 +81,17 @@ export default function covers() {
           for (const r of changed) seen.add(r.key);
           // Someone may have taken it already (the same change on another machine, or a revert).
           await fetchCovers(changed, out);
-          const take = changed.filter(r => missingPictures([r]).length);
+          let take = changed.filter(r => missingPictures([r]).length);
+          if (take.length > MOST) {
+            out.log(
+              `[covers] ${take.length} pictures are out of date, so their cards draw their pages. pnpm studio covers takes them.`,
+            );
+            take = [];
+          }
           const url = server.resolvedUrls?.local[0];
           if (take.length && url && !browserless) {
             try {
-              const written = await captureCovers(url, take, out);
+              const written = await captureCovers(url, take, out, PAGES_AT_ONCE);
               if (written.length) out.log(`[covers] took ${take.map(r => r.label).join(', ')}`);
               await saveCovers(written, out);
             } catch (error) {

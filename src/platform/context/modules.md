@@ -209,7 +209,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `prepare` | node | experimental | Runs once before the manifest is built for `pnpm dev` or `pnpm build`, before anything reads the working tree, such as downloading files kept outside Git that other modules check for. |
 | `manifest` | node | experimental | Returns the module's data for the manifest, read in the app with `contribution<Data>`, and `describes`: its section items' files' names and fixed sizes, for embeds and canvases. |
 | `covers` | node | experimental | Keeps captured cover pictures for everyone (`fetch` and `save`, by key), so a build shows ones another computer took. |
-| `keeps` | node | experimental | The folder name and manifest file of what it keeps outside Git, so a cover's key follows the manifest and is the same whether or not the files are here. |
+| `keeps` | node | experimental | The folder name and manifest file of what it keeps outside Git, so a cover's key follows the manifest (a file's entry in its `files`, where it has one) and is the same whether or not the files are here. |
 | `watch` | dev server | experimental | Folders whose Markdown changes rebuild the manifest. |
 | `sourceFiles` | node | experimental | Files of its data the Documentation surface may open for editing. |
 | `assets` | node | experimental | Named JSON assets built apart from the manifest and loaded lazily in the app (`loadModuleAsset`). |

@@ -4,19 +4,9 @@
 // Cleanup deletes the ones nothing current names (cleanup.ts).
 import fs from 'node:fs';
 import path from 'node:path';
-import { authorization } from './media.ts';
+import { authorization, eachAtOnce } from './media.ts';
 
 type Out = { log(message: string): void; warn(message: string): void };
-// How many pictures are fetched or sent at once.
-const AT_ONCE = 6;
-
-async function eachAtOnce<T>(items: T[], run: (item: T) => Promise<void>) {
-  const queue = [...items];
-  await Promise.all(Array.from({ length: Math.min(AT_ONCE, queue.length) }, async () => {
-    while (queue.length) await run(queue.shift()!);
-  }));
-}
-
 class Refused extends Error {}
 
 /** Fetches the named pictures the bucket has into `dir`, and says how many came. */

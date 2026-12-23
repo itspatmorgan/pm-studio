@@ -703,6 +703,9 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
       out.warn(`[manifest] and ${links.length - DOC_WARNINGS} more file(s) that link to an archived prototype.`);
   }
 
+  const shown = new Set(kept.map(p => p.studioId));
+  const pictures = deploy ? coverRequests.filter(r => shown.has(r.target.prototypeId)) : coverRequests;
+
   const manifest = {
     prototypes: deploy ? keptPrototypes : prototypes,
     sections: deploy ? keptSections : sections,
@@ -720,7 +723,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     systems,
     skillCatalog: skillCatalog(ROOT, knowledgeOwners(ENABLED_MODULES, SYSTEM_SOURCES)),
     // The cover keys with a picture here, which cards show instead of drawing the page (ItemCover).
-    covers: readyCovers(coverRequests),
+    covers: readyCovers(pictures),
   };
   if (write) writeManifest(manifest);
   out.log(
@@ -732,7 +735,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   );
   if (deploy && archived.length)
     out.log(`[manifest] Left out of the deployed site: ${archived.length} archived prototype(s)`);
-  return { manifest, errors, archived: deploy ? archived : [], coverRequests };
+  return { manifest, errors, archived: deploy ? archived : [], coverRequests: pictures };
 }
 
 /** Fetches the cover pictures the manifest's cards want from the modules that keep them (ModuleBuild.covers), and

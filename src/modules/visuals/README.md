@@ -150,7 +150,7 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   name, in the project's order. A card's "…" reaches the visual (reveal its folder in Finder, copy a link to its pick); renaming, moving and deleting are its folder's, in the navigation.
 - Cards show a picture of their visual's lead version, at its first format, rather than drawing it live: `build.ts` asks
   for one per visual (`covers`), keyed by the version's drawing (`drawingHash`, so a pick or a direction changes nothing),
-  the project's other files and the drawing kit (`lib/`), and `Cover` shows it with the platform's `useCoverPicture`. A
+  and what the version imports, and `Cover` shows it with the platform's `useCoverPicture`. A
   card without one draws its visual live until it's taken (the Prototypes README, Covers). The board on the front page
   stays live: its visuals are features, so they move.
 - `VisualPage.tsx` is a project's page: Overview at the project's address, and at a version's address (`/visuals/<project>/artifacts/<version>`) it shows that visual in three layers: the header names the visual and holds the

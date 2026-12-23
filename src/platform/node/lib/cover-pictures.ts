@@ -7,6 +7,7 @@
 //   has drawn and has settled, in both colour modes: by the dev server, a few seconds after a cover's files change, and
 //   by `pnpm studio covers` for any that are missing.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
@@ -24,6 +25,7 @@ const PICTURE_WIDTH = 800;
 // How long a page is given to draw, and then to settle (fonts, its entrance).
 const DRAW_MS = 45_000;
 const SETTLE_MS = 2500;
+const QUIET_MS = 15_000;
 
 type Out = { log(message: string): void; warn(message: string): void };
 
@@ -90,46 +92,70 @@ export async function saveCovers(names: string[], out: Out) {
   }
 }
 
+// Playwright's browser, one of your own (CHROME_PATH), or the Chrome this computer has.
+async function openBrowser() {
+  const { chromium } = await import('playwright');
+  const own = process.env.CHROME_PATH;
+  try {
+    return await chromium.launch({ executablePath: own || undefined });
+  } catch (error) {
+    const chrome = own ? undefined : await chromium.launch({ channel: 'chrome' }).catch(() => undefined);
+    if (chrome) return chrome;
+    throw new Error(
+      `No browser to take covers with (${(error as Error).message.split('\n')[0]}). Install Chrome, or run pnpm exec playwright install chromium.`,
+    );
+  }
+}
+
+/** How many pages are drawn at once: each waits more than it works, so a few share a processor well. */
+const PAGES_AT_ONCE = Math.max(2, Math.min(8, os.availableParallelism()));
+
 /** Takes the requests' pictures on a running studio (`base`, such as http://localhost:5173/), in both colour modes, and
  * returns the names of the files written. A page that fails to draw is reported and skipped: its card stays live. */
-export async function captureCovers(base: string, requests: CoverRequest[], out: Out): Promise<string[]> {
+export async function captureCovers(
+  base: string,
+  requests: CoverRequest[],
+  out: Out,
+  atOnce = PAGES_AT_ONCE,
+): Promise<string[]> {
   if (!requests.length) return [];
-  const { chromium } = await import('playwright');
   const root = new URL(base.endsWith('/') ? base : `${base}/`);
-  // CHROME_PATH names a browser of your own; otherwise Playwright's.
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined }).catch(error => {
-    throw new Error(
-      `No browser to take covers with (${(error as Error).message.split('\n')[0]}). Run pnpm exec playwright install chromium.`,
-    );
-  });
+  const browser = await openBrowser();
   const written: string[] = [];
   fs.mkdirSync(COVERS_DIR, { recursive: true });
-  try {
-    for (const request of requests) {
-      for (const theme of themesOf(request)) {
-        const page = await browser.newPage({
-          viewport: { width: request.width, height: request.height },
-          colorScheme: theme,
-        });
-        try {
-          await openDrawn(page, request, theme, root);
-          const name = nameOf(request, theme);
-          const partial = path.join(COVERS_DIR, `.${name}`);
-          fs.writeFileSync(partial, await encode(await page.screenshot({ type: 'png' }), request));
-          fs.renameSync(partial, path.join(COVERS_DIR, name));
-          written.push(name);
-        } catch (error) {
-          const message = (error as Error).message.split('\n')[0]!.replace(/ at https?:\/\/\S+/, '');
-          // The studio went away (stopped, or restarting after a change to its build): nothing more can be taken.
-          if (/ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_EMPTY_RESPONSE/.test(message))
-            throw new Error(`The studio at ${root.href} stopped answering, so the rest weren't taken. Run it again.`);
-          out.warn(`[covers] ${request.label}: no picture, ${message}. Its card stays live.`);
-          break;
-        } finally {
-          await page.close();
-        }
+  const queue = requests.flatMap(request => themesOf(request).map(theme => ({ request, theme })));
+  const failed = new Set<CoverRequest>();
+  const take = async ({ request, theme }: (typeof queue)[number]) => {
+    const page = await browser.newPage({
+      viewport: { width: request.width, height: request.height },
+      colorScheme: theme,
+    });
+    try {
+      await openDrawn(page, request, theme, root);
+      const name = nameOf(request, theme);
+      const partial = path.join(COVERS_DIR, `.${name}`);
+      fs.writeFileSync(partial, await encode(await page.screenshot({ type: 'png' }), request));
+      fs.renameSync(partial, path.join(COVERS_DIR, name));
+      written.push(name);
+    } catch (error) {
+      const message = (error as Error).message.split('\n')[0]!.replace(/ at https?:\/\/\S+/, '');
+      // The studio went away (stopped, or restarting after a change to its build): nothing more can be taken.
+      if (/ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_EMPTY_RESPONSE/.test(message)) {
+        queue.length = 0;
+        throw new Error(`The studio at ${root.href} stopped answering, so the rest weren't taken. Run it again.`);
       }
+      if (!failed.has(request)) out.warn(`[covers] ${request.label}: no picture, ${message}. Its card stays live.`);
+      failed.add(request);
+    } finally {
+      await page.close().catch(() => {});
     }
+  };
+  try {
+    await Promise.all(
+      Array.from({ length: Math.min(atOnce, queue.length) }, async () => {
+        for (let next = queue.shift(); next; next = queue.shift()) if (!failed.has(next.request)) await take(next);
+      }),
+    );
   } finally {
     await browser.close();
   }
@@ -139,8 +165,10 @@ export async function captureCovers(base: string, requests: CoverRequest[], out:
 // Opens what a request draws, and waits until it has drawn and settled.
 async function openDrawn(page: Page, request: CoverRequest, theme: CoverTheme, root: URL) {
   if (request.page) {
-    // A page of the studio itself: it has drawn when the network goes quiet.
-    await page.goto(new URL(request.page.slice(1), root).href, { waitUntil: 'networkidle', timeout: DRAW_MS });
+    // A page of the studio itself: it has drawn when the network goes quiet, or it's been given long enough, since one
+    // that shows live cards may never.
+    await page.goto(new URL(request.page.slice(1), root).href, { timeout: DRAW_MS });
+    await page.waitForLoadState('networkidle', { timeout: QUIET_MS }).catch(() => {});
   } else {
     // Moving, so it reaches its still moment, and inert, so nothing on it reacts to the pointer.
     const config: Config = {
