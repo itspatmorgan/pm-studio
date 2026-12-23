@@ -211,10 +211,22 @@
 /* Message content preview. */
 .sb-tabs-row { display: flex; gap: 18px; font-size: 13px; color: var(--sb-weak); border-bottom: 1px solid var(--sb-border); padding-bottom: 8px; }
 .sb-tabs-row b { font-weight: 500; color: var(--sb-strong); box-shadow: 0 10px 0 -8px var(--sb-button); }
-.sb-mail { position: relative; padding: 16px 18px 120px; border: 1px solid var(--sb-border); border-radius: 4px; }
-.sb-mail-caution { margin: -16px -18px 12px; padding: 8px 18px; background: color-mix(in srgb, #F5C542 22%, var(--sb-card)); font-size: 13px; }
+/* The reported email, as a mail client shows it: sender row, the gateway's warning edge to edge, then the message. */
+.sb-mail { border: 1px solid var(--sb-border); border-radius: 4px; overflow: hidden; font-size: 14px; line-height: 20px; }
+.sb-mail-head { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; padding: 14px 18px; }
+.sb-mail-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--sb-secondary); color: var(--sb-weak); box-shadow: inset 0 0 0 1px var(--sb-border-strong); font-size: 12px; font-weight: 500; }
+.sb-mail-from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-mail-from b { font-weight: 600; }
+.sb-mail-from span { font-size: 12px; color: var(--sb-weak); }
+.sb-mail-caution { padding: 8px 18px; background: color-mix(in srgb, #F5C542 22%, var(--sb-card)); font-size: 13px; }
 .sb-mail-caution b { font-weight: 600; }
-.sb-mail-qr { position: absolute; left: 18px; bottom: 16px; width: 88px; height: 88px; border-radius: 4px; background: repeating-conic-gradient(var(--sb-strong) 0 25%, transparent 0 50%) 0 0 / 14px 14px; opacity: .85; }
+.sb-mail-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 24px; align-items: start; padding: 20px 18px; }
+.sb-mail-copy { display: grid; gap: 12px; }
+.sb-mail-title { font-size: 20px; font-weight: 600; line-height: 26px; letter-spacing: -.2px; }
+/* Dark on light in both themes, as a code has to be to scan. */
+.sb-mail-qr { width: 124px; height: 124px; background: #fff; fill: #1A1B16; }
+.paper-theme[data-color-mode="dark"] .sb-mail-qr { background: #ede9e4; }
+.sb-mail-foot { grid-column: 1 / -1; padding-top: 12px; border-top: 1px solid var(--sb-border); font-size: 12px; line-height: 16px; color: var(--sb-weak); }
 
 /* ADÉ page tiles and empty state. */
 .sb-tile { width: 180px; padding: 14px 16px; border: 1px solid var(--sb-border); }

@@ -114,6 +114,49 @@ function RuleEditor({ run, reduced }: { run: boolean; reduced: boolean }) {
   </Page>;
 }
 
+// A QR code as it looks: three finder squares, the timing lines, the small alignment square, and modules between them. The modules are a
+// fixed scatter, not data, so scanning it leads nowhere.
+const QR = 25;
+const qrPath = (() => {
+  const ring = (x: number, y: number, cx: number, cy: number) => Math.max(Math.abs(x - cx), Math.abs(y - cy));
+  const dark = (x: number, y: number) => {
+    for (const [cx, cy] of [[3, 3], [QR - 4, 3], [3, QR - 4]]) { const r = ring(x, y, cx, cy); if (r <= 4) return r !== 2 && r !== 4; }
+    const align = ring(x, y, QR - 7, QR - 7);
+    if (align <= 2) return align !== 1;
+    if (x === 6 || y === 6) return (x + y) % 2 === 0;
+    const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+    return n - Math.floor(n) > .5;
+  };
+  let d = '';
+  for (let y = 0; y < QR; y++) for (let x = 0; x < QR; x++) if (dark(x, y)) d += `M${x} ${y}h1v1h-1z`;
+  return d;
+})();
+
+/** The reported email as its reader saw it: who sent it and when, the mail gateway's warning, then a payroll notice built around a QR code. */
+function PhishingEmail() {
+  return <div className="sb-mail">
+    <div className="sb-mail-head">
+      <span className="sb-mail-avatar" aria-hidden="true">PO</span>
+      <div style={{ minWidth: 0 }}>
+        <div className="sb-mail-from"><b>Payroll Operations</b> <span>&lt;payroll-verify@employee-benefits.co&gt;</span></div>
+        <div className="sb-label">to Alex Morgan</div>
+      </div>
+      <span className="sb-label" style={{ whiteSpace: 'nowrap' }}>Jul 3, 1:48 PM</span>
+    </div>
+    <div className="sb-mail-caution"><b>CAUTION:</b> This message originated outside of your organization.</div>
+    <div className="sb-mail-body">
+      <div className="sb-mail-copy">
+        <div className="sb-mail-title">Verify your payroll profile</div>
+        <div>Hi Alex,</div>
+        <div>Your payroll profile requires verification before the next pay cycle. Scan the code with your phone to confirm your direct deposit details and avoid a delay in payment.</div>
+        <div>Thank you,<br />Payroll Operations</div>
+      </div>
+      <svg className="sb-mail-qr" viewBox={`-2 -2 ${QR + 4} ${QR + 4}`} shapeRendering="crispEdges" aria-hidden="true"><path d={qrPath} /></svg>
+      <div className="sb-mail-foot">This is an automated message. Please do not reply.</div>
+    </div>
+  </div>;
+}
+
 /** The message page: ASA's verdict and the empty Matched Detection Rules on the left, the review sidebar on the right. */
 function MessagePage({ gap, step }: { gap: boolean; step: number }) {
   const verdict = <VerdictPanel>
@@ -144,13 +187,7 @@ function MessagePage({ gap, step }: { gap: boolean; step: number }) {
     <p className="sb-sec-h">Message Content</p>
     <div className="sb-cells" style={{ padding: '16px 20px', display: 'grid', gap: 14 }}>
       <div className="sb-tabs-row"><b>User View</b><span>Text View</span><span>HTML View</span><span>EML View</span></div>
-      <div className="sb-mail">
-        <p className="sb-mail-caution"><b>CAUTION:</b> This message originated outside of your organization.</p>
-        <p className="sb-label">From: Payroll Operations &lt;payroll-verify@employee-benefits.co&gt;</p>
-        <p style={{ fontSize: 22, lineHeight: '28px', margin: '10px 0 6px' }}>Action required</p>
-        <p className="sb-body">Your payroll profile requires verification before the next pay cycle. Review and confirm your direct deposit details to avoid a delay in payment.</p>
-        <span className="sb-mail-qr" aria-hidden="true" />
-      </div>
+      <PhishingEmail />
     </div>
   </section>;
 
