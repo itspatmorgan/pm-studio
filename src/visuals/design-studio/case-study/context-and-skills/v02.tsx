@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { RulesMap } from '@/systems/uads/components/studio-case';
 
 // The case study's agents slide, as a visual; its title is the slide's own headline.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', still: 5, status: 'selected' });
 
 export default function View() {
   return (

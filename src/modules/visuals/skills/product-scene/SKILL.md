@@ -33,6 +33,8 @@ feature earns its place. It sits beside the words that make the same point, so i
   - Hold the page still while something is being pressed or read.
 - It behaves as the real product does. A page is all there when it opens, and changes only where someone acts on it. It scrolls
   inside its window, under a bar that stays put, with the pointer over it.
+- One that builds up as it plays, such as a diagram, declares the moment it's complete (`still`, in seconds), so its thumbnail
+  and exports show the finished drawing.
 
 ## Check it
 
