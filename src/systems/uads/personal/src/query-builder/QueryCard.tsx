@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ProjectCardStage } from '@unknown-arts/kit/case-study/ProjectCardStage';
+import { Panel, ProjectCardStage } from '@unknown-arts/kit/case-study/ProjectCardStage';
 import { useDemoLoop } from '@unknown-arts/kit/case-study/useDemoLoop';
 import { EntityPill, SourceIcon } from './NativeUI';
 import '@unknown-arts/kit/case-study/project-card.css';
@@ -19,8 +19,8 @@ export default function QueryCard() {
   // Pair i lights on step i + 1, all four light on step 5, and the last step rests with none lit.
   const on = (i: number) => (step === i + 1 || step === 5 ? 'is-on' : '');
   const part = (i: number, children: ReactNode) => <span className={`qc-part ${on(i)}`}>{children}</span>;
-  return <ProjectCardStage loop={loop} className="qc" label="The query FIND DataStore WITH tag.pltfm_env = production in the visual builder, with the same query as J1QL code in front, matched part by part">
-    <div className="pc-bg qc-builder">
+  return <ProjectCardStage loop={loop} sheet className="qc" label="The query FIND DataStore WITH tag.pltfm_env = production in the visual builder, with the same query as J1QL code in front, matched part by part">
+    <Panel at="qc-at-builder" className="qc-builder">
       <span className="q-keyword">FIND</span>
       <div className="qc-tree">
         <span className={`qc-control ${on(0)}`}><EntityPill name="DataStore" removable={false} /></span>
@@ -31,10 +31,10 @@ export default function QueryCard() {
           <span className={`q-field qc-control ${on(3)}`}><span>“production”</span></span>
         </span>
       </div>
-    </div>
-    <div className="pc-fg qc-code"><code>
+    </Panel>
+    <Panel front at="qc-at-code" className="qc-code"><code>
       <span><span className="q-code-keyword">FIND</span> {part(0, 'DataStore')}</span>
       <span><span className="q-code-keyword">WITH</span> {part(1, 'tag.pltfm_env')} {part(2, <span className="q-code-arrow">=</span>)} {part(3, '“production”')}</span>
-    </code></div>
+    </code></Panel>
   </ProjectCardStage>;
 }

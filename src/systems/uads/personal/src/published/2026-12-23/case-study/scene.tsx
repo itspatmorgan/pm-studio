@@ -171,7 +171,7 @@ export type Tour = {
  *  a TourHost a scene draws no caption or controls of its own; it hands its tour up, and the host shows it in its own type, outside the
  *  picture. Without one, a scene shows its tour under its stage as before. The context is registered once per page, so a scene and the
  *  slide around it share it even where they reach this file through different installs. */
-const hostKey = Symbol.for('../case-study/tour-host');
+const hostKey = Symbol.for('@unknown-arts/kit/case-study/tour-host');
 export const TourHost: Context<((tour: Tour | null) => void) | null> = ((globalThis as Record<symbol, unknown>)[hostKey] ??= createContext<((tour: Tour | null) => void) | null>(null)) as never;
 
 /** A studio's Visuals frames each scene as a picture and draws its playback itself, by the same terms as a TourHost. It names the

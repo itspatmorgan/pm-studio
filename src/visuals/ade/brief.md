@@ -32,7 +32,7 @@ Use the real product and its words, from Sublime's prototypes. Never stand-ins.
 
 | Visual | Where it plays | What it says |
 | --- | --- | --- |
-| [Work card](./work-card/v08.tsx) | Work page, home page, Featured board | ADÉ, and a rule it finished on its own |
+| [Work card](./work-card/v09.tsx) | Work page, home page, Featured board | ADÉ, and a rule it finished on its own |
 | [Hero](./case-study/hero/v02.tsx) | Rule slide | ADÉ writes a rule the team can read |
 | [Missed threats](./case-study/missed-threats/v02.tsx) | Problem slide | Every missed threat used to wait on an engineer |
 | [Readable rules](./case-study/readable-rules/v02.tsx) | Review slide | A human decides whether a rule goes live |

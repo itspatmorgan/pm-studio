@@ -15,3 +15,18 @@
 :where(.pc-title) { display: flex; align-items: center; gap: 7px; font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: -.005em; }
 :where(.pc-cue) { transition: box-shadow 280ms var(--motion-ease-out-quick), background-color 280ms ease, color 280ms ease; }
 @media (prefers-reduced-motion: reduce) { .pc-cue, .pc-fg { transition: none; } [data-project-card]:hover .pc-fg { transform: none; } }
+
+/* On a sheet (`sheet`): the site's dotted paper, with square panels that each have a hairline and cast the hatched shadow. */
+.pc.is-sheet { height: 100%; background-color: var(--background); background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 26%, transparent) .75px, transparent 1.1px); background-repeat: round; background-size: 16px 16px; }
+.pc-panel { position: absolute; display: grid; --pc-edge: var(--line, var(--pc-line)); }
+.pc-panel > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+.pc-panel > i { transform: translate(5px, 5px); background: var(--background); box-shadow: 0 0 0 var(--cs-hairline, 1px) var(--pc-edge); transition: transform 260ms var(--motion-ease-out-quick); }
+.pc-panel > i::before { content: ''; position: absolute; inset: 0; background: color-mix(in oklab, var(--pen, var(--foreground)) 85%, transparent); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M-3 3L3-3M0 12L12 0M9 15L15 9' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E") left top / 4px 4px; }
+/* `inset` and `width` are the panel's to say, not its contents'. */
+.pc.is-sheet .pc-panel > div { inset: auto; width: auto; }
+.pc-panel > div { position: relative; overflow: hidden; background: var(--pc-surface); box-shadow: 0 0 0 var(--cs-hairline, 1px) var(--pc-edge); transition: transform 260ms var(--motion-ease-out-quick); }
+.pc-panel.is-front > div { box-shadow: 0 0 0 var(--cs-hairline, 1px) color-mix(in oklab, var(--pen, var(--foreground)) 55%, transparent); }
+/* Pointed at, the front panel comes up off its shadow. */
+[data-project-card]:hover .pc-panel.is-front > div { transform: translate(-2px, -2px); }
+[data-project-card]:hover .pc-panel.is-front > i { transform: translate(7px, 7px); }
+@media (prefers-reduced-motion: reduce) { .pc-panel > * { transition: none; } [data-project-card]:hover .pc-panel.is-front > * { transform: none; } [data-project-card]:hover .pc-panel.is-front > i { transform: translate(5px, 5px); } }

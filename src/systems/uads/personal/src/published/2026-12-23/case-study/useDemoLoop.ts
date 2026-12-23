@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useRef, useState, type Context } 
  *  cycle), resting on its last step for a while each time. The page's HTML shows the step it starts on, so nothing jumps when scripts
  *  run. The context is registered once per page, so a host reaches the cards even where they come to this file through another install. */
 type Start = 'last' | 'first' | 'loop';
-const startKey = Symbol.for('../case-study/demo-start');
+const startKey = Symbol.for('@unknown-arts/kit/case-study/demo-start');
 export const DemoStart: Context<Start> = ((globalThis as Record<symbol, unknown>)[startKey] ??= createContext<Start>('last')) as never;
 /** How long a looping card rests on its last step, the one that makes its point. */
 const REST_MS = 4000;

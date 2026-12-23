@@ -343,3 +343,13 @@
 
 /* In the dark the window is a near-black page rather than a brown one, as ADÉ's is. */
 .paper-theme[data-color-mode="dark"] .cs-stage.is-window, .paper-theme[data-color-mode="dark"] .cs-stage.is-window :is(.cs-native, .cs-native-stage) { --q-bg: #121110; --q-paper: #181716; --q-code-bg: #181716; --q-line: #33312e; --q-field-line: #3d3a36; --q-hover: #1f1e1c; --q-hover-strong: #2a2826; --q-selected: #232220; --q-popover: #1a1918; --q-tooltip: #38352f; }
+
+/* On its sheet (kit project-card.css): where each panel stands. These only add to the rules above, which the published card uses. */
+.qc-at-code { left: 74px; top: 18px; }
+.qc-at-code > .qc-code { padding: 10px 18px; }
+.qc-at-builder { left: 22px; right: 22px; top: 62px; bottom: 18px; }
+.qc-at-builder > .qc-builder { padding: 27px 16px 0; -webkit-mask-image: none; mask-image: none; }
+.qc-at-builder .qc-tree { gap: 5px; margin-top: 4px; }
+.qc-at-builder :is(.q-chip, .q-field) { height: 28px !important; }
+.qc-at-builder .q-keyword { line-height: 14px; }
+.paper-theme[data-color-mode="dark"] .qc.is-sheet .cs-native { --q-bg: #1a1918; --q-line: #33312e; --q-field-line: #3d3a36; }

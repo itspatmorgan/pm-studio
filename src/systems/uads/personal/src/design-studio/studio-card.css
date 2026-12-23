@@ -106,3 +106,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .dc-list li, .dc-select, .dc-layer, .dc-layer.is-on { transition: none; } }
+
+/* On its sheet (kit project-card.css): where each panel stands. These only add to the rules above, which the published card uses. */
+.dc-at-panel { left: 140px; top: 24px; right: 28px; bottom: 28px; }
+.dc-at-list { left: 28px; top: 52px; width: 196px; }
+.dc .dc-at-list > .dc-list { width: auto; padding: 14px 10px 10px; }
+@container dc-fit (max-width: 480px) {
+  .dc-at-panel { left: 110px; top: 20px; right: 24px; bottom: 24px; }
+  .dc-at-list { left: 24px; top: 38px; width: 160px; }
+  .dc .dc-fit .dc-at-list > .dc-list { width: auto; padding: 11px 8px 8px; }
+  .dc .dc-fit .dc-at-panel .dc-view { padding-right: 16px; }
+}
+.paper-theme[data-color-mode="dark"] .dc.is-sheet { --dc-surface: #1a1918; --dc-subtle: #232220; --dc-line: #33312e; --dc-select: #2a2826; }

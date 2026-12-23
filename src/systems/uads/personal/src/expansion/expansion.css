@@ -225,3 +225,10 @@
 /* The off radio reads as a control, and in the dark the window is a near-black page rather than a brown one, as ADÉ's is. */
 .cs-stage.is-window .xp-radio:not(.is-on) { border-color: var(--x-gray); }
 .paper-theme[data-color-mode="dark"] .cs-stage.is-window .xp, .paper-theme[data-color-mode="dark"] .xp .cs-stage.is-window { --x-card: #1a1918; --x-block: #121110; --x-box: #232220; --x-line: #33312e; }
+
+/* On its sheet (kit project-card.css): where each panel stands. These only add to the rules above, which the published card uses. */
+.xc-at-chart { left: 112px; right: 28px; top: 24px; bottom: 28px; }
+.xc-at-chart .xc-bars { right: 18px; bottom: 0; }
+.xc-at-signals { left: 28px; top: 50px; width: 222px; }
+.xc-at-signals > .xc-signals { padding: 14px 18px 6px; }
+.paper-theme[data-color-mode="dark"] .xc.is-sheet { --x-card: #1a1918; --x-line: #33312e; }

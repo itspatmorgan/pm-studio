@@ -1,4 +1,4 @@
-import { ProjectCardStage } from '@unknown-arts/kit/case-study/ProjectCardStage';
+import { Panel, ProjectCardStage } from '@unknown-arts/kit/case-study/ProjectCardStage';
 import { useDemoLoop } from '@unknown-arts/kit/case-study/useDemoLoop';
 import { ART, Icon, StatusPill } from './SublimeUI';
 import '@unknown-arts/kit/case-study/project-card.css';
@@ -15,14 +15,14 @@ const timings = [800, 900, 2200];
 export default function SublimeCard() {
   const loop = useDemoLoop(timings, timings.length - 1, false, true);
   const step = loop.reduced ? 2 : loop.step;
-  return <ProjectCardStage loop={loop} className="sb sb-pc" label="ADÉ, the Autonomous Detection Engineer, with a detection rule it auto-accepted at a 99% match">
-    <div className={`pc-bg sb-pc-agent ${step >= 1 ? 'is-up' : ''}`}>
+  return <ProjectCardStage loop={loop} sheet className="sb sb-pc" label="ADÉ, the Autonomous Detection Engineer, with a detection rule it auto-accepted at a 99% match">
+    <Panel at="sb-at-agent" className={`sb-pc-agent ${step >= 1 ? 'is-up' : ''}`}>
       <img src={ART.adeMark} alt="" draggable={false} className="sb-pc-art" />
       <p className="sb-pc-name">ADÉ</p>
       <p className="sb-agent-caption">Autonomous Detection Engineer</p>
-    </div>
+    </Panel>
     {/* Two columns: the rule's name and its match stacked on the left, its status centered against both on the right. */}
-    <div className="pc-fg sb-pc-status">
+    <Panel front at="sb-at-status" className="sb-pc-status">
       <p className="pc-title">Detection rule</p>
       {/* The second line is always filled, so the card keeps its shape: the prototype's "ADÉ is working", then the match. Both lines and
           both statuses stay mounted, stacked in one cell, and cross-fade, so nothing pops in when the rule is accepted or when a hover
@@ -35,6 +35,6 @@ export default function SublimeCard() {
         <span className={step >= 2 ? '' : 'is-on'}><span className="sb-pill is-outline sb-pc-running"><span className="sb-spin">{Icon.progress}</span>In Progress</span></span>
         <span className={`sb-pc-done ${step >= 2 ? 'is-on' : ''}`}><StatusPill status="auto" /></span>
       </span>
-    </div>
+    </Panel>
   </ProjectCardStage>;
 }

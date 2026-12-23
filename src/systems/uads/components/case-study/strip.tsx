@@ -80,7 +80,7 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
   return (
     <li ref={ref} className={styles.slide}>
       <button type="button" onClick={onOpen} aria-label={`Show: ${frame.title}`} className={`group block w-full cursor-pointer text-left ${styles.shot}`}>
-        <span className={`texture-bg relative block ${styles.frame}`}>
+        <span className={`relative block bg-background ${dots} ${styles.frame}`}>
           <span inert className="contents">{near && <TourHost.Provider value={setTour}>{frame.cover ? <span className="absolute inset-0"><DemoStart.Provider value="loop">{frame.demo}</DemoStart.Provider></span> : <Fitted product={product} bare>{frame.demo}</Fitted>}</TourHost.Provider>}</span>
           {/* The corner Home's pictures open from, so a slide says it opens the same way. */}
           <span aria-hidden="true" className="absolute right-0 bottom-0 z-10 grid size-8 place-items-center border-t border-l border-(--line) bg-background text-muted-foreground transition-colors group-hover:bg-(--stock) group-hover:text-(--on-stock) group-focus-visible:bg-(--stock) group-focus-visible:text-(--on-stock)">
@@ -190,7 +190,7 @@ export function CaseStudyRow({ id, title, caseStudy, product, frames }: { id: st
               <div className="absolute inset-5 [container-type:size] md:inset-8">
                 <TourHost.Provider value={setTour}>{shown?.cover ? (
                   <div className="grid size-full place-items-center">
-                    <div key={at} style={{ width: 'min(100cqw, 100cqh * 16 / 9)' }} className="texture-bg relative aspect-[16/9] border border-(--line)"><DemoStart.Provider value="loop">{shown.demo}</DemoStart.Provider></div>
+                    <div key={at} style={{ width: 'min(100cqw, 100cqh * 16 / 9)' }} className="relative aspect-[16/9] border border-(--line) bg-background"><DemoStart.Provider value="loop">{shown.demo}</DemoStart.Provider></div>
                   </div>
                 ) : (
                   shown && <Fitted key={at} product={product} upTo={1.5}>{shown.demo}</Fitted>

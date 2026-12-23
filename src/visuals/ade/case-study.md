@@ -24,7 +24,7 @@ I lead design for ADÉ, Sublime’s agent that writes detection rules to address
 
 When a threat slips past coverage, ADÉ writes the rule that catches it next time.
 
-![Work card](./work-card/v08.tsx)
+![Work card](./work-card/v09.tsx)
 
 ## Before, every missed threat used to wait on an engineer
 

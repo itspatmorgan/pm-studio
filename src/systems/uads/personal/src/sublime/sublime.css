@@ -324,3 +324,8 @@
 /* The prism's light spreads wider than the prism, so the text sits up under its foot, and the space above its tip matches the space below Cancel. */
 .sb-prism { width: 500px; height: 260px; margin: -54px 0 -62px; pointer-events: none; }
 .sb-prism canvas { display: block; width: 100%; height: 100%; }
+
+/* On its sheet (kit project-card.css): where each panel stands. These only add to the rules above, which the published card uses. */
+.sb-at-agent { left: 28px; top: 20px; right: 28px; bottom: 46px; }
+.sb-pc .sb-at-agent > .sb-pc-agent { padding: 18px 22px; }
+.sb-at-status { left: 46px; right: 46px; top: 140px; }
