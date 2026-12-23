@@ -9,10 +9,10 @@
     "patrick"
   ],
   "order": [
+    "home",
     "prototypes",
     "systems",
-    "visuals",
-    "home"
+    "visuals"
   ],
   "studioId": "d1r9c0fy29d525y5"
 }
