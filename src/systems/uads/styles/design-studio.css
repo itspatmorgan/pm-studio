@@ -1,6 +1,9 @@
 /* The page's pictures play as the case studies' do (stages.css), wherever on the page they stand. */
 .cs-page.ds-figures { max-width: none; margin: 0; padding: 0; }
 .cs-page.ds-figures .cs-tour { margin-top: 16px; }
+/* What a picture says at each step is for its version in Visuals. On the page its name and line are beside it, and that's enough. */
+.cs-page.ds-figures .sg .cs-tour { justify-content: flex-end; }
+.cs-page.ds-figures .sg .cs-tour-caption { display: none; }
 .cs-page.ds-figures .hx-ask-wrap { margin-top: 0; }
 /* The page as itspatmorgan.com had it before, for the versions in Visuals that record it. */
 .ds-landing.cs-page { max-width: none; margin: 0; padding: 0; }

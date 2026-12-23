@@ -8,10 +8,10 @@ import { Cast } from '@/systems/uads/components/hatch';
 import { Opens } from '@/systems/uads/components/opens';
 import { PageTitle } from '@/systems/uads/components/page-title';
 import { Prose } from '@/systems/uads/components/prose';
-import { COLUMNS, Item, wide } from '@/systems/uads/components/section';
+import { Item, wide } from '@/systems/uads/components/section';
 import { Signature } from '@/systems/uads/components/signature';
 import { social } from '@/systems/uads/components/site-shell';
-import { body, heading, link, listed, name, Out, rowLink, serif, small } from '@/systems/uads/components/type';
+import { heading, link, listed, name, Out, rowLink, serif, small } from '@/systems/uads/components/type';
 import { Copy01Icon, GithubIcon, HugeiconsIcon, StarIcon } from '@/systems/uads/libraries/icons';
 import { agentText, communityTools, DEMO, installationPrompt, publishingGuide, publishingPrompt, setupGuide } from './_data/design-studio';
 import { places } from './_data/films';
@@ -23,8 +23,10 @@ import livingRoom from './assets/photos/living-room.jpg';
 
 // Design Studio's own page. It's a product's page and not a part of his story, so it asks for one thing: take the prompt to your agent, or
 // try it first. It reads in the order someone decides: what it is, why it's needed, how the work goes in it, what's been made with it, what
-// you can change, and how to begin. It's an Unknown Arts project too, so it has the site's page title, type, buttons and drawings. It leaves
-// out the title blocks and Ovid's story, which are for pages about him. What an agent reads is agent.txt, made from _data/agent-guide.ts.
+// goes with it, and how to begin. It's an Unknown Arts project too, so it has the site's page title, type, buttons and drawings. A hairline
+// opens each part, lighter than the title blocks, which are for pages about him, and there's no part of Ovid's story. The people it's for
+// are visual, so pictures carry it, and words are only there when a picture can't say it. What an agent reads is agent.txt, made from
+// _data/agent-guide.ts.
 
 /** A link that leaves, in a run of words. */
 function Away({ href, children }: { href: string; children: ReactNode }) {
@@ -47,19 +49,13 @@ function useCopy() {
   return { copied, copy };
 }
 
-/** With nothing drawn between the parts, there's a little more space there than on other pages. */
-const APART = 'mt-[calc(var(--section)*1.35)]';
-
-/** A part of the page: its heading, with a line beside it if it needs one, then what it shows. The site's title blocks cross the whole page,
- *  which suits a page that's a collection. This one is a single pitch, so its parts are only spaced. */
-function Part({ id, title, line, children }: { id: string; title: string; line?: ReactNode; children: ReactNode }) {
+/** A part of the page. One hairline across the paper opens each, with the same space over it as under it, and that space is always more than
+ *  there is between the things inside. So what's between two lines is one thing: a heading, then what it shows, down one edge. */
+function Part({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} data-part={id} aria-labelledby={`${id}-title`} className={`${APART} scroll-mt-14 md:scroll-mt-16`}>
-      <div className={`${wide} ${COLUMNS} items-end`}>
-        <h2 id={`${id}-title`} className={`${heading} md:col-span-7`}>{title}</h2>
-        {line && <div className={`${body} md:col-span-4 md:col-start-9`}>{line}</div>}
-      </div>
-      <div className="mt-10 md:mt-16">{children}</div>
+    <section id={id} data-part={id} aria-labelledby={`${id}-title`} className="mt-(--section) scroll-mt-14 border-t border-(--line) pt-(--section) md:scroll-mt-16">
+      <div className={wide}><h2 id={`${id}-title`} className={heading}>{title}</h2></div>
+      <div className="mt-8 md:mt-12">{children}</div>
     </section>
   );
 }
@@ -113,7 +109,7 @@ function Hero() {
 /** What it's for, said once and drawn. */
 function Why() {
   return (
-    <Part id="why" title="The flexibility of a one‑off, the truth of production" line="Design Studio builds with your product’s real components, so designs look true. It lives in its own repo, so you can explore freely.">
+    <Part id="why" title="The flexibility of a one‑off, the truth of production">
       <div className={wide}><Ground /></div>
     </Part>
   );
@@ -125,16 +121,16 @@ function How() {
     <Part id="how" title="From a question to a link">
       <div className="cs-page sc ds-figures">
         <Item first="page" name="Keep the thinking with the work" figure={<Thinking />}>
-          Briefs, decisions and open questions sit beside the prototype as Markdown. Your team reads them on the page, and your agent edits the same files.
+          Briefs and open questions are Markdown. Your team reads them on the page, and your agent edits the same files.
         </Item>
         <Item name="Sketch it, then make it real" figure={<Fidelity />}>
-          Settle the layout in lo‑fi. Then ask for hi‑fi, and the same screen comes back in your product’s components.
+          Settle the layout in lo‑fi, then ask for the same screen in your product’s components.
         </Item>
         <Item name="Build with your own system" figure={<Systems />}>
-          A system holds your theme, components and rules. Keep one for each job, like Product and Marketing, both on your brand. Each prototype names the one it builds with.
+          Your theme, components and rules, for each job you design for.
         </Item>
         <Item name="Share one lasting link" figure={<OneLink />}>
-          Your agent publishes the Studio to your host and gives you one link. Your team opens it in any browser, with nothing to install.
+          Your team opens it in any browser, with nothing to install.
         </Item>
       </div>
     </Part>
@@ -144,47 +140,57 @@ function How() {
 /** Who works in it, and what's come of it. */
 function InUse() {
   return (
-    <section data-part="in-use" aria-label="In use" className={`${wide} ${APART}`}>
-      <div>
-        <figure className={`${COLUMNS} items-end`}>
-          <blockquote className={`${heading} md:col-span-8`}>“We have essentially replaced Figma with this at Sublime.”</blockquote>
-          <figcaption className="flex items-center gap-3 text-[15px] leading-snug md:col-span-4 md:justify-self-end">
+    <Part id="in-use" title="“We have essentially replaced Figma with this at Sublime.”">
+      <div className={wide}>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+          <p className="flex items-center gap-3 text-[15px] leading-snug">
             <img src={joe} alt="" width={44} height={44} loading="lazy" className="size-11 border border-(--line) object-cover" />
             <span><span className="block font-medium">Joe Salowitz</span><span className="text-muted-foreground">Product Designer at Sublime, <a href="https://x.com/JoeSalowitz/status/2114915923283120187" target="_blank" rel="noopener noreferrer" className={link}>on X</a></span></span>
-          </figcaption>
-        </figure>
-        <p className="mt-8"><Link to="work#design-studio" className={`${outlined} w-fit`}>How Sublime’s product team uses it</Link></p>
-        <div className="mt-(--item)">
+          </p>
+          <Link to="work#design-studio" className={outlined}>How Sublime’s product team uses it</Link>
+        </div>
+        <div className="mt-12 md:mt-(--item)">
           <Films places={places.slice(1, 2)} note="Rua dos Azulejos, being made in my own studio" opens={<Opens name="My studio" label="Open my studio" {...MY_STUDIO} />} />
         </div>
       </div>
-    </section>
+    </Part>
   );
 }
 
-/** What others have made that goes with it. */
-function Yours() {
+type Piece = { title: string; sub: string; href: string; image: string; alt: string };
+
+/** Work by other people, hung side by side on one ruled sheet. Their own artwork is what's shown, and all that's said is what it is and whose. */
+function Wall({ title, pieces }: { title: string; pieces: Piece[] }) {
   return (
-    <Part
-      id="yours"
-      title="A home for community‑built design tools"
-      line={<>Design Studio is open source, in a folder you own. Add a skill or library from the community, and your agent uses it in every prototype. <Away href={`${REPOSITORY}/discussions`}>Share what you build</Away></>}
-    >
+    <div className="not-first:mt-14 md:not-first:mt-(--item)">
+      <h3 className={`${name} [text-box:trim-both_cap_alphabetic]`}>{title}</h3>
+      <ul className="mt-6 grid gap-px border border-(--line) bg-(--line) md:mt-7 md:grid-cols-3">
+        {pieces.map(p => (
+          <li key={p.href} className="bg-background">
+            <a href={p.href} target="_blank" rel="noopener noreferrer" className="group block h-full focus-visible:-outline-offset-2!">
+              <span className="block aspect-video overflow-hidden border-b border-(--line)"><img src={p.image} alt={p.alt} loading="lazy" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none" /></span>
+              <span className="flex items-start justify-between gap-3 p-5">
+                <span>
+                  <span className={`${listed} ${rowLink} block`}>{p.title}</span>
+                  <span className={`${small} mt-1 block`}>{p.sub}</span>
+                </span>
+                <Out size={16} className="mt-1 text-muted-foreground transition-colors group-hover:text-foreground" />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** What other people have made for it, and with him about it. */
+function Community() {
+  return (
+    <Part id="community" title="From the community">
       <div className={wide}>
-          <ul>
-            {communityTools.map(t => (
-              <li key={t.name} className="border-t border-(--line) last:border-b">
-                <a href={t.href} target="_blank" rel="noopener noreferrer" className="group grid gap-x-8 gap-y-1.5 py-6 lg:grid-cols-[4fr_7fr_1fr]">
-                  <span>
-                    <span className={`${listed} ${rowLink} block`}>{t.name}</span>
-                    <span className={`${small} mt-1.5 block`}>{t.by}</span>
-                  </span>
-                  <span className={body}>{t.does}</span>
-                  <Out size={16} className="mt-1 justify-self-end text-muted-foreground transition-colors group-hover:text-foreground max-lg:hidden" />
-                </a>
-              </li>
-            ))}
-          </ul>
+        <Wall title="Design tools that pair well" pieces={communityTools} />
+        <Wall title="Interviews and features" pieces={features} />
       </div>
     </Part>
   );
@@ -221,12 +227,13 @@ function Prompt({ step, title, prompt, guide, guideLabel, tools, label, first }:
 /** The two prompts, on one ruled sheet. */
 function Start() {
   return (
-      <Part id="get-started" title="Get started with your agent" line={<Away href={agentText}>The guide your agent can read</Away>}>
+      <Part id="get-started" title="Get started with your agent">
         <div className={wide}>
           <ol className="grid border border-(--line) lg:grid-cols-2">
             <Prompt first step={1} title="Install and run locally" prompt={installationPrompt} guide={setupGuide} guideLabel="Installation guide" tools="Agents like Claude Code, Codex, Grok Build and Google Antigravity" label="Copy Design Studio installation prompt" />
             <Prompt step={2} title="Publish and share" prompt={publishingPrompt} guide={publishingGuide} guideLabel="Publishing guide" tools="Hosts like Cloudflare, Vercel and Netlify" label="Copy Design Studio publishing prompt" />
           </ol>
+          <p className="mt-6 text-[15px]"><Away href={agentText}>The full guide, for your agent</Away></p>
         </div>
       </Part>
   );
@@ -251,37 +258,13 @@ function Letter() {
             <p>I’d love to see what you build, hear what gets in your way, and help you make Design Studio fit your team.</p>
             <div className="pt-3"><Signature /></div>
             </Prose>
-            <nav aria-label="More about Design Studio" className="mt-9 text-[15px]">
+            <p className="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-[15px]">
               <Away href="https://www.unknownarts.com/p/build-a-design-os">Read the Design Studio story</Away>
-              <ul className="mt-4 flex flex-wrap gap-x-7 gap-y-3 max-sm:flex-col">
-                <li><Away href={social.x}>X profile</Away></li>
-                <li><Away href={social.newsletter}>Unknown Arts newsletter</Away></li>
-                <li><Away href={REPOSITORY}>GitHub repo</Away></li>
-              </ul>
-            </nav>
+              <Away href={social.newsletter}>Unknown Arts newsletter</Away>
+            </p>
           </div>
         </div>
       </div>
-      <Item
-        name="Interviews and features"
-        figure={
-          <ul>
-            {features.map(f => (
-              <li key={f.href} className="border-t border-(--line) last:border-b">
-                <a href={f.href} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 py-4">
-                  <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-                    <span className={listed}><span className={rowLink}>{f.title}</span></span>
-                    <span className={small}>{f.sub}</span>
-                  </span>
-                  <Out size={16} className="text-muted-foreground transition-colors group-hover:text-foreground" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        }
-      >
-        Why Design Studio exists, and how teams use it.
-      </Item>
     </Part>
   );
 }
@@ -293,7 +276,7 @@ export default function DesignStudio() {
       <Why />
       <How />
       <InUse />
-      <Yours />
+      <Community />
       <Start />
       <Letter />
     </Site>

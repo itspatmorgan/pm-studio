@@ -21,8 +21,6 @@ Asks for: Copy setup prompt, or Try the live demo
 
 ## The flexibility of a one-off, the truth of production
 
-Design Studio builds with your product’s real components, so designs look true. It lives in its own repo, so you can explore freely.
-
 ![Middle ground](./product-page/middle-ground/v02.tsx)
 
 1. One-off prototypes: flexible to explore, but connected to nothing
@@ -31,7 +29,7 @@ Design Studio builds with your product’s real components, so designs look true
 
 ## Keep the thinking with the work
 
-Briefs, decisions and open questions sit beside the prototype as Markdown. Your team reads them on the page, and your agent edits the same files.
+Briefs and open questions are Markdown. Your team reads them on the page, and your agent edits the same files.
 
 ![Thinking with work](./product-page/thinking-with-work/v02.tsx)
 
@@ -41,7 +39,7 @@ Briefs, decisions and open questions sit beside the prototype as Markdown. Your 
 
 ## Sketch it, then make it real
 
-Settle the layout in lo‑fi. Then ask for hi‑fi, and the same screen comes back in your product’s components.
+Settle the layout in lo‑fi, then ask for the same screen in your product’s components.
 
 ![Sketch to real](./product-page/sketch-to-real/v01.tsx)
 
@@ -51,7 +49,7 @@ Settle the layout in lo‑fi. Then ask for hi‑fi, and the same screen comes ba
 
 ## Build with your own system
 
-A system holds your theme, components and rules. Keep one for each job, like Product and Marketing, both on your brand. Each prototype names the system it builds with.
+Your theme, components and rules, for each job you design for.
 
 ![Systems](./product-page/systems/v02.tsx)
 
@@ -60,7 +58,7 @@ A system holds your theme, components and rules. Keep one for each job, like Pro
 
 ## Share one lasting link
 
-Your agent publishes the Studio to your host and gives you one link. Your team opens it in any browser, with nothing to install.
+Your team opens it in any browser, with nothing to install.
 
 ![Lasting links](./product-page/lasting-links/v02.tsx)
 
@@ -74,13 +72,16 @@ Joe Salowitz, Product Designer at Sublime, on X
 
 Leads to: How Sublime’s product team uses it (the case study), and Patrick’s own studio
 
-## A home for community-built design tools
+## From the community
 
-Design Studio is open source, in a folder you own. Add a skill or library from the community, and your agent uses it in every prototype.
+Shown by their makers’ own artwork.
 
 1. DialKit, by Josh Puckett
 2. Stageshow, by Benji Taylor
 3. Skills for design engineers, by Emil Kowalski
+4. Dive Club interview
+5. Maven Lightning Lesson, with Xinran Ma
+6. Design with AI article, by Xinran Ma
 
 ## Get started with your agent
 
@@ -100,11 +101,3 @@ Design Studio carries years of thinking and experimentation, shaped by using ear
 I’m sharing Design Studio freely and openly to help bring more good design into the world. I hope the community will make it better together. Explore the code on GitHub, adapt it, or contribute.
 
 I’d love to see what you build, hear what gets in your way, and help you make Design Studio fit your team.
-
-## Interviews and features
-
-Why Design Studio exists, and how teams use it.
-
-1. Dive Club interview
-2. Maven Lightning Lesson, with Xinran Ma
-3. Design with AI article, by Xinran Ma
