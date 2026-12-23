@@ -19,8 +19,8 @@ export default function QuerySearchBlank() {
   const scene = useScene(durations, captions);
   const text = frames[scene.step].text;
   const stage = useStage({ wide: 1000, address: ADDRESS });
-  return <SceneFrame scene={scene} stage={stage} title="the search box" label="JupiterOne’s original free-form search box, on an otherwise empty page" focus={{ x: 100, y: 60, zoom: 1.35 }}>
-    <div className="qs-search">
+  return <SceneFrame scene={scene} stage={stage} title="the search box" label="JupiterOne’s original free-form search box, on an otherwise empty page" focus={{ x: 100, y: 78, zoom: 1.35 }}>
+    <div className="qs-search" style={{ height: stage.box.height }}>
       <div className="q-blank-field q-nl-field">
         <SourceIcon name="Search" size={24} />
         <span className="q-blank-input">{text && <span>{text}</span>}<i className={`q-blank-caret ${text ? '' : 'q-blank-idle'}`} />{!text && <span className="q-blank-placeholder">Search</span>}</span>

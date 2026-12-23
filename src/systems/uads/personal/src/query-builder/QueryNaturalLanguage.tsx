@@ -34,8 +34,8 @@ export default function QueryNaturalLanguage() {
   const { typed, shown, active } = frames[scene.step];
   const stage = useStage({ wide: 1000, address: ADDRESS });
   const complete = typed === question.length;
-  return <SceneFrame scene={scene} stage={stage} title="the translation" label="JupiterOne’s search box: a plain-language question, translated into J1QL one clause at a time" focus={{ x: 100, y: 60, zoom: 1.2 }}>
-    <div className="qs-search">
+  return <SceneFrame scene={scene} stage={stage} title="the translation" label="JupiterOne’s search box: a plain-language question, translated into J1QL one clause at a time" focus={{ x: 100, y: 50, zoom: 1.2 }}>
+    <div className="qs-search" style={{ height: stage.box.height }}>
       <div className="q-blank-field q-nl-field">
         <SourceIcon name="Search" size={24} />
         <span className="q-nl-question">{complete

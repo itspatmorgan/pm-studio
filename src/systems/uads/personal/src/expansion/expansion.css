@@ -177,7 +177,8 @@
 .xp-pieces-drawn .cs-tile { width: 178px; }
 
 /* The pieces across the top, a line down from each, and a kit drawn across all three. */
-.xp-matrix { display: grid; align-content: center; padding: 0 84px; }
+/* The last row's lines end at its middle, so the drawing is set down by half of what's empty under them. */
+.xp-matrix { display: grid; align-content: center; padding: 36px 68px 0 84px; }
 .xp-matrix-row { position: relative; display: grid; grid-template-columns: 1fr repeat(3, 202px); align-items: center; height: 104px; }
 .xp-matrix-row.is-head { height: 52px; }
 .xp-matrix-row .cs-tile { width: 170px; justify-self: center; }
@@ -200,7 +201,7 @@
 .xp-pieces-drawn.is-tall .cs-lead { flex-wrap: wrap; gap: 14px 18px; }
 .xp-pieces-drawn.is-tall p { flex: none; width: 100%; font-size: 20px; line-height: 28px; }
 .xp-pieces-drawn.is-tall .cs-tile { width: 160px; }
-.xp-matrix.is-tall { padding: 0 14px 0 22px; }
+.xp-matrix.is-tall { padding: 29px 14px 0 22px; }
 .xp-matrix.is-tall .xp-matrix-row { grid-template-columns: 1fr repeat(3, 100px); height: 100px; }
 .xp-matrix.is-tall .is-head { height: 56px; }
 .xp-matrix.is-tall .cs-tile { width: 92px; height: 56px; padding: 0 4px; font-size: 14px; line-height: 19px; text-align: center; white-space: normal; }
@@ -209,7 +210,7 @@
 /* The agent's flow. */
 .xp-flow { position: relative; width: 1240px; height: 698px; font-size: 19px; line-height: 26px; letter-spacing: -.01em; }
 .xp-flow > * { position: absolute; }
-.xp-flow > p { left: 64px; top: 48px; font-size: 27px; line-height: 36px; letter-spacing: -.02em; white-space: nowrap; opacity: 0; transition: opacity 200ms ease; }
+.xp-flow > p { left: 64px; top: 68px; font-size: 27px; line-height: 36px; letter-spacing: -.02em; white-space: nowrap; opacity: 0; transition: opacity 200ms ease; }
 .xp-flow > p b { font-weight: 600; }
 /* The title that's leaving goes before the next one comes, so two are never read at once. */
 .xp-flow > p.is-on { opacity: 1; transition-delay: 240ms; }

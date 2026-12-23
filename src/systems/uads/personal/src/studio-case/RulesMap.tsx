@@ -31,12 +31,12 @@ export default function RulesMap() {
     label="Codex, Claude Code and Cursor all read AGENTS.md, the shared entry point. It loads some rules on every task, such as systems and conventions; opens others when a task calls for them, such as product prototyping; and links skills such as critique-design when an ask matches">
     <div className="sd-map" style={{ height: stage.box.height }} aria-hidden="true">
       <svg viewBox={`0 0 1120 ${stage.box.height}`}>
-        {COLS.map(x => line(elbow(x, 114, MID, 178), step >= 1))}
-        {COLS.map(x => line(elbow(MID, 250, x, 326), step >= 2))}
+        {COLS.map(x => line(elbow(x, 126, MID, 190), step >= 1))}
+        {COLS.map(x => line(elbow(MID, 262, x, 338), step >= 2))}
       </svg>
-      {agents.map((name, i) => <span key={name} className="cs-tile" style={{ left: COLS[i], top: 62 }}>{name}</span>)}
-      <span className={`cs-tile is-entry ${step >= 1 ? '' : 'is-off'}`} style={{ left: MID, top: 178 }}><b>AGENTS.md</b><small>The shared entry point</small></span>
-      {groups.map(([title, when, files], i) => <div key={title} className={`sd-group ${step >= 2 ? '' : 'is-off'}`} style={{ left: COLS[i], top: 326 }}>
+      {agents.map((name, i) => <span key={name} className="cs-tile" style={{ left: COLS[i], top: 74 }}>{name}</span>)}
+      <span className={`cs-tile is-entry ${step >= 1 ? '' : 'is-off'}`} style={{ left: MID, top: 190 }}><b>AGENTS.md</b><small>The shared entry point</small></span>
+      {groups.map(([title, when, files], i) => <div key={title} className={`sd-group ${step >= 2 ? '' : 'is-off'}`} style={{ left: COLS[i], top: 338 }}>
         <h3>{title}</h3>
         <p>{when}</p>
         <ul>{files.map(f => <li key={f}>{f}</li>)}</ul>

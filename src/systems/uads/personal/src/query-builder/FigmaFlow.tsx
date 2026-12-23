@@ -81,7 +81,7 @@ function SelectionScene({ phase, choose }: { phase: number; choose: (phase: numb
 /** One move in the builder, made by hand: picking what to find, filtering it, or turning a relationship around. */
 export default function FigmaFlow({ sequence }: { sequence: Flow }) {
   const scene = useScene(timings[sequence], captions[sequence]);
-  const stage = useStage({ wide: sequence === 'select' ? 1060 : BUILDER, address: ADDRESS });
+  const stage = useStage({ wide: sequence === 'select' ? 1150 : BUILDER, address: ADDRESS });
   const { phase, to, press } = steps[sequence][scene.step];
   const t = useTargets(scene.step);
   const at = useCursor(to ? t.at(to) : null, HOME);
@@ -91,7 +91,7 @@ export default function FigmaFlow({ sequence }: { sequence: Flow }) {
   return <SceneFrame scene={scene} stage={stage} title={flowTitles[sequence]} label={`JupiterOne’s query builder: ${flowTitles[sequence]}`}
     focus={sequence === 'select' ? { x: 60, y: 0, zoom: 1.5 } : { x: 90, y: 0, zoom: 1.35 }}>
     <div ref={t.ref} style={{ height: stage.box.height }}>
-      <div className={`qs-page ${sequence === 'select' ? 'is-picker' : ''}`} inert>
+      <div className={`qs-page ${sequence === 'select' ? 'is-picker' : sequence === 'filter' ? 'has-menu' : ''}`} inert>
         {sequence === 'select' ? <SelectionScene phase={phase} choose={none} /> : <NativeBuilder filterPhase={sequence === 'filter' ? phase : 12} onFilterPhase={sequence === 'filter' ? none : undefined} hoverRoot={sequence === 'filter' && phase <= 4} filterMenu={sequence === 'filter' && phase === 4} menuHover={phase === 4} animated={sequence === 'filter' && !scene.reduced} relation={sequence === 'direction'} direction={direction} directionTooltip={sequence === 'direction' ? tooltip : undefined} relationHover={sequence === 'direction'} />}
       </div>
     </div>

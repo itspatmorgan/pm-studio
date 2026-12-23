@@ -298,11 +298,13 @@
 .cs-stage.is-window .cs-window { background: var(--q-bg); }
 .cs-stage.is-window .cs-sheet { background-color: var(--background); }
 .qs-page { position: relative; width: 554px; margin: 0 auto; padding-top: 26px; }
-.qs-page.is-picker { width: 932px; padding-top: 8px; }
+.qs-page.is-picker { width: 932px; padding-top: 0; margin-top: 18px; }
+/* Room for the property menu, its tallest moment, to sit as far from the bottom as the query does from the top. */
+.qs-page.has-menu { padding-top: 14px; }
 .qs-page .q-entity-row:hover:not(.q-entity-hovered) { background: none; }
 
 /* The hero: the builder's own Code and Visual switch, over one query both views set on the same lines. */
-.qs-switch { width: 560px; padding-top: 24px; }
+.qs-switch { width: 420px; padding-top: 42px; }
 .qs-views { display: inline-flex; border: var(--cs-hairline) solid var(--q-field-line); }
 .qs-views span { padding: 6px 14px; font: 500 13px/18px 'Geist Variable', sans-serif; letter-spacing: 0; color: var(--q-secondary); transition: background-color 200ms ease, color 200ms ease; }
 .qs-views span + span { border-left: var(--cs-hairline) solid var(--q-field-line); }
@@ -316,8 +318,8 @@
 .qs-builder .q-query-ui { position: static; width: auto; padding: 0; transform: none; }
 .qs-builder .q-query-ui .q-root { width: auto; }
 
-/* The search box, the same in the scene before the builder and the one after it. */
-.qs-search { display: grid; gap: 44px; padding: 88px 100px 0; }
+/* The search box, in the middle of its page, with room kept for the query written under it. */
+.qs-search { display: grid; align-content: center; gap: 44px; padding: 0 100px; }
 .qs-search .q-blank-field { box-shadow: none; border-width: var(--cs-hairline); }
 
 /* A query's three lines, each drawn out to its name. */

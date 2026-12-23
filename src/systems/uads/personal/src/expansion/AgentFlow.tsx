@@ -78,14 +78,14 @@ export default function AgentFlow() {
       {chip('Init', 706, 122, 349, phases)}
 
       {/* Incoming data goes up to the cloud and back; outgoing data goes down. */}
-      <Run from={[MID - 24, TOP]} to={[MID - 24, 100]} on={s.top > 0} dashed /><Head at={[MID - 24, 96]} dir="up" on={s.top > 0} />
-      <Run from={[MID + 24, 96]} to={[MID + 24, 185]} on={s.top > 1} dashed /><Head at={[MID + 24, TOP]} dir="down" on={s.top > 1} />
-      <Run from={[MID + 24, BOTTOM]} to={[MID + 24, 598]} on={s.bottom > 0} dashed /><Head at={[MID + 24, 602]} dir="down" on={s.bottom > 0} />
-      <Run from={[MID - 24, 602]} to={[MID - 24, 513]} on={s.bottom > 1} dashed /><Head at={[MID - 24, BOTTOM]} dir="up" on={s.bottom > 1} />
-      <span className="xp-flow-note" style={show(s.top > 0, { top: 142 })}>Collector</span>
-      <span className="xp-flow-note" style={show(s.bottom > 0, { top: 556 })}>Collector</span>
-      <Part x={MID - 90} y={36} w={180} h={60} on={s.top > 0} className="is-cloud">Cloud</Part>
-      <Part x={MID - 90} y={602} w={180} h={60} on={s.bottom > 0} className="is-cloud">Cloud</Part>
+      <Run from={[MID - 24, TOP]} to={[MID - 24, 120]} on={s.top > 0} dashed /><Head at={[MID - 24, 116]} dir="up" on={s.top > 0} />
+      <Run from={[MID + 24, 116]} to={[MID + 24, 185]} on={s.top > 1} dashed /><Head at={[MID + 24, TOP]} dir="down" on={s.top > 1} />
+      <Run from={[MID + 24, BOTTOM]} to={[MID + 24, 578]} on={s.bottom > 0} dashed /><Head at={[MID + 24, 582]} dir="down" on={s.bottom > 0} />
+      <Run from={[MID - 24, 582]} to={[MID - 24, 513]} on={s.bottom > 1} dashed /><Head at={[MID - 24, BOTTOM]} dir="up" on={s.bottom > 1} />
+      <span className="xp-flow-note" style={show(s.top > 0, { top: 152 })}>Collector</span>
+      <span className="xp-flow-note" style={show(s.bottom > 0, { top: 546 })}>Collector</span>
+      <Part x={MID - 90} y={56} w={180} h={60} on={s.top > 0} className="is-cloud">Cloud</Part>
+      <Part x={MID - 90} y={582} w={180} h={60} on={s.bottom > 0} className="is-cloud">Cloud</Part>
     </div>
   </SceneFrame>;
 }

@@ -12,7 +12,8 @@ const rows = [
   { tag: 'Scanner', text: 'Known scanners like Nessus, Metasploit, etc...', count: 50, spark: [19.27, 38.54, 29.55, 38.54, 15.42, 33.4, 23.12, 29.55, 6.42, 17.98, 34.69, 7.71] },
   { tag: 'Bad Bot', text: 'A bot that has taken a malicious action such as XSS, SQLI, directory traversal, etc...', count: 12, spark: [19.27, 15.42, 10.28, 7.71, 15.42, 11.56, 23.12, 10.28, 6.42, 17.98, 11.56, 7.71] },
 ];
-const rowTop = [137.46, 282.62, 427.78, 572.94];
+// Set a little closer than the source, so three whole rows fit the window with room under them.
+const rowTop = [126, 257, 388, 519];
 const header = { fontSize: 12.84, lineHeight: '21px', letterSpacing: 1.02, textTransform: 'uppercase' } as const;
 
 function SignalsTable({ hover }: { hover: boolean }) {
@@ -34,7 +35,7 @@ function SignalsTable({ hover }: { hover: boolean }) {
         <i className="xp-dot" style={{ position: 'absolute', left: 718.11, top: 35.97, width: 10.28, height: 10.28, background: 'var(--x-indigo)' }} />
         <T x={738.66} y={28.26} size={15.41} lh={24} sf>Enabled</T>
         <T x={901.81} y={29.55} size={15.41} lh={24} weight={600} sf><span data-target={row.tag === 'Scraper' ? 'view' : undefined} className={hover && row.tag === 'Scraper' ? 'xp-link' : ''}>View</span></T>
-        <i className="xp-hair" style={{ position: 'absolute', left: 0, top: (i === 3 ? 89.92 : 82.22) + 30.83, width: 958.34, height: 1.28 }} />
+        <i className="xp-hair" style={{ position: 'absolute', left: 0, top: 101, width: 958.34, height: 1.28 }} />
       </div>;
     })}
     <T x={o} y={o + 725.8 + 7.55} size={15.41} lh={26} ls={-.1}>1-6 of 33</T>
@@ -109,7 +110,7 @@ const steps: { screen: 0 | 1 | 2; events?: number; hand?: boolean; press?: boole
 const captions = ['Templated Signals tag common bots', 'A rule flags and blocks scraper IPs', 'The timeline records each step'];
 const timings = steps.map(s => s.ms), stepCaptions = steps.map(s => captions[s.screen]);
 // The source drew these screens at three sizes; here they share one, so the type holds still from page to page.
-const SCALE = [1, .74, .68];
+const SCALE = [1, .74, .66];
 
 /** Detection connected to response: a Signal, the rule that acts on it, and the record it leaves. */
 export default function SignalChain() {
