@@ -15,6 +15,9 @@ export type VisualMeta = {
   type: string;
   /** Where this version stands: picked ('selected') or 'rejected'. Absent while it's in the running. A visual has one pick. */
   status?: 'selected' | 'rejected';
+  /** The day this version went live where the visual is used ('2026-12-21'). It's a record rather than a decision, so it stays
+   *  when a later version is picked; the latest one is what's public now. */
+  published?: string;
   /** What the next version should change from this one, in a sentence or two. */
   direction?: string;
   /** Moving visuals: how long one loop runs, so a render records a whole one. Absent for a still. */

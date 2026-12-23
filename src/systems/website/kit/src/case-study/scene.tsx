@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Context, type ReactNode, type RefObject } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowReloadHorizontalIcon, Cursor01Icon, PauseIcon, PlayIcon } from '@hugeicons/core-free-icons';
@@ -142,12 +142,34 @@ export function DemoFrame({ scene, label, title, stage = '', caption = true, chi
   </figure>;
 }
 
+/** A studio's Visuals frames each scene as a picture and draws its caption and controls itself. It names the context it listens on, so
+ *  the kit meets it without depending on it; on a page there is none, and a scene draws its own. */
+type Playback = { title: string; caption?: string; steps: { caption: string; ms: number }[]; current: number; complete: boolean; cut: string; running: boolean; button: 'play' | 'pause' | 'replay' | null; jump: (i: number) => void; press: () => void };
+const frameKey = Symbol.for('design-studio/visual-playback');
+const FrameHost: Context<((playback: Playback | null) => void) | null> = ((globalThis as Record<symbol, unknown>)[frameKey] ??= createContext<((playback: Playback | null) => void) | null>(null)) as never;
+/** Hands the playback to a visual's frame, if there is one, and says whether it did, so the caller draws nothing of its own. */
+export function useFramedPlayback(playback: Playback): boolean {
+  const host = useContext(FrameHost);
+  const latest = useRef(playback);
+  latest.current = playback;
+  useEffect(() => { host?.({ ...latest.current, jump: i => latest.current.jump(i), press: () => latest.current.press() }); },
+    [host, playback.caption, playback.current, playback.complete, playback.cut, playback.running, playback.button, playback.steps.length]);
+  useEffect(() => () => host?.(null), [host]);
+  return !!host;
+}
+
 /** Under the stage: what the current chapter shows, and a segment per chapter that fills as it plays. Segments jump to their chapter;
  *  the button pauses or plays, and replays a finished scene that doesn't cycle. */
 export function SceneTour({ scene, title, caption = true }: { scene: Scene; title: string; caption?: boolean }) {
   const finished = scene.done && !scene.reduced && !scene.cycle;
   const label = finished ? `Replay ${title}` : `${scene.playing ? 'Pause' : 'Play'} ${title}`;
   const running = scene.playing && scene.visible && !scene.reduced;
+  const framed = useFramedPlayback({
+    title, caption: caption ? scene.beats[scene.beat]?.caption : undefined,
+    steps: scene.beats.map(b => ({ caption: b.caption, ms: b.duration })), current: scene.beat, complete: false, cut: `${scene.cut}-${scene.take}`, running,
+    button: scene.reduced ? null : finished ? 'replay' : scene.playing ? 'pause' : 'play', jump: scene.jumpTo, press: finished ? scene.replay : scene.toggle,
+  });
+  if (framed) return null;
   // Without a visible caption (a demo the picture already explains), the controls sit alone at the right and the caption stays for screen readers.
   if (!caption) return <div className="cs-tour is-quiet">
     <figcaption className="sr-only">{scene.beats[scene.beat]?.caption}</figcaption>

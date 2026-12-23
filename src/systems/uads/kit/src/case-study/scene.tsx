@@ -174,9 +174,16 @@ export type Tour = {
 const hostKey = Symbol.for('@unknown-arts/kit/case-study/tour-host');
 export const TourHost: Context<((tour: Tour | null) => void) | null> = ((globalThis as Record<symbol, unknown>)[hostKey] ??= createContext<((tour: Tour | null) => void) | null>(null)) as never;
 
-/** Hands `tour` to the TourHost around it, if there is one, and says whether it did, so the caller draws nothing of its own. */
+/** A studio's Visuals frames each scene as a picture and draws its playback itself, by the same terms as a TourHost. It names the
+ *  context it listens on, so the kit meets it without depending on it; elsewhere there is none. */
+const frameKey = Symbol.for('design-studio/visual-playback');
+const FrameHost: typeof TourHost = ((globalThis as Record<symbol, unknown>)[frameKey] ??= createContext<((tour: Tour | null) => void) | null>(null)) as never;
+
+/** Hands `tour` to the host around it (a TourHost, else a visual's frame), if there is one, and says whether it did, so the caller
+ *  draws nothing of its own. */
 export function useHostedTour(tour: Tour): boolean {
-  const host = useContext(TourHost);
+  const frame = useContext(FrameHost);
+  const host = useContext(TourHost) ?? frame;
   const latest = useRef(tour);
   latest.current = tour;
   useEffect(() => { host?.({ ...latest.current, jump: i => latest.current.jump(i), press: () => latest.current.press() }); },

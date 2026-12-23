@@ -1,9 +1,9 @@
-/** @studio-id wwp6gvvzdx2rtb41 */
+/** @studio-id cj07256n1sktgxrx */
 import { Stage, defineVisual } from '@module/visuals';
-import { JobReview } from '@/systems/uads/components/sublime';
+import { JobReview } from '@/systems/uads/components/sublime/published';
 
 // The case study's bet slide, as a visual; its title is the slide's own headline.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', published: '2026-12-21' });
 
 export default function View() {
   return (

@@ -1,8 +1,8 @@
 /** @studio-id b95ywtp7ag81pb0z */
 import type { CSSProperties, ReactNode } from 'react';
 import { Frame, defineVisual } from '@module/visuals';
-import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/case-study';
-import { ART, Icon } from '@/systems/uads/components/sublime';
+import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/sublime/published';
+import { ART, Icon } from '@/systems/uads/components/sublime/published';
 
 // ADÉ with the rule it's writing in front, still In Progress. Built from the card's own parts (ProjectCardStage, ADÉ's hub card, the rule's status) at the card's size.
 export const visual = defineVisual({ format: 'board-card', type: 'project-card', direction: 'Reads as unfinished. Show the rule landing.' });

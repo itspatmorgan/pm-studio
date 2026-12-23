@@ -1,8 +1,8 @@
 /** @studio-id txcgzk5n4kcghqpv */
 import type { ReactNode } from 'react';
 import { Frame, defineVisual } from '@module/visuals';
-import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/case-study';
-import { RuleCode, ruleName } from '@/systems/uads/components/sublime';
+import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/sublime/published';
+import { RuleCode, ruleName } from '@/systems/uads/components/sublime/published';
 
 // The rule ADÉ wrote, as its name and code in one panel: a first pass at the Work card. Built from the card's own parts (ProjectCardStage, ADÉ's hub card, the rule's status) at the card's size.
 export const visual = defineVisual({ format: 'board-card', type: 'project-card', direction: 'Shows the output, not the agent. Who wrote this?' });
