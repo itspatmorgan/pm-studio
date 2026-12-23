@@ -3,7 +3,7 @@ import jupiterone from '../assets/jupiterone.svg';
 import signalSciences from '../assets/signal-sciences.svg';
 import sublime from '../assets/sublime.svg';
 
-/** The case studies' words, exactly as itspatmorgan.com publishes them. */
+/** The case studies' words, exactly as itspatmorgan.com publishes them. A case study's slides show in the order they're written here. */
 export const caseStudies = {
   'sublime-agents': {
     title: 'Giving a security agent the right amount of control',
@@ -20,33 +20,36 @@ export const caseStudies = {
         team: '1 PM, engineers, 2 designers',
         outcome: 'New rule in under 2 hours, not days',
       },
-      /** What the first two slides say: the project's card, then the product at work. */
-      opening: { title: 'An agent that closes the gap a missed threat leaves', line: 'When a threat slips past, ADÉ writes the rule that catches it next time.' },
-      hero: { title: 'What it hands a team: a rule, ready to review', line: 'The rule in plain words, the code behind it, and how it scored on real email.' },
+      /** What the first slide says: the project's card. */
+      opening: { title: 'An agent that closes security gaps left by missed threats', line: 'When a threat slips past coverage, ADÉ writes the rule that catches it next time.' },
       slides: {
         problem: {
-          title: 'Before, each missed threat waited on an engineer',
-          line: 'Someone wrote and tested each rule by hand, so a fix took days or weeks.',
-        },
-        bet: {
-          title: 'So we bet on rules people can read, not a black box',
-          line: 'Other vendors update a central model. ADÉ writes a rule each team can read, edit and turn off.',
+          title: 'Before, every missed threat used to wait on an engineer',
+          line: 'Someone had to write and test a new rule by hand, which took days or weeks.',
         },
         handoff: {
-          title: 'It starts where the team already finds the threat',
-          line: 'One click beside the verdict starts a job, and its page shows each step ADÉ takes.',
+          title: 'Now, the team can hand it to ADÉ in one click',
+          line: 'The team can kick off a new agent job directly from their usual investigation page.',
         },
-        evidence: {
-          title: 'Every rule proves itself before it goes live',
-          line: 'ADÉ replays 14 days of email and shows what the rule catches and what it would wrongly block.',
+        rule: {
+          title: 'ADÉ writes a rule the team can read',
+          line: 'Other vendors update a central model. ADÉ hands over code the team can read and modify.',
         },
-        limits: {
-          title: 'Each team decides how much ADÉ does on its own',
-          line: 'A team sets when ADÉ starts a job and the score a rule needs to go live.',
+        review: {
+          title: 'A human decides whether it goes live',
+          line: 'They see how the rule did on the last 14 days of email, including what it might get wrong.',
+        },
+        trust: {
+          title: 'Once the team trusts ADÉ, it can do more alone',
+          line: 'The team chooses which threats ADÉ starts on by itself, and how well a rule must score to skip review.',
+        },
+        alone: {
+          title: 'Then a strong rule can go live on its own',
+          line: 'This one is a 99% match in testing, enough to clear the bar the team set.',
         },
         outcome: {
-          title: 'Now a missed threat gets a rule in under 2 hours',
-          line: 'A fix that took an engineer days or weeks arrives as a rule ready to accept.',
+          title: 'A missed threat now gets a rule in under 2 hours',
+          line: 'And each team still decides how much agent autonomy fits their workflow.',
         },
       },
     },
@@ -65,10 +68,10 @@ export const caseStudies = {
         team: 'Designer + engineer, 3 months',
         outcome: 'First query in 1 day, not 21',
       },
-      /** What the first two slides say: the project's card, then the product at work. */
+      /** What the first slide says: the project's card. */
       opening: { title: 'Every question meant learning a query language', line: 'At JupiterOne, asking about your security meant writing J1QL, a language new customers didn’t know.' },
-      hero: { title: 'Build a query by choosing, and learn the language as you go', line: 'Each choice writes a piece of J1QL, and the code is one switch away.' },
       slides: {
+        hero: { title: 'Build a query by choosing, and learn the language as you go', line: 'Each choice writes a piece of J1QL, and the code is one switch away.' },
         problem: {
           title: 'Before, there was a blank box and no guidance',
           line: 'New customers didn’t know what to ask in J1QL, a proprietary graph query language, or how.',
@@ -114,10 +117,10 @@ export const caseStudies = {
         team: 'Product pod, about 3 months',
         outcome: 'A repeatable kit pattern',
       },
-      /** What the first two slides say: the project's card, then the product at work. */
+      /** What the first slide says: the project's card. */
       opening: { title: 'Customers wanted bot defense. We already had the pieces.', line: 'This is how we turned that into something to sell, without building a new product.' },
-      hero: { title: 'Bot defense, built from the platform’s own parts', line: 'Bot traffic tagged by type, with the same Signals and rules as the rest of the platform.' },
       slides: {
+        hero: { title: 'Bot defense, built from the platform’s own parts', line: 'Bot traffic tagged by type, with the same Signals and rules as the rest of the platform.' },
         problem: {
           title: 'Customers were bending the firewall to fight bots',
           line: 'They wrote their own Signals to tag bot traffic, stretching the firewall beyond its original focus.',
@@ -159,10 +162,10 @@ export const caseStudies = {
         team: 'About 12 at Sublime',
         outcome: 'Adopted team-wide',
       },
-      /** What the first two slides say: the project's card, then the product at work. */
+      /** What the first slide says: the project's card. */
       opening: { title: 'Sublime’s product team needed one place to prototype with AI', line: 'So I built Design Studio, where people and coding agents design with the product’s real parts.' },
-      hero: { title: 'A prototype in it, made from Sublime’s own product', line: 'Real components and rules, so a design looks like the product it will become.' },
       slides: {
+        hero: { title: 'A prototype in it, made from Sublime’s own product', line: 'Real components and rules, so a design looks like the product it will become.' },
         bet: {
           title: 'AI prototypes were isolated, and product code too heavy',
           line: 'Design Studio is the middle ground: the product’s real components, in a repo of its own, so trying ideas stays fast.',

@@ -5,15 +5,7 @@ title: Case study
 
 # Case study
 
-The ADÉ case study on itspatmorgan.com, top to bottom: its words as the page sets them, each with the visual it shows. Read it through to judge the visuals in place, as a reader meets them. The words come from the site's `src/content/projects/sublime-agents.md`.
-
-## On the Work page
-
-**Giving a security agent the right amount of control**
-
-Designed an AI agent that writes detection rules, and gives security teams control over its autonomy.
-
-![Work card](./auto-accepted/v08.tsx)
+The ADÉ case study on itspatmorgan.com's Work page, slide by slide: its words as the page sets them, each with the visual it shows. The words were written on the [story canvas](./story.excalidraw), and the site reads them from `src/prototypes/patrick/new-site/_data/case-studies.ts`.
 
 ## Giving a security agent the right amount of control
 
@@ -28,40 +20,50 @@ I lead design for ADÉ, Sublime’s agent that writes detection rules to address
 | Team | 1 PM, engineers, 2 designers |
 | Outcome | New rule in under 2 hours, not days |
 
-![Hero](./hero/v02.tsx)
+## An agent that closes security gaps left by missed threats
 
-## Each missed threat needed a new rule
+When a threat slips past coverage, ADÉ writes the rule that catches it next time.
 
-An engineer wrote and tested each rule by hand, so a fix took days or weeks.
+![Work card](./auto-accepted/v08.tsx)
+
+## Before, every missed threat used to wait on an engineer
+
+Someone had to write and test a new rule by hand, which took days or weeks.
 
 ![Missed threats](./missed-threats/v02.tsx)
 
-## The agent writes rules that people can read and change
+## Now, the team can hand it to ADÉ in one click
 
-Other vendors update a central model. ADÉ writes a rule each team can read, edit and turn off.
-
-![Readable rules](./readable-rules/v02.tsx)
-
-## The agent starts where the team finds the threat
-
-One click beside the verdict starts a job, and the job page shows each step ADÉ does.
+The team can kick off a new agent job directly from their usual investigation page.
 
 ![Starts at the threat](./starts-at-the-threat/v02.tsx)
 
-## Each rule shows what it would catch before it goes live
+## ADÉ writes a rule the team can read
 
-ADÉ runs each rule on the last 14 days of email and shows what it catches and wrongly blocks.
+Other vendors update a central model. ADÉ hands over code the team can read and modify.
 
-![Preview before live](./preview-before-live/v02.tsx)
+![Hero](./hero/v02.tsx)
 
-## Each team decides how much the agent does alone
+## A human decides whether it goes live
 
-A team sets when ADÉ starts a job and the test score a rule needs to go live.
+They see how the rule did on the last 14 days of email, including what it might get wrong.
+
+![Readable rules](./readable-rules/v02.tsx)
+
+## Once the team trusts ADÉ, it can do more alone
+
+The team chooses which threats ADÉ starts on by itself, and how well a rule must score to skip review.
 
 ![Team control](./team-control/v02.tsx)
 
-## Missed threats now get a rule in under 2 hours
+## Then a strong rule can go live on its own
 
-A fix that took an engineer days or weeks now arrives as a rule ready to accept.
+This one is a 99% match in testing, enough to clear the bar the team set.
+
+![Preview before live](./preview-before-live/v02.tsx)
+
+## A missed threat now gets a rule in under 2 hours
+
+And each team still decides how much agent autonomy fits their workflow.
 
 ![Under 2 hours](./under-2-hours/v02.tsx)
