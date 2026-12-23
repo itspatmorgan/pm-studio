@@ -260,6 +260,15 @@ export async function push(root: string, { gateway, log = console.log }: Options
   return sent;
 }
 
+// How many files are fetched or sent at once.
+const AT_ONCE = 16;
+export async function eachAtOnce<T>(items: T[], run: (item: T) => Promise<void>) {
+  const queue = [...items];
+  await Promise.all(Array.from({ length: Math.min(AT_ONCE, queue.length) }, async () => {
+    while (queue.length) await run(queue.shift()!);
+  }));
+}
+
 /** Downloads hosted files that are missing here or differ from their manifest. */
 export async function pull(root: string, { gateway, log = console.log }: Options) {
   const missing: { folder: string; name: string; entry: Entry }[] = [];
@@ -272,7 +281,7 @@ export async function pull(root: string, { gateway, log = console.log }: Options
   }
   if (!missing.length) return 0;
   const auth = await authorization(gateway);
-  for (const { folder, name, entry } of missing) {
+  await eachAtOnce(missing, async ({ folder, name, entry }) => {
     const full = path.join(folder, name);
     const res = await fetch(`${gateway}/files/${entry.sha256}`, { headers: auth });
     if (!res.ok || !res.body) {
@@ -287,7 +296,7 @@ export async function pull(root: string, { gateway, log = console.log }: Options
     }
     fs.renameSync(partial, full);
     log(`media: pulled ${path.relative(root, full)} (${megabytes(entry.size)})`);
-  }
+  });
   return missing.length;
 }
 

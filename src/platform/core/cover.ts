@@ -82,8 +82,11 @@ export type ModuleCoverRequest = {
   still?: number;
   /** What else the picture depends on that isn't a file, such as a fingerprint of the drawing alone. */
   parts?: unknown[];
-  /** The files and folders it's drawn from, beside its system and the app's styles. */
+  /** The files and folders it's drawn from, beside its system's theme and the app's styles. A code or style file brings
+   * everything it imports. */
   inputs: string[];
+  /** Files it's drawn from whose own contents `parts` already stands for: only what they import counts. */
+  importsOf?: string[];
   /** Settings for its page's address, as a shared link opens it with, such as "format=share-card". */
   search?: string;
 };

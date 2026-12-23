@@ -99,7 +99,7 @@ What a module that hosts files needs from the platform. Documented in `src/platf
 A picture on every card and every shared link, captured from the item itself. Documented in `src/platform/modules/prototypes/README.md` (Covers, Share images), `src/platform/context/publishing.md` and `src/platform/context/file-types.md` (Covers). Needs package 9, since pictures don't belong in Git and live covers don't hold up past a small studio.
 
 - What is shown: `src/platform/core/cover.ts` and `share.ts` and their tests, `cover` on a file type (`view/type.ts`), `file-types.js`, `src/platform/app/data/types.ts`, `src/platform/node/templates/prototype/meta.json`, the `meta` op in `src/platform/node/build/files/ops.js`.
-- Which pictures are wanted: `src/platform/node/lib/covers.ts` and its test. Taking and keeping them: `cover-pictures.ts`, `src/platform/node/cli/studio-covers.js` (`studio.js`), `src/platform/node/build/vite-covers-plugin.js`.
+- Which pictures are wanted: `src/platform/node/lib/covers.ts` and its test, with `drawn-from.ts`, which follows a view's imports so a key changes only with what it draws. Taking and keeping them: `cover-pictures.ts`, `src/platform/node/cli/studio-covers.js` (`studio.js`), `src/platform/node/build/vite-covers-plugin.js`.
 - `vite.config.ts` adds the covers plugin.
 - Drawing them: `src/platform/app/items/ItemCover.tsx`, `PrototypeCard.tsx`, `src/platform/modules/systems/pages/SystemCover.tsx`, `SystemsIndex.tsx`. A system's cover is drawn live and could go first.
 - Links: `src/platform/node/build/vite-social-metadata-plugin.js` and its test, and `share` in `studio.config.json`.
