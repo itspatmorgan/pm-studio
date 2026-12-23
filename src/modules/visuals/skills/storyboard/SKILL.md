@@ -18,10 +18,13 @@ shows whichever is picked. Use it when each scene should also stand on its own, 
 
 ## Compose it
 
-- Copy an existing storyboard's file: `defineStory` for the words, an `import.meta.glob` of the project's visuals, and `StoryScenes`.
+- Copy an existing storyboard's file: `defineStory` for the words, written as plain literals, and `StoryOutline` in its `Frame`. Visuals
+  draws the board itself, so a storyboard's file holds no layout or styles.
 - One idea to a moment: a title, and one line at most. Read the titles alone, in order, and they should tell the story.
 - Name a moment's scene by its folder. Leave `scene` out for one still to be made, and the board holds its place.
 - What a scene says as it plays (its steps' captions) belongs to the scene. What the moment says about it belongs to the story.
+- Pass a scene that plays in steps its system's steps provider, such as `steps={TourHost.Provider}` on its `Stage`, so the board can show
+  each step.
 - Change the words, the order or which scenes are in as the next version of the storyboard. Change how a scene looks as the next version of
   that scene, never in the storyboard.
 - A film of the story comes last, as a Reel made from the picked storyboard.

@@ -64,6 +64,7 @@ import {
 } from '#studio/components';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { Live, StatusGlyph, data, nextName, nextPrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
+import { StoryStage, type OpenMoment } from './StoryStage.tsx';
 import { ProjectOverview } from './ProjectOverview.tsx';
 import { addVersionToCanvas, canvasesOf } from './canvas.ts';
 import { canExport, canSave } from './exporting.ts';
@@ -172,7 +173,7 @@ export function VisualPage({ proto, item }: { proto: Prototype; item?: Artifact 
   // The project's own pages: Overview, or its Exports (?show=exports, SavedExports.tsx).
   const { show } = useRouterState().location.search as { show?: unknown };
   if (!index || !project) return null;
-  if (opened) return <VisualDetail key={opened.id} project={project} visual={opened} item={item!} proto={proto} />;
+  if (opened) return <VisualDetail key={opened.id} project={project} visuals={visuals} visual={opened} item={item!} proto={proto} />;
   if (show === 'exports' && import.meta.env.DEV) return <SavedExports project={project} visuals={visuals} proto={proto} />;
   return <ProjectOverview project={project} visuals={visuals} proto={proto} />;
 }
@@ -970,11 +971,14 @@ function SaveToCloud({ project, visual, version }: { project: VisualProject; vis
 
 function VisualDetail({
   project,
+  visuals,
   visual,
   item,
   proto,
 }: {
   project: VisualProject;
+  /** The project's visuals, which a storyboard draws its scenes from. */
+  visuals: Visual[];
   visual: Visual;
   item: Artifact;
   proto: Prototype;
@@ -1016,8 +1020,13 @@ function VisualDetail({
   const current = versions.find(v => v.path === item.path)!;
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [directing, setDirecting] = useState<string | null>(null);
+  // A storyboard's open moment (StoryStage.tsx). While one is, the arrow keys and Escape are its own.
+  const [openMoment, setOpenMoment] = useState<OpenMoment | null>(null);
+  useEffect(() => setOpenMoment(null), [item.studioId]);
   const [stage, size] = useSize<HTMLDivElement>();
   const pinned = versions.find(v => v.studioId === pinnedId);
+  // A storyboard is drawn by Visuals, on the stage itself. Two being compared are drawn as their outlines.
+  const story = pinned && pinned.studioId !== current.studioId ? undefined : current.story;
   const editable = import.meta.env.DEV && canChangePrototype(proto, me);
   // The format the stage draws at, kept in the page's address (?format=) so a link opens on it and stepping between
   // versions keeps it. A version without that format is drawn at its first.
@@ -1059,7 +1068,11 @@ function VisualDetail({
       if (target.closest('input, textarea, [contenteditable]') || event.metaKey || event.ctrlKey || event.altKey) return;
       const key = event.key.toLowerCase();
       const flagged = FLAGS.find(f => f.key.toLowerCase() === key);
-      if (key === 'arrowright') step(1);
+      if (story && openMoment && ['arrowright', 'arrowleft', 'escape'].includes(key)) {
+        const next = openMoment.moment + (key === 'arrowright' ? 1 : -1);
+        if (key === 'escape') setOpenMoment(null);
+        else if (story.moments[next]) setOpenMoment({ moment: next, step: 0 });
+      } else if (key === 'arrowright') step(1);
       else if (key === 'arrowleft') step(-1);
       else if (flagged) flag(current.status === flagged.status ? 'exploring' : flagged.status);
       else if (key === 'u') flag('exploring');
@@ -1111,7 +1124,7 @@ function VisualDetail({
                 aria-hidden={id !== atFor(current) || undefined}
                 className={`col-start-1 row-start-1 truncate ${id === atFor(current) ? '' : 'invisible'}`}
               >
-                {[visualType?.label, `${FORMATS[id].width}×${FORMATS[id].height}`].filter(Boolean).join(' · ')}
+                {[visualType?.label, current.story ? `${current.story.moments.length} moments` : `${FORMATS[id].width}×${FORMATS[id].height}`].filter(Boolean).join(' · ')}
               </p>
             ))}
           </div>
@@ -1176,13 +1189,15 @@ function VisualDetail({
           )}
         </div>
       </header>
-      <div ref={stage} className='relative flex min-h-[280px] flex-1 items-center justify-center' style={{ gap, paddingBottom: pillRoom }}>
+      <div ref={stage} className='relative flex min-h-[280px] flex-1 items-center justify-center' style={{ gap, paddingBottom: story ? 0 : pillRoom }}>
+        {story && <StoryStage key={current.studioId} story={story} visuals={visuals} proto={proto} open={openMoment} onOpen={setOpenMoment} />}
         {pinned && !comparing && (
           <p className='absolute top-1 left-1/2 -translate-x-1/2 text-xs text-muted-foreground'>
             {versionName(pinned)} is pinned. Pick another version to compare.
           </p>
         )}
-        {cell.width > 0 &&
+        {!story &&
+          cell.width > 0 &&
           cell.height > 0 &&
           shown.map(version => (
             <figure key={version.studioId} className='flex flex-col items-center gap-2'>
@@ -1233,7 +1248,7 @@ function VisualDetail({
             </Tip>
           </div>
         )}
-        {stops.length > 1 && !comparing && (
+        {stops.length > 1 && !comparing && !(story && openMoment) && (
           <>
             <Tip label='Newer version' keys='←'>
               <Button

@@ -19,7 +19,7 @@ export const FORMATS = {
   slide: { label: 'Slide', width: 1920, height: 1080, note: '16:9 presentation slide', group: 'channel' },
   'social-portrait': { label: 'Social post', width: 1080, height: 1350, note: '4:5 post for X and LinkedIn', group: 'channel' },
   scene: { label: 'Scene', width: 1120, height: 720, note: 'A case study scene at the size its stage is drawn, with room for its caption', group: 'channel' },
-  storyboard: { label: 'Storyboard', width: 1440, height: 900, note: 'A story told by a project’s scenes, read from top to bottom', group: 'channel' },
+  storyboard: { label: 'Storyboard', width: 1440, height: 900, note: 'A story’s outline, as a thumbnail or on a canvas', group: 'channel' },
   figure: { label: 'Figure', width: 860, height: 720, note: 'A figure beside its name on a page, with its caption', group: 'channel' },
   'figure-wide': { label: 'Wide figure', width: 1240, height: 640, note: 'A figure as wide as the page, with its caption', group: 'channel' },
   video: { label: 'Video', width: 1920, height: 1080, note: '16:9 film for a site, YouTube and LinkedIn', group: 'channel' },

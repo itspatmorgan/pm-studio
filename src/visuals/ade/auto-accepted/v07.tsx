@@ -1,6 +1,6 @@
 /** @studio-id 0xe0rw54502h08dn */
 import { Frame, defineVisual } from '@module/visuals';
-import { DemoStart } from '@/systems/uads/components/case-study';
+import { DemoStart, TourHost } from '@/systems/uads/components/case-study';
 import { SublimeCard } from '@/systems/uads/components/sublime';
 
 // The card the site ships on Work: ADÉ's hub card, and in front the rule it writes, In Progress while it works, then
@@ -9,7 +9,7 @@ export const visual = defineVisual({ format: 'board-card', type: 'project-card',
 
 export default function View() {
   return (
-    <Frame format={visual.format} className='texture-bg'>
+    <Frame format={visual.format} className='texture-bg' steps={TourHost.Provider}>
       <div className='absolute inset-0'>
         {/* Over and over, as on Work. */}
         <DemoStart.Provider value='loop'>

@@ -1,9 +1,8 @@
-import type { ComponentType, Provider } from 'react';
-import type { VisualMeta } from './visual';
+import type { Provider } from 'react';
 
 // A story told by a project's own scenes: the words and the order, and nothing about how a scene looks. Each scene is a
-// visual in the project, made better in its own versions, and the story shows whichever is picked. So a storyboard's
-// versions are about the telling, a scene's are about the picture, and a page or a film can be made from either.
+// visual in the project, made better in its own versions, and the story shows whichever is picked. The build reads a
+// storyboard's story from its file (readStory in declaration.ts), and Visuals draws it (StoryStage.tsx).
 export type Moment = {
   /** The visual that shows it, by its folder in the project, such as `hero`. Left out while its scene is still to be made. */
   scene?: string;
@@ -12,10 +11,8 @@ export type Moment = {
 };
 export type Story = { title: string; line?: string; moments: Moment[] };
 
+/** A storyboard's story. Write it as plain literals, since the build reads it from the file without running it. */
 export const defineStory = (story: Story): Story => story;
-
-/** A project's visuals as an eager `import.meta.glob` of their versions gives them: each version's view by its path. */
-export type Scenes = Record<string, { default: ComponentType; visual?: VisualMeta }>;
 
 /** What a scene that plays in steps hands to whatever shows it: each step's words and length, and how to work it. */
 export type SceneSteps = {
@@ -31,14 +28,10 @@ export type SceneSteps = {
 /** How a design system's scenes hand up their steps: the provider of a context they call with them. */
 export type StepsHost = Provider<((steps: SceneSteps | null) => void) | null>;
 
-/** A visual's version to show: its pick, or its newest that isn't rejected while it has none. */
-export function pickOf(scenes: Scenes, folder: string) {
-  const versions = Object.keys(scenes)
-    .filter(path => new RegExp(`(^|/)${folder}/v\\d+\\.tsx$`).test(path))
-    .sort();
-  const path =
-    versions.find(p => scenes[p]!.visual?.status === 'selected') ??
-    versions.filter(p => scenes[p]!.visual?.status !== 'rejected').at(-1) ??
-    versions.at(-1);
-  return path ? { version: path.slice(path.lastIndexOf('/') + 1, -4), format: scenes[path]!.visual?.format, View: scenes[path]!.default } : null;
-}
+/** What a scene says to the storyboard around its preview, and what the storyboard says back (Stepped.tsx, StoryStage.tsx). */
+export type StepsMessage =
+  | { visuals: 'steps'; captioned: boolean; steps: { caption: string; ms: number }[]; current: number }
+  | { visuals: 'key'; key: string }
+  | { visuals: 'jump'; step: number };
+/** The keys a storyboard answers, passed on from a scene that has the keyboard. */
+export const STORY_KEYS = ['ArrowLeft', 'ArrowRight', 'Escape'];

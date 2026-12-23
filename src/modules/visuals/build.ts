@@ -6,7 +6,7 @@ import { CLIP_FILE, FEATURED_FILE, clipAddress, FEATURED_FILE_ADDRESS, featuredD
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, type VisualType } from './visualTypes.ts';
-import { readDeclaration } from './declaration.ts';
+import { readDeclaration, readStory } from './declaration.ts';
 import { EXPORTS_FILE, FILM_ADDRESS, SAVED_DIR, savedProblems, type SavedFile } from './saved.ts';
 import { drawingHash } from './node/drawing.ts';
 import { filmPrint } from './node/films.ts';
@@ -142,6 +142,9 @@ export default {
             for (const each of new Set([...formats, ...Object.keys(film)]))
               if (!formats.includes(each as FormatId)) fail(where, `gives a film for ${each}, a format it isn't drawn at.`);
               else if (!FILM_ADDRESS.test(film[each] ?? '')) fail(where, `needs "film" to give ${each} an address like /films/<film>/wide.mp4.`);
+          const story = own?.id === 'storyboard' ? readStory(source) : null;
+          if (own?.id === 'storyboard' && !story)
+            fail(where, 'needs `export const story = defineStory({ title, moments: [{ scene, title, line }] })`, written as plain literals.');
           versions.push({
             studioId,
             path: `${folder}/${file}`,
@@ -149,6 +152,7 @@ export default {
             formats,
             ...(declared?.still !== undefined && { still: declared.still }),
             ...(film && { film }),
+            ...(story && { story }),
             status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
             ...(declared?.direction && { direction: declared.direction }),
           });
@@ -313,14 +317,6 @@ export default {
       const saved = projects.find(p => p.id === visual.project)?.saved.find(entry => entry.film === address);
       return [filmPrint(address) ?? saved?.drawing ?? 'no film'];
     };
-    // A storyboard is drawn from its project's other visuals, so its picture is taken again when one of their leads changes.
-    const scenesOf = (visual: Visual) =>
-      visual.type !== 'storyboard'
-        ? []
-        : visuals
-            .filter(other => other.project === visual.project && other !== visual)
-            .map(leadOf)
-            .map(scene => `${scene.path} ${drawingHash(fs.readFileSync(path.join(base, visual.project, scene.path), 'utf8'))}`);
     const covers: ModuleCoverRequest[] = visuals.map(visual => {
       const lead = leadOf(visual);
       const format = FORMATS[lead.format];
@@ -331,7 +327,7 @@ export default {
         width: format.width,
         height: format.height,
         ...(lead.still && { still: lead.still }),
-        parts: [drawingHash(source), ...filmOf(visual, lead, lead.format), ...scenesOf(visual)],
+        parts: [drawingHash(source), ...filmOf(visual, lead, lead.format)],
         inputs: [...sharedFiles(visual.project), KIT],
       };
     });
@@ -352,7 +348,7 @@ export default {
         height: FORMATS[format].height,
         ...(lead.still && { still: lead.still }),
         ...(format !== lead.format && { search: `format=${format}` }),
-        parts: [drawingHash(source), ...filmOf(visual, lead, format), ...scenesOf(visual)],
+        parts: [drawingHash(source), ...filmOf(visual, lead, format)],
         inputs: [...sharedFiles(project), KIT],
       });
     }

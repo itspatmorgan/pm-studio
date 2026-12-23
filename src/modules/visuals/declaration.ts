@@ -2,6 +2,7 @@
 // The build reads it (build.ts) and the module's route changes it (server.ts), as the view type reads and sets a view's
 // /** @lofi */ marker. Only the plain fields are read here, written as literals: a format, the formats it's also drawn
 // at, a visual type, a status, a direction, a still moment and a film's addresses. A change rewrites one field in place and leaves the rest of the file as its author wrote it.
+// A storyboard's story (defineStory, lib/story.ts) is read the same way.
 // Plain code with no imports, so Node and the browser share it.
 
 const STRING = String.raw`'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"`;
@@ -19,9 +20,9 @@ export type Declaration = {
   film?: Record<string, string>;
 };
 
-// Where the object passed to defineVisual( starts and ends ({ to }), or null when the file has none.
-function span(source: string): { open: number; close: number } | null {
-  const call = /defineVisual\(\s*\{/.exec(source);
+// Where the object passed to defineVisual( (or another definer) starts and ends, or null when the file has none.
+function span(source: string, definer = 'defineVisual'): { open: number; close: number } | null {
+  const call = new RegExp(String.raw`${definer}\(\s*\{`).exec(source);
   if (!call) return null;
   const open = call.index + call[0].length - 1;
   let depth = 0;
@@ -69,6 +70,26 @@ export function readDeclaration(source: string): Declaration | null {
     ...(still && { still: Number(still) }),
     ...(pairs && { film: Object.fromEntries([...pairs].map(m => [m[1] ?? m[2] ?? m[3]!, unquote(m[4]!)])) }),
   };
+}
+
+// The object passed to defineStory, or null when the file has none or it isn't plain literals. Its strings, keys and commas
+// are rewritten as JSON's, so nothing in the file is run.
+export function readStory(source: string): { title: string; line?: string; moments: { scene?: string; title: string; line?: string }[] } | null {
+  const at = span(source, 'defineStory');
+  if (!at) return null;
+  const json = source
+    .slice(at.open, at.close + 1)
+    .replace(new RegExp(String.raw`(${STRING})|\/\/[^\n]*|\/\*[\s\S]*?\*\/|([A-Za-z_]\w*)(?=\s*:)|,(?=\s*[}\]])`, 'g'), (_, text?: string, key?: string) =>
+      text ? JSON.stringify(unquote(text)) : key ? `"${key}"` : '',
+    );
+  try {
+    const story = JSON.parse(json);
+    const written = (value: unknown) => typeof value === 'string';
+    const worded = (part: Record<string, unknown>) => written(part?.title) && (part.line === undefined || written(part.line));
+    return worded(story) && Array.isArray(story.moments) && story.moments.every((m: Record<string, unknown>) => worded(m) && (m.scene === undefined || written(m.scene))) ? story : null;
+  } catch {
+    return null;
+  }
 }
 
 // The file with one of its version's fields set to `value`, or taken out when `value` is undefined (a version back in the

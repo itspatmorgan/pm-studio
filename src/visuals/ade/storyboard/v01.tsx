@@ -1,9 +1,8 @@
 /** @studio-id f1thybrf818zg9zd */
-import { Frame, StoryScenes, defineStory, defineVisual, type Scenes } from '@module/visuals';
-import { TourHost } from '@/systems/uads/components/case-study';
+import { Frame, StoryOutline, defineStory, defineVisual } from '@module/visuals';
 
 // The case study as the new site's Work page tells it: the same words, in the same order.
-export const visual = defineVisual({ format: 'storyboard', type: 'storyboard', still: 9 });
+export const visual = defineVisual({ format: 'storyboard', type: 'storyboard' });
 
 export const story = defineStory({
   title: 'Giving a security agent the right amount of control',
@@ -20,12 +19,10 @@ export const story = defineStory({
   ],
 });
 
-const scenes = import.meta.glob<Scenes[string]>(['../*/v*.tsx', '!../storyboard/*'], { eager: true });
-
 export default function AdeStoryboard() {
   return (
     <Frame format={visual.format} className='bg-background text-foreground'>
-      <StoryScenes format={visual.format} story={story} scenes={scenes} steps={TourHost.Provider} />
+      <StoryOutline story={story} />
     </Frame>
   );
 }

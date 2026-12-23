@@ -8,6 +8,7 @@ import { cn } from '#studio/runtime';
 import { allPrototypes, artifactLabel, artifactLink, contribution, type PrototypeInfo, withItems, type ArtifactContext, type Manifest } from '#studio/data';
 import { getSystem } from '#studio/systems';
 import { FORMATS, type FormatId } from './lib/formats.ts';
+import { StoryOutline } from './lib/StoryOutline.tsx';
 import { leadOf } from './exportPlan.ts';
 import type { VisualType, Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
 
@@ -161,8 +162,23 @@ export function useNear<T extends HTMLElement>(ref: { current: T | null }, { rel
   return near;
 }
 
-// A visual drawn live: one version (its lead by default) laid out at its format's width and scaled to the box.
-export function Live({
+// A visual drawn live: one version (its lead by default) laid out at its format's width and scaled to the box. A storyboard's
+// is its outline, drawn here in Studio's own look, since the board is part of Visuals rather than something it made.
+export function Live(props: LiveProps) {
+  const version = props.version ?? leadOf(props.visual);
+  if (!version.story) return <LiveView {...props} />;
+  const { width, height } = FORMATS[version.format];
+  return (
+    <div aria-hidden className='relative h-full w-full overflow-hidden bg-background text-foreground'>
+      <div className='absolute top-0 left-0 origin-top-left' style={{ width, height, transform: `scale(${props.width / width})` }}>
+        <StoryOutline story={version.story} />
+      </div>
+    </div>
+  );
+}
+
+type LiveProps = Parameters<typeof LiveView>[0];
+function LiveView({
   visual,
   version = leadOf(visual),
   origin,
@@ -172,6 +188,7 @@ export function Live({
   still = false,
   pictureOnly = false,
   at = version.format,
+  search,
 }: {
   visual: Visual;
   version?: VisualVersion;
@@ -184,6 +201,8 @@ export function Live({
   still?: boolean;
   /** The format to draw it at: its first, or one of its others, which the view reads from `?format=` (useFormat). */
   at?: FormatId;
+  /** What else to ask the view for in its address, such as a storyboard's step (`?step=2`). */
+  search?: string;
   /** Show only its picture for now, so the live view can start when nothing else is moving (the Featured peek). */
   pictureOnly?: boolean;
 }) {
@@ -225,7 +244,7 @@ export function Live({
             width={width}
             height={height}
             viewport={FORMATS[at].width}
-            search={at === version.format ? undefined : `?format=${at}`}
+            search={search ?? (at === version.format ? undefined : `?format=${at}`)}
             chrome='bare'
             interaction={interactive ? 'interactive' : 'inert'}
             still={still && (!settle || reached)}
