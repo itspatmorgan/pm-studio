@@ -6,7 +6,6 @@ metadata:
   short: Cover
   group: Writing
   formats: board-wide, social-portrait
-  ask: "Make the cover for the essay on taste, for the article and its social post."
   gives: "A picture with no words, drawn once and laid out at each format: wide for the article and its newsletter, and 4:5 for a post on X and LinkedIn."
   ships: "Exported: WebP for the article on the site, JPEG for the newsletter and the social post."
 ---

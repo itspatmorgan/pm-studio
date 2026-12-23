@@ -77,8 +77,8 @@ export function NewVisualDialog({
         error?: string;
       };
       if (!result?.visual || !result.version) throw new Error(result?.error ?? 'Couldn’t add this visual.');
-      const recipe = chosen ? ` and how to make the "${chosen.label}" visual type (${instructionsFor(manifest, chosen, proto.system).file})` : '';
-      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill${recipe}. Read the project's documents first, if it has any. It should show: `;
+      const skill = chosen ? ` and the ${chosen.id} skill (${instructionsFor(manifest, chosen, proto.system).file})` : '';
+      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill${skill}. Read the project's documents first, if it has any. It should show: `;
       await navigator.clipboard.writeText(prompt).then(
         () => toast.add({ title: 'Visual added. Its prompt is copied for your agent.' }),
         () => toast.add({ title: 'Visual added' }),
@@ -160,7 +160,7 @@ export function NewVisualDialog({
           </div>
           {/* What the chosen visual type gives, or what none means, and where to read about each. */}
           <p className='-mt-2 text-xs leading-5 text-muted-foreground'>
-            {chosen?.gives ?? 'A one-off, or something new: any format, and no recipe to follow. Choose a type for something this studio makes often.'}{' '}
+            {chosen?.gives ?? 'A one-off, or something new: any format, and no skill of its own. Choose a type for something this studio makes often.'}{' '}
             <Link
               to={'/visuals/types' as never}
               hash={chosen?.id}

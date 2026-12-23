@@ -18,11 +18,11 @@ To start a project, choose **New project** on the Visuals page and give it a nam
 
 A **visual type** is a kind of visual you make again and again, such as a project card or a link preview. It sets the formats a visual can be drawn at and says what you get, where it goes once you pick it, and how to make it. That's a skill, which your agent finds and follows whenever it makes a visual of that type.
 
-Visuals comes with a set of visual types. Follow the link in the line at the top of the Visuals page to see them, grouped by what they're for. Each shows an example, what you get, its formats, and a request you could make, with a button that copies a prompt to start from. A visual's type, under its name, links to the same place. Each visual type is a skill in `src/modules/visuals/skills/`. To change one, edit its skill. To make a new one, add a skill. An Admin can choose **Edit** or **New visual type** to copy a prompt for their agent.
+Visuals comes with a set of visual types. Follow the link in the line at the top of the Visuals page to see them, grouped by what they're for. Each shows an example, what it is and its sizes. **Copy prompt** gives you a prompt to start from, and **View skill** opens the skill your agent follows. A visual's type, under its name, links to the same place. Each visual type is a skill in `src/modules/visuals/skills/`. To change one, edit its skill. To make a new one, add a skill. An Admin can choose **Edit skill** on an open skill, or **New visual type**, to copy a prompt for their agent.
 
 A design system can make a visual type its own way. Give the system a skill with the type's name, such as `skills/project-card/SKILL.md`, and projects that use that system follow it instead. Visual types shows which systems do this, with a link to each one's skill.
 
-A visual doesn't need a type. A one-off image or a new idea can have none, and take any format. When you notice you keep making the same kind of thing, ask your agent to make it a visual type: it writes the recipe from the versions you picked and the directions you gave.
+A visual doesn't need a type. A one-off image or a new idea can have none, and take any format. When you notice you keep making the same kind of thing, ask your agent to make it a visual type: it writes the skill from the versions you picked and the directions you gave.
 
 ## Review versions
 

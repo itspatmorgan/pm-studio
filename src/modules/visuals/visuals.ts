@@ -93,9 +93,7 @@ export type VisualType = {
   group: Group;
   formats: readonly FormatId[];
   description: string;
-  /** A request someone would make for one, in their own words: shown as "Ask for one" on the Visual types page. */
-  ask: string;
-  /** What they get back, in a sentence or two: "What you get". */
+  /** What they get back, in a sentence or two: New visual shows it for the type chosen. */
   gives: string;
   /** Where its pick goes when it's put to use (into the system, or exported into the site): "Once picked". */
   ships: string;

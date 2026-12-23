@@ -6,7 +6,6 @@ metadata:
   short: Illustration
   group: Website
   formats: figure, figure-wide
-  ask: "Draw the illustration for principle 38, Gather knowledge."
   gives: "One still drawing of one idea, with its caption, in the same hand as the rest of its set."
   ships: "Into the design system, as a component or a setting of one, which the page draws."
 ---

@@ -41,7 +41,7 @@ test('an added visual type reads, a skill that isn’t one is left alone, and a 
     fs.mkdirSync(path.join(dir, name));
     fs.writeFileSync(path.join(dir, name, 'SKILL.md'), text);
   };
-  const meta = (formats: string, more = '  ask: Make one.\n  gives: One.\n  ships: Exported.\n') => `metadata:\n  label: K\n  short: K\n  group: Website\n  formats: ${formats}\n${more}`;
+  const meta = (formats: string, more = '  gives: One.\n  ships: Exported.\n') => `metadata:\n  label: K\n  short: K\n  group: Website\n  formats: ${formats}\n${more}`;
   write('use-it', '---\nname: use-it\ndescription: Not a visual type.\n---\n# Use it\n');
   write('launch', `---\nname: launch\ndescription: For launches.\n${meta('share-card')}---\n# Launch\n\nDo this.`);
   write('broken', `---\nname: broken\ndescription: x\n${meta('poster')}---\n# Broken\n`);
@@ -52,5 +52,5 @@ test('an added visual type reads, a skill that isn’t one is left alone, and a 
   assert.equal(problems.length, 3);
   assert.match(problems.join('\n'), /broken\/SKILL\.md needs formats/);
   assert.match(problems.join('\n'), /empty\/SKILL\.md needs its instructions/);
-  assert.match(problems.join('\n'), /vague\/SKILL\.md needs `ask`/);
+  assert.match(problems.join('\n'), /vague\/SKILL\.md needs `gives`/);
 });

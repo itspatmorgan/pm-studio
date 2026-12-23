@@ -12,7 +12,7 @@ export type VisualMeta = {
    *  whichever useFormat(visual) returns, so one version covers every size and the versions stay one story. */
   alsoAt?: FormatId[];
   /** The visual type (visualTypes.ts), when it's one of the kinds this studio makes again and again: it sets the formats it may
-   *  take, and has a recipe. Left out for anything else, which may take any format. A visual's versions all say the same. */
+   *  take, and has a skill that makes it. Left out for anything else, which may take any format. A visual's versions all say the same. */
   type?: string;
   /** Where this version stands: picked ('selected') or 'rejected'. Absent while it's in the running. A visual has one pick. */
   status?: 'selected' | 'rejected';

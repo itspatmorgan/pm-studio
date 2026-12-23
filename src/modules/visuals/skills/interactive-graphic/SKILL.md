@@ -6,7 +6,6 @@ metadata:
   short: Graphic
   group: Website
   formats: figure-wide, figure
-  ask: "Work out an interactive graphic for the About page's opening that the reader's scroll draws in."
   gives: "A design system component that moves and answers the pointer or the scroll, shown at the page's width, with one finished moment for its card, exports and reduced motion."
   ships: "Into the design system as the component the site runs, replacing the one it had."
 ---

@@ -6,7 +6,6 @@ metadata:
   short: Clip
   group: Video
   formats: video-square
-  ask: "Make a demo clip of pinch to zoom on diagrams, for X and LinkedIn."
   gives: "A silent 15 to 30 second video at 1080×1080, recorded from the real thing with its pointer and short captions. You agree to a storyboard first, and each round you review is a version."
   ships: "Saved as a film to hosted media, and downloaded for you to post."
 ---

@@ -74,11 +74,11 @@ Add a format to `lib/formats.ts` only for a new channel or board shape, with its
 
 A visual type is for something the studio makes again and again: people ask for it by name, it has one job and a known place to
 go, and enough have been made to know what makes a good one. Explore freely without one. When a third visual of the same kind
-is being made, suggest promoting it to a type, and write its recipe from what worked in the picks and what the directions
+is being made, suggest promoting it to a type, and write its skill from what worked in the picks and what the directions
 kept asking for; then give those visuals the type. Add or remove a type only when the person agrees.
 
 To change a visual type, edit its skill in `src/modules/visuals/skills/`; to add one, add a skill there with
-`label`, `short`, `group` (Website, Writing, Social or Video), `formats`, `ask` (a request someone would make for one), `gives` (what they get back) and `ships`
+`label`, `short`, `group` (Website, Writing, Social or Video), `formats`, `gives` (what they get back) and `ships`
 (where its pick goes) in its `metadata`, like the others (`visualTypes.ts`). To change how one design system
 makes a visual type, give that system a skill with the type's name instead. A visual type's skill says what it's for, then
 `## Compose it` and `## Check it` as short, concrete bullets.

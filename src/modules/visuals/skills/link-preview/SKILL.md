@@ -6,7 +6,6 @@ metadata:
   short: Preview
   group: Website
   formats: share-card
-  ask: "Make the link preview for the Work page."
   gives: "One 1200×630 picture for the link's preview, made to read small in a message or a feed, usually the page's name and line beside a picture of what it's about. Exported as JPEG, which every app accepts."
   ships: "Exported as a JPEG into the site, where the page's link preview points."
 ---

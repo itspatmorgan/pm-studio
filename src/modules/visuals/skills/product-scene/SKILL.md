@@ -6,7 +6,6 @@ metadata:
   short: Scene
   group: Website
   formats: scene
-  ask: "Make a scene for the ADÉ case study that shows a detection rule going live with no reviewer."
   gives: "One scene at 1120×720, built from the product's real components, that sits beside the words making the same point. If it moves, it plays once through the point and holds on the result."
   ships: "Into the design system as a component, which the case study or product page draws in place of the one it had."
 ---
