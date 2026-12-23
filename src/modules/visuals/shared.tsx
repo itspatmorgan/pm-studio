@@ -33,7 +33,7 @@ export function nextPrompt(project: VisualProject, visual: Visual, from: VisualV
   return `Make ${next} of "${visualName(visual)}", a visual in the project ${project.title} (src/visuals/${visual.id}/), from ${versionName(from)}${
     text ? `: ${text}` : '.'
   } Read the project's documents first, if it has any.${
-    visual.live ? ` ${versionName(visual.live)} is live on ${visual.live.live}: change copies in the project, never the design system it draws from, so the site holds still until a version is put to use.` : ''
+    visual.live ? ` ${versionName(visual.live)} is live on ${visual.live.live}: keep it drawing what shipped, and don't put the new version to use until I say so (use-visuals, step 6).` : ''
   }`;
 }
 
@@ -48,7 +48,7 @@ export function putToUsePrompt(project: VisualProject, visual: Visual, version: 
     `Put ${name} of "${visualName(visual)}" (src/visuals/${visual.id}/${version.path.split('/').at(-1)}), a visual in the project ${project.title}, to use, following step 8 of the use-visuals skill.`,
     visualType && `It's a ${visualType.label.toLowerCase()}, which ships: ${visualType.ships}`,
     was
-      ? `${versionName(was)} is live on ${where} now: first copy what it draws into the project so it keeps showing what shipped, then put ${name}'s drawing where it ships, in place of ${versionName(was)}'s, so the site shows it and ${name} draws from there too, and move \`live: '${where}'\` from ${versionName(was)} to ${name}.`
+      ? `${versionName(was)} is live on ${where} now: first make sure it keeps drawing what shipped (step 6), then put ${name}'s drawing where it ships, in place of ${versionName(was)}'s, so the site shows it and ${name} draws from there too, and move \`live: '${where}'\` from ${versionName(was)} to ${name}.`
       : `No version is live yet: put ${name}'s drawing where it ships, and give ${name} \`live\` naming where it's in use, such as 'itspatmorgan.com/work'.`,
     `Then check ${where ?? 'the page it ships to'} in light and dark, and at phone width.`,
   ]

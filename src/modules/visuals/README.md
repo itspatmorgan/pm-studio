@@ -51,7 +51,7 @@ src/visuals/ade/
 import { Frame, defineVisual } from '@module/visuals';
 import { SublimeCard } from '@/systems/uads/components/sublime';
 
-export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected', live: 'itspatmorgan.com, on Home' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected', live: 'itspatmorgan.com (Home and Work)' });
 
 export default function AdeCard() {
   return (
@@ -64,20 +64,19 @@ export default function AdeCard() {
 
 - **Live** in `defineVisual` (`live: 'itspatmorgan.com/work'`) marks the version the design system and the site draw now,
   and where: at most one per visual (`build.ts` checks), listed as the visual's `live`. It can trail the pick while a new
-  direction is explored. A visual's page shows Live on that version, "v03 is live" on the others, and **Put to use** on a
-  pick that isn't live yet; its card on Overview reads "Picked v04 · v03 live" and offers the same in its menu. Put to use
-  copies the job for an agent (`putToUsePrompt` in `shared.tsx`, the use-visuals skill's step 8), since moving a
-  drawing into the system is code: keep the live version drawing what shipped, put the pick where its type ships, move
-  `live`. The next-version prompt reminds the agent to change copies in the project, never the system, while one is live.
+  direction is explored. A globe marks it on its card and chip; a visual's page says where it's live, or "v03 is live" on
+  the other versions, and offers **Put to use** on a pick that isn't live yet. Its card on Overview reads
+  "Picked v04 · v03 live" and offers the same in its menu. Put to use copies the job for an agent (`putToUsePrompt` in
+  `shared.tsx`, the use-visuals skill's step 8), since moving a drawing into the system is code. A live version always
+  draws what shipped: before anything it draws changes, it gets a copy of its own to draw from (step 6).
 - **Status** in `defineVisual`: `status: 'selected'` (picked; at most one per visual) or `status: 'rejected'`, and absent
   while the version is in the running. `direction` is a sentence or two on what the next version should change.
-  `published: '2026-12-21'` is the day a version went live where the visual is used, shown as a globe on its card and chip.
-  It's a record, not a decision: it stays when a later version is picked, and the latest one is what's public now.
   `declaration.ts` reads and changes these fields in place, for the build and the module's route.
 - **Visual types** say what a visual is, which formats it may take, and how to make it. Each visual type is a skill in
   `skills/`, in the Agent Skills format, so an agent finds it by its description and follows it: what it's for, how to
   compose it and how to check it. A visual type's skill carries `label`, `short` (its word in the navigation),
-  `formats`, `ask` (a request someone would make for one) and `gives` (what they get back) in its `metadata`, all required; that metadata is what makes a skill a visual type (`visualTypes.ts`), so `use-visuals`
+  `formats`, `ask` (a request someone would make for one), `gives` (what they get back) and `ships` (where its pick goes) in
+  its `metadata`, all required; that metadata is what makes a skill a visual type (`visualTypes.ts`), so `use-visuals`
   isn't one. To change a visual type, edit its skill; to add one, add a skill. A design system overrides a visual type
   for the projects that use it with a skill of its own of the same name, as any system skill applies to its own
   projects; the formats stay the module's. Visuals finds those in the manifest's system content (`overridesOf` and

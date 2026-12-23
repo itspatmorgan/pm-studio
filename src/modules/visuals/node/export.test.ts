@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { chooseVersions, fileName, planExport, type ExportSettings } from '../exportPlan.ts';
 import { encode } from './export.ts';
+import { withDeclared } from '../declaration.ts';
 import { drawingHash } from './drawing.ts';
 import { zip } from './zip.ts';
 import { savedProblems, withSaved, withoutSaved, type SavedEntry } from '../saved.ts';
@@ -100,6 +101,7 @@ test('a drawing’s fingerprint ignores where the version stands, what comes nex
   const picked = source.replace("type: 'project-card'", "type: 'project-card', status: 'selected', direction: 'Bigger'");
   assert.equal(drawingHash(picked), drawingHash(source));
   assert.equal(drawingHash(source.replace('project-card', 'feature-art')), drawingHash(source));
+  assert.equal(drawingHash(withDeclared(source, 'live', 'example.com/work')), drawingHash(source));
   assert.notEqual(drawingHash(source.replace('null', '<div />')), drawingHash(source));
 });
 

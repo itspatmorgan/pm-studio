@@ -16,9 +16,9 @@ To start a project, choose **New project** on the Visuals page and give it a nam
 
 ## Visual types
 
-Every visual has a **visual type**, such as a project card or feature art. A visual type sets the formats a visual can be drawn at and says how to make it: what it's for, how to compose it, and how to check it. That's a skill, which your agent finds and follows whenever it makes a visual of that type.
+Every visual has a **visual type**, such as a project card, a share card or feature art. It sets the formats a visual can be drawn at and says what you get, where it goes once you pick it, and how to make it. That's a skill, which your agent finds and follows whenever it makes a visual of that type.
 
-Visuals comes with a set of visual types. Choose **Visual types** on the Visuals page to see each one, the formats it uses, and how to make it. Each visual type is a skill in `src/modules/visuals/skills/`. To change one, edit its skill. To make a new one, add a skill. An Admin can choose **Edit** or **New visual type** to copy a prompt for their agent.
+Visuals comes with a set of visual types. Follow the link in the line at the top of the Visuals page to see them, most used first. Each shows an example, what you get, its formats, and a request you could make, with a button that copies a prompt to start from. A visual's type, under its name, links to the same place. Each visual type is a skill in `src/modules/visuals/skills/`. To change one, edit its skill. To make a new one, add a skill. An Admin can choose **Edit** or **New visual type** to copy a prompt for their agent.
 
 A design system can make a visual type its own way. Give the system a skill with the type's name, such as `skills/project-card/SKILL.md`, and projects that use that system follow it instead. Visual types shows which systems do this, with a link to each one's skill.
 
@@ -34,11 +34,15 @@ A version's page shows it on a stage, with the project's versions in a panel bel
 
 A visual that plays in steps has a playback bar under it: play, pause or replay it (**Space**), or choose a step to jump to it. The step's caption is beside them, since the words are used with the picture wherever it goes, but the bar and the caption aren't part of the picture.
 
-A globe marks a version that has gone live, with the day it did, so you can always see what's public beside what you're working on. Tell your agent when you publish a visual, and it marks the version. Later changes start a new version, and the published one stays as it was.
-
 The filters above the panel show the versions in the running, the pick, or the rejected ones. Picks, rejections and directions save into each version's own file, so your agent sees them too.
 
 The project's **Overview** shows every visual at its pick, side by side, so you can judge the set together.
+
+## See what's live
+
+A globe marks the version that's live, the one your site shows now, and the visual's page says where. It can be older than your pick while you explore, so you can always see what's public beside what you're working on. A visual has at most one live version, and it stays as it shipped.
+
+When you want a new pick on your site, choose **Put to use** on its page, or in its menu on Overview. That copies a prompt for your agent to do the work and move the live mark. Picking a version never changes your site by itself.
 
 ## Films
 

@@ -38,26 +38,28 @@ To make a visual:
    Check every format on the visual's page (the chips beside its size). When a format needs a different composition,
    not just a different shape, make it a separate visual instead.
 4. Use the system's components for everything drawn. Show real product and real words; never stand-ins.
-5. A version declares where it stands in its own `defineVisual`: `status: 'selected'` for the pick (one per visual),
+5. A version declares where it stands in its own `defineVisual`: `status: 'selected'` for the pick (one per visual), `live` for the
+   one in use (step 8),
    `status: 'rejected'`, or no status while it's in the running, and `direction`, what the next version should change.
    When you pick one, take `status: 'selected'` off the previous pick. The person usually sets these on the visual's page.
-   When a version goes live where the visual is used, add `published: '2026-12-21'` (that day) and leave it there after.
-   A published version is a record: later changes start the next version. If it draws components that are about to change,
-   first keep a dated copy of them in the design system and draw the version from that, so it still looks as it did.
 6. For a new version, copy the lead one to the next number in the same folder (its `@studio-id` line removed, so it gets
-   its own), take its status and direction off, and change it as the latest version's direction asks. What ships stays in
-   the design system and on the site until the person decides, so explore in Visuals, never in the system: when a version
-   changes a drawing it takes from the system, copy that drawing into the project's `_components` (or the version itself)
-   and change the copy. The versions before it, and what the site shows, hold still.
+   its own), take its status, `live` and direction off, and change it as the latest version's direction asks. The versions
+   before it, and what the site shows, hold still, so never change a drawing they share:
+   - When the change fits in the project, copy the drawing into the project's `_components` (or the version itself) and
+     change the copy. What ships stays in the system until the pick is put to use.
+   - When it can't be copied there (it needs packages or styles only the system may use, as a product demo does), keep the
+     old one instead: copy what the live version draws to a dated folder in the system's own package, draw the live version
+     and any others that share it from that, then change the system's component. Do this only for a site that installs the
+     system at a fixed version, so it holds still until that version moves.
 7. Link to things by ID: `/visuals/<project studioId>/artifacts/<version studioId>`, never by folder name. Check it on
    `/visuals/<project studioId>` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
 8. Put a pick to use only when the person says to (Put to use on the visual's page copies the job; picking alone doesn't).
    Its visual type's `ships` says where it goes, and the live version's `live` says where it's in use now
-   (`live: 'itspatmorgan.com/work'`, on at most one version of a visual). For one that goes into the design system: first
-   copy the code the live version draws into the project, so it keeps showing what shipped; then move the new version's
-   drawing into the system in place of the component the site uses, and point the new version at the system's component
-   again, so the pick and the site draw the same code. For an exported one: export the pick and put the file where the
-   site reads it. Then move `live` from the old version to the new one, and check the page it's on.
+   (`live: 'itspatmorgan.com/work'`, on at most one version of a visual). For one that goes into the design system: make
+   sure the live version draws from a copy of its own (step 6), so it keeps showing what shipped; then put the new version's
+   drawing in the system in place of the component the site uses, if it isn't there already, and point the new version at
+   the system's component, so the pick and the site draw the same code. For an exported one: export the pick and put the file where the
+   site reads it. Once it's on the site, move `live` from the old version to the new one, and check the page it's on.
 
 To feature a visual on the front page board, the person uses Add to Featured on its card in the project's Overview
 (an Admin, once it has a pick). By hand, add `{ "visual": "<its pick's studioId>" }` to the end of
@@ -97,7 +99,7 @@ the prompt the direction sheet copies, or "try…".
   already is: size, spacing, crop, words, color, a broken part. It stays the same idea, done better.
 - **Start the next version** (step 6) when the feedback is directional; when the change is a different idea, such as
   another composition, component or crop, or a different thing to show, worth comparing with this one; or when the
-  version is settled. Never change a pick, a published version or a rejected one in place: the pick is what's featured and shipped, and
+  version is settled. Never change a pick, the live version or a rejected one in place: the pick is what's featured and shipped, and
   a rejection records a dead end. Feedback on the pick starts a version that takes over once the person picks it. A fix
   that leaves the design as it was (a typo, a broken layout) may go in place, even on the pick.
 - When in-place changes add up to a different idea, stop and offer the next version instead.

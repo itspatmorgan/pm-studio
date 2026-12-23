@@ -288,10 +288,10 @@ export function VisualTypesPage() {
         <HugeiconsIcon icon={ArrowLeft01Icon} size={14} />
         Visuals
       </Link>
-      <header className='flex items-start justify-between gap-4'>
+      <header className='flex items-start justify-between gap-4 max-sm:flex-col'>
         <div className='min-w-0'>
           <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Visual types</h1>
-          <p className='mt-1 max-w-2xl text-sm leading-6 text-muted-foreground'>
+          <p className='mt-1 text-sm leading-6 text-muted-foreground'>
             What you can ask for. Each visual you make is one of these: it sets the sizes it’s drawn at, and your agent follows
             its way of making one, so you can ask in a sentence and know what comes back.
           </p>

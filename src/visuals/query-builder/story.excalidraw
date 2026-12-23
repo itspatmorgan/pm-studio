@@ -813,22 +813,20 @@
       "index": "ac",
       "seed": 1985788725,
       "version": 1,
-      "versionNonce": 798577624,
-      "type": "text",
-      "text": "Its drawing, 21 days against 1, is on Work but has no visual\nhere yet.",
-      "originalText": "Its drawing, 21 days against 1, is on Work but has no visual here yet.",
+      "versionNonce": 1967736507,
+      "type": "embeddable",
+      "link": "/visuals/xtrc3vfmg5c5d94x/artifacts/v1cdzy2p8n2et3ra",
       "x": 1980,
       "y": 1060,
       "width": 480,
-      "height": 40.0,
-      "fontSize": 16,
-      "fontFamily": 6,
-      "lineHeight": 1.25,
-      "textAlign": "left",
-      "verticalAlign": "top",
-      "autoResize": false,
-      "containerId": null,
-      "frameId": "0tvqd3phpxtv20"
+      "height": 346,
+      "strokeColor": "transparent",
+      "frameId": "0tvqd3phpxtv20",
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1120
+      }
     },
     {
       "boundElements": [],
