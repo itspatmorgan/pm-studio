@@ -434,6 +434,7 @@
    which the published scenes (published/2026-12-23) still use. */
 .sd-board { zoom: 1.16; }
 .cs-stage.is-window .sd-gallery { padding-top: 36px; }
+.cs-stage.is-window .sc-tree { width: 366px; }
 .cs-stage.is-window .sc-first-body { padding-top: 24px; }
 .cs-stage.is-window .sc-first-bar { margin-bottom: 18px; }
 .sd-caret { display: inline-block; width: 1px; height: 15px; margin-left: 1px; vertical-align: -2px; background: currentColor; }
