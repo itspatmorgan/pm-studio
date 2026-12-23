@@ -204,6 +204,9 @@
 .sb-work-icon > i { width: 6px; height: 6px; border-radius: 50%; background: var(--sb-border-strong); }
 .sb-work.is-done .sb-work-icon svg { animation: sb-pop 360ms var(--sb-ease-out); }
 .sb-tick-path { stroke-dasharray: 12; stroke-dashoffset: 0; animation: sb-draw 360ms var(--sb-ease-out) 80ms both; }
+.sb-moved { animation: sb-moved 1600ms var(--sb-ease-out); }
+@keyframes sb-moved { 0% { opacity: 0; transform: translateY(8px); color: var(--sb-success); } 25% { opacity: 1; transform: none; } 60% { color: var(--sb-success); } }
+@media (prefers-reduced-motion: reduce) { .sb-moved { animation: none; } }
 .sb-spin { animation: sb-spin 900ms linear infinite; }
 @keyframes sb-spin { to { transform: rotate(360deg); } }
 @keyframes sb-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -312,8 +315,6 @@
 .sb-hunt-head { transition: background 160ms ease; }
 .sb-hunt-head.is-hover, .sb-ext.is-hover { background: var(--sb-hover); }
 .sb-textarea.is-focus { color: var(--sb-strong); box-shadow: inset 0 0 0 1px var(--sb-button), 0 0 0 3px color-mix(in srgb, var(--sb-button) 20%, transparent); }
-.sb-tip { position: absolute; left: 12px; top: calc(100% + 8px); z-index: 6; padding: 6px 10px; border-radius: 4px; background: var(--sb-strong); color: var(--sb-card); font-size: 12px; line-height: 16px; white-space: nowrap; transition: opacity 150ms ease 450ms; }
-.sb-tip.is-out { opacity: 0; transition: none; }
 /* The jobs filter (RecommendationStatusSelection): the product's lavender chip, its value in an inset pill. */
 .sb-filter { display: inline-flex; align-items: center; gap: 6px; width: fit-content; height: 28px; padding: 0 4px 0 10px; border-radius: 4px; background: var(--sb-secondary); font-size: 13px; }
 .sb-filter span { padding: 0 8px; border-radius: 3px; line-height: 20px; background: var(--sb-card); }
