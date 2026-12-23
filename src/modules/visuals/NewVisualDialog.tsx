@@ -109,8 +109,8 @@ export function NewVisualDialog({
             <Input name='name' required maxLength={40} autoFocus placeholder='Missed threats' />
             <span className='text-xs font-normal text-muted-foreground'>A few words to remember it by. It names its folder, so you can rename it there.</span>
           </label>
-          <div className='grid grid-cols-2 gap-3'>
-            <div className='grid min-w-0 gap-1.5'>
+          <div className='grid gap-4'>
+            <div className='grid gap-1.5'>
               <label id='visual-type-label' className='text-sm font-medium'>
                 Visual type
               </label>
@@ -134,7 +134,7 @@ export function NewVisualDialog({
                 </SelectContent>
               </Select>
             </div>
-            <div className='grid min-w-0 gap-1.5'>
+            <div className='grid gap-1.5'>
               <label id='visual-format-label' className='text-sm font-medium'>
                 Format
               </label>
