@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "title": "Design Studio",
+  "title": "Case study: Design Studio",
   "line": "Open-source prototyping environment",
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
@@ -9,9 +9,11 @@
     "patrick"
   ],
   "order": [
-    "story.excalidraw",
-    "work-card",
+    "storyboard.excalidraw",
+    "story.md",
+    "brief.md",
     "case-study",
+    "case-study/opening",
     "case-study/workspace",
     "case-study/one-off-to-production",
     "case-study/one-place",
@@ -22,13 +24,7 @@
     "case-study/explored",
     "case-study/explored/team-quote",
     "case-study/explored/designers-wanted-one",
-    "case-study/explored/whole-team-and-beyond",
-    "product-page",
-    "product-page/product-hero",
-    "product-page/shared-workspace",
-    "product-page/systems",
-    "product-page/thinking-with-work",
-    "product-page/lasting-links"
+    "case-study/explored/whole-team-and-beyond"
   ],
   "studioId": "4bee45t1pwve1sn0"
 }

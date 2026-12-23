@@ -21,7 +21,13 @@
 }
 /* The dot grid under a figure, spaced so a whole number of dots fits each way. */
 .dots {
-  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 26%, transparent) 0.75px, transparent 1.1px);
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 20%, transparent) 0.75px, transparent 1.1px);
   background-repeat: round;
   background-size: 16px 16px;
+}
+/* The same dots gathered in the corners, clearing toward the middle, for under a picture that has lines and shadows of its own. */
+.corners {
+  background-image: radial-gradient(ellipse farthest-corner, var(--background) 45%, transparent), radial-gradient(circle, color-mix(in oklab, var(--foreground) 20%, transparent) 0.75px, transparent 1.1px);
+  background-repeat: no-repeat, round;
+  background-size: auto, 16px 16px;
 }

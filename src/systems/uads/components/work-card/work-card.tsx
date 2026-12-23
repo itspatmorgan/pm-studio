@@ -11,10 +11,10 @@ import { Cast } from '../hatch';
 const products = { 'sublime-agents': () => <SublimeCard />, 'query-language': () => <QueryCard />, expansion: () => <ExpansionCard />, 'design-studio': () => <StudioCard size="card" /> } satisfies Record<string, () => ReactNode>;
 export type Work = keyof typeof products;
 
-/** The product alone, for something that frames it itself. */
+/** The product alone, for something that frames it itself, and casts the shadow if there is one. */
 export function Product({ of }: { of: Work }) {
   return (
-    <div className="absolute inset-0 overflow-hidden" inert aria-hidden="true">
+    <div className="pc-flat absolute inset-0 overflow-hidden" inert aria-hidden="true">
       {products[of]()}
     </div>
   );
@@ -27,7 +27,7 @@ export function WorkCard({ of }: { of: Work }) {
     <div className="relative">
       <Cast hatch="diagonal" />
       {/* The cards are drawn at 16 by 9, so this is too, with its edge laid over them. */}
-      <div data-project-card className="texture-bg relative aspect-[16/9] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-(--line)">
+      <div data-project-card className="relative bg-background aspect-[16/9] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:border after:border-(--line)">
         <DemoStart.Provider value="first">
           <Product of={of} />
         </DemoStart.Provider>

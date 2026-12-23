@@ -1,5 +1,5 @@
 import { ArrowDown01Icon, ArrowRight01Icon, CanvasIcon, CodeIcon, File01Icon, Folder01Icon, Note01Icon } from '@hugeicons/core-free-icons';
-import { SceneFrame, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
+import { SceneFrame, Typing, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
 import { icon } from './StudioUI';
 import './studio-case.css';
 
@@ -10,8 +10,11 @@ import './studio-case.css';
 // (2026-10-30) so its shape reads at a glance. Liberties: the view groups are named lofi/ and hifi/ (really landing-page/ and
 // private-beta-product/) and hold the three private-beta screens under short names; _components, archive, assets and the public-beta
 // group are left out; joe/ and vendor-management/ stand for the other folders. The engineer's prompt and the agent's lines are
-// illustrative, not a transcript. The open file is the canvas's own JSON (landing-page-flow.json, lines 84 to 101).
-const timings = [3000, 2600, 4400];
+// illustrative, not a transcript. Files have the types the Studio uses now
+// (.md, .excalidraw, .tsx), which the archive's predate. The open file is the canvas, as a canvas is kept today: each screen or document
+// an embed by its address, and each note a text element. The notes are the archive's; the addresses are made up, and keys are left out.
+const ask = 'Build src/prototypes/patrick/phishing-training-beta in production';
+const timings = [3000, 3200, 4600];
 const captions = [
   'A prototype is just a folder: its documents, its canvas, its screens',
   'An engineer pulls the repo and points their agent at it',
@@ -27,41 +30,43 @@ const tree: Row[] = [
   { name: 'phishing-training-beta', depth: 3, kind: 'open' },
   { name: 'meta.json', depth: 4, kind: 'file', read: true },
   { name: 'documents', depth: 4, kind: 'open' },
-  { name: 'design-handoff.mdx', depth: 5, kind: 'doc', read: true },
-  { name: 'design-context.mdx', depth: 5, kind: 'doc' },
+  { name: 'design-handoff.md', depth: 5, kind: 'doc', read: true },
+  { name: 'design-context.md', depth: 5, kind: 'doc' },
   { name: 'canvases', depth: 4, kind: 'open' },
-  { name: 'landing-page-flow.json', depth: 5, kind: 'canvas', read: true },
+  { name: 'landing-page-flow.excalidraw', depth: 5, kind: 'canvas', read: true },
   { name: 'lofi', depth: 4, kind: 'folder' },
   { name: 'hifi', depth: 4, kind: 'open', read: true },
-  { name: 'notice.jsx', depth: 5, kind: 'file' },
-  { name: 'learn.jsx', depth: 5, kind: 'file' },
-  { name: 'done.jsx', depth: 5, kind: 'file' },
+  { name: 'notice.tsx', depth: 5, kind: 'file' },
+  { name: 'learn.tsx', depth: 5, kind: 'file' },
+  { name: 'done.tsx', depth: 5, kind: 'file' },
   { name: 'vendor-management', depth: 3, kind: 'folder' },
 ];
 const json: [string, boolean?][] = [
-  ['  "frames": ['],
   ['    {'],
   ['      "id": "landing-handoff",'],
-  ['      "ref": {'],
-  ['        "document": "design-handoff"'],
-  ['      },'],
-  ['      "label": "Handoff: start here",'],
-  ['      "annotation": "What to build for the recipient training landing. Older explorations are on Archive - landing page.",', true],
+  ['      "link": "/prototypes/k3v8tq1mz6yw4hpc/artifacts/r7d2nx5bq9fj0swe",'],
+  ['      "type": "embeddable"'],
+  ['    },'],
+  ['    {'],
+  ['      "id": "landing-handoff-note",'],
+  ['      "text": "What to build for the recipient training landing. Older explorations are on Archive - landing page.",', true],
+  ['      "type": "text"'],
   ['    },'],
   ['    {'],
   ['      "id": "landing-audit",'],
-  ['      "ref": {'],
-  ['        "document": "design-context"'],
-  ['      },'],
-  ['      "label": "Design context",'],
-  ['      "annotation": "Why this shape: problem, Sam\'s source, direction, and open questions."', true],
+  ['      "link": "/prototypes/k3v8tq1mz6yw4hpc/artifacts/h4c8yv1ta6gm3kzp",'],
+  ['      "type": "embeddable"'],
   ['    },'],
   ['    {'],
+  ['      "id": "landing-audit-note",'],
+  ['      "text": "Why this shape: problem, Sam\'s source, direction, and open questions.",', true],
+  ['      "type": "text"'],
+  ['    },'],
 ];
 const reads = [
   ['meta.json', 'Notice, Learn, Done'],
-  ['documents/design-handoff.mdx', 'what to build'],
-  ['canvases/landing-page-flow.json', 'the flow and its notes'],
+  ['documents/design-handoff.md', 'what to build'],
+  ['canvases/landing-page-flow.excalidraw', 'the flow and its notes'],
 ];
 
 function Tree({ step }: { step: number }) {
@@ -71,7 +76,7 @@ function Tree({ step }: { step: number }) {
       const inside = row.depth >= 4 || row.name === 'phishing-training-beta';
       const lit = step === 0 ? inside : step === 2 && !!row.read;
       const glyph = row.kind === 'open' ? ArrowDown01Icon : row.kind === 'folder' ? ArrowRight01Icon : null;
-      const kind = row.kind === 'canvas' ? CanvasIcon : row.kind === 'doc' ? Note01Icon : row.kind === 'file' ? (row.name.endsWith('.jsx') ? CodeIcon : File01Icon) : Folder01Icon;
+      const kind = row.kind === 'canvas' ? CanvasIcon : row.kind === 'doc' ? Note01Icon : row.kind === 'file' ? (row.name.endsWith('.tsx') ? CodeIcon : File01Icon) : Folder01Icon;
       return <li key={row.name + row.depth} className={`${lit ? 'is-lit' : ''} ${row.name === 'phishing-training-beta' && step >= 1 ? 'is-on' : ''}`} style={{ paddingLeft: 10 + row.depth * 14 }}>
         <span className="sc-tree-chev">{glyph && icon(glyph, 12)}</span>
         {icon(kind, 14)}
@@ -83,18 +88,18 @@ function Tree({ step }: { step: number }) {
 
 function Code({ step }: { step: number }) {
   return <div className="sc-code" aria-hidden="true">
-    <div className="sc-code-tab">{icon(CanvasIcon, 13)}canvases/landing-page-flow.json</div>
+    <div className="sc-code-tab">{icon(CanvasIcon, 13)}canvases/landing-page-flow.excalidraw</div>
     <ol>{json.map(([line, note], i) => <li key={i} className={note && step !== 1 ? 'is-lit' : ''}><code>{line}</code></li>)}</ol>
   </div>;
 }
 
-function Terminal({ step }: { step: number }) {
+function Terminal({ step, reduced }: { step: number; reduced: boolean }) {
   const later = (ms: number) => ({ transitionDelay: step >= 2 ? `${ms}ms` : '0ms' });
   return <div className="sc-term" aria-hidden="true">
     <div className="sc-term-tabs"><span>Terminal</span></div>
     <div className="sc-term-body">
       <p><i>~/design-studio</i> git pull</p>
-      <p className={step >= 1 ? '' : 'is-off'}><b>›</b> Build src/prototypes/patrick/phishing-training-beta in production</p>
+      <p className={step >= 1 ? '' : 'is-off'}><b>›</b> <Typing text={ask} run={step >= 1} every={34} reduced={reduced} />{step === 1 && <i className="sd-caret" />}</p>
       {reads.map(([file, note], i) => <p key={file} className={`sc-term-read ${step >= 2 ? '' : 'is-off'}`} style={later(300 + i * 600)}><b>●</b>Read {file}<span> · {note}</span></p>)}
       <p className={`sc-term-read ${step >= 2 ? '' : 'is-off'}`} style={later(2300)}><b className="is-accent">●</b>Porting with engineering’s skills</p>
     </div>
@@ -104,15 +109,15 @@ function Terminal({ step }: { step: number }) {
 /** The Phishing Training Beta prototype as a folder in the Studio repo, and an engineer's agent reading it to build it in production. */
 export default function Handoff() {
   const scene = useScene(timings, captions);
-  const stage = useStage({ wide: 1000, height: 760 });
+  const stage = useStage({ wide: 1120, address: 'design-studio' });
   const step = scene.step;
-  return <SceneFrame scene={scene} stage={stage} title="the engineering handoff" focus={step >= 1 ? { x: 346, y: 330, w: 640, align: 'start', zoom: 1.65 } : null}
+  return <SceneFrame scene={scene} stage={stage} title="the engineering handoff" focus={step >= 1 ? { x: 388, y: 311, w: 640, align: 'start', zoom: 1.65 } : null}
     label="The Phishing Training Beta prototype is a folder in the Design Studio repo: meta.json, a documents folder with the design handoff and design context, a canvases folder with the flow, and lofi and hifi folders of screens. An engineer pulls the repo and asks their agent to build Phishing Training Beta from that folder. The agent reads the metadata, the handoff and the canvas with its notes, then ports it with skills the engineering team wrote">
     <div className="sc-editor" style={{ height: stage.box.height }}>
       <Tree step={step} />
       <div className="sc-editor-main">
         <Code step={step} />
-        <Terminal step={step} />
+        <Terminal step={step} reduced={scene.reduced} />
       </div>
     </div>
   </SceneFrame>;

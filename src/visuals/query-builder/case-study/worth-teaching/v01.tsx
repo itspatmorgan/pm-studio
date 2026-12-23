@@ -1,9 +1,9 @@
 /** @studio-id ab2v1jww6n6j37x1 */
 import { Stage, defineVisual } from '@module/visuals';
-import { QuerySentence } from '@/systems/uads/components/query-builder';
+import { QuerySentence } from '@/systems/uads/components/query-builder/published';
 
 // The case study's insight slide, as a visual; its title is the slide's own headline.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', live: 'itspatmorgan.com/work' });
 
 export default function View() {
   return (

@@ -6,4 +6,5 @@ export { default as QueryCard } from '@itspatmorgan/personal/query-builder/Query
 export { default as QueryNaturalLanguage } from '@itspatmorgan/personal/query-builder/QueryNaturalLanguage';
 export { default as QuerySearchBlank } from '@itspatmorgan/personal/query-builder/QuerySearchBlank';
 export { default as QuerySentence } from '@itspatmorgan/personal/query-builder/QuerySentence';
+export { default as DaysToQuery } from '@itspatmorgan/personal/query-builder/DaysToQuery';
 export { DaysSaved } from './days-saved';

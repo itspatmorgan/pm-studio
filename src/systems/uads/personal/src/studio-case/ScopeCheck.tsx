@@ -1,8 +1,6 @@
 import { HugeiconsIcon } from '@hugeicons/react';
-import { CheckmarkCircle02Icon, File01Icon, Folder01Icon, GitPullRequestIcon, UserGroupIcon } from '@hugeicons/core-free-icons';
-import { NativeStage } from '@unknown-arts/kit/case-study/NativeStage';
-import { DemoFrame, useScene } from '@unknown-arts/kit/case-study/scene';
-import '@unknown-arts/kit/case-study/case-study.css';
+import { CheckmarkCircle02Icon, Clock01Icon, File01Icon, Folder01Icon, GitPullRequestIcon } from '@hugeicons/core-free-icons';
+import { SceneFrame, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
 import './studio-case.css';
 
 // Why a dozen people can push to one codebase without breaking each other's work (archive: agent/rules/contributor-scope.md, and the
@@ -13,51 +11,49 @@ import './studio-case.css';
 const timings = [2200, 3000, 3200];
 const captions = ['Each contributor works in a folder of their own', 'Changes inside it are approved on their own', 'Changes to shared code wait for a review'];
 
-const tree: { name: string; depth: number; kind: 'folder' | 'file'; who?: string; shared?: boolean }[] = [
+const tree: { name: string; depth: number; kind: 'folder' | 'file'; who?: string }[] = [
   { name: 'src/prototypes/', depth: 0, kind: 'folder' },
   { name: 'patrick/', depth: 1, kind: 'folder', who: 'patrick' },
   { name: 'joe/', depth: 1, kind: 'folder', who: 'joe' },
   { name: 'ahry/', depth: 1, kind: 'folder', who: 'ahry' },
   { name: 'samantha/', depth: 1, kind: 'folder', who: 'samantha' },
-  { name: 'src/product/components/', depth: 0, kind: 'folder', shared: true },
-  { name: 'button.tsx', depth: 1, kind: 'file', shared: true },
-  { name: 'src/studio/', depth: 0, kind: 'folder', shared: true },
+  { name: 'src/product/components/', depth: 0, kind: 'folder' },
+  { name: 'button.tsx', depth: 1, kind: 'file' },
+  { name: 'src/studio/', depth: 0, kind: 'folder' },
 ];
 
-/** Contributor folders, and the check that approves a pull request inside its author's folder. */
-export default function ScopeCheck() {
-  const scene = useScene(timings, captions);
-  const step = scene.step;
-  const lit = (row: typeof tree[number]) => step === 1 ? row.who === 'joe' : step === 2 ? !!row.shared && row.depth === 1 : false;
-  return <DemoFrame scene={scene} caption={false} stage="sc-plain" title="the scope check"
-    label="Each contributor owns a folder under src/prototypes. A pull request from Joe that only changes files in his folder is auto-approved by a check: all changed files are within Joe's owned scope. A change to shared product components waits for a review">
-    <div className="cs-demo">
-      <NativeStage width={960} height={697}>
-        <div className="sc-dia">
-          {/* The two pull requests stand beside the tree, top edge to top edge and bottom edge to bottom edge, the pair centered on the stage. */}
-          <div style={{ position: 'absolute', left: 72, right: 72, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}><div style={{ display: 'flex', gap: 56 }}>
-          <div className="sc-node" style={{ position: 'relative', width: 380, justifyContent: 'flex-start', gap: 0, padding: '22px 24px' }}>
-            {tree.map(row => <div key={row.name + row.depth} className={`sc-file ${lit(row) ? 'is-lit' : ''} ${row.shared ? 'is-shared' : ''}`} style={{ paddingLeft: row.depth * 22, height: 42, marginTop: row.depth === 0 && row.name !== 'src/prototypes/' ? 14 : 0 }}>
-              <HugeiconsIcon icon={row.kind === 'folder' ? Folder01Icon : File01Icon} size={17} strokeWidth={1.6} />{row.name}
-              {row.shared && row.depth === 0 && <span className="sc-owner"><HugeiconsIcon icon={UserGroupIcon} size={12} strokeWidth={1.8} />shared</span>}
-            </div>)}
-          </div>
+const ROW = 42, BREAK = 20;
+/** Where each row sits, with a break before each root after the first. */
+const tops = tree.reduce<number[]>((list, row, i) => [...list, i === 0 ? 0 : list[i - 1] + ROW + (row.depth === 0 ? BREAK : 0)], []);
+const TREE = tops[tops.length - 1] + ROW;
+const changes = [
+  { row: tree.findIndex(r => r.who === 'joe'), title: 'Joe’s pull request', verdict: 'Auto-approved', ok: true, text: 'All changed files are within joe’s owned scope (prototypes + owned tools). Auto-approved — you can merge when status checks pass.' },
+  { row: tree.findIndex(r => r.name === 'button.tsx'), title: 'A change to a shared component', verdict: 'Waiting for review', ok: false, text: 'This PR includes files outside the author’s owned scope. A maintainer review is required before merging.' },
+];
 
-          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: 380 }}>
-          <div className={`sc-node ${step >= 1 ? '' : 'is-off'}`} style={{ position: 'relative', padding: '20px 22px' }}>
-            <p className="sc-pr"><HugeiconsIcon icon={GitPullRequestIcon} size={17} strokeWidth={1.6} />Joe’s pull request</p>
-            <span className="sc-check"><HugeiconsIcon icon={CheckmarkCircle02Icon} size={18} strokeWidth={1.8} />Auto-approved</span>
-            <p style={{ fontSize: 15, lineHeight: '22px' }}>All changed files are within joe’s owned scope (prototypes + owned tools). Auto-approved — you can merge when status checks pass.</p>
+/** Contributor folders, and what the check says of a pull request: each is drawn out from the folder it changes. */
+export default function ScopeCheck() {
+  const scene = useScene(timings, captions, { loop: false });
+  const stage = useStage({ wide: 1120, sheet: true });
+  const step = scene.reduced ? 2 : scene.step;
+  return <SceneFrame scene={scene} stage={stage} title="the scope check"
+    label="Each contributor owns a folder under src/prototypes. A pull request from Joe that only changes files in his folder is auto-approved by a check: all changed files are within Joe's owned scope. A change to shared product components waits for a review">
+    <div className="sd-scope" style={{ height: stage.box.height }} aria-hidden="true">
+      <div className="sd-scope-in" style={{ height: TREE }}>
+        {tree.map((row, i) => {
+          const n = changes.findIndex(c => c.row === i);
+          return <div key={row.name} className={`sd-row ${n >= 0 && step > n ? 'is-changed' : ''}`} style={{ top: tops[i], height: ROW, paddingLeft: 12 + row.depth * 26 }}>
+            <HugeiconsIcon icon={row.kind === 'folder' ? Folder01Icon : File01Icon} size={18} strokeWidth={1.5} />{row.name}
+          </div>;
+        })}
+        {changes.map((c, n) => <div key={c.title} className={`sd-change ${step > n ? 'is-drawn' : ''}`} style={{ top: tops[c.row] }}>
+          <i style={{ top: ROW / 2 }} />
+          <div>
+            <h3 style={{ height: ROW }}><HugeiconsIcon icon={GitPullRequestIcon} size={19} strokeWidth={1.6} />{c.title}<span><HugeiconsIcon icon={c.ok ? CheckmarkCircle02Icon : Clock01Icon} size={16} strokeWidth={1.7} />{c.verdict}</span></h3>
+            <p>{c.text}</p>
           </div>
-          <div className={`sc-node ${step >= 2 ? '' : 'is-off'}`} style={{ position: 'relative', padding: '20px 22px' }}>
-            <p className="sc-pr"><HugeiconsIcon icon={GitPullRequestIcon} size={17} strokeWidth={1.6} />A change to a shared component</p>
-            <span className="sc-check is-review">Waiting for review</span>
-            <p style={{ fontSize: 15, lineHeight: '22px' }}>This PR includes files outside the author’s owned scope. A maintainer review is required before merging.</p>
-          </div>
-          </div>
-          </div></div>
-        </div>
-      </NativeStage>
+        </div>)}
+      </div>
     </div>
-  </DemoFrame>;
+  </SceneFrame>;
 }

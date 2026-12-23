@@ -291,3 +291,67 @@
 }
 
 .cs-page .qb-sentence .qb-film-stage { padding-inline: 8px; }
+
+/* ── In a window (kit case-study/scene.tsx) ──────────────────────────────────────────────────
+   The builder edge to edge in JupiterOne's own page, square and unframed. These rules only add to the ones above, which the published
+   scenes (published/2026-12-23) still use. */
+.cs-stage.is-window .cs-window { background: var(--q-bg); }
+.cs-stage.is-window .cs-sheet { background-color: var(--background); }
+.qs-page { position: relative; width: 554px; margin: 0 auto; padding-top: 26px; }
+.qs-page.is-picker { width: 932px; padding-top: 0; margin-top: 18px; }
+/* Room for the property menu, its tallest moment, to sit as far from the bottom as the query does from the top. */
+.qs-page.has-menu { padding-top: 14px; }
+.qs-page .q-entity-row:hover:not(.q-entity-hovered) { background: none; }
+
+/* The hero: the builder's own Code and Visual switch, over one query both views set on the same lines. */
+.qs-switch { width: 420px; padding-top: 42px; }
+.qs-views { display: inline-flex; border: var(--cs-hairline) solid var(--q-field-line); }
+.qs-views span { padding: 6px 14px; font: 500 13px/18px 'Geist Variable', sans-serif; letter-spacing: 0; color: var(--q-secondary); transition: background-color 200ms ease, color 200ms ease; }
+.qs-views span + span { border-left: var(--cs-hairline) solid var(--q-field-line); }
+.qs-views span.is-on { background: var(--q-hover-strong); color: var(--q-text); }
+.qs-both { display: grid; margin-top: 24px; }
+/* One view goes before the other comes, so the two are never read at once. */
+.qs-both .q-toggle-view[data-active=false], .qs-both .q-toggle-view[data-active=false] [data-query-part] { transition: opacity 130ms ease; transition-delay: 0ms; }
+.qs-both .q-toggle-view[data-active=true] { transition: opacity 200ms ease 150ms; }
+.qs-code code { display: block; font: 400 21px/44px 'QB Mono', monospace; letter-spacing: 0; }
+.qs-code .q-code-indent { padding-left: 28px; }
+.qs-builder .q-query-ui { position: static; width: auto; padding: 0; transform: none; }
+.qs-builder .q-query-ui .q-root { width: auto; }
+
+/* The search box, in the middle of its page, with room kept for the query written under it. */
+.qs-search { display: grid; align-content: center; gap: 44px; padding: 0 100px; }
+.qs-search .q-blank-field { box-shadow: none; border-width: var(--cs-hairline); }
+
+/* A query's three lines, each drawn out to its name. */
+.qs-sentence code { font: 400 27px/40px 'QB Mono', monospace; letter-spacing: 0; color: var(--foreground); white-space: nowrap; }
+.qs-sentence code.is-indent { padding-left: 34px; }
+.qs-sentence .cs-lead > span { width: 170px; font: 400 21px/30px 'Geist Variable', sans-serif; letter-spacing: -.01em; }
+
+/* Every day counted. */
+.qs-days { display: grid; align-content: center; gap: 64px; padding: 0 84px; }
+.qs-days-row { opacity: 0; transition: opacity 300ms ease; }
+.qs-days-row.is-on { opacity: 1; }
+.qs-days-row p { display: flex; align-items: baseline; justify-content: space-between; }
+.qs-days-row p > span { font: 400 18px/24px 'Geist Variable', sans-serif; color: var(--muted-foreground); }
+.qs-days-row p b { font: 400 40px/44px var(--font-serif, serif); letter-spacing: -.02em; color: var(--foreground); }
+.qs-days-row ol { display: grid; grid-template-columns: repeat(21, minmax(0, 1fr)); gap: 7px; margin: 18px 0 0; padding: 0; list-style: none; }
+.qs-days-row li { position: relative; height: 84px; margin: 0; border: var(--cs-hairline) solid color-mix(in srgb, var(--foreground) 24%, transparent); background: var(--background); }
+.qs-days-row li::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 200ms ease; transition-delay: inherit; background: var(--pen, currentColor); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M-3 3L3-3M0 12L12 0M9 15L15 9' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E") left top / 8px 8px; }
+.qs-days-row.is-on li.is-kept::after { opacity: .85; }
+.qs-days-row.is-after li.is-kept::after { mask: none; background: var(--stock, var(--accent)); opacity: 0; }
+.qs-days-row.is-after.is-on li.is-kept::after { opacity: 1; }
+.qs-days-row.is-on li.is-kept { border-color: color-mix(in srgb, var(--pen, currentColor) 60%, transparent); }
+@media (prefers-reduced-motion: reduce) { .qs-days-row, .qs-days-row li::after { transition: none; } }
+
+/* In the dark the window is a near-black page rather than a brown one, as ADÉ's is. */
+.paper-theme[data-color-mode="dark"] .cs-stage.is-window, .paper-theme[data-color-mode="dark"] .cs-stage.is-window :is(.cs-native, .cs-native-stage) { --q-bg: #121110; --q-paper: #181716; --q-code-bg: #181716; --q-line: #33312e; --q-field-line: #3d3a36; --q-hover: #1f1e1c; --q-hover-strong: #2a2826; --q-selected: #232220; --q-popover: #1a1918; --q-tooltip: #38352f; }
+
+/* On its sheet (kit project-card.css): where each panel stands. These only add to the rules above, which the published card uses. */
+.qc-at-code { left: 74px; top: 18px; }
+.qc-at-code > .qc-code { padding: 10px 18px; }
+.qc-at-builder { left: 22px; right: 22px; top: 62px; bottom: 18px; }
+.qc-at-builder > .qc-builder { padding: 27px 16px 0; -webkit-mask-image: none; mask-image: none; }
+.qc-at-builder .qc-tree { gap: 5px; margin-top: 4px; }
+.qc-at-builder :is(.q-chip, .q-field) { height: 28px !important; }
+.qc-at-builder .q-keyword { line-height: 14px; }
+.paper-theme[data-color-mode="dark"] .qc.is-sheet .cs-native { --q-bg: #1a1918; --q-line: #33312e; --q-field-line: #3d3a36; }

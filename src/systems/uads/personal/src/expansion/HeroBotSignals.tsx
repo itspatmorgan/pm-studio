@@ -1,25 +1,21 @@
-import type { CSSProperties } from 'react';
-import { NativeStage } from '@unknown-arts/kit/case-study/NativeStage';
-import { DemoFrame, useScene } from '@unknown-arts/kit/case-study/scene';
-import { BotSignalsCard } from './ExpansionUI';
-import { botSignalBars } from './figma-bars';
-import '@unknown-arts/kit/case-study/case-study.css';
+import { Camera, HOME, SceneFrame, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
+import { DashboardPage, pageWidth } from './Dashboards';
+import { WINDOW } from './window';
 import './expansion.css';
 
-// The hero-expansion frame: the Bot Signals card on a 2250 × 1500 frame, bleeding off the bottom.
-// Source card: 1178 wide at (536, 136); its content is the 308-unit dashboard card filling it (3.824×).
-// The frame is cropped to the 1240 × 900 frames' proportions (2067 wide), so ring and radius scale by 2067 / 1240 to match them on screen.
-const timings = [500, 6000];
-const captions = ['Requests with bot signals, by bot type', 'Requests with bot signals, by bot type'];
+// The hero: the bot dashboards in a narrower window, two cards across, close enough to read. The chart of bot signals draws, then the
+// page scrolls to what each color is and how much of it there was.
+const timings = [500, 3000, 4200];
+const captions = ['Requests with bot signals, over a day', 'Requests with bot signals, over a day', 'How much of it was each kind of bot'];
 
-/** Bot signals drawing in on the hero card. */
+/** Bot signals drawing in on the dashboard, then named and counted. */
 export default function HeroBotSignals() {
-  const scene = useScene(timings, captions, { loop: false });
-  return <DemoFrame scene={scene} caption={false} stage="xp-frame" title="the Bot Signals chart" label="The Bot Signals card: requests with bot signals over time, by bot type"><div className="cs-demo xp-hero">
-    <NativeStage width={2250} height={1500} crop={{ x: 91.67, y: 0, width: 2066.67, height: 1500 }}>
-      <div className="xp-card" style={{ left: 536, top: 136, width: 1178, '--x-card-ring': '26.67px', '--x-card-radius': '40px' } as CSSProperties}>
-        <BotSignalsCard bars={botSignalBars} grow={scene.step} count={23} span={[58.19, 287.52]} style={{ left: 0, top: 0, boxShadow: 'none', background: 'transparent', transform: 'scale(3.8241)', transformOrigin: 'top left' }} />
-      </div>
-    </NativeStage>
-  </div></DemoFrame>;
+  const scene = useScene(timings, captions);
+  const stage = useStage({ ...WINDOW, wide: pageWidth(2) });
+  const step = scene.step;
+  return <SceneFrame scene={scene} stage={stage} title="the Bot Signals dashboard" label="Signal Sciences’ bot dashboard: how each bot signal changed since the last period, beside requests with bot signals over time, by bot type" focus={{ x: 350, y: 20, zoom: 1.7 }}>
+    <Camera view={step >= 2 || scene.reduced ? { x: 0, y: 160, s: 1 } : HOME} width={stage.W} height={stage.box.height} reduced={scene.reduced} page={1450}>
+      <DashboardPage columns={2} grow={step >= 1 || scene.reduced ? 1 : 0} later={0} reduced={scene.reduced} />
+    </Camera>
+  </SceneFrame>;
 }

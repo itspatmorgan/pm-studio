@@ -1,4 +1,4 @@
-import { ProjectCardStage } from '@unknown-arts/kit/case-study/ProjectCardStage';
+import { Panel, ProjectCardStage } from '@unknown-arts/kit/case-study/ProjectCardStage';
 import { useDemoLoop } from '@unknown-arts/kit/case-study/useDemoLoop';
 import { barColors, botSignalBars } from './figma-bars';
 import '@unknown-arts/kit/case-study/project-card.css';
@@ -37,8 +37,8 @@ const peak = Math.max(...layers[layers.length - 1]);
 export default function ExpansionCard() {
   const loop = useDemoLoop(timings, timings.length - 1, false, true);
   const step = loop.reduced ? 1 : loop.step;
-  return <ProjectCardStage loop={loop} className="xp xc" label="The Bot Signals stacked bar chart: Anonymous Bot at 105.60k and Bad Bot at 25.68k requests">
-    <div className="pc-bg xc-chart">
+  return <ProjectCardStage loop={loop} sheet className="xp xc" label="The Bot Signals stacked bar chart: Anonymous Bot at 105.60k and Bad Bot at 25.68k requests">
+    <Panel at="xc-at-chart" className="xc-chart">
       <div className={`xc-bars ${step >= 1 ? 'is-up' : ''}`}>
         {layers[0].map((_, j) => <span key={j} style={{ height: `${layers[layers.length - 1][j] / peak * 100}%`, transitionDelay: `${j * 22}ms` }}>
           {/* Segments top down, each its share of the bar: the last signal on top, the first at the base. */}
@@ -48,12 +48,12 @@ export default function ExpansionCard() {
           })}
         </span>)}
       </div>
-    </div>
-    <div className="pc-fg xc-signals">
+    </Panel>
+    <Panel front at="xc-at-signals" className="xc-signals">
       <p className="pc-title xc-title">Bot Signals</p>
       {signals.map(([name, value, color]) => <p key={name} className="xc-row">
         <span className="xc-name"><i style={{ background: barColors[color] }} />{name}</span><b>{value}</b>
       </p>)}
-    </div>
+    </Panel>
   </ProjectCardStage>;
 }

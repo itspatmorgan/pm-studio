@@ -63,16 +63,26 @@ export function Zoom({ width, to = 1020, children, style, zoomRef }: { width: nu
  *  laptop. The card bleeds off the stage's bottom edge, as a page that goes on; a `contained` screen that ends sits whole inside the
  *  stage instead. Phones get the same stage (see `phoneCrop`).
  *  With an `address`, the stage is a browser window: 16 by 9, square, and the screen's only container. The page under its bar ends at
- *  the window's edge and scrolls, as the product does. */
+ *  the window's edge and scrolls, as the product does. A `sheet` is the same frame on the same ground with no bar, for a scene that draws an idea
+ *  rather than showing a product.
+ *  An `address` left empty is a window whose bar says nothing. A sheet with a `tall` shape is drawn at that instead on a phone, in its own
+ *  pixels, where the wide drawing would be too small to read; its scene lays itself out for it when `stage.tall` is set. */
 const WINDOW = { width: 1240, height: 698, inset: 0, top: 36, ring: 0, bottom: 0 };
-export function useStage({ wide, height = 760, contained = false, address }: { wide: number; height?: number; contained?: boolean; address?: string }) {
+const SHEET = { ...WINDOW, top: 0 };
+/** Whether what holds a scene has room for a tall one. A row of wide frames says it hasn't, so each scene in it keeps its wide shape.
+ *  Registered once per page, as TourHost is. */
+const roomKey = Symbol.for('@unknown-arts/kit/case-study/tall-room');
+export const TallRoom: Context<boolean> = ((globalThis as Record<symbol, unknown>)[roomKey] ??= createContext(true)) as never;
+export function useStage({ wide: across, height = 760, contained = false, address, sheet = false, tall: upright }: { wide: number; height?: number; contained?: boolean; address?: string; sheet?: boolean; tall?: { width: number; height: number } }) {
   const format = useContext(FormatContext);
   const phone = usePhone() && !format;
+  const tall = useContext(TallRoom) && phone && sheet ? upright : undefined;
+  const wide = tall?.width ?? across;
   const g = format
     ? { width: format.width, height: format.height, inset: format.inset, top: format.top, ring: format.ring, bottom: contained ? format.inset : 0 }
-    : address ? WINDOW : { width: 1240, height, inset: 64, top: 64, ring: 16, bottom: contained ? 64 : 0 };
+    : address !== undefined ? WINDOW : tall ? { ...SHEET, ...tall } : sheet ? SHEET : { width: 1240, height, inset: 64, top: 64, ring: 16, bottom: contained ? 64 : 0 };
   const card = g.width - g.inset * 2;
-  return { phone, address: format ? undefined : address, W: wide, g, card, box: { width: wide, height: (g.height - g.top - g.bottom) * wide / card } };
+  return { phone, tall: !!tall, address: format ? undefined : address, sheet: sheet && !format, W: wide, g, card, box: { width: wide, height: (g.height - g.top - g.bottom) * wide / card } };
 }
 
 /** A format outside the site, such as a slide or a social post: the stage's size and the card's inset, top and ring, in that format's
@@ -111,10 +121,11 @@ export function onCard(r: { x: number; y: number; w?: number } | null, view: Vie
 export function SceneFrame({ scene, stage, label, title, size = 'wide', controls = true, focus = null, bar, children }: { scene: Scene; stage: Stage; label: string; title: string; size?: 'wide' | 'normal'; controls?: boolean; focus?: Focus | null; bar?: ReactNode; children: ReactNode }) {
   const { g, card } = stage;
   const format = useContext(FormatContext);
+  const framed = stage.address !== undefined;
   const screen = (crop?: Format['crop']) => <NativeStage width={g.width} height={g.height} crop={crop}>
-    {stage.address ? <div className="cs-window">
-      <div className="cs-window-bar" style={{ height: g.top }}><i /><i /><i /><span>{stage.address}</span></div>
-      <div className="cs-window-page"><Zoom key={scene.take} width={stage.W} to={card}>{children}</Zoom></div>
+    {framed || stage.sheet ? <div className={`cs-window ${stage.sheet ? 'cs-sheet' : ''}`}>
+      {framed && <div className="cs-window-bar" style={{ height: g.top }}><i /><i /><i /><span>{stage.address}</span></div>}
+      <div className="cs-window-page"><PointerScale.Provider value={stage.W / FULL}><Zoom key={scene.take} width={stage.W} to={card}>{children}</Zoom></PointerScale.Provider></div>
     </div> : <div className={`cs-shell ${g.bottom ? 'is-contained' : ''}`} style={{ left: g.inset - g.ring, top: g.top - g.ring, bottom: g.bottom ? g.bottom - g.ring : 0, width: card + g.ring * 2, padding: g.bottom ? g.ring : `${g.ring}px ${g.ring}px 0` }}>
       <div className="cs-card">
         <Zoom key={scene.take} width={stage.W} to={card}>{children}</Zoom>
@@ -130,7 +141,7 @@ export function SceneFrame({ scene, stage, label, title, size = 'wide', controls
     <figcaption className="sr-only">{scene.caption}</figcaption>
   </figure>;
   return <figure className={`cs-scene ${scene.fade ? 'cs-loop-reset' : ''}`} ref={scene.ref as RefObject<HTMLElement>} aria-label={label}>
-    <div className={`cs-stage texture-bg cs-frame is-${size} ${stage.address ? 'is-window' : ''}`}>
+    <div className={`cs-stage texture-bg cs-frame is-${size} ${framed || stage.sheet ? 'is-window' : ''}`}>
       {bar && <div className="cs-stage-bar">{bar}</div>}
       {screen(stage.phone ? phoneCrop(scene.step > 0 && !scene.reduced ? focus : null, stage) : undefined)}
     </div>
@@ -389,6 +400,10 @@ export function useCursor(at: { x: number; y: number } | null, view: View) {
 
 /** The cursor's size and its press ring's, in stage pixels: large enough to follow at a glance, as in our films (src/modules/film). */
 const CURSOR = 38, RING = 88, RING_S = .65;
+/** The width a window shows a whole page at. A scene that shows less of one, larger, draws its pointer smaller to match, so the pointer
+ *  is one size in every window. */
+const FULL = 1120;
+const PointerScale = createContext(1);
 
 /** A pointer that moves like a hand: it glides in when it appears, travels in a gentle arc that bows upward (longer moves take a
  *  little longer and bow a little more), dips and leaves a ring when it presses, and keeps its on-screen size whatever the camera does.
@@ -401,7 +416,8 @@ export function Pointer({ at: aim, visible, pressing = false, reduced = false }:
   const show = visible && !!at && !reduced;
   const camera = useContext(CameraScale);
   const unit = useMotionValue(1);
-  const counter = useTransform(camera ?? unit, k => 1 / k);
+  const size = useContext(PointerScale);
+  const counter = useTransform(camera ?? unit, k => size / k);
   const x = useMotionValue(at?.x ?? 0);
   const y = useMotionValue(at?.y ?? 0);
   const opacity = useMotionValue(0);
@@ -412,7 +428,7 @@ export function Pointer({ at: aim, visible, pressing = false, reduced = false }:
     const k = camera?.get() ?? 1;
     if (!shown.current) {
       // Enter from below and to the right of the target, far enough off that the movement is what's noticed.
-      x.jump(at!.x + 96 / k); y.jump(at!.y + 112 / k);
+      x.jump(at!.x + 96 * size / k); y.jump(at!.y + 112 * size / k);
       animate(opacity, 1, { duration: .25 });
       shown.current = true;
     }
@@ -489,14 +505,14 @@ export function Expand({ open, children, className, style }: { open: boolean; ch
 }
 
 /** A number that counts up to `to` once `run` turns true, easing out like the rest of the motion; reduced motion shows the value. */
-export function CountUp({ to, run, duration = 1.1, format = (n: number) => String(Math.round(n)), reduced = false }: { to: number; run: boolean; duration?: number; format?: (n: number) => string; reduced?: boolean }) {
+export function CountUp({ to, run, duration = 1.1, delay = 0, format = (n: number) => String(Math.round(n)), reduced = false }: { to: number; run: boolean; duration?: number; /** Seconds before it starts, for one of a set. */ delay?: number; format?: (n: number) => string; reduced?: boolean }) {
   const [value, setValue] = useState(reduced ? to : 0);
   useEffect(() => {
     if (reduced) { setValue(to); return; }
     if (!run) { setValue(0); return; }
-    const controls = animate(0, to, { duration, ease: EASE.arrival, onUpdate: setValue });
+    const controls = animate(0, to, { duration, delay, ease: EASE.arrival, onUpdate: setValue });
     return () => controls.stop();
-  }, [run, to, duration, reduced]);
+  }, [run, to, duration, delay, reduced]);
   return <span style={{ fontVariantNumeric: 'tabular-nums' }}>{format(value)}</span>;
 }
 

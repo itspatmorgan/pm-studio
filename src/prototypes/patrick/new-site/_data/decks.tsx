@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { AgentFlow, Dashboards, HeroBotSignals, Kits, RuleEditor, SignalChain, ThreePieces } from '@/systems/uads/components/expansion';
-import { DaysSaved, FigmaFlow, QueryBuilderDemo, QueryNaturalLanguage, QuerySearchBlank, QuerySentence } from '@/systems/uads/components/query-builder';
-import { GalleryGrowth, Handoff, OpenStudio, RulesMap, ScopeCheck, StudioRange, Workspace } from '@/systems/uads/components/studio-case';
+import { DaysToQuery, FigmaFlow, QueryBuilderDemo, QueryNaturalLanguage, QuerySearchBlank, QuerySentence } from '@/systems/uads/components/query-builder';
+import { GalleryGrowth, Handoff, OpenStudio, RulesMap, ScopeCheck, MiddleGround, Workspace } from '@/systems/uads/components/studio-case';
 import { AdeJobs, AutoAccepted, AutomationConfig, HeroRule, JobReview, MessageDetail } from '@/systems/uads/components/sublime';
 import { Product } from '@/systems/uads/components/work-card';
 import { caseStudies } from './case-studies';
@@ -15,11 +15,11 @@ export const decks = {
   },
   'query-language': {
     product: undefined,
-    demos: { hero: <QueryBuilderDemo />, problem: <QuerySearchBlank />, insight: <QuerySentence />, explore: <FigmaFlow sequence="select" />, filtering: <FigmaFlow sequence="filter" />, relationships: <FigmaFlow sequence="direction" />, outcome: <DaysSaved />, today: <QueryNaturalLanguage /> },
+    demos: { hero: <QueryBuilderDemo />, problem: <QuerySearchBlank />, insight: <QuerySentence />, explore: <FigmaFlow sequence="select" />, filtering: <FigmaFlow sequence="filter" />, relationships: <FigmaFlow sequence="direction" />, outcome: <DaysToQuery />, today: <QueryNaturalLanguage /> },
   },
   'design-studio': {
     product: 'sc',
-    demos: { hero: <Workspace />, bet: <StudioRange />, adoption: <GalleryGrowth />, agents: <RulesMap />, scope: <ScopeCheck />, handoff: <Handoff />, rebuild: <OpenStudio /> },
+    demos: { hero: <Workspace />, bet: <MiddleGround />, adoption: <GalleryGrowth />, agents: <RulesMap />, scope: <ScopeCheck />, handoff: <Handoff />, rebuild: <OpenStudio /> },
   },
   expansion: {
     product: 'xp',

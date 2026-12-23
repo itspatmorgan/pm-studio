@@ -1,8 +1,7 @@
-import { NativeStage } from '@unknown-arts/kit/case-study/NativeStage';
-import { DemoFrame, useScene } from '@unknown-arts/kit/case-study/scene';
+import { HOME, Pointer, SceneFrame, Screens, useCursor, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import { T, Tag } from './ExpansionUI';
 import { SigSciLogo } from './SigSciLogo';
-import '@unknown-arts/kit/case-study/case-study.css';
+import { WINDOW } from './window';
 import './expansion.css';
 
 // Frames 300, 500 and 600: a templated Signal, the rule that acts on it, and the timeline it leaves. Card-relative positions from the source.
@@ -13,10 +12,11 @@ const rows = [
   { tag: 'Scanner', text: 'Known scanners like Nessus, Metasploit, etc...', count: 50, spark: [19.27, 38.54, 29.55, 38.54, 15.42, 33.4, 23.12, 29.55, 6.42, 17.98, 34.69, 7.71] },
   { tag: 'Bad Bot', text: 'A bot that has taken a malicious action such as XSS, SQLI, directory traversal, etc...', count: 12, spark: [19.27, 15.42, 10.28, 7.71, 15.42, 11.56, 23.12, 10.28, 6.42, 17.98, 11.56, 7.71] },
 ];
-const rowTop = [137.46, 282.62, 427.78, 572.94];
+// Set a little closer than the source, so three whole rows fit the window with room under them.
+const rowTop = [126, 257, 388, 519];
 const header = { fontSize: 12.84, lineHeight: '21px', letterSpacing: 1.02, textTransform: 'uppercase' } as const;
 
-function SignalsTable() {
+function SignalsTable({ hover }: { hover: boolean }) {
   const o = 30.83;
   return <>
     <T x={o} y={o} size={20.55} lh={21} weight={500} sf>8 Bot Signals</T>
@@ -34,8 +34,8 @@ function SignalsTable() {
         <T x={489.45} y={57.81} size={15.41} lh={24} sf>{row.count} requests</T>
         <i className="xp-dot" style={{ position: 'absolute', left: 718.11, top: 35.97, width: 10.28, height: 10.28, background: 'var(--x-indigo)' }} />
         <T x={738.66} y={28.26} size={15.41} lh={24} sf>Enabled</T>
-        <T x={901.81} y={29.55} size={15.41} lh={24} weight={600} sf>View</T>
-        <i className="xp-hair" style={{ position: 'absolute', left: 0, top: (i === 3 ? 89.92 : 82.22) + 30.83, width: 958.34, height: 1.28 }} />
+        <T x={901.81} y={29.55} size={15.41} lh={24} weight={600} sf><span data-target={row.tag === 'Scraper' ? 'view' : undefined} className={hover && row.tag === 'Scraper' ? 'xp-link' : ''}>View</span></T>
+        <i className="xp-hair" style={{ position: 'absolute', left: 0, top: 101, width: 958.34, height: 1.28 }} />
       </div>;
     })}
     <T x={o} y={o + 725.8 + 7.55} size={15.41} lh={26} ls={-.1}>1-6 of 33</T>
@@ -51,7 +51,7 @@ function ScraperRule() {
   const label = (y: number, text: string) => <T x={o} y={f + y} size={21.36} lh={37} weight={600} ls={-.32}>{text}</T>;
   return <>
     <T x={o} y={o} size={32.04} lh={43} weight={800} ls={-.43}>Scraper Rule Definition</T>
-    <i className="xp-rule" style={{ left: o, top: o + 67, width: 934.55, height: 2.67 }} />
+    <i className="xp-rule" style={{ left: o, top: o + 67, right: o, height: 2.67 }} />
     {label(0, 'Conditions')}{mono(169.55, 5.34, 'Conditions defined by Signal Sciences®')}
     {label(96.74, 'Actions')}{mono(169.55, 96.74, 'Tag with')}
     <Tag x={o + 282.97} y={f + 102.08} size={13.14}>Scraper</Tag>
@@ -92,7 +92,7 @@ function Timeline({ shown }: { shown: number }) {
   ];
   return <>
     <T x={41.63} y={41.63} size={26.02} lh={36} weight={800} ls={-.31}>Timeline</T>
-    <i className="xp-rule" style={{ left: 41.63, top: 78.06, width: 936.73, height: 2.6 }} />
+    <i className="xp-rule" style={{ left: 41.63, top: 78.06, right: 41.63, height: 2.6 }} />
     {events.map((e, i) => <div key={i} className={`xp-event ${i < shown ? '' : 'is-hidden'}`} style={{ inset: 0 }}>
       <i className="xp-hair" style={{ position: 'absolute', left: 48.14, top: e.lineTop ?? e.y, width: 2.6, height: e.line }} />
       <i className="xp-dot" style={{ position: 'absolute', left: 41.63, top: e.y + 10.41, width: 15.61, height: 15.61, background: e.dot }} />
@@ -101,25 +101,33 @@ function Timeline({ shown }: { shown: number }) {
   </>;
 }
 
-const screens = ['signals', 'rule', 'timeline'] as const;
-// Signals, then the rule, then the timeline filling in one event at a time.
-const steps: { screen: number; events: number; ms: number }[] = [
-  { screen: 0, events: 0, ms: 3200 },
-  { screen: 1, events: 0, ms: 3600 },
-  ...events.map((_, i) => ({ screen: 2, events: i + 1, ms: i === events.length - 1 ? 3600 : 700 })),
+// Signals, then the Scraper one opened to its rule, then the timeline filling in one event at a time.
+const steps: { screen: 0 | 1 | 2; events?: number; hand?: boolean; press?: boolean; ms: number }[] = [
+  { screen: 0, ms: 1900 }, { screen: 0, hand: true, ms: 1200 }, { screen: 0, hand: true, press: true, ms: 700 },
+  { screen: 1, ms: 3600 },
+  ...events.map((_, i) => ({ screen: 2 as const, events: i + 1, ms: i === events.length - 1 ? 3600 : 700 })),
 ];
 const captions = ['Templated Signals tag common bots', 'A rule flags and blocks scraper IPs', 'The timeline records each step'];
-const stepCaptions = steps.map(s => captions[s.screen]);
+const timings = steps.map(s => s.ms), stepCaptions = steps.map(s => captions[s.screen]);
+// The source drew these screens at three sizes; here they share one, so the type holds still from page to page.
+const SCALE = [1, .74, .66];
 
 /** Detection connected to response: a Signal, the rule that acts on it, and the record it leaves. */
 export default function SignalChain() {
-  const scene = useScene(steps.map(s => s.ms), stepCaptions);
-  const step = steps[scene.step];
-  return <DemoFrame scene={scene} stage="xp-frame" title="the signal, rule and timeline" label="Bot Signals for search engines, scrapers, scanners and bad bots; a Scraper rule that flags and blocks IPs over 50 signals a minute; and the timeline of one IP being flagged and blocked"><div className="cs-demo xp-chain">
-    <NativeStage width={1240} height={900}>
-      <div className="xp-card">{screens.map((name, i) => <div key={name} className={`xp-fade xp-seq ${i === step.screen ? '' : 'xp-off'}`} style={{ inset: 0 }} aria-hidden={i !== step.screen}>
-        {i === 0 && <SignalsTable />}{i === 1 && <ScraperRule />}{i === 2 && <Timeline shown={step.screen === 2 ? step.events : events.length} />}
-      </div>)}</div>
-    </NativeStage>
-  </div></DemoFrame>;
+  const scene = useScene(timings, stepCaptions);
+  const stage = useStage(WINDOW);
+  const { screen, events: shown = 0, hand, press } = steps[scene.step];
+  const t = useTargets(scene.step);
+  const at = useCursor(hand ? t.at('view') : null, HOME);
+  return <SceneFrame scene={scene} stage={stage} title="the signal, rule and timeline" focus={screen === 0 ? null : { x: 20, y: 20, zoom: 1.4 }}
+    label="Signal Sciences’ Bot Signals for search engines, scrapers, scanners and bad bots; the Scraper rule that flags and blocks IPs over 50 signals a minute; and the timeline of one IP being flagged and blocked">
+    <div ref={t.ref} style={{ height: stage.box.height, overflow: 'hidden' }}>
+      <Screens id={String(screen)} load>
+        <div className="xp-page" style={{ width: stage.W / SCALE[screen], height: 840, transform: `scale(${SCALE[screen]})`, transformOrigin: '0 0' }}>
+          {screen === 0 && <SignalsTable hover={!!hand} />}{screen === 1 && <ScraperRule />}{screen === 2 && <Timeline shown={shown} />}
+        </div>
+      </Screens>
+    </div>
+    <Pointer at={at} visible={screen < 2} pressing={!!press} reduced={scene.reduced} />
+  </SceneFrame>;
 }

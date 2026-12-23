@@ -106,3 +106,24 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .dc-list li, .dc-select, .dc-layer, .dc-layer.is-on { transition: none; } }
+
+/* On its sheet (kit project-card.css): where each panel stands. The list sits as far below the panel's top as above its bottom, so the overlap
+   looks meant. The panel only tucks behind the list's edge: what's in it starts past the list, so any further would show as an empty strip.
+   These only add to the rules above, which the published card uses. */
+.dc-at-panel { left: 158px; top: 24px; right: 28px; bottom: 28px; }
+.dc .dc-at-panel .dc-view { padding-left: 34px; }
+.dc-at-list { left: 28px; top: 55px; width: 146px; }
+.dc .dc-at-list > .dc-list { width: auto; padding: 14px 10px 10px; }
+@container dc-fit (max-width: 480px) {
+  .dc-at-panel { left: 128px; top: 18px; right: 24px; bottom: 20px; }
+  .dc-at-list { left: 24px; top: 40px; width: 116px; }
+  .dc .dc-fit .dc-at-list ul { --dc-row: 21px; }
+  .dc .dc-fit .dc-at-list > .dc-list { width: auto; padding: 11px 8px 8px; }
+  .dc .dc-fit .dc-at-panel .dc-view { padding-left: 33px; padding-right: 22px; }
+  /* Whole rows, whole lines and the whole flow, rather than ones cut by the panel's edge. */
+  .dc .dc-fit .dc-at-panel .dc-row:nth-child(n + 6) { display: none; }
+  .dc .dc-fit .dc-at-panel .dc-doc-list li { overflow: hidden; text-overflow: ellipsis; }
+  .dc .dc-fit .dc-at-panel .dc-doc-list ~ * { display: none; }
+  .dc .dc-fit .dc-at-panel .dc-flow { width: 262px; margin-top: 26px; }
+}
+.paper-theme[data-color-mode="dark"] .dc.is-sheet { --dc-surface: #1a1918; --dc-subtle: #232220; --dc-line: #33312e; --dc-select: #2a2826; }

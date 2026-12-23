@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "title": "Bot defense at Signal Sciences",
+  "title": "Case study: Bot defense",
   "line": "Signal Sciences",
   "created": "2026-11-25",
   "ownerContributorId": "g0t182676p1re4fm",
@@ -9,9 +9,11 @@
     "patrick"
   ],
   "order": [
-    "story.excalidraw",
-    "work-card",
+    "storyboard.excalidraw",
+    "story.md",
+    "brief.md",
     "case-study",
+    "case-study/opening",
     "case-study/hero",
     "case-study/bending-the-firewall",
     "case-study/bet-on-the-platform",

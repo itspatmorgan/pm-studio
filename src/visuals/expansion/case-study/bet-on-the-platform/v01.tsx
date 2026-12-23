@@ -1,9 +1,9 @@
 /** @studio-id vbnyj1ayd39954s1 */
 import { Stage, defineVisual } from '@module/visuals';
-import { ThreePieces } from '@/systems/uads/components/expansion';
+import { ThreePieces } from '@/systems/uads/components/expansion/published';
 
 // The case study's bet slide, as a visual; its title is the slide's own headline.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', live: 'itspatmorgan.com/work' });
 
 export default function View() {
   return (
