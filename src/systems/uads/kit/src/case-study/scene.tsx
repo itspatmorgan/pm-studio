@@ -505,14 +505,14 @@ export function Expand({ open, children, className, style }: { open: boolean; ch
 }
 
 /** A number that counts up to `to` once `run` turns true, easing out like the rest of the motion; reduced motion shows the value. */
-export function CountUp({ to, run, duration = 1.1, format = (n: number) => String(Math.round(n)), reduced = false }: { to: number; run: boolean; duration?: number; format?: (n: number) => string; reduced?: boolean }) {
+export function CountUp({ to, run, duration = 1.1, delay = 0, format = (n: number) => String(Math.round(n)), reduced = false }: { to: number; run: boolean; duration?: number; /** Seconds before it starts, for one of a set. */ delay?: number; format?: (n: number) => string; reduced?: boolean }) {
   const [value, setValue] = useState(reduced ? to : 0);
   useEffect(() => {
     if (reduced) { setValue(to); return; }
     if (!run) { setValue(0); return; }
-    const controls = animate(0, to, { duration, ease: EASE.arrival, onUpdate: setValue });
+    const controls = animate(0, to, { duration, delay, ease: EASE.arrival, onUpdate: setValue });
     return () => controls.stop();
-  }, [run, to, duration, reduced]);
+  }, [run, to, duration, delay, reduced]);
   return <span style={{ fontVariantNumeric: 'tabular-nums' }}>{format(value)}</span>;
 }
 

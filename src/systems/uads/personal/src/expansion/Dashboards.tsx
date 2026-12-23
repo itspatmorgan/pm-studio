@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { T, Tag, Bars, BotSignalsCard, CardHeader, Axis, ButtonGroup } from './ExpansionUI';
-import { Camera, HOME, SceneFrame, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
+import { Camera, CountUp, HOME, SceneFrame, useScene, useStage } from '@unknown-arts/kit/case-study/scene';
 import { barColors, botSignalBars, badBotBars, botScoreBars } from './figma-bars';
 import { WINDOW } from './window';
 import './expansion.css';
@@ -12,15 +12,18 @@ const GAP = 27.38, EDGE = 20, CARD = 308.05;
 const chart = { count: 23, span: [58.19, 287.52] as [number, number] };
 
 type Trend = { tag: string; value: string; dir?: 'up' | 'down'; tone?: string; muted?: boolean; y: number; rule: number };
-function TrendList({ items }: { items: Trend[] }) {
+/** What changed, counting up from the top row down in the time the charts beside it draw from left to right (`.xp-bar`: .7s each, the last
+ *  .7s after the first). A value keeps its full width as it counts, so its arrow holds still. */
+function TrendList({ items, grow, reduced }: { items: Trend[]; grow: number; reduced: boolean }) {
   return <div style={{ left: 20.54, top: 118.09, width: 266.98, height: 280 }}>
-    {items.map(item => <div key={item.tag}>
+    {items.map((item, i) => { const n = parseFloat(item.value), delay = i / (items.length - 1) * .7; return <div key={item.tag}>
       <Tag x={0} y={item.y} size={8.55}>{item.tag}</Tag>
       <span className={`xp-trend ${item.dir === 'down' ? 'is-down' : ''}`} style={{ position: 'absolute', right: 0, top: item.y - 1.7, color: item.muted ? 'var(--x-ink-2)' : 'var(--x-ink)' }}>
-        <i style={{ background: item.tone ?? 'transparent' }} />{item.value}
+        <i style={{ background: item.tone ?? 'transparent', opacity: grow, transition: grow && !reduced ? `opacity 300ms ease ${delay}s` : 'none' }} />
+        <span style={{ minWidth: `${item.value.length}ch`, textAlign: 'right' }}>{n ? <CountUp to={n} run={!!grow} duration={.7} delay={delay} format={v => `${v.toFixed(2)}%`} reduced={reduced} /> : item.value}</span>
       </span>
       <i className="xp-hair" style={{ position: 'absolute', left: 0, top: item.rule, width: 266.98, height: .86 }} />
-    </div>)}
+    </div>; })}
   </div>;
 }
 
@@ -42,11 +45,11 @@ const lines: [string, string][] = [
 ];
 
 /** The page of ready-made dashboards. `grow` draws the first row's charts and `later` the ones a page scrolls to. */
-export function DashboardPage({ columns, grow, later }: { columns: 2 | 3; grow: number; later: number }) {
+export function DashboardPage({ columns, grow, later, reduced = false }: { columns: 2 | 3; grow: number; later: number; reduced?: boolean }) {
   return <div className="xp-page" style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, ${CARD}px)`, gap: GAP, padding: EDGE, width: 'max-content' }}>
       {card(463.79, <>
       <CardHeader title="Bot Signal Trends" subtitle="Bot signal activity compared to previous period" wrap={266.98} />
-      <TrendList items={[
+      <TrendList grow={grow} reduced={reduced} items={[
         { tag: 'Anonymous Bot', value: '1.53%', dir: 'down', tone: red, y: 1.94, rule: 34.46 },
         { tag: 'Bad Bot', value: '0.00%', muted: true, y: 50.72, rule: 83.24 },
         { tag: 'Search Engine', value: '4.23%', dir: 'up', tone: green, y: 99.49, rule: 132.01 },
@@ -65,7 +68,7 @@ export function DashboardPage({ columns, grow, later }: { columns: 2 | 3; grow: 
       </>)}
       {card(395.34, <>
       <CardHeader title="Bot Score Trends" subtitle="Bot score activity compared to previous period" wrap={266.98} />
-      <TrendList items={[
+      <TrendList grow={reduced ? 1 : later} reduced={reduced} items={[
         { tag: 'Bot Score: Low', value: '0.58%', dir: 'down', tone: red, y: 1.94, rule: 34.46 },
         { tag: 'Bot Score: Medium', value: '0.58%', dir: 'up', tone: green, y: 49.01, rule: 79.81 },
         { tag: 'Bot Score: High', value: '0.58%', dir: 'up', tone: green, y: 94.36, rule: 125.17 },
@@ -104,7 +107,7 @@ export default function Dashboards() {
   const view = step >= 2 ? { x: 0, y: PAGE_HEIGHT - stage.box.height, s: 1 } : HOME;
   return <SceneFrame scene={scene} stage={stage} title="the dashboards" label="Signal Sciences’ bot dashboards: bot signal trends, bot signals by type and bad bots, then, further down the page, bot score trends, bot score, and bot versus non-bot traffic">
     <Camera view={view} width={stage.W} height={stage.box.height} reduced={scene.reduced} page={PAGE_HEIGHT}>
-      <DashboardPage columns={3} grow={scene.reduced || step >= 1 ? 1 : 0} later={step >= 2 ? 1 : 0} />
+      <DashboardPage columns={3} grow={scene.reduced || step >= 1 ? 1 : 0} later={step >= 2 ? 1 : 0} reduced={scene.reduced} />
     </Camera>
   </SceneFrame>;
 }
