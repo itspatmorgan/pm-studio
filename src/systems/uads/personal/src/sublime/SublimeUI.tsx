@@ -2,18 +2,19 @@ import type { CSSProperties, ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { Expand, usePageScroll } from '@unknown-arts/kit/case-study/scene';
 import adeArt from './assets/ade_triangle.webp?url';
+import adeMark from './assets/ade_prism.webp';
 import asaArt from './assets/asa_cube.webp?url';
 import './sublime.css';
 
 // Primitives for the Sublime screens. Sizes are the source's Tailwind values in CSS pixels.
 
-export const ART = { asa: asaArt, ade: adeArt };
+export const ART = { asa: asaArt, ade: adeArt, adeMark };
 
 type Verdict = 'malicious' | 'spam' | 'graymail' | 'benign';
 const verdictGlyph: Record<Verdict, ReactNode> = {
   malicious: <path d="M8 4.6v4.2M8 11.2v.2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />,
   spam: <rect x="5.4" y="5.4" width="5.2" height="5.2" rx="1" stroke="#fff" strokeWidth="1.4" fill="none" />,
-  graymail: <path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />,
+  graymail: <path d="M5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4" stroke="var(--sb-graymail-ink)" strokeWidth="1.5" strokeLinecap="round" />,
   benign: <path d="M5.2 8.2l1.9 1.9 3.7-3.9" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />,
 };
 export const verdictName: Record<Verdict, string> = { malicious: 'Malicious', spam: 'Spam', graymail: 'Graymail', benign: 'Benign' };
@@ -92,8 +93,10 @@ export function Page({ crumbs, left = 32, children, style }: { crumbs: string[];
 }
 
 export type Status = 'auto' | 'accepted' | 'review' | 'rejected';
-/** The recommendation status pill (AdeRecommendationStatusPill). */
-export function StatusPill({ status }: { status: Status }) {
+const statusName: Record<Status, string> = { auto: 'Auto-Accepted', accepted: 'Accepted', review: 'Needs Review', rejected: 'Rejected' };
+/** The recommendation status pill (AdeRecommendationStatusPill). `outline` keeps the color to its icon, for a column of them. */
+export function StatusPill({ status, outline = false }: { status: Status; outline?: boolean }) {
+  if (outline) return <span className={`sb-pill is-outline is-${status}`}>{status === 'review' ? Icon.caution : status === 'rejected' ? Icon.rejected : <CheckCircle size={14} />}{statusName[status]}</span>;
   if (status === 'review') return <span className="sb-pill is-fill is-caution">{Icon.caution}Needs Review</span>;
   if (status === 'rejected') return <span className="sb-pill is-fill is-rejected">{Icon.rejected}Rejected</span>;
   return <span className="sb-pill is-fill is-success"><CheckCircle size={14} color="#fff" check="var(--sb-success)" />{status === 'auto' ? 'Auto-Accepted' : 'Accepted'}</span>;

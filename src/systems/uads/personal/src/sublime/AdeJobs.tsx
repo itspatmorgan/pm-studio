@@ -17,9 +17,9 @@ const tiles = [
 const jobs: { subject: string; verdict: 'malicious' | 'spam' | 'graymail'; by: string; started: string; report: 'Completed' | 'In Progress'; status: Status | null }[] = [
   { subject: 'Invoice payment confirmation required today', verdict: 'malicious', by: 'ADÉ', started: '9h ago', report: 'In Progress', status: null },
   { subject: 'Benefits enrollment form from rare sender', verdict: 'graymail', by: 'ADÉ', started: '18h ago', report: 'Completed', status: 'auto' },
-  { subject: 'DocuSign: updated employee handbook signature request', verdict: 'spam', by: 'AJ Williams', started: '1d ago', report: 'Completed', status: 'accepted' },
+  { subject: 'DocuSign: updated employee handbook signature request', verdict: 'spam', by: 'Patrick Morgan', started: '1d ago', report: 'Completed', status: 'accepted' },
   { subject: 'Action required: payroll profile verification', verdict: 'malicious', by: 'ADÉ', started: '1d ago', report: 'Completed', status: 'review' },
-  { subject: 'Calendar invite with external benefits link', verdict: 'spam', by: 'AJ Williams', started: '1d ago', report: 'Completed', status: 'rejected' },
+  { subject: 'Calendar invite with external benefits link', verdict: 'spam', by: 'Patrick Morgan', started: '1d ago', report: 'Completed', status: 'rejected' },
   { subject: 'Urgent wire transfer details for review', verdict: 'malicious', by: 'ADÉ', started: '2d ago', report: 'Completed', status: 'auto' },
   { subject: 'Shared voicemail transcript is ready', verdict: 'graymail', by: 'Fatima Al-Sayed', started: '12d ago', report: 'Completed', status: 'accepted' },
   { subject: 'Payroll QR credential harvest report', verdict: 'malicious', by: 'ADÉ', started: '15d ago', report: 'Completed', status: 'auto' },
@@ -40,13 +40,13 @@ export default function AdeJobs() {
     <span>{job.by}</span>
     <span>{job.started}</span>
     <span className="sb-verdict">{job.report === 'Completed' ? <CheckCircle size={13} color="var(--sb-button)" /> : <span className="sb-spin" style={{ display: 'inline-flex' }}>{Icon.progress}</span>}{job.report}</span>
-    <span>{job.status ? <StatusPill status={job.status} /> : '—'}</span>
+    <span>{job.status ? <StatusPill status={job.status} outline /> : '—'}</span>
   </div>;
   return <SceneFrame scene={scene} stage={stage} focus={step >= 1 ? onCard(t.rect('tiles'), HOME) : null} title="the ADÉ page" label="The ADÉ page: Performance shows 1.6 hrs Time to Coverage, 240 Hours Saved and 1.2k Attacks Blocked; below it, the jobs list shows a job in progress and jobs whose rules were auto-accepted, accepted, rejected or are waiting for review">
     <Camera view={HOME} width={stage.W} height={stage.box.height} cameraRef={t.ref} reduced={scene.reduced}>
           <Page crumbs={['Agents', 'ADÉ']} style={{ padding: '28px 32px 0' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 20 }}>
-              <span style={{ display: 'grid', placeItems: 'center', flexShrink: 0, width: 64, height: 64, border: '1px solid var(--sb-border)', borderRadius: 4, background: 'var(--sb-card)' }}><img src={ART.ade} alt="" draggable={false} className="sb-art" style={{ width: 44 }} /></span>
+              <span style={{ display: 'grid', placeItems: 'center', flexShrink: 0, width: 64, height: 64, border: '1px solid var(--sb-border)', borderRadius: 4, background: 'var(--sb-card)' }}><img src={ART.adeMark} alt="" draggable={false} style={{ width: 62 }} /></span>
               <div style={{ flex: 1, paddingTop: 6 }}>
                 <p className="sb-h">ADÉ (Autonomous Detection Engineer)</p>
                 <p className="sb-body" style={{ fontWeight: 500, marginTop: 4 }}>Creates detections tailored to your environment.</p>
