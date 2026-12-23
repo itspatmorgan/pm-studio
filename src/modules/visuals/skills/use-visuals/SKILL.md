@@ -95,6 +95,26 @@ everyone with access to the repository, needs Media on, and outside the dev serv
 chooses Download or Save to cloud, and the Export dialog lists every file first; saved files are listed on the
 project's Exports page.
 
+## A case study's project
+
+Every case study's project holds the same things under the same names, in this order in `meta.json` `order`, so moving from one to
+the next takes no learning:
+
+- **Title**: "Case study: " and what it's about, so case studies sit together on the index.
+- **`storyboard.excalidraw`**: the story, one frame a slide, and where it's worked out. Its heading is the case study's title. Each
+  frame has the slide's title, its line, the version it shows, then the steps if it plays in steps. What's still open goes in
+  a "Review notes" frame or on sticky notes. When a newer version takes over from one it shows, point the embed at that.
+- **`story.md`**: the same story, top to bottom. It's written from the storyboard, by the dev server each time the storyboard is saved
+  or with `node src/modules/visuals/node/story.ts <project>`, so change the storyboard and never this.
+- **`brief.md`**: what someone needs before making anything for it: The project (facts), Who it's for, The message, Words and
+  product to use, and Decided. Keep it true: change it in the same session as a decision that changes it, and leave out
+  whatever another place already says, such as a list of the visuals or their versions.
+- **`case-study/`**: a visual for each slide, in the story's order. The first is **`opening`**, a [project card](../project-card/SKILL.md):
+  slide one, and the picture that stands for the case study wherever it's listed or linked. The rest are
+  [product scenes](../product-scene/SKILL.md), each making one slide's point. Slides that were cut go in `case-study/explored`.
+
+A version's history is on the visual itself (its versions, their status and direction), so don't keep a canvas of versions.
+
 ## Change this version, or start the next
 
 Feedback arrives two ways. **Pointed** feedback is about part of the version on stage: an element the person selected

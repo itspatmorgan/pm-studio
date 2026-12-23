@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import { isClipAddress, type FeaturedItem } from './featured.ts';
 import { localPath, savedFilm } from './node/films.ts';
+import { STORYBOARD, writeStory } from './node/story.ts';
 import { EXPORTS_FILE } from './saved.ts';
 import type { VisualProject } from './visuals.ts';
 
@@ -17,6 +18,22 @@ export default function visuals(): Plugin[] {
   let outDir = '';
   let srcDir = '';
   return [
+    {
+      // A storyboard saved writes its story again, so the canvas and the document never tell two versions of it (node/story.ts).
+      name: 'studio-visuals-story',
+      apply: 'serve',
+      configureServer(server) {
+        const section = path.resolve(server.config.root, 'visuals') + path.sep;
+        server.watcher.on('change', file => {
+          if (path.basename(file) !== STORYBOARD || !file.startsWith(section)) return;
+          try {
+            writeStory(path.dirname(file));
+          } catch (error) {
+            server.config.logger.warn(`Visuals: couldn’t write the story of ${path.basename(path.dirname(file))}. ${(error as Error).message}`);
+          }
+        });
+      },
+    },
     {
       name: 'studio-visuals-films',
       apply: 'serve',

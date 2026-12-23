@@ -9,9 +9,11 @@
     "patrick"
   ],
   "order": [
-    "story.excalidraw",
-    "work-card",
+    "storyboard.excalidraw",
+    "story.md",
+    "brief.md",
     "case-study",
+    "case-study/opening",
     "case-study/missed-threats",
     "case-study/starts-at-the-threat",
     "case-study/hero",

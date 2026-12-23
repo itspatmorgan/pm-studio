@@ -38,13 +38,20 @@ to read the project's documents first, if it has any.
 ```
 src/visuals/ade/
   meta.json            title, line, systemId, maintainers, order
-  work-card/           a visual: one place a picture is used
-    v01.tsx            a version: a view drawn at a format
-    v02.tsx            another for the same place
+  storyboard.excalidraw   a case study's story, slide by slide
+  story.md             the same story as a document, written from the storyboard
+  brief.md             the facts, the message, the words to use, what's decided
   case-study/          a folder grouping visuals, here one page's
+    opening/           a visual: one place a picture is used
+      v01.tsx          a version: a view drawn at a format
+      v02.tsx          another for the same place
     team-control/
       v01.tsx
 ```
+
+The [use-visuals skill](./skills/use-visuals/SKILL.md) says what every case study's project holds. `node/story.ts` writes `story.md` from
+`storyboard.excalidraw` whenever the dev server sees the canvas saved (`vite.ts`), and leaves alone a `story.md` someone wrote
+themselves.
 
 ```tsx
 /** @studio-id txcgzk5n4kcghqpv */
