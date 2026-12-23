@@ -1,34 +1,34 @@
-/* Three places in a row. Each hatch covers two of them from its own side, so the middle one has both. */
+/* Three places in a row. The free lines cover the first two and the grid the last two, so the middle one has both. */
 .ground {
   --band: 17rem;
   position: relative;
   width: 100%;
 }
-.left,
-.right {
+.band {
   position: absolute;
-  top: 0;
+  inset: 0 0 auto;
   height: var(--band);
-  width: calc(200% / 3);
+  isolation: isolate;
+  overflow: hidden;
   border: 1px solid var(--line);
-  transition: clip-path 1100ms cubic-bezier(0.6, 0, 0.2, 1);
 }
-.left {
-  left: 0;
-}
-.right {
-  right: 0;
-}
-.left::before,
-.right::before {
+.free,
+.grid {
   position: absolute;
   inset: 0;
-  background: color-mix(in oklab, var(--pen) 46%, transparent);
-  content: '';
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M-3 3L3-3M0 12L12 0M9 15L15 9' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E") left top / 12px 12px;
+  transition: clip-path 1100ms cubic-bezier(0.6, 0, 0.2, 1);
 }
-.right::before {
-  transform: scaleX(-1);
+.free {
+  right: calc(100% / 3);
+  isolation: isolate;
+  mask: linear-gradient(to var(--fade, right), #000 55%, transparent);
+}
+.grid {
+  left: calc(100% / 3);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 24px 24px;
+  --rule: var(--line);
+  mask: linear-gradient(to var(--fade, right), transparent, #000 45%);
 }
 .places {
   position: relative;
@@ -47,15 +47,14 @@
   height: 3.5rem;
   place-items: center;
   padding-inline: 1.5rem;
-  border: 1px solid color-mix(in oklab, var(--pen) 55%, transparent);
+  border: 1px solid var(--line);
   background: var(--background);
   white-space: nowrap;
 }
 .main .tile {
   height: 5rem;
   padding-inline: 2.25rem;
-  background: var(--stock);
-  color: var(--on-stock);
+  background: var(--background);
   font-size: 2rem;
   transition: opacity 500ms ease 800ms;
 }
@@ -82,18 +81,23 @@
     font-size: 1.5rem;
   }
 }
-/* A phone stands them one over the other: the two hatches come from the top and the bottom, and cross in the middle. */
+/* A phone stands them one over the other: the lines and the grid come from the top and the bottom, and cross in the middle. */
 @media (max-width: 767px) {
   .ground {
     --row: 9.5rem;
   }
-  .left,
-  .right {
-    width: 100%;
-    height: calc(var(--row) * 2);
+  .band {
+    height: calc(var(--row) * 3);
   }
-  .right {
-    top: var(--row);
+  .free {
+    --fade: bottom;
+    right: 0;
+    bottom: calc(100% / 3);
+  }
+  .grid {
+    --fade: bottom;
+    left: 0;
+    top: calc(100% / 3);
   }
   .places {
     grid-template-columns: 1fr;
@@ -123,10 +127,10 @@
   }
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .ground:not([data-drawn]) .left {
+  .ground:not([data-drawn]) .free {
     clip-path: inset(0 100% 0 0);
   }
-  .ground:not([data-drawn]) .right {
+  .ground:not([data-drawn]) .grid {
     clip-path: inset(0 0 0 100%);
   }
   .ground:not([data-drawn]) .main .tile {
@@ -134,8 +138,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .left,
-  .right,
+  .free,
+  .grid,
   .main .tile {
     transition: none;
   }

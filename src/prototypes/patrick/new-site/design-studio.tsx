@@ -2,7 +2,7 @@
 import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from '@module/prototypes';
 import { button, outlined } from '@/systems/uads/components/button';
-import { Fidelity, Ground, OneLink, StudioAsk, Systems, Thinking } from '@/systems/uads/components/design-studio';
+import { Fidelity, Ground, OneLink, PatternGround, StudioAsk, Systems, Thinking, Weave } from '@/systems/uads/components/design-studio';
 import { Films } from '@/systems/uads/components/film';
 import { Cast } from '@/systems/uads/components/hatch';
 import { Opens } from '@/systems/uads/components/opens';
@@ -24,7 +24,8 @@ import livingRoom from './assets/photos/living-room.jpg';
 // Design Studio's own page. It's a product's page and not a part of his story, so it asks for one thing: take the prompt to your agent, or
 // try it first. It reads in the order someone decides: what it is, why it's needed, how the work goes in it, what's been made with it, what
 // goes with it, and how to begin. It's an Unknown Arts project too, so it has the site's page title, type, buttons and drawings. A hairline
-// opens each part, lighter than the title blocks, which are for pages about him, and there's no part of Ovid's story. The people it's for
+// that opens into a weave comes between the parts, lighter than the title blocks, which are for pages about him, and there's no part of Ovid's story. It has one
+// large drawing, in the opening, made of the same thread as the weaves. Everywhere else the product is the most there is to look at. The people it's for
 // are visual, so pictures carry it, and words are only there when a picture can't say it. What an agent reads is agent.txt, made from
 // _data/agent-guide.ts.
 
@@ -49,11 +50,12 @@ function useCopy() {
   return { copied, copy };
 }
 
-/** A part of the page. One hairline across the paper opens each, with the same space over it as under it, and that space is always more than
+/** A part of the page. A line across the paper opens each (`Weave`), with the same space over it as under it, and that space is always more than
  *  there is between the things inside. So what's between two lines is one thing: a heading, then what it shows, down one edge. */
-function Part({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
+function Part({ id, title, turns, children }: { id: string; title: ReactNode; /** How its divider is woven. */ turns: number; children: ReactNode }) {
   return (
-    <section id={id} data-part={id} aria-labelledby={`${id}-title`} className="mt-(--section) scroll-mt-14 border-t border-(--line) pt-(--section) md:scroll-mt-16">
+    <section id={id} data-part={id} aria-labelledby={`${id}-title`} className="relative mt-(--section) scroll-mt-14 pt-(--section) md:scroll-mt-16">
+      <Weave turns={turns} />
       <div className={wide}><h2 id={`${id}-title`} className={heading}>{title}</h2></div>
       <div className="mt-8 md:mt-12">{children}</div>
     </section>
@@ -75,31 +77,36 @@ function GitHub() {
 function Hero() {
   const { copied, copy } = useCopy();
   return (
-    <div className={wide}>
-      <p className="flex items-center gap-3 pt-12 whitespace-nowrap md:pt-16" title="Public beta · Under active development">
-        <svg viewBox="0 0 25.1 24" className="h-[18px] w-auto" fill="currentColor" aria-hidden="true">
-          <path d="M8.914 0H0V24H8.914V0Z" />
-          <path d="M11.314 0H13.029C16.211 0 19.264 1.264 21.514 3.515C23.764 5.765 25.029 8.817 25.029 12C25.029 15.183 23.764 18.235 21.514 20.485C19.264 22.736 16.211 24 13.029 24H11.314V0Z" />
-        </svg>
-        <span className={`${serif} text-[1.25rem] leading-none`}>Design Studio <span className="text-muted-foreground">Beta</span></span>
-      </p>
-      {/* The page title every page has, a little closer to what's around it: the product's own name is over it, and what to do comes next. */}
-      <div style={{ '--section': '3rem', '--opening': '0px' } as CSSProperties}>
-        {/* A shade smaller on a phone, so each sentence keeps to its line. */}
-        <PageTitle title={<span className="max-md:text-[0.95em]">Design with intent.<br />Build with an agent.</span>}>
-          An open-source prototype sandbox for designers and product managers who build with agents.
-        </PageTitle>
-      </div>
-      <div className="mt-8 flex flex-wrap gap-3 md:mt-10">
-        <button type="button" onClick={async () => (await copy(installationPrompt)) || document.querySelector('#get-started')?.scrollIntoView()} className={button()}>
-          <HugeiconsIcon icon={Copy01Icon} size={16} aria-hidden="true" />
-          <span aria-live="polite">{copied ? 'Copied. Paste it into your agent' : 'Copy setup prompt'}</span>
-        </button>
-        <GitHub />
-      </div>
-      <div className="mt-14 md:mt-20">
-        <div className="cs-page sc ds-figures">
-          <StudioAsk start={2} plain opens={<Opens name="Design Studio demo" label="Try the live demo" {...DEMO} />} />
+    <div className="ds-opening">
+      <div className={wide}>
+        <div className="lg:max-w-[62%]">
+          <p className="flex items-center gap-3 pt-12 whitespace-nowrap md:pt-16" title="Public beta · Under active development">
+            <svg viewBox="0 0 25.1 24" className="h-[18px] w-auto" fill="currentColor" aria-hidden="true">
+              <path d="M8.914 0H0V24H8.914V0Z" />
+              <path d="M11.314 0H13.029C16.211 0 19.264 1.264 21.514 3.515C23.764 5.765 25.029 8.817 25.029 12C25.029 15.183 23.764 18.235 21.514 20.485C19.264 22.736 16.211 24 13.029 24H11.314V0Z" />
+            </svg>
+            <span className={`${serif} text-[1.25rem] leading-none`}>Design Studio <span className="text-muted-foreground">Beta</span></span>
+          </p>
+          {/* The page title every page has, a little closer to what's around it: the product's own name is over it, and what to do comes next. */}
+          <div style={{ '--section': '3rem', '--opening': '0px' } as CSSProperties}>
+            {/* A shade smaller on a phone, so each sentence keeps to its line. */}
+            <PageTitle title={<span className="max-md:text-[0.95em]">Design with intent.<br />Build with an agent.</span>}>
+              An open-source prototype sandbox for designers and product managers who build with agents.
+            </PageTitle>
+          </div>
+          <div className="mt-8 flex flex-wrap gap-3 md:mt-10">
+            <button type="button" onClick={async () => (await copy(installationPrompt)) || document.querySelector('#get-started')?.scrollIntoView()} className={button()}>
+              <HugeiconsIcon icon={Copy01Icon} size={16} aria-hidden="true" />
+              <span aria-live="polite">{copied ? 'Copied. Paste it into your agent' : 'Copy setup prompt'}</span>
+            </button>
+            <GitHub />
+          </div>
+        </div>
+        <PatternGround pattern="harmonograph" seed={522} settings={{ weight: 0.6, ink: 0.85 }} />
+        <div className="lg:mt-20">
+          <div className="cs-page sc ds-figures">
+            <StudioAsk start={2} plain opens={<Opens name="Design Studio demo" label="Try the live demo" {...DEMO} />} />
+          </div>
         </div>
       </div>
     </div>
@@ -109,7 +116,7 @@ function Hero() {
 /** What it's for, said once and drawn. */
 function Why() {
   return (
-    <Part id="why" title="The flexibility of a one‑off, the truth of production">
+    <Part id="why" turns={2} title="The flexibility of a one‑off, the truth of production">
       <div className={wide}><Ground /></div>
     </Part>
   );
@@ -118,7 +125,7 @@ function Why() {
 /** How the work goes, on one idea from its first question to a link. The same project is in all four. */
 function How() {
   return (
-    <Part id="how" title="From a question to a link">
+    <Part id="how" turns={3} title="From a question to a link">
       <div className="cs-page sc ds-figures">
         <Item first="page" name="Keep the thinking with the work" figure={<Thinking />}>
           Briefs and open questions are Markdown. Your team reads them on the page, and your agent edits the same files.
@@ -140,7 +147,7 @@ function How() {
 /** Who works in it, and what's come of it. */
 function InUse() {
   return (
-    <Part id="in-use" title="“We have essentially replaced Figma with this at Sublime.”">
+    <Part id="in-use" turns={2.5} title="“We have essentially replaced Figma with this at Sublime.”">
       <div className={wide}>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
           <p className="flex items-center gap-3 text-[15px] leading-snug">
@@ -164,7 +171,7 @@ function Wall({ title, pieces }: { title: string; pieces: Piece[] }) {
   return (
     <div className="not-first:mt-14 md:not-first:mt-(--item)">
       <h3 className={`${name} [text-box:trim-both_cap_alphabetic]`}>{title}</h3>
-      <ul className="mt-6 grid gap-px border border-(--line) bg-(--line) md:mt-7 md:grid-cols-3">
+      <ul className="mt-6 grid gap-px border border-(--line) bg-(--line) bg-clip-padding md:mt-7 md:grid-cols-3">
         {pieces.map(p => (
           <li key={p.href} className="bg-background">
             <a href={p.href} target="_blank" rel="noopener noreferrer" className="group block h-full focus-visible:-outline-offset-2!">
@@ -187,7 +194,7 @@ function Wall({ title, pieces }: { title: string; pieces: Piece[] }) {
 /** What other people have made for it, and with him about it. */
 function Community() {
   return (
-    <Part id="community" title="From the community">
+    <Part id="community" turns={4} title="From the community">
       <div className={wide}>
         <Wall title="Design tools that pair well" pieces={communityTools} />
         <Wall title="Interviews and features" pieces={features} />
@@ -227,9 +234,9 @@ function Prompt({ step, title, prompt, guide, guideLabel, tools, label, first }:
 /** The two prompts, on one ruled sheet. */
 function Start() {
   return (
-      <Part id="get-started" title="Get started with your agent">
+      <Part id="get-started" turns={3.5} title="Get started with your agent">
         <div className={wide}>
-          <ol className="grid border border-(--line) lg:grid-cols-2">
+          <ol className="grid border border-(--line) bg-background lg:grid-cols-2">
             <Prompt first step={1} title="Install and run locally" prompt={installationPrompt} guide={setupGuide} guideLabel="Installation guide" tools="Agents like Claude Code, Codex, Grok Build and Google Antigravity" label="Copy Design Studio installation prompt" />
             <Prompt step={2} title="Publish and share" prompt={publishingPrompt} guide={publishingGuide} guideLabel="Publishing guide" tools="Hosts like Cloudflare, Vercel and Netlify" label="Copy Design Studio publishing prompt" />
           </ol>
@@ -241,7 +248,7 @@ function Start() {
 
 function Letter() {
   return (
-    <Part id="note" title="A note from the creator">
+    <Part id="note" turns={3} title="A note from the creator">
       <div className={wide}>
         <div className="grid items-start gap-x-20 gap-y-10 md:grid-cols-[minmax(0,1fr)_auto]">
           <Link to="about" aria-label="About Patrick Morgan" className="relative block aspect-[4/3] w-full sm:size-[240px] md:order-2 md:mt-2 lg:size-[320px]">

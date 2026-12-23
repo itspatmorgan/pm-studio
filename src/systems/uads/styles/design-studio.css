@@ -1,6 +1,18 @@
 /* The page's pictures play as the case studies' do (stages.css), wherever on the page they stand. */
 .cs-page.ds-figures { max-width: none; margin: 0; padding: 0; }
 .cs-page.ds-figures .cs-tour { margin-top: 16px; }
+.cs-page.ds-figures .cs-tour-play { border-color: var(--line); }
+/* The opening's drawing: the one large one on the page. It comes out of the paper beside the words and goes back into it behind the
+   window. Where there's no room beside them, it's between them and the window, which stands in front of its foot. */
+.ds-opening { position: relative; isolation: isolate; }
+.ds-opening .sg-ground {
+  left: 46%; bottom: auto; height: 46rem;
+  mask: linear-gradient(to right, transparent 8%, #000 42%), linear-gradient(#000 50%, transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 1023px) {
+  .ds-opening .sg-ground.sg-ground { position: relative; left: 0; width: 100cqw; height: 20rem; margin: 1rem calc(50% - 50cqw) -8rem; mask: linear-gradient(transparent, #000 30% 60%, transparent); }
+}
 /* What a picture says at each step is for its version in Visuals. On the page its name and line are beside it, and that's enough. */
 .cs-page.ds-figures .sg .cs-tour { justify-content: flex-end; }
 .cs-page.ds-figures .sg .cs-tour-caption { display: none; }

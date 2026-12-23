@@ -9,6 +9,8 @@ export { default as StudioShare } from '@itspatmorgan/personal/design-studio/Stu
 export { default as StudioSystems } from '@itspatmorgan/personal/design-studio/StudioSystems';
 // The page's current pictures. The ones above are what itspatmorgan.com published before them, and stay as they were for the versions that record it.
 export { Ground } from './ground';
+export { default as PatternGround } from '@itspatmorgan/personal/studio-page/PatternGround';
+export { Weave } from './weave';
 export { default as Thinking } from '@itspatmorgan/personal/studio-page/Thinking';
 export { default as Fidelity } from '@itspatmorgan/personal/studio-page/Fidelity';
 export { default as Systems } from '@itspatmorgan/personal/studio-page/Systems';

@@ -1,15 +1,17 @@
 /* The close-ups on Design Studio's own page (Plate.tsx). Their ground and panels are the kit's project card sheet; what's in them is set
    here, in the page's own pixels, with the Studio's neutrals. */
 .sg {
-  --sg-surface: #fff; --sg-strong: #1b1b19; --sg-weak: #6b6a65; --sg-line: #e6e5e1; --sg-select: #efefed; --sg-pick: var(--stock);
+  --sg-surface: #fff; --sg-strong: #1b1b19; --sg-weak: #6b6a65; --sg-line: var(--line); --sg-select: #efefed; --sg-pick: var(--stock);
   --pc-surface: var(--sg-surface); --pc-line: var(--sg-line);
   margin: 0;
 }
-.paper-theme[data-color-mode="dark"] .sg { --sg-surface: #1a1918; --sg-strong: #ecebe7; --sg-weak: #a3a19b; --sg-line: #33312e; --sg-select: #2a2826; }
+.paper-theme[data-color-mode="dark"] .sg { --sg-surface: #1a1918; --sg-strong: #ecebe7; --sg-weak: #a3a19b; --sg-select: #2a2826; }
 .sg *, .sg *::before, .sg *::after { box-sizing: border-box; }
 .sg-plate.pc.is-sheet { height: auto; border: 1px solid var(--line); }
 .sg .cs-native { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; color: var(--sg-strong); letter-spacing: 0; }
 .sg-in { position: absolute; inset: 0; }
+/* The one in front is told by its shadow, so its edge is the same hairline as everything else's. */
+.sg .pc-panel.is-front > div { box-shadow: 0 0 0 var(--cs-hairline, 1px) var(--line); }
 .sg.cs-loop-reset .cs-native-stage { opacity: 1; }
 .sg-in { transition: opacity 240ms ease; }
 .sg.cs-loop-reset .sg-in { opacity: 0; }
@@ -87,7 +89,7 @@
 .sg-browser { left: 128px; top: 28px; width: 556px; height: 372px; opacity: 0; translate: 0 14px; transition: opacity 320ms ease, translate 600ms cubic-bezier(.22, 1, .36, 1); }
 .is-open > .sg-browser { opacity: 1; translate: none; }
 .sg-browser-in > header { position: relative; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-bottom: var(--cs-hairline) solid var(--sg-line); }
-.sg-browser-in > header i { width: 8px; height: 8px; border: var(--cs-hairline) solid var(--sg-weak); }
+.sg-browser-in > header i { width: 8px; height: 8px; border: var(--cs-hairline) solid var(--sg-line); }
 .sg-browser-in > header span { position: absolute; inset: 0; text-align: center; font-size: 13px; line-height: 34px; }
 .sg-browser-in .dx-window.dx-window { border-radius: 0; box-shadow: none; }
 .sg-chat { left: 36px; top: 264px; width: 344px; height: 168px; translate: 152px -116px; transition: translate 700ms cubic-bezier(.32, .72, 0, 1), height 420ms cubic-bezier(.32, .72, 0, 1); }
@@ -140,7 +142,7 @@
 .paper-theme[data-color-mode="dark"] .is-plain { --card: #161412; --muted: #26231f; }
 .is-plain .hx-agent-bar { gap: 14px; background: var(--background); }
 .is-plain :is(.hx-agent-bar, .hx-chat, .hx-browser-bar) { border-color: var(--line); }
-.is-plain .hx-agent-dots i { width: 9px; height: 9px; border: 1px solid color-mix(in srgb, var(--foreground) 45%, transparent); border-radius: 0; background: none; }
+.is-plain .hx-agent-dots i { width: 9px; height: 9px; border: 1px solid var(--line); border-radius: 0; background: none; }
 .is-plain :is(.hx-msg, .hx-composer, .hx-send, .hx-url, .hx-url i) { border-radius: 0; }
 .is-plain .hx-msg { background: var(--muted); font-size: 15px; line-height: 22px; }
 .is-plain .hx-reply { font-size: 14px; }
@@ -148,3 +150,6 @@
 .is-plain .hx-composer p { height: 44px; font-size: 15px; line-height: 22px; }
 .is-plain .hx-send { width: 28px; height: 28px; }
 .is-plain .hx-browser { background: var(--card); }
+
+/* A drawing under something. */
+.sg-ground { position: absolute; inset: 0; z-index: -1; overflow: hidden; }

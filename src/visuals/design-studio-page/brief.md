@@ -42,7 +42,9 @@ Use the real product and its words. Never stand-ins.
 - The coding agent in the visuals is a plain chat, not any one product's screen, since the Studio works with several.
 - What a visual opens is the real Studio, never a wireframe of it.
 - On phones, every visual on the page is square.
-- The page is one of the site's own, an Unknown Arts project: the same page title, type, buttons and drawings. A hairline opens each part, with even space over and under it, and everything belongs to one part. Each reads down one left edge: a heading, then what it shows.
+- The page is one of the site's own, an Unknown Arts project: the same page title, type, buttons and drawings. A woven hairline opens each part, with even space over and under it, and everything belongs to one part. Each reads down one left edge: a heading, then what it shows.
+- The brand's drawings are a few quiet surprises, never a backdrop. The opening has one large one from Pattern Engine, and between parts the hairline opens into a fine weave. The page is always the site's own paper, and no words or controls sit on a drawing.
+- Every line is the site's one hairline, in one color.
 - Pictures carry the page. Words stay only where a picture can't say it.
 - Community tools and interviews are shown by their own artwork, together in one part.
 - The opening says one thing and asks for one thing. GitHub and its stars are beside the ask. What an agent reads is a link in Get started, not a second view of the page.
