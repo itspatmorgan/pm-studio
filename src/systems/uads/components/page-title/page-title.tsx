@@ -7,7 +7,7 @@ import { serif, statement } from '../type';
 export function PageTitle({ title, children, action }: { title: ReactNode; /** The line under it. */ children: ReactNode; /** The one thing to do from here. It's beside the line, and ends where the page does. */ action?: ReactNode }) {
   return (
     <header className="pt-(--section) pb-(--opening)">
-      <h1 className={`${statement} -ml-[0.03em] text-[clamp(2.5rem,11.25vw,3rem)] leading-[1.02] [text-box:trim-start_cap_alphabetic] md:text-[clamp(3.5rem,5.6vw,5rem)]`}>{title}</h1>
+      <h1 className={`${statement} -ml-[0.03em] text-[clamp(2.5rem,11.25vw,3rem)] leading-[1.12] [text-box:trim-start_cap_alphabetic] md:text-[clamp(3.5rem,5.6vw,5rem)]`}>{title}</h1>
       <div className="mt-4 flex justify-between gap-x-10 gap-y-7 max-lg:flex-col lg:mt-5 lg:items-center">
         <p className={`${serif} max-w-[46em] max-md:text-pretty text-[1.25rem] leading-[1.4] text-muted-foreground md:text-[1.5rem]`}>{children}</p>
         {action && <div className="shrink-0 lg:-my-2">{action}</div>}

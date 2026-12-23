@@ -49,4 +49,4 @@ Use the real product and its words. Never stand-ins.
 - Community tools and interviews are shown by their own artwork, together in one part.
 - The opening says one thing and asks for one thing. GitHub and its stars are beside the ask. What an agent reads is a link in Get started, not a second view of the page.
 - It reads in the order someone decides: what it is, why it's needed, how the work goes, what's made with it, what they can change, then how to begin.
-- The opening shows the whole window, once. The four pictures under "From a question to a link" are close-ups, and each makes one point.
+- The opening shows the whole window, once. The four pictures under "From first brief to shared prototype" are close-ups, and each makes one point.

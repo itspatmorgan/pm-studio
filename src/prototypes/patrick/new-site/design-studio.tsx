@@ -122,10 +122,10 @@ function Why() {
   );
 }
 
-/** How the work goes, on one idea from its first question to a link. The same project is in all four. */
+/** How the work goes, on one project from its brief to the link its team opens. The same project is in all four. */
 function How() {
   return (
-    <Part id="how" turns={3} title="From a question to a link">
+    <Part id="how" turns={3} title="From first brief to shared prototype">
       <div className="cs-page sc ds-figures">
         <Item first="page" name="Keep the thinking with the work" figure={<Thinking />}>
           Briefs and open questions are Markdown. Your team reads them on the page, and your agent edits the same files.
