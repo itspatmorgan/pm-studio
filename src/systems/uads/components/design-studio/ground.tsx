@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { name } from '../type';
-import { wide } from '../section';
 import styles from './ground.module.css';
 
-// Why there's a Design Studio, as one band across the whole sheet. A hatch runs in from the left edge of the paper for what's flexible, and
+// Why there's a Design Studio, as one band. A hatch runs in from the left for what's flexible, and
 // one from the right for what's true to the product. They cross in the middle, and that's where it stands. What's under each says what
 // it gives, and what it costs.
 const places = [
@@ -26,7 +25,7 @@ export function Ground() {
     <div ref={root} data-drawn={drawn || undefined} className={styles.ground}>
       <i aria-hidden="true" className={styles.left} />
       <i aria-hidden="true" className={styles.right} />
-      <ul className={`${wide} ${styles.places}`}>
+      <ul className={styles.places}>
         {places.map((p, i) => (
           <li key={p.title} className={i === 1 ? styles.main : ''}>
             <p className={`${name} ${styles.tile}`}>{p.title}</p>

@@ -42,6 +42,7 @@ Use the real product and its words. Never stand-ins.
 - The coding agent in the visuals is a plain chat, not any one product's screen, since the Studio works with several.
 - What a visual opens is the real Studio, never a wireframe of it.
 - On phones, every visual on the page is square.
-- The page is one of the site's own, an Unknown Arts project: the same type, title blocks and dotted paper. What's its own is the size of its opening, the hatched band that crosses the whole sheet, and one thing to ask for.
+- The page is one of the site's own, an Unknown Arts project: the same page title, type, buttons and drawings. Its parts are only spaced, without the title blocks that cross the other pages.
+- The opening says one thing and asks for one thing. GitHub and its stars are beside the ask. What an agent reads is a link in Get started, not a second view of the page.
 - It reads in the order someone decides: what it is, why it's needed, how the work goes, what's made with it, what they can change, then how to begin.
 - The opening shows the whole window, once. The four pictures under "From a question to a link" are close-ups, and each makes one point.

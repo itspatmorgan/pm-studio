@@ -76,7 +76,7 @@ Leads to: How Sublime’s product team uses it (the case study), and Patrick’s
 
 ## A home for community-built design tools
 
-Design Studio is open source, in a folder you own. Add a skill or library from the community, and your agent uses it in every prototype. A few that pair well:
+Design Studio is open source, in a folder you own. Add a skill or library from the community, and your agent uses it in every prototype.
 
 1. DialKit, by Josh Puckett
 2. Stageshow, by Benji Taylor

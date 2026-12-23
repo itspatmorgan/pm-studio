@@ -1,9 +1,5 @@
-/* The band is as wide as the page, and its three places are the page's column in thirds. Each hatch covers its own edge of the paper and
-   two of the thirds, so the middle one has both. */
+/* Three places in a row. Each hatch covers two of them from its own side, so the middle one has both. */
 .ground {
-  --column: min(100%, var(--sheet));
-  --third: calc((var(--column) - 5rem) / 3);
-  --edge: calc((100% - var(--column)) / 2 + 2.5rem);
   --band: 17rem;
   position: relative;
   width: 100%;
@@ -13,17 +9,15 @@
   position: absolute;
   top: 0;
   height: var(--band);
-  width: calc(var(--edge) + var(--third) * 2);
-  border-block: 1px solid var(--line);
+  width: calc(200% / 3);
+  border: 1px solid var(--line);
   transition: clip-path 1100ms cubic-bezier(0.6, 0, 0.2, 1);
 }
 .left {
   left: 0;
-  border-right: 1px solid var(--line);
 }
 .right {
   right: 0;
-  border-left: 1px solid var(--line);
 }
 .left::before,
 .right::before {
@@ -97,7 +91,6 @@
   .right {
     width: 100%;
     height: calc(var(--row) * 2);
-    border-inline: 0;
   }
   .right {
     top: var(--row);
