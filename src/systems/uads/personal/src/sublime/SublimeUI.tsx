@@ -105,7 +105,7 @@ export function Switch({ on }: { on: boolean }) {
 
 // Liberty taken: the prototype's sample job ran 17 minutes. A real run is longer, so the job here takes 48 minutes, inside the 40 to 60
 // minutes Patrick gave as typical, and still under the real two-hour Time to Coverage average.
-export const job = { subject: 'Action required: payroll profile verification', id: '019f3d5a-ff42-7706-b615-a83297b00479', took: '48m', done: 'Jul 3, 2026, 3:00 PM' };
+export const job = { subject: 'Action required: payroll profile verification', took: '48m', done: 'Jul 3, 2026, 3:00 PM' };
 
 /** ADÉ's recommendation (JobCompletedCard): rule fields beside the MQL, with Accept and Reject while it waits for review. */
 export function Recommendation({ actions = false, pressed = false, style, codeLines, fields = true }: { actions?: boolean; pressed?: boolean; style?: CSSProperties; codeLines?: number; fields?: boolean }) {
@@ -177,7 +177,6 @@ export function TimelineTitle({ children }: { children: ReactNode }) {
 export function JobHeading({ status = 'done' }: { status?: 'done' | 'running' }) {
   return <div style={{ display: 'grid', gap: 10, paddingLeft: 48 }}>
     <p style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 24, fontWeight: 600, lineHeight: '32px', letterSpacing: '-.2px' }}>{job.subject}<span style={{ color: 'var(--sb-link)', display: 'inline-flex' }}>{Icon.external}</span></p>
-    <span className="sb-label">Job ID: {job.id}</span>
     {status === 'done'
       ? <span className="sb-verdict sb-body"><CheckCircle size={14} color="var(--sb-button)" />Completed in {job.took}</span>
       : <span className="sb-verdict sb-body" style={{ color: 'var(--sb-weak)' }}>{Icon.progress}<span style={{ color: 'var(--sb-strong)' }}>In Progress</span>• Started on July 3, 2026 at 2:12 PM</span>}

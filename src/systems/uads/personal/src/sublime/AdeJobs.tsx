@@ -46,7 +46,7 @@ export default function AdeJobs() {
     <Camera view={HOME} width={stage.W} height={stage.box.height} cameraRef={t.ref} reduced={scene.reduced}>
           <Page crumbs={['Agents', 'ADÉ']} style={{ padding: '28px 32px 0' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 20 }}>
-              <span style={{ display: 'grid', placeItems: 'center', flexShrink: 0, width: 64, height: 64, border: '1px solid var(--sb-border)', borderRadius: 4 }}><img src={ART.ade} alt="" draggable={false} className="sb-art" style={{ width: 44 }} /></span>
+              <span style={{ display: 'grid', placeItems: 'center', flexShrink: 0, width: 64, height: 64, border: '1px solid var(--sb-border)', borderRadius: 4, background: 'var(--sb-card)' }}><img src={ART.ade} alt="" draggable={false} className="sb-art" style={{ width: 44 }} /></span>
               <div style={{ flex: 1, paddingTop: 6 }}>
                 <p className="sb-h">ADÉ (Autonomous Detection Engineer)</p>
                 <p className="sb-body" style={{ fontWeight: 500, marginTop: 4 }}>Creates detections tailored to your environment.</p>
@@ -64,7 +64,7 @@ export default function AdeJobs() {
               <p style={{ fontSize: 14, fontWeight: 600 }}>Jobs</p>
               <span className="sb-filter">Recommendation Status<span>All</span></span>
             </div>
-            <div style={{ marginTop: 12, border: '1px solid var(--sb-border)', borderRadius: 4 }}>
+            <div style={{ marginTop: 12, border: '1px solid var(--sb-border)', borderRadius: 4, background: 'var(--sb-card)' }}>
               <div className="sb-row is-head" style={{ gridTemplateColumns: cols }}>
                 {['Message Subject', 'ASA Verdict', 'Started By', 'Started', 'Report Status', 'Recommendation Status'].map(h => <span key={h} data-frame={h === 'Started By' ? 'started-by' : undefined}>{h}</span>)}
               </div>

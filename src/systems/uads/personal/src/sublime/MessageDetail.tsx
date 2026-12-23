@@ -1,5 +1,6 @@
-import { JOB_LEFT, Icon, JobHeading, Page, TimelineItem, TimelineTitle, Triggered, ART, VerdictIcon, VerdictPanel, WINDOW, job } from './SublimeUI';
+import { JOB_LEFT, Icon, JobHeading, Page, TimelineItem, TimelineTitle, Triggered, VerdictIcon, VerdictPanel, WINDOW, job } from './SublimeUI';
 import { useEffect, useState } from 'react';
+import { AdePrism } from './AdeWorking';
 import { Camera, Expand, Pointer, SceneFrame, Screens, Typing, frame, onCard, useCursor, useScene, useShot, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import './sublime.css';
 
@@ -61,7 +62,7 @@ function AdeCard({ phase, pressed, viewPressed }: { phase: 'ready' | 'starting' 
 }
 
 /** The job page while ADÉ works. */
-function JobInProgress() {
+function JobInProgress({ reduced }: { reduced: boolean }) {
   return <Page crumbs={['Agents', 'ADÉ', job.subject]} left={JOB_LEFT} style={{ display: 'grid', gap: 40, padding: '40px 40px 48px' }}>
     <JobHeading status="running" />
     <div className="sb-timeline">
@@ -69,7 +70,7 @@ function JobInProgress() {
         <div style={{ display: 'grid', gap: 16 }}>
           <TimelineTitle>ADÉ job in progress</TimelineTitle>
           <div className="sb-working"><div>
-            <img src={ART.ade} alt="" draggable={false} className="sb-art sb-working-art" />
+            <AdePrism reduced={reduced} />
             <span className="sb-working-text">ADÉ is working...</span>
             <span className="sb-btn is-secondary">Cancel</span>
           </div></div>
@@ -229,7 +230,7 @@ export default function MessageDetail({ variant }: { variant: Variant }) {
     ? 'The message detail page: ASA rates a payroll phishing message malicious and Matched Detection Rules is empty; Send EML to Rule Editor opens the Rule Editor, where the rule is written by hand'
     : 'The same page with ADÉ in the sidebar under Review Status and Other: Trigger ADÉ starts a job, and View Report opens the job page, where ADÉ is working'}>
     <Screens load id={editor ? 'editor' : jobPage ? 'job' : 'message'}>
-      {editor ? <RuleEditor run={editor} reduced={scene.reduced} /> : jobPage ? <JobInProgress /> : <Camera view={view} width={stage.W} height={stage.box.height} cameraRef={t.ref} reduced={scene.reduced} page={t.height}>
+      {editor ? <RuleEditor run={editor} reduced={scene.reduced} /> : jobPage ? <JobInProgress reduced={scene.reduced} /> : <Camera view={view} width={stage.W} height={stage.box.height} cameraRef={t.ref} reduced={scene.reduced} page={t.height}>
         <MessagePage gap={gap} step={step} />
       </Camera>}
     </Screens>
