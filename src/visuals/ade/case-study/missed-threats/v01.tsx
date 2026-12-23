@@ -1,9 +1,9 @@
-/** @studio-id pgr4q1fzn0j1d43x */
+/** @studio-id fcw2fb7a93xt1etn */
 import { Stage, defineVisual } from '@module/visuals';
-import { MessageDetail } from '@/systems/uads/components/sublime';
+import { MessageDetail } from '@/systems/uads/components/sublime/published';
 
 // The case study's problem slide, as a visual; its title is the slide's own headline.
-export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', status: 'selected', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'scene', type: 'case-study-scene', published: '2026-12-21' });
 
 export default function View() {
   return (

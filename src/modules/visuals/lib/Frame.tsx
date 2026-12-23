@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { FORMATS, type FormatId } from './formats';
+import { PlaybackHost, useReportPlayback } from './playback';
 
 // Draws a visual at its format. The children are laid out on a canvas of the format's exact pixel size, and the canvas
 // is scaled to fill the frame's width (or to fit inside it with `fit="contain"`). So a visual composed once looks the same
 // in a 300 px tile, a full-screen peek, and a 1200 × 630 export, which renders it at scale 1.
+// It holds the picture alone: a visual that plays in steps hands its caption and controls to the frame (playback.ts).
 export function Frame({
   format,
   children,
@@ -19,6 +21,7 @@ export function Frame({
   style?: CSSProperties;
 }) {
   const { width, height } = FORMATS[format];
+  const announce = useReportPlayback();
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   useLayoutEffect(() => {
@@ -51,7 +54,7 @@ export function Frame({
           visibility: scale ? 'visible' : 'hidden',
         }}
       >
-        {children}
+        <PlaybackHost.Provider value={announce}>{children}</PlaybackHost.Provider>
       </div>
     </div>
   );

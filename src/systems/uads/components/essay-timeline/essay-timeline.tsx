@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useFitToLines } from '../theme-hooks';
 import { listed, small } from '../type';
 import { monthOf, through, yearsOf, type Essay } from './essays';
 import { useEssays } from './essays-provider';
@@ -10,6 +11,7 @@ const SITE = 'https://itspatmorgan.com';
 
 export function EssayTimeline({ picks = [], lit = null, onLit, named: says = true, only, art, onYear }: { /** Set taller than the rest. */ picks?: number[]; /** One to name from elsewhere on the page, while nothing here is pointed at. */ lit?: number | null; /** Told what's pointed at, or nothing. */ onLit?: (i: number | null) => void; /** Names it over its line. Not where the page names it already. */ named?: boolean; /** Leaves the rest faint and passes over them. */ only?: (essay: Essay) => boolean; /** Set beside the name, such as the essay's art. */ art?: (essay: Essay) => ReactNode; /** Makes each year a way to it. */ onYear?: (year: number) => void }) {
   const root = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLAnchorElement>(null);
   const everyEssay = useEssays();
   const years = useMemo(() => yearsOf(everyEssay), [everyEssay]);
   const rows = useMemo(() => years.map(y => everyEssay.map((e, i) => ({ i, at: through(e.date), date: e.date })).filter(e => e.date.startsWith(String(y)))), [everyEssay, years]);
@@ -31,6 +33,8 @@ export function EssayTimeline({ picks = [], lit = null, onLit, named: says = tru
   const named = shown === null ? null : everyEssay[shown];
   const year = rows.findIndex(r => r.some(e => e.i === shown));
   const x = named ? through(named.date) * 100 : 0;
+  // A title that wraps would leave the card as wide as it may be, with a gap beside it.
+  useFitToLines(card, named?.slug);
   /** Where the keys begin. */
   const first = Math.max(0, only ? everyEssay.findIndex(only) : 0);
   return (
@@ -81,13 +85,14 @@ export function EssayTimeline({ picks = [], lit = null, onLit, named: says = tru
         ))}
         {says && named && /* Slid along by as much as the line is, so it never runs off either end. The top year's hangs under it, clear of what's above. */
           <a
+            ref={card}
             href={`${SITE}/writing/${named.slug}`}
             tabIndex={-1}
-            className="absolute z-10 flex w-max max-w-[min(20rem,86%)] border border-(--pen) bg-background [@media(hover:hover)]:pointer-events-none"
+            className="absolute z-10 flex w-max items-center max-w-[min(20rem,86%)] border border-(--pen) bg-background [@media(hover:hover)]:pointer-events-none"
             style={{ left: `${x}%`, ...(year ? { bottom: `calc(${(rows.length - year) * 2.5}rem + 4px)` } : { top: 'calc(2.5rem + 6px)' }), transform: `translateX(-${x}%)` }}
           >
             {art?.(named)}
-            <span className="block px-4 pt-2.5 pb-3">
+            <span className="block px-4 py-2.5">
               <span className={`${small} block`}>{monthOf(named.date)}</span>
               <span className={`${listed} mt-0.5 ${art ? 'line-clamp-2' : 'block'}`}>{named.title}{art ? '' : ' →'}</span>
             </span>

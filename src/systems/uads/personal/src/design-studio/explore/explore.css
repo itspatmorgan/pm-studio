@@ -3,7 +3,7 @@
   position: relative; width: 100%; overflow: hidden; border-radius: 14px; background: var(--card); text-align: left;
   box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 9%, transparent), 0 24px 48px -24px rgb(0 0 0 / .22), 0 2px 6px rgb(0 0 0 / .04);
 }
-.dark .dx-window { box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 12%, transparent), 0 24px 48px -24px rgb(0 0 0 / .6); }
+.paper-theme[data-color-mode="dark"] .dx-window { box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 12%, transparent), 0 24px 48px -24px rgb(0 0 0 / .6); }
 .dx-native { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .dx-native .sc-os { border-radius: 0; }
 .dx-pane { height: 100%; animation: dx-in 260ms var(--motion-ease-arrival); }

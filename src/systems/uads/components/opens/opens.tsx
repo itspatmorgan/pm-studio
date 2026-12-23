@@ -2,7 +2,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { useRef, useState, type ReactNode } from 'react';
 import { usePortal } from '../provider';
 import { ArrowExpand01Icon, Cancel01Icon, HugeiconsIcon } from '../../libraries/icons';
-import { cornered, outlined } from '../button';
+import { celled, cornered, outlined } from '../button';
 import { dots } from '../figure';
 import { useDark } from '../theme-hooks';
 import { link, Out, serif } from '../type';
@@ -35,6 +35,7 @@ function listen(win: Window | null, close: () => void, left = 12) {
 
 export function Opens({ name, src, href, label, apart, children }: { /** What opens, as its title. */ name: string; /** The page to show, in the mode this one is in. */ src: (mode: 'light' | 'dark') => string; /** Where it lives. */ href: string; /** What the tab in the corner says, with no figure. */ label?: string; /** With a label, it's a button where it's put, and not a tab in a corner. */ apart?: boolean; /** The figure, which is all of it there is to press. */ children?: ReactNode }) {
   const tile = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const dark = useDark(tile);
   const container = usePortal();
   const [open, setOpen] = useState(false);
@@ -65,11 +66,12 @@ export function Opens({ name, src, href, label, apart, children }: { /** What op
       )}
       <Dialog.Portal container={container}>
         <Dialog.Backdrop className={`${styles.behind} fixed inset-0 z-40 bg-background/85`} />
-        <Dialog.Popup className={`${styles.sheet} fixed inset-0 z-50 flex flex-col border-(--line) bg-background text-foreground outline-none md:inset-6 md:border lg:inset-x-12 lg:inset-y-8`} style={{ '--from': from } as never}>
-          <header className="flex h-14 shrink-0 items-center gap-6 border-b border-(--line) pr-2 pl-5">
+        {/* It has the keyboard itself when it opens, so nothing in its bar lights up until Tab goes to it. */}
+        <Dialog.Popup ref={sheet} initialFocus={sheet} className={`${styles.sheet} fixed inset-0 z-50 flex flex-col border-(--line) bg-background text-foreground outline-none md:inset-6 md:border lg:inset-x-12 lg:inset-y-8`} style={{ '--from': from } as never}>
+          <header className="flex h-14 shrink-0 items-stretch gap-6 border-b border-(--line) pl-5 *:self-center">
             <Dialog.Title className={`${serif} min-w-0 truncate [white-space:nowrap]! text-[1.25rem] leading-[1.3]`}>{name}</Dialog.Title>
             <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} ml-auto inline-flex shrink-0 items-center gap-1 text-[14px]`}><span><span className="max-sm:hidden">Open in </span>Design Studio</span> <Out /></a>
-            <Dialog.Close aria-label="Close" className="-ml-3 grid size-10 shrink-0 cursor-pointer sm:ml-0 place-items-center text-muted-foreground transition-colors hover:text-foreground">
+            <Dialog.Close aria-label="Close" className={`${celled} self-stretch!`}>
               <HugeiconsIcon icon={Cancel01Icon} size={18} />
             </Dialog.Close>
           </header>

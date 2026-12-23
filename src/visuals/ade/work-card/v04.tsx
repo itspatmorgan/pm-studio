@@ -1,8 +1,8 @@
 /** @studio-id x2s5h16y4w7rqtes */
 import type { CSSProperties, ReactNode } from 'react';
 import { Frame, defineVisual } from '@module/visuals';
-import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/work-card';
-import { ART, StatusPill } from '@/systems/uads/components/sublime';
+import { ProjectCardStage, useDemoLoop } from '@/systems/uads/components/sublime/published';
+import { ART, StatusPill } from '@/systems/uads/components/sublime/published';
 
 // ADÉ with the rule accepted by a reviewer. Built from the card's own parts (ProjectCardStage, ADÉ's hub card, the rule's status) at the card's size.
 export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'rejected', direction: 'A reviewer accepting it undersells the point: ADÉ finished on its own, within the bar the team set.' });

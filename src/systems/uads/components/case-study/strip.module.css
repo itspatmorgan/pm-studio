@@ -1,0 +1,129 @@
+/* A row of slides that starts where the page's words do and runs off its right edge, so the next one shows that there's more. */
+/* A section's room under its company's block, between two rows under one block, and after the last before the next block, so a row
+   sits evenly between what's above and below it. It keeps its track's margins to itself, so they never join the next row's. */
+.study {
+  display: flow-root;
+  --inset: max(1.5rem, calc((100vw - var(--sheet)) / 2 + 1.5rem));
+  margin-top: var(--section);
+}
+@media (min-width: 40rem) {
+  .study {
+    --inset: max(2.5rem, calc((100vw - var(--sheet)) / 2 + 2.5rem));
+  }
+}
+.track {
+  /* A slide's width. */
+  --slide: min(44rem, 84vw);
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  margin-bottom: -1rem;
+  padding: 1rem var(--inset);
+  overflow-x: auto;
+  scroll-padding-inline: var(--inset);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+/* What it is, first, as wide as the page's words column. */
+.cover {
+  flex: none;
+  width: min(24rem, 74vw);
+  scroll-snap-align: start;
+}
+.slide {
+  flex: none;
+  width: var(--slide);
+  scroll-snap-align: start;
+}
+/* A row that scrolls sideways cuts off what stands past its top and bottom too, so the track's padding keeps a focused slide's ring
+   and the tops of the cover's letters, which stand above its trimmed capitals, in view; its margins give that room back. On a wide
+   page the row is the cover and its slides side by side, so it opens the study. */
+@media (min-width: 48rem) {
+  .track {
+    gap: 2.5rem;
+    margin-top: -1rem;
+  }
+}
+/* Every slide is cut to one frame, 16 by 9 as a project's card is, on the product's own ground, and its demo is drawn whole in it, centred,
+   so a short one isn't left high and a tall one isn't cut off. Until it's made, the frame holds its place. */
+.frame {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  transition: border-color 150ms;
+}
+.shot:hover .frame {
+  border-color: var(--pen);
+}
+/* In a frame, a demo keeps its page's setting but none of a slide's room above it. */
+.drawn.drawn.drawn {
+  max-width: none;
+  padding: 0;
+}
+.drawn.drawn.drawn > [class~='cs-slide'] {
+  padding-top: 0;
+}
+/* Nor the room a slide leaves between its words and its picture, so the picture sits centred in what holds it. */
+.drawn.drawn.drawn :is([class~='cs-scene'], [class~='cs-slide'] > [class~='cs-stage']) {
+  margin-top: 0;
+}
+.bare.bare.bare [class~='cs-tour'] {
+  display: none;
+}
+.bare.bare.bare :is([class~='cs-scene'], [class~='ps'], [class~='hx'], [class~='hx-ask-wrap'])::before,
+.bare.bare.bare :is([class~='cs-scene'], [class~='ps'], [class~='hx'], [class~='hx-ask-wrap'])::after {
+  display: none;
+}
+.bare.bare.bare [class~='cs-scene'] {
+  margin: 0;
+}
+/* The frame is its edge and its ground: the stage inside keeps its own shape and room, but none of its own. One class more than the
+   stages' own rule, whose :is() counts as two. */
+.bare.bare.bare.bare :is([class~='cs-stage'], [class~='ps-stage']) {
+  border-color: transparent;
+  background: none;
+}
+/* A stage that is itself a browser window keeps its edge: it's the picture's own. */
+.bare.bare.bare.bare [class~='cs-stage'][class~='is-window'] {
+  border-color: var(--line);
+}
+/* In the show the steps are the rule between the picture and the bar under it, broken where one ends and the next begins. They reach
+   up over the picture's field to be easy to press, and barely down, so they take nothing from the bar's own buttons. */
+.steps {
+  position: absolute;
+  inset: auto 0 -4px;
+  z-index: 1;
+}
+.steps::before {
+  position: absolute;
+  inset: auto 0 3px;
+  height: 2px;
+  background: var(--background);
+  content: '';
+}
+.steps [class~='cs-tour-controls'] {
+  position: relative;
+  display: block;
+  height: auto;
+}
+.steps [class~='cs-beats'] li {
+  flex: 1;
+}
+.steps.steps [class~='cs-beats'] button {
+  width: 100%;
+  padding: 14px 0 3px;
+}
+.steps.steps [class~='cs-beats'] i {
+  width: 100%;
+  border-radius: 0;
+}
+/* Where the keyboard is looks as it does on the bar's cells: sand, and an outline inside a square edge. */
+.steps.steps [class~='cs-beats'] button:focus-visible {
+  background: var(--stock);
+  outline: 2px solid var(--pen);
+  outline-offset: -2px;
+  border-radius: 0;
+}

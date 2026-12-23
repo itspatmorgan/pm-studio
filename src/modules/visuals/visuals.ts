@@ -22,6 +22,8 @@ export type VisualVersion = {
   /** A film's version: where each format's film or storyboard plays from (its defineVisual `film`). */
   film?: Partial<Record<FormatId, string>>;
   status: Status;
+  /** The day it went live where the visual is used (its defineVisual `published`), such as 2026-12-21. */
+  published?: string;
   /** What the next version should change from this one (its defineVisual `direction`). */
   direction?: string;
   /** Where it's in use, when it's the version the system and the site draw now (its defineVisual `live`). */

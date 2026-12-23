@@ -9,7 +9,7 @@
   --e-radius: 8px;
   --e-canvas: #fff; --e-frame: #c4c2bf; --e-ink: #1e1e1e; --e-node: #f4f4f4; --e-node-line: #d9d9d9; --e-edge: #6f6f6f;
 }
-.dark .ss-os {
+.paper-theme[data-color-mode="dark"] .ss-os {
   --e-bg: oklch(0.141 0.005 285.823); --e-fg: oklch(0.985 0 0); --e-card: oklch(0.178 0.005 285.8); --e-primary: oklch(0.64 0.2 265);
   --e-primary-fg: oklch(0.985 0 0); --e-secondary: oklch(0.274 0.006 286.033); --e-secondary-fg: oklch(0.985 0 0);
   --e-muted: oklch(0.274 0.006 286.033); --e-weak: oklch(0.705 0.015 286.067); --e-accent: oklch(0.3 0.08 265);
@@ -193,7 +193,7 @@
 
 /* The source editor (shared SourceEditor): the file's path with Save and Done, then the text with line numbers. */
 .ss-editor { display: flex; flex-direction: column; background: var(--os-bg); color: var(--os-fg); --md-h: #a94f1f; --md-key: #284a8f; }
-.dark .ss-editor { --md-h: #e39a6c; --md-key: #8fb0f5; }
+.paper-theme[data-color-mode="dark"] .ss-editor { --md-h: #e39a6c; --md-key: #8fb0f5; }
 .ss-editor header { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 16px; border-bottom: 1px solid var(--os-line); }
 .ss-editor header code { flex: 1; font: 13px/1 'Geist Mono Variable', ui-monospace, monospace; color: var(--os-weak); }
 .ss-ed-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--os-line); border-radius: 6px; font-size: 14px; font-weight: 500; }
@@ -210,7 +210,7 @@
 .ss-doc-phone .cs-native-stage { aspect-ratio: auto !important; height: 100%; }
 .ss-doc-phone { position: relative; overflow: hidden; margin-top: 16px; border-radius: 10px; box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent), 0 18px 40px -22px rgb(0 0 0 / .3); }
 .ss-doc-phone::after { content: ""; position: absolute; inset: auto 0 0; height: 48px; background: linear-gradient(rgb(255 255 255 / 0), #fff); pointer-events: none; }
-.dark .ss-doc-phone::after { background: linear-gradient(rgb(31 29 27 / 0), #1f1d1b); }
+.paper-theme[data-color-mode="dark"] .ss-doc-phone::after { background: linear-gradient(rgb(31 29 27 / 0), #1f1d1b); }
 .ss-doc-phone .ss-os { width: 440px; height: 600px; border-radius: 0; }
 .ss-doc-phone .ss-doc { padding: 32px 24px 0; }
 .ss-doc-phone .ss-editor header code { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; direction: rtl; text-align: left; }

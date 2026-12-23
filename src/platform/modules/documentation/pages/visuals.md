@@ -32,6 +32,10 @@ A version's page shows it on a stage, with the project's versions in a panel bel
 - **C** compares the version on stage with another one, side by side. **Esc** stops comparing.
 - **Add direction**, under the version on stage, or **D**, writes a direction: a note on what the next version should change from the one you're looking at. Once written, the button shows it. It's saved with that version, where your agent reads it. **Copy prompt** (⌘↵) saves it too and copies a prompt for your agent to make the next version from it.
 
+A visual that plays in steps has a playback bar under it: play, pause or replay it (**Space**), or choose a step to jump to it. The step's caption is beside them, since the words are used with the picture wherever it goes, but the bar and the caption aren't part of the picture.
+
+A globe marks a version that has gone live, with the day it did, so you can always see what's public beside what you're working on. Tell your agent when you publish a visual, and it marks the version. Later changes start a new version, and the published one stays as it was.
+
 The filters above the panel show the versions in the running, the pick, or the rejected ones. Picks, rejections and directions save into each version's own file, so your agent sees them too.
 
 The project's **Overview** shows every visual at its pick, side by side, so you can judge the set together.

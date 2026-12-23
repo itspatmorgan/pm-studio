@@ -4,7 +4,7 @@ import { Caption } from '@/systems/uads/components/figure';
 import { Field as HatchField } from '@/systems/uads/components/hatch';
 import { held } from '@/systems/uads/components/theme-hooks';
 import { rowLink, serif } from '@/systems/uads/components/type';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
+import { Note, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
 import { Product } from '@/systems/uads/components/work-card';
 import { roles, snapshots, type Role } from '../_data/career';
 import styles from './site.module.css';
@@ -20,7 +20,7 @@ const NOW = 2026.97;
 const YEARS = Array.from({ length: END - FIRST }, (_, i) => FIRST + i);
 const place = (y: number) => `${((y - FIRST) / (END - FIRST)) * 100}%`;
 const span = ({ dateRange }: Role) => {
-  const [a, b] = dateRange.split('–');
+  const [a, b] = dateRange.split(' – ');
   return [Number(a), b === 'Now' ? NOW : Number(b) + 1] as const;
 };
 
@@ -60,7 +60,7 @@ export function Career() {
                 <li key={r.company} style={turn(k)}>
                   <Tooltip trackCursorAxis="both">
                     {/* Only the bar and its name answer to the pointer, not the empty row around them. */}
-                    <TooltipTrigger render={<Link to={slug ? `case-studies/${slug}` : 'work'} />} aria-label={`${r.company}, ${r.role}, ${r.dateRange}`} className="group pointer-events-none relative block h-11 w-full text-left md:h-[52px]">
+                    <TooltipTrigger render={<Link to={`work#${slug ?? 'career'}`} />} aria-label={`${r.company}, ${r.role}, ${r.dateRange}`} className="group pointer-events-none relative block h-11 w-full text-left md:h-[52px]">
                       <span className={`${styles.bar} pointer-events-auto absolute inset-y-0 border border-(--pen)/60`} style={{ left: place(a), width: `${((b - a) / (END - FIRST)) * 100}%` }}>
                         <HatchField hatch="diagonal" className={`${styles.hatching} size-full`} />
                         <i aria-hidden="true" className={`absolute inset-0 bg-(--stock) transition-opacity duration-200 ${now ? styles.filled : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}`} />
@@ -70,9 +70,9 @@ export function Career() {
                         <span className="text-[12px] text-muted-foreground md:text-[14px]">{r.role}</span>
                       </span>
                     </TooltipTrigger>
-                    <TooltipContent side="right" sideOffset={28} className={`${styles.card} ${slug ? 'w-[340px]' : 'w-[280px]'} max-w-none rounded-none border border-(--line) p-0 text-foreground transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none`}>
-                      {slug && <div aria-hidden="true" className="relative aspect-[16/9] overflow-hidden border-b border-(--line)"><Product of={slug} /></div>}
-                      <p className={`${serif} px-4 py-3 text-[15px] leading-snug text-pretty`}>{note}</p>
+                    <TooltipContent card side="right" sideOffset={28} className={slug ? 'w-[340px]' : 'w-[280px]'}>
+                      {slug && <div aria-hidden="true" className="relative aspect-[16/9] overflow-hidden"><Product of={slug} /></div>}
+                      <Note>{note}</Note>
                     </TooltipContent>
                   </Tooltip>
                 </li>

@@ -5,6 +5,7 @@ import { SYSTEM_SPECS, refreshSystems } from '../../modules/systems/node/systems
 import { cssProblems } from '../lib/css-scope.js';
 import { scopePolicy } from '../lib/scope.js';
 import { systemTheme, fitPackageCss } from '../lib/css-fit.js';
+import { ownPackageOf } from '../lib/system-dependencies.js';
 // Fills in the two lists in the app's stylesheet (src/platform/app/styles.css) that depend on what is installed,
 // so adding a design system or a module needs no edit to it. CSS can't be given a list at run time, so the stylesheet
 // has a marker where each goes and this puts the lines in as the file is read:
@@ -78,7 +79,10 @@ function fitImportedPackageCss(code, id) {
   const [file, query] = id.split('?');
   if (!file.endsWith('.css') || file.endsWith('.module.css') || (query && !/^(?:direct|used)(?:&|$)/.test(query)))
     return null;
-  if (!file.split(/[\\/]/).includes('node_modules') || file.includes(`${path.sep}.studio-fit${path.sep}`)) return null;
+  const installed = file.split(/[\\/]/).includes('node_modules');
+  if (file.includes(`${path.sep}.studio-fit${path.sep}`)) return null;
+  if (!installed && !Object.values(PROTOTYPE_SYSTEMS).some(spec => ownPackageOf(file, path.join(ROOT, spec.dir))))
+    return null;
   const name = packageNameOf(file);
   const themeClasses = name ? fittingClasses(name) : [];
   if (!themeClasses.length) return null;

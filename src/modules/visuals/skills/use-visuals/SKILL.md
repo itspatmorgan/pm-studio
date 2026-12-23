@@ -41,6 +41,9 @@ To make a visual:
 5. A version declares where it stands in its own `defineVisual`: `status: 'selected'` for the pick (one per visual),
    `status: 'rejected'`, or no status while it's in the running, and `direction`, what the next version should change.
    When you pick one, take `status: 'selected'` off the previous pick. The person usually sets these on the visual's page.
+   When a version goes live where the visual is used, add `published: '2026-12-21'` (that day) and leave it there after.
+   A published version is a record: later changes start the next version. If it draws components that are about to change,
+   first keep a dated copy of them in the design system and draw the version from that, so it still looks as it did.
 6. For a new version, copy the lead one to the next number in the same folder (its `@studio-id` line removed, so it gets
    its own), take its status and direction off, and change it as the latest version's direction asks. What ships stays in
    the design system and on the site until the person decides, so explore in Visuals, never in the system: when a version
@@ -94,7 +97,7 @@ the prompt the direction sheet copies, or "try…".
   already is: size, spacing, crop, words, color, a broken part. It stays the same idea, done better.
 - **Start the next version** (step 6) when the feedback is directional; when the change is a different idea, such as
   another composition, component or crop, or a different thing to show, worth comparing with this one; or when the
-  version is settled. Never change a pick or a rejected version in place: the pick is what's featured and shipped, and
+  version is settled. Never change a pick, a published version or a rejected one in place: the pick is what's featured and shipped, and
   a rejection records a dead end. Feedback on the pick starts a version that takes over once the person picks it. A fix
   that leaves the design as it was (a typo, a broken layout) may go in place, even on the pick.
 - When in-place changes add up to a different idea, stop and offer the next version instead.

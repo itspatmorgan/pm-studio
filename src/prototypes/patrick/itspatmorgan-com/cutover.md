@@ -16,10 +16,10 @@ The record is the views in this prototype and the [screenshots of the live site]
 | `/` | [Home](./home.tsx) | [Home](/prototypes/q7s1y5bs2efbmad8/artifacts/eraqz1r5kvftbfjp) |
 | `/about` | [About](./about.tsx) | [About](/prototypes/q7s1y5bs2efbmad8/artifacts/eetnt50c8jmcz957) |
 | `/work` | [Work](./work/work.tsx) | [Work](/prototypes/q7s1y5bs2efbmad8/artifacts/t8xta0xmfn90ds57) |
-| `/work/sublime-agents` | [Sublime agents](./work/sublime-agents.tsx) | [Sublime agents](/prototypes/q7s1y5bs2efbmad8/artifacts/jkw8majc6sbh60ya) |
-| `/work/query-language` | [Query language](./work/query-language.tsx) | [Query language](/prototypes/q7s1y5bs2efbmad8/artifacts/ah285hcejnk2vdc6) |
-| `/work/design-studio` | [Design Studio case study](./work/design-studio.tsx) | [Design Studio case study](/prototypes/q7s1y5bs2efbmad8/artifacts/qcve2fst5acq0zpy) |
-| `/work/expansion` | [Expansion](./work/expansion.tsx) | [Expansion](/prototypes/q7s1y5bs2efbmad8/artifacts/z4g12scqm7cgxrds) |
+| `/work/sublime-agents` | [Sublime agents](./work/sublime-agents.tsx) | Retired 2026-12-22: redirects to its row on [Work](/prototypes/q7s1y5bs2efbmad8/artifacts/t8xta0xmfn90ds57) |
+| `/work/query-language` | [Query language](./work/query-language.tsx) | Retired 2026-12-22: redirects to its row on [Work](/prototypes/q7s1y5bs2efbmad8/artifacts/t8xta0xmfn90ds57) |
+| `/work/design-studio` | [Design Studio case study](./work/design-studio.tsx) | Retired 2026-12-22: redirects to its row on [Work](/prototypes/q7s1y5bs2efbmad8/artifacts/t8xta0xmfn90ds57) |
+| `/work/expansion` | [Expansion](./work/expansion.tsx) | Retired 2026-12-22: redirects to its row on [Work](/prototypes/q7s1y5bs2efbmad8/artifacts/t8xta0xmfn90ds57) |
 | `/design-studio` | [Design Studio](./design-studio.tsx) | [Design Studio](/prototypes/q7s1y5bs2efbmad8/artifacts/01w99kx8sxvhv9ca) |
 | `/design-studio/agent.txt` | The Design Studio view's Agent mode (`_data/design-studio-agent.ts`) | Kept as is: Design Studio's setup prompts link to it. The new page's guide is `_data/agent-guide.ts`. |
 | `/studio` | [Studio feed](./studio.tsx) | Open question: no page yet. If it goes, redirect it. |

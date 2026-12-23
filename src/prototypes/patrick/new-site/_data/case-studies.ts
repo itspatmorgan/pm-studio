@@ -3,7 +3,7 @@ import jupiterone from '../assets/jupiterone.svg';
 import signalSciences from '../assets/signal-sciences.svg';
 import sublime from '../assets/sublime.svg';
 
-/** The case studies' words, exactly as itspatmorgan.com publishes them. */
+/** The case studies' words, exactly as itspatmorgan.com publishes them. A case study's slides show in the order they're written here. */
 export const caseStudies = {
   'sublime-agents': {
     title: 'Giving a security agent the right amount of control',
@@ -11,6 +11,7 @@ export const caseStudies = {
       company: {
         name: 'Sublime Security',
         logo: sublime,
+        mark: 1.25,
       },
       subline: 'I lead design for ADÉ, Sublime’s agent that writes detection rules to address missed threats.',
       brief: {
@@ -19,30 +20,36 @@ export const caseStudies = {
         team: '1 PM, engineers, 2 designers',
         outcome: 'New rule in under 2 hours, not days',
       },
+      /** What the first slide says: the project's card. */
+      opening: { title: 'An agent that closes security gaps left by missed threats', line: 'When a threat slips past coverage, ADÉ writes the rule that catches it next time.' },
       slides: {
         problem: {
-          title: 'Each missed threat needed a new rule',
-          line: 'An engineer wrote and tested each rule by hand, so a fix took days or weeks.',
-        },
-        bet: {
-          title: 'The agent writes rules that people can read and change',
-          line: 'Other vendors update a central model. ADÉ writes a rule each team can read, edit and turn off.',
+          title: 'Before, every missed threat used to wait on an engineer',
+          line: 'Someone had to write and test a new rule by hand, which took days or weeks.',
         },
         handoff: {
-          title: 'The agent starts where the team finds the threat',
-          line: 'One click beside the verdict starts a job, and the job page shows each step ADÉ does.',
+          title: 'Now, the team can hand it to ADÉ in one click',
+          line: 'The team can kick off a new agent job directly from their usual investigation page.',
         },
-        evidence: {
-          title: 'Each rule shows what it would catch before it goes live',
-          line: 'ADÉ runs each rule on the last 14 days of email and shows what it catches and wrongly blocks.',
+        rule: {
+          title: 'ADÉ writes a rule the team can read',
+          line: 'Other vendors update a central model. ADÉ hands over code the team can read and modify.',
         },
-        limits: {
-          title: 'Each team decides how much the agent does alone',
-          line: 'A team sets when ADÉ starts a job and the test score a rule needs to go live.',
+        review: {
+          title: 'A human decides whether it goes live',
+          line: 'They see how the rule did on the last 14 days of email, including what it might get wrong.',
+        },
+        trust: {
+          title: 'Once the team trusts ADÉ, it can do more alone',
+          line: 'The team chooses which threats ADÉ starts on by itself, and how well a rule must score to skip review.',
+        },
+        alone: {
+          title: 'Then a strong rule can go live on its own',
+          line: 'This one is a 99% match in testing, enough to clear the bar the team set.',
         },
         outcome: {
-          title: 'Missed threats now get a rule in under 2 hours',
-          line: 'A fix that took an engineer days or weeks now arrives as a rule ready to accept.',
+          title: 'A missed threat now gets a rule in under 2 hours',
+          line: 'And each team still decides how much agent autonomy fits their workflow.',
         },
       },
     },
@@ -61,29 +68,33 @@ export const caseStudies = {
         team: 'Designer + engineer, 3 months',
         outcome: 'First query in 1 day, not 21',
       },
+      /** What the first slide says: the project's card. */
+      opening: { title: 'Every question meant learning a query language', line: 'At JupiterOne, asking about your security meant writing J1QL, a language new customers didn’t know.' },
       slides: {
+        hero: { title: 'Build a query by choosing, and learn the language as you go', line: 'Each choice writes a piece of J1QL, and the code is one switch away.' },
         problem: {
-          title: 'A blank box. No guidance.',
-          line: 'Every question had to be written in J1QL, a proprietary graph query language. New customers didn’t know what to ask, or how.',
+          title: 'Before, there was a blank box and no guidance',
+          line: 'New customers didn’t know what to ask in J1QL, a proprietary graph query language, or how.',
         },
         insight: {
-          title: 'I bet the language was worth teaching',
-          line: 'The language was feature-rich but simple at its core. Getting the most out of the platform meant learning it.',
+          title: 'I bet the language was worth teaching, not hiding',
+          line: 'It was simple at its core, and getting the most from the platform meant learning it.',
         },
         explore: {
           title: 'First, I showed people what they could ask',
           line: 'With our security team and customers, I organized hundreds of cyber asset types into categories anyone could browse.',
         },
         filtering: {
-          title: 'Then, I showed them how to ask for it',
+          title: 'Then, how to ask for it',
           line: 'They built the query visually, and every control mapped to a piece of the language.',
         },
         relationships: {
-          title: 'And I pushed toward full parity with the language',
-          line: 'Even direction, written as << or >> in a query, became a control people could see and switch.',
+          title: 'Then I pushed toward full parity with the language',
+          line: 'Even direction, << or >> in a query, became a control people could see and switch.',
         },
         outcome: {
           title: 'New customers were querying on day one',
+          line: 'Their first query took 1 day, not 21.',
         },
         today: {
           title: 'Today, I’d start with natural language',
@@ -106,7 +117,10 @@ export const caseStudies = {
         team: 'Product pod, about 3 months',
         outcome: 'A repeatable kit pattern',
       },
+      /** What the first slide says: the project's card. */
+      opening: { title: 'Customers wanted bot defense. We already had the pieces.', line: 'This is how we turned that into something to sell, without building a new product.' },
       slides: {
+        hero: { title: 'Bot defense, built from the platform’s own parts', line: 'Bot traffic tagged by type, with the same Signals and rules as the rest of the platform.' },
         problem: {
           title: 'Customers were bending the firewall to fight bots',
           line: 'They wrote their own Signals to tag bot traffic, stretching the firewall beyond its original focus.',
@@ -116,20 +130,20 @@ export const caseStudies = {
           line: 'A dozen customer interviews showed we already had the pieces. Customers needed them connected.',
         },
         mapping: {
-          title: 'I mapped where Signals and rules could act on a request',
+          title: 'First, I mapped where Signals and rules act on a request',
           line: 'With our tech lead, I diagrammed the agent so the team could align before building the content.',
         },
         response: {
-          title: 'I paired ready‑made detection with automatic response',
+          title: 'Then I paired ready‑made detection with automatic response',
           line: 'Templated Signals tagged common bots, and rules blocked them without customers writing their own.',
         },
         monitoring: {
-          title: 'I made it easy to see the defense working',
+          title: 'And I made it easy to see the defense working',
           line: 'Ready‑made dashboards tracked bot activity before and after rules took effect.',
         },
         outcome: {
-          title: 'Extending the platform beat rebuilding it',
-          line: 'More kits were underway when the company was acquired and the work paused.',
+          title: 'Extending the platform beat building a new product',
+          line: 'It became a repeatable kit pattern. More kits were underway when the company was acquired and the work paused.',
         },
       },
     },
@@ -141,29 +155,32 @@ export const caseStudies = {
         name: 'Design Studio',
         logo: designStudio,
       },
-      subline: 'Design Studio is an AI prototype sandbox for designers and product managers who build. I built it on my own for Sublime’s product team, then rebuilt it as open source.',
+      subline: 'An AI prototype sandbox I built for Sublime’s product team, then rebuilt as open source.',
       brief: {
         when: '2026 to now',
         role: 'Sole designer and builder',
         team: 'About 12 at Sublime',
         outcome: 'Adopted team-wide',
       },
+      /** What the first slide says: the project's card. */
+      opening: { title: 'Sublime’s product team needed one place to prototype with AI', line: 'So I built Design Studio, where people and coding agents design with the product’s real parts.' },
       slides: {
+        hero: { title: 'A prototype in it, made from Sublime’s own product', line: 'Real components and rules, so a design looks like the product it will become.' },
         bet: {
           title: 'AI prototypes were isolated, and product code too heavy',
-          line: 'Design Studio is the middle ground. It uses the product’s real components and rules, so designs look real, but lives in its own repo, so trying ideas stays fast.',
+          line: 'Design Studio is the middle ground: the product’s real components, in a repo of its own, so trying ideas stays fast.',
         },
         adoption: {
-          title: 'The whole product team designs in one place',
-          line: 'About a dozen people have made hundreds of prototypes, with several more each week.',
+          title: 'Now the whole product team designs in one place',
+          line: 'About a dozen people have made hundreds of prototypes, with more each week.',
         },
         agents: {
           title: 'Agents work from context and skills designed for the team',
-          line: 'People build by asking coding agents. A deliberate suite of rules, product context and skills shapes what each agent knows and does.',
+          line: 'People build by asking coding agents, guided by the team’s rules, context and skills.',
         },
         scope: {
-          title: 'No one can break anyone else’s work',
-          line: 'A deliberate scoping system knows who each contributor is and what they own. Changes in their scope approve themselves; anything shared gets a review.',
+          title: 'And no one can break anyone else’s work',
+          line: 'Design Studio knows who owns what. Changes in your own scope approve themselves; anything shared gets a review.',
         },
         handoff: {
           title: 'Engineering builds from the prototype itself',
@@ -174,8 +191,8 @@ export const caseStudies = {
           line: 'A podcast interview, a live lesson and a launch post brought Design Studio to a wider audience.',
         },
         rebuild: {
-          title: 'Open source, so anyone can make their own',
-          line: 'I rebuilt Design Studio from scratch for the design community, so any team can run one of its own.',
+          title: 'Designers outside Sublime wanted one too, so I made it open source',
+          line: 'After a podcast interview, a live lesson and a launch post, I rebuilt it from scratch so any team can run its own.',
         },
         lesson: {
           title: 'From one folder to the whole team, and beyond',

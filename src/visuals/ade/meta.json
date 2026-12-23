@@ -9,14 +9,15 @@
     "patrick"
   ],
   "order": [
+    "story.excalidraw",
     "work-card",
     "case-study",
-    "case-study/hero",
     "case-study/missed-threats",
-    "case-study/readable-rules",
     "case-study/starts-at-the-threat",
-    "case-study/preview-before-live",
+    "case-study/hero",
+    "case-study/readable-rules",
     "case-study/team-control",
+    "case-study/preview-before-live",
     "case-study/under-2-hours"
   ],
   "studioId": "qfyt3y16jwwywj5x"

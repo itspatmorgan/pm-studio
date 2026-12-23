@@ -3,8 +3,8 @@
 // - At the project's address (/visuals/<project>) it shows Overview: a contact sheet, every visual in an equal cell at
 //   its pick (or, with none yet, its newest version, marked), in the project's order, to judge the set together.
 // - At a version's address (/visuals/<project>/artifacts/<version>) it shows that visual in three layers, each with one job. The
-//   header names the visual, with Tune in its corner. The stage plays the version at its true shape, with a pill under it
-//   that starts the next version from it (a direction for the agent). The versions panel
+//   header names the visual, with Tune in its corner. The stage plays the version at its true shape, with its playback bar
+//   under it when it plays in steps (Playback.tsx) and a pill that starts the next version from it (a direction for the agent). The versions panel
 //   is the review's control plane, built like an effect chain: newest first, each version a device
 //   (a title bar over its thumbnail) with the one on stage carrying its tools (Pick, Reject, Compare), and
 //   each version's direction a note in its title bar. A filter narrows it, any version folds to a
@@ -12,7 +12,7 @@
 //   D direction. Flags and directions show at once and save to the version's own defineVisual through the module's route (server.ts).
 //
 // Performance: only the stage plays; thumbnails are still; contact sheet cells play while pointed at.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement } from 'react';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
@@ -28,6 +28,7 @@ import {
   CloudSavingDone01Icon,
   CloudUploadIcon,
   Download01Icon,
+  Globe02Icon,
   ArrowShrink01Icon,
   LayoutTwoColumnIcon,
   Link01Icon,
@@ -65,6 +66,8 @@ import {
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { Live, StatusGlyph, data, nextName, nextPrompt, putToUsePrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
 import { ProjectOverview } from './ProjectOverview.tsx';
+import { PlaybackBar, usePlayback } from './Playback.tsx';
+import type { Playback } from './lib/playback.ts';
 import { addVersionToCanvas, canvasesOf } from './canvas.ts';
 import { canExport, canSave } from './exporting.ts';
 import { ExportDialog, requestExport } from './ExportDialog.tsx';
@@ -97,6 +100,10 @@ const LABEL: Record<Status, string> = {
   selected: 'Picked',
   rejected: 'Rejected',
 };
+// A published version says so first, with its decision after it when it has one.
+const day = (published: string) => new Date(`${published}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const labelOf = (version: VisualVersion) =>
+  !version.published ? LABEL[version.status] : version.status === 'exploring' ? `Published ${day(version.published)}` : `${LABEL[version.status]}, published ${day(version.published)}`;
 
 // Changes one version's status or direction through the module's own route (server.ts), which edits that version's own
 // defineVisual, as the lofi switch edits a view's marker.
@@ -159,6 +166,20 @@ function Fitted({
           at={at}
         />
       )}
+    </div>
+  );
+}
+
+// A version on the stage, which tells the page about its playback.
+function Staged({ onPlayback, ...fitted }: Omit<ComponentProps<typeof Fitted>, 'still' | 'interactive'> & { onPlayback: (id: string, playback: Playback | null) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const id = fitted.version.studioId;
+  const playback = usePlayback(box, `${id} ${fitted.at}`);
+  useEffect(() => onPlayback(id, playback), [onPlayback, id, playback]);
+  useEffect(() => () => onPlayback(id, null), [onPlayback, id]);
+  return (
+    <div ref={box}>
+      <Fitted {...fitted} still={false} interactive />
     </div>
   );
 }
@@ -238,12 +259,15 @@ function DirectionSheet({
   project,
   visual,
   from,
+  end,
   onClose,
   onSave,
 }: {
   project: VisualProject;
   visual: Visual;
   from: VisualVersion;
+  /** The pill it opens from is at the strip's end, so it lines up with that edge. */
+  end: boolean;
   onClose: () => void;
   onSave: (note: string) => Promise<void>;
 }) {
@@ -281,7 +305,10 @@ function DirectionSheet({
       ref={sheet}
       role='dialog'
       aria-label={`Direction for ${name}`}
-      className='absolute bottom-full left-1/2 z-20 mb-3 w-[min(400px,calc(100vw-32px))] -translate-x-1/2 origin-bottom overflow-hidden rounded-xl surface-overlay animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none'
+      className={cn(
+        'absolute bottom-full z-20 mb-3 w-[min(400px,calc(100vw-32px))] overflow-hidden rounded-xl surface-overlay animate-in fade-in-0 zoom-in-95 duration-150 ease-out motion-reduce:animate-none',
+        end ? 'right-0 origin-bottom-right' : 'left-1/2 -translate-x-1/2 origin-bottom',
+      )}
     >
       <Textarea
         autoFocus
@@ -361,6 +388,19 @@ function useStatusFilter() {
       return next;
     });
   return [only, choose] as const;
+}
+
+// A version that went live, on its card's title bar and its chip: a globe.
+function PublishedGlyph({ version }: { version: VisualVersion }) {
+  if (!version.published) return null;
+  const label = `Published ${day(version.published)}`;
+  return (
+    <Tip label={label}>
+      <span role='img' aria-label={label} className='grid size-4 shrink-0 place-items-center text-foreground'>
+        <HugeiconsIcon icon={Globe02Icon} size={12} />
+      </span>
+    </Tip>
+  );
 }
 
 // A version saved to the cloud, on its card's title bar: a cloud, or an alert once it has been redrawn since.
@@ -516,7 +556,7 @@ function Versions({
     const on = version.studioId === current.studioId;
     const held = version.studioId === pinned?.studioId;
     const folded = isFolded(version);
-    const label = `${versionName(version)} · ${LABEL[version.status]}`;
+    const label = `${versionName(version)} · ${labelOf(version)}`;
     const link = () =>
       copy(new URL(import.meta.env.BASE_URL.replace(/\/$/, '') + versionHref(visual, version), window.location.origin).href, 'Link copied');
     // Three groups, each with icons: looking at it (open, compare, fold), deciding about it (pick, reject, direction), and
@@ -697,7 +737,7 @@ function Versions({
             </Tip>
             <span className='flex w-[128px] shrink-0 items-center gap-1.5'>
               <span className='text-xs font-semibold text-foreground tabular-nums'>{name}</span>
-              <span className='truncate text-xs text-muted-foreground'>{LABEL[current.status]}</span>
+              <span className='truncate text-xs text-muted-foreground'>{labelOf(current)}</span>
             </span>
             {tools}
             <span aria-hidden className='mx-1 h-4 w-px shrink-0 bg-border' />
@@ -726,7 +766,7 @@ function Versions({
                               <button
                                 type='button'
                                 aria-current={on ? 'true' : undefined}
-                                aria-label={`${versionName(v)}, ${LABEL[v.status]}`}
+                                aria-label={`${versionName(v)}, ${labelOf(v)}`}
                                 onClick={() => !on && onPick(v)}
                                 className={cn(
                                   'flex h-6 items-center gap-1 rounded-md px-1.5 text-[11px] leading-[16px] tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring',
@@ -735,6 +775,7 @@ function Versions({
                               >
                                 <StatusGlyph status={v.status} size={9} className='shrink-0' />
                                 {versionName(v)}
+                                {v.published && <HugeiconsIcon icon={Globe02Icon} size={11} className='shrink-0' />}
                               </button>
                             }
                           />
@@ -744,7 +785,7 @@ function Versions({
                             )}
                             <span className='flex items-center gap-1.5'>
                               <span className='font-medium tabular-nums'>{versionName(v)}</span>
-                              <span className='opacity-70'>{LABEL[v.status]}</span>
+                              <span className='opacity-70'>{labelOf(v)}</span>
                             </span>
                             {v.direction && <span className='leading-snug opacity-80'>Next: {v.direction}</span>}
                           </TooltipContent>
@@ -813,7 +854,7 @@ function Versions({
               const on = version.studioId === current.studioId;
               const held = version.studioId === pinned?.studioId;
               const folded = isFolded(version);
-              const label = `${versionName(version)}, ${LABEL[version.status]}`;
+              const label = `${versionName(version)}, ${labelOf(version)}`;
               const thumbWidth = (H * format.width) / format.height;
               return (
                 <li key={version.studioId} className='flex shrink-0 items-start'>
@@ -822,7 +863,7 @@ function Versions({
                       {folded ? (
                         // A folded version: the same card, narrow, with its name on its side. Its title bar's arrow points
                         // the way it opens; clicking anywhere on it unfolds it.
-                        <Tip label={`Unfold ${versionName(version)} (${LABEL[version.status].toLowerCase()})`}>
+                        <Tip label={`Unfold ${versionName(version)} (${labelOf(version).toLowerCase()})`}>
                           <button
                             type='button'
                             aria-label={`${label}, folded. Unfold`}
@@ -872,6 +913,7 @@ function Versions({
                               {versionName(version)}
                             </span>
                             {held && <span className='text-[11px] leading-[16px] text-muted-foreground'>pinned</span>}
+                            <PublishedGlyph version={version} />
                             {version.live && (
                               <Tip label={`Live on ${version.live}`}>
                                 <span role='img' aria-label='Live' className='inline-block size-1.5 shrink-0 rounded-full bg-foreground' />
@@ -1086,6 +1128,8 @@ function VisualDetail({
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [directing, setDirecting] = useState<string | null>(null);
   const [stage, size] = useSize<HTMLDivElement>();
+  const [playbacks, setPlaybacks] = useState<Record<string, Playback | null>>({});
+  const onPlayback = useCallback((id: string, playback: Playback | null) => setPlaybacks(was => (was[id] === playback ? was : { ...was, [id]: playback })), []);
   const pinned = versions.find(v => v.studioId === pinnedId);
   const editable = import.meta.env.DEV && canChangePrototype(proto, me);
   // The format the stage draws at, kept in the page's address (?format=) so a link opens on it and stepping between
@@ -1154,13 +1198,19 @@ function VisualDetail({
   // Room for the ← → buttons beside the visual.
   const padX = stops.length > 1 ? 52 : 24;
   const padY = 28;
-  // Room under the visual for the New version pill, so it never covers the visual.
-  const pillRoom = editable && !comparing ? 28 : 0;
+  // Room under the visual for its playback bar and the New version pill, so they never cover it. Always kept, so a visual
+  // doesn't change size when its playback arrives. On a narrow stage the caption takes a line of its own above them.
+  const narrow = size.width < 640;
+  const pillRoom = comparing ? 0 : narrow ? 48 : 28;
+  const playback = playbacks[current.studioId];
   const gap = 24;
   const cell = {
     width: (size.width - padX * 2 - gap * (shown.length - 1)) / shown.length,
-    height: size.height - padY * 2 - (comparing ? 24 : 0) - pillRoom,
+    height: size.height - padY * 2 - (comparing ? 24 + 36 : 0) - pillRoom,
   };
+  // The strip under the visual is as wide as it is, or wide enough to read.
+  const shape = FORMATS[atFor(current)];
+  const strip = Math.min(size.width - 40, Math.max(640, shape.width * Math.min(cell.width / shape.width, cell.height / shape.height)));
   return (
     // The stage fills the window, immersive too, and its header sits beside the studio's floating bar rather than below
     // it (--studio-bar-inset, the bar's right edge; App.tsx, ImmersiveBar.tsx), as a canvas's menu does.
@@ -1271,45 +1321,60 @@ function VisualDetail({
                   {version === pinned ? ' · pinned' : ''}
                 </figcaption>
               )}
-              <Fitted visual={visual} version={version} proto={proto} box={cell} still={false} interactive at={atFor(version)} />
+              <Staged visual={visual} version={version} proto={proto} box={cell} at={atFor(version)} onPlayback={onPlayback} />
+              {comparing && (
+                <div className='h-7' style={{ width: cell.width }}>
+                  {playbacks[version.studioId] && <PlaybackBar playback={playbacks[version.studioId]!} keys={version === current} />}
+                </div>
+              )}
             </figure>
           ))}
-        {editable && !comparing && (
-          // Feedback on the version on stage: its direction, what the next version should change from it. The pill opens
-          // the direction sheet (D does too), which saves the direction on this version and copies the prompt for the
-          // agent; once written, the pill shows it. It names no version: the next one is the agent's to make.
-          <div className='absolute bottom-3 left-1/2 z-10 -translate-x-1/2'>
-            {directing === current.studioId && (
-              <DirectionSheet
-                project={project}
-                visual={shownVisual}
-                from={current}
-                onClose={() => setDirecting(null)}
-                onSave={note => save(current.studioId, { direction: note })}
-              />
-            )}
-            <Tip label={`What to change from ${versionName(current)}`} keys='D'>
-              <button
-                type='button'
-                data-direction-trigger
-                aria-expanded={directing === current.studioId}
-                onClick={() => setDirecting(directing === current.studioId ? null : current.studioId)}
-                className={cn(
-                  'flex h-7 max-w-[min(32rem,calc(100vw-4rem))] items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs shadow-sm outline-none transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring',
-                  directing === current.studioId && 'border-foreground/40',
+        {!comparing && (editable || playback) && (
+          // One strip under the visual: its playback at the left when it plays in steps, and the pill, centred without it.
+          <div
+            className={cn('absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-end gap-4', playback ? 'justify-between' : 'justify-center')}
+            style={{ width: strip }}
+          >
+            {playback && <PlaybackBar playback={playback} wrap={narrow} className='flex-1' />}
+            {editable && (
+              // Feedback on the version on stage: its direction, what the next version should change from it. The pill opens
+              // the direction sheet (D does too), which saves the direction on this version and copies the prompt for the
+              // agent; once written, the pill shows it. It names no version: the next one is the agent's to make.
+              <div className={cn('relative min-w-0', playback ? 'max-w-[45%] shrink-0' : '')}>
+                {directing === current.studioId && (
+                  <DirectionSheet
+                    project={project}
+                    visual={shownVisual}
+                    from={current}
+                    end={Boolean(playback)}
+                    onClose={() => setDirecting(null)}
+                    onSave={note => save(current.studioId, { direction: note })}
+                  />
                 )}
-              >
-                <HugeiconsIcon icon={current.direction ? Note01Icon : Add01Icon} size={13} className='shrink-0 text-muted-foreground' />
-                {current.direction ? (
-                  <>
-                    <span className='shrink-0 font-medium text-foreground'>Direction</span>
-                    <span className='min-w-0 truncate text-muted-foreground'>{current.direction}</span>
-                  </>
-                ) : (
-                  <span className='text-foreground'>Add direction</span>
-                )}
-              </button>
-            </Tip>
+                <Tip label={`What to change from ${versionName(current)}`} keys='D'>
+                  <button
+                    type='button'
+                    data-direction-trigger
+                    aria-expanded={directing === current.studioId}
+                    onClick={() => setDirecting(directing === current.studioId ? null : current.studioId)}
+                    className={cn(
+                      'flex h-7 max-w-[min(100%,32rem,calc(100vw-4rem))] items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs shadow-sm outline-none transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring',
+                      directing === current.studioId && 'border-foreground/40',
+                    )}
+                  >
+                    <HugeiconsIcon icon={current.direction ? Note01Icon : Add01Icon} size={13} className='shrink-0 text-muted-foreground' />
+                    {current.direction ? (
+                      <>
+                        <span className='shrink-0 font-medium text-foreground'>Direction</span>
+                        <span className='min-w-0 truncate text-muted-foreground'>{current.direction}</span>
+                      </>
+                    ) : (
+                      <span className='text-foreground'>Add direction</span>
+                    )}
+                  </button>
+                </Tip>
+          </div>
+        )}
           </div>
         )}
         {stops.length > 1 && !comparing && (

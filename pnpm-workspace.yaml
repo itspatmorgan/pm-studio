@@ -6,6 +6,12 @@ hoist: false
 autoInstallPeers: false
 strictPeerDependencies: false # Studio checks shared React compatibility in system runtime graphs.
 sharedWorkspaceLockfile: true
+# A design system's own packages (declared as `file:` in its package.json, so a site that installs the system gets them) are
+# being worked on here, so the studio links them to their folders instead of copying them. Only this workspace reads this.
+overrides:
+  '@itspatmorgan/kit': link:src/systems/website/kit
+  '@itspatmorgan/personal': link:src/systems/uads/personal
+  '@unknown-arts/kit': link:src/systems/uads/kit
 # Keep command execution explicit; frozen installs in CI reject stale dependencies.
 verifyDepsBeforeRun: warn
 

@@ -22,6 +22,12 @@ test('sets and clears a field in place, and leaves the rest as written', () => {
   assert.equal(withDeclared(multi, 'status', undefined), many);
 });
 
+test('a published day is read, and stays when the version is no longer picked', () => {
+  const live = withDeclared(withDeclared(one, 'published', '2026-12-21'), 'status', 'selected');
+  assert.equal(readDeclaration(live)?.published, '2026-12-21');
+  assert.equal(readDeclaration(withDeclared(live, 'status', undefined))?.published, '2026-12-21');
+});
+
 test('refuses a file that declares no visual', () => {
   assert.throws(() => withDeclared('export default 1;', 'status', 'selected'));
 });

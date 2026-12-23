@@ -83,7 +83,7 @@ function Archive() {
         </PageTitle>
         {/* 80px to the first lines, which stand 24px down in their row. */}
         <div className="-mt-6">
-          <EssayTimeline lit={at} only={shelf.has} onYear={go} art={e => <EssayArt essay={e} dark={dark} className="w-16 shrink-0 self-start border-r border-(--line)" />} />
+          <EssayTimeline lit={at} only={shelf.has} onYear={go} art={e => <EssayArt essay={e} dark={dark} className="w-[4.5rem] shrink-0 border-r border-(--line)" />} />
         </div>
       </section>
 
