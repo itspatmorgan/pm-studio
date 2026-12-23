@@ -88,6 +88,8 @@
 /* On the dark page the window's bar is lifted like the cards, so it reads as the browser around the product. */
 .paper-theme[data-color-mode="dark"] .sb .cs-window-bar { background: var(--sb-card); }
 .sb-crumbs { position: relative; z-index: 2; background: var(--sb-page); display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 32px; border-bottom: 1px solid var(--sb-border); font-size: 13px; line-height: 20px; color: var(--sb-weak); white-space: nowrap; }
+/* The bar follows the page's scroll by a transform, which can land part way through a pixel: this covers the hairline above it. */
+.sb-crumbs { box-shadow: 0 -2px 0 var(--sb-page); }
 .sb-crumbs a { color: var(--sb-link); }
 .sb-crumbs b { font-weight: 500; color: var(--sb-strong); overflow: hidden; text-overflow: ellipsis; }
 .sb-cells { border: 1px solid var(--sb-border-strong); border-radius: 4px; overflow: hidden; background: var(--sb-card); }
