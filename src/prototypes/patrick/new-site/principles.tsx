@@ -29,7 +29,7 @@ const TOP = '[text-box:trim-start_cap_alphabetic]';
  * next, and what's in its cells starts on one line, from the top of the drawing to the top of the capitals. */
 function Row({ i }: { i: number }) {
   const p = principles[i];
-  const essay = useEssays().find(e => e.slug === p.essay?.split('#')[0]);
+  const essay = useEssays().find(e => e.slug === p.essay);
   return (
     <li id={`p-${i + 1}`} className="grid scroll-mt-14 grid-cols-[7.5rem_minmax(0,1fr)] border-t border-(--line) first:border-t-0 md:scroll-mt-16 md:grid-cols-[14rem_minmax(0,1fr)] lg:min-h-[11.5rem] lg:grid-cols-[4.5rem_15rem_minmax(0,1fr)_14rem]">
       <span className={`${small} ${TOP} pt-6 pl-6 max-lg:hidden`}>{i + 1}</span>
@@ -39,7 +39,7 @@ function Row({ i }: { i: number }) {
         <p className={`${body} mt-2 max-w-[52ch]`}>{p.text}</p>
       </div>
       {essay ? (
-        <EssayLink slug={p.essay!} className="group border-(--line) px-5 pb-7 max-lg:col-start-2 sm:px-6 lg:border-l lg:py-6">
+        <EssayLink slug={essay.slug} className="group border-(--line) px-5 pb-7 max-lg:col-start-2 sm:px-6 lg:border-l lg:py-6">
           <span className={`${serif} ${nameLink} ${TOP} block text-[15px] leading-[1.35]`}>{essay.title}</span>
           <span className={`${small} mt-2 block`}>Essay, {essay.date.slice(0, 4)}</span>
         </EssayLink>

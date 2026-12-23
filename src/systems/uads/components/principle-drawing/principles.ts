@@ -1,4 +1,4 @@
-// Patrick's 50 Principles of Unknown Arts (March 30, 2025), lightly edited for reading beside a drawing. `essay` is the one he wrote about it in, and the passage, as its address on his site.
+// Patrick's 50 Principles of Unknown Arts (March 30, 2025), lightly edited for reading beside a drawing. `essay` is the one he wrote about it in, as its address on his site. It opens at the top, to be read from the start.
 export type Principle = { title: string; text: string; essay?: string };
 export const sections: { name: string; items: Principle[] }[] = [
   {
@@ -7,17 +7,17 @@ export const sections: { name: string; items: Principle[] }[] = [
       {
         "title": "Be prolific. Quantity is the path to quality.",
         "text": "Creative success is a numbers game. More attempts dramatically increase your odds of breakthrough.",
-        "essay": "your-perfectionism-is-lying-to-you#shift-your-goal-from-perfect-to-prolific"
+        "essay": "your-perfectionism-is-lying-to-you"
       },
       {
         "title": "Create daily, even briefly",
         "text": "Fifteen minutes of consistent practice outperforms sporadic binges and waiting for inspiration.",
-        "essay": "10-practical-lessons-for-becoming-a-prolific-creator#1-create-daily-even-if-its-just-for-15-minutes"
+        "essay": "10-practical-lessons-for-becoming-a-prolific-creator"
       },
       {
         "title": "Make first, understand later",
         "text": "The best inventions often precede comprehension. Build to discover.",
-        "essay": "the-end-of-design-certainty#invention-comes-before-understanding"
+        "essay": "the-end-of-design-certainty"
       },
       {
         "title": "Published beats perfect",
@@ -26,7 +26,7 @@ export const sections: { name: string; items: Principle[] }[] = [
       {
         "title": "Ideas need air to breathe",
         "text": "Thoughts trapped in your head can’t grow. Put them in a form you can look at, get feedback on and change.",
-        "essay": "10-practical-lessons-for-becoming-a-prolific-creator#5-externalize-your-idea-before-critiquing-it"
+        "essay": "10-practical-lessons-for-becoming-a-prolific-creator"
       },
       {
         "title": "Explore the edges first",
@@ -51,7 +51,7 @@ export const sections: { name: string; items: Principle[] }[] = [
       {
         "title": "Follow the fear",
         "text": "When something feels a little scary or uncomfortable, you’re likely onto something valuable.",
-        "essay": "7-rules-of-improv-comedy-that-made-me-a-better-creative-professional#follow-the-fear"
+        "essay": "7-rules-of-improv-comedy-that-made-me-a-better-creative-professional"
       },
       {
         "title": "Be willing to be a nobody",
@@ -74,17 +74,17 @@ export const sections: { name: string; items: Principle[] }[] = [
       {
         "title": "Cross boundaries, find intersections",
         "text": "Your most unique value comes from combining disciplines and ideas others keep separate.",
-        "essay": "10-practical-lessons-for-becoming-a-prolific-creator#8-combine-ideas-from-different-fields-for-fresh-perspectives"
+        "essay": "10-practical-lessons-for-becoming-a-prolific-creator"
       },
       {
         "title": "Create from a place of love",
         "text": "Work born from genuine affection connects deeper than cynical execution. It may not get an immediate response, but people gravitate toward it.",
-        "essay": "7-rules-of-improv-comedy-that-made-me-a-better-creative-professional#act-from-a-place-of-love"
+        "essay": "7-rules-of-improv-comedy-that-made-me-a-better-creative-professional"
       },
       {
         "title": "Talent is just one ingredient",
         "text": "It is the starting place. Required, but insufficient for achieving creative impact.",
-        "essay": "creative-success-is-a-numbers-game#talent-alone-wont-guarantee-your-creative-success"
+        "essay": "creative-success-is-a-numbers-game"
       },
       {
         "title": "Be radically pragmatic",
@@ -102,37 +102,37 @@ export const sections: { name: string; items: Principle[] }[] = [
       {
         "title": "Find the game",
         "text": "Notice patterns, elevate the interesting ones, and make them special through repetition. This becomes a game for you and your audience.",
-        "essay": "7-rules-of-improv-comedy-that-made-me-a-better-creative-professional#find-the-game"
+        "essay": "7-rules-of-improv-comedy-that-made-me-a-better-creative-professional"
       },
       {
         "title": "Commit to the bit",
         "text": "Strong choices create clarity. Half-measures undermine both the work and audience trust.",
-        "essay": "7-rules-of-improv-comedy-that-made-me-a-better-creative-professional#commit-to-the-bit"
+        "essay": "7-rules-of-improv-comedy-that-made-me-a-better-creative-professional"
       },
       {
         "title": "Balance execution and exploration",
         "text": "Today’s creative environment skews toward constant execution, but taking time to explore is essential for filling your cup with ideas worth executing.",
-        "essay": "how-i-find-balance-with-creative-work#live-like-your-creativity-depends-on-it"
+        "essay": "how-i-find-balance-with-creative-work"
       },
       {
         "title": "Design an environment where willpower doesn’t matter",
         "text": "Make creating easier than procrastinating by designing your space for the work you do. This looks different for everyone, but should feel great to you.",
-        "essay": "10-practical-lessons-for-becoming-a-prolific-creator#3-design-your-environment-to-make-creating-easier-than-procrastinating"
+        "essay": "10-practical-lessons-for-becoming-a-prolific-creator"
       },
       {
         "title": "Use constraints as fuel",
         "text": "Self-imposed limitations force creative solutions that unlimited options never produce.",
-        "essay": "10-practical-lessons-for-becoming-a-prolific-creator#4-use-self-imposed-limitations-to-boost-creativity"
+        "essay": "10-practical-lessons-for-becoming-a-prolific-creator"
       },
       {
         "title": "Batch similar tasks",
         "text": "Group related activities to preserve mental energy and maintain creative momentum.",
-        "essay": "10-practical-lessons-for-becoming-a-prolific-creator#9-batch-similar-tasks-to-maintain-creative-flow"
+        "essay": "10-practical-lessons-for-becoming-a-prolific-creator"
       },
       {
         "title": "Track your wins, however small",
         "text": "Visual evidence of progress builds motivation. What’s celebrated multiplies.",
-        "essay": "10-practical-lessons-for-becoming-a-prolific-creator#10-celebrate-small-wins-to-build-momentum"
+        "essay": "10-practical-lessons-for-becoming-a-prolific-creator"
       }
     ]
   },
@@ -146,7 +146,7 @@ export const sections: { name: string; items: Principle[] }[] = [
       {
         "title": "Guide rather than control",
         "text": "With generative systems, focus on intuitive steering rather than perfect understanding.",
-        "essay": "the-end-of-design-certainty#design-must-guide-not-control"
+        "essay": "the-end-of-design-certainty"
       },
       {
         "title": "Partner with AI, don’t just use it",
@@ -166,12 +166,12 @@ export const sections: { name: string; items: Principle[] }[] = [
       {
         "title": "Build once, scale infinitely",
         "text": "Create assets with zero marginal cost of reproduction to reap the biggest rewards in the modern economy.",
-        "essay": "staking-my-claim-in-the-scalable-class#discovering-a-way-forward"
+        "essay": "staking-my-claim-in-the-scalable-class"
       },
       {
         "title": "Great ideas are not forced, they emerge",
         "text": "Resonance is unpredictable. Your goal isn’t to create great work, but to create the conditions for great work to emerge.",
-        "essay": "creative-success-is-a-numbers-game#you-cant-predict-which-of-your-creations-will-resonate-but-each-attempt-accelerates-growth"
+        "essay": "creative-success-is-a-numbers-game"
       }
     ]
   },
@@ -194,7 +194,7 @@ export const sections: { name: string; items: Principle[] }[] = [
       {
         "title": "Step out before you’re ready",
         "text": "Support teammates when they need you, even when you feel unprepared. If you wait until you’re “ready,” you’ll never begin.",
-        "essay": "7-rules-of-improv-comedy-that-made-me-a-better-creative-professional#step-out-before-youre-ready-and-before-your-teammate-needs-you"
+        "essay": "7-rules-of-improv-comedy-that-made-me-a-better-creative-professional"
       },
       {
         "title": "Cultivate scenius",
@@ -244,12 +244,12 @@ export const sections: { name: string; items: Principle[] }[] = [
       {
         "title": "Aim for “best in the world, bar none”",
         "text": "Set your aspirations beyond reasonable. They’ll raise your trajectory, even if you miss the mark.",
-        "essay": "aim-for-best-in-the-world-bar-none#bar-none"
+        "essay": "aim-for-best-in-the-world-bar-none"
       },
       {
         "title": "Join the scalable class",
         "text": "The internet lets you detach your income from your time. The path isn’t easy, but it offers freedom and rewards at a global scale.",
-        "essay": "staking-my-claim-in-the-scalable-class#the-scalable-class"
+        "essay": "staking-my-claim-in-the-scalable-class"
       },
       {
         "title": "Have faith and act on it",
