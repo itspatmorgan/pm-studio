@@ -4,7 +4,10 @@ description: "A project's headline visual: its product at a glance, for a grid o
 metadata:
   label: Project card
   short: Card
+  group: Website
   formats: board-card
+  gives: "One 800×450 card for the grid of work and the board, showing the product's most recognizable moment from its real interface."
+  ships: "Into the design system as the card the grid of work draws."
 ---
 
 # Project card

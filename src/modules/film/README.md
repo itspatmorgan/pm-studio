@@ -114,7 +114,7 @@ both: it can't be told from what was rendered, at under half the size.
 Takes and edits are text, and go in Git. Everything a film is made with, and every cut, stays in `films/<film>/` on this computer,
 which Git ignores; `--clear` deletes the footage once a film is done (about 250 MB for the first reel) and keeps the cuts.
 
-Film saves nothing itself. With Visuals on, the stages are versions of one visual of the type Reel, shown from `renders/` as
+Film saves nothing itself. With Visuals on, the stages are versions of one visual of the type Reel or Demo clip, shown from `renders/` as
 they're made and kept with **Save to cloud** like any other visual ([Visuals](../visuals/README.md#films)). Save an approved
 film: it can't be made again exactly once the pages it shows have changed. Film knows nothing of Visuals; `renders/` is all they share.
 

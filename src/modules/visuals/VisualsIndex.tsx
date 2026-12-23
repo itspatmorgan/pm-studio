@@ -10,7 +10,6 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Cancel01Icon, Image02Icon, Search01Icon } from '@hugeicons/core-free-icons';
 import { allPrototypes, useManifest, useMe, type PrototypeInfo } from '#studio/data';
 import {
-  buttonVariants,
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -144,15 +143,21 @@ export function VisualsIndex() {
       <header className='mb-8'>
         <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Visuals</h1>
         <div className='mt-0.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3'>
-          <p className='min-w-0 truncate text-sm leading-8 text-muted-foreground'>
-            Case studies, social posts, website art, and films.
+          {/* What Visuals makes, and a way into the visual types that define it: information in the line, not another
+              control in the row beside it. */}
+          <p className='min-w-0 text-sm leading-6 text-muted-foreground sm:truncate sm:leading-8'>
+            Case studies, illustrations, covers and films, with{' '}
+            <Link
+              to={'/visuals/types' as never}
+              className='text-foreground underline decoration-foreground/25 underline-offset-[3px] hover:decoration-foreground'
+            >
+              {index?.types.length ?? 0} visual types
+            </Link>
+            .
           </p>
           <div className='flex flex-wrap items-center gap-2 max-sm:w-full max-sm:flex-nowrap'>
             {!none && <SearchBox value={search.q ?? ''} />}
             {!none && <ViewToggle />}
-            <Link to={'/visuals/types' as never} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
-              Visual types
-            </Link>
             <NewProjectButton />
           </div>
         </div>

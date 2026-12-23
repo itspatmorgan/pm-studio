@@ -1,9 +1,10 @@
 // New visual, from the "+" beside a project's Artifacts heading (the file tree's CreationDialog, nav.tsx). It asks for a
-// short name (its folder's), its visual type, and a format that visual type uses, adds it through the module's route (server.ts,
+// short name (its folder's), its visual type or none, and a format (one the type uses, or any), adds it through the module's route (server.ts,
 // create-visual), and opens its v01 once the manifest has it. v01 is an empty frame for an
-// agent to draw, so creating it also copies the prompt that asks for it.
+// agent to draw, so creating it also copies the prompt that asks for it. It starts with no type, so a one-off never has to be
+// called something it isn't.
 import { useEffect, useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { callModule, useManifest, type Manifest, type Prototype } from '#studio/data';
 import {
   Button,
@@ -24,6 +25,9 @@ import {
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { data, instructionsFor, versionHref } from './shared.tsx';
 
+const NONE = 'none';
+const ALL = Object.keys(FORMATS) as FormatId[];
+
 export function NewVisualDialog({
   proto,
   open,
@@ -39,17 +43,14 @@ export function NewVisualDialog({
   const navigate = useNavigate();
   // The studio's visual types (visualTypes.ts), as the manifest carries them.
   const visualTypes = data(manifest)?.types ?? [];
-  const [visualType, setVisualType] = useState(visualTypes[0]?.id ?? '');
-  const formats: readonly FormatId[] = visualTypes.find(f => f.id === visualType)?.formats ?? [];
+  const [visualType, setVisualType] = useState(NONE);
+  const chosen = visualTypes.find(f => f.id === visualType);
+  const formats: readonly FormatId[] = chosen?.formats ?? ALL;
   const [format, setFormat] = useState<string>(formats[0] ?? '');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [created, setCreated] = useState<string | null>(null);
-  // A visual type the studio has, once the manifest lists them.
-  useEffect(() => {
-    if (visualTypes.length && !visualTypes.some(f => f.id === visualType)) setVisualType(visualTypes[0]!.id);
-  }, [visualTypes, visualType]);
-  // The format follows the visual type: a visual type uses only its own formats.
+  // The format follows the visual type, which uses only its own formats.
   useEffect(() => {
     if (!formats.includes(format as never)) setFormat(formats[0] ?? '');
   }, [formats, format]);
@@ -70,15 +71,14 @@ export function NewVisualDialog({
     setError(null);
     const name = String(form.get('name') ?? '');
     try {
-      const result = (await callModule('visuals', 'create-visual', { item: proto.studioId, name, type: visualType, format })) as {
+      const result = (await callModule('visuals', 'create-visual', { item: proto.studioId, name, type: chosen?.id ?? null, format })) as {
         visual?: string;
         version?: string;
         error?: string;
       };
       if (!result?.visual || !result.version) throw new Error(result?.error ?? 'Couldn’t add this visual.');
-      const chosen = visualTypes.find(f => f.id === visualType);
-      const instructions = chosen ? instructionsFor(manifest, chosen, proto.system).file : 'its visual type';
-      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill and how to make the "${chosen?.label ?? visualType}" visual type (${instructions}). Read the project's documents first, if it has any. It should show: `;
+      const skill = chosen ? ` and the ${chosen.id} skill (${instructionsFor(manifest, chosen, proto.system).file})` : '';
+      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill${skill}. Read the project's documents first, if it has any. It should show: `;
       await navigator.clipboard.writeText(prompt).then(
         () => toast.add({ title: 'Visual added. Its prompt is copied for your agent.' }),
         () => toast.add({ title: 'Visual added' }),
@@ -109,13 +109,13 @@ export function NewVisualDialog({
             <Input name='name' required maxLength={40} autoFocus placeholder='Missed threats' />
             <span className='text-xs font-normal text-muted-foreground'>A few words to remember it by. It names its folder, so you can rename it there.</span>
           </label>
-          <div className='grid grid-cols-2 gap-3'>
+          <div className='grid gap-4'>
             <div className='grid gap-1.5'>
               <label id='visual-type-label' className='text-sm font-medium'>
                 Visual type
               </label>
               <Select
-                items={visualTypes.map(f => ({ value: f.id, label: f.label }))}
+                items={[{ value: NONE, label: 'None' }, ...visualTypes.map(f => ({ value: f.id, label: f.label }))]}
                 value={visualType}
                 onValueChange={value => {
                   if (value) setVisualType(value);
@@ -125,6 +125,7 @@ export function NewVisualDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value={NONE}>None</SelectItem>
                   {visualTypes.map(f => (
                     <SelectItem key={f.id} value={f.id}>
                       {f.label}
@@ -157,9 +158,17 @@ export function NewVisualDialog({
               </Select>
             </div>
           </div>
-          <p className='-mt-2 text-xs text-muted-foreground'>
-            {visualTypes.find(f => f.id === visualType)?.description ??
-              'This studio has no visual types yet. An Admin adds them on Visual types.'}
+          {/* What the chosen visual type gives, or what none means, and where to read about each. */}
+          <p className='-mt-2 text-xs leading-5 text-muted-foreground'>
+            {chosen?.gives ?? 'A one-off, or something new: any format, and no skill of its own. Choose a type for something this studio makes often.'}{' '}
+            <Link
+              to={'/visuals/types' as never}
+              hash={chosen?.id}
+              onClick={() => onOpenChange(false)}
+              className='text-foreground underline decoration-foreground/25 underline-offset-2 hover:decoration-foreground'
+            >
+              About visual types
+            </Link>
           </p>
           {error && (
             <p role='alert' className='text-sm text-destructive'>
@@ -170,7 +179,7 @@ export function NewVisualDialog({
             <Button type='button' variant='outline' onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type='submit' disabled={saving || !visualTypes.length}>
+            <Button type='submit' disabled={saving}>
               {saving ? 'Adding' : 'Add visual'}
             </Button>
           </DialogFooter>

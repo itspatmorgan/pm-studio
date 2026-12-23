@@ -22,15 +22,15 @@ export type VisualVersion = {
   /** A film's version: where each format's film or storyboard plays from (its defineVisual `film`). */
   film?: Partial<Record<FormatId, string>>;
   status: Status;
-  /** The day it went live where the visual is used (its defineVisual `published`), such as 2026-12-21. */
-  published?: string;
   /** What the next version should change from this one (its defineVisual `direction`). */
   direction?: string;
+  /** Where it's in use, when it's the version the system and the site draw now (its defineVisual `live`). */
+  live?: string;
 };
 
 // A visual: one image in a project, drawn at one format and made better version by version. It is a folder of versions
 // (src/visuals/<project>/<visual>/v01.tsx…), named by the folder's name (visualName in shared.tsx, as the navigation names any folder), moved and renamed like any folder. Folders that
-// hold no versions group visuals. Its versions declare its visual type, and at most one is picked.
+// hold no versions group visuals. Its versions declare its visual type, if it has one, and at most one is picked.
 export type Visual = {
   /** Its name in the section: <project>/<folder path>, such as ade/missed-threats, as the Featured board keys it. */
   id: string;
@@ -40,11 +40,14 @@ export type Visual = {
   projectStudioId: string;
   /** The visual's folder in the project, such as missed-threats or scenes/missed-threats. */
   folder: string;
-  type: string;
+  /** Its visual type's id, or null when it has none. */
+  type: string | null;
   /** Versions in order, v01 first. */
   versions: VisualVersion[];
   /** The selected version's view, or null while none is. */
   selected: VisualVersion | null;
+  /** The version in use on the site, or null while none has been put to use. It can differ from the pick. */
+  live: VisualVersion | null;
 };
 
 // A project: the work a set of visuals is for, such as a case study, a product, or a series. It is the folder
@@ -75,6 +78,10 @@ export type SavedExport = SavedEntry & {
   changed: boolean;
 };
 
+/** What visual types are made for, in the order the Visual types page shows them. One with no types isn't shown. */
+export const GROUPS = ['Website', 'Writing', 'Social', 'Video'] as const;
+export type Group = (typeof GROUPS)[number];
+
 /** A visual type, with how to make it. `short` is its word in a project's navigation ("Scene · Missed threats"); `file`
  * is its skill in the module, which an agent follows to make one (unless the project's system overrides it:
  * visualTypes.ts). */
@@ -82,8 +89,14 @@ export type VisualType = {
   id: string;
   label: string;
   short: string;
+  /** What it's for, one of GROUPS: how the Visual types page is arranged. */
+  group: Group;
   formats: readonly FormatId[];
   description: string;
+  /** What they get back, in a sentence or two: New visual shows it for the type chosen. */
+  gives: string;
+  /** Where its pick goes when it's put to use (into the system, or exported into the site): "Once picked". */
+  ships: string;
   file: string;
   /** How to make it (the skill's body), in Markdown, for the Visual types page. */
   text: string;

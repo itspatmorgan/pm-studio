@@ -4,7 +4,7 @@ import { patrick, Portrait } from '@/systems/uads/components/portrait';
 import { serif, statement } from '@/systems/uads/components/type';
 
 // The portrait at full height beside the name, for a link a person sends about themself. itspatmorgan.com's home card.
-export const visual = defineVisual({ format: 'share-card', type: 'feature-art', status: 'selected' });
+export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected', live: 'the link preview for itspatmorgan.com' });
 
 export default function Version() {
   return (

@@ -1,6 +1,6 @@
 ---
 name: studio-module-visuals-reel
-description: "A short film of finished work, cut together from recordings of the real thing. Use it to make a reel, or a launch or feature clip, in Visuals."
+description: "A short film of finished work, cut together from recordings of the real thing. One feature on its own is a demo clip. Use it to make a reel in Visuals."
 ---
 
 <!-- studio:generated-skill -->

@@ -18,7 +18,7 @@
 // project again (featuredDefaults). A visual is named by any of its versions, and appears at most once; a prototype's
 // file already on the board is named by its own ID.
 //
-// create-visual: adds a visual to a project. It takes a name, a visual type and a format that visual type uses, and writes
+// create-visual: adds a visual to a project. It takes a name, a format, and a visual type that uses it or none, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
 // agent to draw (the use-visuals skill). The frame is a starting point, not content, so v01 stays in the running. For the
 // project's maintainers.
@@ -220,16 +220,16 @@ export default defineRoutes({
       const input = objectInput(body);
       const name = text(input.name);
       if (!name || name.length > NAME_MAX) throw new RouteError(`Give it a short name, up to ${NAME_MAX} characters.`);
-      if (typeof input.type !== 'string') throw new RouteError('Choose its visual type.');
+      if (input.type != null && typeof input.type !== 'string') throw new RouteError('Choose a visual type, or none.');
       const format = input.format as FormatId;
       if (!(format in FORMATS)) throw new RouteError('Choose a format.');
-      return { item: itemOf(input), name, typeId: input.type, format };
+      return { item: itemOf(input), name, typeId: (input.type as string | null | undefined) ?? null, format };
     },
     run: ({ input: { name, typeId, format }, item, content }) => {
-      // The visual types (visualTypes.ts); a visual takes one, at a format it uses.
-      const visualType = loadVisualTypes().types.find(f => f.id === typeId);
-      if (!visualType) throw new RouteError('Choose its visual type.');
-      if (!visualType.formats.includes(format))
+      // The visual types (visualTypes.ts); a visual may take one, at a format it uses.
+      const visualType = typeId === null ? null : loadVisualTypes().types.find(f => f.id === typeId);
+      if (visualType === undefined) throw new RouteError('Choose a visual type, or none.');
+      if (visualType && !visualType.formats.includes(format))
         throw new RouteError(`Choose a format the ${visualType.label.toLowerCase()} type uses.`);
       const dir = path.join(content!.dir, item!.folder);
       const base = slugOf(name).replace(/^project-/, 'visual-');
@@ -241,7 +241,7 @@ import { Frame, defineVisual } from '@module/visuals';
 
 // ${name}. A new visual, still to draw: compose it at its format with the system's components and the product's real
 // screens and words (the use-visuals skill).
-export const visual = defineVisual({ format: '${format}', type: '${visualType.id}' });
+export const visual = defineVisual({ format: '${format}'${visualType ? `, type: '${visualType.id}'` : ''} });
 
 export default function Visual() {
   return <Frame format={visual.format}>{null}</Frame>;

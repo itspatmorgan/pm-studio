@@ -13,7 +13,7 @@
 //
 // Performance: only the stage plays; thumbnails are still; contact sheet cells play while pointed at.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement } from 'react';
-import { useNavigate, useRouterState } from '@tanstack/react-router';
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   Alert02Icon,
@@ -64,7 +64,7 @@ import {
   toast,
 } from '#studio/components';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import { Live, StatusGlyph, data, nextName, nextPrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
+import { Live, StatusGlyph, data, nextName, nextPrompt, putToUsePrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
 import { ProjectOverview } from './ProjectOverview.tsx';
 import { PlaybackBar, usePlayback } from './Playback.tsx';
 import type { Playback } from './lib/playback.ts';
@@ -72,7 +72,7 @@ import { addVersionToCanvas, canvasesOf } from './canvas.ts';
 import { canExport, canSave } from './exporting.ts';
 import { ExportDialog, requestExport } from './ExportDialog.tsx';
 import { exportsLink, SavedExports } from './SavedExports.tsx';
-import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion } from './visuals.ts';
+import { STATUSES, type Status, type Visual, type VisualProject, type VisualType, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
 // Unset, a flag is its outline icon; set, it becomes the status's own filled glyph (StatusGlyph's ● and ⊘, drawn solid),
@@ -100,10 +100,8 @@ const LABEL: Record<Status, string> = {
   selected: 'Picked',
   rejected: 'Rejected',
 };
-// A published version says so first, with its decision after it when it has one.
-const day = (published: string) => new Date(`${published}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-const labelOf = (version: VisualVersion) =>
-  !version.published ? LABEL[version.status] : version.status === 'exploring' ? `Published ${day(version.published)}` : `${LABEL[version.status]}, published ${day(version.published)}`;
+// Where a version stands, then where it's live when it's the one in use.
+const labelOf = (version: VisualVersion) => (version.live ? `${LABEL[version.status]}, live on ${version.live}` : LABEL[version.status]);
 
 // Changes one version's status or direction through the module's own route (server.ts), which edits that version's own
 // defineVisual, as the lofi switch edits a view's marker.
@@ -390,10 +388,10 @@ function useStatusFilter() {
   return [only, choose] as const;
 }
 
-// A version that went live, on its card's title bar and its chip: a globe.
-function PublishedGlyph({ version }: { version: VisualVersion }) {
-  if (!version.published) return null;
-  const label = `Published ${day(version.published)}`;
+// The live version, on its card's title bar: a globe, as in the page's header and on its chip.
+function LiveGlyph({ version }: { version: VisualVersion }) {
+  if (!version.live) return null;
+  const label = `Live on ${version.live}`;
   return (
     <Tip label={label}>
       <span role='img' aria-label={label} className='grid size-4 shrink-0 place-items-center text-foreground'>
@@ -775,7 +773,7 @@ function Versions({
                               >
                                 <StatusGlyph status={v.status} size={9} className='shrink-0' />
                                 {versionName(v)}
-                                {v.published && <HugeiconsIcon icon={Globe02Icon} size={11} className='shrink-0' />}
+                                {v.live && <HugeiconsIcon icon={Globe02Icon} size={11} className='shrink-0' />}
                               </button>
                             }
                           />
@@ -913,7 +911,7 @@ function Versions({
                               {versionName(version)}
                             </span>
                             {held && <span className='text-[11px] leading-[16px] text-muted-foreground'>pinned</span>}
-                            <PublishedGlyph version={version} />
+                            <LiveGlyph version={version} />
                             <SavedGlyph project={project} version={version} />
                             {version.direction && (
                               // Its direction for the next version: read it on hover, edit it on click.
@@ -968,6 +966,73 @@ function Versions({
         </div>
       </div>
     </section>
+  );
+}
+
+// Where the visual is in use, and the step that changes it. The live version (its defineVisual `live`) is what the design
+// system and the site draw now; the pick can be ahead of it while a new direction is explored. On the live version: a
+// Live mark naming where. On any other: a link back to the live one. On the pick, while it isn't live: Put to use, which
+// copies the job for your agent (putToUsePrompt, use-visuals step 8), since moving a drawing into the system is code.
+function InUse({
+  project,
+  visual,
+  version,
+  visualType,
+  editable,
+}: {
+  project: VisualProject;
+  visual: Visual;
+  version: VisualVersion;
+  visualType?: VisualType;
+  editable: boolean;
+}) {
+  const navigate = useNavigate();
+  const live = visual.live;
+  const name = versionName(version);
+  if (live?.studioId === version.studioId)
+    return (
+      <Tip label={`${name} is what ${live.live} shows now`}>
+        <span className='mr-1 inline-flex h-7 max-w-[20rem] items-center gap-1.5 rounded-md px-2 text-xs text-foreground'>
+          <HugeiconsIcon icon={Globe02Icon} size={13} className='shrink-0' />
+          <span className='font-medium'>Live</span>
+          <span className='truncate text-muted-foreground max-sm:hidden'>on {live.live}</span>
+        </span>
+      </Tip>
+    );
+  const promote = editable && version.status === 'selected';
+  return (
+    <>
+      {live && (
+        <Tip label={`Open ${versionName(live)}, what ${live.live} shows now`}>
+          <button
+            type='button'
+            onClick={() => void navigate({ to: versionHref(visual, live) as never })}
+            className='mr-1 inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
+          >
+            <HugeiconsIcon icon={Globe02Icon} size={13} className='shrink-0' />
+            <span>
+              {versionName(live)}
+              <span className='max-sm:sr-only'> is live</span>
+            </span>
+          </button>
+        </Tip>
+      )}
+      {promote && (
+        <Tip label={live ? `Replace ${versionName(live)} on ${live.live} with ${name}` : visualType ? `Put ${name} where a ${visualType.label.toLowerCase()} ships` : `Put ${name} where it’s for`}>
+          <Button
+            size='sm'
+            className='mr-1'
+            onClick={() =>
+              void navigator.clipboard
+                .writeText(putToUsePrompt(project, visual, version, visualType))
+                .then(() => toast.add({ title: `Prompt copied. Your agent puts ${name} to use.` }))
+            }
+          >
+            Put to use
+          </Button>
+        </Tip>
+      )}
+    </>
   );
 }
 
@@ -1054,7 +1119,7 @@ function VisualDetail({
     });
   };
   const versions = visual.versions.map(v => (pending[v.studioId] ? { ...v, ...pending[v.studioId] } : v));
-  const shownVisual = { ...visual, versions, selected: versions.find(v => v.status === 'selected') ?? null };
+  const shownVisual = { ...visual, versions, selected: versions.find(v => v.status === 'selected') ?? null, live: versions.find(v => v.live) ?? null };
   const current = versions.find(v => v.path === item.path)!;
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [directing, setDirecting] = useState<string | null>(null);
@@ -1149,21 +1214,29 @@ function VisualDetail({
       {canExport() && <ExportDialog />}
       <header className='flex shrink-0 items-center gap-3 pt-3 pr-5 pl-[max(1.25rem,calc(var(--studio-bar-inset,0px)+0.75rem))]'>
         <div className='min-w-0'>
-          {/* Its name, then what visual type it is and its size. */}
           <h1 className='truncate text-base font-semibold tracking-tight text-foreground'>
             {visualName(visual)}
           </h1>
-          {/* Each format's line in the same cell, only the one shown visible, so the formats beside it hold still. */}
-          <div className='grid text-xs text-muted-foreground tabular-nums'>
-            {current.formats.map(id => (
-              <p
-                key={id}
-                aria-hidden={id !== atFor(current) || undefined}
-                className={`col-start-1 row-start-1 truncate ${id === atFor(current) ? '' : 'invisible'}`}
-              >
-                {[visualType?.label, `${FORMATS[id].width}×${FORMATS[id].height}`].filter(Boolean).join(' · ')}
-              </p>
-            ))}
+          {/* Its visual type, a link to what that type is, then its size: each format's in the same cell, only the one shown
+              visible, so the formats beside it hold still. */}
+          <div className='flex min-w-0 text-xs text-muted-foreground tabular-nums'>
+            {visualType && (
+              <Link to={'/visuals/types' as never} hash={visualType.id} className='truncate hover:text-foreground hover:underline'>
+                {visualType.label}
+              </Link>
+            )}
+            <div className='grid shrink-0'>
+              {current.formats.map(id => (
+                <p
+                  key={id}
+                  aria-hidden={id !== atFor(current) || undefined}
+                  className={`col-start-1 row-start-1 truncate ${id === atFor(current) ? '' : 'invisible'}`}
+                >
+                  {visualType && <>&nbsp;·&nbsp;</>}
+                  {FORMATS[id].width}×{FORMATS[id].height}
+                </p>
+              ))}
+            </div>
           </div>
         </div>
         {current.formats.length > 1 && (
@@ -1190,6 +1263,7 @@ function VisualDetail({
           </div>
         )}
         <div className='ml-auto flex shrink-0 items-center gap-1'>
+          <InUse project={project} visual={shownVisual} version={current} visualType={visualType} editable={editable} />
           {canExport() && (
             // The version on the stage at each of its formats, downloaded (ExportDialog.tsx). Saving it to the project is on
             // its card's menu in the versions panel, as on Overview.

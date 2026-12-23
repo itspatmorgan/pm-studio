@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { chooseVersions, fileName, planExport, type ExportSettings } from '../exportPlan.ts';
 import { encode } from './export.ts';
+import { withDeclared } from '../declaration.ts';
 import { drawingHash } from './drawing.ts';
 import { zip } from './zip.ts';
 import { savedProblems, withSaved, withoutSaved, type SavedEntry } from '../saved.ts';
@@ -26,8 +27,9 @@ const card: Visual = {
   type: 'project-card',
   versions: [version('a', 1), picked, version('d', 3)],
   selected: picked,
+  live: null,
 };
-const scene: Visual = { ...card, id: 'ade/scenes/hero', folder: 'scenes/hero', versions: [version('c', 1), version('e', 2)], selected: null };
+const scene: Visual = { ...card, id: 'ade/scenes/hero', folder: 'scenes/hero', versions: [version('c', 1), version('e', 2)], selected: null, live: null };
 const index: VisualsContribution = {
   projects: [{ studioId: 'p'.repeat(16), id: 'ade', title: 'ADÉ', line: '', visuals: [card.id, scene.id], saved: [] }],
   visuals: [card, scene],
@@ -98,7 +100,8 @@ test('a drawing’s fingerprint ignores where the version stands, what comes nex
   const source = `export const visual = defineVisual({ format: 'board-card', type: 'project-card' });\nexport default () => null;\n`;
   const picked = source.replace("type: 'project-card'", "type: 'project-card', status: 'selected', direction: 'Bigger'");
   assert.equal(drawingHash(picked), drawingHash(source));
-  assert.equal(drawingHash(source.replace('project-card', 'feature-art')), drawingHash(source));
+  assert.equal(drawingHash(source.replace('project-card', 'article-cover')), drawingHash(source));
+  assert.equal(drawingHash(withDeclared(source, 'live', 'example.com/work')), drawingHash(source));
   assert.notEqual(drawingHash(source.replace('null', '<div />')), drawingHash(source));
 });
 

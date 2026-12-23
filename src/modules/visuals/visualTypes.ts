@@ -8,20 +8,24 @@
 //   metadata:
 //     label: Project card
 //     short: Card                   (its word in a project's navigation, "Card · Missed threats")
+//     group: Website                (what it's for: Website, Writing, Social or Video)
 //     formats: board-card           (from lib/formats.ts, separated by commas)
+//     gives: "One 800×450 card for the grid of work…"                (what they get back, in a sentence or two)
+//     ships: "Into the design system as the card the grid of work draws."   (where the pick goes when it's put to use)
 //   ---
 //   # Project card
 //   …how to make one: compose it, check it…
 //
 // To change a visual type, edit its skill; to add one, add a skill with this metadata. A design system overrides a
 // visual type for the projects that use it with a skill of its own of the same name (shared.tsx, instructionsFor).
-// Every version of a visual names exactly one in its defineVisual (`type`). Other skills here (use-visuals) aren't
+// A visual names one in its versions' defineVisual (`type`), or none: a type is for a thing the studio makes again and again,
+// with a clear job and a skill worth writing. Other skills here (use-visuals) aren't
 // visual types.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import type { VisualType } from './visuals.ts';
+import { GROUPS, type Group, type VisualType } from './visuals.ts';
 
 export type { VisualType };
 
@@ -58,13 +62,16 @@ function readVisualType(id: string, source: string, file: string): VisualType | 
   const { fields, metadata, text } = parsed;
   if (!ID.test(id)) return 'should be named in lowercase words and dashes, like project-card.';
   const formats = metadata.formats.split(',').map(f => f.trim()).filter(Boolean);
-  const [label, short, description] = [metadata.label, metadata.short, fields.description];
+  const [label, short, description, gives, ships] = [metadata.label, metadata.short, fields.description, metadata.gives, metadata.ships];
   if (!label || !short || !description)
     return 'needs a description, and a label and a short word for the navigation in its metadata.';
+  if (!GROUPS.includes(metadata.group as Group)) return `needs a group in its metadata: ${GROUPS.join(', ')}.`;
+  if (!gives || !ships)
+    return 'needs `gives` (what they get back) and `ships` (where its pick goes) in its metadata.';
   if (!formats.length || formats.some(f => !(f in FORMATS)))
     return `needs formats from lib/formats.ts (${Object.keys(FORMATS).join(', ')}).`;
   if (!text) return 'needs its instructions after the frontmatter: how to compose one, and how to check it.';
-  return { id, label, short, description, formats: formats as FormatId[], file, text };
+  return { id, label, short, group: metadata.group as Group, description, gives, ships, formats: formats as FormatId[], file, text };
 }
 
 /** Every visual type, in folder order. `problems` names each visual type's skill that can't be read, with the reason. */

@@ -104,7 +104,8 @@ export default {
       const readVisual = (folder: string, files: string[]) => {
         const at = `${where}/${folder}`;
         const versions: VisualVersion[] = [];
-        let visualType: VisualType | undefined;
+        // Its visual type, or none: undefined until its first version says.
+        let visualType: VisualType | null | undefined;
         for (const file of files.sort()) {
           const where = `${at}/${file}`;
           const source = fs.readFileSync(path.join(dir, folder, file), 'utf8');
@@ -114,13 +115,14 @@ export default {
           const declared = readDeclaration(source);
           const format = declared?.format as FormatId | undefined;
           if (!format || !(format in FORMATS)) {
-            fail(where, 'needs `export const visual = defineVisual({ format: …, type: … })` with a format from lib/formats.ts.');
+            fail(where, 'needs `export const visual = defineVisual({ format: … })` with a format from lib/formats.ts.');
             continue;
           }
-          const own = TYPES.find(f => f.id === declared?.type);
-          if (!own)
-            fail(where, `declares no known visual type: use one this studio has (${TYPES.map(f => f.id).join(', ') || 'none yet'}).`);
-          else if (visualType && own !== visualType) fail(where, `declares the visual type ${own.id}, but ${folder}'s other versions are ${visualType.id}.`);
+          const own = declared?.type === undefined ? null : TYPES.find(f => f.id === declared.type);
+          if (own === undefined)
+            fail(where, `declares the visual type "${declared?.type}", which this studio doesn't have: use one it does (${TYPES.map(f => f.id).join(', ') || 'none yet'}), or leave it out.`);
+          else if (visualType !== undefined && own !== visualType)
+            fail(where, `declares ${own ? `the visual type ${own.id}` : 'no visual type'}, but ${folder}'s other versions declare ${visualType?.id ?? 'none'}.`);
           else visualType = own;
           // Its other formats: each one its visual type uses, none twice and none its own `format`.
           const alsoAt = (declared?.alsoAt ?? []) as FormatId[];
@@ -136,9 +138,6 @@ export default {
           const status = declared?.status ?? 'exploring';
           if (!STATUSES.includes(status as Status) || status === 'exploring' && declared?.status)
             fail(where, `declares the status "${status}": use 'selected' or 'rejected', or leave it out while it's in the running.`);
-          const published = declared?.published;
-          if (published !== undefined && !(/^\d{4}-\d{2}-\d{2}$/.test(published) && !Number.isNaN(Date.parse(published))))
-            fail(where, `declares published: "${published}": use the day it went live, like 2026-12-21.`);
           // A film's version says where each of its formats plays from.
           const film = declared?.film;
           if (film)
@@ -153,21 +152,27 @@ export default {
             ...(declared?.still !== undefined && { still: declared.still }),
             ...(film && { film }),
             status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
-            ...(published && { published }),
             ...(declared?.direction && { direction: declared.direction }),
+            ...(declared?.live && { live: declared.live }),
           });
+          if (declared?.live !== undefined && !declared.live.trim())
+            fail(where, "declares live without where: name where it's in use, such as 'itspatmorgan.com/work'.");
         }
         const selected = versions.filter(v => v.status === 'selected');
         if (selected.length > 1) fail(at, 'has more than one selected version; select one.');
+        const live = versions.filter(v => v.live);
+        if (live.length > 1)
+          fail(at, `has more than one live version (${live.map(v => v.path.split('/').at(-1)).join(', ')}); only the one in use keeps live.`);
         if (!versions.length) return;
         projectVisuals.push({
           id: `${project}/${folder}`,
           project,
           projectStudioId: String(meta.studioId ?? ''),
           folder,
-          type: visualType?.id ?? '',
+          type: visualType?.id ?? null,
           versions,
           selected: selected[0] ?? null,
+          live: live[0] ?? null,
         });
       };
 
@@ -331,7 +336,7 @@ export default {
         inputs: [...sharedFiles(visual.project), KIT],
       };
     });
-    // What a link to a project shows when it's shared: a visual drawn at a share card's shape where one is (a share card,
+    // What a link to a project shows when it's shared: a visual drawn at a link preview's shape where one is (a link preview,
     // then the board's wide tile), otherwise its first visual at its own format, fitted to the card.
     const CARD_SHAPES: FormatId[] = ['share-card', 'board-wide'];
     const shares: ModuleCoverRequest[] = [];

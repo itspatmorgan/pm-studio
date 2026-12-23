@@ -4,7 +4,7 @@ import { DividingField } from '@/systems/uads/components/dividing-field';
 import { serif, statement } from '@/systems/uads/components/type';
 
 // The name over the drawing the home page opens with.
-export const visual = defineVisual({ format: 'share-card', type: 'feature-art' });
+export const visual = defineVisual({ format: 'share-card', type: 'link-preview' });
 
 export default function Version() {
   return (

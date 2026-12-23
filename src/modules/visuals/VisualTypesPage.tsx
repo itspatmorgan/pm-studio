@@ -1,24 +1,23 @@
-// Visual types, at /visuals/types: every visual type Visuals makes (visualTypes.ts), the formats it's drawn at, and how
-// to make it, the skill an agent follows. It says where each skill is, which design systems override it (a system skill
-// of the same name), and how to change them: Edit and New visual type copy a prompt for an agent, since a visual type
-// is a skill in the module.
+// Visual types, at /visuals/types: the kinds of visual this studio makes often, grouped by what they're for. Each shows only
+// what someone needs to choose one and ask for it, and the skill that makes it, which is what a visual type is
+// (visualTypes.ts), opened in place. Each has an anchor (#<id>), which New visual and a visual's
+// page link to. Edit skill and New visual type copy a prompt for an agent.
 import { Fragment, useState, type ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, ArrowLeft01Icon } from '@hugeicons/core-free-icons';
+import { ArrowDown01Icon, ArrowLeft01Icon, Copy01Icon } from '@hugeicons/core-free-icons';
 import { Link } from '@tanstack/react-router';
-import { useManifest, useMe, type Manifest } from '#studio/data';
+import { allPrototypes, useManifest, useMe, type Manifest } from '#studio/data';
 import { Button, toast } from '#studio/components';
 import { FORMATS } from './lib/formats.ts';
 import { canFeature as canChangeStudio } from './feature.ts';
-import { data, overridesOf } from './shared.tsx';
-import type { VisualType } from './visuals.ts';
+import { Cover, data, overridesOf, useOrigins, useStable, versionHref, visualName } from './shared.tsx';
+import { GROUPS, type Visual, type VisualType } from './visuals.ts';
 
 const FOLDER = 'src/modules/visuals/skills/';
-const code = (text: string) => <code className='font-mono text-[0.85em]'>{text}</code>;
 
-// The instructions' Markdown, drawn simply: headings, lists, paragraphs, `code` and **bold**. They're plain prose.
+// The instructions' Markdown, drawn simply: headings, lists, paragraphs, `code` and **bold**, a link as its words.
 function inline(text: string) {
-  return text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((part, i) =>
+  return text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((part, i) =>
     part.startsWith('`') ? (
       <code key={i} className='rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]'>
         {part.slice(1, -1)}
@@ -34,7 +33,7 @@ function inline(text: string) {
 }
 function Instructions({ text }: { text: string }) {
   const blocks: ReactNode[] = [];
-  let list: string[] = [];
+  let list: { text: string; nested: boolean }[] = [];
   let paragraph: string[] = [];
   const flush = () => {
     if (paragraph.length) blocks.push(<p key={blocks.length}>{inline(paragraph.join(' '))}</p>);
@@ -42,7 +41,9 @@ function Instructions({ text }: { text: string }) {
       blocks.push(
         <ul key={blocks.length} className='list-disc space-y-1 pl-5'>
           {list.map((item, i) => (
-            <li key={i}>{inline(item)}</li>
+            <li key={i} className={item.nested ? 'ml-5' : undefined}>
+              {inline(item.text)}
+            </li>
           ))}
         </ul>,
       );
@@ -51,7 +52,7 @@ function Instructions({ text }: { text: string }) {
   };
   for (const line of text.split('\n')) {
     const heading = /^(#{1,3})\s+(.*)$/.exec(line);
-    const item = /^\s*[-*]\s+(.*)$/.exec(line);
+    const item = /^(\s*)[-*]\s+(.*)$/.exec(line);
     if (heading) {
       flush();
       // Their own title repeats the visual type's name above it.
@@ -63,8 +64,8 @@ function Instructions({ text }: { text: string }) {
         );
     } else if (item) {
       if (paragraph.length) flush();
-      list.push(item[1]!);
-    } else if (/^\s{2,}\S/.test(line) && list.length) list[list.length - 1] += ` ${line.trim()}`;
+      list.push({ text: item[2]!, nested: item[1] !== '' });
+    } else if (/^\s{2,}\S/.test(line) && list.length) list[list.length - 1]!.text += ` ${line.trim()}`;
     else if (!line.trim()) flush();
     else {
       if (list.length) flush();
@@ -81,68 +82,84 @@ const copyPrompt = (prompt: string, title: string) =>
     () => toast.add({ title }),
   );
 
-function TypeRow({ manifest, visualType, uses, admin }: { manifest: Manifest | null | undefined; visualType: VisualType; uses: number; admin: boolean }) {
+// One type, at a glance: a picture of one, what it is, its sizes, the prompt that asks for one, and its skill, opened in place.
+function TypeSection({ manifest, visualType, example, admin }: { manifest: Manifest | null | undefined; visualType: VisualType; example?: Visual; admin: boolean }) {
   const [open, setOpen] = useState(false);
   const overrides = overridesOf(manifest, visualType);
+  const origins = useOrigins(manifest as Manifest, useStable(example ? [example] : []));
+  const skill = `${visualType.id}-skill`;
   return (
-    <li className='py-5'>
-      <div className='flex items-start justify-between gap-4'>
-        <div className='min-w-0'>
-          <h2 className='text-base font-medium text-foreground'>{visualType.label}</h2>
-          <p className='mt-0.5 text-sm text-muted-foreground'>{visualType.description}</p>
-        </div>
-        {admin && (
+    <section id={visualType.id} className='grid scroll-mt-6 gap-x-8 gap-y-4 py-6 sm:grid-cols-[240px_1fr]'>
+      {example ? (
+        <Link
+          to={versionHref(example) as never}
+          aria-label={`Open ${visualName(example)}`}
+          className='block self-start overflow-hidden rounded-lg bg-muted/40 outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        >
+          <Cover visual={example} origin={origins[example.id]} />
+        </Link>
+      ) : (
+        <div className='flex aspect-[16/10] items-center justify-center self-start rounded-lg border border-dashed text-xs text-muted-foreground'>None made yet</div>
+      )}
+      <div className='min-w-0'>
+        <h3 className='text-base font-semibold tracking-tight text-foreground'>{visualType.label}</h3>
+        <p className='mt-1 text-sm leading-6 text-foreground'>{visualType.description.replace(/\s*Use it to .*$/, '')}</p>
+        <ul className='mt-1 flex flex-wrap gap-x-4 text-sm leading-6 text-muted-foreground tabular-nums'>
+          {visualType.formats.map(id => (
+            <li key={id}>
+              {FORMATS[id].label} {FORMATS[id].width}×{FORMATS[id].height}
+            </li>
+          ))}
+        </ul>
+        <div className='mt-3 flex items-center gap-1'>
           <Button
             variant='outline'
             size='sm'
-            className='shrink-0'
             onClick={() =>
-              copyPrompt(
-                `Change how to make the "${visualType.label}" visual type, the skill in ${visualType.file}: `,
-                `Its skill is ${visualType.file}.`,
-              )
+              void navigator.clipboard
+                .writeText(
+                  `Make a visual in Visuals, following the use-visuals skill and the ${visualType.id} skill (${visualType.file}). Read the project's documents first, if it has any. It's for: `,
+                )
+                .then(() => toast.add({ title: 'Prompt copied. Paste it to your agent and say what it’s for.' }))
             }
           >
-            Edit
+            <HugeiconsIcon icon={Copy01Icon} data-icon='inline-start' />
+            Copy prompt
           </Button>
+          <Button variant='ghost' size='sm' aria-expanded={open} aria-controls={skill} onClick={() => setOpen(o => !o)}>
+            {open ? 'Hide skill' : 'View skill'}
+            <HugeiconsIcon icon={ArrowDown01Icon} data-icon='inline-end' className={open ? 'rotate-180' : ''} />
+          </Button>
+        </div>
+        {open && (
+          <div id={skill} className='mt-4 rounded-lg border border-border'>
+            <div className='flex min-h-11 items-center justify-between gap-3 border-b border-border py-1.5 pr-2 pl-4'>
+              <span className='min-w-0 truncate font-mono text-xs text-muted-foreground'>{visualType.file}</span>
+              {admin && (
+                <Button
+                  variant='ghost'
+                  size='sm'
+                  onClick={() => copyPrompt(`Change the ${visualType.id} skill (${visualType.file}), which makes the "${visualType.label}" visual type: `, `The skill is ${visualType.file}.`)}
+                >
+                  Edit skill
+                </Button>
+              )}
+            </div>
+            <div className='px-4 py-3'>
+              <Instructions text={visualType.text} />
+            </div>
+            {overrides.map(o => (
+              <p key={o.key} className='border-t border-border px-4 py-3 text-sm leading-6 text-muted-foreground'>
+                {o.system} has its own skill for this:{' '}
+                <Link {...o.link!} className='text-foreground underline underline-offset-2'>
+                  {o.file}
+                </Link>
+              </p>
+            ))}
+          </div>
         )}
       </div>
-      <dl className='mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs'>
-        <dt className='text-muted-foreground'>Formats</dt>
-        <dd className='text-foreground tabular-nums'>
-          {visualType.formats.map(id => `${FORMATS[id].label} ${FORMATS[id].width}×${FORMATS[id].height}`).join(' · ')}
-        </dd>
-        <dt className='text-muted-foreground'>In use</dt>
-        <dd className='text-foreground'>{uses === 1 ? '1 visual' : `${uses} visuals`}</dd>
-        <dt className='text-muted-foreground'>How to make it</dt>
-        <dd className='min-w-0 truncate font-mono text-[11px] text-muted-foreground'>{visualType.file}</dd>
-        {overrides.map(o => (
-          <Fragment key={o.key}>
-            <dt className='text-muted-foreground'>{o.system}</dt>
-            <dd className='min-w-0 truncate text-foreground'>
-              Overrides it for its projects with{' '}
-              <Link {...o.link!} className='font-mono text-[11px] text-primary hover:underline'>
-                {o.file}
-              </Link>
-            </dd>
-          </Fragment>
-        ))}
-      </dl>
-      <button
-        type='button'
-        aria-expanded={open}
-        onClick={() => setOpen(o => !o)}
-        className='mt-3 flex items-center gap-1 text-xs font-medium text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring'
-      >
-        <HugeiconsIcon icon={ArrowDown01Icon} size={14} className={open ? '' : '-rotate-90'} />
-        {open ? 'Hide how to make it' : 'Read how to make it'}
-      </button>
-      {open && (
-        <div className='mt-3 rounded-lg bg-muted/50 px-4 py-3'>
-          <Instructions text={visualType.text} />
-        </div>
-      )}
-    </li>
+    </section>
   );
 }
 
@@ -151,29 +168,37 @@ export function VisualTypesPage() {
   const me = useMe();
   const index = data(manifest);
   const admin = canChangeStudio(me);
-  const visualTypes = index?.types ?? [];
-  const uses = (id: string) => index?.visuals.filter(v => v.type === id).length ?? 0;
+  // Each visual type with a picked visual of it, from the project that uses it most: never an archived one, whose files a
+  // published studio doesn't have. The most used come first within a group, so the page reads as what this studio makes.
+  const archived = new Set(allPrototypes(manifest).filter(p => p.contributorKey === 'visuals' && p.status === 'archived').map(p => p.id));
+  const types = (index?.types ?? [])
+    .map(visualType => {
+      const visuals = index?.visuals.filter(v => v.type === visualType.id && !archived.has(v.project)) ?? [];
+      const count = (project: string) => visuals.filter(v => v.project === project).length;
+      const example = [...visuals].sort((a, b) => Number(Boolean(b.selected)) - Number(Boolean(a.selected)) || count(b.project) - count(a.project))[0];
+      return { visualType, example, total: visuals.length };
+    })
+    .sort((a, b) => b.total - a.total);
+  const groups = GROUPS.map(group => ({ group, types: types.filter(t => t.visualType.group === group) })).filter(g => g.types.length);
   return (
-    <main className='mx-auto w-full max-w-3xl px-6 pt-12 pb-16'>
+    <main className='mx-auto w-full max-w-4xl px-6 pt-12 pb-16'>
       <Link to={'/visuals' as never} className='mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground'>
         <HugeiconsIcon icon={ArrowLeft01Icon} size={14} />
         Visuals
       </Link>
-      <header className='mb-2 flex items-start justify-between gap-4'>
+      <header className='flex items-start justify-between gap-4 max-sm:flex-col'>
         <div className='min-w-0'>
           <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Visual types</h1>
-          <p className='mt-1 text-sm leading-6 text-muted-foreground'>
-            A visual type sets the formats a visual is drawn at, and says how to make it: what it’s for, how to compose it, and how
-            to check it. That’s a skill your agent follows whenever it makes one.
-          </p>
+          <p className='mt-1 text-sm leading-6 text-muted-foreground'>The kinds of visual made often here. Each is a skill your agent follows to make one. Anything else needs no type.</p>
         </div>
         {admin && (
           <Button
             size='sm'
+            variant='outline'
             className='mt-1 shrink-0'
             onClick={() =>
               copyPrompt(
-                `Add a visual type: a skill in ${FOLDER}<type>/SKILL.md with a label, a short word and formats in its metadata, like the visual types already there (src/modules/visuals/visualTypes.ts). It's for: `,
+                `Add a visual type: a skill in ${FOLDER}<type>/SKILL.md with a label, a short word, a group, formats, what it gives and where its pick ships in its metadata, like the visual types already there (src/modules/visuals/visualTypes.ts). It's for: `,
                 `Visual types are skills in ${FOLDER}.`,
               )
             }
@@ -182,19 +207,18 @@ export function VisualTypesPage() {
           </Button>
         )}
       </header>
-      <ul className='divide-y divide-border'>
-        {visualTypes.map(visualType => (
-          <TypeRow key={visualType.id} manifest={manifest} visualType={visualType} uses={uses(visualType.id)} admin={admin} />
-        ))}
-      </ul>
-      <section className='mt-8 rounded-lg border border-border px-5 py-4 text-sm leading-6 text-muted-foreground'>
-        <h2 className='mb-1 text-sm font-medium text-foreground'>Changing them</h2>
-        <p>
-          Each visual type is a skill in {code(FOLDER)}, with its label and formats in the skill’s metadata. Edit a skill to change
-          a visual type, or add one to make a new visual type. To give one design system its own way of making a visual type, add a
-          skill with the same name to that system’s {code('skills/')}; projects that use the system follow it instead.
-        </p>
-      </section>
+      {groups.map(({ group, types }) => (
+        <section key={group} aria-labelledby={`group-${group.toLowerCase()}`} className='mt-10'>
+          <h2 id={`group-${group.toLowerCase()}`} className='border-b border-border pb-2 text-sm font-medium text-muted-foreground'>
+            {group}
+          </h2>
+          <div className='divide-y divide-border'>
+            {types.map(({ visualType, example }) => (
+              <TypeSection key={visualType.id} manifest={manifest} visualType={visualType} example={example} admin={admin} />
+            ))}
+          </div>
+        </section>
+      ))}
     </main>
   );
 }

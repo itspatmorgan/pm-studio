@@ -1,6 +1,6 @@
 // The shared formats library. A format is a named canvas size, independent of any brand: a visual is composed at its
 // format's pixel size and scaled to wherever it is shown, so its layout never reflows between a tile, a peek, and an
-// export. Channel formats are the common sizes a visual is published at (a share card, a slide, a social post, a page's
+// export. Channel formats are the common sizes a visual is published at (a link preview, a slide, a social post, a page's
 // scene); board formats are the tile shapes the Featured board composes for. Add a format here, never in a view.
 
 export type Format = {
@@ -15,10 +15,10 @@ export type Format = {
 };
 
 export const FORMATS = {
-  'share-card': { label: 'Share card', width: 1200, height: 630, note: 'The image shown when a link is shared', group: 'channel' },
+  'share-card': { label: 'Link preview', width: 1200, height: 630, note: 'The image shown when a link is shared', group: 'channel' },
   slide: { label: 'Slide', width: 1920, height: 1080, note: '16:9 presentation slide', group: 'channel' },
   'social-portrait': { label: 'Social post', width: 1080, height: 1350, note: '4:5 post for X and LinkedIn', group: 'channel' },
-  scene: { label: 'Scene', width: 1120, height: 720, note: 'A case study scene at the size its stage is drawn, with room for its caption', group: 'channel' },
+  scene: { label: 'Scene', width: 1120, height: 720, note: 'A product scene at the size its stage is drawn, with room for its caption', group: 'channel' },
   figure: { label: 'Figure', width: 860, height: 720, note: 'A figure beside its name on a page, with its caption', group: 'channel' },
   'figure-wide': { label: 'Wide figure', width: 1240, height: 640, note: 'A figure as wide as the page, with its caption', group: 'channel' },
   video: { label: 'Video', width: 1920, height: 1080, note: '16:9 film for a site, YouTube and LinkedIn', group: 'channel' },

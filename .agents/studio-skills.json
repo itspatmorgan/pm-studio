@@ -161,45 +161,53 @@
       "kind": "link",
       "hash": "bd6ea023e7ec6524fa7dbacaebaa986fba3493ecce4d0e1083ff4cc275a36a4a"
     },
-    ".agents/skills/studio-module-visuals-case-study-scene/SKILL.md": {
+    ".agents/skills/studio-module-visuals-article-cover/SKILL.md": {
       "kind": "file",
-      "hash": "51d82b8bbe26210ef5080c23d6148e5f5453789e01d7a3800fec80bf05095276"
+      "hash": "704e72ec2967f82e4328950d6ca34adc1c2c0458220fa0f3ef199eb81df3ad89"
     },
-    ".claude/skills/studio-module-visuals-case-study-scene": {
+    ".claude/skills/studio-module-visuals-article-cover": {
       "kind": "link",
-      "hash": "cf0393fef92c081cf3ccedaae4847bb8bc332262d4d337ea4d4a75ca789638c6"
+      "hash": "ac5987480ea0ad0dcff459399a490cf1d200269c910c31c99ea9f29da312c7a4"
     },
-    ".agents/skills/studio-module-visuals-feature-art/SKILL.md": {
+    ".agents/skills/studio-module-visuals-demo-clip/SKILL.md": {
       "kind": "file",
-      "hash": "2bb1135db984e0c7c439c9e913b1b72ee0215feb027d88cec4766f655988a0c8"
+      "hash": "d26a10cca1db8c90dbf920f0d3f8e7bff89abf5ad6f96076ef9954196d07f629"
     },
-    ".claude/skills/studio-module-visuals-feature-art": {
+    ".claude/skills/studio-module-visuals-demo-clip": {
       "kind": "link",
-      "hash": "af8d19ad618c121fc7f5e8dc6f24e6804213afd74e89d57ea28bdb1282b6434a"
+      "hash": "21b678417452a1df4da024b2079fa7d1ae9e0ae1f352baac389047a34ae948ac"
     },
-    ".agents/skills/studio-module-visuals-identity/SKILL.md": {
+    ".agents/skills/studio-module-visuals-illustration/SKILL.md": {
       "kind": "file",
-      "hash": "9a3b9c0733c39392cf472949606830f2c04c30dbc35ba79e1e6361dbcb80230c"
+      "hash": "22ccaf75f886259ca5263a4162216e10b6b9cb07eba31e742ec3ee25d12dfe65"
     },
-    ".claude/skills/studio-module-visuals-identity": {
+    ".claude/skills/studio-module-visuals-illustration": {
       "kind": "link",
-      "hash": "0c9c4b55c11e8cfc66b1cb93c0a87c13bb4b4245ccd6a4160a980a1b844b834c"
+      "hash": "4809e8031c5f612096a710ad6c7e6dafa0701f54fd8bab144672ba5deda12b00"
     },
-    ".agents/skills/studio-module-visuals-live-graphic/SKILL.md": {
+    ".agents/skills/studio-module-visuals-interactive-graphic/SKILL.md": {
       "kind": "file",
-      "hash": "8a1f2c0240ce14d70bf0327e8825583789882be8fd1b45e1636860963f51528a"
+      "hash": "58ffc5b83ce336ce406d7a29a33604178d47887318cdcf17270e4918bd3891c3"
     },
-    ".claude/skills/studio-module-visuals-live-graphic": {
+    ".claude/skills/studio-module-visuals-interactive-graphic": {
       "kind": "link",
-      "hash": "6077f913d1f5364d8cc8a54bd57ec857bc6de717b54d7fca32ca258ed4d7482f"
+      "hash": "43c43915196afa0f4364785c9b007923d8caa52187e4ba5f40ec31ecdff3471f"
     },
-    ".agents/skills/studio-module-visuals-page-figure/SKILL.md": {
+    ".agents/skills/studio-module-visuals-link-preview/SKILL.md": {
       "kind": "file",
-      "hash": "25a8149b5d31a5fe17c23c8a05aaf0cf8c8624bef684b98c6053ad108dc2a94d"
+      "hash": "d48b2311fd37e54c14047397b4b9573b23211e8868dd09d90a642017390d43e6"
     },
-    ".claude/skills/studio-module-visuals-page-figure": {
+    ".claude/skills/studio-module-visuals-link-preview": {
       "kind": "link",
-      "hash": "ea395b9e199d9d224eafb0b98e868142a171c5599ad8be383e8259997491e369"
+      "hash": "756057c4252f669fc00a03c3ec466ec6bee38bc8790791fd8cdf3c6e6b9bca43"
+    },
+    ".agents/skills/studio-module-visuals-product-scene/SKILL.md": {
+      "kind": "file",
+      "hash": "d0f8522f9701c5cb3a6373a844f55e34c365993776e59d45618e6f07dede183b"
+    },
+    ".claude/skills/studio-module-visuals-product-scene": {
+      "kind": "link",
+      "hash": "2d3105ac61389a0c62a03bcae228d4c5f832bfa79846a39a6aa23a6b903d9bb2"
     },
     ".agents/skills/studio-module-visuals-project-card/SKILL.md": {
       "kind": "file",
@@ -211,7 +219,7 @@
     },
     ".agents/skills/studio-module-visuals-reel/SKILL.md": {
       "kind": "file",
-      "hash": "29876c893af5bbf32579459993bc63b828d789c51d0288c9edd5b5c7f8731175"
+      "hash": "e2f8b971a1a403ee23478bdd996cd0c73f0b992e6f6fe0024fbdcfb4dfc2942a"
     },
     ".claude/skills/studio-module-visuals-reel": {
       "kind": "link",

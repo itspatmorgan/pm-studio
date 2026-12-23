@@ -1,10 +1,13 @@
 ---
 name: reel
-description: "A short film of finished work, cut together from recordings of the real thing. Use it to make a reel, or a launch or feature clip, in Visuals."
+description: "A short film of finished work, cut together from recordings of the real thing. One feature on its own is a demo clip. Use it to make a reel in Visuals."
 metadata:
   label: Reel
   short: Reel
-  formats: video, video-screen, video-tall, video-square
+  group: Video
+  formats: video, video-screen, video-tall
+  gives: "A storyboard first, then a rough cut, then the film, recorded from the real product at a screen, wide or tall format. Each round you review is a version."
+  ships: "Saved as a film to hosted media, and set on the page that plays it."
 ---
 
 # Reel

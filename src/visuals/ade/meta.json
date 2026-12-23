@@ -10,14 +10,15 @@
   ],
   "order": [
     "story.excalidraw",
-    "auto-accepted",
-    "hero",
-    "missed-threats",
-    "readable-rules",
-    "starts-at-the-threat",
-    "preview-before-live",
-    "team-control",
-    "under-2-hours"
+    "work-card",
+    "case-study",
+    "case-study/missed-threats",
+    "case-study/starts-at-the-threat",
+    "case-study/hero",
+    "case-study/readable-rules",
+    "case-study/team-control",
+    "case-study/preview-before-live",
+    "case-study/under-2-hours"
   ],
   "studioId": "qfyt3y16jwwywj5x"
 }
