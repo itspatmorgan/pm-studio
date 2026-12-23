@@ -48,7 +48,7 @@
     margin-top: -1rem;
   }
 }
-/* Every slide is cut to one frame, 16 by 9 as a project's card is, on the page's dotted paper, and its demo is drawn whole in it, centred,
+/* Every slide is cut to one frame, 16 by 9 as a project's card is, on plain paper, since a row of them is busy enough, and its demo is drawn whole in it, centred,
    so a short one isn't left high and a tall one isn't cut off. Until it's made, the frame holds its place. */
 .frame {
   aspect-ratio: 16 / 9;

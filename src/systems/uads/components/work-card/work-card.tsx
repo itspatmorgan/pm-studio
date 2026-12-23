@@ -11,10 +11,10 @@ import { Cast } from '../hatch';
 const products = { 'sublime-agents': () => <SublimeCard />, 'query-language': () => <QueryCard />, expansion: () => <ExpansionCard />, 'design-studio': () => <StudioCard size="card" /> } satisfies Record<string, () => ReactNode>;
 export type Work = keyof typeof products;
 
-/** The product alone, for something that frames it itself. */
+/** The product alone, for something that frames it itself, and casts the shadow if there is one. */
 export function Product({ of }: { of: Work }) {
   return (
-    <div className="absolute inset-0 overflow-hidden" inert aria-hidden="true">
+    <div className="pc-flat absolute inset-0 overflow-hidden" inert aria-hidden="true">
       {products[of]()}
     </div>
   );

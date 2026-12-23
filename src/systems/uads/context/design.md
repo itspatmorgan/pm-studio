@@ -29,6 +29,8 @@ What a pointer lifts off the page is one of two things, both on the page's paper
 
 Line work, square corners and hairlines, as in a technical drawing. Every hairline is `--line`, and what stands off the page casts one [hatched shadow](../components/hatch/hatch.md). Textures are hatches, and each has [one meaning](../components/hatch/hatch.md). Crop marks go on one drawing to a page.
 
+Texture is for what's worth looking at, so go easy on it. One picture casts one hatched shadow, under the thing to read, and none if what holds it casts its own. Small pictures in a row cast none: the shadows add up as you browse. The dot grid is for open paper. Fade it out toward whatever sits on it (`corners`), and leave it off where only a thin strip would show around a window, since that reads as a border.
+
 ## Figures
 
 Show the thing and let it be used where it stands. A figure is as good as its caption: small, italic, on the left, naming what’s on screen as it changes. Its controls sit on the same line. Nothing says “drag” or “click”.

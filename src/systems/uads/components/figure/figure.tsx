@@ -61,3 +61,5 @@ export function Detail({ name, children }: { name: string; children: ReactNode }
 
 /** For a figure that puts its pictures on dots itself. */
 export const dots = styles.dots;
+/** The dots in the corners only, for under a picture that's busy itself. */
+export const corners = styles.corners;

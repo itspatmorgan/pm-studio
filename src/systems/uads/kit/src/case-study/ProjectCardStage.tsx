@@ -21,10 +21,10 @@ export { DemoStart } from './useDemoLoop';
 export const CARD_W = 400;
 export const CARD_H = 225;
 
-/** Something standing on a card's sheet: a square panel with a hairline, on the hatched shadow it casts. `at` is the class that places it,
+/** Something standing on a card's sheet: a square panel with a hairline. The `front` one casts the card's one hatched shadow. `at` is the class that places it,
  *  and `className` the class for what's in it. */
 export function Panel({ at, className = '', front, children }: { at: string; className?: string; /** The one to read, over the other. */ front?: boolean; children: ReactNode }) {
-  return <div className={`pc-panel ${front ? 'is-front' : ''} ${at}`}><i /><div className={className}>{children}</div></div>;
+  return <div className={`pc-panel ${front ? 'is-front' : ''} ${at}`}>{front && <i />}<div className={className}>{children}</div></div>;
 }
 
 export function ProjectCardStage({ loop, label, sheet, className = '', width = CARD_W, height = CARD_H, children }: { loop: DemoLoop; label: string; /** The card brings its own ground, the site's dotted paper, and is drawn with `Panel`. */ sheet?: boolean; className?: string; width?: number; height?: number; children: ReactNode }) {

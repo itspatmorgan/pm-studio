@@ -16,8 +16,9 @@
 :where(.pc-cue) { transition: box-shadow 280ms var(--motion-ease-out-quick), background-color 280ms ease, color 280ms ease; }
 @media (prefers-reduced-motion: reduce) { .pc-cue, .pc-fg { transition: none; } [data-project-card]:hover .pc-fg { transform: none; } }
 
-/* On a sheet (`sheet`): the site's dotted paper, with square panels that each have a hairline and cast the hatched shadow. */
-.pc.is-sheet { height: 100%; background-color: var(--background); background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 26%, transparent) .75px, transparent 1.1px); background-repeat: round; background-size: 16px 16px; }
+/* On a sheet (`sheet`): the site's paper, dotted in its corners, with square panels that each have a hairline. Only the front one casts the hatched
+   shadow, and none does where what holds the card casts its own (`.pc-flat`). */
+.pc.is-sheet { height: 100%; background-color: var(--background); background-image: radial-gradient(ellipse farthest-corner, var(--background) 45%, transparent), radial-gradient(circle, color-mix(in oklab, var(--foreground) 20%, transparent) .75px, transparent 1.1px); background-repeat: no-repeat, round; background-size: auto, 16px 16px; }
 .pc-panel { position: absolute; display: grid; --pc-edge: var(--line, var(--pc-line)); }
 .pc-panel > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
 .pc-panel > i { transform: translate(5px, 5px); background: var(--background); box-shadow: 0 0 0 var(--cs-hairline, 1px) var(--pc-edge); transition: transform 260ms var(--motion-ease-out-quick); }
@@ -26,6 +27,10 @@
 .pc.is-sheet .pc-panel > div { inset: auto; width: auto; }
 .pc-panel > div { position: relative; overflow: hidden; background: var(--pc-surface); box-shadow: 0 0 0 var(--cs-hairline, 1px) var(--pc-edge); transition: transform 260ms var(--motion-ease-out-quick); }
 .pc-panel.is-front > div { box-shadow: 0 0 0 var(--cs-hairline, 1px) color-mix(in oklab, var(--pen, var(--foreground)) 55%, transparent); }
+.pc-flat .pc-panel > i { display: none; }
+/* Shown large on paper that's there already (`.pc-lifted`), its panels stand straight on that, shadow and all, as a scene's window does. */
+.pc-lifted .pc.is-sheet { background: none; }
+.pc-lifted .pc-panel > i { display: block; }
 /* Pointed at, the front panel comes up off its shadow. */
 [data-project-card]:hover .pc-panel.is-front > div { transform: translate(-2px, -2px); }
 [data-project-card]:hover .pc-panel.is-front > i { transform: translate(7px, 7px); }
