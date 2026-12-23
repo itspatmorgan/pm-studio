@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { Dashboards } from '@/systems/uads/components/expansion';
 
 // The case study's monitoring slide, as a visual; its title is the slide's own headline.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected' });
 
 export default function View() {
   return (

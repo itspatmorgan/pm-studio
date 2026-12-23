@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { DaysToQuery } from '@/systems/uads/components/query-builder';
 
 // The case study's outcome: the days from a data integration to a first custom query, before the builder and after, counted out.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected' });
 
 export default function View() {
   return (

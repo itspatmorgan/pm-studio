@@ -4,7 +4,7 @@ import { DemoStart } from '@/systems/uads/components/case-study';
 import { SublimeCard } from '@/systems/uads/components/sublime';
 
 // v08's card on the new site's paper: the dotted sheet, square panels with a hairline, and the hatched shadow in place of the soft one.
-export const visual = defineVisual({ format: 'board-card', type: 'project-card' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected' });
 
 export default function View() {
   return (

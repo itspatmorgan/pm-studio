@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { GalleryGrowth } from '@/systems/uads/components/studio-case/published';
 
 // The case study's adoption slide, as a visual; its title is the slide's own headline.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', live: 'itspatmorgan.com/work' });
 
 export default function View() {
   return (
