@@ -22,10 +22,13 @@ test('sets and clears a field in place, and leaves the rest as written', () => {
   assert.equal(withDeclared(multi, 'status', undefined), many);
 });
 
-test('a published day is read, and stays when the version is no longer picked', () => {
-  const live = withDeclared(withDeclared(one, 'published', '2026-12-21'), 'status', 'selected');
-  assert.equal(readDeclaration(live)?.published, '2026-12-21');
-  assert.equal(readDeclaration(withDeclared(live, 'status', undefined))?.published, '2026-12-21');
+test('where and when a version was published is read, and stays when the version is no longer picked', () => {
+  const live = "export const visual = defineVisual({ format: 'figure', type: 'live-graphic', status: 'selected', published: { at: 'itspatmorgan.com/work', on: '2026-12-21' } });";
+  assert.deepEqual(readDeclaration(live)?.published, { at: 'itspatmorgan.com/work', on: '2026-12-21' });
+  assert.deepEqual(readDeclaration(withDeclared(live, 'status', undefined))?.published, { at: 'itspatmorgan.com/work', on: '2026-12-21' });
+  // The day is left out when it isn't known, and a bare string is kept for the build to turn away.
+  assert.deepEqual(readDeclaration("defineVisual({ format: 'figure', published: { at: 'itspatmorgan.com' } })")?.published, { at: 'itspatmorgan.com' });
+  assert.equal(readDeclaration("defineVisual({ format: 'figure', published: '2026-12-21' })")?.published, '2026-12-21');
 });
 
 test('refuses a file that declares no visual', () => {
@@ -46,9 +49,9 @@ test('a film’s addresses are read by format, and picking its version leaves th
   assert.deepEqual([picked.status, picked.film], ['selected', film]);
 });
 
-test('a version declares where it is live, and the live mark moves like any field', () => {
-  const source = "export const visual = defineVisual({ format: 'figure', type: 'live-graphic', status: 'selected', live: 'itspatmorgan.com/work' });";
-  assert.equal(readDeclaration(source)?.live, 'itspatmorgan.com/work');
-  assert.equal(readDeclaration(withDeclared(source, 'live', undefined))?.live, undefined);
-  assert.equal(readDeclaration(withDeclared("defineVisual({ format: 'figure', type: 'live-graphic' })", 'live', 'itspatmorgan.com'))?.live, 'itspatmorgan.com');
+test('a published record comes out whole, as a drawing\'s fingerprint takes it out', () => {
+  const source = "export const visual = defineVisual({ format: 'figure', type: 'live-graphic', published: { at: 'itspatmorgan.com/work' }, direction: 'Smoother.' });";
+  const without = withDeclared(source, 'published', undefined);
+  assert.equal(readDeclaration(without)?.published, undefined);
+  assert.equal(readDeclaration(without)?.direction, 'Smoother.');
 });

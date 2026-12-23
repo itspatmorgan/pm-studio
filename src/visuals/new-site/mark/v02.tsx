@@ -3,7 +3,7 @@ import { defineVisual, Frame } from '@module/visuals';
 import { Mark } from '@/systems/uads/components/mark';
 
 // Line work: a hairline tile with square corners and no fill, at the sizes it’s used.
-export const visual = defineVisual({ format: 'board-card', type: 'identity', status: 'selected', live: 'every page of itspatmorgan.com' });
+export const visual = defineVisual({ format: 'board-card', type: 'identity', status: 'selected', published: { at: 'every page of itspatmorgan.com' } });
 
 export default function Version() {
   return (

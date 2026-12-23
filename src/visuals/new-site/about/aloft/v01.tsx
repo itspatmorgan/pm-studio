@@ -4,7 +4,7 @@ import { PassageDrawing, passages } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../_components/Sheet';
 
 // About, now: the wings made and worn, small, in the margin on the thread.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected', live: 'itspatmorgan.com/about' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected', published: { at: 'itspatmorgan.com/about' } });
 
 export default function Version() {
   return (

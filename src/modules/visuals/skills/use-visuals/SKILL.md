@@ -41,7 +41,8 @@ To make a visual:
 5. A version declares where it stands in its own `defineVisual`: `status: 'selected'` for the pick (one per visual),
    `status: 'rejected'`, or no status while it's in the running, and `direction`, what the next version should change.
    When you pick one, take `status: 'selected'` off the previous pick. The person usually sets these on the visual's page.
-   When a version goes live where the visual is used, add `published: '2026-12-21'` (that day) and leave it there after.
+   When a version goes live, add `published: { at: 'itspatmorgan.com/work', on: '2026-12-21' }` (where, and that day;
+   leave `on` out rather than guess one) and leave it there after: the latest published version is the live one.
    A published version is a record: later changes start the next version. If it draws components that are about to change,
    first keep a dated copy of them in the design system and draw the version from that, so it still looks as it did.
 6. For a new version, copy the lead one to the next number in the same folder (its `@studio-id` line removed, so it gets
@@ -52,12 +53,13 @@ To make a visual:
 7. Link to things by ID: `/visuals/<project studioId>/artifacts/<version studioId>`, never by folder name. Check it on
    `/visuals/<project studioId>` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
 8. Put a pick to use only when the person says to (Put to use on the visual's page copies the job; picking alone doesn't).
-   Its visual type's `ships` says where it goes, and the live version's `live` says where it's in use now
-   (`live: 'itspatmorgan.com/work'`, on at most one version of a visual). For one that goes into the design system: first
+   Its visual type's `ships` says where it goes, and the live version's `published` says where it's in use now (the
+   latest published version of a visual is the live one). For one that goes into the design system: first
    copy the code the live version draws into the project, so it keeps showing what shipped; then move the new version's
    drawing into the system in place of the component the site uses, and point the new version at the system's component
    again, so the pick and the site draw the same code. For an exported one: export the pick and put the file where the
-   site reads it. Then move `live` from the old version to the new one, and check the page it's on.
+   site reads it. Then give the new version `published` (where, and today), leave the old one's as it is, and check the
+   page it's on.
 
 To feature a visual on the front page board, the person uses Add to Featured on its card in the project's Overview
 (an Admin, once it has a pick). By hand, add `{ "visual": "<its pick's studioId>" }` to the end of

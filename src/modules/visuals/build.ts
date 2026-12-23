@@ -136,9 +136,18 @@ export default {
           const status = declared?.status ?? 'exploring';
           if (!STATUSES.includes(status as Status) || status === 'exploring' && declared?.status)
             fail(where, `declares the status "${status}": use 'selected' or 'rejected', or leave it out while it's in the running.`);
-          const published = declared?.published;
-          if (published !== undefined && !(/^\d{4}-\d{2}-\d{2}$/.test(published) && !Number.isNaN(Date.parse(published))))
-            fail(where, `declares published: "${published}": use the day it went live, like 2026-12-21.`);
+          // Where it went live, and the day when that's known.
+          const declaredPublished = declared?.published;
+          let published: { at: string; on?: string } | undefined;
+          if (typeof declaredPublished === 'string')
+            fail(where, `declares published: "${declaredPublished}": say where it went live, and the day if it's known, like { at: 'itspatmorgan.com/work', on: '2026-12-21' }.`);
+          else if (declaredPublished) {
+            const { at: place, on } = declaredPublished;
+            if (!place?.trim()) fail(where, "declares published without where: give it at, such as { at: 'itspatmorgan.com/work' }.");
+            else if (on !== undefined && !(/^\d{4}-\d{2}-\d{2}$/.test(on) && !Number.isNaN(Date.parse(on))))
+              fail(where, `declares published on "${on}": use the day it went live, like 2026-12-21, or leave on out.`);
+            else published = { at: place, ...(on && { on }) };
+          }
           // A film's version says where each of its formats plays from.
           const film = declared?.film;
           if (film)
@@ -155,16 +164,12 @@ export default {
             status: STATUSES.includes(status as Status) ? (status as Status) : 'exploring',
             ...(published && { published }),
             ...(declared?.direction && { direction: declared.direction }),
-            ...(declared?.live && { live: declared.live }),
           });
-          if (declared?.live !== undefined && !declared.live.trim())
-            fail(where, "declares live without where: name where it's in use, such as 'itspatmorgan.com/work'.");
         }
         const selected = versions.filter(v => v.status === 'selected');
         if (selected.length > 1) fail(at, 'has more than one selected version; select one.');
-        const live = versions.filter(v => v.live);
-        if (live.length > 1)
-          fail(at, `has more than one live version (${live.map(v => v.path.split('/').at(-1)).join(', ')}); only the one in use keeps live.`);
+        // What's in use now: the latest version that went live. The ones before it keep their record.
+        const live = versions.filter(v => v.published).at(-1) ?? null;
         if (!versions.length) return;
         projectVisuals.push({
           id: `${project}/${folder}`,
@@ -174,7 +179,7 @@ export default {
           type: visualType?.id ?? '',
           versions,
           selected: selected[0] ?? null,
-          live: live[0] ?? null,
+          live,
         });
       };
 

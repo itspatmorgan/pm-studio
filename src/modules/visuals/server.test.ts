@@ -167,7 +167,7 @@ test('a version drawn at several formats lists them, and the build refuses one i
   assert.match(problems.join('\n'), /names board-wide twice/);
 });
 
-test('a visual has at most one live version, and the build lists it beside the pick', async () => {
+test('the latest published version is the live one, beside the pick, and a published record needs where', async () => {
   const root = studio();
   const { body } = await call(root, SAM, 'create', { title: 'Live', line: '', systemId: null });
   const { project } = body as { project: string };
@@ -177,7 +177,7 @@ test('a visual has at most one live version, and the build lists it beside the p
       path.join(root, section.folder, project, 'art', `${name}.tsx`),
       `/** @studio-id ${id} */\nexport const visual = defineVisual({ format: 'board-wide', type: 'feature-art'${rest} });\n`,
     );
-  write('v01', 'e'.repeat(16), ", live: 'itspatmorgan.com'");
+  write('v01', 'e'.repeat(16), ", published: { at: 'itspatmorgan.com', on: '2026-12-21' }");
   write('v02', 'f'.repeat(16), ", status: 'selected'");
   const problems: string[] = [];
   const out = { log() {}, warn() {}, error: (m: string) => problems.push(m) };
@@ -185,12 +185,18 @@ test('a visual has at most one live version, and the build lists it beside the p
   assert.equal(good.errors, 0, problems.join('\n'));
   const visual = good.data!.visuals[0]!;
   assert.equal(visual.live?.path, 'art/v01.tsx');
-  assert.equal(visual.live?.live, 'itspatmorgan.com');
+  assert.deepEqual(visual.live?.published, { at: 'itspatmorgan.com', on: '2026-12-21' });
   assert.equal(visual.selected?.path, 'art/v02.tsx');
-  write('v02', 'f'.repeat(16), ", status: 'selected', live: 'itspatmorgan.com'");
+  // Put to use, v02 is live and v01 keeps its record.
+  write('v02', 'f'.repeat(16), ", status: 'selected', published: { at: 'itspatmorgan.com' }");
+  const moved = build.manifest!({ root, enabled: ['visuals'], out });
+  assert.equal(moved.errors, 0, problems.join('\n'));
+  assert.equal(moved.data!.visuals[0]!.live?.path, 'art/v02.tsx');
+  assert.equal(moved.data!.visuals[0]!.versions[0]!.published?.on, '2026-12-21');
+  write('v02', 'f'.repeat(16), ", status: 'selected', published: '2026-12-22'");
   const bad = build.manifest!({ root, enabled: ['visuals'], out });
   assert.equal(bad.errors, 1);
-  assert.match(problems.join('\n'), /more than one live version \(v01\.tsx, v02\.tsx\)/);
+  assert.match(problems.join('\n'), /say where it went live/);
 });
 
 test('exports draw only from a studio on this computer, and need something to draw', async () => {

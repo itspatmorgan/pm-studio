@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { Sheet } from '../../_components/Sheet';
 
 // Closes the home page.
-export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected', live: 'itspatmorgan.com' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'live-graphic', status: 'selected', published: { at: 'itspatmorgan.com' } });
 
 export default function Version() {
   return (

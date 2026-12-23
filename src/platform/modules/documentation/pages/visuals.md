@@ -34,7 +34,7 @@ A version's page shows it on a stage, with the project's versions in a panel bel
 
 A visual that plays in steps has a playback bar under it: play, pause or replay it (**Space**), or choose a step to jump to it. The step's caption is beside them, since the words are used with the picture wherever it goes, but the bar and the caption aren't part of the picture.
 
-A globe marks a version that has gone live, with the day it did, so you can always see what's public beside what you're working on. Tell your agent when you publish a visual, and it marks the version. Later changes start a new version, and the published one stays as it was.
+A globe marks a version that has gone live, with where and the day it did, so you can always see what's public beside what you're working on. The newest one is what's live now; the globe is solid on it. Tell your agent when you publish a visual, and it marks the version. Later changes start a new version, and the published one stays as it was.
 
 The filters above the panel show the versions in the running, the pick, or the rejected ones. Picks, rejections and directions save into each version's own file, so your agent sees them too.
 

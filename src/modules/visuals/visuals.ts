@@ -22,12 +22,10 @@ export type VisualVersion = {
   /** A film's version: where each format's film or storyboard plays from (its defineVisual `film`). */
   film?: Partial<Record<FormatId, string>>;
   status: Status;
-  /** The day it went live where the visual is used (its defineVisual `published`), such as 2026-12-21. */
-  published?: string;
+  /** Where it went live, and the day when that's known (its defineVisual `published`). */
+  published?: { at: string; on?: string };
   /** What the next version should change from this one (its defineVisual `direction`). */
   direction?: string;
-  /** Where it's in use, when it's the version the system and the site draw now (its defineVisual `live`). */
-  live?: string;
 };
 
 // A visual: one image in a project, drawn at one format and made better version by version. It is a folder of versions
@@ -47,7 +45,7 @@ export type Visual = {
   versions: VisualVersion[];
   /** The selected version's view, or null while none is. */
   selected: VisualVersion | null;
-  /** The version in use on the site, or null while none has been put to use. It can differ from the pick. */
+  /** The version in use now: the latest one published, or null while none has been. It can differ from the pick. */
   live: VisualVersion | null;
 };
 

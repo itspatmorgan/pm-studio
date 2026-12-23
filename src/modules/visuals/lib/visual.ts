@@ -15,15 +15,13 @@ export type VisualMeta = {
   type: string;
   /** Where this version stands: picked ('selected') or 'rejected'. Absent while it's in the running. A visual has one pick. */
   status?: 'selected' | 'rejected';
-  /** The day this version went live where the visual is used ('2026-12-21'). It's a record rather than a decision, so it stays
-   *  when a later version is picked; the latest one is what's public now. */
-  published?: string;
+  /** Where this version went live, and the day when it's known: { at: 'itspatmorgan.com/work', on: '2026-12-21' }. It's a
+   *  record rather than a decision, so it stays when a later version goes live. The latest version that has it is what the
+   *  design system and the site draw now, so the pick and what ships can differ while a new version is explored. A version
+   *  gets it when it's put to use (the use-visuals skill). Leave `on` out rather than guess a day. */
+  published?: { at: string; on?: string };
   /** What the next version should change from this one, in a sentence or two. */
   direction?: string;
-  /** Where this version is in use, such as 'itspatmorgan.com/work': it's the one the design system and the site draw now.
-   *  At most one version of a visual is live. It moves to another only when that one is put to use (the use-visuals
-   *  skill), so the pick and what ships can differ while a new version is explored. Absent on every version until one is. */
-  live?: string;
   /** Moving visuals: how long one loop runs, so a render records a whole one. Absent for a still. */
   loop?: { seconds: number };
   /** For a still of a moving visual (a poster, reduced motion): the moment that tells the story on its own, in seconds. */

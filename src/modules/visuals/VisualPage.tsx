@@ -101,9 +101,15 @@ const LABEL: Record<Status, string> = {
   rejected: 'Rejected',
 };
 // A published version says so first, with its decision after it when it has one.
-const day = (published: string) => new Date(`${published}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const day = (on: string) => new Date(`${on}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+/** "Published Dec 21, 2026 on itspatmorgan.com/work", or without the day when it isn't known. */
+const publishedLabel = ({ at, on }: { at: string; on?: string }) => `Published ${on ? `${day(on)} ` : ''}on ${at}`;
 const labelOf = (version: VisualVersion) =>
-  !version.published ? LABEL[version.status] : version.status === 'exploring' ? `Published ${day(version.published)}` : `${LABEL[version.status]}, published ${day(version.published)}`;
+  !version.published
+    ? LABEL[version.status]
+    : version.status === 'exploring'
+      ? publishedLabel(version.published)
+      : `${LABEL[version.status]}, ${publishedLabel(version.published).replace(/^P/, 'p')}`;
 
 // Changes one version's status or direction through the module's own route (server.ts), which edits that version's own
 // defineVisual, as the lofi switch edits a view's marker.
@@ -390,13 +396,14 @@ function useStatusFilter() {
   return [only, choose] as const;
 }
 
-// A version that went live, on its card's title bar and its chip: a globe.
-function PublishedGlyph({ version }: { version: VisualVersion }) {
+// A version that went live, on its card's title bar and its chip: a globe, solid on the one in use now and faint on the
+// ones before it, which keep their record.
+function PublishedGlyph({ version, live }: { version: VisualVersion; live: boolean }) {
   if (!version.published) return null;
-  const label = `Published ${day(version.published)}`;
+  const label = live ? `Live on ${version.published.at}` : publishedLabel(version.published);
   return (
     <Tip label={label}>
-      <span role='img' aria-label={label} className='grid size-4 shrink-0 place-items-center text-foreground'>
+      <span role='img' aria-label={label} className={cn('grid size-4 shrink-0 place-items-center', live ? 'text-foreground' : 'text-muted-foreground')}>
         <HugeiconsIcon icon={Globe02Icon} size={12} />
       </span>
     </Tip>
@@ -913,12 +920,7 @@ function Versions({
                               {versionName(version)}
                             </span>
                             {held && <span className='text-[11px] leading-[16px] text-muted-foreground'>pinned</span>}
-                            <PublishedGlyph version={version} />
-                            {version.live && (
-                              <Tip label={`Live on ${version.live}`}>
-                                <span role='img' aria-label='Live' className='inline-block size-1.5 shrink-0 rounded-full bg-foreground' />
-                              </Tip>
-                            )}
+                            <PublishedGlyph version={version} live={visual.live?.studioId === version.studioId} />
                             <SavedGlyph project={project} version={version} />
                             {version.direction && (
                               // Its direction for the next version: read it on hover, edit it on click.
@@ -980,7 +982,7 @@ function Versions({
  * to date (a cloud with a tick), or changed since it was saved (a dot: its drawing differs from the saved images', as
  * when it was edited in place rather than as a new version, and saving again brings them up to date). The same
  * fingerprint marks the file "changed since" on the Exports page, so the two always agree. */
-// Where the visual is in use, and the step that changes it. The live version (its defineVisual `live`) is what the design
+// Where the visual is in use, and the step that changes it. The live version (the latest with `published`) is what the design
 // system and the site draw now; the pick can be ahead of it while a new direction is explored. On the live version: a
 // Live mark naming where. On any other: a link back to the live one. On the pick, while it isn't live: Put to use, which
 // copies the job for your agent (putToUsePrompt, use-visuals step 8), since moving a drawing into the system is code.
@@ -1002,11 +1004,11 @@ function InUse({
   const name = versionName(version);
   if (live?.studioId === version.studioId)
     return (
-      <Tip label={`${name} is what ${live.live} shows now`}>
+      <Tip label={`${name} is what ${live.published!.at} shows now`}>
         <span className='mr-1 inline-flex h-7 max-w-64 items-center gap-1.5 rounded-md px-2 text-xs text-foreground'>
-          <span aria-hidden className='size-1.5 shrink-0 rounded-full bg-foreground' />
+          <HugeiconsIcon icon={Globe02Icon} size={12} aria-hidden className='shrink-0' />
           <span className='font-medium'>Live</span>
-          <span className='truncate text-muted-foreground'>on {live.live}</span>
+          <span className='truncate text-muted-foreground'>on {live.published!.at}</span>
         </span>
       </Tip>
     );
@@ -1014,19 +1016,19 @@ function InUse({
   return (
     <>
       {live && (
-        <Tip label={`Open ${versionName(live)}, what ${live.live} shows now`}>
+        <Tip label={`Open ${versionName(live)}, what ${live.published!.at} shows now`}>
           <button
             type='button'
             onClick={() => void navigate({ to: versionHref(visual, live) as never })}
             className='mr-1 inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
           >
-            <span aria-hidden className='size-1.5 shrink-0 rounded-full bg-foreground' />
+            <HugeiconsIcon icon={Globe02Icon} size={12} aria-hidden className='shrink-0' />
             {versionName(live)} is live
           </button>
         </Tip>
       )}
       {promote && (
-        <Tip label={live ? `Replace ${versionName(live)} on ${live.live} with ${name}` : `Put ${name} where a ${visualType?.label.toLowerCase() ?? 'visual'} ships`}>
+        <Tip label={live ? `Replace ${versionName(live)} on ${live.published!.at} with ${name}` : `Put ${name} where a ${visualType?.label.toLowerCase() ?? 'visual'} ships`}>
           <Button
             size='sm'
             className='mr-1'
@@ -1123,7 +1125,7 @@ function VisualDetail({
     });
   };
   const versions = visual.versions.map(v => (pending[v.studioId] ? { ...v, ...pending[v.studioId] } : v));
-  const shownVisual = { ...visual, versions, selected: versions.find(v => v.status === 'selected') ?? null, live: versions.find(v => v.live) ?? null };
+  const shownVisual = { ...visual, versions, selected: versions.find(v => v.status === 'selected') ?? null, live: versions.filter(v => v.published).at(-1) ?? null };
   const current = versions.find(v => v.path === item.path)!;
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const [directing, setDirecting] = useState<string | null>(null);

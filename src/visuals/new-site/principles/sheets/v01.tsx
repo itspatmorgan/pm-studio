@@ -4,7 +4,7 @@ import { PrincipleSheet, principles } from '@/systems/uads/components/principle-
 import { Sheet } from '../../_components/Sheet';
 
 // All fifty on one sheet, as a set to look over.
-export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure', live: 'itspatmorgan.com/principles' });
+export const visual = defineVisual({ format: 'figure-wide', type: 'page-figure', published: { at: 'itspatmorgan.com/principles' } });
 
 export default function Version() {
   return (
