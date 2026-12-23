@@ -11,10 +11,10 @@ const captions = ['Three pieces: Signals, rules and dashboards', 'Together they 
 /** One pattern, many kits. */
 export default function Kits() {
   const scene = useScene(timings, captions, { loop: false });
-  const stage = useStage({ wide: 1000, sheet: true });
+  const stage = useStage({ wide: 1000, sheet: true, tall: { width: 440, height: 480 } });
   const built = scene.reduced ? kits.length : scene.step;
   return <SceneFrame scene={scene} stage={stage} title="the kits" label="Bot, API Security, and OWASP Attack kits, each made of Signals, Rules and Alerts, and Dashboards">
-    <div className="xp-matrix" style={{ height: stage.box.height }}>
+    <div className={`xp-matrix ${stage.tall ? 'is-tall' : ''}`} style={{ height: stage.box.height }}>
       <div className="xp-matrix-row is-head"><span />{pieces.map(piece => <span key={piece} className="cs-tile">{piece}</span>)}</div>
       {kits.map((kit, k) => <div key={kit} className={`xp-matrix-row ${k < built ? 'is-drawn' : ''} ${k === kits.length - 1 ? 'is-last' : ''}`}>
         <b>{kit}</b>

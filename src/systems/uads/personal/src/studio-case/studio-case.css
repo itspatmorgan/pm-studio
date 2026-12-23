@@ -484,6 +484,18 @@
 .sd-ground > .cs-tile.is-left { left: 128px; }
 .sd-ground > .cs-tile.is-right { right: 122px; }
 .sd-ground > .cs-tile.is-main { left: 500px; top: 268px; height: 72px; padding: 0 26px; transform: translateX(-50%); background: var(--stock, var(--accent)); color: var(--on-stock, var(--foreground)); font-size: 21px; }
+/* On a phone the two fields stand one over the other and cross in the middle. */
+.sd-ground.is-tall { width: 440px; }
+.sd-ground.is-tall .sd-field { left: 40px; right: auto; width: 360px; height: 216px; }
+.sd-ground.is-tall .sd-field.is-left { top: 72px; }
+.sd-ground.is-tall .sd-field.is-right { top: 192px; clip-path: inset(100% 0 -60px 0); }
+.sd-ground.is-tall .sd-field.is-right.is-drawn { clip-path: inset(0 0 -60px 0); }
+.sd-ground.is-tall .sd-field > p { top: -38px; left: 0; right: auto; }
+.sd-ground.is-tall .sd-field.is-right > p { top: auto; bottom: -38px; }
+.sd-ground.is-tall > .cs-tile { left: 50%; right: auto; transform: translateX(-50%); }
+.sd-ground.is-tall > .is-left { top: 106px; }
+.sd-ground.is-tall > .is-right { top: 322px; }
+.sd-ground.is-tall > .is-main { left: 50%; top: 208px; height: 64px; }
 @media (prefers-reduced-motion: reduce) { .sd-map *, .sd-map > *, .sd-row, .sd-change *, .sd-field, .sd-ground > * { transition: none !important; } }
 
 /* In the dark the open-source Studio's window is near-black too, as Sublime's is. */

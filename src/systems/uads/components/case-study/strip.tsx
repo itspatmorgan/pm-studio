@@ -5,7 +5,7 @@ import { celled, outlined } from '../button';
 import { corners } from '../figure';
 import sheet from '../opens/opens.module.css';
 import { DemoStart } from '@unknown-arts/kit/case-study/ProjectCardStage';
-import { TourBar, TourCaption, TourHost, TourPlay, type Tour } from '@unknown-arts/kit/case-study/scene';
+import { TourBar, TourCaption, TourHost, TourPlay, TallRoom, type Tour } from '@unknown-arts/kit/case-study/scene';
 import { usePortal } from '../provider';
 import { body, name as named, serif, small } from '../type';
 import study from './case-study.module.css';
@@ -81,7 +81,7 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
     <li ref={ref} className={styles.slide}>
       <button type="button" onClick={onOpen} aria-label={`Show: ${frame.title}`} className={`group block w-full cursor-pointer text-left ${styles.shot}`}>
         <span className={`relative block bg-background ${styles.frame}`}>
-          <span inert className="contents">{near && <TourHost.Provider value={setTour}>{frame.cover ? <span className="absolute inset-0"><DemoStart.Provider value="loop">{frame.demo}</DemoStart.Provider></span> : <Fitted product={product} bare>{frame.demo}</Fitted>}</TourHost.Provider>}</span>
+          <span inert className="contents">{near && <TourHost.Provider value={setTour}>{frame.cover ? <span className="absolute inset-0"><DemoStart.Provider value="loop">{frame.demo}</DemoStart.Provider></span> : <TallRoom.Provider value={false}><Fitted product={product} bare>{frame.demo}</Fitted></TallRoom.Provider>}</TourHost.Provider>}</span>
           {/* The corner Home's pictures open from, so a slide says it opens the same way. */}
           <span aria-hidden="true" className="absolute right-0 bottom-0 z-10 grid size-8 place-items-center border-t border-l border-(--line) bg-background text-muted-foreground transition-colors group-hover:bg-(--stock) group-hover:text-(--on-stock) group-focus-visible:bg-(--stock) group-focus-visible:text-(--on-stock)">
             <HugeiconsIcon icon={ArrowExpand01Icon} size={14} />

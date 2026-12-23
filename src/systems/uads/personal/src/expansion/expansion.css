@@ -195,6 +195,17 @@
 .is-drawn .xp-cross > i { opacity: 1; }
 .xp-cross:nth-of-type(2) > i { transition-delay: 390ms; } .xp-cross:nth-of-type(3) > i { transition-delay: 560ms; }
 
+/* On a phone, both at the sheet's tall shape: a question stands over its line, and the matrix closes up. */
+.xp-pieces-drawn.is-tall { gap: 34px; padding: 0 32px; }
+.xp-pieces-drawn.is-tall .cs-lead { flex-wrap: wrap; gap: 14px 18px; }
+.xp-pieces-drawn.is-tall p { flex: none; width: 100%; font-size: 20px; line-height: 28px; }
+.xp-pieces-drawn.is-tall .cs-tile { width: 160px; }
+.xp-matrix.is-tall { padding: 0 14px 0 22px; }
+.xp-matrix.is-tall .xp-matrix-row { grid-template-columns: 1fr repeat(3, 100px); height: 100px; }
+.xp-matrix.is-tall .is-head { height: 56px; }
+.xp-matrix.is-tall .cs-tile { width: 92px; height: 56px; padding: 0 4px; font-size: 14px; line-height: 19px; text-align: center; white-space: normal; }
+.xp-matrix.is-tall .xp-matrix-row > b { font-size: 16px; line-height: 21px; white-space: normal; }
+
 /* The agent's flow. */
 .xp-flow { position: relative; width: 1240px; height: 698px; font-size: 19px; line-height: 26px; letter-spacing: -.01em; }
 .xp-flow > * { position: absolute; }

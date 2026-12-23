@@ -64,17 +64,25 @@ export function Zoom({ width, to = 1020, children, style, zoomRef }: { width: nu
  *  stage instead. Phones get the same stage (see `phoneCrop`).
  *  With an `address`, the stage is a browser window: 16 by 9, square, and the screen's only container. The page under its bar ends at
  *  the window's edge and scrolls, as the product does. A `sheet` is the same frame with no bar: paper, for a scene that draws an idea
- *  rather than showing a product. */
+ *  rather than showing a product.
+ *  An `address` left empty is a window whose bar says nothing. A sheet with a `tall` shape is drawn at that instead on a phone, in its own
+ *  pixels, where the wide drawing would be too small to read; its scene lays itself out for it when `stage.tall` is set. */
 const WINDOW = { width: 1240, height: 698, inset: 0, top: 36, ring: 0, bottom: 0 };
 const SHEET = { ...WINDOW, top: 0 };
-export function useStage({ wide, height = 760, contained = false, address, sheet = false }: { wide: number; height?: number; contained?: boolean; address?: string; sheet?: boolean }) {
+/** Whether what holds a scene has room for a tall one. A row of wide frames says it hasn't, so each scene in it keeps its wide shape.
+ *  Registered once per page, as TourHost is. */
+const roomKey = Symbol.for('@unknown-arts/kit/case-study/tall-room');
+export const TallRoom: Context<boolean> = ((globalThis as Record<symbol, unknown>)[roomKey] ??= createContext(true)) as never;
+export function useStage({ wide: across, height = 760, contained = false, address, sheet = false, tall: upright }: { wide: number; height?: number; contained?: boolean; address?: string; sheet?: boolean; tall?: { width: number; height: number } }) {
   const format = useContext(FormatContext);
   const phone = usePhone() && !format;
+  const tall = useContext(TallRoom) && phone && sheet ? upright : undefined;
+  const wide = tall?.width ?? across;
   const g = format
     ? { width: format.width, height: format.height, inset: format.inset, top: format.top, ring: format.ring, bottom: contained ? format.inset : 0 }
-    : address ? WINDOW : sheet ? SHEET : { width: 1240, height, inset: 64, top: 64, ring: 16, bottom: contained ? 64 : 0 };
+    : address !== undefined ? WINDOW : tall ? { ...SHEET, ...tall } : sheet ? SHEET : { width: 1240, height, inset: 64, top: 64, ring: 16, bottom: contained ? 64 : 0 };
   const card = g.width - g.inset * 2;
-  return { phone, address: format ? undefined : address, sheet: sheet && !format, W: wide, g, card, box: { width: wide, height: (g.height - g.top - g.bottom) * wide / card } };
+  return { phone, tall: !!tall, address: format ? undefined : address, sheet: sheet && !format, W: wide, g, card, box: { width: wide, height: (g.height - g.top - g.bottom) * wide / card } };
 }
 
 /** A format outside the site, such as a slide or a social post: the stage's size and the card's inset, top and ring, in that format's
@@ -113,9 +121,10 @@ export function onCard(r: { x: number; y: number; w?: number } | null, view: Vie
 export function SceneFrame({ scene, stage, label, title, size = 'wide', controls = true, focus = null, bar, children }: { scene: Scene; stage: Stage; label: string; title: string; size?: 'wide' | 'normal'; controls?: boolean; focus?: Focus | null; bar?: ReactNode; children: ReactNode }) {
   const { g, card } = stage;
   const format = useContext(FormatContext);
+  const framed = stage.address !== undefined;
   const screen = (crop?: Format['crop']) => <NativeStage width={g.width} height={g.height} crop={crop}>
-    {stage.address || stage.sheet ? <div className={`cs-window ${stage.sheet ? 'cs-sheet' : ''}`}>
-      {stage.address && <div className="cs-window-bar" style={{ height: g.top }}><i /><i /><i /><span>{stage.address}</span></div>}
+    {framed || stage.sheet ? <div className={`cs-window ${stage.sheet ? 'cs-sheet' : ''}`}>
+      {framed && <div className="cs-window-bar" style={{ height: g.top }}><i /><i /><i /><span>{stage.address}</span></div>}
       <div className="cs-window-page"><PointerScale.Provider value={stage.W / FULL}><Zoom key={scene.take} width={stage.W} to={card}>{children}</Zoom></PointerScale.Provider></div>
     </div> : <div className={`cs-shell ${g.bottom ? 'is-contained' : ''}`} style={{ left: g.inset - g.ring, top: g.top - g.ring, bottom: g.bottom ? g.bottom - g.ring : 0, width: card + g.ring * 2, padding: g.bottom ? g.ring : `${g.ring}px ${g.ring}px 0` }}>
       <div className="cs-card">
@@ -132,7 +141,7 @@ export function SceneFrame({ scene, stage, label, title, size = 'wide', controls
     <figcaption className="sr-only">{scene.caption}</figcaption>
   </figure>;
   return <figure className={`cs-scene ${scene.fade ? 'cs-loop-reset' : ''}`} ref={scene.ref as RefObject<HTMLElement>} aria-label={label}>
-    <div className={`cs-stage texture-bg cs-frame is-${size} ${stage.address || stage.sheet ? 'is-window' : ''}`}>
+    <div className={`cs-stage texture-bg cs-frame is-${size} ${framed || stage.sheet ? 'is-window' : ''}`}>
       {bar && <div className="cs-stage-bar">{bar}</div>}
       {screen(stage.phone ? phoneCrop(scene.step > 0 && !scene.reduced ? focus : null, stage) : undefined)}
     </div>
