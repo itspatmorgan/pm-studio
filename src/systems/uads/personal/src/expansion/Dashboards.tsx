@@ -6,7 +6,7 @@ import { WINDOW } from './window';
 import './expansion.css';
 
 // Frame 400: six dashboard cards, three across on a page and two across in a narrower window. Card-relative positions from the source;
-// cards are 308 units wide.
+// cards are 308 units wide, and each row's are as tall as its tallest, where the source's differ by a little.
 const GAP = 27.38, EDGE = 20, CARD = 308.05;
 // Every bar chart on the dashboard shows the same number of thin source-width bars across the same plot width (the source's guide lines).
 const chart = { count: 23, span: [58.19, 287.52] as [number, number] };
@@ -32,7 +32,7 @@ function Legend({ items }: { items: [string, string, number][] }) {
   </div>)}</>;
 }
 
-const card = (h: number, children: ReactNode) => <div className="xp-dash" style={{ position: 'relative', height: h }}>{children}</div>;
+const card = (h: number, children: ReactNode) => <div className="xp-dash" style={{ position: 'relative', minHeight: h }}>{children}</div>;
 const red = 'var(--x-red)', green = 'var(--x-green)', gray = 'var(--x-ink-2)';
 // Bot vs. Non-Bot lines, card-relative.
 const lines: [string, string][] = [
@@ -43,7 +43,7 @@ const lines: [string, string][] = [
 
 /** The page of ready-made dashboards. `grow` draws the first row's charts and `later` the ones a page scrolls to. */
 export function DashboardPage({ columns, grow, later }: { columns: 2 | 3; grow: number; later: number }) {
-  return <div className="xp-page" style={{ display: 'grid', alignItems: 'start', gridTemplateColumns: `repeat(${columns}, ${CARD}px)`, gap: GAP, padding: EDGE, width: 'max-content' }}>
+  return <div className="xp-page" style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, ${CARD}px)`, gap: GAP, padding: EDGE, width: 'max-content' }}>
       {card(463.79, <>
       <CardHeader title="Bot Signal Trends" subtitle="Bot signal activity compared to previous period" wrap={266.98} />
       <TrendList items={[
