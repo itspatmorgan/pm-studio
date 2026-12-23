@@ -176,10 +176,10 @@ function MessagePage({ gap, step }: { gap: boolean; step: number }) {
   const side = <div style={{ display: 'grid', gap: 24, alignContent: 'start' }}>
     <section className="sb-sec">
       <p className="sb-sec-h">Review Status</p>
-      <div className="sb-cells">
-        <div style={{ display: 'grid', gap: 8, padding: 16 }}><span className="sb-label">Review Status</span><span className="sb-pill is-outline" style={{ height: 24, fontSize: 12, width: 'fit-content' }}>⚠ Unreviewed</span></div>
-        <div className="sb-label" style={{ padding: '12px 16px 8px', borderTop: '1px solid var(--sb-border)' }}>Select Classification</div>
-        {classifications.map(v => <div key={v} className="sb-list-row" style={{ height: 40, padding: '0 16px', borderTop: '1px solid var(--sb-border)' }}><span className="sb-verdict"><VerdictIcon verdict={v} />{v[0].toUpperCase() + v.slice(1)}</span>{Icon.chevron()}</div>)}
+      {/* One padding for the chip, the rows and the lines between them. A row is taller than its words, so the last needs less under it. */}
+      <div className="sb-box" style={{ display: 'grid', gap: 6, padding: '16px 16px 6px' }}>
+        <span className="sb-pill is-outline" style={{ height: 32, padding: '0 12px', fontSize: 14, width: 'fit-content' }}>{Icon.warning}Unreviewed</span>
+        <div>{classifications.map((v, i) => <div key={v} className="sb-list-row" style={{ height: 40, padding: 0, borderTop: i ? '1px solid var(--sb-border)' : undefined }}><span className="sb-verdict"><VerdictIcon verdict={v} />{v[0].toUpperCase() + v.slice(1)}</span>{Icon.chevron()}</div>)}</div>
       </div>
     </section>
     <section className="sb-sec" data-frame="other">
