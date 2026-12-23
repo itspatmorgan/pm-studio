@@ -27,6 +27,13 @@ A system's `theme.css` can import a package's plain production CSS, scoped at bu
 - `src/platform/node/lib/css-fit.js` and its test, `src/platform/node/build/vite-css-plugin.js`, `src/platform/modules/systems/spec.ts` and its test, `src/platform/node/templates/system/system.ts`, `src/platform/systems/studio/system.ts`, and the token reads in `build-manifest.js` and `check-modules.js`.
 - `cssFitting` is a new required field: `src/platform/skills/configure-studio/SKILL.md` has the upgrade step.
 
+### A system's own packages
+
+Needs CSS fitting. A package a system keeps in its own folder is linked rather than copied, so edits show live, and is recognized by its `package.json` instead of by being in `node_modules`. Documented in `src/platform/modules/systems/context/libraries.md`.
+
+- `ownPackageOf` in `src/platform/node/lib/system-dependencies.js`, used by `scope.js` (and `boundaries.test.js`), `css-fit.js`, `vite-css-plugin.js` and `vite-import-guard-plugin.js`; `fixtures/workspace-dependencies.js`, so a test's copy of the studio links its own.
+- To settle first: the `overrides` in `pnpm-workspace.yaml` are written by hand and name this studio's packages. Upstream, the Studio CLI should write them, or a check should ask for a missing one.
+
 ## 3. Pictures on a canvas
 
 A canvas shows a picture file from its own prototype by its path, so no bytes are stored in the canvas. Documented in `src/platform/modules/canvas/README.md`.

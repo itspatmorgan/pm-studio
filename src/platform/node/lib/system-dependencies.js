@@ -172,3 +172,18 @@ export function systemPeerProblems(root, systems) {
   }
   return [...new Set(problems)];
 }
+
+/**
+ * The folder of the package of a system's own that holds `file` (a folder in the system with a package.json, which the
+ * system installs and Studio links), or null. It's edited like the system's other code, but it's a package: its own
+ * declarations govern it, and its stylesheets are fitted like any installed package's.
+ */
+export function ownPackageOf(file, systemDir) {
+  const parts = path.relative(systemDir, path.dirname(file)).split(path.sep);
+  if (parts[0] === '' || parts[0] === '..' || parts.includes('node_modules')) return null;
+  for (; parts.length; parts.pop()) {
+    const dir = path.join(systemDir, ...parts);
+    if (fs.existsSync(path.join(dir, 'package.json'))) return dir;
+  }
+  return null;
+}

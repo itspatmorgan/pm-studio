@@ -23,6 +23,21 @@ Use the package name from that system's manifest. Commit its manifest and the sh
 
 System creation, installation, rename, and deletion synchronize workspace lock entries. Archive keeps packages locally while excluding system content from deployment. Removing one system does not remove another system's dependency declaration.
 
+## A system's own packages
+
+A system can keep code as a package of its own: a folder in the system with a `package.json`, declared as `"@product/kit": "file:./kit"`. Whoever installs the system gets the package with it.
+
+In the studio that code is being worked on, so it's linked to its folder rather than copied, and an edit or a new file shows at once. Add each one to `overrides` in `pnpm-workspace.yaml`, then run `pnpm install --ignore-scripts` and restart the development server:
+
+```yaml
+overrides:
+  '@product/kit': link:src/systems/product/kit
+```
+
+Only this workspace reads the override. Without it the package is installed as a copy, which the development server doesn't watch.
+
+What the package is doesn't depend on where it's read from. Its own `package.json` marks the boundary: the system imports it by name, not by a path into it; it imports its own files and packages by name, and nothing else in the studio; and its stylesheets are fitted like any installed package's.
+
 ## Library inventory and public APIs
 
 Declare the system’s meaningful building blocks in `system.ts`: curated sources, component foundations, icon sets, fonts, and capabilities such as charts. Use `libraries: []` when none have been selected. Omit implementation helpers and transitive dependencies.

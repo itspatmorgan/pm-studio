@@ -35,8 +35,10 @@ export default function importGuard({
       const scope = policy.scopeOf(file);
       const rel = path.relative(root, file).split(path.sep).join('/');
       if (!scope && moduleIdOfPath(rel) === undefined && !isTeamCode(rel)) return null;
-      // A module library may load a package's own stylesheet (the package scopes it); repository CSS stays modular.
-      const packageStylesheet = scope?.kind === 'Module library' && packageName(source);
+      // A module library may load a package's own stylesheet (the package scopes it), and a system's own package loads its
+      // stylesheets as any package does (Studio fits them); other repository CSS stays modular.
+      const packageStylesheet =
+        scope?.kind === 'System package' || (scope?.kind === 'Module library' && packageName(source));
       if (scope && /\.css($|\?)/.test(source) && !/\.module\.css($|\?)/.test(source) && !packageStylesheet)
         this.error(
           `${scope.kind} scope: ${file} imports global CSS. Use CSS Modules for runtime styles; design-system themes are loaded by the platform.`,
