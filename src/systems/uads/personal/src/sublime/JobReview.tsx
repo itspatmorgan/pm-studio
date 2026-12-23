@@ -1,10 +1,10 @@
 import { Accepted, HuntEntry, JobHeading, Page, Recommendation, TimelineItem, Triggered, Worked, job } from './SublimeUI';
-import { Camera, HOME, Pointer, SceneFrame, onCard, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
+import { Camera, HOME, Pointer, SceneFrame, Spotlight, onCard, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import './sublime.css';
 
 // The ADÉ job page (patrick/ade-workflow ade/ade-job-completed-review, AdeJobTimeline and JobCompletedCard): ADÉ's recommended rule
 // waits for review, and accepting it runs through the product's Accept Recommendation modal. Copy is the source's; dates are its sample data.
-const timings = [1700, 800, 300, 1700, 300, 3200];
+const timings = [1700, 1100, 700, 2000, 700, 3200];
 const captions = [
   'ADÉ recommends a rule, with the hunt that tested it',
   'A person accepts it and leaves a note for the team', 'A person accepts it and leaves a note for the team', 'A person accepts it and leaves a note for the team', 'A person accepts it and leaves a note for the team',
@@ -19,7 +19,7 @@ function AcceptModal({ open, pressed }: { open: boolean; pressed: boolean }) {
         <p>This will create the recommended detection rule and apply an Auto-Quarantine action. You’ll be able to edit the Rule at any time after it’s created.</p>
         <div style={{ display: 'grid', gap: 8 }}><span className="sb-label">Leave a comment (optional)</span><div className="sb-textarea">Comment</div></div>
       </div>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '12px 20px', borderTop: '1px solid var(--sb-border)' }}><span className="sb-btn is-secondary">Cancel</span><span className={`sb-btn ${pressed ? 'is-pressed' : ''}`} data-target="activate">Accept &amp; Activate Rule</span></div>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '12px 20px', borderTop: '1px solid var(--sb-border)' }}><span className="sb-btn is-secondary">Cancel</span><span className={`sb-btn ${pressed ? 'is-pressed' : ''}`} data-target="activate" data-aim="8">Accept &amp; Activate Rule</span></div>
     </div>
   </div>;
 }
@@ -51,6 +51,7 @@ export default function JobReview() {
         </div>
       </Page>
       <AcceptModal open={modal} pressed={step === 4} />
+      <Spotlight on={accepted && !scene.reduced ? t.rect('accepted') : null} />
       <Pointer at={pointer ? t.at(pointer.key) : null} visible={!!pointer} pressing={pointer?.pressing} reduced={scene.reduced} />
     </Camera>
   </SceneFrame>;

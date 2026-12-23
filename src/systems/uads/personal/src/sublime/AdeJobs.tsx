@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { FilterHorizontalIcon } from '@hugeicons/core-free-icons';
 import { ART, CheckCircle, Icon, Page, StatusPill, VerdictLabel, type Status } from './SublimeUI';
-import { Camera, CountUp, HOME, SceneFrame, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
+import { Camera, CountUp, HOME, SceneFrame, Spotlight, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import './sublime.css';
 
 // The ADÉ page with data (patrick/mttc ade-states/active): the agent header and its jobs, most of them started and accepted by ADÉ.
@@ -63,7 +63,7 @@ export default function AdeJobs() {
             </div>
             <p style={{ marginTop: 28, fontSize: 14, fontWeight: 600 }}>Performance <span className="sb-label" style={{ fontWeight: 400, marginLeft: 4 }}>(Last 30 days)</span></p>
             <div style={{ display: 'flex', marginTop: 10 }} data-frame="tiles">
-              {tiles.map((tile, i) => <div key={tile.label} className="sb-tile" style={{ marginLeft: i ? -1 : 0 }}><p><CountUp to={tile.to} run={shown} duration={1.3} format={tile.format} reduced={scene.reduced} /></p><span className="sb-label" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>{tile.label}</span></div>)}
+              {tiles.map((tile, i) => <div key={tile.label} className="sb-tile" data-frame={i === 0 ? 'coverage' : undefined} style={{ marginLeft: i ? -1 : 0 }}><p><CountUp to={tile.to} run={shown} duration={1.3} format={tile.format} reduced={scene.reduced} /></p><span className="sb-label" style={{ fontSize: 11, whiteSpace: 'nowrap' }}>{tile.label}</span></div>)}
             </div>
             {/* Liberty taken: the source's purple "Recommendation Status | All" chip becomes a filter dropdown that says what it shows, with a
                 filter icon, on the Jobs heading's line rather than below it. */}
@@ -78,6 +78,8 @@ export default function AdeJobs() {
               {jobs.map((job, i) => row(job, i))}
             </div>
           </Page>
+      {/* Once the page has settled, the time to coverage is what's left to read. A phone crops to the jobs instead. */}
+      <Spotlight on={step >= 1 && !stage.phone && !scene.reduced ? t.rect('coverage') : null} pad={8} />
     </Camera>
   </SceneFrame>;
 }

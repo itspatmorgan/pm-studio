@@ -108,7 +108,7 @@ export function Recommendation({ actions = false, pressed = false, style, codeLi
         <p className="sb-body" style={{ fontWeight: 600 }}>ADÉ Recommended Rule</p>
         <p className="sb-body" style={{ marginTop: 4 }} data-target="proof"><b style={{ fontWeight: 600 }}>99% match</b> in a 14-day hunt, with 40 malicious matches and 2 possible false positives.</p>
       </div>
-      <div className={`sb-fade ${actions ? '' : 'is-out'}`} style={{ display: 'flex', gap: 8 }}><span className={`sb-btn ${pressed ? 'is-pressed' : ''}`} data-target="accept">Accept</span><span className="sb-btn is-secondary">Reject</span></div>
+      <div className={`sb-fade ${actions ? '' : 'is-out'}`} style={{ display: 'flex', gap: 8 }}><span className={`sb-btn ${pressed ? 'is-pressed' : ''}`} data-target="accept" data-aim="8">Accept</span><span className="sb-btn is-secondary">Reject</span></div>
     </div>
     {/* Without fields (the project card), the rule's MQL stands alone under the recommendation. */}
     <div style={{ display: 'grid', gridTemplateColumns: fields ? '280px minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: 40, padding: 24 }}>
@@ -232,7 +232,7 @@ export function HuntEntry({ run = true, reduced = false, meets = false, open = f
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, padding: 16 }}>
         <div className="sb-body" style={{ display: 'grid', gap: 12 }}>
           {/* The match line and its threshold note share one grid item, so the note's spacing slides with it rather than appearing at once. */}
-          <div>
+          <div data-frame="match">
             <span className="sb-verdict">{Icon.bullseye}<span>Recommended Rule is a <b style={{ fontWeight: 600 }}><CountUp to={99} run={run} reduced={reduced} format={v => `${Math.round(v)}%`} /></b> match with {n(40)} malicious matches and may introduce {n(2)} false positives (Benign).</span></span>
             <Expand open={meets}><div style={{ paddingTop: 12 }}><span className="sb-meets">{Icon.sparkles}It meets the threshold to auto-accept the Rule.</span></div></Expand>
           </div>
@@ -241,7 +241,7 @@ export function HuntEntry({ run = true, reduced = false, meets = false, open = f
         <span className={`sb-disclose ${open ? 'is-open' : ''}`} data-target="hunt-toggle">{Icon.chevron('down')}</span>
       </div>
       <Expand open={open}>
-        <div className="sb-hunt-table">
+        <div className="sb-hunt-table" data-frame="results">
           <div className="sb-row is-head" style={{ gridTemplateColumns: cols }}><span>Subject</span><span>Sender</span><span>Received</span><span>ASA Verdict</span></div>
           {huntRows.map(r => <div key={r.subject} className="sb-row" style={{ gridTemplateColumns: cols }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.subject}</span><span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.sender}</span><span>{r.received}</span><VerdictLabel verdict={r.verdict} /></div>)}
           <div className="sb-label" style={{ padding: '10px 16px', borderTop: '1px solid var(--sb-border)' }}>Showing 3 of 43 message groups</div>

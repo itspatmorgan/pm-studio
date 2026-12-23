@@ -14,9 +14,9 @@ import './sublime.css';
 // with a rule begun by hand. Message and job copy are the prototype's sample data.
 type Variant = 'gap' | 'handoff';
 const timings: Record<Variant, number[]> = {
-  gap: [2400, 700, 800, 350, 4400],
+  gap: [2400, 800, 1100, 700, 4400],
   // The last step shows the working phrases once (four, 2 s each) and holds the last one before the scene restarts.
-  handoff: [1200, 1000, 700, 300, 700, 700, 700, 300, 8600],
+  handoff: [1200, 1000, 1100, 700, 700, 900, 1100, 700, 8600],
 };
 const captions: Record<Variant, string[]> = {
   gap: [
@@ -63,7 +63,7 @@ function AdeCard({ phase, pressed, viewPressed }: { phase: 'ready' | 'starting' 
       <Expand open={phase !== 'running'}>
         <div style={{ display: 'grid', gap: 16, paddingBottom: 2 }}>
           <span className="sb-body">ADÉ recommends new Detection Rules for malicious, spam, or graymail messages that do not match any Detection Rules.</span>
-          <span className={`sb-btn ${pressed ? 'is-pressed' : ''}`} data-target="trigger" style={{ width: 'fit-content', opacity: phase === 'starting' ? .7 : 1 }}>{phase === 'starting' ? 'Starting ADÉ…' : 'One click starts ADÉ'}</span>
+          <span className={`sb-btn ${pressed ? 'is-pressed' : ''}`} data-target="trigger" data-aim="8" style={{ width: 'fit-content', opacity: phase === 'starting' ? .7 : 1 }}>{phase === 'starting' ? 'Starting ADÉ…' : 'One click starts ADÉ'}</span>
         </div>
       </Expand>
       <Expand open={phase === 'running'}>
@@ -73,7 +73,7 @@ function AdeCard({ phase, pressed, viewPressed }: { phase: 'ready' | 'starting' 
             <span className="sb-verdict">{Icon.stopwatch}Started on July 3, 2026 at 2:12 PM</span>
             <span className="sb-verdict">{Icon.user}Started by Patrick Morgan</span>
           </span>
-          <span className={`sb-btn is-secondary ${viewPressed ? 'is-pressed' : ''}`} data-target="view-job" style={{ width: 'fit-content' }}>View Report</span>
+          <span className={`sb-btn is-secondary ${viewPressed ? 'is-pressed' : ''}`} data-target="view-job" data-aim="8" style={{ width: 'fit-content' }}>View Report</span>
         </div>
       </Expand>
     </div></div>
@@ -207,7 +207,7 @@ function MessagePage({ gap, step }: { gap: boolean; step: number }) {
     <section className="sb-sec" data-frame="other">
       <p className="sb-sec-h">Other</p>
       <div className="sb-cells">
-        {other.map((o, i) => <div key={o} className={`sb-list-row ${gap && i === 0 && step >= 2 ? 'is-hover' : ''} ${gap && i === 0 && step === 3 ? 'is-pressed' : ''}`} data-target={i === 0 ? 'editor' : undefined} style={{ height: 40, padding: '0 16px', borderTop: i ? '1px solid var(--sb-border)' : undefined }}>{o}{Icon.chevron()}</div>)}
+        {other.map((o, i) => <div key={o} className={`sb-list-row ${gap && i === 0 && step >= 2 ? 'is-hover' : ''} ${gap && i === 0 && step === 3 ? 'is-pressed' : ''}`} data-target={i === 0 ? 'editor' : undefined} data-aim="76" style={{ height: 40, padding: '0 16px', borderTop: i ? '1px solid var(--sb-border)' : undefined }}>{o}{Icon.chevron()}</div>)}
       </div>
     </section>
     {!gap && <AdeCard phase={step >= 5 ? 'running' : step === 4 ? 'starting' : 'ready'} pressed={step === 3} viewPressed={step === 7} />}

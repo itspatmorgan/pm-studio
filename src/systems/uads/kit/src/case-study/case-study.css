@@ -101,7 +101,12 @@
 /* Content is laid out in source pixels and zoomed to fill the card, so type keeps the product's proportions at a readable size. */
 .cs-zoom { position: absolute; top: 0; left: 0; transform-origin: top left; }
 .cs-camera { position: relative; transform-origin: 0 0; }
-.cs-pointer { position: absolute; z-index: 50; }
+.cs-pointer { position: absolute; z-index: 50; width: 0; height: 0; filter: none; }
+/* The arrow's tip, not its box's corner, is what points: the icon's tip sits an eighth of the way in. */
+.cs-pointer svg { display: block; color: #fff; fill: #161616; margin: -5px 0 0 -5px; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .22)); overflow: visible; }
+.cs-press { position: absolute; left: 0; top: 0; z-index: 49; width: 0; height: 0; pointer-events: none; }
+.cs-press i { position: absolute; display: block; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--foreground) 70%, transparent); background: color-mix(in srgb, var(--foreground) 14%, transparent); }
+.cs-spotlight { position: absolute; left: 0; top: 0; z-index: 40; border-radius: 8px; pointer-events: none; box-shadow: 0 0 0 3000px color-mix(in srgb, var(--cs-card) 52%, transparent); }
 
 @media (max-width: 1050px) { .cs-page { padding-inline: 30px; } }
 

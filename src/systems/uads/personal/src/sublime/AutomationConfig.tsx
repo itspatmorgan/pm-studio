@@ -1,5 +1,5 @@
 import { Icon, Page, Switch, VerdictIcon } from './SublimeUI';
-import { Camera, HOME, Pointer, SceneFrame, onCard, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
+import { Camera, HOME, Pointer, SceneFrame, Spotlight, onCard, useScene, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import './sublime.css';
 
 // ADÉ Automation (patrick/ade-workflow ade/ade-automation-config): per verdict, whether ADÉ starts a job on its own, who hears about it,
@@ -16,20 +16,23 @@ const C = {
   accept: 'ADÉ accepts rules that reach a 99% match',
   done: 'ADÉ now starts, alerts and accepts on its own, within the team’s limits',
 };
+// A menu stays open through the press on its option, so the ring lands on what was chosen; the choice then shows in its field.
 const steps: Step[] = [
   { ms: 1400, caption: C.manual },
-  { ms: 700, caption: C.active, at: 'status' },
-  { ms: 600, caption: C.active, at: 'status', press: true, set: 'active' },
-  { ms: 700, caption: C.start, at: 'switch' },
-  { ms: 600, caption: C.start, at: 'switch', press: true, set: 'autoStart' },
-  { ms: 700, caption: C.alert, at: 'alerts' },
-  { ms: 400, caption: C.alert, at: 'alerts', press: true, menu: 'alerts' },
-  { ms: 600, caption: C.alert, at: 'alert-option', menu: 'alerts', hover: true },
-  { ms: 600, caption: C.alert, at: 'alert-option', press: true, set: 'alert' },
-  { ms: 700, caption: C.accept, at: 'threshold' },
-  { ms: 400, caption: C.accept, at: 'threshold', press: true, menu: 'threshold' },
-  { ms: 600, caption: C.accept, at: 'option', menu: 'threshold', hover: true },
-  { ms: 600, caption: C.accept, at: 'option', press: true, set: 'threshold' },
+  { ms: 1000, caption: C.active, at: 'status' },
+  { ms: 750, caption: C.active, at: 'status', press: true, set: 'active' },
+  { ms: 1000, caption: C.start, at: 'switch' },
+  { ms: 750, caption: C.start, at: 'switch', press: true, set: 'autoStart' },
+  { ms: 1000, caption: C.alert, at: 'alerts' },
+  { ms: 700, caption: C.alert, at: 'alerts', press: true, menu: 'alerts' },
+  { ms: 900, caption: C.alert, at: 'alert-option', menu: 'alerts', hover: true },
+  { ms: 600, caption: C.alert, at: 'alert-option', press: true, menu: 'alerts', hover: true },
+  { ms: 500, caption: C.alert, at: 'alert-option', set: 'alert' },
+  { ms: 1000, caption: C.accept, at: 'threshold' },
+  { ms: 700, caption: C.accept, at: 'threshold', press: true, menu: 'threshold' },
+  { ms: 900, caption: C.accept, at: 'option', menu: 'threshold', hover: true },
+  { ms: 600, caption: C.accept, at: 'option', press: true, menu: 'threshold', hover: true },
+  { ms: 500, caption: C.accept, at: 'option', set: 'threshold' },
   { ms: 3400, caption: C.done },
 ];
 const timings = steps.map(st => st.ms), captions = steps.map(st => st.caption);
@@ -48,9 +51,9 @@ function Alerts({ alert, live = false, open = false, pressed = false, hover = fa
     {/* Sized as a field, to match the menu button beside it and the threshold select. */}
     <span className="sb-chip" style={{ flex: '1 1 auto', maxWidth: 224, height: 32, gap: 8, padding: '0 10px', fontSize: 14, lineHeight: '20px', background: 'var(--sb-card)' }}>{alert && slack}{alert ? 'Send Slack alert' : 'No Alert'}</span>
     <span style={{ position: 'relative', flexShrink: 0 }}>
-      <span className={`sb-select ${open ? 'is-open' : ''} ${pressed ? 'is-pressed' : ''}`} data-target={live ? 'alerts' : undefined} style={{ width: 32, padding: 0, justifyContent: 'center', background: 'var(--sb-subtle)' }}>{Icon.chevron('down')}</span>
+      <span className={`sb-select ${open ? 'is-open' : ''} ${pressed ? 'is-pressed' : ''}`} data-target={live ? 'alerts' : undefined} data-aim="10" style={{ width: 32, padding: 0, justifyContent: 'center', background: 'var(--sb-subtle)' }}>{Icon.chevron('down')}</span>
       {live && <span className={`sb-menu ${open ? '' : 'is-out'}`} style={{ display: 'block', left: 'auto', right: 0, width: 190 }}>
-        <div className={hover ? 'is-hover' : ''} data-target="alert-option" style={{ gap: 8 }}>{slack}Send Slack alert</div>
+        <div className={hover ? 'is-hover' : ''} data-target="alert-option" data-aim="26" style={{ gap: 8 }}>{slack}Send Slack alert</div>
         <div style={{ gap: 8 }}>{Icon.external}Send webhook</div>
       </span>}
     </span>
@@ -81,7 +84,7 @@ export default function AutomationConfig() {
                 <div><p style={{ fontSize: 22, fontWeight: 600, lineHeight: '30px', letterSpacing: '-.2px' }}>ADÉ Automation</p><p className="sb-body" style={{ marginTop: 4, color: 'var(--sb-weak)' }}>Automatically run ADÉ and accept generated rules when validation meets your threshold.</p>
                   <p className="sb-body" style={{ marginTop: 12 }}><span className="sb-label" style={{ marginRight: 10 }}>Author</span>Sublime Security</p></div>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}><span className="sb-label">Status</span>
-                  <span className={`sb-select ${now.at === 'status' && now.press ? 'is-pressed' : ''}`} data-target="status" style={{ width: 128 }}><span className="sb-verdict"><i className={`sb-status-dot ${active ? 'is-on' : ''}`} />{active ? 'Active' : 'Inactive'}</span>{Icon.chevron('down')}</span>
+                  <span className={`sb-select ${now.at === 'status' && now.press ? 'is-pressed' : ''}`} data-target="status" data-aim="16" style={{ width: 128 }}><span className="sb-verdict"><i className={`sb-status-dot ${active ? 'is-on' : ''}`} />{active ? 'Active' : 'Inactive'}</span>{Icon.chevron('down')}</span>
                 </span>
               </div>
               <div style={{ display: 'grid', gap: 12, padding: '28px 32px 40px', borderTop: '1px solid var(--sb-border)' }}>
@@ -95,14 +98,14 @@ export default function AutomationConfig() {
                   </div>
                   {rows.map((row, i) => {
                     const first = i === 0;
-                    return <div key={row.verdict} className="sb-row" style={{ gridTemplateColumns: cols, ...rowPad, minHeight: 60, borderTop: '1px solid var(--sb-border-strong)', overflow: 'visible' }}>
+                    return <div key={row.verdict} className="sb-row" data-frame={first ? 'row' : undefined} style={{ gridTemplateColumns: cols, ...rowPad, minHeight: 60, borderTop: '1px solid var(--sb-border-strong)', overflow: 'visible' }}>
                       <span className="sb-chip" style={{ width: 'fit-content', gap: 6 }}><VerdictIcon verdict={row.verdict} size={14} />{row.label}</span>
-                      <span data-target={first ? 'switch' : undefined} style={{ width: 'fit-content' }}><Switch on={first && autoStart} /></span>
+                      <span data-target={first ? 'switch' : undefined} data-aim="6" style={{ width: 'fit-content' }}><Switch on={first && autoStart} /></span>
                       <Alerts alert={first && alert} live={first} open={first && now.menu === 'alerts'} pressed={first && now.at === 'alerts' && !!now.press} hover={first && now.at === 'alert-option' && !!now.hover} />
                       <span style={{ position: 'relative' }}>
-                        <span className={`sb-select ${first && now.menu === 'threshold' ? 'is-open' : ''} ${first && now.at === 'threshold' && now.press ? 'is-pressed' : ''}`} data-target={first ? 'threshold' : undefined}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{first && threshold ? `Recommended (${row.recommended}%)` : 'Require review'}</span>{Icon.chevron('down')}</span>
+                        <span className={`sb-select ${first && now.menu === 'threshold' ? 'is-open' : ''} ${first && now.at === 'threshold' && now.press ? 'is-pressed' : ''}`} data-target={first ? 'threshold' : undefined} data-aim="16"><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{first && threshold ? `Recommended (${row.recommended}%)` : 'Require review'}</span>{Icon.chevron('down')}</span>
                         {first && <span className={`sb-menu ${now.menu === 'threshold' ? '' : 'is-out'}`} style={{ display: 'block' }}>
-                          <div className={now.at === 'option' && now.hover ? 'is-hover' : ''} data-target="option">Recommended ({row.recommended}%)</div>
+                          <div className={now.at === 'option' && now.hover ? 'is-hover' : ''} data-target="option" data-aim="40">Recommended ({row.recommended}%)</div>
                           <div>Custom</div>
                           <div>Require review</div>
                         </span>}
@@ -112,6 +115,7 @@ export default function AutomationConfig() {
                 </div>
               </div>
             </Page>
+            <Spotlight on={now.caption === C.done && !scene.reduced ? t.rect('row') : null} pad={4} />
             <Pointer at={pointer ? t.at(pointer.key) : null} visible={!!pointer} pressing={pointer?.pressing} reduced={scene.reduced} />
     </Camera>
   </SceneFrame>;

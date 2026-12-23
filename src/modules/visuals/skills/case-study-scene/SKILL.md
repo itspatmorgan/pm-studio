@@ -22,11 +22,18 @@ feature earns its place. It sits beside the words that make the same point, so i
 - Draw it in `<Stage>` for the page, centred with a margin; a scene larger than the stage is scaled down whole, never
   cropped.
 - If it plays, it plays once through the point and holds on the result. Declare that moment as `still`.
+- Lead the eye to one thing at a time, and make it the thing the caption names:
+  - A click has a large pointer that travels in, rests, then leaves a ring where it presses. Give it about a second to arrive
+    and 0.7 to press, and keep whatever it clicks (an open menu, say) on screen until the ring has been seen.
+  - Point beside a label, not on it, so the words being clicked can be read.
+  - Where there's nothing to click, quiet the rest of the page around what's being read.
+  - Hold the camera still while something is being pressed or read.
 - A square tile of the same scene (`board-square`) crops to the heart of it; draw it with `useFormat` and lay it out
   again, not shrink it.
 
 ## Check it
 
 - Read the words beside it, then watch it: the scene proves the point without them.
+- At a glance, and at a phone's size: you can say where to look at every step, and see every click.
 - In light and dark, and with reduced motion (it shows its still moment).
 - Every word and number in it is the product's own.

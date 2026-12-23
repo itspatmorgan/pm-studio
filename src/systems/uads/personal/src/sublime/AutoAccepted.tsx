@@ -1,5 +1,5 @@
 import { Accepted, HuntEntry, JobHeading, Page, Recommendation, TimelineItem, Triggered, Worked, job } from './SublimeUI';
-import { Camera, SceneFrame, frame, onCard, useScene, useShot, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
+import { Camera, SceneFrame, Spotlight, frame, onCard, useScene, useShot, useStage, useTargets } from '@unknown-arts/kit/case-study/scene';
 import './sublime.css';
 
 // The same job when automation is on (patrick/ade-workflow ade/ade-job-completed-auto-accepted): ADÉ accepted its own rule because the
@@ -30,6 +30,8 @@ export default function AutoAccepted() {
   // A phone crops to what each step reads: the match in the recommendation, the hunt and its results (a little wider, so the match
   // line fits), the outcome.
   const focus = step === 4 ? onCard(t.rect('accepted'), view) : onCard(t.rect(step === 0 ? 'rec-head' : 'hunt'), view, 'start', 1.3);
+  // What each caption names, with the rest of the page quieted: the match, the messages it matched, the threshold, the outcome.
+  const point = [null, 'match', 'results', 'match', 'accepted'][step];
   return <SceneFrame scene={scene} stage={stage} focus={focus} title="the auto-accepted job" label="An ADÉ job page with automation on: the recommendation shows a 99% match from a 14-day hunt; the hunt below it says the rule is a 99% match with 40 malicious matches, opens onto the matched messages, and meets the threshold to auto-accept; ADÉ then auto-accepted and activated the rule">
     <Camera view={view} width={stage.W} height={stage.box.height} cameraRef={t.ref} reduced={scene.reduced}>
       <Page crumbs={['Agents', 'ADÉ', job.subject]} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 36, padding: '36px 40px 48px' }}>
@@ -42,6 +44,7 @@ export default function AutoAccepted() {
           <TimelineItem icon="play"><Triggered /></TimelineItem>
         </div>
       </Page>
+      <Spotlight on={point && !scene.reduced ? t.rect(point) : null} />
     </Camera>
   </SceneFrame>;
 }

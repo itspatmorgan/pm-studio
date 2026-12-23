@@ -301,7 +301,9 @@ export function useTargets(step: number, extra: unknown = null) {
       const points: Record<string, { x: number; y: number }> = {};
       root.querySelectorAll<HTMLElement>('[data-target]').forEach(el => {
         const r = el.getBoundingClientRect();
-        points[el.dataset.target!] = { x: Math.round((r.left - box.left + Math.min(r.width * .5, 56)) / scale), y: Math.round((r.top - box.top + r.height * .6) / scale) };
+        // `data-aim` is how far in from the target's right edge to point, so the cursor sits past the label it clicks, not on it.
+        const inset = el.dataset.aim ? r.width - Number(el.dataset.aim) * scale : Math.min(r.width * .5, 56);
+        points[el.dataset.target!] = { x: Math.round((r.left - box.left + inset) / scale), y: Math.round((r.top - box.top + r.height * .6) / scale) };
       });
       const rects: Record<string, Rect> = {};
       root.querySelectorAll<HTMLElement>('[data-frame]').forEach(el => {
@@ -344,9 +346,32 @@ export function useShot(key: string | null, view: View | null): View {
   return held.current?.view ?? HOME;
 }
 
+/** Quiets everything on the page but `on`, for a step whose point is something to read rather than something to click. It fades in
+ *  where it's needed and glides from one thing to the next. Goes inside the Camera, with a rect from `useTargets`. */
+export function Spotlight({ on, pad = 10 }: { on: Rect | null; pad?: number }) {
+  const held = useRef<Rect | null>(null);
+  const lit = useRef(false);
+  const arriving = !lit.current;
+  useEffect(() => { lit.current = !!on; }, [!!on]);
+  if (on) held.current = on;
+  const r = held.current;
+  if (!r) return null;
+  return <motion.div className="cs-spotlight" aria-hidden="true" initial={{ opacity: 0 }}
+    animate={{ x: r.x - pad, y: r.y - pad, width: r.w + pad * 2, height: r.h + pad * 2, opacity: on ? 1 : 0 }}
+    transition={{ default: arriving ? { duration: 0 } : { duration: .45, ease: EASE.travel }, opacity: { duration: .4 } }} />;
+}
+
+/** The cursor's size and its press ring's, in stage pixels: large enough to follow at a glance, as in our films (src/modules/film). */
+const CURSOR = 38, RING = 88, RING_S = .65;
+
 /** A pointer that moves like a hand: it glides in when it appears, travels in a gentle arc that bows upward (longer moves take a
- *  little longer and bow a little more), dips when it presses, and keeps its on-screen size whatever the camera does. */
-export function Pointer({ at, visible, pressing = false, reduced = false }: { at: { x: number; y: number } | null; visible: boolean; pressing?: boolean; reduced?: boolean }) {
+ *  little longer and bow a little more), dips and leaves a ring when it presses, and keeps its on-screen size whatever the camera does.
+ *  Give the step that brings it at least a second, so it lands and rests before the press, and the press .7s, so the ring is seen. */
+export function Pointer({ at: aim, visible, pressing = false, reduced = false }: { at: { x: number; y: number } | null; visible: boolean; pressing?: boolean; reduced?: boolean }) {
+  // A view that is still zooming measures a target a pixel or two off from frame to frame. The pointer keeps its course through that.
+  const held = useRef(aim);
+  if (!aim || !held.current || Math.hypot(aim.x - held.current.x, aim.y - held.current.y) > 3) held.current = aim;
+  const at = held.current;
   const show = visible && !!at && !reduced;
   const camera = useContext(CameraScale);
   const unit = useMotionValue(1);
@@ -355,12 +380,13 @@ export function Pointer({ at, visible, pressing = false, reduced = false }: { at
   const y = useMotionValue(at?.y ?? 0);
   const opacity = useMotionValue(0);
   const shown = useRef(false);
+  const lands = useRef(0);
   useEffect(() => {
     if (!show) { if (shown.current) animate(opacity, 0, { duration: .2 }); shown.current = false; return; }
     const k = camera?.get() ?? 1;
     if (!shown.current) {
-      // Enter from just below and to the right of the target, as if the hand had been resting nearby.
-      x.jump(at!.x + 22 / k); y.jump(at!.y + 30 / k);
+      // Enter from below and to the right of the target, far enough off that the movement is what's noticed.
+      x.jump(at!.x + 96 / k); y.jump(at!.y + 112 / k);
       animate(opacity, 1, { duration: .25 });
       shown.current = true;
     }
@@ -373,19 +399,42 @@ export function Pointer({ at, visible, pressing = false, reduced = false }: { at
     if (ny > 0 || (ny === 0 && nx > 0)) { nx = -nx; ny = -ny; }
     const cx = from.x + dx / 2 + nx * bow, cy = from.y + dy / 2 + ny * bow;
     // Capped at the old spring's .75s, so a scene's press steps still land after the pointer does.
+    const duration = travelTime(distance * k, { min: .35, max: .75, per: 1400 });
+    lands.current = performance.now() + duration * 1000;
     const move = animate(0, 1, {
-      duration: travelTime(distance * k, { min: .35, max: .75, per: 1400 }), ease: EASE.travel,
+      duration, ease: EASE.travel,
       onUpdate: p => { const q = 1 - p; x.set(q * q * from.x + 2 * q * p * cx + p * p * to.x); y.set(q * q * from.y + 2 * q * p * cy + p * p * to.y); },
     });
     return () => move.stop();
   }, [show, at?.x, at?.y]);
-  return <motion.div className="cs-cursor cs-pointer" aria-hidden="true" style={{ left: 0, top: 0, x, y, opacity }}>
-    <motion.div style={{ scale: counter, transformOrigin: '4px 3px' }}>
-      <motion.div initial={false} animate={{ scale: pressing ? .86 : 1 }} transition={{ type: 'spring', bounce: 0, duration: .22 }} style={{ transformOrigin: '4px 3px' }}>
-        <HugeiconsIcon icon={Cursor01Icon} size={23} strokeWidth={1.7} />
+  // The ring starts once the pointer has landed, stays where the press was, and finishes after it, whatever the pointer does next.
+  const ring = useMotionValue(1);
+  const ringScale = useTransform(ring, p => .3 + .7 * p), ringOpacity = useTransform(ring, p => 1 - p * p);
+  const ringing = useRef(0);
+  const [pressedAt, setPressedAt] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (!pressing || !show) return;
+    const press = { x: at!.x, y: at!.y };
+    window.clearTimeout(ringing.current);
+    ringing.current = window.setTimeout(() => {
+      setPressedAt(press);
+      ring.jump(0);
+      animate(ring, 1, { duration: RING_S, ease: 'easeOut' });
+    }, Math.max(0, lands.current - performance.now()));
+  }, [pressing, show]);
+  useEffect(() => () => window.clearTimeout(ringing.current), []);
+  return <>
+  {pressedAt && <motion.div className="cs-press" aria-hidden="true" style={{ x: pressedAt.x, y: pressedAt.y }}>
+    <motion.div style={{ scale: counter }}><motion.i style={{ width: RING, height: RING, margin: -RING / 2, scale: ringScale, opacity: ringOpacity }} /></motion.div>
+  </motion.div>}
+  <motion.div className="cs-cursor cs-pointer" aria-hidden="true" style={{ left: 0, top: 0, x, y, opacity }}>
+    <motion.div style={{ scale: counter, transformOrigin: '0 0' }}>
+      <motion.div initial={false} animate={{ scale: pressing ? .86 : 1 }} transition={{ type: 'spring', bounce: 0, duration: .22 }} style={{ transformOrigin: '0 0' }}>
+        <HugeiconsIcon icon={Cursor01Icon} size={CURSOR} strokeWidth={1.6} />
       </motion.div>
     </motion.div>
-  </motion.div>;
+  </motion.div>
+  </>;
 }
 
 /** Content that opens to its natural height (and closes) on a spring, instead of popping in. */

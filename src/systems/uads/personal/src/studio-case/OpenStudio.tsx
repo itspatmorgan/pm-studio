@@ -32,7 +32,7 @@ const rows = [
 ] as const;
 
 function Home({ hover }: { hover: boolean }) {
-  const item = (i: typeof Shapes01Icon, name: string, who?: string, target?: string, on = false) => <div className={`sc-os-item ${on ? 'is-hover' : ''}`} data-target={target}>
+  const item = (i: typeof Shapes01Icon, name: string, who?: string, target?: string, on = false) => <div className={`sc-os-item ${on ? 'is-hover' : ''}`} data-target={target} data-aim="120">
     <span className="sc-os-icon">{icon(i, 15)}</span>{name}{who && <small>{who}</small>}
   </div>;
   return <div className="sc-main"><div className="sc-os-home">
@@ -54,7 +54,7 @@ function Home({ hover }: { hover: boolean }) {
 }
 
 function Prototype({ lofi, menu, pick }: { lofi: boolean; menu: boolean; pick: boolean }) {
-  const li = (i: typeof CodeIcon, t: string, cls = '', target?: string) => <li className={cls} data-target={target}>{icon(i, 14)}{t}</li>;
+  const li = (i: typeof CodeIcon, t: string, cls = '', target?: string) => <li className={cls} data-target={target} data-aim="22">{icon(i, 14)}{t}</li>;
   return <>
     <aside className="sc-side" style={{ width: 226 }}>
       <h4 style={{ display: 'flex', justifyContent: 'space-between' }}>Echo app <span style={{ color: 'var(--os-weak)' }}>{icon(MoreHorizontalIcon, 15)}</span></h4>
@@ -81,7 +81,7 @@ function Prototype({ lofi, menu, pick }: { lofi: boolean; menu: boolean; pick: b
       <div>{icon(FileEditIcon, 15)}Edit source</div>
       <div>{icon(Link01Icon, 15)}Copy link</div>
       <hr />
-      <div className={pick ? 'is-hover' : ''} data-target="lofi">{icon(PaintBoardIcon, 15)}Make lo-fi</div>
+      <div className={pick ? 'is-hover' : ''} data-target="lofi" data-aim="22">{icon(PaintBoardIcon, 15)}Make lo-fi</div>
     </div>
     <div className={`sc-echo ${lofi ? 'is-lofi' : ''}`}>
       <div className="sc-echo-top">
