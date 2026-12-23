@@ -209,7 +209,10 @@ function packageFile(folder: string, source: string): string | undefined {
     const [head, tail] = key.split('*') as [string, string?];
     const asked = `./${wanted}`;
     if (tail === undefined ? asked !== key : !(asked.startsWith(head) && asked.endsWith(tail))) continue;
-    const file = path.join(folder, target.replace('*', asked.slice(head.length, asked.length - (tail?.length ?? 0))));
+    const file = path.join(
+      folder,
+      target.replaceAll('*', () => asked.slice(head.length, asked.length - (tail?.length ?? 0))),
+    );
     if (fs.existsSync(file) && fs.statSync(file).isFile()) return file;
   }
   return undefined;
