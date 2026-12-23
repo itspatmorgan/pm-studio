@@ -103,7 +103,7 @@ the next takes no learning:
 - **Title**: "Case study: " and what it's about, so case studies sit together on the index.
 - **`storyboard.excalidraw`**: the story, one frame a slide, and where it's worked out. Its heading is the case study's title. Each
   frame has the slide's title, its line, the version it shows, then the steps if it plays in steps. What's still open goes in
-  a "Review notes" frame or on sticky notes. When a newer version takes over from one it shows, point the embed at that.
+  a "Review notes" frame or on sticky notes, which stay on the canvas. When a newer version takes over from one it shows, point the embed at that.
 - **`story.md`**: the same story, top to bottom. It's written from the storyboard, by the dev server each time the storyboard is saved
   or with `node src/modules/visuals/node/story.ts <project>`, so change the storyboard and never this.
 - **`brief.md`**: what someone needs before making anything for it: The project (facts), Who it's for, The message, Words and
@@ -114,6 +114,19 @@ the next takes no learning:
   [product scenes](../product-scene/SKILL.md), each making one slide's point. Slides that were cut go in `case-study/explored`.
 
 A version's history is on the visual itself (its versions, their status and direction), so don't keep a canvas of versions.
+
+## A product page's project
+
+A product page has its own project, apart from any case study of the same product: the case study tells how the work was done and what
+changed, and the product page asks the person reading it to try the thing. It holds the same documents, worked the same way, with
+these differences:
+
+- **Title**: "Product page: " and the product.
+- **`storyboard.excalidraw`**: one frame a section, in the page's order. Sections that are only words, such as a quote or how to get
+  started, have a frame too, so the whole page's story is there, and what each section asks for or leads to is written under its line.
+- **`brief.md`**: The project says what the page asks for, and The message says what the reader would get.
+- **`product-page/`**: a visual for each section that has one, in the page's order. The first is **`hero`**, the picture under
+  the page's headline, which stands for the page on the index. There's no opening card.
 
 ## Change this version, or start the next
 

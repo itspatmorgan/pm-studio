@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { storyOf } from './story.ts';
 
-const frame = (id: string, x: number, y: number) => ({ id, type: 'frame', x, y, height: 700 });
+const frame = (id: string, x: number, y: number, name = id) => ({ id, type: 'frame', name, x, y, height: 700 });
 const text = (frameId: string | null, y: number, words: string, more = {}) => ({ id: words, type: 'text', x: 0, y, height: 20, text: words, frameId, ...more });
 const embed = (frameId: string, y: number, id: string) => ({ id: `e${id}`, type: 'embeddable', x: 0, y, height: 300, frameId, link: `/visuals/p/artifacts/${id}` });
 
@@ -16,7 +16,8 @@ test('a storyboard reads in rows, as one line each, without its notes', () => {
       frame('b', 700, -8), text('b', 10, 'Second'), embed('b', 100, 'b1'),
       frame('a', 0, 0), text('a', 10, 'First, broken\nto fit'), text('a', 60, 'Its line'), embed('a', 100, 'a1'),
       text('a', 500, '1. One\n2. Two, lo-\nfi and\nmore'), text('a', 600, 'A sticky note', { containerId: 'note' }),
-      frame('n', 1400, 0), text('n', 10, 'Notes'),
+      frame('w', 700, 900), text('w', 910, 'Only words'), text('w', 960, 'Still part of\nthe story'),
+      frame('n', 1400, 0, 'Review notes'), text('n', 10, 'Notes'),
     ],
     id => (id === 'c1' ? undefined : { name: id, path: `${id}/v01.tsx` }),
   );
@@ -29,5 +30,7 @@ test('a storyboard reads in rows, as one line each, without its notes', () => {
     '## Second',
     '![b1](./b1/v01.tsx)',
     '## Third',
+    '## Only words',
+    'Still part of the story',
   ]);
 });

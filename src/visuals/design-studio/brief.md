@@ -7,7 +7,7 @@ title: Brief
 
 How I built Design Studio for Sublime’s product team, then rebuilt it as open source.
 
-The story itself is on the [storyboard](./storyboard.excalidraw), and reads top to bottom in the [story](./story.md).
+The story itself is on the [storyboard](./storyboard.excalidraw), and reads top to bottom in the [story](./story.md). The product page, for people deciding whether to try it, is a project of its own: Product page: Design Studio.
 
 ## The project
 

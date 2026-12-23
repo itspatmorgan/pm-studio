@@ -1,0 +1,44 @@
+---
+studioId: 0f9a9tp7vgs4t00e
+title: Brief
+---
+
+# Brief
+
+The page where someone meets Design Studio and decides whether to try it.
+
+The page itself is on the [storyboard](./storyboard.excalidraw), and reads top to bottom in the [story](./story.md).
+
+## The project
+
+| | |
+| --- | --- |
+| Page | itspatmorgan.com/design-studio |
+| Product | The open-source Design Studio, in public beta |
+| What it asks for | Copy the setup prompt, or try the live demo |
+| Works with | Codex, Claude Code, Grok Build and Google Antigravity |
+
+## Who it's for
+
+Designers and product managers who already build with a coding agent, or want to. They're deciding whether it's worth setting up, for themselves or for their team.
+
+## The message
+
+Design with intent, build with an agent: one place where you and your agent make real prototypes, in your own design system. Every visual should show what someone could do with it today.
+
+This is a product page, not the case study. The case study tells how I made Design Studio at Sublime, and what changed for that team. This page is about the person reading it, and what they'd get.
+
+## Words and product to use
+
+Use the real product and its words. Never stand-ins.
+
+- Always the **open-source Design Studio**, never Sublime's own.
+- Its sample project, the **Echo app**, and its two sample systems, **Product** and **Marketing**.
+- Talk to the reader: "you", "your agent", "your team".
+- **Artifacts**, **systems**, **prototypes** and **canvases**, as the Studio names them.
+
+## Decided
+
+- The coding agent in the visuals is a plain chat, not any one product's screen, since the Studio works with several.
+- What a visual opens is the real Studio, never a wireframe of it.
+- On phones, every visual on the page is square.

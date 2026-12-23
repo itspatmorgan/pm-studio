@@ -49,7 +49,7 @@ src/visuals/ade/
       v01.tsx
 ```
 
-The [use-visuals skill](./skills/use-visuals/SKILL.md) says what every case study's project holds. `node/story.ts` writes `story.md` from
+The [use-visuals skill](./skills/use-visuals/SKILL.md) says what a case study's project and a product page's hold. `node/story.ts` writes `story.md` from
 `storyboard.excalidraw` whenever the dev server sees the canvas saved (`vite.ts`), and leaves alone a `story.md` someone wrote
 themselves.
 
