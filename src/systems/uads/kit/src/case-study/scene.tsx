@@ -63,7 +63,7 @@ export function Zoom({ width, to = 1020, children, style, zoomRef }: { width: nu
  *  laptop. The card bleeds off the stage's bottom edge, as a page that goes on; a `contained` screen that ends sits whole inside the
  *  stage instead. Phones get the same stage (see `phoneCrop`).
  *  With an `address`, the stage is a browser window: 16 by 9, square, and the screen's only container. The page under its bar ends at
- *  the window's edge and scrolls, as the product does. A `sheet` is the same frame with no bar: paper, for a scene that draws an idea
+ *  the window's edge and scrolls, as the product does. A `sheet` is the same frame on the same ground with no bar, for a scene that draws an idea
  *  rather than showing a product.
  *  An `address` left empty is a window whose bar says nothing. A sheet with a `tall` shape is drawn at that instead on a phone, in its own
  *  pixels, where the wide drawing would be too small to read; its scene lays itself out for it when `stage.tall` is set. */

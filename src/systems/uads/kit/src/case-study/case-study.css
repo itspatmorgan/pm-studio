@@ -79,8 +79,10 @@
 .cs-window-bar i { width: 9px; height: 9px; border: var(--cs-hairline) solid color-mix(in srgb, var(--foreground) 45%, transparent); }
 .cs-window-bar span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--muted-foreground); }
 .cs-window-page { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-/* A sheet: the window's frame with no bar, on the page's own paper, dotted in its corners and clear under the drawing, for a scene that draws an idea. */
-.cs-sheet { background-color: var(--background); background-image: radial-gradient(ellipse farthest-corner, var(--background) 45%, transparent), radial-gradient(color-mix(in srgb, var(--foreground) 16%, transparent) 1px, transparent 1px); background-size: auto, 18px 18px; background-position: 0 0, 9px 9px; color: var(--foreground); }
+/* A sheet: the window's frame with no bar, for a scene that draws an idea. Its ground is the product windows' own, white or near black, so
+   the scenes of one set sit on one colour; what stands on it (a tile, a panel) takes the same ground from `--background`. */
+.cs-sheet { --background: #fff; background: var(--background); color: var(--foreground); }
+.dark .cs-sheet { --background: #121110; }
 /* Lines on a sheet: what's said, a hairline drawn out from it, and what it comes to. */
 .cs-leads { display: grid; align-content: center; gap: 56px; padding: 0 84px; }
 .cs-lead { display: flex; align-items: center; gap: 22px; }
