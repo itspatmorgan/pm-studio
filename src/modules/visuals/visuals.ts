@@ -70,7 +70,7 @@ export type VisualProject = {
 /** A saved export as the app shows it: its record, where the file is, which visual it's of, and whether its version has
  * changed since. */
 export type SavedExport = SavedEntry & {
-  /** The file's repository path, such as src/visuals/ade/hosted-media/exports/hero-v01-1120x720.png. */
+  /** The file's repository path, such as src/prototypes/patrick/ade/hosted-media/exports/hero-v01-1120x720.png. */
   path: string;
   /** The visual its version belongs to (<project>/<folder>), or null once that version is gone. */
   visual: string | null;

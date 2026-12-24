@@ -40,7 +40,7 @@ documents or canvases you add (a brief or notes, when a project needs one). Ever
 to read the project's documents first, if it has any.
 
 ```
-src/visuals/ade/
+src/prototypes/patrick/ade/
   meta.json            title, line, systemId, maintainers, order
   storyboard.excalidraw   a case study's story, slide by slide
   story.md             the same story as a document, written from the storyboard
