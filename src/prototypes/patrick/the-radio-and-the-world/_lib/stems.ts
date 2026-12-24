@@ -22,6 +22,7 @@ export class Stems {
   private low: BiquadFilterNode;
   private high: BiquadFilterNode;
   private hiss: GainNode;
+  private out: GainNode;
   private startedAt = 0;
   private speed = 1;
   playing = false;
@@ -30,7 +31,7 @@ export class Stems {
   constructor() {
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = (this.ctx = new Ctx());
-    const out = ctx.createGain();
+    const out = (this.out = ctx.createGain());
     out.gain.value = 0.85;
     this.low = ctx.createBiquadFilter();
     this.low.type = 'highpass';
@@ -131,6 +132,11 @@ export class Stems {
   }
 
   /** Seconds since it started. */
+  /** How loud the whole thing is, 0 to 1. */
+  volume(level: number) {
+    this.out.gain.setTargetAtTime(0.85 * level * level * 1.6, this.ctx.currentTime, 0.05);
+  }
+
   time() {
     return this.playing ? Math.max(0, this.ctx.currentTime - this.startedAt) : 0;
   }

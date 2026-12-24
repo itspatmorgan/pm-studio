@@ -21,4 +21,4 @@ All files are under `hosted-media/`. The California shots are of the desert and 
 | What | Model | File |
 | --- | --- | --- |
 | The room in 1958, 1974 and 1996 | Nano Banana (`gemini-nano-banana-3`), from `_functions/paint-room.ts` | `hosted-media/rooms/` |
-| The gallery wall, lights on and off (the record player and records are painted, not photographed) | Nano Banana (`gemini-nano-banana-3`), from `_functions/paint-gallery.ts` | `hosted-media/gallery/` |
+| The gallery, by day and by night: first one wall, then the whole room (the record player, records, bench and tree are painted, not photographed) | Nano Banana (`gemini-nano-banana-3`), from `_functions/paint-gallery.ts` | `hosted-media/gallery/` |

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { FILM, FLOODS_AT, LINES, LOOP } from '../_data/flood';
 import { LYRICS } from '../_data/lyrics';
-import cover from '../hosted-media/board/close.jpg';
-import night from '../hosted-media/gallery/dark.jpg';
-import room from '../hosted-media/gallery/lit.jpg';
+import night from '../hosted-media/gallery/wide-dark.jpg';
+import room from '../hosted-media/gallery/wide.jpg';
 import { GALLERY } from '../_lib/galleryShader';
+import { Panel } from './Panel';
 import { stage, still, type Stage } from '../_lib/gl';
 import { Stems } from '../_lib/stems';
 import css from './proofs.module.css';
@@ -16,19 +16,13 @@ const ease = (x: number) => {
   return t * t * (3 - 2 * t);
 };
 const DRY = ['piano', 'guitar', 'percussion', 'bass', 'strings'] as const;
-/** The room, in metres, as the shader has it. */
-const ROOM = { wide: 7.07, high: 3.6, far: 5, eye: 1.5, floor: 0.902 };
-/** Which way the speakers and the screen are from where you stand, in radians to the right. */
-const SPEAKERS = Math.atan2(-1.45, ROOM.far);
+/** Half of what the photograph's lens takes in, as tangents: the same numbers the shader has. */
+const TAKES = { x: 0.75, y: 0.421875 };
+/** Which way the speakers are from where you stand, in radians to the right. */
+const SPEAKERS = Math.atan((0.39 - 0.5) * 2 * TAKES.x);
 type Thing = 'player' | 'records' | null;
-/** The frames the camera knows: which way it faces, and how tight. `fit` is the zoom that shows the wall from edge to edge. */
-const VIEWS = {
-  wall: { name: 'The wall', yaw: 0, pitch: 0, tight: 1 },
-  player: { name: 'The player', yaw: -0.27, pitch: -0.07, tight: 0.52 },
-  film: { name: 'The film', yaw: 0.345, pitch: 0.075, tight: 0.56 },
-} as const;
-type View = keyof typeof VIEWS;
-const fit = (wide: number) => clamp((1.414 / wide) * 0.985, 0.6, 0.9);
+/** The widest frame: nearly the whole photograph, with a little left over to look around in. */
+const fit = (wide: number) => Math.min((2 * TAKES.x * 0.88) / wide, 2 * TAKES.y * 0.88);
 
 function load(src: string) {
   const image = new Image();
@@ -44,10 +38,10 @@ function thingAt(box: DOMRect, x: number, y: number, yaw: number, pitch: number,
   [dy, dz] = [dy * Math.cos(pitch) + dz * Math.sin(pitch), -dy * Math.sin(pitch) + dz * Math.cos(pitch)];
   [dx, dz] = [dx * Math.cos(yaw) + dz * Math.sin(yaw), -dx * Math.sin(yaw) + dz * Math.cos(yaw)];
   if (dz <= 0) return null;
-  const u = ((dx / dz) * ROOM.far) / ROOM.wide + 0.5;
-  const v = ROOM.floor * (1 - (ROOM.eye + (dy / dz) * ROOM.far) / ROOM.high);
-  if (u > 0.2 && u < 0.41 && v > 0.33 && v < 0.56) return 'player';
-  if (u > 0.09 && u < 0.5 && v > 0.71 && v < 0.9) return 'records';
+  const u = 0.5 + dx / dz / (2 * TAKES.x);
+  const v = 0.5 - dy / dz / (2 * TAKES.y);
+  if (u > 0.28 && u < 0.5 && v > 0.42 && v < 0.56) return 'player';
+  if (u > 0.275 && u < 0.5 && v > 0.63 && v < 0.76) return 'records';
   return null;
 }
 
@@ -57,17 +51,18 @@ export function Gallery() {
   const [reading, setReading] = useState(false);
   const [over, setOver] = useState<Thing>(null);
   const [said, setSaid] = useState('');
-  const [view, setView] = useState<View>('wall');
-  const [shelf, setShelf] = useState(false);
+  const [volume, setVolume] = useState(0.7);
+  const loud = useRef(0.7);
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stems = useRef<Stems | null>(null);
   // Which way you are looking, in radians, and the drag that is turning your head.
-  const look = useRef({ yaw: 0, pitch: 0, zoom: 0, view: 'wall' as View, wantYaw: 0, wantPitch: 0, wantTight: 1, drag: null as null | { x: number; y: number; far: number } });
+  const look = useRef({ yaw: 0, pitch: 0, zoom: 0, wantYaw: 0, wantPitch: 0, wantTight: 1, drag: null as null | { x: number; y: number; far: number } });
 
   const play = useCallback(() => {
     if (stems.current) return;
     const song = (stems.current = new Stems());
+    song.volume(loud.current);
     setOn(true);
     const film = video.current;
     if (film) {
@@ -167,19 +162,25 @@ export function Gallery() {
       hit *= Math.exp(-dt * 7);
 
       // Your head turns toward the screen when the film starts, and back when it stops. You can always look elsewhere.
-      const frameIs = VIEWS[l.view];
-      const widest = fit(el.width / Math.max(1, el.height));
-      // The camera moves slowly between frames, and when left alone it breathes a little, as a held camera does.
+      const wide = el.width / Math.max(1, el.height);
+      const widest = fit(wide);
+      // You can turn as far as the photograph goes, and a little past. Closer in, there is more to look round at.
+      const tight = l.zoom || widest;
+      const yawMost = Math.max(0, Math.atan(TAKES.x) - Math.atan((tight * wide) / 2)) + 0.1;
+      const pitchMost = Math.max(0, Math.atan(TAKES.y) - Math.atan(tight / 2)) + 0.06;
+      l.wantYaw = clamp(l.wantYaw, -yawMost, yawMost);
+      l.wantPitch = clamp(l.wantPitch, -pitchMost, pitchMost);
+      // The camera moves slowly, and when left alone it breathes a little, as a held camera does.
       const turn = 1 - Math.exp(-dt * (calm ? 30 : l.drag ? 9 : 1.6));
       const sway = calm || l.drag ? 0 : 1;
-      l.yaw += (frameIs.yaw + l.wantYaw + sway * Math.sin(clock * 0.13) * 0.006 - l.yaw) * turn;
-      l.pitch += (frameIs.pitch + l.wantPitch + sway * Math.sin(clock * 0.1 + 2) * 0.004 - l.pitch) * turn;
-      const zoom = widest * frameIs.tight * l.wantTight;
+      l.yaw += (l.wantYaw + sway * Math.sin(clock * 0.13) * 0.005 - l.yaw) * turn;
+      l.pitch += (l.wantPitch + sway * Math.sin(clock * 0.1 + 2) * 0.003 - l.pitch) * turn;
+      const zoom = widest * l.wantTight;
       l.zoom = l.zoom ? l.zoom + (zoom - l.zoom) * turn : zoom;
 
       if (playing) {
         // The music is in the room: it comes from the speakers' side as you turn, and the echoes come from everywhere.
-        const pan = clamp(Math.sin(SPEAKERS - l.yaw) * 1.5, -0.75, 0.75);
+        const pan = clamp(Math.sin(SPEAKERS - l.yaw) * 2.6, -0.75, 0.75);
         for (const part of DRY) song!.mix(part, 0.9 + 0.1 * liftUp, pan);
         song!.mix('reverb', 1.2 - 0.2 * liftUp);
         song!.mix('delay', 1);
@@ -220,13 +221,9 @@ export function Gallery() {
   }, []);
 
   const at = (event: PointerEvent<HTMLCanvasElement>) => thingAt(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY, look.current.yaw, look.current.pitch, look.current.zoom);
-  const frame = (to: View) => {
-    Object.assign(look.current, { view: to, wantYaw: 0, wantPitch: 0, wantTight: 1 });
-    setView(to);
-  };
   const touch = (thing: Thing) => {
     if (thing === 'player') (stems.current ? lift : play)();
-    if (thing === 'records') setShelf(true);
+    if (thing === 'records') setReading(true);
   };
   const move = (event: PointerEvent<HTMLCanvasElement>) => {
     const l = look.current;
@@ -237,21 +234,18 @@ export function Gallery() {
       const dy = event.clientY - l.drag.y;
       l.drag = { x: event.clientX, y: event.clientY, far: l.drag.far + Math.abs(dx) + Math.abs(dy) };
       const reach = l.zoom / box.height;
-      l.wantYaw = clamp(l.wantYaw - dx * reach, -0.5 - VIEWS[l.view].yaw, 0.5 - VIEWS[l.view].yaw);
-      l.wantPitch = clamp(l.wantPitch + dy * reach, -0.22 - VIEWS[l.view].pitch, 0.22 - VIEWS[l.view].pitch);
+      l.wantYaw -= dx * reach;
+      l.wantPitch += dy * reach;
     }
     setOver(at(event));
   };
   const keys = (event: KeyboardEvent<HTMLElement>) => {
     const l = look.current;
-    if (event.key === 'Escape') {
-      setReading(false);
-      setShelf(false);
-    }
-    else if (event.key === 'ArrowLeft') l.wantYaw = clamp(l.wantYaw - 0.05, -0.5, 0.5);
-    else if (event.key === 'ArrowRight') l.wantYaw = clamp(l.wantYaw + 0.05, -0.5, 0.5);
-    else if (event.key === 'ArrowUp') l.wantPitch = clamp(l.wantPitch + 0.04, -0.22, 0.22);
-    else if (event.key === 'ArrowDown') l.wantPitch = clamp(l.wantPitch - 0.04, -0.22, 0.22);
+    if (event.key === 'Escape') setReading(false);
+    else if (event.key === 'ArrowLeft') l.wantYaw -= 0.05;
+    else if (event.key === 'ArrowRight') l.wantYaw += 0.05;
+    else if (event.key === 'ArrowUp') l.wantPitch += 0.04;
+    else if (event.key === 'ArrowDown') l.wantPitch -= 0.04;
     else return;
     event.preventDefault();
   };
@@ -265,7 +259,6 @@ export function Gallery() {
         onPointerDown={event => {
           event.currentTarget.setPointerCapture(event.pointerId);
           look.current.drag = { x: event.clientX, y: event.clientY, far: 0 };
-          setShelf(false);
         }}
         onPointerUp={event => {
           const drag = look.current.drag;
@@ -273,76 +266,31 @@ export function Gallery() {
           if (drag && drag.far < 8) touch(at(event));
         }}
         onPointerCancel={() => (look.current.drag = null)}
-        onWheel={event => (look.current.wantTight = clamp(look.current.wantTight * Math.exp(event.deltaY * 0.0015), 0.5 / VIEWS[look.current.view].tight, 1 / VIEWS[look.current.view].tight))}
+        onWheel={event => (look.current.wantTight = clamp(look.current.wantTight * Math.exp(event.deltaY * 0.0015), 0.4, 1))}
         role="img"
         aria-label={
           on
-            ? 'A dark gallery. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman, long ago.'
-            : 'A white gallery wall with a wall-mounted record player and a shelf of records under it. The wall beside them is bare.'
+            ? 'A dark gallery at night, moonlight on the floor. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman, long ago.'
+            : 'A white gallery room in daylight: a wall-mounted record player with a shelf of records under it, an olive tree, a bench, a tall window. The wall beside the player is bare.'
         }
       />
       <video ref={video} src={FILM.src} muted loop playsInline preload="auto" hidden />
       <p className={css.heard} aria-live="polite">
         {said}
       </p>
-      {shelf && !reading && (
-        <div className={css.tray} role="group" aria-label="Records">
-          <figure className={css.record}>
-            <img src={cover} alt="" />
-            <figcaption>
-              <b>Ocean of Memories</b>
-              <span>3:09 · {on ? 'playing' : 'on the player'}</span>
-            </figcaption>
-            <div>
-              <button
-                type="button"
-                autoFocus
-                onClick={() => {
-                  (on ? lift : play)();
-                  setShelf(false);
-                }}
-              >
-                {on ? 'Lift the needle' : 'Play'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShelf(false);
-                  setReading(true);
-                }}
-              >
-                Read the sleeve
-              </button>
-            </div>
-          </figure>
-          {[0, 1, 2].map(i => (
-            <figure key={i} className={`${css.record} ${css.blank}`}>
-              <span />
-              <figcaption>
-                <span>Empty sleeve</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      )}
-      <nav className={css.bar} aria-label="The gallery" style={{ opacity: reading ? 0 : 1, pointerEvents: reading ? 'none' : undefined }}>
-        <p>
-          <b>Ocean of Memories</b>
-          <span>Patrick Morgan</span>
-        </p>
-        <button type="button" className={css.main} onClick={on ? lift : play}>
-          {on ? 'Lift the needle' : 'Put the record on'}
-        </button>
-        <button type="button" aria-expanded={shelf} onClick={() => setShelf(open => !open)}>
-          Records
-        </button>
-        <span className={css.rule} />
-        {(Object.keys(VIEWS) as View[]).map(key => (
-          <button key={key} type="button" aria-pressed={view === key} onClick={() => frame(key)}>
-            {VIEWS[key].name}
-          </button>
-        ))}
-      </nav>
+      <Panel
+        on={on}
+        hidden={reading}
+        volume={volume}
+        onStart={play}
+        onStop={lift}
+        onSleeve={() => setReading(true)}
+        onVolume={level => {
+          loud.current = level;
+          setVolume(level);
+          stems.current?.volume(level);
+        }}
+      />
       {reading && (
         <div className={css.sleeve} role="dialog" aria-label="The record's sleeve" onClick={() => setReading(false)}>
           <div className={css.sheet} onClick={event => event.stopPropagation()}>

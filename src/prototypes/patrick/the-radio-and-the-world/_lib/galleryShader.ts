@@ -1,18 +1,24 @@
-// A gallery you stand in. Two photographs of the same wall, lights on (`uRoom`) and off (`uNight`), are the far wall of a
-// room; the camera stays where the photographer stood and turns its head (`uLook`), which is why a flat photograph holds up.
-// A projector behind and above you throws the film onto a fixed screen on the bare wall, through the dust in the air.
-// Distances are in metres: the wall is 5 away, 7.07 wide and 3.6 high; your eye is 1.5 up.
+// A gallery you stand in. Two photographs of the same room from the same spot, lights on (`uRoom`) and at night
+// (`uNight`), taken with a wide lens. The camera stays where the photographer stood and only turns its head (`uLook`),
+// which is why a flat photograph holds up as a room. A projector behind and above you throws the film onto a screen on
+// the bare half of the back wall, through the dust in the air.
+// Places are given in the photograph (0 to 1 across and down) or in metres from your eye; the back wall is 7.1 away.
 export const GALLERY = `
 precision highp float;
 uniform vec2 uRes, uLook;
 uniform float uZoom, uTime, uDay, uThrow, uLift, uHit, uSpin, uTurning, uSay, uStill, uPerc, uBass;
 uniform sampler2D uRoom, uNight, uFilm, uWords;
 
-const float WIDE = 7.07, HIGH = 3.6, FAR = 5., EYE = 1.5, FLOOR = 0.902, PHOTO = 16. / 9.;
-// The screen on the wall, and the projector's lens.
-const vec3 SCREEN = vec3(1.8, 1.9, FAR);
-const vec2 HALF = vec2(1.265, 0.95);
-const vec3 LENS = vec3(0.7, 2.85, -3.2);
+const float PHOTO = 16. / 9.;
+// Half of what the photograph's lens takes in, as tangents.
+const vec2 LENS_TAKES = vec2(0.75, 0.421875);
+const float FAR = 7.1, FLOOR_LINE = 0.741;
+// The screen on the wall: its middle and half its size in the photograph, and the same in metres.
+const vec2 MIDDLE = vec2(0.662, 0.423), HALF = vec2(0.1228, 0.164);
+const vec3 SCREEN = vec3(1.725, 0.461, FAR);
+const vec2 SIZE = vec2(1.308, 0.982);
+const vec3 PROJECTOR = vec3(0.5, 1.7, -2.6);
+const vec2 RECORD = vec2(0.36, 0.521), PILOT = vec2(0.4405, 0.5);
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec3 p){
@@ -34,8 +40,7 @@ vec3 thrown(vec2 f, float weave){
   float word = texture2D(uWords, vec2(f.x, (f.y - 0.7) / 0.25)).r * step(0.7, f.y) * step(f.y, 0.95);
   c *= 1. - 0.5 * low * uSay;
   c += vec3(1., 0.95, 0.84) * word * uSay;
-  float lens = 1. - 0.3 * pow(length(f - 0.5) * 1.5, 3.);
-  return c * lens;
+  return c * (1. - 0.3 * pow(length(f - 0.5) * 1.5, 3.));
 }
 
 void main(){
@@ -45,27 +50,12 @@ void main(){
   float cp = cos(uLook.y), sp = sin(uLook.y), cy = cos(uLook.x), sy = sin(uLook.x);
   d = vec3(d.x, d.y * cp + d.z * sp, -d.y * sp + d.z * cp);
   d = vec3(d.x * cy + d.z * sy, d.y, -d.x * sy + d.z * cy);
-  vec3 eye = vec3(0., EYE, 0.);
 
-  // Where this ray lands on the photograph's plane. Past its edges the wall, floor and ceiling carry on in the same paint.
-  float tWall = FAR / d.z;
-  vec3 onWall = eye + d * tWall;
-  vec2 uv = vec2(onWall.x / WIDE + 0.5, FLOOR * (1. - onWall.y / HIGH));
-  vec2 held = clamp(uv, 0.004, 0.996);
-  // Nearer floor than the photograph shows repeats its last strip of concrete, there and back, so nothing streaks.
-  if (uv.y > 1.) { float m = mod(uv.y - 1., 0.1); held.y = 0.996 - (m < 0.05 ? m : 0.1 - m); }
-  // And where it really lands in the room, and which way that surface faces.
-  float t = tWall;
-  vec3 n = vec3(0., 0., -1.);
-  if (d.y < 0. && -EYE / d.y < t) { t = -EYE / d.y; n = vec3(0., 1., 0.); }
-  if (d.y > 0. && (HIGH - EYE) / d.y < t) { t = (HIGH - EYE) / d.y; n = vec3(0., -1., 0.); }
-  if (abs(d.x) > 0.0001 && (WIDE * 0.5) / abs(d.x) < t) { t = (WIDE * 0.5) / abs(d.x); n = vec3(-sign(d.x), 0., 0.); }
-  vec3 pos = eye + d * t;
-  bool wall = n.z < -0.5;
-  bool floor_ = n.y > 0.5;
-  // The side walls and the ceiling are the same plaster as the wall's own edges, at their true height.
-  if (abs(n.x) > 0.5) held = vec2(n.x > 0. ? 0.004 : 0.996, FLOOR * (1. - pos.y / HIGH) * 0.985 + 0.004);
-  if (n.y < -0.5) held = vec2(held.x, 0.004);
+  // Where this line of sight falls in the photograph.
+  vec2 uv = vec2(0.5 + d.x / d.z / (2. * LENS_TAKES.x), 0.5 - d.y / d.z / (2. * LENS_TAKES.y));
+  vec2 held = clamp(uv, 0.003, 0.997);
+  vec3 lit = texture2D(uRoom, held).rgb;
+  vec3 night = texture2D(uNight, held).rgb;
 
   float move = 1. - uStill;
   float tick = floor(uTime * 18.);
@@ -73,85 +63,71 @@ void main(){
   float flicker = 1. - (0.05 + 0.08 * uPerc) * hash(vec2(tick, 7.)) * move;
   float power = uThrow * flicker * (0.8 + 0.35 * uLift + 0.1 * uBass);
 
-  vec3 lit = texture2D(uRoom, held).rgb;
-  vec3 night = texture2D(uNight, held).rgb;
-
   // The record turns: a mark on its label, and a glint that goes round the grooves.
-  vec2 disc = (uv - vec2(0.2433, 0.4947)) * vec2(PHOTO, 1.);
+  vec2 disc = (uv - RECORD) * vec2(PHOTO, 1.);
   float r = length(disc);
-  if (wall && r < 0.052) {
+  if (r < 0.03) {
     float a = atan(disc.y, disc.x) - uSpin;
-    float label = smoothstep(0.0165, 0.015, r);
-    float mark = smoothstep(0.0032, 0.0022, length(disc - 0.0095 * vec2(cos(uSpin), sin(uSpin))));
-    float arc = smoothstep(0.0013, 0.0006, abs(r - 0.0118)) * step(0.2, sin(a + 2.));
+    float label = smoothstep(0.0098, 0.0088, r);
+    float mark = smoothstep(0.002, 0.0013, length(disc - 0.0056 * vec2(cos(uSpin), sin(uSpin))));
+    float arc = smoothstep(0.0009, 0.0004, abs(r - 0.007)) * step(0.2, sin(a + 2.));
     float ink = label * max(mark, arc * 0.7) * uTurning;
     lit *= 1. - 0.75 * ink; night *= 1. - 0.6 * ink;
-    float glint = pow(max(0., cos(a * 2.)), 30.) * smoothstep(0.018, 0.024, r) * smoothstep(0.05, 0.044, r) * uTurning;
-    lit += 0.07 * glint; night += 0.03 * glint;
+    float glint = pow(max(0., cos(a * 2.)), 30.) * smoothstep(0.011, 0.014, r) * smoothstep(0.028, 0.025, r) * uTurning;
+    lit += 0.08 * glint; night += 0.035 * glint;
   }
 
-  // Corners gather a little shadow, so the room reads as a room.
-  float corner = exp(-(WIDE * 0.5 - abs(pos.x)) * 2.2) + (wall ? 0. : exp(-(FAR - pos.z) * 2.2) * (floor_ ? 0. : 1.));
-  float shade = 1. - 0.16 * min(corner, 1.) - (wall || floor_ ? 0. : 0.05);
-  // Floor nearer than the photograph shows: the same concrete, with grain that comes in gradually.
-  if (floor_) shade *= 1. + 0.1 * smoothstep(1., 1.5, uv.y) * (noise(vec3(pos.xz * 9., 0.)) - 0.5);
-  lit *= shade; night *= shade;
   vec3 col = mix(night, lit, uDay);
+  float dark = 1. - 0.6 * uDay;
 
-  // How bright the film is right now, taken at a few points. The screen sends that light out into the room: most straight
-  // out from the wall, none along it, so the wall, the floor under it and the corners all agree.
+  // How bright the film is right now, taken at a few points. That light comes back off the screen onto everything
+  // in the room, most onto what is nearest it.
   vec3 glow = (film(vec2(0.3, 0.3)) + film(vec2(0.7, 0.3)) + film(vec2(0.5, 0.5)) + film(vec2(0.3, 0.7)) + film(vec2(0.7, 0.7))) / 5.;
-  vec3 toScreen = SCREEN - pos;
-  float far2 = dot(toScreen, toScreen);
-  vec3 toward = toScreen / sqrt(far2 + 0.0001);
-  float falls = max(dot(n, toward), 0.) * max(toward.z, 0.);
-  float halo = exp(-length(toScreen.xy / HALF) * 0.9);
-  col += lit * glow * (0.16 * halo + 4.5 * falls / (1. + 0.5 * far2)) * power;
+  vec2 from = (uv - MIDDLE) * vec2(PHOTO, 1.);
+  col += lit * glow * (0.5 / (1. + 9. * dot(from, from))) * power * dark;
 
   // The film on the wall. It takes the wall's own surface.
-  if (wall) {
-    vec2 s = (pos.xy - SCREEN.xy) / HALF;
-    vec2 e = abs(s) - 1.;
-    float inside = 1. - smoothstep(-0.012, 0.008, max(e.x, e.y));
-    vec2 f = vec2(s.x, -s.y) * 0.5 + 0.5;
-    col = mix(col, col * (0.45 + 0.55 * uDay), inside * uThrow);
-    col += lit * (thrown(f, weave) + 0.02) * inside * power * (1. - 0.6 * uDay);
-    // The pilot light on the player keeps time with the bass.
-    vec2 pilot = (uv - vec2(0.3135, 0.5095)) * vec2(PHOTO, 1.);
-    col += vec3(1., 0.6, 0.25) * exp(-dot(pilot, pilot) / 0.0008) * 0.4 * uBass * uTurning;
+  vec2 s = (uv - MIDDLE) / HALF;
+  vec2 e = abs(s) - 1.;
+  float inside = 1. - smoothstep(-0.012, 0.008, max(e.x, e.y));
+  col = mix(col, col * (0.45 + 0.55 * uDay), inside * uThrow);
+  col += lit * (thrown(s * 0.5 + 0.5, weave) + 0.02) * inside * power * dark;
+
+  // The polished floor gives the screen back, blurred, and more faintly the nearer it comes to you.
+  if (uv.y > FLOOR_LINE) {
+    float below = uv.y - FLOOR_LINE;
+    vec2 m = (vec2(uv.x, FLOOR_LINE - below) - MIDDLE) / HALF;
+    float blur = 0.08 + below * 2.4;
+    float mirrored = smoothstep(1. + blur, 1. - blur, abs(m.x)) * smoothstep(1. + blur * 1.6, 1. - blur * 1.6, abs(m.y));
+    col += lit * glow * mirrored * 0.75 * power * dark;
   }
-  // The polished floor gives the screen back, blurred.
-  if (floor_) {
-    vec3 up = vec3(d.x, -d.y, d.z);
-    vec3 at = pos + up * ((FAR - pos.z) / up.z);
-    vec2 s = (at.xy - SCREEN.xy) / HALF;
-    float blur = 0.05 + 0.1 * (FAR - pos.z);
-    float inside = smoothstep(1. + blur, 1. - blur, abs(s.x)) * smoothstep(1. + blur * 2., 1. - blur * 2., abs(s.y));
-    col += glow * inside * 0.16 * power * (1. - 0.6 * uDay);
-  }
+
+  // The pilot light on the player keeps time with the bass.
+  vec2 pilot = (uv - PILOT) * vec2(PHOTO, 1.);
+  col += vec3(1., 0.6, 0.25) * exp(-dot(pilot, pilot) / 0.00025) * 0.5 * uBass * uTurning;
 
   // The beam: wherever this line of sight crosses the light on its way from the lens to the screen, dust shows it.
   if (uThrow > 0.01) {
     vec3 beam = vec3(0.);
-    float far_ = min(t, 9.);
+    float far_ = min(FAR / d.z, 9.);
     float jitter = hash(gl_FragCoord.xy + tick);
     for (int i = 0; i < 18; i++) {
-      vec3 sp = eye + d * far_ * ((float(i) + jitter) / 18.);
-      vec3 on = LENS + (sp - LENS) * ((FAR - LENS.z) / (sp.z - LENS.z));
-      vec2 s = (on.xy - SCREEN.xy) / HALF;
-      if (abs(s.x) < 1. && abs(s.y) < 1. && sp.z > LENS.z) {
-        float dust = 0.35 + 0.9 * noise(sp * 2.6 + vec3(uTime * 0.05, -uTime * 0.03, 0.));
+      vec3 at = d * far_ * ((float(i) + jitter) / 18.);
+      vec3 on = PROJECTOR + (at - PROJECTOR) * ((FAR - PROJECTOR.z) / (at.z - PROJECTOR.z));
+      vec2 b = (on.xy - SCREEN.xy) / SIZE;
+      if (abs(b.x) < 1. && abs(b.y) < 1.) {
+        float dust = 0.35 + 0.9 * noise(at * 2.6 + vec3(uTime * 0.05, -uTime * 0.03, 0.));
         // Now and then a mote catches the light.
-        float mote = step(0.992, noise(sp * 34. + vec3(uTime * 0.11, -uTime * 0.07, uTime * 0.05)));
-        beam += film(vec2(s.x, -s.y) * 0.5 + 0.5) * (dust + 14. * mote * move);
+        float mote = step(0.992, noise(at * 34. + vec3(uTime * 0.11, -uTime * 0.07, uTime * 0.05)));
+        beam += film(vec2(b.x, -b.y) * 0.5 + 0.5) * (dust + 14. * mote * move);
       }
     }
-    col += beam * far_ / 18. * 0.15 * power * (1. - 0.7 * uDay);
+    col += beam * far_ / 18. * 0.11 * power * dark;
   }
 
-  col += uHit * lit * 0.12;
+  col += uHit * lit * 0.1;
   // The lens: darker toward the corners of the frame, more so at night.
-  col *= 1. - (0.1 + 0.3 * (1. - uDay)) * pow(length(p * vec2(1. / max(wide, 1.), 1.)) * 1.45, 2.4);
+  col *= 1. - (0.08 + 0.26 * (1. - uDay)) * pow(length(p * vec2(1. / max(wide, 1.), 1.)) * 1.45, 2.4);
   col += (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.02 * (1. - uDay);
   gl_FragColor = vec4(max(col, 0.), 1.);
 }`;
