@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { FILM, FLOODS_AT, LINES, LOOP } from '../_data/flood';
 import { RECORDS, type Disc } from '../_data/records';
 import night from '../hosted-media/gallery/treated-dark.jpg';
 import noir from '../hosted-media/gallery/noir.jpg';
@@ -8,14 +7,13 @@ import hall from '../hosted-media/found/gallery-murmur.m4a';
 import { GALLERY } from '../_lib/galleryShader';
 import { Listening } from '../_lib/listening';
 import { sharedRoomMix } from '../_lib/sharedRoomMix';
-import { Crate } from './Crate';
+import { Shelf } from './Shelf';
 import { WallLabel } from './WallLabel';
 import { stage, still, type Stage } from '../_lib/gl';
-import { Stems, readStems } from '../_lib/stems';
+import { Reactions } from '../_lib/reactions';
 import type { Turntable } from '../_lib/turntable';
 import css from './proofs.module.css';
 
-const wrap = (x: number, by: number) => ((x % by) + by) % by;
 const clamp = (x: number, low: number, high: number) => Math.min(high, Math.max(low, x));
 const ease = (x: number) => {
   const t = clamp(x, 0, 1);
@@ -23,14 +21,24 @@ const ease = (x: number) => {
 };
 /** The Unknown Arts design system's serif, for the lettering on the wall. */
 const SERIF = 'Newsreader, Georgia, serif';
-const DRY = ['piano', 'guitar', 'percussion', 'bass', 'strings'] as const;
 /** Half of what the photograph's lens takes in, as tangents: the same numbers the shader has. */
 const TAKES = { x: 0.75, y: 0.421875 };
 /** Which way the speakers are from where you stand, in radians to the right. */
 const SPEAKERS = Math.atan((0.392 - 0.5) * 2 * TAKES.x);
-type Thing = 'player' | 'records' | 'film' | null;
+type Thing = 'player' | 'records' | 'film' | 'candles' | null;
 /** The film on the wall, in the photograph: its middle and half its size. The shader has the same numbers. */
 const FILM_AT = { u: 0.655, v: 0.42, wide: 0.1228, high: 0.164 };
+/** Where the line is that shows how much has played, down the photograph. The shader has the same number. */
+const LINE = 0.632;
+/** Where a story is at a moment: eased from each change to the next. */
+function told(story: [number, number][], at: number) {
+  const next = story.findIndex(([when]) => when > at);
+  if (next < 0) return story[story.length - 1]![1];
+  if (next === 0) return story[0]![1];
+  const [from, a] = story[next - 1]!;
+  const [to, b] = story[next]!;
+  return a + (b - a) * ease((at - from) / (to - from));
+}
 /** The widest frame: nearly the whole photograph, with a little left over to look around in. */
 const fit = (wide: number) => Math.min((2 * TAKES.x * 0.88) / wide, 2 * TAKES.y * 0.88);
 
@@ -40,23 +48,27 @@ function load(src: string) {
   return image;
 }
 
-/** What is on the wall where a point of the canvas looks: the same sums as the shader's camera. */
-function thingAt(box: DOMRect, x: number, y: number, yaw: number, pitch: number, zoom: number): Thing {
+/** Where in the photograph a point of the canvas looks: the same sums as the shader's camera. */
+function seenAt(box: DOMRect, x: number, y: number, { yaw, pitch, zoom }: { yaw: number; pitch: number; zoom: number }) {
   let dx = ((x - box.left - box.width / 2) / box.height) * zoom;
   let dy = (-(y - box.top - box.height / 2) / box.height) * zoom;
   let dz = 1;
   [dy, dz] = [dy * Math.cos(pitch) + dz * Math.sin(pitch), -dy * Math.sin(pitch) + dz * Math.cos(pitch)];
   [dx, dz] = [dx * Math.cos(yaw) + dz * Math.sin(yaw), -dx * Math.sin(yaw) + dz * Math.cos(yaw)];
   if (dz <= 0) return null;
-  const u = 0.5 + dx / dz / (2 * TAKES.x);
-  const v = 0.5 - dy / dz / (2 * TAKES.y);
+  return { u: 0.5 + dx / dz / (2 * TAKES.x), v: 0.5 - dy / dz / (2 * TAKES.y) };
+}
+function thingAt(seen: { u: number; v: number } | null): Thing {
+  if (!seen) return null;
+  const { u, v } = seen;
   if (u > 0.28 && u < 0.5 && v > 0.42 && v < 0.56) return 'player';
   if (u > 0.275 && u < 0.545 && v > 0.63 && v < 0.76) return 'records';
+  if (u > 0.713 && u < 0.772 && v > 0.675 && v < 0.765) return 'candles';
   if (Math.abs(u - FILM_AT.u) < FILM_AT.wide && Math.abs(v - FILM_AT.v) < FILM_AT.high) return 'film';
   return null;
 }
 
-/** Where a point of the photograph is on the canvas, in pixels: thingAt the other way round. */
+/** Where a point of the photograph is on the canvas, in pixels: seenAt the other way round. */
 function placeOf(el: HTMLCanvasElement, u: number, v: number, { yaw, pitch, zoom }: { yaw: number; pitch: number; zoom: number }) {
   let x = (u - 0.5) * 2 * TAKES.x;
   let y = (0.5 - v) * 2 * TAKES.y;
@@ -69,6 +81,7 @@ function placeOf(el: HTMLCanvasElement, u: number, v: number, { yaw, pitch, zoom
 /** A gallery you stand in: a record player and its records on the wall, and a projector behind you. */
 export function Gallery() {
   const [on, setOn] = useState(false);
+  const [held, setHeld] = useState(false);
   /** The record on the platter, whether or not it is playing. */
   const [record, setRecord] = useState<Disc>(RECORDS[0]!);
   const platter = useRef(record);
@@ -83,14 +96,14 @@ export function Gallery() {
   const label = useRef<HTMLDivElement>(null);
   /** How far through the record is, for that lettering. */
   const through = useRef(0);
-  const stems = useRef<Stems | Turntable | null>(null);
+  const playing = useRef<Turntable | null>(null);
+  /** What whoever is here has touched, and how it is settling. */
+  const feel = useRef(new Reactions());
   /** Everything heard: the room, the people in it, the record. It starts at your first press, since a browser allows nothing sooner. */
   const sound = useRef<Listening | null>(null);
   const wake = useCallback(() => {
     sound.current ??= new Listening(hall, sharedRoomMix.now().mix, sharedRoomMix.now().cuts);
     sound.current.wake();
-    // The first record is read ahead, so the hall never fades into a silence. The others are streamed.
-    if (!platter.current.src) readStems().catch(() => {});
     return sound.current;
   }, []);
   /** Whether you have stepped up to the film. */
@@ -99,35 +112,35 @@ export function Gallery() {
   const look = useRef({ yaw: 0, pitch: 0, zoom: 0, wantYaw: 0, wantPitch: 0, wantTight: 1, drag: null as null | { x: number; y: number; far: number } });
 
   const play = useCallback(() => {
-    if (stems.current) return;
+    if (playing.current) return;
     const room = wake();
     const { src, gain } = platter.current;
-    const song = (stems.current = src ? room.turntable(src, gain, () => ended.current()) : room.record());
+    const song = (playing.current = room.turntable(src, gain, () => ended.current()));
     song.volume(loud.current);
     setOn(true);
-    const reel = platter.current.film;
-    const film = reel ? video.current : null;
-    if (film && reel) {
-      if (film.getAttribute('src') !== reel.src) film.src = reel.src;
+    setHeld(false);
+    const film = video.current;
+    if (film) {
+      if (film.getAttribute('src') !== platter.current.film.src) film.src = platter.current.film.src;
       film.currentTime = 0;
-      film.playbackRate = reel.seconds / platter.current.seconds;
       void film.play().catch(() => {});
     }
     // The hall gives way only as the music begins, so there is never a silence between them.
     void song.load().then(() => {
-      if (stems.current !== song) return;
+      if (playing.current !== song) return;
       room.speakers.arrive(sharedRoomMix.now().mix);
       song.start();
       room.murmur.present(false);
       if (film) film.currentTime = 0;
-    }).catch(() => stems.current === song && ended.current());
+    }).catch(() => playing.current === song && ended.current());
   }, [wake]);
   const lift = useCallback(() => {
-    if (!stems.current) return;
-    stems.current?.dispose();
-    stems.current = null;
+    if (!playing.current) return;
+    playing.current.dispose();
+    playing.current = null;
     video.current?.pause();
     setOn(false);
+    setHeld(false);
     sound.current?.murmur.present(true);
     if (close.current) {
       close.current = false;
@@ -135,16 +148,31 @@ export function Gallery() {
     }
   }, []);
 
+  /** Holds the record where it is, or lets it go on. The room stays as it was. */
+  const hold = useCallback(() => {
+    const song = playing.current;
+    if (!song?.playing) return;
+    const still = !song.held;
+    song.hold(still);
+    if (still) video.current?.pause();
+    else void video.current?.play().catch(() => {});
+    setHeld(still);
+  }, []);
+  /** Play, or pause: the one press everybody knows. */
+  const toggle = useCallback(() => (playing.current ? hold : play)(), [hold, play]);
+
   /** When a record runs out the needle lifts by itself, and the room comes back. */
   const ended = useRef(lift);
   ended.current = lift;
   /** Puts a record on, taking off whatever was playing. The hall stays back in between. */
   const put = useCallback(
     (next: Disc) => {
-      setChoosing(false);
-      if (stems.current && platter.current === next) return;
-      stems.current?.dispose();
-      stems.current = null;
+      if (playing.current && platter.current === next) {
+        if (playing.current.held) hold();
+        return;
+      }
+      playing.current?.dispose();
+      playing.current = null;
       video.current?.pause();
       through.current = 0;
       platter.current = next;
@@ -156,12 +184,13 @@ export function Gallery() {
       }
       // An upright phone can't take in the player and the film together, so it turns to the film.
       const el = canvas.current;
-      if (next.film && el && el.clientWidth < el.clientHeight) {
+      if (el && el.clientWidth < el.clientHeight) {
         close.current = true;
-        look.current.wantYaw = Math.atan((FILM_AT.u - 0.5) * 2 * TAKES.x);
+        // Halfway between the angles of its two edges, so that a narrow screen shows as much of one as of the other.
+        look.current.wantYaw = (Math.atan((FILM_AT.u - FILM_AT.wide - 0.5) * 2 * TAKES.x) + Math.atan((FILM_AT.u + FILM_AT.wide - 0.5) * 2 * TAKES.x)) / 2;
       }
     },
-    [play],
+    [play, hold],
   );
 
   // The room's sound follows its mix, as it is set on the Sound Board or in its file.
@@ -170,9 +199,25 @@ export function Gallery() {
     return () => void leave();
   }, []);
 
+  // The play and pause keys on a keyboard, headphones or a locked phone work too.
+  useEffect(() => {
+    const session = navigator.mediaSession;
+    if (!session) return;
+    session.metadata = on ? new MediaMetadata({ title: record.title, artist: 'Patrick Morgan', artwork: [{ src: record.cover }] }) : null;
+    session.playbackState = on ? (held ? 'paused' : 'playing') : 'none';
+    const does: [MediaSessionAction, () => void][] = [['play', () => playing.current?.held && hold()], ['pause', () => playing.current && !playing.current.held && hold()], ['stop', lift]];
+    for (const [action, act] of does) {
+      try {
+        session.setActionHandler(action, on ? act : null);
+      } catch {
+        // This browser doesn't have that key.
+      }
+    }
+  }, [on, held, record, hold, lift]);
+
   useEffect(
     () => () => {
-      stems.current?.dispose();
+      playing.current?.dispose();
       sound.current?.dispose();
       sound.current = null;
     },
@@ -239,23 +284,23 @@ export function Gallery() {
     let blinds = 0;
     let sun = 0;
     let water = 0;
-    let tint = RECORDS[0]!.film!.tint;
+    let film_ = RECORDS[0]!.film;
+    let story = 0.5;
+    let rest = 0;
+    let colour = 0;
     const middle = [1, 1, 1];
     let beam = 0;
     let turning = 0;
     let spin = 0;
     let liftUp = 0;
     let say = 0;
-    let hit = 0;
-    let barWas = -1;
     let shownLine = -1;
-    const slow = { perc: 0, bass: 0 };
 
     const draw = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       clock += dt;
-      const song = stems.current;
+      const song = playing.current;
       const l = look.current;
       // A machine that can't keep up gets a softer picture rather than a slower one.
       if (now - before > 250) {
@@ -280,46 +325,35 @@ export function Gallery() {
         placed[i] = true;
       });
 
-      const playing = !!song?.playing;
+      const going = !!song?.playing;
       const disc = platter.current;
       const film = video.current;
-      const showing = playing && !!disc.film && film?.getAttribute('src') === disc.film.src && film.readyState >= 2;
-      const along = playing ? song!.time() : 0;
-      // Only the first record is played from its parts, round and round, with words and a chorus.
-      const sung = playing && !disc.src;
-      const at = sung ? wrap(along, LOOP) : 0;
-      through.current = sung ? at / LOOP : Math.min(1, along / disc.seconds);
+      const showing = going && film?.getAttribute('src') === disc.film.src && film.readyState >= 2;
+      const at = going ? song!.time() : 0;
+      if (going) through.current = Math.min(1, at / disc.seconds);
+      // What the song asks of the room comes and goes over seconds, never with the beat.
+      const asked = told(disc.story, at);
+      story += (asked - story) * (1 - Math.exp(-dt * (going ? 1.6 : 6)));
+      const evening = disc.light === 'sun' ? 1 - ease((story - 0.35) / 0.6) : 1;
       // Putting the record on takes the gallery's lights down; then the projector comes up. Lifting the needle undoes both.
-      day += ((song ? disc.day : 1) - day) * (1 - Math.exp(-dt * (song ? 0.9 : 1.6)));
+      day += ((song ? disc.day * evening : 1) - day) * (1 - Math.exp(-dt * (song ? 0.9 : 1.6)));
       beam += ((showing ? 1 : 0) - beam) * (1 - Math.exp(-dt * (showing ? 1.1 : 4)));
       blinds += ((song && disc.light === 'blinds' ? 1 : 0) - blinds) * (1 - Math.exp(-dt * (calm ? 30 : 0.7)));
       sun += ((song && disc.light === 'sun' ? 1 : 0) - sun) * (1 - Math.exp(-dt * (calm ? 30 : 0.7)));
       water += ((song && disc.light === 'water' ? 1 : 0) - water) * (1 - Math.exp(-dt * (calm ? 30 : 0.6)));
       disc.label.forEach((v, i) => (middle[i]! += (v - middle[i]!) * (1 - Math.exp(-dt * 3))));
-      turning += ((song ? 1 : 0) - turning) * (1 - Math.exp(-dt * 1.5));
+      turning += ((song && !song.held ? 1 : 0) - turning) * (1 - Math.exp(-dt * 1.5));
       // Thirty-three and a third turns a minute.
       spin = (spin + dt * turning * ((2 * Math.PI * 100) / 3 / 60)) % (2 * Math.PI);
 
-      if (showing && film && disc.film) {
-        tint = disc.film.tint;
-        const to = Math.min(through.current * disc.film.seconds, disc.film.seconds - 0.1);
+      if (showing && film) {
+        film_ = disc.film;
+        const to = Math.min(at, disc.seconds - 0.1);
         if (!film.seeking && Math.abs(film.currentTime - to) > 0.25) film.currentTime = to;
       }
-      if (sung && song instanceof Stems) {
-        const level = song.levels();
-        slow.perc += (level.percussion - slow.perc) * 0.3;
-        slow.bass += (level.bass - slow.bass) * 0.06;
-      }
-
-      // The chorus lifts the lamp and the room with it; the frame on the wall stays where it is.
-      const chorus = ease((at - FLOODS_AT) / 0.6) * (1 - ease((at - (LOOP - 1.5)) / 1.5));
-      liftUp += (chorus - liftUp) * (1 - Math.exp(-dt * 6));
-      const bar = Math.floor(at / (LOOP / 24));
-      if (bar !== barWas) {
-        if (sung && at >= FLOODS_AT && barWas >= 0 && !calm) hit = bar === 16 ? 1 : 0.3;
-        barWas = bar;
-      }
-      hit *= Math.exp(-dt * 7);
+      colour += ((film_.colour ? 1 : 0) - colour) * (showing ? 1 : 0);
+      // Where the water is at its shallowest the lamp comes up a little with it.
+      liftUp += ((water > 0.5 ? ease((story - 0.7) / 0.3) : 0) - liftUp) * (1 - Math.exp(-dt * 2));
 
       // Your head turns toward the screen when the film starts, and back when it stops. You can always look elsewhere.
       const wide = el.width / Math.max(1, el.height);
@@ -341,32 +375,26 @@ export function Gallery() {
       if (label.current) {
         // The lettering keeps its place on the wall as you look about: under the film, or under the room's name.
         const left = song ? FILM_AT.u - FILM_AT.wide : 0.5485;
-        const under = !song ? 0.5 : disc.film ? FILM_AT.v + FILM_AT.high + 0.014 : 0.545;
+        const under = song ? LINE : 0.5;
         const from = placeOf(el, left, under, l);
         const to = placeOf(el, FILM_AT.u + FILM_AT.wide, under, l);
-        const low = to.x - from.x < 230 || from.x < 12 || to.x > el.clientWidth - 8 || from.y < 0 || from.y > el.clientHeight - 90;
+        const low = to.x - from.x < 230 || from.x < 12 || to.x > el.clientWidth - 8 || from.y < 60 || from.y > el.clientHeight - 60;
         label.current.toggleAttribute('data-low', low);
         label.current.style.width = song ? `${to.x - from.x}px` : 'auto';
         label.current.style.transform = `translate(${from.x.toFixed(1)}px, ${from.y.toFixed(1)}px)`;
       }
 
-      if (playing) {
+      if (going) {
         // The music fills the room. It leans only slightly toward the speakers as you turn; nothing else is heard.
         const pan = clamp(Math.sin(SPEAKERS - l.yaw) * 1.2, -0.3, 0.3);
-        const mix = sharedRoomMix.now().mix;
-        if (!(song instanceof Stems)) song!.pan(pan);
-        else {
-          for (const part of DRY) song.mix(part, mix[`stem.${part}`] / 100 + 0.1 * liftUp, pan);
-          song.mix('reverb', Math.max(0, mix['stem.reverb'] / 100 - 0.2 * liftUp));
-          song.mix('delay', mix['stem.delay'] / 100);
-        }
+        song!.pan(pan);
       }
 
-      const nowLine = sung ? LINES.findIndex(line => at >= line.from && at < line.to) : -1;
+      const nowLine = going ? (disc.words ?? []).findIndex(line => at >= line.from && at < line.to) : -1;
       if (nowLine !== shownLine) {
         shownLine = nowLine;
-        if (nowLine >= 0) write(LINES[nowLine]!.lines);
-        setSaid(nowLine >= 0 ? LINES[nowLine]!.lines.join(' ') : '');
+        if (nowLine >= 0) write(disc.words![nowLine]!.lines);
+        setSaid(nowLine >= 0 ? disc.words![nowLine]!.lines.join(' ') : '');
       }
       say += ((nowLine >= 0 ? 1 : 0) - say) * (1 - Math.exp(-dt * (calm ? 30 : 1.8)));
 
@@ -374,6 +402,21 @@ export function Gallery() {
         shown = film.currentTime;
         scene.picture('uFilm', 0, film);
       }
+      const touched = feel.current;
+      touched.settle(dt, calm);
+      // Left alone, the controls go and the line on the wall takes over from them.
+      const quiet = going && !label.current?.hasAttribute('data-stirred') && !label.current?.matches(':has(:focus-visible)');
+      rest += ((quiet ? 1 : 0) - rest) * (1 - Math.exp(-dt * (quiet ? 1.6 : 7)));
+      scene.set('uStory', story);
+      scene.set('uColour', colour);
+      scene.set('uThrough', through.current);
+      scene.set('uRest', rest);
+      scene.set('uLit', touched.lit);
+      scene.set('uNeon', touched.neon(clock));
+      scene.set('uMobile', touched.mobile.a, touched.mobile.b);
+      scene.set('uWake', touched.wake.u, touched.wake.v);
+      scene.set('uHand', touched.hand.u, touched.hand.v, touched.hand.here);
+      touched.drops.forEach((drop, i) => scene.set(`uDrop${i}`, drop.u, drop.v, drop.age, drop.force));
       scene.set('uRes', el.width, el.height);
       scene.set('uLook', l.yaw, l.pitch);
       scene.set('uZoom', l.zoom);
@@ -382,17 +425,14 @@ export function Gallery() {
       scene.set('uBlinds', blinds);
       scene.set('uSun', sun);
       scene.set('uWater', water);
-      scene.set('uTint', ...tint);
+      scene.set('uTint', ...film_.tint);
       scene.set('uLabel', middle[0]!, middle[1]!, middle[2]!);
       scene.set('uThrow', beam);
       scene.set('uLift', liftUp);
-      scene.set('uHit', hit);
       scene.set('uSpin', spin);
       scene.set('uTurning', turning);
       scene.set('uSay', say);
       scene.set('uStill', calm ? 1 : 0);
-      scene.set('uPerc', slow.perc);
-      scene.set('uBass', slow.bass);
       if (placed[0] && placed[1]) scene.draw();
       frame = requestAnimationFrame(draw);
     };
@@ -403,11 +443,14 @@ export function Gallery() {
     };
   }, []);
 
-  const at = (event: PointerEvent<HTMLCanvasElement>) => thingAt(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY, look.current.yaw, look.current.pitch, look.current.zoom);
+  const at = (event: PointerEvent<HTMLCanvasElement>) => seenAt(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY, look.current);
+  /** Which of the three rooms this is, for what there is to touch in it. */
+  const light = () => (playing.current ? platter.current.light : null);
   const touch = (thing: Thing) => {
-    if (thing === 'player') (stems.current ? lift : play)();
+    if (thing === 'player') toggle();
+    if (thing === 'candles') feel.current.snuff();
     if (thing === 'records') setChoosing(true);
-    if (thing === 'film' && stems.current && platter.current.film) step(!close.current);
+    if (thing === 'film' && playing.current) step(!close.current);
   };
   /** Step up to the film so it fills your view, or step back to the room. It is always your choice. */
   const step = (nearer: boolean) => {
@@ -435,15 +478,17 @@ export function Gallery() {
       l.wantYaw -= dx * reach;
       l.wantPitch += dy * reach;
     }
-    const thing = at(event);
-    setOver(thing === 'film' && !(stems.current && platter.current.film) ? null : thing);
+    const seen = at(event);
+    feel.current.brush(seen, light(), event.timeStamp);
+    const thing = thingAt(seen);
+    setOver(thing === 'film' && !playing.current ? null : thing);
   };
   const keys = (event: KeyboardEvent<HTMLElement>) => {
     const l = look.current;
     if (event.key === 'Escape') {
       if (close.current) step(false);
     }
-    else if (event.key === ' ' && event.target === event.currentTarget) (stems.current ? lift : play)();
+    else if (event.key === ' ' && event.target === event.currentTarget) toggle();
     else if (event.key === 'ArrowLeft') l.wantYaw -= 0.05;
     else if (event.key === 'ArrowRight') l.wantYaw += 0.05;
     else if (event.key === 'ArrowUp') l.wantPitch += 0.04;
@@ -461,7 +506,7 @@ export function Gallery() {
         if (sound.current) return;
         const { murmur } = wake();
         // A press that puts the record on should not be met by a room full of voices first.
-        window.setTimeout(() => !stems.current && murmur.present(true), 150);
+        window.setTimeout(() => !playing.current && murmur.present(true), 150);
       }}
       // A finger only counts as a press once it's lifted.
       onPointerUpCapture={() => sound.current?.wake()}
@@ -472,14 +517,16 @@ export function Gallery() {
         onPointerMove={move}
         onPointerDown={event => {
           event.currentTarget.setPointerCapture(event.pointerId);
+          feel.current.press(at(event), light());
           look.current.drag = { x: event.clientX, y: event.clientY, far: 0 };
         }}
         onPointerUp={event => {
           const drag = look.current.drag;
           look.current.drag = null;
-          if (drag && drag.far < 8) touch(at(event));
+          if (drag && drag.far < 8) touch(thingAt(at(event)));
         }}
         onPointerCancel={() => (look.current.drag = null)}
+        onPointerLeave={() => feel.current.leave()}
         onWheel={event => (look.current.wantTight = clamp(look.current.wantTight * Math.exp(event.deltaY * 0.0015), 0.3, 1))}
         role="img"
         aria-label={
@@ -488,7 +535,7 @@ export function Gallery() {
             : 'A listening room in daylight: a wall-mounted record player with a shelf of records under it, oak slats behind them and wool acoustic panels on the walls, an olive tree, two beanbags on a Persian rug with a mug and an open notebook between them, floor cushions, candles and dried grasses in the corner, a tall window with a linen curtain. On the wall beside the player, in plain lettering: Unknown Arts Listening Room, Patrick Morgan.'
         }
       />
-      <video ref={video} src={FILM.src} muted loop playsInline preload="auto" hidden />
+      <video ref={video} src={record.film.src} muted playsInline preload="auto" hidden />
       <p className={css.heard} aria-live="polite">
         {said}
       </p>
@@ -497,19 +544,40 @@ export function Gallery() {
           place={label}
           record={record}
           on={on}
+          held={held}
           through={through}
           volume={volume}
+          onToggle={toggle}
           onStop={lift}
           onChoose={() => setChoosing(true)}
-          onSeek={to => stems.current?.seek(to * record.seconds)}
+          onSeek={to => playing.current?.seek(to * record.seconds)}
           onVolume={level => {
             loud.current = level;
             setVolume(level);
-            stems.current?.volume(level);
+            playing.current?.volume(level);
           }}
         />
       )}
-      {choosing && <Crate playing={on ? record.id : null} first={record.id} onPick={put} onClose={() => setChoosing(false)} />}
+      {choosing && (
+        <Shelf
+          playing={on && !held ? record.id : null}
+          first={record.id}
+          onPick={put}
+          onPause={hold}
+          onClose={() => {
+            setChoosing(false);
+            // The keys go back to the room, so that the space bar pauses.
+            canvas.current?.closest('main')?.focus({ preventScroll: true });
+          }}
+          platter={() => {
+            // Where the record goes when it is put on: the player's platter, as it is on the screen now.
+            const el = canvas.current;
+            if (!el) return null;
+            const middle = placeOf(el, 0.36, 0.5233, look.current);
+            return { ...middle, size: (0.053 * 2 * TAKES.y * el.clientHeight) / look.current.zoom };
+          }}
+        />
+      )}
     </main>
   );
 }

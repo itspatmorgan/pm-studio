@@ -6,7 +6,12 @@
 export const GALLERY = `
 precision highp float;
 uniform vec2 uRes, uLook;
-uniform float uZoom, uTime, uDay, uThrow, uLift, uHit, uSpin, uTurning, uSay, uStill, uPerc, uBass, uBlinds, uSun, uWater;
+uniform float uZoom, uTime, uDay, uThrow, uLift, uSpin, uTurning, uSay, uStill, uBlinds, uSun, uWater;
+// What the record's story asks of the room now, and what whoever is here has done to it.
+uniform float uStory, uColour, uThrough, uRest, uLit, uNeon;
+uniform vec2 uMobile, uWake;
+uniform vec3 uHand;
+uniform vec4 uDrop0, uDrop1, uDrop2, uDrop3;
 uniform vec3 uLabel, uTint;
 uniform sampler2D uRoom, uNight, uFilm, uWords, uTitle, uNoir;
 
@@ -21,6 +26,8 @@ const vec2 SIZE = vec2(1.308, 0.982);
 const vec3 PROJECTOR = vec3(0.5, 1.7, -2.6);
 const vec2 RECORD = vec2(0.36, 0.5233), PILOT = vec2(0.4405, 0.5);
 const vec2 CANDLES = vec2(0.742, 0.72);
+// How far down the wall the line is that shows how much of the record has played.
+const float LINE = 0.632;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // Even grain with no pattern in it, different in every frame.
@@ -86,7 +93,7 @@ vec3 hung(vec2 q, vec2 c, float r, float turn, vec3 tint){
 }
 float wire(vec2 p, vec2 a, vec2 b){ vec2 d = b - a; return 1. - 0.6 * smoothstep(0.016, 0.004, length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.))); }
 vec3 sunlight(vec3 at, vec3 light, float close){
-  vec2 q = at.xy - light.xy * ((at.z + 2.) / light.z) - vec2(3.75, 1.02);
+  vec2 q = at.xy - light.xy * ((at.z + 2.) / light.z) - vec2(0.98 + 0.4 * uStory, 1.02 + 0.55 * uStory);
   // The sun is off to one side, so the window falls across the room at a slant.
   q = vec2(q.x + q.y * 0.17, q.y - q.x * 0.075);
   float pane = edge(q.x, 1.95, 0.07) * edge(q.y, 1.12, 0.06) * (1. - 0.9 * edge(q.x - 0.65, 0.045, 0.045)) * (1. - 0.9 * edge(q.x + 0.65, 0.045, 0.045)) * (1. - 0.9 * edge(q.y - 0.3, 0.035, 0.04));
@@ -121,8 +128,8 @@ vec3 sunlight(vec3 at, vec3 light, float close){
   if (close > 0.5) {
     vec2 m = at.xy - light.xy * ((at.z - 5.2) / light.z);
     float t = uTime * (1. - uStill) + 6.;
-    float a = 0.75 * sin(t * 0.083) + 0.2 * sin(t * 0.17), b = 0.9 * sin(t * 0.11 + 2.) , g = t * 0.13;
-    vec2 top = vec2(1.7, 1.28);
+    float a = 0.75 * sin(t * 0.083) + 0.2 * sin(t * 0.17) + uMobile.x, b = 0.9 * sin(t * 0.11 + 2.) - uMobile.x * 1.4, g = t * 0.13 + uMobile.y;
+    vec2 top = vec2(-1.15, 1.42);
     m = top + (m - top) / 1.3;
     vec2 l = top + vec2(-cos(a) * 0.86, -0.05), k = top + vec2(cos(a) * 0.72, 0.03);
     vec2 yolk = l - vec2(0., 0.62), arm = k - vec2(0., 0.24);
@@ -132,8 +139,8 @@ vec3 sunlight(vec3 at, vec3 light, float close){
     vec2 blue = u - vec2(0., 0.33), dot_ = w - vec2(0., 0.2);
     float wires = wire(m, top + vec2(0., 1.2), top) * wire(m, l, k) * wire(m, l, yolk + vec2(0., 0.25)) * wire(m, k, arm) * wire(m, n, o) * wire(m, n, red + vec2(0., 0.17)) * wire(m, o, low) * wire(m, u, w) * wire(m, u, blue + vec2(0., 0.14)) * wire(m, w, dot_ + vec2(0., 0.09));
     c *= wires;
-    c *= hung(m, yolk, 0.25, t * 0.09, vec3(0.98, 0.66, 0.04));
-    c *= hung(m, red, 0.17, t * 0.14 + 0.6, vec3(0.95, 0.16, 0.08));
+    c *= hung(m, yolk, 0.25, t * 0.09 + uMobile.y * 0.7, vec3(0.98, 0.66, 0.04));
+    c *= hung(m, red, 0.17, t * 0.14 + 0.6 - uMobile.y, vec3(0.95, 0.16, 0.08));
     c *= hung(m, blue, 0.14, g * 1.3 + 0.7, vec3(0.12, 0.36, 0.95));
     c *= hung(m, dot_, 0.09, g * 1.9, vec3(0.14));
     c *= hung(m, top - vec2(0., 0.3), 0.12, a * 2.3 + 1., vec3(0.14));
@@ -141,14 +148,31 @@ vec3 sunlight(vec3 at, vec3 light, float close){
   return c;
 }
 
+// A ring running out across the water from where it was touched: which way it bends the light there, and how bright it is.
+vec3 ring(vec2 uv, vec4 drop){
+  if (drop.w <= 0. || drop.z > 5.) return vec3(0.);
+  vec2 v = (uv - drop.xy) * vec2(PHOTO, 1.);
+  float r = length(v) + 1e-4;
+  float front = r * 13. - drop.z * 1.9;
+  float wave = cos(front * 3.6) * exp(-front * front * 0.75) * exp(-drop.z * 0.75) * drop.w;
+  return vec3(v / r * wave, max(0., wave));
+}
+// How dark a candle's corner is once it is out: what is left there is the colour of the rest of the room.
+vec3 snuffed(vec3 c, float near){
+  vec3 cold = min(c, vec3(0.96, 0.98, 1.06) * min(c.b, 0.34));
+  return mix(c, cold, near * (1. - uLit));
+}
+
 vec3 film(vec2 uv){
   vec3 c = texture2D(uFilm, clamp(uv, 0.003, 0.997)).rgb;
-  return dot(c, vec3(0.3, 0.59, 0.11)) * uTint;
+  return mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, uColour) * uTint;
 }
 
 // What the projector is throwing at one point of its frame: the film, with the words burnt in low.
 vec3 thrown(vec2 f, float weave){
   vec3 c = film(f + weave);
+  // Its brightest frames would burn out on a white wall, so they are held back as the film stock would.
+  c *= 1. - 0.34 * smoothstep(0.35, 1., dot(c, vec3(0.3, 0.59, 0.11)));
   float low = smoothstep(0.62, 0.86, f.y);
   float word = texture2D(uWords, vec2(f.x, (f.y - 0.7) / 0.25)).r * step(0.7, f.y) * step(f.y, 0.95);
   c *= 1. - 0.5 * low * uSay;
@@ -173,6 +197,8 @@ void main(){
   vec3 night = texture2D(uNight, held).rgb;
   // The candles in the corner: their warm light wavers a little, as flames do. Only what they light moves.
   vec2 flame = (uv - CANDLES) * vec2(PHOTO, 1.);
+  float corner = smoothstep(0.03, 0., dot(flame * vec2(1., 0.8), flame * vec2(1., 0.8)) - 0.02);
+  night = snuffed(night, corner);
   float warm = smoothstep(0.02, 0.14, night.r - night.b) * exp(-dot(flame, flame) / 0.05);
   float waver = noise(vec3(uTime * 1.7, 3., 0.)) * 0.6 + noise(vec3(uTime * 5.3, 7., 0.)) * 0.4 - 0.5;
   night *= 1. + warm * waver * 0.09 * move;
@@ -209,8 +235,12 @@ void main(){
     vec3 low = normalize(vec3(-0.31, -0.1, 1.));
     float square;
     vec3 at = meets(d, low, square);
-    vec3 shade = lit * vec3(0.4, 0.33, 0.315);
-    vec3 gold = shade + lit * vec3(1., 0.68, 0.38) * sunlight(at, low, 1.) * square * 0.86;
+    // Through the song it goes down: the light climbs the wall and reddens, and then it is evening.
+    float dusk = smoothstep(0.45, 1., uStory);
+    vec3 shade = mix(lit * vec3(0.34, 0.275, 0.27), night * vec3(0.46, 0.39, 0.45), dusk);
+    float up = 1. - smoothstep(0.72, 1., uStory);
+    vec3 gold = shade;
+    if (up > 0.) gold += lit * mix(vec3(1., 0.68, 0.38), vec3(1., 0.4, 0.2), smoothstep(0.2, 0.9, uStory)) * sunlight(at, low, 1.) * square * 0.86 * up;
     col = mix(col, gold, uSun);
   }
   // A wet night, late.
@@ -224,17 +254,19 @@ void main(){
     float bead = noise(vec3(pane.x * 16., pane.y * 34. - t * speed * 34., lane));
     float film_ = noise(vec3(pane.x * 6., pane.y * 9. - t * 0.5, 2.));
     vec2 bent = vec2((bead - 0.5) * 0.0042 + (film_ - 0.5) * 0.003, (bead - 0.5) * 0.012) * glass;
-    vec3 noir = texture2D(uNoir, clamp(uv + bent, 0.003, 0.997)).rgb * noirInk;
+    vec3 noir = snuffed(texture2D(uNoir, clamp(uv + bent, 0.003, 0.997)).rgb, corner) * noirInk;
     noir += vec3(0.5, 0.14, 0.13) * glass * smoothstep(0.72, 0.9, bead) * 0.35;
     noir *= 1. + warm * waver * 0.1 * move;
 
     // The neon hums. Every so often the tube catches, as an old one does.
     float bout = mod(t + 9., 27.);
     float faulty = step(bout, 0.9) * step(0.55, hash(vec2(floor(t * 11.), 5.)));
-    float neon = 1. + 0.03 * sin(t * 37.) * sin(t * 2.3) - 0.5 * faulty;
+    float neon = (1. + 0.03 * sin(t * 37.) * sin(t * 2.3) - 0.5 * faulty) * uNeon * mix(0.12, 1., uStory);
     float red = smoothstep(0.03, 0.2, noir.r - max(noir.g, noir.b) * 1.12) * smoothstep(0.79, 0.835, uv.x) * step(uv.y, 0.745)
       + smoothstep(0.02, 0.12, noir.r - noir.g * 1.4) * smoothstep(0.868, 0.878, uv.x) * step(0.745, uv.y);
     noir *= 1. + min(red, 1.) * (neon * 1.12 - 1.);
+    // Where the song empties out the streetlight goes too, and there is only the film and the candles.
+    noir *= mix(0.3, 1., max(uStory, clamp(warm * 1.5, 0., 1.)));
 
     // The smoke is in the projector's beam, below. Elsewhere there is only a trace of it, catching the neon by the window.
     float drift = smoke(vec3(d.xy / d.z * 5., 5.));
@@ -249,13 +281,19 @@ void main(){
     float square;
     vec3 at = meets(d, down, square);
     vec2 q = at.xz - down.xz / down.y * at.y;
+    vec3 rings = ring(uv, uDrop0) + ring(uv, uDrop1) + ring(uv, uDrop2) + ring(uv, uDrop3);
+    q += rings.xy * 0.5;
     vec2 behind = abs((uv - MIDDLE) / HALF) - 1.;
     float clear_ = smoothstep(-0.05, 0.12, max(behind.x, behind.y));
     // Long swells pass over the smaller ripples, so it comes and goes the way the sea does.
     float swell = 0.62 + 0.38 * sin(at.x * 0.75 + at.z * 0.3 - t * 0.55) * sin(t * 0.21 + 1.);
     vec3 deep = mix(night * vec3(0.16, 0.42, 0.6) + lit * vec3(0., 0.012, 0.024), night * 0.85, clamp((night.r - night.b) * 3.2, 0., 1.) * exp(-dot(flame, flame) / 0.03));
     float shine = clear_ > 0. ? water(q * 1.05, t) * (0.25 + square) * swell * clear_ * (1. - 0.75 * warm) : 0.;
-    col = mix(col, deep + lit * vec3(0.2, 0.78, 0.92) * shine * 0.95, uWater * (1. - uDay));
+    shine = shine * mix(0.12, 1.08, uStory) + rings.z * 0.3 * clear_;
+    // Shallow and bright in the choruses, a long way down where the song stops.
+    deep = mix(deep * mix(vec3(0.34, 0.4, 0.5), vec3(1.08), uStory), deep, clamp(warm * 1.5, 0., 1.));
+    vec3 through = mix(vec3(0.12, 0.6, 0.9), vec3(0.34, 0.86, 0.9), uStory);
+    col = mix(col, deep + lit * through * shine * 0.95, uWater * (1. - uDay));
   }
   float dark = 1. - 0.6 * uDay;
 
@@ -272,7 +310,7 @@ void main(){
   float lettering = texture2D(uTitle, clamp(s * 0.5 + 0.5, 0., 1.)).r * step(max(e.x, e.y), 0.);
   col *= 1. - 0.82 * lettering * smoothstep(0.55, 1., uDay) * (1. - uThrow);
   float inside = 1. - smoothstep(-0.012, 0.008, max(e.x, e.y));
-  col = mix(col, col * (0.45 + 0.55 * uDay), inside * uThrow);
+  col = mix(col, col * (0.45 + 0.55 * uDay) * (1. - 0.45 * uSun), inside * uThrow);
   col += lit * (thrown(s * 0.5 + 0.5, weave) + 0.02) * inside * power * dark;
 
   // The polished floor gives the screen back, blurred, and more faintly the nearer it comes to you.
@@ -286,6 +324,28 @@ void main(){
     col += lit * glow * mirrored * 0.75 * polished * power * dark;
   }
 
+  // How much has played, once the controls have gone: a line that belongs to the room. Water in one, neon in another, and
+  // a crayon line with a bead on it in the last.
+  if (uRest > 0.002 && abs(s.x) < 1.06 && abs(uv.y - LINE) < 0.03) {
+    float along = s.x * 0.5 + 0.5, fine = uZoom / uRes.y / (2. * LENS_TAKES.y);
+    float t = uTime * move;
+    float done = smoothstep(fine, -fine, (along - uThrough) * HALF.x * 2. * PHOTO);
+    float on_ = step(abs(s.x), 1.);
+    float swell = (0.0017 * sin(s.x * 34. - t * 1.9) + 0.0009 * sin(s.x * 61. + t * 1.3)) * done * smoothstep(0., 0.08, uThrough - along);
+    float rough = (noise(vec3(s.x * 60., 1., 4.)) - 0.5) * 0.0011;
+    float y = uv.y - LINE - swell * uWater - rough * uSun;
+    float thin = smoothstep(1.5 * fine, 0.4 * fine, abs(y)) * on_;
+    vec2 head = vec2((along - uThrough) * HALF.x * 2. * PHOTO, y);
+    float bead = length(head);
+    vec3 line = vec3(0.6, 0.95, 1.) * (thin * mix(0.2, 0.85, done) + exp(-abs(y) * 260.) * done * on_ * 0.14 + exp(-bead * bead / 0.00004) * 0.7) * uWater;
+    line += (vec3(1., 0.62, 0.52) * thin * done + vec3(1., 0.12, 0.09) * (exp(-abs(y) * 190.) * done * 0.55 * on_ + thin * 0.12 + exp(-bead * bead / 0.0002) * 0.5)) * uBlinds * uNeon;
+    float crayon = smoothstep(2.6 * fine, 1.1 * fine, abs(y)) * on_ * mix(0.22, 0.85, done) * (0.7 + 0.5 * noise(vec3(uv * 900., 2.)));
+    line += (vec3(1., 0.74, 0.22) * crayon) * uSun;
+    float ball = smoothstep(0.0062, 0.0062 - 2. * fine, bead) * uSun * uRest;
+    col += line * uRest * 0.8;
+    col = mix(col, vec3(0.85, 0.2, 0.13) * (0.55 + 0.5 * smoothstep(0.006, -0.004, head.x + head.y)), ball);
+  }
+
   // The pilot light on the player is on while the record turns.
   vec2 pilot = (uv - PILOT) * vec2(PHOTO, 1.);
   col += vec3(1., 0.6, 0.25) * exp(-dot(pilot, pilot) / 0.00025) * 0.3 * uTurning;
@@ -294,19 +354,24 @@ void main(){
   if (uThrow > 0.01) {
     vec3 beam = vec3(0.);
     float far_ = min(FAR / d.z, 9.);
+    // A hand in the light parts what is hanging there and drags some of it along.
+    vec2 hand = (uv - uHand.xy) * vec2(PHOTO, 1.);
+    float close_ = uHand.z * exp(-dot(hand, hand) / 0.011);
+    vec2 parted = (hand * vec2(1., -1.) * 1.5 + vec2(uWake.x, -uWake.y)) * close_;
     float jitter = grain(gl_FragCoord.xy, move * uTime);
     for (int i = 0; i < 14; i++) {
       vec3 at = d * far_ * ((float(i) + jitter) / 14.);
+      vec3 air = at - vec3(parted, 0.) * at.z;
       vec3 on = PROJECTOR + (at - PROJECTOR) * ((FAR - PROJECTOR.z) / (at.z - PROJECTOR.z));
       vec2 b = (on.xy - SCREEN.xy) / SIZE;
       if (abs(b.x) < 1. && abs(b.y) < 1.) {
-        float dust = uBlinds > 0.5 ? 0.12 + 3.4 * smoke(at) : 0.35 + 0.9 * noise(at * 2.6 + vec3(uTime * 0.05, -uTime * 0.03, 0.));
+        float dust = uBlinds > 0.5 ? 0.12 + 3.4 * smoke(air) : 0.35 + 0.9 * noise(air * 2.6 + vec3(uTime * 0.05, -uTime * 0.03, 0.));
         // Now and then a mote catches the light.
         float mote = step(0.992, noise(at * 34. + vec3(uTime * 0.11, -uTime * 0.07, uTime * 0.05)));
         beam += film(vec2(b.x, -b.y) * 0.5 + 0.5) * (dust + 14. * mote * move);
       }
     }
-    col += beam * far_ / 14. * 0.11 * power * dark;
+    col += beam * far_ / 14. * 0.11 * power * dark * (1. - 0.55 * close_) * (1. - 0.6 * uSun);
   }
 
   // The lens: darker toward the corners of the frame, more so at night.

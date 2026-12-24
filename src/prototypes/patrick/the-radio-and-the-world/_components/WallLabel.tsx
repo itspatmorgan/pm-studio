@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Disc } from '../_data/records';
+import { Icon } from './Icon';
 import css from './label.module.css';
 
 type Props = {
@@ -7,9 +8,12 @@ type Props = {
   place: RefObject<HTMLDivElement | null>;
   record: Disc;
   on: boolean;
+  /** Paused. */
+  held: boolean;
   /** How far through the record is, 0 to 1. Whoever keeps time sets it. */
   through: RefObject<number>;
   volume: number;
+  onToggle(): void;
   onStop(): void;
   onChoose(): void;
   onSeek(to: number): void;
@@ -19,10 +23,10 @@ type Props = {
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
 /**
- * The label on the wall under the film: what is playing, and how far in. The rest of it, to stop, choose and turn the
- * music up or down, comes when you move and goes when you are listening.
+ * The label on the wall under the film: what is playing, how far in, and the controls of any music player. It comes when
+ * you move. While you are only listening it goes, and the room draws the line itself (_lib/galleryShader.ts).
  */
-export function WallLabel({ place, record, on, through, volume, onStop, onChoose, onSeek, onVolume }: Props) {
+export function WallLabel({ place, record, on, held: paused, through, volume, onToggle, onStop, onChoose, onSeek, onVolume }: Props) {
   const line = useRef<HTMLInputElement>(null);
   const time = useRef<HTMLSpanElement>(null);
   const held = useRef(false);
@@ -60,7 +64,7 @@ export function WallLabel({ place, record, on, through, volume, onStop, onChoose
   }, [on]);
 
   return (
-    <div ref={place} className={css.label} data-on={on || undefined} data-stirred={stirred || undefined} data-light={on ? record.light : undefined}>
+    <div ref={place} className={css.label} data-on={on || undefined} data-stirred={stirred || paused || undefined}>
       {on ? (
         <>
           <div className={css.what}>
@@ -88,21 +92,36 @@ export function WallLabel({ place, record, on, through, volume, onStop, onChoose
             onPointerCancel={() => (held.current = false)}
           />
           <div className={css.more}>
-            <button type="button" onClick={onChoose}>
-              Dig for another
+            <button type="button" aria-label={paused ? 'Play' : 'Pause'} onClick={onToggle}>
+              <Icon of={paused ? 'play' : 'pause'} />
             </button>
-            <button type="button" onClick={onStop}>
-              Stop
+            <button type="button" aria-label="Stop" onClick={onStop}>
+              <Icon of="stop" />
+            </button>
+            <button type="button" className={css.said} onClick={onChoose}>
+              <Icon of="records" />
+              Records
             </button>
             <label>
-              Volume
-              <input type="range" min={0} max={1} step={0.01} value={volume} style={{ ['--at' as string]: volume }} className={css.line} onChange={event => onVolume(Number(event.currentTarget.value))} />
+              <Icon of="volume" />
+              <input
+                type="range"
+                aria-label="Volume"
+                min={0}
+                max={1}
+                step={0.01}
+                value={volume}
+                style={{ ['--at' as string]: volume }}
+                className={css.line}
+                onChange={event => onVolume(Number(event.currentTarget.value))}
+              />
             </label>
           </div>
         </>
       ) : (
         <button type="button" className={css.choose} onClick={onChoose}>
-          Dig through the records
+          <Icon of="play" />
+          Play a record
         </button>
       )}
     </div>

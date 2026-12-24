@@ -1,0 +1,378 @@
+/* The records side by side on an oak shelf, over the darkened room. */
+.shelf {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  color: #f3ecdf;
+  font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9rem;
+  background: #0d0a08d1;
+  animation: dim 0.4s both;
+}
+.shelf[data-leaving] {
+  background: #0d0a0800;
+  pointer-events: none;
+  transition: background 0.7s;
+}
+.shelf[data-leaving] > * {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.shelf button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.shelf :focus-visible {
+  outline: 2px solid #f3ecdf;
+  outline-offset: 4px;
+}
+.close,
+.quick {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f3ecdf1f;
+}
+.close {
+  position: absolute;
+  top: calc(1rem + env(safe-area-inset-top));
+  right: 1rem;
+  z-index: 3;
+}
+.close:hover,
+.quick:hover {
+  background: #f3ecdf3d;
+}
+.wall {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  transition: opacity 0.35s;
+}
+.shelf[data-taken] .wall {
+  opacity: 0.14;
+}
+.row {
+  --wide: min(21rem, 27vw, 52vh);
+  display: flex;
+  gap: calc(var(--wide) * 0.14);
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 4rem max(1.5rem, calc((100% - var(--wide) * 3.28) / 2)) 2rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+  perspective: 90rem;
+}
+.row > li {
+  position: relative;
+  flex: none;
+  width: var(--wide);
+}
+.row > li[data-gone] .sleeve {
+  visibility: hidden;
+}
+/* The shelf itself runs behind the bottom edge of every sleeve and on past both ends. */
+.row > li::after {
+  content: '';
+  position: absolute;
+  top: var(--wide);
+  left: -100vw;
+  z-index: -1;
+  width: 300vw;
+  height: 0.9rem;
+  background: linear-gradient(#0000 0 12%, #0003 100%), repeating-linear-gradient(180.2deg, #0000 0 3px, #3a21101f 4px 4.6px, #0000 6px 9px), linear-gradient(#b98b5c, #8d633c);
+  box-shadow: 0 1.4rem 1.6rem -0.4rem #000a;
+}
+.sleeve {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform-origin: 50% 100%;
+  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.sleeve .disc {
+  transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+@media (hover: hover) {
+  .sleeve:hover {
+    transform: translateY(-0.9rem) rotateY(calc(var(--x, 0) * 9deg)) rotateX(calc(var(--y, 0) * -6deg));
+  }
+  .sleeve:hover .disc {
+    transform: translateY(-13%);
+  }
+}
+.sleeve:focus-visible .disc {
+  transform: translateY(-13%);
+}
+.front {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #cfc2a8;
+  box-shadow: 0 0.6rem 1.6rem #0008, inset 0 0 0 1px #fff2;
+}
+.front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.front::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at calc(50% + var(--x, -0.2) * 120%) calc(50% + var(--y, -0.6) * 120%), #fff3, #fff0 55%);
+  pointer-events: none;
+}
+.disc,
+.flying {
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #14110f 0 1.6%, var(--label) 1.8% 17%, #0b0a0a 17.5% 19%, #0000 19.5%),
+    conic-gradient(from 20deg, #fff0 0 8%, #ffffff38 13%, #fff0 19% 56%, #ffffff29 62%, #fff0 69%),
+    repeating-radial-gradient(circle, #161414 0 1px, #201d1c 2px 3px);
+}
+.disc {
+  position: absolute;
+  inset: 2.5%;
+}
+.flying {
+  position: fixed;
+  z-index: 4;
+  pointer-events: none;
+}
+.under {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+.under p {
+  margin: 0;
+}
+.under strong {
+  display: block;
+  font: 400 1.35rem/1.2 Newsreader, Georgia, serif;
+}
+.under span {
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one you have taken down. Square on, so its back can be read like a page. */
+.hands {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.75rem;
+  padding: 4rem 1rem 1.5rem;
+  perspective: 120rem;
+}
+.held {
+  --big: min(36rem, 100vw - 2rem, 100vh - 12rem);
+  position: relative;
+  width: var(--big);
+  height: var(--big);
+  margin-right: calc(min(var(--big) * 0.3, (100vw - var(--big)) / 2 - 1rem));
+  transition: margin 0.6s 0.2s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+.held[data-turned] {
+  margin-right: 0;
+}
+.card {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(calc(var(--x, 0) * 7deg)) rotateX(calc(var(--y, 0) * -7deg));
+  transform-style: preserve-3d;
+  transition: transform 0.2s ease-out;
+}
+/* The record goes back into its sleeve before the sleeve is turned, and comes out again after. */
+.held > .disc {
+  transform: translateX(34%) rotate(40deg);
+  transition: transform 0.4s 0.55s cubic-bezier(0.2, 0.75, 0.2, 1), visibility 0s 0.5s;
+  animation: out 0.5s 0.4s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+.held[data-turned] > .disc {
+  visibility: hidden;
+  transform: none;
+  transition: transform 0.26s, visibility 0s 0.26s;
+  animation: none;
+}
+.held .front {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.held .front,
+.back {
+  backface-visibility: hidden;
+}
+.held[data-turned] .card {
+  transform: rotateY(180deg);
+}
+.held:not([data-settled]) .card {
+  transition: transform 0.6s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+.held[data-turned] .card {
+  transition-delay: 0.24s;
+}
+.back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.8rem;
+  box-sizing: border-box;
+  padding: 1.75rem 2rem 1.4rem;
+  border-radius: 2px;
+  background: radial-gradient(circle at 50% 50%, #0000 47%, #5b43250f 47.6% 48.6%, #0000 49.4%), linear-gradient(135deg, #f1e9d9, #e4d9c3);
+  color: #2a211a;
+  box-shadow: 0 0.6rem 1.6rem #0008;
+  transform: rotateY(180deg);
+}
+.back header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #2a211a40;
+}
+.back h2 {
+  margin: 0;
+  font: 400 1.9rem/1.1 Newsreader, Georgia, serif;
+}
+.back header p {
+  margin: 0;
+  white-space: nowrap;
+}
+.words {
+  min-height: 0;
+  overflow-y: auto;
+  font: 400 0.84rem/1.34 Newsreader, Georgia, serif;
+}
+.words > div {
+  columns: 2;
+  column-gap: 1.5rem;
+}
+.words p {
+  margin: 0 0 0.65em;
+}
+.words span {
+  display: block;
+  padding-left: 0.9em;
+  text-indent: -0.9em;
+  break-inside: avoid;
+}
+.players {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 1.35rem/1.45 Newsreader, Georgia, serif;
+}
+.back footer {
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+.does {
+  display: flex;
+  gap: 0.5rem;
+}
+.does button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.9rem;
+  padding: 0 1.25rem 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #f3ecdf1f;
+}
+.does button:hover {
+  background: #f3ecdf3d;
+}
+.does .main,
+.does .main:hover {
+  background: #f3ecdf;
+  color: #1a1410;
+}
+@media (max-width: 48rem) {
+  .row {
+    --wide: min(68vw, 46vh);
+    padding-inline: calc((100% - var(--wide)) / 2);
+    scroll-snap-type: x mandatory;
+  }
+  .row > li {
+    scroll-snap-align: center;
+  }
+  .held {
+    margin-right: 0;
+  }
+  .held > .disc {
+    transform: translateY(-15%);
+  }
+  /* Too small to show it all at once, so the whole back is one page to scroll. */
+  .back {
+    display: block;
+    overflow-y: auto;
+    padding: 1.1rem 1.2rem 1rem;
+  }
+  .back header {
+    display: block;
+    margin-bottom: 0.9rem;
+  }
+  .words {
+    overflow: visible;
+  }
+  .back h2 {
+    font-size: 1.4rem;
+  }
+  .words {
+    font-size: 1rem;
+  }
+  .words > div {
+    columns: 1;
+  }
+  .players {
+    font-size: 1.05rem;
+  }
+  .back footer {
+    margin-top: 1rem;
+    font-size: 0.75rem;
+  }
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes out {
+  from {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf,
+  .shelf *,
+  .shelf *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

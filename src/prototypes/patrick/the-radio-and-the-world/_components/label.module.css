@@ -9,16 +9,28 @@
   font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   font-size: 0.8rem;
 }
+/* While it is on, its place is the line itself: the title stands on it and the controls hang under it. */
 .label[data-on] {
-  opacity: 0.72;
-  transition: opacity 0.6s;
+  height: 0;
+  opacity: 0;
+  transition: opacity 1.2s;
 }
 .label[data-on][data-stirred],
-.label:focus-within {
+.label[data-on]:has(:focus-visible) {
   opacity: 1;
+  transition-duration: 0.25s;
 }
-.label[data-light='sun']:not([data-low]) {
-  color: #2b1a0e;
+.label[data-on]:not([data-low]) .what {
+  position: absolute;
+  right: 0;
+  bottom: 0.45rem;
+  left: 0;
+}
+.label[data-on]:not([data-low]) > .line {
+  margin-top: -0.75rem;
+}
+.label[data-on]:not([data-low]) {
+  text-shadow: 0 0 0.6rem #0008;
 }
 .what {
   display: flex;
@@ -70,18 +82,17 @@
 .more {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.15rem;
   margin: 0 -0.6rem;
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-.label[data-stirred] .more,
-.more:focus-within {
-  opacity: 1;
 }
 .more button,
 .choose {
-  min-height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
   padding: 0 0.6rem;
   border: 0;
   border-radius: 999px;
@@ -105,6 +116,7 @@
 }
 .choose {
   padding: 0 1.1rem;
+  padding-left: 0.9rem;
   background: #1f1b17;
   color: #f7f3ec;
   font-size: 0.9rem;
@@ -119,6 +131,7 @@
 }
 /* Where the wall isn't in view, or is too small to read, it sits along the bottom instead. */
 .label[data-low] {
+  height: auto;
   top: auto;
   right: 0;
   bottom: 0;
@@ -140,6 +153,7 @@
 }
 @media (pointer: coarse) {
   .more button {
+    min-width: 2.75rem;
     min-height: 2.75rem;
   }
 }

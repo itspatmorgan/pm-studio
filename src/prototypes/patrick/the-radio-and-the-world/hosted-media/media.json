@@ -145,9 +145,17 @@
       "sha256": "89abd23d7dd998937a1e1e73a025dfd1e30188ef581c05b61baca2a794b665dd",
       "size": 765965
     },
+    "films/childs-play.mp4": {
+      "sha256": "f85018d1435b65cb31d4518b49fce574ea35e5d53b043f56e177ebe6f257a717",
+      "size": 23351264
+    },
     "films/noir.mp4": {
       "sha256": "c1bef2a8512663a9791009f030b371ad5cab81b87efa7c858e985c065594596b",
       "size": 9080058
+    },
+    "films/ocean.mp4": {
+      "sha256": "b7d85684ecaa08e119f335a6a542e552304da706dbb4ffc292c93354a8958ac2",
+      "size": 14534575
     },
     "found/gallery-murmur.m4a": {
       "sha256": "a1154a437a099406b4df9300c2b16dc187261e837c12d2cfcc3da60125498c00",
@@ -272,6 +280,10 @@
     "records/noir.m4a": {
       "sha256": "cbd762de0077df47b1338bf7b5560a8b4aeb428ebd147faa43b747c2825398bf",
       "size": 4786109
+    },
+    "records/ocean.m4a": {
+      "sha256": "ff82aa74eba0e87e5485a651455a07db68d4c8b0b8a2c647b7949c51adfb7e36",
+      "size": 5389970
     },
     "rooms/1958.jpg": {
       "sha256": "81244d57b192ab6b90480dd2545ac7e48137fed5e5ade9faf3a0d02edc6495e9",

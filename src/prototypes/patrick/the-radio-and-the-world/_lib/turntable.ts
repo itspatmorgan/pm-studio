@@ -7,7 +7,9 @@ export class Turntable {
   private out: GainNode;
   private gain: number;
   private gone = false;
+  /** On the platter and going round, or held where it is. */
   playing = false;
+  held = false;
 
   /** Make it inside the press that puts the record on. `ended` is called when the last note has gone. */
   constructor(into: AudioNode, src: string, gain: number, ended: () => void) {
@@ -33,6 +35,17 @@ export class Turntable {
     this.el.currentTime = 0;
     this.needle.gain.setTargetAtTime(1, this.needle.context.currentTime, 0.008);
     this.playing = true;
+  }
+
+  /** Holds it where it is, or lets it go on from there. */
+  hold(still: boolean) {
+    if (!this.playing || this.held === still) return;
+    this.held = still;
+    const now = this.needle.context.currentTime;
+    this.needle.gain.cancelScheduledValues(now);
+    this.needle.gain.setTargetAtTime(still ? 0 : 1, now, still ? 0.03 : 0.02);
+    if (!still) void this.el.play();
+    else window.setTimeout(() => this.held && this.el.pause(), 140);
   }
 
   /** Puts the needle down somewhere else, in seconds. */
