@@ -243,12 +243,13 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
             <Icon of="records" />
             <span>Records</span>
           </button>
-          <About short onOpen={onAbout} />
-          {open && (
-            // Still there with nothing to undo, so that you know it can be, and so that the strip holds still.
+          {/* One place for two: with the desk open it is the desk's own reset. That is still there with nothing to undo, so that you know it can be. */}
+          {open ? (
             <button type="button" className={css.reset} aria-label="Reset the mix" aria-disabled={isPlain(faders)} onClick={() => !isPlain(faders) && home()}>
               Reset
             </button>
+          ) : (
+            <About short onOpen={onAbout} />
           )}
           <button type="button" className={css.said} aria-label="Mix" aria-expanded={open} aria-controls="mixing-desk" onClick={() => onOpen(!open)}>
             <Icon of="faders" />
