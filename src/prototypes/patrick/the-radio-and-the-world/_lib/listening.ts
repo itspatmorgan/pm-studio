@@ -32,8 +32,8 @@ export class Listening {
   }
 
   /** Any other record, through the same speakers. */
-  turntable(src: string, gain: number, ended: () => void) {
-    return new Turntable(this.speakers.input, src, gain, ended);
+  turntable(src: string, gain: number, seconds: number, on: { ended(): void; nearing(near: boolean): void }) {
+    return new Turntable(this.speakers.input, src, gain, seconds, on);
   }
 
   shape(mix: RoomMix, cuts: Cut[]) {

@@ -1,0 +1,136 @@
+/* The back of a sleeve, printed in its front's colours. */
+.back {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: auto;
+  padding: 5.4% 6%;
+  /* The ring a record wears into its sleeve. */
+  background: radial-gradient(circle at 50% 50%, #0000 46.4%, #0000000f 47% 47.8%, #0000 48.6%), var(--paper);
+  color: var(--ink);
+  /* Its own, so it reads the same as it is set aside, outside the shelf. */
+  font: 400 0.9rem/1.3 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+}
+.back header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.back h2,
+.back header p {
+  margin: 0;
+  font: 400 2.5rem/1 Newsreader, Georgia, serif;
+  letter-spacing: -0.015em;
+}
+.back header p {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.score {
+  width: 100%;
+  margin: 1.5rem 0 1.4rem;
+  border-collapse: collapse;
+}
+.score th,
+.score td {
+  height: 2.5rem;
+  padding: 0;
+  text-align: left;
+  vertical-align: middle;
+}
+.score th {
+  width: 6.2rem;
+  font-weight: 400;
+}
+.score .what {
+  width: 6.2rem;
+  font: italic 400 1.05rem/1 Newsreader, Georgia, serif;
+  text-align: right;
+}
+.score svg {
+  display: block;
+  width: 100%;
+  height: 2.1rem;
+}
+.score path {
+  fill: var(--part);
+}
+.notes {
+  align-self: end;
+  margin: 0 0 -0.75rem;
+  columns: 2;
+  column-gap: 1.8rem;
+  font-size: 0.78rem;
+  line-height: 1.42;
+}
+.notes > div {
+  break-inside: avoid;
+}
+.notes > div {
+  padding-bottom: 0.75rem;
+}
+.notes dt {
+  font: italic 400 1.05rem/1.25 Newsreader, Georgia, serif;
+}
+.notes dd {
+  margin: 0;
+}
+@media (max-height: 45rem) {
+  .score {
+    margin: 0.75rem 0;
+  }
+  .score th,
+  .score td {
+    height: 2rem;
+  }
+  .score svg {
+    height: 1.7rem;
+  }
+}
+@media (max-width: 48rem), (max-height: 34rem) {
+  /* Too small to show it all at once, so the back is one page to scroll. */
+  .back {
+    display: block;
+    overflow-y: auto;
+    padding: 1.2rem 1.2rem 0;
+  }
+  .back h2,
+  .back header p {
+    font-size: 1.75rem;
+  }
+  .score {
+    margin: 1rem 0;
+  }
+  .score th,
+  .score .what {
+    width: 5.2rem;
+  }
+  .score th,
+  .score td {
+    height: 1.8rem;
+  }
+  .score svg {
+    height: 1.45rem;
+  }
+  .notes {
+    columns: 1;
+    margin: 0;
+    padding-bottom: 1rem;
+    font-size: 0.8rem;
+  }
+  .notes > div {
+    padding-bottom: 0.5rem;
+  }
+  /* Says there is more below, where there is. */
+  .back::after {
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 2rem;
+    margin-top: -1rem;
+    background: linear-gradient(#0000, var(--paper));
+    content: '';
+    pointer-events: none;
+  }
+}

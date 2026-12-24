@@ -52,7 +52,7 @@ export type Disc = {
   /** What it does to the room: sinks it under water, turns it into a wet night in a film noir, or catches the end of the day. */
   light: 'water' | 'blinds' | 'sun';
   /** What the projector throws while it plays, cut to the song and as long as it. `tint` is the colour of its light. */
-  film: { src: string; colour: boolean; tint: [number, number, number]; credit: string };
+  film: { src: string; colour: boolean; tint: [number, number, number] };
   /** Words the projector burns into the film, and when. */
   words?: { from: number; to: number; lines: string[] }[];
   desk: DeskSpec;
@@ -60,8 +60,10 @@ export type Disc = {
   day: number;
   /** The colour of the label in the middle of the record. */
   label: [number, number, number];
-  /** What is played on it, for the back of the sleeve. */
-  played: string;
+  /** The back of its sleeve, in the colours of its front: the card, what is printed on it, and an ink for each instrument. */
+  back: { paper: string; ink: string; inks: string[] };
+  /** How it was made: what each part is, and what there is to say about it. */
+  notes: [string, string][];
   /** For someone who can't see the room. */
   room: string;
 };
@@ -80,7 +82,6 @@ export const RECORDS: Disc[] = [
       src: oceanFilm,
       colour: false,
       tint: [1.06, 0.98, 0.86],
-      credit: 'The film is cut from This Charming Couple (1950), Where the Mountains Meet the Sea (1959), Have I Told You Lately That I Love You? (1958) and Boats (1938), all in the public domain, from the Prelinger Archives.',
     },
     words: WORDS,
     desk: {
@@ -96,7 +97,14 @@ export const RECORDS: Disc[] = [
     },
     day: 0,
     label: [1, 1, 1],
-    played: 'Upright piano, guitar, strings, slapped bass, percussion',
+    back: { paper: '#1d4249', ink: '#f0e6d4', inks: ['#e8a084', '#d9c3ad', '#8fc6c4', '#5f9fb0', '#c9d8c5'] },
+    notes: [
+      ['Music and lyrics', 'Patrick Morgan'],
+      ['Stems', 'Nine. Upright piano, upright piano high, guitar, sampled guitar, Tron strings, slapped bass, percussion, and the returns from a convolution reverb and a delay.'],
+      ['Film', 'Cut from This Charming Couple (1950), Where the Mountains Meet the Sea (1959), Have I Told You Lately That I Love You? (1958) and Boats (1938). Public domain, from the Prelinger Archives.'],
+      ['Sleeve and room', 'Painted by a model, Nano Banana. The sleeve was asked for as a folk and soul record from about 1973: an upright piano, half under a calm sea.'],
+      ['Before the needle', 'A hall in the Kunsthistorisches Museum, Vienna, recorded by raphaelr. Public domain.'],
+    ],
     room: 'A listening room at night, as if under the sea: everything blue and green, with rippling light moving slowly over the walls and the floor, and candles burning warm in the far corner. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman long ago, the sea at Santa Monica, and at the end a ship going away into fog.',
   },
   {
@@ -112,7 +120,6 @@ export const RECORDS: Disc[] = [
       src: noirFilm,
       colour: false,
       tint: [0.98, 1, 1.03],
-      credit: 'The film is cut from The Big Combo (1955) and He Walked by Night (1948), both photographed by John Alton, both in the public domain.',
     },
     desk: {
       level: 0.989,
@@ -127,7 +134,14 @@ export const RECORDS: Disc[] = [
     },
     day: 0,
     label: [0.78, 0.2, 0.14],
-    played: 'Trumpet, clarinet, bells, keys, bass, 808, drums',
+    back: { paper: '#a92f1c', ink: '#fbf1e2', inks: ['#fbf1e2', '#1a0f0c'] },
+    notes: [
+      ['Music', 'Patrick Morgan'],
+      ['Stems', 'Ten. Trumpet, clarinet, bells, two keys, bass, 808, drums, and the returns from a long bright reverb and a delay.'],
+      ['Film', 'Cut from The Big Combo (1955) and He Walked by Night (1948), both photographed by John Alton. Public domain.'],
+      ['Sleeve and room', 'Painted by a model, Nano Banana. The sleeve was asked for as a jazz record from about 1959: a trumpet on a wet street, cut across by one red shape.'],
+      ['Before the needle', 'A hall in the Kunsthistorisches Museum, Vienna, recorded by raphaelr. Public domain.'],
+    ],
     room: 'A listening room very late on a wet night, nearly black. A streetlight behind you lays the stripes of a venetian blind across the olive tree and the records. A projector throws old film noir onto the wall through drifting smoke: a city at night, a man in a hat, a woman stepping out of the fog. Rain runs down the tall window, and a red neon sign outside glows through it onto the curtain and the floor. Candles burn low in the corner, and a record turns on the wall-mounted player.',
   },
   {
@@ -143,7 +157,6 @@ export const RECORDS: Disc[] = [
       src: childsPlayFilm,
       colour: true,
       tint: [1, 0.97, 0.9],
-      credit: 'The film is cut from A Visit to Santa (1963), a Penneys toy commercial, an amateur film of an amusement park, and Coney Island, U.S.A., all in the public domain, from the Prelinger Archives.',
     },
     desk: {
       level: 0.989,
@@ -158,7 +171,14 @@ export const RECORDS: Disc[] = [
     },
     day: 0.3,
     label: [1, 0.76, 0.2],
-    played: 'Keys, pad, lead synth, two synth arps, bass, percussion',
+    back: { paper: '#ecdfc8', ink: '#2a211a', inks: ['#c9412f', '#dd9f1f', '#2c5aa8', '#3f8a4c', '#2a211a'] },
+    notes: [
+      ['Music', 'Patrick Morgan'],
+      ['Stems', 'Nine. Keys, pad, lead synth, two synth arps, bass, percussion, and the returns from a convolution reverb and a delay.'],
+      ['Film', 'Cut from A Visit to Santa (1963), a Penneys toy commercial, an amateur film of an amusement park, and Coney Island, U.S.A. (1952). Public domain, from the Prelinger Archives.'],
+      ['Sleeve and room', 'Painted by a model, Nano Banana. The sleeve was asked for as an electronic record from about 1977, by an illustrator remembering being six.'],
+      ['Before the needle', 'A hall in the Kunsthistorisches Museum, Vienna, recorded by raphaelr. Public domain.'],
+    ],
     room: 'A listening room at the end of a sunny day: low golden light comes through a window behind you and lies across the oak slats, with the turning shadows of a hanging mobile in it, some of them red, yellow and blue. A projector throws a faded colour film onto the wall: toys, model trains, spinning teacups, a fairground. The fairground lights come on toward the end, and it finishes in fireworks. Candles burn in the corner. A record turns on the wall-mounted player.',
   },
 ];

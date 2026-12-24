@@ -90,33 +90,45 @@
   outline: 2px solid var(--ink);
   outline-offset: 5px;
 }
-.turn {
+/* The corner you turn a sleeve over by. */
+.corner {
   position: absolute;
-  top: calc(var(--size) * 1.31);
-  left: 0;
-  min-height: 2.75rem;
+  top: calc(var(--size) - 3.15rem);
+  left: calc(var(--size) - 3.15rem);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 0;
-  background: none;
-  text-decoration: underline 1px;
-  text-underline-offset: 0.25em;
+  border-radius: 50%;
+  background: #14100dc7;
   opacity: 0;
   transition: opacity 0.3s;
 }
-li:hover > .turn,
-li:focus-within > .turn {
+.shelf .corner {
+  color: #f7f0e4;
+}
+.corner:hover {
+  background: #14100d;
+}
+li:hover > .corner,
+li:focus-within > .corner {
   opacity: 1;
+}
+@media (hover: none) {
+  .corner {
+    opacity: 1;
+  }
 }
 .shelf[data-narrow] > ul > li {
   width: calc(var(--size) * 2.05);
   height: calc(var(--size) * 1.08);
 }
-.shelf[data-narrow] .turn {
-  top: calc(var(--size) * 0.53);
-  left: calc(var(--size) * 1.12);
+.shelf[data-narrow] .corner {
   opacity: 1;
 }
-.shelf > ul[inert] .turn {
+.shelf > ul[inert] .corner {
   opacity: 0;
 }
 .close {
@@ -138,33 +150,28 @@ li:focus-within > .turn {
   outline-offset: 2px;
 }
 
-.flying {
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, #14110f 0 1.6%, var(--label) 1.8% 17%, #0b0a0a 17.5% 19%, #0000 19.5%),
-    conic-gradient(from 20deg, #fff0 0 8%, #ffffff38 13%, #fff0 19% 56%, #ffffff29 62%, #fff0 69%),
-    repeating-radial-gradient(circle, #161414 0 1px, #201d1c 2px 3px);
-}
-.flying {
-  position: fixed;
-  z-index: 4;
-  pointer-events: none;
-}
-
 /* The one you have taken off the wall. Square on, so its back can be read like a page. */
 .hands {
+  --big: min(38rem, 100vw - 2rem, 100dvh - 7rem);
   position: absolute;
   inset: 0;
   z-index: 2;
   display: grid;
   place-content: center;
+  place-items: center;
   perspective: 120rem;
-  background: #0d0a0859;
+  background: #0d0a0873;
   pointer-events: auto;
+  transition: background 0.4s;
   animation: dim 0.5s both;
 }
+.hands[data-leaving] {
+  background: #0d0a0800;
+}
+.hands > * {
+  grid-area: 1 / 1;
+}
 .card {
-  --big: min(38rem, 100vw - 2rem, 100dvh - 7rem);
   position: relative;
   width: var(--big);
   height: var(--big);
@@ -184,101 +191,68 @@ li:focus-within > .turn {
 .back {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 0.8rem;
-  box-sizing: border-box;
-  padding: 1.75rem 2rem 1.4rem;
-  background: radial-gradient(circle at 50% 50%, #0000 47%, #5b43250f 47.6% 48.6%, #0000 49.4%), linear-gradient(135deg, #f1e9d9, #e4d9c3);
-  color: #2a211a;
   box-shadow: 0 0.6rem 1.6rem #0008;
   transform: rotateY(180deg);
 }
-.back header {
-  display: flex;
+/* The record looks out from behind it once it is turned, and is what you press to play it. */
+.record {
+  --out: 27%;
+  display: grid;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid #2a211a40;
-}
-.back h2 {
-  margin: 0;
-  font: 400 1.9rem/1.1 Newsreader, Georgia, serif;
-}
-.words {
-  min-height: 0;
-  overflow-y: auto;
-  font: 400 0.84rem/1.34 Newsreader, Georgia, serif;
-}
-.words > div {
-  columns: 2;
-  column-gap: 1.5rem;
-}
-.words p {
-  margin: 0 0 0.65em;
-}
-.words span {
-  display: block;
-  padding-left: 0.9em;
-  text-indent: -0.9em;
-  break-inside: avoid;
-}
-.players {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: 400 1.35rem/1.45 Newsreader, Georgia, serif;
-}
-.back footer {
-  font-size: 0.66rem;
-  line-height: 1.4;
-}
-
-.back :focus-visible {
-  outline-color: #2a211a;
-}
-.back header button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.75rem;
-  padding: 0 1.1rem 0 0.9rem;
+  justify-items: end;
+  width: calc(var(--big) * 0.94);
+  height: calc(var(--big) * 0.94);
+  padding: 0 calc(var(--big) * 0.095) 0 0;
   border: 0;
-  background: #1f1b17;
-  color: #f7f3ec;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #14110f 0 1.2%, var(--label) 1.4% 16%, #0b0a0a 16.4% 18%, #0000 18.4%),
+    conic-gradient(from 20deg, #fff0 0 8%, #ffffff30 13%, #fff0 19% 56%, #ffffff24 62%, #fff0 69%),
+    repeating-radial-gradient(circle, #161414 0 1px, #201d1c 2px 3px);
+  transform: translateX(var(--out));
+  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.2, 1);
+  animation: out 0.6s 0.55s cubic-bezier(0.2, 0.75, 0.2, 1) backwards;
 }
-.back header button:hover {
-  background: #000;
+.shelf .record {
+  color: #f7f0e4;
 }
-@media (max-width: 48rem) {
-  /* Too small to show it all at once, so the whole back is one page to scroll. */
-  .back {
-    display: block;
-    overflow-y: auto;
-    padding: 1.1rem 1.2rem 1rem;
+.record svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.record:hover {
+  --out: 31%;
+}
+.hands[data-leaving] .record {
+  opacity: 0;
+  transform: none;
+  transition-duration: 0.15s;
+}
+@media (max-aspect-ratio: 1) {
+  .hands {
+    padding-top: 4rem;
+    align-items: start;
   }
-  .back header {
-    margin-bottom: 0.9rem;
+  /* The back is a longer page than the sleeve is tall. The front stays square in the middle of it. */
+  .card {
+    height: max(var(--big), min(43rem, 100dvh - 13rem));
   }
-  .words {
-    overflow: visible;
+  .front {
+    inset: 50% 0 auto;
+    height: var(--big);
+    margin-top: calc(var(--big) / -2);
   }
-  .back h2 {
-    font-size: 1.4rem;
+  .record {
+    align-items: start;
+    justify-items: center;
+    padding: calc(var(--big) * 0.06) 0 0;
+    transform: translateY(calc(var(--out) * -1));
   }
-  .words {
-    font-size: 1rem;
-  }
-  .words > div {
-    columns: 1;
-  }
-  .players {
-    font-size: 1.05rem;
-  }
-  .back footer {
-    margin-top: 1rem;
-    font-size: 0.75rem;
+}
+@keyframes out {
+  from {
+    opacity: 0;
+    transform: none;
   }
 }
 @keyframes dim {

@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
-import { LYRICS } from '../_data/lyrics';
 import { RECORDS, type Disc, type RecordId } from '../_data/records';
 import { still } from '../_lib/gl';
 import { LAST, VIEW } from '../_lib/sleeves';
+import { Colophon } from './Colophon';
 import { Icon } from './Icon';
 import css from './shelf.module.css';
 
@@ -17,53 +17,44 @@ type Props = {
   onTry(record: Disc | null): void;
   /** The one taken off the wall to be read. */
   onTake(record: Disc | null): void;
-  onPick(record: Disc): void;
+  /** The one that shows it has a back, by swinging a little way round. */
+  onSwing(record: Disc | null): void;
+  /** Put this one on. `box` is where the record itself is on the screen, if it is in your hands and not on the wall. */
+  onPick(record: Disc, box: DOMRect | null): void;
   onClose(): void;
-  /** Where the player's platter will be on the screen, and how wide, for a record to be put on it. */
-  platter(): { x: number; y: number; size: number } | null;
 };
-const CHORUS = LYRICS[2]!.join();
 const EASE = 'cubic-bezier(.3,.05,.2,1)';
 
-/** The record leaves its sleeve and goes to the player. */
-function fly(disc: Disc, box: DOMRect, to: { x: number; y: number; size: number } | null, into: Element | null) {
-  if (!to || !into || still()) return;
-  const wide = box.width * 0.95;
-  const flying = document.createElement('div');
-  flying.className = css.flying!;
-  flying.style.setProperty('--label', `rgb(${disc.label.map(v => Math.round(v * 225)).join(' ')})`);
-  Object.assign(flying.style, { left: `${box.left + (box.width - wide) / 2}px`, top: `${box.top + (box.height - wide) / 2}px`, width: `${wide}px`, height: `${wide}px` });
-  into.append(flying);
-  const dx = to.x - box.left - box.width / 2;
-  const dy = to.y - box.top - box.height / 2;
-  const small = to.size / wide;
-  const flight = flying.animate(
-    [
-      { transform: `translateY(${-wide * 0.3}px)`, opacity: 0 },
-      { transform: `translateY(${-wide * 0.42}px) rotate(20deg)`, opacity: 1, offset: 0.14 },
-      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - wide * 0.3}px) scale(${(1 + small) / 2.2}) rotate(130deg)`, opacity: 1, offset: 0.55 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${small}) rotate(300deg)`, opacity: 1, offset: 0.94 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${small}) rotate(330deg)`, opacity: 0 },
-    ],
-    { duration: 1500, easing: EASE },
-  );
-  const landed = () => flying.remove();
-  flight.onfinish = landed;
-  flight.oncancel = landed;
-  // A browser may hold an animation still while its tab is out of sight, so the record is cleared by the clock too.
-  window.setTimeout(landed, 1700);
+/** The sleeve in your hands is set aside as its record is put on: a picture of it goes, since it is no longer there to press. */
+function setDown(hands: HTMLElement, into: HTMLElement) {
+  const gone = hands.cloneNode(true) as HTMLElement;
+  gone.inert = true;
+  gone.style.animation = 'none';
+  gone.querySelector('button')?.remove();
+  into.append(gone);
+  gone.animate([{ backgroundColor: getComputedStyle(hands).backgroundColor }, { backgroundColor: '#0d0a0800' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
+  const timing: KeyframeAnimationOptions = { duration: 620, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' };
+  const card = gone.lastElementChild!;
+  card.animate([{ transform: 'rotateY(-180deg)' }, { transform: 'translateY(7vh) scale(.94) rotateY(-180deg)' }], timing);
+  // Faded by its page: fading the card itself would flatten it, and show its front from behind.
+  card.lastElementChild!.animate([{ opacity: 1 }, { opacity: 0 }], timing);
+  window.setTimeout(() => gone.remove(), 750);
 }
 
 /**
  * The records on the wall. Rest on one and the room tries it on; press it and it plays. What is here is only what can be
- * pressed and read: the sleeves themselves are in the room, drawn and lit with it.
+ * pressed and read: the sleeves themselves are in the room, drawn and lit with it. A sleeve is turned over by its corner,
+ * and its record is put on by pressing the record.
  */
-export function Shelf({ place, row, playing, first, onTry, onTake, onPick, onClose, platter }: Props) {
+export function Shelf({ place, row, playing, first, onTry, onTake, onSwing, onPick, onClose }: Props) {
   const [taken, setTaken] = useState<Disc | null>(null);
   const sleeves = useRef(new Map<RecordId, HTMLButtonElement>());
   const card = useRef<HTMLDivElement>(null);
   const play = useRef<HTMLButtonElement>(null);
   const waiting = useRef(0);
+  const hands = useRef<HTMLDivElement>(null);
+  /** The one in your hands is on its way back to the wall. */
+  const [leaving, setLeaving] = useState(false);
   /** The first in view, for the count under the row. */
   const [from, setFrom] = useState(() => Math.max(0, Math.min(LAST, RECORDS.findIndex(disc => disc.id === first) - 1)));
   const drag = useRef<{ x: number; y: number; far: number; when: number; speed: number } | null>(null);
@@ -124,8 +115,8 @@ export function Shelf({ place, row, playing, first, onTry, onTake, onPick, onClo
     if (!el || !from || still()) return null;
     const width = el.offsetWidth;
     const here = { x: el.parentElement!.clientWidth / 2, y: el.offsetTop + el.offsetHeight / 2 };
-    const there = `translate(${from.left + from.width / 2 - here.x}px, ${from.top + from.height / 2 - here.y}px) scale(${from.width / width}) rotateY(0deg)`;
-    return el.animate([{ transform: there }, { transform: 'rotateY(180deg)' }], { duration: back ? 480 : 720, easing: EASE, direction: back ? 'reverse' : 'normal', fill: back ? 'forwards' : 'none' });
+    const there = `translate(${from.left + from.width / 2 - here.x}px, ${from.top + from.height / 2 - here.y}px) scale(${from.width / width}) rotateY(-28deg)`;
+    return el.animate([{ transform: there }, { transform: 'rotateY(-180deg)' }], { duration: back ? 480 : 720, easing: EASE, direction: back ? 'reverse' : 'normal', fill: back ? 'forwards' : 'none' });
   };
   useLayoutEffect(() => {
     if (!taken) return;
@@ -134,29 +125,31 @@ export function Shelf({ place, row, playing, first, onTry, onTake, onPick, onClo
   }, [taken]);
   const take = (disc: Disc) => {
     rest(disc, 0);
+    onSwing(null);
     onTake(disc);
     setTaken(disc);
   };
   const putBack = () => {
     if (!taken) return;
     const was = taken;
+    setLeaving(true);
     turn(was, true);
     window.setTimeout(
       () => {
         onTake(null);
         setTaken(null);
+        setLeaving(false);
         window.requestAnimationFrame(() => sleeves.current.get(was.id)?.focus({ preventScroll: true }));
       },
       still() ? 0 : 470,
     );
   };
 
-  const start = (disc: Disc, box: DOMRect) => {
+  const start = (disc: Disc) => {
     window.clearTimeout(waiting.current);
-    const into = place.current?.parentElement ?? null;
-    const other = playing !== disc.id;
-    onPick(disc);
-    if (other) fly(disc, box, platter(), into);
+    const box = taken ? play.current!.getBoundingClientRect() : null;
+    if (taken && !still()) setDown(hands.current!, place.current!.parentElement!);
+    onPick(disc, box);
     onClose();
   };
 
@@ -210,12 +203,25 @@ export function Shelf({ place, row, playing, first, onTry, onTake, onPick, onClo
                 reveal(disc);
                 if (event.currentTarget.matches(':focus-visible')) rest(disc);
               }}
-              onClick={event => !slid.current && start(disc, event.currentTarget.querySelector('i')!.getBoundingClientRect())}
+              onClick={() => !slid.current && start(disc)}
             >
               <i />
             </button>
-            <button type="button" className={css.turn} aria-label={`Turn over ${disc.title}`} onFocus={event => event.currentTarget.matches(':focus-visible') && rest(disc)} onClick={() => take(disc)}>
-              Turn it over
+            <button
+              type="button"
+              className={css.corner}
+              aria-label={`Turn over ${disc.title}`}
+              onPointerEnter={event => event.pointerType === 'mouse' && onSwing(disc)}
+              onPointerLeave={() => onSwing(null)}
+              onFocus={event => {
+                if (!event.currentTarget.matches(':focus-visible')) return;
+                rest(disc);
+                onSwing(disc);
+              }}
+              onBlur={() => onSwing(null)}
+              onClick={() => take(disc)}
+            >
+              <Icon of="over" />
             </button>
           </li>
         ))}
@@ -237,35 +243,22 @@ export function Shelf({ place, row, playing, first, onTry, onTake, onPick, onClo
         <Icon of="close" />
       </button>
       {taken && (
-        <div className={css.hands} data-page onClick={event => event.target === event.currentTarget && putBack()}>
-          <div ref={card} className={css.card} style={{ '--label': `rgb(${taken.label.map(v => Math.round(v * 225)).join(' ')})` } as CSSProperties}>
+        <div ref={hands} className={css.hands} data-page data-leaving={leaving || undefined} onClick={event => event.target === event.currentTarget && putBack()}>
+          {/* The record, half out of its sleeve. */}
+          <button
+            ref={play}
+            type="button"
+            className={css.record}
+            style={{ '--label': `rgb(${taken.label.map(v => Math.round(v * 225)).join(' ')})` } as CSSProperties}
+            aria-label={playing === taken.id ? `${taken.title}, playing. Back to the room` : `Play ${taken.title}`}
+            onClick={() => (playing === taken.id ? onClose() : start(taken))}
+          >
+            <Icon of="play" />
+          </button>
+          <div ref={card} className={css.card}>
             <img className={css.front} src={taken.cover} alt="" draggable={false} />
             <div className={css.back}>
-              <header>
-                <h2>{taken.title}</h2>
-                <button ref={play} type="button" onClick={() => start(taken, card.current!.getBoundingClientRect())}>
-                  <Icon of="play" />
-                  {playing === taken.id ? 'Back to it' : 'Play'}
-                </button>
-              </header>
-              {taken.words ? (
-                <div className={css.words} tabIndex={0} role="group" aria-label="Words">
-                  <div>
-                    {LYRICS.map((verse, i) => (
-                      <p key={i}>{i > 2 && verse.join() === CHORUS ? <em>Chorus</em> : verse.map(line => <span key={line}>{line}</span>)}</p>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <ul className={css.players}>
-                  {taken.played.split(', ').map(part => (
-                    <li key={part}>{part}</li>
-                  ))}
-                </ul>
-              )}
-              <footer>
-                {taken.words ? `${taken.played}. Music and words` : 'Music'} by Patrick Morgan, {taken.length}. {taken.film.credit} The sleeve and the room were painted by a model, Nano Banana. The room’s sound: a hall of the Kunsthistorisches Museum, Vienna, recorded by raphaelr, public domain.
-              </footer>
+              <Colophon disc={taken} />
             </div>
           </div>
         </div>
