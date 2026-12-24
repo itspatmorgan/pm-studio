@@ -98,7 +98,7 @@ export default function Links() {
         </section>
 
         <Part title="Writing">
-          <Row href={social.newsletter} title="Unknown Arts" sub="My newsletter on design and AI, with 7,700+ readers" picture={<Cover src={banner} />} />
+          <Row href={social.newsletter} title="Unknown Arts" sub="My newsletter on design and AI, with 7,800+ readers" picture={<Cover src={banner} />} />
           <Essays dark={dark} />
         </Part>
 

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { Button } from '../button';
+import { trim } from '../hatch';
 import { Mark } from '../mark';
 import { wide } from '../section';
 import { scrollParent, useDark, useIsomorphicLayoutEffect } from '../theme-hooks';
@@ -64,7 +65,7 @@ function Places({ pages, current }: { pages: Page[]; current?: string }) {
   const point = (e: { currentTarget: HTMLElement }) => setOver(span(e.currentTarget));
   const follows = { onPointerEnter: point, onFocus: point };
   return (
-    <nav ref={nav} aria-label="Main" data-measured={here ? '' : undefined} onPointerLeave={() => setOver(null)} onBlur={() => setOver(null)} className={`${styles.places} ${serif} relative flex flex-1 items-stretch justify-between px-3 max-sm:order-last max-sm:h-12 max-sm:basis-full max-sm:border-t max-sm:border-(--line) text-[0.9375rem] sm:justify-end sm:text-[1rem] sm:px-3 md:text-[1.125rem]`}>
+    <nav ref={nav} aria-label="Main" data-measured={here ? '' : undefined} onPointerLeave={() => setOver(null)} onBlur={() => setOver(null)} className={`${styles.places} ${serif} relative flex flex-1 items-stretch justify-between px-3 max-md:order-last max-md:h-12 max-md:basis-full max-md:border-t max-md:border-(--line) text-[0.9375rem] md:justify-end md:text-[1.125rem]`}>
       {pages.map(p => <Link key={p.id} to={p.to} aria-current={current === p.id ? 'page' : undefined} className={styles.place} {...follows}><span>{p.name}</span></Link>)}
       <span aria-hidden="true" className={styles.line} data-on={at ? '' : undefined} data-settled={settled ? '' : undefined} style={{ width: line.w, transform: `translateX(${line.x}px)` }}><i key={drawn} data-draws={drawn ? '' : undefined} /></span>
     </nav>
@@ -221,20 +222,20 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
   }, []);
   return (
     <div ref={page} className={styles.page}>
-      <header className={`${styles.head} sticky top-0 z-30 max-sm:-top-12 border-b border-(--line) bg-background`}>
-        <div className={`${wide} flex items-stretch max-sm:flex-wrap max-sm:px-0! sm:h-14 md:h-16`}>
+      <header className={`${styles.head} sticky top-0 z-30 max-md:-top-12 border-b border-(--line) bg-background`}>
+        <div className={`${wide} flex items-stretch max-md:flex-wrap max-md:px-0! md:h-16`}>
           <Tooltip.Provider delay={450} closeDelay={0}>
             <HeadTip label="Home">
-              <Link to={home} aria-label="Patrick Morgan, home" aria-current={current === 'home' ? 'page' : undefined} className={`${styles.end} grid w-12 shrink-0 place-items-center border-x border-(--line) max-sm:h-12 max-sm:border-l-0 sm:w-14 md:w-16`}>
+              <Link to={home} aria-label="Patrick Morgan, home" aria-current={current === 'home' ? 'page' : undefined} className={`${styles.end} grid w-12 shrink-0 place-items-center border-x border-(--line) max-md:h-12 max-md:border-l-0 md:w-16`}>
                 <Mark framed={false} className="size-9 md:size-10" />
               </Link>
             </HeadTip>
             <Places pages={pages} current={current} />
             <HeadTip label={<>Email me <span className={styles.address}>{EMAIL.replace('mailto:', '')}</span></>}>
-              <MailButton href={EMAIL} className={`${styles.end} w-12 shrink-0 border-l border-(--line) max-sm:ml-auto max-sm:h-12 sm:w-14 md:w-16`} />
+              <MailButton href={EMAIL} className={`${styles.end} w-12 shrink-0 border-l border-(--line) max-md:ml-auto max-md:h-12 md:w-16`} />
             </HeadTip>
             <HeadTip label={<ModeName />}>
-              <ThemeToggle className={`${styles.end} w-12 shrink-0 border-x border-(--line) max-sm:h-12 max-sm:border-r-0 sm:w-14 md:w-16`} />
+              <ThemeToggle className={`${styles.end} w-12 shrink-0 border-x border-(--line) max-md:h-12 max-md:border-r-0 md:w-16`} />
             </HeadTip>
           </Tooltip.Provider>
         </div>
@@ -242,12 +243,14 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
       <main className={styles.body}>{children}</main>
       <footer className="mt-(--section) border-t border-(--line)">
         <div className={`${wide} pt-16 pb-8 md:pt-24`}>
-          <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-10">
-            <p className={`${statement} text-[clamp(2.5rem,11.25vw,3rem)] leading-[1.05] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
+          {/* Cut to its capitals, so the button beside it is centered on the letters. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-14 gap-y-10">
+            <p className={`${statement} ${trim} text-[clamp(2.5rem,11.25vw,3rem)] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
             <Button href={EMAIL} size="large">Email me</Button>
           </div>
-          {/* On a phone they stand in columns, each with room for a thumb. */}
-          <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-t border-(--line) pt-5 text-[15px] max-sm:grid max-sm:grid-cols-3 max-sm:gap-0 max-sm:pt-3 md:mt-16">
+          {/* As far under the question as the footer's line is over it. On a phone they stand in columns, each with room for a thumb,
+              which is part of that space. */}
+          <ul className="mt-16 flex flex-wrap gap-x-7 gap-y-3 text-[15px] max-sm:mt-12 max-sm:grid max-sm:grid-cols-3 max-sm:gap-0 md:mt-24">
             {ways.map(([name, href]) => (
               <li key={name}>
                 <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1 max-sm:min-h-11`}>{name} <Out /></a>

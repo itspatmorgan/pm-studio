@@ -11,12 +11,12 @@ import { Prose } from '@/systems/uads/components/prose';
 import { Item, wide } from '@/systems/uads/components/section';
 import { Signature } from '@/systems/uads/components/signature';
 import { heading, link, listed, name, Out, rowLink, serif, small } from '@/systems/uads/components/type';
-import { Copy01Icon, GithubIcon, HugeiconsIcon, StarIcon } from '@/systems/uads/libraries/icons';
+import { Copy01Icon, HugeiconsIcon } from '@/systems/uads/libraries/icons';
 import { agentText, communityTools, DEMO, installationPrompt, publishingGuide, publishingPrompt, setupGuide } from './_data/design-studio';
 import { places } from './_data/films';
 import { features, MY_STUDIO, REPOSITORY } from './_data/site';
+import { GitHub } from './_components/github';
 import { Site } from './_components/site';
-import { useStars } from './_components/stars';
 import joe from './assets/photos/joe.avif';
 import livingRoom from './assets/photos/living-room.jpg';
 
@@ -61,24 +61,12 @@ function Part({ id, title, turns, children }: { id: string; title: ReactNode; /*
   );
 }
 
-/** The repository, and how many have starred it. */
-function GitHub() {
-  const stars = useStars();
-  return (
-    <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" aria-label={`View Design Studio on GitHub${stars ? `, ${stars} stars` : ''}`} className={`${outlined} h-11! text-[15px]!`}>
-      <HugeiconsIcon icon={GithubIcon} size={18} aria-hidden="true" />
-      <span className="max-sm:hidden">GitHub</span>
-      {stars && <span className="inline-flex items-center gap-1.5 tabular-nums sm:border-l sm:border-(--line) sm:pl-2.5"><HugeiconsIcon icon={StarIcon} size={15} aria-hidden="true" />{stars}</span>}
-    </a>
-  );
-}
-
 function Hero() {
   const { copied, copy } = useCopy();
   return (
     <div className="ds-opening">
       <div className={wide}>
-        <div className="lg:max-w-[62%]">
+        <div className="sm:max-w-[70%] lg:max-w-[62%]">
           <p className="flex items-center gap-3 pt-12 whitespace-nowrap md:pt-16" title="Public beta · Under active development">
             <svg viewBox="0 0 25.1 24" className="h-[18px] w-auto" fill="currentColor" aria-hidden="true">
               <path d="M8.914 0H0V24H8.914V0Z" />
@@ -102,7 +90,7 @@ function Hero() {
           </div>
         </div>
         <PatternGround pattern="harmonograph" seed={522} settings={{ weight: 0.6, ink: 0.85 }} />
-        <div className="lg:mt-20">
+        <div className="sm:mt-16 lg:mt-20">
           <div className="cs-page sc ds-figures">
             <StudioAsk start={2} plain opens={<Opens name="Design Studio demo" label="Try the live demo" {...DEMO} />} />
           </div>

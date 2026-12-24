@@ -75,7 +75,7 @@ function Archive() {
           action={
             <div className="flex items-center gap-5 lg:flex-row-reverse">
               <Button href={social.newsletter} out>Subscribe <Out /></Button>
-              <span className={small}>7,700+ readers</span>
+              <span className={small}>7,800+ readers</span>
             </div>
           }
         >

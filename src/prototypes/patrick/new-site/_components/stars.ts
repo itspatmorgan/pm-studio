@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { REPOSITORY } from '../_data/site';
 
-/** The repository's stars, as GitHub writes them, or nothing if it doesn't answer. */
+/** The count on December 23, 2026. It's what shows until GitHub answers, and when it won't: it takes only so many asks an hour from one
+ * network. Raise it now and then. */
+const KNOWN = '231';
+
+/** The repository's stars, as GitHub writes them. */
 export function useStars() {
-  const [stars, setStars] = useState<string>();
+  const [stars, setStars] = useState(KNOWN);
   useEffect(() => {
     const stop = new AbortController();
     fetch(REPOSITORY.replace('https://github.com/', 'https://api.github.com/repos/'), { signal: stop.signal })

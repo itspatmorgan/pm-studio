@@ -99,7 +99,7 @@ export default function Principles() {
   return (
     <Site in="principles">
       <article className={wide}>
-        <PageTitle title="50 principles for makers" action={<Opens apart name="50 principles for makers" label="See the drawings in Design Studio" {...DRAWINGS} />}>
+        <PageTitle title="50 principles for makers" action={<Opens apart name="50 principles for makers" label="Open the drawings" {...DRAWINGS} />}>
           Learned over a lifetime of creative work. I’ve written about many of them in my essays.
         </PageTitle>
         <nav aria-label="All fifty" className="mb-(--section)"><Contents go={go} /></nav>

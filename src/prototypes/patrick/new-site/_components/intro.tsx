@@ -56,7 +56,7 @@ const lines: Line[] = [
   {
     id: 'writing',
     name: 'Unknown Arts',
-    says: 'My newsletter on design and AI, with 7,700+ readers',
+    says: 'My newsletter on design and AI, with 7,800+ readers',
     note: <>I’ve written <EssayCount /> essays since 2022, on how AI is changing design and what it takes to keep making things.</>,
     picture: (
       <div className="grid size-full grid-cols-2 gap-px bg-(--line)">

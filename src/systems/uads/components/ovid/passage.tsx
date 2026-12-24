@@ -30,7 +30,7 @@ export const passages: Record<Scene, { draws: ReactNode; says: string; line: str
   lost: { draws: <Labyrinth way="lost" />, says: 'So many winding ways that Daedalus himself could hardly find the door again', line: 'VIII.166', tall: 'h-[320px] md:h-[clamp(400px,58svh,540px)]' },
   plan: { draws: <Plan />, says: 'Minos may close the land and the sea, but the sky is open. We’ll go that way', line: 'VIII.185–187', tall: 'h-[220px] md:h-[clamp(300px,42svh,380px)]' },
   row: { draws: <Row />, says: 'He lays the feathers in order, starting with the smallest, each a little longer than the last', line: 'VIII.189–190', tall: 'h-[220px] md:h-[clamp(300px,42svh,380px)]' },
-  out: { draws: <Labyrinth way="out" />, says: 'He sets his mind to unknown arts, and alters nature', line: 'VIII.188–189', tall: 'h-[360px] md:h-[clamp(460px,66svh,620px)]' },
+  out: { draws: <Labyrinth way="out" />, says: 'He sets his mind to unknown arts, and makes nature new', line: 'VIII.188–189', tall: 'h-[360px] md:h-[clamp(460px,66svh,620px)]' },
   aloft: { draws: <Aloft />, says: 'The maker balances himself on his two wings and hangs in the air', line: 'VIII.200–202', tall: 'h-[200px]' },
   together: { draws: <Together />, says: 'He flies ahead, afraid for his companion, as a bird leads its young out of the nest', line: 'VIII.213–214', tall: 'h-[260px] md:h-[clamp(340px,48svh,440px)]' },
   away: { draws: <Away />, says: 'Samos on the left, and Delos and Paros already behind them', line: 'VIII.220–221', tall: 'h-[260px] md:h-[clamp(340px,48svh,460px)]' },

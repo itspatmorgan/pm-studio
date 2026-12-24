@@ -19,13 +19,12 @@ import { social } from '@/systems/uads/components/site-shell';
 import { House, Street, Wall } from '@/systems/uads/components/street';
 import { useReduced } from '@/systems/uads/components/theme-hooks';
 import { caption, heading, link, listed, Out, rowLink, serif, small, statement } from '@/systems/uads/components/type';
-import { HugeiconsIcon, StarIcon } from '@/systems/uads/libraries/icons';
 import { places } from './_data/films';
-import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, MY_STUDIO, PATTERNS, REPOSITORY, STREET } from './_data/site';
+import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, MY_STUDIO, PATTERNS, STREET } from './_data/site';
 import { Career } from './_components/career';
 import { EssayLink } from './_components/essay-link';
+import { GitHub } from './_components/github';
 import { Intro } from './_components/intro';
-import { useStars } from './_components/stars';
 import { Site } from './_components/site';
 import styles from './_components/site.module.css';
 import mixer from './hosted-media/mixer.mp4';
@@ -59,7 +58,7 @@ function Hero() {
       <FirstFeather>
         <blockquote className={wide}>
           <p className={`${serif} ${trim} max-w-[24ch] text-[2rem] leading-[1.18]! tracking-[-0.015em] italic md:text-[3.25rem]`}>{epigraph.english}</p>
-          <footer className={`${caption} ${trim} mt-[calc(var(--beat)*1.5)] not-italic md:mt-(--beat)`}>{epigraph.source}</footer>
+          <footer className={`${caption} ${trim} mt-[calc(var(--beat)*2)] not-italic md:mt-[calc(var(--beat)*1.5)]`}>{epigraph.source}</footer>
         </blockquote>
       </FirstFeather>
     </section>
@@ -67,7 +66,6 @@ function Hero() {
 }
 
 function Studio() {
-  const stars = useStars();
   return (
     <div className={`${wide} mt-(--under)`}>
       <div className={`${COLUMNS} items-end`}>
@@ -76,16 +74,13 @@ function Studio() {
         </div>
         <div className="md:col-span-4 md:col-start-9">
           {/* It stands on the last line of the words, and ends where the film does. */}
-          <p className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px] whitespace-nowrap md:flex-row-reverse md:flex-nowrap">
+          <p className="flex flex-wrap items-center gap-3 text-[15px] whitespace-nowrap md:flex-row-reverse md:flex-nowrap">
             <Link to="design-studio" className={button()}>About Design Studio</Link>
-            <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" aria-label={`Design Studio on GitHub${stars ? `, ${stars} stars` : ''}`} className="group inline-flex items-center gap-2.5">
-              <span className={`${link} inline-flex items-center gap-1`}>GitHub <Out /></span>
-              {stars && <span className="inline-flex items-center gap-1 text-muted-foreground tabular-nums"><HugeiconsIcon icon={StarIcon} size={14} aria-hidden="true" />{stars}</span>}
-            </a>
+            <GitHub />
           </p>
         </div>
       </div>
-      <div className="mt-10 md:mt-16"><Films places={places} note="My own studio, where new features start" opens={<Opens name="My studio" label="Open my studio" {...MY_STUDIO} />} /></div>
+      <div className="mt-10 md:mt-16"><Films places={places} opens={<Opens name="My studio" label="Open my studio" {...MY_STUDIO} />} /></div>
     </div>
   );
 }
@@ -120,7 +115,7 @@ function Rua() {
         </>
       }
     >
-      An interactive street in Lisbon that I designed and built. It keeps the real city’s hours.
+      An interactive Lisbon street I made to explore Google’s AI models. Nano Banana 3 painted the houses and tiles, and Gemini 4 Neon helped build the first versions.
     </Item>
   );
 }
@@ -128,7 +123,7 @@ function Rua() {
 function Patterns() {
   return (
     <Item name="Pattern Engine" figure={<PatternField opens={search => <Opens name="Pattern Engine" label="Open the workbench" {...PATTERNS(search)} />} />}>
-      A generative art engine I designed and built. It draws an original piece for every essay I publish.
+      A generative art engine I designed and built with WebGL shaders. It draws an original piece for every essay I publish.
     </Item>
   );
 }
@@ -177,7 +172,7 @@ function Essays() {
       <figure>
         {/* The first year’s line is on the baseline of the title beside it. A phone’s stand clear of the way in above them. */}
         <div className="max-md:pt-4 md:-mt-[23px]"><EssayTimeline /></div>
-        <figcaption className={`${caption} mt-5 md:mt-3 md:pl-11 lg:pl-14`}>Every essay I’ve published, {everyEssay.length} in all, each a line on the day it came out</figcaption>
+        <figcaption className={`${caption} mt-5 md:mt-3 md:pl-11 lg:pl-14`}>Each line marks the day I published an essay</figcaption>
       </figure>
       <ul className="mt-10 border-b border-(--line)">
         {picks.map(i => (
@@ -209,7 +204,7 @@ function Writing() {
         }
         figure={<Essays />}
       >
-        Everything from my newsletter, Unknown Arts, on AI, design and systems thinking. 7,700+ people read it.
+        My newsletter on AI, design and systems thinking, with 7,800+ readers.
       </Item>
       <Item
         name="50 principles for makers"

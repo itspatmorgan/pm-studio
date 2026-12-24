@@ -8,7 +8,7 @@ export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-g
 
 export default function Version() {
   return (
-    <Sheet format={visual.format} caption="He sets his mind to unknown arts, and alters nature">
+    <Sheet format={visual.format} caption="He sets his mind to unknown arts, and makes nature new">
       <Alters />
     </Sheet>
   );

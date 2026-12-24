@@ -43,7 +43,7 @@ export const work = [
 /** Ovid, Metamorphoses VIII.188: Daedalus turns to the craft that will get him out. */
 export const epigraph = {
   latin: 'Et ignotas animum dimittit in artes, naturamque novat.',
-  english: 'He sets his mind to unknown arts, and alters nature.',
+  english: 'He sets his mind to unknown arts, and makes nature new.',
   source: 'Ovid, Metamorphoses VIII.188',
 };
 
