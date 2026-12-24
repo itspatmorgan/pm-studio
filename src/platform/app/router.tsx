@@ -22,7 +22,6 @@ import { NotFound } from '@/platform/app/shell/NotFound';
 import Home from '@/platform/app/pages/home/Home';
 import PrototypeLayout from '@/platform/modules/prototypes/viewer/PrototypeLayout';
 import PrototypeOverview from '@/platform/modules/prototypes/viewer/PrototypeOverview';
-import { OVERVIEW } from '@/platform/modules/prototypes/viewer/PrototypePages';
 import { isModuleSection, isSectionKey, rootOf, SYSTEM_CONTENT_KEY } from '@/platform/core/roots';
 import { resourceId } from '@/platform/core/resourceIdentity';
 import {
@@ -44,7 +43,7 @@ import { TAB_ID } from '@/platform/app/data/files';
 import { onMutation } from '@/platform/app/data/mutations';
 // Installs the enabled modules' apps, before this file reads their routes through extensions.ts.
 import '@/platform/app/modules';
-import { extensions, folderArtifactAt, itemTypeExtension, prototypePagesOf } from '@/platform/app/extensions';
+import { extensions, folderArtifactAt, itemTypeExtension, OVERVIEW, prototypePagesOf } from '@/platform/app/extensions';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { APP_NAME } from '@/platform/app/data/config';
 import { loadReference } from '@/platform/app/docs/loadReference';

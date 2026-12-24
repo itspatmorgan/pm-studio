@@ -14,6 +14,7 @@ import { VisualsIndex, validateIndexSearch } from './VisualsIndex.tsx';
 import { VisualPage } from './VisualPage.tsx';
 import { VisualTypesPage } from './VisualTypesPage.tsx';
 import { visualPolicy } from './nav.tsx';
+import { isPrototype } from './places.ts';
 import { exportsPage, visualArtifact } from './artifact.tsx';
 
 // Its projects in the palette, by title, the archived left out. Each is found by its title and its line,
@@ -26,7 +27,7 @@ function VisualsPalette({ manifest, current, go }: PaletteContext) {
       .filter(p => p.contributorKey === 'visuals' && p.status === 'archived')
       .map(p => p.id),
   );
-  const projects = index.projects.filter(p => !archived.has(p.id)).sort((a, b) => a.title.localeCompare(b.title));
+  const projects = index.projects.filter(p => !isPrototype(p.id) && !archived.has(p.id)).sort((a, b) => a.title.localeCompare(b.title));
   if (!projects.length) return null;
   return (
     <CommandGroup heading='Visuals'>

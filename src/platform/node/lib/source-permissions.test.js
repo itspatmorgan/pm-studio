@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { writeProfiles } from './fixtures/contributors.js';
-import { canWriteSource, prototypeOwnershipMatches } from '../build/files/policy.js';
+import { canWriteSource } from '../build/files/policy.js';
+import { prototypeOwnershipMatches } from './prototype-ownership.js';
 import { documentationSources, sourceFile } from '../build/files/source.js';
 import { writeFixtureConfig } from './fixtures/identities.js';
 

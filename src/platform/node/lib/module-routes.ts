@@ -12,6 +12,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { canonicalDirectory } from './safe-paths.js';
 import { moduleEnabled } from './modules.js';
+import { prototypeOwnershipMatches } from './prototype-ownership.js';
 import { canMaintain, parseMaintainers, whyNot } from '../../core/permissions.ts';
 import {
   RouteError,
@@ -89,7 +90,8 @@ function findItem({ root, section, prototypes, asker }: RouteCall, id: string): 
     // Its meta.json (who it is, whose it is) is changed only by the platform's own operations.
     const files = contentOf(path.join(root, at), parts => {
       if (refusal) throw new RouteError(refusal, 403);
-      if (parts.length === 1 && parts[0] === 'meta.json')
+      // In any case, since a Mac's disk doesn't tell them apart.
+      if (parts.length === 1 && parts[0]!.toLowerCase() === 'meta.json')
         throw new RouteError('A route can’t change an item’s meta.json.', 403);
     });
     return { item: { id, folder, path: at, meta, files }, refusal };
@@ -104,6 +106,8 @@ function findItem({ root, section, prototypes, asker }: RouteCall, id: string): 
     const place = `${PROTOTYPES}/${person}`;
     const prototype = named(place);
     if (!prototype) continue;
+    if (!prototypeOwnershipMatches(person, path.join(root, place, prototype.folder), root))
+      return found(place, prototype, 'This prototype’s owner isn’t the person whose folder it’s in.');
     const mine = asker.role === 'admin' || (asker.role !== null && asker.key === person);
     return found(place, prototype, mine ? null : whyNot('owner', asker.key));
   }
@@ -230,7 +234,11 @@ function contentOf(dir: string, mayWrite: (parts: string[], text: string) => voi
   };
 }
 
+const ALLOW = new Set(['anyone', 'contributor', 'item-editor', 'admin']);
 function permitted(allow: string, asker: RouteAsker) {
+  // A module written for another version of this contract is refused, never let through.
+  if (!ALLOW.has(allow))
+    throw new RouteError(`This route allows “${allow}”, which isn’t one of ${[...ALLOW].join(', ')}.`, 500);
   if (allow === 'anyone') return;
   if (!asker.key || !asker.role) throw new RouteError('Set yourself up as a contributor first.', 403);
   if (allow === 'admin' && asker.role !== 'admin') throw new RouteError('Only this studio’s Admins can do this.', 403);

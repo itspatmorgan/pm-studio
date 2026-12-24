@@ -5,11 +5,8 @@ import { Link } from '@tanstack/react-router';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { GridViewIcon } from '@hugeicons/core-free-icons';
 import { resourceId } from '@/platform/core/resourceIdentity';
-import { prototypePagesOf } from '@/platform/app/extensions';
+import { OVERVIEW, prototypePagesOf } from '@/platform/app/extensions';
 import { navLinkClass, navLinkStyle, type FileTreeContext } from '#studio/ui';
-
-/** Overview's place in a prototype's address, which no module's page may take. */
-export const OVERVIEW = 'overview';
 
 export function PrototypePages({ proto, manifest }: FileTreeContext) {
   const row = (page: string, label: string, icon: IconSvgElement) => (

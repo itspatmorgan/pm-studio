@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import { isClipAddress, type FeaturedItem } from './featured.ts';
 import { localPath, savedFilm } from './node/films.ts';
-import { STORYBOARD, writeStory } from './node/story.ts';
+import { STORY, STORYBOARD, writeStory } from './node/story.ts';
 import { projectIds, projectOf, projectPath } from './node/projects.ts';
 import { EXPORTS_FILE } from './saved.ts';
 import type { VisualProject } from './visuals.ts';
@@ -26,7 +26,8 @@ export default function visuals(): Plugin[] {
       apply: 'serve',
       configureServer(server) {
         server.watcher.on('change', file => {
-          if (path.basename(file) !== STORYBOARD || !projectOf(ROOT, file)) return;
+          // Only a project that has a story: any prototype may have a canvas by this name.
+          if (path.basename(file) !== STORYBOARD || !projectOf(ROOT, file) || !fs.existsSync(path.join(path.dirname(file), STORY))) return;
           try {
             writeStory(path.dirname(file));
           } catch (error) {

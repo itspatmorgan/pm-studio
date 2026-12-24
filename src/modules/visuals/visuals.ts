@@ -10,7 +10,7 @@ export const STATUSES = ['exploring', 'rejected', 'selected'] as const;
 export type Status = (typeof STATUSES)[number];
 
 export type VisualVersion = {
-  /** The view's permanent id: its address, /visuals/<project>/artifacts/<this>. */
+  /** The view's permanent id: its address in its project is artifacts/<this>. */
   studioId: string;
   /** Its path in the project's folder, such as missed-threats/v01.tsx. */
   path: string;
@@ -29,14 +29,14 @@ export type VisualVersion = {
 };
 
 // A visual: one image in a project, drawn at one format and made better version by version. It is a folder of versions
-// (src/visuals/<project>/<visual>/v01.tsx…), named by the folder's name (visualName in shared.tsx, as the navigation names any folder), moved and renamed like any folder. Folders that
+// (<project>/<visual>/v01.tsx…), named by the folder's name (visualName in shared.tsx, as the navigation names any folder), moved and renamed like any folder. Folders that
 // hold no versions group visuals. Its versions declare its visual type, if it has one, and at most one is picked.
 export type Visual = {
-  /** Its name in the section: <project>/<folder path>, such as ade/missed-threats, as the Featured board keys it. */
+  /** Its project's ID and its folder's path, such as samples/launch/missed-threats, as the Featured board keys it. */
   id: string;
-  /** The project's folder name in src/visuals/. */
+  /** The project's ID (VisualProject). */
   project: string;
-  /** The project's permanent identity, for the visual's addresses (/visuals/<this>/artifacts/<version>). */
+  /** The project's permanent identity, for the visual's addresses (projectHref). */
   projectStudioId: string;
   /** The visual's folder in the project, such as missed-threats or scenes/missed-threats. */
   folder: string;
@@ -51,12 +51,12 @@ export type Visual = {
 };
 
 // A project: the work a set of visuals is for, such as a case study, a product, or a series. It is the folder
-// (src/visuals/<project>/), opened at /visuals/<id> like a prototype, and holds what the visuals share (a brief, sources,
+// of a prototype, or of a project in src/visuals/ until they have all moved (places.ts), and holds what the visuals share (a brief, sources,
 // exports) beside the visuals themselves.
 export type VisualProject = {
-  /** Its permanent identity (meta.json studioId), as a prototype's: its address is /visuals/<this>. */
+  /** Its permanent identity (meta.json studioId), which its address is made of (projectHref). */
   studioId: string;
-  /** Its folder's name in src/visuals/. */
+  /** Its folder's path in the place it's kept (places.ts): samples/launch for a prototype. */
   id: string;
   title: string;
   /** The line that introduces it: the company for a case study, or what kind of work it is. */

@@ -40,7 +40,7 @@ import {
   isTextFile,
 } from '../lib/file-types.js';
 import { auditResourceIdentities } from '../lib/resource-identity-audit.js';
-import { folderArtifactOf, folderArtifactProblems } from '../../core/modules/index.ts';
+import { folderArtifactOf, folderArtifactProblems, leadOf } from '../../core/modules/index.ts';
 import { ENABLED_MODULES, MODULES, MODULE_DIRS, PROTOTYPE_SECTIONS, SECTION_KEYS } from '../lib/modules.js';
 import { frontmatter } from '../lib/frontmatter.js';
 import { moduleBuilds } from '../lib/module-builds.js';
@@ -305,6 +305,19 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
   };
 }
 
+// A prototype with folders that are each one artifact (ModuleSpec.folderArtifact). Its cover and share picture show such an
+// artifact by its lead, as its row and card do, whichever of its files the setting names or comes first.
+export function placeFolders(entry, folders) {
+  const placed = { ...entry, folders };
+  const leadId = id =>
+    leadOf(placed, entry.artifacts.find(a => a.studioId === id) ?? { path: '', studioId: id }).studioId;
+  return {
+    ...placed,
+    ...(entry.cover && { cover: leadId(entry.cover) }),
+    ...(entry.share?.view && { share: { ...entry.share, view: leadId(entry.share.view) } }),
+  };
+}
+
 // "share" (optional) is "auto", a view's permanent ID, an image in the folder, or null (src/platform/core/share.ts). An
 // image is given its path in the studio, which the build copies it from.
 function shareOf(setting, artifacts, cover, dir, metaFile, out) {
@@ -454,6 +467,12 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   const seen = new Set();
   // The pictures cards want (src/platform/node/lib/covers.ts).
   const coverRequests = [];
+  const askFor = (entry, dir) => {
+    // Its cover's key is worked out every time, not kept with the entry: it reads its system and the app's styles too.
+    // And the picture a link to it shows when it's shared (src/platform/core/share.ts).
+    for (const request of [prototypeCoverRequest(entry, dir), shareRequest(entry, dir)])
+      if (request) coverRequests.push(request);
+  };
   const read = (dir, contributorKey, id, policy) => {
     const key = `${contributorKey}/${id}`;
     seen.add(key);
@@ -471,12 +490,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     }
     for (const [level, text] of hit.messages) out[level](text);
     errors += hit.errors;
-    // Its cover's key is worked out every time, not kept with the entry: it reads its system and the app's styles too.
-    const request = hit.entry && prototypeCoverRequest(hit.entry, dir);
-    if (request) coverRequests.push(request);
-    // And the picture a link to it shows when it's shared (src/platform/core/share.ts).
-    const shared = hit.entry && shareRequest(hit.entry, dir);
-    if (shared) coverRequests.push(shared);
+    if (hit.entry) askFor(hit.entry, dir);
     return hit.entry;
   };
   for (const contributorKey of dirs(PROTOS)) {
@@ -667,8 +681,11 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     errors += result.errors;
     // The items a module may speak for: its section's own, and, with a folder artifact, every prototype.
     const spec = ENABLED_MODULES.find(m => m.id === id);
-    const items = [...(sections[spec?.section?.key] ?? []), ...(spec?.folderArtifact ? prototypes : [])];
-    const itemOf = studioId => items.find(e => e.studioId === studioId);
+    // Looked up as it's asked for, since placing folders replaces a prototype's entry.
+    const itemOf = studioId =>
+      [...(sections[spec?.section?.key] ?? []), ...(spec?.folderArtifact ? prototypes : [])].find(
+        e => e.studioId === studioId,
+      );
     // The folders of prototypes that are one of its artifacts, kept on the prototype. The entry is a copy, since the one
     // read from disk is kept between builds.
     for (const [prototype, folders] of Object.entries(result.folders ?? {})) {
@@ -683,7 +700,11 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
         out.error(`[manifest] ${id}: src/prototypes/${prototypes[at].contributorKey}/${prototypes[at].id}: ${problem}`);
         errors++;
       }
-      prototypes[at] = { ...prototypes[at], folders: all };
+      prototypes[at] = placeFolders(prototypes[at], all);
+      // Its cover and share picture may be of another file now, so they're asked for again.
+      for (let i = coverRequests.length - 1; i >= 0; i--)
+        if (coverRequests[i].target.prototypeId === prototype) coverRequests.splice(i, 1);
+      askFor(prototypes[at], path.join(ROOT, 'src/prototypes', prototypes[at].contributorKey, prototypes[at].id));
     }
     // Pictures of those items' files, for its own cards (src/platform/node/lib/covers.ts). A file has one picture, so
     // the module's, at the size the file is drawn at, replaces the one a prototype's card asked for.

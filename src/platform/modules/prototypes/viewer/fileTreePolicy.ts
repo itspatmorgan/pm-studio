@@ -27,6 +27,8 @@ export const prototypeFileTreePolicy: FileTreePolicy = {
     const at = folderAt(proto, node.path);
     return at && { label: at.folder.label, icon: at.app.icon };
   },
+  // It holds only its own files: another would show nowhere, hidden under that one row.
+  canMoveTo: (_, folder, { proto }) => !folderAt(proto, folder),
   newOptions: (folder, { editable }) => [
     ...creatableTypes
       .filter(

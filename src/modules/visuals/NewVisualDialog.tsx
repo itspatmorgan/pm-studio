@@ -1,4 +1,4 @@
-// New visual, from the "+" beside a project's Artifacts heading (the file tree's CreationDialog, nav.tsx). It asks for a
+// New visual, from the "+" beside a project's Artifacts heading (artifact.tsx in a prototype, nav.tsx in the section). It asks for a
 // short name (its folder's), its visual type or none, and a format (one the type uses, or any), adds it through the module's route (server.ts,
 // create-visual), and opens its v01 once the manifest has it. v01 is an empty frame for an
 // agent to draw, so creating it also copies the prompt that asks for it. It starts with no type, so a one-off never has to be

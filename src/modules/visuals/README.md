@@ -9,6 +9,10 @@ The interface grows out of Prototypes' rather than standing apart: the index is 
 project opens in the prototype viewer, with Visuals' own file tree policy and a page of its visuals where a prototype
 would open its first view.
 
+## Moving into prototypes
+
+Visuals is becoming an artifact type of prototypes instead of a section of its own, so a project's visuals live with the rest of its work. Both homes work until the last project has moved: a visual in `src/prototypes/` is a [folder artifact](../../platform/context/modules.md#folder-artifacts) of its prototype, and one in `src/visuals/` is in a section item as before. `places.ts` (app) and `node/projects.ts` (Node) decide which home a project is in, and go when the section does. `artifact.tsx` is what Visuals adds to prototypes: a visual's page, its card, New visual, and the Exports page. The rest of this document describes a visual the same way in either home; what it says about the section, its index and its `maintainers` applies only to `src/visuals/`. In a prototype, its owner and the Admins make and change visuals.
+
 ## The model: project, visual, version
 
 A project holds visuals; each visual has versions. These are the names everywhere: in the interface and in code
@@ -50,7 +54,7 @@ src/visuals/ade/
 ```
 
 The [use-visuals skill](./skills/use-visuals/SKILL.md) says what a case study's project and a product page's hold. `node/story.ts` writes `story.md` from
-`storyboard.excalidraw` whenever the dev server sees the canvas saved (`vite.ts`), and leaves alone a `story.md` someone wrote
+`storyboard.excalidraw` whenever the dev server sees the canvas of a project that has a story saved (`vite.ts`), and leaves alone a `story.md` someone wrote
 themselves.
 
 ```tsx
@@ -143,10 +147,9 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
   asks for a name, a line and a system (the one most projects use, by default), and the module's `create` route
   (`server.ts`) writes `meta.json` with every field (you as owner and maintainer), then the project opens. A project with no visuals yet is valid; its page says what a visual is and
   copies a prompt for the agent to make the first one.
-- **New visual** is the first choice under the "+" beside a project's Artifacts heading (the file tree's `newOptions`,
-  `creationTarget` and `CreationDialog`, in `nav.tsx` and `NewVisualDialog.tsx`), followed by New document and New
-  canvas and New folder, the other artifacts a project holds (plain views and diagrams aren't offered). It asks for a
-  short name, a visual type (None to start with) and a format, one the type uses or any. The module's `create-visual` route (maintainers only)
+- **New visual** is under the "+" beside a project's Artifacts heading (`NewVisualDialog.tsx`, offered by `artifact.tsx` in a
+  prototype and `nav.tsx` in the section). It asks for a
+  short name, a visual type (None to start with) and a format, one the type uses or any. The module's `create-visual` route (only for someone who may change the project)
   writes `<visual>/v01.tsx` in a folder named from the name: an empty frame at that format, with its type if it has one and its
   permanent identity (`createResourceId`), in the running. The visual opens, and the prompt asking an agent to draw v01 is copied. Visual rows carry an image mark
   (`bundleRow`).

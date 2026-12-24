@@ -59,8 +59,10 @@ test('a contributor starts a project they maintain, and adds a visual to it', as
 function prototype(root: string) {
   const id = 'p'.repeat(16);
   const dir = path.join(root, 'src/prototypes/sam/launch');
+  fs.mkdirSync(path.join(root, 'contributors'));
+  fs.writeFileSync(path.join(root, 'contributors/sam.json'), JSON.stringify({ formatVersion: 1, studioId: SAM.id, name: 'Sam', github: '', email: '', preferences: { onboarding: { welcomeDismissed: false } } }));
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ formatVersion: 1, studioId: id, title: 'Launch' }));
+  fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ formatVersion: 1, studioId: id, ownerContributorId: SAM.id, title: 'Launch' }));
   return { id, dir, call: (asker: typeof ADA | typeof SAM, name: string, body: object) => callRoute(routes, name, { root, section, prototypes: true, asker, body: { item: id, ...body } }) };
 }
 const KAI = { key: 'kai', id: 'k'.repeat(16), role: 'contributor' as const };

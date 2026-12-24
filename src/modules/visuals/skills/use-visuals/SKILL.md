@@ -7,7 +7,8 @@ description: Make a visual (a view drawn at a named format), add a format, or dr
 
 Read [the module README](../../README.md) first.
 
-A visual lives in a project (the work it is for, such as a case study) as a visual with versions. See the README's model.
+A visual lives in a prototype, the project it is for (such as a case study), beside its views, documents and canvases, as a folder of versions. See the README's model.
+Some projects are still in `src/visuals/<project>/` and are moving into prototypes. Work on one where you find it, with its address and commands as they are there (`/visuals/<project studioId>`, its folder's name alone), and never start one there.
 
 Before making or changing a visual, read the project's documents, if it has any (a brief or notes the person added as
 artifacts): who it's for, the message, the real product and words to use. When a session settles something every
@@ -15,12 +16,11 @@ visual in the project will need, suggest a document for it rather than creating 
 
 To make a visual:
 
-1. Find its project in `src/visuals/`, or start one. With the dev server running, New project on `/visuals` does it (a
-   name, a line, a system). By hand: `src/visuals/<project>/meta.json` (`formatVersion`, `title`, `line`, `created`,
-   `ownerContributorId`, `systemId`, `maintainers`). The dev server (or `pnpm studio identify src/visuals/<project> --yes`)
-   adds its permanent `studioId`; never write or change one by hand.
+1. Find the prototype it's for in `src/prototypes/<person>/<id>/`. The visuals of a site, a product or a case study go in the
+   prototype that already holds that work. When there is none, start one as any prototype is started: New prototype in the
+   app, or `pnpm new "<name>" --system <system>`. Only its owner and the Admins change it.
 2. A visual is a folder of versions in the project, named by its folder: a few words in lowercase and dashes, such as
-   `missed-threats`. Prefer New visual (the first choice under the + beside a project's Artifacts heading), which asks for
+   `missed-threats`. Prefer New visual (under the + beside the prototype's Artifacts heading), which asks for
    the name, visual type and format and writes the folder with an empty v01. By hand, create `<visual>/v01.tsx`; the dev server
    gives the view its `@studio-id`. Group visuals in plain folders when a project needs it, and arrange them in
    `meta.json` `order` (or by dragging in the tree). A visual's folder holds only its versions. A visual is one place a picture is used (a page's
@@ -52,8 +52,8 @@ To make a visual:
      old one instead: copy what the live version draws to a dated folder in the system's own package, draw the live version
      and any others that share it from that, then change the system's component. Do this only for a site that installs the
      system at a fixed version, so it holds still until that version moves.
-7. Link to things by ID: `/visuals/<project studioId>/artifacts/<version studioId>`, never by folder name. Check it on
-   `/visuals/<project studioId>` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
+7. Link to things by ID: `/prototypes/<prototype studioId>/artifacts/<version studioId>`, never by folder name. Check it on
+   `/prototypes/<prototype studioId>/overview` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
 8. Put a pick to use only when the person says to (Put to use on the visual's page copies the job; picking alone doesn't).
    Its visual type's `ships` says where it goes (without a type, the person does), and the live version's `live` says where it's in use now
    (`live: 'itspatmorgan.com/work'`, on at most one version of a visual). For one that goes into the design system: make
@@ -84,8 +84,8 @@ makes a visual type, give that system a skill with the type's name instead. A vi
 `## Compose it` and `## Check it` as short, concrete bullets.
 
 To hand the person files, export them: `node src/modules/visuals/node/export.ts <what> (--out <folder> | --save)`
-against the running studio (`--url` if it isn't on port 5173), where `<what>` is a project (its folder), a visual
-(`ade/hero`) or a version's studioId. A project or visual stands for the version its card shows: its pick, or its newest
+against the running studio (`--url` if it isn't on port 5173), where `<what>` is a prototype (`<person>/<id>`), a visual
+(`<person>/<id>/hero`) or a version's studioId. A project or visual stands for the version its card shows: its pick, or its newest
 while it has none. Each version gives a file at each of its formats' exact size, encoded for the web. Ask, or follow the
 request, for where the files go: `--out` writes them to a folder for the person to take elsewhere and keeps nothing in
 the studio; `--save` keeps them with the project (its `hosted-media/exports/`, recorded in its `exports.json`) for
@@ -105,7 +105,8 @@ the next takes no learning:
   frame has the slide's title, its line, the version it shows, then the steps if it plays in steps. What's still open goes in
   a "Review notes" frame or on sticky notes, which stay on the canvas. When a newer version takes over from one it shows, point the embed at that.
 - **`story.md`**: the same story, top to bottom. It's written from the storyboard, by the dev server each time the storyboard is saved
-  or with `node src/modules/visuals/node/story.ts <project>`, so change the storyboard and never this.
+  or with `node src/modules/visuals/node/story.ts <person>/<id>`, so change the storyboard and never this. Write the first one with the command: a save only
+  keeps a story that's there in step.
 - **`brief.md`**: what someone needs before making anything for it: The project (facts), Who it's for, The message, Words and
   product to use, and Decided. Keep it true: change it in the same session as a decision that changes it, and leave out
   whatever another place already says, such as a list of the visuals or their versions.
@@ -146,5 +147,5 @@ the prompt the direction sheet copies, or "try…".
 
 A selected element names the component it came from, which is usually the system's (the case study's real product).
 Change the version's own file: the version on stage is the one in the page's address
-(`/visuals/<project>/artifacts/<version studioId>`), the file whose `@studio-id` is that ID. Change the system's
+(`…/artifacts/<version studioId>`), the file whose `@studio-id` is that ID. Change the system's
 component only when the person asks for the component itself, since every visual and the site use it.

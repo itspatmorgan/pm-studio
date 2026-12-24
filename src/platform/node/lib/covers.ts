@@ -75,7 +75,7 @@ export function shareRequest(entry: PrototypeEntry, dir: string): CoverRequest |
   return request && { ...request, page: page.address };
 }
 
-/** Finishes a module's request for a picture of one of its section items' files (ModuleCoverRequest). */
+/** Finishes a module's request for a picture of a file in one of its section's items or a prototype (ModuleCoverRequest). */
 export const moduleCoverRequest = (entry: PrototypeEntry, request: ModuleCoverRequest) =>
   itemCoverRequest(entry, request.artifact, request);
 

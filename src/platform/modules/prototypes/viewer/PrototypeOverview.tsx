@@ -8,8 +8,9 @@
 //   checkbox, ⌘- or shift-click; ⌘A all, Esc none), and a bar holds what it does (ModuleApp.folderArtifact Selection).
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { CursorInWindowIcon, Tick02Icon } from '@hugeicons/core-free-icons';
-import type { PlacedFolderArtifact } from '#studio/module';
+import { CursorInWindowIcon, GridViewIcon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { leadOf, type PlacedFolderArtifact } from '@/platform/core/modules';
+import { canChangePrototype, useMe } from '@/platform/app/data/files';
 import { artifactFolder, artifactLabel, artifactLink, formatDate } from '@/platform/app/data/manifest';
 import { FILE_TYPES, fileTypeModules } from '@/platform/app/data/fileTypes';
 import type { Artifact, Prototype } from '@/platform/app/data/types';
@@ -19,6 +20,13 @@ import { CoverPicture, useCoverPicture } from '@/platform/app/items/ItemCover';
 import { ItemGrid } from '@/platform/app/items/ItemGrid';
 import { ContributorAvatar } from '@/platform/app/shell/ContributorAvatar';
 import { Button } from '@/platform/systems/studio/components/button';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/platform/systems/studio/components/empty';
 import { cn } from '#studio/runtime';
 
 /** One card: a file, or a folder that is one artifact, with the file that opens it. */
@@ -33,15 +41,15 @@ function groupsOf(proto: Prototype) {
     const path = folder?.path ?? item.path;
     if (placed.has(path)) continue;
     placed.add(path);
-    const lead = folder ? (proto.artifacts.find(a => a.studioId === folder.lead) ?? item) : item;
     const parent = artifactFolder(path);
     const group = groups.find(g => g.folder === parent) ?? groups[groups.push({ folder: parent, entries: [] }) - 1]!;
-    group.entries.push({ path, item: lead, folder });
+    group.entries.push({ path, item: leadOf(proto, item), folder });
   }
   return groups;
 }
 
 export default function PrototypeOverview({ proto }: { proto: Prototype }) {
+  const me = useMe();
   const groups = groupsOf(proto);
   // The folder artifacts that can be selected, by module: a bar's actions are one module's.
   const selectable = groups
@@ -102,6 +110,7 @@ export default function PrototypeOverview({ proto }: { proto: Prototype }) {
             {proto.created && <span className='shrink-0'>· {formatDate(proto.created)}</span>}
           </p>
         </header>
+        {!groups.length && <NothingYet editable={import.meta.env.DEV && canChangePrototype(proto, me)} />}
         {groups.map(group => (
           <section
             key={group.folder}
@@ -127,11 +136,13 @@ export default function PrototypeOverview({ proto }: { proto: Prototype }) {
       {Selection && (
         <div className='pointer-events-none sticky bottom-4 z-10 flex justify-center px-6'>
           <div
-            role='toolbar'
+            role='group'
             aria-label='Selected artifacts'
             className='pointer-events-auto flex items-center gap-1.5 rounded-xl surface-overlay py-1.5 pr-1.5 pl-3 animate-in fade-in-0 slide-in-from-bottom-2 duration-150 motion-reduce:animate-none'
           >
-            <span className='mr-1 text-sm text-foreground'>{chosen.length} selected</span>
+            <span role='status' className='mr-1 text-sm text-foreground'>
+              {chosen.length} selected
+            </span>
             <Button variant='ghost' size='sm' onClick={clear}>
               Clear
             </Button>
@@ -143,6 +154,22 @@ export default function PrototypeOverview({ proto }: { proto: Prototype }) {
     </main>
   );
 }
+
+// A prototype just started: what will be here, and where to start.
+const NothingYet = ({ editable }: { editable: boolean }) => (
+  <Empty className='border border-dashed py-16'>
+    <EmptyHeader>
+      <EmptyMedia variant='icon'>
+        <HugeiconsIcon icon={GridViewIcon} />
+      </EmptyMedia>
+      <EmptyTitle>No artifacts yet</EmptyTitle>
+      <EmptyDescription>
+        Everything in this prototype shows here.
+        {editable && ' Ask your agent for the first screen, or choose New (+) beside Artifacts.'}
+      </EmptyDescription>
+    </EmptyHeader>
+  </Empty>
+);
 
 // A folder in a folder names its parents first, quietly, so "Explored" reads as About's.
 function FolderHeading({ folder }: { folder: string }) {
@@ -229,6 +256,8 @@ function Selectable({
   const select = (event: MouseEvent) => {
     // A click in a dialog the card opened reaches here too, though it's elsewhere on the page.
     if (!event.currentTarget.contains(event.target as Node)) return;
+    // The checkbox answers its own clicks.
+    if ((event.target as Element).closest('[role="checkbox"]')) return;
     if (!(event.metaKey || event.ctrlKey || event.shiftKey)) return;
     event.preventDefault();
     toggle(event.shiftKey);

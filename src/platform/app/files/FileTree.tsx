@@ -297,7 +297,7 @@ export type FileTreePolicy = {
   newOptions(folder: string, context: { live: boolean; editable: boolean }): NewFileOption[];
   fixed?(node: FileNode): boolean;
   movable?(node: FileNode): boolean;
-  canMoveTo?(source: { path: string; dir: boolean }, folder: string): boolean;
+  canMoveTo?(source: { path: string; dir: boolean }, folder: string, context: FileTreeContext): boolean;
   hideFolderControls?: boolean;
   itemForNode?(node: FileNode, items: Map<string, Artifact>): Artifact | undefined;
   bundleItem?(node: FileNode, items: Map<string, Artifact>, context: FileTreeContext): Artifact | undefined;
@@ -579,7 +579,7 @@ export default function FileTree({
   const movable = (node: FileNode) =>
     editable && node.path !== 'meta.json' && !fixed(node) && (policy.movable?.(node) ?? true);
   const canMoveTo = (source: { path: string; dir: boolean }, folder: string) =>
-    policy.canMoveTo?.(source, folder) ?? true;
+    policy.canMoveTo?.(source, folder, { proto, manifest }) ?? true;
   // What dropping the dragged rows on a row may do. A folder that's open has its contents below it, so "after" it is
   // inside it.
   const operationsFor =
@@ -719,6 +719,7 @@ export default function FileTree({
     // A bundled folder shows as one item, so nothing is made inside it: it would be hidden under that one row. Its link
     // is the item its row opens.
     const bundled = node.dir ? policy.bundleItem?.(node, items, { proto, manifest }) : undefined;
+    const pictured = menuItem ?? bundled;
     const environment = {
       local,
       editable,
@@ -819,24 +820,28 @@ export default function FileTree({
                   {action.icon && <HugeiconsIcon icon={action.icon} />} {action.label}
                 </ContextMenuItem>
               )),
-              // A prototype's cover, the file its card shows on the gallery (src/platform/core/cover.ts).
-              changeable && menuItem?.studioId && spec?.cover && !isModuleSection(proto.contributorKey) && (
-                <ContextMenuItem
-                  key='cover'
-                  onClick={() =>
-                    setTimeout(
-                      () =>
-                        void run({
-                          op: 'meta',
-                          cover: proto.cover === menuItem.studioId ? null : menuItem.studioId!,
-                        }),
-                    )
-                  }
-                >
-                  <HugeiconsIcon icon={proto.cover === menuItem.studioId ? ImageRemove01Icon : Image01Icon} />{' '}
-                  {proto.cover === menuItem.studioId ? 'Remove cover' : 'Use as cover'}
-                </ContextMenuItem>
-              ),
+              // A prototype's cover, the file its card shows on the gallery (src/platform/core/cover.ts). A folder that is
+              // one artifact shows the file its row opens.
+              changeable &&
+                pictured?.studioId &&
+                FILE_TYPES[pictured.fileType]?.cover &&
+                !isModuleSection(proto.contributorKey) && (
+                  <ContextMenuItem
+                    key='cover'
+                    onClick={() =>
+                      setTimeout(
+                        () =>
+                          void run({
+                            op: 'meta',
+                            cover: proto.cover === pictured.studioId ? null : pictured.studioId!,
+                          }),
+                      )
+                    }
+                  >
+                    <HugeiconsIcon icon={proto.cover === pictured.studioId ? ImageRemove01Icon : Image01Icon} />{' '}
+                    {proto.cover === pictured.studioId ? 'Remove cover' : 'Use as cover'}
+                  </ContextMenuItem>
+                ),
               changeable && (
                 <ContextMenuItem
                   key='rename'

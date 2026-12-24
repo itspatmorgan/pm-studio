@@ -11,6 +11,8 @@ let installed: readonly InstalledModule[] = [];
 
 /** Called once, by modules.ts, with the enabled modules' apps in `order`. */
 export const installModuleApps = (apps: readonly InstalledModule[]) => {
+  const problem = pageProblem(apps);
+  if (problem) throw new Error(problem);
   installed = apps;
 };
 
@@ -38,6 +40,21 @@ export function folderArtifactAt(proto: Prototype, path: string) {
   const folder = folderArtifactOf(proto.folders, path);
   const app = folder && folderArtifactApp(folder);
   return folder && app && { folder, app };
+}
+
+/** Overview's place in a prototype's address (/prototypes/<id>/overview), which no module's page may take. */
+export const OVERVIEW = 'overview';
+
+/** What is wrong with the pages modules add to prototypes: each has a place of its own in the address. */
+function pageProblem(modules: readonly InstalledModule[]) {
+  const taken = new Map([[OVERVIEW, 'the platform']]);
+  for (const { spec, app } of modules)
+    for (const { id } of app.prototypePages ?? []) {
+      const other = taken.get(id);
+      if (other)
+        return `The ${spec.id} module's page "${id}" is already ${other}'s. Give it another id (prototypePages).`;
+      taken.set(id, `the ${spec.id} module`);
+    }
 }
 
 /** The pages the enabled modules add to this prototype (ModuleApp.prototypePages), in the modules' order. */

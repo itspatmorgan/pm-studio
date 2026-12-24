@@ -3,6 +3,7 @@ import { systemPath } from '#studio/systems';
 import { contentParts } from '@/platform/core/roots';
 import { linkOptions } from '@tanstack/react-router';
 import { artifactSlug } from '@/platform/core/fileTypes';
+import { leadOf } from '@/platform/core/modules';
 import { nameFrom } from '@/platform/core/names';
 import { resourceId } from '@/platform/core/resourceIdentity';
 import { SYSTEM_CONTENT_KEY, isModuleSection, isSectionKey, contentSection, addressOf } from '@/platform/core/roots';
@@ -101,9 +102,9 @@ export function findArtifactByIdentity(proto: Prototype, id: string): Artifact |
 
 export { artifactSlug };
 
-// The first available artifact in navigation order opens by default.
+// The first available artifact in navigation order opens by default: for a folder that is one artifact, its lead.
 export function firstArtifact(p: Prototype): Artifact | undefined {
-  return p.artifacts[0];
+  return p.artifacts[0] && leadOf(p, p.artifacts[0]);
 }
 
 // The artifact at a URL path ("lofi/main"), or undefined.

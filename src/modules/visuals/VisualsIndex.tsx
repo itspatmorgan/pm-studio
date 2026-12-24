@@ -23,6 +23,7 @@ import {
 import { ArchivedHeading, Collection, CollectionCard, ItemMenu, ItemRow, ViewToggle } from '#studio/ui';
 import { Byline, Cover, data, visualsOf, projectHref, ownerOf, useOrigins, useStable, visualName } from './shared.tsx';
 import { NewProjectButton } from './NewProjectDialog.tsx';
+import { isPrototype } from './places.ts';
 import type { Visual, VisualProject } from './visuals.ts';
 
 export type IndexSearch = { q?: string };
@@ -79,9 +80,10 @@ export function VisualsIndex() {
   const me = useMe();
   const index = data(manifest);
   const search = validateIndexSearch(useSearch({ strict: false }) as Record<string, unknown>);
-  // Every project, with its lead visual (the first in its order that has a version) for its cover. A project with no
+  // Every project still in this section (a prototype's visuals are listed with Prototypes), with its lead visual (the first in its order that has a version) for its cover. A project with no
   // visual yet is listed too, with an empty cover.
   const projects = (index?.projects ?? [])
+    .filter(project => !isPrototype(project.id))
     .map(project => {
       const visuals = index ? visualsOf(index, project) : [];
       return { project, visuals, lead: visuals.find(v => v.versions.length) };

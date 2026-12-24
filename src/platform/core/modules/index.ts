@@ -106,9 +106,9 @@ export type ModuleSpec = {
   // one artifact wherever a prototype's artifacts show: one row in its navigation, one card on its Overview, opened in the
   // module's own page (ModuleApp.folderArtifact). It belongs to its prototype, so whoever may change the prototype may
   // change it. A file type (type.ts) is the simpler choice for an artifact that is one file.
-  // `noun` is what one is called, and many. `data` names the files beside a prototype's meta.json that the build reads,
-  // so an edit to one rebuilds the manifest as an edit to meta.json does.
-  folderArtifact?: { noun: { one: string; many: string }; data: readonly string[] };
+  // `data` names the files beside a prototype's meta.json that the build reads, so an edit to one rebuilds the manifest as
+  // an edit to meta.json does.
+  folderArtifact?: { data: readonly string[] };
   // Prototypes may import the module's lib/index.ts as `@module/<id>`, the one way a prototype can reach into a
   // module when lib is true (the import guard allows exactly that). Removing an imported module is refused.
   lib: boolean;
@@ -158,9 +158,11 @@ export type ArtifactDescription = {
 /** A folder of a prototype that is one artifact (ModuleSpec.folderArtifact), as its module's build reports it. The files in
  *  it stay ordinary artifacts with permanent IDs and addresses; this says they show as one. */
 export type FolderArtifact = {
-  /** The folder's path in the prototype, such as "launch/hero". It holds the artifact's files and nothing else. */
+  /** The folder's path in the prototype, such as "launch/hero". It holds the artifact's files and nothing else, since any
+   *  other file in it shows nowhere: the module's build says so as an error, and the navigation moves nothing into it. */
   path: string;
-  /** The permanent ID of the file that stands for it: the one its row and card open, and its picture is of. */
+  /** The permanent ID of the file that stands for it (leadOf): the one its row and card open, that its picture is of, and
+   *  that its prototype's cover shows and address opens when this artifact comes first. */
   lead: string;
   /** Its name in the navigation, where a word for its kind may come first: "Scene · Hero". */
   label: string;
@@ -177,6 +179,16 @@ export const folderArtifactOf = (
   folders: readonly PlacedFolderArtifact[] | undefined,
   file: string,
 ): PlacedFolderArtifact | undefined => folders?.find(folder => file.startsWith(`${folder.path}/`));
+
+/** The file that stands for this one wherever its prototype's artifacts show one by one: a folder artifact's lead for any
+ *  file in it, and otherwise the file itself. */
+export function leadOf<A extends { path: string; studioId?: string }>(
+  { folders, artifacts }: { folders?: readonly PlacedFolderArtifact[]; artifacts: readonly A[] },
+  file: A,
+): A {
+  const lead = folderArtifactOf(folders, file.path)?.lead;
+  return (lead && artifacts.find(a => a.studioId === lead)) || file;
+}
 
 /** What is wrong with the folder artifacts a module reports for one prototype, each as a sentence: every one is a folder
  *  with its lead file directly or deeper inside, and none is inside another, since each shows as one row. */
@@ -353,10 +365,10 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
       );
   }
   if (m.folderArtifact !== undefined) {
-    const f = m.folderArtifact as { noun?: unknown; data?: unknown } | null;
-    if (!f || typeof f !== 'object' || !nounDeclared(f.noun) || !fileNames(f.data))
+    const f = m.folderArtifact as { data?: unknown } | null;
+    if (!f || typeof f !== 'object' || !fileNames(f.data))
       problems.push(
-        `${where}: folderArtifact declares its noun in lowercase words and the files its build reads, like { noun: { one: 'animation', many: 'animations' }, data: [] }.`,
+        `${where}: folderArtifact names the files beside a prototype's meta.json that its build reads, like { data: ['frames.json'] }, or { data: [] }.`,
       );
   }
   if (m.dependencies !== undefined) {

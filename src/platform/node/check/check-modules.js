@@ -133,6 +133,10 @@ problems.push(
 );
 
 for (const m of specs) {
+  // A folder artifact is said by the module's build and shown by its app: with one missing, it would never appear.
+  for (const file of m.folderArtifact ? ['build.ts', 'app.tsx'] : [])
+    if (!fs.existsSync(path.join(ROOT, MODULE_DIRS[m.id], file)))
+      problems.push(`${MODULE_DIRS[m.id]}module.ts declares a folderArtifact, which needs ${file}.`);
   if (m.section?.folder && !fs.existsSync(path.join(ROOT, m.section.folder))) {
     problems.push(
       `The ${m.id} module keeps its files in ${m.section.folder}, which doesn't exist. Create the folder, or remove the module.`,

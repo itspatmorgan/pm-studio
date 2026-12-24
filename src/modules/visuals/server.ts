@@ -297,7 +297,7 @@ export default function Visual() {
         return { name: drawn[0]!.name, type: TYPES[drawn[0]!.type].mime, data: drawn[0]!.data.toString('base64'), count: 1, bytes };
       const { zip } = await import('./node/zip.ts');
       const projects = [...new Set(drawn.map(d => d.visual.project))];
-      const name = `${projects.length === 1 ? projects[0] : 'visuals'}-exports.zip`;
+      const name = `${projects.length === 1 ? path.posix.basename(projects[0]!) : 'visuals'}-exports.zip`;
       return { name, type: 'application/zip', data: zip(drawn.map(d => ({ name: d.name, data: d.data }))).toString('base64'), count: drawn.length, bytes };
     },
   },

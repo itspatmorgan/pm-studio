@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { folderArtifactOf, folderArtifactProblems, moduleProblems, type FolderArtifact } from './index.ts';
+import { folderArtifactOf, leadOf, folderArtifactProblems, moduleProblems, type FolderArtifact } from './index.ts';
 
 const folder = (path: string, lead: string): FolderArtifact => ({
   path,
@@ -32,6 +32,15 @@ test('a file belongs to the folder artifact it is in, not to one whose name it s
   assert.equal(folderArtifactOf(undefined, 'launch/hero/02.tsx'), undefined);
 });
 
+test('any file in a folder artifact is stood for by its lead, and any other file by itself', () => {
+  const prototype = { artifacts: files, folders: [{ ...folder('launch/hero', 'two'), module: 'animations' }] };
+  assert.deepEqual(
+    files.map(file => leadOf(prototype, file).studioId),
+    ['two', 'two', 'three'],
+  );
+  assert.equal(leadOf({ artifacts: files }, files[0]!).studioId, 'one');
+});
+
 test('a module declares its folder artifact in full', () => {
   const spec = {
     id: 'animations',
@@ -42,13 +51,8 @@ test('a module declares its folder artifact in full', () => {
     optional: true,
   };
   const declared = (folderArtifact: unknown) => moduleProblems({ ...spec, folderArtifact }, 'animations');
-  assert.deepEqual(declared({ noun: { one: 'animation', many: 'animations' }, data: ['frames.json'] }), []);
-  for (const wrong of [
-    null,
-    {},
-    { noun: { one: 'animation' }, data: [] },
-    { noun: { one: 'a', many: 'b' } },
-    { noun: { one: 'a', many: 'b' }, data: ['meta.json'] },
-  ])
+  assert.deepEqual(declared({ data: ['frames.json'] }), []);
+  assert.deepEqual(declared({ data: [] }), []);
+  for (const wrong of [null, {}, { data: ['meta.json'] }, { data: ['a/b.json'] }, { data: 'frames.json' }])
     assert.equal(declared(wrong).length, 1, JSON.stringify(wrong));
 });

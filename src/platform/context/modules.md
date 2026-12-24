@@ -139,13 +139,23 @@ The browser half is `itemType` in `app.tsx`: `landing`, the module's own page fo
 
 The dev server reads declarations once, as it starts: after editing a `module.ts`, restart it.
 
+## Folder artifacts
+
+A module can add an artifact type to prototypes that is a folder of files rather than one file, such as an animation kept as its frames. For an artifact that is one file, add a [file type](file-types.md) instead. A folder artifact belongs to its prototype: it uses the prototype's system, and whoever may change the prototype may change it.
+
+- `folderArtifact` in `module.ts` declares its `data`, the files beside a prototype's `meta.json` that the build reads. An edit to one rebuilds the manifest in the dev server.
+- `folders`, returned by `ModuleBuild.manifest`, says which folders are one, by the prototype's permanent ID. Each names its `lead` (the file that stands for it), its `label`, a `description` and its `standing`. A folder holds its lead, and none is inside another; the manifest build refuses anything else.
+- `folderArtifact` in `app.tsx` is the browser half: its icon, the `Page` that opens one, and optionally how one is made and what its card shows and offers.
+
+The platform then treats the folder as one artifact: one row in the navigation, one card on the prototype's Overview, its lead where the prototype's cover or first artifact is asked for, and the module's page at the address of any file in it. Nothing else can be dragged into it. The files stay ordinary artifacts with their own permanent IDs, so links, moves and copies work as they do for any file, and `?mode=viewer` opens one in the ordinary viewer. With the module off, the folder is an ordinary folder.
+
 ## Module routes
 
 A module's `server.ts` exports `defineRoutes({ … })` from `#studio/module`. The dev server serves each route at `POST /__studio/<module>/<route>` while the app runs locally; the published site has no server, so anything a route changes reaches it only through the files it writes. Each route declares:
 
-- `allow`: who may call it. `anyone`, `contributor` (a registered contributor), `item-maintainer` (a maintainer of the item it names, as the item's `meta.json` says before the change), or `admin`.
+- `allow`: who may call it. `anyone`, `contributor` (a registered contributor), `item-editor` (someone who may change the item it names, as its `meta.json` says before the change: a section item's maintainers, or a prototype's owner and the Admins), or `admin`.
 - `input(body: unknown)`: a plain check that returns the request typed or throws a `RouteError`. Annotate the parameter so the input's type reaches `run`.
-- `item(input)`: optionally, the permanent ID of the section item it is about. The platform finds the item and hands it to `run`.
+- `item(input)`: optionally, the permanent ID of the item it is about: one of its section's or, for a module with a [folder artifact](#folder-artifacts), a prototype. The platform finds the item and hands it to `run`, with its `path` in the repository and `files`, which reads and writes inside its folder.
 - `run({ input, asker, item, content, root })`: its work. It returns the JSON to answer with, or throws `RouteError(sentence, status, fields)`.
 
 `content` holds the module's section files. Reading is open. Writes are atomic, stay inside the section folder, and follow the section's authority, the same rules CI checks (`check-scope.js`):
@@ -153,6 +163,8 @@ A module's `server.ts` exports `defineRoutes({ … })` from `#studio/module`. Th
 - a file the module owns at the section's top (`section.owns`) is the Admins';
 - a file inside an item belongs to its maintainers;
 - any contributor may start a new item by writing its `meta.json` with themself as a maintainer.
+
+`item.files` follows the same rules for the one item, and never writes its `meta.json`, which is the platform's to change.
 
 Editing `server.ts`, or code it imports, takes effect on the next request; declarations still restart the dev server. A module tests its routes with `callRoute` from `#studio/server`, with a made-up asker and a temporary repository folder.
 
@@ -180,6 +192,8 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `homeBoard` | app | experimental | A full-width area under the front page's panel, for a contribution that is visual rather than a list. |
 | `palette` | app | 0.x | Groups of its own in the ⌘K palette and the front page's search, in `order`, each entry a `PaletteItem` (`#studio/ui`), found by its label and keywords. The shell draws the dividers, and lists every section the navigation goes to under Places. |
 | `itemType` | app | experimental | The browser half of its section's item type, for items that need more than the prototype viewer (members below). |
+| `folderArtifact` | app | experimental | The browser half of its [folder artifact](#folder-artifacts) (members below). |
+| `prototypePages` | app | experimental | Pages it adds to prototypes, listed under Overview in their navigation, at `/prototypes/<id>/<page>`, each with an ID no other module's page uses: something about the whole prototype that isn't one of its artifacts. |
 | `landing` | app | stable | Where the shared `/documentation` address opens, or undefined to leave the default. |
 
 ### app.tsx (ModuleApp.itemType)
@@ -189,6 +203,18 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `tree` | app | experimental | Adjusts the item's file tree, given the policy its type's declaration makes: bundles, its own pages, a creation dialog. |
 | `landing` | app | experimental | The module's own page for an item, at the item's address, in place of its first file. |
 | `shows` | app | experimental | The files that page shows in place of the viewer, so opening one from the navigation opens it there. |
+
+### app.tsx (ModuleApp.folderArtifact)
+
+| Point | Runs in | Status | What it does |
+| --- | --- | --- | --- |
+| `icon` | app | experimental | Its icon in the navigation. |
+| `Page` | app | experimental | Opens one, in place of the viewer, at the address of any of its files. |
+| `create` | app | experimental | Its entry under a prototype's "+", and the dialog that makes one. |
+| `Cover` | app | experimental | Its picture on Overview. |
+| `Menu` | app | experimental | Its card's "…" menu. |
+| `Mark` | app | experimental | A small mark at the end of its card's last line. |
+| `Selection` | app | experimental | What can be done with several at once. With it, cards can be selected. |
 
 ### open.tsx (FileTypeModule)
 
@@ -207,7 +233,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | Point | Runs in | Status | What it does |
 | --- | --- | --- | --- |
 | `prepare` | node | experimental | Runs once before the manifest is built for `pnpm dev` or `pnpm build`, before anything reads the working tree, such as downloading files kept outside Git that other modules check for. |
-| `manifest` | node | experimental | Returns the module's data for the manifest, read in the app with `contribution<Data>`, and `describes`: its section items' files' names and fixed sizes, for embeds and canvases. |
+| `manifest` | node | experimental | Returns the module's data for the manifest, read in the app with `contribution<Data>`, `describes`: its items' files' names and fixed sizes, for embeds and canvases, and `folders`: the folders of prototypes that are its [folder artifacts](#folder-artifacts). |
 | `covers` | node | experimental | Keeps captured cover pictures for everyone (`fetch` and `save`, by key), so a build shows ones another computer took. |
 | `keeps` | node | experimental | The folder name and manifest file of what it keeps outside Git, so a cover's key follows the manifest (a file's entry in its `files`, where it has one) and is the same whether or not the files are here. |
 | `watch` | dev server | experimental | Folders whose Markdown changes rebuild the manifest. |
