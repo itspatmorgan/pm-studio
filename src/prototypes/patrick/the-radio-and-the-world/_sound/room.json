@@ -12,7 +12,14 @@
   "handover.fadeOut": 2.5,
   "handover.under": 0,
   "handover.fadeIn": 4,
-  "record.dry": 90,
-  "record.reverb": 120,
-  "record.echo": 100
+  "room.from": 0,
+  "room.to": 158.1,
+  "stem.piano": 90,
+  "stem.guitar": 90,
+  "stem.percussion": 90,
+  "stem.bass": 90,
+  "stem.strings": 90,
+  "stem.reverb": 120,
+  "stem.delay": 100,
+  "room.cuts": []
 }

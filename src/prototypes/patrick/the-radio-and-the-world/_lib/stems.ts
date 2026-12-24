@@ -11,6 +11,8 @@ import strings from '../hosted-media/excerpts/strings.m4a';
 const FILES = { piano, guitar, percussion, bass, strings, reverb, delay };
 export type StemId = keyof typeof FILES;
 export const STEM_IDS = Object.keys(FILES) as StemId[];
+/** Where each part's recording is, for whoever wants to draw it. */
+export const STEM_FILES: Record<StemId, string> = FILES;
 export type Levels = Record<StemId, number>;
 
 type Part = { buffer?: AudioBuffer; gain: GainNode; pan: StereoPannerNode; meter: AnalyserNode; peak: number; level: number; source?: AudioBufferSourceNode };
@@ -76,22 +78,23 @@ export class Stems {
     );
   }
 
-  start() {
+  /** Starts every part together, `from` seconds in. Left to itself it goes round again at the end. */
+  start(from = 0, round = true) {
     if (this.playing) return;
-    void this.ctx.resume();
+    if (this.ctx.state !== 'closed') void this.ctx.resume();
     const at = this.ctx.currentTime + 0.08;
     for (const id of STEM_IDS) {
       const part = this.parts[id];
       if (!part.buffer) continue;
       const source = this.ctx.createBufferSource();
       source.buffer = part.buffer;
-      source.loop = true;
+      source.loop = round;
       source.playbackRate.value = this.speed;
       source.connect(part.meter);
-      source.start(at);
+      source.start(at, from % part.buffer.duration);
       part.source = source;
     }
-    this.startedAt = at;
+    this.startedAt = at - from;
     this.playing = true;
   }
 
@@ -131,19 +134,28 @@ export class Stems {
     for (const id of STEM_IDS) this.parts[id].source?.playbackRate.setTargetAtTime(speed, now, glide);
   }
 
-  /** Seconds since it started. */
   /** How loud the whole thing is, 0 to 1. */
   volume(level: number) {
     this.out.gain.setTargetAtTime(0.85 * level * level * 1.6, this.ctx.currentTime, 0.05);
   }
 
+  /** Seconds since it started. */
   time() {
     return this.playing ? Math.max(0, this.ctx.currentTime - this.startedAt) : 0;
+  }
+
+  /** Stops the parts, ready to start again. */
+  stop() {
+    for (const id of STEM_IDS) {
+      this.parts[id].source?.stop();
+      this.parts[id].source = undefined;
+    }
+    this.playing = false;
   }
 
   dispose() {
     for (const id of STEM_IDS) this.parts[id].source?.stop();
     this.playing = false;
-    void this.ctx.close();
+    if (this.ctx.state !== 'closed') void this.ctx.close();
   }
 }

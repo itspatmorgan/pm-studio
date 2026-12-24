@@ -102,7 +102,7 @@ export function Gallery() {
   }, []);
 
   // The room's sound follows its mix, as it is set on the Sound Board or in its file.
-  useEffect(() => sharedRoomMix.subscribe(() => murmur.current?.shape(sharedRoomMix.now().mix)), []);
+  useEffect(() => sharedRoomMix.subscribe(() => murmur.current?.shape(sharedRoomMix.now().mix, sharedRoomMix.now().cuts)), []);
 
   useEffect(
     () => () => {
@@ -240,9 +240,9 @@ export function Gallery() {
         // The music fills the room. It leans only slightly toward the speakers as you turn; nothing else is heard.
         const pan = clamp(Math.sin(SPEAKERS - l.yaw) * 1.2, -0.3, 0.3);
         const mix = sharedRoomMix.now().mix;
-        for (const part of DRY) song!.mix(part, mix['record.dry'] / 100 + 0.1 * liftUp, pan);
-        song!.mix('reverb', Math.max(0, mix['record.reverb'] / 100 - 0.2 * liftUp));
-        song!.mix('delay', mix['record.echo'] / 100);
+        for (const part of DRY) song!.mix(part, mix[`stem.${part}`] / 100 + 0.1 * liftUp, pan);
+        song!.mix('reverb', Math.max(0, mix['stem.reverb'] / 100 - 0.2 * liftUp));
+        song!.mix('delay', mix['stem.delay'] / 100);
       }
 
       const nowLine = playing ? LINES.findIndex(line => at >= line.from && at < line.to) : -1;
@@ -334,7 +334,7 @@ export function Gallery() {
       onKeyDown={keys}
       onPointerDownCapture={() => {
         if (murmur.current) return;
-        murmur.current = new Murmur(hall, sharedRoomMix.now().mix);
+        murmur.current = new Murmur(hall, sharedRoomMix.now().mix, sharedRoomMix.now().cuts);
         // A press that puts the record on should not be met by a room full of voices first.
         window.setTimeout(() => !stems.current && murmur.current?.present(true), 150);
       }}

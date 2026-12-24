@@ -1,227 +1,398 @@
-/* The sound board, in the same pale metal as the hi-fi: one case, five strips, faders that slide in dark slots. */
+/* The sound board, laid out as an arrangement in a music program: tracks across, their names and keys on the right,
+   and the picked track's clip and devices along the bottom. Mid-grey panels, coloured clips, small dark type. */
 .desk {
-  --ink: #57554f;
+  --ink: #141414;
+  --panel: #b9b9b9;
+  --lane: #8b8b8b;
+  --line: #6c6c6c;
+  --head: 13.5rem;
+  display: flex;
+  flex-direction: column;
   min-height: 100%;
-  padding: clamp(1rem, 3vw, 2.5rem);
-  background: #d9d7d0;
+  background: #a3a3a3;
   color: var(--ink);
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  font-size: 0.8rem;
-  line-height: 1.4;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  outline: none;
 }
-.head {
-  /* Clear of the studio's own button in the corner. */
-  padding-left: 3.25rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  margin-bottom: 1.25rem;
+.desk button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
-.head h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  color: #2f2e2b;
-}
-.head p {
-  margin: 0.2rem 0 0;
-}
-.status {
-  font-variant-numeric: tabular-nums;
-}
-.wrong {
-  color: #b3261e;
+.desk button:focus-visible,
+.fader input:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 1px;
 }
 
-.transport,
-.strip {
-  border-radius: 4px;
-  background: linear-gradient(#f0efeb, #e4e3de);
-  box-shadow:
-    inset 0 1px 0 #fff,
-    inset 0 -2px 0 #0000001a,
-    0 0 0 1px #00000038,
-    0 0.4rem 0.9rem #00000033;
-}
-.transport {
+/* Transport. The studio's own button sits in the top left corner, so everything starts clear of it. */
+.bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.9rem 1.4rem;
-  padding: 1rem 1.25rem 0.8rem;
-  margin-bottom: 1rem;
-}
-.transport p {
-  flex: 1 1 16rem;
-  margin: 0;
-}
-.key {
-  display: grid;
-  justify-items: center;
   gap: 0.5rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 0.62rem;
-  letter-spacing: 0.08em;
-  cursor: pointer;
+  padding: 0.55rem 0.75rem 0.55rem 4.25rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
 }
-.key i {
+.bar h1 {
+  margin: 0 0.75rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.play,
+.small {
   width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 38%, #c9c8c3 0 35%, #dddcd7 62%, #f7f6f3 68%, #cfcec9 72%);
-  box-shadow:
-    0 0 0 1px #00000052,
-    0 0 0 3px #d2d1cb,
-    0 0 0 4px #00000030,
-    0 4px 0 1px #8f8e89,
-    0 6px 5px 1px #00000070;
-  transition:
-    transform 0.07s ease-out,
-    box-shadow 0.07s ease-out;
-}
-.go i {
-  background: radial-gradient(circle at 50% 38%, #6f8f6a 0 35%, #86a580 62%, #a9c2a3 68%, #7c9a76 72%);
-}
-.key:active i,
-.key[aria-pressed='true'] i {
-  transform: translateY(3px);
-  box-shadow:
-    0 0 0 1px #00000052,
-    0 -3px 0 3px #d2d1cb,
-    0 -3px 0 4px #00000030,
-    0 1px 0 1px #8f8e89,
-    inset 0 2px 3px #00000038;
-}
-.key[aria-pressed='true'] i {
-  background: radial-gradient(circle at 50% 38%, #e0a24a 0 35%, #f0bd6c 62%, #ffe0a8 68%, #e3a94f 72%);
-}
-.go[aria-pressed='true'] i {
-  background: radial-gradient(circle at 50% 38%, #5f9a58 0 35%, #7bb872 62%, #a5d49c 68%, #6aa862 72%);
-}
-.key:focus-visible,
-.fader input:focus-visible {
-  outline: 2px solid #2f2e2b;
-  outline-offset: 4px;
-}
-/* How loud the room's sound is right now. */
-.meter {
-  flex: 1 1 100%;
-  height: 0.5rem;
+  height: 1.6rem;
+  border: 1px solid #4b4b4b;
   border-radius: 2px;
-  background: #1f2021;
-  box-shadow: inset 0 1px 3px #000;
+  background: #d6d6d6;
+  font-size: 0.8rem;
+}
+.play[aria-pressed='true'] {
+  background: #9be37f;
+}
+.time {
+  min-width: 4.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #4b4b4b;
+  border-radius: 2px;
+  background: #e4e4e4;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.status {
+  margin: 0 0 0 auto;
+}
+.wrong {
+  color: #a3160f;
+  font-weight: 600;
+}
+
+/* Arrangement */
+.arrangement {
+  border-bottom: 1px solid var(--line);
+}
+.ruler,
+.tracks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--head);
+}
+.ruler {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.lane {
+  position: relative;
+  height: 2.1rem;
+  overflow: hidden;
+}
+.lane span {
+  position: absolute;
+  bottom: 0;
+  padding: 0 0 1px 3px;
+  border-left: 1px solid #5a5a5a;
+  font-size: 0.62rem;
+  font-variant-numeric: tabular-nums;
+}
+.lane b {
+  position: absolute;
+  top: 1px;
+  padding: 1px 4px;
+  border-left: 2px solid #a3160f;
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: #a3160f;
+  white-space: nowrap;
+}
+.lanes {
+  position: relative;
+  display: grid;
+  background: var(--lane);
+  cursor: text;
+  touch-action: none;
+}
+.clip {
+  display: block;
+  width: 100%;
+  height: 3.1rem;
+  border-bottom: 1px solid var(--line);
+}
+.clip.on {
+  background: #9a9a9a;
+}
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: #000;
+  box-shadow: 0 0 0 0.5px #fff8;
+  pointer-events: none;
+}
+.headers {
+  display: grid;
+  border-left: 1px solid var(--line);
+}
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 0.2rem 0.3rem;
+  height: 3.1rem;
+  padding: 0.3rem 0.45rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  box-sizing: border-box;
+}
+.ruler .header {
+  height: auto;
+  border: 0;
+}
+.header.on {
+  background: #d8d8d8;
+}
+.name {
+  padding: 0.15rem 0.4rem;
+  border: 0;
+  border-left: 0.5rem solid;
+  background: none;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.solo,
+.mute {
+  width: 1.45rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 1px solid #4b4b4b;
+  border-radius: 2px;
+  background: #cfcfcf;
+  font-size: 0.66rem;
+  font-weight: 600;
+}
+.solo[aria-pressed='true'] {
+  background: #3ea8f5;
+}
+.mute[aria-pressed='true'] {
+  background: #ffb532;
+}
+.header output {
+  font-size: 0.62rem;
+  font-variant-numeric: tabular-nums;
+  grid-column: 2 / 4;
+  text-align: right;
+}
+.meter {
+  grid-column: 1;
+  grid-row: 2;
+  display: block;
+  height: 0.3rem;
+  background: #4a4a4a;
   overflow: hidden;
 }
 .meter i {
   display: block;
   width: 0;
   height: 100%;
-  background: linear-gradient(90deg, #7fae78, #d8c46a 80%, #e8552c);
-  background-size: 100vw 100%;
+  background: #8fe36d;
 }
 
-.strips {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 1rem;
-}
-.strip {
+/* The picked track: its clip, and its devices */
+.detail {
+  flex: 1;
   display: grid;
   align-content: start;
-  gap: 0.95rem;
-  padding: 1rem 1.1rem 1.2rem;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #9c9c9c;
 }
-.strip h2 {
+.clipView {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.clipBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+.clipBar span {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+.clipBar button {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid #4b4b4b;
+  border-radius: 2px;
+  background: #d6d6d6;
+}
+.clipBar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sample {
+  position: relative;
+  height: 6.5rem;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.sampleWave {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* What lies outside the start and end flags. */
+.unused {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #9c9c9ccc;
+  pointer-events: none;
+}
+/* A piece cut out: hatched, with a way back. */
+.cut {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-inline: 1px solid #a3160f;
+  background: repeating-linear-gradient(135deg, #9c9c9ce6 0 4px, #6f6f6fe6 4px 8px);
+  color: #fff;
+  font-size: 0.85rem;
+}
+.chosen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #3ea8f566;
+  border-inline: 1px solid #0b62a8;
+  pointer-events: none;
+}
+.flag {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.9rem;
+  border-left: 2px solid #111;
+  cursor: ew-resize;
+}
+.flag::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0.42rem solid transparent;
+  border-left-color: #111;
+  border-top-color: #111;
+}
+.flag.end {
+  margin-left: -0.9rem;
+  border-left: 0;
+  border-right: 2px solid #111;
+}
+.flag.end::before {
+  left: auto;
+  right: 0;
+  border-color: #111 #111 transparent transparent;
+}
+.hint {
+  max-width: 70ch;
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #2f2e2b;
+  padding: 0.4rem 0.6rem;
+  color: #2b2b2b;
 }
-.strip > p {
-  margin: -0.8rem 0 0.2rem;
+.devices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 0.6rem;
+}
+.device {
+  display: grid;
+  gap: 0.5rem;
+  width: 13rem;
+  padding: 0.5rem 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.device h2 {
+  margin: 0 -0.6rem;
+  padding: 0 0.6rem 0.35rem;
+  border-bottom: 1px solid var(--line);
   font-size: 0.72rem;
-  color: #86847e;
+  font-weight: 600;
 }
 .fader {
   display: grid;
-  gap: 0.4rem;
-  padding: 0.35rem 0.5rem 0.5rem;
-  margin: 0 -0.5rem;
-  border-radius: 3px;
+  gap: 0.15rem;
+  padding: 0.15rem 0.3rem;
+  margin: 0 -0.3rem;
   transition: background 1.2s ease;
 }
 .fader span {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 .fader output {
   font-variant-numeric: tabular-nums;
-  color: #2f2e2b;
 }
 /* A setting that was just changed in the file, by someone else. */
-.arrived {
-  background: #ffb04a66;
+.arrived,
+.header.arrived {
+  background: #ffb532;
   transition: none;
 }
 .fader input {
   appearance: none;
   width: 100%;
-  height: 1.5rem;
+  height: 1.1rem;
   margin: 0;
   background: none;
-  cursor: grab;
+  cursor: ew-resize;
 }
 .fader input::-webkit-slider-runnable-track {
-  height: 0.38rem;
-  border-radius: 2px;
-  background: #1f2021;
-  box-shadow:
-    inset 0 1px 3px #000,
-    0 1px 0 #fff;
+  height: 0.3rem;
+  background: #4a4a4a;
 }
 .fader input::-moz-range-track {
-  height: 0.38rem;
-  border-radius: 2px;
-  background: #1f2021;
-  box-shadow:
-    inset 0 1px 3px #000,
-    0 1px 0 #fff;
+  height: 0.3rem;
+  background: #4a4a4a;
 }
 .fader input::-webkit-slider-thumb {
   appearance: none;
-  width: 0.95rem;
-  height: 1.5rem;
-  margin-top: -0.56rem;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #0000 45%, #2f2e2b 45% 55%, #0000 55%), linear-gradient(#fbfaf7, #c9c8c2);
-  box-shadow:
-    0 0 0 1px #00000066,
-    0 3px 3px #00000066,
-    inset 0 1px 0 #fff;
+  width: 0.55rem;
+  height: 1.05rem;
+  margin-top: -0.38rem;
+  border: 1px solid #111;
+  border-radius: 1px;
+  background: #f1f1f1;
 }
 .fader input::-moz-range-thumb {
-  width: 0.95rem;
-  height: 1.5rem;
-  border: 0;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #0000 45%, #2f2e2b 45% 55%, #0000 55%), linear-gradient(#fbfaf7, #c9c8c2);
-  box-shadow:
-    0 0 0 1px #00000066,
-    0 3px 3px #00000066;
+  width: 0.55rem;
+  height: 1.05rem;
+  border: 1px solid #111;
+  border-radius: 1px;
+  background: #f1f1f1;
 }
-.foot {
-  margin-top: 1.25rem;
-  font-size: 0.72rem;
-  color: #6f6d67;
-}
-.foot code {
-  font-size: inherit;
+@media (max-width: 44rem) {
+  .desk {
+    --head: 8.5rem;
+  }
+  .header output {
+    display: none;
+  }
 }
