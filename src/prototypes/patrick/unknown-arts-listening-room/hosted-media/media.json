@@ -97,13 +97,17 @@
       "sha256": "f46bd896b56cf9329821dd30001d853766b0d2d23a7a3bf15bf86407485f03df",
       "size": 17319
     },
+    "breakdown/back-child.webp": {
+      "sha256": "3981bb3e3710b391aa03e31c3205aeca55c7c024b0701fcd2952366864bf2e95",
+      "size": 66990
+    },
     "breakdown/back-noir.webp": {
-      "sha256": "9cad6e3f289ae837202bfe9855014206e98f65d28e0a11be8a188419365d5d71",
-      "size": 79102
+      "sha256": "a02bbe9435e9969f79e64f06aa4065cb44a3d34ab5096b9794f5ff22550c4d9b",
+      "size": 72166
     },
     "breakdown/back-ocean.webp": {
-      "sha256": "0349f9e4e739e67b10d8cd56ee4cc0b77d68c23229eb6f616f9a99cf2259f9de",
-      "size": 98074
+      "sha256": "988450a5d1652aefc8a0b2b5c3779ac4d9387b12cd3132c9e18a680bd1eac02d",
+      "size": 83952
     },
     "breakdown/child-all.webp": {
       "sha256": "6cf23f52a1837f541914f5f5e374bc55d7c782bd4b72f68f41ec486a9eefdc37",

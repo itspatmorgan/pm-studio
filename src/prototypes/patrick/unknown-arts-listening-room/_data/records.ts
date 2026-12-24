@@ -62,7 +62,7 @@ export type Disc = {
   label: [number, number, number];
   /** The back of its sleeve, in the colours of its front: the card, what is printed on it, and an ink for each instrument. */
   back: { paper: string; ink: string; inks: string[] };
-  /** How it was made: what each part is, and what there is to say about it. */
+  /** How this record was made, and only this one. What every record shares is in the insert (_components/Insert.tsx). */
   notes: [string, string][];
   /** For someone who can't see the room. */
   room: string;
@@ -102,8 +102,7 @@ export const RECORDS: Disc[] = [
       ['Music and lyrics', 'Patrick Morgan'],
       ['Stems', 'Nine. Upright piano, upright piano high, guitar, sampled guitar, Tron strings, slapped bass, percussion, and the returns from a convolution reverb and a delay.'],
       ['Film', 'Cut from This Charming Couple (1950), Where the Mountains Meet the Sea (1959), Have I Told You Lately That I Love You? (1958) and Boats (1938). Public domain, from the Prelinger Archives.'],
-      ['Sleeve and room', 'Painted by a model, Nano Banana. The sleeve was asked for as a folk and soul record from about 1973: an upright piano, half under a calm sea.'],
-      ['Before the needle', 'A hall in the Kunsthistorisches Museum, Vienna, recorded by raphaelr. Public domain.'],
+      ['Sleeve', 'Painted by a model, Nano Banana, asked for a folk and soul record from about 1973: an upright piano, half under a calm sea.'],
     ],
     room: 'A listening room at night, as if under the sea: everything blue and green, with rippling light moving slowly over the walls and the floor, and candles burning warm in the far corner. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman long ago, the sea at Santa Monica, and at the end a ship going away into fog.',
   },
@@ -139,8 +138,8 @@ export const RECORDS: Disc[] = [
       ['Music', 'Patrick Morgan'],
       ['Stems', 'Ten. Trumpet, clarinet, bells, two keys, bass, 808, drums, and the returns from a long bright reverb and a delay.'],
       ['Film', 'Cut from The Big Combo (1955) and He Walked by Night (1948), both photographed by John Alton. Public domain.'],
-      ['Sleeve and room', 'Painted by a model, Nano Banana. The sleeve was asked for as a jazz record from about 1959: a trumpet on a wet street, cut across by one red shape.'],
-      ['Before the needle', 'A hall in the Kunsthistorisches Museum, Vienna, recorded by raphaelr. Public domain.'],
+      ['Sleeve', 'Painted by a model, Nano Banana, asked for a jazz record from about 1959: a trumpet on a wet street, cut across by one red shape.'],
+      ['Room', 'Painted again by the same model, as a night in a film noir.'],
     ],
     room: 'A listening room very late on a wet night, nearly black. A streetlight behind you lays the stripes of a venetian blind across the olive tree and the records. A projector throws old film noir onto the wall through drifting smoke: a city at night, a man in a hat, a woman stepping out of the fog. Rain runs down the tall window, and a red neon sign outside glows through it onto the curtain and the floor. Candles burn low in the corner, and a record turns on the wall-mounted player.',
   },
@@ -176,8 +175,7 @@ export const RECORDS: Disc[] = [
       ['Music', 'Patrick Morgan'],
       ['Stems', 'Nine. Keys, pad, lead synth, two synth arps, bass, percussion, and the returns from a convolution reverb and a delay.'],
       ['Film', 'Cut from A Visit to Santa (1963), a Penneys toy commercial, an amateur film of an amusement park, and Coney Island, U.S.A. (1952). Public domain, from the Prelinger Archives.'],
-      ['Sleeve and room', 'Painted by a model, Nano Banana. The sleeve was asked for as an electronic record from about 1977, by an illustrator remembering being six.'],
-      ['Before the needle', 'A hall in the Kunsthistorisches Museum, Vienna, recorded by raphaelr. Public domain.'],
+      ['Sleeve', 'Painted by a model, Nano Banana, asked for an electronic record from about 1977, by an illustrator remembering being six.'],
     ],
     room: 'A listening room at the end of a sunny day: low golden light comes through a window behind you and lies across the oak slats, with the turning shadows of a hanging mobile in it, some of them red, yellow and blue. A projector throws a faded colour film onto the wall: toys, model trains, spinning teacups, a fairground. The fairground lights come on toward the end, and it finishes in fireworks. Candles burn in the corner. A record turns on the wall-mounted player.',
   },

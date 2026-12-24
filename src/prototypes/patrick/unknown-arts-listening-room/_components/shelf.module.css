@@ -20,6 +20,8 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* What can be pressed shows once there are sleeves to press. */
+  animation: ready 0.35s 0.8s both;
 }
 /* Set over its sleeve as the room is drawn, `--size` across. */
 .shelf > ul > li {
@@ -37,37 +39,6 @@
 .shelf > ul > li[data-away] {
   opacity: 0;
   pointer-events: none;
-}
-/* Where you are along the row, when there are more records than the wall holds. */
-.along {
-  position: absolute;
-  right: 0;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  left: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-}
-.along p {
-  min-width: 6.5rem;
-  margin: 0;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.along button {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  pointer-events: auto;
-}
-.along button:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 .sleeve {
   position: absolute;
@@ -101,8 +72,9 @@
   height: 2.75rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: #14100dc7;
+  border-radius: 2px;
+  background: #1f1b17d9;
+  box-shadow: inset 0 0 0 1px #ffffff26;
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -110,10 +82,10 @@
   color: #f7f0e4;
 }
 .corner:hover {
-  background: #14100d;
+  background: #1f1b17;
 }
 li:hover > .corner,
-li:focus-within > .corner {
+li:has(:focus-visible) > .corner {
   opacity: 1;
 }
 @media (hover: none) {
@@ -131,19 +103,9 @@ li:focus-within > .corner {
 .shelf > ul[inert] .corner {
   opacity: 0;
 }
-.close {
-  position: absolute;
-  top: calc(1rem + env(safe-area-inset-top));
-  right: 1rem;
+/* Above the one in your hands, so there is always a way back. */
+.shelf > section {
   z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  pointer-events: auto;
 }
 .shelf :focus-visible {
   outline: 2px solid var(--ink);
@@ -152,11 +114,13 @@ li:focus-within > .corner {
 
 /* The one you have taken off the wall. Square on, so its back can be read like a page. */
 .hands {
-  --big: min(38rem, 100vw - 2rem, 100dvh - 7rem);
+  --big: min(38rem, 100vw - 2rem, 100dvh - 7.5rem);
   position: absolute;
   inset: 0;
   z-index: 2;
+  box-sizing: border-box;
   display: grid;
+  padding-bottom: 5rem;
   place-content: center;
   place-items: center;
   perspective: 120rem;
@@ -230,12 +194,12 @@ li:focus-within > .corner {
 }
 @media (max-aspect-ratio: 1) {
   .hands {
-    padding-top: 4rem;
+    padding-top: 3.5rem;
     align-items: start;
   }
   /* The back is a longer page than the sleeve is tall. The front stays square in the middle of it. */
   .card {
-    height: max(var(--big), min(43rem, 100dvh - 13rem));
+    height: max(var(--big), min(43rem, 100dvh - 14.5rem));
   }
   .front {
     inset: 50% 0 auto;
@@ -247,6 +211,11 @@ li:focus-within > .corner {
     justify-items: center;
     padding: calc(var(--big) * 0.06) 0 0;
     transform: translateY(calc(var(--out) * -1));
+  }
+}
+@keyframes ready {
+  from {
+    opacity: 0;
   }
 }
 @keyframes out {

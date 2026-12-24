@@ -3,6 +3,7 @@ import type { Disc } from '../_data/records';
 import { ROOM, isPlain, moved, stands, trimTo, type Fader, type Faders } from '../_lib/automation';
 import { still } from '../_lib/gl';
 import { Icon } from './Icon';
+import { About } from './Strip';
 import css from './desk.module.css';
 
 type Props = {
@@ -23,6 +24,7 @@ type Props = {
   onToggle(): void;
   onStop(): void;
   onChoose(): void;
+  onAbout(): void;
   onSeek(to: number): void;
   onVolume(level: number): void;
 };
@@ -32,7 +34,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
  * The controls, as one piece of hi-fi at the bottom of the view: a narrow strip with play, stop and the song, and under
  * its lid a small mixing desk, whose faders ride by themselves until you take hold of one. It comes when you move and goes when you listen. Open, it stays until you close it.
  */
-export function Desk({ place, record, held: paused, through, volume, open, faders, ready, onOpen, onFaders, onToggle, onStop, onChoose, onSeek, onVolume }: Props) {
+export function Desk({ place, record, held: paused, through, volume, open, faders, ready, onOpen, onFaders, onToggle, onStop, onChoose, onAbout, onSeek, onVolume }: Props) {
   const line = useRef<HTMLInputElement>(null);
   const time = useRef<HTMLSpanElement>(null);
   const seeking = useRef(false);
@@ -241,6 +243,7 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
             <Icon of="records" />
             <span>Records</span>
           </button>
+          <About short onOpen={onAbout} />
           {open && (
             // Still there with nothing to undo, so that you know it can be, and so that the strip holds still.
             <button type="button" className={css.reset} aria-label="Reset the mix" aria-disabled={isPlain(faders)} onClick={() => !isPlain(faders) && home()}>

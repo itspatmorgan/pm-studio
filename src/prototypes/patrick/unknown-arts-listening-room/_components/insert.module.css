@@ -1,0 +1,158 @@
+/* A printed sheet, folded once, held up in front of the room. */
+.insert {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  padding: 1rem 1rem calc(5.5rem + env(safe-area-inset-bottom));
+  background: #0d0a0873;
+  font: 400 0.9rem/1.45 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  animation: dim 0.4s both;
+  transition: background 0.32s;
+}
+.insert[data-leaving] {
+  background: #0d0a0800;
+}
+.page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  box-sizing: border-box;
+  width: min(60rem, 100vw - 2rem);
+  max-height: calc(100dvh - 6.5rem - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  /* The fold catches the light on one side and loses it on the other. */
+  background: linear-gradient(90deg, #0000 44%, #00000012 49.9%, #ffffff80 50.1%, #0000 54%), #f1e9da;
+  box-shadow: 0 0.6rem 1.6rem #0008;
+  color: #1f1b17;
+  user-select: text;
+  -webkit-user-select: text;
+  animation: up 0.6s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.8, 0.4), opacity 0.32s;
+}
+.insert[data-leaving] .page {
+  opacity: 0;
+  transform: translateY(12vh) rotate(-1.5deg);
+  animation: none;
+}
+.note,
+.made {
+  padding: 2.4rem 2.6rem;
+}
+.note {
+  font: 400 1.2rem/1.42 Newsreader, Georgia, serif;
+}
+.note h2 {
+  margin: 0 0 1.4rem;
+  font: 400 2.5rem/1 Newsreader, Georgia, serif;
+  letter-spacing: -0.015em;
+}
+.note p {
+  margin: 0 0 0.8rem;
+}
+/* A print, put in loose. */
+.portrait {
+  float: right;
+  box-sizing: border-box;
+  width: 10rem;
+  height: auto;
+  margin: 0.2rem 0 0.8rem 1.4rem;
+  border: 0.5rem solid #fffdf8;
+  border-bottom-width: 1.6rem;
+  background: #fffdf8;
+  box-shadow: 0 0.1rem 0.5rem #0000003d;
+  transform: rotate(2deg);
+}
+.signature {
+  display: block;
+  width: 7rem;
+  height: auto;
+  margin-top: 1.1rem;
+}
+.made dl {
+  margin: 0;
+}
+.made dl > div {
+  display: grid;
+  grid-template-columns: 8.4rem 1fr;
+  align-items: baseline;
+  padding: 0.55rem 0;
+}
+.made dl > div:first-child {
+  padding-top: 0.35rem;
+}
+.made dt {
+  font: italic 400 1.1rem/1.3 Newsreader, Georgia, serif;
+}
+.made dd {
+  margin: 0;
+}
+.page a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: #1f1b1766;
+  text-underline-offset: 0.2em;
+}
+.page a:hover {
+  text-decoration-color: currentcolor;
+}
+.page a:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(18vh) rotate(-2.5deg);
+  }
+}
+@keyframes dim {
+  from {
+    background: #0d0a0800;
+  }
+}
+@media (max-width: 48rem) {
+  .page {
+    grid-template-columns: 1fr;
+    background: #f1e9da;
+  }
+  .note,
+  .made {
+    padding: 1.4rem 1.3rem;
+  }
+  /* Says there is more below, where there is. */
+  .page::after {
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 2.5rem;
+    margin-top: -1.4rem;
+    background: linear-gradient(#f1e9da00, #f1e9da);
+    content: '';
+    pointer-events: none;
+  }
+  .note {
+    padding-bottom: 0.4rem;
+    font-size: 1.1rem;
+  }
+  .note h2 {
+    margin-bottom: 1rem;
+    font-size: 1.9rem;
+  }
+  .portrait {
+    width: 6.75rem;
+  }
+  .made dl > div {
+    grid-template-columns: 7.6rem 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .insert,
+  .page {
+    animation: none;
+    transition: none;
+  }
+}

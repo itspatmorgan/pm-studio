@@ -4,6 +4,7 @@ import { still } from '../_lib/gl';
 import { LAST, VIEW } from '../_lib/sleeves';
 import { Colophon } from './Colophon';
 import { Icon } from './Icon';
+import { Strip } from './Strip';
 import css from './shelf.module.css';
 
 type Props = {
@@ -11,6 +12,8 @@ type Props = {
   place: RefObject<HTMLDivElement | null>;
   /** Which record the row starts at, and whether it runs down instead of across. It is slid by setting `row`. */
   row: RefObject<{ row: number; narrow: boolean }>;
+  /** The metal at the bottom, with the way back on it. */
+  strip: RefObject<HTMLElement | null>;
   playing: RecordId | null;
   first: RecordId;
   /** The one the room is trying on, or none. */
@@ -46,12 +49,15 @@ function setDown(hands: HTMLElement, into: HTMLElement) {
  * pressed and read: the sleeves themselves are in the room, drawn and lit with it. A sleeve is turned over by its corner,
  * and its record is put on by pressing the record.
  */
-export function Shelf({ place, row, playing, first, onTry, onTake, onSwing, onPick, onClose }: Props) {
+export function Shelf({ place, row, strip, playing, first, onTry, onTake, onSwing, onPick, onClose }: Props) {
   const [taken, setTaken] = useState<Disc | null>(null);
   const sleeves = useRef(new Map<RecordId, HTMLButtonElement>());
   const card = useRef<HTMLDivElement>(null);
   const play = useRef<HTMLButtonElement>(null);
   const waiting = useRef(0);
+  /** Whether your hand has moved since they went up. Until then a sleeve that comes to rest under it hasn't been chosen. */
+  const stirred = useRef(false);
+  const since = useRef(performance.now());
   const hands = useRef<HTMLDivElement>(null);
   /** The one in your hands is on its way back to the wall. */
   const [leaving, setLeaving] = useState(false);
@@ -193,7 +199,16 @@ export function Shelf({ place, row, playing, first, onTry, onTake, onSwing, onPi
         }}
       >
         {RECORDS.map(disc => (
-          <li key={disc.id} onPointerEnter={() => rest(disc)} onPointerLeave={event => event.pointerType === 'mouse' && rest(null, 350)}>
+          <li
+            key={disc.id}
+            onPointerEnter={() => stirred.current && rest(disc)}
+            onPointerMove={event => {
+              if (stirred.current || performance.now() - since.current < 800 || !(event.movementX || event.movementY)) return;
+              stirred.current = true;
+              rest(disc);
+            }}
+            onPointerLeave={event => event.pointerType === 'mouse' && rest(null, 350)}
+          >
             <button
               ref={el => void (el ? sleeves.current.set(disc.id, el) : sleeves.current.delete(disc.id))}
               type="button"
@@ -211,7 +226,7 @@ export function Shelf({ place, row, playing, first, onTry, onTake, onSwing, onPi
               type="button"
               className={css.corner}
               aria-label={`Turn over ${disc.title}`}
-              onPointerEnter={event => event.pointerType === 'mouse' && onSwing(disc)}
+              onPointerEnter={event => event.pointerType === 'mouse' && stirred.current && onSwing(disc)}
               onPointerLeave={() => onSwing(null)}
               onFocus={event => {
                 if (!event.currentTarget.matches(':focus-visible')) return;
@@ -226,22 +241,6 @@ export function Shelf({ place, row, playing, first, onTry, onTake, onSwing, onPi
           </li>
         ))}
       </ul>
-      {!!LAST && !taken && (
-        <div className={css.along}>
-          <button type="button" aria-label="Earlier records" disabled={from === 0} onClick={() => settle(-VIEW)}>
-            <Icon of="back" />
-          </button>
-          <p>
-            {from + 1}–{from + VIEW} of {RECORDS.length}
-          </p>
-          <button type="button" aria-label="More records" disabled={from === LAST} onClick={() => settle(VIEW)}>
-            <Icon of="on" />
-          </button>
-        </div>
-      )}
-      <button type="button" className={css.close} aria-label={taken ? 'Back to the records' : 'Back to the room'} onClick={taken ? putBack : onClose}>
-        <Icon of="close" />
-      </button>
       {taken && (
         <div ref={hands} className={css.hands} data-page data-leaving={leaving || undefined} onClick={event => event.target === event.currentTarget && putBack()}>
           {/* The record, half out of its sleeve. */}
@@ -263,6 +262,25 @@ export function Shelf({ place, row, playing, first, onTry, onTake, onSwing, onPi
           </div>
         </div>
       )}
+      <Strip place={strip} label="Records">
+        {!!LAST && !taken && (
+          <>
+            <button type="button" aria-label="Earlier records" disabled={from === 0} onClick={() => settle(-VIEW)}>
+              <Icon of="back" />
+            </button>
+            <p>
+              {from + 1}–{from + VIEW} of {RECORDS.length}
+            </p>
+            <button type="button" aria-label="More records" disabled={from === LAST} onClick={() => settle(VIEW)}>
+              <Icon of="on" />
+            </button>
+          </>
+        )}
+        <button key={taken ? 'back' : 'close'} type="button" onClick={taken ? putBack : onClose}>
+          <Icon of={taken ? 'back' : 'close'} />
+          <span>{taken ? 'All records' : 'Close'}</span>
+        </button>
+      </Strip>
     </div>
   );
 }

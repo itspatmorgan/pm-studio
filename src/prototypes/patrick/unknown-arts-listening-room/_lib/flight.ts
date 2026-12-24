@@ -27,6 +27,23 @@ export const across = (disc: Disc, from: Place, edge: number | null): Flight => 
 export const fromShelf = (disc: Disc): Flight => ({ disc, from: STANDING, edge: TOPS, off: false, began: performance.now(), takes: 1.5 });
 export const toShelf = (disc: Disc): Flight => ({ disc, from: STANDING, edge: TOPS, off: true, began: performance.now(), takes: 1.25 });
 
+/** The button's own record, on its way behind the sleeve it belongs in as the records go up on the wall. */
+export type Slip = { disc: Disc; from: Place; began: number };
+const SLIPS = 1.15;
+/** Where that one is now, with its sleeve hanging at `to`. It slides clear of the button first, and then grows into its place. */
+export function slipped({ from, began }: Slip, to: Place, now: number) {
+  const t = between((now - began) / 1000 / SLIPS);
+  const out = smooth(t / 0.55);
+  const over = smooth((t - 0.08) / 0.92);
+  return {
+    u: mix(from.u, to.u, over) + from.r * 0.7 * out * (1 - over),
+    v: mix(from.v, to.v, over),
+    r: mix(from.r, to.r, over),
+    turn: 5 * (1 - over),
+    done: t >= 1,
+  };
+}
+
 const between = (x: number) => Math.min(1, Math.max(0, x));
 /** Starts and ends at rest, with no jolt at either end. */
 const smooth = (x: number) => {

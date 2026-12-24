@@ -11,10 +11,12 @@ import { sharedRoomMix } from '../_lib/sharedRoomMix';
 import { Desk } from './Desk';
 import { Shelf } from './Shelf';
 import { WallLabel } from './WallLabel';
+import { Insert } from './Insert';
+import { About, Play, Strip } from './Strip';
 import { holding, isPlain, loudness, plainFaders, roomed, type Faders } from '../_lib/automation';
 import { stage, still, type Stage } from '../_lib/gl';
 import { projectorist } from '../_lib/projector';
-import { across, flown, fromShelf, toShelf, PLATTER, type Flight, type Place } from '../_lib/flight';
+import { across, flown, fromShelf, slipped, toShelf, PLATTER, type Flight, type Place, type Slip } from '../_lib/flight';
 import { LAST, PHOTO, SLOTS, Sleeves, fromMiddle, hangAt, lookAt } from '../_lib/sleeves';
 import { Reactions } from '../_lib/reactions';
 import type { Turntable } from '../_lib/turntable';
@@ -31,7 +33,7 @@ const SERIF = 'Newsreader, Georgia, serif';
 const TAKES = { x: 0.75, y: 0.421875 };
 /** Which way the speakers are from where you stand, in radians to the right. */
 const SPEAKERS = Math.atan((0.392 - 0.5) * 2 * TAKES.x);
-type Thing = 'player' | 'records' | 'film' | 'candles' | null;
+type Thing = 'player' | 'records' | 'film' | 'candles' | 'notebook' | null;
 /** The film on the wall, in the photograph: its middle and half its size. The shader has the same numbers. */
 const FILM_AT = { u: 0.655, v: 0.42, wide: 0.1228, high: 0.164 };
 /** The room's own sound, with as much of it round the record as the desk asks for. */
@@ -89,6 +91,7 @@ function thingAt(seen: { u: number; v: number } | null): Thing {
   const { u, v } = seen;
   if (u > 0.28 && u < 0.5 && v > 0.42 && v < 0.56) return 'player';
   if (u > 0.275 && u < 0.545 && v > 0.63 && v < 0.76) return 'records';
+  if (u > 0.388 && u < 0.448 && v > 0.835 && v < 0.89) return 'notebook';
   if (u > 0.713 && u < 0.772 && v > 0.675 && v < 0.765) return 'candles';
   if (Math.abs(u - FILM_AT.u) < FILM_AT.wide && Math.abs(v - FILM_AT.v) < FILM_AT.high) return 'film';
   return null;
@@ -105,13 +108,19 @@ function placeOf(el: HTMLCanvasElement, u: number, v: number, { yaw, pitch, zoom
 }
 
 /** A gallery you stand in: a record player and its records on the wall, and a projector behind you. */
-export function Gallery() {
+export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sources: string }) {
   const [on, setOn] = useState(false);
   const [held, setHeld] = useState(false);
   /** The record on the platter, whether or not it is playing. */
   const [record, setRecord] = useState<Disc>(RECORDS[0]!);
   const platter = useRef(record);
   const [choosing, setChoosing] = useState(false);
+  /** The insert is in your hands: the note, and what the room is made of. */
+  const [reading, setReading] = useState(false);
+  /** The button's place on the wall is out of view, so it is on the strip. */
+  const [low, setLow] = useState(false);
+  /** The button on the wall has been pressed and is on its way out. */
+  const [parting, setParting] = useState(false);
   /** A hand is on the button on the wall: the lights start to go down, as they will for a record. */
   const reached = useRef(false);
   const shelf = useRef<HTMLDivElement>(null);
@@ -135,7 +144,7 @@ export function Gallery() {
   const through = useRef(0);
   const playing = useRef<Turntable | null>(null);
   /** The record lying on the platter, any on its way there or back to the shelf, and whether the needle may come down. */
-  const deck = useRef({ aboard: null as Disc | null, on: null as Flight | null, off: null as Flight | null, down: false });
+  const deck = useRef({ aboard: null as Disc | null, on: null as Flight | null, off: null as Flight | null, slip: null as Slip | null, down: false });
   /** How far each sleeve on the wall is lifted, as it is drawn. */
   const lifted = useRef(RECORDS.map(() => 0));
   /** What whoever is here has touched, and how it is settling. */
@@ -150,7 +159,7 @@ export function Gallery() {
   /** Whether you have stepped up to the film. */
   const close = useRef(false);
   // Which way you are looking, in radians, and the drag that is turning your head.
-  const look = useRef({ yaw: 0, pitch: 0, zoom: 0, wantYaw: 0, wantPitch: 0, wantTight: 1, drag: null as null | { x: number; y: number; far: number } });
+  const look = useRef({ yaw: 0, pitch: 0, zoom: 0, wantYaw: 0, wantPitch: 0, wantTight: 1, set: 0, drag: null as null | { x: number; y: number; far: number } });
 
   /** Lets the instruments be heard one by one from here on. Until they are in, the finished mix plays. */
   const takeApart = useCallback(() => {
@@ -312,6 +321,7 @@ export function Gallery() {
       setMixing(false);
       setOver(null);
       reached.current = false;
+      look.current.set = performance.now();
       Object.assign(wall.current, { up, trying: null, taken: null, turning: null });
       if (up) wall.current.row = clamp(RECORDS.indexOf(platter.current) - 1, 0, LAST);
       const el = canvas.current;
@@ -326,6 +336,27 @@ export function Gallery() {
     },
     [stand],
   );
+
+  /** The button's record leaves it, and goes in behind the sleeve hanging in the middle. */
+  const slip = (box: DOMRect) => {
+    choose(true);
+    const el = canvas.current;
+    if (!el || still()) return;
+    const frame = el.getBoundingClientRect();
+    const at = seenAt(frame, box.left + box.width / 2, box.top + box.height / 2, look.current);
+    const { row } = wall.current;
+    const disc = RECORDS[el.clientWidth < el.clientHeight * 0.8 ? row : Math.min(RECORDS.length - 1, row + 1)]!;
+    if (at) deck.current.slip = { disc, from: { ...at, r: ((box.height / 2 / el.clientHeight) * look.current.zoom) / (2 * TAKES.y) }, began: performance.now() };
+    setParting(true);
+    window.setTimeout(() => setParting(false), 500);
+  };
+  const read = (open: boolean) => {
+    setReading(open);
+    setMixing(false);
+    setOver(null);
+    // Back to what opened it, once that is there again.
+    if (!open) window.requestAnimationFrame(() => (canvas.current?.closest('main')?.querySelector<HTMLElement>('[data-about]') ?? canvas.current?.closest('main'))?.focus({ preventScroll: true }));
+  };
 
   // The room's sound follows its mix, as it is set on Sound Design or in its file.
   useEffect(() => {
@@ -412,6 +443,10 @@ export function Gallery() {
     let row = 0;
     const swung = RECORDS.map(() => 0);
     const plate = { x: 0, y: 0, w: 1, h: 1, on: 0 };
+    /** Which strip the metal is under, and where it was when it changed from another. */
+    let under: Element | null = null;
+    let wasLow = false;
+    let cut = { x: 0, y: 0, w: 1, h: 1, at: -Infinity };
     let air = 1;
     let sky = 1;
     let framed = 0;
@@ -514,7 +549,7 @@ export function Gallery() {
       l.wantPitch = clamp(l.wantPitch, -pitchMost, pitchMost);
       // The camera moves slowly, and when left alone it breathes a little, as a held camera does.
       // While a record is setting off from the wall it moves off with it, and not before.
-      const setting = d.on ? ease((now - d.on.began) / 900) : 1;
+      const setting = d.on ? ease((now - d.on.began) / 900) : ease((now - l.set) / 450);
       const turn = 1 - Math.exp(-dt * (calm ? 30 : l.drag ? 9 : 1.6 * setting));
       const sway = calm || l.drag ? 0 : 1;
       l.yaw += (l.wantYaw + sway * Math.sin(clock * 0.13) * 0.005 - l.yaw) * turn;
@@ -525,9 +560,15 @@ export function Gallery() {
       if (label.current) {
         // The button keeps its place on the wall as you look about, under the room's name.
         const from = placeOf(el, 0.5485, 0.5, l);
-        const low = from.x < 12 || from.x > el.clientWidth - 170 || from.y < 60 || from.y > el.clientHeight - 60;
-        label.current.toggleAttribute('data-low', low);
-        label.current.style.transform = `translate(${from.x.toFixed(1)}px, ${from.y.toFixed(1)}px)`;
+        // Nearer, it is larger, as the lettering is.
+        const near = widest / l.zoom;
+        const low = from.x < 12 || from.x > el.clientWidth - 170 * near || from.y < 60 || from.y > el.clientHeight - 60 - 50 * near;
+        // On its way out it stays where it was: on the wall, or along the bottom.
+        if (!label.current.hasAttribute('data-parting')) {
+          label.current.toggleAttribute('data-low', low);
+          if (low !== wasLow) setLow((wasLow = low));
+        }
+        label.current.style.transform = `translate(${from.x.toFixed(1)}px, ${from.y.toFixed(1)}px) scale(${near.toFixed(4)})`;
       }
 
       if (going) {
@@ -589,7 +630,7 @@ export function Gallery() {
         here.push(i);
         const slot = i % SLOTS;
         const hang = hangAt(from, narrow);
-        seen[slot] = taken === one ? 0 : shows * ease((hung - (from + 1) * 0.13) / 0.7);
+        seen[slot] = taken === one ? 0 : shows * ease((hung - 0.14 - (from + 1) * 0.12) / 0.6);
         scene.set(`uSleeve${slot}`, hang.u, hang.v, hang.half, lifted.current[i]!);
         swing[slot] = swung[i]!;
         full[slot] = d.aboard === one || d.on?.disc === one ? 0 : 1;
@@ -615,6 +656,17 @@ export function Gallery() {
         scene.set(`uFlight${i}`, is.turn, is.edge, 1);
         scene.set(`uFlyInk${i}`, ...flight.disc.label);
       });
+      // The button's record has the second place while nothing is on its way off the player.
+      const into = d.slip && !d.off ? RECORDS.indexOf(d.slip.disc) : -1;
+      if (d.slip && into >= 0 && picking) {
+        const hang = hangAt(fromMiddle(into, row), narrow);
+        const is = slipped(d.slip, { u: hang.u, v: hang.v, r: hang.half * 0.96 }, now);
+        scene.set('uFly1', is.u, is.v, is.r, 0.25);
+        scene.set('uFlight1', is.turn, 9, 1);
+        scene.set('uFlyInk1', ...d.slip.disc.label);
+        if (is.done) d.slip = null;
+      } else d.slip = null;
+      scene.set('uBehind', d.slip ? 1 : 0);
       scene.set('uAboard', d.aboard ? 1 : 0);
       shelf.current?.toggleAttribute('data-dark', day < 0.6);
       shelf.current?.toggleAttribute('data-narrow', narrow);
@@ -623,7 +675,13 @@ export function Gallery() {
       if (metal) {
         const box = metal.getBoundingClientRect();
         const more = el.height / el.clientHeight;
-        Object.assign(plate, { x: box.left * more, y: el.height - box.bottom * more, w: box.width * more, h: box.height * more, on: Number(getComputedStyle(desk.current!).opacity) });
+        if (metal !== under) cut = { ...plate, at: plate.on > 0.3 && !calm ? now : -Infinity };
+        under = metal;
+        const is = { x: box.left * more, y: el.height - box.bottom * more, w: box.width * more, h: box.height * more };
+        // It is one piece of metal: from one set of controls to the next it draws in or out, and doesn't jump.
+        const k = ease((now - cut.at) / 380);
+        for (const side of ['x', 'y', 'w', 'h'] as const) plate[side] = cut[side] + (is[side] - cut[side]) * k;
+        plate.on = Math.min(Number(getComputedStyle(desk.current!).opacity), plate.on + dt * 4);
       } else plate.on = Math.max(0, plate.on - dt * 5);
       scene.set('uDesk', plate.x, plate.y, plate.w, plate.h);
       scene.set('uDeskOn', plate.on);
@@ -687,6 +745,7 @@ export function Gallery() {
   const touch = (thing: Thing) => {
     if (thing === 'player') toggle();
     if (thing === 'candles') feel.current.snuff();
+    if (thing === 'notebook') read(true);
     if (thing === 'records') choose(true);
     if (thing === 'film' && playing.current) step(!close.current);
   };
@@ -785,8 +844,15 @@ export function Gallery() {
       <p className={css.heard} aria-live="polite">
         {said}
       </p>
-      {!choosing && !on && <WallLabel place={label} onChoose={() => choose(true)} onNear={near => (reached.current = near)} />}
-      {!choosing && on && (
+      {(parting || (!choosing && !on)) && <WallLabel place={label} parting={parting} onChoose={slip} onNear={near => (reached.current = near && !parting)} />}
+      {!choosing && !on && !reading && (
+        <Strip place={desk} label="Listening Room">
+          {low && <Play onChoose={slip} />}
+          <About beside={low} onOpen={() => read(true)} />
+        </Strip>
+      )}
+      {reading && <Insert strip={desk} howItWasMade={howItWasMade} sources={sources} onClose={() => read(false)} />}
+      {!choosing && on && !reading && (
         <Desk
           place={desk}
           record={record}
@@ -804,6 +870,7 @@ export function Gallery() {
           onToggle={toggle}
           onStop={lift}
           onChoose={() => choose(true)}
+          onAbout={() => read(true)}
           onSeek={to => playing.current?.seek(to * record.seconds)}
           onVolume={level => {
             loud.current = level;
@@ -835,6 +902,7 @@ export function Gallery() {
             put(disc, { place: { u, v: middle - 0.3 * up * grown, r: 0.96 * grown }, edge: middle - grown });
           }}
           place={shelf}
+          strip={desk}
           row={wall}
           onTry={trying => (wall.current.trying = trying)}
           onSwing={turning => (wall.current.turning = turning)}

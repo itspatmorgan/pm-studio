@@ -22,7 +22,7 @@ uniform float uSky;
 uniform vec4 uDesk;
 // Choosing a record: how far the sleeves are up on the wall, and each one's place, half its height, and how far it is
 // lifted off its ledge. Their covers and lettering are side by side in one picture.
-uniform float uChoose, uBeside;
+uniform float uChoose, uBeside, uBehind;
 uniform vec4 uSleeve0, uSleeve1, uSleeve2, uSleeve3, uShown;
 uniform vec3 uLabel0, uLabel1, uLabel2, uLabel3;
 uniform sampler2D uSleeves;
@@ -254,12 +254,11 @@ vec3 thrown(vec2 f, float weave){
 
 // One sleeve on its own small ledge on the wall, with its name lettered beside it. It is lit by whatever the wall is lit
 // by, and by a picture light of its own when the room is dark.
-vec3 hang(vec3 col, vec2 uv, vec3 lit, vec4 at, float n, float shown, vec3 label, float swing, float full){
+vec3 hang(vec3 col, vec3 wall, vec2 uv, vec3 lit, vec4 at, float n, float shown, vec3 label, float swing, float full){
   vec2 q = (uv - at.xy) * vec2(PHOTO, 1.);
   float h = at.z;
   if (shown < 0.002 || abs(q.x) > h * 4. || abs(q.y) > h * 2.2) return col;
   float dark = 1. - 0.8 * uDay;
-  vec3 wall = col / max(lit, vec3(0.3));
   vec3 lamp = vec3(1., 0.92, 0.8) * dark;
   vec2 from = q / h;
   vec3 c = col + lit * lamp * (0.12 + 0.13 * at.w) * exp(-dot(from, from) * 0.42) * smoothstep(2.2, 1.2, abs(from.y));
@@ -367,6 +366,8 @@ void main(){
   vec2 deck = (uv - RECORD) * vec2(PHOTO, 1.), disc = deck;
   vec3 dye = uLabel;
   float spin = uSpin, printed = 1., bare = 0., aloft = 0.;
+  // The wall as it would be without that record, for what hangs in front of it.
+  vec3 plainWall = vec3(-1.), plainLit = vec3(0.);
   vec2 f0 = flying(uv, uFly0, uFlight0), f1 = flying(uv, uFly1, uFlight1);
   if (dot(f0, f0) < 1.) { aloft = 1.; disc = f0 * RIM; dye = uFlyInk0; spin = uSpin - uFlight0.x; }
   else if (dot(f1, f1) < 1.) { aloft = 1.; disc = f1 * RIM; dye = uFlyInk1; spin = uSpin + uFlight1.x; }
@@ -402,6 +403,10 @@ void main(){
   // The sheen on the grooves stays where the light is, as it does on a real record, and only trembles with the warp.
   float r = length(disc);
   vec3 noirInk = vec3(1.);
+  if (aloft > 0.5 && uBehind > 0.5) {
+    plainLit = texture2D(uRoom, uv).rgb;
+    plainWall = mix(texture2D(uNight, uv).rgb, plainLit, uDay) / max(plainLit, vec3(0.3));
+  }
   if (bare > 0.5) {
     float a = atan(deck.y, deck.x), d_ = length(deck);
     float ribs = 0.9 + 0.1 * sin(d_ * 5200.) * smoothstep(0.004, 0.006, d_);
@@ -555,19 +560,25 @@ void main(){
     col += sky * (glass * 0.75 * max(0., uSky - 1.) + lit * (down * 0.8 + walls * 0.26) * open) * worn;
   }
   vec3 bareWall = col;
+  // One going in behind the sleeves is under them, and so is its shadow.
+  bool under = uBehind > 0.5 && uFlight1.z > 0.5;
+  if (under && aloft < 0.5) col *= 1. - 0.7 * flyingShade(uv, uFly1, uFlight1);
   if (uChoose > 0.002) {
-    col = hang(col, uv, lit, uSleeve0, 0., uShown.x, uLabel0, uSwing.x, uFull.x);
-    col = hang(col, uv, lit, uSleeve1, 1., uShown.y, uLabel1, uSwing.y, uFull.y);
-    col = hang(col, uv, lit, uSleeve2, 2., uShown.z, uLabel2, uSwing.z, uFull.z);
-    col = hang(col, uv, lit, uSleeve3, 3., uShown.w, uLabel3, uSwing.w, uFull.w);
+    vec3 wall = plainWall.x < 0. ? bareWall / max(lit, vec3(0.3)) : plainWall;
+    col = hang(col, wall, uv, lit, uSleeve0, 0., uShown.x, uLabel0, uSwing.x, uFull.x);
+    col = hang(col, wall, uv, lit, uSleeve1, 1., uShown.y, uLabel1, uSwing.y, uFull.y);
+    col = hang(col, wall, uv, lit, uSleeve2, 2., uShown.z, uLabel2, uSwing.z, uFull.z);
+    col = hang(col, wall, uv, lit, uSleeve3, 3., uShown.w, uLabel3, uSwing.w, uFull.w);
   }
+  // Whatever else falls on the wall from here on falls on the sleeve, and not on the record behind it.
+  if (under && aloft > 0.5) lit = plainLit;
   // One in the air is in front of everything on the wall, and its shadow falls on all of it.
-  if (aloft > 0.5) col = bareWall;
+  if (aloft > 0.5) { if (!under) col = bareWall; }
   else {
-    col *= 1. - max(flyingShade(uv, uFly0, uFlight0), flyingShade(uv, uFly1, uFlight1));
+    col *= 1. - max(flyingShade(uv, uFly0, uFlight0), under ? 0. : flyingShade(uv, uFly1, uFlight1));
     float line_ = 1.4 * uZoom / uRes.y / (2. * LENS_TAKES.y);
     if (uFlight0.z > 0.5 && f0.x < 8.9) col *= mix(0.3, 1., smoothstep(0., line_, (length(f0) - 1.) * uFly0.z));
-    if (uFlight1.z > 0.5 && f1.x < 8.9) col *= mix(0.3, 1., smoothstep(0., line_, (length(f1) - 1.) * uFly1.z));
+    if (!under && uFlight1.z > 0.5 && f1.x < 8.9) col *= mix(0.3, 1., smoothstep(0., line_, (length(f1) - 1.) * uFly1.z));
   }
 
   // How bright the film is right now, taken at a few points. That light comes back off the screen onto everything
@@ -581,7 +592,7 @@ void main(){
   vec2 e = abs(s) - 1.;
   // Before any record is on, the room's name is lettered on that wall, as in a gallery. It goes when the lights do.
   float lettering = texture2D(uTitle, clamp(s * 0.5 + 0.5, 0., 1.)).r * step(max(e.x, e.y), 0.);
-  col *= 1. - 0.82 * lettering * smoothstep(0.36, 0.6, uDay) * (1. - uThrow) * (1. - uChoose) * (1. - aloft);
+  col *= 1. - 0.82 * lettering * smoothstep(0.36, 0.6, uDay) * (1. - uThrow) * smoothstep(0.22, 0., uChoose) * (1. - aloft);
   float inside = 1. - smoothstep(-0.012, 0.008, max(e.x, e.y));
   col = mix(col, col * (0.45 + 0.55 * uDay) * (1. - 0.45 * uSun), inside * uThrow * smoothstep(0., 0.04, dot(glow, vec3(0.333))));
   col += lit * (thrown(s * 0.5 + 0.5, weave) + 0.02) * inside * power * dark;
@@ -667,7 +678,7 @@ void main(){
   // The desk's shadow on what is behind it, and the desk, while it is coming or going.
   if (uDeskOn > 0.001) {
     float near_ = max(0., deskEdge(gl_FragCoord.xy + vec2(0., 0.012 * uRes.y), 0.004 * uRes.y)) / uRes.y;
-    col *= 1. - uDeskOn * (0.5 * exp(-near_ * 38.) + 0.2 * exp(-near_ * 9.));
+    col *= 1. - uDeskOn * (1. - 0.45 * uDay) * (0.5 * exp(-near_ * 38.) + 0.2 * exp(-near_ * 9.));
   }
   // The lens: darker toward the corners of the frame, more so at night.
   col *= 1. - (0.08 + 0.26 * (1. - uDay)) * pow(length(p * vec2(1. / max(wide, 1.), 1.)) * 1.45, 2.4);

@@ -9,6 +9,7 @@ const SIGNS = {
   back: <path d="M19 12H5M11 6l-6 6 6 6" />,
   on: <path d="M5 12h14M13 6l6 6-6 6" />,
   over: <path d="M12.5 4.5H4v15h8.5M12.5 2.5v19M16 6.2c2.9.9 4.5 3 4.5 5.8s-1.6 4.9-4.5 5.8M18.6 19.3 16 17.8l1.5-2.6" />,
+  insert: <path d="M12 6.2C10 4.8 7 4.4 3.5 4.6v13.6c3.5-.2 6.5.2 8.5 1.6 2-1.4 5-1.8 8.5-1.6V4.6C17 4.4 14 4.8 12 6.2Zm0 0v13.6" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
 };
 export function Icon({ of }: { of: keyof typeof SIGNS }) {

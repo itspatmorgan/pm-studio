@@ -11,7 +11,8 @@ The Unknown Arts Listening Room is a place to hear my music. You're in a quiet r
 
 - **Pick a record.** There are three, and each brings its own light, its own film and its own version of the room.
 - **Open the mix.** Every instrument has a fader, and every fader holds up something in the room. Turn down the piano in *Ocean of Memories* and the candles go down with it.
-- **Touch things.** Look around, step up to the film, put out the candles, or turn a sleeve over to see how the record was made.
+- **Touch things.** Look around, step up to the film, put out the candles, or turn a sleeve over to see how that record was made.
+- **Read the insert.** The notebook on the table has a note from me, and what the whole room is made of.
 
 You're the conductor, and the room is part of the orchestra.
 
