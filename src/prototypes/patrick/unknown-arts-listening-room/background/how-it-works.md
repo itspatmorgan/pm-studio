@@ -3,11 +3,11 @@ studioId: 5mgn9899v7vy4a2c
 title: How It Works
 ---
 
-A technical guide to the Listening Room, for whoever changes it: how it is put together, the rules it keeps, and how to add to it. The story and the ideas behind it are in the [Overview](../overview.md).
+A technical guide to the Listening Room, for whoever changes it: how it is put together, the rules it keeps, and how to add to it. The thinking behind the structure is in [System Design](../system-design.md), and the story in the [Overview](../overview.md).
 
-## The room and its records
+## Where things are
 
-There are two halves, and each can change without the other.
+The code is in two halves, and each can change without the other.
 
 - **The room** is the place and everything in it: the painting, the player, the projector, the shelf, the mixing board. It can hang, play, light and mix any record, and it names none of them.
 - **A record** is one folder. It holds the song, its instruments, its film, its sleeve, its words, what it does to the room, and how each of those was made.
@@ -38,7 +38,7 @@ The early directions have code and media of their own, and share little with the
 
 ## Adding a record
 
-A record is made in seven steps: song, film, sleeve, room, shelf, credits, release. `_records/README.md` has each one, with the commands. Everything but the credits and one line in `_records/index.ts` stays inside the record's folder.
+A record is made in seven steps: song, film, sleeve, room, shelf, credits, stream. `_records/README.md` has each one, with the commands. Everything but the credits and one line in `_records/index.ts` stays inside the record's folder.
 
 The song has to begin from its **original stems**, which are not in the studio. They are in Patrick's own folder of songs. Keep a backup of it: the records can be made again from those files, and from nothing else.
 
@@ -55,7 +55,9 @@ Large files are in `hosted-media/` folders. Git holds only a list of them, and t
 | `hosted-media/breakdown/` | Pictures for the Visual Breakdown |
 | `hosted-media/board/`, `rooms/`, `excerpts/`, `stems/` | What the early directions play and show |
 
-Songs, films and instruments are the heavy part, about 25 to 45 MB a record. Releasing them with `pnpm media release <file> --serve` puts them at the studio's public media address, and the site plays them from there. A build then carries only the record's sleeve. A file that hasn't been released is carried in the build instead, and must be under 25 MB.
+Songs, films and instruments are marked `streamed` in their folder's `media.json` (`pnpm media stream <path>`). A build neither downloads nor carries them: importing one gives an address under `/hosted/`, and the site's worker reads the file from private storage as it plays. It answers only for files the published pages use. On a computer that doesn't have one, the dev server downloads it the first time it's played.
+
+To take a song down, remove its record and publish. It stops playing on the live site at once, and its stored copy is cleared by the weekly cleanup once nothing uses it. A browser that has played it may keep its copy for a day.
 
 ## What loads, and when
 
@@ -69,19 +71,6 @@ Songs, films and instruments are the heavy part, about 25 to 45 MB a record. Rel
 
 The rule behind it: nothing is downloaded before the moment that needs it. Opening the room costs the same however many records there are.
 
-## How it grows
+## Limits to know
 
-What doesn't change with the number of records: how quickly the room opens, what one record costs to play, and, once songs and films are released, how long a build takes. Storage is a matter of cents a month even for hundreds.
-
-What does change, and what suits each size:
-
-| | Up to about 20 | About 100 | About 200 |
-| --- | --- | --- | --- |
-| **Finding a record** | One row on the wall, a few in view at a time | Too long to slide along. Records in crates, by album or mood, with one crate on the wall | Crates, and a search |
-| **Code sent to the browser** | Every record's file, about 2 KB each | A short list of titles and sleeves first, and the rest of a record when it's chosen | The same |
-| **What the wall keeps ready** | Every record | Only those near the ones in view | The same |
-| **Looks for the room** | A few, shared | Families of looks, each loaded when it's needed | The same |
-| **Making a record** | Its film is cut by hand | The film is the slowest part: a shared library of cleared footage, with each shot described | The same, with a first cut suggested for Patrick to finish |
-| **Files on a computer** | Every file, under 1 GB | Only the records being worked on | The same |
-
-One folder for each record is what keeps that road open. The list and the rest can be split, records can be grouped, and files can move, without opening the room or any other record.
+The room is built for about twenty records. Past that, the wall needs a way to browse, the page should fetch a record's details only when it's chosen, and the shelf should draw only the records near the ones in view. [System Design](../system-design.md) has the reasoning.

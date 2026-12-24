@@ -64,5 +64,6 @@ It took two days. The 20 images I kept cost about $1 at Google's published price
 ## More about it
 
 - [Visual Breakdown](./visual-breakdown.excalidraw): the room, layer by layer
-- [How It Works](./background/how-it-works.md): how it's put together, and how to add a record
+- [System Design](./system-design.md): how the parts fit together, how the media is handled, and how far it can grow
+- [How It Works](./background/how-it-works.md): the technical guide, for changing it or adding a record
 - [Sources and Credits](./background/sources-and-credits.md): every film, recording and picture in it

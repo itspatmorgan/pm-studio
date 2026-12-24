@@ -37,8 +37,6 @@ export class Turntable {
     this.on = on;
     this.seconds = seconds;
     this.el = new Audio();
-    // It may come from the studio's public media address, and a browser mutes sound from elsewhere unless it is asked for like this.
-    this.el.crossOrigin = 'anonymous';
     this.el.src = src;
     this.el.preload = 'auto';
     this.needle = ctx.createGain();

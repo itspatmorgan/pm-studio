@@ -29,7 +29,7 @@ The quickest start is the record most like it: copy its `record.ts` and `making.
 4. **Room.** In `record.ts`, choose its `light`, what each instrument `holds` up, and the `lettering` of its film. Give it its colours, its title and end times, and its notes.
 5. **Shelf.** Add it to `index.ts`. That is the only line outside its folder that the room needs.
 6. **Credits.** List its footage in `background/sources-and-credits.md`.
-7. **Release.** When it is final and Patrick agrees, `pnpm media release <file> --serve` for the song, the film and each instrument. Released files are public and are never deleted.
+7. **Stream.** `pnpm media stream _records/<record>/hosted-media/<file>` for `mix.m4a`, `film.mp4` and `parts`, by their full path from the studio's folder. The site then plays them from private storage instead of carrying them.
 
 To check it, play it to the end, pull each fader down in turn, skip along it, and read the back of its sleeve.
 
