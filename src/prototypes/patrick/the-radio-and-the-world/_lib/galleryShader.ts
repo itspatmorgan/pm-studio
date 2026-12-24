@@ -7,7 +7,7 @@ export const GALLERY = `
 precision highp float;
 uniform vec2 uRes, uLook;
 uniform float uZoom, uTime, uDay, uThrow, uLift, uHit, uSpin, uTurning, uSay, uStill, uPerc, uBass;
-uniform sampler2D uRoom, uNight, uFilm, uWords;
+uniform sampler2D uRoom, uNight, uFilm, uWords, uTitle;
 
 const float PHOTO = 16. / 9.;
 // Half of what the photograph's lens takes in, as tangents.
@@ -100,6 +100,9 @@ void main(){
   // The film on the wall. It takes the wall's own surface.
   vec2 s = (uv - MIDDLE) / HALF;
   vec2 e = abs(s) - 1.;
+  // Before any record is on, the room's name is lettered on that wall, as in a gallery. It goes when the lights do.
+  float lettering = texture2D(uTitle, clamp(s * 0.5 + 0.5, 0., 1.)).r * step(max(e.x, e.y), 0.);
+  col *= 1. - 0.82 * lettering * smoothstep(0.55, 1., uDay) * (1. - uThrow);
   float inside = 1. - smoothstep(-0.012, 0.008, max(e.x, e.y));
   col = mix(col, col * (0.45 + 0.55 * uDay), inside * uThrow);
   col += lit * (thrown(s * 0.5 + 0.5, weave) + 0.02) * inside * power * dark;

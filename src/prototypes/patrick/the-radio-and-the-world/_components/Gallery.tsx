@@ -3,7 +3,9 @@ import { FILM, FLOODS_AT, LINES, LOOP } from '../_data/flood';
 import { LYRICS } from '../_data/lyrics';
 import night from '../hosted-media/gallery/home-dark.jpg';
 import room from '../hosted-media/gallery/home.jpg';
+import hall from '../hosted-media/found/gallery-murmur.m4a';
 import { GALLERY } from '../_lib/galleryShader';
+import { Murmur } from '../_lib/murmur';
 import { Panel } from './Panel';
 import { stage, still, type Stage } from '../_lib/gl';
 import { Stems } from '../_lib/stems';
@@ -15,12 +17,17 @@ const ease = (x: number) => {
   const t = clamp(x, 0, 1);
   return t * t * (3 - 2 * t);
 };
+/** The Unknown Arts design system's two faces, for the lettering on the wall. */
+const SERIF = 'Newsreader, Georgia, serif';
+const SANS = '"Geist Variable", ui-sans-serif, system-ui, sans-serif';
 const DRY = ['piano', 'guitar', 'percussion', 'bass', 'strings'] as const;
 /** Half of what the photograph's lens takes in, as tangents: the same numbers the shader has. */
 const TAKES = { x: 0.75, y: 0.421875 };
 /** Which way the speakers are from where you stand, in radians to the right. */
 const SPEAKERS = Math.atan((0.392 - 0.5) * 2 * TAKES.x);
-type Thing = 'player' | 'records' | null;
+type Thing = 'player' | 'records' | 'film' | null;
+/** The film on the wall, in the photograph: its middle and half its size. The shader has the same numbers. */
+const FILM_AT = { u: 0.655, v: 0.42, wide: 0.1228, high: 0.164 };
 /** The widest frame: nearly the whole photograph, with a little left over to look around in. */
 const fit = (wide: number) => Math.min((2 * TAKES.x * 0.88) / wide, 2 * TAKES.y * 0.88);
 
@@ -42,6 +49,7 @@ function thingAt(box: DOMRect, x: number, y: number, yaw: number, pitch: number,
   const v = 0.5 - dy / dz / (2 * TAKES.y);
   if (u > 0.28 && u < 0.5 && v > 0.42 && v < 0.56) return 'player';
   if (u > 0.275 && u < 0.545 && v > 0.63 && v < 0.76) return 'records';
+  if (Math.abs(u - FILM_AT.u) < FILM_AT.wide && Math.abs(v - FILM_AT.v) < FILM_AT.high) return 'film';
   return null;
 }
 
@@ -58,6 +66,10 @@ export function Gallery() {
   /** The pointer on the player's scale: it crosses as the record plays. */
   const pointer = useRef<HTMLElement>(null);
   const stems = useRef<Stems | null>(null);
+  /** The room's own sound, before a record is on. It starts at your first press, since a browser allows nothing sooner. */
+  const murmur = useRef<Murmur | null>(null);
+  /** Whether you have stepped up to the film. */
+  const close = useRef(false);
   // Which way you are looking, in radians, and the drag that is turning your head.
   const look = useRef({ yaw: 0, pitch: 0, zoom: 0, wantYaw: 0, wantPitch: 0, wantTight: 1, drag: null as null | { x: number; y: number; far: number } });
 
@@ -65,6 +77,7 @@ export function Gallery() {
     if (stems.current) return;
     const song = (stems.current = new Stems());
     song.volume(loud.current);
+    murmur.current?.present(false, 2.5);
     setOn(true);
     const film = video.current;
     if (film) {
@@ -80,9 +93,20 @@ export function Gallery() {
     stems.current = null;
     video.current?.pause();
     setOn(false);
+    murmur.current?.present(true, 4);
+    if (close.current) {
+      close.current = false;
+      Object.assign(look.current, { wantYaw: 0, wantPitch: 0, wantTight: 1 });
+    }
   }, []);
 
-  useEffect(() => () => stems.current?.dispose(), []);
+  useEffect(
+    () => () => {
+      stems.current?.dispose();
+      murmur.current?.dispose();
+    },
+    [],
+  );
 
   useEffect(() => {
     const el = canvas.current;
@@ -108,6 +132,32 @@ export function Gallery() {
       scene.picture('uWords', 3, words);
     };
     write([]);
+
+    // The lettering on the wall, as a gallery puts a show's name by the door.
+    const title = document.createElement('canvas');
+    title.width = 1024;
+    title.height = 768;
+    const letter = () => {
+      const ink = title.getContext('2d')!;
+      ink.fillStyle = '#000';
+      ink.fillRect(0, 0, title.width, title.height);
+      ink.fillStyle = '#fff';
+      ink.textBaseline = 'alphabetic';
+      ink.font = `400 112px ${SERIF}`;
+      ink.fillText('Unknown Arts', 70, 292);
+      ink.fillText('Listening Room', 70, 408);
+      ink.font = `italic 400 46px ${SERIF}`;
+      ink.fillText('Patrick Morgan', 74, 500);
+      ink.globalAlpha = 0.6;
+      ink.font = `400 26px ${SANS}`;
+      ink.fillText('Choose a record and put it on.', 72, 600);
+      ink.fillText('The lights will go down.', 72, 638);
+      ink.globalAlpha = 1;
+      scene.picture('uTitle', 4, title);
+    };
+    letter();
+    // The typefaces may still be on their way; letter the wall again once they are here.
+    void Promise.all([document.fonts.load(`112px ${SERIF}`), document.fonts.load(`italic 46px ${SERIF}`), document.fonts.load(`26px ${SANS}`)]).then(letter, () => {});
 
     let frame = 0;
     let last = performance.now();
@@ -169,7 +219,7 @@ export function Gallery() {
       const wide = el.width / Math.max(1, el.height);
       const widest = fit(wide);
       // You can turn as far as the photograph goes. Closer in, there is more to look round at.
-      const tight = l.zoom || widest;
+      const tight = widest * l.wantTight;
       const yawMost = Math.max(0, Math.atan(TAKES.x) - Math.atan((tight * wide) / 2)) + 0.02;
       const pitchMost = Math.max(0, Math.atan(TAKES.y) - Math.atan(tight / 2));
       l.wantYaw = clamp(l.wantYaw, -yawMost, yawMost);
@@ -227,6 +277,21 @@ export function Gallery() {
   const touch = (thing: Thing) => {
     if (thing === 'player') (stems.current ? lift : play)();
     if (thing === 'records') setReading(true);
+    if (thing === 'film' && stems.current) step(!close.current);
+  };
+  /** Step up to the film so it fills your view, or step back to the room. It is always your choice. */
+  const step = (nearer: boolean) => {
+    const el = canvas.current;
+    if (!el) return;
+    close.current = nearer;
+    const wide = el.clientWidth / Math.max(1, el.clientHeight);
+    const frame = Math.max(2 * FILM_AT.high * 2 * TAKES.y, (2 * FILM_AT.wide * 2 * TAKES.x) / wide) * 1.34;
+    Object.assign(
+      look.current,
+      nearer
+        ? { wantYaw: Math.atan((FILM_AT.u - 0.5) * 2 * TAKES.x), wantPitch: Math.atan((0.5 - FILM_AT.v) * 2 * TAKES.y) - 0.035, wantTight: clamp(frame / fit(wide), 0.3, 1) }
+        : { wantYaw: 0, wantPitch: 0, wantTight: 1 },
+    );
   };
   const move = (event: PointerEvent<HTMLCanvasElement>) => {
     const l = look.current;
@@ -240,11 +305,15 @@ export function Gallery() {
       l.wantYaw -= dx * reach;
       l.wantPitch += dy * reach;
     }
-    setOver(at(event));
+    const thing = at(event);
+    setOver(thing === 'film' && !stems.current ? null : thing);
   };
   const keys = (event: KeyboardEvent<HTMLElement>) => {
     const l = look.current;
-    if (event.key === 'Escape') setReading(false);
+    if (event.key === 'Escape') {
+      setReading(false);
+      if (close.current) step(false);
+    }
     else if (event.key === 'ArrowLeft') l.wantYaw -= 0.05;
     else if (event.key === 'ArrowRight') l.wantYaw += 0.05;
     else if (event.key === 'ArrowUp') l.wantPitch += 0.04;
@@ -254,7 +323,17 @@ export function Gallery() {
   };
 
   return (
-    <main className={css.scene} tabIndex={-1} onKeyDown={keys}>
+    <main
+      className={css.scene}
+      tabIndex={-1}
+      onKeyDown={keys}
+      onPointerDownCapture={() => {
+        if (murmur.current) return;
+        murmur.current = new Murmur(hall);
+        // A press that puts the record on should not be met by a room full of voices first.
+        window.setTimeout(() => !stems.current && murmur.current?.present(true, 3), 150);
+      }}
+    >
       <canvas
         ref={canvas}
         className={`${css.canvas} ${over ? css.hand : css.grab}`}
@@ -269,12 +348,12 @@ export function Gallery() {
           if (drag && drag.far < 8) touch(at(event));
         }}
         onPointerCancel={() => (look.current.drag = null)}
-        onWheel={event => (look.current.wantTight = clamp(look.current.wantTight * Math.exp(event.deltaY * 0.0015), 0.4, 1))}
+        onWheel={event => (look.current.wantTight = clamp(look.current.wantTight * Math.exp(event.deltaY * 0.0015), 0.3, 1))}
         role="img"
         aria-label={
           on
             ? 'A listening room at night: candles burning in the far corner, Persian rugs on the floor, moonlight from the window. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman, long ago.'
-            : 'A white listening room in daylight: a wall-mounted record player with a shelf of records under it, an olive tree, two Persian rugs, a bench with a blanket and an open notebook, candles and dried grasses in the corner, a tall window. The wall beside the player is bare.'
+            : 'A white listening room in daylight: a wall-mounted record player with a shelf of records under it, an olive tree, two Persian rugs, a bench with a blanket and an open notebook, candles and dried grasses in the corner, a tall window. On the wall beside the player, in plain lettering: Unknown Arts Listening Room, Patrick Morgan.'
         }
       />
       <video ref={video} src={FILM.src} muted loop playsInline preload="auto" hidden />
@@ -310,6 +389,10 @@ export function Gallery() {
                 ))}
               </p>
             ))}
+            <small>
+              Music and words by Patrick Morgan. The film is This Charming Couple (1950), public domain, from the Prelinger Archives. The sound of the room is a hall of the Kunsthistorisches Museum in Vienna,
+              recorded by raphaelr, public domain. The room itself was painted by a model, Nano Banana.
+            </small>
           </div>
         </div>
       )}
