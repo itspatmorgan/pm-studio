@@ -1,0 +1,18 @@
+{
+  "room.level": -2,
+  "room.direct": 45,
+  "room.lowCut": 20,
+  "room.highCut": 20000,
+  "reverb.amount": 50,
+  "reverb.size": 3.5,
+  "echo.amount": 30,
+  "echo.time": 310,
+  "echo.repeats": 32,
+  "echo.tone": 1800,
+  "handover.fadeOut": 2.5,
+  "handover.under": 0,
+  "handover.fadeIn": 4,
+  "record.dry": 90,
+  "record.reverb": 120,
+  "record.echo": 100
+}

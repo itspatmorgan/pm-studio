@@ -6,6 +6,7 @@ import room from '../hosted-media/gallery/home.jpg';
 import hall from '../hosted-media/found/gallery-murmur.m4a';
 import { GALLERY } from '../_lib/galleryShader';
 import { Murmur } from '../_lib/murmur';
+import { sharedRoomMix } from '../_lib/sharedRoomMix';
 import { Panel } from './Panel';
 import { stage, still, type Stage } from '../_lib/gl';
 import { Stems } from '../_lib/stems';
@@ -77,7 +78,7 @@ export function Gallery() {
     if (stems.current) return;
     const song = (stems.current = new Stems());
     song.volume(loud.current);
-    murmur.current?.present(false, 2.5);
+    murmur.current?.present(false);
     setOn(true);
     const film = video.current;
     if (film) {
@@ -93,12 +94,15 @@ export function Gallery() {
     stems.current = null;
     video.current?.pause();
     setOn(false);
-    murmur.current?.present(true, 4);
+    murmur.current?.present(true);
     if (close.current) {
       close.current = false;
       Object.assign(look.current, { wantYaw: 0, wantPitch: 0, wantTight: 1 });
     }
   }, []);
+
+  // The room's sound follows its mix, as it is set on the Sound Board or in its file.
+  useEffect(() => sharedRoomMix.subscribe(() => murmur.current?.shape(sharedRoomMix.now().mix)), []);
 
   useEffect(
     () => () => {
@@ -235,9 +239,10 @@ export function Gallery() {
       if (playing) {
         // The music fills the room. It leans only slightly toward the speakers as you turn; nothing else is heard.
         const pan = clamp(Math.sin(SPEAKERS - l.yaw) * 1.2, -0.3, 0.3);
-        for (const part of DRY) song!.mix(part, 0.9 + 0.1 * liftUp, pan);
-        song!.mix('reverb', 1.2 - 0.2 * liftUp);
-        song!.mix('delay', 1);
+        const mix = sharedRoomMix.now().mix;
+        for (const part of DRY) song!.mix(part, mix['record.dry'] / 100 + 0.1 * liftUp, pan);
+        song!.mix('reverb', Math.max(0, mix['record.reverb'] / 100 - 0.2 * liftUp));
+        song!.mix('delay', mix['record.echo'] / 100);
       }
 
       const nowLine = playing ? LINES.findIndex(line => at >= line.from && at < line.to) : -1;
@@ -329,9 +334,9 @@ export function Gallery() {
       onKeyDown={keys}
       onPointerDownCapture={() => {
         if (murmur.current) return;
-        murmur.current = new Murmur(hall);
+        murmur.current = new Murmur(hall, sharedRoomMix.now().mix);
         // A press that puts the record on should not be met by a room full of voices first.
-        window.setTimeout(() => !stems.current && murmur.current?.present(true, 3), 150);
+        window.setTimeout(() => !stems.current && murmur.current?.present(true), 150);
       }}
     >
       <canvas

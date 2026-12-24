@@ -1,0 +1,17 @@
+// Keeps the room's sound, as set on the Sound Board, in _sound/room.json, which the Gallery plays with.
+import { defineFunction, FunctionError } from '@module/functions';
+import { whole, type RoomMix } from '../_lib/roomMix';
+
+export default defineFunction({
+  secrets: [],
+  saves: ['_sound'],
+  published: false,
+  input(body: unknown): RoomMix {
+    if (!body || typeof body !== 'object') throw new FunctionError('Send the mix.');
+    return whole(body);
+  },
+  async run({ input, save }) {
+    await save('_sound/room.json', `${JSON.stringify(input, null, 2)}\n`);
+    return { saved: true };
+  },
+});

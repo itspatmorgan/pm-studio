@@ -8,6 +8,7 @@
   "systemId": "h3km0jrgm7p9zny3",
   "order": [
     "the-gallery.tsx",
+    "sound-board.tsx",
     "storyboard.tsx",
     "verse-into-chorus.tsx",
     "comes-back-to-you.tsx",
