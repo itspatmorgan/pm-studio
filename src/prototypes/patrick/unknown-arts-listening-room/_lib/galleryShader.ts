@@ -6,7 +6,7 @@
 export const GALLERY = `
 precision highp float;
 uniform vec2 uRes, uLook;
-uniform float uZoom, uTime, uDay, uThrow, uSpin, uTurning, uSay, uStill, uBlinds, uSun, uWater;
+uniform float uZoom, uTime, uDay, uThrow, uSpin, uTurning, uSay, uUnder, uDark, uStill, uBlinds, uSun, uWater;
 // What the mixing desk's faders are holding up, each 1 while its instrument plays in full and up to a third more. They are
 // the only thing that changes the room while a record plays. Of the water: the light on it, how clear it is, and how far
 // its movement has got. Of the night: the neon, the streetlight and the rain. Of the end of the day: how high the sun is,
@@ -239,17 +239,17 @@ float flyingShade(vec2 uv, vec4 at, vec3 how){
 
 vec3 film(vec2 uv){
   vec3 c = texture2D(uFilm, clamp(uv, 0.003, 0.997)).rgb;
-  return mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, uColour) * uTint;
+  return mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, uColour) * uTint * (1. - uDark);
 }
 
-// What the projector is throwing at one point of its frame: the film, with the words burnt in low.
+// What the projector is throwing at one point of its frame: the film, with whatever is lettered on it.
 vec3 thrown(vec2 f, float weave){
   vec3 c = film(f + weave);
   // Its brightest frames would burn out on a white wall, so they are held back as the film stock would.
   c *= 1. - 0.34 * smoothstep(0.35, 1., dot(c, vec3(0.3, 0.59, 0.11)));
   float low = smoothstep(0.62, 0.86, f.y);
-  float word = texture2D(uWords, vec2(f.x, (f.y - 0.7) / 0.25)).r * step(0.7, f.y) * step(f.y, 0.95);
-  c *= 1. - 0.5 * low * uSay;
+  vec3 word = texture2D(uWords, f + weave).rgb;
+  c *= 1. - 0.5 * low * uUnder;
   c += vec3(1., 0.95, 0.84) * word * uSay;
   return c * (1. - 0.3 * pow(length(f - 0.5) * 1.5, 3.));
 }

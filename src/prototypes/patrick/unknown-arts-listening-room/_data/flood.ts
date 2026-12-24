@@ -20,5 +20,5 @@ export const LINES: { from: number; to: number; lines: string[] }[] = [
   { from: 42, to: 46.6, lines: ['And it all comes back to you in the end'] },
   { from: 47.2, to: 51.8, lines: ['All my biggest hopes and dreams'] },
   { from: 52.4, to: 56.8, lines: ['The pain and all my insecurities'] },
-  { from: 57.4, to: 62, lines: ['They all comes back to you, baby'] },
+  { from: 57.4, to: 62, lines: ['They all come back to you, baby'] },
 ];

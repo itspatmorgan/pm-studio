@@ -4,6 +4,8 @@ title: Sources and Credits
 ---
 Everything in the piece that Patrick didn't make and a model didn't make, with where it came from and what allows its use. Each licence was read on the item's own page.
 
+The music is Patrick's own. The stems for *Ocean of Memories* and *Noir* stop while the last notes are still ringing, so the last few seconds of reverb on those two were made in code from the notes before them.
+
 | What | Used in | From | Licence |
 | --- | --- | --- | --- |
 | [Amateur film: Chicago World's Fair] (1933): the fair from the air and from the lake; a woman in a hat, laughing | `found/reel.mp4`, `found/looks.mp4` (Film Through Three Cities) | [archive.org/details/ChicagoW1933](https://archive.org/details/ChicagoW1933), Prelinger Archives | Public domain (marked on the item) |

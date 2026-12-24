@@ -105,7 +105,7 @@ export const ACTS: Act[] = [
       },
       {
         plays: '1010111',
-        words: ['The pain and all my insecurities', 'They all comes back to you, baby'],
+        words: ['The pain and all my insecurities', 'They all come back to you, baby'],
         frames: [embrace, above],
         fills: 1,
         sees: 'Faster cuts, two pictures laid over each other. On the last bar it starts to pull away.',
@@ -165,7 +165,7 @@ export const ACTS: Act[] = [
       },
       {
         plays: '1010111',
-        words: ['The pain and all my insecurities', 'They all comes back to you, baby'],
+        words: ['The pain and all my insecurities', 'They all come back to you, baby'],
         frames: [kiss, threshold, fire],
         fills: 1,
         sees: 'The life they dreamed of that night: carried over a threshold, a fire, a kiss. Imagined, so it flickers.',
@@ -224,7 +224,7 @@ export const ACTS: Act[] = [
       },
       {
         plays: '1110111',
-        words: ['The pain and all my insecurities', 'They all comes back to you, baby'],
+        words: ['The pain and all my insecurities', 'They all come back to you, baby'],
         frames: [close],
         fills: 1,
         sees: 'The layers fall away one by one until only the look from the first verse is left, filling the screen.',

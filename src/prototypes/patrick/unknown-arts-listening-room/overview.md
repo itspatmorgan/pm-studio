@@ -32,7 +32,7 @@ Once there was a room, it no longer had to be about one song. The room became th
 | --- | --- |
 | Music | Mine. The mixer plays the real stems |
 | Room and sleeves | Painted by Nano Banana, one request at a time |
-| Films | Cut to each song from public domain footage |
+| Films | Cut to each song from public domain footage, with a title and end credits in the lettering of its sleeve |
 | Light, water, rain, smoke and shadows | Drawn live in code, over the painting |
 | Sound of the room | A public domain recording of a museum hall in Vienna, played through the same reverb as the records |
 

@@ -1,7 +1,8 @@
-/** Patrick's words for the whole of Ocean of Memories. Nothing is sung, so where they fall is a reading of the music. */
+/** Patrick's words for the whole of Ocean of Memories. Nothing is sung, so where they fall is a reading of the music.
+ * The piano has the opening to itself: the words begin when the drums do, at 10.4 seconds. */
 export const WORDS: { from: number; to: number; lines: string[] }[] = [
-  { from: 1, to: 8.6, lines: ['Somewhere deep within the ocean of my memories'] },
-  { from: 11.2, to: 19, lines: ['There’s a message in a bottle full of broken dreams'] },
+  { from: 10.6, to: 15, lines: ['Somewhere deep within the ocean of my memories'] },
+  { from: 15.8, to: 20.6, lines: ['There’s a message in a bottle full of broken dreams'] },
   { from: 21.4, to: 25.8, lines: ['Waiting on the day when it will wash ashore for me'] },
   { from: 26.4, to: 30.4, lines: ['Bringing me some peace of mind'] },
   { from: 31.8, to: 36, lines: ['Since everything I’ve done', 'And everything I do'] },
@@ -9,7 +10,7 @@ export const WORDS: { from: number; to: number; lines: string[] }[] = [
   { from: 42, to: 46.6, lines: ['And it all comes back to you in the end'] },
   { from: 47.2, to: 51.8, lines: ['All my biggest hopes and dreams'] },
   { from: 52.4, to: 56.8, lines: ['The pain and all my insecurities'] },
-  { from: 57.4, to: 62, lines: ['They all comes back to you, baby'] },
+  { from: 57.4, to: 62, lines: ['They all come back to you, baby'] },
   { from: 62.9, to: 67.4, lines: ['You could light me up and throw me down', 'Like I was just another cigarette'] },
   { from: 67.9, to: 70.2, lines: ['You smoked out in the alley on your break'] },
   { from: 70.6, to: 73, lines: ['And I would come and pick you up'] },
@@ -21,7 +22,7 @@ export const WORDS: { from: number; to: number; lines: string[] }[] = [
   { from: 94.2, to: 98.8, lines: ['And it all comes back to you in the end'] },
   { from: 99.4, to: 104, lines: ['All my biggest hopes and dreams'] },
   { from: 104.6, to: 109, lines: ['The pain and all my insecurities'] },
-  { from: 109.6, to: 114.2, lines: ['They all comes back to you, baby'] },
+  { from: 109.6, to: 114.2, lines: ['They all come back to you, baby'] },
   { from: 125.8, to: 130, lines: ['And somehow no matter how far away I go'] },
   { from: 130.6, to: 135.2, lines: ['I always feel like you’re still here'] },
   { from: 136.2, to: 140.4, lines: ['And despite how hard I try to let it slide'] },
@@ -29,5 +30,5 @@ export const WORDS: { from: number; to: number; lines: string[] }[] = [
   { from: 146.6, to: 153.2, lines: ['And it all comes back to you in the end'] },
   { from: 154, to: 160.6, lines: ['All my biggest hopes and dreams'] },
   { from: 161.4, to: 168, lines: ['The pain and all my insecurities'] },
-  { from: 168.8, to: 176.8, lines: ['They all comes back to you, baby'] },
+  { from: 168.8, to: 176.8, lines: ['They all come back to you, baby'] },
 ];

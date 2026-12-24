@@ -42,7 +42,7 @@ export type Disc = {
   title: string;
   /** The front of its sleeve. */
   cover: string;
-  /** How long it plays, in seconds. */
+  /** How long it plays, in seconds, until the last of it has died away. */
   seconds: number;
   length: string;
   /** Its whole mix, played once through. */
@@ -51,8 +51,12 @@ export type Disc = {
   gain: number;
   /** What it does to the room: sinks it under water, turns it into a wet night in a film noir, or catches the end of the day. */
   light: 'water' | 'blinds' | 'sun';
-  /** What the projector throws while it plays, cut to the song and as long as it. `tint` is the colour of its light. */
-  film: { src: string; colour: boolean; tint: [number, number, number] };
+  /**
+   * What the projector throws while it plays, cut to the song. `tint` is the colour of its light. It has a title first,
+   * and the picture `opens` on a bar line; The End comes up over the last shot at `ends`, and once the last note has
+   * been played, at `credits`, there is the `billing`: what each was, and who or what it was.
+   */
+  film: { src: string; colour: boolean; tint: [number, number, number]; opens: number; ends: number; credits: number; billing: [string, ...string[]][] };
   /** Words the projector burns into the film, and when. */
   words?: { from: number; to: number; lines: string[] }[];
   desk: DeskSpec;
@@ -73,8 +77,8 @@ export const RECORDS: Disc[] = [
     id: 'ocean',
     title: 'Ocean of Memories',
     cover: oceanCover,
-    seconds: 189.13,
-    length: '3:09',
+    seconds: 195.5,
+    length: '3:15',
     src: ocean,
     gain: 1.05,
     light: 'water',
@@ -82,6 +86,13 @@ export const RECORDS: Disc[] = [
       src: oceanFilm,
       colour: false,
       tint: [1.06, 0.98, 0.86],
+      opens: 5.22,
+      ends: 183,
+      credits: 189.6,
+      billing: [
+        ['Music and lyrics', 'Patrick Morgan'],
+        ['Pictures from', 'This Charming Couple, 1950', 'Where the Mountains Meet the Sea, 1959', 'Have I Told You Lately That I Love You?, 1958', 'Boats, 1938'],
+      ],
     },
     words: WORDS,
     desk: {
@@ -110,8 +121,8 @@ export const RECORDS: Disc[] = [
     id: 'noir',
     title: 'Noir',
     cover: noirCover,
-    seconds: 165.5,
-    length: '2:45',
+    seconds: 172,
+    length: '2:52',
     src: noir,
     gain: 0.82,
     light: 'blinds',
@@ -119,6 +130,14 @@ export const RECORDS: Disc[] = [
       src: noirFilm,
       colour: false,
       tint: [0.98, 1, 1.03],
+      opens: 5.52,
+      ends: 160.4,
+      credits: 166.2,
+      billing: [
+        ['Music', 'Patrick Morgan'],
+        ['Pictures from', 'The Big Combo, 1955', 'He Walked by Night, 1948'],
+        ['Photographed by', 'John Alton'],
+      ],
     },
     desk: {
       level: 0.989,
@@ -147,8 +166,8 @@ export const RECORDS: Disc[] = [
     id: 'childs-play',
     title: 'Child’s Play',
     cover: childsPlayCover,
-    seconds: 216,
-    length: '3:36',
+    seconds: 219.4,
+    length: '3:39',
     src: childsPlay,
     gain: 1,
     light: 'sun',
@@ -156,6 +175,13 @@ export const RECORDS: Disc[] = [
       src: childsPlayFilm,
       colour: true,
       tint: [1, 0.97, 0.9],
+      opens: 5.65,
+      ends: 206.6,
+      credits: 213,
+      billing: [
+        ['Music', 'Patrick Morgan'],
+        ['Pictures from', 'A Visit to Santa, 1963', 'A Penneys toy commercial', 'Someone’s home movie of a fairground', 'Coney Island, U.S.A., 1952'],
+      ],
     },
     desk: {
       level: 0.989,

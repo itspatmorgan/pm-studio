@@ -470,56 +470,56 @@
       "size": 3532767
     },
     "parts/noir/bass.aac": {
-      "sha256": "cacda8da7a17c3152cc8a07df3d9445bf670d9d36e171431db4ba110e1403db1",
-      "size": 2708746
+      "sha256": "40259cade861d3c4f516f7746d643ed71984b488330f636d6734805be99a04be",
+      "size": 2730180
     },
     "parts/noir/bells.aac": {
-      "sha256": "556a9f8a7dd1dbd2d4c78efefcd22114aeb60100343df07505230615af1a3112",
-      "size": 2721646
+      "sha256": "ceddbd5de0ab941063fb609bc87857c2145876a68e954e3ebf4b60bac871f7e7",
+      "size": 2740747
     },
     "parts/noir/drums.aac": {
-      "sha256": "9d174af89d1dd93e9058f4b811225ecdab1e420586f7e314e157c5d3ce0a4ca6",
-      "size": 2775785
+      "sha256": "6290e7c035fff58d4ef481b2ddf564fc1b86a9419676045e1b56ce23bca750ed",
+      "size": 2818065
     },
     "parts/noir/horns.aac": {
-      "sha256": "8f1df104c07e0ea2b8c8a2a3f6901b2529acef4694db8b16ae3d2cb09bb474cd",
-      "size": 2706832
+      "sha256": "152626bb7c8210dff79a38f6f7b7526639b168284bf03f10c8ac347f07bb5e84",
+      "size": 2728300
     },
     "parts/noir/keys.aac": {
-      "sha256": "56178d116b71bb2ced259644706a90e0212e97b6e7533610bb63131ed40be9c8",
-      "size": 2715546
+      "sha256": "0cfea6ab84eea2f0bbb20038c8a22c37625a1f735e6bb9a19c3fd77ea80ef935",
+      "size": 2769279
     },
     "parts/ocean/bass.aac": {
-      "sha256": "5d32073f36291cae11e5105ea5063a1b80e5c88692e104c358ad61d626271cc1",
-      "size": 3145406
+      "sha256": "0bcd2e079426e859afb2dc4a1b1beac4dd7a63542103bcbbd3509514910508e4",
+      "size": 3167754
     },
     "parts/ocean/guitar.aac": {
-      "sha256": "e90f3c785e3e60f2d89b316d3c9fa6fbea87ad5c611dfa4d1327c0eb702bd908",
-      "size": 3100733
+      "sha256": "dc556a78809589ec219e69861d6aa1284d5cfb7915f1badf87325c8dad704673",
+      "size": 3136839
     },
     "parts/ocean/percussion.aac": {
-      "sha256": "05bbc4bca3d5b450f30fad46b78f468cde6f2eb9d9f7149090cec527db6f87dc",
-      "size": 3195174
+      "sha256": "318ec1dfdd52ec14f3b9f0643deb12964164bb53d4a7a238e43949e14dd14a27",
+      "size": 3242920
     },
     "parts/ocean/piano.aac": {
-      "sha256": "f1b5e22ceefa1528178ad757d8b6e1bdcb5e7a85470df0147de157f56e71b57b",
-      "size": 3094338
+      "sha256": "73176ed5d9ad13ccdb8247a53a45f2858e496d558e9fef6b3dbc1a4d3dc876ad",
+      "size": 3128308
     },
     "parts/ocean/strings.aac": {
-      "sha256": "c05735444e691efecce4cd3693447e2eba762596bf8cf16d737a56f818ac4323",
-      "size": 3095012
+      "sha256": "96e84a941dd61cb1dceca5d7b685c512dfcc936a97d56cdcc6c42383b07827fa",
+      "size": 3117144
     },
     "records/childs-play.m4a": {
-      "sha256": "d63568f16e7a1e74098b48fbaf00b83184af433cb2a0f731274683a607ad1f20",
-      "size": 6223812
+      "sha256": "8594d6062d082cb80192c25efc93f760a8646cf937a87e8834f41ea7304f49de",
+      "size": 6225322
     },
     "records/noir.m4a": {
-      "sha256": "cbd762de0077df47b1338bf7b5560a8b4aeb428ebd147faa43b747c2825398bf",
-      "size": 4786109
+      "sha256": "3b1bb7577843dbd0b29a314b8326e66dabe3da69af2decf82569342462d3f9e2",
+      "size": 4854285
     },
     "records/ocean.m4a": {
-      "sha256": "ff82aa74eba0e87e5485a651455a07db68d4c8b0b8a2c647b7949c51adfb7e36",
-      "size": 5389970
+      "sha256": "c809cba15356c4ff407da31d5fe7f3556b82c45b8935d359c27796198aa5b345",
+      "size": 5471404
     },
     "rooms/1958.jpg": {
       "sha256": "81244d57b192ab6b90480dd2545ac7e48137fed5e5ade9faf3a0d02edc6495e9",

@@ -16,6 +16,7 @@ import { Foot } from './Strip';
 import { holding, isPlain, loudness, plainFaders, roomed, type Faders } from '../_lib/automation';
 import { stage, still, type Stage } from '../_lib/gl';
 import { projectorist } from '../_lib/projector';
+import { billed, FACES, signwriter, spoken } from '../_lib/titles';
 import { across, flown, fromShelf, peeking, toShelf, PLATTER, type Flight, type Place } from '../_lib/flight';
 import { LAST, PHOTO, SLOTS, Sleeves, fromMiddle, hangAt, lookAt } from '../_lib/sleeves';
 import { Reactions } from '../_lib/reactions';
@@ -405,23 +406,12 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     const calm = still();
     const photos = [load(room), load(night), load(noir)];
     const placed = [false, false, false];
-    // The words are drawn here and handed to the projector, so they are part of the film on the wall.
-    const words = document.createElement('canvas');
-    words.width = 1024;
-    words.height = 200;
-    const pen = words.getContext('2d')!;
-    const write = (lines: string[]) => {
-      pen.fillStyle = '#000';
-      pen.fillRect(0, 0, words.width, words.height);
-      pen.fillStyle = '#fff';
-      pen.textAlign = 'center';
-      pen.textBaseline = 'middle';
-      const size = lines.length > 1 ? 54 : 58;
-      pen.font = `italic ${size}px Newsreader, Georgia, serif`;
-      lines.forEach((text, i) => pen.fillText(text, words.width / 2, words.height / 2 + (i - (lines.length - 1) / 2) * size * 1.25, words.width - 40));
-      scene.picture('uWords', 3, words);
-    };
-    write([]);
+    // What is lettered on the film is drawn here and handed to the projector, so it is part of the film on the wall.
+    const signs = signwriter();
+    const lettered = () => scene.picture('uWords', 3, signs.frame);
+    signs.words([]);
+    lettered();
+    for (const face of FACES) void document.fonts.load(face).catch(() => {});
 
     // The lettering on the wall, as a gallery puts a show's name by the door.
     const title = document.createElement('canvas');
@@ -488,7 +478,9 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     let turning = 0;
     let spin = 0;
     let say = 0;
-    let shownLine = -1;
+    let shownSign: unknown = null;
+    let beneath = 0;
+    let dark = 0;
 
     const draw = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -544,7 +536,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
 
       if (showing && film) {
         film_ = disc.film;
-        inStep(film, Math.min(at, disc.seconds - 0.1), !!song?.held, now);
+        inStep(film, Math.min(at, (film.duration || disc.seconds) - 0.1), !!song?.held, now);
       }
       colour += ((film_.colour ? 1 : 0) - colour) * (showing ? 1 : 0);
       // Your head turns toward the screen when the film starts, and back when it stops. You can always look elsewhere.
@@ -593,13 +585,21 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
         song!.pan(pan);
       }
 
-      const nowLine = going ? (disc.words ?? []).findIndex(line => at >= line.from && at < line.to) : -1;
-      if (nowLine !== shownLine) {
-        shownLine = nowLine;
-        if (nowLine >= 0) write(disc.words![nowLine]!.lines);
-        setSaid(nowLine >= 0 ? disc.words![nowLine]!.lines.join(' ') : '');
+      // Its title, the words of the song, The End, the credits: one at a time.
+      const bill = going ? billed(disc, at) : null;
+      const line = going && !bill?.card ? (disc.words?.find(({ from, to }) => at >= from && at < to) ?? null) : null;
+      const lettering = bill?.card ?? line;
+      if (lettering !== shownSign) {
+        shownSign = lettering;
+        if (bill?.card) signs.card(disc, bill.card);
+        else if (line) signs.words(line.lines);
+        if (lettering) lettered();
+        setSaid(bill?.card ? spoken(disc, bill.card) : line ? line.lines.join(' ') : '');
       }
-      say += ((nowLine >= 0 ? 1 : 0) - say) * (1 - Math.exp(-dt * (calm ? 30 : 1.8)));
+      if (bill?.card) say = bill.show;
+      else say += ((line ? 1 : 0) - say) * (1 - Math.exp(-dt * (calm ? 30 : 1.8)));
+      if (bill) dark = bill.dark;
+      beneath += ((line ? 1 : 0) - beneath) * (1 - Math.exp(-dt * (calm ? 30 : 1.8)));
 
       if (showing && film && film.readyState >= 2 && film.currentTime !== shown) {
         shown = film.currentTime;
@@ -745,6 +745,8 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       scene.set('uSpin', spin);
       scene.set('uTurning', turning);
       scene.set('uSay', say);
+      scene.set('uUnder', beneath);
+      scene.set('uDark', dark);
       scene.set('uStill', calm ? 1 : 0);
       if (placed[0] && placed[1]) scene.draw();
       frame = requestAnimationFrame(draw);

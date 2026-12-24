@@ -3,9 +3,8 @@
 import type { DeskSpec } from '../_data/records';
 import { Parts } from './parts';
 
-/** How long before its end a record is said to be nearing it, and over how long its very last moment is let down, in seconds. */
-const NEAR = 6;
-const LAST = 1.4;
+/** How long before its end a record is said to be nearing it, in seconds. The last note has rung out by then. */
+const NEAR = 5;
 
 export class Turntable {
   private el: HTMLAudioElement;
@@ -24,7 +23,6 @@ export class Turntable {
   private watch = 0;
   private resting = 0;
   private near = false;
-  private fading = false;
   /** On the platter and going round, or held where it is. */
   playing = false;
   held = false;
@@ -61,11 +59,6 @@ export class Turntable {
     const left = this.seconds - this.time();
     const near = left < NEAR;
     if (near !== this.near) this.on.nearing((this.near = near));
-    // Whatever is still ringing when the file stops is let down rather than cut off.
-    if (left < LAST !== this.fading) {
-      this.fading = left < LAST;
-      this.ride(this.fading ? 0 : 1, this.fading ? LAST / 4 : 0.03);
-    }
     if (this.parts?.going && left <= 0) this.on.ended();
   }
 
@@ -124,7 +117,7 @@ export class Turntable {
     if (!this.playing || this.held === still) return;
     this.held = still;
     window.clearTimeout(this.resting);
-    this.ride(still || this.fading ? 0 : 1, still ? 0.09 : 0.06);
+    this.ride(still ? 0 : 1, still ? 0.09 : 0.06);
     if (still) {
       // It runs on for a moment under the fade, and then stops.
       this.resting = window.setTimeout(() => {
