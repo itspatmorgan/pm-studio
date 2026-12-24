@@ -63,6 +63,5 @@ It took two days. The 20 images I kept cost about $1 at Google's published price
 
 - Try it on a real iPhone. So far it has only been checked at that size on a computer.
 - Add more records. The wall is built to hold a longer row.
-- Publish it. For now it runs only on my computer.
 
-Every film, recording and image is listed in [Sources and Credits](./background/sources-and-credits.md).
+Every film, recording and image is listed in [Sources and Credits](./background/sources-and-credits.md). [Picking This Up Again](./background/picking-this-up.md) has what to know before changing it.

@@ -19,6 +19,23 @@
   height: 100%;
   touch-action: none;
 }
+/* The room comes up out of the dark once there is a room to see. */
+.away {
+  opacity: 0;
+}
+.arrives {
+  animation: arrives 0.9s ease-out both;
+}
+@keyframes arrives {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrives {
+    animation: none;
+  }
+}
 .look {
   cursor: grab;
 }

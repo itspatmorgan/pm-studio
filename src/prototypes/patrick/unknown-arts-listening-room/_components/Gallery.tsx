@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { RECORDS, type Disc, type Holds } from '../_data/records';
-import night from '../hosted-media/gallery/treated-dark.jpg';
-import noir from '../hosted-media/gallery/noir.jpg';
-import room from '../hosted-media/gallery/treated.jpg';
+import room from '../hosted-media/gallery/shown/day.webp';
+import night from '../hosted-media/gallery/shown/night.webp';
+import noir from '../hosted-media/gallery/shown/noir.webp';
 import hall from '../hosted-media/found/gallery-murmur.m4a';
 import { GALLERY } from '../_lib/galleryShader';
 import { Listening } from '../_lib/listening';
@@ -133,6 +133,10 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
   /** For whoever draws the room: whether the records are up on the wall, the one it is trying on, and the one taken down. */
   const wall = useRef({ up: false, trying: null as Disc | null, taken: null as Disc | null, turning: null as Disc | null, row: 0, narrow: false });
   const [over, setOver] = useState<Thing>(null);
+  /** The room can be seen. Until then there is nothing at all: no button on its own in the dark. */
+  const [arrived, setArrived] = useState(false);
+  /** The room as a night in a film noir. It is asked for when the records go up, so most visits open without waiting for it. */
+  const late = useRef<HTMLImageElement | null>(null);
   const [said, setSaid] = useState('');
   /** The mixing desk: whether it is open, where its faders stand, and whether the instruments are in yet. */
   const [mixing, setMixing] = useState(false);
@@ -249,7 +253,9 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     room.murmur.present(false);
     const lands = carry(disc, from) * 1000;
     window.setTimeout(() => playing.current === song && (deck.current.down = true), lands);
-    void Promise.all([song.load(), new Promise(go => window.setTimeout(go, lands + LOWERS * 1000))])
+    // On a slow line the needle waits for the room this record is played in, and then for no longer than it has to.
+    const painted = disc.light === 'blinds' ? (late.current ??= load(noir)).decode().catch(() => {}) : null;
+    void Promise.all([song.load(), painted, new Promise(go => window.setTimeout(go, lands + LOWERS * 1000))])
       .then(async () => {
         if (playing.current !== song) return;
         room.speakers.arrive(roomFor(mixed.current));
@@ -328,7 +334,10 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       reached.current = false;
       look.current.set = performance.now();
       Object.assign(wall.current, { up, trying: null, taken: null, turning: null });
-      if (up) wall.current.row = opensAt(platter.current);
+      if (up) {
+        wall.current.row = opensAt(platter.current);
+        late.current ??= load(noir);
+      }
       const el = canvas.current;
       if (!up || !el) {
         stand();
@@ -403,10 +412,13 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
   useEffect(() => {
     const el = canvas.current;
     const scene: Stage | null = el && stage(el, GALLERY);
-    if (!el || !scene) return;
+    if (!el || !scene) return setArrived(true);
     const calm = still();
-    const photos = [load(room), load(night), load(noir)];
+    const first = [load(room), load(night)];
     const placed = [false, false, false];
+    let opened = false;
+    // Without its pictures there is still something to press.
+    for (const photo of first) photo.onerror = () => setArrived(true);
     // What is lettered on the film is drawn here and handed to the projector, so it is part of the film on the wall.
     const signs = signwriter();
     const lettered = () => scene.picture('uWords', 3, signs.frame);
@@ -506,8 +518,8 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
         eased = now;
       }
       scene.fit(Math.min(window.devicePixelRatio || 1, sharp));
-      photos.forEach((photo, i) => {
-        if (placed[i] || !photo.complete || !photo.naturalWidth) return;
+      [...first, late.current].forEach((photo, i) => {
+        if (placed[i] || !photo?.complete || !photo.naturalWidth) return;
         scene.picture(['uRoom', 'uNight', 'uNoir'][i]!, [1, 2, 5][i]!, photo);
         placed[i] = true;
       });
@@ -527,7 +539,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       day += ((worn ? worn.day * evening : reached.current && !picking ? 0.62 : 1) - day) * (1 - Math.exp(-dt * (picking ? 2 : song ? 0.9 : 1.6)));
       beam += ((showing && !picking ? 1 : 0) - beam) * (1 - Math.exp(-dt * (picking ? 4 : showing ? 1.1 : 1.3)));
       const turns = picking ? 1.8 : 0.7;
-      blinds += ((worn?.light === 'blinds' ? 1 : 0) - blinds) * (1 - Math.exp(-dt * (calm ? 30 : turns)));
+      blinds += ((worn?.light === 'blinds' && placed[2] ? 1 : 0) - blinds) * (1 - Math.exp(-dt * (calm ? 30 : turns)));
       sun += ((worn?.light === 'sun' ? 1 : 0) - sun) * (1 - Math.exp(-dt * (calm ? 30 : turns)));
       water += ((worn?.light === 'water' ? 1 : 0) - water) * (1 - Math.exp(-dt * (calm ? 30 : turns)));
       const d = deck.current;
@@ -749,7 +761,10 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       scene.set('uUnder', beneath);
       scene.set('uDark', dark);
       scene.set('uStill', calm ? 1 : 0);
-      if (placed[0] && placed[1]) scene.draw();
+      if (placed[0] && placed[1]) {
+        scene.draw();
+        if (!opened) setArrived((opened = true));
+      }
       frame = requestAnimationFrame(draw);
     };
     frame = requestAnimationFrame(draw);
@@ -837,7 +852,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     >
       <canvas
         ref={canvas}
-        className={`${css.canvas} ${over ? css.hand : css.grab}`}
+        className={`${css.canvas} ${arrived ? css.arrives : css.away} ${over ? css.hand : css.grab}`}
         onPointerMove={move}
         onPointerDown={event => {
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -862,12 +877,12 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
             : 'A listening room in daylight: a wall-mounted record player with a shelf of records under it, oak slats behind them and wool acoustic panels on the walls, an olive tree, two beanbags on a Persian rug with a mug and an open notebook between them, floor cushions, candles and dried grasses in the corner, a tall window with a linen curtain. On the wall beside the player, in plain lettering: Unknown Arts Listening Room, Patrick Morgan.'
         }
       />
-      <video ref={video} src={record.film.src} muted playsInline preload="auto" hidden />
+      <video ref={video} src={record.film.src} muted playsInline preload={on ? 'auto' : 'none'} hidden />
       <p className={css.heard} aria-live="polite">
         {said}
       </p>
-      {(parting || (!choosing && !on)) && <WallLabel place={label} parting={parting} onChoose={leave} onAbout={() => read(true)} onNear={near => (reached.current = near && !parting)} />}
-      {low && !choosing && !on && !reading && <Foot onChoose={() => choose(true)} onOpen={() => read(true)} />}
+      {arrived && (parting || (!choosing && !on)) && <WallLabel place={label} parting={parting} onChoose={leave} onAbout={() => read(true)} onNear={near => (reached.current = near && !parting)} />}
+      {arrived && low && !choosing && !on && !reading && <Foot onChoose={() => choose(true)} onOpen={() => read(true)} />}
       {reading && <Insert howItWasMade={howItWasMade} sources={sources} onClose={() => read(false)} />}
       {!choosing && on && !reading && (
         <Desk

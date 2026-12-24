@@ -89,10 +89,6 @@
       "sha256": "839c224ab7abde27ce51976032e3638ccaf431969825416d00601f1328164686",
       "size": 22444
     },
-    "board/town.jpg": {
-      "sha256": "27fdcb7e8155af8e4ebdf8b2ba61210147484a994478e442868c724d736bf40a",
-      "size": 20759
-    },
     "board/window.jpg": {
       "sha256": "f46bd896b56cf9329821dd30001d853766b0d2d23a7a3bf15bf86407485f03df",
       "size": 17319
@@ -192,6 +188,10 @@
     "breakdown/flight-2.webp": {
       "sha256": "c864a1110fe3e3d8757ee993f127a92edab8b05b6f55ad61c4336d29690545c5",
       "size": 388102
+    },
+    "breakdown/flight-3.webp": {
+      "sha256": "882d55615ffd8af178ffef1000e3898ac0f909a4d925d2247a109fcc48ccd9db",
+      "size": 294728
     },
     "breakdown/flight-4.webp": {
       "sha256": "aa0789cea8adde44280698442f141343b9457c5014bd849b78a4162d924d2717",
@@ -393,6 +393,18 @@
       "sha256": "d4a1bb24c5b95f00edbb843c5763d62f38287113ec719a6ca1d45ec6fa04f74f",
       "size": 596087
     },
+    "gallery/shown/day.webp": {
+      "sha256": "50487bf2ab5f15e004a1a9a0fc870c02dba1ce73944ef47ff18cfb62c637ffd1",
+      "size": 176654
+    },
+    "gallery/shown/night.webp": {
+      "sha256": "b9d0375eefe7299fd503ca993d92eac136dc29c53f9cdfa164ed297ab03bab71",
+      "size": 152438
+    },
+    "gallery/shown/noir.webp": {
+      "sha256": "3331a47e202ae156285d85076ab4d008d37a1e5903b4dabfac2fe678b22482c8",
+      "size": 145992
+    },
     "gallery/treated-dark.jpg": {
       "sha256": "72591d9abab45c71d323b291e026367342b906491524c9e66332cb18f2774d0c",
       "size": 684716
@@ -408,46 +420,6 @@
     "gallery/wide.jpg": {
       "sha256": "0238050e5c09515f0f645a266cfefdfd6945931d323ccdc61ac76c28489757a4",
       "size": 532321
-    },
-    "originals/bass.wav": {
-      "sha256": "509e9a5a353b5904e9e55292ffc2e42a93ad3b6e042bd78636c78c820b135ab9",
-      "size": 33362656
-    },
-    "originals/guitar-sampled.wav": {
-      "sha256": "d0d525f903f745b1b40fac2517e8e03ef14aa36a0a7c281f31132bea1fdf4b2d",
-      "size": 33362656
-    },
-    "originals/guitar.wav": {
-      "sha256": "98c25a03532ea4a2bc25f4b7768508a734da31ba69b65c219135ab6793eb4293",
-      "size": 33362656
-    },
-    "originals/mix.wav": {
-      "sha256": "53c0ad84220c013255aaa054f8e48d5e78622d4b5d34dc174e8276d18f423465",
-      "size": 33362690
-    },
-    "originals/percussion.wav": {
-      "sha256": "26b4fb98406a8f1d3765d77612b15fe8fef66477816e3eb9b2c1f38fcde0e14e",
-      "size": 33362656
-    },
-    "originals/piano-high.wav": {
-      "sha256": "1dd15525a77b6603ed9378152935e1bd81f0cf9e0e2c323d98e4bcdd0ab3b4a8",
-      "size": 33362656
-    },
-    "originals/piano.wav": {
-      "sha256": "409fb03d36c0ed016fc5b0e9137edde348259438f047460bc75a051aa6e15972",
-      "size": 33362656
-    },
-    "originals/return-delay.wav": {
-      "sha256": "6d0dc99592e41c89ab17f4ffea4810f0e7d539d0e51cfbcd8a1beccf0414d9e6",
-      "size": 33362656
-    },
-    "originals/return-reverb.wav": {
-      "sha256": "569c2fa4cdb1d1d1aec28a51003ecb5eeaca8e35384a3d36e8b3396b31486baf",
-      "size": 33362656
-    },
-    "originals/strings.wav": {
-      "sha256": "b577916a75bcec897a76e12f6cf020fa30d8130bf7f490c8c5d3c7eca25d938a",
-      "size": 33362656
     },
     "parts/childs-play/bass.aac": {
       "sha256": "73dc4d3de8bfa2e5ba046d2e2ea0f41b593c9200af68b9a11abb2e2cb25934f9",
@@ -533,45 +505,13 @@
       "sha256": "0bdf3740e86b29d15e104e115624e831c76cab568012c06971ac52ced322ef51",
       "size": 704419
     },
-    "stems/bass.m4a": {
-      "sha256": "fc69ab26a5f4befdee5cecc710c89618832368e76399580fdf425a62f494b132",
-      "size": 3886965
-    },
-    "stems/guitar-sampled.m4a": {
-      "sha256": "bb2514786d640655f604729c470b723c494e9ed55dace5bb494db74c08333f13",
-      "size": 3826015
-    },
-    "stems/guitar.m4a": {
-      "sha256": "fbbda9d6f5a66de4f63eb7939e130bd16a28138f46691fa36847358d19667140",
-      "size": 3824927
-    },
     "stems/mix.m4a": {
       "sha256": "eecbefb74784cd7d1638cdde1a5e33d6def562925f5d57032ed5ae4fbe05cc85",
       "size": 4646200
     },
-    "stems/percussion.m4a": {
-      "sha256": "37400437087094cdcd3878788aa3337a38905370c23d4ce2409ab0d43455f7b6",
-      "size": 3957894
-    },
-    "stems/piano-high.m4a": {
-      "sha256": "bb44e84cf58255d54322229fe673f61ccc2b790e0c6d327234aaf3df4ddd982e",
-      "size": 3822727
-    },
-    "stems/piano.m4a": {
-      "sha256": "e083235ae2b3eb62dbeb590171e55e8de78805d85740283400e0a1a90c5c5271",
-      "size": 3821542
-    },
-    "stems/return-delay.m4a": {
-      "sha256": "4caf7cd1eb197f0fb897b1e9633fa445f6b4902e91dfa5d9f6436a53f3b4cef0",
-      "size": 3833450
-    },
     "stems/return-reverb.m4a": {
       "sha256": "1ecc81e0eae10faded8e68b2d65cd048acb35171412aa09bdcecd919ce738a05",
       "size": 3829335
-    },
-    "stems/strings.m4a": {
-      "sha256": "f6bc40777fa35405f9f5a5b0a84ce98fe8b1d638828464f6540dd254d6066ba2",
-      "size": 3823203
     }
   }
 }
