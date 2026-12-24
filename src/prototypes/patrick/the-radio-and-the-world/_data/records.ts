@@ -2,7 +2,8 @@
 // sleeve, and what the room does while it plays. To add one, put its mix in hosted-media/records/ and describe it here.
 import noir from '../hosted-media/records/noir.m4a';
 import childsPlay from '../hosted-media/records/childs-play.m4a';
-import { LOOP } from './flood';
+import noirFilm from '../hosted-media/films/noir.mp4';
+import { FILM, LOOP } from './flood';
 
 export type RecordId = 'ocean' | 'noir' | 'childs-play';
 export type Disc = {
@@ -15,8 +16,10 @@ export type Disc = {
   src?: string;
   /** Brings it level with the others: they are all heard about as loud. */
   gain: number;
-  /** What it does to the room: throws a film, lets a streetlight in through the blinds, or catches the end of the day. */
-  light: 'film' | 'blinds' | 'sun';
+  /** What it does to the room: sinks it under water, turns it into a wet night in a film noir, or catches the end of the day. */
+  light: 'water' | 'blinds' | 'sun';
+  /** What the projector throws while it plays, as long as the record or stretched to it. `tint` is the colour of its greys. */
+  film?: { src: string; seconds: number; tint: [number, number, number]; credit: string };
   /** How much of the daylight is left while it plays, 0 to 1. */
   day: number;
   /** The colour of the label in the middle of the record. */
@@ -34,11 +37,12 @@ export const RECORDS: Disc[] = [
     seconds: LOOP,
     length: 'The first minute',
     gain: 1,
-    light: 'film',
+    light: 'water',
+    film: { ...FILM, tint: [1.06, 0.98, 0.86], credit: 'The film is This Charming Couple (1950), public domain, from the Prelinger Archives.' },
     day: 0,
     label: [1, 1, 1],
     played: 'Upright piano, guitar, strings, slapped bass, percussion',
-    room: 'A listening room at night: candles burning in the far corner, Persian rugs on the floor, moonlight from the window. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman, long ago.',
+    room: 'A listening room at night, as if under the sea: everything blue and green, with rippling light moving slowly over the walls and the floor, and candles burning warm in the far corner. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman, long ago.',
   },
   {
     id: 'noir',
@@ -48,10 +52,16 @@ export const RECORDS: Disc[] = [
     src: noir,
     gain: 0.82,
     light: 'blinds',
+    film: {
+      src: noirFilm,
+      seconds: 165.5,
+      tint: [0.98, 1, 1.03],
+      credit: 'The film is cut from The Big Combo (1955) and He Walked by Night (1948), both photographed by John Alton, both in the public domain.',
+    },
     day: 0,
     label: [0.78, 0.2, 0.14],
     played: 'Trumpet, clarinet, bells, keys, bass, 808, drums',
-    room: 'A listening room late on a wet night: candles burning in the far corner, a record turning on the wall-mounted player. A streetlight outside lays the stripes of a venetian blind across the wall. Now and then a car passes, and its headlights carry the stripes slowly round the room.',
+    room: 'A listening room very late on a wet night, nearly black. A streetlight behind you lays the stripes of a venetian blind across the olive tree and the records. A projector throws old film noir onto the wall through drifting smoke: a city at night, a man in a hat, a woman stepping out of the fog. Rain runs down the tall window, and a red neon sign outside glows through it onto the curtain and the floor. Candles burn low in the corner, and a record turns on the wall-mounted player.',
   },
   {
     id: 'childs-play',

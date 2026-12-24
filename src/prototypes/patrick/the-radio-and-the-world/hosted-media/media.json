@@ -121,6 +121,10 @@
       "sha256": "89abd23d7dd998937a1e1e73a025dfd1e30188ef581c05b61baca2a794b665dd",
       "size": 765965
     },
+    "films/noir.mp4": {
+      "sha256": "c1bef2a8512663a9791009f030b371ad5cab81b87efa7c858e985c065594596b",
+      "size": 9080058
+    },
     "found/gallery-murmur.m4a": {
       "sha256": "a1154a437a099406b4df9300c2b16dc187261e837c12d2cfcc3da60125498c00",
       "size": 2255089
@@ -164,6 +168,14 @@
     "gallery/lived.jpg": {
       "sha256": "529016e61917a7fe7b822b47368d2e5a5cffe168bd500640cfb0dc93197bcae5",
       "size": 569074
+    },
+    "gallery/noir-wall.jpg": {
+      "sha256": "cfe877f5ca461c2aa78b504ee455dcf5cdc6707271b16192000e3b9b63969f89",
+      "size": 718354
+    },
+    "gallery/noir.jpg": {
+      "sha256": "b2739ffbf42a21105d78de4b2d7e2aeab5b8698161ab55366f5b1821ad8444b3",
+      "size": 718488
     },
     "gallery/paired-dark.jpg": {
       "sha256": "c047319490cc16a61ed2668c55b8329666118dcf960a998207514baa30b51e7a",

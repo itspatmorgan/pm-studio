@@ -3,6 +3,7 @@ import { FILM, FLOODS_AT, LINES, LOOP } from '../_data/flood';
 import { RECORDS, type Disc } from '../_data/records';
 import { LYRICS } from '../_data/lyrics';
 import night from '../hosted-media/gallery/treated-dark.jpg';
+import noir from '../hosted-media/gallery/noir.jpg';
 import room from '../hosted-media/gallery/treated.jpg';
 import hall from '../hosted-media/found/gallery-murmur.m4a';
 import { GALLERY } from '../_lib/galleryShader';
@@ -95,10 +96,12 @@ export function Gallery() {
     const song = (stems.current = src ? room.turntable(src, gain, () => ended.current()) : room.record());
     song.volume(loud.current);
     setOn(true);
-    const film = src ? null : video.current;
-    if (film) {
+    const reel = platter.current.film;
+    const film = reel ? video.current : null;
+    if (film && reel) {
+      if (film.getAttribute('src') !== reel.src) film.src = reel.src;
       film.currentTime = 0;
-      film.playbackRate = FILM.seconds / LOOP;
+      film.playbackRate = reel.seconds / platter.current.seconds;
       void film.play().catch(() => {});
     }
     // The hall gives way only as the music begins, so there is never a silence between them.
@@ -166,8 +169,8 @@ export function Gallery() {
     const scene: Stage | null = el && stage(el, GALLERY);
     if (!el || !scene) return;
     const calm = still();
-    const photos = [load(room), load(night)];
-    const placed = [false, false];
+    const photos = [load(room), load(night), load(noir)];
+    const placed = [false, false, false];
     // The words are drawn here and handed to the projector, so they are part of the film on the wall.
     const words = document.createElement('canvas');
     words.width = 1024;
@@ -215,9 +218,18 @@ export function Gallery() {
     let frame = 0;
     let last = performance.now();
     let clock = 0;
+    let before = last;
+    let eased = last;
+    let pace = 16;
+    let sharp = 1.5;
+    let trying = true;
+    let was = 100;
+    let shown = -1;
     let day = 1;
     let blinds = 0;
     let sun = 0;
+    let water = 0;
+    let tint = RECORDS[0]!.film!.tint;
     const label = [1, 1, 1];
     let beam = 0;
     let turning = 0;
@@ -235,36 +247,58 @@ export function Gallery() {
       clock += dt;
       const song = stems.current;
       const l = look.current;
-      scene.fit(Math.min(window.devicePixelRatio || 1, 1.5));
+      // A machine that can't keep up gets a softer picture rather than a slower one.
+      if (now - before > 250) {
+        // The page was put away, not slow.
+        pace = 16;
+        eased = now;
+      } else pace += (now - before - pace) * 0.03;
+      before = now;
+      if (trying && now - eased > 2500) {
+        // Turning it down only counts if it helped; if something else is slow, the sharpness comes back for good.
+        if (sharp < 1.5 && pace > was * 0.92) {
+          sharp = Math.min(1.5, sharp + 0.2);
+          trying = false;
+        } else if (pace > 21 && sharp > 0.9) sharp -= 0.2;
+        was = pace;
+        eased = now;
+      }
+      scene.fit(Math.min(window.devicePixelRatio || 1, sharp));
       photos.forEach((photo, i) => {
         if (placed[i] || !photo.complete || !photo.naturalWidth) return;
-        scene.picture(i ? 'uNight' : 'uRoom', i + 1, photo);
+        scene.picture(['uRoom', 'uNight', 'uNoir'][i]!, [1, 2, 5][i]!, photo);
         placed[i] = true;
       });
 
       const playing = !!song?.playing;
       const disc = platter.current;
-      const showing = playing && disc.light === 'film';
+      const film = video.current;
+      const showing = playing && !!disc.film && film?.getAttribute('src') === disc.film.src && film.readyState >= 2;
       const along = playing ? song!.time() : 0;
-      const at = showing ? wrap(along, LOOP) : 0;
-      through.current = showing ? at / LOOP : Math.min(1, along / disc.seconds);
+      // Only the first record is played from its parts, round and round, with words and a chorus.
+      const sung = playing && !disc.src;
+      const at = sung ? wrap(along, LOOP) : 0;
+      through.current = sung ? at / LOOP : Math.min(1, along / disc.seconds);
       // Putting the record on takes the gallery's lights down; then the projector comes up. Lifting the needle undoes both.
       day += ((song ? disc.day : 1) - day) * (1 - Math.exp(-dt * (song ? 0.9 : 1.6)));
       beam += ((showing ? 1 : 0) - beam) * (1 - Math.exp(-dt * (showing ? 1.1 : 4)));
       blinds += ((song && disc.light === 'blinds' ? 1 : 0) - blinds) * (1 - Math.exp(-dt * (calm ? 30 : 0.7)));
       sun += ((song && disc.light === 'sun' ? 1 : 0) - sun) * (1 - Math.exp(-dt * (calm ? 30 : 0.7)));
+      water += ((song && disc.light === 'water' ? 1 : 0) - water) * (1 - Math.exp(-dt * (calm ? 30 : 0.6)));
       disc.label.forEach((v, i) => (label[i]! += (v - label[i]!) * (1 - Math.exp(-dt * 3))));
       turning += ((song ? 1 : 0) - turning) * (1 - Math.exp(-dt * 1.5));
       // Thirty-three and a third turns a minute.
       spin = (spin + dt * turning * ((2 * Math.PI * 100) / 3 / 60)) % (2 * Math.PI);
 
-      if (showing && song instanceof Stems) {
+      if (showing && film && disc.film) {
+        if (beam < 0.1) tint = disc.film.tint;
+        const to = Math.min(through.current * disc.film.seconds, disc.film.seconds - 0.1);
+        if (!film.seeking && Math.abs(film.currentTime - to) > 0.25) film.currentTime = to;
+      }
+      if (sung && song instanceof Stems) {
         const level = song.levels();
         slow.perc += (level.percussion - slow.perc) * 0.3;
         slow.bass += (level.bass - slow.bass) * 0.06;
-        const film = video.current;
-        const to = (at / LOOP) * FILM.seconds;
-        if (film && film.readyState >= 1 && !film.seeking && Math.abs(film.currentTime - to) > 0.25) film.currentTime = to;
       }
 
       // The chorus lifts the lamp and the room with it; the frame on the wall stays where it is.
@@ -272,7 +306,7 @@ export function Gallery() {
       liftUp += (chorus - liftUp) * (1 - Math.exp(-dt * 6));
       const bar = Math.floor(at / (LOOP / 24));
       if (bar !== barWas) {
-        if (showing && at >= FLOODS_AT && barWas >= 0 && !calm) hit = bar === 16 ? 1 : 0.3;
+        if (sung && at >= FLOODS_AT && barWas >= 0 && !calm) hit = bar === 16 ? 1 : 0.3;
         barWas = bar;
       }
       hit *= Math.exp(-dt * 7);
@@ -306,7 +340,7 @@ export function Gallery() {
         }
       }
 
-      const nowLine = playing ? LINES.findIndex(line => at >= line.from && at < line.to) : -1;
+      const nowLine = sung ? LINES.findIndex(line => at >= line.from && at < line.to) : -1;
       if (nowLine !== shownLine) {
         shownLine = nowLine;
         if (nowLine >= 0) write(LINES[nowLine]!.lines);
@@ -314,7 +348,10 @@ export function Gallery() {
       }
       say += ((nowLine >= 0 ? 1 : 0) - say) * (1 - Math.exp(-dt * (calm ? 30 : 1.8)));
 
-      if (video.current && video.current.readyState >= 2) scene.picture('uFilm', 0, video.current);
+      if (showing && film && film.currentTime !== shown) {
+        shown = film.currentTime;
+        scene.picture('uFilm', 0, film);
+      }
       scene.set('uRes', el.width, el.height);
       scene.set('uLook', l.yaw, l.pitch);
       scene.set('uZoom', l.zoom);
@@ -322,6 +359,8 @@ export function Gallery() {
       scene.set('uDay', day);
       scene.set('uBlinds', blinds);
       scene.set('uSun', sun);
+      scene.set('uWater', water);
+      scene.set('uTint', ...tint);
       scene.set('uLabel', label[0]!, label[1]!, label[2]!);
       scene.set('uThrow', beam);
       scene.set('uLift', liftUp);
@@ -346,7 +385,7 @@ export function Gallery() {
   const touch = (thing: Thing) => {
     if (thing === 'player') (stems.current ? lift : play)();
     if (thing === 'records') setChoosing(true);
-    if (thing === 'film' && stems.current && platter.current.light === 'film') step(!close.current);
+    if (thing === 'film' && stems.current && platter.current.film) step(!close.current);
   };
   /** Step up to the film so it fills your view, or step back to the room. It is always your choice. */
   const step = (nearer: boolean) => {
@@ -375,7 +414,7 @@ export function Gallery() {
       l.wantPitch += dy * reach;
     }
     const thing = at(event);
-    setOver(thing === 'film' && !(stems.current && platter.current.light === 'film') ? null : thing);
+    setOver(thing === 'film' && !(stems.current && platter.current.film) ? null : thing);
   };
   const keys = (event: KeyboardEvent<HTMLElement>) => {
     const l = look.current;
@@ -469,7 +508,7 @@ export function Gallery() {
             ))}
             <p>{record.played}</p>
             <small>
-              {record.src ? 'Music by Patrick Morgan.' : 'Music and words by Patrick Morgan. The film is This Charming Couple (1950), public domain, from the Prelinger Archives.'} The sound of the room is a hall of the Kunsthistorisches Museum in Vienna,
+              {record.src ? 'Music by Patrick Morgan.' : 'Music and words by Patrick Morgan.'} {record.film?.credit} The sound of the room is a hall of the Kunsthistorisches Museum in Vienna,
               recorded by raphaelr, public domain. The room itself was painted by a model, Nano Banana.
             </small>
           </div>

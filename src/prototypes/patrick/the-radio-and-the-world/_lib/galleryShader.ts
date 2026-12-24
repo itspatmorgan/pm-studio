@@ -6,9 +6,9 @@
 export const GALLERY = `
 precision highp float;
 uniform vec2 uRes, uLook;
-uniform float uZoom, uTime, uDay, uThrow, uLift, uHit, uSpin, uTurning, uSay, uStill, uPerc, uBass, uBlinds, uSun;
-uniform vec3 uLabel;
-uniform sampler2D uRoom, uNight, uFilm, uWords, uTitle;
+uniform float uZoom, uTime, uDay, uThrow, uLift, uHit, uSpin, uTurning, uSay, uStill, uPerc, uBass, uBlinds, uSun, uWater;
+uniform vec3 uLabel, uTint;
+uniform sampler2D uRoom, uNight, uFilm, uWords, uTitle, uNoir;
 
 const float PHOTO = 16. / 9.;
 // Half of what the photograph's lens takes in, as tangents.
@@ -44,21 +44,32 @@ vec3 meets(vec3 d, vec3 light, out float square){
 }
 float edge(float at, float half_, float soft){ return smoothstep(half_ + soft, half_ - soft, abs(at)); }
 
-// A window behind you with a venetian blind in it, and rain on the glass.
-float slats(vec3 at, vec3 light, vec2 middle, float soft){
-  vec2 q = at.xy - light.xy * ((at.z + 2.) / light.z) - middle;
-  q.y += q.x * 0.1;
-  float frame = edge(q.x, 1.55, 0.05) * edge(q.y, 1.02, 0.04) * (1. - edge(q.x - 0.1, 0.035, 0.03));
-  if (frame < 0.001) return 0.;
-  float gap = abs(fract(q.y / 0.17) - 0.5);
-  float bars = smoothstep(0.30 + soft, 0.30 - soft, gap);
-  // Two cords, and one slat that never did hang straight.
-  bars *= 1. - 0.6 * (edge(q.x - 0.85, 0.012, 0.012) + edge(q.x + 0.8, 0.012, 0.012));
-  // Rain sliding down the glass bends the light a little: broad, slow and soft by the time it has crossed the room.
-  float run = uTime * (1. - uStill);
-  float wet = 0.65 * noise(vec3(q.x * 3.1 + 0.3 * sin(q.y * 2.), q.y * 1.7 + run * 0.13, 5.)) + 0.35 * noise(vec3(q.x * 8. + 0.4 * sin(q.y * 3.1), q.y * 3.2 + run * 0.34, 9.));
-  float fall = 1. - 0.42 * dot(q / vec2(1.55, 1.02), q / vec2(1.55, 1.02)) * 0.7;
-  return frame * bars * (0.74 + 0.5 * wet) * fall;
+// Noir. The light in that room is painted, blinds and all; what is added here is only what would be moving in it.
+// Smoke hanging in the projector's light: how much of it there is at one place, curling and drifting up very slowly.
+float smoke(vec3 at){
+  float t = uTime * (1. - uStill);
+  vec3 q = at * vec3(1.3, 1., 1.) - vec3(t * 0.03, t * 0.055, 0.);
+  float bend = 0.5 + 0.28 * sin(q.x * 2.1 + q.y * 1.3 + t * 0.05) + 0.2 * sin(q.y * 2.9 - q.z * 1.7 - t * 0.04);
+  float a = noise(q * 1.7 + vec3(bend * 2.2, -bend * 1.4, t * 0.02));
+  float b = noise(q * 4.3 + vec3(-bend * 2.6, bend * 2., t * 0.03));
+  return smoothstep(0.4, 0.82, a * 0.68 + b * 0.32 + bend * 0.06);
+}
+// Ocean of Memories. Light that has come down through moving water: a net of bright lines where the ripples gather it.
+float ripples(vec2 q, float t){
+  vec2 cell = floor(q), f = fract(q);
+  float near = 1.5;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 o = vec2(float(x), float(y));
+    vec2 h = vec2(hash(cell + o), hash(cell + o + 37.7));
+    near = min(near, length(o + 0.5 + 0.42 * sin(t * (0.6 + 0.5 * h.yx) + 6.283 * h) - f));
+  }
+  return near;
+}
+float water(vec2 q, float t){
+  q += 0.16 * vec2(sin(q.y * 1.9 + t * 0.5), cos(q.x * 1.6 - t * 0.42));
+  float a = ripples(q * 1.35 + vec2(t * 0.05, 0.), t * 0.8);
+  float b = ripples(vec2(q.x * 0.8 - q.y * 0.6, q.x * 0.6 + q.y * 0.8) * 1.75 - vec2(0., t * 0.06), t * 0.95 + 9.);
+  return pow(min(1., min(a, b) * 1.45), 5.);
 }
 
 // A low sun through a window behind you, and a mobile hanging in its way: some of it card, some of it coloured glass.
@@ -126,7 +137,7 @@ vec3 sunlight(vec3 at, vec3 light, float close){
 
 vec3 film(vec2 uv){
   vec3 c = texture2D(uFilm, clamp(uv, 0.003, 0.997)).rgb;
-  return dot(c, vec3(0.3, 0.59, 0.11)) * vec3(1.08, 0.97, 0.82);
+  return dot(c, vec3(0.3, 0.59, 0.11)) * uTint;
 }
 
 // What the projector is throwing at one point of its frame: the film, with the words burnt in low.
@@ -169,6 +180,7 @@ void main(){
   // The sheen on the grooves stays where the light is, as it does on a real record, and only trembles with the warp.
   vec2 disc = (uv - RECORD) * vec2(PHOTO, 1.);
   float r = length(disc);
+  vec3 noirInk = vec3(1.);
   if (r < 0.03) {
     float a = atan(disc.y, disc.x);
     float label = smoothstep(0.0094, 0.0084, r) * smoothstep(0.0012, 0.002, r);
@@ -177,8 +189,8 @@ void main(){
     float line = smoothstep(0.0008, 0.0003, abs(turned.y + 0.0046)) * smoothstep(0.0052, 0.0044, abs(turned.x));
     float ink = label * max(block * 0.8, line * 0.6) * uTurning;
     vec3 dyed = mix(vec3(1.), uLabel, smoothstep(0.0094, 0.0084, r) * uTurning);
-    lit *= dyed; night *= dyed;
-    lit *= 1. - 0.6 * ink; night *= 1. - 0.5 * ink;
+    lit *= dyed; night *= dyed; noirInk = dyed;
+    lit *= 1. - 0.6 * ink; night *= 1. - 0.5 * ink; noirInk *= 1. - 0.5 * ink;
     float grooves = smoothstep(0.011, 0.013, r) * smoothstep(0.0265, 0.0245, r);
     float sheen = pow(max(0., cos(a - 2.3)), 14.) + 0.6 * pow(max(0., cos(a + 0.9)), 20.);
     float warp = 1. + 0.5 * sin(uSpin + r * 400.);
@@ -195,19 +207,49 @@ void main(){
     vec3 gold = shade + lit * vec3(1., 0.68, 0.38) * sunlight(at, low, 1.) * square * 0.86;
     col = mix(col, gold, uSun);
   }
-  // A wet night: darker than the others, but for a streetlight through the blinds and, now and then, a car going by.
+  // A wet night, late.
   if (uBlinds > 0.001) {
-    vec3 lamp = normalize(vec3(0.27, -0.1, 1.));
+    float t = uTime * move;
+    // Water runs down the window on the right and bends what is behind it.
+    vec2 pane = vec2((uv.x - 0.8735) / 0.0235, (uv.y - 0.215) / 0.51);
+    float glass = smoothstep(0., 0.06, pane.x) * smoothstep(1., 0.94, pane.x) * smoothstep(0., 0.03, pane.y) * smoothstep(1., 0.97, pane.y);
+    float lane = floor(pane.x * 7.);
+    float speed = 0.05 + 0.13 * hash(vec2(lane, 3.));
+    float bead = noise(vec3(pane.x * 16., pane.y * 34. - t * speed * 34., lane));
+    float film_ = noise(vec3(pane.x * 6., pane.y * 9. - t * 0.5, 2.));
+    vec2 bent = vec2((bead - 0.5) * 0.0042 + (film_ - 0.5) * 0.003, (bead - 0.5) * 0.012) * glass;
+    vec3 noir = texture2D(uNoir, clamp(uv + bent, 0.003, 0.997)).rgb * noirInk;
+    noir += vec3(0.5, 0.14, 0.13) * glass * smoothstep(0.72, 0.9, bead) * 0.35;
+    noir *= 1. + warm * waver * 0.1 * move;
+
+    // The neon hums. Every so often the tube catches, as an old one does.
+    float bout = mod(t + 9., 27.);
+    float faulty = step(bout, 0.9) * step(0.55, hash(vec2(floor(t * 11.), 5.)));
+    float neon = 1. + 0.03 * sin(t * 37.) * sin(t * 2.3) - 0.5 * faulty;
+    float red = smoothstep(0.03, 0.2, noir.r - max(noir.g, noir.b) * 1.12) * smoothstep(0.79, 0.835, uv.x) * step(uv.y, 0.745)
+      + smoothstep(0.02, 0.12, noir.r - noir.g * 1.4) * smoothstep(0.868, 0.878, uv.x) * step(0.745, uv.y);
+    noir *= 1. + min(red, 1.) * (neon * 1.12 - 1.);
+
+    // The smoke is in the projector's beam, below. Elsewhere there is only a trace of it, catching the neon by the window.
+    float drift = smoke(vec3(d.xy / d.z * 5., 5.));
+    vec2 by = (uv - vec2(0.86, 0.42)) * vec2(PHOTO, 1.);
+    noir += vec3(0.2, 0.03, 0.03) * drift * exp(-dot(by, by) / 0.03) * neon * 0.5;
+    col = mix(col, noir, uBlinds);
+  }
+  // Under the water: the room goes blue and green, the candles stay warm, and rippling light moves over all of it.
+  if (uWater > 0.001) {
+    float t = uTime * move;
+    vec3 down = normalize(vec3(0.22, -0.72, 0.62));
     float square;
-    vec3 at = meets(d, lamp, square);
-    vec3 street = vec3(1., 0.74, 0.44) * slats(at, lamp, vec2(-1.2, 1.12), 0.085) * square * 0.46;
-    float trip = fract(uTime / 31. + 0.45) * 31. / 7.;
-    if (trip < 1. && move > 0.5) {
-      vec3 beams = normalize(vec3(mix(-0.75, 0.8, trip), 0.05, 1.));
-      vec3 there = meets(d, beams, square);
-      street += vec3(0.82, 0.88, 1.) * slats(there, beams, vec2(-0.4, 0.05), 0.13) * square * 0.3 * smoothstep(0., 0.3, trip) * smoothstep(1., 0.7, trip);
-    }
-    col = mix(col, night * vec3(0.66, 0.68, 0.74) + lit * street, uBlinds);
+    vec3 at = meets(d, down, square);
+    vec2 q = at.xz - down.xz / down.y * at.y;
+    vec2 behind = abs((uv - MIDDLE) / HALF) - 1.;
+    float clear_ = smoothstep(-0.05, 0.12, max(behind.x, behind.y));
+    // Long swells pass over the smaller ripples, so it comes and goes the way the sea does.
+    float swell = 0.62 + 0.38 * sin(at.x * 0.75 + at.z * 0.3 - t * 0.55) * sin(t * 0.21 + 1.);
+    vec3 deep = mix(night * vec3(0.16, 0.42, 0.6) + lit * vec3(0., 0.012, 0.024), night * 0.85, clamp((night.r - night.b) * 3.2, 0., 1.) * exp(-dot(flame, flame) / 0.03));
+    float shine = clear_ > 0. ? water(q * 1.05, t) * (0.25 + square) * swell * clear_ * (1. - 0.75 * warm) : 0.;
+    col = mix(col, deep + lit * vec3(0.2, 0.78, 0.92) * shine * 0.95, uWater * (1. - uDay));
   }
   float dark = 1. - 0.6 * uDay;
 
@@ -246,23 +288,23 @@ void main(){
   if (uThrow > 0.01) {
     vec3 beam = vec3(0.);
     float far_ = min(FAR / d.z, 9.);
-    float jitter = hash(gl_FragCoord.xy + tick);
-    for (int i = 0; i < 18; i++) {
-      vec3 at = d * far_ * ((float(i) + jitter) / 18.);
+    float jitter = fract(52.9829 * fract(dot(gl_FragCoord.xy + 5.588 * mod(tick, 32.), vec2(0.06711, 0.00584))));
+    for (int i = 0; i < 10; i++) {
+      vec3 at = d * far_ * ((float(i) + jitter) / 10.);
       vec3 on = PROJECTOR + (at - PROJECTOR) * ((FAR - PROJECTOR.z) / (at.z - PROJECTOR.z));
       vec2 b = (on.xy - SCREEN.xy) / SIZE;
       if (abs(b.x) < 1. && abs(b.y) < 1.) {
-        float dust = 0.35 + 0.9 * noise(at * 2.6 + vec3(uTime * 0.05, -uTime * 0.03, 0.));
+        float dust = uBlinds > 0.5 ? 0.12 + 3.4 * smoke(at) : 0.35 + 0.9 * noise(at * 2.6 + vec3(uTime * 0.05, -uTime * 0.03, 0.));
         // Now and then a mote catches the light.
         float mote = step(0.992, noise(at * 34. + vec3(uTime * 0.11, -uTime * 0.07, uTime * 0.05)));
         beam += film(vec2(b.x, -b.y) * 0.5 + 0.5) * (dust + 14. * mote * move);
       }
     }
-    col += beam * far_ / 18. * 0.11 * power * dark;
+    col += beam * far_ / 10. * 0.11 * power * dark;
   }
 
   // The lens: darker toward the corners of the frame, more so at night.
   col *= 1. - (0.08 + 0.26 * (1. - uDay)) * pow(length(p * vec2(1. / max(wide, 1.), 1.)) * 1.45, 2.4);
-  col += (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.02 * (1. - uDay);
+  col += (hash(gl_FragCoord.xy + uTime) - 0.5) * (0.02 + 0.025 * uBlinds) * (1. - uDay);
   gl_FragColor = vec4(max(col, 0.), 1.);
 }`;

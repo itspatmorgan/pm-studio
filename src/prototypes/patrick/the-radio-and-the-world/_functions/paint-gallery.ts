@@ -58,7 +58,14 @@ The right half of the back wall, between the slats and the corner, must stay com
 
 const TREATED_DARK = `This exact photograph at night. It must line up exactly with the original: every wall, slat, acoustic panel and curtain, the hi-fi, the shelf and records, the beanbags, cushions, stool and rugs, the tree, the candles and stones in the corner, the window, the skylight and the floor in exactly the same places and sizes, the same camera and framing. Only the light changes. The room's lights are off and it is dim and deep blue. The candles in the right corner are all lit: small steady flames that throw a soft warm amber glow up the two walls of that corner, across the floor near them and onto the nearest cushion and rug, fading quickly. Faint cold moonlight comes through the tall window and the skylight. One tiny amber pilot light glows on the hi-fi's control unit. The bare white wall above the candles is dark and empty. Enough light to make out every shape. Photorealistic, like a cinematographer lit it. No people. No text or lettering. No border.`;
 
-type Light = 'lit' | 'dark' | 'wide' | 'wide-dark' | 'lived' | 'lived-dark' | 'paired' | 'paired-dark' | 'home' | 'home-dark' | 'treated' | 'treated-dark';
+const NOIR = `This exact photograph, relit as a scene from a 1940s film noir. It must line up exactly with the original: every wall, slat, acoustic panel and curtain, the hi-fi, the shelf and records, the beanbags, cushions, stool and rugs, the tree, the candles and stones in the corner, the window, the skylight and the floor in exactly the same places and sizes, the same camera and framing. Nothing is added, moved or removed. Only the light and the weather change.
+It is very late on a wet night. The room is almost black, with deep, rich shadows and very little colour. Two lights shape it:
+1. A hard, warm streetlight from a window behind the camera, high on the right, shines through venetian blinds onto the left side of the room only. It lays slanted bands of thin bright and dark stripes across the oak slats between the olive tree and the hi-fi, over the tree's leaves, across the left-hand speaker and the spines of the records on the shelf, and over the caramel beanbag. The stripes are irregular, as real blinds are: some thicker, some fainter, softening and fading unevenly toward the edges, and they bend and break over every shape they cross.
+The bare plaster on the right half of the back wall, from the edge of the slats to the curtain, stays plain, dark and evenly unlit, with no stripes, no patch of light and no shadow pattern on it at all: a film will be projected there.
+2. Outside the tall window on the right it is raining. The glass is covered in raindrops and running water, and behind it, out of focus, a red neon sign glows. Its red light spills onto the window's edge, the folds of the linen curtain, the right-hand wall panel and the driftwood, and lies as a long red reflection on the polished concrete floor below.
+The candles are lit but low, small and amber. A tiny amber pilot light glows on the hi-fi. The skylight is black with rain on it. The pale beanbag is a near-silhouette with a thin rim of light. Rich contrast, fine film grain, shot by a master cinematographer. Photorealistic. No people. No smoke. No readable text or lettering anywhere. No border.`;
+
+type Light = 'lit' | 'dark' | 'wide' | 'wide-dark' | 'lived' | 'lived-dark' | 'paired' | 'paired-dark' | 'home' | 'home-dark' | 'treated' | 'treated-dark' | 'noir';
 
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
@@ -66,14 +73,14 @@ export default defineFunction({
   published: false,
   input(body: unknown) {
     const { light, from } = (body ?? {}) as Record<string, unknown>;
-    if (light !== 'lit' && light !== 'dark' && light !== 'wide' && light !== 'wide-dark' && light !== 'lived' && light !== 'lived-dark' && light !== 'paired' && light !== 'paired-dark' && light !== 'home' && light !== 'home-dark' && light !== 'treated' && light !== 'treated-dark')
-      throw new FunctionError('Say which to paint: lit, dark, wide, wide-dark, lived, lived-dark, paired, paired-dark, home, home-dark, treated or treated-dark.');
+    if (light !== 'lit' && light !== 'dark' && light !== 'wide' && light !== 'wide-dark' && light !== 'lived' && light !== 'lived-dark' && light !== 'paired' && light !== 'paired-dark' && light !== 'home' && light !== 'home-dark' && light !== 'treated' && light !== 'treated-dark' && light !== 'noir')
+      throw new FunctionError('Say which to paint: lit, dark, wide, wide-dark, lived, lived-dark, paired, paired-dark, home, home-dark, treated, treated-dark or noir.');
     if (light !== 'lit' && !imagePart(from)) throw new FunctionError('Send the painting to work from.');
     return { light, from: light === 'lit' ? null : (from as string) };
   },
   async run({ input: { light, from }, secrets, spend, save }) {
     await spend(CENTS_AN_IMAGE);
-    const words = { lit: LIT, dark: DARK, wide: WIDE, 'wide-dark': WIDE_DARK, lived: LIVED, 'lived-dark': LIVED_DARK, paired: PAIRED, 'paired-dark': LIVED_DARK, home: HOME, 'home-dark': HOME_DARK, treated: TREATED, 'treated-dark': TREATED_DARK }[light as Light];
+    const words = { lit: LIT, dark: DARK, wide: WIDE, 'wide-dark': WIDE_DARK, lived: LIVED, 'lived-dark': LIVED_DARK, paired: PAIRED, 'paired-dark': LIVED_DARK, home: HOME, 'home-dark': HOME_DARK, treated: TREATED, 'treated-dark': TREATED_DARK, noir: NOIR }[light as Light];
     const parts = from ? [imagePart(from)!, { text: words }] : [{ text: words }];
     const image = await paint(secrets.GEMINI_API_KEY, parts, '16:9');
     const bytes = Uint8Array.from(atob(image.data), c => c.charCodeAt(0));

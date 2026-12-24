@@ -4,18 +4,18 @@
 export const PARAMS = {
   // The room before a record is on: a recording of a museum hall.
   'room.level': { group: 'room', label: 'Level', unit: 'dB', min: -40, max: 6, step: 0.5, plain: -2 },
-  'room.direct': { group: 'room', label: 'Direct', unit: '%', min: 0, max: 100, step: 1, plain: 45 },
+  'room.direct': { group: 'room', label: 'Direct', unit: '%', min: 0, max: 100, step: 1, plain: 58 },
   'room.lowCut': { group: 'room', label: 'Low cut', unit: 'Hz', min: 20, max: 800, step: 5, plain: 20 },
-  'room.highCut': { group: 'room', label: 'High cut', unit: 'Hz', min: 1000, max: 20000, step: 100, plain: 20000 },
+  'room.highCut': { group: 'room', label: 'High cut', unit: 'Hz', min: 1000, max: 20000, step: 100, plain: 9000 },
   // The room's one reverb. The hall and the record are both played into it, each by its own amount.
-  'reverb.amount': { group: 'reverb', label: 'Hall into it', unit: '%', min: 0, max: 100, step: 1, plain: 50 },
-  'reverb.size': { group: 'reverb', label: 'Length', unit: 's', min: 0.5, max: 8, step: 0.1, plain: 3.5 },
-  'reverb.tone': { group: 'reverb', label: 'Tone', unit: 'Hz', min: 500, max: 16000, step: 100, plain: 7000 },
+  'reverb.amount': { group: 'reverb', label: 'Hall into it', unit: '%', min: 0, max: 100, step: 1, plain: 34 },
+  'reverb.size': { group: 'reverb', label: 'Length', unit: 's', min: 0.5, max: 8, step: 0.1, plain: 0.7 },
+  'reverb.tone': { group: 'reverb', label: 'Tone', unit: 'Hz', min: 500, max: 16000, step: 100, plain: 4500 },
   // The echo off the far wall, which both are played into as well.
-  'echo.amount': { group: 'echo', label: 'Hall into it', unit: '%', min: 0, max: 100, step: 1, plain: 30 },
-  'echo.time': { group: 'echo', label: 'Time', unit: 'ms', min: 50, max: 900, step: 5, plain: 310 },
-  'echo.repeats': { group: 'echo', label: 'Repeats', unit: '%', min: 0, max: 80, step: 1, plain: 32 },
-  'echo.tone': { group: 'echo', label: 'Tone', unit: 'Hz', min: 400, max: 8000, step: 50, plain: 1800 },
+  'echo.amount': { group: 'echo', label: 'Hall into it', unit: '%', min: 0, max: 100, step: 1, plain: 8 },
+  'echo.time': { group: 'echo', label: 'Time', unit: 'ms', min: 50, max: 900, step: 5, plain: 120 },
+  'echo.repeats': { group: 'echo', label: 'Repeats', unit: '%', min: 0, max: 80, step: 1, plain: 10 },
+  'echo.tone': { group: 'echo', label: 'Tone', unit: 'Hz', min: 400, max: 8000, step: 50, plain: 1400 },
   // What happens to the room's sound when a record goes on and comes off.
   'handover.fadeOut': { group: 'handover', label: 'Fade out', unit: 's', min: 0.5, max: 12, step: 0.1, plain: 2.5 },
   'handover.under': { group: 'handover', label: 'Left under the record', unit: '%', min: 0, max: 50, step: 1, plain: 0 },
@@ -23,11 +23,11 @@ export const PARAMS = {
   'handover.dull': { group: 'handover', label: 'Hall muffled to', unit: 'Hz', min: 300, max: 20000, step: 50, plain: 3500 },
   // The record's place in that room: how much is heard straight from the speakers, how much of the room comes with it,
   // and how it comes forward when the needle goes down.
-  'music.direct': { group: 'music', label: 'Direct', unit: '%', min: 0, max: 120, step: 1, plain: 75 },
-  'music.reverb': { group: 'music', label: 'Into the reverb', unit: '%', min: 0, max: 100, step: 1, plain: 45 },
-  'music.echo': { group: 'music', label: 'Into the echo', unit: '%', min: 0, max: 100, step: 1, plain: 8 },
-  'music.first': { group: 'music', label: 'How near at first', unit: '%', min: 0, max: 100, step: 1, plain: 12 },
-  'music.arrive': { group: 'music', label: 'Comes forward over', unit: 's', min: 0.5, max: 30, step: 0.5, plain: 14 },
+  'music.direct': { group: 'music', label: 'Direct', unit: '%', min: 0, max: 120, step: 1, plain: 80 },
+  'music.reverb': { group: 'music', label: 'Into the reverb', unit: '%', min: 0, max: 100, step: 1, plain: 27 },
+  'music.echo': { group: 'music', label: 'Into the echo', unit: '%', min: 0, max: 100, step: 1, plain: 0 },
+  'music.first': { group: 'music', label: 'How near at first', unit: '%', min: 0, max: 100, step: 1, plain: 45 },
+  'music.arrive': { group: 'music', label: 'Comes forward over', unit: 's', min: 0.5, max: 30, step: 0.5, plain: 10 },
   // Which part of the hall recording is used, in seconds from its start. Pieces cut out of it are kept beside these
   // (`room.cuts` in the file).
   'room.from': { group: 'clip', label: 'Start', unit: 's', min: 0, max: 158.1, step: 0.1, plain: 0 },
@@ -38,7 +38,7 @@ export const PARAMS = {
   'stem.percussion': { group: 'stem', label: 'Percussion', unit: '%', min: 0, max: 200, step: 1, plain: 90 },
   'stem.bass': { group: 'stem', label: 'Bass', unit: '%', min: 0, max: 200, step: 1, plain: 90 },
   'stem.strings': { group: 'stem', label: 'Strings', unit: '%', min: 0, max: 200, step: 1, plain: 90 },
-  'stem.reverb': { group: 'stem', label: 'Reverb return', unit: '%', min: 0, max: 200, step: 1, plain: 120 },
+  'stem.reverb': { group: 'stem', label: 'Reverb return', unit: '%', min: 0, max: 200, step: 1, plain: 100 },
   'stem.delay': { group: 'stem', label: 'Delay return', unit: '%', min: 0, max: 200, step: 1, plain: 100 },
 } as const;
 export type Param = keyof typeof PARAMS;

@@ -3,32 +3,38 @@
 // either of them goes, so what was playing rings on in it.
 import type { RoomMix } from './roomMix';
 
-/** Early reflections: when the first few surfaces answer, in seconds, how strongly, and on which side. */
+/**
+ * Early reflections: when the first few surfaces answer, in seconds, how strongly, and on which side. The room is
+ * treated, with slats, wool panels, a curtain and rugs, so they come back few and faint: enough to tell you that the
+ * walls are near, not enough to hear them.
+ */
 const WALLS: [number, number, number][] = [
-  [0.011, 0.7, 0],
-  [0.017, 0.62, 1],
-  [0.023, 0.5, 1],
-  [0.031, 0.46, 0],
-  [0.043, 0.36, 1],
-  [0.059, 0.3, 0],
+  [0.007, 0.5, 0],
+  [0.011, 0.42, 1],
+  [0.016, 0.3, 1],
+  [0.023, 0.22, 0],
+  [0.031, 0.14, 1],
 ];
 
-/** What this room answers a clap with: a few walls first, then a wash that dies away and dulls as it goes. */
+/** What this room answers a clap with: a few soft walls first, then a short wash that dulls as it dies away. */
 function answer(ctx: BaseAudioContext, seconds: number) {
   const rate = ctx.sampleRate;
   const length = Math.floor(rate * seconds);
   const out = ctx.createBuffer(2, length, rate);
   for (let side = 0; side < 2; side++) {
     const data = out.getChannelData(side);
-    let held = 0;
     for (let i = 0; i < length; i++) {
       const t = i / rate;
-      // Plaster and concrete swallow the top first, so the end of the tail is darker than its beginning.
-      const cutoff = 1400 + 7600 * Math.exp((-3.5 * t) / seconds);
-      held += (1 - Math.exp((-2 * Math.PI * cutoff) / rate)) * (Math.random() * 2 - 1 - held);
-      data[i] = held * Math.min(1, t / 0.03) * 10 ** ((-3 * t) / seconds);
+      data[i] = (Math.random() * 2 - 1) * 0.5 * Math.min(1, t / 0.012) * 10 ** ((-3 * t) / seconds);
     }
-    for (const [at, strength, near] of WALLS) data[Math.floor(at * rate)]! += strength * (near === side ? 1 : 0.45);
+    for (const [at, strength, near] of WALLS) data[Math.floor(at * rate)]! += strength * 6 * (near === side ? 1 : 0.45);
+    // Wool and felt take the top off everything, the walls' first answers included, and more of it each time round.
+    let held = 0;
+    for (let i = 0; i < length; i++) {
+      const cutoff = 1000 + 4600 * Math.exp((-4 * i) / rate / seconds);
+      held += (1 - Math.exp((-2 * Math.PI * cutoff) / rate)) * (data[i]! - held);
+      data[i] = held;
+    }
   }
   return out;
 }
