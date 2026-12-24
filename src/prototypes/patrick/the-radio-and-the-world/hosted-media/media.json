@@ -141,6 +141,14 @@
       "sha256": "048469df52fc4c0dd331c4f1a3709372715d32cacf1437de4d18c50b29f07c3e",
       "size": 417224
     },
+    "gallery/home-dark.jpg": {
+      "sha256": "74de867790ef5e28db78df781484b631fc10d23e258b5fa8a3f5f5fa5f9453be",
+      "size": 598039
+    },
+    "gallery/home.jpg": {
+      "sha256": "4c88a3097b800f1ad933bcab7427e519a2baddd61e029446e06fe2d2806bca28",
+      "size": 565402
+    },
     "gallery/lit.jpg": {
       "sha256": "207dfc7a571868bdfe82e96d4914cc6b98faadd7010e91efb558dec74812e4f5",
       "size": 449985
@@ -152,6 +160,14 @@
     "gallery/lived.jpg": {
       "sha256": "529016e61917a7fe7b822b47368d2e5a5cffe168bd500640cfb0dc93197bcae5",
       "size": 569074
+    },
+    "gallery/paired-dark.jpg": {
+      "sha256": "c047319490cc16a61ed2668c55b8329666118dcf960a998207514baa30b51e7a",
+      "size": 649792
+    },
+    "gallery/paired.jpg": {
+      "sha256": "d4a1bb24c5b95f00edbb843c5763d62f38287113ec719a6ca1d45ec6fa04f74f",
+      "size": 596087
     },
     "gallery/wide-dark.jpg": {
       "sha256": "247b9a1279b084ebfc6cb2855747f09ad6b907553dd3f8211f9288718b602b76",

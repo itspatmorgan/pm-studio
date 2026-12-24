@@ -14,11 +14,12 @@ const float PHOTO = 16. / 9.;
 const vec2 LENS_TAKES = vec2(0.75, 0.421875);
 const float FAR = 7.1, FLOOR_LINE = 0.741;
 // The screen on the wall: its middle and half its size in the photograph, and the same in metres.
-const vec2 MIDDLE = vec2(0.662, 0.423), HALF = vec2(0.1228, 0.164);
-const vec3 SCREEN = vec3(1.725, 0.461, FAR);
+const vec2 MIDDLE = vec2(0.655, 0.42), HALF = vec2(0.1228, 0.164);
+const vec3 SCREEN = vec3(1.651, 0.479, FAR);
 const vec2 SIZE = vec2(1.308, 0.982);
 const vec3 PROJECTOR = vec3(0.5, 1.7, -2.6);
-const vec2 RECORD = vec2(0.3646, 0.52), PILOT = vec2(0.4055, 0.503);
+const vec2 RECORD = vec2(0.3646, 0.52), PILOT = vec2(0.4405, 0.5);
+const vec2 CANDLES = vec2(0.742, 0.72);
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec3 p){
@@ -58,6 +59,12 @@ void main(){
 
   vec3 lit = texture2D(uRoom, held).rgb;
   vec3 night = texture2D(uNight, held).rgb;
+  // The candles in the corner: their warm light wavers a little, as flames do. Only what they light moves.
+  vec2 flame = (uv - CANDLES) * vec2(PHOTO, 1.);
+  float warm = smoothstep(0.02, 0.14, night.r - night.b) * exp(-dot(flame, flame) / 0.05);
+  float waver = noise(vec3(uTime * 1.7, 3., 0.)) * 0.6 + noise(vec3(uTime * 5.3, 7., 0.)) * 0.4 - 0.5;
+  night *= 1. + warm * waver * 0.22 * move;
+
   float tick = floor(uTime * 18.);
   float weave = (hash(vec2(tick, 1.)) - 0.5) * 0.003 * (1. + 2. * uPerc) * move;
   float flicker = 1. - (0.05 + 0.08 * uPerc) * hash(vec2(tick, 7.)) * move;

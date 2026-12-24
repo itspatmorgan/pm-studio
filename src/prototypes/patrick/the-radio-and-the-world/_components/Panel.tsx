@@ -1,18 +1,26 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import css from './panel.module.css';
 
 type Props = {
   on: boolean;
   hidden: boolean;
   volume: number;
+  /** The scale's pointer. Whoever keeps time moves it, by setting its `left`. */
+  pointer: RefObject<HTMLElement | null>;
   onStart(): void;
   onStop(): void;
   onSleeve(): void;
   onVolume(level: number): void;
 };
 
-/** The player's own faceplate, brought within reach: a pilot lamp, piano keys that stay down, and a volume knob. */
-export function Panel({ on, hidden, volume, onStart, onStop, onSleeve, onVolume }: Props) {
+/** Seconds printed along the scale, for the minute of the song that plays. */
+const MARKS = [0, 10, 20, 30, 40, 50, 60];
+
+/**
+ * The hi-fi's control unit, brought within reach and built as the object itself: a lacquered steel case, a glass scale
+ * with a pointer, round push keys, and a turned aluminium knob over a printed scale.
+ */
+export function Panel({ on, hidden, volume, pointer, onStart, onStop, onSleeve, onVolume }: Props) {
   const turn = useRef<{ y: number; x: number; from: number } | null>(null);
   const set = (level: number) => onVolume(Math.min(1, Math.max(0, level)));
 
@@ -36,14 +44,25 @@ export function Panel({ on, hidden, volume, onStart, onStop, onSleeve, onVolume 
   };
 
   return (
-    <div className={`${css.panel} ${on ? css.night : ''}`} role="group" aria-label="Record player" style={{ opacity: hidden ? 0 : 1, pointerEvents: hidden ? 'none' : undefined }}>
-      <span className={`${css.lamp} ${on ? css.lit : ''}`} aria-hidden="true" />
-      <p className={css.name}>
-        ocean of memories
-        <span>33 ⅓ · side 1</span>
-      </p>
+    <div className={`${css.unit} ${on ? css.playing : ''}`} role="group" aria-label="Record player" style={{ opacity: hidden ? 0 : 1, pointerEvents: hidden ? 'none' : undefined }}>
+      <span className={css.screw} aria-hidden="true" />
+      <div className={css.glass}>
+        <p className={css.title}>
+          ocean of memories <span>33 ⅓</span>
+        </p>
+        <div className={css.scale} aria-hidden="true">
+          <div className={css.marks}>
+            {MARKS.map(mark => (
+              <span key={mark} style={{ left: `${(mark / 62.6) * 100}%` }}>
+                {mark}
+              </span>
+            ))}
+          </div>
+          <i ref={pointer} className={css.pointer} />
+        </div>
+      </div>
       <div className={css.keys}>
-        <button type="button" className={css.key} aria-pressed={on} onClick={onStart}>
+        <button type="button" className={`${css.key} ${css.go}`} aria-pressed={on} onClick={onStart}>
           <i />
           start
         </button>
@@ -65,15 +84,18 @@ export function Panel({ on, hidden, volume, onStart, onStop, onSleeve, onVolume 
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(volume * 100)}
-          style={{ rotate: `${-135 + volume * 270}deg` }}
           onPointerDown={down}
           onPointerMove={move}
           onPointerUp={() => (turn.current = null)}
           onPointerCancel={() => (turn.current = null)}
           onKeyDown={keys}
-        />
+        >
+          <i style={{ rotate: `${-135 + volume * 270}deg` }} />
+        </div>
         <span>volume</span>
       </div>
+      <span className={`${css.lamp} ${on ? css.lit : ''}`} aria-hidden="true" />
+      <span className={css.screw} aria-hidden="true" />
     </div>
   );
 }

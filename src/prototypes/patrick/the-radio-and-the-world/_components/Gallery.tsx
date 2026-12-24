@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { FILM, FLOODS_AT, LINES, LOOP } from '../_data/flood';
 import { LYRICS } from '../_data/lyrics';
-import night from '../hosted-media/gallery/lived-dark.jpg';
-import room from '../hosted-media/gallery/lived.jpg';
+import night from '../hosted-media/gallery/home-dark.jpg';
+import room from '../hosted-media/gallery/home.jpg';
 import { GALLERY } from '../_lib/galleryShader';
 import { Panel } from './Panel';
 import { stage, still, type Stage } from '../_lib/gl';
@@ -19,7 +19,7 @@ const DRY = ['piano', 'guitar', 'percussion', 'bass', 'strings'] as const;
 /** Half of what the photograph's lens takes in, as tangents: the same numbers the shader has. */
 const TAKES = { x: 0.75, y: 0.421875 };
 /** Which way the speakers are from where you stand, in radians to the right. */
-const SPEAKERS = Math.atan((0.473 - 0.5) * 2 * TAKES.x);
+const SPEAKERS = Math.atan((0.392 - 0.5) * 2 * TAKES.x);
 type Thing = 'player' | 'records' | null;
 /** The widest frame: nearly the whole photograph, with a little left over to look around in. */
 const fit = (wide: number) => Math.min((2 * TAKES.x * 0.88) / wide, 2 * TAKES.y * 0.88);
@@ -40,8 +40,8 @@ function thingAt(box: DOMRect, x: number, y: number, yaw: number, pitch: number,
   if (dz <= 0) return null;
   const u = 0.5 + dx / dz / (2 * TAKES.x);
   const v = 0.5 - dy / dz / (2 * TAKES.y);
-  if (u > 0.335 && u < 0.5 && v > 0.42 && v < 0.56) return 'player';
-  if (u > 0.325 && u < 0.575 && v > 0.64 && v < 0.76) return 'records';
+  if (u > 0.28 && u < 0.5 && v > 0.42 && v < 0.56) return 'player';
+  if (u > 0.275 && u < 0.545 && v > 0.63 && v < 0.76) return 'records';
   return null;
 }
 
@@ -55,6 +55,8 @@ export function Gallery() {
   const loud = useRef(0.7);
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  /** The pointer on the player's scale: it crosses as the record plays. */
+  const pointer = useRef<HTMLElement>(null);
   const stems = useRef<Stems | null>(null);
   // Which way you are looking, in radians, and the drag that is turning your head.
   const look = useRef({ yaw: 0, pitch: 0, zoom: 0, wantYaw: 0, wantPitch: 0, wantTight: 1, drag: null as null | { x: number; y: number; far: number } });
@@ -136,6 +138,7 @@ export function Gallery() {
 
       const playing = !!song?.playing;
       const at = playing ? wrap(song!.time(), LOOP) : 0;
+      if (pointer.current) pointer.current.style.left = `${(at / LOOP) * 100}%`;
       // Putting the record on takes the gallery's lights down; then the projector comes up. Lifting the needle undoes both.
       day += ((song ? 0 : 1) - day) * (1 - Math.exp(-dt * (song ? 0.9 : 1.6)));
       beam += ((playing ? 1 : 0) - beam) * (1 - Math.exp(-dt * (playing ? 1.1 : 4)));
@@ -270,8 +273,8 @@ export function Gallery() {
         role="img"
         aria-label={
           on
-            ? 'A listening room at night: a floor lamp glowing by an olive tree, Persian rugs on the floor, moonlight from the window. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman, long ago.'
-            : 'A white listening room in daylight: a wall-mounted record player with a shelf of records under it, a floor lamp, an olive tree, two Persian rugs, a bench with a blanket and an open notebook, a tall window. The wall beside the player is bare.'
+            ? 'A listening room at night: candles burning in the far corner, Persian rugs on the floor, moonlight from the window. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman, long ago.'
+            : 'A white listening room in daylight: a wall-mounted record player with a shelf of records under it, an olive tree, two Persian rugs, a bench with a blanket and an open notebook, candles and dried grasses in the corner, a tall window. The wall beside the player is bare.'
         }
       />
       <video ref={video} src={FILM.src} muted loop playsInline preload="auto" hidden />
@@ -279,6 +282,7 @@ export function Gallery() {
         {said}
       </p>
       <Panel
+        pointer={pointer}
         on={on}
         hidden={reading}
         volume={volume}
