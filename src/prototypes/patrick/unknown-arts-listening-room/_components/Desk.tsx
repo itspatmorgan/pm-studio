@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import type { Disc } from '../_data/records';
+import type { Disc } from '../_records/record';
 import { ROOM, isPlain, moved, stands, trimTo, type Fader, type Faders } from '../_lib/automation';
 import { still } from '../_lib/gl';
 import { Icon } from './Icon';

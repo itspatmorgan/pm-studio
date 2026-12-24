@@ -1,6 +1,6 @@
 // Everything lettered on a film: its title before it, the words of the song under it, and The End and the credits after.
 // It is drawn over the whole frame, white on nothing, and the projector throws it with the picture.
-import type { Disc } from '../_data/records';
+import type { Disc } from '../_records/record';
 
 const WIDE = 1280;
 const HIGH = 960;
@@ -73,7 +73,7 @@ export function signwriter() {
 
   /** The title and The End are in the lettering of the record's own sleeve. */
   const big = (disc: Disc, text: string, under?: string) => {
-    if (disc.id === 'noir') {
+    if (disc.film.lettering === 'heavy') {
       const size = under ? 330 : 190;
       pen.textAlign = 'left';
       pen.font = `800 ${size}px ${SANS}`;
@@ -83,7 +83,7 @@ export function signwriter() {
       pen.letterSpacing = '0px';
       pen.font = `600 50px ${SANS}`;
       if (under) pen.fillText(under, 84 + wide + 26, HIGH - 110);
-    } else if (disc.id === 'childs-play') {
+    } else if (disc.film.lettering === 'blocks') {
       blocks(text, HIGH / 2 + 40, 176);
       pen.font = `500 44px ${SANS}`;
       if (under) pen.fillText(under, WIDE / 2, HIGH / 2 + 150);
@@ -96,7 +96,7 @@ export function signwriter() {
   };
 
   const roll = (disc: Disc) => {
-    const face = disc.id === 'ocean' ? SERIF : SANS;
+    const face = disc.film.lettering === 'serif' ? SERIF : SANS;
     const line = 72;
     const between = 64;
     const tall = disc.film.billing.reduce((sum, [, ...who]) => sum + 54 + who.length * line + between, -between);

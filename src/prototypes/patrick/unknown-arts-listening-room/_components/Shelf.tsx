@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
-import { RECORDS, type Disc, type RecordId } from '../_data/records';
+import { RECORDS } from '../_records';
+import type { Disc } from '../_records/record';
 import { still } from '../_lib/gl';
 import { LAST, VIEW } from '../_lib/sleeves';
 import { Colophon } from './Colophon';
@@ -14,8 +15,8 @@ type Props = {
   row: RefObject<{ row: number; narrow: boolean }>;
   /** The metal at the bottom, with the way back on it. */
   strip: RefObject<HTMLElement | null>;
-  playing: RecordId | null;
-  first: RecordId;
+  playing: string | null;
+  first: string;
   /** The one the room is trying on, or none. */
   onTry(record: Disc | null): void;
   /** The one taken off the wall to be read. */
@@ -51,7 +52,7 @@ function setDown(hands: HTMLElement, into: HTMLElement) {
  */
 export function Shelf({ place, row, strip, playing, first, onTry, onTake, onSwing, onPick, onClose }: Props) {
   const [taken, setTaken] = useState<Disc | null>(null);
-  const sleeves = useRef(new Map<RecordId, HTMLButtonElement>());
+  const sleeves = useRef(new Map<string, HTMLButtonElement>());
   const card = useRef<HTMLDivElement>(null);
   const play = useRef<HTMLButtonElement>(null);
   const waiting = useRef(0);

@@ -3,13 +3,15 @@ studioId: gt5ysj4dwhgde03q
 title: Overview
 ---
 
-The Unknown Arts Listening Room is a place to hear my music. You're in a quiet room with a record player on the wall. Put a record on, and the room changes around it.
+The Unknown Arts Listening Room is a place to hear my music. This page is what it is, where it came from and what I learned making it.
+
+You're in a quiet room with a record player on the wall. Put a record on, and the room changes around it.
 
 ![The Listening Room](./listening-room.tsx)
 
 ## What you can do
 
-- **Pick a record.** There are three, and each brings its own light, its own film and its own version of the room.
+- **Pick a record.** Each one brings its own light, its own film and its own version of the room.
 - **Open the mix.** Every instrument has a fader, and every fader holds up something in the room. Turn down the piano in *Ocean of Memories* and the candles go down with it.
 - **Touch things.** Look around, step up to the film, put out the candles, or turn a sleeve over to see how that record was made.
 - **Read the insert.** The notebook on the table has a note from me, and what the whole room is made of.
@@ -59,9 +61,8 @@ The [Visual Breakdown](./visual-breakdown.excalidraw) takes it apart layer by la
 
 It took two days. The 20 images I kept cost about $1 at Google's published prices.
 
-## What's next
+## More about it
 
-- Try it on a real iPhone. So far it has only been checked at that size on a computer.
-- Add more records. The wall is built to hold a longer row.
-
-Every film, recording and image is listed in [Sources and Credits](./background/sources-and-credits.md). [Picking This Up Again](./background/picking-this-up.md) has what to know before changing it.
+- [Visual Breakdown](./visual-breakdown.excalidraw): the room, layer by layer
+- [How It Works](./background/how-it-works.md): how it's put together, and how to add a record
+- [Sources and Credits](./background/sources-and-credits.md): every film, recording and picture in it

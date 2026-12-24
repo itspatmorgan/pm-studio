@@ -1,37 +1,17 @@
-"""Makes what the room plays from a song's stems: its whole mix, and its instruments one by one for the mixing board.
+"""Makes what a record plays from its song's stems.
 
-    python3 songs.py <folder of songs> <work folder> [ocean noir childs-play]
+    python3 _making/song.py <record> <folder of songs>
 
-The folder of songs has one folder of WAV stems for each song. Needs ffmpeg and numpy. Copy what it writes over
-hosted-media/records and hosted-media/parts. For another record, add it to SONGS.
+It reads SONG in _records/<record>/making.py and writes into that record's folder: hosted-media/mix.m4a, the instruments
+in hosted-media/parts, and measured.json. Needs ffmpeg and numpy.
 
-An instrument's file carries its own share of the song's reverb and delay, so the files add up to the mix. Ocean and Noir
-were exported without their last seconds of reverb: `rings` makes those from the last notes, through a decaying hall.
+An instrument's file carries its own share of the song's reverb and delay, so the files add up to the mix. measured.json
+has how much of each instrument there is through the song, and the level and lateness that make the sum match the mix.
 """
-import os, subprocess, sys
+import json, os, subprocess, sys
 import numpy as np
+from record import read
 
-SONGS = {
-    'ocean': {
-        'stems': 'Ocean of Memories/Ocean of Memories ',
-        'parts': {'piano': ['6 Upright Piano - High', '7 Upright Piano'], 'guitar': ['8 Guitar - Sampled', '11 Guitar'], 'strings': ['1 Tron Strings - 360'], 'bass': ['12 Slapped Bass'], 'percussion': ['13 Percussion']},
-        'returns': ['A-Convolution Reverb', 'B-Delay'],
-        # The hall's decay, the seconds it adds, and how far under the last notes it starts, in dB.
-        'rings': (3.6, 6.4, 7),
-    },
-    'noir': {
-        'stems': 'Noir/Noir - ',
-        'parts': {'horns': ['2 Trumpet', '5 Clarinet'], 'keys': ['6 Noir Keys', '7 Keys'], 'bells': ['1 Bells'], 'bass': ['8 Bass 1', '9 808'], 'drums': ['10 Drums']},
-        'returns': ['A-Bright Long Verb', 'B-Delay'],
-        'rings': (4.2, 6.5, 7),
-    },
-    'childs-play': {
-        'stems': 'Childs Play/childs-play ',
-        'parts': {'keys': ['4 Keys'], 'pad': ['7 Pad'], 'synths': ['1 Lead Synth', '2 Synth Arp', '3 Synth Arp'], 'bass': ['8 Bass'], 'percussion': ['11 Percussion']},
-        'returns': ['A-Convolution Reverb', 'B-Delay'],
-        'rings': None,
-    },
-}
 SR=44100;W=4096;H=1024
 def rd(f):
     b=subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac','2','-ar',str(SR),'-'],stdout=subprocess.PIPE,check=True).stdout
@@ -102,20 +82,38 @@ def rung(parts,L,rt,extra,drop):
         y=np.zeros((2,L+E)); y[:,:L]=p[:,:L]; y[:,L-int(.03*SR):L]*=np.linspace(1,0,int(.03*SR)); y[:,L-W:]+=wet[k]*g*ramp; out[k]=y.astype(np.float32)
     return out
 
-def make(name,songs,work):
-    song=SONGS[name]; stem=lambda n:os.path.join(songs,song['stems']+n+'.wav')
-    out=os.path.join(work,'parts',name); os.makedirs(out,exist_ok=True); os.makedirs(os.path.join(work,'records'),exist_ok=True)
+def moves(f,upto):
+    """How much of an instrument there is every two seconds, 0 to 1, averaged over about four so that no beat shows.
+    It is measured `upto` where the song itself stops: a fader rests where it is while the last notes ring."""
+    b=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','8000','-f','f32le','-'],stdout=subprocess.PIPE,check=True).stdout
+    x=np.frombuffer(b,np.float32).astype(float)[:int(upto*8000)]; w=4000; k=len(x)//w; e=(x[:k*w].reshape(k,w)**2).mean(1)
+    h=.5+.5*np.cos(np.pi*np.arange(-4,5)/5); r=np.sqrt(np.convolve(np.pad(e,4,mode='edge'),h/h.sum(),'valid'))
+    loud=np.sort(r[r>r.max()*.2]); v=np.minimum(1,r/loud[int(len(loud)*.7)])**.7
+    return [0 if a<.05 else float(f'{a:.2f}') for a in v[::4]]
+def measure(out,names,seconds):
+    m=rd(os.path.join(out,'mix.m4a')); at=lambda k:os.path.join(out,'parts',k+'.aac'); p=[rd(at(k)) for k in names]; L=min(x.shape[1] for x in p); p=sum(x[:,:L] for x in p)
+    a,n=4000000,1<<21; c=np.abs(np.fft.irfft(np.fft.rfft(m[0,a:a+n])*np.conj(np.fft.rfft(p[0,a:a+n])))); lag=int(np.argmax(c)); lag-=n if lag>n//2 else 0
+    q=np.roll(p[:,a:a+n],lag,1)[:,5000:-5000]; r=m[:,a:a+n][:,5000:-5000]
+    return {'level':round(float((q*r).sum()/(q*q).sum()),3),'late':-lag/SR,'moves':{k:moves(at(k),seconds) for k in names}}
+def written(measured):
+    """One line for each instrument, so a change to one can be read."""
+    lines=',\n'.join(f'    "{k}": [{", ".join(f"{a:g}" for a in v)}]' for k,v in measured['moves'].items())
+    return f'{{\n  "level": {measured["level"]},\n  "late": {measured["late"]},\n  "moves": {{\n{lines}\n  }}\n}}\n'
+def make(folder,song,songs):
+    stem=lambda n:os.path.join(songs,song['stems']+n+'.wav')
+    out=os.path.join(folder,'hosted-media'); os.makedirs(os.path.join(out,'parts'),exist_ok=True)
     whole,L=split(stem,song['parts'],song['returns'])
     rings=song['rings']; new=rung(whole,L,*rings) if rings else whole
-    for k,y in new.items(): put(['-c:a','aac','-b:a','128k','-f','adts',os.path.join(out,k+'.aac')],y)
-    record=['-c:a','aac','-b:a','224k','-movflags','+faststart',os.path.join(work,'records',name+'.m4a')]
-    if name=='ocean': put(['-af','volume=8.8dB,alimiter=limit=0.8:level=false','-ar','48000',*record],sum(new.values())); return
-    # The other two are the stems as they were exported, 1 dB down.
-    m=sum(rd(stem(n)) for n in sorted([n for v in song['parts'].values() for n in v]+song['returns']))*10**(-1/20)
-    if not rings: put(['-af','apad=pad_dur=3.5',*record],m); return
-    mix=sum(new.values()); old=sum(whole.values()); g=(m[:,:L]*old).sum()/(old**2).sum()
-    y=mix*g; Q=L-int(.95*SR); y[:,:Q]=m[:,:Q]; y[:,Q:L]=m[:,Q:L]+((mix[:,:L]-old)*g)[:,Q:L]
-    put(record,y)
+    for k,y in new.items(): put(['-c:a','aac','-b:a','128k','-f','adts',os.path.join(out,'parts',k+'.aac')],y)
+    record=['-c:a','aac','-b:a','224k','-movflags','+faststart',os.path.join(out,'mix.m4a')]
+    if song['finish']: put(['-af',song['finish'],'-ar','48000',*record],sum(new.values()))
+    else:
+        # The stems as they were exported, 1 dB down.
+        m=sum(rd(stem(n)) for n in sorted([n for v in song['parts'].values() for n in v]+song['returns']))*10**(-1/20)
+        if rings:
+            mix=sum(new.values()); old=sum(whole.values()); g=(m[:,:L]*old).sum()/(old**2).sum()
+            y=mix*g; Q=L-int(.95*SR); y[:,:Q]=m[:,:Q]; y[:,Q:L]=m[:,Q:L]+((mix[:,:L]-old)*g)[:,Q:L]; put(record,y)
+        else: put(['-af','apad=pad_dur=3.5',*record],m)
+    open(os.path.join(folder,'measured.json'),'w').write(written(measure(out,list(song['parts']),L/SR)))
 if __name__=='__main__':
-    songs,work,*names=sys.argv[1:]
-    for name in names or SONGS: make(name,songs,work); print(name,'made')
+    folder,made=read(sys.argv[1]); make(folder,made['SONG'],sys.argv[2]); print('Made the song in',folder)

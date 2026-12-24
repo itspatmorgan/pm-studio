@@ -2,7 +2,7 @@
 // apart is far too much for a phone to hold, so each file is kept as it came and only the next few seconds are opened.
 // The files are plain AAC streams, which can be cut between any two frames. Each cut starts a little early and is faded
 // over the one before, so there is nothing to hear at the joins.
-import type { DeskSpec } from '../_data/records';
+import type { DeskSpec } from '../_records/record';
 
 const SAMPLES = 1024;
 const RATE = 44100;

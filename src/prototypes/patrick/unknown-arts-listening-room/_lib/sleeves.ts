@@ -1,7 +1,7 @@
 // The records on the wall, for choosing one. Three hang there at a time, however many there are: the row slides, and only
 // those in view are drawn. Here is where each hangs in the photograph, and the one picture their covers and names are
 // drawn into for the shader to hang there.
-import { RECORDS } from '../_data/records';
+import { RECORDS } from '../_records';
 
 const CELL = 640;
 const NAMES = 213;

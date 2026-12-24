@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
-import { EVERY, PRESENCE } from '../_data/presence';
-import type { Disc } from '../_data/records';
+import { EVERY, type Disc } from '../_records/record';
 import css from './colophon.module.css';
 
 /** One instrument through the whole song: as thick as there is of it at each moment, measured from its own recording. */
@@ -28,7 +27,6 @@ function shape(values: number[], seconds: number) {
 /** The back of a sleeve: how the record was made, and what each instrument in it does to the room. */
 export function Colophon({ disc }: { disc: Disc }) {
   const { paper, ink, inks } = disc.back;
-  const presence = PRESENCE[disc.id];
   return (
     <div className={css.back} style={{ '--paper': paper, '--ink': ink } as CSSProperties}>
       <header>
@@ -37,12 +35,12 @@ export function Colophon({ disc }: { disc: Disc }) {
       </header>
       <table className={css.score} aria-label="What each instrument does to the room">
         <tbody>
-          {disc.desk.channels.map(({ id, name, what }, i) => (
+          {disc.desk.channels.map(({ id, name, what, moves }, i) => (
             <tr key={id} style={{ '--part': inks[i % inks.length] } as CSSProperties}>
               <th scope="row">{name}</th>
               <td className={css.line}>
                 <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
-                  <path d={shape(presence[id]!, disc.seconds)} />
+                  <path d={shape(moves, disc.seconds)} />
                 </svg>
               </td>
               <td className={css.what}>{what}</td>

@@ -19,7 +19,7 @@ const To = ({ href, children }: { href: string; children: ReactNode }) => (
   </a>
 );
 
-/** What belongs to every record alike. Anything that belongs to one is on the back of its sleeve (`notes` in _data/records.ts). */
+/** What belongs to every record alike. Anything that belongs to one is on the back of its sleeve (`notes` in its record.ts). */
 const SHARED: [string, ReactNode][] = [
   ['The music', 'Mine, played from its separate parts, so each fader moves a real instrument.'],
   [

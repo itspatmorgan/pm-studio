@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { RECORDS, type Disc, type Holds } from '../_data/records';
+import { RECORDS } from '../_records';
+import type { Disc, Holds } from '../_records/record';
 import room from '../hosted-media/gallery/shown/day.webp';
 import night from '../hosted-media/gallery/shown/night.webp';
 import noir from '../hosted-media/gallery/shown/noir.webp';
@@ -877,7 +878,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
             : 'A listening room in daylight: a wall-mounted record player with a shelf of records under it, oak slats behind them and wool acoustic panels on the walls, an olive tree, two beanbags on a Persian rug with a mug and an open notebook between them, floor cushions, candles and dried grasses in the corner, a tall window with a linen curtain. On the wall beside the player, in plain lettering: Unknown Arts Listening Room, Patrick Morgan.'
         }
       />
-      <video ref={video} src={record.film.src} muted playsInline preload={on ? 'auto' : 'none'} hidden />
+      <video ref={video} crossOrigin="anonymous" src={record.film.src} muted playsInline preload={on ? 'auto' : 'none'} hidden />
       <p className={css.heard} aria-live="polite">
         {said}
       </p>

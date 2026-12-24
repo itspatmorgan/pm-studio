@@ -1,6 +1,6 @@
 // A record played once through, from beginning to end. It is streamed from its file, so a whole song costs a phone very
 // little. When its mixing desk is opened, its separate instruments (_lib/parts.ts) take over from the file where it is.
-import type { DeskSpec } from '../_data/records';
+import type { DeskSpec } from '../_records/record';
 import { Parts } from './parts';
 
 /** How long before its end a record is said to be nearing it, in seconds. The last note has rung out by then. */
@@ -36,7 +36,10 @@ export class Turntable {
     this.gain = gain;
     this.on = on;
     this.seconds = seconds;
-    this.el = new Audio(src);
+    this.el = new Audio();
+    // It may come from the studio's public media address, and a browser mutes sound from elsewhere unless it is asked for like this.
+    this.el.crossOrigin = 'anonymous';
+    this.el.src = src;
     this.el.preload = 'auto';
     this.needle = ctx.createGain();
     this.needle.gain.value = 0;

@@ -1,8 +1,7 @@
 // The mix, as it moves. Every record comes with its own fader moves, one set for each instrument, and they are the only
 // thing that changes the room while it plays: whatever happens to the light, you can see a fader doing it. Take hold of
 // one and what you do is kept on top of the move, so the song still rises and rests, by your measure.
-import { EVERY, PRESENCE } from '../_data/presence';
-import type { Disc } from '../_data/records';
+import { EVERY, type Disc } from '../_records/record';
 
 /** What you have done to a fader: 0 leaves it as Patrick mixed it, -1 is all the way down, 1 all the way up. */
 export type Fader = { trim: number; off: boolean };
@@ -25,7 +24,7 @@ export const isPlain = (faders: Faders) => Object.values(faders).every(({ trim, 
 /** Where the record's own move has a fader at a moment of the song, 0 to 1. */
 export function moved(record: Disc, id: string, at: number) {
   if (id === ROOM) return SKY;
-  const curve = PRESENCE[record.id][id]!;
+  const curve = record.desk.channels.find(channel => channel.id === id)!.moves;
   const x = clamp(at / EVERY, 0, curve.length - 1);
   const i = Math.floor(x);
   const here = curve[i]!;

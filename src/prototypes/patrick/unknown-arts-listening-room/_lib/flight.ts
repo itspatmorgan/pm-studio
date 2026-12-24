@@ -1,6 +1,6 @@
 // A record on its way to the player or off it. It is the player's own record, drawn somewhere else in the room, so that
 // nothing changes when it lands. Places are in the photograph: 0 to 1 across and down, sizes against its height.
-import type { Disc } from '../_data/records';
+import type { Disc } from '../_records/record';
 
 /** The platter, and the records standing under it. */
 export const PLATTER = { u: 0.36, v: 0.5233, r: 0.0279 };

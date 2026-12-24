@@ -1,0 +1,60 @@
+// What a record is, to the room. The room knows nothing else about any record, and a record nothing about the room but the
+// names here: the light it brings, what its instruments hold up, and the hand its film is lettered in.
+
+/** Seconds between an instrument's `moves`. */
+export const EVERY = 2;
+
+/** A part of the room that an instrument holds up: turn the instrument down and it goes too. */
+export type Holds = 'candles' | 'lamp' | 'shine' | 'deep' | 'tide' | 'neon' | 'street' | 'rain' | 'sun' | 'mobile' | 'leaves';
+/** A song's separate instruments, for its mixing desk. Each carries its own share of the reverb and the delay. */
+export type DeskSpec = {
+  /** What brings the instruments together up to the level of the finished mix, and how late their files run, in seconds. */
+  level: number;
+  late: number;
+  /** Its faders. Each has its own moves through the song, and the room follows the fader. */
+  channels: {
+    id: string;
+    name: string;
+    holds: Holds;
+    what: string;
+    src: string;
+    /** How much of it there is at each moment, 0 to 1: a number every two seconds (EVERY), averaged over about four, so the room moves with the arrangement and never with the beat. */
+    moves: number[];
+  }[];
+};
+export type Disc = {
+  /** The name of its folder. */
+  id: string;
+  title: string;
+  /** The front of its sleeve. */
+  cover: string;
+  /** How long it plays, in seconds, until the last of it has died away. */
+  seconds: number;
+  length: string;
+  /** Its whole mix, played once through. */
+  src: string;
+  /** Brings it level with the others: they are all heard about as loud. */
+  gain: number;
+  /** What it does to the room: sinks it under water, turns it into a wet night in a film noir, or catches the end of the day. */
+  light: 'water' | 'blinds' | 'sun';
+  /**
+   * What the projector throws while it plays, cut to the song. `tint` is the colour of its light, and `lettering` the hand
+   * its title and The End are in, after its sleeve (_lib/titles.ts). It has a title first,
+   * and the picture `opens` on a bar line; The End comes up over the last shot at `ends`, and once the last note has
+   * been played, at `credits`, there is the `billing`: what each was, and who or what it was.
+   */
+  film: { src: string; colour: boolean; tint: [number, number, number]; lettering: 'serif' | 'heavy' | 'blocks'; opens: number; ends: number; credits: number; billing: [string, ...string[]][] };
+  /** Words the projector burns into the film, and when. */
+  words?: { from: number; to: number; lines: string[] }[];
+  desk: DeskSpec;
+  /** How much of the daylight is left while it plays, 0 to 1. */
+  day: number;
+  /** The colour of the label in the middle of the record. */
+  label: [number, number, number];
+  /** The back of its sleeve, in the colours of its front: the card, what is printed on it, and an ink for each instrument. */
+  back: { paper: string; ink: string; inks: string[] };
+  /** How this record was made, and only this one. What every record shares is in the insert (_components/Insert.tsx). */
+  notes: [string, string][];
+  /** For someone who can't see the room. */
+  room: string;
+};

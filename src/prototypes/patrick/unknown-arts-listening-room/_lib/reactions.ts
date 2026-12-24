@@ -2,7 +2,7 @@
 // without one, and nothing makes a sound, so the record is still the only thing heard. Only light, shadow and water
 // answer: the room is a photograph, and stretching it to move a cushion or a leaf bends whatever is behind.
 // Places are given in the photograph, 0 to 1 across and down.
-import type { Disc } from '../_data/records';
+import type { Disc } from '../_records/record';
 
 type Seen = { u: number; v: number } | null;
 type Room = Disc['light'] | null;
