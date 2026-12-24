@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { ShareCard } from '../../_components/ShareCard';
 
 // About's card: the islands behind them, which close the letter.
-export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected', live: 'the link preview for itspatmorgan.com/about' });
+export const visual = defineVisual({ format: 'share-card', type: 'link-preview', live: 'the link preview for itspatmorgan.com/about' });
 
 export default function Version() {
   return <ShareCard path="/about" title="About" line="I’m a software designer who took the long road."><PassageDrawing of="away" /></ShareCard>;
