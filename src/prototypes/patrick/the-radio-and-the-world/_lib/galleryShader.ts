@@ -8,6 +8,8 @@ precision highp float;
 uniform vec2 uRes, uLook;
 uniform float uZoom, uTime, uDay, uThrow, uLift, uSpin, uTurning, uSay, uStill, uBlinds, uSun, uWater;
 // What the record's story asks of the room now, and what whoever is here has done to it.
+// What the mixing desk leaves of the water: the light on it, how blue it is, and how far its movement has got.
+uniform float uShine, uDeep, uTide;
 uniform float uStory, uColour, uThrough, uRest, uLit, uNeon;
 uniform vec2 uMobile, uWake;
 uniform vec3 uHand;
@@ -276,7 +278,7 @@ void main(){
   }
   // Under the water: the room goes blue and green, the candles stay warm, and rippling light moves over all of it.
   if (uWater > 0.001) {
-    float t = uTime * move;
+    float t = uTide * move;
     vec3 down = normalize(vec3(0.22, -0.72, 0.62));
     float square;
     vec3 at = meets(d, down, square);
@@ -289,9 +291,9 @@ void main(){
     float swell = 0.62 + 0.38 * sin(at.x * 0.75 + at.z * 0.3 - t * 0.55) * sin(t * 0.21 + 1.);
     vec3 deep = mix(night * vec3(0.16, 0.42, 0.6) + lit * vec3(0., 0.012, 0.024), night * 0.85, clamp((night.r - night.b) * 3.2, 0., 1.) * exp(-dot(flame, flame) / 0.03));
     float shine = clear_ > 0. ? water(q * 1.05, t) * (0.25 + square) * swell * clear_ * (1. - 0.75 * warm) : 0.;
-    shine = shine * mix(0.12, 1.08, uStory) + rings.z * 0.3 * clear_;
+    shine = shine * mix(0.12, 1.08, uStory) * uShine + rings.z * 0.3 * clear_;
     // Shallow and bright in the choruses, a long way down where the song stops.
-    deep = mix(deep * mix(vec3(0.34, 0.4, 0.5), vec3(1.08), uStory), deep, clamp(warm * 1.5, 0., 1.));
+    deep = mix(deep * mix(vec3(0.34, 0.4, 0.5), vec3(1.08), uStory) * mix(0.3, 1., uDeep), deep, clamp(warm * 1.5, 0., 1.));
     vec3 through = mix(vec3(0.12, 0.6, 0.9), vec3(0.34, 0.86, 0.9), uStory);
     col = mix(col, deep + lit * through * shine * 0.95, uWater * (1. - uDay));
   }
@@ -324,7 +326,7 @@ void main(){
     col += lit * glow * mirrored * 0.75 * polished * power * dark;
   }
 
-  // How much has played, once the controls have gone: a line that belongs to the room. Water in one, neon in another, and
+  // How much has played: a line that belongs to the room. Water in one, neon in another, and
   // a crayon line with a bead on it in the last.
   if (uRest > 0.002 && abs(s.x) < 1.06 && abs(uv.y - LINE) < 0.03) {
     float along = s.x * 0.5 + 0.5, fine = uZoom / uRes.y / (2. * LENS_TAKES.y);
@@ -342,7 +344,9 @@ void main(){
     float crayon = smoothstep(2.6 * fine, 1.1 * fine, abs(y)) * on_ * mix(0.22, 0.85, done) * (0.7 + 0.5 * noise(vec3(uv * 900., 2.)));
     line += (vec3(1., 0.74, 0.22) * crayon) * uSun;
     float ball = smoothstep(0.0062, 0.0062 - 2. * fine, bead) * uSun * uRest;
-    col += line * uRest * 0.8;
+    // The dried grasses stand in front of that wall, so the line passes behind them.
+    float bare = smoothstep(0.125, 0.095, lit.r - lit.b);
+    col += line * uRest * 0.8 * bare;
     col = mix(col, vec3(0.85, 0.2, 0.13) * (0.55 + 0.5 * smoothstep(0.006, -0.004, head.x + head.y)), ball);
   }
 

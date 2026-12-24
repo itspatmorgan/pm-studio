@@ -9,9 +9,23 @@ import noirFilm from '../hosted-media/films/noir.mp4';
 import oceanCover from '../hosted-media/covers/fronts/ocean.jpg';
 import noirCover from '../hosted-media/covers/fronts/noir.jpg';
 import childsPlayCover from '../hosted-media/covers/fronts/childs-play.jpg';
+import piano from '../hosted-media/parts/ocean/piano.aac';
+import guitar from '../hosted-media/parts/ocean/guitar.aac';
+import strings from '../hosted-media/parts/ocean/strings.aac';
+import bass from '../hosted-media/parts/ocean/bass.aac';
+import percussion from '../hosted-media/parts/ocean/percussion.aac';
 import { WORDS } from './words';
 
 export type RecordId = 'ocean' | 'noir' | 'childs-play';
+/** A part of the room that an instrument holds up: turn the instrument down and it goes too. */
+export type Holds = 'candles' | 'lamp' | 'shine' | 'deep' | 'tide';
+/** A song's separate instruments, for its mixing desk. Each carries its own share of the reverb and the delay. */
+export type DeskSpec = {
+  /** What brings the instruments together up to the level of the finished mix, and how late their files run, in seconds. */
+  level: number;
+  late: number;
+  channels: { id: string; name: string; holds: Holds; what: string; src: string }[];
+};
 export type Disc = {
   id: RecordId;
   title: string;
@@ -35,6 +49,7 @@ export type Disc = {
   story: [number, number][];
   /** Words the projector burns into the film, and when. */
   words?: { from: number; to: number; lines: string[] }[];
+  desk?: DeskSpec;
   /** How much of the daylight is left while it plays, 0 to 1. */
   day: number;
   /** The colour of the label in the middle of the record. */
@@ -64,6 +79,17 @@ export const RECORDS: Disc[] = [
     // Verse, lift, chorus; a night in the second verse; the bottom of the sea at 1:55; the last choruses; the tide going out.
     story: [[0, 0.45], [31, 0.5], [41.7, 0.9], [61, 1], [66, 0.4], [83, 0.4], [94, 0.95], [113, 1], [117.5, 0.04], [124, 0.1], [136, 0.45], [146.5, 1], [175, 1], [184, 0.3], [189, 0.1]],
     words: WORDS,
+    desk: {
+      level: 2.755,
+      late: 805 / 44100,
+      channels: [
+        { id: 'piano', name: 'Piano', holds: 'candles', what: 'the candles', src: piano },
+        { id: 'guitar', name: 'Guitar', holds: 'lamp', what: 'the film', src: guitar },
+        { id: 'strings', name: 'Strings', holds: 'shine', what: 'the light', src: strings },
+        { id: 'bass', name: 'Bass', holds: 'deep', what: 'the deep', src: bass },
+        { id: 'percussion', name: 'Percussion', holds: 'tide', what: 'the tide', src: percussion },
+      ],
+    },
     day: 0,
     label: [1, 1, 1],
     played: 'Upright piano, guitar, strings, slapped bass, percussion',

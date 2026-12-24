@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { RECORDS, type Disc } from '../_data/records';
+import { RECORDS, type Disc, type Holds } from '../_data/records';
 import night from '../hosted-media/gallery/treated-dark.jpg';
 import noir from '../hosted-media/gallery/noir.jpg';
 import room from '../hosted-media/gallery/treated.jpg';
 import hall from '../hosted-media/found/gallery-murmur.m4a';
 import { GALLERY } from '../_lib/galleryShader';
 import { Listening } from '../_lib/listening';
+import type { RoomMix } from '../_lib/roomMix';
 import { sharedRoomMix } from '../_lib/sharedRoomMix';
+import { Desk, ROOM, isPlain, plainFaders, type Faders } from './Desk';
 import { Shelf } from './Shelf';
 import { WallLabel } from './WallLabel';
 import { stage, still, type Stage } from '../_lib/gl';
@@ -28,8 +30,19 @@ const SPEAKERS = Math.atan((0.392 - 0.5) * 2 * TAKES.x);
 type Thing = 'player' | 'records' | 'film' | 'candles' | null;
 /** The film on the wall, in the photograph: its middle and half its size. The shader has the same numbers. */
 const FILM_AT = { u: 0.655, v: 0.42, wide: 0.1228, high: 0.164 };
-/** Where the line is that shows how much has played, down the photograph. The shader has the same number. */
-const LINE = 0.632;
+/** How far up one instrument is, as the room sees it: 1 as it was mixed. */
+const reach = (faders: Faders, id: string) => {
+  const fader = faders[id];
+  return !fader ? 1 : fader.off ? 0 : fader.at / 100;
+};
+/** And as you hear it. */
+const loudness = (faders: Faders, id: string) => reach(faders, id) ** 2;
+/** The room's own sound, with as much of it round the record as the desk asks for. */
+function roomFor(faders: Faders): RoomMix {
+  const { mix } = sharedRoomMix.now();
+  const at = reach(faders, ROOM);
+  return at === 1 ? mix : { ...mix, 'music.reverb': mix['music.reverb'] * (at < 1 ? at : 1 + (at - 1) * 8) };
+}
 /** Where a story is at a moment: eased from each change to the next. */
 function told(story: [number, number][], at: number) {
   const next = story.findIndex(([when]) => when > at);
@@ -88,6 +101,11 @@ export function Gallery() {
   const [choosing, setChoosing] = useState(false);
   const [over, setOver] = useState<Thing>(null);
   const [said, setSaid] = useState('');
+  /** The mixing desk: whether it is open, where its faders stand, and whether the instruments are in yet. */
+  const [mixing, setMixing] = useState(false);
+  const [faders, setFaders] = useState<Faders>(() => plainFaders(RECORDS[0]!));
+  const [ready, setReady] = useState<'no' | 'yes' | 'failed'>('no');
+  const mixed = useRef(faders);
   const [volume, setVolume] = useState(0.7);
   const loud = useRef(0.7);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -102,7 +120,7 @@ export function Gallery() {
   /** Everything heard: the room, the people in it, the record. It starts at your first press, since a browser allows nothing sooner. */
   const sound = useRef<Listening | null>(null);
   const wake = useCallback(() => {
-    sound.current ??= new Listening(hall, sharedRoomMix.now().mix, sharedRoomMix.now().cuts);
+    sound.current ??= new Listening(hall, roomFor(mixed.current), sharedRoomMix.now().cuts);
     sound.current.wake();
     return sound.current;
   }, []);
@@ -110,6 +128,29 @@ export function Gallery() {
   const close = useRef(false);
   // Which way you are looking, in radians, and the drag that is turning your head.
   const look = useRef({ yaw: 0, pitch: 0, zoom: 0, wantYaw: 0, wantPitch: 0, wantTight: 1, drag: null as null | { x: number; y: number; far: number } });
+
+  /** Lets the instruments be heard one by one from here on. Until they are in, the finished mix plays. */
+  const takeApart = useCallback(() => {
+    const song = playing.current;
+    const { desk, seconds } = platter.current;
+    if (!song || !desk) return;
+    setReady(was => (was === 'yes' ? was : 'no'));
+    song.takeApart(desk, seconds, Object.fromEntries(desk.channels.map(({ id }) => [id, loudness(mixed.current, id)]))).then(
+      () => {
+        if (playing.current !== song) return;
+        // A fader may have moved while they were coming.
+        for (const { id } of desk.channels) song.level(id, loudness(mixed.current, id));
+        setReady('yes');
+      },
+      () => playing.current === song && setReady('failed'),
+    );
+  }, []);
+  const mix = useCallback((next: Faders) => {
+    mixed.current = next;
+    setFaders(next);
+    for (const { id } of platter.current.desk?.channels ?? []) playing.current?.level(id, loudness(next, id));
+    sound.current?.shape(roomFor(next), sharedRoomMix.now().cuts);
+  }, []);
 
   const play = useCallback(() => {
     if (playing.current) return;
@@ -128,12 +169,14 @@ export function Gallery() {
     // The hall gives way only as the music begins, so there is never a silence between them.
     void song.load().then(() => {
       if (playing.current !== song) return;
-      room.speakers.arrive(sharedRoomMix.now().mix);
+      room.speakers.arrive(roomFor(mixed.current));
       song.start();
+      // A mix you had made is kept for the next time round.
+      if (!isPlain(mixed.current)) takeApart();
       room.murmur.present(false);
       if (film) film.currentTime = 0;
     }).catch(() => playing.current === song && ended.current());
-  }, [wake]);
+  }, [wake, takeApart]);
   const lift = useCallback(() => {
     if (!playing.current) return;
     playing.current.dispose();
@@ -141,6 +184,8 @@ export function Gallery() {
     video.current?.pause();
     setOn(false);
     setHeld(false);
+    setMixing(false);
+    setReady('no');
     sound.current?.murmur.present(true);
     if (close.current) {
       close.current = false;
@@ -175,6 +220,9 @@ export function Gallery() {
       playing.current = null;
       video.current?.pause();
       through.current = 0;
+      if (platter.current !== next) mix(plainFaders(next));
+      setMixing(false);
+      setReady('no');
       platter.current = next;
       setRecord(next);
       play();
@@ -190,12 +238,12 @@ export function Gallery() {
         look.current.wantYaw = (Math.atan((FILM_AT.u - FILM_AT.wide - 0.5) * 2 * TAKES.x) + Math.atan((FILM_AT.u + FILM_AT.wide - 0.5) * 2 * TAKES.x)) / 2;
       }
     },
-    [play, hold],
+    [play, hold, mix],
   );
 
   // The room's sound follows its mix, as it is set on the Sound Board or in its file.
   useEffect(() => {
-    const leave = sharedRoomMix.subscribe(() => sound.current?.shape(sharedRoomMix.now().mix, sharedRoomMix.now().cuts));
+    const leave = sharedRoomMix.subscribe(() => sound.current?.shape(roomFor(mixed.current), sharedRoomMix.now().cuts));
     return () => void leave();
   }, []);
 
@@ -287,6 +335,9 @@ export function Gallery() {
     let film_ = RECORDS[0]!.film;
     let story = 0.5;
     let rest = 0;
+    /** What each instrument holds up in the room, following its fader. */
+    const up: Record<Holds, number> = { candles: 1, lamp: 1, shine: 1, deep: 1, tide: 1 };
+    let tide = 0;
     let colour = 0;
     const middle = [1, 1, 1];
     let beam = 0;
@@ -373,14 +424,10 @@ export function Gallery() {
       l.zoom = l.zoom ? l.zoom + (zoom - l.zoom) * turn : zoom;
 
       if (label.current) {
-        // The lettering keeps its place on the wall as you look about: under the film, or under the room's name.
-        const left = song ? FILM_AT.u - FILM_AT.wide : 0.5485;
-        const under = song ? LINE : 0.5;
-        const from = placeOf(el, left, under, l);
-        const to = placeOf(el, FILM_AT.u + FILM_AT.wide, under, l);
-        const low = to.x - from.x < 230 || from.x < 12 || to.x > el.clientWidth - 8 || from.y < 60 || from.y > el.clientHeight - 60;
+        // The button keeps its place on the wall as you look about, under the room's name.
+        const from = placeOf(el, 0.5485, 0.5, l);
+        const low = from.x < 12 || from.x > el.clientWidth - 170 || from.y < 60 || from.y > el.clientHeight - 60;
         label.current.toggleAttribute('data-low', low);
-        label.current.style.width = song ? `${to.x - from.x}px` : 'auto';
         label.current.style.transform = `translate(${from.x.toFixed(1)}px, ${from.y.toFixed(1)}px)`;
       }
 
@@ -404,14 +451,20 @@ export function Gallery() {
       }
       const touched = feel.current;
       touched.settle(dt, calm);
-      // Left alone, the controls go and the line on the wall takes over from them.
-      const quiet = going && !label.current?.hasAttribute('data-stirred') && !label.current?.matches(':has(:focus-visible)');
-      rest += ((quiet ? 1 : 0) - rest) * (1 - Math.exp(-dt * (quiet ? 1.6 : 7)));
+      // The line on the wall is there for as long as the record is.
+      rest += ((going ? 1 : 0) - rest) * (1 - Math.exp(-dt * (going ? 1.6 : 7)));
+      for (const { id, holds } of disc.desk?.channels ?? []) up[holds] += (reach(mixed.current, id) - up[holds]) * (1 - Math.exp(-dt * 5));
+      if (!disc.desk) for (const holds of Object.keys(up) as Holds[]) up[holds] += (1 - up[holds]) * (1 - Math.exp(-dt * 5));
+      // With nothing to move it the water comes to rest where it is.
+      tide += dt * up.tide;
+      scene.set('uShine', up.shine * up.shine);
+      scene.set('uDeep', up.deep);
+      scene.set('uTide', tide);
       scene.set('uStory', story);
       scene.set('uColour', colour);
       scene.set('uThrough', through.current);
       scene.set('uRest', rest);
-      scene.set('uLit', touched.lit);
+      scene.set('uLit', Math.min(1, touched.lit * up.candles));
       scene.set('uNeon', touched.neon(clock));
       scene.set('uMobile', touched.mobile.a, touched.mobile.b);
       scene.set('uWake', touched.wake.u, touched.wake.v);
@@ -427,7 +480,7 @@ export function Gallery() {
       scene.set('uWater', water);
       scene.set('uTint', ...film_.tint);
       scene.set('uLabel', middle[0]!, middle[1]!, middle[2]!);
-      scene.set('uThrow', beam);
+      scene.set('uThrow', beam * up.lamp);
       scene.set('uLift', liftUp);
       scene.set('uSpin', spin);
       scene.set('uTurning', turning);
@@ -539,11 +592,18 @@ export function Gallery() {
       <p className={css.heard} aria-live="polite">
         {said}
       </p>
-      {!choosing && (
-        <WallLabel
-          place={label}
+      {!choosing && !on && <WallLabel place={label} onChoose={() => setChoosing(true)} />}
+      {!choosing && on && (
+        <Desk
           record={record}
-          on={on}
+          open={mixing}
+          faders={faders}
+          ready={ready}
+          onOpen={open => {
+            setMixing(open);
+            if (open) takeApart();
+          }}
+          onFaders={mix}
           held={held}
           through={through}
           volume={volume}

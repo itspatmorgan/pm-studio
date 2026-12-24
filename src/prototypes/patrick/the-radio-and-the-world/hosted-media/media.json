@@ -273,6 +273,26 @@
       "sha256": "b577916a75bcec897a76e12f6cf020fa30d8130bf7f490c8c5d3c7eca25d938a",
       "size": 33362656
     },
+    "parts/ocean/bass.aac": {
+      "sha256": "5d32073f36291cae11e5105ea5063a1b80e5c88692e104c358ad61d626271cc1",
+      "size": 3145406
+    },
+    "parts/ocean/guitar.aac": {
+      "sha256": "e90f3c785e3e60f2d89b316d3c9fa6fbea87ad5c611dfa4d1327c0eb702bd908",
+      "size": 3100733
+    },
+    "parts/ocean/percussion.aac": {
+      "sha256": "05bbc4bca3d5b450f30fad46b78f468cde6f2eb9d9f7149090cec527db6f87dc",
+      "size": 3195174
+    },
+    "parts/ocean/piano.aac": {
+      "sha256": "f1b5e22ceefa1528178ad757d8b6e1bdcb5e7a85470df0147de157f56e71b57b",
+      "size": 3094338
+    },
+    "parts/ocean/strings.aac": {
+      "sha256": "c05735444e691efecce4cd3693447e2eba762596bf8cf16d737a56f818ac4323",
+      "size": 3095012
+    },
     "records/childs-play.m4a": {
       "sha256": "d63568f16e7a1e74098b48fbaf00b83184af433cb2a0f731274683a607ad1f20",
       "size": 6223812
