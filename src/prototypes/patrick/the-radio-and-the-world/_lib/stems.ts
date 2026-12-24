@@ -157,6 +157,13 @@ export class Stems {
     this.out.gain.setTargetAtTime(0.85 * level * level * 1.6, this.ctx.currentTime, 0.05);
   }
 
+  /** Puts the needle down somewhere else, in seconds. */
+  seek(to: number) {
+    if (!this.playing) return;
+    this.stop();
+    this.start(to);
+  }
+
   /** Seconds since it started. */
   time() {
     return this.playing ? Math.max(0, this.ctx.currentTime - this.startedAt) : 0;

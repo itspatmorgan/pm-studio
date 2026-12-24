@@ -3,12 +3,17 @@
 import noir from '../hosted-media/records/noir.m4a';
 import childsPlay from '../hosted-media/records/childs-play.m4a';
 import noirFilm from '../hosted-media/films/noir.mp4';
+import oceanCover from '../hosted-media/covers/fronts/ocean.jpg';
+import noirCover from '../hosted-media/covers/fronts/noir.jpg';
+import childsPlayCover from '../hosted-media/covers/fronts/childs-play.jpg';
 import { FILM, LOOP } from './flood';
 
 export type RecordId = 'ocean' | 'noir' | 'childs-play';
 export type Disc = {
   id: RecordId;
   title: string;
+  /** The front of its sleeve. */
+  cover: string;
   /** How long it plays, in seconds. */
   seconds: number;
   length: string;
@@ -34,6 +39,7 @@ export const RECORDS: Disc[] = [
   {
     id: 'ocean',
     title: 'Ocean of Memories',
+    cover: oceanCover,
     seconds: LOOP,
     length: 'The first minute',
     gain: 1,
@@ -47,6 +53,7 @@ export const RECORDS: Disc[] = [
   {
     id: 'noir',
     title: 'Noir',
+    cover: noirCover,
     seconds: 165.5,
     length: '2:45',
     src: noir,
@@ -66,6 +73,7 @@ export const RECORDS: Disc[] = [
   {
     id: 'childs-play',
     title: 'Child’s Play',
+    cover: childsPlayCover,
     seconds: 216,
     length: '3:36',
     src: childsPlay,

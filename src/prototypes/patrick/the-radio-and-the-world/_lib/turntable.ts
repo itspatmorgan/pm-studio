@@ -35,6 +35,11 @@ export class Turntable {
     this.playing = true;
   }
 
+  /** Puts the needle down somewhere else, in seconds. */
+  seek(to: number) {
+    if (this.playing) this.el.currentTime = to;
+  }
+
   time() {
     return this.playing ? this.el.currentTime : 0;
   }

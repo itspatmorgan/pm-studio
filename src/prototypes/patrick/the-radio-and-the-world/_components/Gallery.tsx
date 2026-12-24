@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { FILM, FLOODS_AT, LINES, LOOP } from '../_data/flood';
 import { RECORDS, type Disc } from '../_data/records';
-import { LYRICS } from '../_data/lyrics';
 import night from '../hosted-media/gallery/treated-dark.jpg';
 import noir from '../hosted-media/gallery/noir.jpg';
 import room from '../hosted-media/gallery/treated.jpg';
@@ -9,8 +8,8 @@ import hall from '../hosted-media/found/gallery-murmur.m4a';
 import { GALLERY } from '../_lib/galleryShader';
 import { Listening } from '../_lib/listening';
 import { sharedRoomMix } from '../_lib/sharedRoomMix';
-import { Panel } from './Panel';
-import { Shelf } from './Shelf';
+import { Crate } from './Crate';
+import { WallLabel } from './WallLabel';
 import { stage, still, type Stage } from '../_lib/gl';
 import { Stems, readStems } from '../_lib/stems';
 import type { Turntable } from '../_lib/turntable';
@@ -22,9 +21,8 @@ const ease = (x: number) => {
   const t = clamp(x, 0, 1);
   return t * t * (3 - 2 * t);
 };
-/** The Unknown Arts design system's two faces, for the lettering on the wall. */
+/** The Unknown Arts design system's serif, for the lettering on the wall. */
 const SERIF = 'Newsreader, Georgia, serif';
-const SANS = '"Geist Variable", ui-sans-serif, system-ui, sans-serif';
 const DRY = ['piano', 'guitar', 'percussion', 'bass', 'strings'] as const;
 /** Half of what the photograph's lens takes in, as tangents: the same numbers the shader has. */
 const TAKES = { x: 0.75, y: 0.421875 };
@@ -58,6 +56,16 @@ function thingAt(box: DOMRect, x: number, y: number, yaw: number, pitch: number,
   return null;
 }
 
+/** Where a point of the photograph is on the canvas, in pixels: thingAt the other way round. */
+function placeOf(el: HTMLCanvasElement, u: number, v: number, { yaw, pitch, zoom }: { yaw: number; pitch: number; zoom: number }) {
+  let x = (u - 0.5) * 2 * TAKES.x;
+  let y = (0.5 - v) * 2 * TAKES.y;
+  let z = 1;
+  [x, z] = [x * Math.cos(yaw) - z * Math.sin(yaw), x * Math.sin(yaw) + z * Math.cos(yaw)];
+  [y, z] = [y * Math.cos(pitch) - z * Math.sin(pitch), y * Math.sin(pitch) + z * Math.cos(pitch)];
+  return { x: el.clientWidth / 2 + (x / z / zoom) * el.clientHeight, y: el.clientHeight / 2 - (y / z / zoom) * el.clientHeight };
+}
+
 /** A gallery you stand in: a record player and its records on the wall, and a projector behind you. */
 export function Gallery() {
   const [on, setOn] = useState(false);
@@ -65,14 +73,15 @@ export function Gallery() {
   const [record, setRecord] = useState<Disc>(RECORDS[0]!);
   const platter = useRef(record);
   const [choosing, setChoosing] = useState(false);
-  const [reading, setReading] = useState(false);
   const [over, setOver] = useState<Thing>(null);
   const [said, setSaid] = useState('');
   const [volume, setVolume] = useState(0.7);
   const loud = useRef(0.7);
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  /** How far through the record is, for the pointer on the player's scale. */
+  /** The lettering under the film: what is playing, and how far in. */
+  const label = useRef<HTMLDivElement>(null);
+  /** How far through the record is, for that lettering. */
   const through = useRef(0);
   const stems = useRef<Stems | Turntable | null>(null);
   /** Everything heard: the room, the people in it, the record. It starts at your first press, since a browser allows nothing sooner. */
@@ -145,6 +154,12 @@ export function Gallery() {
         close.current = false;
         Object.assign(look.current, { wantYaw: 0, wantPitch: 0, wantTight: 1 });
       }
+      // An upright phone can't take in the player and the film together, so it turns to the film.
+      const el = canvas.current;
+      if (next.film && el && el.clientWidth < el.clientHeight) {
+        close.current = true;
+        look.current.wantYaw = Math.atan((FILM_AT.u - 0.5) * 2 * TAKES.x);
+      }
     },
     [play],
   );
@@ -204,16 +219,11 @@ export function Gallery() {
       ink.fillText('Listening Room', 70, 408);
       ink.font = `italic 400 46px ${SERIF}`;
       ink.fillText('Patrick Morgan', 74, 500);
-      ink.globalAlpha = 0.6;
-      ink.font = `400 26px ${SANS}`;
-      ink.fillText('Choose a record and put it on.', 72, 600);
-      ink.fillText('The lights will go down.', 72, 638);
-      ink.globalAlpha = 1;
       scene.picture('uTitle', 4, title);
     };
     letter();
     // The typefaces may still be on their way; letter the wall again once they are here.
-    void Promise.all([document.fonts.load(`112px ${SERIF}`), document.fonts.load(`italic 46px ${SERIF}`), document.fonts.load(`26px ${SANS}`)]).then(letter, () => {});
+    void Promise.all([document.fonts.load(`112px ${SERIF}`), document.fonts.load(`italic 46px ${SERIF}`)]).then(letter, () => {});
 
     let frame = 0;
     let last = performance.now();
@@ -230,7 +240,7 @@ export function Gallery() {
     let sun = 0;
     let water = 0;
     let tint = RECORDS[0]!.film!.tint;
-    const label = [1, 1, 1];
+    const middle = [1, 1, 1];
     let beam = 0;
     let turning = 0;
     let spin = 0;
@@ -285,13 +295,13 @@ export function Gallery() {
       blinds += ((song && disc.light === 'blinds' ? 1 : 0) - blinds) * (1 - Math.exp(-dt * (calm ? 30 : 0.7)));
       sun += ((song && disc.light === 'sun' ? 1 : 0) - sun) * (1 - Math.exp(-dt * (calm ? 30 : 0.7)));
       water += ((song && disc.light === 'water' ? 1 : 0) - water) * (1 - Math.exp(-dt * (calm ? 30 : 0.6)));
-      disc.label.forEach((v, i) => (label[i]! += (v - label[i]!) * (1 - Math.exp(-dt * 3))));
+      disc.label.forEach((v, i) => (middle[i]! += (v - middle[i]!) * (1 - Math.exp(-dt * 3))));
       turning += ((song ? 1 : 0) - turning) * (1 - Math.exp(-dt * 1.5));
       // Thirty-three and a third turns a minute.
       spin = (spin + dt * turning * ((2 * Math.PI * 100) / 3 / 60)) % (2 * Math.PI);
 
       if (showing && film && disc.film) {
-        if (beam < 0.1) tint = disc.film.tint;
+        tint = disc.film.tint;
         const to = Math.min(through.current * disc.film.seconds, disc.film.seconds - 0.1);
         if (!film.seeking && Math.abs(film.currentTime - to) > 0.25) film.currentTime = to;
       }
@@ -328,6 +338,18 @@ export function Gallery() {
       const zoom = widest * l.wantTight;
       l.zoom = l.zoom ? l.zoom + (zoom - l.zoom) * turn : zoom;
 
+      if (label.current) {
+        // The lettering keeps its place on the wall as you look about: under the film, or under the room's name.
+        const left = song ? FILM_AT.u - FILM_AT.wide : 0.5485;
+        const under = !song ? 0.5 : disc.film ? FILM_AT.v + FILM_AT.high + 0.014 : 0.545;
+        const from = placeOf(el, left, under, l);
+        const to = placeOf(el, FILM_AT.u + FILM_AT.wide, under, l);
+        const low = to.x - from.x < 230 || from.x < 12 || to.x > el.clientWidth - 8 || from.y < 0 || from.y > el.clientHeight - 90;
+        label.current.toggleAttribute('data-low', low);
+        label.current.style.width = song ? `${to.x - from.x}px` : 'auto';
+        label.current.style.transform = `translate(${from.x.toFixed(1)}px, ${from.y.toFixed(1)}px)`;
+      }
+
       if (playing) {
         // The music fills the room. It leans only slightly toward the speakers as you turn; nothing else is heard.
         const pan = clamp(Math.sin(SPEAKERS - l.yaw) * 1.2, -0.3, 0.3);
@@ -361,7 +383,7 @@ export function Gallery() {
       scene.set('uSun', sun);
       scene.set('uWater', water);
       scene.set('uTint', ...tint);
-      scene.set('uLabel', label[0]!, label[1]!, label[2]!);
+      scene.set('uLabel', middle[0]!, middle[1]!, middle[2]!);
       scene.set('uThrow', beam);
       scene.set('uLift', liftUp);
       scene.set('uHit', hit);
@@ -419,10 +441,7 @@ export function Gallery() {
   const keys = (event: KeyboardEvent<HTMLElement>) => {
     const l = look.current;
     if (event.key === 'Escape') {
-      if (choosing || reading) {
-        setChoosing(false);
-        setReading(false);
-      } else if (close.current) step(false);
+      if (close.current) step(false);
     }
     else if (event.key === ' ' && event.target === event.currentTarget) (stems.current ? lift : play)();
     else if (event.key === 'ArrowLeft') l.wantYaw -= 0.05;
@@ -473,47 +492,24 @@ export function Gallery() {
       <p className={css.heard} aria-live="polite">
         {said}
       </p>
-      <Panel
-        at={through}
-        record={record}
-        on={on}
-        hidden={reading || choosing}
-        volume={volume}
-        onStart={play}
-        onStop={lift}
-        onSleeve={() => setReading(true)}
-        onChoose={() => setChoosing(true)}
-        onVolume={level => {
-          loud.current = level;
-          setVolume(level);
-          stems.current?.volume(level);
-        }}
-      />
-      {choosing && <Shelf playing={on ? record.id : null} onPick={put} onClose={() => setChoosing(false)} />}
-      {reading && (
-        <div className={css.sleeve} role="dialog" aria-label="The record's sleeve" onClick={() => setReading(false)}>
-          <div className={css.sheet} onClick={event => event.stopPropagation()}>
-            <button type="button" autoFocus onClick={() => setReading(false)}>
-              Put it back
-            </button>
-            <small>{record.length}</small>
-            <h2>{record.title}</h2>
-            {!record.src &&
-              LYRICS.map((verse, i) => (
-              <p key={i}>
-                {verse.map(text => (
-                  <span key={text}>{text}</span>
-                ))}
-              </p>
-            ))}
-            <p>{record.played}</p>
-            <small>
-              {record.src ? 'Music by Patrick Morgan.' : 'Music and words by Patrick Morgan.'} {record.film?.credit} The sound of the room is a hall of the Kunsthistorisches Museum in Vienna,
-              recorded by raphaelr, public domain. The room itself was painted by a model, Nano Banana.
-            </small>
-          </div>
-        </div>
+      {!choosing && (
+        <WallLabel
+          place={label}
+          record={record}
+          on={on}
+          through={through}
+          volume={volume}
+          onStop={lift}
+          onChoose={() => setChoosing(true)}
+          onSeek={to => stems.current?.seek(to * record.seconds)}
+          onVolume={level => {
+            loud.current = level;
+            setVolume(level);
+            stems.current?.volume(level);
+          }}
+        />
       )}
+      {choosing && <Crate playing={on ? record.id : null} first={record.id} onPick={put} onClose={() => setChoosing(false)} />}
     </main>
   );
 }

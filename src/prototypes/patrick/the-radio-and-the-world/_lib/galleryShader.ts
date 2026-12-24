@@ -23,6 +23,12 @@ const vec2 RECORD = vec2(0.36, 0.5233), PILOT = vec2(0.4405, 0.5);
 const vec2 CANDLES = vec2(0.742, 0.72);
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Even grain with no pattern in it, different in every frame.
+float grain(vec2 at, float t){
+  vec3 p = fract(vec3(at.xyx) * vec3(0.1093, 0.1171, 0.0967) + fract(t * 7.13));
+  p += dot(p, p.yzx + 31.7);
+  return fract((p.x + p.y) * p.z);
+}
 float noise(vec3 p){
   vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   float n = dot(i, vec3(1., 57., 113.));
@@ -288,9 +294,9 @@ void main(){
   if (uThrow > 0.01) {
     vec3 beam = vec3(0.);
     float far_ = min(FAR / d.z, 9.);
-    float jitter = fract(52.9829 * fract(dot(gl_FragCoord.xy + 5.588 * mod(tick, 32.), vec2(0.06711, 0.00584))));
-    for (int i = 0; i < 10; i++) {
-      vec3 at = d * far_ * ((float(i) + jitter) / 10.);
+    float jitter = grain(gl_FragCoord.xy, move * uTime);
+    for (int i = 0; i < 14; i++) {
+      vec3 at = d * far_ * ((float(i) + jitter) / 14.);
       vec3 on = PROJECTOR + (at - PROJECTOR) * ((FAR - PROJECTOR.z) / (at.z - PROJECTOR.z));
       vec2 b = (on.xy - SCREEN.xy) / SIZE;
       if (abs(b.x) < 1. && abs(b.y) < 1.) {
@@ -300,7 +306,7 @@ void main(){
         beam += film(vec2(b.x, -b.y) * 0.5 + 0.5) * (dust + 14. * mote * move);
       }
     }
-    col += beam * far_ / 10. * 0.11 * power * dark;
+    col += beam * far_ / 14. * 0.11 * power * dark;
   }
 
   // The lens: darker toward the corners of the frame, more so at night.

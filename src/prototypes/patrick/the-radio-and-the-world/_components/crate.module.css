@@ -1,0 +1,283 @@
+/* Kneeling at a crate of records with the room dark behind you, looking slightly down into it. */
+.dig {
+  --side: min(47vh, 72vw, 31rem);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(1.25rem, 4vh, 2.5rem);
+  padding: 1rem 1rem clamp(1.25rem, 5vh, 3.5rem);
+  overflow: hidden;
+  background: radial-gradient(ellipse 70% 75% at 50% 48%, #1b1510b8, #0a0807f2);
+  color: #f3ecdf;
+  font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  perspective: 1500px;
+  perspective-origin: 50% -45%;
+  touch-action: none;
+  user-select: none;
+  animation: dim 0.4s ease both;
+}
+.crate {
+  position: relative;
+  width: calc(var(--side) * 1.12);
+  height: var(--side);
+  margin-bottom: calc(var(--side) * 0.09);
+  transform-style: preserve-3d;
+  pointer-events: none;
+  animation: near 0.7s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+.sleeve {
+  position: absolute;
+  bottom: 3%;
+  left: calc(50% - var(--side) / 2);
+  width: var(--side);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--k) * var(--side) * -0.2)) translateY(calc(var(--k) * -1.6%)) rotateX(9deg);
+  transition:
+    transform 0.55s cubic-bezier(0.3, 0.75, 0.25, 1),
+    opacity 0.3s 0.18s,
+    filter 0.4s;
+}
+.sleeve[data-place='front'] {
+  transform: translateY(-5%) rotateX(4deg);
+}
+.sleeve[data-place='front']:hover {
+  transform: translateY(-10%) rotateX(3deg);
+}
+.sleeve[data-place='behind'] {
+  filter: brightness(calc(0.86 - var(--k) * 0.1));
+}
+.sleeve[data-place='behind']:hover {
+  filter: brightness(1);
+}
+/* The ones you have been past have fallen forward, out of your way. */
+.sleeve[data-place='past'] {
+  transform: translateZ(calc(var(--side) * 0.05)) rotateX(-84deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.blank {
+  border-radius: 2px;
+  background: linear-gradient(#fff3, #0000 2%), var(--card);
+  filter: brightness(calc(0.72 - var(--k) * 0.07));
+  cursor: default;
+  pointer-events: none;
+}
+/* Pulled out, it comes up to you, and the record slips from it. */
+.dig[data-out] .sleeve[data-place='front'] {
+  transform: translate3d(-17%, -14%, calc(var(--side) * 0.3)) rotateX(-7deg);
+}
+.dig[data-out] .sleeve:not([data-place='front']),
+.dig[data-out] .plank,
+.dig[data-out] .rear {
+  filter: brightness(0.3);
+  pointer-events: none;
+}
+.card,
+.card img,
+.reverse {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+}
+.card {
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.4, 0.1, 0.2, 1);
+}
+.card img {
+  display: block;
+  object-fit: cover;
+  backface-visibility: hidden;
+  box-shadow: 0 0.6rem 1.6rem #0009;
+}
+.sleeve[data-turned] .card {
+  transform: rotateY(180deg);
+}
+.reverse {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  padding: 8%;
+  overflow: auto;
+  background:
+    radial-gradient(circle, #0000 66%, #7a65431f 67% 68%, #0000 69.5%),
+    linear-gradient(150deg, #fff5, #0000 40%, #5b46261f),
+    #e6dcc6;
+  color: #241c12;
+  font-size: clamp(0.72rem, calc(var(--side) * 0.031), 0.95rem);
+  line-height: 1.45;
+  text-align: left;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+}
+.reverse strong {
+  font: 400 2em/1.05 Newsreader, Georgia, serif;
+}
+.reverse em {
+  font: italic 400 1em/1.4 Newsreader, Georgia, serif;
+  white-space: pre-line;
+}
+.reverse small {
+  margin-top: auto;
+  font-size: 0.86em;
+}
+.disc {
+  position: absolute;
+  inset: 2.5%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #0b0b0b 0 1.4%, var(--label) 1.9% 16%, #0000 16.6%),
+    conic-gradient(from 25deg, #fff0, #ffffff30 22deg, #fff0 48deg 180deg, #ffffff26 205deg, #fff0 232deg),
+    repeating-radial-gradient(circle, #181818 0 1px, #0c0c0c 1.6px 2.4px);
+  opacity: 0;
+  transition:
+    transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1),
+    opacity 0.1s 0.4s;
+  transform: translateZ(-2px);
+}
+.dig[data-out] .sleeve[data-place='front'] .disc {
+  opacity: 1;
+  transform: translate3d(43%, 0, -2px) rotate(40deg);
+  transition-delay: 0.3s, 0s;
+}
+.sleeve:focus-visible {
+  outline: none;
+}
+.sleeve:focus-visible .card {
+  outline: 2px solid #f3ecdf;
+  outline-offset: 4px;
+}
+/* The crate: a board behind the last sleeve, and one in front of the first, with the name burnt into it. */
+.rear,
+.plank {
+  position: absolute;
+  bottom: -3%;
+  left: 0;
+  width: 100%;
+  background:
+    radial-gradient(120% 9% at 22% 31%, #3a211038, #0000 70%),
+    radial-gradient(90% 7% at 78% 66%, #3a211033, #0000 70%),
+    repeating-linear-gradient(180.35deg, #0000 0 5px, #3a211024 6px 6.6px, #0000 8px 13px),
+    repeating-linear-gradient(179.6deg, #0000 0 17px, #ffdca61a 19px 21px, #0000 25px 34px),
+    linear-gradient(100deg, #8a6340, #a57a50 38%, #94693f 70%, #7d5836);
+  transition: filter 0.4s;
+}
+.rear {
+  height: 46%;
+  transform: translateZ(calc(var(--side) * -1.9));
+  filter: brightness(0.4);
+}
+.plank {
+  display: grid;
+  place-items: center;
+  height: 25%;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1.5px 0 #f3cf9c88,
+    inset 0 -8px 14px #3a21104d,
+    0 1.6rem 2.4rem #000a;
+  transform: translateZ(calc(var(--side) * 0.07));
+}
+.plank span {
+  color: #3b2210;
+  font: 400 calc(var(--side) * 0.062) / 1 Newsreader, Georgia, serif;
+  opacity: 0.82;
+}
+.about {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+.about p {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+}
+.about strong {
+  font: 400 1.7rem/1.1 Newsreader, Georgia, serif;
+}
+.about p span {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.does {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+}
+.does button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.does button:hover {
+  background: #f3ecdf1f;
+}
+.does button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background: none;
+}
+.does .main {
+  background: #f3ecdf;
+  color: #17120d;
+}
+.does .main:hover {
+  background: #fff;
+}
+.does button:focus-visible {
+  outline: 2px solid #f3ecdf;
+  outline-offset: 2px;
+}
+@media (max-width: 40rem) {
+  .dig[data-out] .sleeve[data-place='front'] {
+    transform: translate3d(-12%, -16%, 0) rotateX(-7deg);
+  }
+  .dig[data-out] .sleeve[data-place='front'] .disc {
+    transform: translate3d(32%, 0, -2px) rotate(40deg);
+  }
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes near {
+  from {
+    transform: translateY(18%) scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dig,
+  .crate {
+    animation: none;
+  }
+  .dig * {
+    transition: none !important;
+  }
+}

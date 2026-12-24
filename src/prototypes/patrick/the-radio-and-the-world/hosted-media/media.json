@@ -93,6 +93,30 @@
       "sha256": "f46bd896b56cf9329821dd30001d853766b0d2d23a7a3bf15bf86407485f03df",
       "size": 17319
     },
+    "covers/childs-play.jpg": {
+      "sha256": "7c2334c2f30b80f8b80530fb10971a48524c9ec87979195df6a61ed78df746a3",
+      "size": 663465
+    },
+    "covers/fronts/childs-play.jpg": {
+      "sha256": "10b37d77ba7ce38b3da751d4c27d31defd3509c72fc332d799c63561e67e5fc8",
+      "size": 81821
+    },
+    "covers/fronts/noir.jpg": {
+      "sha256": "f840bda82c8e19bccc67e80bc3a575f29fa64981dccd8ae638d3cb5e833df5d9",
+      "size": 159363
+    },
+    "covers/fronts/ocean.jpg": {
+      "sha256": "630791b91eec9852fd10b4e118865f9b1bee3f3590929b12ce4465b5bc7d0466",
+      "size": 95032
+    },
+    "covers/noir.jpg": {
+      "sha256": "66a1ed0ef3c6d0dd7c70c041851c257665c5dd08f5d4d4d9880bb3a4bc62228f",
+      "size": 865358
+    },
+    "covers/ocean.jpg": {
+      "sha256": "9a03aab91b4bc4a90d7c759de5de9ae581e023d3c37f61e77795555782027460",
+      "size": 648698
+    },
     "excerpts/bass.m4a": {
       "sha256": "e03701ca3b017c2ded2ddca02b78155b8bcd2adf6a40470ba3486afa754d5d27",
       "size": 775430

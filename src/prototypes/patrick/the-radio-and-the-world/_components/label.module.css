@@ -1,0 +1,151 @@
+/* Lettering on the wall. Its place and width are set as the room is drawn, so it stays on the wall as you look round. */
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  color: #f3ecdf;
+  font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.8rem;
+}
+.label[data-on] {
+  opacity: 0.72;
+  transition: opacity 0.6s;
+}
+.label[data-on][data-stirred],
+.label:focus-within {
+  opacity: 1;
+}
+.label[data-light='sun']:not([data-low]) {
+  color: #2b1a0e;
+}
+.what {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.what strong {
+  font: italic 400 1.15rem/1.2 Newsreader, Georgia, serif;
+}
+.what span {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* A hairline to look at, and something thick enough to take hold of. */
+.line {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(currentColor, currentColor) 0 50% / calc(var(--at, 0) * 100%) 2px no-repeat, linear-gradient(color-mix(in srgb, currentColor 35%, transparent), color-mix(in srgb, currentColor 35%, transparent)) 0 50% / 100% 1px no-repeat;
+  color: inherit;
+  cursor: pointer;
+}
+.line::-webkit-slider-thumb {
+  width: 0.65rem;
+  height: 0.65rem;
+  appearance: none;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.line::-moz-range-thumb {
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+}
+.label[data-stirred] .line::-webkit-slider-thumb {
+  opacity: 1;
+}
+.label[data-stirred] .line::-moz-range-thumb {
+  opacity: 1;
+}
+.more {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 -0.6rem;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.label[data-stirred] .more,
+.more:focus-within {
+  opacity: 1;
+}
+.more button,
+.choose {
+  min-height: 2.25rem;
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.more button:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.more label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0.6rem 0 auto;
+}
+.more .line {
+  width: 5rem;
+}
+.choose {
+  padding: 0 1.1rem;
+  background: #1f1b17;
+  color: #f7f3ec;
+  font-size: 0.9rem;
+  min-height: 2.75rem;
+}
+.choose:hover {
+  background: #000;
+}
+.label :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* Where the wall isn't in view, or is too small to read, it sits along the bottom instead. */
+.label[data-low] {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto !important;
+  padding: 3rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+  transform: none !important;
+  pointer-events: none;
+}
+.label[data-low][data-on] {
+  background: linear-gradient(#0000, #0a0807c4 45%);
+}
+.label[data-low] > * {
+  pointer-events: auto;
+}
+.label[data-low]:not([data-on]) {
+  display: grid;
+  justify-items: center;
+}
+@media (pointer: coarse) {
+  .more button {
+    min-height: 2.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .label,
+  .label * {
+    transition: none !important;
+  }
+}
