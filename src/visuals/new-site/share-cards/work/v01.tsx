@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { ShareCard } from '../../_components/ShareCard';
 
 // Work's card: the compasses the page closes on.
-export const visual = defineVisual({ format: 'share-card', type: 'link-preview', live: 'the link preview for itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'share-card', type: 'link-preview' });
 
 export default function Version() {
   return <ShareCard path="/work" title="Work" line="14+ years moving between strategy, design, and code."><PassageDrawing of="compass" /></ShareCard>;

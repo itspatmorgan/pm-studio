@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { PageCard } from '../../_components/PageCard';
 
 // Principles' card, set as the page is now: the binding, a feather for each of the fifty, as the page closes.
-export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected' });
+export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected', live: 'the link preview for itspatmorgan.com/principles' });
 
 export default function Version() {
   return (

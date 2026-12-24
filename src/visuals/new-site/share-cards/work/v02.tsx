@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { PageCard } from '../../_components/PageCard';
 
 // Work's card: its line as the page says it now, over the compasses the page closes on.
-export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected' });
+export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected', live: 'the link preview for itspatmorgan.com/work' });
 
 export default function Version() {
   return (

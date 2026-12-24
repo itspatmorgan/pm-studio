@@ -4,7 +4,7 @@ import { Vane } from '@/systems/uads/components/ovid';
 import { PageCard } from '../../_components/PageCard';
 
 // About's card: the page's name, the headline it opens with as its line, and the feather under that.
-export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected' });
+export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected', live: 'the link preview for itspatmorgan.com/about' });
 
 export default function Version() {
   return (

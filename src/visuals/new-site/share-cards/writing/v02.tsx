@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { PageCard } from '../../_components/PageCard';
 
 // Writing's card, set as the page is now: the feathers the breeze has lifted, as the page closes.
-export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected' });
+export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected', live: 'the link preview for itspatmorgan.com/writing' });
 
 export default function Version() {
   return (

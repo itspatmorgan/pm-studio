@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { OneLink } from '@/systems/uads/components/design-studio';
 
 // v01’s three steps, drawn close: the ask, the link it comes back with, and the Studio the link opens.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/design-studio' });
 
 export default function View() {
   return (

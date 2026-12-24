@@ -4,7 +4,7 @@ import { PassageDrawing } from '@/systems/uads/components/ovid';
 import { PageCard } from '../../_components/PageCard';
 
 // The colophon's card, set as the page is now: the quill, since it's about how the site is made.
-export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected' });
+export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected', live: 'the link preview for itspatmorgan.com/colophon' });
 
 export default function Version() {
   return (

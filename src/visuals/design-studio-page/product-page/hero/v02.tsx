@@ -4,7 +4,7 @@ import { StudioAsk } from '@/systems/uads/components/design-studio';
 
 // v01 opened on an empty studio. This one opens partway through the work, on a sketch about to become the real screen, in a square window drawn
 // in hairlines like the rest of the site.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/design-studio' });
 
 export default function View() {
   return (
