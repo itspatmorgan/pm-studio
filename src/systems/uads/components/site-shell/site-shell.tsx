@@ -247,7 +247,7 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
             <Button href={EMAIL} size="large">Email me</Button>
           </div>
           {/* On a phone they stand in columns, each with room for a thumb. */}
-          <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-t border-(--line) pt-5 text-[15px] max-sm:grid max-sm:grid-cols-3 max-sm:gap-0 max-sm:pt-3 md:mt-16">
+          <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3 text-[15px] max-sm:grid max-sm:grid-cols-3 max-sm:gap-0 md:mt-16">
             {ways.map(([name, href]) => (
               <li key={name}>
                 <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1 max-sm:min-h-11`}>{name} <Out /></a>
