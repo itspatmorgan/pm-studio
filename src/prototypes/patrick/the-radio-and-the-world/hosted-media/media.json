@@ -137,6 +137,14 @@
       "sha256": "5b15ceb989f688488c721927d50f006a88af31fb227951beb41d6d28ec10883e",
       "size": 6357282
     },
+    "gallery/dark.jpg": {
+      "sha256": "048469df52fc4c0dd331c4f1a3709372715d32cacf1437de4d18c50b29f07c3e",
+      "size": 417224
+    },
+    "gallery/lit.jpg": {
+      "sha256": "207dfc7a571868bdfe82e96d4914cc6b98faadd7010e91efb558dec74812e4f5",
+      "size": 449985
+    },
     "originals/bass.wav": {
       "sha256": "509e9a5a353b5904e9e55292ffc2e42a93ad3b6e042bd78636c78c820b135ab9",
       "size": 33362656
