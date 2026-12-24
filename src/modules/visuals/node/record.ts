@@ -1,6 +1,6 @@
 // Records each featured visual's clip: a short muted loop of the visual being used, with a pointer, and its first
 // frame as a poster, written where its Featured entry says: a path in the visual's project, such as
-// src/visuals/brand/hosted-media/featured/<id>.mp4 and .jpg (hosted media while Media is on, so a re-record adds nothing
+// src/prototypes/patrick/brand/hosted-media/featured/<id>.mp4 and .jpg (hosted media while Media is on, so a re-record adds nothing
 // to Git's history). It reads where from the running studio's manifest, where each clip has its address. Run it against
 // a running studio:
 //
