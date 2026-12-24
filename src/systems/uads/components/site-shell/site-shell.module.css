@@ -28,7 +28,7 @@
 .place span {
   text-box: trim-both cap alphabetic;
 }
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .place {
     padding-inline: 0.875rem;
   }
