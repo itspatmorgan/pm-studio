@@ -11,12 +11,12 @@ import { Prose } from '@/systems/uads/components/prose';
 import { Item, wide } from '@/systems/uads/components/section';
 import { Signature } from '@/systems/uads/components/signature';
 import { heading, link, listed, name, Out, rowLink, serif, small } from '@/systems/uads/components/type';
-import { Copy01Icon, GithubIcon, HugeiconsIcon, StarIcon } from '@/systems/uads/libraries/icons';
+import { Copy01Icon, HugeiconsIcon } from '@/systems/uads/libraries/icons';
 import { agentText, communityTools, DEMO, installationPrompt, publishingGuide, publishingPrompt, setupGuide } from './_data/design-studio';
 import { places } from './_data/films';
 import { features, MY_STUDIO, REPOSITORY } from './_data/site';
+import { GitHub } from './_components/github';
 import { Site } from './_components/site';
-import { useStars } from './_components/stars';
 import joe from './assets/photos/joe.avif';
 import livingRoom from './assets/photos/living-room.jpg';
 
@@ -58,18 +58,6 @@ function Part({ id, title, turns, children }: { id: string; title: ReactNode; /*
       <div className={wide}><h2 id={`${id}-title`} className={heading}>{title}</h2></div>
       <div className="mt-8 md:mt-12">{children}</div>
     </section>
-  );
-}
-
-/** The repository, and how many have starred it. */
-function GitHub() {
-  const stars = useStars();
-  return (
-    <a href={REPOSITORY} target="_blank" rel="noopener noreferrer" aria-label={`View Design Studio on GitHub${stars ? `, ${stars} stars` : ''}`} className={`${outlined} h-11! text-[15px]!`}>
-      <HugeiconsIcon icon={GithubIcon} size={18} aria-hidden="true" />
-      <span className="max-sm:hidden">GitHub</span>
-      {stars && <span className="inline-flex items-center gap-1.5 tabular-nums sm:border-l sm:border-(--line) sm:pl-2.5"><HugeiconsIcon icon={StarIcon} size={15} aria-hidden="true" />{stars}</span>}
-    </a>
   );
 }
 

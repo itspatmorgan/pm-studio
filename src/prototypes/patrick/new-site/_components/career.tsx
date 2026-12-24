@@ -80,7 +80,7 @@ export function Career() {
             })}
           </ol>
         </div>
-        <Caption>My career to scale. <span className="[@media(hover:none)]:hidden">Hover</span><span className="hidden [@media(hover:none)]:inline">Tap</span> a job to see the work.</Caption>
+        <Caption>My career so far. <span className="[@media(hover:none)]:hidden">Hover</span><span className="hidden [@media(hover:none)]:inline">Tap</span> a job to see the work.</Caption>
       </figure>
     </TooltipProvider>
   );

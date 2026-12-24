@@ -88,7 +88,7 @@ export default function About() {
           </Gloss>
           , now open source and used by practitioners around the world. And I write about all of it in my newsletter,{' '}
           <Gloss on="Unknown Arts">
-            More than 7,700 people read it, and there are over 200 articles.
+            More than 7,800 people read it, and there are over 200 articles.
             <span className="mt-3 block border-t border-(--line) pt-3 font-serif italic">“You’re definitely in my top ~3 writers bucket right now.”</span>
             <Small>Michael Riddering, Dive Club</Small>
           </Gloss>
