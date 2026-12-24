@@ -1,5 +1,5 @@
 /** @studio-id 01w99kx8sxvhv9ca */
-import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from '@module/prototypes';
 import { button, outlined } from '@/systems/uads/components/button';
 import { Close, Fidelity, Ground, OneLink, PatternGround, StudioAsk, Systems, Thinking, Weave } from '@/systems/uads/components/design-studio';
@@ -86,14 +86,14 @@ function Hero() {
             </svg>
             <span className={`${serif} text-[1.25rem] leading-none [text-box:trim-both_cap_alphabetic]`}>Design Studio <span className="text-muted-foreground">Beta</span></span>
           </p>
-          {/* The page title every page has, a little closer to what's around it: the product's own name is over it, and what to do comes next. */}
-          <div style={{ '--section': '3rem', '--opening': '0px' } as CSSProperties}>
+          {/* The page title every page has, with room between its two sentences. It's closer to what's around it than on other pages: the product's own name is over it, and what to do comes next. */}
+          <div className="[--opening:0px] [--section:3rem] [--title-gap:1.25rem] [--title-lines:1.2] md:[--section:4rem] lg:[--title-gap:1.5rem]">
             {/* A shade smaller on a phone, so each sentence keeps to its line. */}
             <PageTitle title={<span className="max-md:text-[0.95em]">Design with intent.<br />Build with an agent.</span>}>
               An open-source prototype sandbox for designers and product managers who build with agents.
             </PageTitle>
           </div>
-          <div className="mt-8 flex flex-wrap gap-3 md:mt-10">
+          <div className="mt-10 flex flex-wrap gap-3 md:mt-12">
             <button type="button" onClick={async () => (await copy(installationPrompt)) || document.querySelector('#get-started')?.scrollIntoView()} className={button()}>
               <HugeiconsIcon icon={Copy01Icon} size={16} aria-hidden="true" />
               <span aria-live="polite">{copied ? 'Copied. Paste it into your agent' : 'Copy setup prompt'}</span>
