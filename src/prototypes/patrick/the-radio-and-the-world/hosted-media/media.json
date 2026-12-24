@@ -173,6 +173,14 @@
       "sha256": "d4a1bb24c5b95f00edbb843c5763d62f38287113ec719a6ca1d45ec6fa04f74f",
       "size": 596087
     },
+    "gallery/treated-dark.jpg": {
+      "sha256": "72591d9abab45c71d323b291e026367342b906491524c9e66332cb18f2774d0c",
+      "size": 684716
+    },
+    "gallery/treated.jpg": {
+      "sha256": "02c1ae05944ed5ea91c29371ab860571f66b21d2efd727344f5f8f577340212f",
+      "size": 686008
+    },
     "gallery/wide-dark.jpg": {
       "sha256": "247b9a1279b084ebfc6cb2855747f09ad6b907553dd3f8211f9288718b602b76",
       "size": 470000
@@ -220,6 +228,14 @@
     "originals/strings.wav": {
       "sha256": "b577916a75bcec897a76e12f6cf020fa30d8130bf7f490c8c5d3c7eca25d938a",
       "size": 33362656
+    },
+    "records/childs-play.m4a": {
+      "sha256": "d63568f16e7a1e74098b48fbaf00b83184af433cb2a0f731274683a607ad1f20",
+      "size": 6223812
+    },
+    "records/noir.m4a": {
+      "sha256": "cbd762de0077df47b1338bf7b5560a8b4aeb428ebd147faa43b747c2825398bf",
+      "size": 4786109
     },
     "rooms/1958.jpg": {
       "sha256": "81244d57b192ab6b90480dd2545ac7e48137fed5e5ade9faf3a0d02edc6495e9",

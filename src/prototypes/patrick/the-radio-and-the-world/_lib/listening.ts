@@ -3,7 +3,8 @@
 import type { Cut, RoomMix } from './roomMix';
 import { Murmur } from './murmur';
 import { Space, Speakers } from './space';
-import { Stems, readStems } from './stems';
+import { Stems } from './stems';
+import { Turntable } from './turntable';
 
 export class Listening {
   private live: AudioContext;
@@ -18,8 +19,6 @@ export class Listening {
     this.space = new Space(this.live, mix);
     this.speakers = new Speakers(this.space, mix);
     this.murmur = new Murmur(this.space, hall, mix, cuts);
-    // The record is read now, so that it starts when it's put on, and the hall never fades into a silence.
-    readStems().catch(() => {});
     this.wake();
   }
 
@@ -27,9 +26,14 @@ export class Listening {
     if (this.live.state === 'suspended') void this.live.resume();
   }
 
-  /** A record to play through the speakers on the wall. */
+  /** The record that is played from its parts, through the speakers on the wall. */
   record() {
     return new Stems(this.speakers.input);
+  }
+
+  /** Any other record, through the same speakers. */
+  turntable(src: string, gain: number, ended: () => void) {
+    return new Turntable(this.speakers.input, src, gain, ended);
   }
 
   shape(mix: RoomMix, cuts: Cut[]) {

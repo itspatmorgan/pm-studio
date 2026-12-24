@@ -48,7 +48,17 @@ No floor lamp. Nothing else on the walls. The right half of the back wall must s
 
 const HOME_DARK = `This exact photograph at night. It must line up exactly with the original: every wall, the hi-fi, the shelf and records, the bench and what is on it, the rugs, the tree, the candles and stones in the corner, the window, the skylight and the floor in exactly the same places and sizes, the same camera and framing. Only the light changes. The room's lights are off and it is dim and deep blue. The candles in the right corner are all lit: small steady flames that throw a soft warm amber glow up the two walls of that corner, across the floor near them and onto the edge of the nearest rug, fading quickly. Faint cold moonlight comes through the tall window and the skylight and lies in pale shapes on the floor and rugs. One tiny amber pilot light glows on the hi-fi's control unit. The back wall above the candles is dark and bare. Enough light to make out every shape. Photorealistic, like a cinematographer lit it. No people. No text or lettering. No border.`;
 
-type Light = 'lit' | 'dark' | 'wide' | 'wide-dark' | 'lived' | 'lived-dark' | 'paired' | 'paired-dark' | 'home' | 'home-dark';
+const TREATED = `Edit this photograph. Keep the camera, the lens, the framing and the room's shape exactly as they are: the walls, floor, skylight and tall window stay in exactly the same places. These must stay pixel for pixel where they are, at the same size: the wall-mounted hi-fi in the middle (record player with its clear lid open, control units, both grey speakers), the low wooden shelf of records under it, the few sleeves leaning beside the shelf, the olive tree in its pot, and the candles, stones, vase and driftwood in the right corner.
+Turn this sterile white gallery into a warm, private listening room, built by someone who cares about sound and comfort:
+- Acoustic treatment, beautifully made. The left half of the back wall, behind the olive tree and the hi-fi, from floor to ceiling, is covered in fine vertical oak slats over dark felt, ending in a clean vertical edge just to the right of the right-hand speaker. The left side wall has three tall fabric-wrapped acoustic panels in oatmeal, clay and moss-coloured wool, evenly spaced. The right side wall, nearer to us than the window, has one matching panel. A few thin felt baffles hang from the ceiling on either side of the skylight.
+- A heavy natural linen curtain hangs beside the tall window, drawn back.
+- Remove the wooden bench. In its place in the foreground, on the large Persian rug, two big, soft, slouchy beanbag chairs, one in worn caramel corduroy and one in cream boucle, with the dents of having been sat in, facing the back wall. The grey woven throw is over one of them. Between them a small low wooden stool with the ceramic mug and the open notebook on it. One or two large floor cushions lie on the other rug. Nothing in the foreground is taller than the bottom of the record shelf.
+- Keep both Persian rugs.
+The right half of the back wall, between the slats and the corner, must stay completely bare smooth white plaster from the candles up to the ceiling: a film is projected there. Soft, warm late-morning daylight, natural materials, understated, lived in, like a photograph in an architecture magazine. Photorealistic. No people. No text or lettering. No border.`;
+
+const TREATED_DARK = `This exact photograph at night. It must line up exactly with the original: every wall, slat, acoustic panel and curtain, the hi-fi, the shelf and records, the beanbags, cushions, stool and rugs, the tree, the candles and stones in the corner, the window, the skylight and the floor in exactly the same places and sizes, the same camera and framing. Only the light changes. The room's lights are off and it is dim and deep blue. The candles in the right corner are all lit: small steady flames that throw a soft warm amber glow up the two walls of that corner, across the floor near them and onto the nearest cushion and rug, fading quickly. Faint cold moonlight comes through the tall window and the skylight. One tiny amber pilot light glows on the hi-fi's control unit. The bare white wall above the candles is dark and empty. Enough light to make out every shape. Photorealistic, like a cinematographer lit it. No people. No text or lettering. No border.`;
+
+type Light = 'lit' | 'dark' | 'wide' | 'wide-dark' | 'lived' | 'lived-dark' | 'paired' | 'paired-dark' | 'home' | 'home-dark' | 'treated' | 'treated-dark';
 
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
@@ -56,14 +66,14 @@ export default defineFunction({
   published: false,
   input(body: unknown) {
     const { light, from } = (body ?? {}) as Record<string, unknown>;
-    if (light !== 'lit' && light !== 'dark' && light !== 'wide' && light !== 'wide-dark' && light !== 'lived' && light !== 'lived-dark' && light !== 'paired' && light !== 'paired-dark' && light !== 'home' && light !== 'home-dark')
-      throw new FunctionError('Say which to paint: lit, dark, wide, wide-dark, lived, lived-dark, paired, paired-dark, home or home-dark.');
+    if (light !== 'lit' && light !== 'dark' && light !== 'wide' && light !== 'wide-dark' && light !== 'lived' && light !== 'lived-dark' && light !== 'paired' && light !== 'paired-dark' && light !== 'home' && light !== 'home-dark' && light !== 'treated' && light !== 'treated-dark')
+      throw new FunctionError('Say which to paint: lit, dark, wide, wide-dark, lived, lived-dark, paired, paired-dark, home, home-dark, treated or treated-dark.');
     if (light !== 'lit' && !imagePart(from)) throw new FunctionError('Send the painting to work from.');
     return { light, from: light === 'lit' ? null : (from as string) };
   },
   async run({ input: { light, from }, secrets, spend, save }) {
     await spend(CENTS_AN_IMAGE);
-    const words = { lit: LIT, dark: DARK, wide: WIDE, 'wide-dark': WIDE_DARK, lived: LIVED, 'lived-dark': LIVED_DARK, paired: PAIRED, 'paired-dark': LIVED_DARK, home: HOME, 'home-dark': HOME_DARK }[light as Light];
+    const words = { lit: LIT, dark: DARK, wide: WIDE, 'wide-dark': WIDE_DARK, lived: LIVED, 'lived-dark': LIVED_DARK, paired: PAIRED, 'paired-dark': LIVED_DARK, home: HOME, 'home-dark': HOME_DARK, treated: TREATED, 'treated-dark': TREATED_DARK }[light as Light];
     const parts = from ? [imagePart(from)!, { text: words }] : [{ text: words }];
     const image = await paint(secrets.GEMINI_API_KEY, parts, '16:9');
     const bytes = Uint8Array.from(atob(image.data), c => c.charCodeAt(0));

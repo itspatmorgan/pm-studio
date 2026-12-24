@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { FILM, FLOODS_AT, LINES, LOOP } from '../_data/flood';
+import { RECORDS, type Disc } from '../_data/records';
 import { LYRICS } from '../_data/lyrics';
-import night from '../hosted-media/gallery/home-dark.jpg';
-import room from '../hosted-media/gallery/home.jpg';
+import night from '../hosted-media/gallery/treated-dark.jpg';
+import room from '../hosted-media/gallery/treated.jpg';
 import hall from '../hosted-media/found/gallery-murmur.m4a';
 import { GALLERY } from '../_lib/galleryShader';
 import { Listening } from '../_lib/listening';
 import { sharedRoomMix } from '../_lib/sharedRoomMix';
 import { Panel } from './Panel';
+import { Shelf } from './Shelf';
 import { stage, still, type Stage } from '../_lib/gl';
-import type { Stems } from '../_lib/stems';
+import { Stems, readStems } from '../_lib/stems';
+import type { Turntable } from '../_lib/turntable';
 import css from './proofs.module.css';
 
 const wrap = (x: number, by: number) => ((x % by) + by) % by;
@@ -57,6 +60,10 @@ function thingAt(box: DOMRect, x: number, y: number, yaw: number, pitch: number,
 /** A gallery you stand in: a record player and its records on the wall, and a projector behind you. */
 export function Gallery() {
   const [on, setOn] = useState(false);
+  /** The record on the platter, whether or not it is playing. */
+  const [record, setRecord] = useState<Disc>(RECORDS[0]!);
+  const platter = useRef(record);
+  const [choosing, setChoosing] = useState(false);
   const [reading, setReading] = useState(false);
   const [over, setOver] = useState<Thing>(null);
   const [said, setSaid] = useState('');
@@ -66,12 +73,14 @@ export function Gallery() {
   const video = useRef<HTMLVideoElement>(null);
   /** How far through the record is, for the pointer on the player's scale. */
   const through = useRef(0);
-  const stems = useRef<Stems | null>(null);
+  const stems = useRef<Stems | Turntable | null>(null);
   /** Everything heard: the room, the people in it, the record. It starts at your first press, since a browser allows nothing sooner. */
   const sound = useRef<Listening | null>(null);
   const wake = useCallback(() => {
     sound.current ??= new Listening(hall, sharedRoomMix.now().mix, sharedRoomMix.now().cuts);
     sound.current.wake();
+    // The first record is read ahead, so the hall never fades into a silence. The others are streamed.
+    if (!platter.current.src) readStems().catch(() => {});
     return sound.current;
   }, []);
   /** Whether you have stepped up to the film. */
@@ -82,10 +91,11 @@ export function Gallery() {
   const play = useCallback(() => {
     if (stems.current) return;
     const room = wake();
-    const song = (stems.current = room.record());
+    const { src, gain } = platter.current;
+    const song = (stems.current = src ? room.turntable(src, gain, () => ended.current()) : room.record());
     song.volume(loud.current);
     setOn(true);
-    const film = video.current;
+    const film = src ? null : video.current;
     if (film) {
       film.currentTime = 0;
       film.playbackRate = FILM.seconds / LOOP;
@@ -98,7 +108,7 @@ export function Gallery() {
       song.start();
       room.murmur.present(false);
       if (film) film.currentTime = 0;
-    });
+    }).catch(() => stems.current === song && ended.current());
   }, [wake]);
   const lift = useCallback(() => {
     if (!stems.current) return;
@@ -112,6 +122,29 @@ export function Gallery() {
       Object.assign(look.current, { wantYaw: 0, wantPitch: 0, wantTight: 1 });
     }
   }, []);
+
+  /** When a record runs out the needle lifts by itself, and the room comes back. */
+  const ended = useRef(lift);
+  ended.current = lift;
+  /** Puts a record on, taking off whatever was playing. The hall stays back in between. */
+  const put = useCallback(
+    (next: Disc) => {
+      setChoosing(false);
+      if (stems.current && platter.current === next) return;
+      stems.current?.dispose();
+      stems.current = null;
+      video.current?.pause();
+      through.current = 0;
+      platter.current = next;
+      setRecord(next);
+      play();
+      if (close.current) {
+        close.current = false;
+        Object.assign(look.current, { wantYaw: 0, wantPitch: 0, wantTight: 1 });
+      }
+    },
+    [play],
+  );
 
   // The room's sound follows its mix, as it is set on the Sound Board or in its file.
   useEffect(() => {
@@ -183,6 +216,9 @@ export function Gallery() {
     let last = performance.now();
     let clock = 0;
     let day = 1;
+    let blinds = 0;
+    let sun = 0;
+    const label = [1, 1, 1];
     let beam = 0;
     let turning = 0;
     let spin = 0;
@@ -207,17 +243,23 @@ export function Gallery() {
       });
 
       const playing = !!song?.playing;
-      const at = playing ? wrap(song!.time(), LOOP) : 0;
-      through.current = at / LOOP;
+      const disc = platter.current;
+      const showing = playing && disc.light === 'film';
+      const along = playing ? song!.time() : 0;
+      const at = showing ? wrap(along, LOOP) : 0;
+      through.current = showing ? at / LOOP : Math.min(1, along / disc.seconds);
       // Putting the record on takes the gallery's lights down; then the projector comes up. Lifting the needle undoes both.
-      day += ((song ? 0 : 1) - day) * (1 - Math.exp(-dt * (song ? 0.9 : 1.6)));
-      beam += ((playing ? 1 : 0) - beam) * (1 - Math.exp(-dt * (playing ? 1.1 : 4)));
+      day += ((song ? disc.day : 1) - day) * (1 - Math.exp(-dt * (song ? 0.9 : 1.6)));
+      beam += ((showing ? 1 : 0) - beam) * (1 - Math.exp(-dt * (showing ? 1.1 : 4)));
+      blinds += ((song && disc.light === 'blinds' ? 1 : 0) - blinds) * (1 - Math.exp(-dt * (calm ? 30 : 0.7)));
+      sun += ((song && disc.light === 'sun' ? 1 : 0) - sun) * (1 - Math.exp(-dt * (calm ? 30 : 0.7)));
+      disc.label.forEach((v, i) => (label[i]! += (v - label[i]!) * (1 - Math.exp(-dt * 3))));
       turning += ((song ? 1 : 0) - turning) * (1 - Math.exp(-dt * 1.5));
       // Thirty-three and a third turns a minute.
       spin = (spin + dt * turning * ((2 * Math.PI * 100) / 3 / 60)) % (2 * Math.PI);
 
-      if (playing) {
-        const level = song!.levels();
+      if (showing && song instanceof Stems) {
+        const level = song.levels();
         slow.perc += (level.percussion - slow.perc) * 0.3;
         slow.bass += (level.bass - slow.bass) * 0.06;
         const film = video.current;
@@ -230,7 +272,7 @@ export function Gallery() {
       liftUp += (chorus - liftUp) * (1 - Math.exp(-dt * 6));
       const bar = Math.floor(at / (LOOP / 24));
       if (bar !== barWas) {
-        if (playing && at >= FLOODS_AT && barWas >= 0 && !calm) hit = bar === 16 ? 1 : 0.3;
+        if (showing && at >= FLOODS_AT && barWas >= 0 && !calm) hit = bar === 16 ? 1 : 0.3;
         barWas = bar;
       }
       hit *= Math.exp(-dt * 7);
@@ -256,9 +298,12 @@ export function Gallery() {
         // The music fills the room. It leans only slightly toward the speakers as you turn; nothing else is heard.
         const pan = clamp(Math.sin(SPEAKERS - l.yaw) * 1.2, -0.3, 0.3);
         const mix = sharedRoomMix.now().mix;
-        for (const part of DRY) song!.mix(part, mix[`stem.${part}`] / 100 + 0.1 * liftUp, pan);
-        song!.mix('reverb', Math.max(0, mix['stem.reverb'] / 100 - 0.2 * liftUp));
-        song!.mix('delay', mix['stem.delay'] / 100);
+        if (!(song instanceof Stems)) song!.pan(pan);
+        else {
+          for (const part of DRY) song.mix(part, mix[`stem.${part}`] / 100 + 0.1 * liftUp, pan);
+          song.mix('reverb', Math.max(0, mix['stem.reverb'] / 100 - 0.2 * liftUp));
+          song.mix('delay', mix['stem.delay'] / 100);
+        }
       }
 
       const nowLine = playing ? LINES.findIndex(line => at >= line.from && at < line.to) : -1;
@@ -275,6 +320,9 @@ export function Gallery() {
       scene.set('uZoom', l.zoom);
       scene.set('uTime', clock);
       scene.set('uDay', day);
+      scene.set('uBlinds', blinds);
+      scene.set('uSun', sun);
+      scene.set('uLabel', label[0]!, label[1]!, label[2]!);
       scene.set('uThrow', beam);
       scene.set('uLift', liftUp);
       scene.set('uHit', hit);
@@ -297,8 +345,8 @@ export function Gallery() {
   const at = (event: PointerEvent<HTMLCanvasElement>) => thingAt(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY, look.current.yaw, look.current.pitch, look.current.zoom);
   const touch = (thing: Thing) => {
     if (thing === 'player') (stems.current ? lift : play)();
-    if (thing === 'records') setReading(true);
-    if (thing === 'film' && stems.current) step(!close.current);
+    if (thing === 'records') setChoosing(true);
+    if (thing === 'film' && stems.current && platter.current.light === 'film') step(!close.current);
   };
   /** Step up to the film so it fills your view, or step back to the room. It is always your choice. */
   const step = (nearer: boolean) => {
@@ -327,13 +375,15 @@ export function Gallery() {
       l.wantPitch += dy * reach;
     }
     const thing = at(event);
-    setOver(thing === 'film' && !stems.current ? null : thing);
+    setOver(thing === 'film' && !(stems.current && platter.current.light === 'film') ? null : thing);
   };
   const keys = (event: KeyboardEvent<HTMLElement>) => {
     const l = look.current;
     if (event.key === 'Escape') {
-      setReading(false);
-      if (close.current) step(false);
+      if (choosing || reading) {
+        setChoosing(false);
+        setReading(false);
+      } else if (close.current) step(false);
     }
     else if (event.key === ' ' && event.target === event.currentTarget) (stems.current ? lift : play)();
     else if (event.key === 'ArrowLeft') l.wantYaw -= 0.05;
@@ -376,8 +426,8 @@ export function Gallery() {
         role="img"
         aria-label={
           on
-            ? 'A listening room at night: candles burning in the far corner, Persian rugs on the floor, moonlight from the window. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman, long ago.'
-            : 'A white listening room in daylight: a wall-mounted record player with a shelf of records under it, an olive tree, two Persian rugs, a bench with a blanket and an open notebook, candles and dried grasses in the corner, a tall window. On the wall beside the player, in plain lettering: Unknown Arts Listening Room, Patrick Morgan.'
+            ? record.room
+            : 'A listening room in daylight: a wall-mounted record player with a shelf of records under it, oak slats behind them and wool acoustic panels on the walls, an olive tree, two beanbags on a Persian rug with a mug and an open notebook between them, floor cushions, candles and dried grasses in the corner, a tall window with a linen curtain. On the wall beside the player, in plain lettering: Unknown Arts Listening Room, Patrick Morgan.'
         }
       />
       <video ref={video} src={FILM.src} muted loop playsInline preload="auto" hidden />
@@ -386,35 +436,40 @@ export function Gallery() {
       </p>
       <Panel
         at={through}
+        record={record}
         on={on}
-        hidden={reading}
+        hidden={reading || choosing}
         volume={volume}
         onStart={play}
         onStop={lift}
         onSleeve={() => setReading(true)}
+        onChoose={() => setChoosing(true)}
         onVolume={level => {
           loud.current = level;
           setVolume(level);
           stems.current?.volume(level);
         }}
       />
+      {choosing && <Shelf playing={on ? record.id : null} onPick={put} onClose={() => setChoosing(false)} />}
       {reading && (
         <div className={css.sleeve} role="dialog" aria-label="The record's sleeve" onClick={() => setReading(false)}>
           <div className={css.sheet} onClick={event => event.stopPropagation()}>
             <button type="button" autoFocus onClick={() => setReading(false)}>
               Put it back
             </button>
-            <small>Side one · 3:09</small>
-            <h2>Ocean of Memories</h2>
-            {LYRICS.map((verse, i) => (
+            <small>{record.length}</small>
+            <h2>{record.title}</h2>
+            {!record.src &&
+              LYRICS.map((verse, i) => (
               <p key={i}>
                 {verse.map(text => (
                   <span key={text}>{text}</span>
                 ))}
               </p>
             ))}
+            <p>{record.played}</p>
             <small>
-              Music and words by Patrick Morgan. The film is This Charming Couple (1950), public domain, from the Prelinger Archives. The sound of the room is a hall of the Kunsthistorisches Museum in Vienna,
+              {record.src ? 'Music by Patrick Morgan.' : 'Music and words by Patrick Morgan. The film is This Charming Couple (1950), public domain, from the Prelinger Archives.'} The sound of the room is a hall of the Kunsthistorisches Museum in Vienna,
               recorded by raphaelr, public domain. The room itself was painted by a model, Nano Banana.
             </small>
           </div>
