@@ -1,4 +1,4 @@
-// The media gateway: the only thing that holds the bucket. A plain fetch handler, so it runs on Cloudflare Workers
+// The media gateway: the only way to add to the bucket or take from it. (The published site reads what it streams: site/worker.js.) A plain fetch handler, so it runs on Cloudflare Workers
 // (with the bucket bound as MEDIA) and could run elsewhere with an S3 client in place of the binding. `pnpm media setup`
 // deploys it with REPO and VISIBILITY from the module's config.json.
 //

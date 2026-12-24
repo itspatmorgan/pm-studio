@@ -13,4 +13,6 @@ Read the module's [README](../../README.md).
 
 ## Releasing to a public site
 
-A file a public site serves goes on the public shelf, not the studio's private bucket: `pnpm media release <path>` (an Admin, signed in to Cloudflare). It records each file's permanent public address as `released` in its `media.json`; commit that. See the README's Public shelf.
+For songs, films or anything heavy the studio's own site plays, run `pnpm media stream <path>` and commit the `media.json`: the site reads them from the bucket and builds don't carry them. See the README's Streamed files.
+
+A file another public site serves goes on the public shelf, not the studio's private bucket: `pnpm media release <path>` (an Admin, signed in to Cloudflare). It records each file's permanent public address as `released` in its `media.json`; commit that. See the README's Public shelf.

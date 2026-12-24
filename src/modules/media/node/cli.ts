@@ -1,18 +1,20 @@
 // pnpm media            lists hosted files and whether each is uploaded, missing here, or changed here
 // pnpm media push       uploads hosted files the manifests don't have yet (what the dev server does on its own)
 // pnpm media pull       downloads hosted files missing here (what the dev server and the build do on their own), except
-//                       those the site plays from the public shelf; --all downloads those too
+//                       streamed ones; --all downloads those too
 // pnpm media access     what this machine's GitHub access allows at the gateway
 // pnpm media prune      what's in the bucket, what's still used, and what nothing reaches any more; --apply deletes that
 //                       (the weekly cleanup workflow does), Admins only
 // pnpm media purge <file> --yes   deletes one hosted file everywhere now, for something shared by mistake; Admins only
 // pnpm media release <path>   copies the hosted files at or under a path to the public shelf and records each address
-//                       in its media.json; needs this machine's Cloudflare sign-in. With --serve, the built studio
-//                       plays them from there too, and builds no longer download them
+//                       in its media.json; needs this machine's Cloudflare sign-in
+// pnpm media stream <path>    the published site plays these from the private bucket, so no build downloads or carries them;
+//                       --off carries them again
 // pnpm media setup      creates the bucket and deploys the gateway from config.json, then records the gateway's address
 import { authorization, configProblems, gatewayOf, pull, push, readConfig, status } from './media.ts';
 import { setup } from './setup.ts';
 import { release } from './release.ts';
+import { stream } from './stream.ts';
 import { count, prune, purge } from './cleanup.ts';
 
 const root = process.cwd();
@@ -54,14 +56,20 @@ try {
     }
   } else if (command === 'release') {
     if (!target) throw new Error('Name a hosted file or a folder: pnpm media release <path>');
-    const sent = await release(root, target, config.shelf, { serve: flags.has('--serve') });
+    const sent = await release(root, target, config.shelf);
     console.log(`media: ${sent} uploaded to the shelf. Commit the manifests.`);
+  } else if (command === 'stream') {
+    if (!target) throw new Error('Name a hosted file or a folder: pnpm media stream <path>');
+    const on = !flags.has('--off');
+    const changed = stream(root, target, on);
+    for (const file of changed) console.log(`media: ${file} is ${on ? 'streamed' : 'carried by the site'}`);
+    console.log(`media: ${changed.length} changed. Commit the manifests.`);
   } else if (command === 'list') {
     const rows = await status(root);
     if (!rows.length) console.log('media: no hosted files. Put files in a folder named hosted-media/ to host them.');
     for (const row of rows) console.log(`${row.state.padEnd(13)} ${(row.size / 1024 / 1024).toFixed(1).padStart(7)} MB  ${row.file}`);
   } else {
-    console.error('Usage: pnpm media [list|push|pull [--all]|access|prune [--apply]|purge <file> --yes|release <path> [--serve]|setup]');
+    console.error('Usage: pnpm media [list|push|pull [--all]|access|prune [--apply]|purge <file> --yes|release <path>|stream <path> [--off]|setup]');
     process.exitCode = 1;
   }
 } catch (e) {
