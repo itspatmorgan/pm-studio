@@ -197,12 +197,7 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
                     </div>
                   );
                 })}
-                <div className={css.end}>
-                  <button type="button" disabled={isPlain(faders)} onClick={() => home()}>
-                    Patrick’s mix
-                  </button>
-                  <p role="status">{ready === 'failed' ? 'The instruments didn’t load. Close the desk and open it to try again.' : ready === 'no' ? 'Bringing in the instruments' : ''}</p>
-                </div>
+                {ready === 'failed' && <p role="alert">The instruments didn’t load. Close the desk and open it to try again.</p>}
               </div>
             </div>
         </div>
@@ -215,6 +210,7 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
           </button>
           <div className={css.song}>
             <strong>{record.title}</strong>
+            <em role="status">{open && ready === 'no' ? 'Bringing in the instruments' : ''}</em>
             <span ref={time} />
             <input
               ref={line}
@@ -245,6 +241,12 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
             <Icon of="records" />
             <span>Records</span>
           </button>
+          {open && (
+            // Still there with nothing to undo, so that you know it can be, and so that the strip holds still.
+            <button type="button" className={css.reset} aria-label="Reset the mix" aria-disabled={isPlain(faders)} onClick={() => !isPlain(faders) && home()}>
+              Reset
+            </button>
+          )}
           <button type="button" className={css.said} aria-label="Mix" aria-expanded={open} aria-controls="mixing-desk" onClick={() => onOpen(!open)}>
             <Icon of="faders" />
             <span>Mix</span>
