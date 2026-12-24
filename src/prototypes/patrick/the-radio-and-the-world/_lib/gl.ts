@@ -12,8 +12,8 @@ export type Stage = {
   dispose(): void;
 };
 
-export function stage(canvas: HTMLCanvasElement, fragment: string): Stage | null {
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+export function stage(canvas: HTMLCanvasElement, fragment: string, clear = false): Stage | null {
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: clear, powerPreference: 'high-performance' });
   if (!gl) return null;
   const compile = (type: number, source: string) => {
     const shader = gl.createShader(type)!;

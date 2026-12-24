@@ -64,8 +64,8 @@ export function Gallery() {
   const loud = useRef(0.7);
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  /** The pointer on the player's scale: it crosses as the record plays. */
-  const pointer = useRef<HTMLElement>(null);
+  /** How far through the record is, for the pointer on the player's scale. */
+  const through = useRef(0);
   const stems = useRef<Stems | null>(null);
   /** Everything heard: the room, the people in it, the record. It starts at your first press, since a browser allows nothing sooner. */
   const sound = useRef<Listening | null>(null);
@@ -114,7 +114,10 @@ export function Gallery() {
   }, []);
 
   // The room's sound follows its mix, as it is set on the Sound Board or in its file.
-  useEffect(() => sharedRoomMix.subscribe(() => sound.current?.shape(sharedRoomMix.now().mix, sharedRoomMix.now().cuts)), []);
+  useEffect(() => {
+    const leave = sharedRoomMix.subscribe(() => sound.current?.shape(sharedRoomMix.now().mix, sharedRoomMix.now().cuts));
+    return () => void leave();
+  }, []);
 
   useEffect(
     () => () => {
@@ -205,7 +208,7 @@ export function Gallery() {
 
       const playing = !!song?.playing;
       const at = playing ? wrap(song!.time(), LOOP) : 0;
-      if (pointer.current) pointer.current.style.left = `${(at / LOOP) * 100}%`;
+      through.current = at / LOOP;
       // Putting the record on takes the gallery's lights down; then the projector comes up. Lifting the needle undoes both.
       day += ((song ? 0 : 1) - day) * (1 - Math.exp(-dt * (song ? 0.9 : 1.6)));
       beam += ((playing ? 1 : 0) - beam) * (1 - Math.exp(-dt * (playing ? 1.1 : 4)));
@@ -332,6 +335,7 @@ export function Gallery() {
       setReading(false);
       if (close.current) step(false);
     }
+    else if (event.key === ' ' && event.target === event.currentTarget) (stems.current ? lift : play)();
     else if (event.key === 'ArrowLeft') l.wantYaw -= 0.05;
     else if (event.key === 'ArrowRight') l.wantYaw += 0.05;
     else if (event.key === 'ArrowUp') l.wantPitch += 0.04;
@@ -381,7 +385,7 @@ export function Gallery() {
         {said}
       </p>
       <Panel
-        pointer={pointer}
+        at={through}
         on={on}
         hidden={reading}
         volume={volume}

@@ -48,6 +48,8 @@ No floor lamp. Nothing else on the walls. The right half of the back wall must s
 
 const HOME_DARK = `This exact photograph at night. It must line up exactly with the original: every wall, the hi-fi, the shelf and records, the bench and what is on it, the rugs, the tree, the candles and stones in the corner, the window, the skylight and the floor in exactly the same places and sizes, the same camera and framing. Only the light changes. The room's lights are off and it is dim and deep blue. The candles in the right corner are all lit: small steady flames that throw a soft warm amber glow up the two walls of that corner, across the floor near them and onto the edge of the nearest rug, fading quickly. Faint cold moonlight comes through the tall window and the skylight and lies in pale shapes on the floor and rugs. One tiny amber pilot light glows on the hi-fi's control unit. The back wall above the candles is dark and bare. Enough light to make out every shape. Photorealistic, like a cinematographer lit it. No people. No text or lettering. No border.`;
 
+type Light = 'lit' | 'dark' | 'wide' | 'wide-dark' | 'lived' | 'lived-dark' | 'paired' | 'paired-dark' | 'home' | 'home-dark';
+
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
   saves: ['hosted-media/gallery'],
@@ -61,7 +63,7 @@ export default defineFunction({
   },
   async run({ input: { light, from }, secrets, spend, save }) {
     await spend(CENTS_AN_IMAGE);
-    const words = { lit: LIT, dark: DARK, wide: WIDE, 'wide-dark': WIDE_DARK, lived: LIVED, 'lived-dark': LIVED_DARK, paired: PAIRED, 'paired-dark': LIVED_DARK, home: HOME, 'home-dark': HOME_DARK }[light];
+    const words = { lit: LIT, dark: DARK, wide: WIDE, 'wide-dark': WIDE_DARK, lived: LIVED, 'lived-dark': LIVED_DARK, paired: PAIRED, 'paired-dark': LIVED_DARK, home: HOME, 'home-dark': HOME_DARK }[light as Light];
     const parts = from ? [imagePart(from)!, { text: words }] : [{ text: words }];
     const image = await paint(secrets.GEMINI_API_KEY, parts, '16:9');
     const bytes = Uint8Array.from(atob(image.data), c => c.charCodeAt(0));
