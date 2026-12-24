@@ -55,6 +55,16 @@ function present(curve: number[] | undefined, at: number) {
   const here = curve[i]!;
   return here + ((curve[i + 1] ?? here) - here) * (x - i);
 }
+/**
+ * Where the tonearm is: how far its needle is from the middle of the record, and the way it points to put it there. The
+ * photograph gives the sizes: the arm's pivot is 0.0486 from the middle of the record and the arm is 0.0502 long.
+ */
+function armTo(needle: number) {
+  const [far, long] = [0.0486, 0.0502];
+  return Math.atan2(0.0245, -0.042) - Math.acos((far * far + long * long - needle * needle) / (2 * far * long));
+}
+/** The needle's way in, from the first groove to the last, and where it rests when no record is on. */
+const GROOVES = { first: 0.0264, last: 0.0116, parked: 0.0335 };
 /** What is left of each part of the room while its instrument rests: it dims, and waits. */
 const RESTING: Record<Holds, number> = { candles: 0.35, lamp: 0.6, shine: 0.38, deep: 0.45, tide: 0.3 };
 /** How many records go by when you drag across a view's height. */
@@ -401,6 +411,8 @@ export function Gallery() {
     let film_ = RECORDS[0]!.film;
     let story = 0.5;
     let rest = 0;
+    let passed = 0;
+    let needle = GROOVES.parked;
     /** What each instrument holds up in the room, following its fader. */
     const up: Record<Holds, number> = { candles: 1, lamp: 1, shine: 1, deep: 1, tide: 1 };
     let tide = 0;
@@ -524,7 +536,7 @@ export function Gallery() {
       }
       const touched = feel.current;
       touched.settle(dt, calm);
-      // The line on the wall is there for as long as the record is.
+      // How far through the record is shows in the room's light. It glides when you skip, and is gone while you choose.
       rest += ((going && !picking ? 1 : 0) - rest) * (1 - Math.exp(-dt * (going && !picking ? 1.6 : 7)));
       const parts = worn === disc && going ? disc.desk : undefined;
       // Each part of the room rises and rests with its instrument, and goes as far as its fader lets it.
@@ -587,7 +599,12 @@ export function Gallery() {
       scene.set('uTide', tide);
       scene.set('uStory', story);
       scene.set('uColour', colour);
-      scene.set('uThrough', through.current);
+      passed += (through.current - passed) * (1 - Math.exp(-dt * (calm ? 30 : 2)));
+      const to = going ? GROOVES.first + (GROOVES.last - GROOVES.first) * through.current : GROOVES.parked;
+      needle += (to - needle) * (1 - Math.exp(-dt * (calm ? 30 : 2.4)));
+      scene.set('uThrough', passed);
+      scene.set('uNeedle', needle);
+      scene.set('uArm', armTo(needle));
       scene.set('uRest', rest);
       scene.set('uLit', touched.lit * up.candles);
       scene.set('uNeon', touched.neon(clock));

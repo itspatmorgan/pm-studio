@@ -21,6 +21,8 @@ uniform vec4 uSleeve0, uSleeve1, uSleeve2, uSleeve3, uShown;
 uniform vec3 uLabel0, uLabel1, uLabel2, uLabel3;
 uniform sampler2D uSleeves;
 uniform float uStory, uColour, uThrough, uRest, uLit, uNeon;
+// Which way the tonearm points, and how far from the middle of the record its needle is.
+uniform float uArm, uNeedle;
 uniform vec2 uMobile, uWake;
 uniform vec3 uHand;
 uniform vec4 uDrop0, uDrop1, uDrop2, uDrop3;
@@ -38,8 +40,9 @@ const vec2 SIZE = vec2(1.308, 0.982);
 const vec3 PROJECTOR = vec3(0.5, 1.7, -2.6);
 const vec2 RECORD = vec2(0.36, 0.5233), PILOT = vec2(0.4405, 0.5);
 const vec2 CANDLES = vec2(0.742, 0.72);
-// How far down the wall the line is that shows how much of the record has played.
-const float LINE = 0.632;
+// The tonearm: what it turns on, from the middle of the record, and how long it is.
+const vec2 PIVOT = vec2(0.042, -0.0245);
+const float ARM = 0.0502, RIM = 0.0279;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // Even grain with no pattern in it, different in every frame.
@@ -175,6 +178,19 @@ vec3 snuffed(vec3 c, float near){
   return mix(c, cold, near * (1. - min(uLit, 1.)));
 }
 
+// How far a place is from the line between two others.
+float stroke(vec2 p, vec2 a, vec2 b){ vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }
+// The photograph's own tonearm stands still, so it is taken out: from the record with the record's far side, and from
+// the deck with the bare metal beside it. The one that moves is drawn in its place.
+vec2 withoutArm(vec2 uv){
+  vec2 q = (uv - RECORD) * vec2(PHOTO, 1.);
+  if (abs(q.x) > 0.05 || abs(q.y) > 0.03) return uv;
+  float was = min(stroke(q, vec2(0.0365, -0.0185), vec2(0.0302, -0.0035)), stroke(q, vec2(0.0302, -0.0035), vec2(0.0195, 0.0142)));
+  was = min(was, stroke(q, vec2(0.0205, 0.0142), vec2(0.0105, 0.0185)) - 0.0022);
+  if (was > 0.0034) return uv;
+  return length(q) < RIM ? RECORD - q / vec2(PHOTO, 1.) : uv + vec2(0.0088 / PHOTO, 0.);
+}
+
 vec3 film(vec2 uv){
   vec3 c = texture2D(uFilm, clamp(uv, 0.003, 0.997)).rgb;
   return mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, uColour) * uTint;
@@ -295,7 +311,7 @@ void main(){
 
   // Where this line of sight falls in the photograph.
   vec2 uv = vec2(0.5 + d.x / d.z / (2. * LENS_TAKES.x), 0.5 - d.y / d.z / (2. * LENS_TAKES.y));
-  vec2 held = clamp(uv, 0.003, 0.997);
+  vec2 held = clamp(withoutArm(uv), 0.003, 0.997);
   float move = 1. - uStill;
 
   vec3 lit = texture2D(uRoom, held).rgb;
@@ -339,6 +355,25 @@ void main(){
     lit += 0.07 * sheen * grooves * warp * uTurning; night += 0.03 * sheen * grooves * warp * uTurning;
   }
 
+  // The arm goes in across the record as the song plays: a bent tube, a head with the needle in it, and its shadow.
+  float arm = 0., armShade = 0.;
+  if (abs(disc.x) < 0.06 && abs(disc.y) < 0.045) {
+    float fine = uZoom / uRes.y / (2. * LENS_TAKES.y);
+    vec2 way = vec2(cos(uArm), sin(uArm)), over = vec2(-way.y, way.x);
+    vec2 elbow = PIVOT + way * ARM * 0.76 - over * 0.0018, needle = PIVOT + way * ARM;
+    vec2 from = PIVOT + way * 0.007;
+    float tube = min(stroke(disc, from, elbow), stroke(disc, elbow, needle));
+    float head = stroke(disc, mix(elbow, needle, 0.62), needle);
+    arm = max(smoothstep(0.00075 + fine, 0.00075 - fine * 0.5, tube), 0.75 * smoothstep(0.0017 + fine, 0.0017 - fine, head));
+    vec2 below = disc - vec2(0.0012, 0.0022);
+    armShade = 0.45 * smoothstep(0.0028, 0.0004, min(stroke(below, from, elbow), stroke(below, elbow, needle) - 0.0006));
+    // The record's edge sits in its own thin shadow.
+    float edge = (length(disc) - RIM) / (0.0005 + fine);
+    armShade = max(armShade, 0.72 * exp(-edge * edge));
+    lit = mix(lit * (1. - armShade), vec3(0.88, 0.87, 0.84), arm);
+    night = mix(night * (1. - armShade), vec3(0.5, 0.54, 0.58), arm);
+  }
+
   vec3 col = mix(night, lit, uDay);
   // The end of a sunny day: the room itself in warm shade, and the sun lying across it.
   if (uSun > 0.001) {
@@ -349,6 +384,8 @@ void main(){
     float dusk = smoothstep(0.45, 1., uStory);
     vec3 shade = mix(lit * vec3(0.34, 0.275, 0.27), night * vec3(0.46, 0.39, 0.45), dusk);
     float up = 1. - smoothstep(0.72, 1., uStory);
+    // After it has set, the evening goes on getting later until the record ends.
+    shade *= mix(vec3(1.), vec3(0.86, 0.88, 1.), smoothstep(0.68, 1., uThrough) * uRest);
     vec3 gold = shade;
     if (up > 0.) gold += lit * mix(vec3(1., 0.68, 0.38), vec3(1., 0.4, 0.2), smoothstep(0.2, 0.9, uStory)) * sunlight(at, low, 1.) * square * 0.86 * up;
     col = mix(col, gold, uSun);
@@ -364,7 +401,8 @@ void main(){
     float bead = noise(vec3(pane.x * 16., pane.y * 34. - t * speed * 34., lane));
     float film_ = noise(vec3(pane.x * 6., pane.y * 9. - t * 0.5, 2.));
     vec2 bent = vec2((bead - 0.5) * 0.0042 + (film_ - 0.5) * 0.003, (bead - 0.5) * 0.012) * glass;
-    vec3 noir = snuffed(texture2D(uNoir, clamp(uv + bent, 0.003, 0.997)).rgb, corner) * noirInk;
+    vec3 noir = snuffed(texture2D(uNoir, clamp(withoutArm(uv) + bent, 0.003, 0.997)).rgb, corner) * noirInk;
+    noir = mix(noir * (1. - armShade), vec3(0.62, 0.56, 0.46), arm);
     noir += vec3(0.5, 0.14, 0.13) * glass * smoothstep(0.72, 0.9, bead) * 0.35;
     noir *= 1. + warm * waver * 0.1 * move;
 
@@ -375,6 +413,10 @@ void main(){
     float red = smoothstep(0.03, 0.2, noir.r - max(noir.g, noir.b) * 1.12) * smoothstep(0.79, 0.835, uv.x) * step(uv.y, 0.745)
       + smoothstep(0.02, 0.12, noir.r - noir.g * 1.4) * smoothstep(0.868, 0.878, uv.x) * step(0.745, uv.y);
     noir *= 1. + min(red, 1.) * (neon * 1.12 - 1.);
+    // The neon starts at the window, and by the end of the record it has reached the far side of the room.
+    float away = max(0., 0.875 - uv.x) + max(0., uv.x - 0.9) * 2.;
+    float reach = mix(0.035, 0.62, uThrough);
+    noir += lit * vec3(0.4, 0.03, 0.028) * exp(-away / reach) * mix(0.1, 0.6, uThrough) * neon * uRest * (1. - glass);
     // Where the song empties out the streetlight goes too, and there is only the film and the candles.
     noir *= mix(0.3, 1., max(uStory, clamp(warm * 1.5, 0., 1.)));
 
@@ -399,10 +441,16 @@ void main(){
     float swell = 0.62 + 0.38 * sin(at.x * 0.75 + at.z * 0.3 - t * 0.55) * sin(t * 0.21 + 1.);
     vec3 deep = mix(night * vec3(0.16, 0.42, 0.6) + lit * vec3(0., 0.012, 0.024), night * 0.85, clamp((night.r - night.b) * 3.2, 0., 1.) * exp(-dot(flame, flame) / 0.03));
     float shine = clear_ > 0. ? water(q * 1.05, t) * (0.25 + square) * swell * clear_ * (1. - 0.75 * warm) : 0.;
+    // The moon crosses above the water once in the length of the record, from one side of the room to the other. Its light
+    // comes down where it is: the ripples are bright there, and quieter elsewhere.
+    float beneath = (uv.x - (uv.y - 0.35) * 0.1 - mix(0.13, 0.87, uThrough)) * PHOTO;
+    float moon = exp(-beneath * beneath / 0.055);
+    shine *= mix(1., 0.62 + 0.95 * moon, uRest);
     shine = shine * mix(0.12, 1.08, uStory) * uShine + rings.z * 0.3 * clear_;
     // Shallow and bright in the choruses, a long way down where the song stops.
     deep = mix(deep * mix(vec3(0.34, 0.4, 0.5), vec3(1.08), uStory) * mix(0.3, 1., uDeep), deep, clamp(warm * 1.5, 0., 1.));
     vec3 through = mix(vec3(0.12, 0.6, 0.9), vec3(0.34, 0.86, 0.9), uStory);
+    deep += lit * vec3(0.085, 0.17, 0.225) * moon * mix(0.45, 1., uStory) * mix(0.4, 1., uDeep) * uRest * mix(0.35, 1., clear_);
     // The candles light their corner, and the wall and the floor around it, as far as they are turned up.
     deep += lit * vec3(1., 0.47, 0.16) * uLit * uLit * (0.34 * exp(-dot(flame, flame) / 0.045) + 0.1 * exp(-dot(flame, flame) / 0.25)) * (1. + 0.12 * waver * move);
     col = mix(col, deep + lit * through * shine * 0.95, uWater * (1. - uDay));
@@ -442,28 +490,14 @@ void main(){
     col += lit * glow * mirrored * (0.45 + 0.3 * uAir) * polished * power * dark;
   }
 
-  // How much has played: a line that belongs to the room. Water in one, neon in another, and
-  // a crayon line with a bead on it in the last.
-  if (uRest > 0.002 && abs(s.x) < 1.06 && abs(uv.y - LINE) < 0.03) {
-    float along = s.x * 0.5 + 0.5, fine = uZoom / uRes.y / (2. * LENS_TAKES.y);
-    float t = uTime * move;
-    float done = smoothstep(fine, -fine, (along - uThrough) * HALF.x * 2. * PHOTO);
-    float on_ = step(abs(s.x), 1.);
-    float swell = (0.0017 * sin(s.x * 34. - t * 1.9) + 0.0009 * sin(s.x * 61. + t * 1.3)) * done * smoothstep(0., 0.08, uThrough - along);
-    float rough = (noise(vec3(s.x * 60., 1., 4.)) - 0.5) * 0.0011;
-    float y = uv.y - LINE - swell * uWater - rough * uSun;
-    float thin = smoothstep(1.5 * fine, 0.4 * fine, abs(y)) * on_;
-    vec2 head = vec2((along - uThrough) * HALF.x * 2. * PHOTO, y);
-    float bead = length(head);
-    vec3 line = vec3(0.6, 0.95, 1.) * (thin * mix(0.2, 0.85, done) + exp(-abs(y) * 260.) * done * on_ * 0.14 + exp(-bead * bead / 0.00004) * 0.7) * uWater;
-    line += (vec3(1., 0.62, 0.52) * thin * done + vec3(1., 0.12, 0.09) * (exp(-abs(y) * 190.) * done * 0.55 * on_ + thin * 0.12 + exp(-bead * bead / 0.0002) * 0.5)) * uBlinds * uNeon;
-    float crayon = smoothstep(2.6 * fine, 1.1 * fine, abs(y)) * on_ * mix(0.22, 0.85, done) * (0.7 + 0.5 * noise(vec3(uv * 900., 2.)));
-    line += (vec3(1., 0.74, 0.22) * crayon) * uSun;
-    float ball = smoothstep(0.0062, 0.0062 - 2. * fine, bead) * uSun * uRest;
-    // The dried grasses stand in front of that wall, so the line passes behind them.
-    float bare = smoothstep(0.125, 0.095, lit.r - lit.b);
-    col += line * uRest * 0.8 * bare;
-    col = mix(col, vec3(0.85, 0.2, 0.13) * (0.55 + 0.5 * smoothstep(0.006, -0.004, head.x + head.y)), ball);
+  // What has been played keeps a little of the song's light in its grooves, from the rim in to the needle.
+  if (r < RIM && uRest > 0.002) {
+    float soft = uZoom / uRes.y / (2. * LENS_TAKES.y);
+    float played = smoothstep(uNeedle - soft, uNeedle + soft, r) * smoothstep(RIM - 0.0006, RIM - 0.0006 - 2. * soft, r) * (1. - arm);
+    float a = atan(disc.y, disc.x);
+    float sheen = 0.5 + 0.5 * pow(abs(cos(a - 0.7)), 3.);
+    vec3 tint = vec3(0.1, 0.36, 0.44) * uWater * mix(0.35, 1., uStory) + vec3(0.42, 0.05, 0.035) * uBlinds * uNeon + vec3(0.5, 0.25, 0.07) * uSun * mix(1., 0.3, smoothstep(0.55, 0.9, uThrough));
+    col += tint * played * sheen * uRest * 0.42;
   }
 
   // The pilot light on the player is on while the record turns.
