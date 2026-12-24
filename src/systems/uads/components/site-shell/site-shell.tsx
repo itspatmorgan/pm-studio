@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { Button } from '../button';
+import { trim } from '../hatch';
 import { Mark } from '../mark';
 import { wide } from '../section';
 import { scrollParent, useDark, useIsomorphicLayoutEffect } from '../theme-hooks';
@@ -242,8 +243,9 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
       <main className={styles.body}>{children}</main>
       <footer className="mt-(--section) border-t border-(--line)">
         <div className={`${wide} pt-16 pb-8 md:pt-24`}>
-          <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-10">
-            <p className={`${statement} text-[clamp(2.5rem,11.25vw,3rem)] leading-[1.05] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
+          {/* Cut to its capitals, so the button beside it is centered on the letters. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-14 gap-y-10">
+            <p className={`${statement} ${trim} text-[clamp(2.5rem,11.25vw,3rem)] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
             <Button href={EMAIL} size="large">Email me</Button>
           </div>
           {/* As far under the question as the footer's line is over it. On a phone they stand in columns, each with room for a thumb,
