@@ -35,11 +35,9 @@ export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
   bundleItem,
   // The "+" makes a visual first (NewVisualDialog.tsx), then what the project's type offers (module.ts files.offer).
   newOptions: (folder, context) => [
-    ...(folder === '' ? [{ target: 'visual', label: 'New visual', icon: Image02Icon }] : []),
+    ...(folder === '' ? [{ target: 'visual', label: 'New visual', icon: Image02Icon, Dialog: NewVisualDialog }] : []),
     ...base.newOptions(folder, context),
   ],
-  creationTarget: 'visual',
-  CreationDialog: NewVisualDialog,
   // A visual's row is marked as an image, not as the view its version is, and says what visual type it is, then its
   // name: "Scene · Missed Threats", as its heading does.
   bundleRow: (node, context) => {
@@ -55,13 +53,13 @@ export const visualPolicy = (base: FileTreePolicy): FileTreePolicy => ({
 // They're always there and aren't content, so they're never renamed, moved or deleted; the list below holds what you make.
 function ProjectPages(context: FileTreeContext) {
   const { show } = useRouterState().location.search as { show?: unknown };
-  const project = data(context.manifest)?.projects.find(p => p.id === context.proto.id);
+  const project = data(context.manifest)?.projects.find(p => p.studioId === context.proto.studioId);
   const studioId = context.proto.studioId ?? '';
   const exports = import.meta.env.DEV && project && (project.saved.length > 0 || canSave());
   return (
     <>
       <Link
-        to={projectHref({ studioId }) as never}
+        to={projectHref({ id: context.proto.id, studioId }) as never}
         activeOptions={{ exact: true }}
         // Exports shares the project's address, so Overview steps back while it's open.
         activeProps={show === 'exports' ? ({ 'data-status': 'inactive' } as never) : undefined}
@@ -72,7 +70,7 @@ function ProjectPages(context: FileTreeContext) {
         <span className='min-w-0 flex-1 truncate'>Overview</span>
       </Link>
       {exports && (
-        <Link {...(exportsLink({ studioId }) as unknown as { to: never })} activeOptions={{ exact: true, includeSearch: true }} className={navLinkClass} style={navLinkStyle}>
+        <Link {...(exportsLink({ id: context.proto.id, studioId }) as unknown as { to: never })} activeOptions={{ exact: true, includeSearch: true }} className={navLinkClass} style={navLinkStyle}>
           <HugeiconsIcon icon={CloudIcon} size={14} className='shrink-0 text-muted-foreground' />
           <span className='min-w-0 flex-1 truncate'>Exports</span>
         </Link>

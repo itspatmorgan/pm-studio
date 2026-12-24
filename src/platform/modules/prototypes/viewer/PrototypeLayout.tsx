@@ -14,13 +14,16 @@ export default function PrototypeLayout({ proto }: { proto: Prototype }) {
   // The index keeps the currently displayed artifact during an order update.
   // A section with a landing (ModuleApp.itemType) shows it at the item's own address, with nothing in it open yet.
   const landing = Boolean(itemTypeExtension(proto.contributorKey)?.landing);
-  const current = params.artifact
-    ? proto.artifacts.find(item => item.studioId === params.artifact)
-    : params._splat
-      ? findArtifact(proto, params._splat)
-      : landing
-        ? undefined
-        : (proto.artifacts.find(item => item.path === openPath) ?? firstArtifact(proto));
+  // One of its pages (Overview, a module's) isn't one of its files.
+  const current = params.page
+    ? undefined
+    : params.artifact
+      ? proto.artifacts.find(item => item.studioId === params.artifact)
+      : params._splat
+        ? findArtifact(proto, params._splat)
+        : landing
+          ? undefined
+          : (proto.artifacts.find(item => item.path === openPath) ?? firstArtifact(proto));
   return (
     <div className='flex min-h-0 flex-1'>
       <PrototypeNav proto={proto} current={current} />

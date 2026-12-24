@@ -8,6 +8,7 @@
 // An entry names a visual by the permanent ID of one of its versions (its pick, usually), so a rename or move keeps it
 // featured; the board draws the visual's current pick. Everything else is optional: the peek says the project's title and
 // line and links to the project until the entry says more.
+import { isPrototype, projectDir } from './places.ts';
 
 /** An entry as featured.json stores it. */
 export type FeaturedEntry = (
@@ -60,11 +61,11 @@ export const CLIP_FILE = /^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za
 
 /** Where a project's clip is served: the dev server serves src/ at the site's root, and the build copies it to the same
  *  place (vite.ts), so one address works in both, and a website reads it from the published manifest. */
-export const clipAddress = (project: string, file: string) => `/visuals/${project}/${file}`;
+export const clipAddress = (project: string, file: string) => `/${projectDir(project).replace(/^src\//, '')}/${file}`;
 
-/** A published clip address the build may copy: inside /visuals/, with no step out of it. */
+/** A published clip address the build may copy: inside a project (places.ts), with no step out of it. */
 export const isClipAddress = (address: string) =>
-  /^\/visuals\/[A-Za-z0-9_-][A-Za-z0-9._-]*\//.test(address) && CLIP_FILE.test(address.split('/').slice(3).join('/'));
+  CLIP_FILE.test(/^\/(?:visuals|prototypes\/[a-z0-9-]+)\/[a-z0-9-]+\/(.+)$/.exec(address)?.[1] ?? '');
 
 export const FEATURED_FILE = 'featured.json';
 
@@ -83,18 +84,18 @@ export type FeaturedDefaults = ReturnType<typeof featuredDefaults>;
 // What an entry says where it doesn't say its own: its project's line and title, no summary, and a link to the project.
 // The build fills these in, and the peek's editor shows them, so leaving a field as its default keeps it following the
 // project.
-export const featuredDefaults = (project: { studioId: string; title: string; line: string }) => ({
+export const featuredDefaults = (project: { id: string; studioId: string; title: string; line: string }) => ({
   line: project.line,
   title: project.title,
   summary: '',
-  links: [{ label: 'See the visuals', href: `/visuals/${project.studioId}` }],
+  links: [{ label: 'See the visuals', href: isPrototype(project.id) ? `/prototypes/${project.studioId}/overview` : `/visuals/${project.studioId}` }],
 });
 
 // A link a peek may hold: a permanent Studio address (a prototype's view, a system's component, Visuals or a project or
 // file in it) or an https URL. How the page is framed is the studio's declaration (studio.config.json `frame`), not
 // the link's, so a link is only the address; the board and a website's feed both follow it.
 const STUDIO_LINK =
-  /^\/(prototypes\/[a-z0-9]{16}\/artifacts\/[a-z0-9]{16}|systems\/[a-z0-9]+\/components\/[a-z0-9-]+|visuals|visuals\/[a-z0-9]{16}(\/artifacts\/[a-z0-9]{16})?)$/;
+  /^\/(prototypes\/[a-z0-9]{16}\/(artifacts\/[a-z0-9]{16}|overview)|systems\/[a-z0-9]+\/components\/[a-z0-9-]+|visuals|visuals\/[a-z0-9]{16}(\/artifacts\/[a-z0-9]{16})?)$/;
 const WEB_LINK = /^https:\/\/[^\s]+$/;
 export const isFeaturedLink = (href: string) => STUDIO_LINK.test(href) || WEB_LINK.test(href);
 

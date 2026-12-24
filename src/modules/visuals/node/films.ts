@@ -4,6 +4,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { projectIds, projectPath } from './projects.ts';
 import { EXPORTS_FILE, FILM_ADDRESS, SAVED_DIR, type SavedFile } from '../saved.ts';
 
 const FILMS = path.resolve('films');
@@ -44,14 +45,14 @@ export function filmPrint(address: string): string | null {
 export const printOf = hash;
 
 /** The newest saved copy of an address in any project, if it's on this computer. */
-export function savedFilm(section: string, address: string): string | null {
+export function savedFilm(root: string, address: string): string | null {
   let newest: { file: string; saved: string } | null = null;
-  for (const project of fs.existsSync(section) ? fs.readdirSync(section) : []) {
-    const record = path.join(section, project, EXPORTS_FILE);
+  for (const project of projectIds(root)) {
+    const record = path.join(projectPath(root, project), EXPORTS_FILE);
     if (!fs.existsSync(record)) continue;
     for (const entry of (JSON.parse(fs.readFileSync(record, 'utf8')) as SavedFile).exports) {
       if (entry.film !== address || (newest && newest.saved >= entry.saved)) continue;
-      const file = path.join(section, project, SAVED_DIR, entry.file);
+      const file = path.join(projectPath(root, project), SAVED_DIR, entry.file);
       if (fs.existsSync(file)) newest = { file, saved: entry.saved };
     }
   }

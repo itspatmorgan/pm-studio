@@ -40,6 +40,7 @@ import {
   isTextFile,
 } from '../lib/file-types.js';
 import { auditResourceIdentities } from '../lib/resource-identity-audit.js';
+import { folderArtifactOf, folderArtifactProblems } from '../../core/modules/index.ts';
 import { ENABLED_MODULES, MODULES, MODULE_DIRS, PROTOTYPE_SECTIONS, SECTION_KEYS } from '../lib/modules.js';
 import { frontmatter } from '../lib/frontmatter.js';
 import { moduleBuilds } from '../lib/module-builds.js';
@@ -664,17 +665,43 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     contributions[id] = result.data;
     Object.assign(artifactDescriptions, result.describes);
     errors += result.errors;
-    // Pictures of its section items' files, for its own cards (src/platform/node/lib/covers.ts).
-    const section = ENABLED_MODULES.find(m => m.id === id)?.section?.key;
+    // The items a module may speak for: its section's own, and, with a folder artifact, every prototype.
+    const spec = ENABLED_MODULES.find(m => m.id === id);
+    const items = [...(sections[spec?.section?.key] ?? []), ...(spec?.folderArtifact ? prototypes : [])];
+    const itemOf = studioId => items.find(e => e.studioId === studioId);
+    // The folders of prototypes that are one of its artifacts, kept on the prototype. The entry is a copy, since the one
+    // read from disk is kept between builds.
+    for (const [prototype, folders] of Object.entries(result.folders ?? {})) {
+      const at = spec?.folderArtifact ? prototypes.findIndex(p => p.studioId === prototype) : -1;
+      if (at < 0) {
+        out.error(`[manifest] ${id}: names folders of "${prototype}", which isn't a prototype it adds artifacts to`);
+        errors++;
+        continue;
+      }
+      const all = [...(prototypes[at].folders ?? []), ...folders.map(folder => ({ ...folder, module: id }))];
+      for (const problem of folderArtifactProblems(all, prototypes[at].artifacts)) {
+        out.error(`[manifest] ${id}: src/prototypes/${prototypes[at].contributorKey}/${prototypes[at].id}: ${problem}`);
+        errors++;
+      }
+      prototypes[at] = { ...prototypes[at], folders: all };
+    }
+    // Pictures of those items' files, for its own cards (src/platform/node/lib/covers.ts). A file has one picture, so
+    // the module's, at the size the file is drawn at, replaces the one a prototype's card asked for.
     for (const wanted of result.covers ?? []) {
-      const entry = section && sections[section]?.find(e => e.id === wanted.item);
+      const entry = itemOf(wanted.item);
       const request = entry && moduleCoverRequest(entry, wanted);
-      if (request) coverRequests.push(request);
+      if (!request) continue;
+      const replaced = coverRequests.findIndex(r => !r.kind && r.target.artifactId === request.target.artifactId);
+      if (replaced >= 0) coverRequests.splice(replaced, 1);
+      coverRequests.push(request);
     }
     // Its items' own share pictures, in place of the platform's, where their meta.json leaves "share" as "auto".
     for (const wanted of result.shares ?? []) {
-      const entry = section && sections[section]?.find(e => e.id === wanted.item);
+      const entry = itemOf(wanted.item);
       if (!entry?.share?.auto) continue;
+      // A prototype's link shows its own cover or first view, unless that's one of this module's artifacts.
+      const shown = entry.artifacts.find(a => a.studioId === entry.share.view);
+      if (prototypes.includes(entry) && folderArtifactOf(entry.folders, shown?.path ?? '')?.module !== id) continue;
       const request = moduleShareRequest(entry, wanted);
       if (!request) continue;
       const replaced = coverRequests.findIndex(r => r.kind === 'share' && r.target.prototypeId === entry.studioId);

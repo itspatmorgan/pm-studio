@@ -50,13 +50,16 @@ import { fileSize, isFilmType, TYPES } from './exportPlan.ts';
 import { canSave, downloadSaved, removeSaved } from './exporting.ts';
 import { SAVED_DIR } from './saved.ts';
 import { projectHref, versionHref, versionName, visualName } from './shared.tsx';
+import { isPrototype } from './places.ts';
 import type { SavedExport, Visual, VisualProject, VisualVersion } from './visuals.ts';
 
-/** The Exports page's link: the project's own address, showing its exports, or one visual's. */
-export const exportsLink = (project: Pick<VisualProject, 'studioId'>, visual?: Pick<Visual, 'id'>) => ({
-  to: projectHref(project),
-  search: { show: 'exports', ...(visual && { visual: visual.id }) },
-});
+/** The Exports page's place in a prototype's address: /prototypes/<id>/exports. */
+export const EXPORTS_PAGE = 'exports';
+/** The Exports page's link: all of a project's saved exports, or one visual's. */
+export const exportsLink = (project: Pick<VisualProject, 'id' | 'studioId'>, visual?: Pick<Visual, 'id'>) =>
+  isPrototype(project.id)
+    ? { to: `/prototypes/${project.studioId}/${EXPORTS_PAGE}`, search: visual ? { visual: visual.id } : {} }
+    : { to: projectHref(project), search: { show: 'exports', ...(visual && { visual: visual.id }) } };
 
 const when = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });

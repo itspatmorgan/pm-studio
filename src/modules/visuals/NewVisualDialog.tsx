@@ -64,7 +64,7 @@ export function NewVisualDialog({
       void navigate({ to: versionHref(visual) as never });
     }
   }, [created, manifest, navigate, onCreated]);
-  const project = data(manifest)?.projects.find(p => p.id === proto.id);
+  const project = data(manifest)?.projects.find(p => p.studioId === proto.studioId);
 
   async function create(form: FormData) {
     setSaving(true);
@@ -78,7 +78,7 @@ export function NewVisualDialog({
       };
       if (!result?.visual || !result.version) throw new Error(result?.error ?? 'Couldn’t add this visual.');
       const skill = chosen ? ` and the ${chosen.id} skill (${instructionsFor(manifest, chosen, proto.system).file})` : '';
-      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill${skill}. Read the project's documents first, if it has any. It should show: `;
+      const prompt = `Draw v01 of the visual "${name}" in "${project?.title ?? proto.title}" (${result.visual}/v01.tsx), following the use-visuals skill${skill}. Read the project's documents first, if it has any. It should show: `;
       await navigator.clipboard.writeText(prompt).then(
         () => toast.add({ title: 'Visual added. Its prompt is copied for your agent.' }),
         () => toast.add({ title: 'Visual added' }),

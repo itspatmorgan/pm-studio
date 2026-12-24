@@ -72,6 +72,7 @@ import { addVersionToCanvas, canvasesOf } from './canvas.ts';
 import { canExport, canSave } from './exporting.ts';
 import { ExportDialog, requestExport } from './ExportDialog.tsx';
 import { exportsLink, SavedExports } from './SavedExports.tsx';
+import { projectDir } from './places.ts';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualType, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
@@ -185,7 +186,7 @@ function Staged({ onPlayback, ...fitted }: Omit<ComponentProps<typeof Fitted>, '
 export function VisualPage({ proto, item }: { proto: Prototype; item?: Artifact }) {
   const manifest = useManifest();
   const index = data(manifest);
-  const project = index?.projects.find(p => p.id === proto.id);
+  const project = index?.projects.find(p => p.studioId === proto.studioId);
   const visuals = index && project ? visualsOf(index, project).filter(p => p.versions.length) : [];
   const opened = item && visuals.find(p => p.versions.some(v => v.path === item.path));
   // The project's own pages: Overview, or its Exports (?show=exports, SavedExports.tsx).
@@ -1188,7 +1189,7 @@ function VisualDetail({
   const visualType = index.types.find(f => f.id === visual.type);
   // DialKit's build lists the views that use it; Tune shows only for a version that has dials.
   const dials = contribution<{ views: string[] }>(manifest, 'dialkit');
-  const tunable = Boolean(editable && dials?.views.includes(`src/visuals/${project.id}/${current.path}`));
+  const tunable = Boolean(editable && dials?.views.includes(`${projectDir(project.id)}/${current.path}`));
   const comparing = Boolean(pinned && pinned.studioId !== current.studioId);
   const shown = comparing ? [pinned!, current] : [current];
   // Room for the ← → buttons beside the visual.

@@ -31,15 +31,22 @@ const OWNED = new Set(
     m.section?.folder ? (m.section.owns ?? []).map(name => path.join(ROOT, m.section.folder, name)) : [],
   ),
 );
-// The files inside each item that a section's build reads (ItemType.files.data), by the section's folder: an edit to
-// one rebuilds the manifest, as an edit to an item's meta.json does.
+// The files inside each item that a module's build reads (ItemType.files.data for a section's, ModuleSpec.folderArtifact
+// for a prototype's), by the folder the items are in: an edit to one rebuilds the manifest, as an edit to an item's
+// meta.json does.
 const ITEM_DATA = ENABLED_MODULES.flatMap(m =>
   m.section?.folder && m.section.items?.files.data.length
     ? [{ dir: path.join(ROOT, m.section.folder), names: new Set(m.section.items.files.data) }]
     : [],
 );
-const isItemData = file =>
-  ITEM_DATA.some(({ dir, names }) => path.dirname(path.dirname(file)) === dir && names.has(path.basename(file)));
+const PROTOTYPE_DATA = new Set(ENABLED_MODULES.flatMap(m => m.folderArtifact?.data ?? []));
+const isItemData = file => {
+  const items = path.dirname(path.dirname(file));
+  return (
+    ITEM_DATA.some(({ dir, names }) => items === dir && names.has(path.basename(file))) ||
+    (path.dirname(items) === PROTOS && PROTOTYPE_DATA.has(path.basename(file)))
+  );
+};
 // Where systems live: the supplied root (inside src/platform) and the team's.
 const SYSTEMS = SYSTEM_ROOTS.map(systemsRoot => path.join(ROOT, systemsRoot));
 // Where modules live: the supplied root (inside src/platform) and the team's.

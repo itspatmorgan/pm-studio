@@ -17,6 +17,8 @@ import { data } from './shared.tsx';
 import type { VisualProject } from './visuals.ts';
 
 type Request = {
+  /** The dialog that answers it (ExportDialog's `from`), where a page mounts more than one. */
+  from?: string;
   destination: 'download' | 'save';
   project: VisualProject;
   /** Version IDs. */
@@ -89,8 +91,8 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-export function ExportDialog() {
-  const current = useSyncExternalStore(subscribe, () => request);
+export function ExportDialog({ from }: { from?: string }) {
+  const current = useSyncExternalStore(subscribe, () => (request?.from === from ? request : null));
   const manifest = useManifest();
   const [settings, setSettings] = useExportSettings();
   const index = data(manifest);

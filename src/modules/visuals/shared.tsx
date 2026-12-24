@@ -9,6 +9,8 @@ import { allPrototypes, artifactLabel, artifactLink, contribution, type Prototyp
 import { getSystem } from '#studio/systems';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { leadOf } from './exportPlan.ts';
+import { isPrototype, projectDir } from './places.ts';
+import { fileOfVersion } from './words.ts';
 import type { VisualType, Visual, VisualProject, VisualVersion, VisualsContribution } from './visuals.ts';
 
 export const data = (manifest: Manifest) => contribution<VisualsContribution>(manifest, 'visuals');
@@ -18,19 +20,21 @@ export const sizeOf = (visual: Visual, version: VisualVersion = leadOf(visual)) 
 // Addresses by permanent identity, as a prototype's are: a project at /visuals/<project>, and any file of it, a version
 // among them, at /visuals/<project>/artifacts/<file>. A link to a visual is a link to its current pick (its lead version),
 // as its navigation row opens. Renaming or moving any of them never breaks a link.
-export const projectHref = (project: Pick<VisualProject, 'studioId'>) => `/visuals/${project.studioId}`;
+const itemHref = (project: string, studioId: string) => `/${isPrototype(project) ? 'prototypes' : 'visuals'}/${studioId}`;
+export const projectHref = (project: Pick<VisualProject, 'id' | 'studioId'>) =>
+  itemHref(project.id, project.studioId) + (isPrototype(project.id) ? '/overview' : '');
 export const versionHref = (visual: Visual, version: VisualVersion = leadOf(visual)) =>
-  `/visuals/${visual.projectStudioId}/artifacts/${version.studioId}`;
+  `${itemHref(visual.project, visual.projectStudioId)}/artifacts/${version.studioId}`;
 // A visual's name: its folder's, as the navigation names any folder ("missed-threats" is "Missed Threats").
 export const visualName = (visual: Pick<Visual, 'folder'>) => artifactLabel(visual.folder);
 // A version's name: v01 for missed-threats/v01.tsx.
-export const versionName = (version: VisualVersion) => version.path.split('/').at(-1)!.replace(/\.tsx$/, '');
+export const versionName = fileOfVersion;
 // The prompt that asks an agent for a visual's next version, made from `from` with its direction. The Overview's Next up
 // and the versions panel's direction sheet copy the same words.
 export function nextPrompt(project: VisualProject, visual: Visual, from: VisualVersion, direction = from.direction ?? '') {
   const next = nextName(visual);
   const text = direction.trim();
-  return `Make ${next} of "${visualName(visual)}", a visual in the project ${project.title} (src/visuals/${visual.id}/), from ${versionName(from)}${
+  return `Make ${next} of "${visualName(visual)}", a visual in the project ${project.title} (${projectDir(visual.project)}/${visual.folder}/), from ${versionName(from)}${
     text ? `: ${text}` : '.'
   } Read the project's documents first, if it has any.${
     visual.live ? ` ${versionName(visual.live)} is live on ${visual.live.live}: keep it drawing what shipped, and don't put the new version to use until I say so (use-visuals, step 6).` : ''
@@ -45,7 +49,7 @@ export function putToUsePrompt(project: VisualProject, visual: Visual, version: 
   const was = visual.live && visual.live.studioId !== version.studioId ? visual.live : null;
   const where = was?.live ?? version.live;
   return [
-    `Put ${name} of "${visualName(visual)}" (src/visuals/${visual.id}/${version.path.split('/').at(-1)}), a visual in the project ${project.title}, to use, following step 8 of the use-visuals skill.`,
+    `Put ${name} of "${visualName(visual)}" (${projectDir(visual.project)}/${version.path}), a visual in the project ${project.title}, to use, following step 8 of the use-visuals skill.`,
     visualType && `It's a ${visualType.label.toLowerCase()}, which ships: ${visualType.ships}`,
     was
       ? `${versionName(was)} is live on ${where} now: first make sure it keeps drawing what shipped (step 6), then put ${name}'s drawing where it ships, in place of ${versionName(was)}'s, so the site shows it and ${name} draws from there too, and move \`live: '${where}'\` from ${versionName(was)} to ${name}.`
@@ -96,9 +100,9 @@ export function useOrigins(manifest: Manifest, visuals: Visual[]) {
   const [origins, setOrigins] = useState<Record<string, ArtifactContext>>({});
   useEffect(() => {
     let live = true;
-    const items = allPrototypes(manifest).filter(p => p.contributorKey === 'visuals');
+    const items = allPrototypes(manifest);
     for (const visual of visuals) {
-      const proto = items.find(p => p.id === visual.project);
+      const proto = items.find(p => p.studioId === visual.projectStudioId);
       if (!proto || !visual.versions.length) continue;
       void withItems(proto).then(loaded => {
         const item = loaded.artifacts.find(a => a.studioId === leadOf(visual).studioId);

@@ -4,9 +4,11 @@ import type { Plugin } from 'vite';
 import { isClipAddress, type FeaturedItem } from './featured.ts';
 import { localPath, savedFilm } from './node/films.ts';
 import { STORYBOARD, writeStory } from './node/story.ts';
+import { projectIds, projectOf, projectPath } from './node/projects.ts';
 import { EXPORTS_FILE } from './saved.ts';
 import type { VisualProject } from './visuals.ts';
 
+const ROOT = path.resolve('.');
 const MIME: Record<string, string> = { mp4: 'video/mp4', jpg: 'image/jpeg', json: 'application/json' };
 
 // Two things of a project's are files a page asks for by address, and the published site gets only those the manifest
@@ -23,9 +25,8 @@ export default function visuals(): Plugin[] {
       name: 'studio-visuals-story',
       apply: 'serve',
       configureServer(server) {
-        const section = path.resolve(server.config.root, 'visuals') + path.sep;
         server.watcher.on('change', file => {
-          if (path.basename(file) !== STORYBOARD || !file.startsWith(section)) return;
+          if (path.basename(file) !== STORYBOARD || !projectOf(ROOT, file)) return;
           try {
             writeStory(path.dirname(file));
           } catch (error) {
@@ -38,12 +39,11 @@ export default function visuals(): Plugin[] {
       name: 'studio-visuals-films',
       apply: 'serve',
       configureServer(server) {
-        const section = path.resolve(server.config.root, 'visuals');
         server.middlewares.use(`${server.config.base.replace(/\/?$/, '/')}films/`, (req, res, next) => {
           const address = `/films${(req.url ?? '').split('?')[0]}`;
           const own = localPath(address);
           if (!own) return next();
-          const file = fs.existsSync(own) ? own : savedFilm(section, address);
+          const file = fs.existsSync(own) ? own : savedFilm(ROOT, address);
           res.setHeader('Cache-Control', 'no-cache');
           if (!file) return void ((res.statusCode = 404), res.end());
           const { size } = fs.statSync(file);
@@ -75,7 +75,7 @@ export default function visuals(): Plugin[] {
           if (!name || !/^[\w-]+[\\/]renders[\\/][\w-]+\.(mp4|json)$/.test(name)) return;
           clearTimeout(timer);
           timer = setTimeout(() => {
-            const record = fs.readdirSync(section).map(project => path.join(section, project, EXPORTS_FILE)).find(file => fs.existsSync(file));
+            const record = projectIds(ROOT).map(project => path.join(projectPath(ROOT, project), EXPORTS_FILE)).find(file => fs.existsSync(file));
             if (record) server.watcher.emit('change', record);
           }, 1000);
         });
@@ -104,7 +104,7 @@ export default function visuals(): Plugin[] {
         };
         for (const { clip } of contributions?.visuals?.featured ?? [])
           for (const address of clip ? [clip.video, clip.poster] : []) {
-            // The build's own check refuses a clip outside its project; this keeps the copy inside /visuals/ regardless.
+            // The build's own check refuses a clip outside its project; this keeps the copy inside a project regardless.
             if (!isClipAddress(address)) throw new Error(`Visuals: won't publish ${address}, which isn't a clip address.`);
             const from = path.join(srcDir, address);
             if (!fs.existsSync(from)) throw new Error(`Visuals: ${path.relative(process.cwd(), from)} is missing.`);

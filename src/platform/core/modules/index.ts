@@ -101,6 +101,14 @@ export type ModuleSpec = {
     policy?: 'open';
     owns?: readonly string[];
   };
+  // An artifact type the module adds to prototypes that is a folder of files rather than one file, such as an animation
+  // kept as its frames: its module's build says which folders are one (ModuleBuild.manifest `folders`), and each is then
+  // one artifact wherever a prototype's artifacts show: one row in its navigation, one card on its Overview, opened in the
+  // module's own page (ModuleApp.folderArtifact). It belongs to its prototype, so whoever may change the prototype may
+  // change it. A file type (type.ts) is the simpler choice for an artifact that is one file.
+  // `noun` is what one is called, and many. `data` names the files beside a prototype's meta.json that the build reads,
+  // so an edit to one rebuilds the manifest as an edit to meta.json does.
+  folderArtifact?: { noun: { one: string; many: string }; data: readonly string[] };
   // Prototypes may import the module's lib/index.ts as `@module/<id>`, the one way a prototype can reach into a
   // module when lib is true (the import guard allows exactly that). Removing an imported module is refused.
   lib: boolean;
@@ -147,6 +155,46 @@ export type ArtifactDescription = {
   size?: { name: string; width: number; height: number };
 };
 
+/** A folder of a prototype that is one artifact (ModuleSpec.folderArtifact), as its module's build reports it. The files in
+ *  it stay ordinary artifacts with permanent IDs and addresses; this says they show as one. */
+export type FolderArtifact = {
+  /** The folder's path in the prototype, such as "launch/hero". It holds the artifact's files and nothing else. */
+  path: string;
+  /** The permanent ID of the file that stands for it: the one its row and card open, and its picture is of. */
+  lead: string;
+  /** Its name in the navigation, where a word for its kind may come first: "Scene · Hero". */
+  label: string;
+  /** What it is, in a few words, under its name on a card: "Product scene · 1120×720". */
+  description: string;
+  /** Where it stands, in a few words, at a card's foot: "Picked v03, live · 8 versions". */
+  standing: string;
+};
+/** A folder artifact in the manifest (PrototypeInfo.folders): what its module reported, and which module that is. */
+export type PlacedFolderArtifact = FolderArtifact & { module: string };
+
+/** Which folder artifact a prototype's file is in, or undefined. */
+export const folderArtifactOf = (
+  folders: readonly PlacedFolderArtifact[] | undefined,
+  file: string,
+): PlacedFolderArtifact | undefined => folders?.find(folder => file.startsWith(`${folder.path}/`));
+
+/** What is wrong with the folder artifacts a module reports for one prototype, each as a sentence: every one is a folder
+ *  with its lead file directly or deeper inside, and none is inside another, since each shows as one row. */
+export function folderArtifactProblems(
+  folders: readonly FolderArtifact[],
+  artifacts: readonly { path: string; studioId?: string }[],
+): string[] {
+  return folders.flatMap(({ path, lead, label }, at) => {
+    const problems: string[] = [];
+    if (!label.trim()) problems.push(`${path} needs a name.`);
+    if (!artifacts.some(a => a.studioId === lead && a.path.startsWith(`${path}/`)))
+      problems.push(`${path} opens "${lead}", which isn't the permanent ID of a file in it.`);
+    const other = folders.find((f, i) => i !== at && (path === f.path || path.startsWith(`${f.path}/`)));
+    if (other) problems.push(`${path} is already part of ${other.path}, which shows as one artifact.`);
+    return problems;
+  });
+}
+
 export type ModuleBuild<Data = unknown> = {
   /** Runs once before the manifest is built for the dev server or the production build, before anything reads the
    *  working tree, such as downloading files kept outside Git that other modules' builds check for. */
@@ -165,6 +213,9 @@ export type ModuleBuild<Data = unknown> = {
     data: Data;
     errors: number;
     describes?: Record<string, ArtifactDescription>;
+    /** The folders of prototypes that are one of the module's artifacts (ModuleSpec.folderArtifact), by the prototype's
+     *  permanent ID. */
+    folders?: Record<string, FolderArtifact[]>;
     /** Pictures its cards show instead of drawing these files live (src/platform/node/lib/covers.ts), read from the
      *  manifest's `covers` by the file's permanent ID. */
     covers?: ModuleCoverRequest[];
@@ -301,6 +352,13 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
         `${where}: worksWith names other modules by ID, each with one sentence on what it adds while that module is on, like { media: 'Save to cloud.' }.`,
       );
   }
+  if (m.folderArtifact !== undefined) {
+    const f = m.folderArtifact as { noun?: unknown; data?: unknown } | null;
+    if (!f || typeof f !== 'object' || !nounDeclared(f.noun) || !fileNames(f.data))
+      problems.push(
+        `${where}: folderArtifact declares its noun in lowercase words and the files its build reads, like { noun: { one: 'animation', many: 'animations' }, data: [] }.`,
+      );
+  }
   if (m.dependencies !== undefined) {
     const d = m.dependencies;
     if (!d || typeof d !== 'object' || Array.isArray(d))
@@ -364,6 +422,15 @@ export function moduleProblems(spec: unknown, folder: string, dir = `${TEAM_MODU
 }
 
 const NOUN = /^[a-z][a-z -]{0,30}$/;
+const nounDeclared = (value: unknown) => {
+  const noun = value as { one?: unknown; many?: unknown } | null | undefined;
+  return [noun?.one, noun?.many].every(word => typeof word === 'string' && NOUN.test(word));
+};
+// Names of files kept beside a meta.json, once each, and never meta.json itself.
+const fileNames = (value: unknown) =>
+  Array.isArray(value) &&
+  value.every(x => typeof x === 'string' && /^[a-z0-9][a-z0-9.-]*\.[a-z]+$/.test(x) && x !== 'meta.json') &&
+  new Set(value).size === value.length;
 const TYPE_ID = /^[a-z][a-z0-9-]*$/;
 
 // What is wrong with an item type (ItemType), each as a sentence that says what to fix. Every field is required.
@@ -372,14 +439,7 @@ function itemTypeProblems(value: unknown, where: string): string[] {
     return [`${where} declares the item type: { noun, authority, grouping, system, actions, files }.`];
   const t = value as Record<string, unknown>;
   const problems: string[] = [];
-  const noun = t.noun as { one?: unknown; many?: unknown } | undefined;
-  if (
-    !noun ||
-    typeof noun.one !== 'string' ||
-    !NOUN.test(noun.one) ||
-    typeof noun.many !== 'string' ||
-    !NOUN.test(noun.many)
-  )
+  if (!nounDeclared(t.noun))
     problems.push(
       `${where}.noun names one item and many in lowercase words, like { one: 'project', many: 'projects' }.`,
     );
@@ -404,10 +464,6 @@ function itemTypeProblems(value: unknown, where: string): string[] {
       `${where}.actions lists the platform's item actions it offers, once each: ${ITEM_ACTIONS.join(', ')}.`,
     );
   const files = t.files as { offer?: unknown; last?: unknown; heading?: unknown; data?: unknown } | undefined;
-  const fileNames = (v: unknown) =>
-    Array.isArray(v) &&
-    v.every(x => typeof x === 'string' && /^[a-z0-9][a-z0-9.-]*\.[a-z]+$/.test(x) && x !== 'meta.json') &&
-    new Set(v).size === v.length;
   const names = (v: unknown) => Array.isArray(v) && v.every(x => typeof x === 'string' && TYPE_ID.test(x));
   if (
     !files ||

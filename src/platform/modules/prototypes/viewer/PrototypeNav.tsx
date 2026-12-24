@@ -9,7 +9,9 @@ import type { FileTreePolicy } from '#studio/ui';
 import { contributedArtifactActions, itemTypeExtension } from '@/platform/app/extensions';
 import { itemTypeOf } from '#studio/data';
 import type { ItemType } from '#studio/module';
+import { isModuleSection } from '@/platform/core/roots';
 import { prototypeFileTreePolicy } from './fileTreePolicy';
+import { PrototypePages } from './PrototypePages';
 
 // Its files' menus also carry what other modules add to them (ModuleApp.artifactActions).
 const base = { ...prototypeFileTreePolicy, artifactActions: contributedArtifactActions };
@@ -27,7 +29,8 @@ const policies = new Map<string, FileTreePolicy>();
 const policyFor = (key: string) => {
   if (!policies.has(key)) {
     const type = itemTypeOf(key);
-    const policy = type ? declared(base, type) : base;
+    const shared = isModuleSection(key) ? base : { ...base, Above: PrototypePages };
+    const policy = type ? declared(shared, type) : shared;
     policies.set(key, itemTypeExtension(key)?.tree?.(policy) ?? policy);
   }
   return policies.get(key)!;

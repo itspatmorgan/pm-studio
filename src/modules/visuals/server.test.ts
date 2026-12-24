@@ -55,6 +55,39 @@ test('a contributor starts a project they maintain, and adds a visual to it', as
   assert.equal(refused.status, 403);
 });
 
+// A prototype of sam's, as the platform makes one, and the routes with prototypes on, as the dev server runs them.
+function prototype(root: string) {
+  const id = 'p'.repeat(16);
+  const dir = path.join(root, 'src/prototypes/sam/launch');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ formatVersion: 1, studioId: id, title: 'Launch' }));
+  return { id, dir, call: (asker: typeof ADA | typeof SAM, name: string, body: object) => callRoute(routes, name, { root, section, prototypes: true, asker, body: { item: id, ...body } }) };
+}
+const KAI = { key: 'kai', id: 'k'.repeat(16), role: 'contributor' as const };
+
+test('a visual in a prototype is its owner’s to make and pick, and the build reports it as one artifact', async () => {
+  const root = studio();
+  const { id, dir, call: ask } = prototype(root);
+  // A prototype's own numbered views aren't visuals.
+  fs.mkdirSync(path.join(dir, 'early'));
+  fs.writeFileSync(path.join(dir, 'early/v01.tsx'), `/** @studio-id ${'e'.repeat(16)} */\nexport default () => null;\n`);
+  const make = { name: 'Hero', type: 'project-card', format: 'board-card' };
+  assert.equal((await ask(KAI, 'create-visual', make)).status, 403);
+  const made = await ask(SAM, 'create-visual', make);
+  assert.deepEqual(made.body, { visual: 'src/prototypes/sam/launch/hero', version: (made.body as { version: string }).version, path: 'hero/v01.tsx' });
+  const { version } = made.body as { version: string };
+  assert.equal((await ask(SAM, 'record', { version, status: 'selected' })).status, 200);
+
+  const problems: string[] = [];
+  const built = build.manifest!({ root, enabled: ['visuals'], out: { log() {}, warn() {}, error: (m: unknown) => void problems.push(String(m)) } });
+  assert.deepEqual(problems, []);
+  assert.deepEqual(built.data.visuals.map(v => [v.id, v.project, v.projectStudioId]), [['sam/launch/hero', 'sam/launch', id]]);
+  assert.deepEqual(built.folders, {
+    [id]: [{ path: 'hero', lead: version, label: 'Card · Hero', description: 'Project card · 800×450', standing: 'Picked v01 · 1 version' }],
+  });
+  assert.equal(built.covers![0]!.item, id);
+});
+
 test('picking a version puts the visual’s previous pick back in the running', async () => {
   const root = studio();
   const { body } = await call(root, SAM, 'create', { title: 'Picks', line: '', systemId: null });

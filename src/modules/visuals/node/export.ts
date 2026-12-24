@@ -27,11 +27,11 @@ import type { VisualsContribution } from '../visuals.ts';
 import { FILE_TYPES, isFileType, isFilmType, planExport, type ExportSettings, type FileType, type PlannedFile, type Scale, type Theme } from '../exportPlan.ts';
 import { EXPORTS_FILE, SAVED_DIR, withSaved, type SavedEntry, type SavedFile } from '../saved.ts';
 import { launchBrowser } from './browser.ts';
+import { projectPath } from './projects.ts';
 import { drawingHash } from './drawing.ts';
 import { localFilm, printOf, savedFilm } from './films.ts';
 
-/** The section's folder, where each project keeps its saved exports. */
-export const SECTION_DIR = fileURLToPath(new URL('../../../visuals/', import.meta.url));
+const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 
 /** Saving keeps files with the project in the cloud, which is Media's: without it, there's only downloading. */
 export const canSave = () => moduleEnabled('media');
@@ -64,7 +64,7 @@ const FILM_LIMIT = 25 * 1024 * 1024;
 
 /** A film to hand over: this computer's cut, or the saved one where there's none. Nothing is drawn. */
 function film(address: string, saving = false) {
-  const saved = saving ? null : savedFilm(SECTION_DIR, address);
+  const saved = saving ? null : savedFilm(ROOT, address);
   const data = localFilm(address) ?? (saved && fs.readFileSync(saved));
   if (!data) throw new Error(`${address} isn’t on this computer. Make it first.`);
   if (saving && data.length > FILM_LIMIT) throw new Error(`${address} is ${(data.length / 1024 / 1024).toFixed(1)} MB, and the published studio plays films up to 25 MB. Shorten it.`);
@@ -97,8 +97,9 @@ export async function drawVisuals({ base, what, saving, ...settings }: DrawOptio
         // The view's own page as the app embeds it, moving (not held) so a moving visual reaches its still moment, and
         // inert, so nothing on it reacts to the pointer. A format besides its first is asked for in the address.
         const search = format === version.format ? '' : `?format=${format}`;
+        const [prototype, contributor = 'visuals'] = visual.project.split('/').reverse() as [string, string?];
         const config: PreviewConfig = {
-          target: { contributor: 'visuals', prototype: visual.project, prototypeId: visual.projectStudioId, artifact: version.path, artifactId: version.studioId },
+          target: { contributor, prototype, prototypeId: visual.projectStudioId, artifact: version.path, artifactId: version.studioId },
           href: `/prototypes/${visual.projectStudioId}/artifacts/${version.studioId}${search}`,
           dark,
           surface: 'embed',
@@ -132,7 +133,7 @@ export function saveDrawn(drawn: Drawn[], by: string | null): Map<string, SavedE
   const saved = new Map<string, SavedEntry[]>();
   const when = new Date().toISOString();
   for (const { visual, version, format, type, film, scale, theme, name, data } of drawn) {
-    const dir = path.join(SECTION_DIR, visual.project);
+    const dir = projectPath(ROOT, visual.project);
     fs.mkdirSync(path.join(dir, SAVED_DIR), { recursive: true });
     fs.writeFileSync(path.join(dir, SAVED_DIR, name), data);
     const drawing = film ? printOf(data) : drawingHash(fs.readFileSync(path.join(dir, version.path), 'utf8'));
@@ -172,11 +173,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const drawn = await drawVisuals({ base, what: args, type, scales, themes, saving: save });
     if (save) {
       for (const [project, entries] of saveDrawn(drawn, null)) {
-        const record = path.join(SECTION_DIR, project, EXPORTS_FILE);
+        const record = path.join(projectPath(ROOT, project), EXPORTS_FILE);
         const current = fs.existsSync(record) ? (JSON.parse(fs.readFileSync(record, 'utf8')) as SavedFile) : undefined;
         fs.writeFileSync(record, `${JSON.stringify(withSaved(current, entries), null, 2)}\n`);
         for (const entry of entries)
-          console.log(`${path.relative(process.cwd(), path.join(SECTION_DIR, project, SAVED_DIR, entry.file))}  ${kb(entry.bytes)}`);
+          console.log(`${path.relative(process.cwd(), path.join(projectPath(ROOT, project), SAVED_DIR, entry.file))}  ${kb(entry.bytes)}`);
       }
     } else {
       fs.mkdirSync(path.resolve(out!), { recursive: true });

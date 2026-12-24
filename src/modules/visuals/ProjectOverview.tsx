@@ -38,7 +38,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '#studio/components';
-import { FORMATS } from './lib/formats.ts';
+import { sizeAndType, standingOf } from './words.ts';
 import {
   Byline,
   Cover,
@@ -53,6 +53,7 @@ import {
   visualName,
 } from './shared.tsx';
 import type { Visual, VisualProject } from './visuals.ts';
+import { projectDir } from './places.ts';
 import { canFeature, changeFeatured, isFeatured } from './feature.ts';
 import { canExport, canSave } from './exporting.ts';
 import { ExportDialog, requestExport } from './ExportDialog.tsx';
@@ -60,19 +61,9 @@ import { exportsLink } from './SavedExports.tsx';
 
 const HEADING = 'mb-3 text-sm font-semibold text-foreground';
 
-// Which version a card shows, whether it's the one in use, and how many there are: "Picked v03, live · 8 versions",
-// "Picked v04 · v03 live · 8 versions" while a new pick waits to be put to use, or "No pick yet · 3 versions". The rest
-// of the review (what's rejected, what's in the running) is the visual's own page's to show.
-const standing = (visual: Visual) => {
-  const count = `${visual.versions.length} ${visual.versions.length === 1 ? 'version' : 'versions'}`;
-  const { selected, live } = visual;
-  const pick = !selected ? 'No pick yet' : live?.studioId === selected.studioId ? `Picked ${versionName(selected)}, live` : `Picked ${versionName(selected)}`;
-  return [pick, live && live.studioId !== selected?.studioId && `${versionName(live)} live`, count].filter(Boolean).join(' · ');
-};
-
 // Whether the version a card shows is saved to the cloud: a quiet cloud, named on hover, at the line's end. Words only
 // when it asks for something: once its version has changed since it was saved.
-function SavedMark({ project, visual }: { project: VisualProject; visual: Visual }) {
+export function SavedMark({ project, visual }: { project: VisualProject; visual: Visual }) {
   const lead = leadOf(visual);
   const saved = project.saved.filter(entry => entry.version === lead.studioId);
   if (!saved.length) return null;
@@ -103,11 +94,7 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
   const manifest = useManifest();
   const index = data(manifest)!;
   const origins = useOrigins(manifest, useStable(visuals));
-  const typeAndSize = (visual: Visual) => {
-    const visualType = index.types.find(f => f.id === visual.type);
-    const format = FORMATS[leadOf(visual).format];
-    return [visualType?.label, `${format.width}×${format.height}`].filter(Boolean).join(' · ');
-  };
+  const typeAndSize = (visual: Visual) => sizeAndType(visual, index.types.find(t => t.id === visual.type));
   // The visuals by the folder they're in ('' for none), in the project's order, which the build already follows.
   const groups = visuals.reduce<{ folder: string; visuals: Visual[] }[]>((all, visual) => {
     const folder = visual.folder.includes('/') ? visual.folder.slice(0, visual.folder.lastIndexOf('/')) : '';
@@ -172,7 +159,7 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
           cover={<Cover visual={visual} origin={origins[visual.id]} />}
           meta={
             <span className='flex min-w-0 flex-1 items-center gap-x-1.5'>
-              <span className='truncate'>{standing(visual)}</span>
+              <span className='truncate'>{standingOf(visual)}</span>
               <SavedMark project={project} visual={visual} />
             </span>
           }
@@ -231,7 +218,7 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
               onClick={() =>
                 void navigator.clipboard
                   .writeText(
-                    `Start the first visual in the Visuals project "${project.title}" (src/visuals/${project.id}/), following the use-visuals skill. Read the project's documents first, if it has any. It should show: `,
+                    `Start the first visual in the Visuals project "${project.title}" (${projectDir(project.id)}/), following the use-visuals skill. Read the project's documents first, if it has any. It should show: `,
                   )
                   .then(() => toast.add({ title: 'Prompt copied' }))
               }
@@ -299,7 +286,13 @@ export function ProjectOverview({ project, visuals, proto }: { project: VisualPr
 // The "…" on a visual's card: reaching it, as the project's menu does (reveal its folder in Finder, download it or save it
 // to the project at the version its card shows, copy a link to it). Renaming, moving and deleting a visual are its
 // folder's, in the navigation.
-function VisualMenu({ visual, proto, project }: { visual: Visual; proto: Prototype; project: VisualProject }) {
+export function VisualMenu({ visual, proto, project, from }: {
+  visual: Visual;
+  proto: Prototype;
+  project: VisualProject;
+  /** The Export dialog that answers it (ExportDialog). */
+  from?: string;
+}) {
   const router = useRouter();
   const navigate = useNavigate();
   const lead = leadOf(visual);
@@ -312,7 +305,7 @@ function VisualMenu({ visual, proto, project }: { visual: Visual; proto: Prototy
   // Exporting first, in two plain verbs: the card shows which version they export, and the Export dialog each opens what
   // it's drawn at.
   const exportLead = (destination: 'download' | 'save') =>
-    requestExport({ destination, project, versions: [lead.studioId], label, onView: () => void navigate(exportsLink(project) as never) });
+    requestExport({ from, destination, project, versions: [lead.studioId], label, onView: () => void navigate(exportsLink(project) as never) });
   const groups = [
     [
       canExport() && { label: 'Download', icon: Download01Icon, onSelect: () => exportLead('download') },

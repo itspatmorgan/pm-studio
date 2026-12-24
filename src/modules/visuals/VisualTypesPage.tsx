@@ -170,10 +170,10 @@ export function VisualTypesPage() {
   const admin = canChangeStudio(me);
   // Each visual type with a picked visual of it, from the project that uses it most: never an archived one, whose files a
   // published studio doesn't have. The most used come first within a group, so the page reads as what this studio makes.
-  const archived = new Set(allPrototypes(manifest).filter(p => p.contributorKey === 'visuals' && p.status === 'archived').map(p => p.id));
+  const archived = new Set(allPrototypes(manifest).filter(p => p.status === 'archived').map(p => p.studioId));
   const types = (index?.types ?? [])
     .map(visualType => {
-      const visuals = index?.visuals.filter(v => v.type === visualType.id && !archived.has(v.project)) ?? [];
+      const visuals = index?.visuals.filter(v => v.type === visualType.id && !archived.has(v.projectStudioId)) ?? [];
       const count = (project: string) => visuals.filter(v => v.project === project).length;
       const example = [...visuals].sort((a, b) => Number(Boolean(b.selected)) - Number(Boolean(a.selected)) || count(b.project) - count(a.project))[0];
       return { visualType, example, total: visuals.length };

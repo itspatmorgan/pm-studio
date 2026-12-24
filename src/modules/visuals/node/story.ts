@@ -1,11 +1,12 @@
 // A page's story (a case study's, a product page's) as a document, written from its storyboard canvas, so the two are always the same story.
-//   node src/modules/visuals/node/story.ts [project…]     every project with a storyboard, or the ones named
+//   node src/modules/visuals/node/story.ts [project…]     every project with a storyboard, or the ones named (<person>/<id>)
 // The dev server runs it whenever a storyboard is saved (vite.ts). The storyboard is the one to edit: each frame is a slide, read in rows
 // from the top left, with its title, its line, the version it shows, then its steps. One that's only words is part of the story too. A frame
 // named for notes ("Review notes") and sticky notes stay on the canvas.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { projectIds, projectPath } from './projects.ts';
 
 export const STORYBOARD = 'storyboard.excalidraw';
 export const STORY = 'story.md';
@@ -79,10 +80,10 @@ export function writeStory(project: string): boolean {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const section = path.resolve('src/visuals');
+  const root = path.resolve('.');
   const named = process.argv.slice(2);
-  for (const id of named.length ? named : fs.readdirSync(section)) {
-    const project = path.join(section, id);
+  for (const id of named.length ? named : projectIds(root)) {
+    const project = projectPath(root, id);
     if (fs.existsSync(path.join(project, STORYBOARD))) console.log(`${id}: ${writeStory(project) ? 'story written' : 'no change'}`);
     else if (named.length) console.log(`${id}: no ${STORYBOARD}`);
   }

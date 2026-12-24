@@ -14,6 +14,7 @@ import { VisualsIndex, validateIndexSearch } from './VisualsIndex.tsx';
 import { VisualPage } from './VisualPage.tsx';
 import { VisualTypesPage } from './VisualTypesPage.tsx';
 import { visualPolicy } from './nav.tsx';
+import { exportsPage, visualArtifact } from './artifact.tsx';
 
 // Its projects in the palette, by title, the archived left out. Each is found by its title and its line,
 // and shows only its title: a line is often the company the title already names.
@@ -65,6 +66,9 @@ export default {
   ],
   homeBoard: Board,
   palette: VisualsPalette,
+  // A visual in a prototype: its page, its card on the prototype's Overview, and New visual (artifact.tsx).
+  folderArtifact: visualArtifact,
+  prototypePages: [exportsPage],
   // A project opens on Overview, a contact sheet of its visuals at their picks, above its navigation's list; the visuals
   // follow, one row each. A version opens on the same page, on its visual's stage.
   itemType: {

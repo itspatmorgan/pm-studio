@@ -31,6 +31,9 @@ export default {
     // The front page's board and its clips' scenes: the Admins'.
     owns: ['featured.json', 'featured-scenes.js'],
   },
+  // A visual is an artifact of a prototype: a folder of versions that shows as one thing. exports.json is the record of a
+  // prototype's saved exports.
+  folderArtifact: { noun: { one: 'visual', many: 'visuals' }, data: ['exports.json'] },
   optional: true,
   // A board: a page of visuals shown live, each one its own origin, such as Featured on the front page.
   hosts: [{ id: 'visuals/board', scopes: ['prototype'], references: 'same-prototype', fileTypes: ['view', 'screens'] }],

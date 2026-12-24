@@ -273,7 +273,15 @@ type TreeNavigation = {
   folderCommand: { version: number; expanded: boolean };
   onFoldersExpanded: (open: boolean) => void;
 };
-export type NewFileOption = { target: string; label: string; icon: typeof File01Icon };
+/** A dialog that makes something in a prototype and reports it, for a kind that needs more than a file's name. */
+export type CreationDialog = ComponentType<{
+  proto: Prototype;
+  open: boolean;
+  onOpenChange(open: boolean): void;
+  onCreated(receipt: { manifest: Manifest; path?: string }): void;
+}>;
+/** One thing the "+" makes: a file or folder named in place, or with `Dialog`, whatever its dialog asks for. */
+export type NewFileOption = { target: string; label: string; icon: typeof File01Icon; Dialog?: CreationDialog };
 // What a policy's render slots see: the open prototype and the manifest, which holds what modules contribute.
 export type FileTreeContext = { proto: Prototype; manifest: Manifest };
 export type FileTreePolicy = {
@@ -296,18 +304,11 @@ export type FileTreePolicy = {
   // How a bundled folder's row reads, when it's a thing of the section's own rather than the item it opens: a project's
   // visual shows its name and an image mark, not the name and code mark of the version's view. Either may be left out.
   bundleRow?(node: FileNode, context: FileTreeContext): { label?: string; icon?: IconSvgElement } | undefined;
-  creationTarget?: string;
   // Folders at the top of the item kept after everything else and fixed in place, such as a project's exports/
   // (ItemType.files.last).
   last?: readonly string[];
   // Actions other modules add to an item's menu; the prototype navigation passes ModuleApp.artifactActions.
   artifactActions?(context: ArtifactActionContext, manifest: Manifest): readonly ArtifactAction[];
-  CreationDialog?: ComponentType<{
-    proto: Prototype;
-    open: boolean;
-    onOpenChange(open: boolean): void;
-    onCreated(receipt: { manifest: Manifest; path?: string }): void;
-  }>;
 };
 export type FileTreeProps = {
   policy: FileTreePolicy;
@@ -362,9 +363,11 @@ export default function FileTree({
   const navigate = useNavigate();
   const live = import.meta.env.DEV && files !== null;
   const editable = live && policy.canChange(proto, me);
-  const [creationOpen, setCreationOpen] = useState(false);
+  // The option whose dialog is open.
+  const [creating, setCreating] = useState<string | null>(null);
   const fixed = (node: FileNode) => Boolean(policy.last?.includes(node.path)) || (policy.fixed?.(node) ?? false);
   const newOptions = (folder: string) => policy.newOptions(folder, { live, editable });
+  const creations = newOptions('').flatMap(({ target, Dialog }) => (Dialog ? [{ target, Creation: Dialog }] : []));
   const items = new Map(proto.artifacts.map(i => [i.path, i]));
   const manifest = useManifest();
   const actionTarget = useRef<(path: string) => ArtifactActionTarget | undefined>(() => undefined);
@@ -557,8 +560,8 @@ export default function FileTree({
 
   const startCreate = (parent: string, target: NewTarget) => {
     setExpanded(true);
-    if (target === policy.creationTarget) {
-      setCreationOpen(true);
+    if (creations.some(option => option.target === target)) {
+      setCreating(target);
       return;
     }
     if (parent) setOpen(parent, true);
@@ -566,7 +569,7 @@ export default function FileTree({
   };
   function created(receipt: { manifest: Manifest; path?: string }) {
     reload();
-    setCreationOpen(false);
+    setCreating(null);
     const item = receipt.path && itemsOf(receipt.manifest, proto).find(item => item.path === receipt.path);
     if (item) navigate(artifactLink(proto, item));
   }
@@ -1240,9 +1243,15 @@ export default function FileTree({
           {rows(shown, 0)}
         </div>
       </div>
-      {policy.CreationDialog && (
-        <policy.CreationDialog proto={proto} open={creationOpen} onOpenChange={setCreationOpen} onCreated={created} />
-      )}
+      {creations.map(({ target, Creation }) => (
+        <Creation
+          key={target}
+          proto={proto}
+          open={creating === target}
+          onOpenChange={open => setCreating(open ? target : null)}
+          onCreated={created}
+        />
+      ))}
 
       <Dialog
         open={confirmDelete !== null}

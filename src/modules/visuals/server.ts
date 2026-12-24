@@ -1,11 +1,11 @@
 // Local routes for Visuals (POST /__studio/visuals/<route>), on the platform's route contract (defineRoutes): each says
-// who may call it, checks its input, and writes through `content`, the section's files with the section's authority.
-// Dev only, like every module route. An item (a project) is named by its permanent ID.
+// who may call it, checks its input, and writes through the item's own files (`item.files`) with the item's authority.
+// Dev only, like every module route. An item (a project: a prototype) is named by its permanent ID.
 //
 // record: changes one version's status or direction, in the version's own file: its defineVisual({ … }), the way the
 // lofi switch changes a view's /** @lofi */ marker. Picking a version puts its visual's previous pick back in the running,
-// since a visual has one. The version is found by the permanent id at the top of its file, inside the project. For the
-// project's maintainers.
+// since a visual has one. The version is found by the permanent id at the top of its file, inside the project. For
+// whoever may change the project.
 //
 // create: starts a project. It takes a name, a line and a system, makes the person asking its owner and maintainer, and
 // writes src/visuals/<project>/meta.json with every field written out. The folder is named from the name, and a taken
@@ -20,8 +20,8 @@
 //
 // create-visual: adds a visual to a project. It takes a name, a format, and a visual type that uses it or none, and writes
 // <visual>/v01.tsx in a folder named from the name: an empty frame at that format with its permanent identity, for an
-// agent to draw (the use-visuals skill). The frame is a starting point, not content, so v01 stays in the running. For the
-// project's maintainers.
+// agent to draw (the use-visuals skill). The frame is a starting point, not content, so v01 stays in the running. For
+// whoever may change the project.
 //
 // download: draws visuals at their format's exact size, encoded for the web (node/export.ts), and hands them back to
 // download, keeping nothing: one file, or a zip of several. It takes what to export (version IDs; a project or visual
@@ -31,19 +31,20 @@
 //
 // save: draws them the same way into the project's hosted-media/exports/, which Media keeps in the cloud, and records
 // each file in the project's exports.json (saved.ts): its version, format, type, size, theme, drawing and who saved it. A
-// file saved again replaces the one before. A film is saved as itself. For the project's maintainers, while Media is on.
+// file saved again replaces the one before. A film is saved as itself. For whoever may change the project, while Media is on.
 //
 // download-saved: hands back saved exports as one zip, as they were saved. For any contributor.
 //
 // remove-saved: deletes saved exports from the project and from its exports.json; Media's cleanup deletes the bucket's
-// copy once nothing reaches it. For the project's maintainers.
+// copy once nothing reaches it. For whoever may change the project.
 import fs from 'node:fs';
 import path from 'node:path';
-import { defineRoutes, objectInput, RouteError, type RouteContent } from '#studio/module';
+import { defineRoutes, objectInput, RouteError } from '#studio/module';
 import { createResourceId } from '#studio/files';
 import { loadVisualTypes } from './visualTypes.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { withDeclared } from './declaration.ts';
+import { projectIds, projectPath } from './node/projects.ts';
 import { EXPORTS_FILE, SAVED_DIR, SAVED_NAME, withSaved, withoutSaved, type SavedFile } from './saved.ts';
 import { isFileType, TYPES, type Scale, type Theme } from './exportPlan.ts';
 import { FEATURED_FILE, FEATURED_LIMITS, featuredId, isFeaturedLink, type FeaturedEntry, type FeaturedFile } from './featured.ts';
@@ -129,11 +130,10 @@ const STATUS_OF = { selected: 'selected', rejected: 'rejected', exploring: undef
 const declaredStatus = (source: string) => /\bstatus\s*:\s*['"]selected['"]/.test(source);
 
 // Which visual a version is in, across every project: <project>/<folder>, or null for no version.
-function visualOf(content: RouteContent, version: string) {
-  for (const entry of fs.readdirSync(content.dir, { withFileTypes: true })) {
-    if (!entry.isDirectory() || !ID.test(entry.name)) continue;
-    const found = versionsIn(path.join(content.dir, entry.name)).find(v => v.id === version);
-    if (found) return `${entry.name}/${found.folder}`;
+function visualOf(root: string, version: string) {
+  for (const project of projectIds(root)) {
+    const found = versionsIn(projectPath(root, project)).find(v => v.id === version);
+    if (found) return `${project}/${found.folder}`;
   }
   return null;
 }
@@ -214,7 +214,7 @@ export default defineRoutes({
     },
   },
   'create-visual': {
-    allow: 'item-maintainer',
+    allow: 'item-editor',
     item: itemOf,
     input: (body: unknown) => {
       const input = objectInput(body);
@@ -225,13 +225,13 @@ export default defineRoutes({
       if (!(format in FORMATS)) throw new RouteError('Choose a format.');
       return { item: itemOf(input), name, typeId: (input.type as string | null | undefined) ?? null, format };
     },
-    run: ({ input: { name, typeId, format }, item, content }) => {
+    run: ({ input: { name, typeId, format }, item }) => {
       // The visual types (visualTypes.ts); a visual may take one, at a format it uses.
       const visualType = typeId === null ? null : loadVisualTypes().types.find(f => f.id === typeId);
       if (visualType === undefined) throw new RouteError('Choose a visual type, or none.');
       if (visualType && !visualType.formats.includes(format))
         throw new RouteError(`Choose a format the ${visualType.label.toLowerCase()} type uses.`);
-      const dir = path.join(content!.dir, item!.folder);
+      const { dir, write } = item!.files;
       const base = slugOf(name).replace(/^project-/, 'visual-');
       let folder = base;
       for (let n = 2; fs.existsSync(path.join(dir, folder)); n++) folder = `${base}-${n}`;
@@ -247,12 +247,12 @@ export default function Visual() {
   return <Frame format={visual.format}>{null}</Frame>;
 }
 `;
-      content!.write(`${item!.folder}/${folder}/v01.tsx`, view);
-      return { visual: `${item!.folder}/${folder}`, version: studioId, path: `${folder}/v01.tsx` };
+      write(`${folder}/v01.tsx`, view);
+      return { visual: `${item!.path}/${folder}`, version: studioId, path: `${folder}/v01.tsx` };
     },
   },
   record: {
-    allow: 'item-maintainer',
+    allow: 'item-editor',
     item: itemOf,
     input: (body: unknown) => {
       const input = objectInput(body);
@@ -268,17 +268,17 @@ export default function Visual() {
         direction: direction as string | undefined,
       };
     },
-    run: ({ input: { version, status, direction }, item, content }) => {
-      const all = versionsIn(path.join(content!.dir, item!.folder));
+    run: ({ input: { version, status, direction }, item }) => {
+      const { files } = item!;
+      const all = versionsIn(files.dir);
       const target = all.find(v => v.id === version);
       if (!target) throw new RouteError('This version no longer exists.', 404);
-      const file = (v: { at: string }) => `${item!.folder}/${v.at}`;
       // Picking this one puts the visual's previous pick back in the running.
       if (status === 'selected')
         for (const other of all)
-          if (other.folder === target.folder && other.id !== version && declaredStatus(content!.read(file(other)) ?? ''))
-            content!.update(file(other), source => withDeclared(source!, 'status', undefined));
-      content!.update(file(target), source => {
+          if (other.folder === target.folder && other.id !== version && declaredStatus(files.read(other.at) ?? ''))
+            files.update(other.at, source => withDeclared(source!, 'status', undefined));
+      files.update(target.at, source => {
         let next = source!;
         if (status !== undefined) next = withDeclared(next, 'status', STATUS_OF[status]);
         if (direction !== undefined) next = withDeclared(next, 'direction', direction.trim() || undefined);
@@ -302,20 +302,20 @@ export default function Visual() {
     },
   },
   save: {
-    allow: 'item-maintainer',
+    allow: 'item-editor',
     input: (body: unknown) => {
       const input = objectInput(body);
       if (!itemOf(input)) throw new RouteError('Name the project to save to.');
       return { ...drawingInput(input), item: itemOf(input) };
     },
     item: input => input.item,
-    run: async ({ input, item, asker, content, isEnabled }) => {
+    run: async ({ input, item, asker, isEnabled }) => {
       // Saved exports are kept in the cloud, which is Media's. Without it, refuse before drawing anything.
       if (!isEnabled('media')) throw new RouteError('Saving keeps exports with the project in the cloud, which needs Media on. Download them instead.', 409);
       const { drawn, exporting } = await draw(input, true);
-      if (drawn.some(d => d.visual.project !== item!.folder)) throw new RouteError('Save exports to the project they belong to.');
-      const entries = exporting.saveDrawn(drawn, asker.id).get(item!.folder) ?? [];
-      content!.updateJson<SavedFile>(`${item!.folder}/${EXPORTS_FILE}`, file => withSaved(file, entries));
+      if (drawn.some(d => d.visual.projectStudioId !== item!.id)) throw new RouteError('Save exports to the project they belong to.');
+      const entries = [...exporting.saveDrawn(drawn, asker.id).values()].flat();
+      item!.files.updateJson<SavedFile>(EXPORTS_FILE, file => withSaved(file, entries));
       return { saved: entries.map(entry => entry.file), bytes: entries.reduce((sum, entry) => sum + entry.bytes, 0) };
     },
   },
@@ -330,8 +330,8 @@ export default function Visual() {
       return { item: itemOf(input), files: [...new Set(files as string[])] };
     },
     item: input => input.item,
-    run: async ({ input: { files }, item, content }) => {
-      const dir = path.join(content!.dir, item!.folder, SAVED_DIR);
+    run: async ({ input: { files }, item }) => {
+      const dir = path.join(item!.files.dir, SAVED_DIR);
       const missing = files.filter(file => !fs.existsSync(path.join(dir, file)));
       if (missing.length)
         throw new RouteError(`${missing.length === 1 ? `${missing[0]} isn’t` : `${missing.length} files aren’t`} on this computer yet. Run pnpm media pull.`, 404);
@@ -341,7 +341,7 @@ export default function Visual() {
     },
   },
   'remove-saved': {
-    allow: 'item-maintainer',
+    allow: 'item-editor',
     input: (body: unknown) => {
       const input = objectInput(body);
       const { files } = input;
@@ -351,12 +351,12 @@ export default function Visual() {
       return { item: itemOf(input), files: files as string[] };
     },
     item: input => input.item,
-    run: ({ input: { files }, item, content }) => {
-      const dir = path.join(content!.dir, item!.folder, SAVED_DIR);
+    run: ({ input: { files }, item }) => {
+      const dir = path.join(item!.files.dir, SAVED_DIR);
       for (const file of files) fs.rmSync(path.join(dir, file), { force: true });
       // An empty folder would show in the project's navigation, which keeps empty folders as made to organize.
       if (fs.existsSync(dir) && !fs.readdirSync(dir).length) fs.rmdirSync(dir);
-      content!.updateJson<SavedFile>(`${item!.folder}/${EXPORTS_FILE}`, file => withoutSaved(file, files));
+      item!.files.updateJson<SavedFile>(EXPORTS_FILE, file => withoutSaved(file, files));
       return { removed: files };
     },
   },
@@ -370,15 +370,15 @@ export default function Visual() {
       if (op === 'move' && by !== -1 && by !== 1) throw new RouteError('Move it by one place.');
       return { op, version, by: by as -1 | 1, words };
     },
-    run: ({ input: { op, version, by, words }, content }) => {
+    run: ({ input: { op, version, by, words }, content, root }) => {
       // What's named is a visual, by any of its versions, or a featured prototype file, by its own ID.
-      const visual = visualOf(content!, version);
+      const visual = visualOf(root, version);
       content!.updateJson<FeaturedFile>(FEATURED_FILE, file => {
         const list: FeaturedFile = file ?? { formatVersion: 1, featured: [] };
         if (list.formatVersion !== 1 || !Array.isArray(list.featured)) throw new RouteError(`${FEATURED_FILE} can’t be read.`);
         const featured = [...list.featured];
         const at = featured.findIndex(entry =>
-          'file' in entry ? featuredId(entry) === version : visual !== null && visualOf(content!, entry.visual) === visual,
+          'file' in entry ? featuredId(entry) === version : visual !== null && visualOf(root, entry.visual) === visual,
         );
         if (!visual && at < 0) throw new RouteError('This is no longer here.', 404);
         if (op === 'add') {

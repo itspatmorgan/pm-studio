@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ArtifactDescription, ModuleBuild, ModuleCoverRequest } from '#studio/module';
+import type { ArtifactDescription, FolderArtifact, ModuleBuild, ModuleCoverRequest } from '#studio/module';
 import { CLIP_FILE, FEATURED_FILE, clipAddress, FEATURED_FILE_ADDRESS, featuredDefaults, featuredFileDefaults, featuredId, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedItem } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, nameFrom, parseOrder } from '#studio/files';
@@ -10,6 +10,9 @@ import { EXPORTS_FILE, FILM_ADDRESS, SAVED_DIR, savedProblems, type SavedFile } 
 import { drawingHash } from './node/drawing.ts';
 import { filmPrint } from './node/films.ts';
 import { leadOf } from './exportPlan.ts';
+import { isPrototype, projectDir } from './places.ts';
+import { projectIds, projectPath } from './node/projects.ts';
+import { fileOfVersion, sizeAndType, standingOf } from './words.ts';
 import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion, type VisualsContribution } from './visuals.ts';
 
 // The module's drawing kit (Frame, formats, the parts visuals are made of).
@@ -44,7 +47,12 @@ const ID = /^[a-z][a-z0-9-]*$/;
 const VERSION = /^v(\d{2,})\.tsx$/;
 const HOSTED = 'hosted-media';
 
-// Reads src/visuals/: one folder per project, with meta.json (its title, line, and order, like a prototype's), and its
+// Whether a folder's vNN.tsx files are a visual's versions rather than a prototype's own numbered views: one of them
+// declares itself (defineVisual).
+const declaresVisual = (dir: string, files: string[]) =>
+  files.some(file => /\bdefineVisual\s*\(/.test(fs.readFileSync(path.join(dir, file), 'utf8')));
+
+// Reads every prototype and src/visuals/ (places.ts), one folder per project, with meta.json (its title and order), and its
 // visuals as folders: a folder holding versions (v01.tsx, v02.tsx… each a view whose defineVisual declares its format,
 // visual type, and status) is a visual, named by its folder; a folder holding none groups visuals. Anything else in a
 // project (a brief, sources, its saved exports in hosted-media/ with their record, exports.json) is its own. Puts the index
@@ -58,18 +66,17 @@ export default {
       errors++;
     };
     const base = path.join(root, 'src', 'visuals');
+    const pathOf = (visual: Visual, file: string) => path.join(projectPath(root, visual.project), file);
     const { types: TYPES, problems: typeProblems } = loadVisualTypes();
     for (const problem of typeProblems) fail('type', problem);
     const projects: VisualProject[] = [];
     const visuals: Visual[] = [];
     const shelved = new Set<string>();
-    const folders = fs.existsSync(base)
-      ? fs.readdirSync(base, { withFileTypes: true }).filter(d => d.isDirectory() && !d.name.startsWith('_'))
-      : [];
-    for (const { name: project } of folders.sort((a, b) => a.name.localeCompare(b.name))) {
-      const dir = path.join(base, project);
-      const where = `src/visuals/${project}`;
-      if (!ID.test(project)) fail(where, 'needs a name of lowercase words and dashes.');
+    for (const project of projectIds(root)) {
+      const dir = projectPath(root, project);
+      const where = projectDir(project);
+      const inPrototype = isPrototype(project);
+      if (!inPrototype && !ID.test(project)) fail(where, 'needs a name of lowercase words and dashes.');
       let meta: Record<string, unknown>;
       try {
         meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
@@ -81,7 +88,7 @@ export default {
         shelved.add(project);
         if (deploy) continue;
       }
-      if (typeof meta.line !== 'string') fail(`${where}/meta.json`, 'needs "line": a few words that introduce the project.');
+      if (!inPrototype && typeof meta.line !== 'string') fail(`${where}/meta.json`, 'needs "line": a few words that introduce the project.');
       const order = parseOrder(meta.order) ?? [];
       const projectVisuals: Visual[] = [];
       // Each version's drawing fingerprint, by permanent ID, to tell which saved exports were drawn from an older one.
@@ -167,7 +174,7 @@ export default {
       const walk = (folder: string) => {
         const entries = fs.readdirSync(path.join(dir, folder), { withFileTypes: true }).filter(e => !e.name.startsWith('.'));
         const files = entries.filter(e => e.isFile() && VERSION.test(e.name)).map(e => e.name);
-        if (folder && files.length) {
+        if (folder && files.length && (!inPrototype || declaresVisual(path.join(dir, folder), files))) {
           // The navigation shows a visual's folder as one row, so anything else in it would be hidden there.
           const strays = entries.filter(e => e.isDirectory() || (e.isFile() && !VERSION.test(e.name)));
           for (const stray of strays)
@@ -175,8 +182,9 @@ export default {
           return readVisual(folder, files);
         }
         const dirs = entries
-          // Hosted media (its saved exports, node/export.ts) is files the project keeps, not visuals.
-          .filter(e => e.isDirectory() && e.name !== HOSTED)
+          // Hosted media (its saved exports, node/export.ts) is files the project keeps, and a folder starting with _ holds
+          // what its views share: neither holds visuals.
+          .filter(e => e.isDirectory() && e.name !== HOSTED && !e.name.startsWith('_'))
           .map(e => ({ path: folder ? `${folder}/${e.name}` : e.name, name: e.name, dir: true }));
         for (const entry of byOrder(dirs, order)) walk(entry.path);
       };
@@ -209,6 +217,8 @@ export default {
           };
         })
         .sort((a, b) => b.saved.localeCompare(a.saved) || a.file.localeCompare(b.file));
+      // A prototype is a project here once it holds a visual or a saved export.
+      if (inPrototype && !projectVisuals.length && !saved.length) continue;
       projects.push({
         studioId: String(meta.studioId ?? ''),
         id: project,
@@ -243,7 +253,7 @@ export default {
         continue;
       }
       if (!isFile && !visual) {
-        fail(where, "is not the permanent ID of any visual's version in src/visuals/ that isn't archived.");
+        fail(where, "is not the permanent ID of any visual's version that isn't archived.");
         continue;
       }
       // Two entries naming versions of one visual, or one file, feature it twice.
@@ -269,7 +279,7 @@ export default {
       for (const file of feature.clip && project ? [feature.clip.video, feature.clip.poster] : [])
         if (typeof file !== 'string' || !CLIP_FILE.test(file))
           fail(where, `names its clip "${file}": give a path inside the project, like hosted-media/featured/${project!.id}.mp4.`);
-        else if (!fs.existsSync(path.join(base, project!.id, file))) fail(where, `is missing src/visuals/${project!.id}/${file}.`);
+        else if (!fs.existsSync(path.join(projectPath(root, project!.id), file))) fail(where, `is missing ${projectDir(project!.id)}/${file}.`);
       featured.push({
         ...(isFile ? { file: feature.file, size: feature.size } : { visual: feature.visual }),
         line: feature.line ?? defaults.line,
@@ -290,7 +300,7 @@ export default {
       for (const version of visual.versions) {
         const format = FORMATS[version.format];
         describes[version.studioId] = {
-          label: `${nameOf(visual.folder)} · ${version.path.split('/').at(-1)!.replace(/\.tsx$/, '')}`,
+          label: `${nameOf(visual.folder)} · ${fileOfVersion(version)}`,
           size: { name: format.label, width: format.width, height: format.height },
         };
       }
@@ -306,16 +316,16 @@ export default {
     const covers: ModuleCoverRequest[] = visuals.map(visual => {
       const lead = leadOf(visual);
       const format = FORMATS[lead.format];
-      const source = fs.readFileSync(path.join(base, visual.project, lead.path), 'utf8');
+      const source = fs.readFileSync(pathOf(visual, lead.path), 'utf8');
       return {
-        item: visual.project,
+        item: visual.projectStudioId,
         artifact: { path: lead.path, studioId: lead.studioId },
         width: format.width,
         height: format.height,
         ...(lead.still && { still: lead.still }),
         parts: [drawingHash(source), ...filmOf(visual, lead, lead.format)],
         inputs: [],
-        importsOf: [path.join(base, visual.project, lead.path)],
+        importsOf: [pathOf(visual, lead.path)],
       };
     });
     // What a link to a project shows when it's shared: a visual drawn at a link preview's shape where one is (a link preview,
@@ -327,9 +337,9 @@ export default {
       const carded = CARD_SHAPES.map(shape => leads.find(({ lead }) => lead.formats.includes(shape))).find(Boolean);
       const { visual, lead } = carded ?? leads[0]!;
       const format = CARD_SHAPES.find(shape => lead.formats.includes(shape)) ?? lead.format;
-      const source = fs.readFileSync(path.join(base, visual.project, lead.path), 'utf8');
+      const source = fs.readFileSync(pathOf(visual, lead.path), 'utf8');
       shares.push({
-        item: project,
+        item: visual.projectStudioId,
         artifact: { path: lead.path, studioId: lead.studioId },
         width: FORMATS[format].width,
         height: FORMATS[format].height,
@@ -337,13 +347,26 @@ export default {
         ...(format !== lead.format && { search: `format=${format}` }),
         parts: [drawingHash(source), ...filmOf(visual, lead, format)],
         inputs: [],
-        importsOf: [path.join(base, visual.project, lead.path)],
+        importsOf: [pathOf(visual, lead.path)],
+      });
+    }
+    // A visual in a prototype is one of its artifacts, wherever they show.
+    const folders: Record<string, FolderArtifact[]> = {};
+    for (const visual of visuals.filter(visual => isPrototype(visual.project))) {
+      const visualType = TYPES.find(type => type.id === visual.type);
+      (folders[visual.projectStudioId] ??= []).push({
+        path: visual.folder,
+        lead: leadOf(visual).studioId,
+        label: [visualType?.short, nameOf(visual.folder)].filter(Boolean).join(' · '),
+        description: sizeAndType(visual, visualType),
+        standing: standingOf(visual),
       });
     }
     return {
       data: { projects, visuals, types: TYPES, featured } satisfies VisualsContribution,
       errors,
       describes,
+      folders,
       covers,
       shares,
     };

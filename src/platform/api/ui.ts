@@ -2,6 +2,8 @@
 // and source editing. Studio's interface components are #studio/components. Browser code only.
 /** What a module's app.tsx adds to the app: rail button, routes, home block, palette and menu entries. */
 export type { ModuleApp } from '../app/modules.ts';
+/** What a folder artifact's components get, and a page a module adds to prototypes. */
+export type { FolderArtifactProps, PrototypePage } from '../app/modules.ts';
 /** What palette entries receive: the manifest, the open prototype and navigation. */
 export type { PaletteContext } from '../app/modules.ts';
 /** One entry in a module's palette group, found by its label and keywords. */
@@ -77,6 +79,12 @@ export type { ArtifactHostProps } from '../app/artifacts/ArtifactHost.tsx';
 /** Shared file navigation with explicit owner creation, bundle and permission policies. */
 export { default as FileTree } from '../app/files/FileTree.tsx';
 /** Owner policies and props for shared file navigation. */
-export type { FileTreeContext, FileTreePolicy, FileTreeProps, NewFileOption } from '../app/files/FileTree.tsx';
+export type {
+  CreationDialog,
+  FileTreeContext,
+  FileTreePolicy,
+  FileTreeProps,
+  NewFileOption,
+} from '../app/files/FileTree.tsx';
 /** Copyable error presentation for file-backed surfaces. */
 export { default as FileError } from '../app/files/FileError.tsx';

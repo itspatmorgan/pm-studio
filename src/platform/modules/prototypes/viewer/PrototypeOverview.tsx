@@ -1,0 +1,266 @@
+// A prototype's Overview (/prototypes/<id>/overview): every artifact as a card, in its navigation's order, to see the
+// whole of it and how it stands. Built from the collection pieces, as the gallery is:
+//
+// - The header: its title and byline (whose it is, when it started).
+// - The artifacts as cards. A folder that is one artifact (ModuleSpec.folderArtifact) is one card, whose picture, menu and
+//   mark its module draws. Artifacts in a folder are grouped under the folder's name.
+// - In a running studio, artifacts whose module can do something with several at once can be selected (the card's
+//   checkbox, ⌘- or shift-click; ⌘A all, Esc none), and a bar holds what it does (ModuleApp.folderArtifact Selection).
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { CursorInWindowIcon, Tick02Icon } from '@hugeicons/core-free-icons';
+import type { PlacedFolderArtifact } from '#studio/module';
+import { artifactFolder, artifactLabel, artifactLink, formatDate } from '@/platform/app/data/manifest';
+import { FILE_TYPES, fileTypeModules } from '@/platform/app/data/fileTypes';
+import type { Artifact, Prototype } from '@/platform/app/data/types';
+import { folderArtifactAt, folderArtifactApp } from '@/platform/app/extensions';
+import { CollectionCard } from '@/platform/app/items/CollectionCard';
+import { CoverPicture, useCoverPicture } from '@/platform/app/items/ItemCover';
+import { ItemGrid } from '@/platform/app/items/ItemGrid';
+import { ContributorAvatar } from '@/platform/app/shell/ContributorAvatar';
+import { Button } from '@/platform/systems/studio/components/button';
+import { cn } from '#studio/runtime';
+
+/** One card: a file, or a folder that is one artifact, with the file that opens it. */
+type Entry = { path: string; item: Artifact; folder?: PlacedFolderArtifact };
+
+// The prototype's artifacts as cards, by the folder each is in ('' for none), in its order.
+function groupsOf(proto: Prototype) {
+  const groups: { folder: string; entries: Entry[] }[] = [];
+  const placed = new Set<string>();
+  for (const item of proto.artifacts) {
+    const folder = folderArtifactAt(proto, item.path)?.folder;
+    const path = folder?.path ?? item.path;
+    if (placed.has(path)) continue;
+    placed.add(path);
+    const lead = folder ? (proto.artifacts.find(a => a.studioId === folder.lead) ?? item) : item;
+    const parent = artifactFolder(path);
+    const group = groups.find(g => g.folder === parent) ?? groups[groups.push({ folder: parent, entries: [] }) - 1]!;
+    group.entries.push({ path, item: lead, folder });
+  }
+  return groups;
+}
+
+export default function PrototypeOverview({ proto }: { proto: Prototype }) {
+  const groups = groupsOf(proto);
+  // The folder artifacts that can be selected, by module: a bar's actions are one module's.
+  const selectable = groups
+    .flatMap(group => group.entries)
+    .flatMap(({ folder }) => (import.meta.env.DEV && folder && folderArtifactApp(folder)?.Selection ? [folder] : []));
+  const { chosen, isChosen, toggle, clear } = useSelection(selectable);
+  const Selection = chosen[0] && folderArtifactApp(chosen[0])?.Selection;
+  const name = proto.contributor || proto.contributorKey;
+
+  const card = ({ path, item, folder }: Entry) => {
+    if (!folder)
+      return (
+        <CollectionCard
+          link={artifactLink(proto, item)}
+          icon={fileTypeModules[item.fileType]?.icon ?? CursorInWindowIcon}
+          title={artifactLabel(item.path, proto)}
+          description={FILE_TYPES[item.fileType]?.label}
+          cover={<ArtifactPicture item={item} />}
+        />
+      );
+    const { Cover, Menu, Mark, Selection, icon } = folderArtifactApp(folder)!;
+    const props = { proto, folder };
+    return (
+      <Selectable
+        name={folder.label}
+        on={isChosen(folder)}
+        some={chosen.length > 0}
+        toggle={import.meta.env.DEV && Selection ? range => toggle(folder, range) : undefined}
+      >
+        <CollectionCard
+          link={artifactLink(proto, item)}
+          icon={icon}
+          title={artifactLabel(path)}
+          description={folder.description}
+          cover={<Cover {...props} />}
+          meta={
+            <span className='flex min-w-0 flex-1 items-center gap-x-1.5'>
+              <span className='truncate'>{folder.standing}</span>
+              {Mark && <Mark {...props} />}
+            </span>
+          }
+          menu={Menu && <Menu {...props} />}
+        />
+      </Selectable>
+    );
+  };
+
+  return (
+    // A column, so the page's content fills the height and the selection bar (sticky at the bottom) rests at the foot of
+    // the window even when there's little above it.
+    <main className='flex min-w-0 flex-1 flex-col overflow-y-auto'>
+      <div className='mx-auto w-full max-w-5xl grow px-6 pt-12 pb-16'>
+        <header className='mb-8'>
+          <h1 className='text-2xl font-semibold tracking-tight text-foreground'>{proto.title}</h1>
+          <p className='mt-0.5 flex min-w-0 items-center gap-1.5 text-sm leading-8 text-muted-foreground'>
+            <ContributorAvatar name={name} github={proto.contributorGithub} avatar={proto.contributorAvatar} />
+            <span className='truncate'>{name.split(' ')[0]}</span>
+            {proto.created && <span className='shrink-0'>· {formatDate(proto.created)}</span>}
+          </p>
+        </header>
+        {groups.map(group => (
+          <section
+            key={group.folder}
+            className='mb-10'
+            aria-label={
+              group.folder
+                ? group.folder
+                    .split('/')
+                    .map(f => artifactLabel(f))
+                    .join(', ')
+                : 'Artifacts'
+            }
+          >
+            {group.folder && <FolderHeading folder={group.folder} />}
+            <ItemGrid>
+              {group.entries.map(entry => (
+                <li key={entry.path}>{card(entry)}</li>
+              ))}
+            </ItemGrid>
+          </section>
+        ))}
+      </div>
+      {Selection && (
+        <div className='pointer-events-none sticky bottom-4 z-10 flex justify-center px-6'>
+          <div
+            role='toolbar'
+            aria-label='Selected artifacts'
+            className='pointer-events-auto flex items-center gap-1.5 rounded-xl surface-overlay py-1.5 pr-1.5 pl-3 animate-in fade-in-0 slide-in-from-bottom-2 duration-150 motion-reduce:animate-none'
+          >
+            <span className='mr-1 text-sm text-foreground'>{chosen.length} selected</span>
+            <Button variant='ghost' size='sm' onClick={clear}>
+              Clear
+            </Button>
+            <span className='mx-1 h-5 w-px bg-border' aria-hidden />
+            <Selection proto={proto} folders={chosen} />
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
+
+// A folder in a folder names its parents first, quietly, so "Explored" reads as About's.
+function FolderHeading({ folder }: { folder: string }) {
+  const names = folder.split('/').map(part => artifactLabel(part));
+  return (
+    <h2 className='mb-3 text-sm font-semibold text-foreground'>
+      {names.slice(0, -1).map((name, i) => (
+        <span key={i} className='font-normal text-muted-foreground'>
+          {name} /{' '}
+        </span>
+      ))}
+      {names.at(-1)}
+    </h2>
+  );
+}
+
+// A file's picture on its card: the one taken of it, or its type's icon where there's none.
+function ArtifactPicture({ item }: { item: Artifact }) {
+  const picture = useCoverPicture(item.studioId);
+  if (picture) return <CoverPicture coverKey={picture} aspect={16 / 10} />;
+  return (
+    <div className='grid aspect-[16/10] place-items-center text-muted-foreground' aria-hidden>
+      <HugeiconsIcon icon={fileTypeModules[item.fileType]?.icon ?? CursorInWindowIcon} size={24} strokeWidth={1.5} />
+    </div>
+  );
+}
+
+// ─── Selecting ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+// What's selected, among these, by path, and the last one clicked, where a shift-click's range starts. Only one module's
+// artifacts at a time, since the bar's actions are its.
+function useSelection(all: readonly PlacedFolderArtifact[]) {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [anchor, setAnchor] = useState<string | null>(null);
+  const chosen = all.filter(folder => selected.has(folder.path));
+  const clear = () => setSelected(new Set());
+  const toggle = (folder: PlacedFolderArtifact, range: boolean) => {
+    const mine = all.filter(f => f.module === folder.module);
+    const next = new Set(mine.filter(f => selected.has(f.path)).map(f => f.path));
+    const from = range ? mine.findIndex(f => f.path === anchor) : -1;
+    if (from >= 0) {
+      const to = mine.indexOf(folder);
+      for (const f of mine.slice(Math.min(from, to), Math.max(from, to) + 1)) next.add(f.path);
+    } else if (!next.delete(folder.path)) next.add(folder.path);
+    setSelected(next);
+    setAnchor(folder.path);
+  };
+  const every = all.filter(f => f.module === (chosen[0] ?? all[0])?.module);
+  const paths = every.map(f => f.path).join('\n');
+  useEffect(() => {
+    if (!paths) return;
+    // Heard before anything else (capture), so an Escape that closes an open menu or dialog leaves the selection alone.
+    const keys = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+      if (document.querySelector('[role="menu"], [role="dialog"]')) return;
+      if (event.key === 'a' && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setSelected(new Set(paths.split('\n')));
+      } else if (event.key === 'Escape') setSelected(new Set());
+    };
+    window.addEventListener('keydown', keys, true);
+    return () => window.removeEventListener('keydown', keys, true);
+  }, [paths]);
+  return { chosen, isChosen: (folder: PlacedFolderArtifact) => selected.has(folder.path), toggle, clear };
+}
+
+// A card that can be selected: ⌘- or shift-clicking it selects it instead of opening it, as its checkbox does. Without
+// `toggle` it's only the card.
+function Selectable({
+  name,
+  on,
+  some,
+  toggle,
+  children,
+}: {
+  name: string;
+  on: boolean;
+  some: boolean;
+  toggle?: (range: boolean) => void;
+  children: ReactNode;
+}) {
+  if (!toggle) return children;
+  const select = (event: MouseEvent) => {
+    // A click in a dialog the card opened reaches here too, though it's elsewhere on the page.
+    if (!event.currentTarget.contains(event.target as Node)) return;
+    if (!(event.metaKey || event.ctrlKey || event.shiftKey)) return;
+    event.preventDefault();
+    toggle(event.shiftKey);
+  };
+  return (
+    <div
+      onClickCapture={select}
+      className={cn(
+        'group/select relative h-full rounded-xl',
+        on && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+      )}
+    >
+      {children}
+      <button
+        type='button'
+        role='checkbox'
+        aria-checked={on}
+        aria-label={`Select ${name}`}
+        onClick={event => {
+          event.stopPropagation();
+          toggle(event.shiftKey);
+        }}
+        className={cn(
+          'absolute top-2 left-2 grid size-5 place-items-center rounded-md border bg-background/85 backdrop-blur-[8px] transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          on ? 'border-primary bg-primary text-primary-foreground' : 'border-foreground/25',
+          !on &&
+            !some &&
+            'opacity-0 group-hover/select:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100',
+        )}
+      >
+        {on && <HugeiconsIcon icon={Tick02Icon} size={12} strokeWidth={2.5} />}
+      </button>
+    </div>
+  );
+}
