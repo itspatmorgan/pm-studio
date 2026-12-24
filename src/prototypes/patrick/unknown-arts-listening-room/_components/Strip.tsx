@@ -1,4 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
+import { outlined } from '@/systems/uads/components/button';
 import { Icon } from './Icon';
 import css from './desk.module.css';
 
@@ -23,31 +24,34 @@ export function Strip({ place, label, children }: Props) {
   );
 }
 
-/** The way to the records when the button on the wall is out of view. */
-export function Play({ onChoose }: { onChoose(sign: DOMRect): void }) {
-  return (
-    <button type="button" onClick={event => onChoose(event.currentTarget.firstElementChild!.getBoundingClientRect())}>
-      <Icon of="play" />
-      <span>Play a record</span>
-    </button>
-  );
-}
-
 /** Opens the insert, from among the player's controls. */
 export function About({ onOpen }: { onOpen(): void }) {
   return (
     <button type="button" className={`${css.said} ${css.about}`} aria-label="About the room" data-about onClick={onOpen}>
-      <Icon of="insert" />
+      <Icon of="about" />
       <span>About</span>
     </button>
   );
 }
 
-/** The same at rest, when the one thing to do is to play a record: a word in the corner, there if you look for it. */
+/** The same beside Play a record, in the design system's quieter button. */
 export function Aside({ onOpen }: { onOpen(): void }) {
   return (
-    <button type="button" className={css.aside} aria-label="About the room" data-about onClick={onOpen}>
-      About
+    <button type="button" className={`${outlined} ${css.aside}`} aria-label="About the room" title="About the room" data-about onClick={onOpen}>
+      <Icon of="about" />
     </button>
+  );
+}
+
+/** What is on the wall under the room's name, at the foot of the view while its place on the wall is out of sight. */
+export function Foot({ onChoose, onOpen }: { onChoose(sign: DOMRect): void; onOpen(): void }) {
+  return (
+    <div className={css.foot}>
+      <button type="button" className={css.play} onClick={event => onChoose(event.currentTarget.firstElementChild!.getBoundingClientRect())}>
+        <Icon of="play" />
+        <span>Play a record</span>
+      </button>
+      <Aside onOpen={onOpen} />
+    </div>
   );
 }

@@ -4,16 +4,18 @@
   top: 0;
   left: 0;
   z-index: 1;
+  display: flex;
+  gap: 0.5rem;
   transform-origin: 0 0;
 }
 /* It comes back with the lettering, and leaves with it. The record is the room's to draw from here. */
-.choose {
+.label button {
   animation: back 0.5s 0.25s both;
 }
 .label[data-parting] .record {
   visibility: hidden;
 }
-.label[data-parting] .choose {
+.label[data-parting] button {
   animation: gone 0.4s ease-in both;
 }
 @keyframes gone {
@@ -74,7 +76,7 @@
 }
 .choose:focus-visible .record,
 .choose:active .record {
-  transform: translateX(62%);
+  transform: translateY(-55%);
 }
 .choose:focus-visible i,
 .choose:active i {
@@ -82,14 +84,14 @@
 }
 @media (hover: hover) {
   .choose:hover .record {
-    transform: translateX(62%);
+    transform: translateY(-55%);
   }
   .choose:hover i {
     animation-play-state: running;
   }
   .choose:hover .sleeve {
-    transform: translate(-0.125rem, -0.125rem);
-    box-shadow: 0.25rem 0.35rem 0.9rem #0000004d;
+    transform: translateY(0.0625rem);
+    box-shadow: 0 0.3rem 0.9rem #0000004d;
   }
 }
 /* Pressed, it goes down against the wall and the record comes further out. */
@@ -99,7 +101,7 @@
   transition-duration: 0.08s;
 }
 .choose.choose:active .record {
-  transform: translateX(78%);
+  transform: translateY(-68%);
   transition-duration: 0.12s;
 }
 .choose:focus-visible {
@@ -115,8 +117,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .choose,
-  .label[data-parting] .choose {
+  .label button,
+  .label[data-parting] button {
     animation: none;
   }
   .sleeve,
@@ -127,7 +129,7 @@
     animation: none;
   }
 }
-/* Where the wall isn't in view, or is too small to read, it is on the strip instead. */
+/* Where the wall isn't in view, or is too small to read, they are at the foot of the view instead. */
 .label[data-low] {
   visibility: hidden;
 }

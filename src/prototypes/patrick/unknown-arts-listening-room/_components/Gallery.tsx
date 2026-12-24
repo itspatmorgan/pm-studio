@@ -12,7 +12,7 @@ import { Desk } from './Desk';
 import { Shelf } from './Shelf';
 import { WallLabel } from './WallLabel';
 import { Insert } from './Insert';
-import { Aside, Play, Strip } from './Strip';
+import { Foot } from './Strip';
 import { holding, isPlain, loudness, plainFaders, roomed, type Faders } from '../_lib/automation';
 import { stage, still, type Stage } from '../_lib/gl';
 import { projectorist } from '../_lib/projector';
@@ -117,7 +117,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
   const [choosing, setChoosing] = useState(false);
   /** The insert is in your hands: the note, and what the room is made of. */
   const [reading, setReading] = useState(false);
-  /** The button's place on the wall is out of view, so it is on the strip. */
+  /** The buttons' place on the wall is out of view, so they are at the foot of the view instead. */
   const [low, setLow] = useState(false);
   /** The button on the wall has been pressed and is on its way out. */
   const [parting, setParting] = useState(false);
@@ -354,8 +354,13 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     setReading(open);
     setMixing(false);
     setOver(null);
-    // Back to what opened it, once that is there again.
-    if (!open) window.requestAnimationFrame(() => (canvas.current?.closest('main')?.querySelector<HTMLElement>('[data-about]') ?? canvas.current?.closest('main'))?.focus({ preventScroll: true }));
+    // Back to what opened it, once that is there again: on the wall, or at the foot of the view.
+    if (!open)
+      window.setTimeout(() => {
+        const main = canvas.current?.closest('main');
+        const about = [...(main?.querySelectorAll<HTMLElement>('[data-about]') ?? [])].find(el => el.checkVisibility({ visibilityProperty: true }));
+        (about ?? main)?.focus({ preventScroll: true });
+      }, 60);
   };
 
   // The room's sound follows its mix, as it is set on Sound Design or in its file.
@@ -562,7 +567,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
         const from = placeOf(el, 0.5485, 0.5, l);
         // Nearer, it is larger, as the lettering is.
         const near = widest / l.zoom;
-        const low = from.x < 12 || from.x > el.clientWidth - 170 * near || from.y < 60 || from.y > el.clientHeight - 60 - 50 * near;
+        const low = from.x < 12 || from.x > el.clientWidth - 195 * near || from.y < 60 || from.y > el.clientHeight - 60 - 50 * near;
         // On its way out it stays where it was: on the wall, or along the bottom.
         if (!label.current.hasAttribute('data-parting')) {
           label.current.toggleAttribute('data-low', low);
@@ -844,17 +849,8 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       <p className={css.heard} aria-live="polite">
         {said}
       </p>
-      {(parting || (!choosing && !on)) && <WallLabel place={label} parting={parting} onChoose={slip} onNear={near => (reached.current = near && !parting)} />}
-      {!choosing && !on && !reading && (
-        <>
-          {low && (
-            <Strip place={desk} label="Listening Room">
-              <Play onChoose={slip} />
-            </Strip>
-          )}
-          <Aside onOpen={() => read(true)} />
-        </>
-      )}
+      {(parting || (!choosing && !on)) && <WallLabel place={label} parting={parting} onChoose={slip} onAbout={() => read(true)} onNear={near => (reached.current = near && !parting)} />}
+      {low && !choosing && !on && !reading && <Foot onChoose={slip} onOpen={() => read(true)} />}
       {reading && <Insert strip={desk} howItWasMade={howItWasMade} sources={sources} onClose={() => read(false)} />}
       {!choosing && on && !reading && (
         <Desk
