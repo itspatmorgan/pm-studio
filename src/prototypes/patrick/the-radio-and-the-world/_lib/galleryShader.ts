@@ -17,6 +17,8 @@ uniform float uShine, uDeep, uTide;
 // How strong the current is, how thick the air, and the mixing desk itself: its corner and its size in pixels, and how
 // much of it is showing.
 uniform float uDrift, uAir, uDeskOn;
+// How far the skylight is open: 1 as it is, 0 shut, 2 wide.
+uniform float uSky;
 uniform vec4 uDesk;
 // Choosing a record: how far the sleeves are up on the wall, and each one's place, half its height, and how far it is
 // lifted off its ledge. Their covers and lettering are side by side in one picture.
@@ -195,6 +197,11 @@ vec3 candlelight(vec2 flame){
   return vec3(1., 0.47, 0.16) * uLit * uLit * (0.34 * exp(-d / 0.045) + 0.1 * exp(-d / 0.25));
 }
 
+// What comes in from above is the colour of what is up there: the surface of the sea, a cold moon, a late afternoon.
+vec3 skyColour(){ return mix(mix(mix(vec3(0.8, 0.88, 1.), vec3(0.42, 0.85, 1.), uWater), vec3(0.58, 0.72, 1.), uBlinds), vec3(1., 0.86, 0.64), uSun); }
+// How strongly: a little as the room is, and a great deal with the skylight wide open.
+float skyOpen(){ return uSky < 1. ? 0.2 * uSky : 0.2 + (uSky - 1.) * (1. + 0.6 * uBlinds); }
+
 // How far a place is from the line between two others.
 float stroke(vec2 p, vec2 a, vec2 b){ vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }
 // The photograph's own tonearm stands still, so it is taken out: from the record with the record's far side, and from
@@ -287,6 +294,7 @@ vec3 plate(vec2 px, vec2 uv, float power){
   L = mix(L, vec3(0.3, 0.215, 0.175) * mix(1., 0.6, max(0., sunk())), uSun);
   L = mix(L, vec3(0.12, 0.105, 0.1), uBlinds);
   L = mix(L, vec3(0.055, 0.125, 0.185) * mix(0.45, 1., uDeep), uWater);
+  L = L * mix(0.6, 1., min(uSky, 1.)) + skyColour() * skyOpen() * 0.09 * max(uWater, max(uBlinds, uSun));
   // Brushed along its length, it smears the film above it down toward you.
   float across = (uv.x - MIDDLE.x) / HALF.x;
   float fx = clamp(across * 0.42 + 0.5, 0.03, 0.97);
@@ -405,7 +413,7 @@ void main(){
     gold += lit * candlelight(flame) * 0.6 * (1. + 0.12 * waver * move);
     // Turned up, the air is thick enough with dust for the sun to stand in it.
     float open = smoothstep(1., 2.5, uAir);
-    gold = mix(gold, vec3(0.74, 0.46, 0.25), open * 0.36 * smoothstep(1.15, 0.1, length((uv - vec2(0.3, 0.38)) * vec2(1., 0.8))) * smoothstep(0., 0.45, uSunUp));
+    gold = mix(gold, vec3(0.74, 0.46, 0.25), open * 0.2 * smoothstep(1.15, 0.1, length((uv - vec2(0.3, 0.38)) * vec2(1., 0.8))) * smoothstep(0., 0.45, uSunUp));
     col = mix(col, gold, uSun);
   }
   // A wet night, late.
@@ -452,7 +460,7 @@ void main(){
     noir += vec3(0.2, 0.03, 0.03) * drift * exp(-dot(by, by) / 0.03) * neon * 0.5;
     // Turned up, the smoke fills the room, and everything lit in it blooms.
     float open = smoothstep(1., 2.5, uAir);
-    noir = mix(noir, vec3(0.17, 0.15, 0.145) * (0.35 + 1.3 * drift) + noir * 0.4, open * 0.42);
+    noir = mix(noir, vec3(0.17, 0.15, 0.145) * (0.35 + 1.3 * drift) + noir * 0.4, open * 0.26);
     col = mix(col, noir, uBlinds);
   }
   // Under the water: the room goes blue and green, the candles stay warm, and rippling light moves over all of it.
@@ -479,6 +487,21 @@ void main(){
     col = mix(col, deep + lit * through * shine * 0.95, uWater * (1. - uDay));
   }
   float dark = 1. - 0.6 * uDay;
+  // The skylight. The glass itself, the pool of light under it on the rug and whatever stands there, and what it leaves
+  // on the walls. Shut, all of that goes, and the room draws in round the film and the candles.
+  float worn = max(uWater, max(uBlinds, uSun));
+  if (worn > 0.001 && abs(uSky - 1.) + skyOpen() > 0.001) {
+    vec3 sky = skyColour();
+    float open = skyOpen();
+    float glass = smoothstep(0.62, 0.85, min(lit.r, min(lit.g, lit.b))) * smoothstep(0.115, 0.095, uv.y) * smoothstep(0.2, 0.24, uv.x) * smoothstep(0.76, 0.72, uv.x);
+    vec2 pool = (uv - vec2(0.47, 0.9)) * vec2(PHOTO, 1.) / vec2(0.62, 0.27);
+    float down = exp(-dot(pool, pool) * 1.3) * smoothstep(0.62, 0.8, uv.y);
+    float walls = smoothstep(0.02, 0.2, uv.y) * exp(-pow((uv.x - 0.48) * 2.6, 2.)) * (1. - 0.6 * uv.y);
+    float shut = 1. - min(uSky, 1.);
+    col *= mix(1., mix(0.5, 1., exp(-dot(flame, flame) / 0.022)), shut * worn);
+    col = mix(col, col * 0.12, glass * shut * worn);
+    col += sky * (glass * 0.75 * max(0., uSky - 1.) + lit * (down * 0.8 + walls * 0.26) * open) * worn;
+  }
   if (uChoose > 0.002) {
     col = hang(col, uv, lit, uSleeve0, 0., uShown.x, uLabel0);
     col = hang(col, uv, lit, uSleeve1, 1., uShown.y, uLabel1);
@@ -545,23 +568,27 @@ void main(){
         float dust = uBlinds > 0.5 ? 0.12 + 3.4 * smoke(air) : 0.35 + 0.9 * noise(air * 2.6 + vec3(uTime * 0.05, -uTime * 0.03, 0.));
         // Now and then a mote catches the light.
         float mote = step(0.992, noise(at * 34. + vec3(uTime * 0.11, -uTime * 0.07, uTime * 0.05)));
-        beam += film(vec2(b.x, -b.y) * 0.5 + 0.5) * (dust * (0.15 + 0.85 * uAir) + 14. * mote * move * min(uAir, 1.));
+        beam += film(vec2(b.x, -b.y) * 0.5 + 0.5) * (dust * (0.15 + 0.85 * min(uAir, 1.)) + 4. * mote * move * min(uAir, 1.));
       }
     }
     col += beam * far_ / 14. * 0.11 * power * dark * (1. - 0.55 * close_) * (1. - 0.6 * uSun);
   }
 
-  // Under water, the air is water. Turned up, the room is full of it: light stands in shafts under the skylight and the
-  // far wall draws away. What drifts in it goes with the current.
+  // The light coming down from the skylight, where there is something in the air to show it. It leans a little, breaks
+  // into shafts, and fades before it reaches you.
+  if (skyOpen() > 0.001 && worn > 0.001) {
+    float t = uTime * move;
+    vec2 o = (uv - vec2(0.5, -0.42)) * vec2(PHOTO, 1.);
+    float way = o.x / max(o.y, 0.05) + 0.06;
+    float rays = noise(vec3(way * 9. + t * 0.04, t * 0.05, 3.)) * 0.6 + noise(vec3(way * 23. - t * 0.03, t * 0.06, 9.)) * 0.4;
+    float shaft = (0.3 + smoothstep(0.3, 0.75, rays)) * edge(way, 0.6, 0.2) * smoothstep(0.045, 0.13, uv.y) * exp(-max(0., uv.y - 0.1) * 1.55);
+    // Over the film it thins out, so the picture is never lost.
+    col += skyColour() * shaft * skyOpen() * 0.36 * worn * (1. - 0.86 * inside * uThrow);
+  }
+
+  // Under water, the air is water. What drifts in it goes with the current.
   if (uWater > 0.001) {
-    float t = uTime * move, wet = uWater * (1. - uDay), open = smoothstep(1., 2.5, uAir);
-    vec2 o = (uv - vec2(0.5, -0.5)) * vec2(PHOTO, 1.);
-    float way = o.x / max(o.y, 0.05);
-    float rays = noise(vec3(way * 11. + t * 0.05, t * 0.06, 3.)) * 0.65 + noise(vec3(way * 27. - t * 0.04, t * 0.08, 9.)) * 0.35;
-    float shaft = smoothstep(0.36, 0.78, rays) * edge(way, 0.52, 0.22) * smoothstep(0.05, 0.16, uv.y) * exp(-max(0., uv.y - 0.12) * 1.9);
-    vec3 sea = vec3(0.3, 0.72, 0.86);
-    col = mix(col, sea * 0.2, open * 0.2 * wet);
-    col += sea * shaft * (0.07 * min(uAir, 1.) + 0.5 * open) * wet;
+    float wet = uWater * (1. - uDay);
     vec2 g = d.xy / d.z;
     float specks = 0.;
     for (int i = 0; i < 3; i++) {

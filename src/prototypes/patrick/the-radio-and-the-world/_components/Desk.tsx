@@ -76,7 +76,7 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
   }, []);
   useEffect(() => () => window.cancelAnimationFrame(glide.current), []);
 
-  const channels = [...record.desk.channels, { id: ROOM, name: 'Room', holds: 'air', what: record.desk.air }];
+  const channels = [...record.desk.channels, { id: ROOM, name: 'Room', holds: 'sky', what: 'the skylight' }];
   const set = (id: string, change: Partial<Fader>) => {
     window.cancelAnimationFrame(glide.current);
     onFaders({ ...now.current, [id]: { ...now.current[id]!, ...change } });
@@ -171,7 +171,7 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
                           step={0.005}
                           defaultValue={0.5}
                           aria-label={`${name}, which holds up ${what}`}
-                          aria-valuetext={off ? 'Off' : change === 0 ? 'Moving with the song' : trim < 0 ? `Turned down ${change}%` : `Turned up ${change}%`}
+                          aria-valuetext={off ? 'Off' : change === 0 ? (id === ROOM ? 'As mixed' : 'Moving with the song') : trim < 0 ? `Turned down ${change}%` : `Turned up ${change}%`}
                           onPointerDown={() => (grip.current = { id, there: null })}
                           onPointerUp={() => (grip.current = null)}
                           onPointerCancel={() => (grip.current = null)}

@@ -163,7 +163,7 @@ export function Gallery() {
     setFaders(next);
     for (const { id } of platter.current.desk.channels) playing.current?.level(id, loudness(next, id));
     sound.current?.shape(roomFor(next), sharedRoomMix.now().cuts);
-    sound.current?.speakers.open(roomed(next).far);
+    sound.current?.speakers.open(roomed(next));
   }, []);
 
   const play = useCallback(() => {
@@ -184,7 +184,7 @@ export function Gallery() {
     void song.load().then(() => {
       if (playing.current !== song) return;
       room.speakers.arrive(roomFor(mixed.current));
-      room.speakers.open(roomed(mixed.current).far);
+      room.speakers.open(roomed(mixed.current));
       song.start();
       // A mix you had made is kept for the next time round.
       if (!isPlain(mixed.current)) takeApart();
@@ -364,6 +364,7 @@ export function Gallery() {
     const lifted = RECORDS.map(() => 0);
     const plate = { x: 0, y: 0, w: 1, h: 1, on: 0 };
     let air = 1;
+    let sky = 1;
     let framed = 0;
     let last = performance.now();
     let clock = 0;
@@ -510,6 +511,8 @@ export function Gallery() {
       }
       const { near, far } = roomed(mixed.current);
       air += ((conducted ? near + 1.5 * far : 1) - air) * follow;
+      // How far the skylight is open: 1 as it is, 0 shut, 2 wide.
+      sky += ((conducted ? near + far : 1) - sky) * follow;
 
       hung = clamp(hung + (picking ? dt : -dt) * (calm ? 30 : 1.3), 0, 1);
       const narrow = wide < 0.8;
@@ -554,6 +557,7 @@ export function Gallery() {
       scene.set('uDesk', plate.x, plate.y, plate.w, plate.h);
       scene.set('uDeskOn', plate.on);
       scene.set('uAir', air);
+      scene.set('uSky', sky);
       scene.set('uDrift', up.tide);
       gone.tide += dt * up.tide ** 2 * 1.2;
       gone.rain += dt * up.rain;

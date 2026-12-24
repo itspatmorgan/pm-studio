@@ -121,6 +121,9 @@ export class Speakers {
   private vast: GainNode;
   private front: GainNode;
   private far: ConvolverNode;
+  /** The walls closed in: the two sides draw together, and the top goes as it does behind a shut door. */
+  private sides: GainNode;
+  private shut: BiquadFilterNode;
   /** When it will have finished coming forward. */
   private there = 0;
 
@@ -140,7 +143,37 @@ export class Speakers {
     this.vast.gain.value = 0;
     this.front = ctx.createGain();
     this.far = ctx.createConvolver();
-    this.input.connect(this.top).connect(this.near).connect(this.front).connect(space.direct);
+    this.shut = ctx.createBiquadFilter();
+    this.shut.type = 'lowpass';
+    this.shut.frequency.value = 20000;
+    this.sides = ctx.createGain();
+    const apart = ctx.createChannelSplitter(2);
+    const together = ctx.createChannelMerger(2);
+    const middle = ctx.createGain();
+    // What both sides share goes straight on; what they differ by goes through `sides`.
+    const flip = ctx.createGain();
+    middle.gain.value = 0.5;
+    this.sides.gain.value = 0.5;
+    flip.gain.value = -1;
+    const less = ctx.createGain();
+    less.gain.value = -1;
+    for (const node of [middle, this.sides, flip, less]) {
+      node.channelCount = 1;
+      node.channelCountMode = 'explicit';
+    }
+    apart.connect(middle, 0);
+    apart.connect(middle, 1);
+    apart.connect(this.sides, 0);
+    apart.connect(flip, 1).connect(this.sides);
+    middle.connect(together, 0, 0);
+    middle.connect(together, 0, 1);
+    this.sides.connect(together, 0, 0);
+    this.sides.connect(less).connect(together, 0, 1);
+    this.shut.connect(apart);
+    this.input.channelCount = 2;
+    this.input.channelCountMode = 'explicit';
+    together.connect(this.top).connect(this.near).connect(this.front).connect(space.direct);
+    this.input.connect(this.shut);
     this.input.connect(thin);
     thin.connect(this.wash).connect(space.reverb);
     thin.connect(this.echo).connect(space.echo);
@@ -159,11 +192,13 @@ export class Speakers {
       param.setTargetAtTime(value, now, glide);
   }
 
-  /** Moves the walls back: 0 is the room as it is, 1 a cavern with the music somewhere in it. */
-  open(wide: number) {
+  /** Moves the walls. `near` closes them in, from 1 as they are to 0. `far` moves them back, from 0 to a cavern at 1. */
+  open({ near, far: wide }: { near: number; far: number }) {
     if (wide > 0) this.far.buffer ??= cavern(this.space.ctx);
     const now = this.space.ctx.currentTime;
-    this.vast.gain.setTargetAtTime(0.95 * wide ** 0.9, now, 0.08);
+    this.vast.gain.setTargetAtTime(0.8 * wide ** 0.9, now, 0.08);
+    this.sides.gain.setTargetAtTime(0.5 * near, now, 0.08);
+    this.shut.frequency.setTargetAtTime(650 * (20000 / 650) ** near, now, 0.08);
     this.front.gain.setTargetAtTime(1 - 0.5 * wide, now, 0.08);
   }
 

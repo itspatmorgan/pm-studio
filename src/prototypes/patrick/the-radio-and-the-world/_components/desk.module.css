@@ -202,7 +202,7 @@
 .channel[data-holds='leaves'] {
   --glow: #9fd06a;
 }
-.channel[data-holds='air'] {
+.channel[data-holds='sky'] {
   --glow: #d9ecf5;
 }
 .name {

@@ -13,8 +13,9 @@ const PLAIN: Fader = { trim: 0, off: false };
 /** Where the moves run, along the length of a fader: resting, and playing in full. There is always room to go further. */
 const REST = 0.48;
 const FULL = 0.75;
-/** The room's own fader stands still until you move it: it has the reverb the song was mixed with. */
-const AIR = 0.25;
+/** The room's own fader stands still until you move it: it is in the middle, with the space the song
+ * was mixed in. Up opens the skylight and the walls draw back; down shuts it and they close in. */
+const SKY = 0.5;
 
 const clamp = (x: number, low: number, high: number) => Math.min(high, Math.max(low, x));
 
@@ -23,7 +24,7 @@ export const isPlain = (faders: Faders) => Object.values(faders).every(({ trim, 
 
 /** Where the record's own move has a fader at a moment of the song, 0 to 1. */
 export function moved(record: Disc, id: string, at: number) {
-  if (id === ROOM) return AIR;
+  if (id === ROOM) return SKY;
   const curve = PRESENCE[record.id][id]!;
   const x = clamp(at / EVERY, 0, curve.length - 1);
   const i = Math.floor(x);
@@ -46,9 +47,9 @@ export function loudness(faders: Faders, id: string) {
   if (!fader) return 1;
   return fader.off ? 0 : (fader.trim < 0 ? 1 + fader.trim : 1 + 0.25 * fader.trim) ** 2;
 }
-/** The room round the music: `near` is how much of its own reverb is left, `far` how far its walls have moved back. */
+/** The room round the music: `near` is 1 as it is and 0 closed right in, `far` how far its walls have moved back. */
 export function roomed(faders: Faders) {
   const fader = faders[ROOM];
   if (!fader) return { near: 1, far: 0 };
-  return fader.off ? { near: 0, far: 0 } : { near: Math.min(1, 1 + fader.trim), far: Math.max(0, fader.trim) };
+  return fader.off ? { near: 0, far: 0 } : { near: Math.min(1, 1 + fader.trim), far: Math.max(0, fader.trim) ** 0.65 };
 }

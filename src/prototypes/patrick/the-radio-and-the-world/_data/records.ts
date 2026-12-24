@@ -34,8 +34,6 @@ export type DeskSpec = {
   /** What brings the instruments together up to the level of the finished mix, and how late their files run, in seconds. */
   level: number;
   late: number;
-  /** What the room's own fader holds. */
-  air: string;
   /** Its faders. Each has its own moves through the song (_data/presence.ts), and the room follows the fader. */
   channels: { id: string; name: string; holds: Holds; what: string; src: string }[];
 };
@@ -88,7 +86,6 @@ export const RECORDS: Disc[] = [
     desk: {
       level: 2.755,
       late: 805 / 44100,
-      air: 'the air',
       channels: [
         { id: 'piano', name: 'Piano', holds: 'candles', what: 'the candles', src: piano },
         { id: 'guitar', name: 'Guitar', holds: 'lamp', what: 'the film', src: guitar },
@@ -120,7 +117,6 @@ export const RECORDS: Disc[] = [
     desk: {
       level: 0.989,
       late: 1024 / 44100,
-      air: 'the smoke',
       channels: [
         { id: 'horns', name: 'Horns', holds: 'neon', what: 'the neon', src: horns },
         { id: 'keys', name: 'Keys', holds: 'candles', what: 'the candles', src: noirKeys },
@@ -152,7 +148,6 @@ export const RECORDS: Disc[] = [
     desk: {
       level: 0.989,
       late: 1024 / 44100,
-      air: 'the haze',
       channels: [
         { id: 'keys', name: 'Keys', holds: 'lamp', what: 'the film', src: keys },
         { id: 'pad', name: 'Pad', holds: 'sun', what: 'the sun', src: pad },
