@@ -222,17 +222,19 @@ vec2 withoutArm(vec2 uv){
   return length(q) < RIM ? RECORD - q / vec2(PHOTO, 1.) : uv + vec2(0.0088 / PHOTO, 0.);
 }
 
+// Whether that is still behind what the record comes out of: the top of something, or, as a negative, the bottom of it.
+bool hid(vec2 uv, vec3 how){ return how.y < 0. ? uv.y < -how.y : uv.y > how.y; }
 // Where on a flying record this is, against its edge, or well outside it if it isn't there or is still behind something.
 vec2 flying(vec2 uv, vec4 at, vec3 how){
-  if (how.z < 0.5 || uv.y > how.y) return vec2(9.);
+  if (how.z < 0.5 || hid(uv, how)) return vec2(9.);
   return (uv - at.xy) * vec2(PHOTO, 1.) / at.z;
 }
 // The shadow it throws on whatever is under it: close and dark when it is nearly down, far and soft when it is not.
 float flyingShade(vec2 uv, vec4 at, vec3 how){
-  if (how.z < 0.5) return 0.;
+  if (how.z < 0.5 || hid(uv, how)) return 0.;
   vec2 q = (uv - at.xy) * vec2(PHOTO, 1.) / at.z - vec2(0.16, 0.34) * at.w;
   float soft = 0.05 + 0.5 * at.w;
-  return (0.6 - 0.28 * at.w) * smoothstep(1. + soft, 1. - soft, length(q)) * step(uv.y, how.y);
+  return (0.6 - 0.28 * at.w) * smoothstep(1. + soft, 1. - soft, length(q));
 }
 
 vec3 film(vec2 uv){
@@ -250,6 +252,36 @@ vec3 thrown(vec2 f, float weave){
   c *= 1. - 0.5 * low * uSay;
   c += vec3(1., 0.95, 0.84) * word * uSay;
   return c * (1. - 0.3 * pow(length(f - 0.5) * 1.5, 3.));
+}
+
+// A record close to. The one in the photograph is small, so once one is nearer to you than that it is drawn: what it
+// would give back under a white light, with q across it from -1 to 1 and soft the size of one pixel there.
+float over_ = 0.;
+float bar(vec2 p, vec2 at, vec2 half_, float soft){ vec2 d = abs(p - at) - half_; return smoothstep(soft, -soft, max(d.x, d.y)); }
+vec3 pressing(vec2 q, float spin, vec3 dye, float soft){
+  float r = length(q), a = atan(q.y, q.x);
+  // The light lies across it in two fans, as it does on anything turned on a lathe, broken up by what is in the grooves.
+  float fan = abs(cos(a - 2.25)), broad = pow(fan, 6.), tight = pow(fan, 44.);
+  float loud = noise(vec3(r * 46., 1., 4.)) * 0.65 + noise(vec3(r * 130., 3., 9.)) * 0.35;
+  float cut = smoothstep(0.385, 0.4, r) * smoothstep(0.978, 0.962, r);
+  float between_ = smoothstep(0.009, 0.004, min(abs(r - 0.53), min(abs(r - 0.672), abs(r - 0.815))));
+  float line = sin(r * 330.) * smoothstep(0.0085, 0.004, soft);
+  vec3 c = vec3(0.021, 0.02, 0.021);
+  c += vec3(0.93, 0.97, 1.) * (broad * (0.035 + 0.13 * loud) + tight * (0.08 + 0.16 * loud)) * mix(0.55, 1. - 0.6 * between_, cut);
+  c *= 1. + 0.3 * line * cut * (1. - between_);
+  c += 0.012 * between_ * cut;
+  // Its edge is rounded, and catches what is above it.
+  c += vec3(0.95, 0.97, 1.) * 0.13 * smoothstep(0.016, 0.003, abs(r - 0.985)) * (0.25 + 0.75 * smoothstep(-0.2, 1., -sin(a)));
+  // The label goes round, and the light on it doesn't.
+  vec2 t = vec2(cos(spin) * q.x + sin(spin) * q.y, -sin(spin) * q.x + cos(spin) * q.y);
+  vec3 paper = dye * (0.8 + 0.1 * broad);
+  float type_ = bar(t, vec2(0., -0.17), vec2(0.15, 0.017), soft) + bar(t, vec2(0., -0.115), vec2(0.085, 0.008), soft);
+  type_ += bar(t, vec2(-0.17, 0.), vec2(0.05, 0.007), soft) + bar(t, vec2(0.18, 0.), vec2(0.04, 0.007), soft);
+  type_ += bar(t, vec2(0., 0.13), vec2(0.13, 0.007), soft) + bar(t, vec2(0., 0.165), vec2(0.1, 0.007), soft) + bar(t, vec2(0., 0.2), vec2(0.12, 0.007), soft);
+  paper *= 1. - 0.72 * min(type_, 1.);
+  paper *= 1. - 0.12 * smoothstep(0.008 + soft, 0.002, abs(r - 0.31));
+  c = mix(c, paper, smoothstep(0.342 + soft, 0.342 - soft, r));
+  return mix(c, vec3(0.02), smoothstep(0.024 + soft, 0.024 - soft, r));
 }
 
 // One sleeve on its own small ledge on the wall, with its name lettered beside it. It is lit by whatever the wall is lit
@@ -280,10 +312,9 @@ vec3 hang(vec3 col, vec3 wall, vec2 uv, vec3 lit, vec4 at, float n, float shown,
   vec3 light = wall * 0.95 + lamp * (0.42 + 0.3 * at.w);
   // The record looks out of the top.
   vec2 disc = s + vec2(0., 0.3 * at.w);
-  float r = length(disc), a = atan(disc.y, disc.x);
+  float r = length(disc);
   float soft = fine / grown;
-  vec3 vinyl = vec3(0.035) + 0.09 * pow(max(0., cos(a + 1.1)), 10.) + 0.012 * sin(r * 260.);
-  vinyl = mix(vinyl, label * 0.8, smoothstep(0.31 + soft, 0.31 - soft, r));
+  vec3 vinyl = pressing(disc / 0.96, 0.6, label, soft);
   c = mix(c, vinyl * light, smoothstep(0.96 + soft, 0.96 - soft, r) * step(s.y, -0.9) * step(0.01, at.w) * full);
   vec2 b = abs(s) - 1.;
   float card = smoothstep(soft, -soft, max(b.x, b.y));
@@ -295,7 +326,7 @@ vec3 hang(vec3 col, vec3 wall, vec2 uv, vec3 lit, vec4 at, float n, float shown,
   vec2 w = mix(vec2(q.x / h * 0.5 + 0.5, (q.y / h - 1.13) / 0.6667), vec2((q.x / h - 1.2) / 2.6, (q.y / h + 0.5) / 0.8667), uBeside);
   if (w.x > 0.004 && w.x < 0.996 && w.y > 0. && w.y < 1.) {
     float ink = texture2D(uSleeves, vec2((n + w.x) / 4., 0.755 + 0.24 * w.y)).r;
-    c = mix(c, mix(min(c + 0.62 * vec3(1., 0.96, 0.88), 0.92), c * 0.14, smoothstep(0.45, 0.8, uDay)), ink);
+    c = mix(c, mix(min(c + 0.62 * vec3(1., 0.96, 0.88), 0.92), c * 0.14, smoothstep(0.45, 0.8, uDay)), ink * (1. - over_));
   }
   return mix(col, c, shown);
 }
@@ -431,10 +462,15 @@ void main(){
     float warp = 1. + 0.5 * sin(uSpin + r * 400.);
     float gloss = max(uTurning, aloft);
     lit += 0.07 * sheen * grooves * warp * gloss; night += 0.03 * sheen * grooves * warp * gloss;
-    // Near to, its grooves can be seen.
-    float near_ = aloft * smoothstep(0.034, 0.06, max(uFly0.z * uFlight0.z, uFly1.z * uFlight1.z));
-    float fine_ = 0.014 * sin(r * 6400.) * smoothstep(0.0105, 0.012, r) * near_;
-    lit += fine_; night += fine_ * 0.4;
+  }
+  float close_ = 0.;
+  vec3 pressed = vec3(0.);
+  if (aloft > 0.5) {
+    over_ = 1.;
+    float size = dot(f0, f0) < 1. ? uFly0.z : uFly1.z;
+    close_ = smoothstep(0.034, 0.048, size);
+    pressed = pressing(disc / RIM, spin, dye, uZoom / uRes.y / (2. * LENS_TAKES.y) / size);
+    lit = mix(lit, pressed, close_); night = mix(night, pressed * vec3(0.5, 0.42, 0.36), close_);
   }
 
   // The arm goes in across the record as the song plays: a bent tube, a head with the needle in it, and its shadow.
@@ -485,6 +521,7 @@ void main(){
     float film_ = noise(vec3(pane.x * 6., pane.y * 9. - uRain.y * move * 0.5, 2.));
     vec2 bent = vec2((bead - 0.5) * 0.0042 + (film_ - 0.5) * 0.003, (bead - 0.5) * 0.012) * glass * min(1.4, uRain.x);
     vec3 noir = snuffed(texture2D(uNoir, clamp(held + bent, 0.003, 0.997)).rgb, corner) * noirInk;
+    noir = mix(noir, pressed * 0.32, close_);
     noir = mix(noir * (1. - armShade), vec3(0.62, 0.56, 0.46), arm);
     noir += vec3(0.5, 0.14, 0.13) * glass * smoothstep(0.72, 0.9, bead) * 0.35 * uRain.x;
     noir *= 1. + warm * waver * 0.1 * move;
@@ -560,6 +597,11 @@ void main(){
     col += sky * (glass * 0.75 * max(0., uSky - 1.) + lit * (down * 0.8 + walls * 0.26) * open) * worn;
   }
   vec3 bareWall = col;
+  // Its outline is as smooth as anything else on the wall.
+  if (aloft > 0.5 && uBehind > 0.5) {
+    float at_ = (1. - r / RIM) * uFly1.z / (uZoom / uRes.y / (2. * LENS_TAKES.y));
+    col = mix(plainWall * plainLit * 0.62, col, clamp(at_ / 1.5, 0., 1.));
+  }
   // One going in behind the sleeves is under them, and so is its shadow.
   bool under = uBehind > 0.5 && uFlight1.z > 0.5;
   if (under && aloft < 0.5) col *= 1. - 0.7 * flyingShade(uv, uFly1, uFlight1);

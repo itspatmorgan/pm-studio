@@ -28,18 +28,28 @@ export const fromShelf = (disc: Disc): Flight => ({ disc, from: STANDING, edge: 
 export const toShelf = (disc: Disc): Flight => ({ disc, from: STANDING, edge: TOPS, off: true, began: performance.now(), takes: 1.25 });
 
 /** The button's own record, on its way behind the sleeve it belongs in as the records go up on the wall. */
-export type Slip = { disc: Disc; from: Place; began: number };
+export type Slip = {
+  disc: Disc;
+  /** Where it was, and how far round. Not there until it is out of the button as far as it comes. */
+  from?: Place & { turn: number };
+  began: number;
+};
 const SLIPS = 1.15;
-/** Where that one is now, with its sleeve hanging at `to`. It rises clear of the button first, and then grows into its place. */
-export function slipped({ from, began }: Slip, to: Place, now: number) {
+/** How much of it shows under the button when your hand is on it: enough to see its label, and to hide the rest of it behind. */
+const SHOWS = 0.64;
+/** Where it is while it waits, `out` of the way out, under a button whose lower edge is at `v`. */
+export const peeking = (u: number, v: number, r: number, out: number): Place => ({ u, v: v - r + 2 * r * SHOWS * out, r });
+
+/** Where that one is now, with its sleeve hanging at `to`. It drops clear of the button first, and then grows into its place. */
+export function slipped({ began }: Slip, from: Place & { turn: number }, to: Place, now: number) {
   const t = between((now - began) / 1000 / SLIPS);
   const out = smooth(t / 0.55);
   const over = smooth((t - 0.08) / 0.92);
   return {
     u: mix(from.u, to.u, over),
-    v: mix(from.v, to.v, over) - from.r * 1.2 * out * (1 - over),
+    v: mix(from.v, to.v, over) + from.r * 0.7 * out * (1 - over),
     r: mix(from.r, to.r, over),
-    turn: 5 * (1 - over),
+    turn: from.turn * (1 - over),
     done: t >= 1,
   };
 }

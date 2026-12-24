@@ -8,15 +8,12 @@
   gap: 0.5rem;
   transform-origin: 0 0;
 }
-/* It comes back with the lettering, and leaves with it. The record is the room's to draw from here. */
+/* It comes back with the lettering, and leaves with it. The record under it is the room's to draw. */
 .label button {
   animation: back 0.5s 0.25s both;
 }
-.label[data-parting] .record {
-  visibility: hidden;
-}
 .label[data-parting] button {
-  animation: gone 0.4s ease-in both;
+  animation: gone 0.2s ease-in both;
 }
 @keyframes gone {
   to {
@@ -54,55 +51,17 @@
     transform 0.45s cubic-bezier(0.2, 0.75, 0.2, 1),
     box-shadow 0.45s;
 }
-/* Tucked in behind the sleeve, a little smaller than it is tall. */
-.record {
-  position: absolute;
-  top: 0.125rem;
-  right: 0.125rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1);
-}
-.record i {
-  display: block;
-  height: 100%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, #f7f3ec 0 4%, #c8402c 5% 32%, #0b0a0a 34% 37%, #0000 38%),
-    conic-gradient(from 20deg, #fff0 0 8%, #ffffff4d 13%, #fff0 19% 56%, #ffffff3d 62%, #fff0 69%),
-    repeating-radial-gradient(circle, #14110f 0 1px, #2a2624 1.5px 2px);
-  /* Thirty-three and a third turns a minute, once it is out. */
-  animation: turn 1.8s linear infinite paused;
-}
-.choose:focus-visible .record,
-.choose:active .record {
-  transform: translateY(-55%);
-}
-.choose:focus-visible i,
-.choose:active i {
-  animation-play-state: running;
-}
 @media (hover: hover) {
-  .choose:hover .record {
-    transform: translateY(-55%);
-  }
-  .choose:hover i {
-    animation-play-state: running;
-  }
   .choose:hover .sleeve {
-    transform: translateY(0.0625rem);
-    box-shadow: 0 0.3rem 0.9rem #0000004d;
+    transform: translateY(-0.0625rem);
+    box-shadow: 0 0.2rem 0.55rem #00000059;
   }
 }
-/* Pressed, it goes down against the wall and the record comes further out. */
+/* Pressed, it goes down against the wall. */
 .choose.choose:active .sleeve {
   transform: none;
   box-shadow: none;
   transition-duration: 0.08s;
-}
-.choose.choose:active .record {
-  transform: translateY(-68%);
-  transition-duration: 0.12s;
 }
 .choose:focus-visible {
   outline: none;
@@ -111,22 +70,13 @@
   outline: 2px solid #1f1b17;
   outline-offset: 2px;
 }
-@keyframes turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .label button,
   .label[data-parting] button {
     animation: none;
   }
-  .sleeve,
-  .record {
+  .sleeve {
     transition: none;
-  }
-  .record i {
-    animation: none;
   }
 }
 /* Where the wall isn't in view, or is too small to read, they are at the foot of the view instead. */

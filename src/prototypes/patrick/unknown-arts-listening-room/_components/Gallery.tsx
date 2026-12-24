@@ -16,7 +16,7 @@ import { Foot } from './Strip';
 import { holding, isPlain, loudness, plainFaders, roomed, type Faders } from '../_lib/automation';
 import { stage, still, type Stage } from '../_lib/gl';
 import { projectorist } from '../_lib/projector';
-import { across, flown, fromShelf, slipped, toShelf, PLATTER, type Flight, type Place, type Slip } from '../_lib/flight';
+import { across, flown, fromShelf, peeking, slipped, toShelf, PLATTER, type Flight, type Place, type Slip } from '../_lib/flight';
 import { LAST, PHOTO, SLOTS, Sleeves, fromMiddle, hangAt, lookAt } from '../_lib/sleeves';
 import { Reactions } from '../_lib/reactions';
 import type { Turntable } from '../_lib/turntable';
@@ -96,6 +96,11 @@ function thingAt(seen: { u: number; v: number } | null): Thing {
   if (Math.abs(u - FILM_AT.u) < FILM_AT.wide && Math.abs(v - FILM_AT.v) < FILM_AT.high) return 'film';
   return null;
 }
+
+/** Where along the row the wall opens, with this record last on the player. */
+const opensAt = (last: Disc) => clamp(RECORDS.indexOf(last) - 1, 0, LAST);
+/** The record hanging in the middle when the wall comes into view. It is the one in the button. */
+const middle = (el: HTMLElement, row: number) => RECORDS[el.clientWidth < el.clientHeight * 0.8 ? row : Math.min(RECORDS.length - 1, row + 1)]!;
 
 /** Where a point of the photograph is on the canvas, in pixels: seenAt the other way round. */
 function placeOf(el: HTMLCanvasElement, u: number, v: number, { yaw, pitch, zoom }: { yaw: number; pitch: number; zoom: number }) {
@@ -323,7 +328,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       reached.current = false;
       look.current.set = performance.now();
       Object.assign(wall.current, { up, trying: null, taken: null, turning: null });
-      if (up) wall.current.row = clamp(RECORDS.indexOf(platter.current) - 1, 0, LAST);
+      if (up) wall.current.row = opensAt(platter.current);
       const el = canvas.current;
       if (!up || !el) {
         stand();
@@ -338,18 +343,16 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
   );
 
   /** The button's record leaves it, and goes in behind the sleeve hanging in the middle. */
-  const slip = (box: DOMRect) => {
+  const slip = () => {
     choose(true);
     const el = canvas.current;
     if (!el || still()) return;
-    const frame = el.getBoundingClientRect();
-    const at = seenAt(frame, box.left + box.width / 2, box.top + box.height / 2, look.current);
-    const { row } = wall.current;
-    const disc = RECORDS[el.clientWidth < el.clientHeight * 0.8 ? row : Math.min(RECORDS.length - 1, row + 1)]!;
-    if (at) deck.current.slip = { disc, from: { ...at, r: ((box.height / 2 / el.clientHeight) * look.current.zoom) / (2 * TAKES.y) }, began: performance.now() };
+    deck.current.slip = { disc: middle(el, wall.current.row), began: performance.now() };
     setParting(true);
     window.setTimeout(() => setParting(false), 500);
   };
+  /** Whether you are getting about by the Tab key. */
+  const keyed = useRef(false);
   const read = (open: boolean) => {
     setReading(open);
     setMixing(false);
@@ -359,6 +362,11 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       window.setTimeout(() => {
         const main = canvas.current?.closest('main');
         const about = [...(main?.querySelectorAll<HTMLElement>('[data-about]') ?? [])].find(el => el.checkVisibility({ visibilityProperty: true }));
+        // It says where the keys are only to someone using them.
+        if (about && !keyed.current) {
+          about.dataset.quiet = '';
+          about.addEventListener('blur', () => delete about.dataset.quiet, { once: true });
+        }
         (about ?? main)?.focus({ preventScroll: true });
       }, 60);
   };
@@ -451,6 +459,10 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     /** Which strip the metal is under, and where it was when it changed from another. */
     let under: Element | null = null;
     let wasLow = false;
+    /** The button's record: how far out from under it, how far round, and where in the photograph the button's lower edge is. */
+    let peek = 0;
+    let turned = 0;
+    let sign: Place | null = null;
     let cut = { x: 0, y: 0, w: 1, h: 1, at: -Infinity };
     let air = 1;
     let sky = 1;
@@ -572,6 +584,10 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
         if (!label.current.hasAttribute('data-parting')) {
           label.current.toggleAttribute('data-low', low);
           if (low !== wasLow) setLow((wasLow = low));
+          const { offsetWidth: w, offsetHeight: h } = label.current.firstElementChild as HTMLElement;
+          const frame = el.getBoundingClientRect();
+          const at = low ? null : seenAt(frame, frame.left + from.x + (w * near) / 2, frame.top + from.y + h * near, l);
+          sign = at && { ...at, r: ((w * near * 0.43) / el.clientHeight) * (l.zoom / (2 * TAKES.y)) };
         }
         label.current.style.transform = `translate(${from.x.toFixed(1)}px, ${from.y.toFixed(1)}px) scale(${near.toFixed(4)})`;
       }
@@ -663,15 +679,31 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       });
       // The button's record has the second place while nothing is on its way off the player.
       const into = d.slip && !d.off ? RECORDS.indexOf(d.slip.disc) : -1;
-      if (d.slip && into >= 0 && picking) {
+      // It is out from under the button while your hand is there, and all the way out before it goes anywhere.
+      const called = d.slip && !d.slip.from;
+      const wanted = !d.off && (called || (reached.current && !picking));
+      peek = calm ? (wanted ? 1 : 0) : peek + ((wanted ? 1 : 0) - peek) * (1 - Math.exp(-dt * (called ? 16 : 7)));
+      if (sign && peek > 0.002) {
+        turned += dt * (calm ? 0 : 1.2);
+        const is = peeking(sign.u, sign.v, sign.r, peek);
+        const showing = d.slip?.disc ?? middle(el, opensAt(platter.current));
+        scene.set('uFly1', is.u, is.v, is.r, 0.25);
+        scene.set('uFlight1', turned + 2 * peek, -(sign.v - 0.002), 1);
+        scene.set('uFlyInk1', ...showing.label);
+        if (called && peek > 0.985) {
+          Object.assign(d.slip!, { from: { ...is, turn: turned + 2 * peek }, began: now });
+          peek = 0;
+        }
+      } else if (peek <= 0.002) turned = 0;
+      if (d.slip?.from && into >= 0 && picking) {
         const hang = hangAt(fromMiddle(into, row), narrow);
-        const is = slipped(d.slip, { u: hang.u, v: hang.v, r: hang.half * 0.96 }, now);
+        const is = slipped(d.slip, d.slip.from, { u: hang.u, v: hang.v, r: hang.half * 0.96 }, now);
         scene.set('uFly1', is.u, is.v, is.r, 0.25);
         scene.set('uFlight1', is.turn, 9, 1);
         scene.set('uFlyInk1', ...d.slip.disc.label);
         if (is.done) d.slip = null;
-      } else d.slip = null;
-      scene.set('uBehind', d.slip ? 1 : 0);
+      } else if (d.slip?.from || !picking) d.slip = null;
+      scene.set('uBehind', d.slip || peek > 0.002 ? 1 : 0);
       scene.set('uAboard', d.aboard ? 1 : 0);
       shelf.current?.toggleAttribute('data-dark', day < 0.6);
       shelf.current?.toggleAttribute('data-narrow', narrow);
@@ -809,7 +841,9 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       className={css.scene}
       tabIndex={-1}
       onKeyDown={keys}
+      onKeyDownCapture={event => event.key === 'Tab' && (keyed.current = true)}
       onPointerDownCapture={() => {
+        keyed.current = false;
         if (sound.current) return;
         const { murmur } = wake();
         // A press that puts the record on should not be met by a room full of voices first.
@@ -850,7 +884,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
         {said}
       </p>
       {(parting || (!choosing && !on)) && <WallLabel place={label} parting={parting} onChoose={slip} onAbout={() => read(true)} onNear={near => (reached.current = near && !parting)} />}
-      {low && !choosing && !on && !reading && <Foot onChoose={slip} onOpen={() => read(true)} />}
+      {low && !choosing && !on && !reading && <Foot onChoose={() => choose(true)} onOpen={() => read(true)} />}
       {reading && <Insert howItWasMade={howItWasMade} sources={sources} onClose={() => read(false)} />}
       {!choosing && on && !reading && (
         <Desk

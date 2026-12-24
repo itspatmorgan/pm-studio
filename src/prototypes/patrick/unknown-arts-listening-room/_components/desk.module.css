@@ -408,6 +408,14 @@
   outline: 2px solid #1b1510;
   outline-offset: 2px;
 }
+/* The keys are back on it, but the hand that closed the insert was on a mouse or a screen. */
+.desk .about[data-quiet],
+.aside[data-quiet] {
+  outline: none;
+}
+.aside[data-quiet]:not(:hover) {
+  background: var(--background);
+}
 @media (max-width: 48rem) {
   .desk {
     right: 0.5rem;

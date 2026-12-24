@@ -6,12 +6,11 @@ import css from './label.module.css';
 type Props = {
   /** Its own element: whoever draws the room keeps it in place on the wall. */
   place: RefObject<HTMLDivElement | null>;
-  /** Pressed. `record` is where the button's own record is on the screen. */
-  onChoose(record: DOMRect): void;
+  onChoose(): void;
   onAbout(): void;
-  /** Pressed already: the record has gone to the wall, and the sleeve it was in goes with the lettering. */
+  /** Pressed already: the record is on its way to the wall, and the button goes with the lettering. */
   parting: boolean;
-  /** Your hand is on the button, or has left it. The room gets ready. */
+  /** Your hand is on the button, or has left it. The room gets ready, and a record slips out from under the button. */
   onNear(near: boolean): void;
 };
 
@@ -22,16 +21,12 @@ export function WallLabel({ place, parting, onChoose, onAbout, onNear }: Props) 
       <button
         type="button"
         className={css.choose}
-        onClick={event => onChoose(event.currentTarget.firstElementChild!.getBoundingClientRect())}
+        onClick={() => onChoose()}
         onPointerEnter={event => event.pointerType === 'mouse' && onNear(true)}
         onPointerLeave={() => onNear(false)}
         onFocus={event => event.currentTarget.matches(':focus-visible') && onNear(true)}
         onBlur={() => onNear(false)}
       >
-        {/* The button is a sleeve: a record rises out of the top of it as you reach for it. */}
-        <span className={css.record} aria-hidden="true">
-          <i />
-        </span>
         <span className={css.sleeve}>
           <Icon of="play" />
           Play a record

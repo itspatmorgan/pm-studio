@@ -45,10 +45,10 @@ export const Square = ({ of, label, className = '', ...rest }: SquareProps) => (
 export const Aside = ({ onOpen }: { onOpen(): void }) => <Square of="about" label="About the room" data-about onClick={onOpen} />;
 
 /** What is on the wall under the room's name, at the foot of the view while its place on the wall is out of sight. */
-export function Foot({ onChoose, onOpen }: { onChoose(sign: DOMRect): void; onOpen(): void }) {
+export function Foot({ onChoose, onOpen }: { onChoose(): void; onOpen(): void }) {
   return (
     <div className={css.foot}>
-      <button type="button" className={css.play} onClick={event => onChoose(event.currentTarget.firstElementChild!.getBoundingClientRect())}>
+      <button type="button" className={css.play} onClick={() => onChoose()}>
         <Icon of="play" />
         <span>Play a record</span>
       </button>
