@@ -1,6 +1,98 @@
 {
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
   "files": {
+    "board/above.jpg": {
+      "sha256": "3f32798683b0e205a161656323a849eaa53f0ca3142c13f45a17a8383aefc952",
+      "size": 21607
+    },
+    "board/all.jpg": {
+      "sha256": "34f2395f2900af23fb718377c9d06dd204ab8e9e789a5cf86ecdeb9abb6b2c65",
+      "size": 24529
+    },
+    "board/chicago.jpg": {
+      "sha256": "fc4cb8fc7ff9669dd3e3ffe186f9dd232185d3c0553c8020d00fd23730fecee3",
+      "size": 25810
+    },
+    "board/close.jpg": {
+      "sha256": "b89e46df91aa1176c93c9fd15af768850f1125b87803ebc53599892bfa8f7643",
+      "size": 20906
+    },
+    "board/door.jpg": {
+      "sha256": "70a948d7253b73c6dc1e8909271ca7fb494ec0d3c751bec05ba8a2faaee8a62c",
+      "size": 17896
+    },
+    "board/embrace.jpg": {
+      "sha256": "5e2bd26727551b2bd703da1db4d18b17a5afed8b016d09fe8bfd140737acca8f",
+      "size": 25450
+    },
+    "board/far.jpg": {
+      "sha256": "053e41eb6f45d3706693647064c414159f52212ffea89178cfa03c71b496a414",
+      "size": 20792
+    },
+    "board/fire.jpg": {
+      "sha256": "84deba270e3f0c15b559d3847b4b96d5e3a084309841a82e3ae9de6ada6eeb05",
+      "size": 19863
+    },
+    "board/grass.jpg": {
+      "sha256": "86728ce58973ce9dcce8308b05074b1b3bc31979ae827dc0ceaeb5e9f9223cfa",
+      "size": 25024
+    },
+    "board/headlights.jpg": {
+      "sha256": "ceffc4b651887713b5176bd8bb3e51ad76cda295380050151715c4cbb1382b12",
+      "size": 4391
+    },
+    "board/here.jpg": {
+      "sha256": "63666f8f8c278d94220307ac51d276ff59be3093b51975e02f5b6a60002d0445",
+      "size": 21913
+    },
+    "board/kiss.jpg": {
+      "sha256": "fbc55a5b3243e7378ffdaedf8325ab6661190569bc30e1e1c79912894ecaceb1",
+      "size": 24981
+    },
+    "board/laugh.jpg": {
+      "sha256": "2c3d18bad6c411f00dda20831cbdc924dfc9bcefc53495eb5ad4a68da2d8e565",
+      "size": 17139
+    },
+    "board/losangeles.jpg": {
+      "sha256": "2aeb984651d5f703c6de7456a433535491af5b1592d0cf415d25a45c5efd4ce8",
+      "size": 20626
+    },
+    "board/newyork.jpg": {
+      "sha256": "b24a77c1221f486815e1025f373635e45d5850ecc6c5d0963e7d9010477003c6",
+      "size": 30688
+    },
+    "board/pickup.jpg": {
+      "sha256": "b17b2184f2589a759a99e48e529a8333094188fac981daf322c21219d400358f",
+      "size": 29587
+    },
+    "board/road.jpg": {
+      "sha256": "bdad3b44e5f70f6c9574a4cbf9c46f51f2737b7e45971287d6b50db1226d2056",
+      "size": 25819
+    },
+    "board/sky.jpg": {
+      "sha256": "5e5cb2b812253eca0b20568ece535b04dbd70f428c08bf0c8ace859ab8c4ff59",
+      "size": 25069
+    },
+    "board/street.jpg": {
+      "sha256": "1e2b2899374ebe34ad90bdeb0cc5375f90210593660a031889e5d7bcb11dfa1e",
+      "size": 33371
+    },
+    "board/threshold.jpg": {
+      "sha256": "4c444bbf5673507f79d6eaa98541f25eb66cab8b032bafc1b1f6d0bc3044430f",
+      "size": 21306
+    },
+    "board/together.jpg": {
+      "sha256": "839c224ab7abde27ce51976032e3638ccaf431969825416d00601f1328164686",
+      "size": 22444
+    },
+    "board/town.jpg": {
+      "sha256": "27fdcb7e8155af8e4ebdf8b2ba61210147484a994478e442868c724d736bf40a",
+      "size": 20759
+    },
+    "board/window.jpg": {
+      "sha256": "f46bd896b56cf9329821dd30001d853766b0d2d23a7a3bf15bf86407485f03df",
+      "size": 17319
+    },
     "excerpts/bass.m4a": {
       "sha256": "e03701ca3b017c2ded2ddca02b78155b8bcd2adf6a40470ba3486afa754d5d27",
       "size": 775430

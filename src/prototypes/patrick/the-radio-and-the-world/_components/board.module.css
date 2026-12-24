@@ -1,0 +1,217 @@
+.page {
+  min-height: 100vh;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  padding-bottom: 7rem;
+  background: var(--background, #faf8f4);
+  color: var(--foreground, #1b1510);
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+}
+.sheet {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+.kicker,
+.label {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground, #6f6255);
+}
+.pitch {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.5rem 2.5rem;
+  margin: 1.5rem 0 0;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line, #0003);
+  border-bottom: 1px solid var(--line, #0003);
+}
+.pitch h2 {
+  margin: 0.4rem 0 0.3rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.pitch p {
+  margin: 0;
+  line-height: 1.5;
+}
+.shape {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 4.5rem;
+  margin-top: 2rem;
+}
+.bar {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: var(--pen, #4a3726);
+  opacity: 0.35;
+  cursor: pointer;
+}
+.bar[aria-current='true'] {
+  opacity: 1;
+}
+.act {
+  margin-top: 3rem;
+}
+.actHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line, #0003);
+}
+.actHead h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.actHead em {
+  font-size: 1.15rem;
+  color: var(--pen, #4a3726);
+}
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 2rem 1.5rem;
+  margin-top: 1.25rem;
+}
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  margin: 0;
+  scroll-margin: 6rem;
+}
+.screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #0b0908;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+.now .screen {
+  outline-color: var(--pen, #4a3726);
+}
+.film {
+  display: flex;
+  width: calc(var(--fills) * 100%);
+  height: calc(var(--fills) * 100%);
+  filter: sepia(0.35) contrast(1.05);
+  box-shadow: 0 0 2.5rem 0.4rem #e8c58a22;
+}
+.film img {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+}
+.film img + img {
+  border-left: 2px solid #0b0908;
+}
+.missing {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  background: repeating-linear-gradient(135deg, #e8c58a2e 0 1px, transparent 1px 7px);
+  color: #e8c58a;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.parts {
+  display: flex;
+  gap: 3px;
+}
+.part {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--pen, #4a3726);
+  border-radius: 50%;
+}
+.on {
+  background: var(--pen, #4a3726);
+}
+.words {
+  margin: 0;
+  font-size: 1.1rem;
+  font-style: italic;
+  line-height: 1.35;
+}
+.words span {
+  display: block;
+}
+.panel p {
+  margin: 0;
+  line-height: 1.45;
+}
+.does {
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--pen, #4a3726);
+}
+.needs {
+  color: var(--muted-foreground, #6f6255);
+  font-size: 0.92rem;
+}
+.player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem clamp(1.25rem, 4vw, 3rem);
+  background: var(--stock, #dccbad);
+  border-top: 1px solid var(--line, #0003);
+}
+.play {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--pen, #4a3726);
+  border-radius: 999px;
+  background: var(--pen, #4a3726);
+  color: var(--background, #faf8f4);
+  font: inherit;
+  cursor: pointer;
+}
+.player input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--pen, #4a3726);
+}
+.where {
+  font-variant-numeric: tabular-nums;
+}
+.foot {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line, #0003);
+  color: var(--muted-foreground, #6f6255);
+  line-height: 1.5;
+}
