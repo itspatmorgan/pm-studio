@@ -5,11 +5,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { LOOP } from '../_data/flood';
 import hall from '../hosted-media/found/gallery-murmur.m4a';
-import { Murmur } from '../_lib/murmur';
+import { Listening } from '../_lib/listening';
 import { BIN, peaksOf } from '../_lib/peaks';
 import { GROUPS, HALL_SECONDS, KEYS, PARAMS, kept, type Cut, type Param, type RoomMix } from '../_lib/roomMix';
 import { sharedRoomMix, useRoomMix, type Part } from '../_lib/sharedRoomMix';
-import { STEM_FILES, STEM_IDS, Stems, type StemId } from '../_lib/stems';
+import { STEM_FILES, STEM_IDS, type Stems, type StemId } from '../_lib/stems';
 import css from './mixing.module.css';
 
 type TrackId = 'room' | StemId;
@@ -110,7 +110,7 @@ export function MixingBoard() {
   const [muted, setMuted] = useState<TrackId[]>([]);
   const [peaks, setPeaks] = useState<Partial<Record<TrackId, Float32Array>>>({});
   const [chosen, setChosen] = useState<Cut | null>(null);
-  const murmur = useRef<Murmur | null>(null);
+  const sound = useRef<Listening | null>(null);
   const stems = useRef<{ song: Stems; ready: Promise<void> } | null>(null);
   const timers = useRef<number[]>([]);
   /** Where the take is: where it was started from and when, or where it rests. */
@@ -135,8 +135,8 @@ export function MixingBoard() {
   /** Sets what is playing as the mix and the mute and solo keys say. */
   const balance = useCallback((glide = 0.05) => {
     const s = state.current;
-    murmur.current?.shape(s.mix, s.cuts);
-    murmur.current?.listen(audible('room', s));
+    sound.current?.shape(s.mix, s.cuts);
+    sound.current?.murmur.listen(audible('room', s));
     const song = stems.current?.song;
     if (song) for (const id of STEM_IDS) song.mix(id, audible(id, s) ? s.mix[`stem.${id}`] / 100 : 0, 0, glide);
   }, []);
@@ -153,7 +153,7 @@ export function MixingBoard() {
     timers.current.forEach(window.clearTimeout);
     timers.current = [];
     run.current = { from: now(), at: 0, going: false, turn: run.current.turn + 1 };
-    murmur.current?.hush();
+    sound.current?.murmur.hush();
     stems.current?.song.stop();
     setPlaying(false);
   }, []);
@@ -162,9 +162,11 @@ export function MixingBoard() {
       halt();
       if (from >= TOTAL - 0.1) from = 0;
       const { mix: m, cuts: c } = state.current;
-      const room = (murmur.current ??= new Murmur(hall, m, c));
+      const desk = (sound.current ??= new Listening(hall, m, c));
+      desk.wake();
+      const room = desk.murmur;
       if (!stems.current) {
-        const song = new Stems();
+        const song = desk.record();
         song.volume(0.7);
         stems.current = { song, ready: song.load() };
       }
@@ -177,17 +179,18 @@ export function MixingBoard() {
       const startSong = () =>
         void ready.then(() => {
           if (run.current.turn !== turn) return;
-          const at = now() - NEEDLE;
-          if (at < 0 || at >= LOOP) return;
+          const at = Math.max(0, now() - NEEDLE);
+          if (at >= LOOP) return;
+          // From before the needle, the record comes forward as it does in the Gallery; from further on, it's already here.
+          if (at < 0.5) desk.speakers.arrive(state.current.mix);
+          else desk.speakers.settle(state.current.mix);
           song.start(at, false);
+          if (from < NEEDLE) room.present(false);
           balance(0);
         });
       const later = (seconds: number, what: () => void) => timers.current.push(window.setTimeout(what, Math.max(0, seconds) * 1000));
       if (from < NEEDLE)
-        later(NEEDLE - from, () => {
-          room.present(false);
-          startSong();
-        });
+        later(NEEDLE - from, startSong);
       else if (inSong) startSong();
       if (from < LIFT)
         later(LIFT - from, () => {
@@ -211,7 +214,7 @@ export function MixingBoard() {
       const at = now();
       if (head.current) head.current.style.left = `${(at / TOTAL) * 100}%`;
       if (time.current) time.current.textContent = clock(at);
-      const place = murmur.current?.place();
+      const place = sound.current?.murmur.place();
       if (clipHead.current) {
         // Where the hall recording itself is: back from what is kept to the whole of it.
         let source = -1;
@@ -233,7 +236,7 @@ export function MixingBoard() {
       for (const { id } of TRACKS) {
         const el = meters.current[id];
         if (!el) continue;
-        const level = id === 'room' ? Math.max(0, ((murmur.current?.meter() ?? -90) + 60) / 60) : (levels?.[id] ?? 0);
+        const level = id === 'room' ? Math.max(0, ((sound.current?.murmur.meter() ?? -90) + 60) / 60) : (levels?.[id] ?? 0);
         el.style.width = `${Math.min(100, level * 100)}%`;
       }
       frame = requestAnimationFrame(tick);
@@ -242,8 +245,10 @@ export function MixingBoard() {
     return () => {
       cancelAnimationFrame(frame);
       timers.current.forEach(window.clearTimeout);
-      murmur.current?.dispose();
       stems.current?.song.dispose();
+      sound.current?.dispose();
+      stems.current = null;
+      sound.current = null;
     };
   }, []);
 
@@ -293,6 +298,16 @@ export function MixingBoard() {
     } else {
       const stem = peaks[id];
       if (stem) wave(pen, stem, x(NEEDLE), x(LIFT), high, 1.6 * (mix[`stem.${id}`] / 100), px => ((px / wide) * TOTAL - NEEDLE) / BIN);
+      // How far forward the record has come.
+      const first = mix['music.first'] / 100;
+      pen.beginPath();
+      for (let px = Math.ceil(x(NEEDLE)); px <= x(LIFT); px++) {
+        const near = 1 - (1 - first) * Math.exp(-((px / wide) * TOTAL - NEEDLE) / (mix['music.arrive'] / 3));
+        pen.lineTo(px, 3 + (1 - near) * (high - 6));
+      }
+      pen.strokeStyle = '#b3261e';
+      pen.lineWidth = 1.5;
+      pen.stroke();
     }
     pen.globalAlpha = 1;
   };
@@ -488,8 +503,16 @@ export function MixingBoard() {
               <h2>{track.name}</h2>
               <Fader id={levelOf(picked)} mix={mix} arrived={arrived} />
             </div>
+            {GROUPS.filter(group => ['music', 'reverb', 'echo'].includes(group.id)).map(group => (
+              <div key={group.id} className={css.device}>
+                <h2 title={group.about}>{group.name}</h2>
+                {KEYS.filter(key => PARAMS[key].group === group.id).map(key => (
+                  <Fader key={key} id={key} mix={mix} arrived={arrived} />
+                ))}
+              </div>
+            ))}
             <p className={css.hint}>
-              This is the first minute of the part, as the Gallery plays it. In the Gallery the dry parts also lean slightly toward the speakers as you turn your head, and lift a little in the chorus.
+              The level is this part&rsquo;s own. Record in the room, Reverb and Echo are for the whole record, and the hall shares the last two. This is the first minute of the part, as the Gallery plays it. In the Gallery the dry parts also lean slightly toward the speakers as you turn your head, and lift a little in the chorus.
             </p>
           </div>
         )}

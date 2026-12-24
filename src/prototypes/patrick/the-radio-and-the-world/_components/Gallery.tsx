@@ -5,11 +5,11 @@ import night from '../hosted-media/gallery/home-dark.jpg';
 import room from '../hosted-media/gallery/home.jpg';
 import hall from '../hosted-media/found/gallery-murmur.m4a';
 import { GALLERY } from '../_lib/galleryShader';
-import { Murmur } from '../_lib/murmur';
+import { Listening } from '../_lib/listening';
 import { sharedRoomMix } from '../_lib/sharedRoomMix';
 import { Panel } from './Panel';
 import { stage, still, type Stage } from '../_lib/gl';
-import { Stems } from '../_lib/stems';
+import type { Stems } from '../_lib/stems';
 import css from './proofs.module.css';
 
 const wrap = (x: number, by: number) => ((x % by) + by) % by;
@@ -67,8 +67,13 @@ export function Gallery() {
   /** The pointer on the player's scale: it crosses as the record plays. */
   const pointer = useRef<HTMLElement>(null);
   const stems = useRef<Stems | null>(null);
-  /** The room's own sound, before a record is on. It starts at your first press, since a browser allows nothing sooner. */
-  const murmur = useRef<Murmur | null>(null);
+  /** Everything heard: the room, the people in it, the record. It starts at your first press, since a browser allows nothing sooner. */
+  const sound = useRef<Listening | null>(null);
+  const wake = useCallback(() => {
+    sound.current ??= new Listening(hall, sharedRoomMix.now().mix, sharedRoomMix.now().cuts);
+    sound.current.wake();
+    return sound.current;
+  }, []);
   /** Whether you have stepped up to the film. */
   const close = useRef(false);
   // Which way you are looking, in radians, and the drag that is turning your head.
@@ -76,9 +81,9 @@ export function Gallery() {
 
   const play = useCallback(() => {
     if (stems.current) return;
-    const song = (stems.current = new Stems());
+    const room = wake();
+    const song = (stems.current = room.record());
     song.volume(loud.current);
-    murmur.current?.present(false);
     setOn(true);
     const film = video.current;
     if (film) {
@@ -86,15 +91,22 @@ export function Gallery() {
       film.playbackRate = FILM.seconds / LOOP;
       void film.play().catch(() => {});
     }
-    void song.load().then(() => stems.current === song && song.start());
-  }, []);
+    // The hall gives way only as the music begins, so there is never a silence between them.
+    void song.load().then(() => {
+      if (stems.current !== song) return;
+      room.speakers.arrive(sharedRoomMix.now().mix);
+      song.start();
+      room.murmur.present(false);
+      if (film) film.currentTime = 0;
+    });
+  }, [wake]);
   const lift = useCallback(() => {
     if (!stems.current) return;
     stems.current?.dispose();
     stems.current = null;
     video.current?.pause();
     setOn(false);
-    murmur.current?.present(true);
+    sound.current?.murmur.present(true);
     if (close.current) {
       close.current = false;
       Object.assign(look.current, { wantYaw: 0, wantPitch: 0, wantTight: 1 });
@@ -102,12 +114,13 @@ export function Gallery() {
   }, []);
 
   // The room's sound follows its mix, as it is set on the Sound Board or in its file.
-  useEffect(() => sharedRoomMix.subscribe(() => murmur.current?.shape(sharedRoomMix.now().mix, sharedRoomMix.now().cuts)), []);
+  useEffect(() => sharedRoomMix.subscribe(() => sound.current?.shape(sharedRoomMix.now().mix, sharedRoomMix.now().cuts)), []);
 
   useEffect(
     () => () => {
       stems.current?.dispose();
-      murmur.current?.dispose();
+      sound.current?.dispose();
+      sound.current = null;
     },
     [],
   );
@@ -333,11 +346,13 @@ export function Gallery() {
       tabIndex={-1}
       onKeyDown={keys}
       onPointerDownCapture={() => {
-        if (murmur.current) return;
-        murmur.current = new Murmur(hall, sharedRoomMix.now().mix, sharedRoomMix.now().cuts);
+        if (sound.current) return;
+        const { murmur } = wake();
         // A press that puts the record on should not be met by a room full of voices first.
-        window.setTimeout(() => !stems.current && murmur.current?.present(true), 150);
+        window.setTimeout(() => !stems.current && murmur.present(true), 150);
       }}
+      // A finger only counts as a press once it's lifted.
+      onPointerUpCapture={() => sound.current?.wake()}
     >
       <canvas
         ref={canvas}

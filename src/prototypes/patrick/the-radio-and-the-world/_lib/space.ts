@@ -1,0 +1,154 @@
+// The room itself, as something to play sound into. There is one of it: the people in the hall and the record on the
+// wall are heard through the same reverb and the same echo, which is what puts them in the same place. It stays when
+// either of them goes, so what was playing rings on in it.
+import type { RoomMix } from './roomMix';
+
+/** Early reflections: when the first few surfaces answer, in seconds, how strongly, and on which side. */
+const WALLS: [number, number, number][] = [
+  [0.011, 0.7, 0],
+  [0.017, 0.62, 1],
+  [0.023, 0.5, 1],
+  [0.031, 0.46, 0],
+  [0.043, 0.36, 1],
+  [0.059, 0.3, 0],
+];
+
+/** What this room answers a clap with: a few walls first, then a wash that dies away and dulls as it goes. */
+function answer(ctx: BaseAudioContext, seconds: number) {
+  const rate = ctx.sampleRate;
+  const length = Math.floor(rate * seconds);
+  const out = ctx.createBuffer(2, length, rate);
+  for (let side = 0; side < 2; side++) {
+    const data = out.getChannelData(side);
+    let held = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / rate;
+      // Plaster and concrete swallow the top first, so the end of the tail is darker than its beginning.
+      const cutoff = 1400 + 7600 * Math.exp((-3.5 * t) / seconds);
+      held += (1 - Math.exp((-2 * Math.PI * cutoff) / rate)) * (Math.random() * 2 - 1 - held);
+      data[i] = held * Math.min(1, t / 0.03) * 10 ** ((-3 * t) / seconds);
+    }
+    for (const [at, strength, near] of WALLS) data[Math.floor(at * rate)]! += strength * (near === side ? 1 : 0.45);
+  }
+  return out;
+}
+
+export class Space {
+  readonly ctx: BaseAudioContext;
+  /** What is heard straight, without the room. */
+  readonly direct: GainNode;
+  readonly reverb: GainNode;
+  readonly echo: GainNode;
+  private room: ConvolverNode;
+  private air: BiquadFilterNode;
+  private late: DelayNode;
+  private dull: BiquadFilterNode;
+  private again: GainNode;
+  private size = 0;
+
+  constructor(ctx: BaseAudioContext, mix: RoomMix) {
+    this.ctx = ctx;
+    this.direct = ctx.createGain();
+    this.reverb = ctx.createGain();
+    this.echo = ctx.createGain();
+    this.room = ctx.createConvolver();
+    this.air = ctx.createBiquadFilter();
+    this.air.type = 'lowpass';
+    this.late = ctx.createDelay(1);
+    this.dull = ctx.createBiquadFilter();
+    this.dull.type = 'lowpass';
+    this.again = ctx.createGain();
+    const rings = ctx.createGain();
+    rings.gain.value = 0.6;
+
+    this.direct.connect(ctx.destination);
+    this.reverb.connect(this.room).connect(this.air).connect(ctx.destination);
+    // Off the far wall: once, then fainter and duller each time. The echoes ring in the room too.
+    this.echo.connect(this.late).connect(this.dull).connect(this.again).connect(this.late);
+    this.dull.connect(ctx.destination);
+    this.dull.connect(rings).connect(this.room);
+    this.shape(mix, 0);
+  }
+
+  shape(mix: RoomMix, glide = 0.05) {
+    const now = this.ctx.currentTime;
+    const to = (param: AudioParam, value: number) => (glide ? param.setTargetAtTime(value, now, glide) : param.setValueAtTime(value, now));
+    to(this.air.frequency, mix['reverb.tone']);
+    to(this.late.delayTime, mix['echo.time'] / 1000);
+    to(this.again.gain, mix['echo.repeats'] / 100);
+    to(this.dull.frequency, mix['echo.tone']);
+    if (mix['reverb.size'] !== this.size) {
+      this.size = mix['reverb.size'];
+      this.room.buffer = answer(this.ctx, this.size);
+    }
+  }
+}
+
+/** The record's place in the room: heard across it at first, mostly as the room gives it back, then coming nearer. */
+export class Speakers {
+  /** Play the record into this. */
+  readonly input: GainNode;
+  private top: BiquadFilterNode;
+  private near: GainNode;
+  private wash: GainNode;
+  private echo: GainNode;
+  private space: Space;
+  /** When it will have finished coming forward. */
+  private there = 0;
+
+  constructor(space: Space, mix: RoomMix) {
+    const ctx = (this.space = space).ctx;
+    this.input = ctx.createGain();
+    this.top = ctx.createBiquadFilter();
+    this.top.type = 'lowpass';
+    this.near = ctx.createGain();
+    this.wash = ctx.createGain();
+    this.echo = ctx.createGain();
+    // The bass stays out of the reverb, where it would only turn to mud.
+    const thin = ctx.createBiquadFilter();
+    thin.type = 'highpass';
+    thin.frequency.value = 160;
+    this.input.connect(this.top).connect(this.near).connect(space.direct);
+    this.input.connect(thin);
+    thin.connect(this.wash).connect(space.reverb);
+    thin.connect(this.echo).connect(space.echo);
+    this.settle(mix);
+  }
+
+  private to(mix: RoomMix, glide: number) {
+    const now = this.space.ctx.currentTime;
+    for (const [param, value] of [
+      [this.top.frequency, 20000],
+      [this.near.gain, mix['music.direct'] / 100],
+      [this.wash.gain, mix['music.reverb'] / 100],
+      [this.echo.gain, mix['music.echo'] / 100],
+    ] as const)
+      param.setTargetAtTime(value, now, glide);
+  }
+
+  /** The needle comes down across the room, and the music comes forward from there. */
+  arrive(mix: RoomMix) {
+    const now = this.space.ctx.currentTime;
+    const first = mix['music.first'] / 100;
+    const set = (param: AudioParam, value: number) => param.cancelScheduledValues(now).setValueAtTime(value, now);
+    set(this.top.frequency, 1200 * (20000 / 1200) ** first);
+    set(this.near.gain, (mix['music.direct'] / 100) * first);
+    // Further off, it is quieter, and what there is of it is mostly the room.
+    const faint = 0.45 + 0.55 * first;
+    set(this.wash.gain, (mix['music.reverb'] / 100) * faint);
+    set(this.echo.gain, (mix['music.echo'] / 100) * faint);
+    this.there = now + mix['music.arrive'];
+    this.to(mix, mix['music.arrive'] / 3);
+  }
+
+  /** Already forward: for starting in the middle of the song. */
+  settle(mix: RoomMix) {
+    this.there = 0;
+    this.to(mix, 0.01);
+  }
+
+  /** Follows a change in the mix, without hurrying a record that is still coming forward. */
+  shape(mix: RoomMix) {
+    this.to(mix, Math.max(0.05, (this.there - this.space.ctx.currentTime) / 3));
+  }
+}

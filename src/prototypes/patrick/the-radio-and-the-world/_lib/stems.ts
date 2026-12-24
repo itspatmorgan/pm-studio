@@ -15,10 +15,29 @@ export const STEM_IDS = Object.keys(FILES) as StemId[];
 export const STEM_FILES: Record<StemId, string> = FILES;
 export type Levels = Record<StemId, number>;
 
-type Part = { buffer?: AudioBuffer; gain: GainNode; pan: StereoPannerNode; meter: AnalyserNode; peak: number; level: number; source?: AudioBufferSourceNode };
+/** Each part's recording, read once and kept, so putting the record on again doesn't wait. */
+const read = new Map<StemId, Promise<AudioBuffer>>();
+function recording(id: StemId) {
+  let found = read.get(id);
+  if (!found) {
+    found = fetch(FILES[id])
+      .then(file => file.arrayBuffer())
+      .then(data => new OfflineAudioContext(2, 1, 48000).decodeAudioData(data));
+    found.catch(() => read.delete(id));
+    read.set(id, found);
+  }
+  return found;
+}
+/** Has the record ready before it's asked for. */
+export const readStems = () => Promise.all(STEM_IDS.map(recording));
+
+type Part = { buffer?: AudioBuffer; gain: GainNode; pan: StereoPannerNode; meter: AnalyserNode; peak: number; level: number; source?: AudioBufferSourceNode; fade?: GainNode };
 
 export class Stems {
-  readonly ctx: AudioContext;
+  readonly ctx: BaseAudioContext;
+  /** Its own way out, unless it's played into somewhere else. */
+  private own?: AudioContext;
+  private noise: AudioBufferSourceNode;
   private parts = {} as Record<StemId, Part>;
   private scope = new Float32Array(512);
   private low: BiquadFilterNode;
@@ -29,10 +48,11 @@ export class Stems {
   private speed = 1;
   playing = false;
 
-  /** Make it inside the press that starts the piece: a browser lets sound begin only then. */
-  constructor() {
+  /** Make it inside the press that starts the piece: a browser lets sound begin only then. Give it `into` to play it there. */
+  constructor(into?: AudioNode) {
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = (this.ctx = new Ctx());
+    if (!into) this.own = new Ctx();
+    const ctx = (this.ctx = into ? into.context : this.own!);
     const out = (this.out = ctx.createGain());
     out.gain.value = 0.85;
     this.low = ctx.createBiquadFilter();
@@ -41,10 +61,10 @@ export class Stems {
     this.high = ctx.createBiquadFilter();
     this.high.type = 'lowpass';
     this.high.frequency.value = 20000;
-    this.low.connect(this.high).connect(out).connect(ctx.destination);
+    this.low.connect(this.high).connect(out).connect(into ?? ctx.destination);
 
     // Surface noise, for an old year or a change of station.
-    const noise = ctx.createBufferSource();
+    const noise = (this.noise = ctx.createBufferSource());
     const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.35 + (Math.random() < 0.0004 ? (Math.random() * 2 - 1) * 3 : 0);
@@ -70,18 +90,14 @@ export class Stems {
   }
 
   async load() {
-    await Promise.all(
-      STEM_IDS.map(async id => {
-        const data = await (await fetch(FILES[id])).arrayBuffer();
-        this.parts[id].buffer = await this.ctx.decodeAudioData(data);
-      }),
-    );
+    const all = await readStems();
+    STEM_IDS.forEach((id, i) => (this.parts[id].buffer = all[i]));
   }
 
   /** Starts every part together, `from` seconds in. Left to itself it goes round again at the end. */
   start(from = 0, round = true) {
     if (this.playing) return;
-    if (this.ctx.state !== 'closed') void this.ctx.resume();
+    if (this.own && this.own.state !== 'closed') void this.own.resume();
     const at = this.ctx.currentTime + 0.08;
     for (const id of STEM_IDS) {
       const part = this.parts[id];
@@ -90,9 +106,11 @@ export class Stems {
       source.buffer = part.buffer;
       source.loop = round;
       source.playbackRate.value = this.speed;
-      source.connect(part.meter);
+      const fade = this.ctx.createGain();
+      source.connect(fade).connect(part.meter);
       source.start(at, from % part.buffer.duration);
       part.source = source;
+      part.fade = fade;
     }
     this.startedAt = at - from;
     this.playing = true;
@@ -144,18 +162,26 @@ export class Stems {
     return this.playing ? Math.max(0, this.ctx.currentTime - this.startedAt) : 0;
   }
 
-  /** Stops the parts, ready to start again. */
+  /** Lifts the needle: the parts stop, eased so it isn't a click, ready to start again. */
   stop() {
+    const now = this.ctx.currentTime;
     for (const id of STEM_IDS) {
-      this.parts[id].source?.stop();
-      this.parts[id].source = undefined;
+      const part = this.parts[id];
+      part.fade?.gain.setTargetAtTime(0, now, 0.05);
+      part.source?.stop(now + 0.4);
+      part.source = part.fade = undefined;
     }
     this.playing = false;
   }
 
   dispose() {
-    for (const id of STEM_IDS) this.parts[id].source?.stop();
-    this.playing = false;
-    if (this.ctx.state !== 'closed') void this.ctx.close();
+    this.stop();
+    if (this.own) {
+      if (this.own.state !== 'closed') void this.own.close();
+      return;
+    }
+    // It was playing into a room that goes on without it.
+    this.noise.stop();
+    window.setTimeout(() => this.out.disconnect(), 600);
   }
 }
