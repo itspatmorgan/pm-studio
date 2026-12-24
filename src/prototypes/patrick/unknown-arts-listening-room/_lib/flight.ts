@@ -27,32 +27,10 @@ export const across = (disc: Disc, from: Place, edge: number | null): Flight => 
 export const fromShelf = (disc: Disc): Flight => ({ disc, from: STANDING, edge: TOPS, off: false, began: performance.now(), takes: 1.5 });
 export const toShelf = (disc: Disc): Flight => ({ disc, from: STANDING, edge: TOPS, off: true, began: performance.now(), takes: 1.25 });
 
-/** The button's own record, on its way behind the sleeve it belongs in as the records go up on the wall. */
-export type Slip = {
-  disc: Disc;
-  /** Where it was, and how far round. Not there until it is out of the button as far as it comes. */
-  from?: Place & { turn: number };
-  began: number;
-};
-const SLIPS = 1.15;
-/** How much of it shows under the button when your hand is on it: enough to see its label, and to hide the rest of it behind. */
-const SHOWS = 0.64;
-/** Where it is while it waits, `out` of the way out, under a button whose lower edge is at `v`. */
-export const peeking = (u: number, v: number, r: number, out: number): Place => ({ u, v: v - r + 2 * r * SHOWS * out, r });
-
-/** Where that one is now, with its sleeve hanging at `to`. It drops clear of the button first, and then grows into its place. */
-export function slipped({ began }: Slip, from: Place & { turn: number }, to: Place, now: number) {
-  const t = between((now - began) / 1000 / SLIPS);
-  const out = smooth(t / 0.55);
-  const over = smooth((t - 0.08) / 0.92);
-  return {
-    u: mix(from.u, to.u, over),
-    v: mix(from.v, to.v, over) + from.r * 0.7 * out * (1 - over),
-    r: mix(from.r, to.r, over),
-    turn: from.turn * (1 - over),
-    done: t >= 1,
-  };
-}
+/** How much of the button's own record shows under it when your hand is on it: only its edge, so it hardly has to move. */
+const SHOWS = 0.3;
+/** Where it is, `out` of the way out, under a button whose lower edge is at `v`. It waits far enough up to hide its shadow too. */
+export const peeking = (u: number, v: number, r: number, out: number): Place => ({ u, v: v - r * 1.3 + r * (0.3 + 2 * SHOWS) * out, r });
 
 const between = (x: number) => Math.min(1, Math.max(0, x));
 /** Starts and ends at rest, with no jolt at either end. */

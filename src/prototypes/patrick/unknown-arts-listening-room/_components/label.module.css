@@ -13,7 +13,7 @@
   animation: back 0.5s 0.25s both;
 }
 .label[data-parting] button {
-  animation: gone 0.2s ease-in both;
+  animation: gone 0.22s 0.1s ease-in both;
 }
 @keyframes gone {
   to {
