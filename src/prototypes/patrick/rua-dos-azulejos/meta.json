@@ -18,6 +18,10 @@
     "background/tile-history.md",
     "early-versions/restoration.tsx",
     "early-versions/tile-atlas.tsx",
-    "early-versions/tile-wall.tsx"
+    "early-versions/tile-wall.tsx",
+    "visuals",
+    "visuals/the-street",
+    "visuals/share-card",
+    "visuals/tour"
   ]
 }
