@@ -5,5 +5,11 @@
   "cover": "auto",
   "studioId": "e7e8p5tfv5qac5f4",
   "ownerContributorId": "g0t182676p1re4fm",
-  "systemId": "h3km0jrgm7p9zny3"
+  "systemId": "h3km0jrgm7p9zny3",
+  "order": [
+    "the-ocean.tsx",
+    "the-house.tsx",
+    "the-radio.tsx",
+    "sources.md"
+  ]
 }

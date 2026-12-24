@@ -32,7 +32,8 @@ function useStill() {
   return still;
 }
 
-export function Radio() {
+/** `onPower` hands the switch to a view that has its own sound; `bare` leaves out the room, for a radio set in another scene. */
+export function Radio({ bare = false, onPower }: { bare?: boolean; onPower?: () => void } = {}) {
   const [on, setOn] = useState(false);
   const [tune, setTune] = useState(RESTS_AT);
   const still = useStill();
@@ -53,11 +54,16 @@ export function Radio() {
   }, []);
 
   const power = useCallback(() => {
+    if (onPower) {
+      setOn(true);
+      onPower();
+      return;
+    }
     sound.current ??= new RadioSound();
     const next = !sound.current.on;
     sound.current.power(next, tuneNow.current);
     setOn(next);
-  }, []);
+  }, [onPower]);
 
   // The cloth moves with the speaker, and the eye flutters with it.
   useEffect(() => {
@@ -122,7 +128,7 @@ export function Radio() {
   const x = needleX(tune);
 
   return (
-    <main className={`${css.room} ${on ? css.on : ''}`} onWheel={event => on && turnTo(tuneNow.current + event.deltaY * 0.00025)}>
+    <main className={`${bare ? css.bare : css.room} ${on ? css.on : ''}`} onWheel={event => on && turnTo(tuneNow.current + event.deltaY * 0.00025)}>
       <svg ref={svg} className={css.set} viewBox="0 0 1000 640" role="group" aria-label="An old radio">
         <defs>
           <linearGradient id="rw-wood" x1="0" y1="0" x2="0" y2="1">
@@ -304,7 +310,7 @@ export function Radio() {
         </g>
       </svg>
 
-      <p className={css.says} aria-live="polite">
+      <p className={css.says} aria-live="polite" hidden={bare && on}>
         {on ? (
           tuned ? (
             <>

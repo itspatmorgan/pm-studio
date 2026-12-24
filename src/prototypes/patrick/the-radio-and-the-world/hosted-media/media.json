@@ -1,6 +1,38 @@
 {
   "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
   "files": {
+    "excerpts/bass.m4a": {
+      "sha256": "e03701ca3b017c2ded2ddca02b78155b8bcd2adf6a40470ba3486afa754d5d27",
+      "size": 775430
+    },
+    "excerpts/guitar.m4a": {
+      "sha256": "bab4513ddf32910eebee4e15e4a79d6bfd366622d05a1a733398657e859a7801",
+      "size": 770178
+    },
+    "excerpts/percussion.m4a": {
+      "sha256": "cad16afc978d4f546e037e3442699bad519c4485d4a59aef4a0b2ed6f8af8a0f",
+      "size": 778660
+    },
+    "excerpts/piano.m4a": {
+      "sha256": "91210179170816fdd55be997aa1672a2628c690a444dfa5884d9f89d2518592e",
+      "size": 765457
+    },
+    "excerpts/return-delay.m4a": {
+      "sha256": "42b3f0bb38e9752bba40bd9ac3ef6f7afec45034808b76b7b35555c736228e77",
+      "size": 1017410
+    },
+    "excerpts/return-reverb.m4a": {
+      "sha256": "216fc8a27899c0eea884f4a46217cc73dfd517e90f330b228a0f9e6fa2473523",
+      "size": 1014981
+    },
+    "excerpts/strings.m4a": {
+      "sha256": "89abd23d7dd998937a1e1e73a025dfd1e30188ef581c05b61baca2a794b665dd",
+      "size": 765965
+    },
+    "found/memories.mp4": {
+      "sha256": "c777b88a4ace5b99835c4590ef3904a92ff9049d60a1beb23a64a465e24c95f8",
+      "size": 1287955
+    },
     "originals/bass.wav": {
       "sha256": "509e9a5a353b5904e9e55292ffc2e42a93ad3b6e042bd78636c78c820b135ab9",
       "size": 33362656
@@ -40,6 +72,18 @@
     "originals/strings.wav": {
       "sha256": "b577916a75bcec897a76e12f6cf020fa30d8130bf7f490c8c5d3c7eca25d938a",
       "size": 33362656
+    },
+    "rooms/1958.jpg": {
+      "sha256": "81244d57b192ab6b90480dd2545ac7e48137fed5e5ade9faf3a0d02edc6495e9",
+      "size": 740422
+    },
+    "rooms/1974.jpg": {
+      "sha256": "37142a37cba5e7efb8fe463100301ff9b3fff303c7c484dca729f6a9009785f6",
+      "size": 767353
+    },
+    "rooms/1996.jpg": {
+      "sha256": "0bdf3740e86b29d15e104e115624e831c76cab568012c06971ac52ced322ef51",
+      "size": 704419
     },
     "stems/bass.m4a": {
       "sha256": "fc69ab26a5f4befdee5cecc710c89618832368e76399580fdf425a62f494b132",

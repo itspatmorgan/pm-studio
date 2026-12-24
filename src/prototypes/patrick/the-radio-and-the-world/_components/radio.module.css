@@ -160,3 +160,17 @@
     animation: none;
   }
 }
+
+/* The radio alone, with no room of its own: another scene is behind it. */
+.bare {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  width: 100%;
+  color: #dccbad;
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}

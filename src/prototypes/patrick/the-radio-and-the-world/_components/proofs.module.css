@@ -1,0 +1,143 @@
+.scene {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: #050403;
+  color: #dccbad;
+  font-family: var(--font-serif, 'Newsreader', Georgia, serif);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.look {
+  cursor: grab;
+}
+.look:active {
+  cursor: grabbing;
+}
+
+/* The radio, before the sea: once it's on it drifts out to where its lamp floats. */
+.handoff {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 3.4s cubic-bezier(0.5, 0, 0.3, 1),
+    opacity 2.6s ease-in 0.8s;
+}
+.gone {
+  transform: translate(7%, 13%) scale(0.05);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(4svh, 1rem);
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 0 1.25rem;
+  text-align: center;
+  pointer-events: none;
+}
+.foot > * {
+  pointer-events: auto;
+}
+.says {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  font-style: italic;
+  color: color-mix(in oklab, #dccbad 70%, transparent);
+  text-shadow: 0 1px 12px #000;
+}
+.says b {
+  font-style: normal;
+  font-weight: 500;
+  color: #dccbad;
+}
+.note {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: color-mix(in oklab, #dccbad 45%, transparent);
+  text-shadow: 0 1px 10px #000;
+}
+.button {
+  font: inherit;
+  font-size: 1.0625rem;
+  color: #dccbad;
+  background: color-mix(in oklab, #050403 55%, transparent);
+  border: 1px solid color-mix(in oklab, #dccbad 35%, transparent);
+  border-radius: 999px;
+  padding: 0.5rem 1.25rem;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.button:hover {
+  border-color: color-mix(in oklab, #dccbad 70%, transparent);
+}
+.button:focus-visible,
+.year:focus-visible,
+.dial:focus-visible {
+  outline: 2px solid #f3dfb4;
+  outline-offset: 3px;
+}
+.centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* The house's dial: three years on one line. */
+.years {
+  display: grid;
+  gap: 0.25rem;
+  width: min(22rem, 100%);
+}
+.dial {
+  width: 100%;
+  margin: 0;
+  accent-color: #dccbad;
+}
+.marks {
+  display: flex;
+  justify-content: space-between;
+}
+.year {
+  font: inherit;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, #dccbad 55%, transparent);
+  background: none;
+  border: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+.year[aria-pressed='true'] {
+  color: #f3dfb4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handoff {
+    transition: opacity 0.6s;
+  }
+  .gone {
+    transform: none;
+  }
+}
