@@ -6,7 +6,11 @@ import room from '../hosted-media/gallery/wide.jpg';
 import { GALLERY } from '../_lib/galleryShader';
 import { Panel } from './Panel';
 import { stage, still, type Stage } from '../_lib/gl';
+import { RoomSound } from '../_lib/roomSound';
 import { Stems } from '../_lib/stems';
+
+/** How long the needle rides the run-in groove before the music. */
+const RUN_IN = 1.5;
 import css from './proofs.module.css';
 
 const wrap = (x: number, by: number) => ((x % by) + by) % by;
@@ -56,6 +60,9 @@ export function Gallery() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stems = useRef<Stems | null>(null);
+  const sounds = useRef<RoomSound | null>(null);
+  /** The room starts to sound at the first press anywhere, since a browser allows nothing sooner. */
+  const wake = useCallback(() => (sounds.current ??= new RoomSound()), []);
   // Which way you are looking, in radians, and the drag that is turning your head.
   const look = useRef({ yaw: 0, pitch: 0, zoom: 0, wantYaw: 0, wantPitch: 0, wantTight: 1, drag: null as null | { x: number; y: number; far: number } });
 
@@ -70,16 +77,33 @@ export function Gallery() {
       film.playbackRate = FILM.seconds / LOOP;
       void film.play().catch(() => {});
     }
-    void song.load().then(() => stems.current === song && song.start());
-  }, []);
+    const sound = wake();
+    sound.needle(RUN_IN);
+    sound.projector(true);
+    const ready = new Promise(done => window.setTimeout(done, RUN_IN * 1000));
+    void Promise.all([song.load(), ready]).then(() => {
+      if (stems.current !== song) return;
+      if (film) film.currentTime = 0;
+      song.start();
+    });
+  }, [wake]);
   const lift = useCallback(() => {
+    if (!stems.current) return;
+    sounds.current?.lift();
+    sounds.current?.projector(false);
     stems.current?.dispose();
     stems.current = null;
     video.current?.pause();
     setOn(false);
   }, []);
 
-  useEffect(() => () => stems.current?.dispose(), []);
+  useEffect(
+    () => () => {
+      stems.current?.dispose();
+      sounds.current?.dispose();
+    },
+    [],
+  );
 
   useEffect(() => {
     const el = canvas.current;
@@ -164,10 +188,10 @@ export function Gallery() {
       // Your head turns toward the screen when the film starts, and back when it stops. You can always look elsewhere.
       const wide = el.width / Math.max(1, el.height);
       const widest = fit(wide);
-      // You can turn as far as the photograph goes, and a little past. Closer in, there is more to look round at.
+      // You can turn as far as the photograph goes. Closer in, there is more to look round at.
       const tight = l.zoom || widest;
-      const yawMost = Math.max(0, Math.atan(TAKES.x) - Math.atan((tight * wide) / 2)) + 0.1;
-      const pitchMost = Math.max(0, Math.atan(TAKES.y) - Math.atan(tight / 2)) + 0.06;
+      const yawMost = Math.max(0, Math.atan(TAKES.x) - Math.atan((tight * wide) / 2)) + 0.02;
+      const pitchMost = Math.max(0, Math.atan(TAKES.y) - Math.atan(tight / 2));
       l.wantYaw = clamp(l.wantYaw, -yawMost, yawMost);
       l.wantPitch = clamp(l.wantPitch, -pitchMost, pitchMost);
       // The camera moves slowly, and when left alone it breathes a little, as a held camera does.
@@ -259,6 +283,7 @@ export function Gallery() {
         onPointerDown={event => {
           event.currentTarget.setPointerCapture(event.pointerId);
           look.current.drag = { x: event.clientX, y: event.clientY, far: 0 };
+          wake();
         }}
         onPointerUp={event => {
           const drag = look.current.drag;
@@ -285,6 +310,7 @@ export function Gallery() {
         onStart={play}
         onStop={lift}
         onSleeve={() => setReading(true)}
+        onTouch={() => wake().key()}
         onVolume={level => {
           loud.current = level;
           setVolume(level);

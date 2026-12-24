@@ -54,10 +54,23 @@ void main(){
   // Where this line of sight falls in the photograph.
   vec2 uv = vec2(0.5 + d.x / d.z / (2. * LENS_TAKES.x), 0.5 - d.y / d.z / (2. * LENS_TAKES.y));
   vec2 held = clamp(uv, 0.003, 0.997);
+  float move = 1. - uStill;
+
+  // The olive tree stirs: its leaves shift a little, in gusts, as if a door were open somewhere.
+  vec2 crown = (uv - vec2(0.193, 0.43)) / vec2(0.1, 0.155);
+  float tree = smoothstep(1., 0.45, length(crown)) * move;
+  float gust = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(uTime * 0.21) * sin(uTime * 0.13 + 1.), 2.);
+  vec2 stir = vec2(noise(vec3(uv * 46., uTime * 0.7)) - 0.5, noise(vec3(uv * 46. + 9., uTime * 0.6)) - 0.5) * 0.004;
+  stir.x += sin(uTime * 0.8 + uv.y * 11.) * 0.0014;
+  held += stir * tree * gust;
+
   vec3 lit = texture2D(uRoom, held).rgb;
   vec3 night = texture2D(uNight, held).rgb;
+  // Clouds cross the moon: whatever it lights, on the floor and in the skylight and the window, dims and comes back.
+  float moonlit = smoothstep(0.09, 0.3, dot(night, vec3(0.3, 0.59, 0.11))) * smoothstep(0.01, 0.07, night.b - night.r);
+  float cloud = noise(vec3(uv.x * 2.2 - uTime * 0.025, uv.y * 2.2, uTime * 0.03));
+  night *= 1. + moonlit * (cloud - 0.6) * 0.95 * move;
 
-  float move = 1. - uStill;
   float tick = floor(uTime * 18.);
   float weave = (hash(vec2(tick, 1.)) - 0.5) * 0.003 * (1. + 2. * uPerc) * move;
   float flicker = 1. - (0.05 + 0.08 * uPerc) * hash(vec2(tick, 7.)) * move;
