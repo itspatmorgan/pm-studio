@@ -851,7 +851,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       </p>
       {(parting || (!choosing && !on)) && <WallLabel place={label} parting={parting} onChoose={slip} onAbout={() => read(true)} onNear={near => (reached.current = near && !parting)} />}
       {low && !choosing && !on && !reading && <Foot onChoose={slip} onOpen={() => read(true)} />}
-      {reading && <Insert strip={desk} howItWasMade={howItWasMade} sources={sources} onClose={() => read(false)} />}
+      {reading && <Insert howItWasMade={howItWasMade} sources={sources} onClose={() => read(false)} />}
       {!choosing && on && !reading && (
         <Desk
           place={desk}

@@ -1,4 +1,5 @@
-/* A printed sheet, folded once, held up in front of the room. */
+/* A printed sheet, folded once, held up in front of the room. It is set in the design system, on its daytime paper
+   whatever the studio around it is in. */
 .insert {
   position: absolute;
   inset: 0;
@@ -6,102 +7,121 @@
   box-sizing: border-box;
   display: grid;
   place-content: center;
-  padding: 1rem 1rem calc(5.5rem + env(safe-area-inset-bottom));
+  container-type: size;
+  padding: 1rem;
   background: #0d0a0873;
-  font: 400 0.9rem/1.45 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   animation: dim 0.4s both;
   transition: background 0.32s;
 }
 .insert[data-leaving] {
   background: #0d0a0800;
 }
-.page {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  box-sizing: border-box;
-  width: min(60rem, 100vw - 2rem);
-  max-height: calc(100dvh - 6.5rem - env(safe-area-inset-bottom));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  outline: none;
-  /* The fold catches the light on one side and loses it on the other. */
-  background: linear-gradient(90deg, #0000 44%, #00000012 49.9%, #ffffff80 50.1%, #0000 54%), #f1e9da;
+.sheet {
+  --background: #faf8f4;
+  --foreground: #1b1510;
+  --muted-foreground: #6f6255;
+  --stock: #dccbad;
+  --on-stock: #1b1510;
+  --pen: #4a3726;
+  --line: #1b151033;
+  position: relative;
+  width: min(66rem, 100vw - 2rem);
+  max-width: 100%;
   box-shadow: 0 0.6rem 1.6rem #0008;
-  color: #1f1b17;
-  user-select: text;
-  -webkit-user-select: text;
+  color: var(--foreground);
   animation: up 0.6s cubic-bezier(0.2, 0.75, 0.2, 1) both;
   transition: transform 0.32s cubic-bezier(0.4, 0, 0.8, 0.4), opacity 0.32s;
 }
-.insert[data-leaving] .page {
+.insert[data-leaving] .sheet {
   opacity: 0;
   transform: translateY(12vh) rotate(-1.5deg);
   animation: none;
 }
-.note,
+.page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-height: calc(100cqh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  /* The fold catches the light on one side and loses it on the other. */
+  background: linear-gradient(90deg, #0000 46%, #1b15100d 49.95%, #fff 50.05%, #fff0 53%), var(--background);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.letter,
 .made {
-  padding: 2.4rem 2.6rem;
+  display: flex;
+  flex-direction: column;
+  padding: 2.5rem 2.75rem;
 }
-.note {
-  font: 400 1.2rem/1.42 Newsreader, Georgia, serif;
+.letter {
+  font: 400 1.1875rem/1.45 Newsreader, Georgia, serif;
 }
-.note h2 {
-  margin: 0 0 1.4rem;
-  font: 400 2.5rem/1 Newsreader, Georgia, serif;
-  letter-spacing: -0.015em;
+.question {
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+  line-height: 1.18;
 }
-.note p {
-  margin: 0 0 0.8rem;
+.letter p + p {
+  margin-top: 0.8em;
 }
-/* A print, put in loose. */
+/* Who it is from: him, printed in the page's two inks, and his name in his own hand. */
+.signed {
+  display: flex;
+  align-items: flex-end;
+  gap: 2rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
 .portrait {
-  float: right;
-  box-sizing: border-box;
-  width: 10rem;
-  height: auto;
-  margin: 0.2rem 0 0.8rem 1.4rem;
-  border: 0.5rem solid #fffdf8;
-  border-bottom-width: 1.6rem;
-  background: #fffdf8;
-  box-shadow: 0 0.1rem 0.5rem #0000003d;
-  transform: rotate(2deg);
+  position: relative;
+  flex: none;
+  width: 9rem;
 }
-.signature {
-  display: block;
-  width: 7rem;
-  height: auto;
-  margin-top: 1.1rem;
+.print {
+  position: relative;
+  border: 1px solid var(--pen);
+}
+.signed image {
+  filter: none;
+}
+/* On one line with the question across the fold. */
+.made h3 {
+  padding-top: 0.125rem;
+  line-height: 2.36rem;
 }
 .made dl {
-  margin: 0;
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.1rem 0 1.4rem;
 }
 .made dl > div {
   display: grid;
-  grid-template-columns: 8.4rem 1fr;
+  grid-template-columns: 5.75rem 1fr;
   align-items: baseline;
-  padding: 0.55rem 0;
+  column-gap: 1rem;
 }
-.made dl > div:first-child {
-  padding-top: 0.35rem;
-}
-.made dt {
-  font: italic 400 1.1rem/1.3 Newsreader, Georgia, serif;
+.made dd,
+.more {
+  font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
 }
 .made dd {
-  margin: 0;
+  line-height: 1.5;
 }
-.page a {
-  color: inherit;
-  text-decoration-line: underline;
-  text-decoration-color: #1f1b1766;
-  text-underline-offset: 0.2em;
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin-top: auto;
+  font-size: 0.9375rem;
 }
-.page a:hover {
-  text-decoration-color: currentcolor;
-}
-.page a:focus-visible {
-  outline: 2px solid currentcolor;
-  outline-offset: 2px;
+/* The button that opened it, with the other sign on it. */
+.sheet .close {
+  --background: #faf8f4;
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
 }
 @keyframes up {
   from {
@@ -114,14 +134,31 @@
     background: #0d0a0800;
   }
 }
-@media (max-width: 48rem) {
+@media (max-width: 56rem) {
   .page {
     grid-template-columns: 1fr;
-    background: #f1e9da;
+    background: var(--background);
   }
-  .note,
+  .letter,
   .made {
-    padding: 1.4rem 1.3rem;
+    padding: 1.75rem 1.5rem;
+  }
+  .question {
+    margin-bottom: 1.1rem;
+    padding-right: 2.75rem;
+    font-size: 1.75rem;
+  }
+  .letter {
+    font-size: 1.125rem;
+  }
+  .signed {
+    gap: 1.75rem;
+  }
+  .portrait {
+    width: 7.5rem;
+  }
+  .made {
+    border-top: 1px solid var(--line);
   }
   /* Says there is more below, where there is. */
   .page::after {
@@ -129,29 +166,15 @@
     bottom: 0;
     display: block;
     height: 2.5rem;
-    margin-top: -1.4rem;
-    background: linear-gradient(#f1e9da00, #f1e9da);
+    margin-top: -1.75rem;
+    background: linear-gradient(#faf8f400, #faf8f4);
     content: '';
     pointer-events: none;
-  }
-  .note {
-    padding-bottom: 0.4rem;
-    font-size: 1.1rem;
-  }
-  .note h2 {
-    margin-bottom: 1rem;
-    font-size: 1.9rem;
-  }
-  .portrait {
-    width: 6.75rem;
-  }
-  .made dl > div {
-    grid-template-columns: 7.6rem 1fr;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .insert,
-  .page {
+  .sheet {
     animation: none;
     transition: none;
   }

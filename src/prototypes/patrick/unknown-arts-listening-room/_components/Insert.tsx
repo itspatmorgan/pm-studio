@@ -1,67 +1,62 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import portrait from '../assets/patrick.jpg';
-import signature from '../assets/patrick-signature.webp';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Cast } from '@/systems/uads/components/hatch';
+import { PrintedPortrait } from '@/systems/uads/components/portrait';
+import { Signature } from '@/systems/uads/components/signature';
+import { body, link, listed, name, Out, statement } from '@/systems/uads/components/type';
 import { still } from '../_lib/gl';
-import { Icon } from './Icon';
-import { Strip } from './Strip';
+import { Square } from './Strip';
 import css from './insert.module.css';
 
 type Props = {
-  strip: RefObject<HTMLElement | null>;
   /** The documents about how it was made, and where everything in it came from. */
   howItWasMade: string;
   sources: string;
   onClose(): void;
 };
-const Out = ({ href, children }: { href: string; children: ReactNode }) => (
-  <a href={href} target="_blank" rel="noreferrer">
+const To = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a href={href} target="_blank" rel="noreferrer" className={link}>
     {children}
   </a>
 );
 
 /** What belongs to every record alike. Anything that belongs to one is on the back of its sleeve (`notes` in _data/records.ts). */
 const SHARED: [string, ReactNode][] = [
+  ['The music', 'Mine, played from its separate parts, so each fader moves a real instrument.'],
   [
-    'Pictures',
+    'The room',
     <>
-      The room and the sleeves were painted by <Out href="https://deepmind.google/models/nano-banana/">Nano Banana 3</Out>. The light, water, rain and shadows are drawn live, in code.
+      A painting by <To href="https://deepmind.google/models/nano-banana/">Nano Banana 3</To>, as are the sleeves. The light, water and shadows are drawn over it in code.
     </>,
   ],
-  ['Player', 'Inspired by the wall-mounted stereo Dieter Rams designed for Braun.'],
+  ['The player', 'After the wall-mounted stereo Dieter Rams designed for Braun.'],
   [
-    'Films',
+    'The films',
     <>
-      Public domain, mostly from the <Out href="https://archive.org/details/prelinger">Prelinger Archives</Out>.
-    </>,
-  ],
-  [
-    'Between records',
-    <>
-      A <Out href="https://archive.org/details/aporee_26981_72131">hall in the Kunsthistorisches Museum</Out>, Vienna, recorded by raphaelr. Public domain.
+      Public domain, mostly from the <To href="https://archive.org/details/prelinger">Prelinger Archives</To>, cut to each song.
     </>,
   ],
   [
-    'Type',
+    'The hush',
     <>
-      <Out href="https://fonts.google.com/specimen/Newsreader">Newsreader</Out> and <Out href="https://vercel.com/font">Geist</Out>
+      Between records, <To href="https://archive.org/details/aporee_26981_72131">a museum hall in Vienna</To>, recorded by raphaelr.
     </>,
   ],
   [
-    'Code',
+    'The code',
     <>
-      <Out href="https://www.anthropic.com/claude/opus">Claude Opus 5.6</Out>, in React, WebGL and Web Audio
+      React, WebGL and Web Audio. I built it in <To href="https://itspatmorgan.com/design-studio">Design Studio</To> with <To href="https://claude.com/product/claude-code">Claude Code</To> and Opus 5.6.
     </>,
   ],
   [
-    'Made in',
+    'The type',
     <>
-      <Out href="https://itspatmorgan.com/design-studio">Design Studio</Out> and <Out href="https://claude.com/product/claude-code">Claude Code</Out>
+      <To href="https://fonts.google.com/specimen/Newsreader">Newsreader</To> and <To href="https://vercel.com/font">Geist</To>.
     </>,
   ],
 ];
 
-/** The sheet that comes with the records: a note from Patrick, and what the whole room is made of. */
-export function Insert({ strip, howItWasMade, sources, onClose }: Props) {
+/** The sheet that comes with the records: a letter from Patrick, and what the whole room is made of. */
+export function Insert({ howItWasMade, sources, onClose }: Props) {
   const [leaving, setLeaving] = useState(false);
   const page = useRef<HTMLDivElement>(null);
   const going = useRef(0);
@@ -78,6 +73,7 @@ export function Insert({ strip, howItWasMade, sources, onClose }: Props) {
     <div
       className={css.insert}
       role="dialog"
+      aria-modal="true"
       aria-labelledby="insert-title"
       data-leaving={leaving || undefined}
       onKeyDown={event => {
@@ -86,39 +82,53 @@ export function Insert({ strip, howItWasMade, sources, onClose }: Props) {
       }}
       onClick={event => event.target === event.currentTarget && close()}
     >
-      <div ref={page} className={css.page} tabIndex={-1}>
-        <div className={css.note}>
-          <h2 id="insert-title">Welcome to the room</h2>
-          <img className={css.portrait} src={portrait} alt="Patrick Morgan" width="480" height="480" draggable={false} />
-          <p>Hello friend,</p>
-          <p>This started with one song and a question: if I did an art exhibit of my music, how would I do it?</p>
-          <p>I wanted a room you could settle into. Put on a record and the room changes with it. Open the mix and you conduct them both.</p>
-          <p>Make yourself at home.</p>
-          <img className={css.signature} src={signature} alt="Patrick" width="382" height="188" draggable={false} />
-        </div>
-        <div className={css.made}>
-          <dl>
-            {SHARED.map(([what, made]) => (
-              <div key={what}>
-                <dt>{what}</dt>
-                <dd>{made}</dd>
+      <div className={css.sheet}>
+        <div ref={page} className={css.page} tabIndex={-1}>
+          <div className={css.letter}>
+            <h2 id="insert-title" className={`${statement} ${css.question}`}>
+              If I did an art exhibit of my music, how would I do it?
+            </h2>
+            <p>
+              I started with one song, <em>Ocean of Memories</em>, and a radio to play it on. It worked, but it was a bit of a downer. All you could do was turn it on.
+            </p>
+            <p>So I gave the music a room. Each record brings its own light and its own film, and each instrument holds up part of the room. Turn down the piano in that first song and the candles go down with it.</p>
+            <p>You’re the conductor, and the room is part of the orchestra.</p>
+            <div className={css.signed}>
+              <div className={css.portrait}>
+                <Cast hatch="cross" />
+                <div className={css.print}>
+                  <PrintedPortrait alt="Patrick Morgan" className="aspect-square" />
+                </div>
               </div>
-            ))}
-            <div>
-              <dt>More</dt>
-              <dd>
-                <Out href={howItWasMade}>How it was made</Out> and <Out href={sources}>every source</Out>
-              </dd>
+              <Signature />
             </div>
-          </dl>
+          </div>
+          <div className={css.made}>
+            <h3 className={name}>What it’s made of</h3>
+            <dl>
+              {SHARED.map(([what, made]) => (
+                <div key={what}>
+                  <dt className={listed}>{what}</dt>
+                  <dd className={body}>{made}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className={css.more}>
+              {(
+                [
+                  ['How it was made', howItWasMade],
+                  ['Every source', sources],
+                ] as const
+              ).map(([what, href]) => (
+                <a key={what} href={href} target="_blank" rel="noreferrer" className={`${link} inline-flex items-center gap-1`}>
+                  {what} <Out />
+                </a>
+              ))}
+            </p>
+          </div>
         </div>
+        <Square of="close" label="Close" className={css.close} onClick={close} />
       </div>
-      <Strip place={strip} label="About the room">
-        <button type="button" onClick={close}>
-          <Icon of="close" />
-          <span>Close</span>
-        </button>
-      </Strip>
     </div>
   );
 }

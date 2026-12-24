@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from 'react';
+import type { ComponentProps, ReactNode, RefObject } from 'react';
 import { outlined } from '@/systems/uads/components/button';
 import { Icon } from './Icon';
 import css from './desk.module.css';
@@ -34,14 +34,15 @@ export function About({ onOpen }: { onOpen(): void }) {
   );
 }
 
-/** The same beside Play a record, in the design system's quieter button. */
-export function Aside({ onOpen }: { onOpen(): void }) {
-  return (
-    <button type="button" className={`${outlined} ${css.aside}`} aria-label="About the room" title="About the room" data-about onClick={onOpen}>
-      <Icon of="about" />
-    </button>
-  );
-}
+type SquareProps = { of: 'about' | 'close'; label: string; className?: string } & ComponentProps<'button'>;
+/** The design system's quieter button, with only a sign on it. What it opens is closed with another. */
+export const Square = ({ of, label, className = '', ...rest }: SquareProps) => (
+  <button type="button" className={`${outlined} ${css.aside} ${className}`} aria-label={label} title={label} {...rest}>
+    <Icon of={of} />
+  </button>
+);
+/** The same as About, beside Play a record. */
+export const Aside = ({ onOpen }: { onOpen(): void }) => <Square of="about" label="About the room" data-about onClick={onOpen} />;
 
 /** What is on the wall under the room's name, at the foot of the view while its place on the wall is out of sight. */
 export function Foot({ onChoose, onOpen }: { onChoose(sign: DOMRect): void; onOpen(): void }) {
