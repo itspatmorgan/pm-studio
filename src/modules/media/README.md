@@ -43,11 +43,11 @@ The studio's bucket is a workspace: private, holding drafts and rejected version
 
 A site that installs the folder's package (a design system, say) reads the address there. Saving the file again changes its hash and drops `released` until it's released again; the old address keeps serving the old file. Releasing is an Admin's act: it uses this machine's Cloudflare sign-in (`pnpm exec wrangler login`), not the gateway. The shelf is made in Cloudflare: a bucket (`wrangler r2 bucket create`) and its custom domain (`wrangler r2 bucket domain add`), or both left `""` for none.
 
-## Video on the published site
+## Video and sound on the published site
 
-Safari plays a video only from a server that answers for part of a file, and Cloudflare serves a Worker's static files whole. So
-[site/worker.js](site/worker.js) answers for the published site's videos, set in `wrangler.jsonc` (`main`, by way of `site-worker.js`, and `run_worker_first`). It runs for
-`.mp4` and `.webm` addresses only; every other file is served as before. Another host that answers for parts itself needs none of this.
+Safari plays video and sound only from a server that answers for part of a file, other browsers need one to skip ahead, and Cloudflare serves a Worker's static files whole. So
+[site/worker.js](site/worker.js) answers for the published site's videos and sound, set in `wrangler.jsonc` (`main`, by way of `site-worker.js`, and `run_worker_first`). It runs for
+`.mp4`, `.webm`, `.m4a` and `.mp3` addresses only; every other file is served as before. Another host that answers for parts itself needs none of this.
 
 ## Deleting
 
@@ -127,7 +127,7 @@ Hosted files live only in the bucket, so with Media off a clone without them cou
 - `node/media.ts` holds settings, manifests, hashing, credentials, push and pull. Each upload or deletion changes only its own entry in `media.json` as it stands on disk, under a short lock (`updateManifest`), so `pnpm media push` can run beside the dev server. `node/cli.ts` is `pnpm media`; `node/setup.ts` is its `setup`.
 - `node/cache.ts` fetches and keeps cached pictures for the platform's covers (`build.ts`, `covers`).
 - `node/cleanup.ts` keeps the bucket clean: what's still reachable, `prune` and `purge`. `cleanup.test.ts` covers what it keeps.
-- `site/worker.js` plays videos on the published site (Video on the published site, above). `site/worker.test.js` covers it.
+- `site/worker.js` plays videos and sound on the published site (Video and sound on the published site, above). `site/worker.test.js` covers it.
 - `media.test.ts` and `gateway/worker.test.js` cover the round trip and the gateway's access rules.
 - `check.ts` adds unuploaded files and incomplete settings to `pnpm check`.
 - `uses.ts` keeps Media from being turned off or removed while files are hosted.

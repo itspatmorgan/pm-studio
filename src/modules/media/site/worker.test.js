@@ -25,3 +25,9 @@ test('a whole video says it can be asked for in parts, and anything else is left
   assert.equal((await ask('bytes=0-1', { method: 'HEAD' })).status, 200);
   assert.equal((await ask('bytes=0-1', { type: 'text/html' })).status, 200);
 });
+
+test('a song can be asked for in parts too', async () => {
+  const answer = await ask('bytes=4-', { type: 'audio/mp4' });
+  assert.equal(answer.status, 206);
+  assert.equal(await answer.text(), '456789');
+});

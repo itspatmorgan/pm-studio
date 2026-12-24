@@ -14,14 +14,14 @@
   // each `wrangler deploy` resets the dashboard toggles to match this file.
   "workers_dev": false,
   "preview_urls": true,
-  // Answers for prototypes' published functions (src/modules/functions/README.md) and for videos, in the parts Safari asks
-  // for. Bundling the functions comes first.
+  // Answers for prototypes' published functions (src/modules/functions/README.md) and for videos and sound, in the
+  // parts Safari asks for. Bundling the functions comes first.
   "main": "./site-worker.js",
   "build": { "command": "node src/modules/functions/node/published.ts" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/__functions/*", "/*.mp4", "/*.webm"],
+    "run_worker_first": ["/__functions/*", "/*.mp4", "/*.webm", "/*.m4a", "/*.mp3"],
     // Serve index.html (HTTP 200) for app routes such as direct prototype
     // links. Missing asset requests still return 404 instead of HTML.
     "not_found_handling": "single-page-application"

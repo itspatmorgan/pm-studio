@@ -1,10 +1,11 @@
-// In front of the published site's videos only (run_worker_first in wrangler.jsonc). Cloudflare serves a site's files whole,
-// whatever part was asked for, and Safari won't play a video from a server that does. This answers with the part. Every
+// In front of the published site's videos and sound only (run_worker_first in wrangler.jsonc). Cloudflare serves a site's files whole,
+// whatever part was asked for, and Safari won't play either from a server that does, and
+// no browser can move about in one it only has the start of. This answers with the part. Every
 // other request goes straight to the file and never runs it.
 export default {
   async fetch(request, env) {
     const whole = await env.ASSETS.fetch(new Request(request.url, { method: request.method }));
-    if (!whole.ok || !/^video\//.test(whole.headers.get('Content-Type') ?? '')) return whole;
+    if (!whole.ok || !/^(video|audio)\//.test(whole.headers.get('Content-Type') ?? '')) return whole;
     const headers = new Headers(whole.headers);
     headers.set('Accept-Ranges', 'bytes');
     const [, from, to] = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') ?? '') ?? [];
