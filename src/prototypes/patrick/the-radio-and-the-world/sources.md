@@ -7,8 +7,12 @@ Everything in the piece that Patrick didn't make and a model didn't make, with w
 
 | What | Used in | From | Licence |
 | --- | --- | --- | --- |
-| [Amateur film: Wathen collection: Greenwich Village, New York Snowstorm, and Coney Island] (1944), two shots: the beach and the Wonder Wheel | `hosted-media/found/memories.mp4` (The Ocean) | [archive.org/details/Wathenco1944](https://archive.org/details/Wathenco1944), Prelinger Archives | Public domain (marked on the item) |
-| Colaci Home Movies: Family 1952-1956 (Part II), two shots: a boat on a lake and a woman walking | `hosted-media/found/memories.mp4` (The Ocean) | [archive.org/details/colachi_home_movies_2](https://archive.org/details/colachi_home_movies_2), Prelinger Archives | Public domain (marked on the item) |
+| [Amateur film: Chicago World's Fair] (1933): the fair from the air and from the lake; a woman in a hat, laughing | `found/reel.mp4`, `found/looks.mp4` (Comes Back to You) | [archive.org/details/ChicagoW1933](https://archive.org/details/ChicagoW1933), Prelinger Archives | Public domain (marked on the item) |
+| [Amateur films: Ivan Besse collection: Britton, South Dakota 1938-39] (Part I): a woman smiling; two women laughing | `found/looks.mp4` (Comes Back to You) | [archive.org/details/sIvanBes1938_2](https://archive.org/details/sIvanBes1938_2), Prelinger Archives | Public domain (marked on the item) |
+| [Amateur film: Wathen collection: Greenwich Village, New York Snowstorm, and Coney Island] (1944): the beach, the Wonder Wheel; a woman in a pink coat; a couple walking | `found/reel.mp4`, `found/looks.mp4` (Comes Back to You), `found/memories.mp4` (The Ocean) | [archive.org/details/Wathenco1944](https://archive.org/details/Wathenco1944), Prelinger Archives | Public domain (marked on the item) |
+| Colaci Home Movies: Family 1952-1956 (Part II): a boat on a lake, a desert town; a woman walking over | `found/reel.mp4`, `found/looks.mp4` (Comes Back to You), `found/memories.mp4` (The Ocean) | [archive.org/details/colachi_home_movies_2](https://archive.org/details/colachi_home_movies_2), Prelinger Archives | Public domain (marked on the item) |
+
+All files are under `hosted-media/`. The California shots are of the desert and a mountain lake, not Los Angeles: no Los Angeles home movie with a licence on its own page has been found yet.
 
 ## Made by a model
 

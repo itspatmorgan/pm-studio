@@ -141,3 +141,35 @@
     transform: none;
   }
 }
+
+/* The projector: the words are thrown on the film itself, low in the frame. */
+.card {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--fy, 50%) + var(--fh, 0px) * 0.2);
+  width: calc(var(--fw, 60%) * 0.86);
+  margin: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: calc(var(--fw, 600px) * 0.043);
+  line-height: 1.25;
+  font-style: italic;
+  color: #f6ead0;
+  text-shadow:
+    0 0 0.6em #000,
+    0 0 0.2em #000;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  pointer-events: none;
+}
+.card span {
+  display: block;
+}
+.shown {
+  opacity: 1;
+}
+.places {
+  display: grid;
+  gap: 0.25rem;
+  width: min(26rem, 100%);
+}
