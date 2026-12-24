@@ -5,7 +5,7 @@ The new site lives in three places, and each owns one thing.
 | Place | Owns | Change it when |
 | --- | --- | --- |
 | Paper, this system | The parts: type, sections, figures and their rules | A part should look or work differently everywhere |
-| [New site in Visuals](/visuals/0avpze8gd451dk7b) | The working out: versions of each figure, and the one picked | You want to try another drawing, crop or share card |
+| [The new site’s visuals](/prototypes/q7s1y5bs2efbmad8/overview) | The working out: versions of each figure, and the one picked | You want to try another drawing, crop or share card |
 | [New site in Prototypes](/prototypes/q7s1y5bs2efbmad8) | The pages: what goes where, the words and the films | The site’s content or order changes |
 
 A figure goes round in that order:
