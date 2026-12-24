@@ -246,8 +246,9 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
             <p className={`${statement} text-[clamp(2.5rem,11.25vw,3rem)] leading-[1.05] lg:text-[clamp(3.5rem,5.6vw,5.5rem)]`}>Want to talk?</p>
             <Button href={EMAIL} size="large">Email me</Button>
           </div>
-          {/* On a phone they stand in columns, each with room for a thumb. */}
-          <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3 text-[15px] max-sm:grid max-sm:grid-cols-3 max-sm:gap-0 md:mt-16">
+          {/* As far under the question as the footer's line is over it. On a phone they stand in columns, each with room for a thumb,
+              which is part of that space. */}
+          <ul className="mt-16 flex flex-wrap gap-x-7 gap-y-3 text-[15px] max-sm:mt-12 max-sm:grid max-sm:grid-cols-3 max-sm:gap-0 md:mt-24">
             {ways.map(([name, href]) => (
               <li key={name}>
                 <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1 max-sm:min-h-11`}>{name} <Out /></a>
