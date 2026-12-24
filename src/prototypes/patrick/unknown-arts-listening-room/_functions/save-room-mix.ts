@@ -1,4 +1,4 @@
-// Keeps the room's sound, as set on the Sound Board, in _sound/room.json, which the Gallery plays with.
+// Keeps the room's sound, as set on Sound Design, in _sound/room.json, which the Listening Room plays with.
 import { defineFunction, FunctionError } from '@module/functions';
 import { cutsOf, whole, type Cut, type RoomMix } from '../_lib/roomMix';
 

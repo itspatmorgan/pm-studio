@@ -1,5 +1,5 @@
 // The desk where the room's sound is tuned, laid out as an arrangement: the hall recording and each part of the record
-// on its own track, with what they sound like drawn out. It plays through the same chain as the Gallery, from the same
+// on its own track, with what they sound like drawn out. It plays through the same chain as the Listening Room, from the same
 // mix (_lib/sharedRoomMix.ts): what is moved here is saved to the mix's file, and what is changed in the file shows up
 // here, lit for a moment, while it plays.
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -181,7 +181,7 @@ export function MixingBoard() {
           if (run.current.turn !== turn) return;
           const at = Math.max(0, now() - NEEDLE);
           if (at >= LOOP) return;
-          // From before the needle, the record comes forward as it does in the Gallery; from further on, it's already here.
+          // From before the needle, the record comes forward as it does in the Listening Room; from further on, it's already here.
           if (at < 0.5) desk.speakers.arrive(state.current.mix);
           else desk.speakers.settle(state.current.mix);
           song.start(at, false);
@@ -347,7 +347,7 @@ export function MixingBoard() {
       tabIndex={-1}
     >
       <header className={css.bar}>
-        <h1>Sound board</h1>
+        <h1>Sound Design</h1>
         <button type="button" className={css.play} aria-pressed={playing} aria-label={playing ? 'Stop' : 'Play'} onClick={() => (playing ? halt() : play(now()))}>
           {playing ? '■' : '▶'}
         </button>
@@ -512,7 +512,7 @@ export function MixingBoard() {
               </div>
             ))}
             <p className={css.hint}>
-              The level is this part&rsquo;s own. Record in the room, Reverb and Echo are for the whole record, and the hall shares the last two. This is the first minute of the part, as the Gallery plays it. In the Gallery the dry parts also lean slightly toward the speakers as you turn your head, and lift a little in the chorus.
+              The level is this part&rsquo;s own. Record in the room, Reverb and Echo are for the whole record, and the hall shares the last two. This is the first minute of the part, as the Listening Room plays it. There the dry parts also lean slightly toward the speakers as you turn your head, and lift a little in the chorus.
             </p>
           </div>
         )}

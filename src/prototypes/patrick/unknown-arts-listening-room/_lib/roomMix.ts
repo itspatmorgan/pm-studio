@@ -1,5 +1,5 @@
 // Every setting of the room's sound: what it is called, how far it goes, and where it starts. The values live in one
-// file, _sound/room.json, which the Gallery plays with and the Sound Board edits. To change the sound from the file,
+// file, _sound/room.json, which the Listening Room plays with and Sound Design edits. To change the sound from the file,
 // change only the numbers you mean to, within these limits; the board shows the change while it plays.
 export const PARAMS = {
   // The room before a record is on: a recording of a museum hall.

@@ -1,5 +1,5 @@
-// Everything heard in the Listening Room: one room, the people in it, and a record that is played into it. The Gallery
-// and the Sound Board both use this, so what is tuned on one is what is heard in the other.
+// Everything heard in the Listening Room: one room, the people in it, and a record that is played into it. The room
+// and Sound Design both use this, so what is tuned on one is what is heard in the other.
 import type { Cut, RoomMix } from './roomMix';
 import { Murmur } from './murmur';
 import { Space, Speakers } from './space';

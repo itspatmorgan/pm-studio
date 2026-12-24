@@ -1,7 +1,7 @@
 // The sound of the room before any record is on: people in a museum hall, far off. It is a real recording, played into
 // the room's reverb and echo (space.ts), and it moves to the back of the room when the music begins: quieter, duller,
 // and still there. Which part of the recording is used and every amount come from the room's mix (_sound/room.json),
-// so what the Sound Board shows is what is heard.
+// so what Sound Design shows is what is heard.
 // The recording is only a few minutes long, and one that goes round is heard to go round. So it is never looped: it is
 // played as one long stretch after another, each from somewhere else in it and laid slowly over the end of the last,
 // where the two are about as loud. The hall goes on, and never starts again.

@@ -111,6 +111,8 @@ export function Gallery() {
   const [record, setRecord] = useState<Disc>(RECORDS[0]!);
   const platter = useRef(record);
   const [choosing, setChoosing] = useState(false);
+  /** A hand is on the button on the wall: the lights start to go down, as they will for a record. */
+  const reached = useRef(false);
   const shelf = useRef<HTMLDivElement>(null);
   const desk = useRef<HTMLElement>(null);
   /** For whoever draws the room: whether the records are up on the wall, the one it is trying on, and the one taken down. */
@@ -308,6 +310,7 @@ export function Gallery() {
       setChoosing(up);
       setMixing(false);
       setOver(null);
+      reached.current = false;
       Object.assign(wall.current, { up, trying: null, taken: null, turning: null });
       if (up) wall.current.row = clamp(RECORDS.indexOf(platter.current) - 1, 0, LAST);
       const el = canvas.current;
@@ -323,7 +326,7 @@ export function Gallery() {
     [stand],
   );
 
-  // The room's sound follows its mix, as it is set on the Sound Board or in its file.
+  // The room's sound follows its mix, as it is set on Sound Design or in its file.
   useEffect(() => {
     const leave = sharedRoomMix.subscribe(() => sound.current?.shape(roomFor(mixed.current), sharedRoomMix.now().cuts));
     return () => void leave();
@@ -479,7 +482,7 @@ export function Gallery() {
       // The sun takes the daylight down with it.
       const evening = worn?.light === 'sun' ? 0.3 + 0.7 * Math.min(1.25, up.sun) : 1;
       // Putting the record on takes the gallery's lights down; then the projector comes up. Lifting the needle undoes both.
-      day += ((worn ? worn.day * evening : 1) - day) * (1 - Math.exp(-dt * (picking ? 2 : song ? 0.9 : 1.6)));
+      day += ((worn ? worn.day * evening : reached.current && !picking ? 0.62 : 1) - day) * (1 - Math.exp(-dt * (picking ? 2 : song ? 0.9 : 1.6)));
       beam += ((showing && !picking ? 1 : 0) - beam) * (1 - Math.exp(-dt * (picking ? 4 : showing ? 1.1 : 1.3)));
       const turns = picking ? 1.8 : 0.7;
       blinds += ((worn?.light === 'blinds' ? 1 : 0) - blinds) * (1 - Math.exp(-dt * (calm ? 30 : turns)));
@@ -781,7 +784,7 @@ export function Gallery() {
       <p className={css.heard} aria-live="polite">
         {said}
       </p>
-      {!choosing && !on && <WallLabel place={label} onChoose={() => choose(true)} />}
+      {!choosing && !on && <WallLabel place={label} onChoose={() => choose(true)} onNear={near => (reached.current = near)} />}
       {!choosing && on && (
         <Desk
           place={desk}

@@ -1,0 +1,24 @@
+{
+  "formatVersion": 1,
+  "title": "Unknown Arts Listening Room",
+  "created": "2026-12-23",
+  "cover": "auto",
+  "studioId": "e7e8p5tfv5qac5f4",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "h3km0jrgm7p9zny3",
+  "order": [
+    "listening-room.tsx",
+    "overview.md",
+    "visual-breakdown.excalidraw",
+    "sound-design.tsx",
+    "early-directions",
+    "background",
+    "early-directions/radio.tsx",
+    "early-directions/flooded-room.tsx",
+    "early-directions/house-that-remembers.tsx",
+    "early-directions/film-through-three-cities.tsx",
+    "early-directions/music-video-storyboard.tsx",
+    "early-directions/verse-into-chorus.tsx",
+    "background/sources-and-credits.md"
+  ]
+}

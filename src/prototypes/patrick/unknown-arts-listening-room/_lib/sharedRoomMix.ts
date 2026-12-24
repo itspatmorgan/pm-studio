@@ -1,4 +1,4 @@
-// The one mix of the room's sound that everyone works on: the file _sound/room.json. A fader moved on the Sound Board is
+// The one mix of the room's sound that everyone works on: the file _sound/room.json. A fader moved on Sound Design is
 // saved as it moves, and a change made to the file shows up on the board, and in the room, while it plays. Neither
 // undoes the other: only what you moved is yours.
 import { callFunction } from '@module/functions';
