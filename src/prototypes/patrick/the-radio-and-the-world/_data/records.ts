@@ -14,6 +14,7 @@ import guitar from '../hosted-media/parts/ocean/guitar.aac';
 import strings from '../hosted-media/parts/ocean/strings.aac';
 import bass from '../hosted-media/parts/ocean/bass.aac';
 import percussion from '../hosted-media/parts/ocean/percussion.aac';
+import { OCEAN_PRESENCE } from './presence';
 import { WORDS } from './words';
 
 export type RecordId = 'ocean' | 'noir' | 'childs-play';
@@ -24,6 +25,8 @@ export type DeskSpec = {
   /** What brings the instruments together up to the level of the finished mix, and how late their files run, in seconds. */
   level: number;
   late: number;
+  /** How much of each there is through the song (_data/presence.ts). The room follows it. */
+  presence: Record<string, number[]>;
   channels: { id: string; name: string; holds: Holds; what: string; src: string }[];
 };
 export type Disc = {
@@ -82,12 +85,13 @@ export const RECORDS: Disc[] = [
     desk: {
       level: 2.755,
       late: 805 / 44100,
+      presence: OCEAN_PRESENCE,
       channels: [
         { id: 'piano', name: 'Piano', holds: 'candles', what: 'the candles', src: piano },
         { id: 'guitar', name: 'Guitar', holds: 'lamp', what: 'the film', src: guitar },
         { id: 'strings', name: 'Strings', holds: 'shine', what: 'the light', src: strings },
         { id: 'bass', name: 'Bass', holds: 'deep', what: 'the deep', src: bass },
-        { id: 'percussion', name: 'Percussion', holds: 'tide', what: 'the tide', src: percussion },
+        { id: 'percussion', name: 'Percussion', holds: 'tide', what: 'the current', src: percussion },
       ],
     },
     day: 0,

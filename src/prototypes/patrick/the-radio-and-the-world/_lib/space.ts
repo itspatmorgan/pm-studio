@@ -39,6 +39,24 @@ function answer(ctx: BaseAudioContext, seconds: number) {
   return out;
 }
 
+/** Somewhere vast and stone: it swells before it falls away, over about six seconds, and takes longest over the low notes. */
+function cavern(ctx: BaseAudioContext) {
+  const rate = ctx.sampleRate;
+  const length = Math.floor(rate * 6);
+  const out = ctx.createBuffer(2, length, rate);
+  for (let side = 0; side < 2; side++) {
+    const data = out.getChannelData(side);
+    let held = 0;
+    for (let i = 0; i < length; i++) {
+      const t = i / rate;
+      const cutoff = 900 + 5200 * Math.exp(-0.9 * t);
+      held += (1 - Math.exp((-2 * Math.PI * cutoff) / rate)) * ((Math.random() * 2 - 1) * Math.min(1, t / 0.09) * 10 ** (-0.5 * t) - held);
+      data[i] = held;
+    }
+  }
+  return out;
+}
+
 export class Space {
   readonly ctx: BaseAudioContext;
   /** What is heard straight, without the room. */
@@ -99,6 +117,10 @@ export class Speakers {
   private wash: GainNode;
   private echo: GainNode;
   private space: Space;
+  /** The walls moved back: how much is heard from a far larger room, and how far the player steps away as it is. */
+  private vast: GainNode;
+  private front: GainNode;
+  private far: ConvolverNode;
   /** When it will have finished coming forward. */
   private there = 0;
 
@@ -114,10 +136,15 @@ export class Speakers {
     const thin = ctx.createBiquadFilter();
     thin.type = 'highpass';
     thin.frequency.value = 160;
-    this.input.connect(this.top).connect(this.near).connect(space.direct);
+    this.vast = ctx.createGain();
+    this.vast.gain.value = 0;
+    this.front = ctx.createGain();
+    this.far = ctx.createConvolver();
+    this.input.connect(this.top).connect(this.near).connect(this.front).connect(space.direct);
     this.input.connect(thin);
     thin.connect(this.wash).connect(space.reverb);
     thin.connect(this.echo).connect(space.echo);
+    thin.connect(this.vast).connect(this.far).connect(ctx.destination);
     this.settle(mix);
   }
 
@@ -130,6 +157,14 @@ export class Speakers {
       [this.echo.gain, mix['music.echo'] / 100],
     ] as const)
       param.setTargetAtTime(value, now, glide);
+  }
+
+  /** Moves the walls back: 0 is the room as it is, 1 a cavern with the music somewhere in it. */
+  open(wide: number) {
+    if (wide > 0) this.far.buffer ??= cavern(this.space.ctx);
+    const now = this.space.ctx.currentTime;
+    this.vast.gain.setTargetAtTime(0.95 * wide ** 0.9, now, 0.08);
+    this.front.gain.setTargetAtTime(1 - 0.5 * wide, now, 0.08);
   }
 
   /** The needle comes down across the room, and the music comes forward from there. */

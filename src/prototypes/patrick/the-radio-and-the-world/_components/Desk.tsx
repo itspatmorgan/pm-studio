@@ -9,11 +9,14 @@ export type Fader = { at: number; off: boolean };
 export type Faders = Record<string, Fader>;
 export const ROOM = 'room';
 const PLAIN: Fader = { at: 100, off: false };
-const MOST = 125;
+/** How far each goes. The room's own goes much further past the mark than an instrument does: that is where the fun is. */
+const most = (id: string) => (id === ROOM ? 400 : 125);
 export const plainFaders = (record: Disc): Faders => Object.fromEntries([...(record.desk?.channels ?? []), { id: ROOM }].map(({ id }) => [id, PLAIN]));
 export const isPlain = (faders: Faders) => Object.values(faders).every(({ at, off }) => at === 100 && !off);
 
 type Props = {
+  /** Its own element. Whoever draws the room draws the metal under it, in the room's light. */
+  place: RefObject<HTMLElement | null>;
   record: Disc;
   /** Paused. */
   held: boolean;
@@ -38,7 +41,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
  * The controls, as one piece of hi-fi at the bottom of the view: a narrow strip with play, stop and the song, and under
  * its lid a small mixing desk. It comes when you move and goes when you listen. Open, it stays until you close it.
  */
-export function Desk({ record, held: paused, through, volume, open, faders, ready, onOpen, onFaders, onToggle, onStop, onChoose, onSeek, onVolume }: Props) {
+export function Desk({ place, record, held: paused, through, volume, open, faders, ready, onOpen, onFaders, onToggle, onStop, onChoose, onSeek, onVolume }: Props) {
   const line = useRef<HTMLInputElement>(null);
   const time = useRef<HTMLSpanElement>(null);
   const seeking = useRef(false);
@@ -105,9 +108,10 @@ export function Desk({ record, held: paused, through, volume, open, faders, read
     step();
   };
 
-  const channels = record.desk && [...record.desk.channels, { id: ROOM, name: 'Room', what: 'the echo' }];
+  const channels = record.desk && [...record.desk.channels, { id: ROOM, name: 'Room', what: 'the air' }];
   return (
     <section
+      ref={place}
       className={css.desk}
       aria-label="Player"
       data-light={record.light}
@@ -130,13 +134,13 @@ export function Desk({ record, held: paused, through, volume, open, faders, read
                 {channels.map(({ id, name, what }) => {
                   const { at, off } = faders[id]!;
                   return (
-                    <div key={id} className={css.channel} data-off={off || undefined} style={{ '--at': at / MOST } as CSSProperties}>
+                    <div key={id} className={css.channel} data-off={off || undefined} style={{ '--at': at / most(id), '--mark': 100 / most(id), '--live': `var(--live-${id}, 1)` } as CSSProperties} data-of={id}>
                       <div className={css.slot}>
                         <span className={css.cap} />
                         <input
                           type="range"
                           min={0}
-                          max={MOST}
+                          max={most(id)}
                           step={1}
                           value={Math.round(at)}
                           aria-label={`${name}, which holds up ${what}`}
@@ -145,7 +149,7 @@ export function Desk({ record, held: paused, through, volume, open, faders, read
                             const to = Number(event.currentTarget.value);
                             // Under a hand it settles into the mark as it passes. Keys go one step at a time, so they don't.
                             const drawn = event.currentTarget.matches(':active');
-                            set(id, { at: drawn && Math.abs(to - 100) < 4 ? 100 : to, off: false });
+                            set(id, { at: drawn && Math.abs(to - 100) < most(id) * 0.035 ? 100 : to, off: false });
                           }}
                           onDoubleClick={() => home(id)}
                         />

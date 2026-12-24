@@ -1,145 +1,143 @@
-/* The records side by side on an oak shelf, over the darkened room. */
+/* The records are in the room, on the wall, drawn and lit with it. What is here lies over them to be pressed. */
 .shelf {
+  --ink: #1f1b17;
   position: absolute;
   inset: 0;
   z-index: 2;
-  color: #f3ecdf;
-  font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  font-size: 0.9rem;
-  background: #0d0a08d1;
-  animation: dim 0.4s both;
-}
-.shelf[data-leaving] {
-  background: #0d0a0800;
+  color: var(--ink);
+  font: 400 0.9rem/1.3 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   pointer-events: none;
-  transition: background 0.7s;
 }
-.shelf[data-leaving] > * {
-  opacity: 0;
-  transition: opacity 0.35s;
+.shelf[data-dark] {
+  --ink: #f3ecdf;
 }
 .shelf button {
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
-.shelf :focus-visible {
-  outline: 2px solid #f3ecdf;
-  outline-offset: 4px;
+.shelf > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.close,
-.quick {
+/* Set over its sleeve as the room is drawn, `--size` across. */
+.shelf > ul > li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--size);
+  height: calc(var(--size) * 1.62);
+  pointer-events: auto;
+}
+.shelf > ul > li {
+  touch-action: none;
+  user-select: none;
+}
+.shelf > ul > li[data-away] {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Where you are along the row, when there are more records than the wall holds. */
+.along {
+  position: absolute;
+  right: 0;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.along p {
+  min-width: 6.5rem;
+  margin: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.along button {
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: #f3ecdf1f;
+  background: none;
+  pointer-events: auto;
+}
+.along button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.sleeve {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.sleeve i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--size);
+  height: var(--size);
+}
+.shelf .sleeve:focus-visible {
+  outline: none;
+}
+.sleeve:focus-visible i {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+.turn {
+  position: absolute;
+  top: calc(var(--size) * 1.31);
+  left: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline 1px;
+  text-underline-offset: 0.25em;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+li:hover > .turn,
+li:focus-within > .turn {
+  opacity: 1;
+}
+.shelf[data-narrow] > ul > li {
+  width: calc(var(--size) * 2.05);
+  height: calc(var(--size) * 1.08);
+}
+.shelf[data-narrow] .turn {
+  top: calc(var(--size) * 0.53);
+  left: calc(var(--size) * 1.12);
+  opacity: 1;
+}
+.shelf > ul[inert] .turn {
+  opacity: 0;
 }
 .close {
   position: absolute;
   top: calc(1rem + env(safe-area-inset-top));
   right: 1rem;
   z-index: 3;
-}
-.close:hover,
-.quick:hover {
-  background: #f3ecdf3d;
-}
-.wall {
-  position: absolute;
-  inset: 0;
   display: grid;
-  align-items: center;
-  transition: opacity 0.35s;
-}
-.shelf[data-taken] .wall {
-  opacity: 0.14;
-}
-.row {
-  --wide: min(21rem, 27vw, 52vh);
-  display: flex;
-  gap: calc(var(--wide) * 0.14);
-  box-sizing: border-box;
-  width: 100%;
-  margin: 0;
-  padding: 4rem max(1.5rem, calc((100% - var(--wide) * 3.28) / 2)) 2rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  list-style: none;
-  perspective: 90rem;
-}
-.row > li {
-  position: relative;
-  flex: none;
-  width: var(--wide);
-}
-.row > li[data-gone] .sleeve {
-  visibility: hidden;
-}
-/* The shelf itself runs behind the bottom edge of every sleeve and on past both ends. */
-.row > li::after {
-  content: '';
-  position: absolute;
-  top: var(--wide);
-  left: -100vw;
-  z-index: -1;
-  width: 300vw;
-  height: 0.9rem;
-  background: linear-gradient(#0000 0 12%, #0003 100%), repeating-linear-gradient(180.2deg, #0000 0 3px, #3a21101f 4px 4.6px, #0000 6px 9px), linear-gradient(#b98b5c, #8d633c);
-  box-shadow: 0 1.4rem 1.6rem -0.4rem #000a;
-}
-.sleeve {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 0;
   background: none;
-  transform-origin: 50% 100%;
-  transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.2, 1);
+  pointer-events: auto;
 }
-.sleeve .disc {
-  transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.2, 1);
+.shelf :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
-@media (hover: hover) {
-  .sleeve:hover {
-    transform: translateY(-0.9rem) rotateY(calc(var(--x, 0) * 9deg)) rotateX(calc(var(--y, 0) * -6deg));
-  }
-  .sleeve:hover .disc {
-    transform: translateY(-13%);
-  }
-}
-.sleeve:focus-visible .disc {
-  transform: translateY(-13%);
-}
-.front {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 2px;
-  background: #cfc2a8;
-  box-shadow: 0 0.6rem 1.6rem #0008, inset 0 0 0 1px #fff2;
-}
-.front img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.front::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at calc(50% + var(--x, -0.2) * 120%) calc(50% + var(--y, -0.6) * 120%), #fff3, #fff0 55%);
-  pointer-events: none;
-}
-.disc,
+
 .flying {
   border-radius: 50%;
   background:
@@ -147,91 +145,41 @@
     conic-gradient(from 20deg, #fff0 0 8%, #ffffff38 13%, #fff0 19% 56%, #ffffff29 62%, #fff0 69%),
     repeating-radial-gradient(circle, #161414 0 1px, #201d1c 2px 3px);
 }
-.disc {
-  position: absolute;
-  inset: 2.5%;
-}
 .flying {
   position: fixed;
   z-index: 4;
   pointer-events: none;
 }
-.under {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  margin-top: 2rem;
-}
-.under p {
-  margin: 0;
-}
-.under strong {
-  display: block;
-  font: 400 1.35rem/1.2 Newsreader, Georgia, serif;
-}
-.under span {
-  opacity: 0.7;
-  font-variant-numeric: tabular-nums;
-}
 
-/* The one you have taken down. Square on, so its back can be read like a page. */
+/* The one you have taken off the wall. Square on, so its back can be read like a page. */
 .hands {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 1.75rem;
-  padding: 4rem 1rem 1.5rem;
+  place-content: center;
   perspective: 120rem;
+  background: #0d0a0859;
+  pointer-events: auto;
+  animation: dim 0.5s both;
 }
-.held {
-  --big: min(36rem, 100vw - 2rem, 100vh - 12rem);
+.card {
+  --big: min(38rem, 100vw - 2rem, 100dvh - 7rem);
   position: relative;
   width: var(--big);
   height: var(--big);
-  margin-right: calc(min(var(--big) * 0.3, (100vw - var(--big)) / 2 - 1rem));
-  transition: margin 0.6s 0.2s cubic-bezier(0.45, 0.05, 0.25, 1);
-}
-.held[data-turned] {
-  margin-right: 0;
-}
-.card {
-  position: absolute;
-  inset: 0;
-  transform: rotateY(calc(var(--x, 0) * 7deg)) rotateX(calc(var(--y, 0) * -7deg));
+  transform: rotateY(180deg);
   transform-style: preserve-3d;
-  transition: transform 0.2s ease-out;
 }
-/* The record goes back into its sleeve before the sleeve is turned, and comes out again after. */
-.held > .disc {
-  transform: translateX(34%) rotate(40deg);
-  transition: transform 0.4s 0.55s cubic-bezier(0.2, 0.75, 0.2, 1), visibility 0s 0.5s;
-  animation: out 0.5s 0.4s cubic-bezier(0.2, 0.75, 0.2, 1) both;
-}
-.held[data-turned] > .disc {
-  visibility: hidden;
-  transform: none;
-  transition: transform 0.26s, visibility 0s 0.26s;
-  animation: none;
-}
-.held .front {
+.front {
   position: absolute;
   inset: 0;
-  cursor: pointer;
+  width: 100%;
+  height: 100%;
 }
-.held .front,
+.front,
 .back {
   backface-visibility: hidden;
-}
-.held[data-turned] .card {
-  transform: rotateY(180deg);
-}
-.held:not([data-settled]) .card {
-  transition: transform 0.6s cubic-bezier(0.45, 0.05, 0.25, 1);
-}
-.held[data-turned] .card {
-  transition-delay: 0.24s;
 }
 .back {
   position: absolute;
@@ -241,7 +189,6 @@
   gap: 0.8rem;
   box-sizing: border-box;
   padding: 1.75rem 2rem 1.4rem;
-  border-radius: 2px;
   background: radial-gradient(circle at 50% 50%, #0000 47%, #5b43250f 47.6% 48.6%, #0000 49.4%), linear-gradient(135deg, #f1e9d9, #e4d9c3);
   color: #2a211a;
   box-shadow: 0 0.6rem 1.6rem #0008;
@@ -249,7 +196,7 @@
 }
 .back header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 0.75rem;
@@ -258,10 +205,6 @@
 .back h2 {
   margin: 0;
   font: 400 1.9rem/1.1 Newsreader, Georgia, serif;
-}
-.back header p {
-  margin: 0;
-  white-space: nowrap;
 }
 .words {
   min-height: 0;
@@ -291,43 +234,24 @@
   font-size: 0.66rem;
   line-height: 1.4;
 }
-.does {
-  display: flex;
-  gap: 0.5rem;
+
+.back :focus-visible {
+  outline-color: #2a211a;
 }
-.does button {
+.back header button {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 2.9rem;
-  padding: 0 1.25rem 0 1rem;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem 0 0.9rem;
   border: 0;
-  border-radius: 999px;
-  background: #f3ecdf1f;
+  background: #1f1b17;
+  color: #f7f3ec;
 }
-.does button:hover {
-  background: #f3ecdf3d;
-}
-.does .main,
-.does .main:hover {
-  background: #f3ecdf;
-  color: #1a1410;
+.back header button:hover {
+  background: #000;
 }
 @media (max-width: 48rem) {
-  .row {
-    --wide: min(68vw, 46vh);
-    padding-inline: calc((100% - var(--wide)) / 2);
-    scroll-snap-type: x mandatory;
-  }
-  .row > li {
-    scroll-snap-align: center;
-  }
-  .held {
-    margin-right: 0;
-  }
-  .held > .disc {
-    transform: translateY(-15%);
-  }
   /* Too small to show it all at once, so the whole back is one page to scroll. */
   .back {
     display: block;
@@ -335,7 +259,6 @@
     padding: 1.1rem 1.2rem 1rem;
   }
   .back header {
-    display: block;
     margin-bottom: 0.9rem;
   }
   .words {
@@ -363,15 +286,9 @@
     opacity: 0;
   }
 }
-@keyframes out {
-  from {
-    transform: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .shelf,
-  .shelf *,
-  .shelf *::after {
+  .shelf * {
     animation: none !important;
     transition: none !important;
   }
