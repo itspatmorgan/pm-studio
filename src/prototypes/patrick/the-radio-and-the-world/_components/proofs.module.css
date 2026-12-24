@@ -235,3 +235,90 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* The gallery you stand in. */
+.hand {
+  cursor: pointer;
+}
+.grab {
+  cursor: grab;
+  touch-action: none;
+}
+.doing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(0.75rem, 3vh, 1.5rem);
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  transition: opacity 1.5s ease;
+}
+.doing button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #f6ead055;
+  border-radius: 999px;
+  background: #0b090899;
+  color: #f6ead0;
+  font: inherit;
+  cursor: pointer;
+}
+.sleeve {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: #0b0908aa;
+}
+.sheet {
+  position: relative;
+  width: min(34rem, 100%);
+  max-height: 92%;
+  overflow: auto;
+  padding: clamp(1.5rem, 5vw, 3rem);
+  background: #ece3d0;
+  color: #1b1510;
+  box-shadow: 0 1.5rem 4rem #000a;
+}
+.sheet h2 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 400;
+}
+.sheet small {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.sheet p {
+  margin: 1.25rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+.sheet p span {
+  display: block;
+}
+.sheet button {
+  position: sticky;
+  top: 0;
+  float: right;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #1b1510;
+  border-radius: 999px;
+  background: #ece3d0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* Said to a screen reader; the same words are in the film. */
+.heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
