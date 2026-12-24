@@ -14,7 +14,7 @@ export default function Version() {
           <p className={`${statement} -ml-1 text-[7.25rem] leading-[1.04]`}>Patrick<br />Morgan</p>
           <p className={`${serif} mt-6 text-[2rem] italic`}>A staff product designer who builds.</p>
         </div>
-        <div className="aspect-square h-full border-l border-(--line) bg-(--stock)"><PrintedPortrait alt="" className="size-full" /></div>
+        <div inert className="aspect-square h-full border-l border-(--line) bg-(--stock)"><PrintedPortrait alt="" className="size-full" /></div>
       </div>
     </Frame>
   );

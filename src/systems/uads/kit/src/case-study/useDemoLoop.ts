@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type Context } from 'react';
+import { Still } from '../hooks';
 
 /** How a demo that plays once is played: resting on its last step (a card that plays when hovered); from its first, once, as it comes
  *  into view (`first`, for a host that shows it arriving); or from its first over and over (`loop`, for one shown among demos that
@@ -14,6 +15,7 @@ const REST_MS = 4000;
 export function useDemoLoop(durations: readonly number[], initial = 0, resetFade = true, once = false) {
   const ref = useRef<HTMLElement>(null);
   const start = useContext(DemoStart);
+  const still = useContext(Still);
   const [step, setStep] = useState(once && start !== 'last' ? 0 : initial);
   const cycles = once && start === 'loop';
   const [playing, setPlaying] = useState(true);
@@ -30,7 +32,7 @@ export function useDemoLoop(durations: readonly number[], initial = 0, resetFade
     const observer = new IntersectionObserver(([entry]) => { setVisible(entry.isIntersecting); if (entry.isIntersecting) setSeen(true); }, { threshold: .12 });
     if (ref.current) observer.observe(ref.current);
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const motion = () => { setReduced(media.matches); if (media.matches) { setPlaying(false); if (once) setStep(durations.length - 1); } };
+    const motion = () => { const less = still || media.matches; setReduced(less); if (less) { setPlaying(false); if (once) setStep(durations.length - 1); } };
     const visibility = () => setForeground(!document.hidden);
     motion(); visibility();
     media.addEventListener('change', motion);

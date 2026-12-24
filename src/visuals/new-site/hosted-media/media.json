@@ -6,8 +6,8 @@
       "size": 36625
     },
     "exports/share-cards-about-v02-1200x630.jpg": {
-      "sha256": "7ac6a98981ce8294f0abb048f283c4349811ed38f6c833fa3b500fc517c684c7",
-      "size": 76739
+      "sha256": "8d285b5722289be917dec0ee8f6664ca68c060f2219895d5bd4457904f684193",
+      "size": 62649
     },
     "exports/share-cards-colophon-v01-1200x630.jpg": {
       "sha256": "81534247d6d627dcc27df86b7fcf06eeeeba47941feac71519a1ac0b5d51fd77",
@@ -22,8 +22,8 @@
       "size": 56613
     },
     "exports/share-cards-design-studio-v02-1200x630.jpg": {
-      "sha256": "19e53ee2d0760527a41279b0c2eec8b42fc92a9ea476375ff203e4594303006c",
-      "size": 104450
+      "sha256": "eba51b1df0d3c08f81b282afde46bd1a55d445cb1743d1cfbbd047e3b237801a",
+      "size": 100780
     },
     "exports/share-cards-home-v02-1200x630.jpg": {
       "sha256": "a6b6327cac43b0044b00834d449d84551c73a3ca69c9285c9ed649c39eb43a58",
@@ -36,10 +36,6 @@
     "exports/share-cards-links-v01-1200x630.jpg": {
       "sha256": "627f833066b0f495ff163419d3f2603088ddefac350f14acf75847819ae1f008",
       "size": 54341
-    },
-    "exports/share-cards-links-v02-1200x630.jpg": {
-      "sha256": "fb93796e36d797c08cf2323110bab12123a0b555288a7f11859765c5f2e149e8",
-      "size": 54083
     },
     "exports/share-cards-principles-v01-1200x630.jpg": {
       "sha256": "e717c051a8eedc6678da7c420b2b885b964d901454026fc87ebee9986e3e779c",

@@ -1,6 +1,6 @@
 // The hooks every interactive piece shares: the page's theme, the visitor's motion setting and the phone breakpoint. Use these
 // rather than reading the DOM or a media query in a component, so every demo answers the same way on the site and in Studio.
-import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 
 /** useLayoutEffect in the browser, useEffect on the server (where layout effects warn and never run). */
 export const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -26,8 +26,13 @@ export function useDark(ref?: RefObject<Element | null>) {
   return dark;
 }
 
-/** Whether the visitor asked for less motion. */
+/** Holds every drawing and demo inside it at its finished moment, as when less motion is asked for: `<Still value>` around a picture
+ *  that ships as a file, such as a share card, so it's seen in Studio as it will be anywhere else. */
+export const Still = createContext(false);
+
+/** Whether to hold still: the visitor asked for less motion, or it's inside a picture that's `Still`. */
 export function useReduced() {
+  const still = useContext(Still);
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -36,7 +41,7 @@ export function useReduced() {
     query.addEventListener('change', on);
     return () => query.removeEventListener('change', on);
   }, []);
-  return reduced;
+  return still || reduced;
 }
 
 /** Whether the page is phone-sized (640px or narrower). Case study demos keep their desktop layout there, shown whole, and zoom in a

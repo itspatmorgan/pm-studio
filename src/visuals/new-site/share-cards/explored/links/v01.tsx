@@ -1,9 +1,9 @@
 /** @studio-id wxsdntfj6f1swd72 */
 import { defineVisual } from '@module/visuals';
 import { PrintedPortrait } from '@/systems/uads/components/portrait';
-import { ShareCard } from '../../_components/ShareCard';
+import { ShareCard } from '../../../_components/ShareCard';
 
-// Links' card, for the bios: the portrait the page opens with.
+// Links' own card, for the bios: the portrait the page opens with. Links now shows Home's card (share-cards/home).
 export const visual = defineVisual({ format: 'share-card', type: 'link-preview', live: 'the link preview for itspatmorgan.com/links' });
 
 export default function Version() {
