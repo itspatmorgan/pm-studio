@@ -8,10 +8,10 @@ import { GALLERY } from '../_lib/galleryShader';
 import { Listening } from '../_lib/listening';
 import type { RoomMix } from '../_lib/roomMix';
 import { sharedRoomMix } from '../_lib/sharedRoomMix';
-import { Desk, ROOM, isPlain, plainFaders, type Faders } from './Desk';
+import { Desk } from './Desk';
 import { Shelf } from './Shelf';
 import { WallLabel } from './WallLabel';
-import { EVERY } from '../_data/presence';
+import { holding, isPlain, loudness, plainFaders, roomed, type Faders } from '../_lib/automation';
 import { stage, still, type Stage } from '../_lib/gl';
 import { LAST, PHOTO, SLOTS, Sleeves, fromMiddle, hangAt, lookAt } from '../_lib/sleeves';
 import { Reactions } from '../_lib/reactions';
@@ -32,29 +32,13 @@ const SPEAKERS = Math.atan((0.392 - 0.5) * 2 * TAKES.x);
 type Thing = 'player' | 'records' | 'film' | 'candles' | null;
 /** The film on the wall, in the photograph: its middle and half its size. The shader has the same numbers. */
 const FILM_AT = { u: 0.655, v: 0.42, wide: 0.1228, high: 0.164 };
-/** How far up one instrument is, as the room sees it: 1 as it was mixed. */
-const reach = (faders: Faders, id: string) => {
-  const fader = faders[id];
-  return !fader ? 1 : fader.off ? 0 : fader.at / 100;
-};
-/** And as you hear it. */
-const loudness = (faders: Faders, id: string) => reach(faders, id) ** 2;
 /** The room's own sound, with as much of it round the record as the desk asks for. */
 function roomFor(faders: Faders): RoomMix {
   const { mix } = sharedRoomMix.now();
-  const at = reach(faders, ROOM);
-  return at >= 1 ? mix : { ...mix, 'music.reverb': mix['music.reverb'] * at };
+  const { near } = roomed(faders);
+  return near === 1 ? mix : { ...mix, 'music.reverb': mix['music.reverb'] * near };
 }
-/** Past the mark the walls move back: how far, 0 to 1. */
-const opened = (faders: Faders) => clamp((reach(faders, ROOM) - 1) / 3, 0, 1);
-/** How much of one instrument there is at a moment of the song, 0 to 1. */
-function present(curve: number[] | undefined, at: number) {
-  if (!curve) return 1;
-  const x = clamp(at / EVERY, 0, curve.length - 1);
-  const i = Math.floor(x);
-  const here = curve[i]!;
-  return here + ((curve[i + 1] ?? here) - here) * (x - i);
-}
+const HELD = ['candles', 'lamp', 'shine', 'deep', 'tide', 'neon', 'street', 'rain', 'sun', 'mobile', 'leaves'] as const satisfies readonly Holds[];
 /**
  * Where the tonearm is: how far its needle is from the middle of the record, and the way it points to put it there. The
  * photograph gives the sizes: the arm's pivot is 0.0486 from the middle of the record and the arm is 0.0502 long.
@@ -65,21 +49,8 @@ function armTo(needle: number) {
 }
 /** The needle's way in, from the first groove to the last, and where it rests when no record is on. */
 const GROOVES = { first: 0.0264, last: 0.0116, parked: 0.0335 };
-/** What is left of each part of the room while its instrument rests: it dims, and waits. */
-const RESTING: Record<Holds, number> = { candles: 0.35, lamp: 0.6, shine: 0.38, deep: 0.45, tide: 0.3 };
 /** How many records go by when you drag across a view's height. */
 const SLIDES = 2.6;
-/** How each record's room looks when it is only being tried on. */
-const TRIED = { water: 0.85, blinds: 1, sun: 0.12 };
-/** Where a story is at a moment: eased from each change to the next. */
-function told(story: [number, number][], at: number) {
-  const next = story.findIndex(([when]) => when > at);
-  if (next < 0) return story[story.length - 1]![1];
-  if (next === 0) return story[0]![1];
-  const [from, a] = story[next - 1]!;
-  const [to, b] = story[next]!;
-  return a + (b - a) * ease((at - from) / (to - from));
-}
 /** The widest frame: nearly the whole photograph, with a little left over to look around in. */
 const fit = (wide: number) => Math.min((2 * TAKES.x * 0.88) / wide, 2 * TAKES.y * 0.88);
 
@@ -175,7 +146,7 @@ export function Gallery() {
   const takeApart = useCallback(() => {
     const song = playing.current;
     const { desk, seconds } = platter.current;
-    if (!song || !desk) return;
+    if (!song) return;
     setReady(was => (was === 'yes' ? was : 'no'));
     song.takeApart(desk, seconds, Object.fromEntries(desk.channels.map(({ id }) => [id, loudness(mixed.current, id)]))).then(
       () => {
@@ -190,9 +161,9 @@ export function Gallery() {
   const mix = useCallback((next: Faders) => {
     mixed.current = next;
     setFaders(next);
-    for (const { id } of platter.current.desk?.channels ?? []) playing.current?.level(id, loudness(next, id));
+    for (const { id } of platter.current.desk.channels) playing.current?.level(id, loudness(next, id));
     sound.current?.shape(roomFor(next), sharedRoomMix.now().cuts);
-    sound.current?.speakers.open(opened(next));
+    sound.current?.speakers.open(roomed(next).far);
   }, []);
 
   const play = useCallback(() => {
@@ -213,7 +184,7 @@ export function Gallery() {
     void song.load().then(() => {
       if (playing.current !== song) return;
       room.speakers.arrive(roomFor(mixed.current));
-      room.speakers.open(opened(mixed.current));
+      room.speakers.open(roomed(mixed.current).far);
       song.start();
       // A mix you had made is kept for the next time round.
       if (!isPlain(mixed.current)) takeApart();
@@ -394,7 +365,6 @@ export function Gallery() {
     const plate = { x: 0, y: 0, w: 1, h: 1, on: 0 };
     let air = 1;
     let framed = 0;
-    let lamps = 0;
     let last = performance.now();
     let clock = 0;
     let before = last;
@@ -409,19 +379,17 @@ export function Gallery() {
     let sun = 0;
     let water = 0;
     let film_ = RECORDS[0]!.film;
-    let story = 0.5;
     let rest = 0;
-    let passed = 0;
     let needle = GROOVES.parked;
-    /** What each instrument holds up in the room, following its fader. */
-    const up: Record<Holds, number> = { candles: 1, lamp: 1, shine: 1, deep: 1, tide: 1 };
-    let tide = 0;
+    /** How much of each part of the room its fader is holding up. Nothing else changes the room while a record plays. */
+    const up = Object.fromEntries(HELD.map(holds => [holds, 1])) as Record<Holds, number>;
+    // How far each thing that moves has got. With its fader down it comes to rest where it is.
+    const gone = { tide: 0, rain: 0, mobile: 0, leaves: 0 };
     let colour = 0;
     const middle = [1, 1, 1];
     let beam = 0;
     let turning = 0;
     let spin = 0;
-    let liftUp = 0;
     let say = 0;
     let shownLine = -1;
 
@@ -460,13 +428,11 @@ export function Gallery() {
       const showing = going && film?.getAttribute('src') === disc.film.src && film.readyState >= 2;
       const at = going ? song!.time() : 0;
       if (going) through.current = Math.min(1, at / disc.seconds);
-      // What the song asks of the room comes and goes over seconds, never with the beat.
-      const asked = told(disc.story, at);
       // While you choose, the room tries on the record you are resting on.
       const { up: picking, trying: tried, taken } = wall.current;
       const worn = tried ?? (song ? disc : null);
-      story += ((tried ? TRIED[tried.light] : asked) - story) * (1 - Math.exp(-dt * (going || tried ? 1.6 : 6)));
-      const evening = worn?.light === 'sun' ? 1 - ease((story - 0.35) / 0.6) : 1;
+      // The sun takes the daylight down with it.
+      const evening = worn?.light === 'sun' ? 0.3 + 0.7 * Math.min(1.25, up.sun) : 1;
       // Putting the record on takes the gallery's lights down; then the projector comes up. Lifting the needle undoes both.
       day += ((worn ? worn.day * evening : 1) - day) * (1 - Math.exp(-dt * (picking ? 2 : song ? 0.9 : 1.6)));
       beam += ((showing && !picking ? 1 : 0) - beam) * (1 - Math.exp(-dt * (showing && !picking ? 1.1 : 4)));
@@ -485,9 +451,6 @@ export function Gallery() {
         if (!film.seeking && Math.abs(film.currentTime - to) > 0.25) film.currentTime = to;
       }
       colour += ((film_.colour ? 1 : 0) - colour) * (showing ? 1 : 0);
-      // Where the water is at its shallowest the lamp comes up a little with it.
-      liftUp += ((water > 0.5 ? ease((story - 0.7) / 0.3) : 0) - liftUp) * (1 - Math.exp(-dt * 2));
-
       // Your head turns toward the screen when the film starts, and back when it stops. You can always look elsewhere.
       const wide = el.width / Math.max(1, el.height);
       const widest = fit(wide);
@@ -536,16 +499,17 @@ export function Gallery() {
       }
       const touched = feel.current;
       touched.settle(dt, calm);
-      // How far through the record is shows in the room's light. It glides when you skip, and is gone while you choose.
+      // What has been played shows in the record's grooves. It is gone while you choose.
       rest += ((going && !picking ? 1 : 0) - rest) * (1 - Math.exp(-dt * (going && !picking ? 1.6 : 7)));
-      const parts = worn === disc && going ? disc.desk : undefined;
-      // Each part of the room rises and rests with its instrument, and goes as far as its fader lets it.
-      for (const { id, holds } of parts?.channels ?? []) {
-        const there = present(parts!.presence[id], at);
-        up[holds] += (reach(mixed.current, id) * (RESTING[holds] + (1 - RESTING[holds]) * there) - up[holds]) * (1 - Math.exp(-dt * 2.6));
+      // Each part of the room is held up by a fader, whether the song is moving it or you are.
+      const follow = 1 - Math.exp(-dt * 4);
+      const conducted = worn === disc && going;
+      for (const holds of HELD) {
+        const channel = conducted && disc.desk.channels.find(one => one.holds === holds);
+        up[holds] += ((channel ? holding(disc, mixed.current, channel.id, at) : 1) - up[holds]) * follow;
       }
-      if (!parts) for (const holds of Object.keys(up) as Holds[]) up[holds] += (1 - up[holds]) * (1 - Math.exp(-dt * 2.6));
-      air += ((parts ? Math.min(1, reach(mixed.current, ROOM)) + 1.5 * opened(mixed.current) : 1) - air) * (1 - Math.exp(-dt * 2.6));
+      const { near, far } = roomed(mixed.current);
+      air += ((conducted ? near + 1.5 * far : 1) - air) * follow;
 
       hung = clamp(hung + (picking ? dt : -dt) * (calm ? 30 : 1.3), 0, 1);
       const narrow = wide < 0.8;
@@ -586,23 +550,28 @@ export function Gallery() {
         const box = metal.getBoundingClientRect();
         const more = el.height / el.clientHeight;
         Object.assign(plate, { x: box.left * more, y: el.height - box.bottom * more, w: box.width * more, h: box.height * more, on: Number(getComputedStyle(desk.current!).opacity) });
-        if (parts && ++lamps % 6 === 0) for (const { id } of parts.channels) desk.current!.style.setProperty(`--live-${id}`, (present(parts.presence[id], at) * Math.min(1, reach(mixed.current, id))).toFixed(2));
       } else plate.on = Math.max(0, plate.on - dt * 5);
       scene.set('uDesk', plate.x, plate.y, plate.w, plate.h);
       scene.set('uDeskOn', plate.on);
       scene.set('uAir', air);
       scene.set('uDrift', up.tide);
-      // With nothing to move it the water comes to rest where it is.
-      tide += dt * up.tide * 1.15;
-      scene.set('uShine', up.shine * up.shine);
+      gone.tide += dt * up.tide ** 2 * 1.2;
+      gone.rain += dt * up.rain;
+      gone.leaves += dt * up.leaves ** 2;
+      // It hangs nearly still while the synths rest, and swings round when they are pushed.
+      gone.mobile += dt * up.mobile ** 4 * 1.3;
+      scene.set('uShine', up.shine ** (up.shine > 1 ? 3.5 : 2));
       scene.set('uDeep', up.deep);
-      scene.set('uTide', tide);
-      scene.set('uStory', story);
+      scene.set('uTide', gone.tide);
+      scene.set('uGlow', up.neon);
+      scene.set('uStreet', up.street);
+      scene.set('uRain', up.rain, gone.rain);
+      scene.set('uSunUp', up.sun);
+      scene.set('uHung', up.mobile, gone.mobile);
+      scene.set('uLeaves', up.leaves, gone.leaves);
       scene.set('uColour', colour);
-      passed += (through.current - passed) * (1 - Math.exp(-dt * (calm ? 30 : 2)));
       const to = going ? GROOVES.first + (GROOVES.last - GROOVES.first) * through.current : GROOVES.parked;
       needle += (to - needle) * (1 - Math.exp(-dt * (calm ? 30 : 2.4)));
-      scene.set('uThrough', passed);
       scene.set('uNeedle', needle);
       scene.set('uArm', armTo(needle));
       scene.set('uRest', rest);
@@ -622,8 +591,7 @@ export function Gallery() {
       scene.set('uWater', water);
       scene.set('uTint', ...film_.tint);
       scene.set('uLabel', middle[0]!, middle[1]!, middle[2]!);
-      scene.set('uThrow', beam * Math.min(1.15, up.lamp));
-      scene.set('uLift', liftUp);
+      scene.set('uThrow', beam * up.lamp ** (up.lamp > 1 ? 1.2 : 0.6));
       scene.set('uSpin', spin);
       scene.set('uTurning', turning);
       scene.set('uSay', say);

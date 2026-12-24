@@ -14,19 +14,29 @@ import guitar from '../hosted-media/parts/ocean/guitar.aac';
 import strings from '../hosted-media/parts/ocean/strings.aac';
 import bass from '../hosted-media/parts/ocean/bass.aac';
 import percussion from '../hosted-media/parts/ocean/percussion.aac';
-import { OCEAN_PRESENCE } from './presence';
+import horns from '../hosted-media/parts/noir/horns.aac';
+import noirKeys from '../hosted-media/parts/noir/keys.aac';
+import bells from '../hosted-media/parts/noir/bells.aac';
+import noirBass from '../hosted-media/parts/noir/bass.aac';
+import drums from '../hosted-media/parts/noir/drums.aac';
+import keys from '../hosted-media/parts/childs-play/keys.aac';
+import pad from '../hosted-media/parts/childs-play/pad.aac';
+import synths from '../hosted-media/parts/childs-play/synths.aac';
+import lowBass from '../hosted-media/parts/childs-play/bass.aac';
+import taps from '../hosted-media/parts/childs-play/percussion.aac';
 import { WORDS } from './words';
 
 export type RecordId = 'ocean' | 'noir' | 'childs-play';
 /** A part of the room that an instrument holds up: turn the instrument down and it goes too. */
-export type Holds = 'candles' | 'lamp' | 'shine' | 'deep' | 'tide';
+export type Holds = 'candles' | 'lamp' | 'shine' | 'deep' | 'tide' | 'neon' | 'street' | 'rain' | 'sun' | 'mobile' | 'leaves';
 /** A song's separate instruments, for its mixing desk. Each carries its own share of the reverb and the delay. */
 export type DeskSpec = {
   /** What brings the instruments together up to the level of the finished mix, and how late their files run, in seconds. */
   level: number;
   late: number;
-  /** How much of each there is through the song (_data/presence.ts). The room follows it. */
-  presence: Record<string, number[]>;
+  /** What the room's own fader holds. */
+  air: string;
+  /** Its faders. Each has its own moves through the song (_data/presence.ts), and the room follows the fader. */
   channels: { id: string; name: string; holds: Holds; what: string; src: string }[];
 };
 export type Disc = {
@@ -45,14 +55,9 @@ export type Disc = {
   light: 'water' | 'blinds' | 'sun';
   /** What the projector throws while it plays, cut to the song and as long as it. `tint` is the colour of its light. */
   film: { src: string; colour: boolean; tint: [number, number, number]; credit: string };
-  /**
-   * What happens to that light over the song, as [seconds, level] from one change to the next. For water, how near the
-   * surface you are; for the night in the film noir, how much of the street is lit; for the sun, how far down it has gone.
-   */
-  story: [number, number][];
   /** Words the projector burns into the film, and when. */
   words?: { from: number; to: number; lines: string[] }[];
-  desk?: DeskSpec;
+  desk: DeskSpec;
   /** How much of the daylight is left while it plays, 0 to 1. */
   day: number;
   /** The colour of the label in the middle of the record. */
@@ -79,13 +84,11 @@ export const RECORDS: Disc[] = [
       tint: [1.06, 0.98, 0.86],
       credit: 'The film is cut from This Charming Couple (1950), Where the Mountains Meet the Sea (1959), Have I Told You Lately That I Love You? (1958) and Boats (1938), all in the public domain, from the Prelinger Archives.',
     },
-    // Verse, lift, chorus; a night in the second verse; the bottom of the sea at 1:55; the last choruses; the tide going out.
-    story: [[0, 0.45], [31, 0.5], [41.7, 0.9], [61, 1], [66, 0.4], [83, 0.4], [94, 0.95], [113, 1], [117.5, 0.04], [124, 0.1], [136, 0.45], [146.5, 1], [175, 1], [184, 0.3], [189, 0.1]],
     words: WORDS,
     desk: {
       level: 2.755,
       late: 805 / 44100,
-      presence: OCEAN_PRESENCE,
+      air: 'the air',
       channels: [
         { id: 'piano', name: 'Piano', holds: 'candles', what: 'the candles', src: piano },
         { id: 'guitar', name: 'Guitar', holds: 'lamp', what: 'the film', src: guitar },
@@ -114,8 +117,18 @@ export const RECORDS: Disc[] = [
       tint: [0.98, 1, 1.03],
       credit: 'The film is cut from The Big Combo (1955) and He Walked by Night (1948), both photographed by John Alton, both in the public domain.',
     },
-    // The beat leaves at 1:22 and comes back at 1:28.
-    story: [[0, 0.55], [9, 0.6], [12, 0.85], [33, 1], [81, 1], [83, 0.06], [87.3, 0.06], [88.6, 1], [152, 1], [163, 0.35]],
+    desk: {
+      level: 0.989,
+      late: 1024 / 44100,
+      air: 'the smoke',
+      channels: [
+        { id: 'horns', name: 'Horns', holds: 'neon', what: 'the neon', src: horns },
+        { id: 'keys', name: 'Keys', holds: 'candles', what: 'the candles', src: noirKeys },
+        { id: 'bells', name: 'Bells', holds: 'rain', what: 'the rain', src: bells },
+        { id: 'bass', name: 'Bass', holds: 'lamp', what: 'the film', src: noirBass },
+        { id: 'drums', name: 'Drums', holds: 'street', what: 'the street', src: drums },
+      ],
+    },
     day: 0,
     label: [0.78, 0.2, 0.14],
     played: 'Trumpet, clarinet, bells, keys, bass, 808, drums',
@@ -136,11 +149,21 @@ export const RECORDS: Disc[] = [
       tint: [1, 0.97, 0.9],
       credit: 'The film is cut from A Visit to Santa (1963), a Penneys toy commercial, an amateur film of an amusement park, and Coney Island, U.S.A., all in the public domain, from the Prelinger Archives.',
     },
-    // The sun goes down over the song. By the time the fairground lights come on, at 2:32, it is evening.
-    story: [[0, 0], [68, 0.28], [107, 0.5], [130, 0.68], [153, 1]],
+    desk: {
+      level: 0.989,
+      late: 1024 / 44100,
+      air: 'the haze',
+      channels: [
+        { id: 'keys', name: 'Keys', holds: 'lamp', what: 'the film', src: keys },
+        { id: 'pad', name: 'Pad', holds: 'sun', what: 'the sun', src: pad },
+        { id: 'synths', name: 'Synths', holds: 'mobile', what: 'the mobile', src: synths },
+        { id: 'bass', name: 'Bass', holds: 'candles', what: 'the candles', src: lowBass },
+        { id: 'percussion', name: 'Percussion', holds: 'leaves', what: 'the leaves', src: taps },
+      ],
+    },
     day: 0.3,
     label: [1, 0.76, 0.2],
     played: 'Keys, pad, lead synth, two synth arps, bass, percussion',
-    room: 'A listening room at the end of a sunny day: low golden light comes through a window behind you and lies across the oak slats, with the turning shadows of a hanging mobile in it, some of them red, yellow and blue. A projector throws a faded colour film onto the wall: toys, model trains, spinning teacups, a fairground. As the song goes on the sun goes down, the fairground lights come on, and it ends in fireworks. A record turns on the wall-mounted player.',
+    room: 'A listening room at the end of a sunny day: low golden light comes through a window behind you and lies across the oak slats, with the turning shadows of a hanging mobile in it, some of them red, yellow and blue. A projector throws a faded colour film onto the wall: toys, model trains, spinning teacups, a fairground. The fairground lights come on toward the end, and it finishes in fireworks. Candles burn in the corner. A record turns on the wall-mounted player.',
   },
 ];

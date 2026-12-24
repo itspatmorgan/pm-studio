@@ -169,20 +169,40 @@
    either to turn it off. */
 .channel {
   --glow: #ffb057;
+  --mark: 0.5;
+  --live: 1;
 }
-.channel[data-of='guitar'] {
+.channel[data-holds='lamp'] {
   --glow: #fff0d0;
 }
-.channel[data-of='strings'] {
+.channel[data-holds='shine'] {
   --glow: #5fe6f2;
 }
-.channel[data-of='bass'] {
+.channel[data-holds='deep'] {
   --glow: #4f86ff;
 }
-.channel[data-of='percussion'] {
+.channel[data-holds='tide'] {
   --glow: #6ff0c0;
 }
-.channel[data-of='room'] {
+.channel[data-holds='neon'] {
+  --glow: #ff4a3a;
+}
+.channel[data-holds='street'] {
+  --glow: #ffd28a;
+}
+.channel[data-holds='rain'] {
+  --glow: #9cc4e6;
+}
+.channel[data-holds='sun'] {
+  --glow: #ffa23f;
+}
+.channel[data-holds='mobile'] {
+  --glow: #ff5a4c;
+}
+.channel[data-holds='leaves'] {
+  --glow: #9fd06a;
+}
+.channel[data-holds='air'] {
   --glow: #d9ecf5;
 }
 .name {
@@ -240,7 +260,8 @@
   background: none;
   cursor: default;
 }
-/* A printed scale either side of the slot, with one orange mark where the fader stood in the finished mix. */
+/* A printed scale either side of the slot. The orange mark is where the song's own move has the fader at this moment. The
+   cap's line is orange too while it rides there, and white once you have moved it. */
 .slot {
   --tall: 1.05rem;
   --run: calc(100% - var(--tall));
@@ -259,14 +280,15 @@
   mask: linear-gradient(#000, #000) 50% 0 / 0.95rem 100% no-repeat, linear-gradient(#000, #000) 0 calc((1 - var(--mark)) * 100% - 1px) / 100% 3px no-repeat, repeating-linear-gradient(#000 0 1px, #0000 1px calc((100% - 1px) / 10));
 }
 .cap {
+  --line: #ff7436;
   position: absolute;
   right: 0.55rem;
-  bottom: calc(var(--at) * var(--run));
+  bottom: calc(var(--at, 0.5) * var(--run));
   left: 0.55rem;
   height: var(--tall);
   border-radius: 2px;
   background:
-    linear-gradient(#0000 43%, #fff8ea 43% 57%, #0000 57%),
+    linear-gradient(#0000 43%, var(--line) 43% 57%, #0000 57%),
     linear-gradient(#ffffff73, #ffffff1a 40%, #0000004d 60%, #0009),
     var(--cap);
   box-shadow: inset 0 1px #ffffff8c, 0 0.45rem 0.6rem #000000a6, 0 0 0 1px #0009;
@@ -293,6 +315,10 @@
 .slot:has(:focus-visible) .cap {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+.channel[data-yours] .cap,
+.channel[data-off] .cap {
+  --line: #fff8ea;
 }
 .channel[data-off] .cap {
   filter: brightness(0.62);

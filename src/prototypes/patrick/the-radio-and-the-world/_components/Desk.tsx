@@ -1,18 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import type { Disc } from '../_data/records';
+import { ROOM, isPlain, moved, stands, trimTo, type Fader, type Faders } from '../_lib/automation';
 import { still } from '../_lib/gl';
 import { Icon } from './Icon';
 import css from './desk.module.css';
-
-/** Where a fader stands: 100 is as Patrick mixed it. `off` is its button, so a level is kept while it is off. */
-export type Fader = { at: number; off: boolean };
-export type Faders = Record<string, Fader>;
-export const ROOM = 'room';
-const PLAIN: Fader = { at: 100, off: false };
-/** How far each goes. The room's own goes much further past the mark than an instrument does: that is where the fun is. */
-const most = (id: string) => (id === ROOM ? 400 : 125);
-export const plainFaders = (record: Disc): Faders => Object.fromEntries([...(record.desk?.channels ?? []), { id: ROOM }].map(({ id }) => [id, PLAIN]));
-export const isPlain = (faders: Faders) => Object.values(faders).every(({ at, off }) => at === 100 && !off);
 
 type Props = {
   /** Its own element. Whoever draws the room draws the metal under it, in the room's light. */
@@ -39,7 +30,7 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.fl
 
 /**
  * The controls, as one piece of hi-fi at the bottom of the view: a narrow strip with play, stop and the song, and under
- * its lid a small mixing desk. It comes when you move and goes when you listen. Open, it stays until you close it.
+ * its lid a small mixing desk, whose faders ride by themselves until you take hold of one. It comes when you move and goes when you listen. Open, it stays until you close it.
  */
 export function Desk({ place, record, held: paused, through, volume, open, faders, ready, onOpen, onFaders, onToggle, onStop, onChoose, onSeek, onVolume }: Props) {
   const line = useRef<HTMLInputElement>(null);
@@ -49,6 +40,9 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
   const now = useRef(faders);
   now.current = faders;
   const glide = useRef(0);
+  const rack = useRef<HTMLDivElement>(null);
+  /** The fader under your hand, and where along it your hand is. */
+  const grip = useRef<{ id: string; there: number | null } | null>(null);
 
   useEffect(() => {
     const tell = () => {
@@ -82,11 +76,45 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
   }, []);
   useEffect(() => () => window.cancelAnimationFrame(glide.current), []);
 
+  const channels = [...record.desk.channels, { id: ROOM, name: 'Room', holds: 'air', what: record.desk.air }];
   const set = (id: string, change: Partial<Fader>) => {
     window.cancelAnimationFrame(glide.current);
     onFaders({ ...now.current, [id]: { ...now.current[id]!, ...change } });
   };
-  /** Every fader travels home together, as on a desk with motors in it. */
+  const setting = useRef(set);
+  setting.current = set;
+
+  // The faders ride. The orange mark is where the song's own move has each one, and the cap goes with it, by whatever
+  // you have done to it. One in your hand stays in your hand while the mark goes on moving.
+  useEffect(() => {
+    if (!open) return;
+    let frame = 0;
+    const ride = () => {
+      const at = through.current * record.seconds;
+      for (const el of rack.current?.querySelectorAll<HTMLElement>('[data-of]') ?? []) {
+        const id = el.dataset.of!;
+        const fader = now.current[id];
+        if (!fader) continue;
+        const move = moved(record, id, at);
+        const held = grip.current?.id === id ? grip.current.there : null;
+        if (held !== null && fader.trim !== 0) {
+          const trim = trimTo(move, held);
+          if (Math.abs(trim - fader.trim) > 0.004) setting.current(id, { trim });
+        }
+        const there = held !== null && fader.trim !== 0 ? held : stands(move, fader.trim);
+        el.style.setProperty('--mark', move.toFixed(4));
+        el.style.setProperty('--at', there.toFixed(4));
+        el.style.setProperty('--live', (fader.off ? 0 : Math.min(1, there * 1.3)).toFixed(3));
+        const input = el.querySelector('input');
+        if (input && grip.current?.id !== id) input.value = String(there);
+      }
+      frame = window.requestAnimationFrame(ride);
+    };
+    ride();
+    return () => window.cancelAnimationFrame(frame);
+  }, [open, record, through]);
+
+  /** Every fader travels back to the song's own moves together, as on a desk with motors in it. */
   const home = (only?: string) => {
     window.cancelAnimationFrame(glide.current);
     const from = now.current;
@@ -98,8 +126,8 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
         Object.fromEntries(
           Object.entries(from).map(([id, fader]) => {
             if (only && id !== only) return [id, now.current[id]!];
-            const start = fader.off ? 0 : fader.at;
-            return [id, { at: t === 1 ? 100 : start + (100 - start) * eased, off: false }];
+            const start = fader.off ? -1 : fader.trim;
+            return [id, { trim: t === 1 ? 0 : start * (1 - eased), off: false }];
           }),
         ),
       );
@@ -108,7 +136,6 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
     step();
   };
 
-  const channels = record.desk && [...record.desk.channels, { id: ROOM, name: 'Room', what: 'the air' }];
   return (
     <section
       ref={place}
@@ -127,29 +154,35 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
       }}
     >
       <div className={css.body}>
-        {channels && (
-          <div className={css.lid} inert={!open} id="mixing-desk" role="group" aria-label="Mixing desk">
+        <div className={css.lid} inert={!open} id="mixing-desk" role="group" aria-label="Mixing desk">
             <div className={css.inside}>
-              <div className={css.channels}>
-                {channels.map(({ id, name, what }) => {
-                  const { at, off } = faders[id]!;
+              <div className={css.channels} ref={rack}>
+                {channels.map(({ id, name, holds, what }) => {
+                  const { trim, off } = faders[id]!;
+                  const change = Math.round(Math.abs(trim) * 100);
                   return (
-                    <div key={id} className={css.channel} data-off={off || undefined} style={{ '--at': at / most(id), '--mark': 100 / most(id), '--live': `var(--live-${id}, 1)` } as CSSProperties} data-of={id}>
+                    <div key={id} className={css.channel} data-off={off || undefined} data-yours={trim !== 0 || undefined} data-of={id} data-holds={holds}>
                       <div className={css.slot}>
                         <span className={css.cap} />
                         <input
                           type="range"
                           min={0}
-                          max={most(id)}
-                          step={1}
-                          value={Math.round(at)}
+                          max={1}
+                          step={0.005}
+                          defaultValue={0.5}
                           aria-label={`${name}, which holds up ${what}`}
-                          aria-valuetext={off ? 'Off' : Math.round(at) === 100 ? 'As mixed' : `${Math.round(at)}%`}
+                          aria-valuetext={off ? 'Off' : change === 0 ? 'Moving with the song' : trim < 0 ? `Turned down ${change}%` : `Turned up ${change}%`}
+                          onPointerDown={() => (grip.current = { id, there: null })}
+                          onPointerUp={() => (grip.current = null)}
+                          onPointerCancel={() => (grip.current = null)}
+                          onLostPointerCapture={() => (grip.current = null)}
                           onChange={event => {
-                            const to = Number(event.currentTarget.value);
-                            // Under a hand it settles into the mark as it passes. Keys go one step at a time, so they don't.
-                            const drawn = event.currentTarget.matches(':active');
-                            set(id, { at: drawn && Math.abs(to - 100) < most(id) * 0.035 ? 100 : to, off: false });
+                            const there = Number(event.currentTarget.value);
+                            const move = moved(record, id, through.current * record.seconds);
+                            // Under a hand it settles into the mark as it passes, and rides with the song again.
+                            const caught = !!grip.current && Math.abs(there - move) < 0.03;
+                            if (grip.current) grip.current.there = there;
+                            set(id, { trim: caught ? 0 : trimTo(move, there), off: false });
                           }}
                           onDoubleClick={() => home(id)}
                         />
@@ -172,8 +205,7 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
                 </div>
               </div>
             </div>
-          </div>
-        )}
+        </div>
         <div className={css.rail}>
           <button type="button" aria-label={paused ? 'Play' : 'Pause'} onClick={onToggle}>
             <Icon of={paused ? 'play' : 'pause'} />
@@ -213,12 +245,10 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
             <Icon of="records" />
             <span>Records</span>
           </button>
-          {channels && (
-            <button type="button" className={css.said} aria-label="Mix" aria-expanded={open} aria-controls="mixing-desk" onClick={() => onOpen(!open)}>
-              <Icon of="faders" />
-              <span>Mix</span>
-            </button>
-          )}
+          <button type="button" className={css.said} aria-label="Mix" aria-expanded={open} aria-controls="mixing-desk" onClick={() => onOpen(!open)}>
+            <Icon of="faders" />
+            <span>Mix</span>
+          </button>
         </div>
       </div>
     </section>
