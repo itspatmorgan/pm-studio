@@ -12,7 +12,7 @@ import { Desk } from './Desk';
 import { Shelf } from './Shelf';
 import { WallLabel } from './WallLabel';
 import { Insert } from './Insert';
-import { About, Play, Strip } from './Strip';
+import { Aside, Play, Strip } from './Strip';
 import { holding, isPlain, loudness, plainFaders, roomed, type Faders } from '../_lib/automation';
 import { stage, still, type Stage } from '../_lib/gl';
 import { projectorist } from '../_lib/projector';
@@ -846,10 +846,14 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       </p>
       {(parting || (!choosing && !on)) && <WallLabel place={label} parting={parting} onChoose={slip} onNear={near => (reached.current = near && !parting)} />}
       {!choosing && !on && !reading && (
-        <Strip place={desk} label="Listening Room">
-          {low && <Play onChoose={slip} />}
-          <About beside={low} onOpen={() => read(true)} />
-        </Strip>
+        <>
+          {low && (
+            <Strip place={desk} label="Listening Room">
+              <Play onChoose={slip} />
+            </Strip>
+          )}
+          <Aside onOpen={() => read(true)} />
+        </>
       )}
       {reading && <Insert strip={desk} howItWasMade={howItWasMade} sources={sources} onClose={() => read(false)} />}
       {!choosing && on && !reading && (

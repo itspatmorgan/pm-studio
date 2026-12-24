@@ -33,12 +33,21 @@ export function Play({ onChoose }: { onChoose(sign: DOMRect): void }) {
   );
 }
 
-/** Opens the insert, from wherever you are. */
-export function About({ onOpen, short, beside }: { onOpen(): void; /** Only its sign on a phone. */ short?: boolean; beside?: boolean }) {
+/** Opens the insert, from among the player's controls. */
+export function About({ onOpen }: { onOpen(): void }) {
   return (
-    <button type="button" className={short ? `${css.said} ${css.about}` : undefined} aria-label="About the room" data-about onClick={onOpen}>
+    <button type="button" className={`${css.said} ${css.about}`} aria-label="About the room" data-about onClick={onOpen}>
       <Icon of="insert" />
-      <span>{short || beside ? 'About' : 'About the room'}</span>
+      <span>About</span>
+    </button>
+  );
+}
+
+/** The same at rest, when the one thing to do is to play a record: a word in the corner, there if you look for it. */
+export function Aside({ onOpen }: { onOpen(): void }) {
+  return (
+    <button type="button" className={css.aside} aria-label="About the room" data-about onClick={onOpen}>
+      About
     </button>
   );
 }

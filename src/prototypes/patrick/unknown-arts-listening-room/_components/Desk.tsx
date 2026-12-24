@@ -249,7 +249,7 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
               Reset
             </button>
           ) : (
-            <About short onOpen={onAbout} />
+            <About onOpen={onAbout} />
           )}
           <button type="button" className={css.said} aria-label="Mix" aria-expanded={open} aria-controls="mixing-desk" onClick={() => onOpen(!open)}>
             <Icon of="faders" />
