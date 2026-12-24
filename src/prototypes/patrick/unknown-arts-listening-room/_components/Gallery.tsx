@@ -16,6 +16,7 @@ import { Foot } from './Strip';
 import { holding, isPlain, loudness, plainFaders, roomed, type Faders } from '../_lib/automation';
 import { stage, still, type Stage } from '../_lib/gl';
 import { projectorist } from '../_lib/projector';
+import { reachOf, widestAt } from '../_lib/bounds';
 import { billed, FACES, signwriter, spoken } from '../_lib/titles';
 import { across, flown, fromShelf, peeking, toShelf, PLATTER, type Flight, type Place } from '../_lib/flight';
 import { LAST, PHOTO, SLOTS, Sleeves, fromMiddle, hangAt, lookAt } from '../_lib/sleeves';
@@ -547,10 +548,9 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       framed = wide;
       // You can turn as far as the photograph goes. Closer in, there is more to look round at.
       const tight = widest * l.wantTight;
-      const yawMost = Math.max(0, Math.atan(TAKES.x) - Math.atan((tight * wide) / 2)) + 0.02;
-      const pitchMost = Math.max(0, Math.atan(TAKES.y) - Math.atan(tight / 2));
-      l.wantYaw = clamp(l.wantYaw, -yawMost, yawMost);
-      l.wantPitch = clamp(l.wantPitch, -pitchMost, pitchMost);
+      const most = reachOf(TAKES, wide, tight);
+      l.wantYaw = clamp(l.wantYaw, -most.yaw, most.yaw);
+      l.wantPitch = clamp(l.wantPitch, -most.pitch, most.pitch);
       // The camera moves slowly, and when left alone it breathes a little, as a held camera does.
       // While a record is setting off from the wall it moves off with it, and not before.
       const setting = d.on ? ease((now - d.on.began) / 900) : ease((now - l.set) / 450);
@@ -558,8 +558,9 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       const sway = calm || l.drag ? 0 : 1;
       l.yaw += (l.wantYaw + sway * Math.sin(clock * 0.13) * 0.005 - l.yaw) * turn;
       l.pitch += (l.wantPitch + sway * Math.sin(clock * 0.1 + 2) * 0.003 - l.pitch) * turn;
-      const zoom = widest * l.wantTight;
-      l.zoom = l.zoom ? l.zoom + (zoom - l.zoom) * turn : zoom;
+      l.zoom = l.zoom ? l.zoom + (tight - l.zoom) * turn : tight;
+      // Wherever that has got to, nothing past the edge of the photograph is ever in view.
+      l.zoom = widestAt(TAKES, wide, l.yaw, l.pitch, l.zoom);
 
       if (label.current) {
         // The button keeps its place on the wall as you look about, under the room's name.
