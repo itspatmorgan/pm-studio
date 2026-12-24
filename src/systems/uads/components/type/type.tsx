@@ -7,7 +7,7 @@ export const serif = 'font-serif text-balance';
 /** A page's own title, or a sentence that stands alone. */
 export const statement = `${serif} font-[380] tracking-[-0.02em]`;
 /** The headline of a part of a page, and someone's words set large: 48px, and 32px on a phone. */
-export const heading = `${statement} text-(length:--heading) leading-[1.08]`;
+export const heading = `${statement} text-(length:--heading) leading-[1.18]`;
 /** The name of a thing that has its own description: 24px. */
 export const name = `${serif} text-[1.5rem] leading-[1.15] tracking-[-0.01em]`;
 /** A name in a list of them: 20px. */

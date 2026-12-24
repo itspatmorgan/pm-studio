@@ -25,11 +25,11 @@ Asks for: Copy setup prompt, or Try the live demo
 
 1. One-off prototypes: flexible to explore, but connected to nothing
 2. Design Studio: flexible to explore, and true to your product
-3. The production repo: true to your product, but slow to explore in
+3. The production repo: true to your product, but slow to explore
 
 ## Keep the thinking with the work
 
-Briefs and open questions are Markdown. Your team reads them on the page, and your agent edits the same files.
+Capture the context once. It aligns your team’s thinking and informs your agent’s work.
 
 ![Thinking with work](./product-page/thinking-with-work/v02.tsx)
 

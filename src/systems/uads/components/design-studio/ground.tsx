@@ -9,7 +9,7 @@ import styles from './ground.module.css';
 const places = [
   { title: 'One-off prototypes', gives: 'Flexible to explore', but: 'but connected to nothing' },
   { title: 'Design Studio', gives: 'Flexible to explore', but: 'and true to your product' },
-  { title: 'The production repo', gives: 'True to your product', but: 'but slow to explore in' },
+  { title: 'The production repo', gives: 'True to your product', but: 'but slow to explore' },
 ];
 
 export function Ground() {

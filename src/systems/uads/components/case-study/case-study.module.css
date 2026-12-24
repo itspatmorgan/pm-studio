@@ -29,7 +29,7 @@
 }
 .study.study.study [class~='cs-slide'] > h2 {
   font-size: var(--heading);
-  line-height: 1.08;
+  line-height: 1.18;
   grid-column: 1 / span 7;
 }
 .study.study.study [class~='cs-slide'] > h2 + p {
@@ -44,7 +44,7 @@
 .study.study.study [class~='cs-hero'] > h1 {
   /* The longest of them fits the sheet on one line. */
   font-size: clamp(2.375rem, 4.2vw, 3.125rem);
-  line-height: 1.06;
+  line-height: 1.16;
 }
 /* As wide as the title over it, so one line sits under one line. */
 .study.study.study [class~='cs-hero'] > p {

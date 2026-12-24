@@ -10,7 +10,6 @@ import { PageTitle } from '@/systems/uads/components/page-title';
 import { Prose } from '@/systems/uads/components/prose';
 import { Item, wide } from '@/systems/uads/components/section';
 import { Signature } from '@/systems/uads/components/signature';
-import { social } from '@/systems/uads/components/site-shell';
 import { heading, link, listed, name, Out, rowLink, serif, small } from '@/systems/uads/components/type';
 import { Copy01Icon, GithubIcon, HugeiconsIcon, StarIcon } from '@/systems/uads/libraries/icons';
 import { agentText, communityTools, DEMO, installationPrompt, publishingGuide, publishingPrompt, setupGuide } from './_data/design-studio';
@@ -85,7 +84,7 @@ function Hero() {
               <path d="M8.914 0H0V24H8.914V0Z" />
               <path d="M11.314 0H13.029C16.211 0 19.264 1.264 21.514 3.515C23.764 5.765 25.029 8.817 25.029 12C25.029 15.183 23.764 18.235 21.514 20.485C19.264 22.736 16.211 24 13.029 24H11.314V0Z" />
             </svg>
-            <span className={`${serif} text-[1.25rem] leading-none`}>Design Studio <span className="text-muted-foreground">Beta</span></span>
+            <span className={`${serif} text-[1.25rem] leading-none [text-box:trim-both_cap_alphabetic]`}>Design Studio <span className="text-muted-foreground">Beta</span></span>
           </p>
           {/* The page title every page has, a little closer to what's around it: the product's own name is over it, and what to do comes next. */}
           <div style={{ '--section': '3rem', '--opening': '0px' } as CSSProperties}>
@@ -128,7 +127,7 @@ function How() {
     <Part id="how" turns={3} title="From first brief to shared prototype">
       <div className="cs-page sc ds-figures">
         <Item first="page" name="Keep the thinking with the work" figure={<Thinking />}>
-          Briefs and open questions are Markdown. Your team reads them on the page, and your agent edits the same files.
+          Capture the context once. It aligns your team’s thinking and informs your agent’s work.
         </Item>
         <Item name="Sketch it, then make it real" figure={<Fidelity />}>
           Settle the layout in lo‑fi, then ask for the same screen in your product’s styles.
@@ -265,10 +264,6 @@ function Letter() {
             <p>I’d love to see what you build, hear what gets in your way, and help you make Design Studio fit your team.</p>
             <div className="pt-3"><Signature /></div>
             </Prose>
-            <p className="mt-9 flex flex-wrap gap-x-7 gap-y-3 text-[15px]">
-              <Away href="https://www.unknownarts.com/p/build-a-design-os">Read the Design Studio story</Away>
-              <Away href={social.newsletter}>Unknown Arts newsletter</Away>
-            </p>
           </div>
         </div>
       </div>
