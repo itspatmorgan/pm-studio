@@ -59,7 +59,7 @@ function Hero() {
       <FirstFeather>
         <blockquote className={wide}>
           <p className={`${serif} ${trim} max-w-[24ch] text-[2rem] leading-[1.18]! tracking-[-0.015em] italic md:text-[3.25rem]`}>{epigraph.english}</p>
-          <footer className={`${caption} ${trim} mt-[calc(var(--beat)*1.5)] not-italic md:mt-(--beat)`}>{epigraph.source}</footer>
+          <footer className={`${caption} ${trim} mt-[calc(var(--beat)*2)] not-italic md:mt-[calc(var(--beat)*1.5)]`}>{epigraph.source}</footer>
         </blockquote>
       </FirstFeather>
     </section>
@@ -120,7 +120,7 @@ function Rua() {
         </>
       }
     >
-      An interactive street in Lisbon that I designed and built. It keeps the real city’s hours.
+      An interactive Lisbon street I made to explore Google’s models. Nano Banana 3 painted the houses and tiles, and Gemini 4 Neon helped build the first versions.
     </Item>
   );
 }
