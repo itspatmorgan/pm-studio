@@ -33,7 +33,7 @@ Line numbers to check against a text before they go on a page. The English is a 
 | VIII.159–166 | The labyrinth: he confuses its signs and leads the eye astray, like the Maeander, which **runs back into itself and sees the waves still to come** | `labyrinth`, `lost` (the maze). The river isn't drawn | New: the career that doubles back. See the first idea below |
 | VIII.166–168 | So many winding ways that he could hardly find the door again | `labyrinth`, `lost` | Feeling stuck |
 | VIII.183–187 | Minos may close the land and the sea, but the sky is open. We’ll go that way | `plan` | The way out is up |
-| VIII.188–189 | He sets his mind to unknown arts, and alters nature | `out`, `alters`, and the line set large | The line itself, his newsletter's name |
+| VIII.188–189 | He sets his mind to unknown arts, and makes nature new | `out`, `alters`, and the line set large | The line itself, his newsletter's name |
 | VIII.189–192 | Feathers in order, the smallest first, as a shepherd’s pipe rises | `wings`, `row` | Already Home's and in the set: don't redraw |
 | VIII.193–195 | Thread at the middle, wax at the base, then a slight bend so they look like a real bird’s | `binding` | Principles has it |
 | VIII.195–200 | Icarus catches the feathers the breeze lifts, softens the wax with his thumb, and gets in the way of the work | `breeze` | Writing has it |

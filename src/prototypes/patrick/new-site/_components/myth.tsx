@@ -34,7 +34,7 @@ export function TheLine({ note }: { /** What follows its source, if anything. */
       <p lang="la" className={`${heading} mx-auto max-w-[17em] italic`}>
         Et ignotas animum dimittit in artes, naturamque novat.
       </p>
-      <p className={`${styles.english} ${seen ? styles.on : ''} mt-5 font-serif text-[1.25rem] text-balance leading-[1.4] text-muted-foreground md:text-[1.5rem]`}>He sets his mind to unknown arts, and alters nature.</p>
+      <p className={`${styles.english} ${seen ? styles.on : ''} mt-5 font-serif text-[1.25rem] text-balance leading-[1.4] text-muted-foreground md:text-[1.5rem]`}>He sets his mind to unknown arts, and makes nature new.</p>
       <footer className={`${caption} mt-4 text-[14px] not-italic`}>Ovid, Metamorphoses VIII.188–189{note && <> · {note}</>}</footer>
     </blockquote>
   );
