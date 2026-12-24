@@ -9,10 +9,13 @@ import { execFileSync } from 'node:child_process';
 import { FOLDER, hashFile, hostedFolders, readManifest, updateManifest, type Config } from './media.ts';
 
 const TYPES: Record<string, string> = {
+  '.aac': 'audio/aac',
   '.avif': 'image/avif',
   '.gif': 'image/gif',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.m4a': 'audio/mp4',
+  '.mp3': 'audio/mpeg',
   '.mp4': 'video/mp4',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
@@ -50,12 +53,12 @@ const wrangler: Upload = (bucket, key, file, type) => {
 };
 
 /** Releases every hosted file under `target` to the shelf; returns how many were newly released. A file already on the
- * shelf (by hash) is only recorded. Files must be here and match their manifest: run `pnpm media pull` first. */
+ * shelf (by hash) is only recorded. With `serve`, the studio's own site uses the address too. Files must be here and match their manifest: run `pnpm media pull` first. */
 export async function release(
   root: string,
   target: string,
   shelf: Config['shelf'],
-  { upload = wrangler, exists = onShelf, log = console.log }: { upload?: Upload; exists?: (url: string) => Promise<boolean>; log?: (s: string) => void } = {},
+  { upload = wrangler, exists = onShelf, serve = false, log = console.log }: { upload?: Upload; exists?: (url: string) => Promise<boolean>; serve?: boolean; log?: (s: string) => void } = {},
 ) {
   if (!shelf.bucket) throw new Error('No public shelf: set "shelf" in src/modules/media/config.json.');
   const files = hostedUnder(root, target);
@@ -69,14 +72,14 @@ export async function release(
       throw new Error(`${shown} isn't here as recorded: run pnpm media pull (or push, if you changed it).`);
     const key = shelfKey(name, entry.sha256);
     const url = `${shelf.url}/${key}`;
-    if (entry.released === url) continue;
-    if (!(await exists(url))) {
+    if (entry.released === url && (!serve || entry.from === 'shelf')) continue;
+    if (entry.released !== url && !(await exists(url))) {
       upload(shelf.bucket, key, full, TYPES[path.extname(name).toLowerCase()] ?? 'application/octet-stream');
       sent++;
     }
     updateManifest(folder, all => {
       if (all[name]?.sha256 !== entry.sha256) return false;
-      all[name] = { ...all[name], released: url };
+      all[name] = { ...all[name], released: url, ...(serve && { from: 'shelf' as const }) };
       return true;
     });
     log(`media: released ${shown} at ${url}`);

@@ -1,5 +1,6 @@
 import type { ModuleCheck } from '#studio/module';
-import { configProblems, hostedFolders, readConfig, status } from './node/media.ts';
+import path from 'node:path';
+import { configProblems, hostedFolders, readConfig, readManifest, status } from './node/media.ts';
 
 // The settings must be whole, and a hosted file the manifest doesn't match would be missing from every other clone and
 // from the build.
@@ -13,6 +14,10 @@ const check: ModuleCheck = async ({ root }) => {
       problems.push(
         `${row.file} is ${row.state === 'not uploaded' ? 'not uploaded yet' : 'changed since it was uploaded'}: run pnpm media push.`,
       );
+  for (const folder of hostedFolders(root))
+    for (const [name, entry] of Object.entries(readManifest(folder).files))
+      if (entry.from === 'shelf' && !entry.released)
+        problems.push(`${path.relative(root, path.join(folder, name))} changed since it was released: run pnpm media release on it.`);
   return problems;
 };
 

@@ -22,11 +22,11 @@ public/hosted-media/pattern-engine.mp4                              served at /h
 | --- | --- |
 | `pnpm media` | Lists hosted files: uploaded, not uploaded, missing here, or changed here. |
 | `pnpm media push` | Uploads what the manifests don't have yet (what the dev server does on its own). Use it in cloud jobs without a dev server. |
-| `pnpm media pull` | Downloads what's missing here. |
+| `pnpm media pull` | Downloads what's missing here, except files the site plays from the public shelf. `--all` downloads those too. |
 | `pnpm media access` | Shows what this machine's GitHub access allows at the gateway. |
 | `pnpm media prune` | Shows what's in the bucket, what's still used, and what nothing reaches any more. `--apply` deletes that, as the weekly cleanup does. Admins only. |
 | `pnpm media purge <file> --yes` | Deletes one hosted file everywhere now: here, from its manifest and from the bucket. For something shared by mistake. Admins only. |
-| `pnpm media release <path>` | Copies the hosted files at or under a path to the public shelf and records each one's address in its `media.json` (Public shelf, below). Needs this machine's Cloudflare sign-in. |
+| `pnpm media release <path>` | Copies the hosted files at or under a path to the public shelf and records each one's address in its `media.json` (Public shelf, below). With `--serve`, the published studio uses that address too. Needs this machine's Cloudflare sign-in. |
 | `pnpm media setup` | Creates the bucket if it's missing and deploys the gateway from `config.json`, then records the gateway's address there. |
 
 Files are stored by SHA-256 hash, so the same file is stored once, and a move or rename changes only the manifest. A gateway request holds up to 100 MB, Cloudflare's request limit, so keep each file under that.
@@ -42,6 +42,15 @@ The studio's bucket is a workspace: private, holding drafts and rejected version
 ```
 
 A site that installs the folder's package (a design system, say) reads the address there. Saving the file again changes its hash and drops `released` until it's released again; the old address keeps serving the old file. Releasing is an Admin's act: it uses this machine's Cloudflare sign-in (`pnpm exec wrangler login`), not the gateway. The shelf is made in Cloudflare: a bucket (`wrangler r2 bucket create`) and its custom domain (`wrangler r2 bucket domain add`), or both left `""` for none.
+
+### Files the studio itself plays from the shelf
+
+`pnpm media release <path> --serve` also marks each file `"from": "shelf"`. Code imports it as usual, and the built site gets its public address instead of a copy. Use it for songs, films and anything else that adds up as a project grows:
+
+- A build doesn't download these files or put them in `dist/`, so it stays the same size however many there are.
+- Cloudflare's 25 MB limit for one file of a site doesn't apply. The gateway's 100 MB does.
+- The browser gets them from another address, so the shelf has to allow that (its bucket's CORS rules: `GET` and `HEAD` from any origin, with the `Range` header). An `<audio>` or `<video>` used with Web Audio or WebGL needs `crossOrigin="anonymous"`.
+- While the dev server runs, a copy that is here is used, so a new version can be heard before it's released. A changed file drops its address, and `pnpm check` fails until it's released again.
 
 ## Video and sound on the published site
 
@@ -122,7 +131,7 @@ Hosted files live only in the bucket, so with Media off a clone without them cou
 
 - `module.ts` declares the module. It has no page.
 - `build.ts` pulls hosted files before the manifest is built for `pnpm dev` and `pnpm build` (`prepare`), so other modules' checks, such as Visuals' Featured clips, find them.
-- `vite.ts` uploads on save while the dev server runs, one file at a time, tells the app when a manifest changes, and leaves manifests and `.gitignore` files out of `dist/`. Loaded through the module Vite seam in `vite.config.ts`.
+- `vite.ts` uploads on save while the dev server runs, one file at a time, tells the app when a manifest changes, turns the import of a file served from the shelf into its address, and leaves manifests and `.gitignore` files out of `dist/`. Loaded through the module Vite seam in `vite.config.ts`.
 - `app.tsx` and `server.ts` give the app each hosted file's state (`useFileStatus`, the `status` route).
 - `node/media.ts` holds settings, manifests, hashing, credentials, push and pull. Each upload or deletion changes only its own entry in `media.json` as it stands on disk, under a short lock (`updateManifest`), so `pnpm media push` can run beside the dev server. `node/cli.ts` is `pnpm media`; `node/setup.ts` is its `setup`.
 - `node/cache.ts` fetches and keeps cached pictures for the platform's covers (`build.ts`, `covers`).

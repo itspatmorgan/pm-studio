@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { readManifest, updateManifest } from './media.ts';
+import { pull, readManifest, status, updateManifest } from './media.ts';
+import media from '../vite.ts';
 import { release, shelfKey } from './release.ts';
 
 const shelf = { bucket: 'shelf', url: 'https://media.example' };
@@ -47,4 +48,36 @@ test('refuses a file that is not here as recorded, and a studio with no shelf', 
   fs.writeFileSync(path.join(folder, 'a.png'), 'changed');
   await assert.rejects(release(root, 'src', shelf, { upload: () => {}, exists: async () => false, log: () => {} }), /isn't here as recorded/);
   await assert.rejects(release(root, 'src', { bucket: '', url: '' }), /No public shelf/);
+});
+
+test('a file released to be served from the shelf is not downloaded, and importing it gives its address', async () => {
+  const { root, folder, add } = studio();
+  const song = add('song.m4a', 'song');
+  const options = { upload: () => {}, exists: async () => false, log: () => {} };
+  // Released for another site first: the studio's own still carries it.
+  await release(root, 'src', shelf, options);
+  assert.equal(readManifest(folder).files['song.m4a'].from, undefined);
+  await release(root, 'src', shelf, { ...options, serve: true });
+  const address = `https://media.example/${song}.m4a`;
+  assert.deepEqual(readManifest(folder).files['song.m4a'], { sha256: song, size: 4, released: address, from: 'shelf' });
+
+  const plugin = media().find(({ name }) => name === 'studio-media-shelf') as unknown as {
+    configResolved(config: { command: string }): void;
+    resolveId(source: string, importer: string): string | null;
+    load(id: string): string | null;
+  };
+  const from = path.join(root, 'src', 'systems', 'kit', 'record.ts');
+  const ask = () => plugin.resolveId('./hosted-media/song.m4a', from);
+  // While working, a copy that is here is used, and the shelf's when there is none.
+  assert.equal(ask(), null);
+  plugin.configResolved({ command: 'build' });
+  assert.equal(plugin.load(ask()!), `export default "${address}"`);
+  plugin.configResolved({ command: 'serve' });
+  fs.rmSync(path.join(folder, 'song.m4a'));
+  assert.equal(plugin.load(ask()!), `export default "${address}"`);
+  assert.equal(plugin.resolveId('./hosted-media/other.m4a', from), null);
+
+  // Nothing is asked of the gateway: there is nothing to download.
+  assert.equal(await pull(root, { gateway: 'http://127.0.0.1:1', log: () => {} }), 0);
+  assert.deepEqual((await status(root)).map(row => row.state), ['on the shelf']);
 });

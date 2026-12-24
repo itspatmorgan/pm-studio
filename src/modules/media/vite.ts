@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { ensureIgnored, FOLDER, forget, hostedFolderOf, MANIFEST, push, readConfig } from './node/media.ts';
+import { ensureIgnored, entryOf, FOLDER, forget, hostedFolderOf, MANIFEST, push, readConfig, servedFromShelf } from './node/media.ts';
 
 // While the dev server runs, a file saved into a hosted-media/ folder is uploaded and recorded in its manifest. The build
 // copies hosted files into dist/ like any other file (build.ts pulled them first), so the published site never asks the
@@ -10,7 +10,28 @@ export default function media(): Plugin[] {
   const root = process.cwd();
   const { gateway } = readConfig();
   let outDir = '';
+  let building = false;
   return [
+    {
+      // A file released with --serve is imported as usual, and the import is its public address. While the dev server runs, a
+      // copy that is here is used instead, so a new version can be heard before it's released.
+      name: 'studio-media-shelf',
+      enforce: 'pre',
+      configResolved(config) {
+        building = config.command === 'build';
+      },
+      // The file may not be here to be found, so its manifest answers for it.
+      resolveId(source, importer) {
+        if (!importer || !source.startsWith('.') || !source.includes(`/${FOLDER}/`)) return null;
+        const file = path.resolve(path.dirname(importer.split('?')[0]), source);
+        return servedFromShelf(entryOf(file)) && (building || !fs.existsSync(file)) ? `\0shelf:${file}` : null;
+      },
+      load(id) {
+        if (!id.startsWith('\0shelf:')) return null;
+        const entry = entryOf(id.slice('\0shelf:'.length));
+        return servedFromShelf(entry) ? `export default ${JSON.stringify(entry.released)}` : null;
+      },
+    },
     {
       name: 'studio-media',
       configResolved(config) {

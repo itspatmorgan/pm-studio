@@ -5,12 +5,13 @@ import { CloudIcon } from '@hugeicons/core-free-icons';
 import { callModule, type FileStatus } from '#studio/data';
 import type { ModuleApp } from '#studio/ui';
 
-type State = 'uploaded' | 'not uploaded' | 'missing here' | 'changed here';
+type State = 'uploaded' | 'on the shelf' | 'not uploaded' | 'missing here' | 'changed here';
 
 const STATUS: Record<State, FileStatus> = {
   uploaded: { label: 'In the cloud', tone: 'done' },
   'not uploaded': { label: 'Uploading', tone: 'pending' },
   'changed here': { label: 'Uploading changes', tone: 'pending' },
+  'on the shelf': { label: 'In the cloud', tone: 'done' },
   'missing here': { label: 'Not on this computer', tone: 'problem' },
 };
 
