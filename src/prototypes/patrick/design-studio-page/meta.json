@@ -1,13 +1,10 @@
 {
   "formatVersion": 1,
   "title": "Product page: Design Studio",
-  "line": "itspatmorgan.com/design-studio, where people decide to try it",
   "created": "2026-12-23",
+  "cover": "auto",
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": "h3km0jrgm7p9zny3",
-  "maintainers": [
-    "patrick"
-  ],
   "order": [
     "storyboard.excalidraw",
     "story.md",

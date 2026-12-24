@@ -1,13 +1,10 @@
 {
   "formatVersion": 1,
   "title": "Design Studio in use",
-  "line": "A film of each place in Design Studio, for my site’s home page",
   "created": "2026-12-19",
+  "cover": "auto",
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": "h3km0jrgm7p9zny3",
-  "maintainers": [
-    "patrick"
-  ],
   "order": [
     "home",
     "prototypes",
