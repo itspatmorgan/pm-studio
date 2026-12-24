@@ -13,6 +13,7 @@ import { Shelf } from './Shelf';
 import { WallLabel } from './WallLabel';
 import { holding, isPlain, loudness, plainFaders, roomed, type Faders } from '../_lib/automation';
 import { stage, still, type Stage } from '../_lib/gl';
+import { projectorist } from '../_lib/projector';
 import { across, flown, fromShelf, toShelf, PLATTER, type Flight, type Place } from '../_lib/flight';
 import { LAST, PHOTO, SLOTS, Sleeves, fromMiddle, hangAt, lookAt } from '../_lib/sleeves';
 import { Reactions } from '../_lib/reactions';
@@ -423,6 +424,7 @@ export function Gallery() {
     let trying = true;
     let was = 100;
     let shown = -1;
+    const inStep = projectorist();
     let day = 1;
     let blinds = 0;
     let sun = 0;
@@ -473,7 +475,7 @@ export function Gallery() {
       const going = !!song?.playing;
       const disc = platter.current;
       const film = video.current;
-      const showing = going && film?.getAttribute('src') === disc.film.src && film.readyState >= 2;
+      const showing = going && film?.getAttribute('src') === disc.film.src && (film.readyState >= 2 || film.seeking);
       const at = going ? song!.time() : 0;
       if (going) through.current = Math.min(1, at / disc.seconds);
       // While you choose, the room tries on the record you are resting on.
@@ -495,8 +497,7 @@ export function Gallery() {
 
       if (showing && film) {
         film_ = disc.film;
-        const to = Math.min(at, disc.seconds - 0.1);
-        if (!film.seeking && Math.abs(film.currentTime - to) > 0.25) film.currentTime = to;
+        inStep(film, Math.min(at, disc.seconds - 0.1), !!song?.held, now);
       }
       colour += ((film_.colour ? 1 : 0) - colour) * (showing ? 1 : 0);
       // Your head turns toward the screen when the film starts, and back when it stops. You can always look elsewhere.
@@ -543,7 +544,7 @@ export function Gallery() {
       }
       say += ((nowLine >= 0 ? 1 : 0) - say) * (1 - Math.exp(-dt * (calm ? 30 : 1.8)));
 
-      if (showing && film && film.currentTime !== shown) {
+      if (showing && film && film.readyState >= 2 && film.currentTime !== shown) {
         shown = film.currentTime;
         scene.picture('uFilm', 0, film);
       }

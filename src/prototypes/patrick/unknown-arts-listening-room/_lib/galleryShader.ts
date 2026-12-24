@@ -388,9 +388,9 @@ void main(){
   float waver = noise(vec3(uTime * 1.7, 3., 0.)) * 0.6 + noise(vec3(uTime * 5.3, 7., 0.)) * 0.4 - 0.5;
   night *= 1. + warm * waver * 0.09 * move;
 
-  float tick = floor(uTime * 18.);
-  float weave = (hash(vec2(tick, 1.)) - 0.5) * 0.002 * move;
-  float flicker = 1. - 0.04 * hash(vec2(tick, 7.)) * move;
+  // The film drifts a hair in the gate and its lamp breathes. Both are slow: a shake would read as a film that stutters.
+  float weave = (noise(vec3(uTime * 0.7, 1., 0.)) - 0.5) * 0.0012 * move;
+  float flicker = 1. - 0.025 * noise(vec3(uTime * 1.6, 7., 0.)) * move;
   float power = uThrow * flicker * 0.94;
   float edge_ = uDeskOn > 0.001 ? deskEdge(gl_FragCoord.xy, 0.004 * uRes.y) : 9999.;
   if (uDeskOn > 0.995 && edge_ < -1.) {
