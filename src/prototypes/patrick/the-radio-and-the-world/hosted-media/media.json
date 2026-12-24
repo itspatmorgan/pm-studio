@@ -1,0 +1,85 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "originals/bass.wav": {
+      "sha256": "509e9a5a353b5904e9e55292ffc2e42a93ad3b6e042bd78636c78c820b135ab9",
+      "size": 33362656
+    },
+    "originals/guitar-sampled.wav": {
+      "sha256": "d0d525f903f745b1b40fac2517e8e03ef14aa36a0a7c281f31132bea1fdf4b2d",
+      "size": 33362656
+    },
+    "originals/guitar.wav": {
+      "sha256": "98c25a03532ea4a2bc25f4b7768508a734da31ba69b65c219135ab6793eb4293",
+      "size": 33362656
+    },
+    "originals/mix.wav": {
+      "sha256": "53c0ad84220c013255aaa054f8e48d5e78622d4b5d34dc174e8276d18f423465",
+      "size": 33362690
+    },
+    "originals/percussion.wav": {
+      "sha256": "26b4fb98406a8f1d3765d77612b15fe8fef66477816e3eb9b2c1f38fcde0e14e",
+      "size": 33362656
+    },
+    "originals/piano-high.wav": {
+      "sha256": "1dd15525a77b6603ed9378152935e1bd81f0cf9e0e2c323d98e4bcdd0ab3b4a8",
+      "size": 33362656
+    },
+    "originals/piano.wav": {
+      "sha256": "409fb03d36c0ed016fc5b0e9137edde348259438f047460bc75a051aa6e15972",
+      "size": 33362656
+    },
+    "originals/return-delay.wav": {
+      "sha256": "6d0dc99592e41c89ab17f4ffea4810f0e7d539d0e51cfbcd8a1beccf0414d9e6",
+      "size": 33362656
+    },
+    "originals/return-reverb.wav": {
+      "sha256": "569c2fa4cdb1d1d1aec28a51003ecb5eeaca8e35384a3d36e8b3396b31486baf",
+      "size": 33362656
+    },
+    "originals/strings.wav": {
+      "sha256": "b577916a75bcec897a76e12f6cf020fa30d8130bf7f490c8c5d3c7eca25d938a",
+      "size": 33362656
+    },
+    "stems/bass.m4a": {
+      "sha256": "fc69ab26a5f4befdee5cecc710c89618832368e76399580fdf425a62f494b132",
+      "size": 3886965
+    },
+    "stems/guitar-sampled.m4a": {
+      "sha256": "bb2514786d640655f604729c470b723c494e9ed55dace5bb494db74c08333f13",
+      "size": 3826015
+    },
+    "stems/guitar.m4a": {
+      "sha256": "fbbda9d6f5a66de4f63eb7939e130bd16a28138f46691fa36847358d19667140",
+      "size": 3824927
+    },
+    "stems/mix.m4a": {
+      "sha256": "eecbefb74784cd7d1638cdde1a5e33d6def562925f5d57032ed5ae4fbe05cc85",
+      "size": 4646200
+    },
+    "stems/percussion.m4a": {
+      "sha256": "37400437087094cdcd3878788aa3337a38905370c23d4ce2409ab0d43455f7b6",
+      "size": 3957894
+    },
+    "stems/piano-high.m4a": {
+      "sha256": "bb44e84cf58255d54322229fe673f61ccc2b790e0c6d327234aaf3df4ddd982e",
+      "size": 3822727
+    },
+    "stems/piano.m4a": {
+      "sha256": "e083235ae2b3eb62dbeb590171e55e8de78805d85740283400e0a1a90c5c5271",
+      "size": 3821542
+    },
+    "stems/return-delay.m4a": {
+      "sha256": "4caf7cd1eb197f0fb897b1e9633fa445f6b4902e91dfa5d9f6436a53f3b4cef0",
+      "size": 3833450
+    },
+    "stems/return-reverb.m4a": {
+      "sha256": "1ecc81e0eae10faded8e68b2d65cd048acb35171412aa09bdcecd919ce738a05",
+      "size": 3829335
+    },
+    "stems/strings.m4a": {
+      "sha256": "f6bc40777fa35405f9f5a5b0a84ce98fe8b1d638828464f6540dd254d6066ba2",
+      "size": 3823203
+    }
+  }
+}
