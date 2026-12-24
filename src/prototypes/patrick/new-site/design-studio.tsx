@@ -66,7 +66,7 @@ function Hero() {
   return (
     <div className="ds-opening">
       <div className={wide}>
-        <div className="lg:max-w-[62%]">
+        <div className="sm:max-w-[70%] lg:max-w-[62%]">
           <p className="flex items-center gap-3 pt-12 whitespace-nowrap md:pt-16" title="Public beta · Under active development">
             <svg viewBox="0 0 25.1 24" className="h-[18px] w-auto" fill="currentColor" aria-hidden="true">
               <path d="M8.914 0H0V24H8.914V0Z" />
@@ -90,7 +90,7 @@ function Hero() {
           </div>
         </div>
         <PatternGround pattern="harmonograph" seed={522} settings={{ weight: 0.6, ink: 0.85 }} />
-        <div className="lg:mt-20">
+        <div className="sm:mt-16 lg:mt-20">
           <div className="cs-page sc ds-figures">
             <StudioAsk start={2} plain opens={<Opens name="Design Studio demo" label="Try the live demo" {...DEMO} />} />
           </div>
