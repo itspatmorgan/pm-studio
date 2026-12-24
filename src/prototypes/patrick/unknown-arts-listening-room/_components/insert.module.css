@@ -1,0 +1,181 @@
+/* A printed sheet, folded once, held up in front of the room. It is set in the design system, on its daytime paper
+   whatever the studio around it is in. */
+.insert {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  container-type: size;
+  padding: 1rem;
+  background: #0d0a0873;
+  animation: dim 0.4s both;
+  transition: background 0.32s;
+}
+.insert[data-leaving] {
+  background: #0d0a0800;
+}
+.sheet {
+  --background: #faf8f4;
+  --foreground: #1b1510;
+  --muted-foreground: #6f6255;
+  --stock: #dccbad;
+  --on-stock: #1b1510;
+  --pen: #4a3726;
+  --line: #1b151033;
+  position: relative;
+  width: min(66rem, 100vw - 2rem);
+  max-width: 100%;
+  box-shadow: 0 0.6rem 1.6rem #0008;
+  color: var(--foreground);
+  animation: up 0.6s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.8, 0.4), opacity 0.32s;
+}
+.insert[data-leaving] .sheet {
+  opacity: 0;
+  transform: translateY(12vh) rotate(-1.5deg);
+  animation: none;
+}
+.page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-height: calc(100cqh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  /* The fold catches the light on one side and loses it on the other. */
+  background: linear-gradient(90deg, #0000 46%, #1b15100d 49.95%, #fff 50.05%, #fff0 53%), var(--background);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.letter,
+.made {
+  display: flex;
+  flex-direction: column;
+  padding: 2.5rem 2.75rem;
+}
+.letter {
+  font: 400 1.1875rem/1.45 Newsreader, Georgia, serif;
+}
+.question {
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+  line-height: 1.18;
+}
+.letter p + p {
+  margin-top: 0.8em;
+}
+/* Who it is from: him, printed in the page's two inks, and his name in his own hand. */
+.signed {
+  display: flex;
+  align-items: flex-end;
+  gap: 2rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+.portrait {
+  position: relative;
+  flex: none;
+  width: 9rem;
+}
+.print {
+  position: relative;
+  border: 1px solid var(--pen);
+}
+.signed image {
+  filter: none;
+}
+/* On one line with the question across the fold. */
+.made h3 {
+  padding-top: 0.125rem;
+  line-height: 2.36rem;
+}
+.made dl {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.1rem 0 1.4rem;
+}
+.made dl > div {
+  display: grid;
+  grid-template-columns: 5.75rem 1fr;
+  align-items: baseline;
+  column-gap: 1rem;
+}
+.made dd,
+.more {
+  font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+}
+.made dd {
+  line-height: 1.5;
+}
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin-top: auto;
+  font-size: 0.9375rem;
+}
+/* The button that opened it, with the other sign on it. */
+.sheet .close {
+  --background: #faf8f4;
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(18vh) rotate(-2.5deg);
+  }
+}
+@keyframes dim {
+  from {
+    background: #0d0a0800;
+  }
+}
+@media (max-width: 56rem) {
+  .page {
+    grid-template-columns: 1fr;
+    background: var(--background);
+  }
+  .letter,
+  .made {
+    padding: 1.75rem 1.5rem;
+  }
+  .question {
+    margin-bottom: 1.1rem;
+    padding-right: 2.75rem;
+    font-size: 1.75rem;
+  }
+  .letter {
+    font-size: 1.125rem;
+  }
+  .signed {
+    gap: 1.75rem;
+  }
+  .portrait {
+    width: 7.5rem;
+  }
+  .made {
+    border-top: 1px solid var(--line);
+  }
+  /* Says there is more below, where there is. */
+  .page::after {
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 2.5rem;
+    margin-top: -1.75rem;
+    background: linear-gradient(#faf8f400, #faf8f4);
+    content: '';
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .insert,
+  .sheet {
+    animation: none;
+    transition: none;
+  }
+}

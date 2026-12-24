@@ -1,0 +1,409 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "board/above.jpg": {
+      "sha256": "3f32798683b0e205a161656323a849eaa53f0ca3142c13f45a17a8383aefc952",
+      "size": 21607
+    },
+    "board/all.jpg": {
+      "sha256": "34f2395f2900af23fb718377c9d06dd204ab8e9e789a5cf86ecdeb9abb6b2c65",
+      "size": 24529
+    },
+    "board/chicago.jpg": {
+      "sha256": "fc4cb8fc7ff9669dd3e3ffe186f9dd232185d3c0553c8020d00fd23730fecee3",
+      "size": 25810
+    },
+    "board/close.jpg": {
+      "sha256": "b89e46df91aa1176c93c9fd15af768850f1125b87803ebc53599892bfa8f7643",
+      "size": 20906
+    },
+    "board/door.jpg": {
+      "sha256": "70a948d7253b73c6dc1e8909271ca7fb494ec0d3c751bec05ba8a2faaee8a62c",
+      "size": 17896
+    },
+    "board/embrace.jpg": {
+      "sha256": "5e2bd26727551b2bd703da1db4d18b17a5afed8b016d09fe8bfd140737acca8f",
+      "size": 25450
+    },
+    "board/far.jpg": {
+      "sha256": "053e41eb6f45d3706693647064c414159f52212ffea89178cfa03c71b496a414",
+      "size": 20792
+    },
+    "board/fire.jpg": {
+      "sha256": "84deba270e3f0c15b559d3847b4b96d5e3a084309841a82e3ae9de6ada6eeb05",
+      "size": 19863
+    },
+    "board/grass.jpg": {
+      "sha256": "86728ce58973ce9dcce8308b05074b1b3bc31979ae827dc0ceaeb5e9f9223cfa",
+      "size": 25024
+    },
+    "board/headlights.jpg": {
+      "sha256": "ceffc4b651887713b5176bd8bb3e51ad76cda295380050151715c4cbb1382b12",
+      "size": 4391
+    },
+    "board/here.jpg": {
+      "sha256": "63666f8f8c278d94220307ac51d276ff59be3093b51975e02f5b6a60002d0445",
+      "size": 21913
+    },
+    "board/kiss.jpg": {
+      "sha256": "fbc55a5b3243e7378ffdaedf8325ab6661190569bc30e1e1c79912894ecaceb1",
+      "size": 24981
+    },
+    "board/laugh.jpg": {
+      "sha256": "2c3d18bad6c411f00dda20831cbdc924dfc9bcefc53495eb5ad4a68da2d8e565",
+      "size": 17139
+    },
+    "board/losangeles.jpg": {
+      "sha256": "2aeb984651d5f703c6de7456a433535491af5b1592d0cf415d25a45c5efd4ce8",
+      "size": 20626
+    },
+    "board/newyork.jpg": {
+      "sha256": "b24a77c1221f486815e1025f373635e45d5850ecc6c5d0963e7d9010477003c6",
+      "size": 30688
+    },
+    "board/nightcar.jpg": {
+      "sha256": "26ad2ab2077cd951dc00f49fb7e9eb02f394e466bec865bba8eec05de1b5b5e0",
+      "size": 11002
+    },
+    "board/pickup.jpg": {
+      "sha256": "b17b2184f2589a759a99e48e529a8333094188fac981daf322c21219d400358f",
+      "size": 29587
+    },
+    "board/road.jpg": {
+      "sha256": "bdad3b44e5f70f6c9574a4cbf9c46f51f2737b7e45971287d6b50db1226d2056",
+      "size": 25819
+    },
+    "board/sky.jpg": {
+      "sha256": "5e5cb2b812253eca0b20568ece535b04dbd70f428c08bf0c8ace859ab8c4ff59",
+      "size": 25069
+    },
+    "board/street.jpg": {
+      "sha256": "1e2b2899374ebe34ad90bdeb0cc5375f90210593660a031889e5d7bcb11dfa1e",
+      "size": 33371
+    },
+    "board/threshold.jpg": {
+      "sha256": "4c444bbf5673507f79d6eaa98541f25eb66cab8b032bafc1b1f6d0bc3044430f",
+      "size": 21306
+    },
+    "board/together.jpg": {
+      "sha256": "839c224ab7abde27ce51976032e3638ccaf431969825416d00601f1328164686",
+      "size": 22444
+    },
+    "board/window.jpg": {
+      "sha256": "f46bd896b56cf9329821dd30001d853766b0d2d23a7a3bf15bf86407485f03df",
+      "size": 17319
+    },
+    "breakdown/back-child.webp": {
+      "sha256": "3981bb3e3710b391aa03e31c3205aeca55c7c024b0701fcd2952366864bf2e95",
+      "size": 66990
+    },
+    "breakdown/back-noir.webp": {
+      "sha256": "a02bbe9435e9969f79e64f06aa4065cb44a3d34ab5096b9794f5ff22550c4d9b",
+      "size": 72166
+    },
+    "breakdown/back-ocean.webp": {
+      "sha256": "988450a5d1652aefc8a0b2b5c3779ac4d9387b12cd3132c9e18a680bd1eac02d",
+      "size": 83952
+    },
+    "breakdown/child-all.webp": {
+      "sha256": "6cf23f52a1837f541914f5f5e374bc55d7c782bd4b72f68f41ec486a9eefdc37",
+      "size": 131528
+    },
+    "breakdown/child-bass.webp": {
+      "sha256": "d7d9622e5d5f8f81f46a840358eff3a51bb96b2f7c12f4689076390f3fbbf54d",
+      "size": 98108
+    },
+    "breakdown/child-keys.webp": {
+      "sha256": "e4325b833f1370066f7ba332c8b7f8c786b0309dd775477ae4b2d9f5374623b6",
+      "size": 114932
+    },
+    "breakdown/child-pad.webp": {
+      "sha256": "606210fa0d43b23af0a02603cae36c8b0b6af91aa56acb50f3e7ceaaa2b16db1",
+      "size": 102928
+    },
+    "breakdown/child-percussion.webp": {
+      "sha256": "e438ceb1307cee27db8e0ac77b7d7904cb94c3e4ccf9a028f398e070b7507d5b",
+      "size": 106884
+    },
+    "breakdown/child-synths.webp": {
+      "sha256": "c7f5dd2fb5bba7effe79192faf112c205f068340c6a31c51d034e58c3ffec6f9",
+      "size": 105470
+    },
+    "breakdown/film-childs-play-1.jpg": {
+      "sha256": "ed2f9d1e69e41cfb0eff8dab47a38c40730ad7c54c002618fac3d85927e7c487",
+      "size": 26542
+    },
+    "breakdown/film-childs-play-2.jpg": {
+      "sha256": "e3ac4cfd8acf72ec2857f9814f7b99df2aa1e23d93f88459d6770e7c4a5c26a2",
+      "size": 25629
+    },
+    "breakdown/film-childs-play-3.jpg": {
+      "sha256": "2ea924056f7c5e9703320a04e50fb4ddd1fa990b2c7076da3a4e781a1a3caf3d",
+      "size": 31739
+    },
+    "breakdown/film-childs-play-4.jpg": {
+      "sha256": "bed4b07a2e7c0e7e9a8c09f8a04f432ae31b79de2a0684ec13e580247f11afb6",
+      "size": 10012
+    },
+    "breakdown/film-noir-1.jpg": {
+      "sha256": "bedae82af7cbfa98adfb0a0909dd018c60ed2bfec345a7fb3131487eacd2e3f2",
+      "size": 14099
+    },
+    "breakdown/film-noir-2.jpg": {
+      "sha256": "e3b7f1b4b710a87e9a019f62dbf0975eb68b52984bd4c72045cacc70530f1e2e",
+      "size": 15560
+    },
+    "breakdown/film-noir-3.jpg": {
+      "sha256": "839d7fc1b8f31421f03c5e890617b8cdeca428b076e385e0272ad8d4d804d8dc",
+      "size": 15397
+    },
+    "breakdown/film-noir-4.jpg": {
+      "sha256": "60a87e2ef16b66ea91afd57ba471969fafcc5f4e08c42609874b64329ed1be59",
+      "size": 10593
+    },
+    "breakdown/film-ocean-1.jpg": {
+      "sha256": "b9fd3b8f96ce82056f7adb9efc973b46bf227fdab66e98423122330605606139",
+      "size": 22369
+    },
+    "breakdown/film-ocean-2.jpg": {
+      "sha256": "1486a1a3cbce1af41a24c3d3c8bacbf43f053bb6f39eb52541f87b99a1771d26",
+      "size": 19526
+    },
+    "breakdown/film-ocean-3.jpg": {
+      "sha256": "bd2bca01c2ed549c62d0d40a8de3ba9ea8f6428037271d76487cf79b67422e37",
+      "size": 16397
+    },
+    "breakdown/film-ocean-4.jpg": {
+      "sha256": "e1e547530285817ff90f870df524ec3bf6c821e0b58c77e21a01a5dc9233127a",
+      "size": 11467
+    },
+    "breakdown/flight-0.webp": {
+      "sha256": "b0fcd38df9f02390c5f8c9ed2a19522473a93837a0f2029ff99a5c1b9fdc2610",
+      "size": 359624
+    },
+    "breakdown/flight-1.webp": {
+      "sha256": "22fa0c2ee9265b8547bc8c2d6340221f770ec664fcf0fb4e98b45c4f1814553d",
+      "size": 359318
+    },
+    "breakdown/flight-2.webp": {
+      "sha256": "c864a1110fe3e3d8757ee993f127a92edab8b05b6f55ad61c4336d29690545c5",
+      "size": 388102
+    },
+    "breakdown/flight-3.webp": {
+      "sha256": "882d55615ffd8af178ffef1000e3898ac0f909a4d925d2247a109fcc48ccd9db",
+      "size": 294728
+    },
+    "breakdown/flight-4.webp": {
+      "sha256": "aa0789cea8adde44280698442f141343b9457c5014bd849b78a4162d924d2717",
+      "size": 316274
+    },
+    "breakdown/flight-5.webp": {
+      "sha256": "0b255f339c72559bc4d84d8e6fb022aa44534fcc635b9fcecfba72419398028b",
+      "size": 439270
+    },
+    "breakdown/noir-all.webp": {
+      "sha256": "05c33420c7873e3dd2949b89032a89ca2d8131f871f928efd1607cf1b18015b6",
+      "size": 422500
+    },
+    "breakdown/noir-bass.webp": {
+      "sha256": "222985c48f0d84969e1fac3ca9223aa86679cfacdbaf38d2d98a22dca7ff0c67",
+      "size": 382260
+    },
+    "breakdown/noir-bells.webp": {
+      "sha256": "15608ea30a848ab5ac195476a49bd63a4fea0b9c80855b29a51b3a2df40df3e6",
+      "size": 339904
+    },
+    "breakdown/noir-drums.webp": {
+      "sha256": "dd22060aef7a9269b87f7975adc54676e49af473a9e00fd1206adf19e6bc8857",
+      "size": 404550
+    },
+    "breakdown/noir-horns.webp": {
+      "sha256": "f0907a1a29f485b83191293387e1c724ace4d0ff6b5558022b44bfb932b824f8",
+      "size": 346998
+    },
+    "breakdown/noir-keys.webp": {
+      "sha256": "731592f5c90e7182e3aa0dcfa01299643f39b020a7449a44814bb6b8fa1ab132",
+      "size": 346638
+    },
+    "breakdown/ocean-all.webp": {
+      "sha256": "078780fe2d055e7dedfeeb017c111c8c059ed4310c6d6ad8f058c018f6412d85",
+      "size": 217478
+    },
+    "breakdown/ocean-bass.webp": {
+      "sha256": "3f4a41d6af86d6da4753a247e847a77eb78a9774b30747a01aba983d7b22a696",
+      "size": 103886
+    },
+    "breakdown/ocean-guitar.webp": {
+      "sha256": "5b86c6b3426f8d7e690d63692acba2b3507c8eaa3653f4996c1f8f6cd9d5335f",
+      "size": 168884
+    },
+    "breakdown/ocean-percussion.webp": {
+      "sha256": "3fbbf4104de4f45a0f96ba0e6b94274e9bd41905004652494c4a0ecc16e8beec",
+      "size": 70348
+    },
+    "breakdown/ocean-piano.webp": {
+      "sha256": "9de0a0a71a45658e3ed3bb3566e110764c11b386c4245ef254488cf37ac880a9",
+      "size": 78544
+    },
+    "breakdown/ocean-strings.webp": {
+      "sha256": "b8d576c243806f03f7f1b0f418e503a152f84a211a34c6212a3306eb6def1601",
+      "size": 78934
+    },
+    "breakdown/stack-1-painting.webp": {
+      "sha256": "3247cbc8c0d320520bcbdc913f0afecb520cd07e968eb32cd10e45b2b8c458e7",
+      "size": 150322
+    },
+    "breakdown/stack-2-sea.webp": {
+      "sha256": "349caa9b21ff4475ac1045be3bc141208a741f6e6082de46a2cc6779f81dc92f",
+      "size": 58808
+    },
+    "breakdown/stack-3-light.webp": {
+      "sha256": "abaa42cd6105927e42949d3697433ac334bd53aee931e63d1082cfad9c35f4b9",
+      "size": 47256
+    },
+    "breakdown/stack-4-candles.webp": {
+      "sha256": "69c32b45777d41738bf17a6d3cbed02a32d246595e4ad86f14fae9d3be30728e",
+      "size": 48482
+    },
+    "breakdown/stack-5-film.webp": {
+      "sha256": "bf0b816708f93bef11e50c1ce78df114a2f70629f280ee044bd6f067211a6a7a",
+      "size": 111166
+    },
+    "excerpts/bass.m4a": {
+      "sha256": "e03701ca3b017c2ded2ddca02b78155b8bcd2adf6a40470ba3486afa754d5d27",
+      "size": 775430
+    },
+    "excerpts/guitar.m4a": {
+      "sha256": "bab4513ddf32910eebee4e15e4a79d6bfd366622d05a1a733398657e859a7801",
+      "size": 770178
+    },
+    "excerpts/percussion.m4a": {
+      "sha256": "cad16afc978d4f546e037e3442699bad519c4485d4a59aef4a0b2ed6f8af8a0f",
+      "size": 778660
+    },
+    "excerpts/piano.m4a": {
+      "sha256": "91210179170816fdd55be997aa1672a2628c690a444dfa5884d9f89d2518592e",
+      "size": 765457
+    },
+    "excerpts/return-delay.m4a": {
+      "sha256": "42b3f0bb38e9752bba40bd9ac3ef6f7afec45034808b76b7b35555c736228e77",
+      "size": 1017410
+    },
+    "excerpts/return-reverb.m4a": {
+      "sha256": "216fc8a27899c0eea884f4a46217cc73dfd517e90f330b228a0f9e6fa2473523",
+      "size": 1014981
+    },
+    "excerpts/strings.m4a": {
+      "sha256": "89abd23d7dd998937a1e1e73a025dfd1e30188ef581c05b61baca2a794b665dd",
+      "size": 765965
+    },
+    "found/gallery-murmur.m4a": {
+      "sha256": "a1154a437a099406b4df9300c2b16dc187261e837c12d2cfcc3da60125498c00",
+      "size": 2255089
+    },
+    "found/looks.mp4": {
+      "sha256": "4bbb65da075a701f320ac6565ed596f7e038a4b5e52dc59262c4f4b14e079476",
+      "size": 2100678
+    },
+    "found/memories.mp4": {
+      "sha256": "c777b88a4ace5b99835c4590ef3904a92ff9049d60a1beb23a64a465e24c95f8",
+      "size": 1287955
+    },
+    "found/reel.mp4": {
+      "sha256": "58763c670a24e775c6c7e0d255178b9205aabe6181990055e445df2239ff4822",
+      "size": 5321048
+    },
+    "found/verse-chorus.mp4": {
+      "sha256": "5b15ceb989f688488c721927d50f006a88af31fb227951beb41d6d28ec10883e",
+      "size": 6357282
+    },
+    "gallery/dark.jpg": {
+      "sha256": "048469df52fc4c0dd331c4f1a3709372715d32cacf1437de4d18c50b29f07c3e",
+      "size": 417224
+    },
+    "gallery/home-dark.jpg": {
+      "sha256": "74de867790ef5e28db78df781484b631fc10d23e258b5fa8a3f5f5fa5f9453be",
+      "size": 598039
+    },
+    "gallery/home.jpg": {
+      "sha256": "4c88a3097b800f1ad933bcab7427e519a2baddd61e029446e06fe2d2806bca28",
+      "size": 565402
+    },
+    "gallery/lit.jpg": {
+      "sha256": "207dfc7a571868bdfe82e96d4914cc6b98faadd7010e91efb558dec74812e4f5",
+      "size": 449985
+    },
+    "gallery/lived-dark.jpg": {
+      "sha256": "98048ec0948d3124813d5f1b8fbf43545a62356a4c0259c9959a14a89f125d9c",
+      "size": 620244
+    },
+    "gallery/lived.jpg": {
+      "sha256": "529016e61917a7fe7b822b47368d2e5a5cffe168bd500640cfb0dc93197bcae5",
+      "size": 569074
+    },
+    "gallery/noir-wall.jpg": {
+      "sha256": "cfe877f5ca461c2aa78b504ee455dcf5cdc6707271b16192000e3b9b63969f89",
+      "size": 718354
+    },
+    "gallery/noir.jpg": {
+      "sha256": "b2739ffbf42a21105d78de4b2d7e2aeab5b8698161ab55366f5b1821ad8444b3",
+      "size": 718488
+    },
+    "gallery/paired-dark.jpg": {
+      "sha256": "c047319490cc16a61ed2668c55b8329666118dcf960a998207514baa30b51e7a",
+      "size": 649792
+    },
+    "gallery/paired.jpg": {
+      "sha256": "d4a1bb24c5b95f00edbb843c5763d62f38287113ec719a6ca1d45ec6fa04f74f",
+      "size": 596087
+    },
+    "gallery/shown/day.webp": {
+      "sha256": "50487bf2ab5f15e004a1a9a0fc870c02dba1ce73944ef47ff18cfb62c637ffd1",
+      "size": 176654
+    },
+    "gallery/shown/night.webp": {
+      "sha256": "b9d0375eefe7299fd503ca993d92eac136dc29c53f9cdfa164ed297ab03bab71",
+      "size": 152438
+    },
+    "gallery/shown/noir.webp": {
+      "sha256": "3331a47e202ae156285d85076ab4d008d37a1e5903b4dabfac2fe678b22482c8",
+      "size": 145992
+    },
+    "gallery/treated-dark.jpg": {
+      "sha256": "72591d9abab45c71d323b291e026367342b906491524c9e66332cb18f2774d0c",
+      "size": 684716
+    },
+    "gallery/treated.jpg": {
+      "sha256": "02c1ae05944ed5ea91c29371ab860571f66b21d2efd727344f5f8f577340212f",
+      "size": 686008
+    },
+    "gallery/wide-dark.jpg": {
+      "sha256": "247b9a1279b084ebfc6cb2855747f09ad6b907553dd3f8211f9288718b602b76",
+      "size": 470000
+    },
+    "gallery/wide.jpg": {
+      "sha256": "0238050e5c09515f0f645a266cfefdfd6945931d323ccdc61ac76c28489757a4",
+      "size": 532321
+    },
+    "rooms/1958.jpg": {
+      "sha256": "81244d57b192ab6b90480dd2545ac7e48137fed5e5ade9faf3a0d02edc6495e9",
+      "size": 740422
+    },
+    "rooms/1974.jpg": {
+      "sha256": "37142a37cba5e7efb8fe463100301ff9b3fff303c7c484dca729f6a9009785f6",
+      "size": 767353
+    },
+    "rooms/1996.jpg": {
+      "sha256": "0bdf3740e86b29d15e104e115624e831c76cab568012c06971ac52ced322ef51",
+      "size": 704419
+    },
+    "stems/mix.m4a": {
+      "sha256": "eecbefb74784cd7d1638cdde1a5e33d6def562925f5d57032ed5ae4fbe05cc85",
+      "size": 4646200
+    },
+    "stems/return-reverb.m4a": {
+      "sha256": "1ecc81e0eae10faded8e68b2d65cd048acb35171412aa09bdcecd919ce738a05",
+      "size": 3829335
+    }
+  }
+}

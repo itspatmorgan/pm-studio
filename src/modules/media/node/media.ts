@@ -26,9 +26,11 @@ export type Entry = {
   size: number;
   /** Its address on the public shelf, once released (`pnpm media release`). A changed file loses it until released again. */
   released?: string;
+  /** The published site reads it from the bucket as it plays (`pnpm media stream`), so a build neither downloads nor carries it. */
+  streamed?: true;
 };
 export type Manifest = { about?: string; files: Record<string, Entry> };
-export type State = 'uploaded' | 'not uploaded' | 'missing here' | 'changed here';
+export type State = 'uploaded' | 'in the cloud' | 'not uploaded' | 'missing here' | 'changed here';
 export type Row = { file: string; state: State; size: number };
 
 // The studio's media settings, declared in the module's config.json and written out in full (see README.md).
@@ -92,6 +94,18 @@ export function hostedFolders(root: string): string[] {
   return found;
 }
 
+/** The hosted files at or under `target` (a file, or any folder holding hosted-media/ folders), by folder. */
+export function hostedUnder(root: string, target: string) {
+  const at = path.resolve(root, target);
+  const found: { folder: string; name: string }[] = [];
+  for (const folder of hostedFolders(root)) {
+    const inside = (f: string) => f === at || f.startsWith(at + path.sep);
+    for (const name of Object.keys(readManifest(folder).files))
+      if (inside(path.join(folder, name)) || inside(folder)) found.push({ folder, name });
+  }
+  return found;
+}
+
 /** The hosted-media/ folder a file sits in, if it's a hosted file (not the folder's own manifest or .gitignore). */
 export function hostedFolderOf(file: string): string | undefined {
   const parts = file.split(path.sep);
@@ -105,6 +119,12 @@ export function hostedFolderOf(file: string): string | undefined {
 export function ensureIgnored(folder: string) {
   const file = path.join(folder, '.gitignore');
   if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== GITIGNORE) fs.writeFileSync(file, GITIGNORE);
+}
+
+/** The manifest entry of a hosted file, by its full path, whether or not the file is here. */
+export function entryOf(file: string): Entry | undefined {
+  const folder = hostedFolderOf(file);
+  return folder === undefined ? undefined : readManifest(folder).files[path.relative(folder, file).split(path.sep).join('/')];
 }
 
 export function readManifest(folder: string): Manifest {
@@ -180,6 +200,7 @@ export async function status(root: string): Promise<Row[]> {
       const here = fs.existsSync(full) ? fs.statSync(full).size : undefined;
       const file = path.relative(root, full);
       if (!entry) rows.push({ file, state: 'not uploaded', size: here ?? 0 });
+      else if (here === undefined && entry.streamed) rows.push({ file, state: 'in the cloud', size: entry.size });
       else if (here === undefined) rows.push({ file, state: 'missing here', size: entry.size });
       else if (here !== entry.size || (await hashFile(full)) !== entry.sha256)
         rows.push({ file, state: 'changed here', size: here });
@@ -210,7 +231,7 @@ export async function fileStates(root: string, files: readonly string[]): Promis
     const entry = readManifest(folder).files[path.relative(folder, full).split(path.sep).join('/')];
     const here = fs.existsSync(full) ? fs.statSync(full) : undefined;
     if (!entry) states[file] = 'not uploaded';
-    else if (!here) states[file] = 'missing here';
+    else if (!here) states[file] = entry.streamed ? 'in the cloud' : 'missing here';
     else if (here.size !== entry.size || (await cachedHash(full, here.size, here.mtimeMs)) !== entry.sha256) states[file] = 'changed here';
     else states[file] = 'uploaded';
   }
@@ -250,7 +271,7 @@ export async function push(root: string, { gateway, log = console.log }: Options
       const recorded = updateManifest(folder, files => {
         const now = fs.statSync(full, { throwIfNoEntry: false });
         if (now?.size !== size || now.mtimeMs !== mtimeMs) return false;
-        files[name] = { sha256, size };
+        files[name] = { sha256, size, ...(files[name]?.streamed && { streamed: true }) };
         return true;
       });
       if (recorded) log(`media: hosted ${path.relative(root, full)} (${megabytes(size)})`);
@@ -269,12 +290,14 @@ export async function eachAtOnce<T>(items: T[], run: (item: T) => Promise<void>)
   }));
 }
 
-/** Downloads hosted files that are missing here or differ from their manifest. */
-export async function pull(root: string, { gateway, log = console.log }: Options) {
+/** Downloads hosted files that are missing here or differ from their manifest. A streamed one that isn't here is left in the
+ * bucket, since a build needs only its address, unless `all` is asked for or `only` names it (absolute paths). */
+export async function pull(root: string, { gateway, log = console.log, all = false }: Options & { all?: boolean }, only?: string[]) {
   const missing: { folder: string; name: string; entry: Entry }[] = [];
   for (const folder of hostedFolders(root)) {
     for (const [name, entry] of Object.entries(readManifest(folder).files)) {
       const full = path.join(folder, name);
+      if (only ? !only.includes(full) : !all && entry.streamed && !fs.existsSync(full)) continue;
       if (fs.existsSync(full) && fs.statSync(full).size === entry.size && (await hashFile(full)) === entry.sha256) continue;
       missing.push({ folder, name, entry });
     }

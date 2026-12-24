@@ -1,16 +1,52 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { ensureIgnored, FOLDER, forget, hostedFolderOf, MANIFEST, push, readConfig } from './node/media.ts';
+import { ensureIgnored, entryOf, FOLDER, forget, gatewayOf, hostedFolderOf, MANIFEST, pull, push, readConfig } from './node/media.ts';
+import { LIST, serveHosted, streamedName } from './node/stream.ts';
 
 // While the dev server runs, a file saved into a hosted-media/ folder is uploaded and recorded in its manifest. The build
-// copies hosted files into dist/ like any other file (build.ts pulled them first), so the published site never asks the
-// gateway, and leaves out the manifests and .gitignore files beside them.
+// copies hosted files into dist/ like any other file (build.ts pulled them first), except streamed ones, and leaves out the
+// manifests and .gitignore files beside them.
 export default function media(): Plugin[] {
   const root = process.cwd();
   const { gateway } = readConfig();
   let outDir = '';
+  let base = '/';
+  let building = false;
+  const used = new Map<string, number>();
+  const hosted = serveHosted(root, file => pull(root, { gateway: gatewayOf(readConfig()) }, [file]));
   return [
+    {
+      // A streamed file is imported as usual, and the import is the address it is played from. While the dev server runs, a copy
+      // that is here is used instead, so a new version is heard as soon as it's saved.
+      name: 'studio-media-stream',
+      enforce: 'pre',
+      configResolved(config) {
+        building = config.command === 'build';
+        base = config.base;
+      },
+      // The file may not be here to be found, so its manifest answers for it.
+      resolveId(source, importer) {
+        if (!importer || !source.startsWith('.') || !source.includes(`/${FOLDER}/`)) return null;
+        const file = path.resolve(path.dirname(importer.split('?')[0]), source);
+        return entryOf(file)?.streamed && (building || !fs.existsSync(file)) ? `\0hosted:${file}` : null;
+      },
+      load(id) {
+        if (!id.startsWith('\0hosted:')) return null;
+        const file = id.slice('\0hosted:'.length);
+        const entry = entryOf(file);
+        if (!entry?.streamed) return null;
+        const name = streamedName(file, entry);
+        used.set(name, entry.size);
+        return `export default ${JSON.stringify(`${base}hosted/${name}`)}`;
+      },
+      // What the published site may read from the bucket (site/worker.js): what its pages import, and each one's size.
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: LIST, source: JSON.stringify(Object.fromEntries([...used].sort())) });
+      },
+      configureServer: server => void server.middlewares.use(hosted),
+      configurePreviewServer: server => void server.middlewares.use(hosted),
+    },
     {
       name: 'studio-media',
       configResolved(config) {

@@ -1,0 +1,48 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "film.mp4": {
+      "sha256": "33de77fccd35175194892dd758bbde60f94cc4003c1f260927da6591566c5cf1",
+      "size": 14874987,
+      "streamed": true
+    },
+    "mix.m4a": {
+      "sha256": "c809cba15356c4ff407da31d5fe7f3556b82c45b8935d359c27796198aa5b345",
+      "size": 5471404,
+      "streamed": true
+    },
+    "parts/bass.aac": {
+      "sha256": "0bcd2e079426e859afb2dc4a1b1beac4dd7a63542103bcbbd3509514910508e4",
+      "size": 3167754,
+      "streamed": true
+    },
+    "parts/guitar.aac": {
+      "sha256": "dc556a78809589ec219e69861d6aa1284d5cfb7915f1badf87325c8dad704673",
+      "size": 3136839,
+      "streamed": true
+    },
+    "parts/percussion.aac": {
+      "sha256": "318ec1dfdd52ec14f3b9f0643deb12964164bb53d4a7a238e43949e14dd14a27",
+      "size": 3242920,
+      "streamed": true
+    },
+    "parts/piano.aac": {
+      "sha256": "73176ed5d9ad13ccdb8247a53a45f2858e496d558e9fef6b3dbc1a4d3dc876ad",
+      "size": 3128308,
+      "streamed": true
+    },
+    "parts/strings.aac": {
+      "sha256": "96e84a941dd61cb1dceca5d7b685c512dfcc936a97d56cdcc6c42383b07827fa",
+      "size": 3117144,
+      "streamed": true
+    },
+    "sleeve-painted.jpg": {
+      "sha256": "9a03aab91b4bc4a90d7c759de5de9ae581e023d3c37f61e77795555782027460",
+      "size": 648698
+    },
+    "sleeve.jpg": {
+      "sha256": "630791b91eec9852fd10b4e118865f9b1bee3f3590929b12ce4465b5bc7d0466",
+      "size": 95032
+    }
+  }
+}

@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { FOLDER, hashFile, hostedFolders, readManifest, updateManifest, type Config } from './media.ts';
+import { FOLDER, hashFile, hostedUnder, readManifest, updateManifest, type Config } from './media.ts';
 
 const TYPES: Record<string, string> = {
   '.avif': 'image/avif',
@@ -24,18 +24,6 @@ const TYPES: Record<string, string> = {
 /** A file's name on the shelf: its hash, and its extension so it's served as what it is. */
 export function shelfKey(name: string, sha256: string) {
   return `${sha256}${path.extname(name).toLowerCase()}`;
-}
-
-/** The hosted files at or under `target` (a file, or any folder holding hosted-media/ folders), by folder. */
-export function hostedUnder(root: string, target: string) {
-  const at = path.resolve(root, target);
-  const found: { folder: string; name: string }[] = [];
-  for (const folder of hostedFolders(root)) {
-    const inside = (f: string) => f === at || f.startsWith(at + path.sep);
-    for (const name of Object.keys(readManifest(folder).files))
-      if (inside(path.join(folder, name)) || inside(folder)) found.push({ folder, name });
-  }
-  return found;
 }
 
 type Upload = (bucket: string, key: string, file: string, type: string) => void;

@@ -1,0 +1,85 @@
+/* On the wall. Its place is set as the room is drawn, so it stays on the wall as you look round. */
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  gap: 0.5rem;
+  transform-origin: 0 0;
+}
+/* It comes back with the lettering, and leaves with it. The record under it is the room's to draw. */
+.label button {
+  animation: back 0.5s 0.25s both;
+}
+.label[data-parting] button {
+  animation: gone 0.22s 0.1s ease-in both;
+}
+@keyframes gone {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes back {
+  from {
+    opacity: 0;
+  }
+}
+.choose {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f7f3ec;
+  font: 400 0.9rem/1 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sleeve {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0 1.1rem 0 0.9rem;
+  border-radius: 2px;
+  background: #1f1b17;
+  box-shadow: 0 0 0 #0000;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.75, 0.2, 1),
+    box-shadow 0.45s;
+}
+@media (hover: hover) {
+  .choose:hover .sleeve {
+    transform: translateY(-0.0625rem);
+    box-shadow: 0 0.2rem 0.55rem #00000059;
+  }
+}
+/* Pressed, it goes down against the wall. */
+.choose.choose:active .sleeve {
+  transform: none;
+  box-shadow: none;
+  transition-duration: 0.08s;
+}
+.choose:focus-visible {
+  outline: none;
+}
+.choose:focus-visible .sleeve {
+  outline: 2px solid #1f1b17;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .label button,
+  .label[data-parting] button {
+    animation: none;
+  }
+  .sleeve {
+    transition: none;
+  }
+}
+/* Where the wall isn't in view, or is too small to read, they are at the foot of the view instead. */
+.label[data-low] {
+  visibility: hidden;
+}

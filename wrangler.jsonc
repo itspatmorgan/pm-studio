@@ -14,18 +14,20 @@
   // each `wrangler deploy` resets the dashboard toggles to match this file.
   "workers_dev": false,
   "preview_urls": true,
-  // Answers for prototypes' published functions (src/modules/functions/README.md) and for videos, in the parts Safari asks
-  // for. Bundling the functions comes first.
+  // Answers for prototypes' published functions (src/modules/functions/README.md) and for videos and sound, in the
+  // parts Safari asks for. Bundling the functions comes first.
   "main": "./site-worker.js",
   "build": { "command": "node src/modules/functions/node/published.ts" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/__functions/*", "/*.mp4", "/*.webm"],
+    "run_worker_first": ["/__functions/*", "/hosted/*", "/*.mp4", "/*.webm", "/*.m4a", "/*.mp3"],
     // Serve index.html (HTTP 200) for app routes such as direct prototype
     // links. Missing asset requests still return 404 instead of HTML.
     "not_found_handling": "single-page-application"
   },
+  // The studio's private media bucket (src/modules/media/config.json). The site reads only the files its pages play from it.
+  "r2_buckets": [{ "binding": "HOSTED", "bucket_name": "pm-studio-media" }],
   // What published functions save. The ID isn't a secret: only this account can open it.
   "d1_databases": [
     {
@@ -40,6 +42,7 @@
   // Lets each pull request get a preview (`wrangler preview`). It shares the database, and what's sent from it is marked as
   // a preview's, so it never reaches what the live site was sent.
   "previews": {
+    "r2_buckets": [{ "binding": "HOSTED", "bucket_name": "pm-studio-media" }],
     "d1_databases": [
       {
         "binding": "FUNCTIONS",
