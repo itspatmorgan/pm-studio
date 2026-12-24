@@ -18,7 +18,7 @@ const vec2 MIDDLE = vec2(0.655, 0.42), HALF = vec2(0.1228, 0.164);
 const vec3 SCREEN = vec3(1.651, 0.479, FAR);
 const vec2 SIZE = vec2(1.308, 0.982);
 const vec3 PROJECTOR = vec3(0.5, 1.7, -2.6);
-const vec2 RECORD = vec2(0.3646, 0.52), PILOT = vec2(0.4405, 0.5);
+const vec2 RECORD = vec2(0.36, 0.5233), PILOT = vec2(0.4405, 0.5);
 const vec2 CANDLES = vec2(0.742, 0.72);
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -63,25 +63,29 @@ void main(){
   vec2 flame = (uv - CANDLES) * vec2(PHOTO, 1.);
   float warm = smoothstep(0.02, 0.14, night.r - night.b) * exp(-dot(flame, flame) / 0.05);
   float waver = noise(vec3(uTime * 1.7, 3., 0.)) * 0.6 + noise(vec3(uTime * 5.3, 7., 0.)) * 0.4 - 0.5;
-  night *= 1. + warm * waver * 0.22 * move;
+  night *= 1. + warm * waver * 0.09 * move;
 
   float tick = floor(uTime * 18.);
-  float weave = (hash(vec2(tick, 1.)) - 0.5) * 0.003 * (1. + 2. * uPerc) * move;
-  float flicker = 1. - (0.05 + 0.08 * uPerc) * hash(vec2(tick, 7.)) * move;
-  float power = uThrow * flicker * (0.8 + 0.35 * uLift + 0.1 * uBass);
+  float weave = (hash(vec2(tick, 1.)) - 0.5) * 0.002 * move;
+  float flicker = 1. - 0.04 * hash(vec2(tick, 7.)) * move;
+  float power = uThrow * flicker * (0.86 + 0.14 * uLift);
 
-  // The record turns: a mark on its label, and a glint that goes round the grooves.
+  // The record turns. What is printed on the label goes round with it: a block of small type and a title line.
+  // The sheen on the grooves stays where the light is, as it does on a real record, and only trembles with the warp.
   vec2 disc = (uv - RECORD) * vec2(PHOTO, 1.);
   float r = length(disc);
   if (r < 0.03) {
-    float a = atan(disc.y, disc.x) - uSpin;
-    float label = smoothstep(0.0098, 0.0088, r);
-    float mark = smoothstep(0.002, 0.0013, length(disc - 0.0056 * vec2(cos(uSpin), sin(uSpin))));
-    float arc = smoothstep(0.0009, 0.0004, abs(r - 0.007)) * step(0.2, sin(a + 2.));
-    float ink = label * max(mark, arc * 0.7) * uTurning;
-    lit *= 1. - 0.75 * ink; night *= 1. - 0.6 * ink;
-    float glint = pow(max(0., cos(a * 2.)), 30.) * smoothstep(0.011, 0.014, r) * smoothstep(0.028, 0.025, r) * uTurning;
-    lit += 0.08 * glint; night += 0.035 * glint;
+    float a = atan(disc.y, disc.x);
+    float label = smoothstep(0.0094, 0.0084, r) * smoothstep(0.0012, 0.002, r);
+    vec2 turned = vec2(cos(uSpin) * disc.x + sin(uSpin) * disc.y, -sin(uSpin) * disc.x + cos(uSpin) * disc.y);
+    float block = smoothstep(0.0022, 0.0014, abs(turned.x - 0.0048)) * smoothstep(0.0034, 0.0026, abs(turned.y));
+    float line = smoothstep(0.0008, 0.0003, abs(turned.y + 0.0046)) * smoothstep(0.0052, 0.0044, abs(turned.x));
+    float ink = label * max(block * 0.8, line * 0.6) * uTurning;
+    lit *= 1. - 0.6 * ink; night *= 1. - 0.5 * ink;
+    float grooves = smoothstep(0.011, 0.013, r) * smoothstep(0.0265, 0.0245, r);
+    float sheen = pow(max(0., cos(a - 2.3)), 14.) + 0.6 * pow(max(0., cos(a + 0.9)), 20.);
+    float warp = 1. + 0.5 * sin(uSpin + r * 400.);
+    lit += 0.07 * sheen * grooves * warp * uTurning; night += 0.03 * sheen * grooves * warp * uTurning;
   }
 
   vec3 col = mix(night, lit, uDay);
@@ -111,9 +115,9 @@ void main(){
     col += lit * glow * mirrored * 0.75 * polished * power * dark;
   }
 
-  // The pilot light on the player keeps time with the bass.
+  // The pilot light on the player is on while the record turns.
   vec2 pilot = (uv - PILOT) * vec2(PHOTO, 1.);
-  col += vec3(1., 0.6, 0.25) * exp(-dot(pilot, pilot) / 0.00025) * 0.5 * uBass * uTurning;
+  col += vec3(1., 0.6, 0.25) * exp(-dot(pilot, pilot) / 0.00025) * 0.3 * uTurning;
 
   // The beam: wherever this line of sight crosses the light on its way from the lens to the screen, dust shows it.
   if (uThrow > 0.01) {
@@ -134,7 +138,6 @@ void main(){
     col += beam * far_ / 18. * 0.11 * power * dark;
   }
 
-  col += uHit * lit * 0.1;
   // The lens: darker toward the corners of the frame, more so at night.
   col *= 1. - (0.08 + 0.26 * (1. - uDay)) * pow(length(p * vec2(1. / max(wide, 1.), 1.)) * 1.45, 2.4);
   col += (hash(gl_FragCoord.xy + uTime) - 0.5) * 0.02 * (1. - uDay);
