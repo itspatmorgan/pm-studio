@@ -58,7 +58,7 @@ function Hero() {
       </div>
       <FirstFeather>
         <blockquote className={wide}>
-          <p className={`${serif} ${trim} max-w-[24ch] text-[2rem] leading-[1.08]! tracking-[-0.015em] italic md:text-[3.25rem]`}>{epigraph.english}</p>
+          <p className={`${serif} ${trim} max-w-[24ch] text-[2rem] leading-[1.18]! tracking-[-0.015em] italic md:text-[3.25rem]`}>{epigraph.english}</p>
           <footer className={`${caption} ${trim} mt-[calc(var(--beat)*1.5)] not-italic md:mt-(--beat)`}>{epigraph.source}</footer>
         </blockquote>
       </FirstFeather>

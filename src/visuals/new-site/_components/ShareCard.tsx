@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Frame } from '@module/visuals';
 import { Mark } from '@/systems/uads/components/mark';
+import { Still } from '@/systems/uads/components/theme-hooks';
 import { serif, statement } from '@/systems/uads/components/type';
 
 // A page's share card, the picture shown where its link is shared: on the page's paper, his mark and the page's address at the
@@ -28,7 +29,8 @@ export function ShareCard({ path, title, line, size = 'text-[5.75rem] leading-[0
             <p className={`${serif} mt-6 text-[1.75rem] leading-[1.25] italic text-muted-foreground`}>{line}</p>
           </div>
         </div>
-        <div className={`relative h-full shrink-0 overflow-hidden border-l border-(--pen) ${panel}`}>{children}</div>
+        {/* A share card is a file, so its drawing holds one moment here too. */}
+        <div inert className={`relative h-full shrink-0 overflow-hidden border-l border-(--pen) ${panel}`}><Still value>{children}</Still></div>
       </div>
     </Frame>
   );

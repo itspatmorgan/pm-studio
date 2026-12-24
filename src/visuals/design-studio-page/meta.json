@@ -14,11 +14,13 @@
     "brief.md",
     "product-page",
     "product-page/hero",
-    "product-page/shared-workspace",
     "product-page/middle-ground",
-    "product-page/systems",
     "product-page/thinking-with-work",
-    "product-page/lasting-links"
+    "product-page/sketch-to-real",
+    "product-page/systems",
+    "product-page/lasting-links",
+    "product-page/explored",
+    "product-page/explored/shared-workspace"
   ],
   "studioId": "s4nw56wgamxh2n3k"
 }

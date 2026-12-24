@@ -1,6 +1,23 @@
-/* Design Studio's own page, with the layout itspatmorgan.com gives it and Paper's type, corners and lines. The dot rules, the hatched
-   bands and the demos come from the kit; what's here is how they're set. */
-.studio-page { container: studio-page / inline-size; }
+/* The page's pictures play as the case studies' do (stages.css), wherever on the page they stand. */
+.cs-page.ds-figures { max-width: none; margin: 0; padding: 0; }
+.cs-page.ds-figures .cs-tour { margin-top: 16px; }
+.cs-page.ds-figures .cs-tour-play { border-color: var(--line); }
+/* The opening's drawing: the one large one on the page. It comes out of the paper beside the words and goes back into it behind the
+   window. Where there's no room beside them, it's between them and the window, which stands in front of its foot. */
+.ds-opening { position: relative; isolation: isolate; }
+.ds-opening .sg-ground {
+  left: 46%; bottom: auto; height: 46rem;
+  mask: linear-gradient(to right, transparent 8%, #000 42%), linear-gradient(#000 50%, transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 1023px) {
+  .ds-opening .sg-ground.sg-ground { position: relative; left: 0; width: 100cqw; height: 20rem; margin: 1rem calc(50% - 50cqw) -8rem; mask: linear-gradient(transparent, #000 30% 60%, transparent); }
+}
+/* What a picture says at each step is for its version in Visuals. On the page its name and line are beside it, and that's enough. */
+.cs-page.ds-figures .sg .cs-tour { justify-content: flex-end; }
+.cs-page.ds-figures .sg .cs-tour-caption { display: none; }
+.cs-page.ds-figures .hx-ask-wrap { margin-top: 0; }
+/* The page as itspatmorgan.com had it before, for the versions in Visuals that record it. */
 .ds-landing.cs-page { max-width: none; margin: 0; padding: 0; }
 .ds-landing .cs-slide > :is(h1, h2) {
   font-family: var(--font-serif);
@@ -13,15 +30,6 @@
 .ds-landing .cs-slide > p { max-width: 46em; margin-top: 20px; font-size: 17px; line-height: 1.6; letter-spacing: 0; text-wrap: balance; }
 .ds-landing .cs-slide > p a { color: var(--foreground); }
 .ds-landing.cs-page a { text-underline-offset: 5px; }
-/* The opening: its title is the size of any page's, and has a section's room over it and over the film. */
-.ds-landing#studio-human > header.ds-hero { padding-top: clamp(64px, 11cqi, 128px); }
-.ds-landing .ds-hero > .lw-dots { height: 560px; }
-.ds-landing .cs-hero.ds-hero > h1 { max-width: none; font-size: min(clamp(2.25rem, 1.9rem + 3cqi, 4rem), 10.4vw); line-height: 1.04; }
-.ds-landing .cs-hero.ds-hero > p { max-width: 26em; margin-top: 32px; font-family: var(--font-serif); font-size: clamp(1.25rem, 1.6vw, 1.375rem); line-height: 1.4; color: var(--muted-foreground); }
-.ds-landing .cs-hero.ds-hero > .ds-works { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px clamp(12px, 2cqi, 16px); max-width: none; margin-top: 36px; font-family: var(--font-sans); font-size: 14px; font-style: normal; line-height: 20px; color: var(--muted-foreground); }
-.ds-harness { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
 .ds-logo { display: block; width: 16px; height: 16px; flex-shrink: 0; background: currentColor; mask: var(--vendor-logo) center / contain no-repeat; }
-.ds-hero-studio { margin-top: clamp(64px, 9cqi, 96px); }
-.ds-hero-studio .hx-ask-wrap { margin-top: 0; }
 /* How the demos are framed is in stages.css. */
 .ds-landing .ps { max-width: none; }

@@ -19,6 +19,8 @@ Newsreader sets names, titles and anything said in his own voice. Geist sets des
 
 A page’s own title is a [page title](../page-title/page-title.md), the name on a hatched bar comes with the [bar](../hatch/hatch.md), and anything read like an article is [prose](../prose/prose.md). `serif` and `statement` are what these are made from, for the few things with a size of their own: his name on Home, a figure’s labels.
 
+A headline's lines need room between them: 1.12 times its size for a page title, and about 1.18 for one inside a page, so a “g” never crowds the line under it.
+
 ## Links
 
 There’s one underline. It’s always there on a link: `link` for words, `nameLink` for a name. Where a whole row in a list is the link, use `rowLink`, which only draws it under the pointer.

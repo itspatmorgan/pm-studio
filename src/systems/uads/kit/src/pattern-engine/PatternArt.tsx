@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { useDark } from '../hooks';
+import { useContext, useRef } from 'react';
+import { Still, useDark } from '../hooks';
 import PatternCanvas from './PatternCanvas';
 import type { PatternVisual } from './visual';
 
@@ -24,9 +24,10 @@ interface Props {
 export function PatternArt({ visual, colors, fps, motion = true, pointer = true, className }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const dark = useDark(root);
+  const still = useContext(Still);
   return (
     <div ref={root} aria-hidden="true" className={className} style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
-      <PatternCanvas pattern={visual.pattern} seed={visual.seed} settings={visual.settings} theme={dark ? 'dark' : 'light'} colors={dark ? colors?.dark : colors?.light} fps={fps} motion={motion} pointer={pointer} />
+      <PatternCanvas pattern={visual.pattern} seed={visual.seed} settings={visual.settings} theme={dark ? 'dark' : 'light'} colors={dark ? colors?.dark : colors?.light} fps={fps} motion={motion && !still} pointer={pointer && !still} />
     </div>
   );
 }

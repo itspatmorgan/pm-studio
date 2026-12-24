@@ -27,6 +27,8 @@ one per page, made from the same component.
   500px wide. Words are the page's real ones, never a new slogan.
 - Give it one picture of what the page is about, drawn as the page draws it. An article's page can
   use its cover; art with no words suits only a page that is itself a piece of work, such as a prototype.
+- It's a still picture wherever it's shown, so show it still here too: hold a drawing that moves on the page at its
+  finished moment, with nothing that answers the pointer.
 - Keep the words and the mark away from the edges: apps crop and round the corners, and some lay the link's own title
   over the bottom.
 

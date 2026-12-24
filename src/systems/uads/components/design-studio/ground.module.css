@@ -1,0 +1,146 @@
+/* Three places in a row. The free lines cover the first two and the grid the last two, so the middle one has both. */
+.ground {
+  --band: 17rem;
+  position: relative;
+  width: 100%;
+}
+.band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--band);
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.free,
+.grid {
+  position: absolute;
+  inset: 0;
+  transition: clip-path 1100ms cubic-bezier(0.6, 0, 0.2, 1);
+}
+.free {
+  right: calc(100% / 3);
+  isolation: isolate;
+  mask: linear-gradient(to var(--fade, right), #000 55%, transparent);
+}
+.grid {
+  left: calc(100% / 3);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 24px 24px;
+  --rule: var(--line);
+  mask: linear-gradient(to var(--fade, right), transparent, #000 45%);
+}
+.places {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.places li {
+  display: grid;
+  grid-template-rows: var(--band) auto;
+  place-items: center;
+  text-align: center;
+}
+.tile {
+  display: grid;
+  width: fit-content;
+  height: 3.5rem;
+  place-items: center;
+  padding-inline: 1.5rem;
+  border: 1px solid var(--line);
+  background: var(--background);
+  white-space: nowrap;
+}
+.main .tile {
+  height: 5rem;
+  padding-inline: 2.25rem;
+  background: var(--background);
+  font-size: 2rem;
+  transition: opacity 500ms ease 800ms;
+}
+.says {
+  margin-top: 1.5rem;
+  color: var(--muted-foreground);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.says span {
+  display: block;
+}
+.main .says {
+  color: var(--foreground);
+}
+/* A tablet's thirds are narrower, so the names are smaller in them. */
+@media (max-width: 1023px) {
+  .tile {
+    padding-inline: 0.875rem;
+    font-size: 1.125rem;
+  }
+  .main .tile {
+    padding-inline: 1.25rem;
+    font-size: 1.5rem;
+  }
+}
+/* A phone stands them one over the other: the lines and the grid come from the top and the bottom, and cross in the middle. */
+@media (max-width: 767px) {
+  .ground {
+    --row: 9.5rem;
+  }
+  .band {
+    height: calc(var(--row) * 3);
+  }
+  .free {
+    --fade: bottom;
+    right: 0;
+    bottom: calc(100% / 3);
+  }
+  .grid {
+    --fade: bottom;
+    left: 0;
+    top: calc(100% / 3);
+  }
+  .places {
+    grid-template-columns: 1fr;
+  }
+  .places li {
+    display: grid;
+    height: var(--row);
+    grid-template-rows: auto auto;
+    place-content: center;
+  }
+  .tile,
+  .main .tile {
+    height: auto;
+    padding: 0.625rem 1.25rem;
+  }
+  .main .tile {
+    font-size: 1.75rem;
+  }
+  .says {
+    margin-top: 0.5rem;
+    padding-inline: 0.625rem;
+    background: var(--background);
+    font-size: 14px;
+  }
+  .says span {
+    display: inline;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .ground:not([data-drawn]) .free {
+    clip-path: inset(0 100% 0 0);
+  }
+  .ground:not([data-drawn]) .grid {
+    clip-path: inset(0 0 0 100%);
+  }
+  .ground:not([data-drawn]) .main .tile {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .free,
+  .grid,
+  .main .tile {
+    transition: none;
+  }
+}

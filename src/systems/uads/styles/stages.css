@@ -25,7 +25,7 @@
 }
 .cs-page.cs-page :is(.cs-scene, .ps, .hx, .hx-ask-wrap):has(> :is(.cs-stage, .ps-stage, .hx-cam, .hx-window))::before {
   background: var(--background);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--pen) 42%, transparent);
+  box-shadow: 0 0 0 1px var(--line);
 }
 .cs-page.cs-page :is(.cs-scene, .ps, .hx, .hx-ask-wrap):has(> :is(.cs-stage, .ps-stage, .hx-cam, .hx-window))::after {
   background: color-mix(in oklab, var(--pen) 85%, transparent);

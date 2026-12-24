@@ -58,7 +58,7 @@ function wire(s: Box, b: Box, cardH: number) {
 
 /** The Echo website's home (echo-website/home.tsx) in the Marketing system's tokens, at the Studio's native prototype size: the
  *  cobalt hero, and the app's inbox hanging below it onto the page. */
-function Home() {
+export function WebsiteHome() {
   return <div className="ss-mk">
     <div className="ss-mk-band">
       <header className="ss-mk-top"><b><EchoMark size={22} />Echo</b><span>Product</span><span>Customers</span><span>How it works</span><em>Start free</em></header>
@@ -75,7 +75,7 @@ function Home() {
 function Thumb({ screen, theme, dark, w }: { screen: 'inbox' | 'overview' | 'home'; theme: Theme; dark: boolean; w: number }) {
   return <div className="sy-thumb" style={{ width: w, height: w * TH / TW }}>
     <div className="sc-os ss-os dx-os" style={{ ...themeStyle(theme, dark), width: 1120, height: 700, transform: `scale(${w / 1120})`, transformOrigin: '0 0' }}>
-      <div className="ss-panes"><div className="ss-pane"><div className="ss-app">{screen === 'inbox' ? <Inbox /> : screen === 'overview' ? <Overview /> : <Home />}</div></div></div>
+      <div className="ss-panes"><div className="ss-pane"><div className="ss-app">{screen === 'inbox' ? <Inbox /> : screen === 'overview' ? <Overview /> : <WebsiteHome />}</div></div></div>
     </div>
   </div>;
 }

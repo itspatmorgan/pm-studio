@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { StudioAsk } from '@/systems/uads/components/design-studio';
 
 // The product page's hero visual, under its headline.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/design-studio' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene' });
 
 export default function View() {
   return (
