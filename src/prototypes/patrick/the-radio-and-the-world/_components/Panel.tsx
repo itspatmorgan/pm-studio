@@ -9,12 +9,10 @@ type Props = {
   onStop(): void;
   onSleeve(): void;
   onVolume(level: number): void;
-  /** A key is going down. */
-  onTouch(): void;
 };
 
 /** The player's own faceplate, brought within reach: a pilot lamp, piano keys that stay down, and a volume knob. */
-export function Panel({ on, hidden, volume, onStart, onStop, onSleeve, onVolume, onTouch }: Props) {
+export function Panel({ on, hidden, volume, onStart, onStop, onSleeve, onVolume }: Props) {
   const turn = useRef<{ y: number; x: number; from: number } | null>(null);
   const set = (level: number) => onVolume(Math.min(1, Math.max(0, level)));
 
@@ -45,15 +43,15 @@ export function Panel({ on, hidden, volume, onStart, onStop, onSleeve, onVolume,
         <span>33 ⅓ · side 1</span>
       </p>
       <div className={css.keys}>
-        <button type="button" className={css.key} onPointerDown={onTouch} aria-pressed={on} onClick={onStart}>
+        <button type="button" className={css.key} aria-pressed={on} onClick={onStart}>
           <i />
           start
         </button>
-        <button type="button" className={css.key} onPointerDown={onTouch} aria-pressed={!on} onClick={onStop}>
+        <button type="button" className={css.key} aria-pressed={!on} onClick={onStop}>
           <i />
           stop
         </button>
-        <button type="button" className={css.key} onPointerDown={onTouch} onClick={onSleeve}>
+        <button type="button" className={css.key} onClick={onSleeve}>
           <i />
           text
         </button>

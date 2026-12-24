@@ -23,19 +23,30 @@ Soft even daylight. No people. No text or lettering anywhere. No pictures on the
 
 const WIDE_DARK = `This exact photograph at night with the gallery's lights off. It must line up exactly with the original: every wall, the hi-fi, the shelf and records, the bench, the tree, the window, the skylight and the floor in exactly the same places and sizes, the same camera and framing. Only the light changes: the room is almost dark, a deep blue-black. Faint cold moonlight comes through the tall window and the skylight and lies in soft pale shapes on the floor. Outside the window is a dark blue night sky. One tiny warm amber pilot light glows on the hi-fi's control unit and throws a small warm glow on the wall around it. Enough faint light to make out every shape. Photorealistic. No people. No text or lettering. No border.`;
 
+const LIVED = `Edit this photograph. Keep the camera, the framing and the room exactly as they are: the walls, ceiling, skylight, window, floor, the wall-mounted hi-fi, the shelf of records, the olive tree and the bench must stay in exactly the same places, sizes and perspective. Add only these things, so it becomes a musician's own listening room that someone clearly spends time in:
+- A large, worn, faded antique Persian rug in deep reds, rust and indigo, lying flat on the concrete floor under the bench and reaching well out to the right and toward the camera. A second, smaller, overlapping Persian rug at an angle beside it, as in a recording studio.
+- A slim floor lamp with a warm linen drum shade standing on the floor between the olive tree and the hi-fi, switched off.
+- On the bench: a folded wool blanket, and an open notebook with a pencil.
+- On the floor, leaning against the back wall just to the right of the record shelf: a small stack of five or six record sleeves.
+- A ceramic mug on the floor beside the bench.
+The right half of the back wall must stay completely bare white plaster with nothing on it or in front of it. Photorealistic, soft even daylight. No people. No text or lettering. No border.`;
+
+const LIVED_DARK = `This exact photograph at night. It must line up exactly with the original: every wall, the hi-fi, the shelf and records, the bench and what is on it, the rugs, the tree, the floor lamp, the window, the skylight and the floor in exactly the same places and sizes, the same camera and framing. Only the light changes. The gallery's lights are off and the room is dim and deep blue. The floor lamp is switched on: its shade glows warm amber and throws a soft warm pool of light on the wall behind it, on the olive tree's leaves, on the floor and on the near edge of the rugs. Faint cold moonlight comes through the tall window and the skylight and lies in pale shapes on the floor and rugs. One tiny amber pilot light glows on the hi-fi's control unit. The right half of the back wall is dark and bare. Enough light to make out every shape. Photorealistic, like a cinematographer lit it. No people. No text or lettering. No border.`;
+
 export default defineFunction({
   secrets: ['GEMINI_API_KEY'],
   saves: ['hosted-media/gallery'],
   published: false,
   input(body: unknown) {
     const { light, from } = (body ?? {}) as Record<string, unknown>;
-    if (light !== 'lit' && light !== 'dark' && light !== 'wide' && light !== 'wide-dark') throw new FunctionError('Say which to paint: lit, dark, wide or wide-dark.');
+    if (light !== 'lit' && light !== 'dark' && light !== 'wide' && light !== 'wide-dark' && light !== 'lived' && light !== 'lived-dark')
+      throw new FunctionError('Say which to paint: lit, dark, wide, wide-dark, lived or lived-dark.');
     if (light !== 'lit' && !imagePart(from)) throw new FunctionError('Send the painting to work from.');
     return { light, from: light === 'lit' ? null : (from as string) };
   },
   async run({ input: { light, from }, secrets, spend, save }) {
     await spend(CENTS_AN_IMAGE);
-    const words = { lit: LIT, dark: DARK, wide: WIDE, 'wide-dark': WIDE_DARK }[light];
+    const words = { lit: LIT, dark: DARK, wide: WIDE, 'wide-dark': WIDE_DARK, lived: LIVED, 'lived-dark': LIVED_DARK }[light];
     const parts = from ? [imagePart(from)!, { text: words }] : [{ text: words }];
     const image = await paint(secrets.GEMINI_API_KEY, parts, '16:9');
     const bytes = Uint8Array.from(atob(image.data), c => c.charCodeAt(0));

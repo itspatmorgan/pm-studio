@@ -1,16 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { FILM, FLOODS_AT, LINES, LOOP } from '../_data/flood';
 import { LYRICS } from '../_data/lyrics';
-import night from '../hosted-media/gallery/wide-dark.jpg';
-import room from '../hosted-media/gallery/wide.jpg';
+import night from '../hosted-media/gallery/lived-dark.jpg';
+import room from '../hosted-media/gallery/lived.jpg';
 import { GALLERY } from '../_lib/galleryShader';
 import { Panel } from './Panel';
 import { stage, still, type Stage } from '../_lib/gl';
-import { RoomSound } from '../_lib/roomSound';
 import { Stems } from '../_lib/stems';
-
-/** How long the needle rides the run-in groove before the music. */
-const RUN_IN = 1.5;
 import css from './proofs.module.css';
 
 const wrap = (x: number, by: number) => ((x % by) + by) % by;
@@ -23,7 +19,7 @@ const DRY = ['piano', 'guitar', 'percussion', 'bass', 'strings'] as const;
 /** Half of what the photograph's lens takes in, as tangents: the same numbers the shader has. */
 const TAKES = { x: 0.75, y: 0.421875 };
 /** Which way the speakers are from where you stand, in radians to the right. */
-const SPEAKERS = Math.atan((0.39 - 0.5) * 2 * TAKES.x);
+const SPEAKERS = Math.atan((0.473 - 0.5) * 2 * TAKES.x);
 type Thing = 'player' | 'records' | null;
 /** The widest frame: nearly the whole photograph, with a little left over to look around in. */
 const fit = (wide: number) => Math.min((2 * TAKES.x * 0.88) / wide, 2 * TAKES.y * 0.88);
@@ -44,8 +40,8 @@ function thingAt(box: DOMRect, x: number, y: number, yaw: number, pitch: number,
   if (dz <= 0) return null;
   const u = 0.5 + dx / dz / (2 * TAKES.x);
   const v = 0.5 - dy / dz / (2 * TAKES.y);
-  if (u > 0.28 && u < 0.5 && v > 0.42 && v < 0.56) return 'player';
-  if (u > 0.275 && u < 0.5 && v > 0.63 && v < 0.76) return 'records';
+  if (u > 0.335 && u < 0.5 && v > 0.42 && v < 0.56) return 'player';
+  if (u > 0.325 && u < 0.575 && v > 0.64 && v < 0.76) return 'records';
   return null;
 }
 
@@ -60,9 +56,6 @@ export function Gallery() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stems = useRef<Stems | null>(null);
-  const sounds = useRef<RoomSound | null>(null);
-  /** The room starts to sound at the first press anywhere, since a browser allows nothing sooner. */
-  const wake = useCallback(() => (sounds.current ??= new RoomSound()), []);
   // Which way you are looking, in radians, and the drag that is turning your head.
   const look = useRef({ yaw: 0, pitch: 0, zoom: 0, wantYaw: 0, wantPitch: 0, wantTight: 1, drag: null as null | { x: number; y: number; far: number } });
 
@@ -77,33 +70,17 @@ export function Gallery() {
       film.playbackRate = FILM.seconds / LOOP;
       void film.play().catch(() => {});
     }
-    const sound = wake();
-    sound.needle(RUN_IN);
-    sound.projector(true);
-    const ready = new Promise(done => window.setTimeout(done, RUN_IN * 1000));
-    void Promise.all([song.load(), ready]).then(() => {
-      if (stems.current !== song) return;
-      if (film) film.currentTime = 0;
-      song.start();
-    });
-  }, [wake]);
+    void song.load().then(() => stems.current === song && song.start());
+  }, []);
   const lift = useCallback(() => {
     if (!stems.current) return;
-    sounds.current?.lift();
-    sounds.current?.projector(false);
     stems.current?.dispose();
     stems.current = null;
     video.current?.pause();
     setOn(false);
   }, []);
 
-  useEffect(
-    () => () => {
-      stems.current?.dispose();
-      sounds.current?.dispose();
-    },
-    [],
-  );
+  useEffect(() => () => stems.current?.dispose(), []);
 
   useEffect(() => {
     const el = canvas.current;
@@ -203,12 +180,11 @@ export function Gallery() {
       l.zoom = l.zoom ? l.zoom + (zoom - l.zoom) * turn : zoom;
 
       if (playing) {
-        // The music is in the room: it comes from the speakers' side as you turn, and the echoes come from everywhere.
-        const pan = clamp(Math.sin(SPEAKERS - l.yaw) * 2.6, -0.75, 0.75);
+        // The music fills the room. It leans only slightly toward the speakers as you turn; nothing else is heard.
+        const pan = clamp(Math.sin(SPEAKERS - l.yaw) * 1.2, -0.3, 0.3);
         for (const part of DRY) song!.mix(part, 0.9 + 0.1 * liftUp, pan);
         song!.mix('reverb', 1.2 - 0.2 * liftUp);
         song!.mix('delay', 1);
-        song!.tone({ hiss: 0.012 }, 0.4);
       }
 
       const nowLine = playing ? LINES.findIndex(line => at >= line.from && at < line.to) : -1;
@@ -283,7 +259,6 @@ export function Gallery() {
         onPointerDown={event => {
           event.currentTarget.setPointerCapture(event.pointerId);
           look.current.drag = { x: event.clientX, y: event.clientY, far: 0 };
-          wake();
         }}
         onPointerUp={event => {
           const drag = look.current.drag;
@@ -295,8 +270,8 @@ export function Gallery() {
         role="img"
         aria-label={
           on
-            ? 'A dark gallery at night, moonlight on the floor. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman, long ago.'
-            : 'A white gallery room in daylight: a wall-mounted record player with a shelf of records under it, an olive tree, a bench, a tall window. The wall beside the player is bare.'
+            ? 'A listening room at night: a floor lamp glowing by an olive tree, Persian rugs on the floor, moonlight from the window. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman, long ago.'
+            : 'A white listening room in daylight: a wall-mounted record player with a shelf of records under it, a floor lamp, an olive tree, two Persian rugs, a bench with a blanket and an open notebook, a tall window. The wall beside the player is bare.'
         }
       />
       <video ref={video} src={FILM.src} muted loop playsInline preload="auto" hidden />
@@ -310,7 +285,6 @@ export function Gallery() {
         onStart={play}
         onStop={lift}
         onSleeve={() => setReading(true)}
-        onTouch={() => wake().key()}
         onVolume={level => {
           loud.current = level;
           setVolume(level);

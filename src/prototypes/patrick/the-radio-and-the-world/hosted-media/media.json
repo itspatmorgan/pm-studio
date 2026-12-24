@@ -145,6 +145,14 @@
       "sha256": "207dfc7a571868bdfe82e96d4914cc6b98faadd7010e91efb558dec74812e4f5",
       "size": 449985
     },
+    "gallery/lived-dark.jpg": {
+      "sha256": "98048ec0948d3124813d5f1b8fbf43545a62356a4c0259c9959a14a89f125d9c",
+      "size": 620244
+    },
+    "gallery/lived.jpg": {
+      "sha256": "529016e61917a7fe7b822b47368d2e5a5cffe168bd500640cfb0dc93197bcae5",
+      "size": 569074
+    },
     "gallery/wide-dark.jpg": {
       "sha256": "247b9a1279b084ebfc6cb2855747f09ad6b907553dd3f8211f9288718b602b76",
       "size": 470000

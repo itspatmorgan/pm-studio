@@ -18,7 +18,7 @@ const vec2 MIDDLE = vec2(0.662, 0.423), HALF = vec2(0.1228, 0.164);
 const vec3 SCREEN = vec3(1.725, 0.461, FAR);
 const vec2 SIZE = vec2(1.308, 0.982);
 const vec3 PROJECTOR = vec3(0.5, 1.7, -2.6);
-const vec2 RECORD = vec2(0.36, 0.521), PILOT = vec2(0.4405, 0.5);
+const vec2 RECORD = vec2(0.3646, 0.52), PILOT = vec2(0.4055, 0.503);
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec3 p){
@@ -56,21 +56,8 @@ void main(){
   vec2 held = clamp(uv, 0.003, 0.997);
   float move = 1. - uStill;
 
-  // The olive tree stirs: its leaves shift a little, in gusts, as if a door were open somewhere.
-  vec2 crown = (uv - vec2(0.193, 0.43)) / vec2(0.1, 0.155);
-  float tree = smoothstep(1., 0.45, length(crown)) * move;
-  float gust = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(uTime * 0.21) * sin(uTime * 0.13 + 1.), 2.);
-  vec2 stir = vec2(noise(vec3(uv * 46., uTime * 0.7)) - 0.5, noise(vec3(uv * 46. + 9., uTime * 0.6)) - 0.5) * 0.004;
-  stir.x += sin(uTime * 0.8 + uv.y * 11.) * 0.0014;
-  held += stir * tree * gust;
-
   vec3 lit = texture2D(uRoom, held).rgb;
   vec3 night = texture2D(uNight, held).rgb;
-  // Clouds cross the moon: whatever it lights, on the floor and in the skylight and the window, dims and comes back.
-  float moonlit = smoothstep(0.09, 0.3, dot(night, vec3(0.3, 0.59, 0.11))) * smoothstep(0.01, 0.07, night.b - night.r);
-  float cloud = noise(vec3(uv.x * 2.2 - uTime * 0.025, uv.y * 2.2, uTime * 0.03));
-  night *= 1. + moonlit * (cloud - 0.6) * 0.95 * move;
-
   float tick = floor(uTime * 18.);
   float weave = (hash(vec2(tick, 1.)) - 0.5) * 0.003 * (1. + 2. * uPerc) * move;
   float flicker = 1. - (0.05 + 0.08 * uPerc) * hash(vec2(tick, 7.)) * move;
@@ -112,7 +99,9 @@ void main(){
     vec2 m = (vec2(uv.x, FLOOR_LINE - below) - MIDDLE) / HALF;
     float blur = 0.08 + below * 2.4;
     float mirrored = smoothstep(1. + blur, 1. - blur, abs(m.x)) * smoothstep(1. + blur * 1.6, 1. - blur * 1.6, abs(m.y));
-    col += lit * glow * mirrored * 0.75 * power * dark;
+    // A rug takes the light but gives no reflection.
+    float polished = 1. - 0.85 * smoothstep(0.06, 0.16, lit.r - lit.b);
+    col += lit * glow * mirrored * 0.75 * polished * power * dark;
   }
 
   // The pilot light on the player keeps time with the bass.
