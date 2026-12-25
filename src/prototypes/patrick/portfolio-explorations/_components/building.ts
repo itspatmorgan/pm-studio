@@ -225,8 +225,8 @@ export function createBuilding(canvas: HTMLCanvasElement, opts: { still: boolean
     const ctx = c.getContext('2d')!;
     ctx.textBaseline = 'top';
     let y = 0;
-    const set = (text: string, font: string, size: number, lead: number) => {
-      ctx.font = font.replace('$', `${size}px`);
+    const set = (text: string, weight: string, family: string, size: number, lead: number) => {
+      ctx.font = `${weight} ${size}px ${family}`;
       let row = '';
       for (const word of [...text.split(' '), '']) {
         if (word && ctx.measureText(`${row} ${word}`).width < c.width || !row) row = row ? `${row} ${word}` : word;
@@ -238,11 +238,11 @@ export function createBuilding(canvas: HTMLCanvasElement, opts: { still: boolean
       }
       if (row) ctx.fillText(row, 0, y);
     };
-    if (h.flat) set(h.words!.title, `${h.lean ? 'italic ' : ''}400 $ "Wow Newsreader", Georgia, serif`, h.flat * k, 1.04);
+    if (h.flat) set(h.words!.title, h.lean ? 'italic 400' : '400', '"Wow Newsreader", Georgia, serif', h.flat * k, 1.04);
     else {
-      set(h.words!.title, '420 $ "Wow Newsreader", Georgia, serif', 0.3 * k, 1.08);
+      set(h.words!.title, '420', '"Wow Newsreader", Georgia, serif', 0.3 * k, 1.08);
       y += 0.1 * k;
-      if (h.words!.says) set(h.words!.says, '400 $ Geist, system-ui, sans-serif', 0.138 * k, 1.42);
+      if (h.words!.says) set(h.words!.says, '400', 'Geist, system-ui, sans-serif', 0.138 * k, 1.42);
     }
     return c;
   };
