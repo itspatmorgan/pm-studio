@@ -1,6 +1,16 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { ThemeScope } from '#studio/systems';
+import { arrivalClass, useArrival, whole } from '@/platform/app/items/arrival';
 import { useNear, useSize } from '@/platform/app/items/LivePreview';
 import { systemFolder } from '@/platform/core/roots';
 import { loadExamples } from '../data/loadDocs';
@@ -52,16 +62,36 @@ export function SystemCover({ themeClass, ...specimen }: SpecimenProps & { theme
             {Authored ? (
               <ErrorBoundary fallback={fallback}>
                 <Suspense>
-                  <Authored />
+                  <Arriving system={specimen.system}>
+                    <Authored />
+                  </Arriving>
                 </Suspense>
               </ErrorBoundary>
             ) : (
-              fallback
+              <Arriving system={specimen.system}>{fallback}</Arriving>
             )}
           </div>
         )}
       </div>
     </ThemeScope>
+  );
+}
+
+// What's on the sheet, faded in over the system's background once its pictures and type are here, as a picture is on its card.
+function Arriving({ system, children }: { system: string; children: ReactNode }) {
+  const sheet = useRef<HTMLDivElement>(null);
+  const [arrived, arrive] = useArrival(`system:${system}`);
+  useEffect(() => {
+    let live = true;
+    void whole(sheet.current!).then(() => live && arrive());
+    return () => {
+      live = false;
+    };
+  }, [arrive]);
+  return (
+    <div ref={sheet} className={`h-full w-full ${arrivalClass(arrived)}`}>
+      {children}
+    </div>
   );
 }
 

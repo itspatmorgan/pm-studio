@@ -74,6 +74,8 @@ A view's cover is shown as a picture, taken once and kept, so the gallery costs 
 - Pictures sit outside the working tree (`node_modules/.cache/studio-covers/`), are served at `<base>covers/`, and the build copies the ones the manifest names into `dist/covers/`.
 - A module that keeps files outside Git keeps them for everyone (`ModuleBuild.covers`): the build fetches the ones it wants, and a picture taken here is saved there. Publishing never waits for a picture: a card without one draws its page.
 
+Every picture arrives the same way ([`arrival.ts`](../../app/items/arrival.ts)): its box is there from the start, and it fades in once it has decoded. One already seen since the app opened is simply there. What's drawn live, a system's cover included, waits for the pictures and type in it before it fades in, so a picture never gives way to a half-drawn page. Use `useArrival` and `arrivalClass` for anything new on a card.
+
 A module's section asks for pictures of its own items' files the same way (`covers` from `ModuleBuild.manifest`) and shows them with `useCoverPicture` and `CoverPicture` from `#studio/ui`.
 
 Every artifact has a picture for its card on its prototype's Overview, asked for, taken and kept the same way (`pictureRequests` in `covers.ts`). A view is drawn as the app embeds it. A document, a canvas or a diagram is pictured as its own page, alone (`?studio-frame=alone`), and its picture follows the file and the artifacts it names. A folder that is one artifact is pictured by its module. Until its picture is taken, a view's card draws it live and the others show their type's icon.

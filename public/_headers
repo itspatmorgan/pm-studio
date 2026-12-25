@@ -6,3 +6,8 @@
 /assets/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+# Cards' pictures. Each is named by what it's drawn from, so one never changes.
+/covers/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

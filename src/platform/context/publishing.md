@@ -71,6 +71,7 @@ Configure caching at the chosen host:
 | HTML, including the app fallback | Revalidate on use (`Cache-Control: no-cache`). |
 | `prototypes/manifest.json` and `prototypes/artifacts/**` | Revalidate. These filenames are mutable; artifact query hashes do not make their stored files immutable. |
 | Content-hashed files under `assets/` | Long-lived caching (`Cache-Control: public, max-age=31536000, immutable`). |
+| Cards' pictures under `covers/` | Long-lived caching, the same. Each is named by what it's drawn from, so one never changes, and an index someone comes back to shows its cards at once. |
 | Other public files | Choose a policy for their actual update frequency. |
 
 Publish complete output atomically when supported. Retain previous hashed assets during rollout when the host allows it. Do not return HTML for missing asset URLs; use the app fallback only for application routes.

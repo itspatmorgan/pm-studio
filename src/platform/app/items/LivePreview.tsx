@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ArtifactHost } from '@/platform/app/artifacts/ArtifactHost';
 import type { ArtifactContext } from '@/platform/app/data/fileTypeModule';
+import { useDrawn } from '@/platform/app/items/arrival';
 import { CoverPicture, useCoverPicture } from '@/platform/app/items/ItemCover';
 import { cn } from '#studio/runtime';
 
@@ -103,7 +104,7 @@ export function LivePreview({
   pictureOnly?: boolean;
 }) {
   // Its picture shows until the preview has drawn, or without one a quiet placeholder, and the preview fades in over it
-  // once it reports it's ready (or failed, so an error shows). Either stays underneath, so the fade never passes through an
+  // once it has drawn, its pictures included (or failed, so an error shows). Either stays underneath, so the fade never passes through an
   // empty frame. The picture arrives long before the preview can, so the work shows at once and the live view takes over
   // in place.
   const picture = useCoverPicture(pictured);
@@ -143,38 +144,3 @@ export function LivePreview({
     </div>
   );
 }
-
-// Whether the live preview inside `frame` has drawn, once `live` puts one there.
-function useDrawn(frame: { current: HTMLElement | null }, live: boolean) {
-  const [drawn, setDrawn] = useState(false);
-  useEffect(() => {
-    const el = frame.current;
-    if (!live || drawn || !el) return;
-    const settled = () => Boolean(el.querySelector(SETTLED));
-    // A view that reports ready often still has work to finish (its first drawing, its fonts), on the page's own thread
-    // since its frame is same-origin. The fade waits for the page to be idle, so it isn't held up partway through.
-    let idle: number | ReturnType<typeof setTimeout> = 0;
-    const show = () => {
-      if (idle) return;
-      // Safari has no idle callback; a short wait stands in for it.
-      idle =
-        'requestIdleCallback' in window
-          ? requestIdleCallback(() => setDrawn(true), { timeout: 600 })
-          : setTimeout(() => setDrawn(true), 120);
-    };
-    const watch = new MutationObserver(() => settled() && show());
-    if (settled()) show();
-    else watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: SETTLED_ATTRIBUTES });
-    return () => {
-      watch.disconnect();
-      if ('cancelIdleCallback' in window) cancelIdleCallback(idle as number);
-      else clearTimeout(idle);
-    };
-  }, [frame, live, drawn]);
-  return drawn;
-}
-
-// A preview has drawn once it reports ready, or an error to show (the same signal Canvas waits on).
-const SETTLED =
-  '[data-preview-state="ready"], [data-preview-state="error"], [data-artifact-phase="ready"], [data-artifact-phase="error"], [role="alert"]';
-const SETTLED_ATTRIBUTES = ['data-preview-state', 'data-artifact-phase', 'role'];
