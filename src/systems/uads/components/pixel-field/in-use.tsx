@@ -1,17 +1,13 @@
 import { useState } from 'react';
-import { Mark } from '../mark';
+import { Mark, StudioMark } from '../mark';
+import { PATRICK, STUDIO } from './parts';
+import { PixelLetter } from './pixel-letter';
 import { serif } from '../type';
 
-// The mark at work, each as it really is somewhere: the tab his site opens in, the head of every page, and the control on his site's
-// sidebar, whose pixels turn into an arrow.
+// The two marks at work: in the tabs his site and Design Studio open in, beside their names, and as the control on his site's sidebar,
+// whose pixels turn into an arrow.
 
 const room = 'relative grid aspect-[4/3] w-full place-items-center overflow-hidden bg-background';
-
-const Pixels = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
-    {[[8, 4.5], [15, 4.5], [8, 11.5], [8, 18.5]].map(([x, y], i) => <rect key={i} x={x} y={y} width="5" height="5" fill="currentColor" />)}
-  </svg>
-);
 
 /** At sixteen pixels, its smallest. */
 export function InTab() {
@@ -19,8 +15,11 @@ export function InTab() {
     <div className={`${room} place-items-end! max-sm:aspect-[2/1]!`}>
       <div className="h-[62%] w-[88%] border-t border-l border-foreground/25">
         <div className="flex h-9 items-end border-b border-foreground/25 bg-foreground/4 pl-3">
-          <span className="-mb-px flex h-7 items-center gap-2 border border-b-0 border-foreground/25 bg-background pr-5 pl-2 text-[11px] whitespace-nowrap">
-            <Pixels className="size-4" />Patrick Morgan
+          <span className="-mb-px flex h-7 items-center gap-2 border border-b-0 border-foreground/25 bg-background pr-4 pl-2 text-[11px] whitespace-nowrap">
+            <PixelLetter mark={PATRICK} className="h-4" />Patrick Morgan
+          </span>
+          <span className="flex h-7 items-center gap-2 pl-3 text-[11px] whitespace-nowrap text-muted-foreground mask-r-from-60%">
+            <PixelLetter mark={STUDIO} className="h-3" />Design Studio
           </span>
         </div>
         <p className="px-3 py-2.5 text-[11px] text-muted-foreground">itspatmorgan.com</p>
@@ -30,11 +29,12 @@ export function InTab() {
 }
 
 export function InLockup() {
+  const says = `${serif} text-[1.0625rem] leading-none xl:text-[1.25rem] tracking-[-0.015em] whitespace-nowrap!`;
   return (
-    <div className={`${room} group`}>
-      <span className="flex items-center gap-3.5">
-        <Mark className="size-14 transition-transform duration-300 group-hover:-translate-x-1" />
-        <span className={`${serif} text-[1.375rem] leading-[1.02] tracking-[-0.015em]`}>Patrick<br />Morgan</span>
+    <div className={room}>
+      <span className="grid gap-3">
+        <span className="flex items-center gap-1 xl:gap-1.5"><Mark framed={false} className="size-9 xl:size-12" /><span className={says}>Patrick Morgan</span></span>
+        <span className="flex items-center gap-1 xl:gap-1.5"><StudioMark label="" className="size-9 xl:size-12" /><span className={says}>Design Studio</span></span>
       </span>
     </div>
   );

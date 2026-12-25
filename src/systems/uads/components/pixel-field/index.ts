@@ -1,3 +1,5 @@
 export * from './pixel-field';
 export * from './in-use';
-export { change, manners, PIXELS, tiles, WIDE, type Colors, type Manner } from './manners';
+export * from './pixel-letter';
+export * from './parts';
+export { change, manners, tiles, type About, type Colors, type Manner } from './manners';

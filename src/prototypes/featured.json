@@ -137,9 +137,9 @@
     },
     {
       "prototype": "kxbw5ptd7sw2ttb8",
-      "line": "Logo",
+      "line": "Logo system",
       "title": "Pixel Mark",
-      "summary": "My logo: four pixels, after the letter P in braille. It works as a logo, an icon and a button, and it can move.",
+      "summary": "Two logos from one rule: a letter in braille, drawn in pixels. The P is mine and the D is Design Studio's. Try it with your own letter.",
       "links": [
         {
           "label": "Open Pixel Mark",
