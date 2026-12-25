@@ -9,12 +9,12 @@ Design systems: their overview, libraries, context, theme, assets and component 
 
 | Page | Address | What it is for |
 | --- | --- | --- |
-| [All systems](./screens/all-systems.screen) | `/systems` | Every system, with its prototypes. |
-| [Overview](./screens/overview.screen) | `/systems/v4576ka1mbpbqdp1` | Curation status, the prompt builder, metrics. |
-| [Libraries](./screens/libraries.screen) | `/systems/v4576ka1mbpbqdp1/libraries` | Sources and tools behind the system. |
-| [Theme](./screens/theme.screen) | `/systems/v4576ka1mbpbqdp1/colors` | Colors, type, radius, motion and other tokens. |
-| [Assets](./screens/assets.screen) | `/systems/v4576ka1mbpbqdp1/icons` | Fonts, icons and images. |
-| [Component](./screens/component.screen) | `/systems/v4576ka1mbpbqdp1/button` | A component page with live examples. |
+| [All systems](./screens/all-systems.screen) | `/systems` | Every system, on a cover it draws from its own components. |
+| [Overview](./screens/overview.screen) | `/systems/h3km0jrgm7p9zny3` | What the system is, what's in it, and the prototypes that use it. While a system is being set up, the prompt builder. |
+| [Libraries](./screens/libraries.screen) | `/systems/h3km0jrgm7p9zny3/libraries` | Sources and tools behind the system. |
+| [Theme](./screens/theme.screen) | `/systems/h3km0jrgm7p9zny3/colors` | Colors, type, radius, motion and other tokens. |
+| [Assets](./screens/assets.screen) | `/systems/h3km0jrgm7p9zny3/icons` | Fonts, icons and images. |
+| [Component](./screens/component.screen) | `/systems/h3km0jrgm7p9zny3/components/button` | A component page with live examples. |
 
 ## States to capture
 
@@ -40,5 +40,5 @@ The Systems module (`src/platform/modules/systems/README.md`), and each system's
 
 ## Open questions
 
-- Should Overview show which prototypes use the system, and which would break on a change?
+- Overview shows which prototypes use the system. Should it say which would break on a change?
 - How should a team see the gap between the imported system and production?

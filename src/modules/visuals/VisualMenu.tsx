@@ -115,7 +115,6 @@ export function VisualMenu({ visual, proto, prototype, from }: {
       label={`Actions for ${visualName(visual)}`}
       groups={groups}
       placement='card'
-      triggerClassName='border border-foreground/25 bg-background/85 backdrop-blur-[8px]'
     />
   );
 }

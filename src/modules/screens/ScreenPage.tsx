@@ -26,8 +26,10 @@ export default function ScreenPage({ item, screen }: LoadedScreen) {
     );
   const width = box ? Math.min(box.width - 6 * INSET, screen.width) : 0;
   return (
-    <div className='flex h-full min-h-0 w-full min-w-0 flex-col bg-muted/50'>
-      <p className='flex shrink-0 items-center gap-2 px-6 pt-3 pb-2.5 font-mono text-xs text-muted-foreground'>
+    // It fills the window under the floating bar, and its address sits beside the bar, in the bar's own row
+    // (--studio-bar-room and --studio-bar-inset; App.tsx, ImmersiveBar.tsx), as a visual's header does.
+    <div data-full-bleed='' className='flex h-full min-h-0 w-full min-w-0 flex-col bg-muted/50'>
+      <p className='flex h-[var(--studio-bar-room,2.625rem)] shrink-0 items-center gap-2 pt-1 pr-6 pl-[max(1.5rem,calc(var(--studio-bar-inset,0px)+0.75rem))] font-mono text-xs text-muted-foreground'>
         <a
           className='truncate hover:text-foreground'
           href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}${screenAddress(screen)}`}

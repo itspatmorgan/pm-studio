@@ -233,9 +233,9 @@
       "height": 20,
       "id": "mx3gkzvs733vh8",
       "lineHeight": 1.25,
-      "originalText": "• To fill from use.",
+      "originalText": "• Results are names. Search doesn't reach inside documents yet.",
       "seed": 1718705617,
-      "text": "• To fill from use.",
+      "text": "• Results are names. Search doesn't reach inside documents yet.",
       "textAlign": "left",
       "type": "text",
       "version": 2,
@@ -337,49 +337,27 @@
       "y": 88
     },
     {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3gkzvs5xdhc8",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/52m1ea28z4rcamtz",
+      "seed": 936612861,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1789567683,
+      "width": 480,
+      "x": 920,
+      "y": 118,
       "boundElements": [
-        {
-          "id": "mx3gkzvs8kf2xh",
-          "type": "text"
-        },
         {
           "id": "mx3gkzvtrtwttt",
           "type": "arrow"
         }
-      ],
-      "height": 338,
-      "id": "mx3gkzvs5xdhc8",
-      "roundness": {
-        "type": 3
-      },
-      "seed": 1787879042,
-      "strokeStyle": "dashed",
-      "type": "rectangle",
-      "version": 2,
-      "versionNonce": 951849845,
-      "width": 480,
-      "x": 920,
-      "y": 118
-    },
-    {
-      "autoResize": true,
-      "containerId": "mx3gkzvs5xdhc8",
-      "fontFamily": 6,
-      "fontSize": 22,
-      "height": 27.5,
-      "id": "mx3gkzvs8kf2xh",
-      "lineHeight": 1.25,
-      "originalText": "⌘K palette",
-      "seed": 662390765,
-      "text": "⌘K palette",
-      "textAlign": "center",
-      "type": "text",
-      "version": 1,
-      "versionNonce": 1326150006,
-      "verticalAlign": "middle",
-      "width": 107.31,
-      "x": 1106.35,
-      "y": 273.25
+      ]
     },
     {
       "autoResize": false,
@@ -440,11 +418,22 @@
       "y": 88
     },
     {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true
+      },
+      "height": 338,
+      "id": "mx3gkzvs8rkekj",
+      "link": "/prototypes/wdq1dvkwc87m4g9e/artifacts/52m1ea28z4rcamtz",
+      "seed": 936612861,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1789567683,
+      "width": 480,
+      "x": 1480,
+      "y": 118,
       "boundElements": [
-        {
-          "id": "mx3gkzvshshabc",
-          "type": "text"
-        },
         {
           "id": "mx3gkzvtrtwttt",
           "type": "arrow"
@@ -453,40 +442,7 @@
           "id": "mx3gkzvt4evy5q",
           "type": "arrow"
         }
-      ],
-      "height": 338,
-      "id": "mx3gkzvs8rkekj",
-      "roundness": {
-        "type": 3
-      },
-      "seed": 184252103,
-      "strokeStyle": "dashed",
-      "type": "rectangle",
-      "version": 3,
-      "versionNonce": 1408719398,
-      "width": 480,
-      "x": 1480,
-      "y": 118
-    },
-    {
-      "autoResize": true,
-      "containerId": "mx3gkzvs8rkekj",
-      "fontFamily": 6,
-      "fontSize": 22,
-      "height": 27.5,
-      "id": "mx3gkzvshshabc",
-      "lineHeight": 1.25,
-      "originalText": "Results by section",
-      "seed": 356186185,
-      "text": "Results by section",
-      "textAlign": "center",
-      "type": "text",
-      "version": 1,
-      "versionNonce": 1905120886,
-      "verticalAlign": "middle",
-      "width": 188.3,
-      "x": 1625.85,
-      "y": 273.25
+      ]
     },
     {
       "elbowed": false,

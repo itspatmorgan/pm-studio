@@ -27,10 +27,6 @@ The Documentation module (`src/platform/modules/documentation/README.md`). Manua
 
 - [Set up a studio](../journeys/set-up-a-studio.excalidraw)
 
-## Known issues
-
-- To fill from use.
-
 ## Open questions
 
 - Should a Manual chapter link to the live page it explains, as a screen?

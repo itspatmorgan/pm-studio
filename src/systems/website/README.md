@@ -1,4 +1,6 @@
-# Website system
+# Website (old)
+
+The design system of the old itspatmorgan.com, kept as a record. [UADS](../uads/README.md) replaced it, and new work uses that.
 
 Website supplies itspatmorgan.com's tokens, type, icons, motion, and shared pieces for prototyping the site. Components and their API pages live in `components/`; the theme lives in `styles/theme.css`; the Geist Pixel font and background textures live in `assets/`; `kit/` is the site's shared package, `@itspatmorgan/kit`, frozen as the site ran it (see [Library](context/library.md#kit)).
 

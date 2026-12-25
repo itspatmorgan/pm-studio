@@ -1,6 +1,6 @@
 # UADS
 
-The Unknown Arts Design System: what Unknown Arts properties are built from. It is designed here, in the studio, and each site installs it at a pinned commit, so a design reaches production only when that pin moves. Its first look is **Paper**, the new itspatmorgan.com: two inks, two stocks of paper, and figures made to be used. It replaces the [Website](../website/README.md) system for new work on the site; Website stays as the record of the site before the redesign.
+The Unknown Arts Design System: what Unknown Arts properties are built from. It is designed here, in the studio, and each site installs it at a pinned commit, so a design reaches production only when that pin moves. Its first look is **Paper**, the new itspatmorgan.com: two inks, two stocks of paper, and figures made to be used. It replaces the [old Website](../website/README.md) system for new work on the site; Website stays as the record of the site before the redesign.
 
 - [Design](context/design.md): what the brand stands for, and the rules that follow.
 - [How the site is made](context/making.md): what this system, its visuals and the prototype each hold.
