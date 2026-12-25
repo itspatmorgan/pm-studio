@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { HeroBotSignals } from '@/systems/uads/components/expansion';
 
 // The case study's hero, under its title and brief.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene', status: 'selected', live: 'itspatmorgan.com/work' });
 
 export default function View() {
   return (

@@ -3,7 +3,7 @@ import { Frame, defineVisual } from '@module/visuals';
 import { StudioCard } from '@/systems/uads/components/design-studio';
 
 // v01's card on the new site's paper: the dotted sheet, square panels with a hairline, and the whole artifact in view.
-export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected', live: 'itspatmorgan.com (Home, Work and Links)' });
 
 export default function DesignStudioCard() {
   return (

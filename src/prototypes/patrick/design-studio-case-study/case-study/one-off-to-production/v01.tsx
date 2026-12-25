@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { StudioRange } from '@/systems/uads/components/studio-case/published';
 
 // The case study's bet slide, whole: its headline and line above the range, since the range alone is a thin strip.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene' });
 
 export default function View() {
   return (

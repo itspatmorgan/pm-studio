@@ -3,7 +3,7 @@ import { Stage, defineVisual } from '@module/visuals';
 import { QueryBuilderDemo } from '@/systems/uads/components/query-builder/published';
 
 // The case study's hero, under its title and brief.
-export const visual = defineVisual({ format: 'scene', type: 'product-scene', live: 'itspatmorgan.com/work' });
+export const visual = defineVisual({ format: 'scene', type: 'product-scene' });
 
 export default function View() {
   return (
