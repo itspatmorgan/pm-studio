@@ -190,11 +190,13 @@ function FolderHeading({ folder }: { folder: string }) {
 
 const iconOf = (item: Artifact) => fileTypeModules[item.fileType]?.icon ?? CursorInWindowIcon;
 
-// What type of artifact a card is, with the icon its row has in the navigation, so the two read as the same thing.
+// What type of artifact a card is, with the icon its row has in the navigation, so the two read as the same thing. The icon
+// hangs a whole 3px below the text's baseline, which centres it on the capitals: a card can start at a fraction of a pixel,
+// and centring the two as boxes (items-center) let each round its own way, up to a pixel apart from one card to the next.
 const Type = ({ icon, label }: { icon: IconSvgElement; label?: string }) => (
-  <span className='flex min-w-0 items-center gap-1.5'>
-    <HugeiconsIcon icon={icon} size={14} className='shrink-0' aria-hidden />
-    <span className='truncate'>{label}</span>
+  <span className='block truncate'>
+    <HugeiconsIcon icon={icon} size={14} className='mr-1.5 inline align-[-3px]' aria-hidden />
+    {label}
   </span>
 );
 
