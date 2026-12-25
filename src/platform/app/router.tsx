@@ -442,7 +442,7 @@ const notFoundPage = (): never => {
 };
 // What a route loads for a file that a module's own page shows in place of the viewer: the page reads the rest from the
 // manifest.
-type LandingData = { landing: true; title: string; path?: string };
+type LandingData = { landing: true; title: string; path: string };
 const landingData = (proto: Prototype, item: Artifact): LandingData => ({
   landing: true,
   title: [proto.title, artifactLabel(item.path, proto), APP_NAME].join(' — '),
@@ -547,7 +547,7 @@ const sectionItemIndexRoute = createRoute({
   getParentRoute: () => sectionItemRoute,
   path: '/',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps, cause }) =>
+  loader: ({ params, deps, cause }): Promise<ItemData> =>
     itemLoader(params, deps.mode, retainedIndexPath(sectionItemIndexRoute.id, cause)),
   head: titleOf,
   component: () => <ItemPage data={sectionItemIndexRoute.useLoaderData()} />,

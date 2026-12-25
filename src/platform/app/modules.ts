@@ -8,7 +8,7 @@ import type { AnyRoute, NavigateOptions } from '@tanstack/react-router';
 import { compatible, type ModuleSpec, type PlacedFolderArtifact } from '@/platform/core/modules';
 import type { Artifact, Manifest, Prototype, PrototypeInfo } from '@/platform/app/data/types';
 import type { ArtifactAction, ArtifactActionContext } from '@/platform/app/data/fileTypeModule';
-import type { CreationDialog, FileTreePolicy } from '@/platform/app/files/FileTree';
+import type { CreationDialog } from '@/platform/app/files/FileTree';
 import { MODULES } from '@/platform/app/data/modules';
 import { installModuleApps } from '@/platform/app/extensions';
 import { isEnabled } from '@/platform/app/data/config';
