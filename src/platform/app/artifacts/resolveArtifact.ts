@@ -37,8 +37,11 @@ export type ArtifactResolution =
       // Its name where it's shown on its own, when its section gives one (extensions.ts).
       label?: string;
     };
+// A card, or the front page's board, which shows every file a card can (FileTypeSpec.cover), whatever a type embeds in.
+const CARD: EmbedSurface = 'prototypes/card';
 const hosts: HostSurfaceSpec[] = [
   { id: 'document', scopes: ['prototype'], references: 'same-prototype' },
+  { id: CARD, scopes: ['prototype'], references: 'same-prototype' },
   ...MODULES.filter(m => compatible(m) && isEnabled(m.id)).flatMap(m => m.hosts ?? []),
 ];
 const unavailable = (code: AvailabilityCode, message: string): ArtifactResolution => ({
@@ -94,10 +97,10 @@ export function inspectArtifact(request: ArtifactRequest, manifest: Manifest): A
       'This artifact format is unavailable.',
     );
   const { capabilities } = spec;
-  // A host can also name the types it shows (HostSurfaceSpec.fileTypes), beside those that name it.
-  const hosted = found.host!.fileTypes?.includes(target.item.fileType)
-    ? { ...spec, capabilities: { ...capabilities, embeds: [...capabilities.embeds, request.surface] } }
-    : spec;
+  const hosted =
+    request.surface === CARD && spec.cover
+      ? { ...spec, capabilities: { ...capabilities, embeds: [...capabilities.embeds, request.surface] } }
+      : spec;
   const state = artifactAvailability(hosted, {
     local: false,
     editable: false,

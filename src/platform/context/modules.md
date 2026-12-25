@@ -189,7 +189,6 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `useFileStatus` | app | experimental | How files it keeps somewhere besides Git stand (a label and a tone: `done`, `pending` or `problem`), by repository path, such as "In the cloud". A hook; pages read every module's answer with `useFileStatus` from `#studio/data`. |
 | `overview` | app | 0.x | A block of its own on the front page, usually a few of its items. |
 | `homeOrder` | app | 0.x | Where its front page block sits, locally and on the published site, when that differs from `order`. |
-| `homeBoard` | app | experimental | A full-width area under the front page's panel, for a contribution that is visual rather than a list. |
 | `palette` | app | 0.x | Groups of its own in the ⌘K palette and the front page's search, in `order`, each entry a `PaletteItem` (`#studio/ui`), found by its label and keywords. The shell draws the dividers, and lists every section the navigation goes to under Places. |
 | `itemType` | app | experimental | The browser half of its section's item type, for items that need more than the prototype viewer (members below). |
 | `folderArtifact` | app | experimental | The browser half of its [folder artifact](#folder-artifacts) (members below). |

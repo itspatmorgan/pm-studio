@@ -1,17 +1,16 @@
-// A project's own page, beside its navigation, which lists Overview and then the project's visuals (nav.tsx).
+// A visual's page, at any of its versions' addresses, inside its prototype's viewer. It shows the visual in three layers, each
+// with one job:
 //
-// - At the project's address (/visuals/<project>) it shows Overview: a contact sheet, every visual in an equal cell at
-//   its pick (or, with none yet, its newest version, marked), in the project's order, to judge the set together.
-// - At a version's address (/visuals/<project>/artifacts/<version>) it shows that visual in three layers, each with one job. The
-//   header names the visual, with Tune in its corner. The stage plays the version at its true shape, with its playback bar
-//   under it when it plays in steps (Playback.tsx) and a pill that starts the next version from it (a direction for the agent). The versions panel
-//   is the review's control plane, built like an effect chain: newest first, each version a device
+// - The header names the visual, with Tune in its corner.
+// - The stage plays the version at its true shape, with its playback bar under it when it plays in steps (Playback.tsx) and
+//   a pill that starts the next version from it (a direction for the agent).
+// - The versions panel is the review's control plane, built like an effect chain: newest first, each version a device
 //   (a title bar over its thumbnail) with the one on stage carrying its tools (Pick, Reject, Compare), and
 //   each version's direction a note in its title bar. A filter narrows it, any version folds to a
 //   strip, and it can be dragged taller within bounds. Keys do the routine: ← newer, → older, P S X U flag, C compare,
 //   D direction. Flags and directions show at once and save to the version's own defineVisual through the module's route (server.ts).
 //
-// Performance: only the stage plays; thumbnails are still; contact sheet cells play while pointed at.
+// Performance: only the stage plays; thumbnails are still.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactElement } from 'react';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
@@ -40,6 +39,7 @@ import {
 import type { Artifact, Prototype } from '#studio/data';
 import { artifactLabel, callModule, canChangePrototype, contribution, useManifest, useMe } from '#studio/data';
 import { cn } from '#studio/runtime';
+import { useSize } from '#studio/ui';
 import {
   Button,
   ContextMenu,
@@ -64,16 +64,15 @@ import {
   toast,
 } from '#studio/components';
 import { FORMATS, type FormatId } from './lib/formats.ts';
-import { Live, StatusGlyph, data, nextName, nextPrompt, putToUsePrompt, visualsOf, useSize, versionHref, versionName, visualName } from './shared.tsx';
-import { ProjectOverview } from './ProjectOverview.tsx';
+import { Live, StatusGlyph, data, nextName, instructionsFor, nextPrompt, putToUsePrompt, versionHref, versionName, visualName } from './shared.tsx';
 import { PlaybackBar, usePlayback } from './Playback.tsx';
 import type { Playback } from './lib/playback.ts';
 import { addVersionToCanvas, canvasesOf } from './canvas.ts';
 import { canExport, canSave } from './exporting.ts';
 import { ExportDialog, requestExport } from './ExportDialog.tsx';
-import { exportsLink, SavedExports } from './SavedExports.tsx';
-import { projectDir } from './places.ts';
-import { STATUSES, type Status, type Visual, type VisualProject, type VisualType, type VisualVersion } from './visuals.ts';
+import { exportsLink } from './SavedExports.tsx';
+import { prototypeDir } from './places.ts';
+import { STATUSES, type Status, type Visual, type VisualPrototype, type VisualType, type VisualVersion } from './visuals.ts';
 
 // The flags a creative director sets while reviewing, with their keys. A version with none is still being explored.
 // Unset, a flag is its outline icon; set, it becomes the status's own filled glyph (StatusGlyph's ● and ⊘, drawn solid),
@@ -183,18 +182,12 @@ function Staged({ onPlayback, ...fitted }: Omit<ComponentProps<typeof Fitted>, '
   );
 }
 
-export function VisualPage({ proto, item }: { proto: Prototype; item?: Artifact }) {
-  const manifest = useManifest();
-  const index = data(manifest);
-  const project = index?.projects.find(p => p.studioId === proto.studioId);
-  const visuals = index && project ? visualsOf(index, project).filter(p => p.versions.length) : [];
-  const opened = item && visuals.find(p => p.versions.some(v => v.path === item.path));
-  // The project's own pages: Overview, or its Exports (?show=exports, SavedExports.tsx).
-  const { show } = useRouterState().location.search as { show?: unknown };
-  if (!index || !project) return null;
-  if (opened) return <VisualDetail key={opened.id} project={project} visual={opened} item={item!} proto={proto} />;
-  if (show === 'exports' && import.meta.env.DEV) return <SavedExports project={project} visuals={visuals} proto={proto} />;
-  return <ProjectOverview project={project} visuals={visuals} proto={proto} />;
+export function VisualPage({ proto, item }: { proto: Prototype; item: Artifact }) {
+  const index = data(useManifest());
+  const prototype = index?.prototypes.find(p => p.studioId === proto.studioId);
+  const visual = index?.visuals.find(v => v.prototypeStudioId === proto.studioId && v.versions.some(version => version.path === item.path));
+  if (!prototype || !visual) return null;
+  return <VisualDetail key={visual.id} prototype={prototype} visual={visual} item={item} proto={proto} />;
 }
 
 // ─── A visual ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -255,14 +248,14 @@ function Tip({ label, keys, children }: { label: string; keys?: string; children
 // The sheet for writing one version's direction, the note on what to change in the version after it. It opens above the
 // panel; saving with ⌘↵ also copies a prompt for the agent to make the next version from that one.
 function DirectionSheet({
-  project,
+  prototype,
   visual,
   from,
   end,
   onClose,
   onSave,
 }: {
-  project: VisualProject;
+  prototype: VisualPrototype;
   visual: Visual;
   from: VisualVersion;
   /** The pill it opens from is at the strip's end, so it lines up with that edge. */
@@ -286,7 +279,7 @@ function DirectionSheet({
   }, [onClose]);
   const next = nextName(visual);
   const name = versionName(from);
-  const prompt = (text: string) => nextPrompt(project, visual, from, text);
+  const prompt = (text: string) => nextPrompt(prototype, visual, from, text);
   const save = async (copy: boolean) => {
     const text = note.trim();
     if (text !== (from.direction ?? '')) await onSave(text);
@@ -403,8 +396,8 @@ function LiveGlyph({ version }: { version: VisualVersion }) {
 }
 
 // A version saved to the cloud, on its card's title bar: a cloud, or an alert once it has been redrawn since.
-function SavedGlyph({ project, version }: { project: VisualProject; version: VisualVersion }) {
-  const saved = project.saved.filter(entry => entry.version === version.studioId);
+function SavedGlyph({ prototype, version }: { prototype: VisualPrototype; version: VisualVersion }) {
+  const saved = prototype.saved.filter(entry => entry.version === version.studioId);
   if (!saved.length) return null;
   const changed = saved.some(entry => entry.changed);
   const label = changed
@@ -420,7 +413,7 @@ function SavedGlyph({ project, version }: { project: VisualProject; version: Vis
 }
 
 function Versions({
-  project,
+  prototype,
   visual,
   proto,
   current,
@@ -434,7 +427,7 @@ function Versions({
   onFlag,
   onPick,
 }: {
-  project: VisualProject;
+  prototype: VisualPrototype;
   visual: Visual;
   proto: Prototype;
   current: VisualVersion;
@@ -544,10 +537,10 @@ function Versions({
   const exportVersion = (version: VisualVersion, destination: 'download' | 'save') =>
     requestExport({
       destination,
-      project,
+      prototype,
       versions: [version.studioId],
       label: `${visualName(visual)} ${versionName(version)}`,
-      onView: () => void navigate(exportsLink(project) as never),
+      onView: () => void navigate(exportsLink(prototype) as never),
     });
   const navigate = useNavigate();
   // A version's right-click menu, the same on its card and on its chip in the folded line.
@@ -614,7 +607,7 @@ function Versions({
         <ContextMenuGroup>
           {canExport() && (
             // An image of this version at each of its formats, picked or not, through the Export dialog
-            // (ExportDialog.tsx): to this computer, or to the cloud with the project's exports.
+            // (ExportDialog.tsx): to this computer, or to the cloud with the prototype's exports.
             <>
               <ContextMenuItem onClick={() => exportVersion(version, 'download')}>
                 <HugeiconsIcon icon={Download01Icon} />
@@ -913,7 +906,7 @@ function Versions({
                             </span>
                             {held && <span className='text-[11px] leading-[16px] text-muted-foreground'>pinned</span>}
                             <LiveGlyph version={version} />
-                            <SavedGlyph project={project} version={version} />
+                            <SavedGlyph prototype={prototype} version={version} />
                             {version.direction && (
                               // Its direction for the next version: read it on hover, edit it on click.
                               <Tooltip>
@@ -975,13 +968,13 @@ function Versions({
 // Live mark naming where. On any other: a link back to the live one. On the pick, while it isn't live: Put to use, which
 // copies the job for your agent (putToUsePrompt, use-visuals step 8), since moving a drawing into the system is code.
 function InUse({
-  project,
+  prototype,
   visual,
   version,
   visualType,
   editable,
 }: {
-  project: VisualProject;
+  prototype: VisualPrototype;
   visual: Visual;
   version: VisualVersion;
   visualType?: VisualType;
@@ -1025,7 +1018,7 @@ function InUse({
             className='mr-1'
             onClick={() =>
               void navigator.clipboard
-                .writeText(putToUsePrompt(project, visual, version, visualType))
+                .writeText(putToUsePrompt(prototype, visual, version, visualType))
                 .then(() => toast.add({ title: `Prompt copied. Your agent puts ${name} to use.` }))
             }
           >
@@ -1041,9 +1034,9 @@ function InUse({
  * to date (a cloud with a tick), or changed since it was saved (a dot: its drawing differs from the saved images', as
  * when it was edited in place rather than as a new version, and saving again brings them up to date). The same
  * fingerprint marks the file "changed since" on the Exports page, so the two always agree. */
-function SaveToCloud({ project, visual, version }: { project: VisualProject; visual: Visual; version: VisualVersion }) {
+function SaveToCloud({ prototype, visual, version }: { prototype: VisualPrototype; visual: Visual; version: VisualVersion }) {
   const navigate = useNavigate();
-  const saved = project.saved.filter(entry => entry.version === version.studioId);
+  const saved = prototype.saved.filter(entry => entry.version === version.studioId);
   const changed = saved.some(entry => entry.changed);
   const last = saved.map(entry => entry.saved).sort().at(-1);
   const name = versionName(version);
@@ -1062,10 +1055,10 @@ function SaveToCloud({ project, visual, version }: { project: VisualProject; vis
         onClick={() =>
           requestExport({
             destination: 'save',
-            project,
+            prototype,
             versions: [version.studioId],
             label: `${visualName(visual)} ${name}`,
-            onView: () => void navigate(exportsLink(project, visual) as never),
+            onView: () => void navigate(exportsLink(prototype, visual) as never),
           })
         }
       >
@@ -1077,12 +1070,12 @@ function SaveToCloud({ project, visual, version }: { project: VisualProject; vis
 }
 
 function VisualDetail({
-  project,
+  prototype,
   visual,
   item,
   proto,
 }: {
-  project: VisualProject;
+  prototype: VisualPrototype;
   visual: Visual;
   item: Artifact;
   proto: Prototype;
@@ -1189,7 +1182,7 @@ function VisualDetail({
   const visualType = index.types.find(f => f.id === visual.type);
   // DialKit's build lists the views that use it; Tune shows only for a version that has dials.
   const dials = contribution<{ views: string[] }>(manifest, 'dialkit');
-  const tunable = Boolean(editable && dials?.views.includes(`${projectDir(project.id)}/${current.path}`));
+  const tunable = Boolean(editable && dials?.views.includes(`${prototypeDir(prototype.id)}/${current.path}`));
   const comparing = Boolean(pinned && pinned.studioId !== current.studioId);
   const shown = comparing ? [pinned!, current] : [current];
   // Room for the ← → buttons beside the visual.
@@ -1222,7 +1215,7 @@ function VisualDetail({
               visible, so the formats beside it hold still. */}
           <div className='flex min-w-0 text-xs text-muted-foreground tabular-nums'>
             {visualType && (
-              <Link to={'/visuals/types' as never} hash={visualType.id} className='truncate hover:text-foreground hover:underline'>
+              <Link {...instructionsFor(manifest, visualType, proto.system).link!} className='truncate hover:text-foreground hover:underline'>
                 {visualType.label}
               </Link>
             )}
@@ -1264,9 +1257,9 @@ function VisualDetail({
           </div>
         )}
         <div className='ml-auto flex shrink-0 items-center gap-1'>
-          <InUse project={project} visual={shownVisual} version={current} visualType={visualType} editable={editable} />
+          <InUse prototype={prototype} visual={shownVisual} version={current} visualType={visualType} editable={editable} />
           {canExport() && (
-            // The version on the stage at each of its formats, downloaded (ExportDialog.tsx). Saving it to the project is on
+            // The version on the stage at each of its formats, downloaded (ExportDialog.tsx). Saving it to the prototype is on
             // its card's menu in the versions panel, as on Overview.
             <Tip label={`Download ${versionName(current)}`}>
               <Button
@@ -1276,7 +1269,7 @@ function VisualDetail({
                 onClick={() =>
                   requestExport({
                     destination: 'download',
-                    project,
+                    prototype,
                     versions: [current.studioId],
                     label: `${visualName(visual)} ${versionName(current)}`,
                   })
@@ -1286,7 +1279,7 @@ function VisualDetail({
               </Button>
             </Tip>
           )}
-          {canExport() && canSave() && editable && <SaveToCloud project={project} visual={visual} version={current} />}
+          {canExport() && canSave() && editable && <SaveToCloud prototype={prototype} visual={visual} version={current} />}
           {tunable && (
             <Tip label={`Tune ${versionName(current)} with DialKit`}>
               <Button
@@ -1339,7 +1332,7 @@ function VisualDetail({
               <div className={cn('relative min-w-0', playback ? 'max-w-[45%] shrink-0' : '')}>
                 {directing === current.studioId && (
                   <DirectionSheet
-                    project={project}
+                    prototype={prototype}
                     visual={shownVisual}
                     from={current}
                     end={Boolean(playback)}
@@ -1403,7 +1396,7 @@ function VisualDetail({
         )}
       </div>
       <Versions
-        project={project}
+        prototype={prototype}
         visual={shownVisual}
         proto={proto}
         current={current}

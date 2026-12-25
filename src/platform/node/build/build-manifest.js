@@ -27,7 +27,8 @@ import {
 import { STATUSES, forDeploy, linksToArchived, parseStatus } from '../../core/archive.ts';
 import { byOrder, parseOrder } from '../../core/order.ts';
 import { isCoverSetting, resolveCover } from '../../core/cover.ts';
-import { moduleCoverRequest, moduleShareRequest, prototypeCoverRequest, shareRequest } from '../lib/covers.ts';
+import { moduleCoverRequest, moduleShareRequest, pictureRequests, shareRequest } from '../lib/covers.ts';
+import { featuredItems } from '../../modules/prototypes/node/featured.ts';
 import { fetchCovers, readyCovers } from '../lib/cover-pictures.ts';
 import { isShareSetting, resolveShare } from '../../core/share.ts';
 import { parseMaintainers } from '../../core/permissions.ts';
@@ -468,10 +469,11 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   // The pictures cards want (src/platform/node/lib/covers.ts).
   const coverRequests = [];
   const askFor = (entry, dir) => {
-    // Its cover's key is worked out every time, not kept with the entry: it reads its system and the app's styles too.
-    // And the picture a link to it shows when it's shared (src/platform/core/share.ts).
-    for (const request of [prototypeCoverRequest(entry, dir), shareRequest(entry, dir)])
-      if (request) coverRequests.push(request);
+    // Its artifacts' pictures, its cover's among them. Their keys are worked out every time, not kept with the entry: they
+    // read its system and the app's styles too. And the picture a link to it shows when it's shared (src/platform/core/share.ts).
+    coverRequests.push(...pictureRequests(entry, dir));
+    const share = shareRequest(entry, dir);
+    if (share) coverRequests.push(share);
   };
   const read = (dir, contributorKey, id, policy) => {
     const key = `${contributorKey}/${id}`;
@@ -731,6 +733,10 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     }
   }
 
+  // The front page's board (src/platform/modules/prototypes/featured/).
+  const board = featuredItems({ root: ROOT, prototypes, describes: artifactDescriptions, out });
+  errors += board.errors;
+
   // What the deployed site leaves out (src/platform/core/archive.ts). A download build
   // (src/platform/modules/prototypes/node/download.js) keeps only its prototype.
   const { kept, archived } = forDeploy(
@@ -757,6 +763,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   const manifest = {
     prototypes: deploy ? keptPrototypes : prototypes,
     sections: deploy ? keptSections : sections,
+    featured: deploy ? board.featured.filter(f => shown.has(f.prototype)) : board.featured,
     contributions,
     artifactDescriptions,
     systemContent,

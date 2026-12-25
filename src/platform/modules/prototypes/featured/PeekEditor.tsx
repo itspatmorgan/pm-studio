@@ -1,12 +1,14 @@
-// Editing what a featured visual's peek says, in place of its words, for an Admin (Board.tsx, the peek's Edit). Each field
-// starts as what the peek says now. One left as its project's default is saved as no words at all, so it keeps following
-// the project (featuredDefaults); clearing one does the same. Saved through the module's route (server.ts, featured: edit).
+// Editing what a featured prototype's peek says, in place of its words, for an Admin (Board.tsx, the peek's Edit). Each field
+// starts as what the peek says now. One left as its default is saved as no words at all, so it keeps following the
+// prototype (featuredDefaults); clearing one does the same. Saved through the module's route (server.ts, featured: edit).
 import { useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon, Cancel01Icon } from '@hugeicons/core-free-icons';
-import { Button, Input, Textarea } from '#studio/components';
-import { FEATURED_LIMITS, featuredId, isFeaturedLink, type FeaturedDefaults, type FeaturedItem } from './featured.ts';
-import { changeFeatured } from './feature.ts';
+import { Button } from '@/platform/systems/studio/components/button';
+import { Input } from '@/platform/systems/studio/components/input';
+import { Textarea } from '@/platform/systems/studio/components/textarea';
+import { FEATURED_LIMITS, isFeaturedLink, type FeaturedDefaults, type FeaturedItem } from './featured';
+import { changeFeatured } from './feature';
 
 type Link = { label: string; href: string };
 const same = (a: Link[], b: Link[]) =>
@@ -32,25 +34,24 @@ export function PeekEditor({
   const problem = filled.find(link => !link.label.trim())
     ? 'Give each link a label.'
     : filled.find(link => !isFeaturedLink(link.href.trim()))
-      ? 'Links are a Studio address, like /visuals/…, or an https URL.'
+      ? 'Links are a Studio address, like /prototypes/…, or an https URL.'
       : null;
 
   async function save() {
     setSaving(true);
-    const words = (value: string, fallback: string) => (value.trim() && value.trim() !== fallback ? value.trim() : null);
+    const words = (value: string, fallback: string) =>
+      value.trim() && value.trim() !== fallback ? value.trim() : null;
     const kept = filled.map(link => ({ label: link.label.trim(), href: link.href.trim() }));
-    const saved = await changeFeatured(
-      {
-        op: 'edit',
-        words: {
-          line: words(line, defaults.line),
-          title: words(title, defaults.title),
-          summary: summary.trim() || null,
-          links: kept.length && !same(kept, defaults.links) ? kept : null,
-        },
+    const saved = await changeFeatured({
+      op: 'edit',
+      id: feature.id,
+      words: {
+        line: words(line, defaults.line),
+        title: words(title, defaults.title),
+        summary: summary.trim() || null,
+        links: kept.length && !same(kept, defaults.links) ? kept : null,
       },
-      featuredId(feature),
-    );
+    });
     setSaving(false);
     if (saved) onDone();
   }
@@ -71,7 +72,12 @@ export function PeekEditor({
     >
       <label className={LABEL}>
         Line
-        <Input value={line} maxLength={FEATURED_LIMITS.line} placeholder={defaults.line} onChange={e => setLine(e.target.value)} />
+        <Input
+          value={line}
+          maxLength={FEATURED_LIMITS.line}
+          placeholder={defaults.line}
+          onChange={e => setLine(e.target.value)}
+        />
       </label>
       <label className={LABEL}>
         Title
@@ -108,7 +114,7 @@ export function PeekEditor({
             <Input
               aria-label={`Link ${i + 1} address`}
               value={link.href}
-              placeholder='/visuals/… or https://…'
+              placeholder='/prototypes/… or https://…'
               onChange={e => setLinks(was => was.map((l, j) => (j === i ? { ...l, href: e.target.value } : l)))}
             />
             <Button

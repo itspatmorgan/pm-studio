@@ -34,6 +34,7 @@ import type { PrototypeInfo } from '@/platform/app/data/types';
 import { extensions } from '@/platform/app/extensions';
 import { offersAction } from '#studio/data';
 import { toast } from '@/platform/systems/studio/components/toast';
+import { useFeatureAction } from '@/platform/modules/prototypes/featured/feature';
 import RenamePrototypeDialog from '@/platform/modules/prototypes/viewer/RenamePrototypeDialog';
 import DuplicatePrototypeDialog from '@/platform/modules/prototypes/viewer/DuplicatePrototypeDialog';
 import DeletePrototypeDialog from '@/platform/modules/prototypes/viewer/DeletePrototypeDialog';
@@ -54,6 +55,7 @@ export function usePrototypeActions(proto: PrototypeInfo) {
   );
   // How the open prototype shows: only its navigation's menu offers these (PrototypeHeader.tsx).
   const display = archived ? [] : contributed.filter(action => action.display);
+  const feature = useFeatureAction({ prototype: proto.studioId, cover: proto.cover });
   const [renaming, setRenaming] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -87,7 +89,8 @@ export function usePrototypeActions(proto: PrototypeInfo) {
     toast.add({ title: 'Link copied' });
   };
 
-  // The groups of a menu, in the order they appear (see menuGroups.ts): reach it; change it; delete it, last and alone.
+  // The groups of a menu, in the order they appear (see menuGroups.ts): reach it; change it; put it on the front
+  // page; delete it, last and alone.
   // Each platform action shows when the item's type lists it (ItemType.actions) and you may do it.
   const offers = (action: ItemAction) => offersAction(proto.contributorKey, action);
   const groups: (Action | false)[][] = archived
@@ -149,6 +152,7 @@ export function usePrototypeActions(proto: PrototypeInfo) {
           editable && offers('archive') && { label: 'Archive', icon: Archive02Icon, onSelect: () => setArchived(true) },
           ...contributed.filter(action => !action.display),
         ],
+        [feature],
         [
           editable &&
             offers('delete') && {

@@ -1,42 +1,57 @@
-// Featured: the board of the work the studio leads with, across the front page. Every tile is live: a visual's selected
-// version, or a prototype's own file, which can be used in its peek. The board is laid out in justified rows: each tile grows by its format's aspect ratio, so a row's tiles
-// share one height exactly, whatever their shapes. Each tile's name sits in its corner; resting on a tile lights it and
-// lets the rest step back slightly, and opening it grows the peek out of the tile.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+// Featured: the board of the prototypes the studio leads with, across the front page. Every tile is live: a prototype's
+// cover, or another of its artifacts, which can be used in its peek. The board is laid out in justified rows: each tile grows
+// by its shape, so a row's tiles share one height exactly, whatever their shapes. Each tile's name sits in its corner;
+// resting on a tile lights it and lets the rest step back slightly, and opening it grows the peek out of the tile.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowLeft01Icon, ArrowLeft02Icon, ArrowRight01Icon, ArrowRight02Icon, Cancel01Icon, PencilEdit02Icon, StarOffIcon } from '@hugeicons/core-free-icons';
 import {
-  Button,
-  buttonVariants,
+  ArrowLeft01Icon,
+  ArrowLeft02Icon,
+  ArrowRight01Icon,
+  ArrowRight02Icon,
+  ArrowUpRight01Icon,
+  Cancel01Icon,
+  PencilEdit02Icon,
+  StarOffIcon,
+} from '@hugeicons/core-free-icons';
+import { Link } from '@tanstack/react-router';
+import { Button, buttonVariants } from '@/platform/systems/studio/components/button';
+import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-  Dialog,
-  DialogPopup,
-  DialogPortal,
-  Kbd,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '#studio/components';
-import { useManifest, useMe, type ArtifactContext, type Manifest } from '#studio/data';
+} from '@/platform/systems/studio/components/context-menu';
+import { Dialog, DialogPopup, DialogPortal } from '@/platform/systems/studio/components/dialog';
+import { Kbd } from '@/platform/systems/studio/components/kbd';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/platform/systems/studio/components/tooltip';
+import type { ArtifactContext } from '@/platform/app/data/fileTypeModule';
+import { useMe } from '@/platform/app/data/files';
+import { withItems } from '@/platform/app/data/manifest';
+import type { Manifest } from '@/platform/app/data/types';
+import { useCoverPicture } from '@/platform/app/items/ItemCover';
+import { LivePreview, useHover, useNear, useSize } from '@/platform/app/items/LivePreview';
 import { cn } from '#studio/runtime';
-import { useCoverPicture } from '#studio/ui';
-import { Go, Live, LiveFile, data, leadOf, sizeOf, useFileOrigins, useHover, useNear, useOrigins, useSize, useStable } from './shared.tsx';
-import { featuredDefaults, featuredFileDefaults, featuredId, type FeaturedItem } from './featured.ts';
-import type { Visual } from './visuals.ts';
-import { canFeature, changeFeatured } from './feature.ts';
-import { PeekEditor } from './PeekEditor.tsx';
+import { featuredDefaults, type FeaturedItem } from './featured';
+import { canFeature, changeFeatured } from './feature';
+import { PeekEditor } from './PeekEditor';
 
-// What a tile shows: a visual at its format, or a prototype's file at the size its entry gives. `id` names it to the board.
-type Tile = { feature: FeaturedItem; id: string; size: { width: number; height: number }; visual?: Visual };
+type Box = { width: number; height: number };
 
-// The tile's work, drawn live.
-function Work({ tile, origin, ...box }: { tile: Tile; origin?: ArtifactContext; width: number; height: number; still?: boolean; interactive?: boolean; pictureOnly?: boolean }) {
-  return tile.visual ? <Live visual={tile.visual} origin={origin} {...box} /> : <LiveFile size={tile.size} origin={origin} label={tile.feature.title} {...box} />;
+// A tile's work, drawn live at the size it's laid out at, over its picture.
+function Work({
+  feature,
+  ...rest
+}: {
+  feature: FeaturedItem;
+  origin?: ArtifactContext;
+  still?: boolean;
+  interactive?: boolean;
+  pictureOnly?: boolean;
+} & Box) {
+  return <LivePreview picture={feature.artifact} viewport={feature.size.width} label={feature.title} {...rest} />;
 }
 // The board's motion, for the animations run in script: an emphasized curve, and durations by what moves
 // (quick for feedback, moderate for fades, slow for an element travelling, slower for entrances), matching the duration classes on its tiles.
@@ -77,11 +92,11 @@ function whenDrawn(el: () => HTMLElement | null, signal: { cancelled: boolean })
 // cards, at a comfortable height. The number of rows follows from the tiles, and the split that keeps every row closest
 // to the same shape wins (a small linear partition), so no tile is left alone on a last row and nothing is set by hand.
 const ROW_SHAPE = 3.6;
-const shapeOf = (tile: Tile) => {
+const shapeOf = (tile: FeaturedItem) => {
   const { width, height } = tile.size;
   return width / height;
 };
-function rowsOf(tiles: Tile[]) {
+function rowsOf(tiles: FeaturedItem[]) {
   const items = tiles.map((tile, index) => ({ tile, index }));
   if (items.length < 2) return items.length ? [items] : [];
   const shapes = tiles.map(shapeOf);
@@ -100,7 +115,7 @@ function rowsOf(tiles: Tile[]) {
         const cost = best[k - 1]![j]!.cost + (sum(j, i) - target) ** 2;
         if (cost < best[k]![i]!.cost) best[k]![i] = { cost, from: j };
       }
-  const rows: { tile: Tile; index: number }[][] = [];
+  const rows: { tile: FeaturedItem; index: number }[][] = [];
   for (let k = count, i = items.length; k > 0; k--) {
     const from = best[k]![i]!.from;
     rows.unshift(items.slice(from, i));
@@ -120,7 +135,7 @@ function Tile({
   tileRef,
   menu,
 }: {
-  tile: Tile;
+  tile: FeaturedItem;
   origin?: ArtifactContext;
   dimmed: boolean;
   paused: boolean;
@@ -140,8 +155,8 @@ function Tile({
   const visible = useNear(box, { release: true });
   const hover = useHover();
   const { width: w, height: h } = tile.size;
-  const { feature } = tile;
-  const picture = useCoverPicture(tile.visual ? leadOf(tile.visual).studioId : origin?.item.studioId);
+  const feature = tile;
+  const picture = useCoverPicture(feature.artifact);
   const pictureOnly = !hover && (Boolean(picture) || !visible);
   // The tile's place on the board (its share of the row, by its shape); the button fills it.
   const frame = 'relative block w-full min-w-0 lg:[flex:var(--grow)_1_0%]';
@@ -164,7 +179,14 @@ function Tile({
       )}
     >
       <div ref={box} className='absolute inset-0'>
-        <Work tile={tile} origin={origin} width={width} height={(width * h) / w} still={!visible || paused} pictureOnly={pictureOnly} />
+        <Work
+          feature={tile}
+          origin={origin}
+          width={width}
+          height={(width * h) / w}
+          still={!visible || paused}
+          pictureOnly={pictureOnly}
+        />
       </div>
       {/* The name sits in the corner. Where there's a pointer it fades in on hover or focus, so the board reads as pictures
           first; on touch screens, with no hover, it always shows. It only fades, so nothing moves under the pointer. */}
@@ -227,7 +249,9 @@ function atRest(root: HTMLElement | null) {
     .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
     .map(animation => animation.finished.catch(() => undefined));
   const cap = new Promise(resolve => setTimeout(resolve, 1200));
-  return Promise.race([Promise.all(moving), cap]).then(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  return Promise.race([Promise.all(moving), cap]).then(
+    () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
 }
 
 function Peek({
@@ -241,7 +265,7 @@ function Peek({
   onLanded,
   onClosed,
 }: {
-  tiles: Tile[];
+  tiles: FeaturedItem[];
   index: number;
   origins: Record<string, ArtifactContext>;
   from: DOMRect;
@@ -254,7 +278,7 @@ function Peek({
   onClosed: () => void;
 }) {
   const tile = tiles[index]!;
-  const { feature, visual } = tile;
+  const feature = tile;
   const { height: h } = tile.size;
   const [room, roomSize] = useSize<HTMLDivElement>();
   const [aside, asideSize] = useSize<HTMLElement>();
@@ -274,13 +298,7 @@ function Peek({
   const [liveId, setLiveId] = useState<string | null>(null);
   // An Admin can change what the peek says, in place (PeekEditor.tsx). Moving to another visual leaves editing.
   const me = useMe();
-  const manifest = useManifest();
-  const project = visual && data(manifest)?.projects.find(p => p.id === visual.project);
-  const defaults = project
-    ? featuredDefaults(project)
-    : feature.file !== undefined
-      ? featuredFileDefaults(feature.file, origins[tile.id]?.proto.title ?? feature.title)
-      : null;
+  const defaults = featuredDefaults({ ...tile, title: origins[tile.id]?.proto.title ?? tile.title });
   const [editing, setEditing] = useState(false);
   useEffect(() => setEditing(false), [index]);
   // Stepping to another tile, the one before stays where it was, live, and fades out over the next one as it arrives, so
@@ -302,8 +320,17 @@ function Peek({
     const now = el.getBoundingClientRect();
     const { ease, ms } = motionOf();
     const from = before ? `translate(${before.left - now.left}px, ${before.top - now.top}px)` : 'none';
-    const fade = el.animate([{ opacity: 1, transform: from }, { opacity: 0, transform: 'none' }], { duration: ms('moderate'), easing: ease, fill: 'forwards' });
-    void fade.finished.then(() => setLeaving(current => (current === leaving ? null : current)), () => undefined);
+    const fade = el.animate(
+      [
+        { opacity: 1, transform: from },
+        { opacity: 0, transform: 'none' },
+      ],
+      { duration: ms('moderate'), easing: ease, fill: 'forwards' },
+    );
+    void fade.finished.then(
+      () => setLeaving(current => (current === leaving ? null : current)),
+      () => undefined,
+    );
   }, [leaving]);
   const layout = peekLayout(roomSize, tile.size, asideSize.height);
   const { scale } = layout;
@@ -316,18 +343,39 @@ function Peek({
   const radiusOf = (el: HTMLElement) => getComputedStyle(el).borderTopLeftRadius;
   // What arrives with the visual, on its curve: the room dims a little (Home stays in view), the card settles in behind
   // the visual, and the words follow just after it.
-  const dim = () => scrim.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motionOf().ms('moderate'), easing: 'ease-out' });
+  const dim = () =>
+    scrim.current?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: motionOf().ms('moderate'),
+      easing: 'ease-out',
+    });
   const arrive = (dimmed: boolean) => {
     const { ease, ms } = motionOf();
     if (!dimmed) dim();
-    card.current?.animate([{ opacity: 0, transform: 'scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: ms('slow'), easing: ease });
-    words.current?.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
-      duration: ms('slow'),
+    card.current?.animate(
+      [
+        { opacity: 0, transform: 'scale(0.97)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: ms('slow'), easing: ease },
+    );
+    words.current?.animate(
+      [
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      {
+        duration: ms('slow'),
+        delay: 120,
+        easing: ease,
+        fill: 'backwards',
+      },
+    );
+    corner.current?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: ms('moderate'),
       delay: 120,
-      easing: ease,
+      easing: 'ease-out',
       fill: 'backwards',
     });
-    corner.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms('moderate'), delay: 120, easing: 'ease-out', fill: 'backwards' });
   };
   // Opening: on the click's own frame where it can, the tile's picture grows out of its tile into the card (its corners
   // keeping the tile's radius, which the scale would otherwise shrink). Moving the picture costs the page nothing; the
@@ -350,14 +398,23 @@ function Peek({
       const { ease, ms } = motionOf();
       const start = TILE_RADIUS * (el.getBoundingClientRect().width / from.width);
       arrive(dimmed);
-      el.animate([{ transform: toward(from), borderRadius: `${start}px` }, { transform: 'none', borderRadius: radiusOf(el) }], {
-        duration: ms('slow'),
-        easing: ease,
-      }).finished.then(() => {
-        if (closing.current) return;
-        onLanded();
-        void atRest(dialog.current).then(() => !closing.current && setLiveId(current => current ?? tile.id));
-      }, () => undefined);
+      el.animate(
+        [
+          { transform: toward(from), borderRadius: `${start}px` },
+          { transform: 'none', borderRadius: radiusOf(el) },
+        ],
+        {
+          duration: ms('slow'),
+          easing: ease,
+        },
+      ).finished.then(
+        () => {
+          if (closing.current) return;
+          onLanded();
+          void atRest(dialog.current).then(() => !closing.current && setLiveId(current => current ?? tile.id));
+        },
+        () => undefined,
+      );
     };
     const picture = pictureIn(el);
     if (picture) void picture.then(() => go(false));
@@ -384,7 +441,11 @@ function Peek({
     const { ease, ms } = motionOf();
     const before = cardBox.current;
     const after = card.current.getBoundingClientRect();
-    if (motion && before && (before.width !== after.width || before.height !== after.height || before.left !== after.left)) {
+    if (
+      motion &&
+      before &&
+      (before.width !== after.width || before.height !== after.height || before.left !== after.left)
+    ) {
       card.current.animate(
         [
           {
@@ -396,12 +457,26 @@ function Peek({
         { duration: ms('moderate'), easing: ease },
       );
     }
-    if (motion) words.current?.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: ms('moderate'), easing: ease });
+    if (motion)
+      words.current?.animate(
+        [
+          { opacity: 0, transform: 'translateY(4px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: ms('moderate'), easing: ease },
+      );
     const el = art.current;
     const id = tile.id;
     const settle = () => {
       el.style.opacity = '';
-      if (motion) el.animate([{ opacity: 0, transform: 'scale(0.985)' }, { opacity: 1, transform: 'none' }], { duration: ms('moderate'), easing: ease });
+      if (motion)
+        el.animate(
+          [
+            { opacity: 0, transform: 'scale(0.985)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: ms('moderate'), easing: ease },
+        );
       void atRest(dialog.current).then(() => !signal.cancelled && !closing.current && setLiveId(id));
     };
     el.style.opacity = '0';
@@ -431,7 +506,10 @@ function Peek({
     if (reducedMotion() || !el) return onClosed();
     // Closed before the visual left its tile: only the dim has to go.
     if (!shown) {
-      const lift = scrim.current?.animate([{ opacity: getComputedStyle(scrim.current).opacity }, { opacity: 0 }], { duration: motionOf().ms('quick'), fill: 'forwards' });
+      const lift = scrim.current?.animate([{ opacity: getComputedStyle(scrim.current).opacity }, { opacity: 0 }], {
+        duration: motionOf().ms('quick'),
+        fill: 'forwards',
+      });
       return lift ? void lift.finished.then(onClosed, onClosed) : onClosed();
     }
     const rect = tileRect(index);
@@ -441,12 +519,27 @@ function Peek({
     const now = { transform: getComputedStyle(el).transform, borderRadius: radiusOf(el) };
     el.getAnimations().forEach(animation => animation.cancel());
     const done = visible
-      ? el.animate([now, { transform: toward(rect), borderRadius: `${TILE_RADIUS * (el.getBoundingClientRect().width / rect.width)}px` }], {
-          duration: ms('slow'),
-          easing: ease,
-          fill: 'forwards',
-        })
-      : el.animate([{ ...now, opacity: 1 }, { transform: 'scale(0.96)', opacity: 0 }], { duration: ms('moderate'), easing: ease, fill: 'forwards' });
+      ? el.animate(
+          [
+            now,
+            {
+              transform: toward(rect),
+              borderRadius: `${TILE_RADIUS * (el.getBoundingClientRect().width / rect.width)}px`,
+            },
+          ],
+          {
+            duration: ms('slow'),
+            easing: ease,
+            fill: 'forwards',
+          },
+        )
+      : el.animate(
+          [
+            { ...now, opacity: 1 },
+            { transform: 'scale(0.96)', opacity: 0 },
+          ],
+          { duration: ms('moderate'), easing: ease, fill: 'forwards' },
+        );
     const fade = (target: HTMLElement | null, duration: number, extra: Keyframe = {}) => {
       if (!target) return;
       const from = getComputedStyle(target).opacity;
@@ -465,7 +558,10 @@ function Peek({
     done.finished.then(onClosed, onClosed);
   }, [index, tileRect, onClosed, shown]);
 
-  const step = useCallback((by: number) => onIndex((index + by + tiles.length) % tiles.length), [index, onIndex, tiles.length]);
+  const step = useCallback(
+    (by: number) => onIndex((index + by + tiles.length) % tiles.length),
+    [index, onIndex, tiles.length],
+  );
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (editing || closing.current) return; // the editor has the keys while it's open
@@ -499,22 +595,54 @@ function Peek({
             and keys pressed inside a frame stay there, so the arrows and Escape would do nothing. Clicking into the visual
             gives it the keys; clicking beside it gives them back. Focus goes back to the tile it came from, which the board
             does as the visual lands (closed, below). */}
-        <DialogPopup ref={dialog} aria-label={feature.title} initialFocus={dialog} finalFocus={false} className='fixed inset-0 z-50 outline-none'>
+        <DialogPopup
+          ref={dialog}
+          aria-label={feature.title}
+          initialFocus={dialog}
+          finalFocus={false}
+          className='fixed inset-0 z-50 outline-none'
+        >
           {/* A dim, not a curtain: no blur, so Home reads as the place you are still in, and the page stays cheap to draw
               while the visual moves over it. */}
-          <div ref={scrim} className='absolute inset-0 bg-black/30 dark:bg-black/55' style={{ opacity: shown || dimmed ? undefined : 0 }} onClick={close} />
+          <div
+            ref={scrim}
+            className='absolute inset-0 bg-black/30 dark:bg-black/55'
+            style={{ opacity: shown || dimmed ? undefined : 0 }}
+            onClick={close}
+          />
           <div className='pointer-events-none absolute inset-3 flex items-center justify-center sm:inset-6 lg:inset-10'>
             <div ref={room} className='absolute inset-0' />
             {scale > 0 && (
               <div
                 // While one tile hands over to the next, the card holds both, so the one leaving never shows past its edge.
-                className={cn('pointer-events-auto relative flex max-h-full', leaving && 'overflow-hidden rounded-[calc(var(--radius)*2.2)]')}
-                style={{ padding: `${top}px ${pad}px ${pad}px`, gap, flexDirection: wide ? 'row' : 'column', alignItems: wide ? 'center' : 'stretch', width: wide ? undefined : '100%' }}>
+                className={cn(
+                  'pointer-events-auto relative flex max-h-full',
+                  leaving && 'overflow-hidden rounded-[calc(var(--radius)*2.2)]',
+                )}
+                style={{
+                  padding: `${top}px ${pad}px ${pad}px`,
+                  gap,
+                  flexDirection: wide ? 'row' : 'column',
+                  alignItems: wide ? 'center' : 'stretch',
+                  width: wide ? undefined : '100%',
+                }}
+              >
                 {/* The card is its own layer behind the work, so it can arrive and go without fading the visual with it. */}
-                <div ref={card} aria-hidden className='surface-overlay absolute inset-0 rounded-[calc(var(--radius)*2.2)]' style={{ opacity: hidden }} />
-                <div className='relative flex shrink-0 items-center justify-center' style={wide ? undefined : { height: h * scale }}>
+                <div
+                  ref={card}
+                  aria-hidden
+                  className='surface-overlay absolute inset-0 rounded-[calc(var(--radius)*2.2)]'
+                  style={{ opacity: hidden }}
+                />
+                <div
+                  className='relative flex shrink-0 items-center justify-center'
+                  style={wide ? undefined : { height: h * scale }}
+                >
                   {/* One list, keyed by tile, so the one stepped away from keeps its live view while it fades out. */}
-                  {[...(leaving && tiles[leaving.index] ? [{ shown: tiles[leaving.index]!, gone: true }] : []), { shown: tile, gone: false }].map(({ shown: t, gone }) => {
+                  {[
+                    ...(leaving && tiles[leaving.index] ? [{ shown: tiles[leaving.index]!, gone: true }] : []),
+                    { shown: tile, gone: false },
+                  ].map(({ shown: t, gone }) => {
                     const at = gone ? peekLayout(roomSize, t.size, asideSize.height).scale : scale;
                     const box = { width: t.size.width * at, height: t.size.height * at };
                     return (
@@ -524,27 +652,50 @@ function Peek({
                         aria-hidden={gone || undefined}
                         className={cn(
                           'origin-top-left overflow-hidden rounded-[calc(var(--radius)*1.4)] ring-1 ring-foreground/10',
-                          gone && 'pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2',
+                          gone &&
+                            'pointer-events-none absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2',
                         )}
                         style={{ ...box, opacity: gone ? undefined : hidden }}
                       >
-                        <Work tile={t} origin={origins[t.id]} pictureOnly={!(gone ? leaving!.live : liveId === t.id)} {...box} interactive />
+                        <Work
+                          feature={t}
+                          origin={origins[t.id]}
+                          pictureOnly={!(gone ? leaving!.live : liveId === t.id)}
+                          {...box}
+                          interactive
+                        />
                       </div>
                     );
                   })}
                 </div>
-                <aside ref={aside} className='relative flex min-h-0 shrink-0 flex-col justify-center overflow-y-auto' style={{ width: wide ? WORDS : undefined }}>
+                <aside
+                  ref={aside}
+                  className='relative flex min-h-0 shrink-0 flex-col justify-center overflow-y-auto'
+                  style={{ width: wide ? WORDS : undefined }}
+                >
                   <div ref={words} style={{ opacity: hidden }} className={wide ? 'py-12' : undefined}>
-                    {editing && defaults ? (
+                    {editing ? (
                       <PeekEditor feature={feature} defaults={defaults} onDone={() => setEditing(false)} />
                     ) : (
                       <>
                         <div className='text-sm text-muted-foreground'>{feature.line}</div>
-                        <h2 className='mt-1.5 text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground'>{feature.title}</h2>
-                        {feature.summary && <p className='mt-4 text-base leading-relaxed text-pretty text-muted-foreground'>{feature.summary}</p>}
+                        <h2 className='mt-1.5 text-2xl leading-tight font-semibold tracking-tight text-balance text-foreground'>
+                          {feature.title}
+                        </h2>
+                        {feature.summary && (
+                          <p className='mt-4 text-base leading-relaxed text-pretty text-muted-foreground'>
+                            {feature.summary}
+                          </p>
+                        )}
                         {/* One action, the entry's first link, so the peek leads somewhere rather than offering a menu. */}
                         {feature.links[0] && (
-                          <Go href={feature.links[0].href} className={cn(buttonVariants({ size: 'lg' }), 'mt-7 h-11 justify-between gap-3 rounded-full px-5')}>
+                          <Go
+                            href={feature.links[0].href}
+                            className={cn(
+                              buttonVariants({ size: 'lg' }),
+                              'mt-7 h-11 justify-between gap-3 rounded-full px-5',
+                            )}
+                          >
                             {feature.links[0].label}
                           </Go>
                         )}
@@ -571,7 +722,7 @@ function Peek({
                             <HugeiconsIcon icon={ArrowRight02Icon} />
                           </Button>,
                         )}
-                        {canFeature(me) && defaults && (
+                        {canFeature(me) && (
                           <Button variant='ghost' size='sm' className='ml-auto' onClick={() => setEditing(true)}>
                             <HugeiconsIcon icon={PencilEdit02Icon} data-icon='inline-start' /> Edit
                           </Button>
@@ -584,7 +735,13 @@ function Peek({
                   {tip(
                     'Close',
                     'Esc',
-                    <Button variant='ghost' size='icon' onClick={close} aria-label='Close' className='rounded-[calc(var(--radius)*1.2)] text-muted-foreground hover:text-foreground'>
+                    <Button
+                      variant='ghost'
+                      size='icon'
+                      onClick={close}
+                      aria-label='Close'
+                      className='rounded-[calc(var(--radius)*1.2)] text-muted-foreground hover:text-foreground'
+                    >
                       <HugeiconsIcon icon={Cancel01Icon} />
                     </Button>,
                   )}
@@ -598,23 +755,53 @@ function Peek({
   );
 }
 
-export function Board({ manifest }: { manifest: Manifest }) {
-  const index = data(manifest);
-  const tiles: Tile[] = [];
-  for (const feature of index?.featured ?? []) {
-    if (feature.file !== undefined) {
-      tiles.push({ feature, id: feature.file, size: feature.size });
-      continue;
+// Each tile's file, in its prototype, for its preview: by the entry's ID, as they load.
+function useOrigins(manifest: Manifest) {
+  const [origins, setOrigins] = useState<Record<string, ArtifactContext>>({});
+  useEffect(() => {
+    let live = true;
+    for (const { id, prototype, artifact } of manifest.featured) {
+      const proto = manifest.prototypes.find(p => p.studioId === prototype);
+      if (!proto) continue;
+      void withItems(proto).then(loaded => {
+        const item = loaded.artifacts.find(a => a.studioId === artifact);
+        if (live && item) setOrigins(current => ({ ...current, [id]: { proto: loaded, item } }));
+      });
     }
-    const visual = index!.visuals.find(v => v.versions.some(version => version.studioId === feature.visual));
-    if (visual?.selected) tiles.push({ feature, id: visual.id, size: sizeOf(visual), visual });
-  }
-  const visuals = useStable(tiles.flatMap(p => p.visual ?? []));
+    return () => {
+      live = false;
+    };
+  }, [manifest]);
+  return origins;
+}
+
+// A link to a Studio address or a website URL.
+export function Go({ href, className, children }: { href: string; className: string; children: ReactNode }) {
+  if (href.startsWith('https://'))
+    return (
+      <a href={href} target='_blank' rel='noreferrer' className={className}>
+        {children}
+        <HugeiconsIcon icon={ArrowUpRight01Icon} size={16} aria-hidden />
+      </a>
+    );
+  const [to, query] = href.split('?');
+  return (
+    <Link
+      to={to as never}
+      search={(query ? Object.fromEntries(new URLSearchParams(query)) : undefined) as never}
+      className={className}
+    >
+      {children}
+      <HugeiconsIcon icon={ArrowRight01Icon} size={16} aria-hidden />
+    </Link>
+  );
+}
+
+export function Board({ manifest }: { manifest: Manifest }) {
+  const tiles = manifest.featured;
   // An Admin arranges the board from it: each tile's right-click menu moves it or takes it off (feature.ts).
   const arranging = canFeature(useMe());
-  const visualOrigins = useOrigins(manifest, visuals);
-  const fileOrigins = useFileOrigins(manifest, tiles.flatMap(p => p.feature.file ?? []));
-  const origins = { ...visualOrigins, ...fileOrigins };
+  const origins = useOrigins(manifest);
   const [open, setOpen] = useState<{ index: number; from: DOMRect } | null>(null);
   // The tile whose visual is out in the peek, and whether the peek has landed, so the board behind it rests (its tiles
   // hold still) only once the motion is over, never during it.
@@ -668,12 +855,18 @@ export function Board({ manifest }: { manifest: Manifest }) {
       started = true;
       const { ease, ms } = motionOf();
       tileEls.current.forEach((el, i) =>
-        el?.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], {
-          duration: ms('slower'),
-          delay: i * 70,
-          easing: ease,
-          fill: 'backwards',
-        }),
+        el?.animate(
+          [
+            { opacity: 0, transform: 'translateY(16px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          {
+            duration: ms('slower'),
+            delay: i * 70,
+            easing: ease,
+            fill: 'backwards',
+          },
+        ),
       );
       board.style.opacity = '';
     });
@@ -707,17 +900,23 @@ export function Board({ manifest }: { manifest: Manifest }) {
                 menu={
                   arranging && (
                     <ContextMenuContent className='min-w-44'>
-                      <ContextMenuItem disabled={i === 0} onClick={() => void changeFeatured({ op: 'move', by: -1 }, featuredId(tile.feature))}>
+                      <ContextMenuItem
+                        disabled={i === 0}
+                        onClick={() => void changeFeatured({ op: 'move', id: tile.id, by: -1 })}
+                      >
                         <HugeiconsIcon icon={ArrowLeft01Icon} /> Move earlier
                       </ContextMenuItem>
                       <ContextMenuItem
                         disabled={i === tiles.length - 1}
-                        onClick={() => void changeFeatured({ op: 'move', by: 1 }, featuredId(tile.feature))}
+                        onClick={() => void changeFeatured({ op: 'move', id: tile.id, by: 1 })}
                       >
                         <HugeiconsIcon icon={ArrowRight01Icon} /> Move later
                       </ContextMenuItem>
                       <ContextMenuSeparator />
-                      <ContextMenuItem variant='destructive' onClick={() => void changeFeatured({ op: 'remove' }, featuredId(tile.feature))}>
+                      <ContextMenuItem
+                        variant='destructive'
+                        onClick={() => void changeFeatured({ op: 'remove', id: tile.id })}
+                      >
                         <HugeiconsIcon icon={StarOffIcon} /> Remove from Featured
                       </ContextMenuItem>
                     </ContextMenuContent>

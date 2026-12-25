@@ -1,12 +1,12 @@
 // A page's story (a case study's, a product page's) as a document, written from its storyboard canvas, so the two are always the same story.
-//   node src/modules/visuals/node/story.ts [project…]     every project with a storyboard, or the ones named (<person>/<id>)
+//   node src/modules/visuals/node/story.ts [prototype…]     every prototype with a storyboard, or the ones named (<person>/<id>)
 // The dev server runs it whenever a storyboard is saved (vite.ts). The storyboard is the one to edit: each frame is a slide, read in rows
 // from the top left, with its title, its line, the version it shows, then its steps. One that's only words is part of the story too. A frame
 // named for notes ("Review notes") and sticky notes stay on the canvas.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { projectIds, projectPath } from './projects.ts';
+import { prototypeIds, prototypePath } from './prototypes.ts';
 
 export const STORYBOARD = 'storyboard.excalidraw';
 export const STORY = 'story.md';
@@ -51,26 +51,26 @@ export function storyOf(elements: Element[], picture: (id: string) => Picture | 
   return { title: title ? flow(words(title)) : 'Story', body: `${out.join('\n\n')}\n` };
 }
 
-// Every version in the project, by its permanent ID.
-function pictures(project: string) {
+// Every version in the prototype, by its permanent ID.
+function pictures(prototype: string) {
   const found = new Map<string, Picture>();
-  for (const file of fs.readdirSync(project, { recursive: true }) as string[]) {
+  for (const file of fs.readdirSync(prototype, { recursive: true }) as string[]) {
     if (!/[\\/]v\d+\.tsx$/.test(file)) continue;
-    const id = /@studio-id (\w+)/.exec(fs.readFileSync(path.join(project, file), 'utf8'))?.[1];
+    const id = /@studio-id (\w+)/.exec(fs.readFileSync(path.join(prototype, file), 'utf8'))?.[1];
     const name = path.basename(path.dirname(file)).replaceAll('-', ' ');
     if (id) found.set(id, { name: name[0].toUpperCase() + name.slice(1), path: file.split(path.sep).join('/') });
   }
   return found;
 }
 
-/** Writes a project's story from its storyboard, and says whether it changed. A story someone wrote themselves is left alone. */
-export function writeStory(project: string): boolean {
-  const file = path.join(project, STORY);
+/** Writes a prototype's story from its storyboard, and says whether it changed. A story someone wrote themselves is left alone. */
+export function writeStory(prototype: string): boolean {
+  const file = path.join(prototype, STORY);
   const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '---\ntitle: Story\n---\n';
   const head = /^---\n[\s\S]*?\n---\n/.exec(before)?.[0] ?? '';
   if (before.slice(head.length).trim() && !before.includes(FROM)) return false;
-  const { elements } = JSON.parse(fs.readFileSync(path.join(project, STORYBOARD), 'utf8')) as { elements: Element[] };
-  const known = pictures(project);
+  const { elements } = JSON.parse(fs.readFileSync(path.join(prototype, STORYBOARD), 'utf8')) as { elements: Element[] };
+  const known = pictures(prototype);
   const { title, body } = storyOf(elements, id => known.get(id));
   // Its permanent ID, and anything else its frontmatter says, stays.
   const after = `${head.replace(/^title:.*$/m, () => `title: ${JSON.stringify(title)}`)}\n${body}`;
@@ -82,9 +82,9 @@ export function writeStory(project: string): boolean {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = path.resolve('.');
   const named = process.argv.slice(2);
-  for (const id of named.length ? named : projectIds(root)) {
-    const project = projectPath(root, id);
-    if (fs.existsSync(path.join(project, STORYBOARD))) console.log(`${id}: ${writeStory(project) ? 'story written' : 'no change'}`);
+  for (const id of named.length ? named : prototypeIds(root)) {
+    const prototype = prototypePath(root, id);
+    if (fs.existsSync(path.join(prototype, STORYBOARD))) console.log(`${id}: ${writeStory(prototype) ? 'story written' : 'no change'}`);
     else if (named.length) console.log(`${id}: no ${STORYBOARD}`);
   }
 }

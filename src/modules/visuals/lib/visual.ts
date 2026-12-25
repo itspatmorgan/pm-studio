@@ -2,9 +2,9 @@ import type { FormatId } from './formats';
 
 // What a view says about itself as a visual's version, exported beside its default export:
 //   export const visual = defineVisual({ format: 'board-card', type: 'project-card', status: 'selected' });
-// A file declares its own facts, as a view declares /** @lofi */: a board, a render, the Visuals pages and an agent read
+// A file declares its own facts, as a view declares /** @lofi */: a board, a render, the visual's page and an agent read
 // them here. A view without `visual` is an ordinary view, not a visual. The visual itself is the folder its versions are
-// in (src/visuals/<project>/<visual>/v01.tsx…), named by the folder's name, like any folder in a prototype.
+// in (src/prototypes/<person>/<prototype>/<visual>/v01.tsx…), named by the folder's name, like any folder in a prototype.
 export type VisualMeta = {
   /** The format it's composed at first: where boards, thumbnails and a link to it draw it. */
   format: FormatId;

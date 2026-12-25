@@ -1,24 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { isClipAddress, type FeaturedItem } from './featured.ts';
 import { localPath, savedFilm } from './node/films.ts';
 import { STORY, STORYBOARD, writeStory } from './node/story.ts';
-import { projectIds, projectOf, projectPath } from './node/projects.ts';
+import { prototypeIds, prototypeOf, prototypePath } from './node/prototypes.ts';
 import { EXPORTS_FILE } from './saved.ts';
-import type { VisualProject } from './visuals.ts';
+import type { VisualPrototype } from './visuals.ts';
 
 const ROOT = path.resolve('.');
 const MIME: Record<string, string> = { mp4: 'video/mp4', jpg: 'image/jpeg', json: 'application/json' };
 
-// Two things of a project's are files a page asks for by address, and the published site gets only those the manifest
-// publishes, at the same address as in development:
-// - Featured clips, in their visual's project, which the dev server already serves at the site's root.
-// - Films, at /films/<film>/<file>. Here that's the cut on this computer (films/<film>/renders/), or the saved one when
-//   there's none. The published site gets the ones saved to the cloud.
+// A film is a file a page asks for by address, /films/<film>/<file>, and the published site gets only those the manifest
+// publishes, at the same address as in development. Here that's the cut on this computer (films/<film>/renders/), or the saved one when
+// there's none. The published site gets the ones saved to the cloud.
 export default function visuals(): Plugin[] {
   let outDir = '';
-  let srcDir = '';
   return [
     {
       // A storyboard saved writes its story again, so the canvas and the document never tell two versions of it (node/story.ts).
@@ -26,8 +22,8 @@ export default function visuals(): Plugin[] {
       apply: 'serve',
       configureServer(server) {
         server.watcher.on('change', file => {
-          // Only a project that has a story: any prototype may have a canvas by this name.
-          if (path.basename(file) !== STORYBOARD || !projectOf(ROOT, file) || !fs.existsSync(path.join(path.dirname(file), STORY))) return;
+          // Only a prototype that has a story: any prototype may have a canvas by this name.
+          if (path.basename(file) !== STORYBOARD || !prototypeOf(ROOT, file) || !fs.existsSync(path.join(path.dirname(file), STORY))) return;
           try {
             writeStory(path.dirname(file));
           } catch (error) {
@@ -68,7 +64,7 @@ export default function visuals(): Plugin[] {
           stream.pipe(res);
         });
         // A film made again marks its saved copy as changed since, which the manifest says. Watched apart from Vite, which
-        // would reload pages, perhaps one being filmed. The manifest is rebuilt as if a project's record had changed.
+        // would reload pages, perhaps one being filmed. The manifest is rebuilt as if a prototype's record had changed.
         const films = path.resolve('films');
         if (!fs.existsSync(films)) return;
         let timer: ReturnType<typeof setTimeout> | undefined;
@@ -76,7 +72,7 @@ export default function visuals(): Plugin[] {
           if (!name || !/^[\w-]+[\\/]renders[\\/][\w-]+\.(mp4|json)$/.test(name)) return;
           clearTimeout(timer);
           timer = setTimeout(() => {
-            const record = projectIds(ROOT).map(project => path.join(projectPath(ROOT, project), EXPORTS_FILE)).find(file => fs.existsSync(file));
+            const record = prototypeIds(ROOT).map(prototype => path.join(prototypePath(ROOT, prototype), EXPORTS_FILE)).find(file => fs.existsSync(file));
             if (record) server.watcher.emit('change', record);
           }, 1000);
         });
@@ -90,29 +86,20 @@ export default function visuals(): Plugin[] {
       apply: 'build',
       configResolved(config) {
         outDir = path.resolve(config.root, config.build.outDir);
-        srcDir = path.resolve(config.root);
       },
       closeBundle() {
         const manifest = path.join(outDir, 'prototypes', 'manifest.json');
         if (!fs.existsSync(manifest)) return;
         const { contributions } = JSON.parse(fs.readFileSync(manifest, 'utf8')) as {
-          contributions?: { visuals?: { featured?: FeaturedItem[]; projects?: VisualProject[] } };
+          contributions?: { visuals?: { prototypes?: VisualPrototype[] } };
         };
         const publish = (from: string, address: string) => {
           const to = path.join(outDir, address);
           fs.mkdirSync(path.dirname(to), { recursive: true });
           fs.copyFileSync(from, to);
         };
-        for (const { clip } of contributions?.visuals?.featured ?? [])
-          for (const address of clip ? [clip.video, clip.poster] : []) {
-            // The build's own check refuses a clip outside its project; this keeps the copy inside a project regardless.
-            if (!isClipAddress(address)) throw new Error(`Visuals: won't publish ${address}, which isn't a clip address.`);
-            const from = path.join(srcDir, address);
-            if (!fs.existsSync(from)) throw new Error(`Visuals: ${path.relative(process.cwd(), from)} is missing.`);
-            publish(from, address);
-          }
         // A film whose version is gone isn't published. Saved twice, the newer one is the film.
-        const films = (contributions?.visuals?.projects ?? []).flatMap(project => project.saved).filter(entry => entry.film && entry.visual);
+        const films = (contributions?.visuals?.prototypes ?? []).flatMap(prototype => prototype.saved).filter(entry => entry.film && entry.visual);
         for (const { film, path: file } of films.sort((a, b) => a.saved.localeCompare(b.saved)))
           if (fs.existsSync(path.resolve(file))) publish(path.resolve(file), film!);
           else this.warn(`${file} isn’t on this computer, so its page will say it isn’t there. Run pnpm media pull.`);

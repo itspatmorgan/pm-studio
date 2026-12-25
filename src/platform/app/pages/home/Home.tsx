@@ -2,8 +2,8 @@
 // (its `overview`, src/platform/app/modules.ts). The panel is narrow and centred, so it reads as a welcome rather
 // than a page to fill, and stays comfortable in the narrow window an agent's harness gives the app. The modules decide
 // what is worth showing and in what order, so a module added to the app can put something here with no change to this file.
-// A module whose contribution is visual (its `homeBoard`) changes the page: the greeting and a larger search take the
-// first screen, the board follows below them, and the panel's lists stay in the palette.
+// Featured prototypes (src/prototypes/featured.json) change the page: the greeting and a larger search take the first
+// screen, their board follows below, and the panel's lists stay in the palette.
 //
 // While you run the app locally it greets you and puts your own work first. The deployed site doesn't know who is
 // looking, so it names the app, adds the tagline from studio.config.json, and puts what colleagues come for first.
@@ -15,6 +15,7 @@ import { Search01Icon } from '@hugeicons/core-free-icons';
 import { Card } from '@/platform/systems/studio/components/card';
 import { APP_NAME, TAGLINE } from '@/platform/app/data/config';
 import { homeExtensions, installedModules, sectionPath } from '@/platform/app/extensions';
+import { Board } from '@/platform/modules/prototypes/featured/Board';
 import { useMyName } from '@/platform/app/data/files';
 import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 import { useOwnSearch } from '@/platform/app/shell/pageSearch';
@@ -34,7 +35,7 @@ export default function Home() {
   const name = useMyName();
   const first = name?.split(' ')[0];
   const heading = name === undefined ? '\u00a0' : first ? `Welcome back, ${first}` : APP_NAME;
-  const boards = homeExtensions(local, 'homeBoard');
+  const hasBoard = manifest.featured.length > 0;
   // Whether the page is scrolled to its top, which a marker at the top of the page tells, whatever element scrolls.
   const top = useRef<HTMLSpanElement>(null);
   const [atTop, setAtTop] = useState(true);
@@ -46,10 +47,10 @@ export default function Home() {
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [boards.length]);
+  }, [hasBoard]);
   useEffect(() => {
-    if (boards.length) void loadSearch();
-  }, [boards.length]);
+    if (hasBoard) void loadSearch();
+  }, [hasBoard]);
   // The search opens the ⌘K palette, the search every page has, put where a first-time visitor will see it.
   // Custom on purpose: the stock Button and Kbd looked like a control placed in the panel.
   const search = (className: string) => (
@@ -70,7 +71,7 @@ export default function Home() {
   // the greeting, one large search that works in place, and under it a row of ways in (each section on the rail), all
   // centred a little above the middle over a faint dot field. The board starts just below, its first row showing under a
   // fade so the page asks to be scrolled. The fade lifts once you do.
-  if (boards.length) {
+  if (hasBoard) {
     const field =
       'h-14 rounded-2xl bg-background px-5 text-base ring-1 ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] transition-shadow focus-within:ring-2 focus-within:ring-ring hover:ring-foreground/20';
     const places = installedModules().filter(({ app }) => app.rail === 'top');
@@ -111,7 +112,7 @@ export default function Home() {
             ))}
           </nav>
         </section>
-        {boards.map(({ spec, app }) => app.homeBoard && <app.homeBoard key={spec.id} manifest={manifest} />)}
+        <Board manifest={manifest} />
         <div
           aria-hidden
           className={cn(
@@ -134,7 +135,7 @@ export default function Home() {
         {search('border-b border-border')}
         {/* A little more space under the search than between sections, so the top of the list is as far from the line as the bottom is from the edge. */}
         <div className='pt-1.5'>
-          {homeExtensions(local, 'overview').map(
+          {homeExtensions(local).map(
             ({ spec, app }) => app.overview && <app.overview key={spec.id} manifest={manifest} />,
           )}
         </div>

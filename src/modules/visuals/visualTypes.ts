@@ -7,7 +7,7 @@
 //   description: What it's for, in a sentence, then when to use it.
 //   metadata:
 //     label: Project card
-//     short: Card                   (its word in a project's navigation, "Card · Missed threats")
+//     short: Card                   (its word in a prototype's navigation, "Card · Missed threats")
 //     group: Website                (what it's for: Website, Writing, Social or Video)
 //     formats: board-card           (from lib/formats.ts, separated by commas)
 //     gives: "One 800×450 card for the grid of work…"                (what they get back, in a sentence or two)
@@ -17,7 +17,7 @@
 //   …how to make one: compose it, check it…
 //
 // To change a visual type, edit its skill; to add one, add a skill with this metadata. A design system overrides a
-// visual type for the projects that use it with a skill of its own of the same name (shared.tsx, instructionsFor).
+// visual type for the prototypes that use it with a skill of its own of the same name (shared.tsx, instructionsFor).
 // A visual names one in its versions' defineVisual (`type`), or none: a type is for a thing the studio makes again and again,
 // with a clear job and a skill worth writing. Other skills here (use-visuals) aren't
 // visual types.
@@ -71,7 +71,7 @@ function readVisualType(id: string, source: string, file: string): VisualType | 
   if (!formats.length || formats.some(f => !(f in FORMATS)))
     return `needs formats from lib/formats.ts (${Object.keys(FORMATS).join(', ')}).`;
   if (!text) return 'needs its instructions after the frontmatter: how to compose one, and how to check it.';
-  return { id, label, short, group: metadata.group as Group, description, gives, ships, formats: formats as FormatId[], file, text };
+  return { id, label, short, group: metadata.group as Group, description, gives, ships, formats: formats as FormatId[], file };
 }
 
 /** Every visual type, in folder order. `problems` names each visual type's skill that can't be read, with the reason. */

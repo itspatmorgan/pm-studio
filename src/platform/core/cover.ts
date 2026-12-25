@@ -67,7 +67,8 @@ export type CoverRequest = {
   still?: number;
   /** A picture for a shared link instead of a card (src/platform/core/share.ts): one, in light mode, at 1200 × 630. */
   kind?: 'share';
-  /** A page of the studio itself to take instead of a view's (a screen's address, with its scene), for a share picture. */
+  /** A page of the studio itself to take instead of a view's: a document's or canvas's own, or, for a share picture, the
+   *  one a screen shows. It's taken in the picture's colour mode (?studio-theme=). */
   page?: string;
 };
 

@@ -68,9 +68,9 @@ export const contributedArtifactActions = (context: ArtifactActionContext, manif
   );
 
 /** The modules with something for the front page, in the order they show there. */
-export const homeExtensions = (local: boolean, slot: 'overview' | 'homeBoard'): readonly InstalledModule[] =>
+export const homeExtensions = (local: boolean): readonly InstalledModule[] =>
   installed
-    .filter(({ app }) => app[slot])
+    .filter(({ app }) => app.overview)
     .sort(
       (a, b) =>
         (a.app.homeOrder?.[local ? 'local' : 'deployed'] ?? a.app.order) -

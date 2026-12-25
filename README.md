@@ -8,8 +8,7 @@ Patrick Morgan's personal studio: where he prototypes, makes the visuals for his
 
 ## What's here
 
-- **Prototypes** in `src/prototypes/`: the redesign of itspatmorgan.com and the explorations that led to it, Rua dos Azulejos, Pattern Engine, Pixel Mark, Tide, and maps of Design Studio and the current itspatmorgan.com.
-- **Visuals** in `src/visuals/`: projects of brand and creative visuals (case study scenes, feature art, project cards, identity), each drawn at the formats it's used in and exported from here.
+- **Prototypes** in `src/prototypes/`: the redesign of itspatmorgan.com and the explorations that led to it, Rua dos Azulejos, Pattern Engine, Pixel Mark, Tide, maps of Design Studio and the current itspatmorgan.com, and the case studies. Each keeps its **visuals** (case study scenes, article covers, project cards, films) beside its views, drawn at the formats they're used in and exported from here.
 - **Systems** in `src/systems/`: Website, the design system of [itspatmorgan.com](https://itspatmorgan.com), is the default; Paper is the one its redesign is built with; Material is there to test against.
 
 ## A lab for Design Studio
@@ -18,7 +17,7 @@ PM Studio is where Design Studio features are proven before they're offered to e
 
 So this studio differs from Design Studio on purpose. The main differences:
 
-- **Team modules** in `src/modules/`: **Visuals** (brand and creative visuals in projects, with formats, versions and export), **Media** (large files kept in a private bucket instead of Git), **Screens** (live frames of the studio's own pages, for mapping its journeys) and **Functions** (server code for prototypes, such as calling a model with a secret key).
+- **Team modules** in `src/modules/`: **Visuals** (brand and creative visuals in prototypes, with formats, versions and export), **Media** (large files kept in a private bucket instead of Git), **Screens** (live frames of the studio's own pages, for mapping its journeys) and **Functions** (server code for prototypes, such as calling a model with a secret key).
 - **Immersive**: any page can fill the window with the studio folded into one mark, for showing work to people meeting it for the first time.
 - **Share cards**: a link to a prototype or visual shows that item's own title and picture, and the studio has its own card.
 - **Covers**: Prototypes and Systems cards show a picture of the work.

@@ -1,3 +1,4 @@
+import type { FeaturedItem } from '../../modules/prototypes/featured/featured';
 import type { ArtifactDescription, PlacedFolderArtifact } from '@/platform/core/modules';
 import type { ReactNode } from 'react';
 import type { SystemContentMap } from '@/platform/modules/systems/content/map';
@@ -79,6 +80,8 @@ export type PlatformReferenceGroup = {
 };
 
 export type Manifest = {
+  // What the front page's board shows, in order (src/platform/modules/prototypes/featured/featured.ts).
+  featured: FeaturedItem[];
   prototypes: PrototypeRef[];
   sections: Record<string, PrototypeRef[]>;
   // What each enabled module's build.ts adds, by module ID (src/platform/core/modules/index.ts, ModuleBuild). Read it with `contribution`.

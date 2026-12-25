@@ -30,7 +30,7 @@ export default function DeletePrototypeDialog({ proto, open, onOpenChange }: Pro
     try {
       await deletePrototype(proto);
       onOpenChange(false);
-      // Back to its section's index (/prototypes, /visuals), keeping that index's filters in place if it's already open.
+      // Back to its section's index (such as /prototypes), keeping that index's filters in place if it's already open.
       // Leave an open item before invalidating it.
       const index = `/${itemSectionKey(proto.contributorKey) ?? 'prototypes'}`;
       if (router.state.location.pathname !== index) await navigate({ to: index as never });

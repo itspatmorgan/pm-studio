@@ -19,10 +19,17 @@ const SETTLE = 2500;
 const EMBEDDED = typeof window !== 'undefined' && window.self !== window.top;
 /** Whether cards on this page draw covers: not inside an embedded page. */
 export const drawsCovers = !EMBEDDED;
-export function ItemCover({ item, aspect = 16 / 10 }: { item: PrototypeInfo; aspect?: number }) {
-  const picture = useCoverPicture(item.cover);
-  return picture ? <CoverPicture coverKey={picture} aspect={aspect} /> : <LiveCover item={item} aspect={aspect} />;
+export function ItemCover({ item, file = item.cover, aspect = 16 / 10 }: ItemCoverProps) {
+  const picture = useCoverPicture(file);
+  if (picture) return <CoverPicture coverKey={picture} aspect={aspect} />;
+  return <LiveCover item={item} file={file} aspect={aspect} />;
 }
+type ItemCoverProps = {
+  item: PrototypeInfo;
+  /** The file it shows, by its permanent ID, in place of the item's cover (an artifact's card on the Overview). */
+  file?: string;
+  aspect?: number;
+};
 
 /** The key of the picture of a file, by its permanent ID, when one has been taken of it as it is now. */
 export function useCoverPicture(studioId: string | undefined): string | undefined {
@@ -63,7 +70,7 @@ export function CoverPicture({
   );
 }
 
-function LiveCover({ item, aspect }: { item: PrototypeInfo; aspect: number }) {
+function LiveCover({ item, file: shown, aspect }: { item: PrototypeInfo; file?: string; aspect: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [near, setNear] = useState(false);
@@ -85,16 +92,16 @@ function LiveCover({ item, aspect }: { item: PrototypeInfo; aspect: number }) {
     };
   }, []);
   useEffect(() => {
-    if (!near || origin || !item.cover) return;
+    if (!near || origin || !shown) return;
     let live = true;
     void withItems(item).then(proto => {
-      const file = proto.artifacts.find(a => a.studioId === item.cover);
+      const file = proto.artifacts.find(a => a.studioId === shown);
       if (live && file) setOrigin({ proto, item: file });
     });
     return () => {
       live = false;
     };
-  }, [near, origin, item]);
+  }, [near, origin, item, shown]);
   useEffect(() => {
     if (!origin || settled) return;
     const timer = setTimeout(() => setSettled(true), SETTLE);
@@ -112,7 +119,7 @@ function LiveCover({ item, aspect }: { item: PrototypeInfo; aspect: number }) {
     >
       {near && origin && width > 0 && (
         <ArtifactHost
-          request={{ reference: origin.item.path.split('/').at(-1)!, origin, surface: 'canvas' }}
+          request={{ reference: origin.item.path.split('/').at(-1)!, origin, surface: 'prototypes/card' }}
           width={width}
           height={height}
           viewport={viewport}

@@ -11,60 +11,60 @@ import { Button } from '#studio/components';
 import { canExport, canSave } from './exporting.ts';
 import { ExportDialog, requestExport } from './ExportDialog.tsx';
 import { NewVisualDialog } from './NewVisualDialog.tsx';
-import { SavedMark, VisualMenu } from './ProjectOverview.tsx';
+import { SavedMark, VisualMenu } from './VisualMenu.tsx';
 import { EXPORTS_PAGE, exportsLink, SavedExports } from './SavedExports.tsx';
 import { Cover, data, leadOf, visualName, visualsOf } from './shared.tsx';
 import { VisualPage } from './VisualPage.tsx';
 
-// What the module knows about a prototype: its project, and its visuals by their folders.
-function useProject(proto: Prototype) {
+// What the module knows about a prototype: its prototype, and its visuals by their folders.
+function usePrototype(proto: Prototype) {
   const index = data(useManifest());
-  const project = index?.projects.find(p => p.studioId === proto.studioId);
-  const visuals = index && project ? visualsOf(index, project) : [];
-  return { project, visuals, visualAt: (folder: PlacedFolderArtifact) => visuals.find(v => v.folder === folder.path) };
+  const prototype = index?.prototypes.find(p => p.studioId === proto.studioId);
+  const visuals = index && prototype ? visualsOf(index, prototype) : [];
+  return { prototype, visuals, visualAt: (folder: PlacedFolderArtifact) => visuals.find(v => v.folder === folder.path) };
 }
 
 function VisualCover({ proto, folder }: FolderArtifactProps) {
-  const visual = useProject(proto).visualAt(folder);
+  const visual = usePrototype(proto).visualAt(folder);
   const item = proto.artifacts.find(a => a.studioId === folder.lead);
   return <Cover visual={visual} origin={item && { proto, item }} />;
 }
 
 function VisualCardMenu({ proto, folder }: FolderArtifactProps) {
-  const { project, visualAt } = useProject(proto);
+  const { prototype, visualAt } = usePrototype(proto);
   const visual = visualAt(folder);
-  if (!project || !visual) return null;
+  if (!prototype || !visual) return null;
   return (
     <>
-      <VisualMenu visual={visual} proto={proto} project={project} from={visual.id} />
+      <VisualMenu visual={visual} proto={proto} prototype={prototype} from={visual.id} />
       {canExport() && <ExportDialog from={visual.id} />}
     </>
   );
 }
 
 function VisualMark({ proto, folder }: FolderArtifactProps) {
-  const { project, visualAt } = useProject(proto);
+  const { prototype, visualAt } = usePrototype(proto);
   const visual = visualAt(folder);
-  return project && visual ? <SavedMark project={project} visual={visual} /> : null;
+  return prototype && visual ? <SavedMark prototype={prototype} visual={visual} /> : null;
 }
 
 // Exports what's selected, each at the version its card shows: where the files go is the action, and the Export dialog it
 // opens lists the files and what they're drawn at.
 function ExportSelected({ proto, folders }: { proto: Prototype; folders: readonly PlacedFolderArtifact[] }) {
-  const { project, visualAt } = useProject(proto);
+  const { prototype, visualAt } = usePrototype(proto);
   const me = useMe();
   const navigate = useNavigate();
   const chosen = folders.flatMap(folder => visualAt(folder) ?? []);
-  if (!project || !chosen.length) return null;
+  if (!prototype || !chosen.length) return null;
   const from = 'selection';
   const choose = (destination: 'download' | 'save') =>
     requestExport({
       from,
       destination,
-      project,
+      prototype,
       versions: chosen.map(visual => leadOf(visual).studioId),
       label: chosen.length === 1 ? visualName(chosen[0]!) : `${chosen.length} visuals`,
-      onView: () => void navigate(exportsLink(project) as never),
+      onView: () => void navigate(exportsLink(prototype) as never),
     });
   return (
     <>
@@ -100,11 +100,11 @@ export const exportsPage: PrototypePage = {
   label: 'Exports',
   icon: CloudIcon,
   shown: ({ proto, manifest }) => {
-    const project = data(manifest)?.projects.find(p => p.studioId === proto.studioId);
-    return import.meta.env.DEV && Boolean(project && (project.saved.length > 0 || canSave()));
+    const prototype = data(manifest)?.prototypes.find(p => p.studioId === proto.studioId);
+    return import.meta.env.DEV && Boolean(prototype && (prototype.saved.length > 0 || canSave()));
   },
   Page: ({ proto }) => {
-    const { project, visuals } = useProject(proto);
-    return project ? <SavedExports project={project} visuals={visuals} proto={proto} /> : null;
+    const { prototype, visuals } = usePrototype(proto);
+    return prototype ? <SavedExports prototype={prototype} visuals={visuals} proto={proto} /> : null;
   },
 };

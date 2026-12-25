@@ -83,9 +83,6 @@ export type ModuleApp = {
   // Where its overview sits on the front page, low first, when that differs from `order`: while you run the app locally
   // (where your own work comes first) and on the deployed site (where what colleagues come for does).
   homeOrder?: { local?: number; deployed?: number };
-  // A full-width area below the front page's panel, for a module whose front page contribution is visual rather than a
-  // list: the panel stays narrow and first, and this fills the space under it. Modules with one show in `homeOrder`.
-  homeBoard?: ComponentType<{ manifest: Manifest }>;
   // Groups of its own in the palette, drawn with PaletteItem. Its section is already among the palette's places, which
   // are the navigation's (src/platform/app/shell/places.ts).
   palette?: ComponentType<PaletteContext>;

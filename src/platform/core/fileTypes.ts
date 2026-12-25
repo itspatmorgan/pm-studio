@@ -29,9 +29,6 @@ export type HostSurfaceSpec = {
   id: EmbedSurface;
   scopes: readonly ArtifactAvailabilityContext['scope'][];
   references: 'same-prototype';
-  // File types it shows live, by ID, beside the ones that name it in their capabilities.embeds. A module's host lists the
-  // types it was made for here, so those types needn't know the module.
-  fileTypes?: readonly string[];
 };
 export const validHostSurface = (id: unknown): id is EmbedSurface =>
   typeof id === 'string' && /^(document|canvas|[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*)$/.test(id);

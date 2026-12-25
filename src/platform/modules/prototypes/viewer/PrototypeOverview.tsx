@@ -16,7 +16,7 @@ import { FILE_TYPES, fileTypeModules } from '@/platform/app/data/fileTypes';
 import type { Artifact, Prototype } from '@/platform/app/data/types';
 import { folderArtifactAt, folderArtifactApp } from '@/platform/app/extensions';
 import { CollectionCard } from '@/platform/app/items/CollectionCard';
-import { CoverPicture, useCoverPicture } from '@/platform/app/items/ItemCover';
+import { ItemCover, drawsCovers, useCoverPicture } from '@/platform/app/items/ItemCover';
 import { ItemGrid } from '@/platform/app/items/ItemGrid';
 import { ContributorAvatar } from '@/platform/app/shell/ContributorAvatar';
 import { Button } from '@/platform/systems/studio/components/button';
@@ -67,7 +67,7 @@ export default function PrototypeOverview({ proto }: { proto: Prototype }) {
           icon={fileTypeModules[item.fileType]?.icon ?? CursorInWindowIcon}
           title={artifactLabel(item.path, proto)}
           description={FILE_TYPES[item.fileType]?.label}
-          cover={<ArtifactPicture item={item} />}
+          cover={<ArtifactPicture proto={proto} item={item} />}
         />
       );
     const { Cover, Menu, Mark, Selection, icon } = folderArtifactApp(folder)!;
@@ -186,10 +186,12 @@ function FolderHeading({ folder }: { folder: string }) {
   );
 }
 
-// A file's picture on its card: the one taken of it, or its type's icon where there's none.
-function ArtifactPicture({ item }: { item: Artifact }) {
+// A file's picture on its card: the one taken of it. Until there is one, a file a card can show is drawn live, as on the
+// gallery, and any other shows its type's icon.
+function ArtifactPicture({ proto, item }: { proto: Prototype; item: Artifact }) {
   const picture = useCoverPicture(item.studioId);
-  if (picture) return <CoverPicture coverKey={picture} aspect={16 / 10} />;
+  if (picture || (drawsCovers && FILE_TYPES[item.fileType]?.cover))
+    return <ItemCover item={proto} file={item.studioId} />;
   return (
     <div className='grid aspect-[16/10] place-items-center text-muted-foreground' aria-hidden>
       <HugeiconsIcon icon={fileTypeModules[item.fileType]?.icon ?? CursorInWindowIcon} size={24} strokeWidth={1.5} />

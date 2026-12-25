@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ArtifactDescription, FolderArtifact, ModuleBuild, ModuleCoverRequest } from '#studio/module';
-import { CLIP_FILE, FEATURED_FILE, clipAddress, FEATURED_FILE_ADDRESS, featuredDefaults, featuredFileDefaults, featuredId, isFeaturedLink, type FeaturedEntry, type FeaturedFile, type FeaturedItem } from './featured.ts';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { byOrder, nameFrom, parseOrder } from '#studio/files';
 import { loadVisualTypes, type VisualType } from './visualTypes.ts';
@@ -10,40 +9,11 @@ import { EXPORTS_FILE, FILM_ADDRESS, SAVED_DIR, savedProblems, type SavedFile } 
 import { drawingHash } from './node/drawing.ts';
 import { filmPrint } from './node/films.ts';
 import { leadOf } from './exportPlan.ts';
-import { isPrototype, projectDir } from './places.ts';
-import { projectIds, projectPath } from './node/projects.ts';
+import { prototypeDir } from './places.ts';
+import { prototypeIds, prototypePath } from './node/prototypes.ts';
 import { fileOfVersion, sizeAndType, standingOf } from './words.ts';
-import { STATUSES, type Status, type Visual, type VisualProject, type VisualVersion, type VisualsContribution } from './visuals.ts';
+import { STATUSES, type Status, type Visual, type VisualPrototype, type VisualVersion, type VisualsContribution } from './visuals.ts';
 
-// The module's drawing kit (Frame, formats, the parts visuals are made of).
-
-// The file a permanent prototype address names, with its prototype's title, or null when there's none or it's archived,
-// so the board never leads to something the published site leaves out.
-function prototypeFile(root: string, address: string): { title: string } | null {
-  const [, prototypeId, fileId] = FEATURED_FILE_ADDRESS.exec(address) ?? [];
-  const base = path.join(root, 'src', 'prototypes');
-  if (!fileId || !fs.existsSync(base)) return null;
-  const folders = (dir: string) => fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => path.join(dir, e.name));
-  const has = (dir: string): boolean =>
-    fs.readdirSync(dir, { withFileTypes: true }).some(entry => {
-      if (/^[._]|^(assets|hosted-media)$/.test(entry.name)) return false;
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) return has(full);
-      return /\.(tsx|jsx|screen)$/.test(entry.name) && new RegExp(`studio-id ${fileId}\\b|"studioId":\\s*"${fileId}"`).test(fs.readFileSync(full, 'utf8'));
-    });
-  for (const dir of folders(base).flatMap(folders)) {
-    let meta: { studioId?: string; title?: string; status?: string };
-    try {
-      meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
-    } catch {
-      continue; // the manifest reports it
-    }
-    if (meta.studioId === prototypeId) return meta.status !== 'archived' && has(dir) ? { title: meta.title ?? path.basename(dir) } : null;
-  }
-  return null;
-}
-
-const ID = /^[a-z][a-z0-9-]*$/;
 const VERSION = /^v(\d{2,})\.tsx$/;
 const HOSTED = 'hosted-media';
 
@@ -52,10 +22,9 @@ const HOSTED = 'hosted-media';
 const declaresVisual = (dir: string, files: string[]) =>
   files.some(file => /\bdefineVisual\s*\(/.test(fs.readFileSync(path.join(dir, file), 'utf8')));
 
-// Reads every prototype and src/visuals/ (places.ts), one folder per project, with meta.json (its title and order), and its
-// visuals as folders: a folder holding versions (v01.tsx, v02.tsx… each a view whose defineVisual declares its format,
+// Reads every prototype (places.ts), with its meta.json (its title and order), and its visuals as folders: a folder holding versions (v01.tsx, v02.tsx… each a view whose defineVisual declares its format,
 // visual type, and status) is a visual, named by its folder; a folder holding none groups visuals. Anything else in a
-// project (a brief, sources, its saved exports in hosted-media/ with their record, exports.json) is its own. Puts the index
+// prototype (a brief, sources, its saved exports in hosted-media/ with their record, exports.json) is its own. Puts the index
 // in the manifest and counts each problem, so a visual whose visual type, format or pick is wrong fails the build instead
 // of drawing wrongly on a board.
 export default {
@@ -65,32 +34,24 @@ export default {
       out.error(`visuals: ${where} ${message}`);
       errors++;
     };
-    const base = path.join(root, 'src', 'visuals');
-    const pathOf = (visual: Visual, file: string) => path.join(projectPath(root, visual.project), file);
+    const pathOf = (visual: Visual, file: string) => path.join(prototypePath(root, visual.prototype), file);
     const { types: TYPES, problems: typeProblems } = loadVisualTypes();
     for (const problem of typeProblems) fail('type', problem);
-    const projects: VisualProject[] = [];
+    const prototypes: VisualPrototype[] = [];
     const visuals: Visual[] = [];
-    const shelved = new Set<string>();
-    for (const project of projectIds(root)) {
-      const dir = projectPath(root, project);
-      const where = projectDir(project);
-      const inPrototype = isPrototype(project);
-      if (!inPrototype && !ID.test(project)) fail(where, 'needs a name of lowercase words and dashes.');
+    for (const prototype of prototypeIds(root)) {
+      const dir = prototypePath(root, prototype);
+      const where = prototypeDir(prototype);
       let meta: Record<string, unknown>;
       try {
         meta = JSON.parse(fs.readFileSync(path.join(dir, 'meta.json'), 'utf8'));
       } catch {
-        continue; // the manifest reports a missing or broken meta.json for every item of a section
+        continue; // the manifest reports a prototype's missing or broken meta.json
       }
-      // An archived project stays in a running studio, under Archived, and is left out of the published site.
-      if (meta.status === 'archived') {
-        shelved.add(project);
-        if (deploy) continue;
-      }
-      if (!inPrototype && typeof meta.line !== 'string') fail(`${where}/meta.json`, 'needs "line": a few words that introduce the project.');
+      // An archived prototype stays in a running studio, under Archived, and is left out of the published site.
+      if (meta.status === 'archived' && deploy) continue;
       const order = parseOrder(meta.order) ?? [];
-      const projectVisuals: Visual[] = [];
+      const prototypeVisuals: Visual[] = [];
       // Each version's drawing fingerprint, by permanent ID, to tell which saved exports were drawn from an older one.
       const drawings = new Map<string, string>();
 
@@ -158,10 +119,10 @@ export default {
         if (live.length > 1)
           fail(at, `has more than one live version (${live.map(v => v.path.split('/').at(-1)).join(', ')}); only the one in use keeps live.`);
         if (!versions.length) return;
-        projectVisuals.push({
-          id: `${project}/${folder}`,
-          project,
-          projectStudioId: String(meta.studioId ?? ''),
+        prototypeVisuals.push({
+          id: `${prototype}/${folder}`,
+          prototype,
+          prototypeStudioId: String(meta.studioId ?? ''),
           folder,
           type: visualType?.id ?? null,
           versions,
@@ -170,11 +131,11 @@ export default {
         });
       };
 
-      // The project's folders in its order: a folder with versions is a visual, and one without groups the visuals in it.
+      // The prototype's folders in its order: a folder with versions is a visual, and one without groups the visuals in it.
       const walk = (folder: string) => {
         const entries = fs.readdirSync(path.join(dir, folder), { withFileTypes: true }).filter(e => !e.name.startsWith('.'));
         const files = entries.filter(e => e.isFile() && VERSION.test(e.name)).map(e => e.name);
-        if (folder && files.length && (!inPrototype || declaresVisual(path.join(dir, folder), files))) {
+        if (folder && files.length && declaresVisual(path.join(dir, folder), files)) {
           // The navigation shows a visual's folder as one row, so anything else in it would be hidden there.
           const strays = entries.filter(e => e.isDirectory() || (e.isFile() && !VERSION.test(e.name)));
           for (const stray of strays)
@@ -182,14 +143,13 @@ export default {
           return readVisual(folder, files);
         }
         const dirs = entries
-          // Hosted media (its saved exports, node/export.ts) is files the project keeps, and a folder starting with _ holds
+          // Hosted media (its saved exports, node/export.ts) is files the prototype keeps, and a folder starting with _ holds
           // what its views share: neither holds visuals.
           .filter(e => e.isDirectory() && e.name !== HOSTED && !e.name.startsWith('_'))
           .map(e => ({ path: folder ? `${folder}/${e.name}` : e.name, name: e.name, dir: true }));
         for (const entry of byOrder(dirs, order)) walk(entry.path);
       };
       walk('');
-      if (typeof meta.studioId !== 'string') fail(`${where}/meta.json`, 'has no permanent identity yet: the dev server or pnpm studio identify assigns it.');
       // Its saved exports (saved.ts): each with the visual it's of and whether its version has changed since.
       let record: SavedFile = { formatVersion: 1, exports: [] };
       const recordFile = path.join(dir, EXPORTS_FILE);
@@ -206,7 +166,7 @@ export default {
       }
       const saved = record.exports
         .map(entry => {
-          const visual = projectVisuals.find(v => v.versions.some(version => version.studioId === entry.version));
+          const visual = prototypeVisuals.find(v => v.versions.some(version => version.studioId === entry.version));
           // A film has changed once this computer has made a different one. Elsewhere the saved one is the film.
           const drawing = entry.film ? (filmPrint(entry.film) ?? undefined) : drawings.get(entry.version);
           return {
@@ -217,79 +177,16 @@ export default {
           };
         })
         .sort((a, b) => b.saved.localeCompare(a.saved) || a.file.localeCompare(b.file));
-      // A prototype is a project here once it holds a visual or a saved export.
-      if (inPrototype && !projectVisuals.length && !saved.length) continue;
-      projects.push({
+      // A prototype is a prototype here once it holds a visual or a saved export.
+      if (!prototypeVisuals.length && !saved.length) continue;
+      prototypes.push({
         studioId: String(meta.studioId ?? ''),
-        id: project,
-        title: String(meta.title ?? project),
-        line: String(meta.line ?? ''),
-        visuals: projectVisuals.map(p => p.id),
+        id: prototype,
+        title: String(meta.title ?? prototype),
+        visuals: prototypeVisuals.map(p => p.id),
         saved,
       });
-      visuals.push(...projectVisuals);
-    }
-    // The board (src/visuals/featured.json): each entry names a visual by one of its versions, and the board draws its
-    // pick. What an entry leaves out comes from the visual's project, so featuring a visual needs nothing more.
-    const featured: FeaturedItem[] = [];
-    const featuredFile = path.join(base, FEATURED_FILE);
-    let entries: FeaturedEntry[] = [];
-    if (fs.existsSync(featuredFile))
-      try {
-        const file = JSON.parse(fs.readFileSync(featuredFile, 'utf8')) as FeaturedFile;
-        if (file.formatVersion !== 1 || !Array.isArray(file.featured)) throw new Error('shape');
-        entries = file.featured;
-      } catch {
-        fail(`src/visuals/${FEATURED_FILE}`, 'should be { "formatVersion": 1, "featured": [{ "visual": "<version id>", … }] }.');
-      }
-    const seen = new Set<string>();
-    for (const feature of entries) {
-      const isFile = typeof feature === 'object' && feature !== null && 'file' in feature;
-      const where = `${FEATURED_FILE}: "${isFile ? feature.file : feature?.visual}"`;
-      const visual = isFile ? undefined : visuals.find(v => v.versions.some(version => version.studioId === feature?.visual));
-      const file = isFile ? prototypeFile(root, feature.file) : null;
-      if (isFile && !file) {
-        fail(where, "is not the permanent address of a file in a prototype that isn't archived.");
-        continue;
-      }
-      if (!isFile && !visual) {
-        fail(where, "is not the permanent ID of any visual's version that isn't archived.");
-        continue;
-      }
-      // Two entries naming versions of one visual, or one file, feature it twice.
-      const id = visual?.id ?? featuredId(feature);
-      if (seen.has(id)) fail(where, `features ${id}, which another entry already does.`);
-      seen.add(id);
-      if (visual && !visual.selected) fail(where, 'has no selected version to show: pick one first.');
-      if (visual && shelved.has(visual.project)) fail(where, `is in ${visual.project}, which is archived: take it off the board or restore the project.`);
-      if (isFile && !(feature.size?.width >= 320 && feature.size?.height >= 200))
-        fail(where, 'needs "size": the width and height it\'s laid out at, such as { "width": 1440, "height": 900 }.');
-      const project = visual && projects.find(p => p.id === visual.project)!;
-      for (const key of ['line', 'title', 'summary'] as const)
-        if (feature[key] !== undefined && typeof feature[key] !== 'string') fail(where, `gives "${key}" as something other than text.`);
-      const defaults = project ? featuredDefaults(project) : featuredFileDefaults((feature as { file: string }).file, file!.title);
-      const links = feature.links ?? defaults.links;
-      if (!Array.isArray(links) || !links.length) fail(where, 'needs at least one link, or none written so it links to its project.');
-      for (const link of Array.isArray(links) ? links : [])
-        if (typeof link?.label !== 'string' || !link.label.trim()) fail(where, 'has a link without a label.');
-        else if (!isFeaturedLink(link.href))
-          fail(where, `links to "${link.href}": use a permanent Studio address or an https URL.`);
-      // A clip lives in its visual's project, so the project's maintainers keep it and a rename carries it along.
-      if (feature.clip && !project) fail(where, 'has a clip, which only a visual can have.');
-      for (const file of feature.clip && project ? [feature.clip.video, feature.clip.poster] : [])
-        if (typeof file !== 'string' || !CLIP_FILE.test(file))
-          fail(where, `names its clip "${file}": give a path inside the project, like hosted-media/featured/${project!.id}.mp4.`);
-        else if (!fs.existsSync(path.join(projectPath(root, project!.id), file))) fail(where, `is missing ${projectDir(project!.id)}/${file}.`);
-      featured.push({
-        ...(isFile ? { file: feature.file, size: feature.size } : { visual: feature.visual }),
-        line: feature.line ?? defaults.line,
-        title: feature.title ?? defaults.title,
-        summary: feature.summary ?? defaults.summary,
-        links: Array.isArray(links) ? links : [],
-        clip: feature.clip && project
-          ? { video: clipAddress(project.id, feature.clip.video), poster: clipAddress(project.id, feature.clip.poster) }
-          : null,
-      });
+      visuals.push(...prototypeVisuals);
     }
     // Each version, where it's shown elsewhere (an embed, a canvas, the canvas command line): named by its visual and
     // drawn whole at its format, as on the visual's own page. The name is the navigation's for the visual's folder
@@ -310,7 +207,7 @@ export default {
     const filmOf = (visual: Visual, version: VisualVersion, format: FormatId) => {
       const address = version.film?.[format];
       if (!address) return [];
-      const saved = projects.find(p => p.id === visual.project)?.saved.find(entry => entry.film === address);
+      const saved = prototypes.find(p => p.id === visual.prototype)?.saved.find(entry => entry.film === address);
       return [filmPrint(address) ?? saved?.drawing ?? 'no film'];
     };
     const covers: ModuleCoverRequest[] = visuals.map(visual => {
@@ -318,7 +215,7 @@ export default {
       const format = FORMATS[lead.format];
       const source = fs.readFileSync(pathOf(visual, lead.path), 'utf8');
       return {
-        item: visual.projectStudioId,
+        item: visual.prototypeStudioId,
         artifact: { path: lead.path, studioId: lead.studioId },
         width: format.width,
         height: format.height,
@@ -328,18 +225,18 @@ export default {
         importsOf: [pathOf(visual, lead.path)],
       };
     });
-    // What a link to a project shows when it's shared: a visual drawn at a link preview's shape where one is (a link preview,
+    // What a link to a prototype shows when it's shared: a visual drawn at a link preview's shape where one is (a link preview,
     // then the board's wide tile), otherwise its first visual at its own format, fitted to the card.
     const CARD_SHAPES: FormatId[] = ['share-card', 'board-wide'];
     const shares: ModuleCoverRequest[] = [];
-    for (const project of new Set(visuals.map(visual => visual.project))) {
-      const leads = visuals.filter(visual => visual.project === project).map(visual => ({ visual, lead: leadOf(visual) }));
+    for (const prototype of new Set(visuals.map(visual => visual.prototype))) {
+      const leads = visuals.filter(visual => visual.prototype === prototype).map(visual => ({ visual, lead: leadOf(visual) }));
       const carded = CARD_SHAPES.map(shape => leads.find(({ lead }) => lead.formats.includes(shape))).find(Boolean);
       const { visual, lead } = carded ?? leads[0]!;
       const format = CARD_SHAPES.find(shape => lead.formats.includes(shape)) ?? lead.format;
       const source = fs.readFileSync(pathOf(visual, lead.path), 'utf8');
       shares.push({
-        item: visual.projectStudioId,
+        item: visual.prototypeStudioId,
         artifact: { path: lead.path, studioId: lead.studioId },
         width: FORMATS[format].width,
         height: FORMATS[format].height,
@@ -352,9 +249,9 @@ export default {
     }
     // A visual in a prototype is one of its artifacts, wherever they show.
     const folders: Record<string, FolderArtifact[]> = {};
-    for (const visual of visuals.filter(visual => isPrototype(visual.project))) {
+    for (const visual of visuals) {
       const visualType = TYPES.find(type => type.id === visual.type);
-      (folders[visual.projectStudioId] ??= []).push({
+      (folders[visual.prototypeStudioId] ??= []).push({
         path: visual.folder,
         lead: leadOf(visual).studioId,
         label: [visualType?.short, nameOf(visual.folder)].filter(Boolean).join(' · '),
@@ -363,7 +260,7 @@ export default {
       });
     }
     return {
-      data: { projects, visuals, types: TYPES, featured } satisfies VisualsContribution,
+      data: { prototypes, visuals, types: TYPES } satisfies VisualsContribution,
       errors,
       describes,
       folders,

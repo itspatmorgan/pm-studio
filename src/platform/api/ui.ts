@@ -39,12 +39,17 @@ export { CollectionCard } from '../app/items/CollectionCard.tsx';
 /** A captured cover's picture (src/platform/node/lib/covers.ts), and the key of the one taken of a file as it is now, by its
  * permanent ID, if there is one: a card shows the picture, and draws the file live only without one. */
 export { CoverPicture, useCoverPicture } from '../app/items/ItemCover.tsx';
+/** A prototype's file drawn live in a box, over its picture until it has drawn, for a page that plays the work itself; and
+ * the hooks such a page needs: its box's size, whether it's near the screen, and whether there's a pointer. */
+export { LivePreview, useHover, useNear, useSize } from '../app/items/LivePreview.tsx';
 /** The grid of cards a collection's index draws, for a page that shows only cards. Its children are <li>s, one card each. */
 export { ItemGrid } from '../app/items/ItemGrid.tsx';
 /** One item in a Collection's list view, or in a home block. */
 export { ItemRow } from '../app/items/ItemRow.tsx';
 /** The "…" menu on any item's card, row or page header, given its actions in groups (only those that apply). */
 export { ActionMenu } from '../app/items/ActionMenu.tsx';
+/** The menu entry that features a prototype or one of its artifacts on the front page, or takes it off, for an Admin. A hook. */
+export { useFeatureAction } from '../modules/prototypes/featured/feature.ts';
 /** One entry in an ActionMenu. */
 export type { MenuAction } from '../app/items/ActionMenu.tsx';
 /** An item's "…" menu on its card or row: the same actions as its navigation's menu (reach it; for its owner or a section
