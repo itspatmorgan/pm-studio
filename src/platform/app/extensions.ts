@@ -26,10 +26,6 @@ export function extensions<P extends keyof ModuleApp>(
 /** The enabled modules with an app, in `order`: for the rail and the places that list modules themselves. */
 export const installedModules = (): readonly InstalledModule[] => installed;
 
-/** The browser half of a section's item type (ModuleApp.itemType), by the section's key, if its module has one. */
-export const itemTypeExtension = (key: string) =>
-  extensions('itemType').find(({ spec }) => spec.section?.key === key)?.value;
-
 /** The browser half of a folder artifact (ModuleApp.folderArtifact), from the module that added it. */
 export const folderArtifactApp = (folder: PlacedFolderArtifact) =>
   extensions('folderArtifact').find(({ spec }) => spec.id === folder.module)?.value;

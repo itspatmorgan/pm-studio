@@ -545,10 +545,10 @@ test('the canvas check asks every view to say which screen it is shown at', asyn
 test("the canvas check reads a module section item's own address, and still refuses another item's", async () => {
   const { default: canvasType } = await import('./type.ts');
   const prototype = {
-    contributor: 'visuals',
+    contributor: 'boards',
     id: 'launch',
     studioId: '3456789abcdefghj',
-    address: '/visuals/3456789abcdefghj',
+    address: '/boards/3456789abcdefghj',
     artifacts: [{ studioId: 'abcdefghjkmnpqrs', systemUsage: 'assigned' as const }],
   };
   const source = (link: string, viewport?: number) =>
@@ -559,7 +559,7 @@ test("the canvas check reads a module section item's own address, and still refu
     });
   assert.deepEqual(
     canvasType.check!({
-      source: source('/visuals/3456789abcdefghj/artifacts/abcdefghjkmnpqrs', 800),
+      source: source('/boards/3456789abcdefghj/artifacts/abcdefghjkmnpqrs', 800),
       frontmatter: null,
       prototype,
     }),
@@ -567,7 +567,7 @@ test("the canvas check reads a module section item's own address, and still refu
   );
   assert.match(
     canvasType.check!({
-      source: source('/visuals/3456789abcdefghj/artifacts/abcdefghjkmnpqrs'),
+      source: source('/boards/3456789abcdefghj/artifacts/abcdefghjkmnpqrs'),
       frontmatter: null,
       prototype,
     }).join(' '),
@@ -575,7 +575,7 @@ test("the canvas check reads a module section item's own address, and still refu
   );
   assert.match(
     canvasType.check!({
-      source: source('/visuals/bcdefghjkmnpqrst/artifacts/abcdefghjkmnpqrs', 800),
+      source: source('/boards/bcdefghjkmnpqrst/artifacts/abcdefghjkmnpqrs', 800),
       frontmatter: null,
       prototype,
     }).join(' '),

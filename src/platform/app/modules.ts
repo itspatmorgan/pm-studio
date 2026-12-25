@@ -86,16 +86,6 @@ export type ModuleApp = {
   // Groups of its own in the palette, drawn with PaletteItem. Its section is already among the palette's places, which
   // are the navigation's (src/platform/app/shell/places.ts).
   palette?: ComponentType<PaletteContext>;
-  // The browser half of its section's item type (module.ts declares the rest, ItemType), for items that need more than a
-  // prototype's viewer. All optional: `tree` adjusts the item's file tree (it gets the policy its type's declaration
-  // makes and returns its own, to add bundles, its own pages or a creation dialog); `landing` is the module's own page for an item, shown at the item's own address
-  // (/<section>/<id>) in place of its first file; and `shows` names the files the landing shows in place of the viewer,
-  // so opening one of them from the navigation opens it in the landing (`item`). The navigation stays beside it.
-  itemType?: {
-    tree?: (base: FileTreePolicy) => FileTreePolicy;
-    landing?: ComponentType<{ proto: Prototype; item?: Artifact }>;
-    shows?: (item: Artifact) => boolean;
-  };
   // The browser half of its folder artifact (ModuleSpec.folderArtifact). `Page` opens one, in place of the viewer, at the
   // address of any of its files (`item`), beside the prototype's navigation. `create` makes one, from the "+" over a
   // prototype's artifacts. The rest draws one on its prototype's Overview, where the platform draws the card: `Cover`, its

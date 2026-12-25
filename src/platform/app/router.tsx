@@ -43,7 +43,7 @@ import { TAB_ID } from '@/platform/app/data/files';
 import { onMutation } from '@/platform/app/data/mutations';
 // Installs the enabled modules' apps, before this file reads their routes through extensions.ts.
 import '@/platform/app/modules';
-import { extensions, folderArtifactAt, itemTypeExtension, OVERVIEW, prototypePagesOf } from '@/platform/app/extensions';
+import { extensions, folderArtifactAt, OVERVIEW, prototypePagesOf } from '@/platform/app/extensions';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { APP_NAME } from '@/platform/app/data/config';
 import { loadReference } from '@/platform/app/docs/loadReference';
@@ -254,7 +254,7 @@ const contextItemRoute = createRoute({
 });
 
 // ?mode=source shows an item's text instead of the item (dev only): "Edit source" in its file menu.
-// source: the file's text. viewer: the ordinary viewer, for a file a section's landing would otherwise show (ModuleApp.itemType).
+// source: the file's text. viewer: the ordinary viewer, for a file a module's own page would otherwise show (ModuleApp.folderArtifact).
 type ItemSearch = { mode?: 'source' | 'viewer' };
 
 // Loads an item before the route renders, so the current one stays on screen until the next
@@ -543,29 +543,14 @@ const sectionItemRoute = createRoute({
   component: () => <PrototypeLayout proto={sectionItemRoute.useLoaderData().proto} />,
   notFoundComponent: NotFound,
 });
-// A section whose module has a landing for its items (ModuleApp.itemType) shows it in place of the viewer: at the item's
-// own address, and for the files it says it shows (`shows`), unless one is asked for its source or for the ordinary
-// viewer (?mode=viewer), where the tools of a view's own page, such as DialKit's panel, are.
-function SectionItemPage({ data, proto }: { data: ItemData | LandingData; proto: Prototype }) {
-  if (!('landing' in data)) return <ItemPage data={data} />;
-  const Landing = itemTypeExtension(proto.contributorKey)?.landing;
-  return Landing ? <Landing proto={proto} item={proto.artifacts.find(item => item.path === data.path)} /> : null;
-}
 const sectionItemIndexRoute = createRoute({
   getParentRoute: () => sectionItemRoute,
   path: '/',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: async ({ params, deps, cause }): Promise<ItemData | LandingData> => {
-    if (itemTypeExtension(params.contributor)?.landing) {
-      const { proto } = await loadProto(params);
-      return { landing: true, title: [proto.title, APP_NAME].join(' — ') };
-    }
-    return itemLoader(params, deps.mode, retainedIndexPath(sectionItemIndexRoute.id, cause));
-  },
+  loader: ({ params, deps, cause }) =>
+    itemLoader(params, deps.mode, retainedIndexPath(sectionItemIndexRoute.id, cause)),
   head: titleOf,
-  component: () => (
-    <SectionItemPage data={sectionItemIndexRoute.useLoaderData()} proto={sectionItemRoute.useLoaderData().proto} />
-  ),
+  component: () => <ItemPage data={sectionItemIndexRoute.useLoaderData()} />,
   notFoundComponent: NotFound,
 });
 // A module section item's file, by its permanent identity.
@@ -573,18 +558,14 @@ const sectionItemArtifactRoute = createRoute({
   getParentRoute: () => sectionItemRoute,
   path: 'artifacts/$artifact',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: async ({ params, deps }): Promise<ItemData | LandingData> => {
+  loader: async ({ params, deps }) => {
     const { proto } = await loadProto(params);
     const item = findArtifactByIdentity(proto, params.artifact);
     if (!item) throw notFound();
-    const type = itemTypeExtension(params.contributor);
-    if (type?.landing && type.shows?.(item) && !deps.mode) return landingData(proto, item);
     return itemLoader(params, deps.mode);
   },
   head: titleOf,
-  component: () => (
-    <SectionItemPage data={sectionItemArtifactRoute.useLoaderData()} proto={sectionItemRoute.useLoaderData().proto} />
-  ),
+  component: () => <ItemPage data={sectionItemArtifactRoute.useLoaderData()} />,
   notFoundComponent: NotFound,
 });
 // The system content's files, by path.

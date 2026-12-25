@@ -135,7 +135,7 @@ A section of items declares its item type in `module.ts` (`section.items`, `Item
 
 `section.owns` lists files at the section's top that the module keeps, which only Admins change.
 
-The browser half is `itemType` in `app.tsx`: `landing`, the module's own page for an item at its address (with one, an item needs no first file); `shows`, the files that page shows in place of the viewer; and `tree`, changes to its file tree. `itemTypeOf`, `itemSectionKey` and `offersAction` on `#studio/data` read an item's type. Where an item's files are shown elsewhere (an embed, a canvas), its module's build names them and gives a fixed size for a file drawn at one: `describes`, returned beside its data by `ModuleBuild.manifest`, keyed by file ID. The app and the canvas command line both read it, so a file is sized the same everywhere.
+An item opens in the prototype viewer. `itemTypeOf`, `itemSectionKey` and `offersAction` on `#studio/data` read an item's type. Where an item's files are shown elsewhere (an embed, a canvas), its module's build names them and gives a fixed size for a file drawn at one: `describes`, returned beside its data by `ModuleBuild.manifest`, keyed by file ID. The app and the canvas command line both read it, so a file is sized the same everywhere.
 
 The dev server reads declarations once, as it starts: after editing a `module.ts`, restart it.
 
@@ -190,18 +190,9 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `overview` | app | 0.x | A block of its own on the front page, usually a few of its items. |
 | `homeOrder` | app | 0.x | Where its front page block sits, locally and on the published site, when that differs from `order`. |
 | `palette` | app | 0.x | Groups of its own in the ⌘K palette and the front page's search, in `order`, each entry a `PaletteItem` (`#studio/ui`), found by its label and keywords. The shell draws the dividers, and lists every section the navigation goes to under Places. |
-| `itemType` | app | experimental | The browser half of its section's item type, for items that need more than the prototype viewer (members below). |
 | `folderArtifact` | app | experimental | The browser half of its [folder artifact](#folder-artifacts) (members below). |
 | `prototypePages` | app | experimental | Pages it adds to prototypes, listed under Overview in their navigation, at `/prototypes/<id>/<page>`, each with an ID no other module's page uses: something about the whole prototype that isn't one of its artifacts. |
 | `landing` | app | stable | Where the shared `/documentation` address opens, or undefined to leave the default. |
-
-### app.tsx (ModuleApp.itemType)
-
-| Point | Runs in | Status | What it does |
-| --- | --- | --- | --- |
-| `tree` | app | experimental | Adjusts the item's file tree, given the policy its type's declaration makes: bundles, its own pages, a creation dialog. |
-| `landing` | app | experimental | The module's own page for an item, at the item's address, in place of its first file. |
-| `shows` | app | experimental | The files that page shows in place of the viewer, so opening one from the navigation opens it there. |
 
 ### app.tsx (ModuleApp.folderArtifact)
 

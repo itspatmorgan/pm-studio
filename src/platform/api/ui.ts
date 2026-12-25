@@ -52,9 +52,6 @@ export { ActionMenu } from '../app/items/ActionMenu.tsx';
 export { useFeatureAction } from '../modules/prototypes/featured/feature.ts';
 /** One entry in an ActionMenu. */
 export type { MenuAction } from '../app/items/ActionMenu.tsx';
-/** An item's "…" menu on its card or row: the same actions as its navigation's menu (reach it; for its owner or a section
- * item's maintainers, rename, archive or restore, and delete). Place it in the card's "card-wrap" group. */
-export { default as ItemMenu } from '../modules/prototypes/gallery/PrototypeCardMenu.tsx';
 /** A compiled Markdown page with its title, description and table of contents. */
 export { DocLayout } from '../app/docs/DocLayout.tsx';
 /** The app path relative links in a shown document resolve from. */
