@@ -1,0 +1,2006 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "studioVersion": 1,
+  "studioId": "y482vjm71x0sht6t",
+  "elements": [
+    {
+      "autoResize": true,
+      "baseFontSize": null,
+      "boundElements": [],
+      "containerId": null,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "mxo6lnvtmgg5nw",
+      "index": "a0",
+      "labelPosition": null,
+      "lineHeight": 1.25,
+      "originalText": "How Rua dos Azulejos evolved",
+      "seed": 681372878,
+      "text": "How Rua dos Azulejos evolved",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 2051137151,
+      "verticalAlign": "top",
+      "width": 525.28,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "autoResize": true,
+      "baseFontSize": null,
+      "boundElements": [],
+      "containerId": null,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxo6lnvtepv01x",
+      "index": "a1",
+      "labelPosition": null,
+      "lineHeight": 1.25,
+      "originalText": "1. Restoration",
+      "seed": 258769657,
+      "text": "1. Restoration",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 707824881,
+      "verticalAlign": "top",
+      "width": 184.04,
+      "x": 0,
+      "y": 110
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxo6lnvvb0tkle",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 300,
+      "id": "mxo6lnvun39g7",
+      "index": "a2",
+      "link": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/amd8wttcn94q5m93",
+      "seed": 473851831,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 3,
+      "versionNonce": 949991071,
+      "width": 480,
+      "x": 0,
+      "y": 165
+    },
+    {
+      "autoResize": false,
+      "baseFontSize": null,
+      "boundElements": [],
+      "containerId": null,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 75,
+      "id": "mxo6lnvuiofcj9",
+      "index": "a3",
+      "labelPosition": null,
+      "lineHeight": 1.25,
+      "originalText": "Made from a single prompt: a four-step game of cleaning, mending and finishing one weathered facade, drawn in 2D.",
+      "seed": 1856531368,
+      "text": "Made from a single prompt: a four-step game of\ncleaning, mending and finishing one weathered\nfacade, drawn in 2D.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 72,
+      "versionNonce": 112554225,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 0,
+      "y": 890.06
+    },
+    {
+      "autoResize": true,
+      "baseFontSize": null,
+      "boundElements": [],
+      "containerId": null,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxo6lnvu7bbw2i",
+      "index": "a4",
+      "labelPosition": null,
+      "lineHeight": 1.25,
+      "originalText": "2. Tile Wall",
+      "seed": 359413150,
+      "text": "2. Tile Wall",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 2043513535,
+      "verticalAlign": "top",
+      "width": 153.17,
+      "x": 760,
+      "y": 110
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxo6lnvvb0tkle",
+          "type": "arrow"
+        },
+        {
+          "id": "mxo6lnvvaz7srx",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 300,
+      "id": "mxo6lnvv1h8p0g",
+      "index": "a5",
+      "link": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/hhhxhvtfr228aee2",
+      "seed": 1699260550,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 4,
+      "versionNonce": 2075444401,
+      "width": 480,
+      "x": 760,
+      "y": 165
+    },
+    {
+      "autoResize": false,
+      "baseFontSize": null,
+      "boundElements": [],
+      "containerId": null,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 75,
+      "id": "mxo6lnvvck40k6",
+      "index": "a6",
+      "labelPosition": null,
+      "lineHeight": 1.25,
+      "originalText": "The facade becomes a 3D wall. Pull out a tile and turn it, move through five centuries, change the light, or have Nano Banana make a new pattern.",
+      "seed": 543579882,
+      "text": "The facade becomes a 3D wall. Pull out a tile and\nturn it, move through five centuries, change the\nlight, or have Nano Banana make a new pattern.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 1199295674,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 760,
+      "y": 1233
+    },
+    {
+      "autoResize": true,
+      "baseFontSize": null,
+      "boundElements": [],
+      "containerId": null,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxo6lnvv9xtpmf",
+      "index": "a7",
+      "labelPosition": null,
+      "lineHeight": 1.25,
+      "originalText": "9. House to house",
+      "seed": 1536187400,
+      "text": "9. House to house",
+      "textAlign": "left",
+      "type": "text",
+      "version": 6,
+      "versionNonce": 1208526231,
+      "verticalAlign": "top",
+      "width": 237.04,
+      "x": 6080,
+      "y": 110
+    },
+    {
+      "autoResize": false,
+      "baseFontSize": null,
+      "boundElements": [],
+      "containerId": null,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 125,
+      "id": "mxo6lnvv4pyrqa",
+      "index": "a9",
+      "labelPosition": null,
+      "lineHeight": 1.25,
+      "originalText": "A tour walks down the street and opens one house\nper tradition, at your pace. Houses that looked like\ntwins were rebuilt, so no two neighbors match. One\nhonors a Google Doodle for Portugal Day.",
+      "seed": 1001672943,
+      "text": "A tour walks down the street and opens one house\nper tradition, at your pace. Houses that looked like\ntwins were rebuilt, so no two neighbors match. One\nhonors a Google Doodle for Portugal Day.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 5,
+      "versionNonce": 248458212,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 6080,
+      "y": 890
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxo6lnvvptm6t5",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mxo6lnvv1h8p0g",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 0,
+      "id": "mxo6lnvvb0tkle",
+      "index": "aA",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          0
+        ]
+      ],
+      "seed": 1925957644,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mxo6lnvun39g7",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 1714155295,
+      "width": 280,
+      "x": 480,
+      "y": 315
+    },
+    {
+      "autoResize": true,
+      "baseFontSize": null,
+      "boundElements": [],
+      "containerId": "mxo6lnvvb0tkle",
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mxo6lnvvptm6t5",
+      "index": "aB",
+      "labelPosition": null,
+      "lineHeight": 1.25,
+      "originalText": "Too much information,\nnot immersive enough",
+      "seed": 2138078366,
+      "text": "Too much information,\nnot immersive enough",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1445287505,
+      "verticalAlign": "middle",
+      "width": 211.12,
+      "x": 514.44,
+      "y": 290
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxo6lnvvbj5jzz",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mxpfdvgnrr8h4z",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mxo6lnvvaz7srx",
+      "index": "aC",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          0
+        ]
+      ],
+      "seed": 341698659,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mxo6lnvv1h8p0g",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 5,
+      "versionNonce": 759793841,
+      "width": 280,
+      "x": 1240,
+      "y": 315
+    },
+    {
+      "autoResize": true,
+      "baseFontSize": null,
+      "boundElements": [],
+      "containerId": "mxo6lnvvaz7srx",
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mxo6lnvvbj5jzz",
+      "index": "aD",
+      "labelPosition": null,
+      "lineHeight": 1.25,
+      "originalText": "Still a blocky model,\nnot a real place",
+      "seed": 865914617,
+      "text": "Still a blocky model,\nnot a real place",
+      "textAlign": "center",
+      "type": "text",
+      "version": 4,
+      "versionNonce": 1048335127,
+      "verticalAlign": "middle",
+      "width": 190.32,
+      "x": 1284.84,
+      "y": 290
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 338,
+      "id": "tb7iLnwe9SqFhvcmvgzYL",
+      "index": "aE",
+      "link": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/zdxnva1fwgbqdkcd",
+      "seed": 748344593,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 134,
+      "versionNonce": 2113008369,
+      "width": 480,
+      "x": 0,
+      "y": 508.53
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgnh2b1o8",
+      "lineHeight": 1.25,
+      "originalText": "Live: the wall at any hour",
+      "seed": 798643603,
+      "strokeColor": "#868e96",
+      "text": "Live: the wall at any hour",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1543346100,
+      "verticalAlign": "top",
+      "width": 189.36,
+      "x": 760,
+      "y": 473
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/wall-tile.jpg",
+      "height": 300,
+      "id": "mxpfdvgn7ws1jl",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1491862486,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 791053880,
+      "width": 480,
+      "x": 760,
+      "y": 508
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgnz4o842",
+      "lineHeight": 1.25,
+      "originalText": "Any tile comes out in your hand",
+      "seed": 583834621,
+      "strokeColor": "#868e96",
+      "text": "Any tile comes out in your hand",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 583458057,
+      "verticalAlign": "top",
+      "width": 237.79,
+      "x": 760,
+      "y": 816
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/wall-glaze-bench.jpg",
+      "height": 300,
+      "id": "mxpfdvgnuir8pn",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 250536130,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 36653466,
+      "width": 480,
+      "x": 760,
+      "y": 851
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgnmz58sc",
+      "lineHeight": 1.25,
+      "originalText": "Glaze Bench, for painting your own",
+      "seed": 1976699904,
+      "strokeColor": "#868e96",
+      "text": "Glaze Bench, for painting your own",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 655447542,
+      "verticalAlign": "top",
+      "width": 263.91,
+      "x": 760,
+      "y": 1159
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxpfdvgn4ti93b",
+      "lineHeight": 1.25,
+      "originalText": "3. First street",
+      "seed": 1256940073,
+      "text": "3. First street",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1328067415,
+      "verticalAlign": "top",
+      "width": 174.14,
+      "x": 1520,
+      "y": 110
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxpfdvgo8f58qr",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "../hosted-media/pictures/evolution/first-street.jpg",
+      "height": 300,
+      "id": "mxpfdvgnrr8h4z",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 275675900,
+      "status": "saved",
+      "type": "image",
+      "version": 2,
+      "versionNonce": 1507090063,
+      "width": 480,
+      "x": 1520,
+      "y": 165
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgnh4k4en",
+      "lineHeight": 1.25,
+      "originalText": "Whole houses, pictured by Nano Banana",
+      "seed": 924876848,
+      "strokeColor": "#868e96",
+      "text": "Whole houses, pictured by Nano Banana",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 314735486,
+      "verticalAlign": "top",
+      "width": 306.51,
+      "x": 1520,
+      "y": 473
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/first-tile.jpg",
+      "height": 300,
+      "id": "mxpfdvgnvxaa3x",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 2103467218,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1729193030,
+      "width": 480,
+      "x": 1520,
+      "y": 508
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgn70twjq",
+      "lineHeight": 1.25,
+      "originalText": "The 3D tile stays, for a closer look",
+      "seed": 1543991964,
+      "strokeColor": "#868e96",
+      "text": "The 3D tile stays, for a closer look",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 188911326,
+      "verticalAlign": "top",
+      "width": 255.42,
+      "x": 1520,
+      "y": 816
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 75,
+      "id": "mxpfdvgnl44j06",
+      "lineHeight": 1.25,
+      "originalText": "The wall becomes a street to stroll along, made of photorealistic houses. One small tile in 3D looks real in a way a whole 3D building never did.",
+      "seed": 1606614453,
+      "text": "The wall becomes a street to stroll along, made of\nphotorealistic houses. One small tile in 3D looks\nreal in a way a whole 3D building never did.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1230665138,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 1520,
+      "y": 890
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxpfdvgnb36bfm",
+      "lineHeight": 1.25,
+      "originalText": "4. A house of your own",
+      "seed": 752667215,
+      "text": "4. A house of your own",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 749323689,
+      "verticalAlign": "top",
+      "width": 304.6,
+      "x": 2280,
+      "y": 110
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxpfdvgo8f58qr",
+          "type": "arrow"
+        },
+        {
+          "id": "mxpfdvgo4f2c2a",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "../hosted-media/pictures/evolution/house-form-first.jpg",
+      "height": 300,
+      "id": "mxpfdvgn6s7os0",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1622791765,
+      "status": "saved",
+      "type": "image",
+      "version": 3,
+      "versionNonce": 1375672179,
+      "width": 480,
+      "x": 2280,
+      "y": 165
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgn4fo85",
+      "lineHeight": 1.25,
+      "originalText": "First: everything asked at once",
+      "seed": 19328040,
+      "strokeColor": "#868e96",
+      "text": "First: everything asked at once",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 354433003,
+      "verticalAlign": "top",
+      "width": 228.47,
+      "x": 2280,
+      "y": 473
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/house-form.jpg",
+      "height": 300,
+      "id": "mxpfdvgnut969i",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 43747454,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1384299641,
+      "width": 480,
+      "x": 2280,
+      "y": 508
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgnywpfff",
+      "lineHeight": 1.25,
+      "originalText": "Then: one question at a time",
+      "seed": 1379883970,
+      "strokeColor": "#868e96",
+      "text": "Then: one question at a time",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1317165667,
+      "verticalAlign": "top",
+      "width": 212.66,
+      "x": 2280,
+      "y": 816
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/house-postcard.jpg",
+      "height": 300,
+      "id": "mxpfdvgnrkw73z",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 2048359598,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1313172990,
+      "width": 480,
+      "x": 2280,
+      "y": 851
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgn79ayxo",
+      "lineHeight": 1.25,
+      "originalText": "A postcard to keep or send",
+      "seed": 1569573323,
+      "strokeColor": "#868e96",
+      "text": "A postcard to keep or send",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 571846532,
+      "verticalAlign": "top",
+      "width": 202.34,
+      "x": 2280,
+      "y": 1159
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 100,
+      "id": "mxpfdvgn5epyhl",
+      "lineHeight": 1.25,
+      "originalText": "A blank house waits for your design. The browser lays the tiles as you choose, so it’s instant, free and open to everyone. Your design travels in its link.",
+      "seed": 63783918,
+      "text": "A blank house waits for your design. The browser\nlays the tiles as you choose, so it’s instant, free\nand open to everyone. Your design travels in its\nlink.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1743072594,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 2280,
+      "y": 1233
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxpfdvgnvb4cu",
+      "lineHeight": 1.25,
+      "originalText": "5. An arrival",
+      "seed": 1877801496,
+      "text": "5. An arrival",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1625886656,
+      "verticalAlign": "top",
+      "width": 160.45,
+      "x": 3040,
+      "y": 110
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxpfdvgo4f2c2a",
+          "type": "arrow"
+        },
+        {
+          "id": "mxsg9viq6x289l",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "../hosted-media/pictures/evolution/arrival-wall.jpg",
+      "height": 300,
+      "id": "mxpfdvgn6onqcu",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 377453670,
+      "status": "saved",
+      "type": "image",
+      "version": 5,
+      "versionNonce": 38976535,
+      "width": 480,
+      "x": 3040,
+      "y": 165
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgnkgdkn9",
+      "lineHeight": 1.25,
+      "originalText": "First: a sign on a blank wall",
+      "seed": 1571519745,
+      "strokeColor": "#868e96",
+      "text": "First: a sign on a blank wall",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1830423446,
+      "verticalAlign": "top",
+      "width": 205.17,
+      "x": 3040,
+      "y": 473
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/arrival-city.jpg",
+      "height": 300,
+      "id": "mxpfdvgnn8xhvq",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 557250654,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1570978983,
+      "width": 480,
+      "x": 3040,
+      "y": 508
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgnxr56a2",
+      "lineHeight": 1.25,
+      "originalText": "Then: Lisbon behind it",
+      "seed": 643481039,
+      "strokeColor": "#868e96",
+      "text": "Then: Lisbon behind it",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 942270657,
+      "verticalAlign": "top",
+      "width": 165.9,
+      "x": 3040,
+      "y": 816
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/arrival-painting.jpg",
+      "height": 300,
+      "id": "mxpfdvgn1wsnqp",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1826165614,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1562927611,
+      "width": 480,
+      "x": 3040,
+      "y": 851
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgntxeugk",
+      "lineHeight": 1.25,
+      "originalText": "The name is painted as you arrive",
+      "seed": 1645590657,
+      "strokeColor": "#868e96",
+      "text": "The name is painted as you arrive",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1224999580,
+      "verticalAlign": "top",
+      "width": 251.43,
+      "x": 3040,
+      "y": 1159
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 100,
+      "id": "mxpfdvgooi7tgm",
+      "lineHeight": 1.25,
+      "originalText": "You arrive somewhere now. The camera starts on the sign as it’s painted, then pulls back to the blank house. The street ends at a lookout that says Até amanhã, “see you tomorrow”.",
+      "seed": 1507822203,
+      "text": "You arrive somewhere now. The camera starts on\nthe sign as it’s painted, then pulls back to the\nblank house. The street ends at a lookout that says\nAté amanhã, “see you tomorrow”.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1011309324,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 3040,
+      "y": 1233
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxpfdvgoirgc3w",
+      "lineHeight": 1.25,
+      "originalText": "6. One street",
+      "seed": 1070043388,
+      "text": "6. One street",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 33808432,
+      "verticalAlign": "top",
+      "width": 170.35,
+      "x": 3800,
+      "y": 110
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgo30cb3f",
+      "lineHeight": 1.25,
+      "originalText": "First: each picture arrived with its own sky and light",
+      "seed": 1975452438,
+      "strokeColor": "#868e96",
+      "text": "First: each picture arrived with its own sky and light",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 386113502,
+      "verticalAlign": "top",
+      "width": 387.21,
+      "x": 3800,
+      "y": 473
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/skies-one.jpg",
+      "height": 300,
+      "id": "mxpfdvgo71f8s1",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1724476246,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1421520752,
+      "width": 480,
+      "x": 3800,
+      "y": 508
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgog9s3dd",
+      "lineHeight": 1.25,
+      "originalText": "Then: one sky, level roofs and lamps",
+      "seed": 197847938,
+      "strokeColor": "#868e96",
+      "text": "Then: one sky, level roofs and lamps",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1883033432,
+      "verticalAlign": "top",
+      "width": 273.06,
+      "x": 3800,
+      "y": 816
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxpfdvgodpsqpq",
+      "lineHeight": 1.25,
+      "originalText": "7. After dark",
+      "seed": 1584695224,
+      "text": "7. After dark",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 859154360,
+      "verticalAlign": "top",
+      "width": 165.4,
+      "x": 4560,
+      "y": 110
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxsg9virlseuiy",
+          "type": "arrow"
+        },
+        {
+          "id": "mxsgah2u3cirm5",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "../hosted-media/pictures/evolution/night-first.jpg",
+      "height": 300,
+      "id": "mxpfdvgoz4g2zr",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 615837092,
+      "status": "saved",
+      "type": "image",
+      "version": 7,
+      "versionNonce": 482070270,
+      "width": 480,
+      "x": 4560,
+      "y": 165
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgot82kjv",
+      "lineHeight": 1.25,
+      "originalText": "First: the day, tinted blue",
+      "seed": 262837175,
+      "strokeColor": "#868e96",
+      "text": "First: the day, tinted blue",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1028954849,
+      "verticalAlign": "top",
+      "width": 187.03,
+      "x": 4560,
+      "y": 473
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/night.jpg",
+      "height": 300,
+      "id": "mxpfdvgogqqc65",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1032803175,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 845591555,
+      "width": 480,
+      "x": 4560,
+      "y": 508
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgo6ki4hc",
+      "lineHeight": 1.25,
+      "originalText": "Then: true night, with windows lit",
+      "seed": 960360491,
+      "strokeColor": "#868e96",
+      "text": "Then: true night, with windows lit",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 990774818,
+      "verticalAlign": "top",
+      "width": 253.43,
+      "x": 4560,
+      "y": 816
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxsgah2unlqy3f",
+          "type": "arrow"
+        },
+        {
+          "id": "mxsgah2vedpa4x",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "../hosted-media/pictures/evolution/today-tour.jpg",
+      "height": 300,
+      "id": "mxpfdvgo87jj28",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 44363422,
+      "status": "saved",
+      "type": "image",
+      "version": 4,
+      "versionNonce": 1871002021,
+      "width": 480,
+      "x": 6080,
+      "y": 165
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgosxf3wx",
+      "lineHeight": 1.25,
+      "originalText": "The tour opens each house in turn",
+      "seed": 1438906141,
+      "strokeColor": "#868e96",
+      "text": "The tour opens each house in turn",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 38102450,
+      "verticalAlign": "top",
+      "width": 255.42,
+      "x": 6080,
+      "y": 473
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/today-doodle.jpg",
+      "height": 300,
+      "id": "mxpfdvgoto76l4",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1135474763,
+      "status": "saved",
+      "type": "image",
+      "version": 2,
+      "versionNonce": 875799353,
+      "width": 480,
+      "x": 6080,
+      "y": 508
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxpfdvgot6jgi4",
+      "lineHeight": 1.25,
+      "originalText": "Dia de Portugal, after the Google Doodle",
+      "seed": 1211001709,
+      "strokeColor": "#868e96",
+      "text": "Dia de Portugal, after the Google Doodle",
+      "textAlign": "left",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 850273495,
+      "verticalAlign": "top",
+      "width": 307.84,
+      "x": 6080,
+      "y": 816
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxpfdvgop6n86z",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mxpfdvgn6s7os0",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mxpfdvgo8f58qr",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          0
+        ]
+      ],
+      "seed": 601886898,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mxpfdvgnrr8h4z",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1692948837,
+      "width": 280,
+      "x": 2000,
+      "y": 315
+    },
+    {
+      "autoResize": true,
+      "containerId": "mxpfdvgo8f58qr",
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 75,
+      "id": "mxpfdvgop6n86z",
+      "lineHeight": 1.25,
+      "originalText": "Each new house cost\nmoney, so visitors\ncouldn’t add one",
+      "seed": 1583000713,
+      "text": "Each new house cost\nmoney, so visitors\ncouldn’t add one",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1076097394,
+      "verticalAlign": "middle",
+      "width": 196.77,
+      "x": 2041.62,
+      "y": 277.5
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxpfdvgop6aqgj",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mxpfdvgn6onqcu",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mxpfdvgo4f2c2a",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          0
+        ]
+      ],
+      "seed": 278673369,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mxpfdvgn6s7os0",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 1,
+      "versionNonce": 1941400774,
+      "width": 280,
+      "x": 2760,
+      "y": 315
+    },
+    {
+      "autoResize": true,
+      "containerId": "mxpfdvgo4f2c2a",
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mxpfdvgop6aqgj",
+      "lineHeight": 1.25,
+      "originalText": "You landed on a wall,\nwith no city in sight",
+      "seed": 1172104549,
+      "text": "You landed on a wall,\nwith no city in sight",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 763368399,
+      "verticalAlign": "middle",
+      "width": 202.59,
+      "x": 2798.7,
+      "y": 290
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxsg9txe5ldvtb",
+      "lineHeight": 1.25,
+      "originalText": "Also then: a Tile Atlas of the traditions",
+      "seed": 815055105,
+      "strokeColor": "#868e96",
+      "text": "Also then: a Tile Atlas of the traditions",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 785127080,
+      "verticalAlign": "top",
+      "width": 289.87,
+      "x": 0,
+      "y": 855
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxsg9viq6x289l",
+          "type": "arrow"
+        },
+        {
+          "id": "mxsg9virlseuiy",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "../hosted-media/pictures/evolution/skies-arrived.jpg",
+      "height": 229,
+      "id": "mxsg9viqbhghyh",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 755090234,
+      "status": "saved",
+      "type": "image",
+      "version": 3,
+      "versionNonce": 218042978,
+      "width": 480,
+      "x": 3800,
+      "y": 200
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxsg9viqffr763",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mxsg9viqbhghyh",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0.5,
+      "id": "mxsg9viq6x289l",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          -0.5
+        ]
+      ],
+      "seed": 909382485,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mxpfdvgn6onqcu",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 943106258,
+      "width": 280,
+      "x": 3520,
+      "y": 315
+    },
+    {
+      "autoResize": true,
+      "containerId": "mxsg9viq6x289l",
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mxsg9viqffr763",
+      "lineHeight": 1.25,
+      "originalText": "Every picture had its\nown sky and height",
+      "seed": 1153760636,
+      "text": "Every picture had its\nown sky and height",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 784314600,
+      "verticalAlign": "middle",
+      "width": 191.57,
+      "x": 3564.22,
+      "y": 289.75
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxsg9virq0rn21",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mxpfdvgoz4g2zr",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0.5,
+      "id": "mxsg9virlseuiy",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          0.5
+        ]
+      ],
+      "seed": 1545840991,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mxsg9viqbhghyh",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 113291395,
+      "width": 280,
+      "x": 4280,
+      "y": 314.5
+    },
+    {
+      "autoResize": true,
+      "containerId": "mxsg9virlseuiy",
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mxsg9virq0rn21",
+      "lineHeight": 1.25,
+      "originalText": "Night was only a tint,\nwith every window dark",
+      "seed": 392333504,
+      "text": "Night was only a tint,\nwith every window dark",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1456844639,
+      "verticalAlign": "middle",
+      "width": 226.72,
+      "x": 4306.64,
+      "y": 289.75
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxsgah2u60tzs8",
+      "lineHeight": 1.25,
+      "originalText": "8. Sound",
+      "seed": 2042693141,
+      "text": "8. Sound",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1724255537,
+      "verticalAlign": "top",
+      "width": 116.48,
+      "x": 5320,
+      "y": 110
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxsgah2u3cirm5",
+          "type": "arrow"
+        },
+        {
+          "id": "mxsgah2unlqy3f",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "../hosted-media/pictures/evolution/sound-view.jpg",
+      "height": 300,
+      "id": "mxsgah2ubeiqgc",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1010096228,
+      "status": "saved",
+      "type": "image",
+      "version": 3,
+      "versionNonce": 1867770025,
+      "width": 480,
+      "x": 5320,
+      "y": 165
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxsgah2ulo4o16",
+      "lineHeight": 1.25,
+      "originalText": "The Sound view: listen, mark a moment, shape each track",
+      "seed": 1726261819,
+      "strokeColor": "#868e96",
+      "text": "The Sound view: listen, mark a moment, shape each track",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 746059461,
+      "verticalAlign": "top",
+      "width": 429.98,
+      "x": 5320,
+      "y": 473
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/sound-timeline.jpg",
+      "height": 117,
+      "id": "mxsgah2umy4b9e",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 27727859,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 717236797,
+      "width": 480,
+      "x": 5320,
+      "y": 508
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxsgah2ub3cgm1",
+      "lineHeight": 1.25,
+      "originalText": "The street drops back whenever the guitar plays",
+      "seed": 818516629,
+      "strokeColor": "#868e96",
+      "text": "The street drops back whenever the guitar plays",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 1151521676,
+      "verticalAlign": "top",
+      "width": 363.58,
+      "x": 5320,
+      "y": 633
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 125,
+      "id": "mxsgah2uyec1m5",
+      "lineHeight": 1.25,
+      "originalText": "Every sound is a recording from Lisbon, mixed like a film: one thing at a time has your ear. A guitar player sits down the street and grows nearer as you walk. Each light has its own mix, made in the Sound view.",
+      "seed": 1642690722,
+      "text": "Every sound is a recording from Lisbon, mixed like\na film: one thing at a time has your ear. A guitar\nplayer sits down the street and grows nearer as\nyou walk. Each light has its own mix, made in the\nSound view.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1264015360,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 5320,
+      "y": 890
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxsgah2ueb09xr",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mxsgah2ubeiqgc",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mxsgah2u3cirm5",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          0
+        ]
+      ],
+      "seed": 118592560,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mxpfdvgoz4g2zr",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 2043202530,
+      "width": 280,
+      "x": 5040,
+      "y": 315
+    },
+    {
+      "autoResize": true,
+      "containerId": "mxsgah2u3cirm5",
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mxsgah2ueb09xr",
+      "lineHeight": 1.25,
+      "originalText": "Every sound played at once,\nwith nothing leading the ear",
+      "seed": 1281199776,
+      "text": "Every sound played at once,\nwith nothing leading the ear",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1911098483,
+      "verticalAlign": "middle",
+      "width": 265.2,
+      "x": 5047.4,
+      "y": 290
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxsgah2u6i0cp4",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mxpfdvgo87jj28",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mxsgah2unlqy3f",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          0
+        ]
+      ],
+      "seed": 1799048396,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mxsgah2ubeiqgc",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 480164774,
+      "width": 280,
+      "x": 5800,
+      "y": 315
+    },
+    {
+      "autoResize": true,
+      "containerId": "mxsgah2unlqy3f",
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mxsgah2u6i0cp4",
+      "lineHeight": 1.25,
+      "originalText": "Some houses were twins,\nand no one showed you round",
+      "seed": 1452967513,
+      "text": "Some houses were twins,\nand no one showed you round",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 989062173,
+      "verticalAlign": "middle",
+      "width": 284.13,
+      "x": 5797.94,
+      "y": 290
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 28,
+      "height": 35,
+      "id": "mxsgah2uj1dtym",
+      "lineHeight": 1.25,
+      "originalText": "10. Rain",
+      "seed": 20303969,
+      "text": "10. Rain",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1970812634,
+      "verticalAlign": "top",
+      "width": 107.74,
+      "x": 6840,
+      "y": 110
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxsgah2vedpa4x",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "../hosted-media/pictures/evolution/rain-end.jpg",
+      "height": 300,
+      "id": "mxsgah2ub3waew",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 966636219,
+      "status": "saved",
+      "type": "image",
+      "version": 2,
+      "versionNonce": 1395187516,
+      "width": 480,
+      "x": 6840,
+      "y": 165
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxsgah2ujn50fa",
+      "lineHeight": 1.25,
+      "originalText": "Blue hour at the lookout, in the rain",
+      "seed": 2000396197,
+      "strokeColor": "#868e96",
+      "text": "Blue hour at the lookout, in the rain",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 1100989266,
+      "verticalAlign": "top",
+      "width": 265.41,
+      "x": 6840,
+      "y": 473
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/rain-lookout-pair.jpg",
+      "height": 317,
+      "id": "mxsgah2u78g9b0",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 242108519,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 666881429,
+      "width": 480,
+      "x": 6840,
+      "y": 508
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxsgah2upi5ias",
+      "lineHeight": 1.25,
+      "originalText": "Ours (right) keeps only the sky of Nano Banana’s (left)",
+      "seed": 985100328,
+      "strokeColor": "#868e96",
+      "text": "Ours (right) keeps only the sky of Nano Banana’s (left)",
+      "textAlign": "left",
+      "type": "text",
+      "version": 5,
+      "versionNonce": 2059312895,
+      "verticalAlign": "top",
+      "width": 447.28,
+      "x": 6840,
+      "y": 833
+    },
+    {
+      "fileId": "../hosted-media/pictures/evolution/sound-rain.jpg",
+      "height": 300,
+      "id": "mxsgah2utzr1hj",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 522234455,
+      "status": "saved",
+      "type": "image",
+      "version": 1,
+      "versionNonce": 1492531228,
+      "width": 480,
+      "x": 6840,
+      "y": 868
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxsgah2vv2cc40",
+      "lineHeight": 1.25,
+      "originalText": "The rain has its own track, mixed for each light",
+      "seed": 1236906028,
+      "strokeColor": "#868e96",
+      "text": "The rain has its own track, mixed for each light",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 1361651156,
+      "verticalAlign": "top",
+      "width": 350.11,
+      "x": 6840,
+      "y": 1176
+    },
+    {
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 300,
+      "id": "mxsgah2vxf7ymb",
+      "link": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6",
+      "seed": 2039109321,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 1,
+      "versionNonce": 1694691241,
+      "width": 480,
+      "x": 6840,
+      "y": 1211
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 16,
+      "height": 20,
+      "id": "mxsgah2vxnlakr",
+      "lineHeight": 1.25,
+      "originalText": "Live: the street today, raining when Lisbon is",
+      "seed": 490014661,
+      "strokeColor": "#868e96",
+      "text": "Live: the street today, raining when Lisbon is",
+      "textAlign": "left",
+      "type": "text",
+      "version": 3,
+      "versionNonce": 833494580,
+      "verticalAlign": "top",
+      "width": 334.46,
+      "x": 6840,
+      "y": 1519
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 150,
+      "id": "mxsgah2v6x8pom",
+      "lineHeight": 1.25,
+      "originalText": "It rains when Lisbon does. The rain is drawn over the pictures the street already has, so no house is made again for it, and any house anyone designs gets rained on too. Only the sign and the lookout needed new skies. Its sound is made in code and mixed into every light.",
+      "seed": 41461958,
+      "text": "It rains when Lisbon does. The rain is drawn over\nthe pictures the street already has, so no house is\nmade again for it, and any house anyone designs\ngets rained on too. Only the sign and the lookout\nneeded new skies. Its sound is made in code and\nmixed into every light.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 2046649592,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 6840,
+      "y": 1562
+    },
+    {
+      "boundElements": [
+        {
+          "id": "mxsgah2vylemvn",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "mxsgah2ub3waew",
+        "focus": 0,
+        "gap": 8
+      },
+      "height": 0,
+      "id": "mxsgah2vedpa4x",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          0
+        ]
+      ],
+      "seed": 2026071245,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "mxpfdvgo87jj28",
+        "focus": 0,
+        "gap": 8
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 907024302,
+      "width": 280,
+      "x": 6560,
+      "y": 315
+    },
+    {
+      "autoResize": true,
+      "containerId": "mxsgah2vedpa4x",
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 50,
+      "id": "mxsgah2vylemvn",
+      "lineHeight": 1.25,
+      "originalText": "Always dry, whatever\nthe weather in Lisbon",
+      "seed": 586463363,
+      "text": "Always dry, whatever\nthe weather in Lisbon",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1299755757,
+      "verticalAlign": "middle",
+      "width": 205.5,
+      "x": 6597.25,
+      "y": 290
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 100,
+      "id": "mxsgcdriiiwman",
+      "lineHeight": 1.25,
+      "originalText": "Code cuts the sky out of every picture and runs one behind the whole street, from the sign to the lookout. Roofs line up, and a drainpipe with a lamp covers each join.",
+      "seed": 1065129621,
+      "text": "Code cuts the sky out of every picture and runs\none behind the whole street, from the sign to the\nlookout. Roofs line up, and a drainpipe with a lamp\ncovers each join.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 925101597,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 3800,
+      "y": 890
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 20,
+      "height": 75,
+      "id": "mxsgcdrjwaonp4",
+      "lineHeight": 1.25,
+      "originalText": "The light follows the sun over Lisbon, and after dark people are home: windows light up, and lamps glow where the houses meet.",
+      "seed": 739774870,
+      "text": "The light follows the sun over Lisbon, and after\ndark people are home: windows light up, and\nlamps glow where the houses meet.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 325470896,
+      "verticalAlign": "top",
+      "width": 480,
+      "x": 4560,
+      "y": 890
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff",
+    "gridSize": 20
+  },
+  "files": {}
+}

@@ -7,21 +7,21 @@
   "ownerContributorId": "g0t182676p1re4fm",
   "systemId": "mjtm3petbytyk4py",
   "order": [
-    "interactive-street.tsx",
-    "visual-breakdown.excalidraw",
-    "sound-design.tsx",
-    "evolution.excalidraw",
-    "background",
+    "street.tsx",
+    "visuals",
+    "visuals/featured-image",
+    "visuals/share-card",
+    "making-of",
+    "making-of/how-it-was-made.md",
+    "making-of/visual-breakdown.excalidraw",
+    "making-of/sound-design.tsx",
+    "making-of/design-brief.md",
+    "making-of/tile-history.md",
     "early-versions",
-    "background/design-brief.md",
-    "background/how-it-was-made.md",
-    "background/tile-history.md",
+    "early-versions/evolution.excalidraw",
     "early-versions/restoration.tsx",
     "early-versions/tile-atlas.tsx",
-    "early-versions/tile-wall.tsx",
-    "visuals",
-    "visuals/the-street",
-    "visuals/share-card",
-    "visuals/tour"
-  ]
+    "early-versions/tile-wall.tsx"
+  ],
+  "share": "g7yt8g8paema62dm"
 }

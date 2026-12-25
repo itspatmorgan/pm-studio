@@ -8,19 +8,19 @@
   "systemId": "h3km0jrgm7p9zny3",
   "order": [
     "listening-room.tsx",
-    "overview.md",
-    "visual-breakdown.excalidraw",
-    "system-design.md",
-    "sound-design.tsx",
+    "making-of",
+    "making-of/about-the-room.md",
+    "making-of/visual-breakdown.excalidraw",
+    "making-of/sound-design.tsx",
+    "making-of/system-design.md",
+    "making-of/how-it-works.md",
+    "making-of/sources-and-credits.md",
     "early-directions",
-    "background",
     "early-directions/radio.tsx",
     "early-directions/flooded-room.tsx",
     "early-directions/house-that-remembers.tsx",
     "early-directions/film-through-three-cities.tsx",
     "early-directions/music-video-storyboard.tsx",
-    "early-directions/verse-into-chorus.tsx",
-    "background/how-it-works.md",
-    "background/sources-and-credits.md"
+    "early-directions/verse-into-chorus.tsx"
   ]
 }

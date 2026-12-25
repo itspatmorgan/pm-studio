@@ -1,10 +1,10 @@
 # Working notes
 
-For whoever works on Rua dos Azulejos, person or agent. The underscore keeps this out of the list visitors see. What we're after is in [the design brief](./background/design-brief.md), and the history and every source are in [Tile History](./background/tile-history.md). Change those too when a change here makes them wrong.
+For whoever works on Rua dos Azulejos, person or agent. The underscore keeps this out of the list visitors see. What we're after is in [the design brief](./making-of/design-brief.md), and the history and every source are in [Tile History](./making-of/tile-history.md). Change those too when a change here makes them wrong.
 
 ## How the pages are arranged
 
-The four pages at the top are for everyone: use it, see how it's built, hear how it's mixed, see how it got here. `background/` is for reading. `early-versions/` keeps what came before the street. The order is in `meta.json`.
+The street comes first. `visuals/` holds what's in use outside it: its tile on the studio's Home and the picture its link shows. `making-of/` holds what supports it: how it was made, layer by layer, its sound, the brief and the history. `early-versions/` keeps what came before, starting with Evolution. The order is in `meta.json`.
 
 ## How the street behaves
 

@@ -88,7 +88,7 @@ What lets a module have its own section, items, pages and server routes on the s
 
 ### Featured
 
-The front page as a board of the prototypes a studio leads with. Documented in `src/platform/modules/prototypes/README.md` (Featured) and the Manual's `share.md`. Needs items 4 and 7, and package 10 for a tile's picture.
+The front page as a board of the prototypes a studio leads with. Documented in `src/platform/modules/prototypes/README.md` (Featured) and the Manual's `share.md`. Needs items 4 and 7, and package 10 for a tile's picture. A tile's label is its title.
 
 - In `src/platform/modules/prototypes/`: `featured/` with its test, `node/featured.ts`, `server.ts` with its test, `owns` in `module.ts`, `viewer/usePrototypeActions.tsx`. The live preview a tile and a visual share: `src/platform/app/items/LivePreview.tsx`. The host its tiles draw in (`prototypes/card`): `src/platform/app/artifacts/resolveArtifact.ts`, `src/platform/core/fileTypes.ts`. `build-manifest.js`, `src/platform/app/data/types.ts`, `src/platform/api/ui.ts`.
 - `Home.tsx`, with the larger search and its results on focus (`CommandPaletteDialog.tsx`, `pageSearch.ts`), which can go alone.
@@ -107,7 +107,7 @@ A picture on every card and every shared link, captured from the item itself. Do
 - What is shown: `src/platform/core/cover.ts` and `share.ts` and their tests, `cover` on a file type (`view/type.ts`), `file-types.js`, `src/platform/app/data/types.ts`, `src/platform/node/templates/prototype/meta.json`, the `meta` op in `src/platform/node/build/files/ops.js`.
 - Which pictures are wanted: `src/platform/node/lib/covers.ts` and its test, with `drawn-from.ts`, which follows a view's imports so a key changes only with what it draws. Overview asks for a picture of every artifact, so a document, canvas or diagram is captured as its own page (`data-diagram-zoom` in `src/platform/app/diagrams/DiagramViewport.tsx` hides its controls). Taking and keeping them: `cover-pictures.ts`, `src/platform/node/cli/studio-covers.js` (`studio.js`), `src/platform/node/build/vite-covers-plugin.js`.
 - `vite.config.ts` adds the covers plugin.
-- Drawing them: `src/platform/app/items/ItemCover.tsx` (with `src/platform/app/data/downloaded.ts` and `node/download.js` in Prototypes, which carry them in a downloaded file), `PrototypeCard.tsx`, `src/platform/modules/systems/pages/SystemCover.tsx`, `SystemsIndex.tsx`, with a system's own `cover.tsx` (Systems README, Structure; Studio's is `src/platform/systems/studio/cover.tsx`). A system's cover is drawn live and could go first.
+- Drawing them: `src/platform/app/items/arrival.ts` (how each one fades in), `src/platform/app/items/ItemCover.tsx` (with `src/platform/app/data/downloaded.ts` and `node/download.js` in Prototypes, which carry them in a downloaded file), `PrototypeCard.tsx`, `src/platform/modules/systems/pages/SystemCover.tsx`, `SystemsIndex.tsx`, with a system's own `cover.tsx` (Systems README, Structure; Studio's is `src/platform/systems/studio/cover.tsx`). A system's cover is drawn live and could go first.
 - Links: `src/platform/node/build/vite-social-metadata-plugin.js` and its test, and `share` in `studio.config.json`.
 
 ## Stays here

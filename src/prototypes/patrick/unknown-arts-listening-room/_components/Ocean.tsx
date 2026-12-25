@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import reel from '../hosted-media/found/memories.mp4';
-import { stage, still, type Stage } from '../_lib/gl';
+import { pictured, stage, still, type Stage } from '../_lib/gl';
 import { OCEAN } from '../_lib/oceanShader';
 import { Stems, type StemId } from '../_lib/stems';
 import css from './proofs.module.css';
@@ -18,7 +18,7 @@ const SURFACE = 2.1;
 const DEEP = -7;
 
 export function Ocean() {
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(pictured);
   const [under, setUnder] = useState(false);
   const [facing, setFacing] = useState(-1);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -53,7 +53,9 @@ export function Ocean() {
     let frame = 0;
     let last = performance.now();
     let clock = 0;
-    let lit = 0;
+    const shown = pictured();
+    let lit = shown ? 1 : 0;
+    if (shown) void video.current?.play().catch(() => {});
     let camY = SURFACE;
     const slow = { bass: 0, strings: 0, reverb: 0, perc: 0, piano: 0 };
     const face = [0, 0, 0, 0];
@@ -100,7 +102,7 @@ export function Ocean() {
         sea.picture('uFilm', 0, film);
         filmed = true;
       }
-      const time = song?.time() ?? 0;
+      const time = song?.time() ?? (shown ? 30 : 0);
       // The sea is alone at first; the films come up once the song has filled in.
       const filmOn = filmed ? Math.min(1, Math.max(0, (time - 9) / 12)) : 0;
 

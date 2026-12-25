@@ -3,9 +3,9 @@ import { Frame, defineVisual } from '@module/visuals';
 import { DemoStart } from '@/systems/uads/components/case-study';
 import { SublimeCard } from '@/systems/uads/components/work-card/published';
 
-// The card the site ships on Work: ADÉ's hub card, and in front the rule it writes, In Progress while it works, then
+// The card the site shipped on Work before its redesign: ADÉ's hub card, and in front the rule it writes, In Progress while it works, then
 // Auto-Accepted at a 99% match after a 14-day hunt.
-export const visual = defineVisual({ format: 'board-card', type: 'project-card', live: 'itspatmorgan.com (Home, Work and Links)' });
+export const visual = defineVisual({ format: 'board-card', type: 'project-card' });
 
 export default function View() {
   return (

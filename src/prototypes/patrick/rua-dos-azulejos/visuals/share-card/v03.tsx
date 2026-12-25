@@ -6,7 +6,7 @@ import golden from '../assets/street-golden.webp';
 
 // The same sign where it hangs: Lisbon over the wall after sunset, and the first lamp lit beside it. The lamp's light on the
 // sign is the late sun's picture, let through where the lamp would reach.
-export const visual = defineVisual({ format: 'share-card', type: 'link-preview' });
+export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected', live: 'the link preview of Rua dos Azulejos' });
 
 const WHERE = { x: 0, y: 420, width: 1420 };
 const LAMP = 'radial-gradient(ellipse 1300px 760px at 950px 840px, rgb(0 0 0), rgb(0 0 0 / 0.7) 45%, transparent 100%)';

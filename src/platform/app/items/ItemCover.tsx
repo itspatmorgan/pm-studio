@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArtifactHost } from '@/platform/app/artifacts/ArtifactHost';
 import { embeddedPicture } from '@/platform/app/data/downloaded';
+import { arrivalClass, useArrival, useDrawn } from '@/platform/app/items/arrival';
 import { withItems } from '@/platform/app/data/manifest';
 import type { ArtifactContext } from '@/platform/app/data/fileTypeModule';
 import type { PrototypeInfo } from '@/platform/app/data/types';
@@ -56,21 +57,29 @@ export function CoverPicture({
       className={cn('relative overflow-hidden bg-muted', className)}
       style={aspect ? { aspectRatio: aspect } : undefined}
     >
-      {COVER_THEMES.map(theme => (
-        <img
-          key={theme}
-          src={pictureSrc(coverPictureName(coverKey, theme))}
-          alt=''
-          loading='lazy'
-          decoding='async'
-          draggable={false}
-          className={cn(
-            'absolute inset-0 h-full w-full object-cover object-top',
-            theme === 'light' ? 'dark:hidden' : 'hidden dark:block',
-          )}
-        />
-      ))}
+      {COVER_THEMES.map(theme => {
+        const src = pictureSrc(coverPictureName(coverKey, theme));
+        return <Picture key={src} src={src} className={theme === 'light' ? 'dark:hidden' : 'hidden dark:block'} />;
+      })}
     </div>
+  );
+}
+
+function Picture({ src, className }: { src: string; className: string }) {
+  const [arrived, arrive] = useArrival(src);
+  // One already here is painted with the page, not a frame after it.
+  const [decoding] = useState<'sync' | 'async'>(arrived ? 'sync' : 'async');
+  return (
+    <img
+      src={src}
+      alt=''
+      loading='lazy'
+      decoding={decoding}
+      draggable={false}
+      // Decoded before it fades, so the fade never starts on an empty picture. One that fails leaves the box as it is.
+      onLoad={event => void event.currentTarget.decode().then(arrive, arrive)}
+      className={cn('absolute inset-0 h-full w-full object-cover object-top', arrivalClass(arrived), className)}
+    />
   );
 }
 
@@ -111,6 +120,8 @@ function LiveCover({ item, file: shown, aspect }: { item: PrototypeInfo; file?: 
     const timer = setTimeout(() => setSettled(true), SETTLE);
     return () => clearTimeout(timer);
   }, [origin, settled]);
+  const live = Boolean(near && origin && width);
+  const drawn = useDrawn(box, live);
   const viewport = item.screens[0]?.width ?? 1440;
   const height = width / aspect;
   return (
@@ -121,16 +132,16 @@ function LiveCover({ item, file: shown, aspect }: { item: PrototypeInfo; file?: 
       className='relative overflow-hidden bg-muted'
       style={{ aspectRatio: aspect }}
     >
-      {near && origin && width > 0 && (
+      {live && (
         <ArtifactHost
-          request={{ reference: origin.item.path.split('/').at(-1)!, origin, surface: 'prototypes/card' }}
+          request={{ reference: origin!.item.path.split('/').at(-1)!, origin: origin!, surface: 'prototypes/card' }}
           width={width}
           height={height}
           viewport={viewport}
           chrome='bare'
           interaction='inert'
           still={settled && !playing}
-          className='h-full w-full'
+          className={cn('h-full w-full', arrivalClass(drawn))}
         />
       )}
     </div>

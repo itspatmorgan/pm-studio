@@ -24,7 +24,7 @@ import {
 } from './soundMix';
 
 /**
- * The street's sound, from real recordings (background/tile-history.md lists them).
+ * The street's sound, from real recordings (making-of/tile-history.md lists them).
  *
  * It's mixed like a scene in a film: one thing at a time has your ear. A quiet bed of one Lisbon street runs underneath.
  * Now and then something happens a little way off, at a spot on the street, so it moves as you stroll. When the guitar

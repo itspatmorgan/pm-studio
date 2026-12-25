@@ -9,15 +9,15 @@ itspatmorgan.com, the sibling checkout at `~/Developer/itspatmorgan.com`, at com
 
 ## The record
 
-Website and the itspatmorgan.com prototype are the record of the site before its 2026 redesign, which is built on Paper. All of it is from one version, commit `c29a77f`, deployed on 2026-12-21:
+Website and the itspatmorgan.com (old) prototype are the record of the site before its 2026 redesign, which is built on Paper. All of it is from one version, commit `c29a77f`, deployed on 2026-12-21:
 
 - **Code:** this system and the prototype. Ported from the site at `4280189` (2026-11-01), then brought up to `c29a77f` on 2026-12-21: content taken again, the Studio feed (`/studio`) and Links (`/links`) pages added, the Lab retired as the site retired it (to `/studio`, with each experiment redirected into Studio), Home's featured writing, Studio feed row and dot halo, Writing's All and Featured filters, an article's first-published note, and the Design Studio page's star count and v0.6.1 install prompts. The kit in `kit/` is commit `9507900e` (2026-12-15), identical to the kit at `c29a77f`.
-- **Pictures:** `archive-2026-12/live-site.excalidraw` in the prototype, full-page screenshots of the deployed site on 2026-12-21. Every view was checked against them.
+- **Pictures:** `live-site.excalidraw` in the prototype, full-page screenshots of the deployed site on 2026-12-21. Every view was checked against them.
 - **Source:** the site's repository at `c29a77f`.
 
 Nothing syncs the record any more. The redesign replaces the site's pages and removes its kit, so there's no later version of this design to take; the snapshot script and the sync-from-site skill were retired on 2026-12-21, after the last refresh, and git history keeps them.
 
-What the record leaves out, on purpose: the internal `/style-guide` page, the 404 page, and `/design-studio/agent.txt` as its own address (its words are the Design Studio view's Agent mode). Two things are frozen at their value that day: the Design Studio page's GitHub star count (229, which the site reads from GitHub at each build) and the Studio feed's four items. The prototype's [cutover map](../../../prototypes/patrick/itspatmorgan-com/cutover.md) lists every live address with its view here and what the new edition does with it.
+What the record leaves out, on purpose: the internal `/style-guide` page, the 404 page, and `/design-studio/agent.txt` as its own address (its words are the Design Studio view's Agent mode). Two things are frozen at their value that day: the Design Studio page's GitHub star count (229, which the site reads from GitHub at each build) and the Studio feed's four items.
 
 ## Decisions
 
@@ -33,4 +33,4 @@ What the record leaves out, on purpose: the internal `/style-guide` page, the 40
 
 ## Next
 
-The record is complete. What's left belongs to the cutover: the new edition decides each address in the cutover map, and once itspatmorgan.com serves it, this system stays as the reference for what came before.
+None. The redesign is live, and this system stays as the reference for what came before.

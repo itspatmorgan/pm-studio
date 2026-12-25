@@ -2,8 +2,8 @@
 import { Frame, defineVisual } from '@module/visuals';
 import { QueryCard } from '@/systems/uads/components/work-card/published';
 
-// The card the site ships on Work: the code over the builder, each pair lit in turn, resting clean.
-export const visual = defineVisual({ format: 'board-card', type: 'project-card', live: 'itspatmorgan.com (Home, Work and Links)' });
+// The card the site shipped on Work before its redesign: the code over the builder, each pair lit in turn, resting clean.
+export const visual = defineVisual({ format: 'board-card', type: 'project-card' });
 
 export default function View() {
   return (

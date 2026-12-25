@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import { RESTS_AT, STATIONS } from '../_data/stations';
 import { clampTune, heardAt } from '../_lib/band';
 import { RadioSound } from '../_lib/radioSound';
+import { pictured } from '../_lib/gl';
 import css from './radio.module.css';
 
 // The drawing is 1000 wide. The dial's scale runs between these two x's.
@@ -34,7 +35,7 @@ function useStill() {
 
 /** `onPower` hands the switch to a view that has its own sound; `bare` leaves out the room, for a radio set in another scene. */
 export function Radio({ bare = false, onPower }: { bare?: boolean; onPower?: () => void } = {}) {
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(pictured);
   const [tune, setTune] = useState(RESTS_AT);
   const still = useStill();
   const sound = useRef<RadioSound | null>(null);

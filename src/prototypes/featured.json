@@ -4,12 +4,12 @@
     {
       "prototype": "fjyyzgfcb0h6dd6e",
       "artifact": "ka1cw46g0wkvxj8k",
-      "line": "Interactive street",
+      "line": "Personal project",
       "title": "Rua dos Azulejos",
-      "summary": "A street in Lisbon where every house wears a different Portuguese tile tradition. Walk along it, lift a tile off a wall, and design a house of your own. I made its pictures with Google's Nano Banana.",
+      "summary": "An illustrated street in Lisbon where each house shows a different tradition of Portuguese tile. You can explore the houses, look at their tiles up close, and design a house of your own. I made its pictures with Google's Nano Banana.",
       "links": [
         {
-          "label": "Walk the street",
+          "label": "Open Rua dos Azulejos",
           "href": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6"
         },
         {
@@ -19,20 +19,62 @@
       ]
     },
     {
-      "prototype": "q7s1y5bs2efbmad8",
-      "line": "Personal site",
-      "title": "itspatmorgan.com redesign",
-      "summary": "My new site, designed and built here with a design system of its own.",
+      "prototype": "e7e8p5tfv5qac5f4",
+      "artifact": "52j87yyb55pxcc4x",
+      "line": "Personal project",
+      "title": "Unknown Arts Listening Room",
+      "summary": "A place to listen to my music. Pick a record to play it, and the room changes to match the song. You can also mix the instruments yourself.",
       "links": [
         {
-          "label": "Open the new site",
+          "label": "Open the Listening Room",
+          "href": "/prototypes/e7e8p5tfv5qac5f4/artifacts/52j87yyb55pxcc4x"
+        },
+        {
+          "label": "See how it was made",
+          "href": "/prototypes/e7e8p5tfv5qac5f4/artifacts/gt5ysj4dwhgde03q"
+        }
+      ]
+    },
+    {
+      "prototype": "s4nw56wgamxh2n3k",
+      "artifact": "nteh3r2pb20261vq",
+      "line": "Open-source project",
+      "title": "Design Studio",
+      "summary": "The prototyping environment I designed and built for teams who work with agents. This studio runs on it, and everything here was made in it.",
+      "links": [
+        {
+          "label": "View the product page",
+          "href": "https://itspatmorgan.com/design-studio"
+        },
+        {
+          "label": "See the product page and films",
+          "href": "/prototypes/s4nw56wgamxh2n3k"
+        },
+        {
+          "label": "Read the case study",
+          "href": "https://itspatmorgan.com/work#design-studio"
+        }
+      ]
+    },
+    {
+      "prototype": "q7s1y5bs2efbmad8",
+      "line": "Personal website",
+      "title": "itspatmorgan.com",
+      "summary": "My site, designed and built here with a design system of its own.",
+      "links": [
+        {
+          "label": "Open the website",
           "href": "/prototypes/q7s1y5bs2efbmad8/artifacts/eraqz1r5kvftbfjp"
+        },
+        {
+          "label": "Visit it live",
+          "href": "https://itspatmorgan.com"
         }
       ]
     },
     {
       "prototype": "vjwrvf5t8z1cbwy3",
-      "line": "Generative art tool",
+      "line": "Personal project",
       "title": "Pattern Engine",
       "summary": "A tool I designed and built to make the artwork for my newsletter, Unknown Arts. Pick a pattern, change its settings and save your own.",
       "links": [
@@ -43,46 +85,9 @@
       ]
     },
     {
-      "prototype": "q7s1y5bs2efbmad8",
-      "artifact": "j3w3z2m4bqqmz302",
-      "line": "Drawings",
-      "title": "Wings, after Ovid",
-      "summary": "Daedalus lays feathers in order, smallest first, until they make wings. One of the interactive drawings I made for my new site, from the story that gave Unknown Arts its name.",
-      "links": [
-        {
-          "label": "See all the drawings",
-          "href": "/prototypes/q7s1y5bs2efbmad8"
-        }
-      ]
-    },
-    {
-      "prototype": "kxbw5ptd7sw2ttb8",
-      "line": "Identity",
-      "title": "Pixel Mark",
-      "summary": "My logo: four pixels, after the letter P in braille. It works as a logo, an icon and a button, and it can move.",
-      "links": [
-        {
-          "label": "Play with the mark",
-          "href": "/prototypes/kxbw5ptd7sw2ttb8/artifacts/d30j7xf8g25pp3vq"
-        }
-      ]
-    },
-    {
-      "prototype": "6amv31b85f0mv878",
-      "line": "Interactive clock",
-      "title": "Tide",
-      "summary": "A clock you read by the water. The sea comes up over the hour and goes out again, twice a day.",
-      "links": [
-        {
-          "label": "Open the clock",
-          "href": "/prototypes/6amv31b85f0mv878/artifacts/cnt1czat9xm2znfm"
-        }
-      ]
-    },
-    {
       "prototype": "z8h2z669qza76t6w",
-      "artifact": "b7j62rqk5hehvm1t",
-      "line": "How I work",
+      "artifact": "trm8md8rq2dpbdxe",
+      "line": "Personal project",
       "title": "50 principles for makers",
       "summary": "What I've learned from a lifetime of creative work, with an interactive drawing for each principle.",
       "links": [
@@ -97,26 +102,9 @@
       ]
     },
     {
-      "prototype": "4bee45t1pwve1sn0",
-      "artifact": "7fz9b433wn57aqnj",
-      "line": "Design Studio",
-      "title": "Building a design environment for people and agents",
-      "summary": "I designed and built Design Studio on my own: the environment where Sublime's product team and their agents prototype together, and an open-source version for any team.",
-      "links": [
-        {
-          "label": "See the visuals",
-          "href": "/prototypes/4bee45t1pwve1sn0"
-        },
-        {
-          "label": "Read the case study",
-          "href": "https://itspatmorgan.com/work/design-studio"
-        }
-      ]
-    },
-    {
       "prototype": "qfyt3y16jwwywj5x",
-      "artifact": "txcgzk5n4kcghqpv",
-      "line": "Sublime Security",
+      "artifact": "72kx0bkkzqq5vex0",
+      "line": "Case study: Sublime Security",
       "title": "Giving a security agent the right amount of control",
       "summary": "At Sublime Security, I lead design for ADÉ, an AI agent that writes detection rules, and gives security teams control over its autonomy.",
       "links": [
@@ -126,33 +114,48 @@
         },
         {
           "label": "Read the case study",
-          "href": "https://itspatmorgan.com/work/sublime-agents"
+          "href": "https://itspatmorgan.com/work#sublime-agents"
         }
       ]
     },
     {
       "prototype": "xtrc3vfmg5c5d94x",
-      "artifact": "rg0wej5qt0abax6e",
-      "line": "JupiterOne",
+      "artifact": "mwqa8zwz2ypnmkjr",
+      "line": "Case study: JupiterOne",
       "title": "Making a complex query language approachable",
       "summary": "At JupiterOne, I designed a visual query builder that taught J1QL, a proprietary graph query language, as customers used it.",
       "links": [
         {
+          "label": "See the visuals",
+          "href": "/prototypes/xtrc3vfmg5c5d94x"
+        },
+        {
           "label": "Read the case study",
-          "href": "https://itspatmorgan.com/work/query-language"
+          "href": "https://itspatmorgan.com/work#query-language"
         }
       ]
     },
     {
-      "prototype": "5b8zmvct95rmw2mj",
-      "artifact": "6bxternk4dfakd0r",
-      "line": "Signal Sciences",
-      "title": "Expanding a security platform for a new use case",
-      "summary": "At Signal Sciences, I shaped how a new bot defense SKU came to market by extending the platform instead of building a separate product.",
+      "prototype": "kxbw5ptd7sw2ttb8",
+      "line": "Logo",
+      "title": "Pixel Mark",
+      "summary": "My logo: four pixels, after the letter P in braille. It works as a logo, an icon and a button, and it can move.",
       "links": [
         {
-          "label": "Read the case study",
-          "href": "https://itspatmorgan.com/work/expansion"
+          "label": "Open Pixel Mark",
+          "href": "/prototypes/kxbw5ptd7sw2ttb8/artifacts/d30j7xf8g25pp3vq"
+        }
+      ]
+    },
+    {
+      "prototype": "6amv31b85f0mv878",
+      "line": "Personal project",
+      "title": "Tide",
+      "summary": "A clock you read by the water. The sea comes up over the hour and goes out again, twice a day.",
+      "links": [
+        {
+          "label": "Open Tide",
+          "href": "/prototypes/6amv31b85f0mv878/artifacts/cnt1czat9xm2znfm"
         }
       ]
     }
