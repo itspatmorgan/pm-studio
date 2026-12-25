@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "title": "itspatmorgan.com (old)",
+  "cover": "k62efqd419gm2pww",
+  "created": "2026-11-01",
+  "studioId": "y8knn3kz54v0mvyb",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "v4576ka1mbpbqdp1",
+  "order": [
+    "home.tsx",
+    "work",
+    "work/work.tsx",
+    "work/sublime-agents.tsx",
+    "work/design-studio.tsx",
+    "work/query-language.tsx",
+    "work/expansion.tsx",
+    "work/case-studies.excalidraw",
+    "writing",
+    "writing/writing.tsx",
+    "writing/article.tsx",
+    "about.tsx",
+    "community.tsx",
+    "studio.tsx",
+    "design-studio.tsx",
+    "colophon.tsx",
+    "links.tsx",
+    "site-pages.excalidraw",
+    "live-site.excalidraw"
+  ]
+}

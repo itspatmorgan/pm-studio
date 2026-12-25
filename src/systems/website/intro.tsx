@@ -7,8 +7,8 @@ export default {
     code: 'The site\'s shell, cards, generative art, case study scenes, and product demos, with Button, Badge, and the pixel-mark Logo, styled by its warm OKLCH palette, Geist, Hugeicons, and motion tokens.',
     curation: {
       stage: 'prototype',
-      summary: 'Ported from itspatmorgan.com at c29a77f, the version deployed on 2026-12-21: foundations, shell, shared pieces, and demos. Every site page is a view in the itspatmorgan.com prototype, checked against screenshots of the live site.',
-      nextStep: 'Complete as a record. The cutover map in the prototype says what the new edition does with each address.',
+      summary: 'Ported from itspatmorgan.com at c29a77f, the version deployed on 2026-12-21: foundations, shell, shared pieces, and demos. Every site page is a view in the itspatmorgan.com (old) prototype, checked against screenshots of the live site.',
+      nextStep: 'None. It stays as the record of the site before its redesign.',
       sources: [{ label: 'itspatmorgan.com', url: 'https://itspatmorgan.com' }],
       record: 'curation.md',
     },

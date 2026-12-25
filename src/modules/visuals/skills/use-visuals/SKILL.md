@@ -119,12 +119,13 @@ A product page has its own prototype, apart from any case study of the same prod
 changed, and the product page asks the person reading it to try the thing. It holds the same documents, worked the same way, with
 these differences:
 
-- **Title**: "Product page: " and the product.
+- **Title**: the product's name, since this is where someone meets it.
 - **`storyboard.excalidraw`**: one frame a section, in the page's order. Sections that are only words, such as a quote or how to get
   started, have a frame too, so the whole page's story is there, and what each section asks for or leads to is written under its line.
 - **`brief.md`**: The project says what the page asks for, and The message says what the reader would get.
 - **`product-page/`**: a visual for each section that has one, in the page's order. The first is **`hero`**, the picture under
   the page's headline, which stands for the page on the index. There's no opening card.
+- **`films/`**, if it has them: a visual for each film of the product, after the page's own visuals.
 
 ## Change this version, or start the next
 

@@ -8,7 +8,7 @@ export default {
     code: 'The site’s figures, from the dividing drawing to the street in Lisbon, and the type, sections and shell they sit in.',
     curation: {
       stage: 'components',
-      summary: 'Built from the Portfolio wow factor explorations. Its figures are worked out in the New site project in Visuals and used by the New site prototype.',
+      summary: 'Built from the Portfolio explorations. Its figures are worked out as visuals in the itspatmorgan.com prototype, whose pages use them.',
       nextStep: 'Bring over the remaining case studies.',
       sources: [{ label: 'itspatmorgan.com', url: 'https://itspatmorgan.com' }],
       record: 'design.md',

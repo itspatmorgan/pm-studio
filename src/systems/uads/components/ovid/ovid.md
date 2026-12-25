@@ -22,6 +22,6 @@ Once, beside the words about the sun, `Wax` lets one feather fall in the margin 
 
 The rest (`lost`, `plan`, `row`, `aloft`, `together`, `out`) were drawn for an earlier About and are kept in Visuals. Any drawing set under 480 pixels wide is drawn as it is on a phone.
 
-All of them are in the New site project in Visuals, drawn with `PassageDrawing`, which is the drawing without its caption.
+All of them are visuals in the [itspatmorgan.com prototype](/prototypes/q7s1y5bs2efbmad8), drawn with `PassageDrawing`, which is the drawing without its caption.
 
 Each answers the pointer in its own way, and nothing says so. With reduced motion they’re drawn finished and still. The English is a paraphrase, so it has no quotation marks.

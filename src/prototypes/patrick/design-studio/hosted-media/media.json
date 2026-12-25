@@ -1,0 +1,57 @@
+{
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "files": {
+    "exports/home-v01-1920x1200.json": {
+      "sha256": "d246b2a8ddc0874be50035e995611c4594b87db4d5846dd6db53313d4eb9c35c",
+      "size": 1316421
+    },
+    "exports/home-v02-1920x1200.mp4": {
+      "sha256": "f4f6b54e2f265782378c819cf85932abbf151f9af4637da6ff9349fcf005f45d",
+      "size": 815067
+    },
+    "exports/home-v03-1920x1200.mp4": {
+      "sha256": "eaa40d6abdc945eeec49bfe9c7ba3bbda2fe8aa332d6d08e2d983a0f342606e3",
+      "size": 10239912
+    },
+    "exports/home-v04-1920x1200.mp4": {
+      "sha256": "87274797b5b4ad0a6bec553714c69b8210b08fc80db15e36e88f4111e70c4993",
+      "size": 7847244
+    },
+    "exports/prototypes-v01-1920x1200.json": {
+      "sha256": "b251f0d7441cc9fb808682ccfaa79b274de2909ab9eb0e47dfe3decb4e1a28fd",
+      "size": 1500361
+    },
+    "exports/prototypes-v02-1920x1200.mp4": {
+      "sha256": "58fcaef9fda37be534974c4fcac194dbcfa2d3cb46728cab841d2450de053568",
+      "size": 651927
+    },
+    "exports/prototypes-v03-1920x1200.mp4": {
+      "sha256": "f66860dc974feeea3a6427939ba06967e9d48f547d499ab7d819d205d5d9c03b",
+      "size": 9777830
+    },
+    "exports/systems-v01-1920x1200.json": {
+      "sha256": "184d5fc8c6bc2e6d8d6076a34aadbb9cb7562a49ac83f8cb5eefa789aef8e56a",
+      "size": 1544033
+    },
+    "exports/systems-v02-1920x1200.mp4": {
+      "sha256": "0fa4e79ac95f10a4fddf02dfd32d9f220b928d21e346a38f4844caccf3c98651",
+      "size": 711068
+    },
+    "exports/systems-v03-1920x1200.mp4": {
+      "sha256": "f57b2766af02b119b96c4c0e2142d5d4d9576542b263f4e749d974fb96039322",
+      "size": 6842468
+    },
+    "exports/visuals-v01-1920x1200.json": {
+      "sha256": "04ee1d656e0c0cd249cd1b767f4136859cc9dc162e9e8017b89134bce312849e",
+      "size": 1404123
+    },
+    "exports/visuals-v02-1920x1200.mp4": {
+      "sha256": "09d5c89f95a4a523cd67aaa900b4ecfc8af6bea246a0a2f031223a3dce022f34",
+      "size": 454855
+    },
+    "exports/visuals-v03-1920x1200.mp4": {
+      "sha256": "8104f7ab82818218f5ae00dfc1661153ea1c9099eccc20f5df786ca280488e74",
+      "size": 4193472
+    }
+  }
+}
