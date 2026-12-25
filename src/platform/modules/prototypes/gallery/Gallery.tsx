@@ -23,7 +23,7 @@ import { newestFirst } from '@/platform/app/data/manifest';
 import type { PrototypeInfo } from '@/platform/app/data/types';
 import { ArchivedHeading, Collection, ViewToggle } from '@/platform/app/items/Collection';
 import NewPrototypeButton from '@/platform/modules/prototypes/gallery/NewPrototypeDialog';
-import PrototypeCard, { PrototypeRow } from './PrototypeCard';
+import PrototypeCard, { GuideCard, PrototypeRow } from './PrototypeCard';
 import {
   Empty,
   EmptyDescription,
@@ -175,13 +175,22 @@ export default function Gallery() {
         row={p => <PrototypeRow prototype={p} showCreated />}
       />
     );
-    const active = prototypes.filter(p => p.status !== 'archived');
+    // A guide to the studio (meta.json "guide") sits above the work, not in it.
+    const guides = prototypes.filter(p => p.guide && p.status !== 'archived');
+    const active = prototypes.filter(p => !p.guide && p.status !== 'archived');
     const archived = prototypes.filter(p => p.status === 'archived');
     body = prototypes.length ? (
       <>
+        {guides.length > 0 && (
+          <div className='mb-3 grid gap-3'>
+            {guides.map(p => (
+              <GuideCard key={p.studioId ?? p.id} prototype={p} />
+            ))}
+          </div>
+        )}
         {active.length > 0 && list(active)}
         {archived.length > 0 && (
-          <section className={active.length ? 'mt-10' : ''}>
+          <section className={active.length || guides.length ? 'mt-10' : ''}>
             <ArchivedHeading />
             {list(archived)}
           </section>

@@ -256,6 +256,9 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
     status = parseStatus(meta.status);
     if (!status) return skip(`has "status": ${JSON.stringify(meta.status)}, which isn't one of ${STATUSES.join(', ')}`);
   }
+  // "guide" (optional) makes the prototype a guide to the studio: a sentence on what it explains.
+  if (meta.guide !== undefined && (typeof meta.guide !== 'string' || !meta.guide.trim()))
+    return skip('has a "guide" that isn\'t a sentence saying what it explains');
   // "cover" (optional) is "auto", a file's permanent ID, or null (src/platform/core/cover.ts).
   if (meta.cover !== undefined && !isCoverSetting(meta.cover))
     out.warn(
@@ -303,6 +306,7 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
       ...(rebuild !== undefined && { rebuild }),
       ...(maintained && { maintainers }),
       ...(status === 'archived' && { status }),
+      ...(meta.guide && { guide: meta.guide.trim() }),
     },
   };
 }

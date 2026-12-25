@@ -1,7 +1,7 @@
 // A prototype's Overview, where it opens (/prototypes/<id>): every artifact as a card, in its navigation's order, to see
 // the whole of it and how it stands. Built from the collection pieces, as the gallery is:
 //
-// - The header: its title and byline (whose it is, when it started).
+// - The header: its title and byline (whose it is, when it started), and what a guide to the studio explains.
 // - The artifacts as cards. A folder that is one artifact (ModuleSpec.folderArtifact) is one card, whose picture, menu and
 //   mark its module draws. Each names its type beside the icon it has in the navigation. Artifacts in a folder are grouped under the folder's name.
 // - In a running studio, artifacts whose module can do something with several at once can be selected (the card's
@@ -106,6 +106,9 @@ export default function PrototypeOverview({ proto }: { proto: Prototype }) {
       <div className='mx-auto w-full max-w-5xl grow px-6 pt-12 pb-16'>
         <header className='mb-8'>
           <h1 className='text-2xl font-semibold tracking-tight text-foreground'>{proto.title}</h1>
+          {proto.guide && (
+            <p className='mt-1.5 max-w-[60ch] text-sm leading-relaxed text-muted-foreground'>{proto.guide}</p>
+          )}
           <p className='mt-0.5 flex min-w-0 items-center gap-1.5 text-sm leading-8 text-muted-foreground'>
             <ContributorAvatar name={name} github={proto.contributorGithub} avatar={proto.contributorAvatar} />
             <span className='truncate'>{name.split(' ')[0]}</span>

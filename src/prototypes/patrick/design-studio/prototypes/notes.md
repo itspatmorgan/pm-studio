@@ -3,19 +3,22 @@ studioId: d6n01ezadhzng7b4
 title: Prototypes
 ---
 
-The gallery of prototypes, and a prototype with its artifacts: views, canvases, documents and diagrams.
+The gallery of prototypes, and a prototype with its artifacts: views, canvases, documents, diagrams and visuals.
 
 ## Pages
 
 | Page | Address | What it is for |
 | --- | --- | --- |
 | [Gallery](./screens/gallery.screen) | `/prototypes` | Every prototype, with search and the system filter. |
-| Overview | `/prototypes/y8knn3kz54v0mvyb` | Where a prototype opens: every artifact as a card. |
-| [Canvas](./screens/canvas.screen) | `/prototypes/y8knn3kz54v0mvyb/artifacts/mth49wztg13s6v40` | Views, documents and notes arranged together. |
-| [View](./screens/view.screen) | `/prototypes/y8knn3kz54v0mvyb/artifacts/k62efqd419gm2pww` | An interactive screen in its system. |
-| [View source](./screens/view-source.screen) | `/prototypes/y8knn3kz54v0mvyb/artifacts/k62efqd419gm2pww?mode=source` | The file, editable in place. |
+| [Overview](./screens/overview.screen) | `/prototypes/q7s1y5bs2efbmad8` | Where a prototype opens: every artifact as a card. |
+| [Canvas](./screens/canvas.screen) | `/prototypes/q7s1y5bs2efbmad8/artifacts/018vfdkf13fhvf0q` | Views, documents and notes arranged together. |
+| [View](./screens/view.screen) | `/prototypes/q7s1y5bs2efbmad8/artifacts/eraqz1r5kvftbfjp` | An interactive screen in its system. |
+| [View source](./screens/view-source.screen) | `/prototypes/q7s1y5bs2efbmad8/artifacts/eraqz1r5kvftbfjp?mode=source` | The file, editable in place. |
 | [Document](./screens/document.screen) | `/prototypes/wdq1dvkwc87m4g9e/artifacts/yvp7h7pv7azdanpx` | Markdown with embeds. |
 | [Diagram](./screens/diagram.screen) | `/prototypes/wdq1dvkwc87m4g9e/artifacts/9xsy17g37vgaf5db` | Mermaid, zoomable. |
+| [Visual](./screens/visual.screen) | `/prototypes/q7s1y5bs2efbmad8/artifacts/x9reqgeqkr1ge4hg` | A graphic at a set size, with its versions side by side. From this studio's Visuals module. |
+
+A screen, the live frame these maps are made of, is a file type too, from this studio's Screens module. Every link uses an ID that never changes, so renaming or moving something doesn't break it.
 
 ## States
 
@@ -37,7 +40,7 @@ New prototype, Prototype actions (its full menu), Source and DialKit exist only 
 
 ## Owner
 
-The Prototypes module (`src/platform/modules/prototypes/README.md`), with the file types it hosts: View, Canvas, Document, Diagrams and DialKit, each with its own README under `src/platform/modules/`.
+The Prototypes module (`src/platform/modules/prototypes/README.md`), with the file types it hosts: View, Canvas, Document, Diagrams and DialKit, each with its own README under `src/platform/modules/`. Visuals and Screens are this studio's own, in `src/modules/`.
 
 ## Journeys through it
 
@@ -48,11 +51,10 @@ The Prototypes module (`src/platform/modules/prototypes/README.md`), with the fi
 ## Known issues
 
 - On a phone, a prototype's section navigation fills the screen, so a document or view is hidden behind it until the navigation is closed (see the Phone screen in the Document row).
-
 - A downloaded prototype leaves out the rail, Copy link and the system link, so the system behind a screen isn't reachable.
 - Nothing marks a prototype as ready for hand-off, or what changed since the last look.
 
 ## Open questions
 
-- Should a prototype have a page of its own: its screens in order, its states, and its open questions?
+- Overview shows everything in a prototype. Should it also say what's decided and what's still open?
 - Should a view show which system components it uses?

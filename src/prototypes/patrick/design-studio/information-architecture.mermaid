@@ -1,33 +1,40 @@
 %% @studio-id 9xsy17g37vgaf5db
 flowchart LR
   accTitle: Design Studio's information architecture
-  accDescr: Home leads to each section in the rail. Each section's pages are inside it. The rail, the ⌘K palette and settings are available everywhere.
+  accDescr: Home features prototypes and leads to each section. A prototype opens on its Overview, which leads to its artifacts. A system holds components, theme, assets, context and skills. Documentation has the Manual and Context and Skills. Search and navigation are in reach from every page, and Settings only while working locally.
 
-  Everywhere["Everywhere: the rail, ⌘K palette,<br/>settings, color mode"]
+  Everywhere["From every page:<br/>navigation, search (⌘K), color mode"]
+  Settings["Settings /settings<br/>local studio only"]
 
-  Home["Home /<br/>greeting, search, section chips"]
+  Home["Home /<br/>Featured work, search"]
 
   subgraph Prototypes["Prototypes /prototypes"]
     direction LR
-    Gallery["Gallery"] --> Proto["A prototype<br/>navigation + viewer"]
-    Proto --> View["View + DialKit"]
-    Proto --> Canvas["Canvas"]
-    Proto --> Doc["Document"]
-    Proto --> Diagram["Diagram"]
+    Gallery["Gallery"] --> Overview["A prototype's Overview<br/>/prototypes/&lt;id&gt;"]
+    Overview --> View["View<br/>+ DialKit"]
+    Overview --> Canvas["Canvas"]
+    Overview --> Doc["Document"]
+    Overview --> Diagram["Diagram"]
+    Overview --> Added["Added by this studio's modules:<br/>Visual, Screen"]
   end
 
   subgraph Systems["Systems /systems"]
     direction LR
-    SIndex["Systems"] --> System["A system: components,<br/>tokens, context, skills"]
+    SIndex["All systems"] --> System["A system's Overview<br/>/systems/&lt;id&gt;"]
+    System --> Toolkit["Theme, assets,<br/>libraries, components"]
+    System --> Guidance["Context, skills"]
   end
 
   subgraph Docs["Documentation /documentation"]
     direction LR
-    Manual["Manual"]
-    Context["Context & Skills"]
+    Manual["Manual<br/>for people"]
+    Context["Context & Skills<br/>for agents"]
   end
 
+  Everywhere ~~~ Settings
+  Home -- "features" --> Overview
   Home --> Gallery
   Home --> SIndex
   Home --> Manual
-  View -. "uses its system" .-> System
+  View -. "is built from its" .-> System
+  Context -. "includes" .-> Guidance

@@ -3,25 +3,33 @@ studioId: 3e68qxdngwcdmk1x
 title: Home
 ---
 
-Where every visit starts, and what is available from any page: the rail, the ⌘K palette, color mode.
+Where every visit starts, and what is in reach from any page: navigation, search and color mode.
 
 ## Pages
 
 | Page | Address | What it is for |
 | --- | --- | --- |
-| [Home](./screens/home.screen) | `/` | Search, section chips, the Snapshots board. |
+| [Home](./screens/home.screen) | `/` | Search, a link to each section, and Featured: the prototypes this studio leads with. |
 
-## States to capture
+## States
 
-Shown dashed on the map until scenes can open them.
+| State | How you get there | How the screen reaches it |
+| --- | --- | --- |
+| [On the published site](./screens/home-immersive.screen) | Open the published studio | Frame `immersive` |
+| [While you work](./screens/home-with-rail.screen) | Run the studio locally | Frame `studio` |
+| [Search](./screens/search.screen) | ⌘K, or search in the navigation | Scene `command-palette` |
+| [Dark](./screens/home-dark.screen) | Your device's setting, or the toggle | Theme |
+| [Phone](./screens/home-phone.screen) | A 390-wide screen | Width |
 
-- ⌘K palette: places, then each module.
-- Welcome: once per contributor.
-- Color mode: light and dark.
+Welcome, which opens once for each contributor in a local studio, has no screen yet, so it's dashed on the map.
+
+## Two frames
+
+A studio is shown in one of two frames. While you work, the rail stays beside every page. On the published site a page fills the window under one small floating bar, so a visitor sees the work first. `studio.config.json` says which is used where.
 
 ## Owner
 
-The app shell (`src/platform/app/shell/`, `src/platform/app/pages/home/`), with the Onboarding module for Welcome (`src/platform/modules/onboarding/README.md`). Modules add their own sections and palette results.
+The app shell (`src/platform/app/shell/`, `src/platform/app/pages/home/`), with the Prototypes module for Featured (`src/prototypes/featured.json`) and Onboarding for Welcome (`src/platform/modules/onboarding/README.md`). Modules add their own sections and palette results.
 
 ## Journeys through it
 
@@ -31,10 +39,9 @@ The app shell (`src/platform/app/shell/`, `src/platform/app/pages/home/`), with 
 
 ## Known issues
 
-- Welcome, the palette and color mode are states, not pages, so the map can only name them until scenes exist.
-- The palette lists places first, then each module's results; it doesn't search inside documents or pieces yet.
+- Search finds things by name. It doesn't reach inside documents yet.
 
 ## Open questions
 
 - Should recent items lead the palette before anything is typed?
-- What should a returning person see first on Home: their recent work, the board, or search?
+- What should a returning person see first on Home: their recent work, Featured, or search?

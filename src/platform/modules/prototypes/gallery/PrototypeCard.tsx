@@ -1,4 +1,7 @@
+import { Link } from '@tanstack/react-router';
 import { CursorInWindowIcon } from '@hugeicons/core-free-icons';
+import { Badge } from '@/platform/systems/studio/components/badge';
+import { Card } from '@/platform/systems/studio/components/card';
 import { ContributorAvatar } from '@/platform/app/shell/ContributorAvatar';
 import { CollectionCard } from '@/platform/app/items/CollectionCard';
 import { ItemCover, drawsCovers } from '@/platform/app/items/ItemCover';
@@ -27,6 +30,33 @@ export default function PrototypeCard({ prototype: p }: { prototype: PrototypeIn
       }
       menu={<PrototypeCardMenu proto={p} />}
     />
+  );
+}
+
+// A guide to the studio (meta.json "guide"), above the gallery's collection: as wide as the page, on the page's own
+// surface, with the sentence that says what it explains in place of who made it and when.
+export function GuideCard({ prototype: p }: { prototype: PrototypeInfo }) {
+  return (
+    <div className='group/card-wrap relative'>
+      <Link
+        {...(prototypeLink(p) as object as { to: never })}
+        className='block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+      >
+        <Card className='gap-0 bg-muted/50 py-0 transition-colors hover:bg-muted sm:flex-row'>
+          <div className='flex flex-1 flex-col items-start justify-center gap-2 p-6 sm:py-8'>
+            <Badge variant='outline'>Guide to this studio</Badge>
+            <h2 className='mt-1 text-xl leading-snug font-semibold tracking-tight text-foreground'>{p.title}</h2>
+            <p className='max-w-[44ch] text-sm leading-relaxed text-muted-foreground'>{p.guide}</p>
+          </div>
+          {p.cover && drawsCovers && (
+            <div className='max-sm:order-first sm:w-[45%]'>
+              <ItemCover key={p.cover} item={p} />
+            </div>
+          )}
+        </Card>
+      </Link>
+      <PrototypeCardMenu proto={p} />
+    </div>
   );
 }
 
