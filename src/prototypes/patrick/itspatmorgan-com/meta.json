@@ -30,6 +30,7 @@
     "system-sheets/page-parts.tsx",
     "system-sheets/drawings.tsx",
     "visuals",
+    "visuals/drawings-from-ovid.md",
     "visuals/home",
     "visuals/home/portrait",
     "visuals/home/first-feather",

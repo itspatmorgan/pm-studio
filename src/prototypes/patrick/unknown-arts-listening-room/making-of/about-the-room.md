@@ -7,7 +7,7 @@ The Unknown Arts Listening Room is a place to hear my music. This page is what i
 
 You're in a quiet room with a record player on the wall. Put a record on, and the room changes around it.
 
-![The Listening Room](./listening-room.tsx)
+![The Listening Room](../listening-room.tsx)
 
 ## What you can do
 
@@ -26,7 +26,7 @@ So I tried to make the song itself into a world: a flooded room, a house that mo
 
 The question that changed it was: *if I did an art exhibit of my music, how would I do it?* That gave the music a wall, a player and a projector, and then a room around them. A Dieter Rams wall stereo for Braun set the tone.
 
-Once there was a room, it no longer had to be about one song. The room became the work, and the songs became records you play in it. All the attempts are in [Early Directions](./early-directions/radio.tsx).
+Once there was a room, it no longer had to be about one song. The room became the work, and the songs became records you play in it. All the attempts are in [Early Directions](../early-directions/radio.tsx).
 
 ## How it was made
 
@@ -65,5 +65,5 @@ It took two days. The 20 images I kept cost about $1 at Google's published price
 
 - [Visual Breakdown](./visual-breakdown.excalidraw): the room, layer by layer
 - [System Design](./system-design.md): how the parts fit together, how the media is handled, and how far it can grow
-- [How It Works](./background/how-it-works.md): the technical guide, for changing it or adding a record
-- [Sources and Credits](./background/sources-and-credits.md): every film, recording and picture in it
+- [How It Works](./how-it-works.md): the technical guide, for changing it or adding a record
+- [Sources and Credits](./sources-and-credits.md): every film, recording and picture in it

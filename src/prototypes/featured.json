@@ -4,12 +4,12 @@
     {
       "prototype": "fjyyzgfcb0h6dd6e",
       "artifact": "ka1cw46g0wkvxj8k",
-      "line": "Interactive street",
+      "line": "Personal project",
       "title": "Rua dos Azulejos",
-      "summary": "A street in Lisbon where every house wears a different Portuguese tile tradition. Walk along it, lift a tile off a wall, and design a house of your own. I made its pictures with Google's Nano Banana.",
+      "summary": "An illustrated street in Lisbon where each house shows a different tradition of Portuguese tile. You can explore the houses, look at their tiles up close, and design a house of your own. I made its pictures with Google's Nano Banana.",
       "links": [
         {
-          "label": "Walk the street",
+          "label": "Open Rua dos Azulejos",
           "href": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6"
         },
         {
@@ -21,12 +21,12 @@
     {
       "prototype": "e7e8p5tfv5qac5f4",
       "artifact": "52j87yyb55pxcc4x",
-      "line": "Interactive room",
+      "line": "Personal project",
       "title": "Unknown Arts Listening Room",
-      "summary": "A room to hear my music in. Put a record on and the room changes with the song, and every fader on the mix holds up something you can see.",
+      "summary": "A place to listen to my music. Pick a record to play it, and the room changes to match the song. You can also mix the instruments yourself.",
       "links": [
         {
-          "label": "Step into the room",
+          "label": "Open the Listening Room",
           "href": "/prototypes/e7e8p5tfv5qac5f4/artifacts/52j87yyb55pxcc4x"
         },
         {
@@ -38,12 +38,12 @@
     {
       "prototype": "s4nw56wgamxh2n3k",
       "artifact": "nteh3r2pb20261vq",
-      "line": "Open-source tool",
+      "line": "Open-source project",
       "title": "Design Studio",
       "summary": "The prototyping environment I designed and built for teams who work with agents. This studio runs on it, and everything here was made in it.",
       "links": [
         {
-          "label": "Meet Design Studio",
+          "label": "View the product page",
           "href": "https://itspatmorgan.com/design-studio"
         },
         {
@@ -58,12 +58,12 @@
     },
     {
       "prototype": "q7s1y5bs2efbmad8",
-      "line": "Personal site",
+      "line": "Personal website",
       "title": "itspatmorgan.com",
       "summary": "My site, designed and built here with a design system of its own.",
       "links": [
         {
-          "label": "Open the site here",
+          "label": "Open the website",
           "href": "/prototypes/q7s1y5bs2efbmad8/artifacts/eraqz1r5kvftbfjp"
         },
         {
@@ -74,7 +74,7 @@
     },
     {
       "prototype": "vjwrvf5t8z1cbwy3",
-      "line": "Generative art tool",
+      "line": "Personal project",
       "title": "Pattern Engine",
       "summary": "A tool I designed and built to make the artwork for my newsletter, Unknown Arts. Pick a pattern, change its settings and save your own.",
       "links": [
@@ -86,8 +86,8 @@
     },
     {
       "prototype": "z8h2z669qza76t6w",
-      "artifact": "b7j62rqk5hehvm1t",
-      "line": "How I work",
+      "artifact": "7p0w9487s9vfa44p",
+      "line": "Personal project",
       "title": "50 principles for makers",
       "summary": "What I've learned from a lifetime of creative work, with an interactive drawing for each principle.",
       "links": [
@@ -104,7 +104,7 @@
     {
       "prototype": "qfyt3y16jwwywj5x",
       "artifact": "72kx0bkkzqq5vex0",
-      "line": "Sublime Security",
+      "line": "Case study: Sublime Security",
       "title": "Giving a security agent the right amount of control",
       "summary": "At Sublime Security, I lead design for ADÉ, an AI agent that writes detection rules, and gives security teams control over its autonomy.",
       "links": [
@@ -121,7 +121,7 @@
     {
       "prototype": "xtrc3vfmg5c5d94x",
       "artifact": "mwqa8zwz2ypnmkjr",
-      "line": "JupiterOne",
+      "line": "Case study: JupiterOne",
       "title": "Making a complex query language approachable",
       "summary": "At JupiterOne, I designed a visual query builder that taught J1QL, a proprietary graph query language, as customers used it.",
       "links": [
@@ -137,24 +137,24 @@
     },
     {
       "prototype": "kxbw5ptd7sw2ttb8",
-      "line": "Identity",
+      "line": "Logo",
       "title": "Pixel Mark",
       "summary": "My logo: four pixels, after the letter P in braille. It works as a logo, an icon and a button, and it can move.",
       "links": [
         {
-          "label": "Play with the mark",
+          "label": "Open Pixel Mark",
           "href": "/prototypes/kxbw5ptd7sw2ttb8/artifacts/d30j7xf8g25pp3vq"
         }
       ]
     },
     {
       "prototype": "6amv31b85f0mv878",
-      "line": "Interactive clock",
+      "line": "Personal project",
       "title": "Tide",
       "summary": "A clock you read by the water. The sea comes up over the hour and goes out again, twice a day.",
       "links": [
         {
-          "label": "Open the clock",
+          "label": "Open Tide",
           "href": "/prototypes/6amv31b85f0mv878/artifacts/cnt1czat9xm2znfm"
         }
       ]

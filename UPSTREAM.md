@@ -88,7 +88,7 @@ What lets a module have its own section, items, pages and server routes on the s
 
 ### Featured
 
-The front page as a board of the prototypes a studio leads with. Documented in `src/platform/modules/prototypes/README.md` (Featured) and the Manual's `share.md`. Needs items 4 and 7, and package 10 for a tile's picture.
+The front page as a board of the prototypes a studio leads with. Documented in `src/platform/modules/prototypes/README.md` (Featured) and the Manual's `share.md`. Needs items 4 and 7, and package 10 for a tile's picture. A tile's label is its title.
 
 - In `src/platform/modules/prototypes/`: `featured/` with its test, `node/featured.ts`, `server.ts` with its test, `owns` in `module.ts`, `viewer/usePrototypeActions.tsx`. The live preview a tile and a visual share: `src/platform/app/items/LivePreview.tsx`. The host its tiles draw in (`prototypes/card`): `src/platform/app/artifacts/resolveArtifact.ts`, `src/platform/core/fileTypes.ts`. `build-manifest.js`, `src/platform/app/data/types.ts`, `src/platform/api/ui.ts`.
 - `Home.tsx`, with the larger search and its results on focus (`CommandPaletteDialog.tsx`, `pageSearch.ts`), which can go alone.

@@ -405,7 +405,7 @@
       "y": 473
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/wall-tile.jpg",
+      "fileId": "../hosted-media/pictures/evolution/wall-tile.jpg",
       "height": 300,
       "id": "mxpfdvgn7ws1jl",
       "scale": [
@@ -442,7 +442,7 @@
       "y": 816
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/wall-glaze-bench.jpg",
+      "fileId": "../hosted-media/pictures/evolution/wall-glaze-bench.jpg",
       "height": 300,
       "id": "mxpfdvgnuir8pn",
       "scale": [
@@ -504,7 +504,7 @@
           "type": "arrow"
         }
       ],
-      "fileId": "./hosted-media/pictures/evolution/first-street.jpg",
+      "fileId": "../hosted-media/pictures/evolution/first-street.jpg",
       "height": 300,
       "id": "mxpfdvgnrr8h4z",
       "scale": [
@@ -541,7 +541,7 @@
       "y": 473
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/first-tile.jpg",
+      "fileId": "../hosted-media/pictures/evolution/first-tile.jpg",
       "height": 300,
       "id": "mxpfdvgnvxaa3x",
       "scale": [
@@ -626,7 +626,7 @@
           "type": "arrow"
         }
       ],
-      "fileId": "./hosted-media/pictures/evolution/house-form-first.jpg",
+      "fileId": "../hosted-media/pictures/evolution/house-form-first.jpg",
       "height": 300,
       "id": "mxpfdvgn6s7os0",
       "scale": [
@@ -663,7 +663,7 @@
       "y": 473
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/house-form.jpg",
+      "fileId": "../hosted-media/pictures/evolution/house-form.jpg",
       "height": 300,
       "id": "mxpfdvgnut969i",
       "scale": [
@@ -700,7 +700,7 @@
       "y": 816
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/house-postcard.jpg",
+      "fileId": "../hosted-media/pictures/evolution/house-postcard.jpg",
       "height": 300,
       "id": "mxpfdvgnrkw73z",
       "scale": [
@@ -785,7 +785,7 @@
           "type": "arrow"
         }
       ],
-      "fileId": "./hosted-media/pictures/evolution/arrival-wall.jpg",
+      "fileId": "../hosted-media/pictures/evolution/arrival-wall.jpg",
       "height": 300,
       "id": "mxpfdvgn6onqcu",
       "scale": [
@@ -822,7 +822,7 @@
       "y": 473
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/arrival-city.jpg",
+      "fileId": "../hosted-media/pictures/evolution/arrival-city.jpg",
       "height": 300,
       "id": "mxpfdvgnn8xhvq",
       "scale": [
@@ -859,7 +859,7 @@
       "y": 816
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/arrival-painting.jpg",
+      "fileId": "../hosted-media/pictures/evolution/arrival-painting.jpg",
       "height": 300,
       "id": "mxpfdvgn1wsnqp",
       "scale": [
@@ -954,7 +954,7 @@
       "y": 473
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/skies-one.jpg",
+      "fileId": "../hosted-media/pictures/evolution/skies-one.jpg",
       "height": 300,
       "id": "mxpfdvgo71f8s1",
       "scale": [
@@ -1020,7 +1020,7 @@
           "type": "arrow"
         }
       ],
-      "fileId": "./hosted-media/pictures/evolution/night-first.jpg",
+      "fileId": "../hosted-media/pictures/evolution/night-first.jpg",
       "height": 300,
       "id": "mxpfdvgoz4g2zr",
       "scale": [
@@ -1057,7 +1057,7 @@
       "y": 473
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/night.jpg",
+      "fileId": "../hosted-media/pictures/evolution/night.jpg",
       "height": 300,
       "id": "mxpfdvgogqqc65",
       "scale": [
@@ -1104,7 +1104,7 @@
           "type": "arrow"
         }
       ],
-      "fileId": "./hosted-media/pictures/evolution/today-tour.jpg",
+      "fileId": "../hosted-media/pictures/evolution/today-tour.jpg",
       "height": 300,
       "id": "mxpfdvgo87jj28",
       "scale": [
@@ -1141,7 +1141,7 @@
       "y": 473
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/today-doodle.jpg",
+      "fileId": "../hosted-media/pictures/evolution/today-doodle.jpg",
       "height": 300,
       "id": "mxpfdvgoto76l4",
       "scale": [
@@ -1328,7 +1328,7 @@
           "type": "arrow"
         }
       ],
-      "fileId": "./hosted-media/pictures/evolution/skies-arrived.jpg",
+      "fileId": "../hosted-media/pictures/evolution/skies-arrived.jpg",
       "height": 229,
       "id": "mxsg9viqbhghyh",
       "scale": [
@@ -1494,7 +1494,7 @@
           "type": "arrow"
         }
       ],
-      "fileId": "./hosted-media/pictures/evolution/sound-view.jpg",
+      "fileId": "../hosted-media/pictures/evolution/sound-view.jpg",
       "height": 300,
       "id": "mxsgah2ubeiqgc",
       "scale": [
@@ -1531,7 +1531,7 @@
       "y": 473
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/sound-timeline.jpg",
+      "fileId": "../hosted-media/pictures/evolution/sound-timeline.jpg",
       "height": 117,
       "id": "mxsgah2umy4b9e",
       "scale": [
@@ -1732,7 +1732,7 @@
           "type": "arrow"
         }
       ],
-      "fileId": "./hosted-media/pictures/evolution/rain-end.jpg",
+      "fileId": "../hosted-media/pictures/evolution/rain-end.jpg",
       "height": 300,
       "id": "mxsgah2ub3waew",
       "scale": [
@@ -1769,7 +1769,7 @@
       "y": 473
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/rain-lookout-pair.jpg",
+      "fileId": "../hosted-media/pictures/evolution/rain-lookout-pair.jpg",
       "height": 317,
       "id": "mxsgah2u78g9b0",
       "scale": [
@@ -1806,7 +1806,7 @@
       "y": 833
     },
     {
-      "fileId": "./hosted-media/pictures/evolution/sound-rain.jpg",
+      "fileId": "../hosted-media/pictures/evolution/sound-rain.jpg",
       "height": 300,
       "id": "mxsgah2utzr1hj",
       "scale": [

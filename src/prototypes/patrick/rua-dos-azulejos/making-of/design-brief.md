@@ -42,7 +42,7 @@ Just above silence, so you'd notice it stopping more than you notice it playing.
 - **One thing at a time has your ear.** Bells, birds and a tram pass now and then. Someone plays guitar down the street, and it should never feel like listening to a song.
 - **Only things you could touch make a sound.** Buttons are silent.
 
-[Sound Design](../sound-design.tsx) is where it's mixed.
+[Sound Design](./sound-design.tsx) is where it's mixed.
 
 ## Open questions
 

@@ -29,7 +29,7 @@ Rua dos Azulejos is a street in Lisbon where every house wears a different tradi
 
 It's a React view, and the published version is only static files. We made the first versions in Google Antigravity, with Gemini 4 Neon and Claude Opus 5.5, and have developed the street in Claude Code with Opus 5.5 since. All of it lives in Design Studio.
 
-The pictures are taken apart in the [Visual Breakdown](../visual-breakdown.excalidraw), the sound is mixed in [Sound Design](../sound-design.tsx), and the versions that came first are in the [Evolution](../evolution.excalidraw).
+The pictures are taken apart in the [Visual Breakdown](./visual-breakdown.excalidraw), the sound is mixed in [Sound Design](./sound-design.tsx), and the versions that came first are in the [Evolution](../early-versions/evolution.excalidraw).
 
 ## How a house gets made
 

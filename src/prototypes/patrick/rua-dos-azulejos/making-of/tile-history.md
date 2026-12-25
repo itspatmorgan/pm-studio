@@ -3,7 +3,7 @@ studioId: dexwpprdndqybkfs
 title: Tile History
 ---
 
-Every house on [the street](../interactive-street.tsx) wears one of six traditions of Portuguese tile. This is what they are, how we describe them, and where everything came from.
+Every house on [the street](../street.tsx) wears one of six traditions of Portuguese tile. This is what they are, how we describe them, and where everything came from.
 
 ## The six traditions
 

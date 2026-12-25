@@ -191,7 +191,7 @@ function Tile({
       {/* The name sits in the corner. Where there's a pointer it fades in on hover or focus, so the board reads as pictures
           first; on touch screens, with no hover, it always shows. It only fades, so nothing moves under the pointer. */}
       <span className='pointer-events-none absolute bottom-3 left-3 flex max-w-[calc(100%-24px)] items-center gap-1.5 rounded-full bg-background/85 py-1.5 pr-2.5 pl-3 text-xs font-medium text-foreground ring-1 ring-border backdrop-blur-[8px] transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0'>
-        <span className='truncate'>{feature.line}</span>
+        <span className='truncate'>{feature.title}</span>
         <HugeiconsIcon
           icon={ArrowRight01Icon}
           size={12}

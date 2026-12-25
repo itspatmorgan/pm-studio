@@ -3,7 +3,7 @@ studioId: 5mgn9899v7vy4a2c
 title: How It Works
 ---
 
-A technical guide to the Listening Room, for whoever changes it: how it is put together, the rules it keeps, and how to add to it. The thinking behind the structure is in [System Design](../system-design.md), and the story in the [Overview](../overview.md).
+A technical guide to the Listening Room, for whoever changes it: how it is put together, the rules it keeps, and how to add to it. The thinking behind the structure is in [System Design](./system-design.md), and the story in [About the Room](./about-the-room.md).
 
 ## Where things are
 
@@ -73,4 +73,4 @@ The rule behind it: nothing is downloaded before the moment that needs it. Openi
 
 ## Limits to know
 
-The room is built for about twenty records. Past that, the wall needs a way to browse, the page should fetch a record's details only when it's chosen, and the shelf should draw only the records near the ones in view. [System Design](../system-design.md) has the reasoning.
+The room is built for about twenty records. Past that, the wall needs a way to browse, the page should fetch a record's details only when it's chosen, and the shelf should draw only the records near the ones in view. [System Design](./system-design.md) has the reasoning.

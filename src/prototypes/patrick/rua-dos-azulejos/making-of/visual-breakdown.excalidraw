@@ -44,7 +44,7 @@
       "y": 200
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/street-golden.webp",
+      "fileId": "../hosted-media/pictures/exploded/street-golden.webp",
       "height": 797,
       "id": "mxp4hlsuh95bsk",
       "scale": [
@@ -99,7 +99,7 @@
       "y": 1379
     },
     {
-      "fileId": "./hosted-media/houses/house-1797306795713-tile.jpg",
+      "fileId": "../hosted-media/houses/house-1797306795713-tile.jpg",
       "height": 300,
       "id": "mxp4hlsucj69pr",
       "scale": [
@@ -135,7 +135,7 @@
       "y": 1704
     },
     {
-      "fileId": "./hosted-media/pictures/tile-1960.jpg",
+      "fileId": "../hosted-media/pictures/tile-1960.jpg",
       "height": 300,
       "id": "mxp4hlsupz2sgz",
       "scale": [
@@ -171,7 +171,7 @@
       "y": 1704
     },
     {
-      "fileId": "./hosted-media/pictures/tile-1895.jpg",
+      "fileId": "../hosted-media/pictures/tile-1895.jpg",
       "height": 300,
       "id": "mxp4hlsua4y8ar",
       "scale": [
@@ -207,7 +207,7 @@
       "y": 1704
     },
     {
-      "fileId": "./hosted-media/pictures/tile-1880.jpg",
+      "fileId": "../hosted-media/pictures/tile-1880.jpg",
       "height": 300,
       "id": "mxp4hlsu24odd5",
       "scale": [
@@ -243,7 +243,7 @@
       "y": 1704
     },
     {
-      "fileId": "./hosted-media/pictures/tile-1755.jpg",
+      "fileId": "../hosted-media/pictures/tile-1755.jpg",
       "height": 300,
       "id": "mxp4hlsu7pupuc",
       "scale": [
@@ -279,7 +279,7 @@
       "y": 1704
     },
     {
-      "fileId": "./hosted-media/pictures/tile-1700.jpg",
+      "fileId": "../hosted-media/pictures/tile-1700.jpg",
       "height": 300,
       "id": "mxp4hlsut5tc5l",
       "scale": [
@@ -315,7 +315,7 @@
       "y": 1704
     },
     {
-      "fileId": "./hosted-media/pictures/tile-1640.jpg",
+      "fileId": "../hosted-media/pictures/tile-1640.jpg",
       "height": 300,
       "id": "mxp4hlsu24y7ka",
       "scale": [
@@ -351,7 +351,7 @@
       "y": 1704
     },
     {
-      "fileId": "./hosted-media/pictures/tile-1500.jpg",
+      "fileId": "../hosted-media/pictures/tile-1500.jpg",
       "height": 300,
       "id": "mxp4hlsubd76uf",
       "scale": [
@@ -445,7 +445,7 @@
       "y": 2155
     },
     {
-      "fileId": "./hosted-media/originals/signs/name1.png",
+      "fileId": "../hosted-media/originals/signs/name1.png",
       "height": 640,
       "id": "mxp4hlsvtd63rw",
       "scale": [
@@ -655,7 +655,7 @@
       "y": 2572.76
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/opening-1-sky.webp",
+      "fileId": "../hosted-media/pictures/exploded/opening-1-sky.webp",
       "groupIds": [
         "layer-1"
       ],
@@ -717,7 +717,7 @@
       "y": 2647.76
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/opening-2-city.webp",
+      "fileId": "../hosted-media/pictures/exploded/opening-2-city.webp",
       "groupIds": [
         "layer-2"
       ],
@@ -779,7 +779,7 @@
       "y": 2722.76
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/opening-3-haze.webp",
+      "fileId": "../hosted-media/pictures/exploded/opening-3-haze.webp",
       "groupIds": [
         "layer-3"
       ],
@@ -841,7 +841,7 @@
       "y": 2797.76
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/opening-4-wall.webp",
+      "fileId": "../hosted-media/pictures/exploded/opening-4-wall.webp",
       "groupIds": [
         "layer-4"
       ],
@@ -903,7 +903,7 @@
       "y": 2872.76
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/opening-5-branch.webp",
+      "fileId": "../hosted-media/pictures/exploded/opening-5-branch.webp",
       "groupIds": [
         "layer-5"
       ],
@@ -1118,7 +1118,7 @@
       "y": 3760
     },
     {
-      "fileId": "./hosted-media/originals/opening/street-start-wide-golden.jpg",
+      "fileId": "../hosted-media/originals/opening/street-start-wide-golden.jpg",
       "height": 640,
       "id": "mxp4hlsvh1mjo8",
       "scale": [
@@ -1193,7 +1193,7 @@
       "y": 2155
     },
     {
-      "fileId": "./hosted-media/pictures/tile-1500.jpg",
+      "fileId": "../hosted-media/pictures/tile-1500.jpg",
       "height": 320,
       "id": "mxp4hlsvidbqtk",
       "scale": [
@@ -1403,7 +1403,7 @@
       "y": 2573.02
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/house-1-house.webp",
+      "fileId": "../hosted-media/pictures/exploded/house-1-house.webp",
       "groupIds": [
         "layer-6"
       ],
@@ -1465,7 +1465,7 @@
       "y": 2635.02
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/house-2-tiles.webp",
+      "fileId": "../hosted-media/pictures/exploded/house-2-tiles.webp",
       "groupIds": [
         "layer-7"
       ],
@@ -1527,7 +1527,7 @@
       "y": 2697.02
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/house-3-windows.webp",
+      "fileId": "../hosted-media/pictures/exploded/house-3-windows.webp",
       "groupIds": [
         "layer-8"
       ],
@@ -1589,7 +1589,7 @@
       "y": 2759.02
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/house-4-sky.webp",
+      "fileId": "../hosted-media/pictures/exploded/house-4-sky.webp",
       "groupIds": [
         "layer-9"
       ],
@@ -1651,7 +1651,7 @@
       "y": 2821.02
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/house-5-pavement.webp",
+      "fileId": "../hosted-media/pictures/exploded/house-5-pavement.webp",
       "groupIds": [
         "layer-10"
       ],
@@ -1713,7 +1713,7 @@
       "y": 2883.02
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/house-6-lamp.webp",
+      "fileId": "../hosted-media/pictures/exploded/house-6-lamp.webp",
       "groupIds": [
         "layer-11"
       ],
@@ -1967,7 +1967,7 @@
       "y": 3792
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/house-together.webp",
+      "fileId": "../hosted-media/pictures/exploded/house-together.webp",
       "height": 650,
       "id": "mxp4hlsvpxc2yo",
       "scale": [
@@ -2042,7 +2042,7 @@
       "y": 4205
     },
     {
-      "fileId": "./hosted-media/originals/houses/motifs.jpg",
+      "fileId": "../hosted-media/originals/houses/motifs.jpg",
       "height": 960,
       "id": "mxp4hlsvk9fypt",
       "scale": [
@@ -2098,7 +2098,7 @@
       "y": 5366
     },
     {
-      "fileId": "./hosted-media/originals/houses/drainpipe.png",
+      "fileId": "../hosted-media/originals/houses/drainpipe.png",
       "height": 960,
       "id": "mxp4hlsv7czcoo",
       "scale": [
@@ -2154,7 +2154,7 @@
       "y": 5366
     },
     {
-      "fileId": "./hosted-media/pictures/lantern.webp",
+      "fileId": "../hosted-media/pictures/lantern.webp",
       "height": 685,
       "id": "mxp4hlsvu96sfm",
       "scale": [
@@ -2171,7 +2171,7 @@
       "y": 4450
     },
     {
-      "fileId": "./hosted-media/pictures/lantern-lit.webp",
+      "fileId": "../hosted-media/pictures/lantern-lit.webp",
       "height": 685,
       "id": "mxp4hlsvw3lt2o",
       "scale": [
@@ -2265,7 +2265,7 @@
       "y": 4205
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/street-day.webp",
+      "fileId": "../hosted-media/pictures/exploded/street-day.webp",
       "height": 369,
       "id": "mxp4hlsv948zep",
       "scale": [
@@ -2301,7 +2301,7 @@
       "y": 4764
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/street-dusk.webp",
+      "fileId": "../hosted-media/pictures/exploded/street-dusk.webp",
       "height": 369,
       "id": "mxp4hlsvsun8p",
       "scale": [
@@ -2337,7 +2337,7 @@
       "y": 5290
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/street-night.webp",
+      "fileId": "../hosted-media/pictures/exploded/street-night.webp",
       "height": 369,
       "id": "mxp4hlsvir6b00",
       "scale": [
@@ -2373,7 +2373,7 @@
       "y": 5816
     },
     {
-      "fileId": "./hosted-media/houses/house-1797379322388-tile.jpg",
+      "fileId": "../hosted-media/houses/house-1797379322388-tile.jpg",
       "height": 300,
       "id": "mxdiaportugal1",
       "scale": [
@@ -2448,7 +2448,7 @@
       "y": 6425
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/rain-1-dry.webp",
+      "fileId": "../hosted-media/pictures/exploded/rain-1-dry.webp",
       "height": 926,
       "id": "mxsggtrdc81jiu",
       "scale": [
@@ -2504,7 +2504,7 @@
       "y": 7572
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/rain-2-grade.webp",
+      "fileId": "../hosted-media/pictures/exploded/rain-2-grade.webp",
       "height": 926,
       "id": "mxsggtrdtyk5dh",
       "scale": [
@@ -2560,7 +2560,7 @@
       "y": 7572
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/rain-3-mist.webp",
+      "fileId": "../hosted-media/pictures/exploded/rain-3-mist.webp",
       "height": 926,
       "id": "mxsggtrdjkatzd",
       "scale": [
@@ -2616,7 +2616,7 @@
       "y": 7572
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/rain-4-wet.webp",
+      "fileId": "../hosted-media/pictures/exploded/rain-4-wet.webp",
       "height": 926,
       "id": "mxsggtrdyuh3y8",
       "scale": [
@@ -2672,7 +2672,7 @@
       "y": 7572
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/rain-5-rain.webp",
+      "fileId": "../hosted-media/pictures/exploded/rain-5-rain.webp",
       "height": 926,
       "id": "mxsggtrdix0ow9",
       "scale": [
@@ -2767,7 +2767,7 @@
       "y": 6425
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/opening-rain-relit.webp",
+      "fileId": "../hosted-media/pictures/exploded/opening-rain-relit.webp",
       "height": 640,
       "id": "mxsggtrep39a80",
       "scale": [
@@ -2823,7 +2823,7 @@
       "y": 7572
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/opening-rain-1-sky.webp",
+      "fileId": "../hosted-media/pictures/exploded/opening-rain-1-sky.webp",
       "height": 960,
       "id": "mxsggtree0cd0j",
       "scale": [
@@ -2879,7 +2879,7 @@
       "y": 7562
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/opening-rain-2-city.webp",
+      "fileId": "../hosted-media/pictures/exploded/opening-rain-2-city.webp",
       "height": 960,
       "id": "mxsggtrexjesr4",
       "scale": [
@@ -2935,7 +2935,7 @@
       "y": 7637
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/opening-rain-3-wall.webp",
+      "fileId": "../hosted-media/pictures/exploded/opening-rain-3-wall.webp",
       "height": 960,
       "id": "mxsggtre9168g8",
       "scale": [
@@ -2991,7 +2991,7 @@
       "y": 7712
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/opening-rain-4-branch.webp",
+      "fileId": "../hosted-media/pictures/exploded/opening-rain-4-branch.webp",
       "height": 960,
       "id": "mxsggtresxph1v",
       "scale": [
@@ -3047,7 +3047,7 @@
       "y": 7787
     },
     {
-      "fileId": "./hosted-media/pictures/exploded/opening-rain-together.webp",
+      "fileId": "../hosted-media/pictures/exploded/opening-rain-together.webp",
       "height": 640,
       "id": "mxsggtremv0l62",
       "scale": [

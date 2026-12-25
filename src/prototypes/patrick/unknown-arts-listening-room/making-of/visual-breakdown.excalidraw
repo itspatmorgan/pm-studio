@@ -44,7 +44,7 @@
       "y": 200
     },
     {
-      "fileId": "./hosted-media/breakdown/ocean-all.webp",
+      "fileId": "../hosted-media/breakdown/ocean-all.webp",
       "height": 1294,
       "id": "my1wk6uqlu9e9n",
       "scale": [
@@ -100,7 +100,7 @@
       "y": 1796
     },
     {
-      "fileId": "./hosted-media/breakdown/noir-all.webp",
+      "fileId": "../hosted-media/breakdown/noir-all.webp",
       "height": 1294,
       "id": "my1wk6uquq6r51",
       "scale": [
@@ -156,7 +156,7 @@
       "y": 1796
     },
     {
-      "fileId": "./hosted-media/breakdown/child-all.webp",
+      "fileId": "../hosted-media/breakdown/child-all.webp",
       "height": 1294,
       "id": "my1wk6uqkumpct",
       "scale": [
@@ -251,7 +251,7 @@
       "y": 2255
     },
     {
-      "fileId": "./hosted-media/gallery/treated-dark.jpg",
+      "fileId": "../hosted-media/gallery/treated-dark.jpg",
       "height": 506,
       "id": "my1wk6uqbqnhss",
       "scale": [
@@ -403,7 +403,7 @@
       "y": 3535
     },
     {
-      "fileId": "./hosted-media/breakdown/stack-1-painting.webp",
+      "fileId": "../hosted-media/breakdown/stack-1-painting.webp",
       "height": 976,
       "id": "my1wk6uq7oqsga",
       "scale": [
@@ -459,7 +459,7 @@
       "y": 3617
     },
     {
-      "fileId": "./hosted-media/breakdown/stack-2-sea.webp",
+      "fileId": "../hosted-media/breakdown/stack-2-sea.webp",
       "height": 976,
       "id": "my1wk6uqxyf8k7",
       "scale": [
@@ -515,7 +515,7 @@
       "y": 3737
     },
     {
-      "fileId": "./hosted-media/breakdown/stack-3-light.webp",
+      "fileId": "../hosted-media/breakdown/stack-3-light.webp",
       "height": 976,
       "id": "my1wk6uq47kf0y",
       "scale": [
@@ -571,7 +571,7 @@
       "y": 3857
     },
     {
-      "fileId": "./hosted-media/breakdown/stack-5-film.webp",
+      "fileId": "../hosted-media/breakdown/stack-5-film.webp",
       "height": 976,
       "id": "my1wk6uqpywvoj",
       "scale": [
@@ -627,7 +627,7 @@
       "y": 3977
     },
     {
-      "fileId": "./hosted-media/breakdown/stack-4-candles.webp",
+      "fileId": "../hosted-media/breakdown/stack-4-candles.webp",
       "height": 976,
       "id": "my1wk6uq73pei5",
       "scale": [
@@ -683,7 +683,7 @@
       "y": 4097
     },
     {
-      "fileId": "./hosted-media/breakdown/ocean-all.webp",
+      "fileId": "../hosted-media/breakdown/ocean-all.webp",
       "height": 1294,
       "id": "my1wk6uqk8zycm",
       "scale": [
@@ -797,7 +797,7 @@
       "y": 4750
     },
     {
-      "fileId": "./hosted-media/breakdown/ocean-piano.webp",
+      "fileId": "../hosted-media/breakdown/ocean-piano.webp",
       "height": 765,
       "id": "my1wk6uq98m8jq",
       "scale": [
@@ -853,7 +853,7 @@
       "y": 5692
     },
     {
-      "fileId": "./hosted-media/breakdown/ocean-guitar.webp",
+      "fileId": "../hosted-media/breakdown/ocean-guitar.webp",
       "height": 765,
       "id": "my1wk6uqthevod",
       "scale": [
@@ -909,7 +909,7 @@
       "y": 5692
     },
     {
-      "fileId": "./hosted-media/breakdown/ocean-strings.webp",
+      "fileId": "../hosted-media/breakdown/ocean-strings.webp",
       "height": 765,
       "id": "my1wk6uq77hinr",
       "scale": [
@@ -965,7 +965,7 @@
       "y": 5692
     },
     {
-      "fileId": "./hosted-media/breakdown/ocean-bass.webp",
+      "fileId": "../hosted-media/breakdown/ocean-bass.webp",
       "height": 765,
       "id": "my1wk6uqrtf861",
       "scale": [
@@ -1021,7 +1021,7 @@
       "y": 5692
     },
     {
-      "fileId": "./hosted-media/breakdown/ocean-percussion.webp",
+      "fileId": "../hosted-media/breakdown/ocean-percussion.webp",
       "height": 765,
       "id": "my1wk6uq43znau",
       "scale": [
@@ -1096,7 +1096,7 @@
       "y": 5890
     },
     {
-      "fileId": "./hosted-media/breakdown/noir-horns.webp",
+      "fileId": "../hosted-media/breakdown/noir-horns.webp",
       "height": 765,
       "id": "my1wk6uqdpfrel",
       "scale": [
@@ -1152,7 +1152,7 @@
       "y": 6832
     },
     {
-      "fileId": "./hosted-media/breakdown/noir-keys.webp",
+      "fileId": "../hosted-media/breakdown/noir-keys.webp",
       "height": 765,
       "id": "my1wk6uqmgim2z",
       "scale": [
@@ -1208,7 +1208,7 @@
       "y": 6832
     },
     {
-      "fileId": "./hosted-media/breakdown/noir-bells.webp",
+      "fileId": "../hosted-media/breakdown/noir-bells.webp",
       "height": 765,
       "id": "my1wk6uqsievr6",
       "scale": [
@@ -1264,7 +1264,7 @@
       "y": 6832
     },
     {
-      "fileId": "./hosted-media/breakdown/noir-bass.webp",
+      "fileId": "../hosted-media/breakdown/noir-bass.webp",
       "height": 765,
       "id": "my1wk6urh040ej",
       "scale": [
@@ -1320,7 +1320,7 @@
       "y": 6832
     },
     {
-      "fileId": "./hosted-media/breakdown/noir-drums.webp",
+      "fileId": "../hosted-media/breakdown/noir-drums.webp",
       "height": 765,
       "id": "my1wk6urni6t0x",
       "scale": [
@@ -1395,7 +1395,7 @@
       "y": 7030
     },
     {
-      "fileId": "./hosted-media/breakdown/child-keys.webp",
+      "fileId": "../hosted-media/breakdown/child-keys.webp",
       "height": 765,
       "id": "my1wk6urc1ailf",
       "scale": [
@@ -1451,7 +1451,7 @@
       "y": 7972
     },
     {
-      "fileId": "./hosted-media/breakdown/child-pad.webp",
+      "fileId": "../hosted-media/breakdown/child-pad.webp",
       "height": 765,
       "id": "my1wk6urqgebr9",
       "scale": [
@@ -1507,7 +1507,7 @@
       "y": 7972
     },
     {
-      "fileId": "./hosted-media/breakdown/child-synths.webp",
+      "fileId": "../hosted-media/breakdown/child-synths.webp",
       "height": 765,
       "id": "my1wk6urhwft65",
       "scale": [
@@ -1563,7 +1563,7 @@
       "y": 7972
     },
     {
-      "fileId": "./hosted-media/breakdown/child-bass.webp",
+      "fileId": "../hosted-media/breakdown/child-bass.webp",
       "height": 765,
       "id": "my1wk6urbomlov",
       "scale": [
@@ -1619,7 +1619,7 @@
       "y": 7972
     },
     {
-      "fileId": "./hosted-media/breakdown/child-percussion.webp",
+      "fileId": "../hosted-media/breakdown/child-percussion.webp",
       "height": 765,
       "id": "my1wk6urmbt7c2",
       "scale": [
@@ -1714,7 +1714,7 @@
       "y": 8425
     },
     {
-      "fileId": "./hosted-media/gallery/lit.jpg",
+      "fileId": "../hosted-media/gallery/lit.jpg",
       "height": 633,
       "id": "my1wk6urg9gp28",
       "scale": [
@@ -1770,7 +1770,7 @@
       "y": 9332
     },
     {
-      "fileId": "./hosted-media/gallery/wide.jpg",
+      "fileId": "../hosted-media/gallery/wide.jpg",
       "height": 633,
       "id": "my1wk6urjbto2d",
       "scale": [
@@ -1826,7 +1826,7 @@
       "y": 9332
     },
     {
-      "fileId": "./hosted-media/gallery/lived.jpg",
+      "fileId": "../hosted-media/gallery/lived.jpg",
       "height": 633,
       "id": "my1wk6urq336wd",
       "scale": [
@@ -1882,7 +1882,7 @@
       "y": 9332
     },
     {
-      "fileId": "./hosted-media/gallery/paired.jpg",
+      "fileId": "../hosted-media/gallery/paired.jpg",
       "height": 633,
       "id": "my1wk6ure4fs79",
       "scale": [
@@ -1938,7 +1938,7 @@
       "y": 9332
     },
     {
-      "fileId": "./hosted-media/gallery/home.jpg",
+      "fileId": "../hosted-media/gallery/home.jpg",
       "height": 633,
       "id": "my1wk6urtgcow5",
       "scale": [
@@ -1994,7 +1994,7 @@
       "y": 9332
     },
     {
-      "fileId": "./hosted-media/gallery/treated.jpg",
+      "fileId": "../hosted-media/gallery/treated.jpg",
       "height": 633,
       "id": "my1wk6urcfc4iz",
       "scale": [
@@ -2050,7 +2050,7 @@
       "y": 9332
     },
     {
-      "fileId": "./hosted-media/gallery/treated.jpg",
+      "fileId": "../hosted-media/gallery/treated.jpg",
       "height": 1294,
       "id": "my1wk6urgvxwsd",
       "scale": [
@@ -2106,7 +2106,7 @@
       "y": 10896
     },
     {
-      "fileId": "./hosted-media/gallery/treated-dark.jpg",
+      "fileId": "../hosted-media/gallery/treated-dark.jpg",
       "height": 1294,
       "id": "my1wk6urb9kydy",
       "scale": [
@@ -2162,7 +2162,7 @@
       "y": 10896
     },
     {
-      "fileId": "./hosted-media/gallery/noir.jpg",
+      "fileId": "../hosted-media/gallery/noir.jpg",
       "height": 1294,
       "id": "my1wk6urw1n3ai",
       "scale": [
@@ -2257,7 +2257,7 @@
       "y": 11365
     },
     {
-      "fileId": "./hosted-media/breakdown/flight-0.webp",
+      "fileId": "../hosted-media/breakdown/flight-0.webp",
       "height": 633,
       "id": "my1wk6urwx2iz0",
       "scale": [
@@ -2313,7 +2313,7 @@
       "y": 12272
     },
     {
-      "fileId": "./hosted-media/breakdown/flight-1.webp",
+      "fileId": "../hosted-media/breakdown/flight-1.webp",
       "height": 633,
       "id": "my1wk6urij14nt",
       "scale": [
@@ -2369,7 +2369,7 @@
       "y": 12272
     },
     {
-      "fileId": "./hosted-media/breakdown/flight-2.webp",
+      "fileId": "../hosted-media/breakdown/flight-2.webp",
       "height": 633,
       "id": "my1wk6ur6p88x8",
       "scale": [
@@ -2425,7 +2425,7 @@
       "y": 12272
     },
     {
-      "fileId": "./hosted-media/breakdown/flight-3.webp",
+      "fileId": "../hosted-media/breakdown/flight-3.webp",
       "height": 633,
       "id": "my1wk6urmmt11s",
       "scale": [
@@ -2481,7 +2481,7 @@
       "y": 12272
     },
     {
-      "fileId": "./hosted-media/breakdown/flight-4.webp",
+      "fileId": "../hosted-media/breakdown/flight-4.webp",
       "height": 633,
       "id": "my1wk6ure0r8l",
       "scale": [
@@ -2537,7 +2537,7 @@
       "y": 12272
     },
     {
-      "fileId": "./hosted-media/breakdown/flight-5.webp",
+      "fileId": "../hosted-media/breakdown/flight-5.webp",
       "height": 633,
       "id": "my1wk6ur3wjg60",
       "scale": [
@@ -2632,7 +2632,7 @@
       "y": 12685
     },
     {
-      "fileId": "./_records/ocean/hosted-media/sleeve.jpg",
+      "fileId": "../_records/ocean/hosted-media/sleeve.jpg",
       "height": 1125,
       "id": "my1wk6ur7joeas",
       "scale": [
@@ -2649,7 +2649,7 @@
       "y": 12880
     },
     {
-      "fileId": "./hosted-media/breakdown/back-ocean.webp",
+      "fileId": "../hosted-media/breakdown/back-ocean.webp",
       "height": 1125,
       "id": "my1wk6ur5qkitl",
       "scale": [
@@ -2666,7 +2666,7 @@
       "y": 12880
     },
     {
-      "fileId": "./hosted-media/breakdown/film-ocean-1.jpg",
+      "fileId": "../hosted-media/breakdown/film-ocean-1.jpg",
       "height": 403,
       "id": "my1wk6ur41g3y3",
       "scale": [
@@ -2683,7 +2683,7 @@
       "y": 14055
     },
     {
-      "fileId": "./hosted-media/breakdown/film-ocean-2.jpg",
+      "fileId": "../hosted-media/breakdown/film-ocean-2.jpg",
       "height": 403,
       "id": "my1wk6urr8qbqh",
       "scale": [
@@ -2700,7 +2700,7 @@
       "y": 14055
     },
     {
-      "fileId": "./hosted-media/breakdown/film-ocean-3.jpg",
+      "fileId": "../hosted-media/breakdown/film-ocean-3.jpg",
       "height": 403,
       "id": "my1wk6ur57jqjr",
       "scale": [
@@ -2717,7 +2717,7 @@
       "y": 14055
     },
     {
-      "fileId": "./hosted-media/breakdown/film-ocean-4.jpg",
+      "fileId": "../hosted-media/breakdown/film-ocean-4.jpg",
       "height": 403,
       "id": "my1wk6urcfek0m",
       "scale": [
@@ -2753,7 +2753,7 @@
       "y": 14485
     },
     {
-      "fileId": "./_records/noir/hosted-media/sleeve.jpg",
+      "fileId": "../_records/noir/hosted-media/sleeve.jpg",
       "height": 1125,
       "id": "my1wk6urtxcrfc",
       "scale": [
@@ -2770,7 +2770,7 @@
       "y": 12880
     },
     {
-      "fileId": "./hosted-media/breakdown/back-noir.webp",
+      "fileId": "../hosted-media/breakdown/back-noir.webp",
       "height": 1125,
       "id": "my1wk6urq6v1fa",
       "scale": [
@@ -2787,7 +2787,7 @@
       "y": 12880
     },
     {
-      "fileId": "./hosted-media/breakdown/film-noir-1.jpg",
+      "fileId": "../hosted-media/breakdown/film-noir-1.jpg",
       "height": 403,
       "id": "my1wk6urggs6m4",
       "scale": [
@@ -2804,7 +2804,7 @@
       "y": 14055
     },
     {
-      "fileId": "./hosted-media/breakdown/film-noir-2.jpg",
+      "fileId": "../hosted-media/breakdown/film-noir-2.jpg",
       "height": 403,
       "id": "my1wk6urx0wsk2",
       "scale": [
@@ -2821,7 +2821,7 @@
       "y": 14055
     },
     {
-      "fileId": "./hosted-media/breakdown/film-noir-3.jpg",
+      "fileId": "../hosted-media/breakdown/film-noir-3.jpg",
       "height": 403,
       "id": "my1wk6urb6ux82",
       "scale": [
@@ -2838,7 +2838,7 @@
       "y": 14055
     },
     {
-      "fileId": "./hosted-media/breakdown/film-noir-4.jpg",
+      "fileId": "../hosted-media/breakdown/film-noir-4.jpg",
       "height": 403,
       "id": "my1wk6urrjo008",
       "scale": [
@@ -2874,7 +2874,7 @@
       "y": 14485
     },
     {
-      "fileId": "./_records/childs-play/hosted-media/sleeve.jpg",
+      "fileId": "../_records/childs-play/hosted-media/sleeve.jpg",
       "height": 1125,
       "id": "my1wk6urdjmsb3",
       "scale": [
@@ -2891,7 +2891,7 @@
       "y": 12880
     },
     {
-      "fileId": "./hosted-media/breakdown/back-child.webp",
+      "fileId": "../hosted-media/breakdown/back-child.webp",
       "height": 1125,
       "id": "my1wk6ur39vbom",
       "scale": [
@@ -2908,7 +2908,7 @@
       "y": 12880
     },
     {
-      "fileId": "./hosted-media/breakdown/film-childs-play-1.jpg",
+      "fileId": "../hosted-media/breakdown/film-childs-play-1.jpg",
       "height": 403,
       "id": "my1wk6urm1bq5i",
       "scale": [
@@ -2925,7 +2925,7 @@
       "y": 14055
     },
     {
-      "fileId": "./hosted-media/breakdown/film-childs-play-2.jpg",
+      "fileId": "../hosted-media/breakdown/film-childs-play-2.jpg",
       "height": 403,
       "id": "my1wk6urs7bbk8",
       "scale": [
@@ -2942,7 +2942,7 @@
       "y": 14055
     },
     {
-      "fileId": "./hosted-media/breakdown/film-childs-play-3.jpg",
+      "fileId": "../hosted-media/breakdown/film-childs-play-3.jpg",
       "height": 403,
       "id": "my1wk6urss3jvq",
       "scale": [
@@ -2959,7 +2959,7 @@
       "y": 14055
     },
     {
-      "fileId": "./hosted-media/breakdown/film-childs-play-4.jpg",
+      "fileId": "../hosted-media/breakdown/film-childs-play-4.jpg",
       "height": 403,
       "id": "my1wk6urofjani",
       "scale": [

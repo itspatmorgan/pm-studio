@@ -1,4 +1,4 @@
-// Every recording the street plays (background/tile-history.md says where each comes from), and when it belongs.
+// Every recording the street plays (making-of/tile-history.md says where each comes from), and when it belongs.
 import morning from '../hosted-media/sounds/morning.m4a';
 import evening from '../hosted-media/sounds/evening.m4a';
 import quarter from '../hosted-media/sounds/quarter.m4a';

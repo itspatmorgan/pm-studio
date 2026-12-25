@@ -6,7 +6,7 @@ import styles from '../_components/walk.module.css';
 
 // Rua dos Azulejos, featured: the street itself, as the prototype draws it, walked slowly from its sign. The first house
 // was designed on the street. The light follows the theme: late sun, or after dark with the lamps lit.
-export const visual = defineVisual({ format: 'board-wide', loop: { seconds: 64 }, still: 1, status: 'selected' });
+export const visual = defineVisual({ format: 'board-wide', loop: { seconds: 64 }, still: 1, status: 'selected', live: 'Featured, on this studio’s Home' });
 
 /** The pictures are 3800 by 1260, twice the size they're shown. */
 const PICTURE = 'block h-[630px] w-[1900px] max-w-none';
