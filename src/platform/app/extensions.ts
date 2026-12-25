@@ -38,12 +38,9 @@ export function folderArtifactAt(proto: Prototype, path: string) {
   return folder && app && { folder, app };
 }
 
-/** Overview's place in a prototype's address (/prototypes/<id>/overview), which no module's page may take. */
-export const OVERVIEW = 'overview';
-
 /** What is wrong with the pages modules add to prototypes: each has a place of its own in the address. */
 function pageProblem(modules: readonly InstalledModule[]) {
-  const taken = new Map([[OVERVIEW, 'the platform']]);
+  const taken = new Map<string, string>();
   for (const { spec, app } of modules)
     for (const { id } of app.prototypePages ?? []) {
       const other = taken.get(id);

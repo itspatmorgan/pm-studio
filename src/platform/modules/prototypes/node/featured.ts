@@ -93,11 +93,7 @@ export function featuredItems({
     for (const key of ['line', 'title', 'summary'] as const)
       if (entry[key] !== undefined && typeof entry[key] !== 'string')
         fail(`${prototype.title} gives "${key}" as something other than text.`);
-    const defaults = featuredDefaults({
-      prototype: prototype.studioId!,
-      artifact: played.studioId,
-      title: prototype.title,
-    });
+    const defaults = featuredDefaults({ prototype: prototype.studioId!, title: prototype.title });
     const links = entry.links ?? defaults.links;
     if (!Array.isArray(links) || !links.length || links.length > FEATURED_LIMITS.links) {
       fail(`${prototype.title} needs one to ${FEATURED_LIMITS.links} links, or none written so it links to the work.`);

@@ -147,7 +147,7 @@ A module can add an artifact type to prototypes that is a folder of files rather
 - `folders`, returned by `ModuleBuild.manifest`, says which folders are one, by the prototype's permanent ID. Each names its `lead` (the file that stands for it), its `label`, a `description` and its `standing`. A folder holds its lead, and none is inside another; the manifest build refuses anything else.
 - `folderArtifact` in `app.tsx` is the browser half: its icon, the `Page` that opens one, and optionally how one is made and what its card shows and offers.
 
-The platform then treats the folder as one artifact: one row in the navigation, one card on the prototype's Overview, its lead where the prototype's cover or first artifact is asked for, and the module's page at the address of any file in it. Nothing else can be dragged into it. The files stay ordinary artifacts with their own permanent IDs, so links, moves and copies work as they do for any file, and `?mode=viewer` opens one in the ordinary viewer. With the module off, the folder is an ordinary folder.
+The platform then treats the folder as one artifact: one row in the navigation, one card on the prototype's Overview, its lead where the prototype's cover is asked for, and the module's page at the address of any file in it. Nothing else can be dragged into it. The files stay ordinary artifacts with their own permanent IDs, so links, moves and copies work as they do for any file, and `?mode=viewer` opens one in the ordinary viewer. With the module off, the folder is an ordinary folder.
 
 ## Module routes
 

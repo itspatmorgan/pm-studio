@@ -52,6 +52,8 @@ function run(out, only) {
 export async function buildDownload(out) {
   const { build: viteBuild } = await import('vite');
   const { buildManifest } = await import('../../../node/build/build-manifest.js');
+  const { COVERS_DIR } = await import('../../../node/lib/cover-pictures.ts');
+  const { COVER_THEMES, coverPictureName } = await import('../../../core/cover.ts');
   const { manifest, errors } = buildManifest({ deploy: true, write: false, quiet: true });
   if (errors) throw new Error('The prototype has problems; run pnpm build to see them.');
   await viteBuild({
@@ -84,7 +86,16 @@ export async function buildDownload(out) {
   );
   const title = manifest.prototypes[0]?.title;
   if (title) html = html.replace(/<title>[^<]*<\/title>/, `<title>${title.replace(/[<&]/g, '')}</title>`);
-  const data = `<script type="application/json" id="studio-manifest">${safe(JSON.stringify(manifest))}</script>`;
-  html = html.replace('<div id="root"></div>', `${data}\n    <div id="root"></div>`);
+  // The pictures its Overview's cards show, which would otherwise be files beside the page (embeddedPicture, downloaded.ts).
+  const pictures = Object.fromEntries(
+    Object.values(manifest.covers)
+      .flatMap(key => COVER_THEMES.map(theme => coverPictureName(key, theme)))
+      .map(name => [name, `data:image/webp;base64,${fs.readFileSync(path.join(COVERS_DIR, name), 'base64')}`]),
+  );
+  const json = (id, value) => `<script type="application/json" id="${id}">${safe(JSON.stringify(value))}</script>`;
+  html = html.replace(
+    '<div id="root"></div>',
+    () => `${json('studio-manifest', manifest)}\n    ${json('studio-pictures', pictures)}\n    <div id="root"></div>`,
+  );
   fs.writeFileSync(path.join(out, 'download.html'), html);
 }

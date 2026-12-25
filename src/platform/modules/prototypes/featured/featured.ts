@@ -20,8 +20,8 @@ export type FeaturedEntry = {
   title?: string;
   /** Two or three sentences for the peek: what the work is and why it matters. None by default. */
   summary?: string;
-  /** Where the work goes deeper, first link first: a permanent Studio address or an https URL. By default, what the tile
-   *  plays. */
+  /** Where the work goes deeper, first link first: a permanent Studio address or an https URL. By default, the
+   *  prototype. */
   links?: { label: string; href: string }[];
 };
 
@@ -45,19 +45,11 @@ export const featuredId = (entry: Pick<FeaturedEntry, 'prototype' | 'artifact'>)
 
 // What an entry says where it doesn't say its own. The build fills these in, and the peek's editor shows them, so leaving a
 // field as its default keeps it following the prototype.
-export const featuredDefaults = ({
-  prototype,
-  artifact,
-  title,
-}: {
-  prototype: string;
-  artifact: string;
-  title: string;
-}) => ({
+export const featuredDefaults = ({ prototype, title }: { prototype: string; title: string }) => ({
   line: 'Prototype',
   title,
   summary: '',
-  links: [{ label: 'Open the prototype', href: `/prototypes/${prototype}/artifacts/${artifact}` }],
+  links: [{ label: 'Open the prototype', href: `/prototypes/${prototype}` }],
 });
 export type FeaturedDefaults = ReturnType<typeof featuredDefaults>;
 

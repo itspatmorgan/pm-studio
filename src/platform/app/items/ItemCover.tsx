@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArtifactHost } from '@/platform/app/artifacts/ArtifactHost';
+import { embeddedPicture } from '@/platform/app/data/downloaded';
 import { withItems } from '@/platform/app/data/manifest';
 import type { ArtifactContext } from '@/platform/app/data/fileTypeModule';
 import type { PrototypeInfo } from '@/platform/app/data/types';
@@ -37,6 +38,9 @@ export function useCoverPicture(studioId: string | undefined): string | undefine
   return studioId ? covers?.[studioId] : undefined;
 }
 
+/** Where a picture is: in the page itself for a downloaded prototype, or beside the app. */
+const pictureSrc = (name: string) => embeddedPicture(name) ?? `${import.meta.env.BASE_URL}${COVERS_PATH}/${name}`;
+
 /** A cover's picture, in both colour modes; only the one showing loads. */
 export function CoverPicture({
   coverKey,
@@ -55,7 +59,7 @@ export function CoverPicture({
       {COVER_THEMES.map(theme => (
         <img
           key={theme}
-          src={`${import.meta.env.BASE_URL}${COVERS_PATH}/${coverPictureName(coverKey, theme)}`}
+          src={pictureSrc(coverPictureName(coverKey, theme))}
           alt=''
           loading='lazy'
           decoding='async'

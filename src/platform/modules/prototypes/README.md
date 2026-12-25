@@ -53,9 +53,9 @@ With `systemId: null`, views start from browser colors and a system font, withou
 
 `pnpm new "Prototype Name"` assigns the studio default. Use `--system <source-key>` to choose another installed prototype system, or `--no-system` for custom styling.
 
-**Overview** (`/prototypes/<id>/overview`) shows every artifact in a prototype as a card, grouped by folder in navigation order, whatever its type (`viewer/PrototypeOverview.tsx`). A card names the artifact's type beside the icon it has in the navigation. It heads the navigation, above any pages modules add (`viewer/PrototypePages.tsx`), and can't be renamed, moved or deleted. A module's [folder artifact](../../context/modules.md#folder-artifacts) is one card, drawn with that module's cover, menu and actions.
+**Overview** is where a prototype opens, at its own address (`/prototypes/<id>`). It shows every artifact in a prototype as a card, grouped by folder in navigation order, whatever its type (`viewer/PrototypeOverview.tsx`). A card names the artifact's type beside the icon it has in the navigation. It heads the navigation, above any pages modules add (`viewer/PrototypePages.tsx`), and can't be renamed, moved or deleted. A module's [folder artifact](../../context/modules.md#folder-artifacts) is one card, drawn with that module's cover, menu and actions.
 
-The first available artifact in navigation order opens by default, including artifacts inside folders. Helpers and disabled file types are excluded. An empty prototype shows an empty state.
+No artifact is the prototype's entry: to send someone straight to one, link to that artifact. Helpers and disabled file types aren't artifacts, so Overview leaves them out. An empty prototype's Overview says what goes there.
 
 Contributor details come from `contributors/<key>.json`.
 
@@ -115,7 +115,7 @@ An immersive view takes the keyboard as it loads, unless something else on the p
 
 ## Links and renaming
 
-`/prototypes/<prototype-id>` redirects to the first available artifact’s permanent address in navigation order, replacing the entry in browser history. An empty prototype remains at its prototype address. `/prototypes/<prototype-id>/artifacts/<artifact-id>` opens a specific artifact within that prototype. Source mode uses `?mode=source`. IDs come from source metadata described in [Resource identity](../../context/maintainers/resource-identity.md). There are no readable-route compatibility aliases.
+`/prototypes/<prototype-id>` is the prototype's Overview, and `/prototypes/<prototype-id>/<page>` a page a module adds to it. `/prototypes/<prototype-id>/artifacts/<artifact-id>` opens a specific artifact within that prototype. Source mode uses `?mode=source`. IDs come from source metadata described in [Resource identity](../../context/maintainers/resource-identity.md). There are no readable-route compatibility aliases.
 
 Navigation names and hierarchy remain a reflection of the files and folders. They are independent of the public URL.
 
@@ -171,7 +171,7 @@ Individual artifacts and folders have no separate archival status. Organizing th
 
 ## Download
 
-Locally, **Download** in a prototype's **…** menu, or `pnpm studio download <prototype folder>` for agents, saves it as one HTML file that opens in a browser without Studio, for someone who can't reach a published site. `node/download.js` runs the production build with only that prototype (`STUDIO_DOWNLOAD`, applied by `forDeploy` in `src/platform/core/archive.ts`) and folds the script, styles, and manifest into the page. The app finds the embedded manifest (`src/platform/app/data/downloaded.ts`), so it uses hash URLs, opens on the prototype, and leaves out the rail, Copy link, and the system link. Views, documents, diagrams and canvases render through the same viewer as the published site. Files a prototype fetches at run time, such as from `public/`, are not included.
+Locally, **Download** in a prototype's **…** menu, or `pnpm studio download <prototype folder>` for agents, saves it as one HTML file that opens in a browser without Studio, for someone who can't reach a published site. `node/download.js` runs the production build with only that prototype (`STUDIO_DOWNLOAD`, applied by `forDeploy` in `src/platform/core/archive.ts`) and folds the script, styles, and manifest into the page. The app finds the embedded manifest (`src/platform/app/data/downloaded.ts`), so it uses hash URLs, opens on the prototype's Overview, and leaves out the rail, Copy link, and the system link. Views, documents, diagrams and canvases render through the same viewer as the published site. The pictures its Overview's cards show are carried in the page. Files a prototype fetches at run time, such as from `public/`, are not included.
 
 ## Validation
 

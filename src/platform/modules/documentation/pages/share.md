@@ -71,7 +71,7 @@ On the board, right-click a tile to move it earlier or later, or to remove it. S
 
 ## How do I share with reviewers and engineers?
 
-Share a published prototype link when people want to explore the experience and give feedback. Prototype and artifact links use permanent IDs: renaming a prototype or moving an artifact within it preserves the link after publishing the update. Deletion, archiving, or disabling its capability can make the target unavailable.
+Share a published prototype link when people want to explore the experience and give feedback. It opens the prototype's **Overview**, with everything in it. To send people straight to one screen, share that artifact's link instead. Prototype and artifact links use permanent IDs: renaming a prototype or moving an artifact within it preserves the link after publishing the update. Deletion, archiving, or disabling its capability can make the target unavailable.
 
 Engineers who want to inspect the code can pull your team's Design Studio repository into a local copy, then open the relevant prototype in its contributor folder. They need access to that repository.
 

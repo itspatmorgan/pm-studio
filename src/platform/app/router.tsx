@@ -23,7 +23,6 @@ import Home from '@/platform/app/pages/home/Home';
 import PrototypeLayout from '@/platform/modules/prototypes/viewer/PrototypeLayout';
 import PrototypeOverview from '@/platform/modules/prototypes/viewer/PrototypeOverview';
 import { isModuleSection, isSectionKey, rootOf, SYSTEM_CONTENT_KEY } from '@/platform/core/roots';
-import { resourceId } from '@/platform/core/resourceIdentity';
 import {
   findArtifact,
   findArtifactByIdentity,
@@ -43,7 +42,7 @@ import { TAB_ID } from '@/platform/app/data/files';
 import { onMutation } from '@/platform/app/data/mutations';
 // Installs the enabled modules' apps, before this file reads their routes through extensions.ts.
 import '@/platform/app/modules';
-import { extensions, folderArtifactAt, OVERVIEW, prototypePagesOf } from '@/platform/app/extensions';
+import { extensions, folderArtifactAt, prototypePagesOf } from '@/platform/app/extensions';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { APP_NAME } from '@/platform/app/data/config';
 import { loadReference } from '@/platform/app/docs/loadReference';
@@ -271,7 +270,7 @@ async function itemLoader(
   retainedPath?: string,
 ): Promise<ItemData> {
   const proto = await (contributor ? loadPrototype(contributor, prototype) : loadPrototypeByIdentity(prototype));
-  // No path in the URL: the prototype's start item, or its first.
+  // No path in the URL, which only a section's item has: the file that was open, or its first.
   const item =
     proto &&
     (artifact
@@ -464,47 +463,32 @@ const prototypeRoute = createRoute({
   component: () => <PrototypeLayout proto={prototypeRoute.useLoaderData().proto} />,
   notFoundComponent: NotFound,
 });
+// A prototype's own address is its Overview: everything in it, whichever artifact someone is after.
 const prototypeIndexRoute = createRoute({
   getParentRoute: () => prototypeRoute,
   path: '/',
-  beforeLoad: async ({ params, search, location }) => {
-    const { proto } = await loadProto(params);
-    const item = firstArtifact(proto);
-    // Keep the prototype URL as an entry point; copied browser URLs identify
-    // the actual artifact. Replace the entry so Back does not redirect again.
-    if (item)
-      throw redirect({
-        to: '/prototypes/$prototype/artifacts/$artifact',
-        params: { prototype: params.prototype, artifact: resourceId(item.studioId) },
-        search,
-        hash: location.hash,
-        replace: true,
-      });
-  },
-  loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps }): Promise<ItemData> => itemLoader(params, deps.mode),
+  loader: async ({ params }) => ({ title: [(await loadProto(params)).proto.title, APP_NAME].join(' — ') }),
   head: titleOf,
-  component: () => <ItemPage data={prototypeIndexRoute.useLoaderData()} />,
+  component: () => {
+    const { proto } = prototypeRoute.useLoaderData();
+    return <PrototypeOverview key={proto.studioId} proto={proto} />;
+  },
   notFoundComponent: NotFound,
 });
-// Overview, or a page a module adds to prototypes (ModuleApp.prototypePages).
+// A page a module adds to prototypes (ModuleApp.prototypePages).
 const prototypePageRoute = createRoute({
   getParentRoute: () => prototypeRoute,
   path: '$page',
   loader: async ({ params }) => {
     const [{ proto }, manifest] = await Promise.all([loadProto(params), loadManifest()]);
-    const label =
-      params.page === OVERVIEW
-        ? undefined
-        : (prototypePagesOf(proto, manifest).find(page => page.id === params.page)?.label ?? notFoundPage());
-    return { title: [proto.title, label, APP_NAME].filter(Boolean).join(' — ') };
+    const page = prototypePagesOf(proto, manifest).find(page => page.id === params.page) ?? notFoundPage();
+    return { title: [proto.title, page.label, APP_NAME].join(' — ') };
   },
   head: titleOf,
   component: () => {
     const { page: id } = prototypePageRoute.useParams();
     const { proto } = prototypeRoute.useLoaderData();
     const manifest = rootRoute.useLoaderData();
-    if (id === OVERVIEW) return <PrototypeOverview key={proto.studioId} proto={proto} />;
     const page = prototypePagesOf(proto, manifest).find(page => page.id === id);
     return page ? <page.Page proto={proto} /> : null;
   },

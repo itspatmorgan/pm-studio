@@ -52,7 +52,7 @@ To make a visual:
      and any others that share it from that, then change the system's component. Do this only for a site that installs the
      system at a fixed version, so it holds still until that version moves.
 7. Link to things by ID: `/prototypes/<prototype studioId>/artifacts/<version studioId>`, never by folder name. Check it on
-   `/prototypes/<prototype studioId>/overview` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
+   `/prototypes/<prototype studioId>` and open it at full size, in light and dark, and with reduced motion. Run `pnpm build`.
 8. Put a pick to use only when the person says to (Put to use on the visual's page copies the job; picking alone doesn't).
    Its visual type's `ships` says where it goes (without a type, the person does), and the live version's `live` says where it's in use now
    (`live: 'itspatmorgan.com/work'`, on at most one version of a visual). For one that goes into the design system: make

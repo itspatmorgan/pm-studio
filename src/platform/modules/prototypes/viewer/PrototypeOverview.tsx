@@ -1,5 +1,5 @@
-// A prototype's Overview (/prototypes/<id>/overview): every artifact as a card, in its navigation's order, to see the
-// whole of it and how it stands. Built from the collection pieces, as the gallery is:
+// A prototype's Overview, where it opens (/prototypes/<id>): every artifact as a card, in its navigation's order, to see
+// the whole of it and how it stands. Built from the collection pieces, as the gallery is:
 //
 // - The header: its title and byline (whose it is, when it started).
 // - The artifacts as cards. A folder that is one artifact (ModuleSpec.folderArtifact) is one card, whose picture, menu and

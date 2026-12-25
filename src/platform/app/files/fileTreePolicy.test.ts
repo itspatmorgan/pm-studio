@@ -57,7 +57,6 @@ test('a folder a module calls one artifact is one row by its own name, while tha
   assert.equal(prototypeFileTreePolicy.canMoveTo({ path: 'notes.md', dir: false }, 'launch', context), true);
   // Each module's page has an address of its own.
   const page = (module: string, id: string) => ({ spec: { id: module }, app: { prototypePages: [{ id }] } });
-  assert.throws(() => installModuleApps([page('one', 'overview')]), /already the platform's/);
   assert.throws(() => installModuleApps([page('one', 'files'), page('two', 'files')]), /already the one module's/);
   installModuleApps([]);
 });
