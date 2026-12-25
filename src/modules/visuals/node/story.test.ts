@@ -4,7 +4,7 @@ import { storyOf } from './story.ts';
 
 const frame = (id: string, x: number, y: number, name = id) => ({ id, type: 'frame', name, x, y, height: 700 });
 const text = (frameId: string | null, y: number, words: string, more = {}) => ({ id: words, type: 'text', x: 0, y, height: 20, text: words, frameId, ...more });
-const embed = (frameId: string, y: number, id: string) => ({ id: `e${id}`, type: 'embeddable', x: 0, y, height: 300, frameId, link: `/visuals/p/artifacts/${id}` });
+const embed = (frameId: string, y: number, id: string) => ({ id: `e${id}`, type: 'embeddable', x: 0, y, height: 300, frameId, link: `/prototypes/p/artifacts/${id}` });
 
 test('a storyboard reads in rows, as one line each, without its notes', () => {
   const { title, body } = storyOf(

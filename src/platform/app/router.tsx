@@ -21,8 +21,8 @@ import App from '@/platform/app/shell/App';
 import { NotFound } from '@/platform/app/shell/NotFound';
 import Home from '@/platform/app/pages/home/Home';
 import PrototypeLayout from '@/platform/modules/prototypes/viewer/PrototypeLayout';
+import PrototypeOverview from '@/platform/modules/prototypes/viewer/PrototypeOverview';
 import { isModuleSection, isSectionKey, rootOf, SYSTEM_CONTENT_KEY } from '@/platform/core/roots';
-import { resourceId } from '@/platform/core/resourceIdentity';
 import {
   findArtifact,
   findArtifactByIdentity,
@@ -42,7 +42,7 @@ import { TAB_ID } from '@/platform/app/data/files';
 import { onMutation } from '@/platform/app/data/mutations';
 // Installs the enabled modules' apps, before this file reads their routes through extensions.ts.
 import '@/platform/app/modules';
-import { extensions, itemTypeExtension } from '@/platform/app/extensions';
+import { extensions, folderArtifactAt, prototypePagesOf } from '@/platform/app/extensions';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { APP_NAME } from '@/platform/app/data/config';
 import { loadReference } from '@/platform/app/docs/loadReference';
@@ -253,7 +253,7 @@ const contextItemRoute = createRoute({
 });
 
 // ?mode=source shows an item's text instead of the item (dev only): "Edit source" in its file menu.
-// source: the file's text. viewer: the ordinary viewer, for a file a section's landing would otherwise show (ModuleApp.itemType).
+// source: the file's text. viewer: the ordinary viewer, for a file a module's own page would otherwise show (ModuleApp.folderArtifact).
 type ItemSearch = { mode?: 'source' | 'viewer' };
 
 // Loads an item before the route renders, so the current one stays on screen until the next
@@ -270,7 +270,7 @@ async function itemLoader(
   retainedPath?: string,
 ): Promise<ItemData> {
   const proto = await (contributor ? loadPrototype(contributor, prototype) : loadPrototypeByIdentity(prototype));
-  // No path in the URL: the prototype's start item, or its first.
+  // No path in the URL, which only a section's item has: the file that was open, or its first.
   const item =
     proto &&
     (artifact
@@ -436,6 +436,24 @@ const titleOf = ({ loaderData }: { loaderData?: { title: string } }) => ({
   meta: [{ title: loaderData?.title ?? APP_NAME }],
 });
 
+const notFoundPage = (): never => {
+  throw notFound();
+};
+// What a route loads for a file that a module's own page shows in place of the viewer: the page reads the rest from the
+// manifest.
+type LandingData = { landing: true; title: string; path: string };
+const landingData = (proto: Prototype, item: Artifact): LandingData => ({
+  landing: true,
+  title: [proto.title, artifactLabel(item.path, proto), APP_NAME].join(' — '),
+  path: item.path,
+});
+function PrototypeItemPage({ data, proto }: { data: ItemData | LandingData; proto: Prototype }) {
+  if (!('landing' in data)) return <ItemPage data={data} />;
+  const item = proto.artifacts.find(item => item.path === data.path);
+  const at = item && folderArtifactAt(proto, item.path);
+  return at ? <at.app.Page proto={proto} folder={at.folder} item={item} /> : null;
+}
+
 // A prototype's, with its navigation around whichever item is open.
 const prototypeRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -445,37 +463,53 @@ const prototypeRoute = createRoute({
   component: () => <PrototypeLayout proto={prototypeRoute.useLoaderData().proto} />,
   notFoundComponent: NotFound,
 });
+// A prototype's own address is its Overview: everything in it, whichever artifact someone is after.
 const prototypeIndexRoute = createRoute({
   getParentRoute: () => prototypeRoute,
   path: '/',
-  beforeLoad: async ({ params, search, location }) => {
-    const { proto } = await loadProto(params);
-    const item = firstArtifact(proto);
-    // Keep the prototype URL as an entry point; copied browser URLs identify
-    // the actual artifact. Replace the entry so Back does not redirect again.
-    if (item)
-      throw redirect({
-        to: '/prototypes/$prototype/artifacts/$artifact',
-        params: { prototype: params.prototype, artifact: resourceId(item.studioId) },
-        search,
-        hash: location.hash,
-        replace: true,
-      });
-  },
-  loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps }): Promise<ItemData> => itemLoader(params, deps.mode),
+  loader: async ({ params }) => ({ title: [(await loadProto(params)).proto.title, APP_NAME].join(' — ') }),
   head: titleOf,
-  component: () => <ItemPage data={prototypeIndexRoute.useLoaderData()} />,
+  component: () => {
+    const { proto } = prototypeRoute.useLoaderData();
+    return <PrototypeOverview key={proto.studioId} proto={proto} />;
+  },
   notFoundComponent: NotFound,
 });
-// Resolve an artifact only within its identified parent prototype.
+// A page a module adds to prototypes (ModuleApp.prototypePages).
+const prototypePageRoute = createRoute({
+  getParentRoute: () => prototypeRoute,
+  path: '$page',
+  loader: async ({ params }) => {
+    const [{ proto }, manifest] = await Promise.all([loadProto(params), loadManifest()]);
+    const page = prototypePagesOf(proto, manifest).find(page => page.id === params.page) ?? notFoundPage();
+    return { title: [proto.title, page.label, APP_NAME].join(' — ') };
+  },
+  head: titleOf,
+  component: () => {
+    const { page: id } = prototypePageRoute.useParams();
+    const { proto } = prototypeRoute.useLoaderData();
+    const manifest = rootRoute.useLoaderData();
+    const page = prototypePagesOf(proto, manifest).find(page => page.id === id);
+    return page ? <page.Page proto={proto} /> : null;
+  },
+  notFoundComponent: NotFound,
+});
+// Resolve an artifact only within its identified parent prototype. A file in a folder that is one artifact
+// (ModuleSpec.folderArtifact) opens in that artifact's page, unless it's asked for its source or for the ordinary viewer
+// (?mode=viewer), where the tools of a view's own page, such as DialKit's panel, are.
 const itemRoute = createRoute({
   getParentRoute: () => prototypeRoute,
   path: 'artifacts/$artifact',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps }) => itemLoader(params, deps.mode),
+  loader: async ({ params, deps }): Promise<ItemData | LandingData> => {
+    const { proto } = await loadProto(params);
+    const item = findArtifactByIdentity(proto, params.artifact);
+    return item && !deps.mode && folderArtifactAt(proto, item.path)
+      ? landingData(proto, item)
+      : itemLoader(params, deps.mode);
+  },
   head: titleOf,
-  component: () => <ItemPage data={itemRoute.useLoaderData()} />,
+  component: () => <PrototypeItemPage data={itemRoute.useLoaderData()} proto={prototypeRoute.useLoaderData().proto} />,
   notFoundComponent: NotFound,
 });
 
@@ -493,30 +527,14 @@ const sectionItemRoute = createRoute({
   component: () => <PrototypeLayout proto={sectionItemRoute.useLoaderData().proto} />,
   notFoundComponent: NotFound,
 });
-// A section whose module has a landing for its items (ModuleApp.itemType) shows it in place of the viewer: at the item's
-// own address, and for the files it says it shows (`shows`), unless one is asked for its source or for the ordinary
-// viewer (?mode=viewer), where the tools of a view's own page, such as DialKit's panel, are.
-type LandingData = { landing: true; title: string; path?: string };
-function SectionItemPage({ data, proto }: { data: ItemData | LandingData; proto: Prototype }) {
-  if (!('landing' in data)) return <ItemPage data={data} />;
-  const Landing = itemTypeExtension(proto.contributorKey)?.landing;
-  return Landing ? <Landing proto={proto} item={proto.artifacts.find(item => item.path === data.path)} /> : null;
-}
 const sectionItemIndexRoute = createRoute({
   getParentRoute: () => sectionItemRoute,
   path: '/',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: async ({ params, deps, cause }): Promise<ItemData | LandingData> => {
-    if (itemTypeExtension(params.contributor)?.landing) {
-      const { proto } = await loadProto(params);
-      return { landing: true, title: [proto.title, APP_NAME].join(' — ') };
-    }
-    return itemLoader(params, deps.mode, retainedIndexPath(sectionItemIndexRoute.id, cause));
-  },
+  loader: ({ params, deps, cause }): Promise<ItemData> =>
+    itemLoader(params, deps.mode, retainedIndexPath(sectionItemIndexRoute.id, cause)),
   head: titleOf,
-  component: () => (
-    <SectionItemPage data={sectionItemIndexRoute.useLoaderData()} proto={sectionItemRoute.useLoaderData().proto} />
-  ),
+  component: () => <ItemPage data={sectionItemIndexRoute.useLoaderData()} />,
   notFoundComponent: NotFound,
 });
 // A module section item's file, by its permanent identity.
@@ -524,23 +542,14 @@ const sectionItemArtifactRoute = createRoute({
   getParentRoute: () => sectionItemRoute,
   path: 'artifacts/$artifact',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: async ({ params, deps }): Promise<ItemData | LandingData> => {
+  loader: async ({ params, deps }) => {
     const { proto } = await loadProto(params);
     const item = findArtifactByIdentity(proto, params.artifact);
     if (!item) throw notFound();
-    const type = itemTypeExtension(params.contributor);
-    if (type?.landing && type.shows?.(item) && !deps.mode)
-      return {
-        landing: true,
-        title: [proto.title, artifactLabel(item.path, proto), APP_NAME].join(' — '),
-        path: item.path,
-      };
     return itemLoader(params, deps.mode);
   },
   head: titleOf,
-  component: () => (
-    <SectionItemPage data={sectionItemArtifactRoute.useLoaderData()} proto={sectionItemRoute.useLoaderData().proto} />
-  ),
+  component: () => <ItemPage data={sectionItemArtifactRoute.useLoaderData()} />,
   notFoundComponent: NotFound,
 });
 // The system content's files, by path.
@@ -564,7 +573,7 @@ const coreRoutes = [
   homeRoute,
   documentationRoute,
   contextRoute.addChildren([contextIndexRoute, ownerRoute, ownerReferenceRoute, contextPageRoute, contextItemRoute]),
-  prototypeRoute.addChildren([prototypeIndexRoute, itemRoute]),
+  prototypeRoute.addChildren([prototypeIndexRoute, prototypePageRoute, itemRoute]),
   sectionItemRoute.addChildren([sectionItemIndexRoute, sectionItemArtifactRoute, sectionItemSplatRoute]),
 ] as const;
 const routeTree = rootRoute.addChildren([

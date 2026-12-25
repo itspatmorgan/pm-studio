@@ -27,7 +27,9 @@ import {
 import { STATUSES, forDeploy, linksToArchived, parseStatus } from '../../core/archive.ts';
 import { byOrder, parseOrder } from '../../core/order.ts';
 import { isCoverSetting, resolveCover } from '../../core/cover.ts';
-import { moduleCoverRequest, moduleShareRequest, prototypeCoverRequest, shareRequest } from '../lib/covers.ts';
+import { moduleCoverRequest, moduleShareRequest, pictureRequests, shareRequest } from '../lib/covers.ts';
+import { once } from '../lib/drawn-from.ts';
+import { featuredItems } from '../../modules/prototypes/node/featured.ts';
 import { fetchCovers, readyCovers } from '../lib/cover-pictures.ts';
 import { isShareSetting, resolveShare } from '../../core/share.ts';
 import { parseMaintainers } from '../../core/permissions.ts';
@@ -40,6 +42,7 @@ import {
   isTextFile,
 } from '../lib/file-types.js';
 import { auditResourceIdentities } from '../lib/resource-identity-audit.js';
+import { folderArtifactOf, folderArtifactProblems, leadOf } from '../../core/modules/index.ts';
 import { ENABLED_MODULES, MODULES, MODULE_DIRS, PROTOTYPE_SECTIONS, SECTION_KEYS } from '../lib/modules.js';
 import { frontmatter } from '../lib/frontmatter.js';
 import { moduleBuilds } from '../lib/module-builds.js';
@@ -304,6 +307,19 @@ function readPrototype(dir, contributorKey, id, out, contributors, policy = 'own
   };
 }
 
+// A prototype with folders that are each one artifact (ModuleSpec.folderArtifact). Its cover and share picture show such an
+// artifact by its lead, as its row and card do, whichever of its files the setting names or comes first.
+export function placeFolders(entry, folders) {
+  const placed = { ...entry, folders };
+  const leadId = id =>
+    leadOf(placed, entry.artifacts.find(a => a.studioId === id) ?? { path: '', studioId: id }).studioId;
+  return {
+    ...placed,
+    ...(entry.cover && { cover: leadId(entry.cover) }),
+    ...(entry.share?.view && { share: { ...entry.share, view: leadId(entry.share.view) } }),
+  };
+}
+
 // "share" (optional) is "auto", a view's permanent ID, an image in the folder, or null (src/platform/core/share.ts). An
 // image is given its path in the studio, which the build copies it from.
 function shareOf(setting, artifacts, cover, dir, metaFile, out) {
@@ -451,8 +467,6 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     cachedFor = people;
   }
   const seen = new Set();
-  // The pictures cards want (src/platform/node/lib/covers.ts).
-  const coverRequests = [];
   const read = (dir, contributorKey, id, policy) => {
     const key = `${contributorKey}/${id}`;
     seen.add(key);
@@ -470,12 +484,6 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     }
     for (const [level, text] of hit.messages) out[level](text);
     errors += hit.errors;
-    // Its cover's key is worked out every time, not kept with the entry: it reads its system and the app's styles too.
-    const request = hit.entry && prototypeCoverRequest(hit.entry, dir);
-    if (request) coverRequests.push(request);
-    // And the picture a link to it shows when it's shared (src/platform/core/share.ts).
-    const shared = hit.entry && shareRequest(hit.entry, dir);
-    if (shared) coverRequests.push(shared);
     return hit.entry;
   };
   for (const contributorKey of dirs(PROTOS)) {
@@ -653,42 +661,96 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
   // such as the Documentation module's Manual.
   const contributions = {};
   const artifactDescriptions = {};
+  // What's being built keeps (src/platform/core/archive.ts): everything in a running studio, the deployed site without its
+  // archived prototypes, or the one prototype of a download (src/platform/modules/prototypes/node/download.js).
+  const items = () => [...prototypes, ...Object.values(sections).flat()];
+  const { kept: included, archived } = deploy
+    ? forDeploy(items(), process.env.STUDIO_DOWNLOAD || undefined)
+    : { kept: items(), archived: [] };
+  const shown = new Set(included.map(entry => entry.studioId));
+  const built = [];
   for (const [id, build] of moduleBuilds()) {
     if (!build.manifest) continue;
     const result = build.manifest({
       root: ROOT,
       enabled: ENABLED_MODULES.map(m => m.id),
-      deploy: Boolean(deploy),
+      includes: studioId => shown.has(studioId),
       out,
     });
     contributions[id] = result.data;
     Object.assign(artifactDescriptions, result.describes);
     errors += result.errors;
-    // Pictures of its section items' files, for its own cards (src/platform/node/lib/covers.ts).
-    const section = ENABLED_MODULES.find(m => m.id === id)?.section?.key;
-    for (const wanted of result.covers ?? []) {
-      const entry = section && sections[section]?.find(e => e.id === wanted.item);
-      const request = entry && moduleCoverRequest(entry, wanted);
-      if (request) coverRequests.push(request);
+    // The items a module may speak for: its section's own, and, with a folder artifact, every prototype.
+    const spec = ENABLED_MODULES.find(m => m.id === id);
+    // Looked up as it's asked for, since placing folders replaces a prototype's entry.
+    const itemOf = studioId =>
+      [...(sections[spec?.section?.key] ?? []), ...(spec?.folderArtifact ? prototypes : [])].find(
+        e => e.studioId === studioId,
+      );
+    // The folders of prototypes that are one of its artifacts, kept on the prototype. The entry is a copy, since the one
+    // read from disk is kept between builds.
+    for (const [prototype, folders] of Object.entries(result.folders ?? {})) {
+      const at = spec?.folderArtifact ? prototypes.findIndex(p => p.studioId === prototype) : -1;
+      if (at < 0) {
+        out.error(`[manifest] ${id}: names folders of "${prototype}", which isn't a prototype it adds artifacts to`);
+        errors++;
+        continue;
+      }
+      const all = [...(prototypes[at].folders ?? []), ...folders.map(folder => ({ ...folder, module: id }))];
+      for (const problem of folderArtifactProblems(all, prototypes[at].artifacts)) {
+        out.error(`[manifest] ${id}: src/prototypes/${prototypes[at].contributorKey}/${prototypes[at].id}: ${problem}`);
+        errors++;
+      }
+      prototypes[at] = placeFolders(prototypes[at], all);
     }
-    // Its items' own share pictures, in place of the platform's, where their meta.json leaves "share" as "auto".
-    for (const wanted of result.shares ?? []) {
-      const entry = section && sections[section]?.find(e => e.id === wanted.item);
-      if (!entry?.share?.auto) continue;
-      const request = moduleShareRequest(entry, wanted);
-      if (!request) continue;
-      const replaced = coverRequests.findIndex(r => r.kind === 'share' && r.target.prototypeId === entry.studioId);
-      if (replaced >= 0) coverRequests.splice(replaced, 1);
-      coverRequests.push(request);
-    }
+    built.push({ id, result, itemOf });
   }
 
-  // What the deployed site leaves out (src/platform/core/archive.ts). A download build
-  // (src/platform/modules/prototypes/node/download.js) keeps only its prototype.
-  const { kept, archived } = forDeploy(
-    [...prototypes, ...Object.values(sections).flat()],
-    process.env.STUDIO_DOWNLOAD || undefined,
-  );
+  // The pictures cards want (src/platform/node/lib/covers.ts), once every folder is placed: each item's artifacts', its
+  // cover's among them, and the one a link to it shows when it's shared (src/platform/core/share.ts). Their keys are worked
+  // out every time, not kept with the entry: they read its system and the app's styles too.
+  const coverRequests = [];
+  once(() => {
+    for (const entry of items()) {
+      if (!shown.has(entry.studioId)) continue;
+      const dir = path.join(ROOT, 'src', rootOf(entry.contributorKey, entry.id));
+      coverRequests.push(...pictureRequests(entry, dir));
+      const share = shareRequest(entry, dir);
+      if (share) coverRequests.push(share);
+    }
+    for (const { id, result, itemOf } of built) {
+      // Pictures of those items' files, for its own cards (src/platform/node/lib/covers.ts). A file has one picture, so
+      // the module's, at the size the file is drawn at, replaces the one a prototype's card asked for.
+      for (const wanted of result.covers ?? []) {
+        const entry = itemOf(wanted.item);
+        const request = entry && moduleCoverRequest(entry, wanted);
+        if (!request) continue;
+        const replaced = coverRequests.findIndex(r => !r.kind && r.target.artifactId === request.target.artifactId);
+        if (replaced >= 0) coverRequests.splice(replaced, 1);
+        coverRequests.push(request);
+      }
+      // Its items' own share pictures, in place of the platform's, where their meta.json leaves "share" as "auto".
+      for (const wanted of result.shares ?? []) {
+        const entry = itemOf(wanted.item);
+        if (!entry?.share?.auto) continue;
+        // A prototype's link shows its own cover or first view, unless that's one of this module's artifacts.
+        const shown = entry.artifacts.find(a => a.studioId === entry.share.view);
+        if (prototypes.includes(entry) && folderArtifactOf(entry.folders, shown?.path ?? '')?.module !== id) continue;
+        const request = moduleShareRequest(entry, wanted);
+        if (!request) continue;
+        const replaced = coverRequests.findIndex(r => r.kind === 'share' && r.target.prototypeId === entry.studioId);
+        if (replaced >= 0) coverRequests.splice(replaced, 1);
+        coverRequests.push(request);
+      }
+    }
+  });
+
+  // The front page's board (src/platform/modules/prototypes/featured/).
+  const board = featuredItems({ root: ROOT, prototypes, describes: artifactDescriptions, out });
+  errors += board.errors;
+
+  // Without what the build leaves out, now that every folder is placed.
+  const kept = items().filter(entry => shown.has(entry.studioId));
   const keptPrototypes = kept.filter(p => !(p.contributorKey in sections));
   const keptSections = Object.fromEntries(
     Object.keys(sections).map(key => [key, kept.filter(p => p.contributorKey === key)]),
@@ -696,19 +758,17 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
 
   // A canvas or document that stays on the deployed site but links to an archived prototype would show
   // a placeholder there: say which, so the link can be fixed or the prototype unarchived. Never an error.
-  if (deploy && archived.length) {
+  if (archived.length) {
     const links = archivedLinkWarnings(kept, archived);
     for (const line of links.slice(0, DOC_WARNINGS)) out.warn(line);
     if (links.length > DOC_WARNINGS)
       out.warn(`[manifest] and ${links.length - DOC_WARNINGS} more file(s) that link to an archived prototype.`);
   }
 
-  const shown = new Set(kept.map(p => p.studioId));
-  const pictures = deploy ? coverRequests.filter(r => shown.has(r.target.prototypeId)) : coverRequests;
-
   const manifest = {
-    prototypes: deploy ? keptPrototypes : prototypes,
-    sections: deploy ? keptSections : sections,
+    prototypes: keptPrototypes,
+    sections: keptSections,
+    featured: board.featured.filter(f => shown.has(f.prototype)),
     contributions,
     artifactDescriptions,
     systemContent,
@@ -723,7 +783,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     systems,
     skillCatalog: skillCatalog(ROOT, knowledgeOwners(ENABLED_MODULES, SYSTEM_SOURCES)),
     // The cover keys with a picture here, which cards show instead of drawing the page (ItemCover).
-    covers: readyCovers(pictures),
+    covers: readyCovers(coverRequests),
   };
   if (write) writeManifest(manifest);
   out.log(
@@ -733,9 +793,8 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
         .join(', ') || 'no sections'
     }, ${systemContent.length} systemContent section(s)${errors ? `, ${errors} problem(s) above` : ''}`,
   );
-  if (deploy && archived.length)
-    out.log(`[manifest] Left out of the deployed site: ${archived.length} archived prototype(s)`);
-  return { manifest, errors, archived: deploy ? archived : [], coverRequests: pictures };
+  if (archived.length) out.log(`[manifest] Left out of the deployed site: ${archived.length} archived prototype(s)`);
+  return { manifest, errors, archived, coverRequests };
 }
 
 /** Fetches the cover pictures the manifest's cards want from the modules that keep them (ModuleBuild.covers), and

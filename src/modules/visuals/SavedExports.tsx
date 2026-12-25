@@ -1,5 +1,5 @@
-// A project's Exports page (/visuals/<project>?show=exports, under Overview in its navigation): every file saved to the
-// project (its exports.json, saved.ts), as a table. Overview is for looking at the visuals and choosing what to export;
+// A prototype's Exports page (/prototypes/<prototype>/exports, under Overview in its navigation): every file saved to the
+// prototype (its exports.json, saved.ts), as a table. Overview is for looking at the visuals and choosing what to export;
 // this page is for the files that came of it, so it shows them one to a row, in columns that line up (visual and
 // version, format and pixel size, file type and theme, weight, when saved, how it stands), with only a small picture.
 //
@@ -49,13 +49,15 @@ import { FORMATS } from './lib/formats.ts';
 import { fileSize, isFilmType, TYPES } from './exportPlan.ts';
 import { canSave, downloadSaved, removeSaved } from './exporting.ts';
 import { SAVED_DIR } from './saved.ts';
-import { projectHref, versionHref, versionName, visualName } from './shared.tsx';
-import type { SavedExport, Visual, VisualProject, VisualVersion } from './visuals.ts';
+import { versionHref, versionName, visualName } from './shared.tsx';
+import type { SavedExport, Visual, VisualPrototype, VisualVersion } from './visuals.ts';
 
-/** The Exports page's link: the project's own address, showing its exports, or one visual's. */
-export const exportsLink = (project: Pick<VisualProject, 'studioId'>, visual?: Pick<Visual, 'id'>) => ({
-  to: projectHref(project),
-  search: { show: 'exports', ...(visual && { visual: visual.id }) },
+/** The Exports page's place in a prototype's address: /prototypes/<id>/exports. */
+export const EXPORTS_PAGE = 'exports';
+/** The Exports page's link: all of a prototype's saved exports, or one visual's. */
+export const exportsLink = (prototype: Pick<VisualPrototype, 'studioId'>, visual?: Pick<Visual, 'id'>) => ({
+  to: `/prototypes/${prototype.studioId}/${EXPORTS_PAGE}`,
+  search: visual ? { visual: visual.id } : {},
 });
 
 const when = (iso: string) =>
@@ -160,11 +162,11 @@ function SortHead({
   );
 }
 
-export function SavedExports({ project, visuals, proto }: { project: VisualProject; visuals: Visual[]; proto: Prototype }) {
+export function SavedExports({ prototype, visuals, proto }: { prototype: VisualPrototype; visuals: Visual[]; proto: Prototype }) {
   const me = useMe();
   const navigate = useNavigate();
   const editable = import.meta.env.DEV && canChangePrototype(proto, me);
-  const statuses = useFileStatus(project.saved.map(entry => entry.path));
+  const statuses = useFileStatus(prototype.saved.map(entry => entry.path));
   const search = useRouterState().location.search as { visual?: unknown };
   const onlyVisual = visuals.find(visual => visual.id === search.visual) ?? null;
   const [onlyChanged, setOnlyChanged] = useState(false);
@@ -172,9 +174,9 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [anchor, setAnchor] = useState<string | null>(null);
 
-  // Each file with its visual and version, in the project's order: by visual, its versions newest first, then format,
+  // Each file with its visual and version, in the prototype's order: by visual, its versions newest first, then format,
   // type, theme and size. Files whose version is gone come last.
-  const all: Row[] = project.saved.map(entry => {
+  const all: Row[] = prototype.saved.map(entry => {
     const visual = visuals.find(v => v.id === entry.visual) ?? null;
     const version = visual?.versions.find(v => v.studioId === entry.version) ?? null;
     const order = visual && version ? visuals.indexOf(visual) * 1000 + (visual.versions.length - visual.versions.indexOf(version)) : Number.MAX_SAFE_INTEGER;
@@ -197,8 +199,8 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
       return sort.up ? by : -by;
     });
   const chosen = shown.filter(row => selected.has(row.entry.file));
-  const total = project.saved.reduce((sum, entry) => sum + entry.bytes, 0);
-  const summary = summaryOf(project.saved, statuses);
+  const total = prototype.saved.reduce((sum, entry) => sum + entry.bytes, 0);
+  const summary = summaryOf(prototype.saved, statuses);
   const sortBy = (key: SortKey) => setSort(s => (s.key === key ? { key, up: !s.up } : { key, up: key === 'visual' }));
   // The changed filter goes when nothing is left to show under it.
   useEffect(() => {
@@ -236,8 +238,8 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
     return () => window.removeEventListener('keydown', keys, true);
   });
 
-  const download = (rows: Row[]) => downloadSaved(project, rows.map(row => row.entry));
-  const remove = (rows: Row[]) => removeSaved(project, rows.map(row => row.entry.file));
+  const download = (rows: Row[]) => downloadSaved(prototype, rows.map(row => row.entry));
+  const remove = (rows: Row[]) => removeSaved(prototype, rows.map(row => row.entry.file));
   const allShown = shown.length > 0 && chosen.length === shown.length;
 
   const chip = (on: boolean, label: string, onClick: () => void, clear?: boolean) => (
@@ -265,8 +267,8 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
           <div className='min-w-0'>
             <h1 className='text-2xl font-semibold tracking-tight text-foreground'>Exports</h1>
             <p className='mt-0.5 text-sm leading-8 text-muted-foreground'>
-              Kept with the project in the cloud, for everyone with access to the repository.
-              {project.saved.some(entry => entry.film) && ' Films also play in the published studio.'}
+              Kept with the prototype in the cloud, for everyone with access to the repository.
+              {prototype.saved.some(entry => entry.film) && ' Films also play in the published studio.'}
               {!canSave() && ' Saving needs Media on.'}
             </p>
           </div>
@@ -296,9 +298,9 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
               <div role='toolbar' aria-label='Filter' className='mb-3 flex flex-wrap items-center gap-2'>
                 {chip(!onlyVisual && !onlyChanged, 'All', () => {
                   setOnlyChanged(false);
-                  if (onlyVisual) void navigate(exportsLink(project) as never);
+                  if (onlyVisual) void navigate(exportsLink(prototype) as never);
                 })}
-                {onlyVisual && chip(true, visualName(onlyVisual), () => void navigate(exportsLink(project) as never), true)}
+                {onlyVisual && chip(true, visualName(onlyVisual), () => void navigate(exportsLink(prototype) as never), true)}
                 {changedCount > 0 && chip(onlyChanged, `Changed since · ${changedCount}`, () => setOnlyChanged(!onlyChanged))}
               </div>
             )}
@@ -411,7 +413,7 @@ export function SavedExports({ project, visuals, proto }: { project: VisualProje
                                 onSelect: () => void revealInFinder(proto, `${SAVED_DIR}/${entry.file}`),
                               },
                             ],
-                            [editable && { label: 'Remove from project', icon: Delete02Icon, destructive: true, onSelect: () => remove([row]) }],
+                            [editable && { label: 'Remove from prototype', icon: Delete02Icon, destructive: true, onSelect: () => remove([row]) }],
                           ]}
                         />
                       </TableCell>

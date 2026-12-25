@@ -20,8 +20,8 @@ export const PATTERNS = (search: string) => inside('vjwrvf5t8z1cbwy3', 'tc3b4fm8
 export const MARK = inside('kxbw5ptd7sw2ttb8', 'd30j7xf8g25pp3vq');
 /** The studio's project of drawings, one for each principle, where each can be opened and its versions seen. */
 export const DRAWINGS = {
-  href: `${STUDIO}/visuals/z8h2z669qza76t6w`,
-  src: (mode: 'light' | 'dark') => `${here}/visuals/z8h2z669qza76t6w?studio-frame=alone&studio-theme=${mode}`,
+  href: `${STUDIO}/prototypes/z8h2z669qza76t6w`,
+  src: (mode: 'light' | 'dark') => `${here}/prototypes/z8h2z669qza76t6w?studio-frame=alone&studio-theme=${mode}`,
 };
 /** His studio itself, from its front page, with its own navigation, since there it's the whole of it that's on show. */
 export const MY_STUDIO = {

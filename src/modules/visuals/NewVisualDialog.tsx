@@ -1,4 +1,4 @@
-// New visual, from the "+" beside a project's Artifacts heading (the file tree's CreationDialog, nav.tsx). It asks for a
+// New visual, from the "+" beside a prototype's Artifacts heading (artifact.tsx). It asks for a
 // short name (its folder's), its visual type or none, and a format (one the type uses, or any), adds it through the module's route (server.ts,
 // create-visual), and opens its v01 once the manifest has it. v01 is an empty frame for an
 // agent to draw, so creating it also copies the prompt that asks for it. It starts with no type, so a one-off never has to be
@@ -17,13 +17,16 @@ import {
   Input,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
   toast,
 } from '#studio/components';
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { data, instructionsFor, versionHref } from './shared.tsx';
+import { GROUPS } from './visuals.ts';
 
 const NONE = 'none';
 const ALL = Object.keys(FORMATS) as FormatId[];
@@ -45,6 +48,8 @@ export function NewVisualDialog({
   const visualTypes = data(manifest)?.types ?? [];
   const [visualType, setVisualType] = useState(NONE);
   const chosen = visualTypes.find(f => f.id === visualType);
+  // The skill that says how to make one: its text is the whole of what a type is, so the dialog links it.
+  const instructions = chosen && instructionsFor(manifest, chosen, proto.system);
   const formats: readonly FormatId[] = chosen?.formats ?? ALL;
   const [format, setFormat] = useState<string>(formats[0] ?? '');
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +69,7 @@ export function NewVisualDialog({
       void navigate({ to: versionHref(visual) as never });
     }
   }, [created, manifest, navigate, onCreated]);
-  const project = data(manifest)?.projects.find(p => p.id === proto.id);
+  const prototype = data(manifest)?.prototypes.find(p => p.studioId === proto.studioId);
 
   async function create(form: FormData) {
     setSaving(true);
@@ -77,8 +82,8 @@ export function NewVisualDialog({
         error?: string;
       };
       if (!result?.visual || !result.version) throw new Error(result?.error ?? 'Couldn’t add this visual.');
-      const skill = chosen ? ` and the ${chosen.id} skill (${instructionsFor(manifest, chosen, proto.system).file})` : '';
-      const prompt = `Draw v01 of the visual "${name}" in the Visuals project "${project?.title ?? proto.id}" (src/visuals/${result.visual}/v01.tsx), following the use-visuals skill${skill}. Read the project's documents first, if it has any. It should show: `;
+      const skill = chosen ? ` and the ${chosen.id} skill (${instructions!.file})` : '';
+      const prompt = `Draw v01 of the visual "${name}" in "${prototype?.title ?? proto.title}" (${result.visual}/v01.tsx), following the use-visuals skill${skill}. Read the prototype's documents first, if it has any. It should show: `;
       await navigator.clipboard.writeText(prompt).then(
         () => toast.add({ title: 'Visual added. Its prompt is copied for your agent.' }),
         () => toast.add({ title: 'Visual added' }),
@@ -125,12 +130,21 @@ export function NewVisualDialog({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE}>None</SelectItem>
-                  {visualTypes.map(f => (
-                    <SelectItem key={f.id} value={f.id}>
-                      {f.label}
-                    </SelectItem>
-                  ))}
+                  <SelectGroup>
+                    <SelectItem value={NONE}>None</SelectItem>
+                  </SelectGroup>
+                  {GROUPS.map(group => ({ group, types: visualTypes.filter(f => f.group === group) }))
+                    .filter(({ types }) => types.length)
+                    .map(({ group, types }) => (
+                      <SelectGroup key={group}>
+                        <SelectLabel>{group}</SelectLabel>
+                        {types.map(f => (
+                          <SelectItem key={f.id} value={f.id}>
+                            {f.label}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    ))}
                 </SelectContent>
               </Select>
             </div>
@@ -158,17 +172,18 @@ export function NewVisualDialog({
               </Select>
             </div>
           </div>
-          {/* What the chosen visual type gives, or what none means, and where to read about each. */}
+          {/* What the chosen visual type gives, or what none means, and the skill that makes it. */}
           <p className='-mt-2 text-xs leading-5 text-muted-foreground'>
             {chosen?.gives ?? 'A one-off, or something new: any format, and no skill of its own. Choose a type for something this studio makes often.'}{' '}
-            <Link
-              to={'/visuals/types' as never}
-              hash={chosen?.id}
-              onClick={() => onOpenChange(false)}
-              className='text-foreground underline decoration-foreground/25 underline-offset-2 hover:decoration-foreground'
-            >
-              About visual types
-            </Link>
+            {instructions?.link && (
+              <Link
+                {...instructions.link}
+                onClick={() => onOpenChange(false)}
+                className='text-foreground underline decoration-foreground/25 underline-offset-2 hover:decoration-foreground'
+              >
+                Read its skill
+              </Link>
+            )}
           </p>
           {error && (
             <p role='alert' className='text-sm text-destructive'>

@@ -1,8 +1,9 @@
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { writeProfiles } from './fixtures/contributors.js';
 import { callRoute } from './module-routes.ts';
 import { defineRoutes, objectInput, RouteError } from '../../core/modules/routes.ts';
 
@@ -34,7 +35,7 @@ const routes = defineRoutes({
     },
   },
   touch: {
-    allow: 'item-maintainer',
+    allow: 'item-editor',
     item: (input: { item: string }) => input.item,
     input: (body: unknown) => ({ item: String(objectInput(body).item) }),
     run: ({ item, content }) => {
@@ -70,7 +71,7 @@ test('who may call a route is checked before its input and work', async () => {
   assert.deepEqual(invalid, { status: 400, body: { error: 'Name a file.' } });
 });
 
-test('an item-maintainer route finds its item by permanent ID and checks its maintainers', async () => {
+test('an item-editor route finds its item by permanent ID and checks its maintainers', async () => {
   const { root, section } = repo();
   const call = (asker: typeof ADMIN | typeof MEMBER, item: string) =>
     callRoute(routes, 'touch', { root, section, asker, body: { item } });
@@ -151,4 +152,96 @@ test('a route asks whether another module is on: the studio’s settings, or the
   assert.deepEqual(named.body, { media: false, visuals: true });
   const settings = await callRoute(asks, 'on', { root, asker: NOBODY, body: null });
   assert.equal(typeof (settings.body as { media: unknown }).media, 'boolean');
+});
+
+// A module with a folder artifact works in prototypes, which are their owner's and the Admins' to change.
+const inPrototype = defineRoutes({
+  note: {
+    allow: 'item-editor',
+    item: (input: { item: string }) => input.item,
+    input: (body: unknown) => objectInput(body) as { item: string; file: string },
+    run: ({ input, item }) => {
+      item!.files.write(input.file, 'noted');
+      return { path: item!.path };
+    },
+  },
+  read: {
+    allow: 'contributor',
+    item: (input: { item: string }) => input.item,
+    input: (body: unknown) => objectInput(body) as { item: string },
+    run: ({ item }) => {
+      item!.files.write('sneaky.md', 'no');
+      return {};
+    },
+  },
+});
+const OWNER_ID = 'm'.repeat(16);
+const PROTOTYPE_ID = 'p'.repeat(16);
+function prototypes(t: TestContext) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-routes-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  writeProfiles(root, { mo: { name: 'Mo', studioId: OWNER_ID } });
+  const folder = path.join(root, 'src', 'prototypes', 'mo', 'launch');
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(
+    path.join(folder, 'meta.json'),
+    JSON.stringify({ studioId: PROTOTYPE_ID, ownerContributorId: OWNER_ID, title: 'Launch' }),
+  );
+  const call = (name: string, asker: typeof ADMIN | typeof MEMBER | typeof NOBODY, body: object, on = true) =>
+    callRoute(inPrototype, name, { root, prototypes: on, asker, body: { item: PROTOTYPE_ID, ...body } });
+  return { folder, call };
+}
+
+test('a route about a prototype writes its files for its owner and the Admins, and refuses everyone else', async t => {
+  const { folder, call } = prototypes(t);
+  const made = await call('note', MEMBER, { file: 'hero/note.md' });
+  assert.deepEqual(made, { status: 200, body: { path: 'src/prototypes/mo/launch' } });
+  assert.equal(fs.readFileSync(path.join(folder, 'hero/note.md'), 'utf8'), 'noted');
+  assert.equal((await call('note', ADMIN, { file: 'note.md' })).status, 200);
+  const other = { key: 'zed', id: 'z'.repeat(16), role: 'contributor' as const };
+  assert.equal((await call('note', other, { file: 'theirs.md' })).status, 403);
+  assert.equal((await call('note', NOBODY, { file: 'theirs.md' })).status, 403);
+  // Without item-editor, the route runs, but the item's files still refuse a write.
+  assert.equal((await call('read', other, {})).status, 403);
+  assert.deepEqual(fs.readdirSync(folder).sort(), ['hero', 'meta.json', 'note.md']);
+});
+
+test('a route about a prototype stays in its folder and leaves its meta.json to the platform', async t => {
+  const { folder, call } = prototypes(t);
+  const before = fs.readFileSync(path.join(folder, 'meta.json'), 'utf8');
+  for (const file of ['meta.json', 'Meta.JSON', '../other/meta.json', '/etc/x', 'a/../../b'])
+    assert.notEqual((await call('note', MEMBER, { file })).status, 200, file);
+  assert.equal(fs.readFileSync(path.join(folder, 'meta.json'), 'utf8'), before);
+});
+
+test('a module without a folder artifact has no routes about prototypes', async t => {
+  const { call } = prototypes(t);
+  assert.equal((await call('note', MEMBER, { file: 'note.md' }, false)).status, 500);
+});
+
+test('a prototype copied into someone else’s folder is nobody’s to change through a route', async t => {
+  const { folder, call } = prototypes(t);
+  const meta = path.join(folder, 'meta.json');
+  fs.writeFileSync(
+    meta,
+    JSON.stringify({ studioId: PROTOTYPE_ID, ownerContributorId: 'z'.repeat(16), title: 'Launch' }),
+  );
+  assert.equal((await call('note', MEMBER, { file: 'note.md' })).status, 403);
+  assert.equal((await call('note', ADMIN, { file: 'note.md' })).status, 403);
+});
+
+test('a route that allows something this platform doesn’t know is refused, not let through', async t => {
+  const { call } = prototypes(t);
+  const { note } = inPrototype;
+  const stale = { note: { ...note, allow: 'item-maintainer' } } as unknown as typeof inPrototype;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-routes-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const answer = await callRoute(stale, 'note', {
+    root,
+    prototypes: true,
+    asker: ADMIN,
+    body: { item: PROTOTYPE_ID, file: 'a.md' },
+  });
+  assert.equal(answer.status, 500);
+  assert.equal((await call('note', MEMBER, { file: 'a.md' })).status, 200);
 });

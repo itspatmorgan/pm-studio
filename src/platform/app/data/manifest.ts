@@ -3,6 +3,7 @@ import { systemPath } from '#studio/systems';
 import { contentParts } from '@/platform/core/roots';
 import { linkOptions } from '@tanstack/react-router';
 import { artifactSlug } from '@/platform/core/fileTypes';
+import { leadOf } from '@/platform/core/modules';
 import { nameFrom } from '@/platform/core/names';
 import { resourceId } from '@/platform/core/resourceIdentity';
 import { SYSTEM_CONTENT_KEY, isModuleSection, isSectionKey, contentSection, addressOf } from '@/platform/core/roots';
@@ -101,9 +102,10 @@ export function findArtifactByIdentity(proto: Prototype, id: string): Artifact |
 
 export { artifactSlug };
 
-// The first available artifact in navigation order opens by default.
+// What a section's item opens on: its first available file in navigation order, or for a folder that is one artifact, its
+// lead. A prototype opens on its Overview.
 export function firstArtifact(p: Prototype): Artifact | undefined {
-  return p.artifacts[0];
+  return p.artifacts[0] && leadOf(p, p.artifacts[0]);
 }
 
 // The artifact at a URL path ("lofi/main"), or undefined.
@@ -142,8 +144,8 @@ export function formatDate(date: string | null) {
 
 export const newestFirst = (a: PrototypeInfo, b: PrototypeInfo) => (b.created ?? '').localeCompare(a.created ?? '');
 
-// Where a prototype's links go. The prototype's own URL opens its default view: /prototypes/<person>/<id>, or
-// /examples/<id> for an artifact of a section.
+// Where a prototype's links go. The prototype's own URL is its Overview: /prototypes/<id>. A section's item is at
+// /examples/<id>.
 export const prototypeLink = (p: Pick<PrototypeInfo, 'contributorKey' | 'id' | 'studioId'>) =>
   p.contributorKey === SYSTEM_CONTENT_KEY
     ? ({ to: contentAddress(p.contributorKey, p.id) } as never)

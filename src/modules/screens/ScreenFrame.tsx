@@ -144,7 +144,7 @@ export function ScreenFrame({
     <div
       aria-hidden={!interactive || undefined}
       inert={!interactive || undefined}
-      // What a host that fades its embeds in waits for, as a view reports (Visuals' Featured).
+      // What a host that fades its embeds in waits for, as a view reports (the Featured board).
       data-preview-state={loaded ? 'ready' : undefined}
       className='relative overflow-hidden bg-background'
       style={{ width, height }}

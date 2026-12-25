@@ -42,5 +42,7 @@ export default {
       ],
       files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
     },
+    // What the front page's board shows (featured/featured.ts): the Admins'.
+    owns: ['featured.json'],
   },
 } satisfies ModuleSpec;

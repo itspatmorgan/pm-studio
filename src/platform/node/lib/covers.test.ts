@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { coverKey, prototypeCoverRequest } from './covers.ts';
+import { coverKey, pictureRequests } from './covers.ts';
 import { readyCovers } from './cover-pictures.ts';
 
 const entry = (fileType = 'view') => ({
@@ -92,18 +92,50 @@ test('a file brings what it imports, and only what changes the picture changes t
   }
 });
 
-test("a prototype's card wants a picture of a view cover, at its first screen, in the card's shape", () => {
+test("each of a prototype's artifacts wants a picture, at its first screen, in a card's shape", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-covers-'));
+  const canvas = { path: 'flow.excalidraw', studioId: 'cccccccccccccccc', fileType: 'canvas' };
+  const write = (name: string, text: string) => fs.writeFileSync(path.join(dir, name), text);
   try {
-    const request = prototypeCoverRequest(entry(), dir);
-    assert.ok(request);
-    assert.equal(request.width, 1280);
-    assert.equal(request.height, 800);
-    assert.equal(request.href, '/prototypes/aaaaaaaaaaaaaaaa/artifacts/bbbbbbbbbbbbbbbb');
-    assert.equal(prototypeCoverRequest(entry('screens'), dir), undefined);
-    assert.equal(prototypeCoverRequest({ ...entry(), cover: undefined }, dir), undefined);
+    write('main.tsx', 'export default () => null;');
+    write('flow.excalidraw', '{"elements":[]}');
+    const prototype = { ...entry(), artifacts: [...entry().artifacts, canvas] };
+    const [view, page] = pictureRequests(prototype, dir);
+    assert.ok(view && page);
+    assert.equal(view.width, 1280);
+    assert.equal(view.height, 800);
+    assert.equal(view.href, '/prototypes/aaaaaaaaaaaaaaaa/artifacts/bbbbbbbbbbbbbbbb');
+    assert.equal(view.page, undefined);
+    // A canvas is pictured as its own page, and changes with the artifacts it names, not with the others.
+    assert.equal(page.page, '/prototypes/aaaaaaaaaaaaaaaa/artifacts/cccccccccccccccc?studio-frame=alone');
+    const canvasKey = () => pictureRequests(prototype, dir)[1]!.key;
+    write('main.tsx', 'export default () => <p />;');
+    assert.equal(canvasKey(), page.key);
+    write('flow.excalidraw', '{"elements":[{"link":"/prototypes/aaaaaaaaaaaaaaaa/artifacts/bbbbbbbbbbbbbbbb"}]}');
+    const naming = canvasKey();
+    write('main.tsx', 'export default () => <b />;');
+    assert.notEqual(canvasKey(), naming);
+    // A screen shows the studio itself, which no folder stands for.
+    assert.deepEqual(pictureRequests(entry('screens'), dir), []);
     // No picture taken yet: the card draws its page.
-    assert.deepEqual(readyCovers([request]), {});
+    assert.deepEqual(readyCovers([view]), {});
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the files of a folder that is one artifact are pictured by its module, besides the cover', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-covers-'));
+  const file = (name: string, studioId: string) => ({ path: `hero/${name}.tsx`, studioId, fileType: 'view' });
+  const artifacts = [file('v01', 'bbbbbbbbbbbbbbbb'), file('v02', 'cccccccccccccccc')];
+  const folder = { path: 'hero', lead: 'cccccccccccccccc', label: 'Hero', description: '', standing: '', module: 'm' };
+  try {
+    fs.mkdirSync(path.join(dir, 'hero'));
+    for (const a of artifacts) fs.writeFileSync(path.join(dir, a.path), 'export default () => null;');
+    const prototype = { ...entry(), artifacts, folders: [folder] };
+    const ids = (cover?: string) => pictureRequests({ ...prototype, cover }, dir).map(r => r.target.artifactId);
+    assert.deepEqual(ids(), []);
+    assert.deepEqual(ids('cccccccccccccccc'), ['cccccccccccccccc']);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -53,7 +53,9 @@ With `systemId: null`, views start from browser colors and a system font, withou
 
 `pnpm new "Prototype Name"` assigns the studio default. Use `--system <source-key>` to choose another installed prototype system, or `--no-system` for custom styling.
 
-The first available artifact in navigation order opens by default, including artifacts inside folders. Helpers and disabled file types are excluded. An empty prototype shows an empty state.
+**Overview** is where a prototype opens, at its own address (`/prototypes/<id>`). It shows every artifact in a prototype as a card, grouped by folder in navigation order, whatever its type (`viewer/PrototypeOverview.tsx`). A card names the artifact's type beside the icon it has in the navigation. It heads the navigation, above any pages modules add (`viewer/PrototypePages.tsx`), and can't be renamed, moved or deleted. A module's [folder artifact](../../context/modules.md#folder-artifacts) is one card, drawn with that module's cover, menu and actions.
+
+No artifact is the prototype's entry: to send someone straight to one, link to that artifact. Helpers and disabled file types aren't artifacts, so Overview leaves them out. An empty prototype's Overview says what goes there.
 
 Contributor details come from `contributors/<key>.json`.
 
@@ -74,7 +76,19 @@ A view's cover is shown as a picture, taken once and kept, so the gallery costs 
 
 A module's section asks for pictures of its own items' files the same way (`covers` from `ModuleBuild.manifest`) and shows them with `useCoverPicture` and `CoverPicture` from `#studio/ui`.
 
+Every artifact has a picture for its card on its prototype's Overview, asked for, taken and kept the same way (`pictureRequests` in `covers.ts`). A view is drawn as the app embeds it. A document, a canvas or a diagram is pictured as its own page, alone (`?studio-frame=alone`), and its picture follows the file and the artifacts it names. A folder that is one artifact is pictured by its module. Until its picture is taken, a view's card draws it live and the others show their type's icon.
+
 A screen's cover stays live: it shows a page of the studio itself, which no folder stands for. A live cover mounts only near the screen and lets go well off it, plays its entrance for a moment, then holds still until the pointer is on it. Cards inside an embedded page (a screen of the gallery) draw no live covers, so a gallery never shows itself inside itself.
+
+## Featured
+
+The front page's board: the prototypes this studio leads with, whatever they contain. `src/prototypes/featured.json` lists them in board order; the module owns the file (`section.owns`), so only Admins change it, in the app and in CI. Without entries, the front page keeps its panel and lists.
+
+- **An entry** names a `prototype` by its permanent ID, and everything else is optional. Its tile plays the prototype's cover, or the `artifact` it names: any file a card can show, at the size it's drawn at (`describes`) or otherwise the prototype's first screen. A prototype can be there whole and by its artifacts. `line`, `title`, `summary` and up to four `links` are the words of its peek; what an entry leaves out follows the prototype (`featuredDefaults`).
+- **The build** (`node/featured.ts`) fills in the defaults and publishes one shape, `manifest.featured`, which the board and a website's feed read. Work that has been archived or deleted, or has lost its cover, is left out of the board with a warning, and its entry stays, so restoring it brings its tile back.
+- **In the app** (`featured/`), **Add to Featured** is on a prototype's menu and on an artifact's (`useFeatureAction`, exported from `#studio/ui`), and a tile's right-click menu moves or removes it. **Edit** in the peek changes its words (`PeekEditor.tsx`). Each goes through the module's `featured` route (`server.ts`), for Admins in a running studio.
+- **The board** (`Board.tsx`): justified rows, split where they come out most even by the tiles' shapes. Each tile is live while it's on screen and holds still behind the peek. On a touch screen it shows its cover picture, since every live preview is a whole page and a phone's browser closes a tab that runs out of memory for them.
+- **The peek** is a card over the front page, which stays in view, dimmed. The tile's picture grows out of its tile on the click's own frame, and the live view takes over once everything is at rest, since a live view boots on the page's own thread. Closing turns around from wherever it is. It's a `Dialog` with its own popup, so the page behind is inert and focus returns to its tile. Its shadows, radius, curve and durations are constants in `Board.tsx`, since Studio's theme has no tokens for them.
 
 ## Share images
 
@@ -101,7 +115,7 @@ An immersive view takes the keyboard as it loads, unless something else on the p
 
 ## Links and renaming
 
-`/prototypes/<prototype-id>` redirects to the first available artifact’s permanent address in navigation order, replacing the entry in browser history. An empty prototype remains at its prototype address. `/prototypes/<prototype-id>/artifacts/<artifact-id>` opens a specific artifact within that prototype. Source mode uses `?mode=source`. IDs come from source metadata described in [Resource identity](../../context/maintainers/resource-identity.md). There are no readable-route compatibility aliases.
+`/prototypes/<prototype-id>` is the prototype's Overview, and `/prototypes/<prototype-id>/<page>` a page a module adds to it. `/prototypes/<prototype-id>/artifacts/<artifact-id>` opens a specific artifact within that prototype. Source mode uses `?mode=source`. IDs come from source metadata described in [Resource identity](../../context/maintainers/resource-identity.md). There are no readable-route compatibility aliases.
 
 Navigation names and hierarchy remain a reflection of the files and folders. They are independent of the public URL.
 
@@ -157,7 +171,7 @@ Individual artifacts and folders have no separate archival status. Organizing th
 
 ## Download
 
-Locally, **Download** in a prototype's **…** menu, or `pnpm studio download <prototype folder>` for agents, saves it as one HTML file that opens in a browser without Studio, for someone who can't reach a published site. `node/download.js` runs the production build with only that prototype (`STUDIO_DOWNLOAD`, applied by `forDeploy` in `src/platform/core/archive.ts`) and folds the script, styles, and manifest into the page. The app finds the embedded manifest (`src/platform/app/data/downloaded.ts`), so it uses hash URLs, opens on the prototype, and leaves out the rail, Copy link, and the system link. Views, documents, diagrams and canvases render through the same viewer as the published site. Files a prototype fetches at run time, such as from `public/`, are not included.
+Locally, **Download** in a prototype's **…** menu, or `pnpm studio download <prototype folder>` for agents, saves it as one HTML file that opens in a browser without Studio, for someone who can't reach a published site. `node/download.js` runs the production build with only that prototype (`STUDIO_DOWNLOAD`, applied by `forDeploy` in `src/platform/core/archive.ts`) and folds the script, styles, and manifest into the page. The app finds the embedded manifest (`src/platform/app/data/downloaded.ts`), so it uses hash URLs, opens on the prototype's Overview, and leaves out the rail, Copy link, and the system link. Views, documents, diagrams and canvases render through the same viewer as the published site. The pictures its Overview's cards show are carried in the page. Files a prototype fetches at run time, such as from `public/`, are not included.
 
 ## Validation
 

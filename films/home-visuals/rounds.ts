@@ -5,7 +5,7 @@ import type { Take } from '../../src/modules/film/take.ts';
 const VERSIONS = ['h0qxs75bkxe5dcaf', 'xb875tq0xpcnybd7', 'g7yt8g8paema62dm'];
 export const round = (n: 1 | 2 | 3) =>
   ({
-    address: `/visuals/n6f1w19dxx7awjvy/artifacts/${VERSIONS[n - 1]}`,
+    address: `/prototypes/fjyyzgfcb0h6dd6e/artifacts/${VERSIONS[n - 1]}`,
     viewport: { width: 1440, height: 900 },
     density: 2,
     preroll: 3000,

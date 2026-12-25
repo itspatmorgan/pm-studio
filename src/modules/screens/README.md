@@ -17,7 +17,7 @@ height, like a view. Opened, it is the page itself, usable, framed at its width.
 can be mapped in Studio with the real product beside documents, diagrams and notes, and stay current as Studio
 changes.
 
-It can also be a tile on the Featured board (Visuals), where its peek lets the page be used.
+It can also be a tile on the Featured board, where its peek lets the page be used.
 
 ## Contract
 
@@ -51,7 +51,7 @@ It can also be a tile on the Featured board (Visuals), where its peek lets the p
 
 ## Cost
 
-Each frame boots the whole app, and a page with live previews (a visuals project, a prototype) frames those too.
+Each frame boots the whole app, and a page with live previews (a prototype, its Overview) frames those too.
 Held, a settled screen costs almost nothing at rest (the Prototypes map, 14 screens and 35 frames, went from a fully
 busy main thread to under a tenth of a second per ten), but loading and panning still cost more than views, since
 every frame is a full page to lay out and composite.

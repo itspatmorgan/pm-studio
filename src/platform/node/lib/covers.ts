@@ -11,10 +11,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COVER_RECIPE, type CoverRequest, type ModuleCoverRequest } from '../../core/cover.ts';
 import { itemAddress, resourceId } from '../../core/resourceIdentity.ts';
+import type { FileTypeSpec } from '../../core/fileTypes.ts';
+import { folderArtifactOf, type PlacedFolderArtifact } from '../../core/modules/index.ts';
 import { itemSection } from '../../core/roots.ts';
 import { SHARE_HEIGHT, SHARE_RECIPE, SHARE_WIDTH, type ShareSource } from '../../core/share.ts';
 import { PLATFORM_ID, SYSTEM_SPECS } from '../../modules/systems/node/systems.js';
-import { coverOf } from './file-types.js';
+import { FILE_TYPES, coverOf } from './file-types.js';
 import { drawnFrom } from './drawn-from.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -38,20 +40,39 @@ type PrototypeEntry = {
   system: string;
   screens: { width: number }[];
   artifacts: { path: string; studioId?: string; fileType: string }[];
+  folders?: readonly PlacedFolderArtifact[];
 };
 
-/** The picture a prototype's card wants, for one read from `dir`: its cover drawn at its first screen's width, cropped
- * to the card's shape (ItemCover). Only a view's: a file that stands for a page of the studio itself follows no folder, so
- * its card stays live. */
-export function prototypeCoverRequest(entry: PrototypeEntry, dir: string, aspect = 16 / 10): CoverRequest | undefined {
-  const file = entry.cover ? entry.artifacts.find(a => a.studioId === entry.cover) : undefined;
-  if (!file?.studioId || coverOf(file.fileType) !== 'preview') return undefined;
-  const width = entry.screens[0]?.width ?? 1440;
-  const artifact = { path: file.path, studioId: file.studioId };
-  return itemCoverRequest(entry, artifact, {
-    width,
-    height: Math.round(width / aspect),
-    inputs: [path.join(dir, file.path)],
+// The width a document is pictured at: its column with a margin, so its words are large enough to tell on a card.
+const READING = 860;
+
+/** The pictures of a prototype read from `dir`: one of each of its artifacts, for their cards on its Overview, its cover's
+ * among them (ItemCover), each at its first screen's width, cropped to the card's shape.
+ * - A view is drawn as the app embeds it. A file that is a page of its own (a document, a canvas) is pictured as that page,
+ *   alone, and follows the file and the artifacts it names.
+ * - A file that stands for a page of the studio itself (FileTypeSpec.cover as a function) follows no folder, so its card
+ *   stays live. A plain file has only its type's icon.
+ * - The files of a folder that is one artifact (ModuleSpec.folderArtifact) are pictured by its module, besides a cover. */
+export function pictureRequests(entry: PrototypeEntry, dir: string, aspect = 16 / 10): CoverRequest[] {
+  const sized = (width: number) => ({ width, height: Math.round(width / aspect) });
+  const size = sized(entry.screens[0]?.width ?? 1440);
+  return entry.artifacts.flatMap(({ path: file, studioId, fileType }) => {
+    if (!studioId || (folderArtifactOf(entry.folders, file) && studioId !== entry.cover)) return [];
+    const cover = coverOf(fileType);
+    const source = path.join(dir, file);
+    if (cover === 'preview')
+      return itemCoverRequest(entry, { path: file, studioId }, { ...size, inputs: [source] }) ?? [];
+    const spec = (FILE_TYPES as Record<string, FileTypeSpec>)[fileType];
+    if (cover || !spec || spec.fallback) return [];
+    const text = fs.readFileSync(source, 'utf8');
+    const named = entry.artifacts.filter(a => a.studioId && a.studioId !== studioId && text.includes(a.studioId));
+    const inputs = [source, ...named.map(a => path.join(dir, a.path))];
+    const request = itemCoverRequest(
+      entry,
+      { path: file, studioId },
+      { ...(spec.language === 'markdown' ? sized(READING) : size), inputs },
+    );
+    return request ? { ...request, page: `${request.href}?studio-frame=alone` } : [];
   });
 }
 
@@ -75,7 +96,7 @@ export function shareRequest(entry: PrototypeEntry, dir: string): CoverRequest |
   return request && { ...request, page: page.address };
 }
 
-/** Finishes a module's request for a picture of one of its section items' files (ModuleCoverRequest). */
+/** Finishes a module's request for a picture of a file in one of its section's items or a prototype (ModuleCoverRequest). */
 export const moduleCoverRequest = (entry: PrototypeEntry, request: ModuleCoverRequest) =>
   itemCoverRequest(entry, request.artifact, request);
 

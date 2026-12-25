@@ -21,8 +21,8 @@ const version = (id: string, n: number, status: VisualVersion['status'] = 'explo
 const picked = version('b', 2, 'selected');
 const card: Visual = {
   id: 'ade/card',
-  project: 'ade',
-  projectStudioId: 'p'.repeat(16),
+  prototype: 'ade',
+  prototypeStudioId: 'p'.repeat(16),
   folder: 'card',
   type: 'project-card',
   versions: [version('a', 1), picked, version('d', 3)],
@@ -31,14 +31,13 @@ const card: Visual = {
 };
 const scene: Visual = { ...card, id: 'ade/scenes/hero', folder: 'scenes/hero', versions: [version('c', 1), version('e', 2)], selected: null, live: null };
 const index: VisualsContribution = {
-  projects: [{ studioId: 'p'.repeat(16), id: 'ade', title: 'ADÉ', line: '', visuals: [card.id, scene.id], saved: [] }],
+  prototypes: [{ studioId: 'p'.repeat(16), id: 'ade', title: 'ADÉ', visuals: [card.id, scene.id], saved: [] }],
   visuals: [card, scene],
   types: [],
-  featured: [],
 };
 const webp = { type: 'webp', scale: 1, theme: 'light' } as const;
 
-test('a project or visual draws the version its card shows: its pick, or its newest', () => {
+test('a prototype or visual draws the version its card shows: its pick, or its newest', () => {
   assert.deepEqual(chooseVersions(index, ['ade']).map(c => c.version.studioId), [picked.studioId, 'e'.repeat(16)]);
   assert.equal(chooseVersions(index, ['p'.repeat(16)]).length, 2);
   assert.equal(chooseVersions(index, ['ade', 'ade/card']).length, 2, 'a version is drawn once');

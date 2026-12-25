@@ -15,7 +15,6 @@
       "!.claude",
       "!contributors",
       "!src/prototypes",
-      "!src/visuals",
       "!src/systems/*/**",
       "!src/modules",
       "!src/platform/node/templates"

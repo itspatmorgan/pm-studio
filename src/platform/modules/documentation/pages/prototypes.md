@@ -85,9 +85,9 @@ For existing code, give your agent an accessible React repository, folder, or pa
 
 ## How do I organize artifacts?
 
-Use **+** in navigation to add artifacts or folders. Drag to move or reorder them. Shift+click selects everything between the row you last clicked and this one, so you can drag or delete several at once; Escape clears the selection, and ⌘ or Ctrl+click still opens an artifact in a new tab. The first available artifact is where the prototype opens.
+Use **+** in navigation to add artifacts or folders. Drag to move or reorder them. Shift+click selects everything between the row you last clicked and this one, so you can drag or delete several at once; Escape clears the selection, and ⌘ or Ctrl+click still opens an artifact in a new tab. A prototype opens on its **Overview**, which shows every artifact in it as a card, in this order.
 
-Right-click an item for file actions. Shared links use permanent prototype and artifact IDs, so renaming or moving a file within its prototype preserves that link. Navigation continues to reflect the actual filenames and folders.
+Right-click an item for file actions. A prototype's link opens its Overview; to send someone straight to one screen or document, open it and share its own link. Links use permanent prototype and artifact IDs, so renaming or moving a file within its prototype preserves that link. Navigation continues to reflect the actual filenames and folders.
 
 A prototype's card in the gallery shows its cover: its first view or screen, or one you pick with **Use as cover** on a file's menu. A view's cover is a picture, taken again a few seconds after the view, or anything it uses, changes while Studio runs; until then the card draws the view itself. A change to something they all share, such as a theme, leaves many to take at once, so Studio waits for you to ask. Ask your agent to run `pnpm studio covers` if cards are missing pictures.
 

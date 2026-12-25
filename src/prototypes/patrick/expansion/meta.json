@@ -1,0 +1,23 @@
+{
+  "formatVersion": 1,
+  "title": "Case study: Bot defense",
+  "created": "2026-11-25",
+  "cover": "auto",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "h3km0jrgm7p9zny3",
+  "order": [
+    "storyboard.excalidraw",
+    "story.md",
+    "brief.md",
+    "case-study",
+    "case-study/opening",
+    "case-study/hero",
+    "case-study/bending-the-firewall",
+    "case-study/bet-on-the-platform",
+    "case-study/where-signals-act",
+    "case-study/detection-and-response",
+    "case-study/defense-working",
+    "case-study/extending-the-platform"
+  ],
+  "studioId": "5b8zmvct95rmw2mj"
+}

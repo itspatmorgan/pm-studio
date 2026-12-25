@@ -1,0 +1,27 @@
+{
+  "formatVersion": 1,
+  "title": "Case study: Design Studio",
+  "created": "2026-11-25",
+  "cover": "auto",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "h3km0jrgm7p9zny3",
+  "order": [
+    "storyboard.excalidraw",
+    "story.md",
+    "brief.md",
+    "case-study",
+    "case-study/opening",
+    "case-study/workspace",
+    "case-study/one-off-to-production",
+    "case-study/one-place",
+    "case-study/context-and-skills",
+    "case-study/no-one-breaks-work",
+    "case-study/builds-from-the-prototype",
+    "case-study/open-source",
+    "case-study/explored",
+    "case-study/explored/team-quote",
+    "case-study/explored/designers-wanted-one",
+    "case-study/explored/whole-team-and-beyond"
+  ],
+  "studioId": "4bee45t1pwve1sn0"
+}

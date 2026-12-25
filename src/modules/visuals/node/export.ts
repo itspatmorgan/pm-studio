@@ -14,7 +14,7 @@
 //   node src/modules/visuals/node/export.ts <what…> (--out <folder> | --save) [--type webp|jpeg|png]
 //     [--scale 1|2|both] [--theme light|dark|both] [--url http://localhost:5173]
 //
-// `what` is a project (its folder or ID), a visual (ade/auto-accepted) or a version's ID. A project or visual draws the
+// `what` is a prototype (its folder or ID), a visual (ade/auto-accepted) or a version's ID. A prototype or visual draws the
 // version its card shows: its pick, or its newest version while it has none. A version drawn at several formats
 // (defineVisual `alsoAt`) gives a file for each, drawn with `?format=` in its address, which useFormat reads. The type is
 // WebP unless named. A film is exported as itself, with nothing drawn. Run it against a running studio: `pnpm dev`, or `pnpm build && pnpm preview` (port 4173).
@@ -27,13 +27,13 @@ import type { VisualsContribution } from '../visuals.ts';
 import { FILE_TYPES, isFileType, isFilmType, planExport, type ExportSettings, type FileType, type PlannedFile, type Scale, type Theme } from '../exportPlan.ts';
 import { EXPORTS_FILE, SAVED_DIR, withSaved, type SavedEntry, type SavedFile } from '../saved.ts';
 import { launchBrowser } from './browser.ts';
+import { prototypePath } from './prototypes.ts';
 import { drawingHash } from './drawing.ts';
 import { localFilm, printOf, savedFilm } from './films.ts';
 
-/** The section's folder, where each project keeps its saved exports. */
-export const SECTION_DIR = fileURLToPath(new URL('../../../visuals/', import.meta.url));
+const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 
-/** Saving keeps files with the project in the cloud, which is Media's: without it, there's only downloading. */
+/** Saving keeps files with the prototype in the cloud, which is Media's: without it, there's only downloading. */
 export const canSave = () => moduleEnabled('media');
 
 export type Drawn = PlannedFile & { data: Buffer };
@@ -53,7 +53,7 @@ export function encode(capture: Buffer, type: FileType, dark = false) {
 export type DrawOptions = ExportSettings & {
   /** The running studio's address, with its base path, such as http://localhost:5173/. */
   base: string;
-  /** Projects (folder or ID), visuals (<project>/<folder>) or version IDs. */
+  /** Prototypes (folder or ID), visuals (<prototype>/<folder>) or version IDs. */
   what: string[];
   /** Whether it's to be saved, which keeps a storyboard whole. */
   saving?: boolean;
@@ -64,7 +64,7 @@ const FILM_LIMIT = 25 * 1024 * 1024;
 
 /** A film to hand over: this computer's cut, or the saved one where there's none. Nothing is drawn. */
 function film(address: string, saving = false) {
-  const saved = saving ? null : savedFilm(SECTION_DIR, address);
+  const saved = saving ? null : savedFilm(ROOT, address);
   const data = localFilm(address) ?? (saved && fs.readFileSync(saved));
   if (!data) throw new Error(`${address} isn’t on this computer. Make it first.`);
   if (saving && data.length > FILM_LIMIT) throw new Error(`${address} is ${(data.length / 1024 / 1024).toFixed(1)} MB, and the published studio plays films up to 25 MB. Shorten it.`);
@@ -73,7 +73,7 @@ function film(address: string, saving = false) {
 
 /** Draws every planned file, in memory. */
 export async function drawVisuals({ base, what, saving, ...settings }: DrawOptions): Promise<Drawn[]> {
-  if (!what.length) throw new Error('Name what to export: a project, a visual or a version’s ID.');
+  if (!what.length) throw new Error('Name what to export: a prototype, a visual or a version’s ID.');
   const root = new URL(base.endsWith('/') ? base : `${base}/`);
   const response = await fetch(new URL('prototypes/manifest.json', root)).catch(() => null);
   if (!response?.ok) throw new Error(`No studio answered at ${root.href}. Start one with pnpm dev, or pass --url.`);
@@ -97,9 +97,10 @@ export async function drawVisuals({ base, what, saving, ...settings }: DrawOptio
         // The view's own page as the app embeds it, moving (not held) so a moving visual reaches its still moment, and
         // inert, so nothing on it reacts to the pointer. A format besides its first is asked for in the address.
         const search = format === version.format ? '' : `?format=${format}`;
+        const [contributor, prototype] = visual.prototype.split('/') as [string, string];
         const config: PreviewConfig = {
-          target: { contributor: 'visuals', prototype: visual.project, prototypeId: visual.projectStudioId, artifact: version.path, artifactId: version.studioId },
-          href: `/prototypes/${visual.projectStudioId}/artifacts/${version.studioId}${search}`,
+          target: { contributor, prototype, prototypeId: visual.prototypeStudioId, artifact: version.path, artifactId: version.studioId },
+          href: `/prototypes/${visual.prototypeStudioId}/artifacts/${version.studioId}${search}`,
           dark,
           surface: 'embed',
           still: false,
@@ -124,21 +125,21 @@ export async function drawVisuals({ base, what, saving, ...settings }: DrawOptio
   return drawn;
 }
 
-/** Writes drawn files into their projects' saved exports and returns their record entries, by project. The caller records
- * them in each project's exports.json (withSaved): the `save` route through the section's authority, the command line
+/** Writes drawn files into their prototypes' saved exports and returns their record entries, by prototype. The caller records
+ * them in each prototype's exports.json (withSaved): the `save` route with the prototype's authority, the command line
  * directly. */
 export function saveDrawn(drawn: Drawn[], by: string | null): Map<string, SavedEntry[]> {
-  if (!canSave()) throw new Error('Saving keeps exports with the project in the cloud, which needs Media on. Download them instead.');
+  if (!canSave()) throw new Error('Saving keeps exports with the prototype in the cloud, which needs Media on. Download them instead.');
   const saved = new Map<string, SavedEntry[]>();
   const when = new Date().toISOString();
   for (const { visual, version, format, type, film, scale, theme, name, data } of drawn) {
-    const dir = path.join(SECTION_DIR, visual.project);
+    const dir = prototypePath(ROOT, visual.prototype);
     fs.mkdirSync(path.join(dir, SAVED_DIR), { recursive: true });
     fs.writeFileSync(path.join(dir, SAVED_DIR, name), data);
     const drawing = film ? printOf(data) : drawingHash(fs.readFileSync(path.join(dir, version.path), 'utf8'));
-    const entries = saved.get(visual.project) ?? [];
+    const entries = saved.get(visual.prototype) ?? [];
     entries.push({ file: name, version: version.studioId, format, type, ...(film && { film }), scale, theme, bytes: data.length, drawing, saved: when, by });
-    saved.set(visual.project, entries);
+    saved.set(visual.prototype, entries);
   }
   return saved;
 }
@@ -167,16 +168,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (!isFileType(type)) throw new Error(`--type is one of ${Object.keys(FILE_TYPES).join(', ')}.`);
     if (!scales) throw new Error('--scale is 1, 2 or both.');
     if (!themes) throw new Error('--theme is light, dark or both.');
-    if (Boolean(out) === save) throw new Error('Say where the files go: --out <folder> to write them there, or --save to keep them with the project.');
-    if (save && !canSave()) throw new Error('--save keeps exports with the project in the cloud, which needs Media on. Use --out instead.');
+    if (Boolean(out) === save) throw new Error('Say where the files go: --out <folder> to write them there, or --save to keep them with the prototype.');
+    if (save && !canSave()) throw new Error('--save keeps exports with the prototype in the cloud, which needs Media on. Use --out instead.');
     const drawn = await drawVisuals({ base, what: args, type, scales, themes, saving: save });
     if (save) {
-      for (const [project, entries] of saveDrawn(drawn, null)) {
-        const record = path.join(SECTION_DIR, project, EXPORTS_FILE);
+      for (const [prototype, entries] of saveDrawn(drawn, null)) {
+        const record = path.join(prototypePath(ROOT, prototype), EXPORTS_FILE);
         const current = fs.existsSync(record) ? (JSON.parse(fs.readFileSync(record, 'utf8')) as SavedFile) : undefined;
         fs.writeFileSync(record, `${JSON.stringify(withSaved(current, entries), null, 2)}\n`);
         for (const entry of entries)
-          console.log(`${path.relative(process.cwd(), path.join(SECTION_DIR, project, SAVED_DIR, entry.file))}  ${kb(entry.bytes)}`);
+          console.log(`${path.relative(process.cwd(), path.join(prototypePath(ROOT, prototype), SAVED_DIR, entry.file))}  ${kb(entry.bytes)}`);
       }
     } else {
       fs.mkdirSync(path.resolve(out!), { recursive: true });

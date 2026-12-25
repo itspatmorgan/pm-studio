@@ -48,7 +48,7 @@ export type PlannedFile = {
 
 const versionFile = (version: VisualVersion) => version.path.split('/').at(-1)!.replace(/\.tsx$/, '');
 
-/** The version a project or visual stands for: the one its card shows, its pick or else its newest. */
+/** The version a prototype or visual stands for: the one its card shows, its pick or else its newest. */
 export const leadOf = (visual: Visual) => visual.selected ?? visual.versions.at(-1)!;
 
 /** A file's name: the visual's folder (its slashes as dashes), the version, the format when the version has more than
@@ -71,20 +71,20 @@ export function fileName(
   ].join('');
 }
 
-/** What to draw: each named project's or visual's lead version, or the named version, each once. */
+/** What to draw: each named prototype's or visual's lead version, or the named version, each once. */
 export function chooseVersions(index: VisualsContribution, what: string[]) {
   const chosen: { visual: Visual; version: VisualVersion }[] = [];
   const add = (visual: Visual, version = leadOf(visual)) => {
     if (!chosen.some(c => c.version.studioId === version.studioId)) chosen.push({ visual, version });
   };
   for (const name of what) {
-    const project = index.projects.find(p => p.id === name || p.studioId === name);
+    const prototype = index.prototypes.find(p => p.id === name || p.studioId === name);
     const visual = index.visuals.find(v => v.id === name);
     const owner = index.visuals.find(v => v.versions.some(version => version.studioId === name));
-    if (project) index.visuals.filter(v => v.project === project.id).forEach(v => add(v));
+    if (prototype) index.visuals.filter(v => v.prototype === prototype.id).forEach(v => add(v));
     else if (visual) add(visual);
     else if (owner) add(owner, owner.versions.find(v => v.studioId === name)!);
-    else throw new Error(`Nothing called “${name}”: name a project, a visual (project/folder) or a version’s ID.`);
+    else throw new Error(`Nothing called “${name}”: name a prototype, a visual (prototype/folder) or a version’s ID.`);
   }
   return chosen;
 }

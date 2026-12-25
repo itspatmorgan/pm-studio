@@ -3,7 +3,7 @@
 The Unknown Arts Design System: what Unknown Arts properties are built from. It is designed here, in the studio, and each site installs it at a pinned commit, so a design reaches production only when that pin moves. Its first look is **Paper**, the new itspatmorgan.com: two inks, two stocks of paper, and figures made to be used. It replaces the [Website](../website/README.md) system for new work on the site; Website stays as the record of the site before the redesign.
 
 - [Design](context/design.md): what the brand stands for, and the rules that follow.
-- [How the site is made](context/making.md): what this system, the Visuals project and the prototype each hold.
+- [How the site is made](context/making.md): what this system, its visuals and the prototype each hold.
 - `components/`: the parts of a page, and the figures. [Provider](components/provider/provider.md) is how a host passes in its links and where popups attach, so nothing here imports from Studio.
 - `styles/theme.css`: the inks, stocks, type and spacing. The kit's tokens load first, since the products' demos need them.
 - `assets/`: Newsreader (OFL), the portrait and the signature. `assets/hosted-media/` holds the street and the pattern stills, kept by [Media](../../modules/media/README.md) and released to the public shelf: each file's `media.json` entry has its `released` address at media.itspatmorgan.com, which a site uses in place of the file.

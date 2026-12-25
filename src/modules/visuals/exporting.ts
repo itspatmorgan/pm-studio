@@ -1,20 +1,20 @@
 // Exporting from the app, in a running studio on your computer (the published site draws no files). Whatever is selected
-// is exported: visuals on a project's Overview (each stands for the version its card shows), a visual's card, or a
+// is exported: visuals on a prototype's Overview (each stands for the version its card shows), a visual's card, or a
 // version on its visual's page. Each export goes one of two places, chosen by the action:
 // - Download: drawn and handed to the browser (the module's `download` route), one file or a zip, kept nowhere in the
 //   studio.
-// - Save to cloud: drawn into the project's saved exports, which Media keeps in the cloud for everyone with access to
-//   the repository, and listed on its Exports page (the `save` route). Only while Media is on, for the project's maintainers.
+// - Save to cloud: drawn into the prototype's saved exports, which Media keeps in the cloud for everyone with access to
+//   the repository, and listed on its Exports page (the `save` route). Only while Media is on, for whoever may change the prototype.
 // Either action opens the Export dialog (ExportDialog.tsx), which lists the files and sets the file type, sizes and
 // themes, remembered in this browser (useExportSettings).
 import { useSyncExternalStore } from 'react';
 import { callModule, isEnabled } from '#studio/data';
 import { toast } from '#studio/components';
 import { FILE_TYPES, fileSize, TYPES, isFileType, type ExportSettings, type Scale, type Theme } from './exportPlan.ts';
-import type { VisualProject } from './visuals.ts';
+import type { VisualPrototype } from './visuals.ts';
 
 export const canExport = () => import.meta.env.DEV;
-/** Saving keeps exports with the project in the cloud, which is Media's. */
+/** Saving keeps exports with the prototype in the cloud, which is Media's. */
 export const canSave = () => canExport() && isEnabled('media');
 
 const KEY = 'visuals:export-settings';
@@ -91,14 +91,14 @@ function hand({ name, type, data }: { name: string; type: string; data: string }
 
 /** Downloads saved exports as they were saved: one file as itself, several as a zip. `paths` are their places in the
  * studio (SavedExport.path), served by the dev server. */
-export function downloadSaved(project: VisualProject, files: { file: string; path: string }[]) {
+export function downloadSaved(prototype: VisualPrototype, files: { file: string; path: string }[]) {
   if (files.length === 1) {
     // The dev server serves src/ at the studio's base (Vite's root is src/).
     const href = `${import.meta.env.BASE_URL}${files[0]!.path.replace(/^src\//, '')}`;
     Object.assign(document.createElement('a'), { href, download: files[0]!.file }).click();
     return;
   }
-  const done = callModule<Downloaded>('visuals', 'download-saved', { item: project.studioId, files: files.map(f => f.file) }).then(answer => {
+  const done = callModule<Downloaded>('visuals', 'download-saved', { item: prototype.studioId, files: files.map(f => f.file) }).then(answer => {
     hand(answer);
     return answer;
   });
@@ -128,9 +128,9 @@ export function downloadVisuals(versions: string[], settings: ExportSettings, la
     .catch(() => {});
 }
 
-/** Draws these versions into the project's saved exports. `onView` opens its Exports page from the toast. */
-export function saveVisuals(project: VisualProject, versions: string[], settings: ExportSettings, label: string, onView?: () => void) {
-  const done = callModule<{ saved: string[]; bytes: number }>('visuals', 'save', { ...request(versions, settings), item: project.studioId });
+/** Draws these versions into the prototype's saved exports. `onView` opens its Exports page from the toast. */
+export function saveVisuals(prototype: VisualPrototype, versions: string[], settings: ExportSettings, label: string, onView?: () => void) {
+  const done = callModule<{ saved: string[]; bytes: number }>('visuals', 'save', { ...request(versions, settings), item: prototype.studioId });
   void toast
     .promise(done, {
       loading: { title: `Saving ${label} to the cloud`, type: 'loading' },
@@ -143,13 +143,13 @@ export function saveVisuals(project: VisualProject, versions: string[], settings
     .catch(() => {});
 }
 
-/** Removes saved exports from the project. */
-export function removeSaved(project: VisualProject, names: string[]) {
-  const done = callModule<{ removed: string[] }>('visuals', 'remove-saved', { item: project.studioId, files: names });
+/** Removes saved exports from the prototype. */
+export function removeSaved(prototype: VisualPrototype, names: string[]) {
+  const done = callModule<{ removed: string[] }>('visuals', 'remove-saved', { item: prototype.studioId, files: names });
   void toast
     .promise(done, {
       loading: { title: `Removing ${files(names.length)}`, type: 'loading' },
-      success: ({ removed }: { removed: string[] }) => ({ title: `Removed ${files(removed.length)} from ${project.title}` }),
+      success: ({ removed }: { removed: string[] }) => ({ title: `Removed ${files(removed.length)} from ${prototype.title}` }),
       error: failed,
     })
     .catch(() => {});

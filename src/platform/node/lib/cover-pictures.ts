@@ -27,6 +27,10 @@ const DRAW_MS = 45_000;
 const SETTLE_MS = 2500;
 const QUIET_MS = 15_000;
 
+// An embed still drawing (PreviewHost, CanvasEmbed), and the controls over a canvas or diagram, which a picture leaves out.
+const DRAWING = '[data-preview-state="loading"], [data-canvas-opening="loading"]';
+const CONTROLS = '.excalidraw .layer-ui__wrapper, [data-diagram-zoom]';
+
 type Out = { log(message: string): void; warn(message: string): void };
 
 // The themes a request is taken in, and its pictures' names: a card's in both colour modes, a share picture once.
@@ -167,8 +171,13 @@ async function openDrawn(page: Page, request: CoverRequest, theme: CoverTheme, r
   if (request.page) {
     // A page of the studio itself: it has drawn when the network goes quiet, or it's been given long enough, since one
     // that shows live cards may never.
-    await page.goto(new URL(request.page.slice(1), root).href, { timeout: DRAW_MS });
+    const address = new URL(request.page.slice(1), root);
+    address.searchParams.set('studio-theme', theme);
+    await page.goto(address.href, { timeout: DRAW_MS });
     await page.waitForLoadState('networkidle', { timeout: QUIET_MS }).catch(() => {});
+    // What it embeds (a document's or canvas's views) is on it once each says it has drawn.
+    await page.waitForFunction(`!document.querySelector('${DRAWING}')`, null, { timeout: DRAW_MS }).catch(() => {});
+    await page.addStyleTag({ content: `${CONTROLS} { display: none !important; }` });
   } else {
     // Moving, so it reaches its still moment, and inert, so nothing on it reacts to the pointer.
     const config: Config = {

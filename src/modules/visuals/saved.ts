@@ -1,13 +1,13 @@
-// A project's saved exports: image files kept with the project in its hosted-media/exports/ folder (which Media keeps in the
-// cloud), recorded in the project's exports.json so each file says which version it was drawn from, at which format, in which
+// A prototype's saved exports: image files kept with the prototype in its hosted-media/exports/ folder (which Media keeps in the
+// cloud), recorded in the prototype's exports.json so each file says which version it was drawn from, at which format, in which
 // file type, at what size and in which theme, and whether that version's drawing has changed since. Plain data and pure
 // functions, so the build, the routes, the command line and the browser share them.
 import { FORMATS, type FormatId } from './lib/formats.ts';
 import { isFileType, isFilmType, type FileType, type FilmType, type Scale, type Theme } from './exportPlan.ts';
 
-/** The record, at the top of each project that has saved exports: src/visuals/<project>/exports.json. */
+/** The record, at the top of each prototype that has saved exports: src/prototypes/<person>/<prototype>/exports.json. */
 export const EXPORTS_FILE = 'exports.json';
-/** Where saved files go, inside the project. Media keeps any hosted-media/ folder out of Git and in the cloud. */
+/** Where saved files go, inside the prototype. Media keeps any hosted-media/ folder out of Git and in the cloud. */
 export const SAVED_DIR = 'hosted-media/exports';
 
 export type SavedEntry = {

@@ -32,7 +32,7 @@ test('every visual type Visuals ships reads, with its instructions', () => {
       ['reel', 'src/modules/visuals/skills/reel/SKILL.md'],
     ],
   );
-  for (const visualType of types) assert.match(visualType.text, /## Compose it[\s\S]*## Check it/, visualType.id);
+  for (const visualType of types) assert.match(fs.readFileSync(visualType.file, 'utf8'), /## Compose it[\s\S]*## Check it/, visualType.id);
 });
 
 test('an added visual type reads, a skill that isn’t one is left alone, and a broken one says what to fix', () => {

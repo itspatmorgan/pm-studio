@@ -1,17 +1,19 @@
 // Runs one of a module's routes (core/modules/routes.ts): checks who may call it, checks its input, finds the item it
-// names, and hands it the module's section files with the section's authority. The dev server calls every module
+// names, and hands it that item's files and the module's section files, each with its own authority. The dev server calls every module
 // route through here (vite-files-plugin.js), and a module's tests call it the same way, with a made-up asker and a
 // temporary folder for the repository (#studio/server).
 //
 // The authority is the one CI checks (check-scope.js): a file at the top of a section that the module owns
 // (section.owns) is the Admins'; a file inside an item is its maintainers', as its meta.json says before the change;
-// and a contributor may start a new item by writing its meta.json with themself as a maintainer.
+// and a contributor may start a new item by writing its meta.json with themself as a maintainer. A prototype, which a
+// module with a folder artifact (ModuleSpec.folderArtifact) may be asked about, is its owner's and the Admins'.
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { canonicalDirectory } from './safe-paths.js';
 import { moduleEnabled } from './modules.js';
-import { parseMaintainers } from '../../core/permissions.ts';
+import { prototypeOwnershipMatches } from './prototype-ownership.js';
+import { canMaintain, parseMaintainers, whyNot } from '../../core/permissions.ts';
 import {
   RouteError,
   type ModuleRoutes,
@@ -30,6 +32,8 @@ export type RouteCall = {
   body: unknown;
   /** The module's section, for a module with a section folder. */
   section?: RouteSection | null;
+  /** Whether the module's routes may be about prototypes: it has a folder artifact (ModuleSpec.folderArtifact). */
+  prototypes?: boolean;
   /** The modules that are on, by ID. The studio's settings by default; a test names them to run a route with another
    *  module on or off. */
   enabled?: readonly string[];
@@ -37,6 +41,7 @@ export type RouteCall = {
 
 export type RouteAnswer = { status: number; body: object };
 
+const PROTOTYPES = 'src/prototypes';
 const ITEM_FOLDER = /^[a-z0-9][a-z0-9-]*$/;
 const STUDIO_ID = /^[a-z0-9]{16}$/;
 
@@ -49,26 +54,64 @@ const readJson = (file: string): Record<string, unknown> | null => {
   }
 };
 
-// The section's items, each folder with its meta.json.
+// The items in a folder: each folder in it with its meta.json.
 function itemsIn(dir: string): { folder: string; meta: Record<string, unknown> }[] {
-  let entries: fs.Dirent[];
-  try {
-    entries = fs.readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-  return entries.flatMap(entry => {
-    if (!entry.isDirectory() || !ITEM_FOLDER.test(entry.name)) return [];
-    const meta = readJson(path.join(dir, entry.name, 'meta.json'));
-    return meta ? [{ folder: entry.name, meta }] : [];
+  return foldersIn(dir).flatMap(folder => {
+    const meta = readJson(path.join(dir, folder, 'meta.json'));
+    return meta ? [{ folder, meta }] : [];
   });
 }
 
-/** A section item by its permanent ID, or null. */
-function findItem(sectionDir: string, id: string): RouteItem | null {
+function foldersIn(dir: string): string[] {
+  try {
+    return fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter(entry => entry.isDirectory() && ITEM_FOLDER.test(entry.name))
+      .map(entry => entry.name);
+  } catch {
+    return [];
+  }
+}
+
+/** An item a route names: what the route sees, and why this asker may not change it, or null when they may. */
+type Found = { item: RouteItem; refusal: string | null };
+
+// An item by its permanent ID: one of the section's, changed by its maintainers, or a prototype, changed by the person
+// whose folder it's in and the Admins (core/permissions.ts canPerform).
+function findItem({ root, section, prototypes, asker }: RouteCall, id: string): Found | null {
   if (!STUDIO_ID.test(id)) return null;
-  const found = itemsIn(sectionDir).find(item => item.meta.studioId === id);
-  return found ? { id, folder: found.folder, meta: found.meta } : null;
+  const named = (folder: string) => itemsIn(path.join(root, folder)).find(item => item.meta.studioId === id);
+  const found = (
+    place: string,
+    { folder, meta }: { folder: string; meta: Record<string, unknown> },
+    refusal: Found['refusal'],
+  ) => {
+    const at = `${place}/${folder}`;
+    // Its meta.json (who it is, whose it is) is changed only by the platform's own operations.
+    const files = contentOf(path.join(root, at), parts => {
+      if (refusal) throw new RouteError(refusal, 403);
+      // In any case, since a Mac's disk doesn't tell them apart.
+      if (parts.length === 1 && parts[0]!.toLowerCase() === 'meta.json')
+        throw new RouteError('A route can’t change an item’s meta.json.', 403);
+    });
+    return { item: { id, folder, path: at, meta, files }, refusal };
+  };
+  const inSection = section && named(section.folder);
+  if (inSection) {
+    const mine = canMaintain(maintainersOf(inSection.meta), asker.key);
+    return found(section.folder, inSection, mine ? null : 'Only this item’s maintainers can change it.');
+  }
+  if (!prototypes) return null;
+  for (const person of foldersIn(path.join(root, PROTOTYPES))) {
+    const place = `${PROTOTYPES}/${person}`;
+    const prototype = named(place);
+    if (!prototype) continue;
+    if (!prototypeOwnershipMatches(person, path.join(root, place, prototype.folder), root))
+      return found(place, prototype, 'This prototype’s owner isn’t the person whose folder it’s in.');
+    const mine = asker.role === 'admin' || (asker.role !== null && asker.key === person);
+    return found(place, prototype, mine ? null : whyNot('owner', asker.key));
+  }
+  return null;
 }
 
 const maintainersOf = (meta: Record<string, unknown> | null) => parseMaintainers(meta?.maintainers) ?? [];
@@ -98,14 +141,6 @@ function sectionContent(root: string, section: RouteSection, asker: RouteAsker):
   };
   // Items this request started, by writing their meta.json.
   const started = new Set<string>();
-
-  // The file's absolute path, for a path inside the section with no way out of it.
-  const resolve = (file: string) => {
-    const parts = typeof file === 'string' ? file.split('/') : [];
-    if (!parts.length || parts.some(part => !part || part === '.' || part === '..' || part.includes('\\')))
-      throw new RouteError(`“${file}” isn’t a file in this section.`);
-    return { parts, absolute: path.join(dir, ...parts) };
-  };
 
   const mayWrite = (parts: string[], text: string) => {
     if (parts.length === 1) {
@@ -138,6 +173,19 @@ function sectionContent(root: string, section: RouteSection, asker: RouteAsker):
     started.add(folder);
   };
 
+  return contentOf(dir, mayWrite);
+}
+
+// One folder's files. `mayWrite` throws for a file this request may not change.
+function contentOf(dir: string, mayWrite: (parts: string[], text: string) => void): RouteContent {
+  // The file's absolute path, for a path inside the folder with no way out of it.
+  const resolve = (file: string) => {
+    const parts = typeof file === 'string' ? file.split('/') : [];
+    if (!parts.length || parts.some(part => !part || part === '.' || part === '..' || part.includes('\\')))
+      throw new RouteError(`“${file}” isn’t a file in this folder.`);
+    return { parts, absolute: path.join(dir, ...parts) };
+  };
+
   const read = (file: string) => {
     const { absolute } = resolve(file);
     try {
@@ -153,11 +201,11 @@ function sectionContent(root: string, section: RouteSection, asker: RouteAsker):
     const { parts, absolute } = resolve(file);
     mayWrite(parts, text);
     fs.mkdirSync(path.dirname(absolute), { recursive: true });
-    // Every folder on the way is a real folder inside the section, and the file isn't a link out of it.
+    // Every folder on the way is a real folder inside this one, and the file isn't a link out of it.
     if (!canonicalDirectory(path.dirname(absolute), dir))
-      throw new RouteError(`${file} isn’t inside this section.`, 403);
+      throw new RouteError(`${file} isn’t inside this folder.`, 403);
     if (fs.existsSync(absolute) && fs.lstatSync(absolute).isSymbolicLink())
-      throw new RouteError(`${file} isn’t inside this section.`, 403);
+      throw new RouteError(`${file} isn’t inside this folder.`, 403);
     atomicWrite(absolute, text);
   };
 
@@ -186,7 +234,11 @@ function sectionContent(root: string, section: RouteSection, asker: RouteAsker):
   };
 }
 
+const ALLOW = new Set(['anyone', 'contributor', 'item-editor', 'admin']);
 function permitted(allow: string, asker: RouteAsker) {
+  // A module written for another version of this contract is refused, never let through.
+  if (!ALLOW.has(allow))
+    throw new RouteError(`This route allows “${allow}”, which isn’t one of ${[...ALLOW].join(', ')}.`, 500);
   if (allow === 'anyone') return;
   if (!asker.key || !asker.role) throw new RouteError('Set yourself up as a contributor first.', 403);
   if (allow === 'admin' && asker.role !== 'admin') throw new RouteError('Only this studio’s Admins can do this.', 403);
@@ -202,12 +254,12 @@ export async function callRoute(routes: ModuleRoutes, name: string, call: RouteC
     const content = call.section ? sectionContent(call.root, call.section, call.asker) : null;
     let item: RouteItem | null = null;
     if (route.item) {
-      if (!content) throw new RouteError('This module has no section of items.', 500);
-      item = findItem(content.dir, route.item(input));
-      if (!item) throw new RouteError('This item no longer exists.', 404);
-      if (route.allow === 'item-maintainer' && !(call.asker.key && maintainersOf(item.meta).includes(call.asker.key)))
-        throw new RouteError('Only this item’s maintainers can change it.', 403);
-    } else if (route.allow === 'item-maintainer') throw new RouteError('An item-maintainer route names its item.', 500);
+      if (!content && !call.prototypes) throw new RouteError('This module has no items.', 500);
+      const found = findItem(call, route.item(input));
+      if (!found) throw new RouteError('This item no longer exists.', 404);
+      item = found.item;
+      if (route.allow === 'item-editor' && found.refusal) throw new RouteError(found.refusal, 403);
+    } else if (route.allow === 'item-editor') throw new RouteError('An item-editor route names its item.', 500);
     const isEnabled = (id: string) => (call.enabled ? call.enabled.includes(id) : moduleEnabled(id));
     const body = await route.run({ input, asker: call.asker, item, content, root: call.root, isEnabled });
     return { status: 200, body };

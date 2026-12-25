@@ -1,5 +1,5 @@
 // The Export dialog: what an export will write and where it goes, before anything is drawn. Opened by Download or Save to
-// project (requestExport) from a project's Overview, a visual's card menu, or a version on its visual's page; Overview and
+// cloud (requestExport) from a prototype's Overview, a visual's card menu, or a version on its visual's page; Overview and
 // the visual's page each mount one. It sets the file type (one of three), sizes and themes (any, as checkboxes), remembered in this browser, and below them
 // lists every file they make (each chosen version at each of its formats, sizes and themes) by name and pixel size. The
 // plan is exportPlan.ts's, the same one the drawing follows (node/export.ts), so the list is what's downloaded or saved.
@@ -14,16 +14,18 @@ import { FORMATS } from './lib/formats.ts';
 import { FILE_TYPES, planExport, type FileType, type Scale, type Theme } from './exportPlan.ts';
 import { downloadVisuals, saveVisuals, useExportSettings } from './exporting.ts';
 import { data } from './shared.tsx';
-import type { VisualProject } from './visuals.ts';
+import type { VisualPrototype } from './visuals.ts';
 
 type Request = {
+  /** The dialog that answers it (ExportDialog's `from`), where a page mounts more than one. */
+  from?: string;
   destination: 'download' | 'save';
-  project: VisualProject;
+  prototype: VisualPrototype;
   /** Version IDs. */
   versions: string[];
   /** What's exported, in a few words: "Hero v01", "3 visuals". */
   label: string;
-  /** Opens the project's Exports page, from the toast once saved. */
+  /** Opens the prototype's Exports page, from the toast once saved. */
   onView?: () => void;
 };
 
@@ -35,7 +37,7 @@ const setRequest = (next: Request | null) => {
   request = next;
   listeners.forEach(listener => listener());
 };
-/** Opens the Export dialog to download these versions, or save them to their project. */
+/** Opens the Export dialog to download these versions, or save them to their prototype. */
 export const requestExport = (next: Request) => setRequest(next);
 
 const SEGMENT = 'h-7 rounded-md px-3 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring';
@@ -89,8 +91,8 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-export function ExportDialog() {
-  const current = useSyncExternalStore(subscribe, () => request);
+export function ExportDialog({ from }: { from?: string }) {
+  const current = useSyncExternalStore(subscribe, () => (request?.from === from ? request : null));
   const manifest = useManifest();
   const [settings, setSettings] = useExportSettings();
   const index = data(manifest);
@@ -106,13 +108,13 @@ export function ExportDialog() {
   // A film is saved as it is, so there's nothing to choose for one.
   const drawn = files.some(file => !file.film);
   const saving = current?.destination === 'save';
-  const already = new Set(saving ? current.project.saved.map(entry => entry.file) : []);
+  const already = new Set(saving ? current.prototype.saved.map(entry => entry.file) : []);
   const replacing = files.filter(file => already.has(file.name)).length;
   const count = files.length === 1 ? '1 file' : `${files.length} files`;
 
   const run = () => {
     if (!current) return;
-    if (saving) saveVisuals(current.project, current.versions, settings, current.label, current.onView);
+    if (saving) saveVisuals(current.prototype, current.versions, settings, current.label, current.onView);
     else downloadVisuals(current.versions, settings, current.label);
     close();
   };

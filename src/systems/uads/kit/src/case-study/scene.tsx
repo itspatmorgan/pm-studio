@@ -87,7 +87,7 @@ export function useStage({ wide: across, height = 760, contained = false, addres
 
 /** A format outside the site, such as a slide or a social post: the stage's size and the card's inset, top and ring, in that format's
  *  pixels. Scenes don't know about formats. Under a FormatContext, `useStage` lays the same screen out for the format, and SceneFrame
- *  drops the tour and draws the stage at exactly the format's size, so the visual library (src/visuals) can render and record it. A
+ *  drops the tour and draws the stage at exactly the format's size, so the Visuals module can render and record it. A
  *  `crop`, in stage pixels, shows one region of the stage up close (a detail). Without the context, the site's stage is unchanged. */
 export type Format = { width: number; height: number; inset: number; top: number; ring: number; crop?: { x: number; y: number; width: number; height: number } };
 export const FormatContext = createContext<Format | null>(null);

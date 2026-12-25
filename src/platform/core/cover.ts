@@ -67,14 +67,15 @@ export type CoverRequest = {
   still?: number;
   /** A picture for a shared link instead of a card (src/platform/core/share.ts): one, in light mode, at 1200 × 630. */
   kind?: 'share';
-  /** A page of the studio itself to take instead of a view's (a screen's address, with its scene), for a share picture. */
+  /** A page of the studio itself to take instead of a view's: a document's or canvas's own, or, for a share picture, the
+   *  one a screen shows. It's taken in the picture's colour mode (?studio-theme=). */
   page?: string;
 };
 
-/** A picture a module's build asks for, of a file in one of its section's items (ModuleBuild.manifest `covers`). The
+/** A picture a module's build asks for, of a file in a prototype or one of its section's items (ModuleBuild.manifest `covers`). The
  * platform finishes it: the item's page address, and a key that also follows the item's system and the app's styles. */
 export type ModuleCoverRequest = {
-  /** The item's folder name in the section. */
+  /** The permanent ID of the prototype or section item the file is in. */
   item: string;
   artifact: { path: string; studioId: string };
   width: number;

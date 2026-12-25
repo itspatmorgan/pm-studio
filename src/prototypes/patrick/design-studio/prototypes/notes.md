@@ -10,7 +10,8 @@ The gallery of prototypes, and a prototype with its artifacts: views, canvases, 
 | Page | Address | What it is for |
 | --- | --- | --- |
 | [Gallery](./screens/gallery.screen) | `/prototypes` | Every prototype, with search and the system filter. |
-| [Canvas](./screens/canvas.screen) | `/prototypes/y8knn3kz54v0mvyb` | A prototype opens on its first artifact. |
+| Overview | `/prototypes/y8knn3kz54v0mvyb` | Where a prototype opens: every artifact as a card. |
+| [Canvas](./screens/canvas.screen) | `/prototypes/y8knn3kz54v0mvyb/artifacts/mth49wztg13s6v40` | Views, documents and notes arranged together. |
 | [View](./screens/view.screen) | `/prototypes/y8knn3kz54v0mvyb/artifacts/k62efqd419gm2pww` | An interactive screen in its system. |
 | [View source](./screens/view-source.screen) | `/prototypes/y8knn3kz54v0mvyb/artifacts/k62efqd419gm2pww?mode=source` | The file, editable in place. |
 | [Document](./screens/document.screen) | `/prototypes/wdq1dvkwc87m4g9e/artifacts/yvp7h7pv7azdanpx` | Markdown with embeds. |
@@ -48,7 +49,6 @@ The Prototypes module (`src/platform/modules/prototypes/README.md`), with the fi
 
 - On a phone, a prototype's section navigation fills the screen, so a document or view is hidden behind it until the navigation is closed (see the Phone screen in the Document row).
 
-- A prototype opens on its first artifact, so its address lands on a canvas or view rather than a page about the prototype.
 - A downloaded prototype leaves out the rail, Copy link and the system link, so the system behind a screen isn't reachable.
 - Nothing marks a prototype as ready for hand-off, or what changed since the last look.
 

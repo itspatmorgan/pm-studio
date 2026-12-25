@@ -12,26 +12,32 @@
 export type RouteAsker = { key: string | null; id: string | null; role: 'admin' | 'contributor' | null };
 
 /** Who may call a route. `anyone`: no one needs to be set up. `contributor`: a registered contributor.
- * `item-maintainer`: a maintainer of the section item the route names (its `item`), as its meta.json says before the
- * change. `admin`: one of the studio's Admins. */
-export type RouteAllow = 'anyone' | 'contributor' | 'item-maintainer' | 'admin';
+ * `item-editor`: whoever may change the item the route names (its `item`), as it stood before the change: a section
+ * item's maintainers (its meta.json), or a prototype's owner and the Admins. `admin`: one of the studio's Admins. */
+export type RouteAllow = 'anyone' | 'contributor' | 'item-editor' | 'admin';
 
-/** A section item a route is about, found by its permanent ID. */
+/** The item a route is about, found by its permanent ID: one of the module's section items or, for a module with a folder
+ * artifact (ModuleSpec.folderArtifact), a prototype. */
 export type RouteItem = {
   /** Its permanent ID (meta.json studioId). */
   id: string;
-  /** Its folder's name in the section. */
+  /** Its folder's name. */
   folder: string;
+  /** Its folder's path in the repository, such as src/prototypes/samples/onboarding. */
+  path: string;
+  /** Its own files, with paths relative to its folder. Reading is open; only whoever may change the item writes them. */
+  files: RouteContent;
   /** Its meta.json, as read before the change. */
   meta: Record<string, unknown>;
 };
 
-/** The module's section files, for a module with a section folder. Paths are relative to that folder. Reading is open;
+/** The files of a folder a route works in: the module's section, or one item (RouteItem.files). For the section, paths are
+ * relative to the section folder, and reading is open;
  * writing follows the section's authority: a file the module declares it owns at the section's top (ModuleSpec
  * section.owns) is changed by Admins; a file inside an item by that item's maintainers; a new item's folder by any
  * contributor, who must list themself as a maintainer in its meta.json. Writes are atomic. */
 export type RouteContent = {
-  /** The section folder's absolute path, for reading. */
+  /** The folder's absolute path, for reading. */
   dir: string;
   /** A file's text, or undefined when there's none. */
   read(file: string): string | undefined;
@@ -64,7 +70,7 @@ export type Route<Input = unknown> = {
   allow: RouteAllow;
   /** Checks the request's JSON and returns it typed, or throws a RouteError (400) saying what's wrong. */
   input(body: unknown): Input;
-  /** The permanent ID of the section item the route is about, from its input. Required for `item-maintainer`. */
+  /** The permanent ID of the item the route is about, from its input. Required for `item-editor`. */
   item?(input: NoInfer<Input>): string;
   run(context: RouteContext<NoInfer<Input>>): object | Promise<object>;
 };

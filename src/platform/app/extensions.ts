@@ -2,15 +2,17 @@
 // loads every module's app.tsx and hands the list over here once, as the app starts (StudioRoot.tsx loads it before
 // the router), so code that reads contributions, including code the public API exports to modules (the item menu,
 // artifact resolution), never imports the registry and every module's app with it. The points are listed in context/modules.md.
-import type { ModuleSpec } from '@/platform/core/modules';
-import type { Manifest } from '@/platform/app/data/types';
+import { folderArtifactOf, type ModuleSpec, type PlacedFolderArtifact } from '@/platform/core/modules';
+import type { Manifest, Prototype } from '@/platform/app/data/types';
 import type { ArtifactActionContext } from '@/platform/app/data/fileTypeModule';
-import type { FileStatus, InstalledModule, ModuleApp } from '@/platform/app/modules';
+import type { FileStatus, InstalledModule, ModuleApp, PrototypePage } from '@/platform/app/modules';
 
 let installed: readonly InstalledModule[] = [];
 
 /** Called once, by modules.ts, with the enabled modules' apps in `order`. */
 export const installModuleApps = (apps: readonly InstalledModule[]) => {
+  const problem = pageProblem(apps);
+  if (problem) throw new Error(problem);
   installed = apps;
 };
 
@@ -24,9 +26,33 @@ export function extensions<P extends keyof ModuleApp>(
 /** The enabled modules with an app, in `order`: for the rail and the places that list modules themselves. */
 export const installedModules = (): readonly InstalledModule[] => installed;
 
-/** The browser half of a section's item type (ModuleApp.itemType), by the section's key, if its module has one. */
-export const itemTypeExtension = (key: string) =>
-  extensions('itemType').find(({ spec }) => spec.section?.key === key)?.value;
+/** The browser half of a folder artifact (ModuleApp.folderArtifact), from the module that added it. */
+export const folderArtifactApp = (folder: PlacedFolderArtifact) =>
+  extensions('folderArtifact').find(({ spec }) => spec.id === folder.module)?.value;
+
+/** The folder artifact a prototype's file opens in, with the page that shows it, or undefined for a file that opens in
+ * the viewer. */
+export function folderArtifactAt(proto: Prototype, path: string) {
+  const folder = folderArtifactOf(proto.folders, path);
+  const app = folder && folderArtifactApp(folder);
+  return folder && app && { folder, app };
+}
+
+/** What is wrong with the pages modules add to prototypes: each has a place of its own in the address. */
+function pageProblem(modules: readonly InstalledModule[]) {
+  const taken = new Map<string, string>();
+  for (const { spec, app } of modules)
+    for (const { id } of app.prototypePages ?? []) {
+      const other = taken.get(id);
+      if (other)
+        return `The ${spec.id} module's page "${id}" is already ${other}'s. Give it another id (prototypePages).`;
+      taken.set(id, `the ${spec.id} module`);
+    }
+}
+
+/** The pages the enabled modules add to this prototype (ModuleApp.prototypePages), in the modules' order. */
+export const prototypePagesOf = (proto: Prototype, manifest: Manifest): PrototypePage[] =>
+  extensions('prototypePages').flatMap(({ value }) => value.filter(page => page.shown({ proto, manifest })));
 
 /** What the enabled modules add to an item's menu in the file tree (ModuleApp.artifactActions), each kept to its IDs. */
 export const contributedArtifactActions = (context: ArtifactActionContext, manifest: Manifest) =>
@@ -35,9 +61,9 @@ export const contributedArtifactActions = (context: ArtifactActionContext, manif
   );
 
 /** The modules with something for the front page, in the order they show there. */
-export const homeExtensions = (local: boolean, slot: 'overview' | 'homeBoard'): readonly InstalledModule[] =>
+export const homeExtensions = (local: boolean): readonly InstalledModule[] =>
   installed
-    .filter(({ app }) => app[slot])
+    .filter(({ app }) => app.overview)
     .sort(
       (a, b) =>
         (a.app.homeOrder?.[local ? 'local' : 'deployed'] ?? a.app.order) -
