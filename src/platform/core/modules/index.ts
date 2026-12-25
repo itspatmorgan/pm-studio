@@ -107,7 +107,7 @@ export type ModuleSpec = {
   // module's own page (ModuleApp.folderArtifact). It belongs to its prototype, so whoever may change the prototype may
   // change it. A file type (type.ts) is the simpler choice for an artifact that is one file.
   // `data` names the files beside a prototype's meta.json that the build reads, so an edit to one rebuilds the manifest as
-  // an edit to meta.json does.
+  // an edit to meta.json does. Each is JSON, and a duplicate's names its own artifacts where the original's named them by ID.
   folderArtifact?: { data: readonly string[] };
   // Prototypes may import the module's lib/index.ts as `@module/<id>`, the one way a prototype can reach into a
   // module when lib is true (the import guard allows exactly that). Removing an imported module is refused.
@@ -218,8 +218,9 @@ export type ModuleBuild<Data = unknown> = {
   manifest?(context: {
     root: string;
     enabled: string[];
-    /** Whether this is the published site's manifest, which leaves archived items out. */
-    deploy?: boolean;
+    /** Whether what's being built has an item, by its permanent ID: the published site leaves archived ones out, and a
+     *  download has one prototype. What a module adds about an item goes out with it. */
+    includes(studioId: string): boolean;
     out: { log(...args: unknown[]): void; warn(...args: unknown[]): void; error(...args: unknown[]): void };
   }): {
     data: Data;

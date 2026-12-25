@@ -27,12 +27,33 @@ const ALL = '*';
 const sha = (data: string | Buffer) => crypto.createHash('sha256').update(data).digest('hex');
 const nameOf = (file: string) => path.relative(ROOT, file).split(path.sep).join('/');
 
+// What the disk says of each path, asked once while `once` runs.
+let asked: Map<string, unknown> | undefined;
+/** Runs `work`, which works out many keys and changes no files, asking the disk about each file only once: the pictures of a
+ * studio's artifacts are mostly drawn from the same files. */
+export function once<T>(work: () => T): T {
+  asked = new Map();
+  try {
+    return work();
+  } finally {
+    asked = undefined;
+  }
+}
+function ask<T>(question: string, file: string, answer: (file: string) => T): T {
+  if (!asked) return answer(file);
+  const key = `${question}\0${file}`;
+  if (!asked.has(key)) asked.set(key, answer(file));
+  return asked.get(key) as T;
+}
+const exists = (file: string) => ask('exists', file, fs.existsSync);
+const statOf = (file: string) => ask('stat', file, f => fs.statSync(f));
+
 // Something worked out from a file, kept while its size and modification time stay the same, so working out every key
 // again (as the dev server does after each change) reads only what changed.
 function perFile<T>(read: (file: string) => T) {
   const known = new Map<string, { size: number; mtime: number; value: T }>();
   return (file: string): T => {
-    const { size, mtimeMs } = fs.statSync(file);
+    const { size, mtimeMs } = statOf(file);
     const had = known.get(file);
     if (had && had.size === size && had.mtime === mtimeMs) return had.value;
     const value = read(file);
@@ -158,20 +179,20 @@ function keptLine(file: string, kept: ReadonlyMap<string, string>): string | und
   const at = parts.findIndex(part => kept.has(part));
   if (at < 0) return undefined;
   const manifest = path.join(ROOT, ...parts.slice(0, at + 1), kept.get(parts[at]!)!);
-  if (!fs.existsSync(manifest)) return `${nameOf(file)}\0not kept`;
+  if (!exists(manifest)) return `${nameOf(file)}\0not kept`;
   const entry = manifestOf(manifest).files?.[parts.slice(at + 1).join('/')];
   return `${nameOf(file)}\0${entry ? JSON.stringify(entry) : bytesOf(manifest)}`;
 }
 
 function folderLines(dir: string, kept: ReadonlyMap<string, string>, lines: string[] = []): string[] {
-  if (!fs.existsSync(dir)) return lines;
+  if (!exists(dir)) return lines;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
     if (SKIP.has(entry.name)) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       const manifest = kept.get(entry.name);
       if (!manifest) folderLines(full, kept, lines);
-      else if (fs.existsSync(path.join(full, manifest)))
+      else if (exists(path.join(full, manifest)))
         lines.push(`${nameOf(path.join(full, manifest))}\0${bytesOf(path.join(full, manifest))}`);
     } else if (entry.isFile()) lines.push(`${nameOf(full)}\0${bytesOf(full)}`);
   }
@@ -190,7 +211,7 @@ function packageFolder(source: string, from: string): string | undefined {
   const name = nameInPackage(source)[1]!;
   for (let dir = path.dirname(from); inside(dir, ROOT); dir = path.dirname(dir)) {
     const found = path.join(dir, 'node_modules', name);
-    if (fs.existsSync(found)) return fs.realpathSync(found);
+    if (exists(found)) return fs.realpathSync(found);
   }
   return undefined;
 }
@@ -199,7 +220,7 @@ function packageFolder(source: string, from: string): string | undefined {
 function packageFile(folder: string, source: string): string | undefined {
   const wanted = nameInPackage(source)[2];
   const manifest = path.join(folder, 'package.json');
-  if (!wanted || !fs.existsSync(manifest)) return undefined;
+  if (!wanted || !exists(manifest)) return undefined;
   const exported = Object.entries(
     (JSON.parse(fs.readFileSync(manifest, 'utf8')).exports ?? {}) as Record<string, unknown>,
   )
@@ -213,7 +234,7 @@ function packageFile(folder: string, source: string): string | undefined {
       folder,
       target.replaceAll('*', () => asked.slice(head.length, asked.length - (tail?.length ?? 0))),
     );
-    if (fs.existsSync(file) && fs.statSync(file).isFile()) return file;
+    if (exists(file) && fs.statSync(file).isFile()) return file;
   }
   return undefined;
 }
@@ -221,11 +242,13 @@ function packageFile(folder: string, source: string): string | undefined {
 const compiled = dependencyResolver(ROOT) as (source: string, importer: string) => string | null;
 const resolved = new Map<string, string>();
 /** The file an import names, or a line that stands for it: an installed package, or one that isn't here. */
-function resolve(source: string, from: string): { file: string } | { line: string } {
+const resolve = (source: string, from: string) =>
+  ask(`from ${path.dirname(from)}`, withoutQuery(source), () => find(source, from));
+function find(source: string, from: string): { file: string } | { line: string } {
   const clean = withoutQuery(source);
   const at = `${path.dirname(from)}\0${clean}`;
   const known = resolved.get(at);
-  if (known && fs.existsSync(known)) return { file: known };
+  if (known && exists(known)) return { file: known };
   const beside = path.resolve(path.dirname(from), clean);
   const local = /^[./@]/.test(clean) && !/^@[^/]/.test(clean);
   let file: string | null | undefined;
@@ -237,7 +260,7 @@ function resolve(source: string, from: string): { file: string } | { line: strin
     if (folder) file = packageFile(folder, clean);
   }
   file ??= compiled(clean, from);
-  if (!file || !fs.existsSync(file)) return { line: `${local ? nameOf(file ?? beside) : clean}\0missing` };
+  if (!file || !exists(file)) return { line: `${local ? nameOf(file ?? beside) : clean}\0missing` };
   const line = packageLine(file);
   if (line) return { line };
   resolved.set(at, file);
@@ -296,10 +319,10 @@ export function drawnFrom(inputs: string[], importsOf: string[] = []): string[] 
   };
 
   for (const input of inputs) {
-    if (!fs.existsSync(input)) lines.add(`${nameOf(input)}\0missing`);
-    else if (fs.statSync(input).isDirectory()) for (const line of folderLines(input, kept)) lines.add(line);
+    if (!exists(input)) lines.add(`${nameOf(input)}\0missing`);
+    else if (statOf(input).isDirectory()) for (const line of folderLines(input, kept)) lines.add(line);
     else visit(input, [ALL]);
   }
-  for (const file of importsOf) if (fs.existsSync(file)) bring(file, readCode(file));
+  for (const file of importsOf) if (exists(file)) bring(file, readCode(file));
   return [...lines].sort();
 }

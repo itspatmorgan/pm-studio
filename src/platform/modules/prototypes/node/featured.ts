@@ -47,6 +47,7 @@ export function featuredItems({
     out.error(`[manifest] ${where}: ${message}`);
     errors++;
   };
+  const leaveOut = (why: string) => out.warn(`[manifest] ${where}: ${why}, so the board leaves it out.`);
   let entries: FeaturedEntry[];
   try {
     const stored = JSON.parse(fs.readFileSync(file, 'utf8')) as FeaturedFile;
@@ -59,22 +60,27 @@ export function featuredItems({
   const featured: FeaturedItem[] = [];
   for (const entry of entries) {
     const prototype = prototypes.find(p => p.studioId && p.studioId === entry?.prototype);
-    if (!prototype) {
-      fail(`"${entry?.prototype}" is not a prototype's permanent ID.`);
+    if (typeof entry?.prototype !== 'string') {
+      fail('has an entry without the permanent ID of its "prototype".');
       continue;
     }
-    // Archived work isn't on the front page. Its entry stays, so restoring it brings its tile back.
+    // Work that was deleted or archived isn't on the front page, and neither is a problem: whoever did it may not be an
+    // Admin, who alone change this file. The entry stays, so restoring the work brings its tile back.
+    if (!prototype) {
+      leaveOut(`the prototype "${entry.prototype}" is no longer here`);
+      continue;
+    }
     if (prototype.status === 'archived') {
-      out.warn(`[manifest] ${where}: ${prototype.title} is archived, so the board leaves it out.`);
+      leaveOut(`${prototype.title} is archived`);
       continue;
     }
     const named = prototype.artifacts.find(a => a.studioId === (entry.artifact ?? prototype.cover));
     const played = named && leadOf(prototype, named);
     if (!played?.studioId || !coverOf(played.fileType)) {
-      fail(
+      leaveOut(
         entry.artifact
-          ? `"${entry.artifact}" is not the permanent ID of a file in ${prototype.title} that a card can show.`
-          : `${prototype.title} has no cover to show. Give it one, or name one of its files as "artifact".`,
+          ? `${prototype.title} no longer has the artifact "${entry.artifact}", or a card can't show it`
+          : `${prototype.title} has no cover to show`,
       );
       continue;
     }

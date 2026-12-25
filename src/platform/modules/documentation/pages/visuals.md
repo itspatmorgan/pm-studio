@@ -26,7 +26,7 @@ A visual doesn't need a type. A one-off image or a new idea can have none, and t
 
 ## Review versions
 
-A version's page shows it on a stage, with the prototype's versions in a panel below, newest first. Use the keys while you review:
+A version's page shows it on a stage, with the visual's versions in a panel below, newest first. Use the keys while you review:
 
 - **P** picks the version on stage. A visual has one pick, so picking another puts the old one back in the running.
 - **X** rejects it, and **U** puts it back in the running.

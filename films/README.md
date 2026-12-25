@@ -15,4 +15,4 @@ cd films && pnpm install --ignore-workspace --ignore-scripts
 
 | Film | What it shows | Seen in |
 | --- | --- | --- |
-| `first-reel/` | Rua dos Azulejos, then Design Studio | Not shown in a prototype yet |
+| `first-reel/` | Rua dos Azulejos, then Design Studio | `src/prototypes/patrick/rua-dos-azulejos/visuals/tour/` |

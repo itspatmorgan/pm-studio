@@ -287,7 +287,7 @@ export type FileTreeContext = { proto: Prototype; manifest: Manifest };
 export type FileTreePolicy = {
   scope: 'prototype' | 'systemContent';
   noun: 'artifacts' | 'files';
-  // The list's heading, when it names what a section's items hold better than "Artifacts", such as a project's visuals.
+  // The list's heading, when it names what a section's items hold better than "Artifacts", such as a prototype's visuals.
   heading?: string;
   // The item's own pages, above the list and its heading: fixed rows that aren't its contents, so they're never renamed,
   // moved or deleted, such as an overview. The list below holds what you make and change.

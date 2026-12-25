@@ -1,4 +1,4 @@
-// What the Visuals build puts in the manifest (contributions.visuals), read by the Visuals pages, the Featured board, and
+// What the Visuals build puts in the manifest (contributions.visuals), read by the module's pages and
 // a website through the published manifest. Plain data, so Node and the browser share it.
 import type { FormatId } from './lib/formats.ts';
 import type { SavedEntry } from './saved.ts';
@@ -31,7 +31,7 @@ export type VisualVersion = {
 // (<prototype>/<visual>/v01.tsx…), named by the folder's name (visualName in shared.tsx, as the navigation names any folder), moved and renamed like any folder. Folders that
 // hold no versions group visuals. Its versions declare its visual type, if it has one, and at most one is picked.
 export type Visual = {
-  /** Its prototype's ID and its folder's path, such as samples/launch/missed-threats, as the Featured board keys it. */
+  /** Its prototype's ID and its folder's path, such as samples/launch/missed-threats, as the command line names it. */
   id: string;
   /** The prototype's ID (VisualPrototype). */
   prototype: string;

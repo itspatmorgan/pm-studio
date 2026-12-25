@@ -28,7 +28,7 @@ const declaresVisual = (dir: string, files: string[]) =>
 // in the manifest and counts each problem, so a visual whose visual type, format or pick is wrong fails the build instead
 // of drawing wrongly on a board.
 export default {
-  manifest({ root, out, deploy }) {
+  manifest({ root, out, includes }) {
     let errors = 0;
     const fail = (where: string, message: string) => {
       out.error(`visuals: ${where} ${message}`);
@@ -48,8 +48,7 @@ export default {
       } catch {
         continue; // the manifest reports a prototype's missing or broken meta.json
       }
-      // An archived prototype stays in a running studio, under Archived, and is left out of the published site.
-      if (meta.status === 'archived' && deploy) continue;
+      if (!includes(String(meta.studioId))) continue;
       const order = parseOrder(meta.order) ?? [];
       const prototypeVisuals: Visual[] = [];
       // Each version's drawing fingerprint, by permanent ID, to tell which saved exports were drawn from an older one.
@@ -177,7 +176,7 @@ export default {
           };
         })
         .sort((a, b) => b.saved.localeCompare(a.saved) || a.file.localeCompare(b.file));
-      // A prototype is a prototype here once it holds a visual or a saved export.
+      // The index has the prototypes that hold a visual or a saved export.
       if (!prototypeVisuals.length && !saved.length) continue;
       prototypes.push({
         studioId: String(meta.studioId ?? ''),

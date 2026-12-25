@@ -16,7 +16,7 @@ import { EXPORTS_PAGE, exportsLink, SavedExports } from './SavedExports.tsx';
 import { Cover, data, leadOf, visualName, visualsOf } from './shared.tsx';
 import { VisualPage } from './VisualPage.tsx';
 
-// What the module knows about a prototype: its prototype, and its visuals by their folders.
+// What the module's index has of a prototype (VisualPrototype), and its visuals by their folders.
 function usePrototype(proto: Prototype) {
   const index = data(useManifest());
   const prototype = index?.prototypes.find(p => p.studioId === proto.studioId);

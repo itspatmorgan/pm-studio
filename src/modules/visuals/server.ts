@@ -96,6 +96,8 @@ const itemOf = (input: Input) => (typeof input.item === 'string' ? input.item : 
 
 // A visual's name is its folder's, so it fits a navigation row after its type's word.
 const NAME_MAX = 40;
+// Where saved exports go, which the build doesn't look for visuals in.
+const MEDIA_DIR = SAVED_DIR.split('/')[0]!;
 
 // Every version file in a prototype, by the permanent id at the top of each, with the folder (its visual) it's in.
 function versionsIn(dir: string, folder = ''): { id: string; file: string; folder: string; at: string }[] {
@@ -134,7 +136,7 @@ export default defineRoutes({
       const { dir, write } = item!.files;
       const base = slugOf(name);
       let folder = base;
-      for (let n = 2; fs.existsSync(path.join(dir, folder)); n++) folder = `${base}-${n}`;
+      for (let n = 2; folder === MEDIA_DIR || fs.existsSync(path.join(dir, folder)); n++) folder = `${base}-${n}`;
       const studioId = createResourceId();
   const view = `/** @studio-id ${studioId} */
 import { Frame, defineVisual } from '@module/visuals';

@@ -186,11 +186,11 @@ No new file types: every version is a view (`.tsx`), as the brief decides.
     compressed), and keeps nothing in the studio. The `download` route, for any contributor.
   - **Save to cloud** writes them into the prototype's `hosted-media/exports/`, which Media keeps in the cloud for
     everyone with access to the repository, and records each in the prototype's `exports.json` (`saved.ts`, read by the
-    build through `files.data`): its version, format, type, scale, theme, size in bytes, when, who, and a fingerprint of
+    build through `folderArtifact.data`): its version, format, type, scale, theme, size in bytes, when, who, and a fingerprint of
     the version's drawing (`node/drawing.ts`: its source without `status` and `direction`, so picking a version doesn't
     count as a change). A file whose version has been redrawn since is marked **Changed since**, on the Exports page, on
-    its card and on its version's card. Saving the same file again replaces it. The `save` route, for the prototype's
-    maintainers, while Media is on (the route's `isEnabled('media')`; Visuals never imports Media); with Media off it
+    its card and on its version's card. Saving the same file again replaces it. The `save` route, for whoever may change
+    the prototype, while Media is on (the route's `isEnabled('media')`; Visuals never imports Media); with Media off it
     refuses (409) before drawing anything, and `server.test.ts` runs it that way. Without Media there is only Download. `remove-saved` deletes saved files and their entries; Media's cleanup deletes the bucket's copy once nothing reaches it.
 
   In the app (`exporting.ts`), whatever is selected is exported: on Overview, select cards with their checkbox, ⌘- or

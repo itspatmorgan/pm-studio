@@ -88,7 +88,7 @@ test('the board refuses an archived prototype, and one that isn’t here', async
   assert.equal((await call(ADA, { op: 'add', prototype: 'z'.repeat(16) })).status, 404);
 });
 
-test('the manifest plays a prototype’s cover, or the artifact named, and leaves out archived work', () => {
+test('the manifest plays a prototype’s cover, or the artifact named, and leaves out archived and deleted work', () => {
   const { root, write } = studio();
   const warnings: string[] = [];
   const problems: string[] = [];
@@ -132,5 +132,8 @@ test('the manifest plays a prototype’s cover, or the artifact named, and leave
   assert.match(warnings.join('\n'), /Old is archived/);
 
   write([{ prototype: 'z'.repeat(16) }, { prototype: LAUNCH, artifact: 'z'.repeat(16) }]);
-  assert.equal(build().errors, 2);
+  assert.equal(build().errors, 0, 'deleting work never fails the build');
+  assert.equal(build().featured.length, 0);
+  write([{ artifact: HERO }]);
+  assert.equal(build().errors, 1);
 });

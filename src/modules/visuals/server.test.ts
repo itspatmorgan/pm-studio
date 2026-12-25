@@ -14,7 +14,7 @@ const KAI = { key: 'kai', id: 'k'.repeat(16), role: 'contributor' as const };
 
 // A studio with one prototype, sam's Launch, as the platform makes one, and the routes as the dev server runs them.
 const LAUNCH = 'p'.repeat(16);
-function studio(meta: object = {}) {
+function studio() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'visuals-routes-'));
   const dir = path.join(root, 'src/prototypes/sam/launch');
   fs.mkdirSync(path.join(root, 'contributors'));
@@ -25,7 +25,7 @@ function studio(meta: object = {}) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     path.join(dir, 'meta.json'),
-    JSON.stringify({ formatVersion: 1, studioId: LAUNCH, ownerContributorId: SAM.id, title: 'Launch', ...meta }),
+    JSON.stringify({ formatVersion: 1, studioId: LAUNCH, ownerContributorId: SAM.id, title: 'Launch' }),
   );
   return {
     root,
@@ -39,10 +39,10 @@ function studio(meta: object = {}) {
     call: (asker: typeof ADA | typeof SAM, name: string, body: object, enabled?: string[]) =>
       callRoute(routes, name, { root, prototypes: true, asker, body: { item: LAUNCH, ...body }, ...(enabled && { enabled }) }),
     /** The module's build of it, with the problems it reported. */
-    build: (deploy = false) => {
+    build: (includes = true) => {
       const problems: string[] = [];
       const out = { log() {}, warn() {}, error: (m: unknown) => void problems.push(String(m)) };
-      return { ...build.manifest!({ root, enabled: ['visuals'], deploy, out }), problems };
+      return { ...build.manifest!({ root, enabled: ['visuals'], includes: () => includes, out }), problems };
     },
   };
 }
@@ -75,6 +75,9 @@ test('a visual’s type is optional, and one the studio doesn’t have is refuse
   assert.equal((await call(SAM, 'create-visual', { name: 'Sketch', type: null, format: 'slide' })).status, 200);
   assert.match(read('sketch/v01.tsx'), /defineVisual\(\{ format: 'slide' \}\)/);
   assert.equal((await call(SAM, 'create-visual', { name: 'Odd', type: 'poster', format: 'slide' })).status, 400);
+  // Media's folder isn't a visual's, so the name gets a number.
+  const media = await call(SAM, 'create-visual', { name: 'Hosted media', type: null, format: 'slide' });
+  assert.equal((media.body as { path: string }).path, 'hosted-media-2/v01.tsx');
 });
 
 test('picking a version puts the visual’s previous pick back in the running', async () => {
@@ -86,11 +89,11 @@ test('picking a version puts the visual’s previous pick back in the running', 
   assert.match(read('hero/v02.tsx'), /status: 'selected'/);
 });
 
-test('an archived prototype’s visuals stay in a running studio and leave the published one', () => {
-  const { write, build } = studio({ status: 'archived' });
+test('a prototype left out of what’s being built takes its visuals with it', () => {
+  const { write, build } = studio();
   write('hero/v01.tsx', 'a'.repeat(16), "format: 'board-card'");
   assert.equal(build().data.prototypes.length, 1);
-  assert.equal(build(true).data.prototypes.length, 0);
+  assert.equal(build(false).data.prototypes.length, 0);
 });
 
 test('the build names each version and gives its format, for embeds and canvases', () => {

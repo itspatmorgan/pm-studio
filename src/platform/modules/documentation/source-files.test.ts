@@ -31,7 +31,7 @@ test('fresh-process Manual discovery filters capabilities and keeps invalid chap
       `
     import build from ${JSON.stringify(new URL('./build.ts', import.meta.url).href)};
     const root = ${JSON.stringify(root)}, diagnostics = [];
-    const result = build.manifest({root, enabled: ['canvas'], out: {error: message => diagnostics.push(message)}});
+    const result = build.manifest({root, enabled: ['canvas'], includes: () => true, out: {error: message => diagnostics.push(message)}});
     console.log(JSON.stringify({result, diagnostics, sources: build.sourceFiles(result.data, {root}), watch: build.watch}));
   `,
     ],
@@ -63,7 +63,7 @@ test('fresh-process Manual discovery filters capabilities and keeps invalid chap
       .map(name => `${folder}/${name}.md`)
       .sort(),
   );
-  const disabled = build.manifest({ root, enabled: [], out: { ...console, error() {} } });
+  const disabled = build.manifest({ root, enabled: [], includes: () => true, out: { ...console, error() {} } });
   assert.deepEqual(
     disabled.data.manual.map(page => page.slug),
     ['index'],
