@@ -20,7 +20,11 @@
     "films/home",
     "films/prototypes",
     "films/systems",
-    "films/visuals"
+    "films/visuals",
+    "logo",
+    "logo/brief.md",
+    "logo/finalists.tsx",
+    "logo/ideas.tsx"
   ],
   "studioId": "s4nw56wgamxh2n3k"
 }

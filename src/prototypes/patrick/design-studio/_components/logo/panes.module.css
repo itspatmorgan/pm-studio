@@ -1,0 +1,16 @@
+.round {
+  rx: 30px;
+  ry: 30px;
+  transition:
+    rx 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    ry 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+:is(a, button):is(:hover, :focus-visible) .round {
+  rx: 0;
+  ry: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .round {
+    transition: none;
+  }
+}
