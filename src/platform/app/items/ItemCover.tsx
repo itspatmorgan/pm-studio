@@ -68,7 +68,7 @@ export function CoverPicture({
 function Picture({ src, className }: { src: string; className: string }) {
   const [arrived, arrive] = useArrival(src);
   // One already here is painted with the page, not a frame after it.
-  const [decoding] = useState(arrived ? 'sync' : 'async');
+  const [decoding] = useState<'sync' | 'async'>(arrived ? 'sync' : 'async');
   return (
     <img
       src={src}
