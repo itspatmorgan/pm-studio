@@ -100,7 +100,7 @@ export default function SystemsIndex() {
           link={{ to: systemPath(item.id) }}
           icon={Shapes01Icon}
           cover={
-            systemHasCover(manifest.systems[item.id]?.tokens ?? []) ? (
+            systemHasCover(item.id, manifest.systems[item.id]?.tokens ?? []) ? (
               <SystemCover
                 system={item.id}
                 themeClass={item.spec.themeClass}

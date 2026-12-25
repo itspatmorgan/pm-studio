@@ -1,115 +1,164 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { ThemeScope } from '#studio/systems';
+import { useNear, useSize } from '@/platform/app/items/LivePreview';
+import { systemFolder } from '@/platform/core/roots';
 import { loadExamples } from '../data/loadDocs';
 import type { SystemComponentDoc } from '../docs';
 import type { ThemeToken } from '../themeTokens';
 
-// A system's cover on its card, made by one recipe from what the system has so far, in its own theme. No single screen
-// stands for a system, so nobody picks one; the cover grows with the system instead:
-//   nothing to draw from (just created, or only context)  no cover: the card keeps its icon tile (systemHasCover)
-//   theme tokens                                           a specimen: its sans and mono faces, its colour roles
-//   components with examples                              a few of them, real, under the specimen
-// Drawn in the page, not a preview frame, so it costs little; the examples load only for cards near the screen.
+// A system's cover on its card, in its own theme. It is drawn on a sheet of one fixed size and scaled as a whole to the
+// card, so its components keep their real proportions and nothing is cut at a width nobody looked at. What is on it:
+//   the system's own cover.tsx           what it chose to show, composed from its real components
+//   otherwise, theme tokens              a specimen: its display face, its colour roles
+//   and components with examples         as many of them as fit whole, under the specimen
+//   nothing to draw from                 no cover: the card keeps its icon tile (systemHasCover)
+// Drawn in the page, not a preview frame, so it costs little; it is loaded only for cards near the screen.
 
-// The components a cover prefers to show, in order, when the system has them.
-const SHOWN = ['button', 'badge', 'input', 'switch', 'checkbox', 'tabs', 'toggle'];
+/** The sheet a cover is drawn on. A system's cover.tsx fills it. */
+const SHEET = { width: 480, height: 300 };
+
+// The components a specimen prefers to show, in order, when the system has them.
+const SHOWN = ['button', 'switch', 'badge', 'input', 'checkbox', 'tabs', 'toggle'];
 const SWATCHES = ['--primary', '--accent', '--secondary', '--muted', '--foreground'];
+// The face a system sets its headlines in, by the names themes give it.
+const DISPLAY = ['--font-heading', '--font-display', '--font-brand', '--font-serif', '--font-sans'];
 
-export const systemHasCover = (tokens: ThemeToken[]) =>
-  tokens.some(t => t.group === 'colors' || t.group === 'typography');
+const covers = import.meta.glob<{ default: ComponentType }>(['/platform/systems/*/cover.tsx', '/systems/*/cover.tsx']);
+const authored = Object.fromEntries(Object.entries(covers).map(([path, load]) => [path, lazy(load)]));
+const coverOf = (system: string) => authored[`/${systemFolder(system)}/cover.tsx`];
 
-function useFirstExamples(system: string, components: SystemComponentDoc[], slugs: string[]) {
+export const systemHasCover = (system: string, tokens: ThemeToken[]) =>
+  coverOf(system) !== undefined || tokens.some(t => t.group === 'colors' || t.group === 'typography');
+
+type SpecimenProps = { system: string; label: string; tokens: ThemeToken[]; components: SystemComponentDoc[] };
+
+export function SystemCover({ themeClass, ...specimen }: SpecimenProps & { themeClass: string }) {
+  const [box, { width }] = useSize<HTMLDivElement>();
+  const near = useNear(box);
+  const Authored = coverOf(specimen.system);
+  const fallback = <Specimen {...specimen} />;
+  return (
+    <ThemeScope
+      themeClass={themeClass}
+      className='pointer-events-none relative overflow-hidden bg-background text-foreground select-none'
+      style={{ aspectRatio: SHEET.width / SHEET.height }}
+      inert
+      aria-hidden
+    >
+      <div ref={box} className='absolute inset-0'>
+        {near && width > 0 && (
+          <div className='origin-top-left' style={{ ...SHEET, transform: `scale(${width / SHEET.width})` }}>
+            {Authored ? (
+              <ErrorBoundary fallback={fallback}>
+                <Suspense>
+                  <Authored />
+                </Suspense>
+              </ErrorBoundary>
+            ) : (
+              fallback
+            )}
+          </div>
+        )}
+      </div>
+    </ThemeScope>
+  );
+}
+
+function useFirstExamples(system: string, components: SystemComponentDoc[]) {
   const [found, setFound] = useState<{ slug: string; Component: ComponentType }[]>([]);
-  const key = slugs.join(',');
   useEffect(() => {
     let live = true;
+    const files = SHOWN.flatMap(slug => {
+      const file = components.find(c => c.slug === slug)?.files.examples;
+      return file ? [{ slug, file }] : [];
+    }).slice(0, 3);
     void Promise.all(
-      slugs.map(async slug => {
-        const file = components.find(c => c.slug === slug)?.files.examples;
-        const first = file ? (await loadExamples(system, file).catch(() => []))[0] : undefined;
+      files.map(async ({ slug, file }) => {
+        const first = (await loadExamples(system, file).catch(() => []))[0];
         return first ? { slug, Component: first.Component } : null;
       }),
     ).then(list => live && setFound(list.filter(x => x !== null)));
     return () => {
       live = false;
     };
-    // `key` stands for `slugs`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [system, components, key]);
+  }, [system, components]);
   return found;
 }
 
-export function SystemCover({
-  system,
-  themeClass,
-  label,
-  tokens,
-  components,
-  aspect = 16 / 10,
-}: {
-  system: string;
-  themeClass: string;
-  label: string;
-  tokens: ThemeToken[];
-  components: SystemComponentDoc[];
-  aspect?: number;
-}) {
-  const has = (name: string) => tokens.some(t => t.name === name);
-  const swatches = SWATCHES.filter(has);
-  const withExamples = (slug: string) => components.some(c => c.slug === slug && c.files.examples);
-  const shown = SHOWN.filter(withExamples).slice(0, 3);
-  const examples = useFirstExamples(system, components, shown);
+// Hides each child that would be cut by its parent's edge, so a component is shown whole or not at all.
+function useWhole(count: number) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = ref.current;
+    if (!row || !count) return;
+    const fit = () => {
+      for (const child of row.children as HTMLCollectionOf<HTMLElement>) {
+        const whole =
+          child.offsetTop + child.scrollHeight <= row.clientHeight &&
+          child.offsetLeft + child.scrollWidth <= row.clientWidth;
+        child.style.visibility = whole ? '' : 'hidden';
+      }
+    };
+    // A font arriving, or an example that finishes loading, changes what fits.
+    const observer = new ResizeObserver(fit);
+    for (const child of row.children) observer.observe(child);
+    fit();
+    return () => observer.disconnect();
+  }, [count]);
+  return ref;
+}
+
+function Specimen({ system, label, tokens, components }: SpecimenProps) {
+  const value = (name: string) => tokens.find(t => t.name === name)?.value;
+  const display = DISPLAY.find(value);
+  // Two roles with one colour are shown once.
+  const swatches = SWATCHES.filter(
+    (name, i) => value(name) && SWATCHES.findIndex(other => value(other) === value(name)) === i,
+  );
+  const examples = useFirstExamples(system, components);
+  const row = useWhole(examples.length);
   return (
-    <ThemeScope
-      themeClass={themeClass}
-      className='pointer-events-none relative flex flex-col justify-between overflow-hidden bg-background text-foreground select-none'
-      // Spacing in pixels, not the system's spacing scale, so every system's cover is laid out alike.
-      style={{ aspectRatio: aspect, padding: 20 }}
-      inert
-      aria-hidden
-    >
-      <div className='flex items-start justify-between' style={{ gap: 16 }}>
-        <span className='font-sans leading-none font-semibold tracking-tight' style={{ fontSize: 44 }}>
-          Aa
+    // Spacing in pixels, not the system's spacing scale, so every system's specimen is laid out alike.
+    <div className='flex h-full flex-col' style={{ padding: 32, gap: 24 }}>
+      <div className='flex shrink-0 items-start justify-between' style={{ gap: 24 }}>
+        <span
+          className='min-w-0 truncate leading-tight font-medium tracking-tight'
+          style={{ fontSize: 44, fontFamily: display && `var(${display})` }}
+        >
+          {label}
         </span>
-        <span className='font-mono text-[10px] leading-none text-muted-foreground'>{label}</span>
+        <div className='flex shrink-0' style={{ gap: 6, paddingTop: 16 }}>
+          {swatches.map(name => (
+            <span
+              key={name}
+              style={{
+                width: 24,
+                height: 24,
+                background: `var(${name})`,
+                borderRadius: 'calc(var(--radius, 0.5rem) * 0.75)',
+                boxShadow: 'inset 0 0 0 1px color-mix(in oklab, currentColor 12%, transparent)',
+              }}
+            />
+          ))}
+        </div>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {swatches.length > 0 && (
-          <div className='flex' style={{ gap: 6 }}>
-            {swatches.map(name => (
-              <span
-                key={name}
-                className='border border-border'
-                style={{
-                  width: 20,
-                  height: 20,
-                  background: `var(${name})`,
-                  borderRadius: 'calc(var(--radius, 0.5rem) * 0.75)',
-                }}
-              />
-            ))}
-          </div>
-        )}
-        {examples.length > 0 && (
-          // One row of real components, cut to one line's height: an example may lay out several rows of its own.
-          <div className='overflow-hidden' style={{ height: 32 }}>
-            <div
-              className='flex origin-top-left scale-[0.8] items-start whitespace-nowrap [mask-image:linear-gradient(to_right,black_75%,transparent)]'
-              style={{ width: '125%', gap: 12 }}
-            >
-              {examples.map(({ slug, Component }) => (
-                <div key={slug} className='flex shrink-0 items-center' style={{ gap: 8 }}>
-                  <ErrorBoundary fallback={null}>
-                    <Component />
-                  </ErrorBoundary>
-                </div>
-              ))}
+      {examples.length > 0 && (
+        <div
+          ref={row}
+          className='relative flex min-h-0 flex-1 flex-wrap content-start items-center overflow-hidden'
+          // The room at the edge is for a shadow or a focus ring, which is outside a component's box.
+          style={{ gap: 20, margin: -8, padding: 8 }}
+        >
+          {examples.map(({ slug, Component }) => (
+            <div key={slug} className='max-w-full'>
+              <ErrorBoundary fallback={null}>
+                <Component />
+              </ErrorBoundary>
             </div>
-          </div>
-        )}
-      </div>
-    </ThemeScope>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
