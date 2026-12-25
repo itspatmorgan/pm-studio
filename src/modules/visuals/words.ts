@@ -7,10 +7,10 @@ import type { Visual, VisualType, VisualVersion } from './visuals.ts';
 /** A version's name: v01 for missed-threats/v01.tsx. */
 export const fileOfVersion = (version: Pick<VisualVersion, 'path'>) => version.path.split('/').at(-1)!.replace(/\.tsx$/, '');
 
-/** What it is: its visual type, if it has one, and its size: "Product scene · 1120×720". */
+/** What it is: its visual type, or only that it's a visual when it has none, and its size: "Product scene · 1120×720". */
 export const sizeAndType = (visual: Visual, visualType: VisualType | undefined) => {
   const format = FORMATS[leadOf(visual).format];
-  return [visualType?.label, `${format.width}×${format.height}`].filter(Boolean).join(' · ');
+  return `${visualType?.label ?? 'Visual'} · ${format.width}×${format.height}`;
 };
 
 /** Which version its card shows, whether it's the one in use, and how many there are: "Picked v03, live · 8 versions",

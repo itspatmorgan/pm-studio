@@ -3,11 +3,11 @@
 //
 // - The header: its title and byline (whose it is, when it started).
 // - The artifacts as cards. A folder that is one artifact (ModuleSpec.folderArtifact) is one card, whose picture, menu and
-//   mark its module draws. Artifacts in a folder are grouped under the folder's name.
+//   mark its module draws. Each names its type beside the icon it has in the navigation. Artifacts in a folder are grouped under the folder's name.
 // - In a running studio, artifacts whose module can do something with several at once can be selected (the card's
 //   checkbox, ⌘- or shift-click; ⌘A all, Esc none), and a bar holds what it does (ModuleApp.folderArtifact Selection).
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { CursorInWindowIcon, GridViewIcon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { leadOf, type PlacedFolderArtifact } from '@/platform/core/modules';
 import { canChangePrototype, useMe } from '@/platform/app/data/files';
@@ -60,16 +60,18 @@ export default function PrototypeOverview({ proto }: { proto: Prototype }) {
   const name = proto.contributor || proto.contributorKey;
 
   const card = ({ path, item, folder }: Entry) => {
-    if (!folder)
+    if (!folder) {
+      const icon = iconOf(item);
       return (
         <CollectionCard
           link={artifactLink(proto, item)}
-          icon={fileTypeModules[item.fileType]?.icon ?? CursorInWindowIcon}
+          icon={icon}
           title={artifactLabel(item.path, proto)}
-          description={FILE_TYPES[item.fileType]?.label}
+          description={<Type icon={icon} label={FILE_TYPES[item.fileType]?.label} />}
           cover={<ArtifactPicture proto={proto} item={item} />}
         />
       );
+    }
     const { Cover, Menu, Mark, Selection, icon } = folderArtifactApp(folder)!;
     const props = { proto, folder };
     return (
@@ -83,7 +85,7 @@ export default function PrototypeOverview({ proto }: { proto: Prototype }) {
           link={artifactLink(proto, item)}
           icon={icon}
           title={artifactLabel(path)}
-          description={folder.description}
+          description={<Type icon={icon} label={folder.description} />}
           cover={<Cover {...props} />}
           meta={
             <span className='flex min-w-0 flex-1 items-center gap-x-1.5'>
@@ -186,6 +188,16 @@ function FolderHeading({ folder }: { folder: string }) {
   );
 }
 
+const iconOf = (item: Artifact) => fileTypeModules[item.fileType]?.icon ?? CursorInWindowIcon;
+
+// What type of artifact a card is, with the icon its row has in the navigation, so the two read as the same thing.
+const Type = ({ icon, label }: { icon: IconSvgElement; label?: string }) => (
+  <span className='flex min-w-0 items-center gap-1.5'>
+    <HugeiconsIcon icon={icon} size={14} className='shrink-0' aria-hidden />
+    <span className='truncate'>{label}</span>
+  </span>
+);
+
 // A file's picture on its card: the one taken of it. Until there is one, a file a card can show is drawn live, as on the
 // gallery, and any other shows its type's icon.
 function ArtifactPicture({ proto, item }: { proto: Prototype; item: Artifact }) {
@@ -194,7 +206,7 @@ function ArtifactPicture({ proto, item }: { proto: Prototype; item: Artifact }) 
     return <ItemCover item={proto} file={item.studioId} />;
   return (
     <div className='grid aspect-[16/10] place-items-center text-muted-foreground' aria-hidden>
-      <HugeiconsIcon icon={fileTypeModules[item.fileType]?.icon ?? CursorInWindowIcon} size={24} strokeWidth={1.5} />
+      <HugeiconsIcon icon={iconOf(item)} size={24} strokeWidth={1.5} />
     </div>
   );
 }

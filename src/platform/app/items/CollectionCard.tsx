@@ -25,7 +25,7 @@ export function CollectionCard({
   link: object;
   icon: IconSvgElement;
   title: ReactNode;
-  description?: string;
+  description?: ReactNode;
   meta?: ReactNode;
   archived?: boolean;
   menu?: ReactNode;

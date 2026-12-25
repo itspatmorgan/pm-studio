@@ -53,7 +53,7 @@ With `systemId: null`, views start from browser colors and a system font, withou
 
 `pnpm new "Prototype Name"` assigns the studio default. Use `--system <source-key>` to choose another installed prototype system, or `--no-system` for custom styling.
 
-**Overview** (`/prototypes/<id>/overview`) shows every artifact in a prototype as a card, grouped by folder in navigation order, whatever its type (`viewer/PrototypeOverview.tsx`). It heads the navigation, above any pages modules add (`viewer/PrototypePages.tsx`), and can't be renamed, moved or deleted. A module's [folder artifact](../../context/modules.md#folder-artifacts) is one card, drawn with that module's cover, menu and actions.
+**Overview** (`/prototypes/<id>/overview`) shows every artifact in a prototype as a card, grouped by folder in navigation order, whatever its type (`viewer/PrototypeOverview.tsx`). A card names the artifact's type beside the icon it has in the navigation. It heads the navigation, above any pages modules add (`viewer/PrototypePages.tsx`), and can't be renamed, moved or deleted. A module's [folder artifact](../../context/modules.md#folder-artifacts) is one card, drawn with that module's cover, menu and actions.
 
 The first available artifact in navigation order opens by default, including artifacts inside folders. Helpers and disabled file types are excluded. An empty prototype shows an empty state.
 
