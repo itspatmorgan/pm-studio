@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import first from '../hosted-media/rooms/1958.jpg';
 import second from '../hosted-media/rooms/1974.jpg';
 import third from '../hosted-media/rooms/1996.jpg';
-import { stage, still, type Stage } from '../_lib/gl';
+import { pictured, stage, still, type Stage } from '../_lib/gl';
 import { HOUSE } from '../_lib/houseShader';
 import { Stems } from '../_lib/stems';
 import css from './proofs.module.css';
@@ -19,7 +19,7 @@ function sound(year: number) {
 }
 
 export function House() {
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(pictured);
   const [year, setYear] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stems = useRef<Stems | null>(null);
@@ -50,11 +50,12 @@ export function House() {
     let frame = 0;
     let last = performance.now();
     let clock = 0;
-    let lit = 0;
+    const lamps = pictured() ? 1 : 0;
+    let lit = lamps;
     let shown = 0;
     // Each part lights its own corner as it plays, and leaves a little light behind once it has been heard.
     const glow = { piano: 0, guitar: 0, percussion: 0, bass: 0, strings: 0 };
-    const seen = { piano: 0, guitar: 0, percussion: 0, bass: 0, strings: 0 };
+    const seen = { piano: 2 * lamps, guitar: 2 * lamps, percussion: 2 * lamps, bass: 2 * lamps, strings: lamps };
     const parts = Object.keys(glow) as (keyof typeof glow)[];
 
     const draw = (now: number) => {

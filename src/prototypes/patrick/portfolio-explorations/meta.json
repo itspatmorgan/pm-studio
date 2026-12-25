@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "title": "Portfolio explorations",
+  "created": "2026-12-18",
+  "cover": "auto",
+  "studioId": "6zxdpnxyasz9sy90",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "v4576ka1mbpbqdp1",
+  "order": [
+    "explorations.excalidraw",
+    "staged-table.tsx",
+    "living-book.tsx",
+    "building.tsx",
+    "book-evolved.tsx",
+    "one-drawing.tsx",
+    "book-expanded.tsx",
+    "editorial.tsx",
+    "slides.tsx",
+    "story.tsx",
+    "brand-sheet.tsx"
+  ]
+}

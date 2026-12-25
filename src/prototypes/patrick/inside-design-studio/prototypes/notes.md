@@ -16,7 +16,7 @@ The gallery of prototypes, and a prototype with its artifacts: views, canvases, 
 | [View source](./screens/view-source.screen) | `/prototypes/q7s1y5bs2efbmad8/artifacts/eraqz1r5kvftbfjp?mode=source` | The file, editable in place. |
 | [Document](./screens/document.screen) | `/prototypes/wdq1dvkwc87m4g9e/artifacts/yvp7h7pv7azdanpx` | Markdown with embeds. |
 | [Diagram](./screens/diagram.screen) | `/prototypes/wdq1dvkwc87m4g9e/artifacts/9xsy17g37vgaf5db` | Mermaid, zoomable. |
-| [Visual](./screens/visual.screen) | `/prototypes/q7s1y5bs2efbmad8/artifacts/x9reqgeqkr1ge4hg` | A graphic at a set size, with its versions side by side. From this studio's Visuals module. |
+| [Visual](./screens/visual.screen) | `/prototypes/q7s1y5bs2efbmad8/artifacts/f8p7v872mgp3jy4k` | A graphic at a set size, with its versions side by side. From this studio's Visuals module. |
 
 A screen, the live frame these maps are made of, is a file type too, from this studio's Screens module. Every link uses an ID that never changes, so renaming or moving something doesn't break it.
 

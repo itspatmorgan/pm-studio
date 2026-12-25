@@ -123,6 +123,6 @@ The real limit isn't technical. It's making a film worthy of each song.
 
 ## More about it
 
-- [Overview](./overview.md): the story, and what I learned
+- [About the Room](./about-the-room.md): the story, and what I learned
 - [Visual Breakdown](./visual-breakdown.excalidraw): how the picture is built up, layer by layer
 - [How It Works](./background/how-it-works.md): the technical guide, for changing it or adding a record

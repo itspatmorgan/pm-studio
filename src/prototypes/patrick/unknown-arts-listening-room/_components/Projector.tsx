@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { CARDS, LOOP, RETURNS_AT, SECTION } from '../_data/poem';
 import { LOOKS, PLACES, REEL } from '../_data/reel';
-import { stage, still, type Stage } from '../_lib/gl';
+import { pictured, stage, still, type Stage } from '../_lib/gl';
 import { PROJECTOR } from '../_lib/projectorShader';
 import { Stems } from '../_lib/stems';
 import css from './proofs.module.css';
@@ -16,7 +16,7 @@ function keep(video: HTMLVideoElement, to: number, close: number) {
 }
 
 export function Projector() {
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(pictured);
   const [card, setCard] = useState(-1);
   const [place, setPlace] = useState(0);
   const [along, setAlong] = useState(0);
@@ -58,7 +58,8 @@ export function Projector() {
     let frame = 0;
     let last = performance.now();
     let clock = 0;
-    let lamp = 0;
+    let lamp = pictured() ? 1 : 0;
+    if (lamp) void reel.current?.play().catch(() => {});
     let back = 0;
     let shownCard = -1;
     let shownPlace = 0;

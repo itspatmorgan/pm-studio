@@ -26,18 +26,6 @@
       "by": null
     },
     {
-      "file": "visuals-share-cards-colophon-v01-1200x630.jpg",
-      "version": "nn2smgg34jdba2z5",
-      "format": "share-card",
-      "type": "jpeg",
-      "scale": 1,
-      "theme": "light",
-      "bytes": 45691,
-      "drawing": "9853239480a68606dc7860155f500eda8e1a8d05951c38c291f1df9f30ad1331",
-      "saved": "2026-12-21T17:08:26.421Z",
-      "by": null
-    },
-    {
       "file": "visuals-share-cards-colophon-v02-1200x630.jpg",
       "version": "ks5z83sk36f8w3sm",
       "format": "share-card",
@@ -74,18 +62,6 @@
       "by": null
     },
     {
-      "file": "visuals-share-cards-home-v02-1200x630.jpg",
-      "version": "e6362bwvktam2hww",
-      "format": "share-card",
-      "type": "jpeg",
-      "scale": 1,
-      "theme": "light",
-      "bytes": 95523,
-      "drawing": "2f363e23e13c0ffe88cb501b0af59416a24c2261ea2a404aaacb2dad32d844d7",
-      "saved": "2026-12-21T17:08:26.421Z",
-      "by": null
-    },
-    {
       "file": "visuals-share-cards-home-v03-1200x630.jpg",
       "version": "rbse07x0b0ghq7m5",
       "format": "share-card",
@@ -95,30 +71,6 @@
       "bytes": 52228,
       "drawing": "e3719b9ec63c6f17c09484cbe44556fcbc1552566a0105eec2b947a6b495d6e6",
       "saved": "2026-12-24T00:28:21.971Z",
-      "by": null
-    },
-    {
-      "file": "visuals-share-cards-links-v01-1200x630.jpg",
-      "version": "wxsdntfj6f1swd72",
-      "format": "share-card",
-      "type": "jpeg",
-      "scale": 1,
-      "theme": "light",
-      "bytes": 54341,
-      "drawing": "a3c510b24ca85b0ec1ba7dc6db3533ce732c539a9469f347c535a4983a8fe389",
-      "saved": "2026-12-21T17:08:26.421Z",
-      "by": null
-    },
-    {
-      "file": "visuals-share-cards-principles-v01-1200x630.jpg",
-      "version": "3t3m3rb5bcy3mvbc",
-      "format": "share-card",
-      "type": "jpeg",
-      "scale": 1,
-      "theme": "light",
-      "bytes": 70154,
-      "drawing": "13382d2499e65860bc5508446da8ffa8a670742adcba69277df6ca03cbe675b0",
-      "saved": "2026-12-21T17:08:26.421Z",
       "by": null
     },
     {
@@ -134,66 +86,6 @@
       "by": null
     },
     {
-      "file": "visuals-share-cards-work-design-studio-v01-1200x630.jpg",
-      "version": "sj5mmad6hg07stbs",
-      "format": "share-card",
-      "type": "jpeg",
-      "scale": 1,
-      "theme": "light",
-      "bytes": 49158,
-      "drawing": "ff8d54cfc3d9b26475e6d84ee9dd7662d917eaf0aac1f8f48e65383b4100614e",
-      "saved": "2026-12-21T17:08:26.421Z",
-      "by": null
-    },
-    {
-      "file": "visuals-share-cards-work-expansion-v01-1200x630.jpg",
-      "version": "nap32537469zxxc9",
-      "format": "share-card",
-      "type": "jpeg",
-      "scale": 1,
-      "theme": "light",
-      "bytes": 45820,
-      "drawing": "f2000856daa82d0b0a2c192bcb059eaf942a852e78b8489d25792f9649b1716a",
-      "saved": "2026-12-21T17:08:26.421Z",
-      "by": null
-    },
-    {
-      "file": "visuals-share-cards-work-query-language-v01-1200x630.jpg",
-      "version": "80zxc3tvhpj9jagz",
-      "format": "share-card",
-      "type": "jpeg",
-      "scale": 1,
-      "theme": "light",
-      "bytes": 43081,
-      "drawing": "df3e8b38c6e6331d4e7be9a6246027a946214689992317c64b9de3c458ff0199",
-      "saved": "2026-12-21T17:08:26.421Z",
-      "by": null
-    },
-    {
-      "file": "visuals-share-cards-work-sublime-agents-v01-1200x630.jpg",
-      "version": "v7pp9zrj7h9kmam7",
-      "format": "share-card",
-      "type": "jpeg",
-      "scale": 1,
-      "theme": "light",
-      "bytes": 44444,
-      "drawing": "4a1797c8267d942a9ab67fd4c460fef1033a6be36b36dd1e623a7ce828bcf40e",
-      "saved": "2026-12-21T17:08:26.421Z",
-      "by": null
-    },
-    {
-      "file": "visuals-share-cards-work-v01-1200x630.jpg",
-      "version": "g3aaz71akwwdjjza",
-      "format": "share-card",
-      "type": "jpeg",
-      "scale": 1,
-      "theme": "light",
-      "bytes": 65029,
-      "drawing": "af30e97b5ef50c819eaf8554d3407a66e386e41c0e0e0d63677b1c3c7c84f02a",
-      "saved": "2026-12-21T17:08:26.421Z",
-      "by": null
-    },
-    {
       "file": "visuals-share-cards-work-v02-1200x630.jpg",
       "version": "nkvzer6cpvghe7yv",
       "format": "share-card",
@@ -203,18 +95,6 @@
       "bytes": 64014,
       "drawing": "58124669f2a16324affd7b38aeecb82f23f646420d9bdcbe4ad9c83fc96f21b2",
       "saved": "2026-12-24T00:28:21.971Z",
-      "by": null
-    },
-    {
-      "file": "visuals-share-cards-writing-v01-1200x630.jpg",
-      "version": "czamjwdh0rcwa7vp",
-      "format": "share-card",
-      "type": "jpeg",
-      "scale": 1,
-      "theme": "light",
-      "bytes": 62484,
-      "drawing": "0d26b17b8927d547c023c532d02eee526e60621256cbe3020f139fccf61a6098",
-      "saved": "2026-12-21T17:08:26.421Z",
       "by": null
     },
     {

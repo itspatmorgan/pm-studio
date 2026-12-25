@@ -94,3 +94,7 @@ export function stage(canvas: HTMLCanvasElement, fragment: string, clear = false
 export function still() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+
+/** Whether this is a picture of the view, such as its card, where nothing can be pressed. A view that waits in the dark for a press
+ * shows itself lit there, without its sound. */
+export const pictured = () => document.documentElement.dataset.previewInert === 'true';

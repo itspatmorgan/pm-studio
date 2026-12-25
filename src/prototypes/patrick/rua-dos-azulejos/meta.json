@@ -21,7 +21,6 @@
     "early-versions/tile-wall.tsx",
     "visuals",
     "visuals/the-street",
-    "visuals/share-card",
-    "visuals/tour"
+    "visuals/share-card"
   ]
 }

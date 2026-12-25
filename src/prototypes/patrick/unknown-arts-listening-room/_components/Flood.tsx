@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { FILM, FLOODS_AT, HOLDS_AT, LINES, LOOP, SECTION } from '../_data/flood';
 import { FLOOD } from '../_lib/floodShader';
-import { stage, still, type Stage } from '../_lib/gl';
+import { pictured, stage, still, type Stage } from '../_lib/gl';
 import { Stems } from '../_lib/stems';
 import css from './proofs.module.css';
 
@@ -14,7 +14,7 @@ const ease = (x: number) => {
 const SIZES = [0.3, 0.36, 0.44, 0.52, 0.6];
 
 export function Flood() {
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(pictured);
   const [line, setLine] = useState(0);
   const [said, setSaid] = useState(false);
   const [flooded, setFlooded] = useState(false);
@@ -46,7 +46,12 @@ export function Flood() {
     let frame = 0;
     let last = performance.now();
     let clock = 0;
-    let lamp = 0;
+    // Its picture is the chorus, with the film over the whole wall.
+    const shown = pictured();
+    let lamp = shown ? 1 : 0;
+    if (shown && video.current) {
+      video.current.currentTime = ((FLOODS_AT + 4) / LOOP) * FILM.seconds;
+    }
     let surge = 0;
     let hit = 0;
     let barWas = -1;
@@ -65,7 +70,7 @@ export function Flood() {
       const wide = el.width / Math.max(1, el.height);
 
       const playing = !!song?.playing;
-      const at = playing ? wrap(song!.time(), LOOP) : 0;
+      const at = playing ? wrap(song!.time(), LOOP) : shown ? FLOODS_AT + 4 : 0;
       if (song) lamp = Math.min(1, lamp + dt / 1.5);
       const section = Math.floor(at / SECTION);
       const within = (at % SECTION) / SECTION;
@@ -121,7 +126,7 @@ export function Flood() {
       wall.set('uFlood', flood);
       wall.set('uReach', 0.17 + 0.5 * holding);
       wall.set('uSoft', at < HOLDS_AT ? 0.0015 : 0.012 * (1 - ease((at - HOLDS_AT) / 7)));
-      wall.set('uOn', lamp * (playing ? 1 : 0));
+      wall.set('uOn', lamp * (playing || shown ? 1 : 0));
       wall.set('uSurge', surge);
       wall.set('uHit', hit);
       wall.set('uStill', calm ? 1 : 0);

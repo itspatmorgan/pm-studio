@@ -9,10 +9,10 @@ What this is for: choosing About's graphics as part of the site's system, not on
 
 What the site already draws, and where. A new graphic for About should read as one of these, done at About's scale.
 
-- **The dividing field**, Home's hero: a plan's cells dividing and subdividing. `dividing-field` here.
+- **The dividing field**, Home's hero before the feather: a plan's cells dividing and subdividing. `home/first-feather` v01.
 - **The first feather**, Home: the plan's cells becoming barbs. (Alters, on About before, was this the other way.)
-- **The Ovid set**, in `ovid/`: one to close each page (`home`, `work`, `writing`, `principles`, each its page's pick), and About's in `ovid/about/`, a visual for each place on the page, its versions the ideas for that place: `opening` (the vane, the lost thread), `career` (the plan, the row, the Maeander), `the-line` (out, alters), `together`, `aloft`, and `closing` (the labyrinth, away, offing).
-- **The vane**, About's opening: the feather so close only its vane is left. `ovid/about/opening` v01 here. The one we’re keeping.
+- **The Ovid set**: one to close each page (`closing` in `home`, `work`, `writing` and `principles`), and About's in `about/`, a visual for each place on the page, its versions the ideas for that place: `opening` (the vane, the lost thread), `labyrinth`, `middle` for the middle of the letter (the plan, the row, out, alters, together, the Maeander, then aloft, the pick), and `closing` (away, offing, the middle course, together).
+- **The vane**, About's opening: the feather so close only its vane is left. `about/opening` v01. The one we’re keeping.
 - **The textures**: the hatches by the key (diagonal work, dots tools, grid his own projects, rules writing, cross people, plumes growth), the hatched shadow, and the dot grid behind Design Studio's hero.
 - **The mark**, the portrait, the pixel field, the essay timeline: Patrick's own things, drawn in the same ink.
 

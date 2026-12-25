@@ -4,7 +4,7 @@ studioId: vys3jszqayjpsppk
 
 # Start here
 
-The new itspatmorgan.com, built from these views.
+itspatmorgan.com, built from these views.
 
 ## The pages
 

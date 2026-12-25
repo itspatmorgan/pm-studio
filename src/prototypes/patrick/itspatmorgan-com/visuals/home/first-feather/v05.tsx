@@ -5,7 +5,7 @@ import { serif } from '@/systems/uads/components/type';
 import { Sheet } from '../../_components/Sheet';
 
 // What opens the home page now: the plan’s cells leave it and become a feather. Only the feather
-// is in the picture, with the plan above it left out. The plan as it opened the page before is v01, and the line as it was translated before is v04.
+// is in the picture, with the plan above it left out. The plan as it opened the page before is v01.
 export const visual = defineVisual({ format: 'figure-wide', type: 'interactive-graphic', status: 'selected', live: 'itspatmorgan.com' });
 
 export default function Version() {

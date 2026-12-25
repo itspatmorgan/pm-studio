@@ -8,7 +8,7 @@
   "systemId": "h3km0jrgm7p9zny3",
   "order": [
     "listening-room.tsx",
-    "overview.md",
+    "about-the-room.md",
     "visual-breakdown.excalidraw",
     "system-design.md",
     "sound-design.tsx",
