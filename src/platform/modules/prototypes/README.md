@@ -38,7 +38,6 @@ For agent inspection, run `pnpm studio context src/prototypes/<contributor>/<pro
 | `archivedBySystemId` | System ID that archived this prototype; used to offer restoration only for work archived together. |
 | `systemMissing` | `{ systemId, label }` for a deleted assigned system. Preserve source and assignment. System-consuming views and publication wait for a rebuild; independent artifacts remain readable locally. Remove this field after migrating code and assignment together. |
 | `status` | `active` or `archived`. Omission means active. |
-| `guide` | Optional. A sentence on what the prototype explains, which makes it a guide to the studio itself. See [Guides](#guides). |
 | `cover` | The file its gallery card shows: `"auto"` (the first view or screen in navigation order; creation writes it), a view's or screen's permanent ID (picked with **Use as cover** on the file's menu), or `null` for no cover. See [Covers](#covers). |
 | `share` | What a link to it shows when it's shared on a chat app or social site: `"auto"` (a picture of its cover, or of its first view without one; omission means the same), a view's or screen's permanent ID, the path of a PNG or JPEG in its folder (best at 1200 × 630), or `null` for the studio's card. See [Share images](#share-images). |
 
@@ -63,16 +62,6 @@ Contributor details come from `contributors/<key>.json`.
 Gallery cards prefer the contributor's optional `avatar`, a relative image path inside `public/`, and otherwise use their registered `github` username to load a profile photo. Public avatar paths respect the site's base path and work offline. Initials appear while an image loads or if no image is available. GitHub photo loading is optional and requires no authentication. [Studio configuration](../../context/config.md#local-roles-and-contributors) owns profile validation.
 
 Deleting a prototype moves its folder to the Trash and shows a confirmation toast. From the Prototypes index, deletion preserves the current page and filters. From an open prototype, it returns to the Prototypes index.
-
-## Guides
-
-Most prototypes explore an idea. A prototype that explains the studio it lives in, such as a map of its pages and how they connect, declares `guide` in its `meta.json`: a sentence on what it explains. It stays a prototype, with the same artifacts, owner and address, but it isn't listed among the others:
-
-- The gallery shows it above the collection, as wide as the page, with its sentence. Search and the system filter apply to it as to any prototype.
-- Its Overview opens with the same sentence.
-- The Manual's navigation lists it under **Guides to this studio**.
-
-An archived guide is listed with the other archived prototypes and leaves the Manual's navigation.
 
 ## Covers
 

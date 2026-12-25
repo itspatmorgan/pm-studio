@@ -29,19 +29,21 @@ export type MenuAction = {
   destructive?: boolean;
 };
 
+// On a card it sits over any picture, so it carries its own surface: the card's color, solid, with the card's hairline.
+// Hover and open darken the surface itself (lighten it, in dark mode), so they show on a light cover and a dark one alike.
+const ON_CARD =
+  'border border-foreground/10 bg-card text-foreground shadow-sm hover:bg-[color-mix(in_oklab,var(--foreground)_12%,var(--card))] data-[popup-open]:bg-[color-mix(in_oklab,var(--foreground)_12%,var(--card))]';
+
 export function ActionMenu({
   label,
   groups,
   placement,
-  triggerClassName,
   children,
 }: {
   /** What the menu is for, read out on its trigger: "Actions for Checkout". */
   label: string;
   groups: (MenuAction | false | null | undefined)[][];
   placement: 'card' | 'row' | 'header';
-  /** Adds to the trigger's look, for a card whose top isn't a plain surface. */
-  triggerClassName?: string;
   children?: ReactNode;
 }) {
   const shown = menuGroups(groups);
@@ -52,10 +54,10 @@ export function ActionMenu({
         <DropdownMenuTrigger
           aria-label={label}
           className={cn(
-            'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+            'inline-flex size-7 shrink-0 items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring',
             placement !== 'header' &&
               'opacity-0 transition-opacity focus-visible:opacity-100 group-hover/card-wrap:opacity-100 group-focus-within/card-wrap:opacity-100 data-[popup-open]:opacity-100 [@media(hover:none)]:opacity-100',
-            triggerClassName,
+            placement === 'card' ? ON_CARD : 'text-muted-foreground hover:bg-muted hover:text-foreground',
           )}
         >
           <HugeiconsIcon icon={MoreHorizontalIcon} size={16} />

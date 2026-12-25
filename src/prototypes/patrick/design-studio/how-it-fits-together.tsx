@@ -4,8 +4,8 @@ import { Link } from '@module/prototypes';
 import { parts, type Part, type PartId } from './_components/parts';
 import styles from './_components/how-it-fits-together.module.css';
 
-// The map's first picture: the parts Design Studio is made of and what each does for the others. Picking one shows
-// what it is, where its files are and what it connects to, with a way into the area of the map that shows it live.
+// The first picture: the parts Design Studio is made of and what each does for the others. Picking one shows
+// what it is, where its files are and what it connects to, with a way into the area or journey that shows it live.
 export default function HowItFits() {
   const [open, setOpen] = useState<PartId>('prototypes');
   const part = parts[open];

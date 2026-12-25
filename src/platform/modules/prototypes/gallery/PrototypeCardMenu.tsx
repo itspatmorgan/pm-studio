@@ -6,25 +6,11 @@ import type { PrototypeInfo } from '@/platform/app/data/types';
 import { usePrototypeActions } from '@/platform/modules/prototypes/viewer/usePrototypeActions';
 import { ActionMenu } from '#studio/ui';
 
-// `triggerClassName` adds to the button's look, for a card whose top isn't a plain surface. By default it sits in the
-// card's top right corner; `inline` leaves it where it is drawn, for a row that places it itself.
-export default function PrototypeCardMenu({
-  proto,
-  triggerClassName,
-  inline,
-}: {
-  proto: PrototypeInfo;
-  triggerClassName?: string;
-  inline?: boolean;
-}) {
+// By default it sits in the card's top right corner; `inline` leaves it where it is drawn, for a row that places it itself.
+export default function PrototypeCardMenu({ proto, inline }: { proto: PrototypeInfo; inline?: boolean }) {
   const { groups, dialogs } = usePrototypeActions(proto);
   return (
-    <ActionMenu
-      label={`Actions for ${proto.title}`}
-      groups={groups}
-      placement={inline ? 'row' : 'card'}
-      triggerClassName={triggerClassName}
-    >
+    <ActionMenu label={`Actions for ${proto.title}`} groups={groups} placement={inline ? 'row' : 'card'}>
       {dialogs}
     </ActionMenu>
   );

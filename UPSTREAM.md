@@ -84,7 +84,7 @@ What lets a module have its own section, items, pages and server routes on the s
 5. **Modules that work with others.** `worksWith`, checked by `src/platform/node/lib/module-works-with.js` (and its test) from `src/platform/node/check/check-modules.js`.
 6. **An item's files shown elsewhere.** A build describes its files (`describes`), which `ArtifactEmbed.tsx`, `ArtifactHost.tsx`, and the canvas's `tools.ts`, `embeds.tsx`, `CanvasEmbed.tsx` and `cli.ts` read (`src/platform/modules/document/README.md`); `placeArtifact` (`src/platform/app/data/placeArtifact.ts`, the canvas's `addToCanvas.ts` and `open.tsx`) puts one on a canvas.
 7. **Folder artifacts, and Overview.** An artifact type that is a folder of files (`ModuleSpec.folderArtifact`, `ModuleBuild.manifest`'s `folders`), pages a module adds to prototypes (`ModuleApp.prototypePages`), and an Overview of every artifact in a prototype, where a prototype opens (`/prototypes/<id>`). Contract and checks: `src/platform/core/modules/index.ts` with `folder-artifacts.test.ts`, `src/platform/node/build/place-folders.test.js`, `src/platform/core/cover.ts` (pictures asked for by an item's permanent ID). Build: `build-manifest.js`, `vite-manifest-watch-plugin.js`, `vite-files-plugin.js`. Routes about a prototype: `src/platform/core/modules/routes.ts`, `src/platform/node/lib/module-routes.ts` and its test. App: `extensions.ts`, `modules.ts`, `router.tsx`, `data/types.ts`, `src/platform/app/files/FileTree.tsx`, `src/platform/app/data/manifest.ts`, `src/platform/api/module.ts` and `ui.ts`; in `src/platform/modules/prototypes/viewer/`: `PrototypeOverview.tsx`, `PrototypePages.tsx`, `PrototypeNav.tsx`, `PrototypeLayout.tsx`, `fileTreePolicy.ts`; `src/platform/modules/systems/content/fileTreePolicy.tsx`. Who may change what is in a prototype, asked by both halves: `src/platform/node/lib/prototype-ownership.js`, `src/platform/node/build/files/policy.js`. Overview can go first, on its own; its pictures need package 10.
-8. **Shared pieces on the public API.** `src/platform/app/items/ActionMenu.tsx`, now behind `PrototypeCardMenu.tsx` and `SystemMenu.tsx`; `CollectionCard.tsx`'s `cover`; `DialogPopup`, `Toggle` and `Kbd`; names from file names in `src/platform/core/names.ts` and its test; `src/platform/api/components.ts`, `data.ts`, `files.ts`, `ui.ts`. Add only what an upstream module uses.
+8. **Shared pieces on the public API.** `src/platform/app/items/ActionMenu.tsx`, now behind `PrototypeCardMenu.tsx` and `SystemMenu.tsx`, with one solid button on every card (`src/platform/systems/studio/context/surfaces.md`); `CollectionCard.tsx`'s `cover`; `DialogPopup`, `Toggle` and `Kbd`; names from file names in `src/platform/core/names.ts` and its test; `src/platform/api/components.ts`, `data.ts`, `files.ts`, `ui.ts`. Add only what an upstream module uses.
 
 ### Featured
 
@@ -92,12 +92,6 @@ The front page as a board of the prototypes a studio leads with. Documented in `
 
 - In `src/platform/modules/prototypes/`: `featured/` with its test, `node/featured.ts`, `server.ts` with its test, `owns` in `module.ts`, `viewer/usePrototypeActions.tsx`. The live preview a tile and a visual share: `src/platform/app/items/LivePreview.tsx`. The host its tiles draw in (`prototypes/card`): `src/platform/app/artifacts/resolveArtifact.ts`, `src/platform/core/fileTypes.ts`. `build-manifest.js`, `src/platform/app/data/types.ts`, `src/platform/api/ui.ts`.
 - `Home.tsx`, with the larger search and its results on focus (`CommandPaletteDialog.tsx`, `pageSearch.ts`), which can go alone.
-
-### Guides
-
-A prototype that explains the studio itself, set apart from the work. Documented in `src/platform/modules/prototypes/README.md` (Guides). Needs nothing else here; its card shows a cover once package 10 is in.
-
-- `guide` in `meta.json`: `src/platform/node/build/build-manifest.js`, `src/platform/app/data/types.ts`. Where it shows: `Gallery.tsx`, `PrototypeCard.tsx` and `viewer/PrototypeOverview.tsx` in Prototypes, and `src/platform/modules/documentation/ManualLayout.tsx`.
 
 ## 9. Files kept outside Git
 

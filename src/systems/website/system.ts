@@ -4,7 +4,7 @@ import type { SystemSpec } from '#studio/system';
 export default {
   status: "active",
   role: 'prototype',
-  label: "Website",
+  label: "Website (old)",
   themeClass: 'website-theme',
   styling: 'tailwind',
   cssFitting: 'fit',

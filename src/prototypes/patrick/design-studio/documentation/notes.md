@@ -13,8 +13,6 @@ The Manual for people, and the context and skills that guide agents.
 | [Chapter](./screens/chapter.screen) | `/documentation/manual/prototypes` | A Manual chapter. |
 | [Context & skills](./screens/context.screen) | `/documentation/context/platform.core` | Guidance for agents, by owner. |
 
-The Manual explains any studio. A prototype that explains this one, such as this map, declares itself a guide and is listed at the foot of the Manual's navigation.
-
 ## States to capture
 
 Shown dashed on the map until scenes can open them.

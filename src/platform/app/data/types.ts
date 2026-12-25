@@ -45,7 +45,6 @@ export type PrototypeInfo = {
     sourcePath: string;
   }; // IDs persist; paths/selectors are generated
   status?: 'archived'; // meta.json "status", when archived; absent means active
-  guide?: string; // meta.json "guide": it explains the studio itself, and what it explains, in a sentence
   folders?: PlacedFolderArtifact[]; // folders that are one artifact, from the modules that add them (ModuleSpec.folderArtifact)
   maintainers?: string[]; // meta.json "maintainers" (contributor keys), where a section's policy is maintainers; prototypes don't have them
 };

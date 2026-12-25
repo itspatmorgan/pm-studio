@@ -11,7 +11,7 @@ export type Part = {
   what: string;
   where: string;
   connects: { to: PartId; how: string }[];
-  /** The area of this map that shows it live. */
+  /** The area or journey here that shows it live. */
   map?: { to: string; label: string };
 };
 

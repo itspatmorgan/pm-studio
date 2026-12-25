@@ -1,6 +1,5 @@
 import { Button } from './components/button';
 import { Icon } from './components/icon';
-import { IconButton } from './components/icon-button';
 import { Switch } from './components/switch';
 import { Tab, TabList, Tabs } from './components/tabs';
 
@@ -8,13 +7,7 @@ import { Tab, TabList, Tabs } from './components/tabs';
 export default function Cover() {
   return (
     <div className="flex h-full flex-col bg-surface-container text-on-surface">
-      <div className="flex items-center justify-between pt-5 pr-5 pl-7">
-        <p className="text-headline-medium">Material 3</p>
-        <div className="flex gap-1">
-          <IconButton icon="search" label="Search" />
-          <IconButton variant="tonal" icon="palette" label="Change colors" />
-        </div>
-      </div>
+      <p className="px-7 pt-6 text-headline-medium">Material 3</p>
       <Tabs defaultValue="color" className="mt-1">
         <TabList>
           <Tab value="color">Color</Tab>

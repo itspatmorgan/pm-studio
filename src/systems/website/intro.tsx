@@ -1,6 +1,6 @@
 import type { SystemIntro } from '#studio/system';
 export default {
-  summary: "itspatmorgan.com's tokens, type, icons, and motion, the record of the site as deployed on 2026-12-21, before its redesign.",
+  summary: "The old itspatmorgan.com, kept as a record of the site before its December 2026 redesign. UADS replaced it.",
   overview: {
     starter: false,
     guidance: 'Design principles and styling rules from the site, plus a record of what was ported and how.',

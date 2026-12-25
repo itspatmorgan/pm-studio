@@ -18,6 +18,8 @@ Every piece of Studio's chrome (the rail, a phone's top bar, the immersive bar, 
 
 Floating chrome rests flat where nothing is under it (Home, an index) and is raised over the work (inside an item, or while it's being used). What opens from chrome is a level above it, so a menu from a raised bar never sits on the same plane. In dark mode shadows barely show, so height reads from color, one step lighter per level: the page (`--background`, 0.145), navigation (`--sidebar`, 0.205), and what opens over it (`--popover`, 0.24), so a menu stands off the rail or bar it opens from. The hairline is a ring, never a border, so it adds nothing to a control's size.
 
+A control that sits on a card's picture (its "…" menu, `ActionMenu`) can't rely on what's behind it, so it is a small solid surface: the card's color and hairline, with `shadow-sm`.
+
 ## Shape is the surface's own
 
 One family of rounded rectangles, as Figma draws its own chrome; nothing is a pill or a circle.
@@ -30,4 +32,4 @@ One family of rounded rectangles, as Figma draws its own chrome; nothing is a pi
 
 ## States
 
-On any chrome surface, hover tints a control with the foreground at 5% and a current or pressed control at 10% (`bg-sidebar-foreground/5`, `/10`; `--chrome-hover` on a canvas). A canvas's selected tool keeps its primary tint, since it's a tool's state rather than navigation.
+On any chrome surface, hover tints a control with the foreground at 5% and a current or pressed control at 10% (`bg-sidebar-foreground/5`, `/10`; `--chrome-hover` on a canvas). A canvas's selected tool keeps its primary tint, since it's a tool's state rather than navigation. A card's menu button tints its own solid surface at 12% on hover and while open, since a lighter tint is lost beside a picture.

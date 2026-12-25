@@ -15,6 +15,13 @@ const rows = [
 export default function Cover() {
   return (
     <div className='flex h-full flex-col gap-4 bg-muted/50 p-7'>
+      <Tabs defaultValue='all'>
+        <TabsList>
+          <TabsTrigger value='all'>All</TabsTrigger>
+          <TabsTrigger value='views'>Views</TabsTrigger>
+          <TabsTrigger value='documents'>Documents</TabsTrigger>
+        </TabsList>
+      </Tabs>
       <div className='flex items-center gap-2'>
         <InputGroup className='flex-1 bg-background'>
           <InputGroupAddon>
@@ -27,13 +34,6 @@ export default function Cover() {
           New
         </Button>
       </div>
-      <Tabs defaultValue='all'>
-        <TabsList>
-          <TabsTrigger value='all'>All</TabsTrigger>
-          <TabsTrigger value='views'>Views</TabsTrigger>
-          <TabsTrigger value='documents'>Documents</TabsTrigger>
-        </TabsList>
-      </Tabs>
       <div className='flex-1 divide-y divide-border rounded-xl border border-border bg-background'>
         {rows.map(({ icon, name, kind }) => (
           <div key={name} className='flex h-1/3 items-center gap-3 px-4 text-sm'>

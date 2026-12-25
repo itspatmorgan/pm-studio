@@ -25,7 +25,7 @@ A team system's `system.ts` and `intro.tsx` import their declaration types, `Sys
 
 `system.ts`, introductions, examples, and Markdown are documentation adapters. Runtime components and prototypes cannot import these adapters.
 
-`cover.tsx` draws the system's card on the Systems page. Its default export is a component that fills a 480 × 300 sheet, in the system's theme and in every color mode it supports; the card scales the sheet as a whole, so nothing is cut. Compose it from the system's real components, held still, and don't use a link in it, since the card is one. Without a `cover.tsx`, the card shows a specimen made from the theme: the system's name in its display face, its color roles, and as many component examples as fit whole.
+`cover.tsx` draws the system's card on the Systems page. Its default export is a component that fills a 480 × 300 sheet, in the system's theme and in every color mode it supports; the card scales the sheet as a whole, so nothing is cut. Compose it from the system's real components, held still, and don't use a link in it, since the card is one. Leave its top right corner without controls, where the card's menu sits. Without a `cover.tsx`, the card shows a specimen made from the theme: the system's name in its display face, its color roles, and as many component examples as fit whole.
 
 `intro.tsx` supplies optional overview content. Its exports and presentation are defined in [Systems interface](context/interface.md#overview).
 
