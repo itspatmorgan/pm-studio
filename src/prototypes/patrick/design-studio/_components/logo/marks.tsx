@@ -156,6 +156,7 @@ export const marks: Drawing[] = [
   { id: 148, name: 'Arrow stem, long', idea: 'braille', shapes: [{ d: 'M14 14H86V86H64V51.5L27 88.5L11.5 73L48.5 36H14Z' }] },
   { id: 149, name: 'Pixels and an arrow', idea: 'braille', shapes: [{ d: 'M14 14h28v28h-28Z' }, { d: 'M58 14h28v28h-28Z' }, { d: 'M58 58h28v28h-28Z' }, { d: 'M14 72L36 50H50V64L28 86H14Z' }] },
   { id: 150, name: 'Fast cursor', idea: 'screen', shapes: [{ d: 'M86 14L14 40L40 50Z' }, { d: 'M86 14L60 86L50 60Z' }] },
+  { id: 151, name: 'Pixels and a cursor, on the grid', idea: 'braille', shapes: [{ d: 'M18.5 9.5h30v30h-30Z' }, { d: 'M60.5 9.5h30v30h-30Z' }, { d: 'M60.5 51.5h30v30h-30Z' }, { d: 'M51.5 48.5L9.5 60.5L30.5 69.5L39.5 90.5Z' }] },
 ];
 
 export const mark = (id: number) => {

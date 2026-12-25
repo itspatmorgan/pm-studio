@@ -125,69 +125,56 @@ function ModeName() {
   return <span ref={ref}>{dark ? 'Light mode' : 'Dark mode'}</span>;
 }
 
-// The envelope and the paper plane it folds into, as the same four corners and the same three points of one fold: its flap is the
-// plane's crease. Drawn a little smaller, the plane weighs what the envelope does.
-type Pt = readonly [number, number];
-const ENVELOPE: { edge: Pt[]; fold: Pt[] } = {
-  edge: [[3.8, 6.6], [20.2, 6.6], [20.2, 17.4], [3.8, 17.4]],
-  fold: [[3.8, 6.6], [12, 12.4], [20.2, 6.6]],
-};
-const PLANE: typeof ENVELOPE = {
-  edge: [[3.1, 9.45], [20.3, 3.1], [14.55, 19.65], [10, 12.3]],
-  fold: [[10, 12.3], [15.15, 7.7], [20.3, 3.1]],
-};
-const between = (from: Pt[], to: Pt[], t: number) => from.map(([x, y], i) => `${(x + (to[i][0] - x) * t).toFixed(2)},${(y + (to[i][1] - y) * t).toFixed(2)}`).join(' ');
+// The envelope, shut and open. One point moves: the middle of its top edge lifts to a flap, and the fold under it is left as the
+// pocket. It sits a little lower open, so it's in the middle of its square both ways.
+const envelope = (t: number) => `3.8,6.6 12,${(6.6 - 7 * t).toFixed(2)} 20.2,6.6 20.2,17.4 3.8,17.4`;
 const ease = (t: number) => 1 - (1 - t) ** 3;
 
-/** The envelope. Pointing at it folds it into a paper plane, and pressing it sends the plane off, as the light's eclipse goes
-    through when it's pressed. It's an envelope again once the pointer has left, since the letter has gone. The corners move by
-    script, since not every browser can ease a shape's outline from one to another in CSS. */
+/** The envelope. Pointing at it opens it, and pressing it seals it again, since the letter has gone. It opens again the next time it's
+    pointed at. The flap moves by script, since not every browser can ease a shape's outline from one to another in CSS. */
 export function MailButton({ href, className = '', ...props }: { href: string; className?: string } & Omit<ComponentProps<'a'>, 'href' | 'className' | 'children'>) {
+  const letter = useRef<SVGGElement>(null);
   const edge = useRef<SVGPolygonElement>(null);
-  const fold = useRef<SVGPolylineElement>(null);
-  const shape = useRef({ t: 0, frame: 0 });
-  const [sent, setSent] = useState(false);
-  const shapeTo = (to: 0 | 1, at = false) => {
-    const s = shape.current;
-    cancelAnimationFrame(s.frame);
+  const flap = useRef({ t: 0, frame: 0, sealed: false });
+  const lift = (to: 0 | 1) => {
+    const f = flap.current;
+    cancelAnimationFrame(f.frame);
     const draw = (t: number) => {
-      s.t = t;
-      edge.current?.setAttribute('points', between(ENVELOPE.edge, PLANE.edge, t));
-      fold.current?.setAttribute('points', between(ENVELOPE.fold, PLANE.fold, t));
+      f.t = t;
+      edge.current?.setAttribute('points', envelope(t));
+      letter.current?.setAttribute('transform', `translate(0 ${(3 * t).toFixed(2)})`);
     };
-    if (at || matchMedia('(prefers-reduced-motion: reduce)').matches) return draw(to);
-    const from = s.t, start = performance.now(), length = 380 * Math.abs(to - from);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return draw(to);
+    const from = f.t, start = performance.now(), length = 380 * Math.abs(to - from);
     const step = (now: number) => {
       const k = length ? Math.min(1, (now - start) / length) : 1;
       draw(from + (to - from) * ease(k));
-      if (k < 1) s.frame = requestAnimationFrame(step);
+      if (k < 1) f.frame = requestAnimationFrame(step);
     };
-    s.frame = requestAnimationFrame(step);
+    f.frame = requestAnimationFrame(step);
   };
-  useEffect(() => () => cancelAnimationFrame(shape.current.frame), []);
+  useEffect(() => () => cancelAnimationFrame(flap.current.frame), []);
+  const open = () => { if (!flap.current.sealed) lift(1); };
   const leave = () => {
-    if (sent) {
-      setSent(false);
-      shapeTo(0, true);
-    } else shapeTo(0);
+    flap.current.sealed = false;
+    lift(0);
   };
   return (
     <a
       {...props}
       href={href}
       aria-label="Email me"
-      data-sent={sent ? '' : undefined}
-      onPointerEnter={e => { props.onPointerEnter?.(e); if (e.pointerType === 'mouse' && !sent) shapeTo(1); }}
+      onPointerEnter={e => { props.onPointerEnter?.(e); if (e.pointerType === 'mouse') open(); }}
       onPointerLeave={e => { props.onPointerLeave?.(e); if (e.pointerType === 'mouse') leave(); }}
-      onFocus={e => { props.onFocus?.(e); if (e.currentTarget.matches(':focus-visible') && !sent) shapeTo(1); }}
+      onFocus={e => { props.onFocus?.(e); if (e.currentTarget.matches(':focus-visible')) open(); }}
       onBlur={e => { props.onBlur?.(e); leave(); }}
-      onClick={e => { props.onClick?.(e); shapeTo(1, shape.current.t > 0.5); setSent(true); }}
-      className={`${styles.mail} inline-grid place-items-center ${className}`}
+      onClick={e => { props.onClick?.(e); flap.current.sealed = true; lift(0); }}
+      className={`inline-grid place-items-center ${className}`}
     >
       <svg viewBox="0 0 24 24" className="size-7 overflow-visible" aria-hidden="true">
-        <g className={styles.letter} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
-          <polygon ref={edge} points={between(ENVELOPE.edge, PLANE.edge, 0)} />
-          <polyline ref={fold} points={between(ENVELOPE.fold, PLANE.fold, 0)} />
+        <g ref={letter} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
+          <polygon ref={edge} points={envelope(0)} />
+          <polyline points="3.8,6.6 12,12.4 20.2,6.6" />
         </g>
       </svg>
     </a>

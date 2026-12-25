@@ -23,6 +23,7 @@
     "films/visuals",
     "logo",
     "logo/brief.md",
+    "logo/mark.tsx",
     "logo/finalists.tsx",
     "logo/ideas.tsx"
   ],

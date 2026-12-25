@@ -5,5 +5,9 @@
   "cover": "auto",
   "studioId": "kxbw5ptd7sw2ttb8",
   "ownerContributorId": "g0t182676p1re4fm",
-  "systemId": "h3km0jrgm7p9zny3"
+  "systemId": "h3km0jrgm7p9zny3",
+  "order": [
+    "pixel-mark.tsx",
+    "marks-from-pixels.tsx"
+  ]
 }

@@ -1,12 +1,15 @@
 export type Finalist = { id: number; idea: string; moves: string; doubt: string };
 
-/** The marks still in the running, the strongest first. */
+/** The mark: the first finalist, redrawn on its grid. */
+export const CHOSEN = 151;
+
+/** The marks it was chosen from, the strongest first. */
 export const finalists: Finalist[] = [
   {
     id: 138,
     idea: 'Three pixels are a D in braille, as four are the P in my own mark. In braille the fourth place is empty. Here it’s yours: a cursor, aimed the way the pixels already point.',
     moves: 'The cursor clicks, and the pixels answer in turn.',
-    doubt: 'Cursors are on a lot of design tools. It’s the braille D around it that isn’t. The envelope’s paper plane points the same way.',
+    doubt: 'Cursors are on a lot of design tools. It’s the braille D around it that isn’t.',
   },
   {
     id: 144,
