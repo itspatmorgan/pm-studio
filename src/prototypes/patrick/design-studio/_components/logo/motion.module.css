@@ -1,0 +1,122 @@
+/* What a finalist does when the button it's on, or its large drawing, is pointed at: once, then still. The parts are the
+   mark's shapes in the order marks.tsx lists them. Distances are on the mark's own field, which is 100 wide. */
+.plays {
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.plays:hover path,
+.plays:focus-visible path {
+  animation: 0.6s var(--out) both;
+}
+
+/* 138: the cursor clicks, and each pixel answers in turn. */
+.plays:hover .m138 path:nth-child(4),
+.plays:focus-visible .m138 path:nth-child(4) {
+  animation-name: click;
+  animation-duration: 0.5s;
+}
+.plays:hover .m138 path:nth-child(-n + 3),
+.plays:focus-visible .m138 path:nth-child(-n + 3) {
+  animation-name: answer;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.m138 path:nth-child(1) { animation-delay: 0.18s !important; }
+.m138 path:nth-child(2) { animation-delay: 0.28s !important; }
+.m138 path:nth-child(3) { animation-delay: 0.38s !important; }
+
+/* 144: the curve is drawn out to its handles. */
+.plays:hover .m144 path:nth-child(4),
+.plays:focus-visible .m144 path:nth-child(4) {
+  animation-name: draw-out;
+  transform-origin: 14px 86px;
+}
+.plays:hover .m144 path:nth-child(1),
+.plays:focus-visible .m144 path:nth-child(1) { animation-name: from-below; }
+.plays:hover .m144 path:nth-child(2),
+.plays:focus-visible .m144 path:nth-child(2) { animation-name: from-corner; }
+.plays:hover .m144 path:nth-child(3),
+.plays:focus-visible .m144 path:nth-child(3) { animation-name: from-left; }
+
+/* 134: the brackets part, and the pixel is a caret that blinks. */
+.plays:hover .m134 path:nth-child(1),
+.plays:focus-visible .m134 path:nth-child(1) { animation-name: part-left; animation-duration: 1.4s; }
+.plays:hover .m134 path:nth-child(2),
+.plays:focus-visible .m134 path:nth-child(2) { animation-name: part-right; animation-duration: 1.4s; }
+.plays:hover .m134 path:nth-child(3),
+.plays:focus-visible .m134 path:nth-child(3) {
+  animation: caret 1.4s linear both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 149: the arrow draws back and goes. */
+.plays:hover .m149 path:nth-child(4),
+.plays:focus-visible .m149 path:nth-child(4) { animation-name: go; }
+.plays:hover .m149 path:nth-child(-n + 3),
+.plays:focus-visible .m149 path:nth-child(-n + 3) { animation-name: carried; }
+
+/* 147: its points light in turn. */
+.plays:hover .m147 path:nth-child(-n + 3),
+.plays:focus-visible .m147 path:nth-child(-n + 3) {
+  animation-name: answer;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.m147 path:nth-child(2) { animation-delay: 0.1s !important; }
+.m147 path:nth-child(3) { animation-delay: 0.2s !important; }
+
+/* 57: the round side is set in place, a part at a time. */
+.plays:hover .m57 path:nth-child(2),
+.plays:focus-visible .m57 path:nth-child(2) { animation-name: set-down; }
+.plays:hover .m57 path:nth-child(4),
+.plays:focus-visible .m57 path:nth-child(4) { animation-name: set-up; animation-delay: 0.12s; }
+
+@keyframes click {
+  30% { transform: translate(-6px, 6px); }
+  50% { transform: translate(5px, -5px); }
+}
+@keyframes answer {
+  35% { transform: scale(0.62); }
+}
+@keyframes draw-out {
+  30% { transform: scale(0.45); }
+}
+@keyframes from-below {
+  30% { transform: translateY(24px); }
+}
+@keyframes from-corner {
+  30% { transform: translate(-24px, 24px); }
+}
+@keyframes from-left {
+  30% { transform: translateX(-24px); }
+}
+@keyframes part-left {
+  20%, 80% { transform: translateX(-7px); }
+}
+@keyframes part-right {
+  20%, 80% { transform: translateX(7px); }
+}
+@keyframes caret {
+  15%, 38% { transform: scale(0.5, 1.9); opacity: 1; }
+  39%, 58% { transform: scale(0.5, 1.9); opacity: 0; }
+  59%, 82% { transform: scale(0.5, 1.9); opacity: 1; }
+}
+@keyframes go {
+  35% { transform: translate(-9px, 9px); }
+  60% { transform: translate(7px, -7px); }
+}
+@keyframes carried {
+  45% { transform: none; }
+  70% { transform: translate(5px, -5px); }
+}
+@keyframes set-down {
+  30% { transform: translate(12px, -12px); }
+}
+@keyframes set-up {
+  30% { transform: translate(12px, 12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plays path {
+    animation: none !important;
+  }
+}

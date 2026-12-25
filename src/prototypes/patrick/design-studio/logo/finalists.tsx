@@ -6,12 +6,10 @@ import { Frame } from '@/systems/uads/components/figure';
 import { body, caption, heading, name, small } from '@/systems/uads/components/type';
 import { finalists, type Finalist } from '../_components/logo/finalists';
 import { Mark, mark } from '../_components/logo/marks';
-import { PaneMark } from '../_components/logo/panes';
+import motion from '../_components/logo/motion.module.css';
 
-// In the head, a mark's ink is 17px, which makes each of the paned marks' squares 7px, the size of a pixel in his.
+// In the head, a mark's ink is 17px, which makes a pixel of the braille D's 7px, the size of one in his mark.
 const IN_HEAD = 17 / 0.72;
-
-const Drawn = ({ of, size }: { of: Finalist; size: number }) => (of.panes ? <PaneMark panes={of.panes} size={size} /> : <Mark of={mark(of.id)} size={size} />);
 
 /** The end of the site's running head, with the mark between the envelope and the light. */
 function Head({ of, mode }: { of: Finalist; mode: 'light' | 'dark' }) {
@@ -21,7 +19,7 @@ function Head({ of, mode }: { of: Finalist; mode: 'light' | 'dark' }) {
       <span className="grid w-16 place-items-center border-r border-(--line)"><Pixels framed={false} className="size-10" /></span>
       <span className="flex-1" />
       <MailButton href="mailto:pm@itspatmorgan.com" className={square} />
-      <button type="button" aria-label="See this page in Design Studio" className={square}><Drawn of={of} size={IN_HEAD} /></button>
+      <button type="button" aria-label="See this page in Design Studio" className={`${square} ${motion.plays}`}><Mark of={mark(of.id)} size={IN_HEAD} className={motion[`m${of.id}`]} /></button>
       <ThemeToggle className={square} />
     </div>
   );
@@ -36,7 +34,7 @@ export default function Finalists() {
     <main className="min-h-screen bg-background px-6 pt-14 pb-20 text-foreground sm:px-10 lg:px-20 lg:pt-20 lg:pb-24">
       <header className="mb-14 grid gap-x-10 gap-y-4 lg:grid-cols-12 lg:items-end">
         <h1 className={`${heading} lg:col-span-7`}>Six marks, where they’d live</h1>
-        <p className={`${body} lg:col-span-5`}>Each one large, in the site’s running head, as an app icon, in a browser tab and beside the name. The strongest is first.</p>
+        <p className={`${body} lg:col-span-5`}>Each one large, in the site’s running head, as an app icon, in a browser tab and beside the name. The strongest is first, and the last is here from the round before.</p>
       </header>
       {finalists.map(f => {
         const m = mark(f.id);
@@ -46,10 +44,11 @@ export default function Finalists() {
               <h2 className={name}>{m.name}</h2>
               <p className={`${small} mt-2`}>Number {m.id}</p>
               <p className={`${body} mt-4`}>{f.idea}</p>
+              <p className={`${body} mt-4`}><span className="text-foreground">Pointed at:</span> {f.moves}</p>
               <p className={`${body} mt-4`}><span className="text-foreground">The doubt:</span> {f.doubt}</p>
             </div>
             <div className="grid gap-x-10 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-              <Frame dots className="grid min-h-[20rem] place-items-center"><Mark of={m} size={260} label={m.name} /></Frame>
+              <Frame dots className={`${motion.plays} grid min-h-[20rem] place-items-center`}><Mark of={m} size={260} label={m.name} className={motion[`m${f.id}`]} /></Frame>
               <div className="flex flex-col justify-between gap-8">
                 <div>
                   <Head of={f} mode="light" />

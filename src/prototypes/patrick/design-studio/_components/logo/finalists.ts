@@ -1,39 +1,41 @@
-import type { Panes } from './panes';
-
-export type Finalist = { id: number; idea: string; doubt: string; /** The panes it's made of, for the ones that move. */ panes?: Panes };
+export type Finalist = { id: number; idea: string; moves: string; doubt: string };
 
 /** The marks still in the running, the strongest first. */
 export const finalists: Finalist[] = [
   {
+    id: 138,
+    idea: 'Three pixels are a D in braille, as four are the P in my own mark. In braille the fourth place is empty. Here it’s yours: a cursor, aimed the way the pixels already point.',
+    moves: 'The cursor clicks, and the pixels answer in turn.',
+    doubt: 'Cursors are on a lot of design tools. It’s the braille D around it that isn’t. The envelope’s paper plane points the same way.',
+  },
+  {
+    id: 144,
+    idea: 'The same three pixels, small, as the handles around a curve. A corner being rounded: the first thing anyone does in a design tool, and one line of code.',
+    moves: 'The curve is drawn out, and takes its handles with it.',
+    doubt: 'Less plainly a D, and quieter. It asks for a second look before it says anything.',
+  },
+  {
+    id: 134,
+    idea: 'A D made from code: a square bracket on one side, a round one on the other, and a pixel between them. The square side is the build and the round side is the design.',
+    moves: 'The brackets part, and the pixel becomes a caret that blinks.',
+    doubt: 'It’s the most literal D of the set, and has the most parts to keep clear at tab size.',
+  },
+  {
+    id: 149,
+    idea: 'The braille D’s pixels already look like the head of an arrow, so this gives them a shaft. It says open, which is what the button in the head does.',
+    moves: 'The arrow draws back and goes.',
+    doubt: 'An arrow up and to the right means “opens elsewhere” all over the web, so it’s a better button than a name.',
+  },
+  {
+    id: 147,
+    idea: 'A D as a design tool draws one: a path through three points.',
+    moves: 'The points light in turn.',
+    doubt: 'Every vector tool has drawn this. The points and the line close up when it’s small.',
+  },
+  {
     id: 57,
-    idea: 'A studio window that happens to be a D. Its panes are the size and spacing of the pixels in my own mark, so the two are a pair: a P in pixels and a D in panes. Pointed at in the head, the round side squares off and it’s a plain window.',
-    doubt: 'Four panes in a square is ground Microsoft holds. The round side has to do all the work of setting it apart.',
-    panes: [null, 'top-right', null, 'bottom-right'],
-  },
-  {
-    id: 82,
-    idea: 'A studio with a north light roof, made of four parts: two of one, two of another. It’s a place and a system at once, with no letter to decode, and it squares off into a window too.',
-    doubt: 'The two roofs can read as opening quotation marks, most of all when they’re small.',
-    panes: ['top-left', 'top-left', null, null],
-  },
-  {
-    id: 31,
-    idea: 'One building, one slanted roof, one lit pixel. It’s the simplest of them and the easiest to draw from memory.',
-    doubt: 'A house shape can say property, or a home button. The slant has to stay steep.',
-  },
-  {
-    id: 73,
-    idea: 'A pair of dividers that’s also someone walking: the tool and the person who uses it, in three strokes. The head is a pixel.',
-    doubt: 'Narrow, so it’s small beside round and square icons, and it can read as an A or a person on a sign.',
-  },
-  {
-    id: 76,
-    idea: 'A D that begins in rough steps and ends in one clean curve, from first sketch to production.',
-    doubt: 'The steps close up at tab size, and the idea goes with them.',
-  },
-  {
-    id: 70,
-    idea: 'Three feathers in order, from the wings Daedalus made. The most alive of the set, and the closest to the drawings on my site.',
-    doubt: 'Wings belong to airlines and couriers, and this one is more about my site than about the product.',
+    idea: 'The four panes, two of them round, kept from the round before to hold the new ones against.',
+    moves: 'The round side is set in place a part at a time. It no longer opens into a window.',
+    doubt: 'It can look like a flag, and four panes in a square is ground Microsoft holds.',
   },
 ];

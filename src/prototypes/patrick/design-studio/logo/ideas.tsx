@@ -4,6 +4,8 @@ import { finalists } from '../_components/logo/finalists';
 import { Mark, marks, type Idea } from '../_components/logo/marks';
 
 const ideas: [Idea, string, string][] = [
+  ['braille', 'The D in braille', 'Three pixels and an empty place, and what could go there.'],
+  ['screen', 'Designing and coding', 'Cursors, handles, curves, brackets, prompts, frames.'],
   ['studio', 'A place to work', 'Roofs that face north for even light, windows, doors.'],
   ['letter', 'A letter, built', 'A D made of parts, cut, stepped or turned.'],
   ['wing', 'Wings', 'Feathers set in order, as Daedalus set his.'],

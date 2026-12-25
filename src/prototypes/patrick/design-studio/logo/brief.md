@@ -20,6 +20,13 @@ Design Studio needs one mark that is its own. The drawings are in [Every idea](.
 - The first mark, a solid bar and a solid half round, is too heavy beside line icons.
 - Drawn as a bar and an outlined D, it reads as the letters "ID".
 
+## Where it's heading
+
+- Pixels belong in it, since they tie it to my own mark.
+- The braille D has something to it. Its three pixels look like an arrow pointing up and to the right, and its empty place can hold something or change.
+- It should come from designing and coding. A house or a roof is fine as a drawing, but it isn't something anyone would stop and think about.
+- The four panes with a round side are good, though they can look like a flag. Opening them into a plain window of four squares doesn't work.
+
 ## What the masters say
 
 - **Paul Rand:** a logo identifies, it doesn't explain. What it shows matters far less than whether it's distinctive, simple and easy to remember. [Logos, Flags, and Escutcheons](https://www.paulrand.design/writing/articles/1991-logos-flags-and-escutcheons.html)
