@@ -101,16 +101,46 @@ export function Films({ places, note, opens }: { places: Place[]; /** The way in
   );
 }
 
-/** A film with nothing to tell but itself: silent, looping while it's on screen. */
-export function Loop({ src, poster, label, className = '' }: { src: string; poster: string; label: string; className?: string }) {
+/**
+ * A film with nothing to tell but itself: silent, looping while it's on screen. `whole` is for a small film that's served with the page.
+ * It's fetched in one piece before it plays, because Safari only plays from an address that will send part of a file, and a site's own
+ * host may not.
+ */
+export function Loop({ src, poster, label, whole, className = '' }: { src: string; poster: string; label: string; whole?: boolean; className?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const reduced = useReduced();
+  const [fetched, setFetched] = useState<string>();
+  const file = whole ? fetched : src;
   useEffect(() => {
     const el = video.current;
-    if (!el || reduced || held()) return;
+    if (!el || !whole || reduced || held()) return;
+    const stop = new AbortController();
+    let made: string | undefined;
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      near.disconnect();
+      fetch(src, { signal: stop.signal })
+        .then(answer => (answer.ok ? answer.blob() : Promise.reject(new Error(answer.statusText))))
+        .then(film => {
+          if (!stop.signal.aborted) setFetched((made = URL.createObjectURL(film)));
+        })
+        // The browser can still try the address itself.
+        .catch(() => !stop.signal.aborted && setFetched(src));
+    }, { rootMargin: '300px' });
+    near.observe(el);
+    return () => {
+      near.disconnect();
+      stop.abort();
+      setFetched(undefined);
+      if (made) URL.revokeObjectURL(made);
+    };
+  }, [src, whole, reduced]);
+  useEffect(() => {
+    const el = video.current;
+    if (!el || !file || reduced || held()) return;
     const seen = new IntersectionObserver(([entry]) => (entry.isIntersecting ? void el.play().catch(() => {}) : el.pause()));
     seen.observe(el);
     return () => seen.disconnect();
-  }, [reduced]);
-  return <video ref={video} src={src} poster={poster} muted loop playsInline preload="metadata" aria-label={label} className={`block w-full ${className}`} />;
+  }, [file, reduced]);
+  return <video ref={video} src={file} poster={poster} muted loop playsInline preload="metadata" aria-label={label} className={`block w-full ${className}`} />;
 }
