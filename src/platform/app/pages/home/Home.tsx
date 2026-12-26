@@ -19,6 +19,7 @@ import { Board } from '@/platform/modules/prototypes/featured/Board';
 import { useMyName } from '@/platform/app/data/files';
 import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 import { useOwnSearch } from '@/platform/app/shell/pageSearch';
+import { MarkGrid } from './MarkGrid';
 
 const rootApi = getRouteApi('__root__');
 // The front page's search works in place (CommandPaletteDialog.tsx), loaded with the palette's list as the page opens.
@@ -69,7 +70,7 @@ export default function Home() {
   );
   // With a board, the front page is a welcome first and a gallery second, like an assistant's home. The first screen is
   // the greeting, one large search that works in place, and under it a row of ways in (each section on the rail), all
-  // centred a little above the middle over a faint dot field. The board starts just below, its first row showing under a
+  // centred over a faint grid with Design Studio's mark hidden in it (MarkGrid.tsx). The board starts just below, its first row showing under a
   // fade so the page asks to be scrolled. The fade lifts once you do.
   if (hasBoard) {
     const field =
@@ -77,13 +78,10 @@ export default function Home() {
     const places = installedModules().filter(({ app }) => app.rail === 'top');
     return (
       <div className='relative w-full'>
-        <section className='relative isolate z-10 flex min-h-[56svh] flex-col items-center justify-center px-5 pt-12 pb-10'>
-          <div
-            aria-hidden
-            className='pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(var(--border)_1px,transparent_1.5px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_50%_58%_at_50%_46%,black_15%,transparent_72%)]'
-          />
+        <section className='relative isolate z-10 flex min-h-[56svh] flex-col items-center justify-center overflow-clip px-5 pt-12 pb-10'>
+          <MarkGrid />
           <span ref={top} aria-hidden className='absolute top-0 h-20 w-px' />
-          <h1 className='text-center text-[30px] leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-[38px]'>
+          <h1 className='text-center text-[clamp(36px,3.4vw,48px)] leading-[1.1] font-semibold tracking-[-0.04em] text-balance text-foreground'>
             {heading}
           </h1>
           {!local && TAGLINE && <p className='mt-2 text-center text-base text-muted-foreground'>{TAGLINE}</p>}

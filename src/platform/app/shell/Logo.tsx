@@ -7,8 +7,9 @@ import type { SVGProps } from 'react';
 export function Logo(props: SVGProps<SVGSVGElement>) {
   return (
     // overflow visible: inside a composited layer (the immersive bar) the browser snaps the clip to whole pixels, which can
-    // cut an edge short. Its box centres it by eye. The bars show it at 18px, where it stands as tall as their icons.
-    <svg viewBox='5.75 6.25 16 16' fill='currentColor' overflow='visible' aria-hidden='true' {...props}>
+    // cut an edge short. Its box is centred on the square its pixels make, and the cursor hangs
+    // a little out of it. The bars show it at 18px, where it stands as tall as their icons.
+    <svg viewBox='6.75 5.25 16 16' fill='currentColor' overflow='visible' aria-hidden='true' {...props}>
       <rect x='8.75' y='7.25' width='5' height='5' rx='0.6' />
       <rect x='15.75' y='7.25' width='5' height='5' rx='0.6' />
       <rect x='15.75' y='14.25' width='5' height='5' rx='0.6' />
