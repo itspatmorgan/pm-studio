@@ -34,7 +34,7 @@
 }
 .body {
   box-sizing: border-box;
-  width: min(54rem, 100%);
+  width: min(50rem, 100%);
 }
 .desk[data-out] .body {
   pointer-events: auto;
@@ -95,9 +95,10 @@
   flex: 1;
   grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
   column-gap: 0.6rem;
+  row-gap: 0;
   align-items: baseline;
   min-width: 0;
-  margin: 0 1.5rem 0 0.8rem;
+  margin: 0 1rem 0 0.5rem;
 }
 .song strong {
   overflow: hidden;
@@ -112,17 +113,21 @@
   white-space: nowrap;
 }
 .song span {
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
+  opacity: 0.8;
 }
+/* Title, time and line read as one thing. The line is thin, but the place to press is as tall as it was. */
 .song .line {
   grid-column: 1 / -1;
   height: 1.25rem;
+  margin-block: -0.3rem -0.45rem;
 }
 .volume {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-right: 1rem;
+  margin-right: 0.6rem;
 }
 .volume .line {
   width: 4.5rem;

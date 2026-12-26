@@ -239,6 +239,10 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
             <Icon of="volume" />
             <input type="range" aria-label="Volume" min={0} max={1} step={0.01} value={volume} style={{ '--at': volume } as CSSProperties} className={css.line} onChange={event => onVolume(Number(event.currentTarget.value))} />
           </label>
+          <button type="button" className={css.said} aria-label="Mix" aria-expanded={open} aria-controls="mixing-desk" onClick={() => onOpen(!open)}>
+            <Icon of="faders" />
+            <span>Mix</span>
+          </button>
           <button type="button" className={css.said} aria-label="Records" onClick={onChoose}>
             <Icon of="records" />
             <span>Records</span>
@@ -251,10 +255,6 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
           ) : (
             <About onOpen={onAbout} />
           )}
-          <button type="button" className={css.said} aria-label="Mix" aria-expanded={open} aria-controls="mixing-desk" onClick={() => onOpen(!open)}>
-            <Icon of="faders" />
-            <span>Mix</span>
-          </button>
         </div>
       </div>
     </section>

@@ -48,7 +48,7 @@ export class Turning {
   dusk = 0;
   rides = 0;
   fireworks = 0;
-  /** Another car going by, and someone at the windows: how far across, 0 to 1, or -1 when there is nobody. */
+  /** Another car going by: how far across, 0 to 1. And someone outside, for how many seconds. Each is -1 when there is nobody. */
   car = -1;
   someone = -1;
 
@@ -71,9 +71,12 @@ export class Turning {
     // The sign has two goes at coming on. It dies as the car that takes the place away turns in.
     const lit = !film || place.by !== 'headlights' ? 1 : at === null || at > film.ends ? 0 : at < film.opens ? (at > film.opens - 0.55 && at < film.opens - 0.4 ? 0.7 : 0) : 1;
     this.neon = toward(this.neon, lit, dt * (lit === 1 && !film ? 1 : 9));
-    const passing = (when: number[], takes: number) => (at === null || place?.by !== 'headlights' ? undefined : when.map(from => (at - from) / takes).find(far => far >= 0 && far < 1)) ?? -1;
-    this.car = passing(place?.by === 'headlights' ? place.cars : [], 4.2);
-    this.someone = passing(place?.by === 'headlights' ? place.someone : [], 9);
+    this.car = -1;
+    this.someone = -1;
+    if (place?.by === 'headlights' && at !== null) {
+      this.car = place.cars.map(from => (at - from) / 4.2).find(far => far >= 0 && far < 1) ?? -1;
+      if (at >= place.someone && at < place.someone + 7) this.someone = at - place.someone;
+    }
     // Until the walls are back, it stays whatever time of day it had got to.
     if (place?.by !== 'flare' || at === null) return;
     this.dusk = toward(this.dusk, ramp(at, ...place.dusk), dt / HURRIES);

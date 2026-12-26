@@ -4,7 +4,7 @@ title: Sources and Credits
 ---
 The record of what the Listening Room is made from: the footage and recordings other people made, with what allows their use, and the pictures a model made. Anything new is listed here before it is shared. Each licence is read on the item's own page, not taken from the collection's label.
 
-The music is Patrick's own. The stems for *Ocean of Memories* and *Noir* stop while the last notes are still ringing, so the last few seconds of reverb on those two were made in code from the notes before them.
+The music is Patrick's own. The stems for *Ocean of Memories* and *Noir* stop while the last notes are still ringing, so the last few seconds of reverb on those two were made in code from the notes before them. For *Ocean of Memories* the room also lets them ring on for longer as it plays (`lingers` in its `record.ts`).
 
 | What | Used in | From | Licence |
 | --- | --- | --- | --- |

@@ -21,6 +21,7 @@ export const ocean: Disc = {
   seconds: 195.5,
   length: '3:15',
   src: mix,
+  lingers: 185,
   gain: 1.05,
   light: 'water',
   film: {

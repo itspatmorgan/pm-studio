@@ -430,6 +430,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     const placed = [false, false];
     /** The place the shader has the pictures of, and how far the room has turned into it. */
     let hungFor: Disc | null = null;
+    let ringing = false;
     let asked: Disc | null = null;
     let sheeted: HTMLCanvasElement | null = null;
     const change = new Turning();
@@ -547,6 +548,8 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       const showing = going && film?.getAttribute('src') === disc.film.src && (film.readyState >= 2 || film.seeking);
       const at = going ? song!.time() : 0;
       if (going) through.current = Math.min(1, at / disc.seconds);
+      const rings = going && disc.lingers !== undefined && at > disc.lingers;
+      if (rings !== ringing) sound.current?.speakers.linger((ringing = rings));
       // While you choose, the room tries on the record you are resting on.
       const { up: picking, trying: tried, taken } = wall.current;
       const worn = tried ?? (song ? disc : null);

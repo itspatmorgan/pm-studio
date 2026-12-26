@@ -34,8 +34,8 @@ export const noir: Disc = {
       ['Photographed by', 'John Alton'],
     ],
   },
-  // The cars come with the horns. Whoever it is comes when the drums and the bass have gone, and is still there for the second car.
-  place: { by: 'headlights', there, parts, cars: [32, 109], someone: [78, 106.6] },
+  // The cars come with the horns. Whoever it is stands there once, when the drums and the bass have gone.
+  place: { by: 'headlights', there, parts, cars: [32, 109], someone: 78 },
   desk: {
     level: measured.level,
     late: measured.late,
@@ -57,5 +57,5 @@ export const noir: Disc = {
     ['Sleeve', 'Painted by a model, Nano Banana, asked for a jazz record from about 1959: a trumpet on a wet street, cut across by one red shape.'],
     ['Room', 'Painted again by the same model, this time as the office of whoever has the case. The headlights, the blinds, the neon, the rain and whoever is at the window are drawn as it plays.'],
   ],
-  room: 'A listening room late on a wet night. The lights go out, and there is only a corner of candles. A car passes in the street, and where its headlights sweep through the blinds the room is a detective’s office: dark panelling, tall wet windows, a box of case files, a cigarette still burning. Everything of yours stays where it was. After that it is nearly black. A streetlight cuts through the blinds onto the panels and the records, and a red neon sign outside burns along the wall and the floor, goes out, and comes back. A projector throws old film noir onto the wall through the smoke. Later the shadow of someone at the window crosses the room. At the end the neon dies, and another car takes the office away.',
+  room: 'A listening room late on a wet night. The lights go out, and there is only a corner of candles. A car passes in the street, and where its headlights sweep through the blinds the room is a detective’s office: dark panelling, tall wet windows, a box of case files, a cigarette still burning. Everything of yours stays where it was. After that it is nearly black. A streetlight cuts through the blinds onto the panels and the records, and a red neon sign outside burns along the wall and the floor, goes out, and comes back. A projector throws old film noir onto the wall through the smoke. Once, lights come on across the street, and the shadow of someone standing in them is on the wall. The lights and the neon go out together, and when the neon comes back there is nobody. At the end the neon dies, and another car takes the office away.',
 };
