@@ -23,7 +23,8 @@ uniform vec4 uDesk;
 // Choosing a record: how far the sleeves are up on the wall, and each one's place, half its height, and how far it is
 // lifted off its ledge. Their covers and lettering are side by side in one picture.
 uniform float uChoose, uBeside, uBehind;
-uniform vec4 uSleeve0, uSleeve1, uSleeve2, uSleeve3, uShown;
+// The ledge under a row of them is one piece of oak: its middle, half a sleeve's height, and half its length against that.
+uniform vec4 uSleeve0, uSleeve1, uSleeve2, uSleeve3, uShown, uLedge;
 uniform vec3 uLabel0, uLabel1, uLabel2, uLabel3;
 uniform sampler2D uSleeves;
 // How far each sleeve is swung round to show that it has a back, and whether its record is still in it.
@@ -616,7 +617,31 @@ vec3 pressing(vec2 q, float spin, vec3 dye, float soft){
   return mix(c, vec3(0.02), smoothstep(0.024 + soft, 0.024 - soft, r));
 }
 
-// One sleeve on its own small ledge on the wall, with its name lettered beside it. It is lit by whatever the wall is lit
+// The covers, the names and the ledge, as they are cut out of the one picture.
+const float COVERS = 640. / 912., NAMES_ = 213. / 912., WOOD = 853. / 912.;
+// A painted oak ledge, long_ sleeve halves to each end of its middle. A shorter one is the two ends of the same piece,
+// joined. A sleeve stands on it at 0, with its back strip behind and its front edge under.
+vec3 ledge(vec3 c, vec3 light, vec2 at, float h, float long_, float shown){
+  vec2 s = at / h;
+  if (abs(s.x) > long_ + 0.4 || abs(s.y - 0.1) > 0.6) return c;
+  float fine = uZoom / uRes.y / (2. * LENS_TAKES.y) / h;
+  // Its shadow on the wall under it.
+  float below = s.y - 0.068;
+  float ends = smoothstep(long_ + 0.02, long_ - 0.16, abs(s.x) + below * 0.25);
+  float shade = step(0., below) * ends * (0.3 * exp(-below * 26.) + 0.17 * exp(-below * below * 34.));
+  c *= 1. - shade * shown;
+  float v = (s.y + 0.095) / 0.164;
+  // The back strip is a little shorter than the front, which is nearer.
+  float end = long_ - 0.041 * clamp((0.61 - v) / 0.12, 0., 1.);
+  float on = smoothstep(fine, -fine, abs(s.x) - end) * smoothstep(-fine, fine, s.y + 0.095) * smoothstep(fine, -fine, s.y - 0.069);
+  float whole = uLedge.w * 2.;
+  float y = WOOD + (1. - WOOD) * clamp(v, 0.02, 0.98);
+  vec3 wood = mix(texture2D(uSleeves, vec2(clamp((s.x + long_) / whole, 0.0005, 0.9995), y)).rgb,
+                  texture2D(uSleeves, vec2(clamp(1. - (long_ - s.x) / whole, 0.0005, 0.9995), y)).rgb, smoothstep(-0.5, 0.5, s.x));
+  return mix(c, wood * light, on * shown);
+}
+
+// One sleeve standing on its ledge on the wall, with its name lettered beside it. It is lit by whatever the wall is lit
 // by, and by a picture light of its own when the room is dark.
 vec3 hang(vec3 col, vec3 wall, vec2 uv, vec3 lit, vec4 at, float n, float shown, vec3 label, float swing, float full){
   vec2 q = (uv - at.xy) * vec2(PHOTO, 1.);
@@ -632,10 +657,8 @@ vec3 hang(vec3 col, vec3 wall, vec2 uv, vec3 lit, vec4 at, float n, float shown,
   float falls = smoothstep(-1.02, 0.2, from.y);
   c *= 1. - (0.2 + 0.14 * at.w) * falls * exp(-dot(away, away) / (h * h * (0.0035 + 0.02 * at.w)));
   float fine = uZoom / uRes.y / (2. * LENS_TAKES.y);
-  float under = q.y - h * 1.004;
-  float ledge = smoothstep(fine, -fine, abs(q.x) - h * 1.09) * smoothstep(-fine, fine, under) * smoothstep(fine, -fine, under - h * 0.055);
-  float woodgrain = noise(vec3(q.x * 30., q.y * 900., 5.));
-  c = mix(c, (wall + lamp * 0.45) * vec3(0.6, 0.43, 0.28) * (0.82 + 0.3 * woodgrain) * (1.12 - 9. * under), ledge);
+  // In a column each has a short ledge of its own.
+  if (uBeside > 0.5) c = ledge(c, wall + lamp * 0.27, q - vec2(0., h), h, 1.12, 1.);
 
   float grown = h * (1. + 0.035 * at.w);
   vec2 s = (q + vec2(0., h * 0.07 * at.w)) / grown;
@@ -652,14 +675,14 @@ vec3 hang(vec3 col, vec3 wall, vec2 uv, vec3 lit, vec4 at, float n, float shown,
   c = mix(c, vinyl * light, smoothstep(0.96 + soft, 0.96 - soft, r) * step(s.y, -0.9) * step(0.01, at.w) * full);
   vec2 b = abs(s) - 1.;
   float card = smoothstep(soft, -soft, max(b.x, b.y));
-  vec3 cover = texture2D(uSleeves, vec2((n + clamp(s.x * 0.5 + 0.5, 0.004, 0.996)) / 4., clamp(s.y * 0.5 + 0.5, 0.004, 0.996) * 0.75)).rgb;
+  vec3 cover = texture2D(uSleeves, vec2((n + clamp(s.x * 0.5 + 0.5, 0.004, 0.996)) / 4., clamp(s.y * 0.5 + 0.5, 0.004, 0.996) * COVERS)).rgb;
   cover += 0.05 * smoothstep(0.02, 0., 1. - abs(s.x)) + 0.05 * smoothstep(0.02, 0., s.y + 1.);
   c = mix(c, cover * light * (1. - 0.3 * sin(turned) * (0.6 - 0.4 * s.x)), card);
 
   // Printed on the wall below it, or beside it on a narrow screen: dark on a lit wall, pale on a dark one.
   vec2 w = mix(vec2(q.x / h * 0.5 + 0.5, (q.y / h - 1.13) / 0.6667), vec2((q.x / h - 1.2) / 2.6, (q.y / h + 0.5) / 0.8667), uBeside);
   if (w.x > 0.004 && w.x < 0.996 && w.y > 0. && w.y < 1.) {
-    float ink = texture2D(uSleeves, vec2((n + w.x) / 4., 0.755 + 0.24 * w.y)).r;
+    float ink = texture2D(uSleeves, vec2((n + w.x) / 4., COVERS + 0.005 + (NAMES_ - 0.01) * w.y)).r;
     c = mix(c, mix(min(c + 0.62 * vec3(1., 0.96, 0.88), 0.92), c * 0.14, smoothstep(0.45, 0.8, uDay)), ink * (1. - over_));
   }
   return mix(col, c, shown);
@@ -1009,6 +1032,7 @@ void main(){
   if (under && aloft < 0.5) col *= 1. - 0.7 * flyingShade(uv, uFly1, uFlight1);
   if (uChoose > 0.002) {
     vec3 wall = plainWall.x < 0. ? bareWall / max(lit, vec3(0.3)) : plainWall;
+    if (uBeside < 0.5) col = ledge(col, wall + vec3(1., 0.92, 0.8) * (1. - 0.8 * uDay) * 0.27, (uv - uLedge.xy) * vec2(PHOTO, 1.) - vec2(0., uLedge.z), uLedge.z, uLedge.w, smoothstep(0.1, 0.7, uChoose));
     col = hang(col, wall, uv, lit, uSleeve0, 0., uShown.x, uLabel0, uSwing.x, uFull.x);
     col = hang(col, wall, uv, lit, uSleeve1, 1., uShown.y, uLabel1, uSwing.y, uFull.y);
     col = hang(col, wall, uv, lit, uSleeve2, 2., uShown.z, uLabel2, uSwing.z, uFull.z);

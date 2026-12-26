@@ -20,7 +20,7 @@ import { projectorist } from '../_lib/projector';
 import { reachOf, widestAt } from '../_lib/bounds';
 import { billed, FACES, signwriter, spoken } from '../_lib/titles';
 import { across, flown, fromShelf, peeking, toShelf, PLATTER, type Flight, type Place } from '../_lib/flight';
-import { LAST, PHOTO, SLOTS, Sleeves, fromMiddle, hangAt, lookAt } from '../_lib/sleeves';
+import { LAST, LEDGE_AT, PHOTO, SLOTS, Sleeves, fromMiddle, hangAt, lookAt } from '../_lib/sleeves';
 import { Reactions } from '../_lib/reactions';
 import type { Turntable } from '../_lib/turntable';
 import css from './proofs.module.css';
@@ -681,6 +681,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       row = hung ? row + (wall.current.row - row) * (1 - Math.exp(-dt * (calm ? 30 : 9))) : wall.current.row;
       scene.set('uChoose', ease(hung));
       scene.set('uBeside', narrow ? 1 : 0);
+      scene.set('uLedge', LEDGE_AT.u, LEDGE_AT.v, LEDGE_AT.half, LEDGE_AT.long);
       const seen = [0, 0, 0, 0];
       const swing = [0, 0, 0, 0];
       const full = [1, 1, 1, 1];
