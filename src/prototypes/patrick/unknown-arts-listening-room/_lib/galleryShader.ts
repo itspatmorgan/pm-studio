@@ -626,9 +626,11 @@ vec3 hang(vec3 col, vec3 wall, vec2 uv, vec3 lit, vec4 at, float n, float shown,
   vec3 lamp = vec3(1., 0.92, 0.8) * dark;
   vec2 from = q / h;
   vec3 c = col + lit * lamp * (0.12 + 0.13 * at.w) * exp(-dot(from, from) * 0.42) * smoothstep(2.2, 1.2, abs(from.y));
-  // Its shadow on the wall, longer as it is lifted.
-  vec2 away = max(abs(q - vec2(0.03, 0.06 + 0.05 * at.w) * h) - h, 0.);
-  c *= 1. - 0.42 * exp(-dot(away, away) / (h * h * (0.008 + 0.02 * at.w)));
+  // Its shadow on the wall. The light comes from above, so there is none over it, a thin one down its sides that starts
+  // below its top, and more as it is lifted.
+  vec2 away = max(abs(q - vec2(0.012, 0.03 + 0.09 * at.w) * h) - h * vec2(0.995, 0.97), 0.);
+  float falls = smoothstep(-1.02, 0.2, from.y);
+  c *= 1. - (0.2 + 0.14 * at.w) * falls * exp(-dot(away, away) / (h * h * (0.0035 + 0.02 * at.w)));
   float fine = uZoom / uRes.y / (2. * LENS_TAKES.y);
   float under = q.y - h * 1.004;
   float ledge = smoothstep(fine, -fine, abs(q.x) - h * 1.09) * smoothstep(-fine, fine, under) * smoothstep(fine, -fine, under - h * 0.055);
