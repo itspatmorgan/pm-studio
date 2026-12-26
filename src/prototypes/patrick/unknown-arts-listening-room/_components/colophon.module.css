@@ -147,7 +147,11 @@
 .painted .score,
 .painted .notes {
   width: 21.4em;
-  /* Ink on card, not light from a screen. */
+}
+/* Ink on card, not light from a screen. A title cut out of the front has its own wear. */
+.painted header p,
+.painted .score,
+.painted .notes {
   mask: url('./worn-ink.webp') 0 0 / 16rem;
 }
 .painted h2 {
@@ -155,6 +159,12 @@
   margin-left: -0.05em;
   font: 800 4.4em/0.8 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.06em;
+}
+.painted h2 img {
+  display: block;
+  height: 0.8em;
+  /* Its round letters dip under the line the others stand on. */
+  margin: 0 0 -0.018em 0.05em;
 }
 .painted header p {
   font: 600 1.05em/1 'Geist Variable', ui-sans-serif, system-ui, sans-serif;

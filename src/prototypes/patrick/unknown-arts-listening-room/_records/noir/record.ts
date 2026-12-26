@@ -3,6 +3,7 @@ import mix from './hosted-media/mix.m4a';
 import film from './hosted-media/film.mp4';
 import cover from './sleeve.jpg';
 import painted from './back.webp';
+import title from './title.webp';
 import horns from './hosted-media/parts/horns.aac';
 import keys from './hosted-media/parts/keys.aac';
 import bells from './hosted-media/parts/bells.aac';
@@ -64,7 +65,7 @@ export const noir: Disc = {
   day: 0,
   label: [0.78, 0.2, 0.14],
   // Each instrument in the light of what it holds up: the neon, the candles, the rain, the film and the streetlight.
-  back: { paper: '#0a0908', ink: '#f3e9d8', inks: ['#e2402f', '#f0a04b', '#8fa6b2', '#f3e9d8', '#d9b56c'], painted },
+  back: { paper: '#0a0908', ink: '#f3e9d8', inks: ['#e2402f', '#f0a04b', '#8fa6b2', '#f3e9d8', '#d9b56c'], painted, title },
   notes: [
     ['Music', 'Composed by Patrick Morgan in Ableton Live.'],
     ['Film', 'Cut from The Big Combo (1955) and He Walked by Night (1948), both photographed by John Alton. Public domain.'],

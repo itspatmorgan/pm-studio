@@ -26,14 +26,14 @@ function shape(values: number[], seconds: number) {
 
 /** The back of a sleeve: how the record was made, and what each instrument in it does to the room. */
 export function Colophon({ disc }: { disc: Disc }) {
-  const { paper, ink, inks, painted } = disc.back;
+  const { paper, ink, inks, painted, title } = disc.back;
   return (
     <div
       className={painted ? `${css.back} ${css.painted}` : css.back}
       style={{ '--paper': paper, '--ink': ink, '--picture': painted && `url(${painted})` } as CSSProperties}
     >
       <header>
-        <h2>{disc.title}</h2>
+        <h2>{title ? <img src={title} alt={disc.title} draggable={false} /> : disc.title}</h2>
         <p>{disc.length}</p>
       </header>
       <table className={css.score} aria-label="What each instrument does to the room">
