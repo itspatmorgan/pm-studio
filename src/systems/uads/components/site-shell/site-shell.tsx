@@ -201,7 +201,7 @@ function HeadTip({ label, into, children }: { label: ReactNode; /** What the squ
 /** Where a page was designed, which opens over it: its view in the studio, with the studio around it. */
 export type Designed = { href: string; src: (mode: 'light' | 'dark') => string };
 
-export function SiteShell({ home, pages, current, colophon, designed, children }: { /** The front page's view. */ home: string; pages: Page[]; /** The place this page is in. */ current?: string; /** The view that says how the site is made, linked from the foot. */ colophon?: string; /** Where this page was designed. */ designed?: Designed; children: ReactNode }) {
+export function SiteShell({ home, pages, current, colophon, tool, designed, children }: { /** The front page's view. */ home: string; pages: Page[]; /** The place this page is in. */ current?: string; /** The view that says how the site is made, linked from the foot. */ colophon?: string; /** The view about what the site is designed in, linked from the foot beside it. */ tool?: string; /** Where this page was designed. */ designed?: Designed; children: ReactNode }) {
   const Link = useLink();
   const page = useRef<HTMLDivElement>(null);
   // A page come to from another starts at its top, or at the place its address names, such as a case study's row on Work.
@@ -256,7 +256,8 @@ export function SiteShell({ home, pages, current, colophon, designed, children }
                 <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1 max-sm:min-h-11`}>{name} <Out /></a>
               </li>
             ))}
-            {colophon && <li className="sm:ml-auto"><Link to={colophon} aria-current={current === 'colophon' ? 'page' : undefined} className={`${link} max-sm:inline-flex max-sm:min-h-11 max-sm:items-center`}>Colophon</Link></li>}
+            {tool && <li className="max-sm:col-span-2 sm:ml-auto"><Link to={tool} className={`${link} max-sm:inline-flex max-sm:min-h-11 max-sm:items-center`}>Built with Design Studio</Link></li>}
+            {colophon && <li className={tool ? undefined : 'sm:ml-auto'}><Link to={colophon} aria-current={current === 'colophon' ? 'page' : undefined} className={`${link} max-sm:inline-flex max-sm:min-h-11 max-sm:items-center`}>Colophon</Link></li>}
           </ul>
         </div>
       </footer>

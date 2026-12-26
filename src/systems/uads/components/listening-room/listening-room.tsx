@@ -16,27 +16,30 @@ import { useReduced, held } from '../theme-hooks';
 import styles from './listening-room.module.css';
 
 // The Unknown Arts Listening Room, silent: the room by day, and as each of its three records leaves it. The films are taken in the room
-// itself. It's daylight when you come to it, then a record goes on and the room changes, as it does in the real one.
+// itself. It's daylight when you come to it, then the records go on one after another and the room changes with each, as it does in the real one.
 
 export type RecordId = 'ocean' | 'noir' | 'childs-play';
 type Room = RecordId | 'day';
 
 const rooms: Record<Room, { src: string; film?: string; says: string }> = {
   day: { src: day, says: 'The room by day' },
-  ocean: { src: ocean, film: oceanFilm, says: 'The same room, under the sea' },
-  noir: { src: noir, film: noirFilm, says: 'The same room, on a wet night' },
-  'childs-play': { src: childsPlay, film: childsPlayFilm, says: 'The same room, late in the afternoon' },
+  ocean: { src: ocean, film: oceanFilm, says: 'Under the sea' },
+  noir: { src: noir, film: noirFilm, says: 'On a wet night' },
+  'childs-play': { src: childsPlay, film: childsPlayFilm, says: 'Late afternoon' },
 };
 // Named for what they do to the room. Nobody here knows the songs yet.
 const sleeves: { id: RecordId; name: string; src: string }[] = [
   { id: 'ocean', name: 'Under the sea', src: oceanSleeve },
-  { id: 'noir', name: 'A wet night', src: noirSleeve },
+  { id: 'noir', name: 'On a wet night', src: noirSleeve },
   { id: 'childs-play', name: 'Late afternoon', src: childsPlaySleeve },
 ];
 /** The room under its first record, for a small picture of it. */
 export const roomPicture = rooms.ocean.src;
-/** How long the room stays as it is by day once it's in view, before the first record goes on. */
-const WAITS = 1100;
+/** The room by day, then under each record, and round again. */
+const ORDER: (RecordId | null)[] = [null, 'ocean', 'noir', 'childs-play'];
+/** How long the room stays as it is by day, and then under each record, in milliseconds. */
+const BY_DAY = 2400;
+const UNDER_ONE = 5200;
 
 export function ListeningRoom({ record, onRecord, opens }: { /** The record that's on, or none. */ record: RecordId | null; onRecord: (record: RecordId | null) => void; /** The way into the real one, in its corner. */ opens?: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -47,29 +50,26 @@ export function ListeningRoom({ record, onRecord, opens }: { /** The record that
   const [shown, setShown] = useState<{ now: Room; was: Room }>({ now: on, was: on });
   if (shown.now !== on) setShown({ now: on, was: shown.now });
 
-  // The first record goes on by itself, once, unless somebody has already picked one.
-  const touched = useRef(false);
+  // They play through by themselves while the room's on screen, until somebody picks one. That one stays.
+  const [seen, setSeen] = useState(false);
+  const [picked, setPicked] = useState(false);
   const put = useRef(onRecord);
   put.current = onRecord;
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    let wait = 0;
-    const first = () => {
-      if (!touched.current) put.current('ocean');
-      touched.current = true;
-    };
-    if (held()) return first();
-    const watch = new IntersectionObserver(([e]) => {
-      window.clearTimeout(wait);
-      if (e.isIntersecting && !touched.current) wait = window.setTimeout(first, WAITS);
-    }, { threshold: 0.6 });
+    if (held()) return put.current('ocean');
+    const watch = new IntersectionObserver(([e]) => setSeen(e.intersectionRatio >= 0.5), { threshold: [0, 0.5, 1] });
     watch.observe(el);
-    return () => {
-      window.clearTimeout(wait);
-      watch.disconnect();
-    };
+    return () => watch.disconnect();
   }, []);
+  useEffect(() => {
+    // With less motion asked for, one goes on and that's all.
+    if (!seen || picked || (reduced && record)) return;
+    const next = ORDER[(ORDER.indexOf(record) + 1) % ORDER.length];
+    const wait = window.setTimeout(() => put.current(next), record ? UNDER_ONE : BY_DAY);
+    return () => window.clearTimeout(wait);
+  }, [seen, picked, reduced, record]);
 
   /** Looks a little toward the pointer, as turning your head does. */
   const look = (x: number, y: number) => {
@@ -112,7 +112,7 @@ export function ListeningRoom({ record, onRecord, opens }: { /** The record that
                 title={s.name}
                 aria-pressed={record === s.id}
                 onClick={() => {
-                  touched.current = true;
+                  setPicked(true);
                   // The one that's on comes off again.
                   onRecord(record === s.id ? null : s.id);
                 }}

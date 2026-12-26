@@ -25,7 +25,7 @@ export function Site({ in: current, view = current, children }: { in: Place; /**
   return (
     <UadsProvider link={studioLink} portal={usePortalContainer()}>
       <EssaysProvider essays={usePublishedEssays()}>
-        <SiteShell home="home" pages={pages} current={current} colophon="more-pages/colophon" designed={DESIGNED[view]}>
+        <SiteShell home="home" pages={pages} current={current} colophon="more-pages/colophon" tool="design-studio" designed={DESIGNED[view]}>
           {children}
         </SiteShell>
       </EssaysProvider>

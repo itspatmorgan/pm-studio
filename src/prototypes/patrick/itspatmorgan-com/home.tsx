@@ -8,7 +8,7 @@ import { Detail, Details } from '@/systems/uads/components/figure';
 import { FirstFeather } from '@/systems/uads/components/first-feather';
 import { Films, Loop } from '@/systems/uads/components/film';
 import { Cast, trim } from '@/systems/uads/components/hatch';
-import { ListeningRoom, RecordFlight, RoomLayers, RoomParts, roomParts, type RecordId } from '@/systems/uads/components/listening-room';
+import { ChoosingARecord, ListeningRoom, MixingTheRoom, RoomLayers, type RecordId } from '@/systems/uads/components/listening-room';
 import { Opens } from '@/systems/uads/components/opens';
 import { Passage } from '@/systems/uads/components/ovid';
 import { PatternField } from '@/systems/uads/components/pattern-field';
@@ -71,7 +71,7 @@ function Studio() {
     <div className={`${wide} mt-(--under)`}>
       <div className={`${COLUMNS} items-end`}>
         <div className="md:col-span-7">
-          <p className={`${heading} [text-box:trim-end_cap_alphabetic]`}>I designed this site in a tool I built, and you can use it too</p>
+          <p className={`${heading} [text-box:trim-end_cap_alphabetic]`}>I designed this site with my own <span className="whitespace-nowrap">open-source</span> design tool</p>
         </div>
         <div className="md:col-span-4 md:col-start-9">
           {/* It stands on the last line of the words, and ends where the film does. */}
@@ -125,7 +125,6 @@ function Rua() {
 /** The room his music plays in, silent here, with a record to put on. Under it, how it's made. */
 function Room() {
   const [record, setRecord] = useState<RecordId | null>(null);
-  const [part, setPart] = useState(0);
   return (
     <Item
       name="Unknown Arts Listening Room"
@@ -134,14 +133,14 @@ function Room() {
         <>
           <ListeningRoom record={record} onRecord={setRecord} opens={<Opens name="Unknown Arts Listening Room" label="Enter the room" {...ROOM} />} />
           <Details>
-            <Detail name="The record flies while it loads"><RecordFlight /></Detail>
-            <Detail name={roomParts[part].says}><RoomParts part={part} onPart={setPart} /></Detail>
-            <Detail name="One painting, four layers of code"><Opens name="The room, taken apart" {...ROOM_LAYERS}><RoomLayers /></Opens></Detail>
+            <Detail name="Choosing a record to play"><ChoosingARecord /></Detail>
+            <Detail name="A flat painting, lit layer by layer in code"><Opens name="The room, taken apart" {...ROOM_LAYERS}><RoomLayers /></Opens></Detail>
+            <Detail name="Mixing the song changes the room"><MixingTheRoom /></Detail>
           </Details>
         </>
       }
     >
-      A music player I designed as a place. It looks like 3D, but it’s a flat painting, made with Nano Banana and brought to life in code. Each instrument in a song runs a part of the room.
+      A music player I designed as a place. It looks like 3D, but it’s a flat painting, made with Nano Banana and brought to life in code. Each instrument runs a part of the room, so mixing the song changes the scene.
     </Item>
   );
 }
