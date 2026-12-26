@@ -404,13 +404,13 @@ float beamed(vec3 way, float k, float spread){
 float beamed(vec3 way, float k){ return beamed(way, k, 0.); }
 // Someone outside. A car parked across the street puts its lights on, and one of two people is standing in them. Nothing in it
 // moves (_lib/place.ts has when). It is a real person's outline, 1 where they stand in the way, thrown on the far wall: her on
-// the left of the picture and him on the right, each 1.8 metres across and 3.3 high from the floor.
+// the left of the picture and him on the right, each 1.8 metres across and 3.5 high from the floor.
 const float PARKED = 0.5;
 float parked(){ return uPasses.y; }
 float someone(vec3 at){
   vec3 lamp = carAt(PARKED);
   vec3 far = lamp + (at - lamp) * (FAR - lamp.z) / (at.z - lamp.z);
-  vec2 p = vec2((far.x - 0.98) / 1.8, (far.y + 1.3) / 3.3);
+  vec2 p = vec2((far.x - 0.98) / 1.8, (far.y + 1.3) / 3.5);
   if (abs(p.x) > 0.49 || p.y > 0.99) return 0.;
   // Their feet are where the wall meets the floor, and the shadow comes a little way over the boards.
   float over = smoothstep(-0.16, 0., p.y);

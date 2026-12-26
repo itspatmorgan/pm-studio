@@ -16,8 +16,15 @@ const COMES = 3.8;
 const HURRIES = 2.2;
 
 /** How long the wall is empty before the lights come on, and how long it is dark after they go, in seconds. */
-const SETTLES = 1;
-const DARK = 1.5;
+const SETTLES = 0.75;
+const DARK = 1.1;
+
+/** A bad connection: a glimpse, then the lights catch and hold, then they falter and go. Each is when it comes on, when it goes off, and how bright. Never more than three in a second. */
+const flicker = (holds: number): [number, number, number][] => [
+  [0, 0.1, 0.55],
+  [0.36, 0.36 + holds, 1],
+  [0.52 + holds, 0.72 + holds, 0.75],
+];
 
 /** What the shader calls each way of getting there. */
 export const BY = { tide: 0, headlights: 1, flare: 2 } as const satisfies Record<Place['by'], number>;
@@ -86,16 +93,17 @@ export class Turning {
     this.power = 1;
     if (place?.by === 'headlights' && at !== null) {
       this.car = place.cars.map(from => (at - from) / 4.2).find(far => far >= 0 && far < 1) ?? -1;
-      place.seen.forEach(({ at: from, lasts }, who) => {
+      place.seen.forEach(({ at: from, holds }, who) => {
         const s = at - from;
-        const off = SETTLES + lasts;
+        const flashes = flicker(holds);
+        const off = SETTLES + flashes.at(-1)![1];
         const back = off + DARK;
-        if (s < 0 || s > back + 1.2) return;
-        // Nobody moves: they are there, and then the lights go off, and the sign with them.
+        if (s < 0 || s > back + 0.9) return;
+        // Nobody moves: the lights flicker, and they are there or they aren't. The sign goes out with the last of it.
         this.who = who;
-        this.lights = Math.min(ramp(s, SETTLES, SETTLES + 0.16), 1 - ramp(s, off, off + 0.12));
+        this.lights = Math.max(...flashes.map(([on, out, bright]) => bright * Math.min(ramp(s - SETTLES, on, on + 0.05), 1 - ramp(s - SETTLES, out, out + 0.08))));
         this.power = 1 - Math.min(ramp(s, off, off + 0.1), 1 - ramp(s, back, back + 0.12));
-        this.projector = Math.max(1 - ramp(s, 0, 0.7), ramp(s, back + 0.2, back + 1.2));
+        this.projector = Math.max(1 - ramp(s, 0, 0.55), ramp(s, back + 0.1, back + 0.9));
       });
     }
     // Until the walls are back, it stays whatever time of day it had got to.

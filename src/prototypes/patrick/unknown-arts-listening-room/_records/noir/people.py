@@ -2,7 +2,7 @@
 
 They are real people, lit from behind by fog. A figure drawn from shapes never passed for one.
 Writes place/people.webp: her on the left half, him on the right, white where each stands in the light.
-Each half is 1.8 by 3.3 metres of the wall, with the floor at the bottom (`someone` in _lib/galleryShader.ts).
+Each half is 1.8 by 3.5 metres of the wall, with the floor at the bottom (`someone` in _lib/galleryShader.ts).
 
     python3 _records/noir/people.py     # needs ffmpeg, numpy and opencv
 """
@@ -13,8 +13,8 @@ import cv2
 import numpy as np
 
 HERE = Path(__file__).parent
-WIDE, HIGH = 1.8, 3.3
-W, H = 480, 880
+WIDE, HIGH = 1.8, 3.5
+W, H = 480, 932
 FINE = 5  # the film is 480 lines tall, so an outline is found on an enlarged frame
 
 
@@ -40,18 +40,20 @@ def outline(at, box, dark, below=None):
     return found[ys.min():ys.max() + 1, xs.min():xs.max() + 1].astype(np.float32)
 
 
-def stand(who, tall, grow, lean):
-    """On the wall, `tall` metres high. A light at the height of a car's throws the head a little wider, and softer, than the feet."""
+def stand(who, tall, sunk=0.0, grow=1.0, lean=0.0, soft=(5, 8.5)):
+    """On the wall, `tall` metres high, with the lowest `sunk` of them below the floor: whoever is nearer the lights throws a shadow too big for the wall.
+    A light at the height of a car's throws the head a little wider, and softer, than the feet. `soft` is how soft, low down and high up."""
     h, w = who.shape
-    up, half = tall / HIGH * H, w / h * tall / WIDE * W / 2
+    up, down, half = (tall - sunk) / HIGH * H, sunk / HIGH * H, w / h * tall / WIDE * W / 2
     middle, over = W / 2, lean / WIDE * W
-    to = np.float32([[middle + over - half * grow, H - up], [middle + over + half * grow, H - up], [middle + half, H], [middle - half, H]])
+    to = np.float32([[middle + over - half * grow, H - up], [middle + over + half * grow, H - up], [middle + half, H + down], [middle - half, H + down]])
     on = cv2.warpPerspective(who, cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), to), (W, H), flags=cv2.INTER_AREA)
-    near, far = (cv2.GaussianBlur(on, (0, 0), s, borderType=cv2.BORDER_REPLICATE) for s in (5, 8.5))
+    near, far = (cv2.GaussianBlur(on, (0, 0), s, borderType=cv2.BORDER_REPLICATE) for s in soft)
     rise = np.clip((H - np.arange(H)) / up, 0, 1)[:, None]
     return near * (1 - rise) + far * rise
 
 
-her = stand(outline(157.0, (42, 160, 155, 392), 62, below=(250, 24)), 2.97, 1.04, 0.06)
-him = stand(outline(152.0, (290, 170, 385, 390), 95), 2.94, 1.08, 0.08)
+# She stands across the street, all of her on the wall. He is right outside, and only his head and shoulders and coat are.
+her = stand(outline(157.0, (42, 160, 155, 392), 62, below=(250, 24)), 2.97, grow=1.04, lean=0.06)
+him = stand(outline(157.0, (285, 165, 346, 371), 150), 7.94, sunk=4.66, lean=0.07, soft=(7, 10))
 cv2.imwrite(str(HERE / 'place/people.webp'), (np.hstack([her, him]) * 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 92])
