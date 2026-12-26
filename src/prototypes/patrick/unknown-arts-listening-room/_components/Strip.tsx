@@ -27,9 +27,8 @@ export function Strip({ place, label, children }: Props) {
 /** Opens the insert, from among the player's controls. */
 export function About({ onOpen }: { onOpen(): void }) {
   return (
-    <button type="button" className={`${css.said} ${css.about}`} aria-label="About the room" data-about onClick={onOpen}>
+    <button type="button" className={css.about} aria-label="About the room" title="About the room" data-about onClick={onOpen}>
       <Icon of="about" />
-      <span>About</span>
     </button>
   );
 }

@@ -10,6 +10,7 @@ const SIGNS = {
   on: <path d="M5 12h14M13 6l6 6-6 6" />,
   over: <path d="M12.5 4.5H4v15h8.5M12.5 2.5v19M16 6.2c2.9.9 4.5 3 4.5 5.8s-1.6 4.9-4.5 5.8M18.6 19.3 16 17.8l1.5-2.6" />,
   about: <path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 11.2v5M12 7.9v.01" />,
+  reset: <path d="M4.5 4.5V10H10M4.9 10a7.8 7.8 0 1 1-.6 4.6" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
 };
 export function Icon({ of }: { of: keyof typeof SIGNS }) {
