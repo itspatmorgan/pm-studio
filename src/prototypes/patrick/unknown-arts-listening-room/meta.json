@@ -16,11 +16,13 @@
     "making-of/how-it-works.md",
     "making-of/sources-and-credits.md",
     "early-directions",
+    "early-directions/evolution.excalidraw",
     "early-directions/radio.tsx",
     "early-directions/flooded-room.tsx",
     "early-directions/house-that-remembers.tsx",
     "early-directions/film-through-three-cities.tsx",
     "early-directions/music-video-storyboard.tsx",
-    "early-directions/verse-into-chorus.tsx"
+    "early-directions/verse-into-chorus.tsx",
+    "early-directions/first-sea-change.tsx"
   ]
 }
