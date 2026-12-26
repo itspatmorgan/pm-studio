@@ -70,45 +70,52 @@ export default function Home() {
   );
   // With a board, the front page is a welcome first and a gallery second, like an assistant's home. The first screen is
   // the greeting, one large search that works in place, and under it a row of ways in (each section on the rail), all
-  // centred over a faint grid with Design Studio's mark hidden in it (MarkGrid.tsx). The board starts just below, its first row showing under a
-  // fade so the page asks to be scrolled. The fade lifts once you do.
+  // centred over a faint grid with Design Studio's mark hidden in it (MarkGrid.tsx). With room beside the words, they stand
+  // in the middle of a first screen; without it, the mark leads and everything follows at set distances, so no height is
+  // left over at the top. The grid runs to the window's top edge, under the immersive bar (data-full-bleed, App.tsx), and
+  // the words keep clear of the bar by --studio-bar-room. The board starts just below, its first row showing under a fade
+  // so the page asks to be scrolled. The fade lifts once you do.
   if (hasBoard) {
     const field =
       'h-14 rounded-2xl bg-background px-5 text-base ring-1 ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] transition-shadow focus-within:ring-2 focus-within:ring-ring hover:ring-foreground/20';
     const places = installedModules().filter(({ app }) => app.rail === 'top');
     return (
-      <div className='relative w-full'>
-        <section className='relative isolate z-10 flex min-h-[56svh] flex-col items-center justify-center overflow-clip px-5 pt-12 pb-10'>
-          <MarkGrid />
-          <span ref={top} aria-hidden className='absolute top-0 h-20 w-px' />
-          <h1 className='text-center text-[clamp(36px,3.4vw,48px)] leading-[1.1] font-semibold tracking-[-0.04em] text-balance text-foreground'>
-            {heading}
-          </h1>
-          {!local && TAGLINE && <p className='mt-2 text-center text-base text-muted-foreground'>{TAGLINE}</p>}
-          <div className='mt-8 w-full max-w-[600px]'>
-            <Suspense
-              fallback={
-                <div className={cn('flex items-center gap-2.5 text-muted-foreground', field)}>
-                  <HugeiconsIcon icon={Search01Icon} size={16} />
-                  Search the studio
-                </div>
-              }
-            >
-              <InlineSearch className={field} placeholder='Search the studio' />
-            </Suspense>
-          </div>
-          <nav aria-label='Sections' className='mt-4 flex flex-wrap justify-center gap-2'>
-            {places.map(({ spec, app }) => (
-              <Link
-                key={spec.id}
-                to={sectionPath(spec) as never}
-                className='flex h-8 items-center gap-1.5 rounded-full bg-background px-3 text-[13px] text-muted-foreground ring-1 ring-border transition-colors outline-none hover:text-foreground hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring'
+      <div data-full-bleed='' className='relative w-full'>
+        {/* Not clipped: the search's results hang below it. */}
+        <section className='relative isolate z-10 flex flex-col justify-center px-5 pt-[calc(var(--studio-bar-room,2.5rem)+0.5rem)] pb-10 min-[1200px]:min-h-[calc(56svh+var(--studio-bar-room,0px))] min-[1200px]:pt-[calc(var(--studio-bar-room,0px)+3rem)]'>
+          <MarkGrid>
+            <span ref={top} aria-hidden className='absolute top-0 h-20 w-px' />
+            <h1 className='text-center text-[clamp(32px,1.5rem+2vw,48px)] leading-[1.1] font-semibold tracking-[-0.04em] text-balance text-foreground'>
+              {heading}
+            </h1>
+            {!local && TAGLINE && (
+              <p className='mt-3 text-center text-base text-balance text-muted-foreground'>{TAGLINE}</p>
+            )}
+            <div className='mt-8 w-full max-w-[600px]'>
+              <Suspense
+                fallback={
+                  <div className={cn('flex items-center gap-2.5 text-muted-foreground', field)}>
+                    <HugeiconsIcon icon={Search01Icon} size={16} />
+                    Search the studio
+                  </div>
+                }
               >
-                <HugeiconsIcon icon={app.icon} size={14} />
-                {app.navLabel ?? spec.label}
-              </Link>
-            ))}
-          </nav>
+                <InlineSearch className={field} placeholder='Search the studio' />
+              </Suspense>
+            </div>
+            <nav aria-label='Sections' className='mt-4 flex flex-wrap justify-center gap-2'>
+              {places.map(({ spec, app }) => (
+                <Link
+                  key={spec.id}
+                  to={sectionPath(spec) as never}
+                  className='flex h-8 items-center gap-1.5 rounded-full bg-background px-3 text-[13px] text-muted-foreground ring-1 ring-border transition-colors outline-none hover:text-foreground hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring'
+                >
+                  <HugeiconsIcon icon={app.icon} size={14} />
+                  {app.navLabel ?? spec.label}
+                </Link>
+              ))}
+            </nav>
+          </MarkGrid>
         </section>
         <Board manifest={manifest} />
         <div

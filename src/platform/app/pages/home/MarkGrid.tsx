@@ -4,9 +4,9 @@
 // it. As it comes to the mark, the mark's dots come up one by one, each in its own time, and shimmer while it's near, and
 // the cursor leans toward it. The mark shows itself once, faintly, as the page opens. With reduced motion it stays still.
 //
-// Drawn on a canvas because it's thousands of dots, and only while something moves. It goes first in a positioned
-// `isolate` section, which is the area it fills and answers to.
-import { useEffect, useRef } from 'react';
+// Drawn on a canvas because it's thousands of dots, and only while something moves. It goes around the
+// words, in a positioned `isolate` section, which is the area it fills and answers to.
+import { useEffect, useRef, type ReactNode } from 'react';
 
 type Pt = readonly [number, number];
 /** The mark in its own units, from its middle: three pixels, 5 wide and 7 apart, and the cursor's corners. */
@@ -50,13 +50,15 @@ const REACH = { across: 27, down: 15, short: 8, light: 9, part: 5 };
 const OPENS = { after: 0.5, lasts: 2.2, reaches: 0.55 };
 /** The mark's box, in dots. Its size on the page (the span below) sets the space between them. */
 const ACROSS = 15;
+/** What the grid stays quiet under, so it doesn't stir around a search being typed in. */
+const CONTROLS = 'a, button, input, label, [cmdk-root], [role=dialog]';
 /** A number from 0 to 1 that's always the same for a dot, so each keeps its own time. */
 const own = (col: number, row: number) => {
   const v = Math.sin(col * 127.1 + row * 311.7) * 43758.5453;
   return v - Math.floor(v);
 };
 
-export function MarkGrid() {
+export function MarkGrid({ children }: { /** The words the mark stands beside, or over. */ children: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const spot = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -101,7 +103,7 @@ export function MarkGrid() {
       const box = spot.current!.getBoundingClientRect();
       const step = box.width / ACROSS;
       // Where the page has no room beside the words, the mark stands over them.
-      const over = box.bottom < area.top + h * 0.6;
+      const over = Math.abs(box.left + box.width / 2 - area.left - w / 2) < box.width;
       const across = Math.ceil(w / 2 / step);
       const onto = (v: number, from: number) => from + (Math.round((v - from) / step - 0.5) + 0.5) * step;
       const [cx, cy] = [
@@ -170,15 +172,18 @@ export function MarkGrid() {
       Object.assign(pointer, { x: e.clientX - area.left, y: e.clientY - area.top });
       return pointer.y > 0 && pointer.y < area.height;
     };
+    const onPage = ({ target }: PointerEvent) =>
+      target instanceof Element && page.contains(target) && !target.closest(CONTROLS);
     const move = (e: PointerEvent) => {
       if (still || e.pointerType !== 'mouse') return;
       const was = pointer.over;
-      pointer.over = place(e);
+      // Over a control, or anything on top of the page, it leaves the pointer to that.
+      const inside = place(e);
+      pointer.over = inside && onPage(e);
       if (was || pointer.over) go();
     };
     const press = (e: PointerEvent) => {
-      const on = e.target as Element;
-      if (still || !page.contains(on) || on.closest('a, button, input, label, [role=dialog], [role=listbox]')) return;
+      if (still || !onPage(e)) return;
       place(e);
       ring = { x: pointer.x, y: pointer.y, age: 0 };
       go();
@@ -208,11 +213,14 @@ export function MarkGrid() {
   return (
     <>
       <canvas ref={canvas} aria-hidden className='pointer-events-none absolute inset-0 -z-10 size-full' />
-      <span
-        ref={spot}
-        aria-hidden
-        className='pointer-events-none size-[120px] shrink-0 min-[1100px]:absolute min-[1100px]:top-1/2 min-[1100px]:left-[calc(75%+150px)] min-[1100px]:size-[180px] min-[1100px]:-translate-1/2'
-      />
+      <div className='relative flex w-full flex-col items-center'>
+        <span
+          ref={spot}
+          aria-hidden
+          className='pointer-events-none mb-8 size-[120px] shrink-0 min-[1200px]:absolute min-[1200px]:top-1/2 min-[1200px]:left-[calc(75%+150px)] min-[1200px]:mb-0 min-[1200px]:size-[180px] min-[1200px]:-translate-1/2'
+        />
+        {children}
+      </div>
     </>
   );
 }
