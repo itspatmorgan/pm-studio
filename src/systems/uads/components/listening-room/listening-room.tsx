@@ -28,6 +28,8 @@ const sleeves: { id: RecordId; name: string; src: string }[] = [
   { id: 'noir', name: 'Noir', src: noirSleeve },
   { id: 'childs-play', name: 'Child’s Play', src: childsPlaySleeve },
 ];
+/** The room under its first record, for a small picture of it. */
+export const roomPicture = rooms.ocean.src;
 /** How long the room stays as it is by day once it's in view, before the first record goes on. */
 const WAITS = 1100;
 
