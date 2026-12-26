@@ -85,7 +85,7 @@ export default function MainNav({ sectionNav, phone, where }: MainNavProps) {
           className='flex h-12 shrink-0 items-center gap-1 border-b border-sidebar-border surface-docked px-2 [&>a]:size-10 [&>button]:size-10 [&_a]:text-sidebar-accent-foreground [&_button]:text-sidebar-accent-foreground [&_button[aria-expanded=true]]:bg-sidebar-foreground/10'
         >
           <RailLink to='/' label={APP_NAME} className='active:scale-95'>
-            <Logo className='h-3.5 w-auto' />
+            <Logo width={18} height={18} />
           </RailLink>
           <div className='flex min-w-0 flex-1 items-center'>
             <PlaceMenu places={places} />
@@ -107,7 +107,7 @@ export default function MainNav({ sectionNav, phone, where }: MainNavProps) {
       className='flex w-12 shrink-0 flex-col items-center gap-1 border-r border-sidebar-border surface-docked py-3'
     >
       <RailLink to='/' label={APP_NAME} className='active:scale-95'>
-        <Logo className='h-3.5 w-auto' />
+        <Logo width={18} height={18} />
       </RailLink>
       <RailButton label='Search (⌘K)' onClick={openPalette}>
         <HugeiconsIcon icon={Search01Icon} size={16} />

@@ -423,9 +423,6 @@ button.spot {
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-.cropped {
-  left: calc(100% - var(--wide) * 0.24);
-}
 @media (max-width: 1099px) {
   .hidden {
     position: static;

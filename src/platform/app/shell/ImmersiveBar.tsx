@@ -171,11 +171,11 @@ export default function ImmersiveBar({
             onClick={() => wake(SETTLE.touch)}
             className={cn(railButton, control)}
           >
-            <Logo className='h-3.5 w-auto' />
+            <Logo width={18} height={18} />
           </button>
         ) : (
           <RailLink to='/' label={APP_NAME} className={cn(control, 'active:scale-95')}>
-            <Logo className='h-3.5 w-auto' />
+            <Logo width={18} height={18} />
           </RailLink>
         )}
         {/* Opens quickly and eases in, settles a little quicker and eases out; its contents fade a little ahead of the

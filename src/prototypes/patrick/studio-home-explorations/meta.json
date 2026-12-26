@@ -8,7 +8,6 @@
   "systemId": "h3km0jrgm7p9zny3",
   "order": [
     "hidden-mark.tsx",
-    "hidden-mark-large.tsx",
     "second-round",
     "second-round/two-marks.tsx",
     "second-round/one-mark.tsx",
