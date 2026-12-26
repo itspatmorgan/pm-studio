@@ -80,9 +80,11 @@ export type Disc = {
    * The back of its sleeve, in the colours of its front: the card, what is printed on it, and an ink for each instrument.
    * `painted` is a square picture for the card, if it has one. It is printed over in the front's heavy type, down its left
    * three fifths, so those have to be dark and quiet.
-   * `title` is the title's own lettering, cut out of the front, for a back with a picture.
+   * `title` is the title's own lettering, cut out of the front, for a back with a picture, and `lettering` is what goes
+   * with it (sans if it isn't said). On a phone the instruments stand where the picture is `open`: above, in its sky, or
+   * below (if it isn't said), under what is in its upper half.
    */
-  back: { paper: string; ink: string; inks: string[]; painted?: string; title?: string };
+  back: { paper: string; ink: string; inks: string[]; painted?: string; title?: string; lettering?: 'sans' | 'serif'; open?: 'above' | 'below' };
   /** How this record was made, and only this one. What every record shares is in the insert (_components/Insert.tsx). */
   notes: [string, string][];
   /** For someone who can't see the room. */

@@ -162,7 +162,10 @@
 }
 .painted h2 img {
   display: block;
-  height: 0.8em;
+  width: auto;
+  max-width: 4.1em;
+  height: auto;
+  max-height: 0.8em;
   /* Its round letters dip under the line the others stand on. */
   margin: 0 0 -0.018em 0.05em;
 }
@@ -185,6 +188,7 @@
   width: 5.6em;
   color: var(--part);
   font: inherit;
+  white-space: nowrap;
 }
 .painted .score svg {
   height: 1.85em;
@@ -214,6 +218,21 @@
 .painted .notes dt::after {
   content: ':';
 }
+.painted[data-lettering='serif'],
+.painted[data-lettering='serif'] header p,
+.painted[data-lettering='serif'] .notes {
+  font-family: Newsreader, Georgia, serif;
+}
+.painted[data-lettering='serif'] {
+  font-size: calc(var(--big) / 36);
+}
+.painted[data-lettering='serif'] .score th {
+  width: 5.3em;
+  font-weight: 600;
+}
+.painted[data-lettering='serif'] .notes {
+  width: 23em;
+}
 @media (max-aspect-ratio: 1) {
   /* The same square, with less on it: the instruments take the wall under the window, and the notes stand below the
      sleeve, at a size to read. */
@@ -235,6 +254,20 @@
     width: 72%;
     margin: 0;
   }
+  .painted[data-open='above'] header,
+  .painted[data-open='above'] .score {
+    width: 77%;
+  }
+  .painted[data-lettering='serif'] .score th {
+    width: 6.5em;
+  }
+  .painted[data-open='above'] h2 img {
+    max-width: 3.85em;
+  }
+  .painted[data-open='above'] .score {
+    align-self: start;
+    margin-top: 5%;
+  }
   .painted .score th,
   .painted .score td {
     height: calc(var(--big) * 0.083);
@@ -242,7 +275,7 @@
   .painted .score svg {
     height: calc(var(--big) * 0.066);
   }
-  .painted .notes {
+  .painted[class] .notes {
     position: absolute;
     top: 100%;
     left: 0;
