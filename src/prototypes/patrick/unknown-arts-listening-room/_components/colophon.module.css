@@ -215,45 +215,60 @@
   content: ':';
 }
 @media (max-aspect-ratio: 1) {
-  /* The sleeve is taller than its picture, so the wall goes on up, with the instruments across it, and the words stand
-     beside the man in the street. */
+  /* The same square, with less on it: the instruments take the wall under the window, and the notes stand below the
+     sleeve, at a size to read. */
   .painted {
     display: grid;
-    padding: 1.1rem 1.1rem 1.2rem;
-    background:
-      linear-gradient(var(--paper), #0000 7%) bottom / 100% var(--big) no-repeat local,
-      var(--picture) bottom / 100% var(--big) no-repeat local,
-      var(--paper);
-    font-size: 0.8rem;
+    grid-template-rows: auto 1fr;
+    padding: 5% 5.2%;
+    overflow: visible;
+    font-size: max(0.75rem, var(--big) / 38);
   }
-  .painted header,
-  .painted .score {
-    width: 100%;
+  .painted header {
+    width: 60%;
   }
   .painted h2 {
-    font-size: 3.1rem;
+    font-size: calc(var(--big) * 0.15);
   }
   .painted .score {
-    margin: 1.1rem 0;
+    align-self: end;
+    width: 72%;
+    margin: 0;
   }
   .painted .score th,
   .painted .score td {
-    height: 1.75rem;
+    height: calc(var(--big) * 0.083);
   }
   .painted .score svg {
-    height: 1.4rem;
+    height: calc(var(--big) * 0.066);
   }
   .painted .notes {
-    display: grid;
-    align-content: end;
-    width: 57%;
-    /* The picture starts under the instruments, however short the screen: the rest is there to scroll to. */
-    min-height: calc(var(--big) - 3rem);
-    padding: 0;
-    font-size: 0.75rem;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    box-sizing: border-box;
+    /* From the sleeve's left edge to the screen's margin. */
+    width: calc(50vw + var(--big) / 2 - 1rem);
+    /* Clear of the strip at the foot of the screen. */
+    padding: 1.1rem 0 8rem;
+    color: #f7f0e4;
+    font-size: max(0.8125rem, 0.84em);
+    mask: none;
+    animation: under 0.5s 0.55s backwards;
   }
   .painted .notes > div {
-    padding-bottom: 0;
+    text-wrap: pretty;
+  }
+  .painted .notes > div + div {
+    padding-top: 0.5em;
+  }
+  [data-leaving] .notes {
+    opacity: 0;
+  }
+}
+@keyframes under {
+  from {
+    opacity: 0;
   }
 }
 .painted::after {
