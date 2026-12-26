@@ -16,6 +16,7 @@ A record is one folder here, and the folder is everything there is to it: its mu
 | `hosted-media/film.mp4` | Its film | `film.py` |
 | `hosted-media/sleeve-painted.jpg`, `sleeve.jpg` | Its sleeve, as the model painted it and trimmed to the card | `sleeve.py` |
 | `words.ts` | Its poem, if it has one | You |
+| `place/` | Where it takes the room, if it takes it anywhere: the place itself (`there`), `parts`, which says what is what in it, and whatever the way of getting there needs (`Place` in `record.ts`) | You |
 
 Nothing in one record's folder is used by another record.
 

@@ -7,6 +7,9 @@ import pad from './hosted-media/parts/pad.aac';
 import synths from './hosted-media/parts/synths.aac';
 import bass from './hosted-media/parts/bass.aac';
 import percussion from './hosted-media/parts/percussion.aac';
+import there from './place/there.webp';
+import later from './place/later.webp';
+import parts from './place/parts.png';
 import measured from './measured.json';
 
 export const childsPlay: Disc = {
@@ -31,6 +34,8 @@ export const childsPlay: Disc = {
       ['Pictures from', 'A Visit to Santa, 1963', 'A Penneys toy commercial', 'Someone’s home movie of a fairground', 'Coney Island, U.S.A., 1952'],
     ],
   },
+  // The rides light up as the film gets to its own, and the fireworks go up with the film's.
+  place: { by: 'flare', there, later, parts, dusk: [70, 156], rides: [149, 166], fireworks: 201 },
   desk: {
     level: measured.level,
     late: measured.late,
@@ -50,6 +55,7 @@ export const childsPlay: Disc = {
     ['Stems', 'Nine. Keys, pad, lead synth, two synth arps, bass, percussion, and the returns from a convolution reverb and a delay.'],
     ['Film', 'Cut from A Visit to Santa (1963), a Penneys toy commercial, an amateur film of an amusement park, and Coney Island, U.S.A. (1952). Public domain, from the Prelinger Archives.'],
     ['Sleeve', 'Painted by a model, Nano Banana, asked for an electronic record from about 1977, by an illustrator remembering being six.'],
+    ['Room', 'Painted by the same model as a wooden pier, once in the late afternoon and once at dusk. The flare, the lights on the rides and the fireworks are drawn as it plays.'],
   ],
-  room: 'A listening room at the end of a sunny day: low golden light comes through a window behind you and lies across the oak slats, with the turning shadows of a hanging mobile in it, some of them red, yellow and blue. A projector throws a faded colour film onto the wall: toys, model trains, spinning teacups, a fairground. The fairground lights come on toward the end, and it finishes in fireworks. Candles burn in the corner. A record turns on the wall-mounted player.',
+  room: 'A listening room at the end of a sunny day: low golden light comes through a window behind you and lies across the oak slats, with the turning shadows of a hanging mobile in it, some of them red, yellow and blue. A projector throws a faded colour film onto the wall: toys, model trains, spinning teacups, a fairground. The fairground lights come on toward the end, and it finishes in fireworks. Candles burn in the corner. A record turns on the wall-mounted player. As the song begins the sun flares like the start of a home movie, and burns the walls away: the room is out on a wooden pier, with the sea behind it and a Ferris wheel far off along the beach. The day goes down slowly as it plays. The lights come on over the water, there are small silent fireworks a long way off, and then the flare brings the room back.',
 };

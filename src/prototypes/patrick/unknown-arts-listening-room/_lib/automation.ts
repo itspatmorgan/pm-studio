@@ -1,5 +1,5 @@
 // The mix, as it moves. Every record comes with its own fader moves, one set for each instrument, and they are the only
-// thing that changes the room while it plays: whatever happens to the light, you can see a fader doing it. Take hold of
+// thing that changes the room while it plays (the building itself, for a record that has a place, keeps the film's marks instead: _lib/place.ts): whatever happens to the light, you can see a fader doing it. Take hold of
 // one and what you do is kept on top of the move, so the song still rises and rests, by your measure.
 import { EVERY, type Disc } from '../_records/record';
 

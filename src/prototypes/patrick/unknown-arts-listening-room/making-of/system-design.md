@@ -58,6 +58,12 @@ If a song needs something that isn't on the menu, it's added to the room, not to
 
 An early version of the room brightened and dimmed by itself, which made it hard to tell what your own hand was doing. The rule since then is that only the faders change the room during a song.
 
+The building is the one exception, and it keeps to the film's own marks. It starts to change as the needle comes down, and the change is over as the picture opens. At The End it all goes back. How it changes belongs to the record.
+
+In *Ocean of Memories* the tide comes in with the needle, the walls turn to stone while the title is up, and the last of them is over as the picture opens. They turn back at The End, and the tide goes out under the credits. In between, the faders have the new place just as they had the old one: the current moves the sea outside, and the deep is how far out you can see.
+
+In *Noir* a car goes by outside, and wherever its headlights sweep through the blinds, the room is a detective's office. The shader works out each stripe from where the car is and where the windows are, so they slide and lean as they would. The neon catches last, burns for a while, goes out and comes back. Twice more a car goes by with the horns, and once someone stops at the windows. In *Child's Play* the sun flares as it does at the start of a home movie, and burns the walls away to a pier. There the day also goes down over the song, which no fader does. It's slow, it goes one way, and it follows the film: the lights over the water come on with the film's fairground, and the fireworks go up with the film's.
+
 ```mermaid
 flowchart LR
   accTitle: How a fader changes the sound and the room

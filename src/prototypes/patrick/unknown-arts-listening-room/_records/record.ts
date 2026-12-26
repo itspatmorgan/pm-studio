@@ -22,6 +22,25 @@ export type DeskSpec = {
     moves: number[];
   }[];
 };
+/**
+ * Another place, painted over the photograph of the room so that everything in it stands exactly where it stood. `there` is
+ * the place, and `parts` says what is what in it: red for the things that stay and green for what is seen through its
+ * openings. What brings it is one of three things, and each needs something of its own:
+ *
+ * - The `tide` comes in over the floor and the walls turn to stone. `flooded` is the room with the sea in it, and `bare` the
+ *   room with nothing standing in it, for what is behind a stone as it turns. Blue in its `parts` is all but the rugs.
+ * - `headlights` go by outside, and wherever they have been, it is the other place. It has a neon sign, which catches last.
+ *   Later on more `cars` go by, and `someone` stops outside the windows: when, in seconds.
+ * - A `flare`, as at the start of a reel of home movies, burns the walls away. `later` is the same place at dusk. The day goes
+ *   down between the two times in `dusk`, the lights of the rides come on between those in `rides`, and there are `fireworks`
+ *   from then on: all in seconds. Blue in its `parts` is the sea,
+ *   and where there is no opening, the curtain that the breeze moves.
+ */
+export type Place = { there: string; parts: string } & (
+  | { by: 'tide'; flooded: string; bare: string }
+  | { by: 'headlights'; cars: number[]; someone: number[] }
+  | { by: 'flare'; later: string; dusk: [number, number]; rides: [number, number]; fireworks: number }
+);
 export type Disc = {
   /** The name of its folder. */
   id: string;
@@ -46,6 +65,8 @@ export type Disc = {
   film: { src: string; colour: boolean; tint: [number, number, number]; lettering: 'serif' | 'heavy' | 'blocks'; opens: number; ends: number; credits: number; billing: [string, ...string[]][] };
   /** Words the projector burns into the film, and when. */
   words?: { from: number; to: number; lines: string[] }[];
+  /** Where it takes you, if it takes you anywhere: the same room built as another place, which the walls turn into as it begins (_lib/place.ts). */
+  place?: Place;
   desk: DeskSpec;
   /** How much of the daylight is left while it plays, 0 to 1. */
   day: number;
