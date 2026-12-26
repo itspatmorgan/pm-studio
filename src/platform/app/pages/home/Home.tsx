@@ -13,17 +13,37 @@ import { cn } from '#studio/runtime';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon } from '@hugeicons/core-free-icons';
 import { Card } from '@/platform/systems/studio/components/card';
-import { APP_NAME, TAGLINE } from '@/platform/app/data/config';
+import { APP_NAME, TAGLINE_PARTS } from '@/platform/app/data/config';
 import { homeExtensions, installedModules, sectionPath } from '@/platform/app/extensions';
 import { Board } from '@/platform/modules/prototypes/featured/Board';
 import { useMyName } from '@/platform/app/data/files';
 import { useOpenPalette } from '@/platform/app/shell/paletteContext';
 import { useOwnSearch } from '@/platform/app/shell/pageSearch';
+import { MarkGrid } from './MarkGrid';
 
 const rootApi = getRouteApi('__root__');
 // The front page's search works in place (CommandPaletteDialog.tsx), loaded with the palette's list as the page opens.
 const loadSearch = () => import('@/platform/app/shell/CommandPaletteDialog');
 const InlineSearch = lazy(() => loadSearch().then(m => ({ default: m.InlineSearch })));
+
+// The tagline, with the names the studio links (taglineLinks in studio.config.json). Pointing at Design Studio's calls its
+// mark (MarkGrid.tsx).
+const tagline =
+  TAGLINE_PARTS.length > 0 &&
+  TAGLINE_PARTS.map(({ text, to }) =>
+    to ? (
+      <a
+        key={text}
+        href={to}
+        data-calls-mark={text === 'Design Studio' ? '' : undefined}
+        className='rounded-sm text-foreground underline decoration-foreground/25 decoration-1 underline-offset-4 transition-colors outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring'
+      >
+        {text}
+      </a>
+    ) : (
+      text
+    ),
+  );
 
 export default function Home() {
   const manifest = rootApi.useLoaderData();
@@ -69,48 +89,52 @@ export default function Home() {
   );
   // With a board, the front page is a welcome first and a gallery second, like an assistant's home. The first screen is
   // the greeting, one large search that works in place, and under it a row of ways in (each section on the rail), all
-  // centred a little above the middle over a faint dot field. The board starts just below, its first row showing under a
-  // fade so the page asks to be scrolled. The fade lifts once you do.
+  // centred under Design Studio's mark, which is hidden in a faint grid (MarkGrid.tsx). Everything follows at set
+  // distances, with only the room above and below growing a little with the window, so no height is left over and the
+  // board starts high. The grid runs to the window's top edge, under the immersive bar (data-full-bleed, App.tsx), and
+  // the words keep clear of the bar by --studio-bar-room. The board starts just below, its first row showing under a fade
+  // so the page asks to be scrolled. The fade lifts once you do.
   if (hasBoard) {
     const field =
       'h-14 rounded-2xl bg-background px-5 text-base ring-1 ring-border shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] transition-shadow focus-within:ring-2 focus-within:ring-ring hover:ring-foreground/20';
     const places = installedModules().filter(({ app }) => app.rail === 'top');
     return (
-      <div className='relative w-full'>
-        <section className='relative isolate z-10 flex min-h-[56svh] flex-col items-center justify-center px-5 pt-12 pb-10'>
-          <div
-            aria-hidden
-            className='pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(var(--border)_1px,transparent_1.5px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_50%_58%_at_50%_46%,black_15%,transparent_72%)]'
-          />
-          <span ref={top} aria-hidden className='absolute top-0 h-20 w-px' />
-          <h1 className='text-center text-[30px] leading-tight font-semibold tracking-tight text-balance text-foreground sm:text-[38px]'>
-            {heading}
-          </h1>
-          {!local && TAGLINE && <p className='mt-2 text-center text-base text-muted-foreground'>{TAGLINE}</p>}
-          <div className='mt-8 w-full max-w-[600px]'>
-            <Suspense
-              fallback={
-                <div className={cn('flex items-center gap-2.5 text-muted-foreground', field)}>
-                  <HugeiconsIcon icon={Search01Icon} size={16} />
-                  Search the studio
-                </div>
-              }
-            >
-              <InlineSearch className={field} placeholder='Search the studio' />
-            </Suspense>
-          </div>
-          <nav aria-label='Sections' className='mt-4 flex flex-wrap justify-center gap-2'>
-            {places.map(({ spec, app }) => (
-              <Link
-                key={spec.id}
-                to={sectionPath(spec) as never}
-                className='flex h-8 items-center gap-1.5 rounded-full bg-background px-3 text-[13px] text-muted-foreground ring-1 ring-border transition-colors outline-none hover:text-foreground hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring'
+      <div data-full-bleed='' className='relative w-full'>
+        {/* Not clipped: the search's results hang below it. */}
+        <section className='relative isolate z-10 px-5 pt-[calc(var(--studio-bar-room,2.5rem)+0.5rem)] pb-10 sm:pt-[calc(var(--studio-bar-room,2.5rem)+clamp(0.5rem,3.5svh,3rem))] sm:pb-[clamp(2.5rem,6.5svh,5rem)]'>
+          <MarkGrid>
+            <span ref={top} aria-hidden className='absolute top-0 h-20 w-px' />
+            <h1 className='text-center text-[clamp(32px,1.5rem+2vw,48px)] leading-[1.1] font-semibold tracking-[-0.04em] text-balance text-foreground'>
+              {heading}
+            </h1>
+            {!local && tagline && (
+              <p className='mt-3 text-center text-base text-balance text-muted-foreground'>{tagline}</p>
+            )}
+            <div className='mt-8 w-full max-w-[600px]'>
+              <Suspense
+                fallback={
+                  <div className={cn('flex items-center gap-2.5 text-muted-foreground', field)}>
+                    <HugeiconsIcon icon={Search01Icon} size={16} />
+                    Search the studio
+                  </div>
+                }
               >
-                <HugeiconsIcon icon={app.icon} size={14} />
-                {app.navLabel ?? spec.label}
-              </Link>
-            ))}
-          </nav>
+                <InlineSearch className={field} placeholder='Search the studio' />
+              </Suspense>
+            </div>
+            <nav aria-label='Sections' className='mt-4 flex flex-wrap justify-center gap-2'>
+              {places.map(({ spec, app }) => (
+                <Link
+                  key={spec.id}
+                  to={sectionPath(spec) as never}
+                  className='flex h-8 items-center gap-1.5 rounded-full bg-background px-3 text-[13px] text-muted-foreground ring-1 ring-border transition-colors outline-none hover:text-foreground hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring'
+                >
+                  <HugeiconsIcon icon={app.icon} size={14} />
+                  {app.navLabel ?? spec.label}
+                </Link>
+              ))}
+            </nav>
+          </MarkGrid>
         </section>
         <Board manifest={manifest} />
         <div
@@ -127,7 +151,7 @@ export default function Home() {
     <main className='mx-auto w-full max-w-xl px-4 pt-[12vh] pb-10'>
       <header className='mb-6'>
         <h1 className='text-center text-2xl font-semibold tracking-tight text-foreground'>{heading}</h1>
-        {!local && TAGLINE && <p className='mt-1.5 text-center text-sm text-muted-foreground'>{TAGLINE}</p>}
+        {!local && tagline && <p className='mt-1.5 text-center text-sm text-muted-foreground'>{tagline}</p>}
       </header>
       <Card className='gap-0 py-0 pb-1'>
         {/* The panel's first row is its search: one piece of the panel, flush with its edges and divided from the sections by a line,

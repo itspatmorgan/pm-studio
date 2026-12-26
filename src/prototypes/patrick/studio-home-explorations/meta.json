@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "title": "Studio home explorations",
+  "created": "2026-12-26",
+  "cover": "auto",
+  "studioId": "a1dyk2tyvhrvgrqh",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "h3km0jrgm7p9zny3",
+  "order": [
+    "hidden-mark.tsx",
+    "second-round",
+    "second-round/two-marks.tsx",
+    "second-round/one-mark.tsx",
+    "second-round/one-mark-left.tsx",
+    "first-round",
+    "first-round/in-braille.tsx",
+    "first-round/open-paper.tsx",
+    "first-round/drawn-today.tsx",
+    "first-round/straight-to-the-work.tsx"
+  ]
+}

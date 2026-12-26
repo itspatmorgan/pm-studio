@@ -92,6 +92,8 @@ The front page as a board of the prototypes a studio leads with. Documented in `
 
 - In `src/platform/modules/prototypes/`: `featured/` with its test, `node/featured.ts`, `server.ts` with its test, `owns` in `module.ts`, `viewer/usePrototypeActions.tsx`. The live preview a tile and a visual share: `src/platform/app/items/LivePreview.tsx`. The host its tiles draw in (`prototypes/card`): `src/platform/app/artifacts/resolveArtifact.ts`, `src/platform/core/fileTypes.ts`. `build-manifest.js`, `src/platform/app/data/types.ts`, `src/platform/api/ui.ts`.
 - `Home.tsx`, with the larger search and its results on focus (`CommandPaletteDialog.tsx`, `pageSearch.ts`), which can go alone.
+- Home's grid with Design Studio's mark hidden in it: `src/platform/app/pages/home/MarkGrid.tsx`. It draws Design Studio's mark, not this studio's, so it can go upstream once Design Studio takes its new mark.
+- Links in the tagline, which can go alone: `taglineLinks` and `taglineParts` in `src/platform/core/config.ts` and its test, `studio.config.schema.json`, `src/platform/app/data/config.ts` and `Home.tsx`.
 
 ## 9. Files kept outside Git
 
@@ -112,7 +114,7 @@ A picture on every card and every shared link, captured from the item itself. Do
 
 ## Stays here
 
-- **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx`, `src/index.html`, and the icons and share image in `public/`.
+- **PM Studio's own identity** (`AGENTS.team.md`): `src/platform/app/shell/Logo.tsx` and the size it's shown at (`MainNav.tsx`, `ImmersiveBar.tsx`), `src/index.html`, and the icons and share image in `public/`.
 - **Deploying**: `wrangler.jsonc`, `site-worker.js`, `public/_headers`, `.github/workflows/deploy.yml`, `.github/workflows/media-cleanup.yml`. `site-worker.js` runs for published functions (`src/modules/functions/`), and for videos, because Safari plays a video only from a server that answers for part of one.
 - **Team content in platform tests**: `agent-skills.test.js`, `contributor-preferences.test.js` and `src/platform/modules/systems/content/content.test.ts` name this studio's own system, since the samples they named were deleted.
 - **Tooling**: `.claude/launch.json`, `sharp` and `packageManager` in `package.json`.
