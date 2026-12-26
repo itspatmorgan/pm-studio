@@ -1,9 +1,9 @@
 /** @studio-id dvtw090yz55hrvky */
 import { useRef, useState, type CSSProperties } from 'react';
-import { Chips, Home, Line, NAME, Search, useSearch, type Whose } from './_components/parts';
-import { PixelGrid, roomFor } from './_components/pixel-grid';
-import { useWidth } from './_components/use-width';
-import styles from './_components/home.module.css';
+import { Chips, Home, Line, NAME, Search, useSearch, type Whose } from '../_components/parts';
+import { PixelGrid, roomFor } from '../_components/pixel-grid';
+import { useWidth } from '../_components/use-width';
+import styles from '../_components/home.module.css';
 
 // Home as it's laid out today, with the grid turned inside out: clear around the words and there at the sides, where Patrick's
 // mark and Design Studio's come up out of it, in its own dots. Each fills in when its name is pointed at.

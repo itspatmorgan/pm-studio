@@ -409,6 +409,30 @@ button.spot {
   }
 }
 
+/* The third round: one mark, hidden in the grid */
+.quiet {
+  min-height: max(460px, 56svh);
+}
+.hidden {
+  position: absolute;
+  top: 50%;
+  /* The middle of the room beside the words. */
+  left: calc(75% + 150px);
+  width: var(--wide);
+  height: var(--wide);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.cropped {
+  left: calc(100% - var(--wide) * 0.24);
+}
+@media (max-width: 1099px) {
+  .hidden {
+    position: static;
+    transform: none;
+  }
+}
+
 /* Straight to the work */
 .short {
   display: grid;
