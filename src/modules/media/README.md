@@ -84,6 +84,7 @@ The gateway ([gateway/worker.js](gateway/worker.js)) holds the bucket. The publi
 - A GitHub Actions OIDC token reads when its `repository` is the studio's and its audience is the gateway. The `scope` job in `.github/workflows/checks.yml` asks for one (`id-token: write`). A fork's pull request gets none, so it can't read the media.
 - Deleting and listing the bucket are narrower: an Admin of the repository (`pnpm media prune`, `purge`), or a GitHub Actions OIDC token from `.github/workflows/media-cleanup.yml` run from the default branch (`branch`), so a branch can't change what it deletes.
 - Cached pictures follow the same rules: reading them needs read access, keeping one needs push access, and listing and deleting them are cleanup's. One more may keep them (never files): a GitHub Actions OIDC token from `.github/workflows/deploy.yml` run from the default branch, so pictures the deploy takes of what was missing reach everyone.
+- A GitHub Actions OIDC token works for only a few minutes, less than taking many pictures does, so each request asks `authorization` ([node/media.ts](node/media.ts)) for its credential, which gets a new one before the last runs out. Never hold one across a long job.
 - Anything else gets 401. With `VISIBILITY` set to `"public"` in `wrangler.jsonc`, anyone may read; uploading still needs push access.
 
 ## Settings

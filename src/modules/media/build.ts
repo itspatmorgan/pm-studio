@@ -14,7 +14,7 @@ export default {
     },
     async save({ names, dir, out }) {
       const { gateway } = readConfig();
-      if (gateway) await saveCached(gateway.replace(/\/+$/, ''), names, dir, out);
+      return gateway ? saveCached(gateway.replace(/\/+$/, ''), names, dir, out) : true;
     },
   },
   async prepare({ root, out }) {

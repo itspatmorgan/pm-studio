@@ -245,7 +245,7 @@ export type ModuleBuild<Data = unknown> = {
   keeps?: { folder: string; manifest: string };
   /** Keeps captured cover pictures for everyone, somewhere besides Git (src/platform/node/lib/cover-pictures.ts), such as
    *  a bucket. `fetch` writes the named pictures it has into `dir` and says how many; `save` keeps the named pictures from
-   *  `dir`. Both may skip what they can't do (no access) and say so through `out`. */
+   *  `dir` and says whether it has them all, or keeps none here. Both may skip what they can't do (no access) and say so through `out`. */
   covers?: CoverStore;
 };
 
@@ -259,7 +259,7 @@ export type CoverStore = {
     names: string[];
     dir: string;
     out: { log(message: string): void; warn(message: string): void };
-  }): Promise<void>;
+  }): Promise<boolean>;
 };
 
 const ID = /^[a-z][a-z0-9-]*$/;

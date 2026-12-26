@@ -11,7 +11,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
-import { COVER_THEMES, coverPictureName, type CoverRequest, type CoverTheme } from '../../core/cover.ts';
+import {
+  COVERS_PATH,
+  COVER_PICTURE,
+  COVER_THEMES,
+  coverPictureName,
+  type CoverRequest,
+  type CoverTheme,
+} from '../../core/cover.ts';
 import type { CoverStore } from '../../core/modules/index.ts';
 import { SHARE_HEIGHT, SHARE_WIDTH, sharePictureName } from '../../core/share.ts';
 import { previewUrl, type Config } from '../../modules/view/preview/address.ts';
@@ -84,16 +91,87 @@ export async function fetchCovers(requests: CoverRequest[], out: Out): Promise<n
   return fetched;
 }
 
-/** Keeps pictures taken here with every module that keeps them for everyone. */
-export async function saveCovers(names: string[], out: Out) {
-  if (!names.length) return;
+/** The last picture the published studio (`published`, its address) shows of each card whose own isn't here yet, by the
+ * permanent ID of the file it's of, fetched so a build can publish them again. A new version of the studio then goes out
+ * showing its cards as they last looked, not empty, until the new pictures are taken. */
+export async function lastCovers(
+  requests: CoverRequest[],
+  published: string,
+  out: Out,
+): Promise<Record<string, string>> {
+  const root = new URL(published.endsWith('/') ? published : `${published}/`);
+  const last: Record<string, string> = {};
+  try {
+    const answer = await fetch(new URL('prototypes/manifest.json', root));
+    if (!answer.ok) throw new Error(`its manifest answered ${answer.status}`);
+    const { covers = {} } = (await answer.json()) as { covers?: Record<string, string> };
+    fs.mkdirSync(COVERS_DIR, { recursive: true });
+    const queue = requests.filter(r => !r.kind && r.target.artifactId && missingPictures([r]).length);
+    const bring = async ({ target }: CoverRequest) => {
+      const key = covers[target.artifactId!];
+      if (!key) return;
+      const names = COVER_THEMES.map(theme => coverPictureName(key, theme));
+      if (!names.every(name => COVER_PICTURE.test(name))) return;
+      for (const name of names.filter(name => !kept(name))) {
+        const picture = await fetch(new URL(`${COVERS_PATH}/${name}`, root));
+        // A host may answer for a file it doesn't have with the app's own page.
+        if (!picture.ok || !picture.headers.get('content-type')?.startsWith('image/webp')) return;
+        const partial = path.join(COVERS_DIR, `.${name}`);
+        fs.writeFileSync(partial, Buffer.from(await picture.arrayBuffer()));
+        fs.renameSync(partial, path.join(COVERS_DIR, name));
+      }
+      last[target.artifactId!] = key;
+    };
+    await Promise.all(
+      Array.from({ length: 8 }, async () => {
+        for (let next = queue.shift(); next; next = queue.shift()) await bring(next);
+      }),
+    );
+  } catch (error) {
+    out.warn(
+      `[covers] couldn't read every last picture from ${root.href}: ${(error as Error).message}. Those cards draw their pages.`,
+    );
+  }
+  return last;
+}
+
+/** Keeps pictures taken here with every module that keeps them for everyone, and says whether each has them all. */
+export async function saveCovers(names: string[], out: Out): Promise<boolean> {
+  let all = true;
+  if (!names.length) return all;
   for (const [id, store] of stores()) {
     try {
-      await store.save({ names, dir: COVERS_DIR, out });
+      if (!(await store.save({ names, dir: COVERS_DIR, out }))) all = false;
     } catch (error) {
+      all = false;
       out.warn(`[covers] ${id} couldn't keep pictures: ${(error as Error).message}`);
     }
   }
+  return all;
+}
+
+// How many pictures are taken before they're kept.
+const KEEP_EVERY = 24;
+
+/** Keeps pictures while more are being taken, a few at a time, so a run that's stopped partway loses only the last of
+ * them. `add` never waits; `done` does. The first time they can't be kept, it stops trying. */
+export function keepAsTaken(out: Out, save = saveCovers) {
+  const waiting: string[] = [];
+  let last: Promise<boolean> = Promise.resolve(true);
+  const flush = () => {
+    const names = waiting.splice(0);
+    last = last.then(able => able && save(names, out));
+  };
+  return {
+    add(name: string) {
+      waiting.push(name);
+      if (waiting.length >= KEEP_EVERY) flush();
+    },
+    done() {
+      flush();
+      return last;
+    },
+  };
 }
 
 // Playwright's browser, one of your own (CHROME_PATH), or the Chrome this computer has.
@@ -115,12 +193,12 @@ async function openBrowser() {
 const PAGES_AT_ONCE = Math.max(2, Math.min(8, os.availableParallelism()));
 
 /** Takes the requests' pictures on a running studio (`base`, such as http://localhost:5173/), in both colour modes, and
- * returns the names of the files written. A page that fails to draw is reported and skipped: its card stays live. */
+ * returns the names of the files written, saying each as it's written (`taken`). A page that fails to draw is reported and skipped: its card stays live. */
 export async function captureCovers(
   base: string,
   requests: CoverRequest[],
   out: Out,
-  atOnce = PAGES_AT_ONCE,
+  { atOnce = PAGES_AT_ONCE, taken }: { atOnce?: number; taken?: (name: string) => void } = {},
 ): Promise<string[]> {
   if (!requests.length) return [];
   const root = new URL(base.endsWith('/') ? base : `${base}/`);
@@ -141,6 +219,7 @@ export async function captureCovers(
       fs.writeFileSync(partial, await encode(await page.screenshot({ type: 'png' }), request));
       fs.renameSync(partial, path.join(COVERS_DIR, name));
       written.push(name);
+      taken?.(name);
     } catch (error) {
       const message = (error as Error).message.split('\n')[0]!.replace(/ at https?:\/\/\S+/, '');
       // The studio went away (stopped, or restarting after a change to its build): nothing more can be taken.

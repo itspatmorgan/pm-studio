@@ -7,8 +7,9 @@ name: Deploy to Cloudflare
 #
 # A deploy publishes the code and waits for nothing else. The checks workflow type-checks and tests, and cover pictures
 # (src/platform/node/lib/covers.ts) are taken where people work: a studio takes one when what it draws changes, and Media
-# keeps it for everyone, this build included. A card without one draws its page until the `pictures` job below, which runs
-# once main is live, has taken it.
+# keeps it for everyone, this build included. A card whose picture is still to be taken keeps the last one the published
+# studio showed (--last-covers), or draws its page when it never had one, until the `pictures` job below, which runs once
+# main is live, has taken it. A pull request's preview draws those pages, so a reviewer sees the change.
 #
 # A pull request's deploy also comments its preview link on the pull request, with a link to each prototype it changes.
 #
@@ -67,10 +68,11 @@ jobs:
         run: pnpm media pull
       # As `pnpm build`, without the type check, which the checks workflow does.
       - name: Build
-        run: node src/platform/node/build/build-manifest.js --strict --deploy && node src/platform/node/check/check-modules.js && pnpm exec vite build
+        run: node src/platform/node/build/build-manifest.js --strict --deploy $LAST_COVERS && node src/platform/node/check/check-modules.js && pnpm exec vite build
         env:
           # Absolute image addresses for social cards (src/platform/context/publishing.md).
           STUDIO_PUBLIC_URL: https://studio.itspatmorgan.com/
+          LAST_COVERS: ${{ github.event_name != 'pull_request' && '--last-covers https://studio.itspatmorgan.com/' || '' }}
       - name: Count missing cover pictures
         id: pictures
         if: github.event_name != 'pull_request'
@@ -146,7 +148,8 @@ jobs:
     if: github.event_name != 'pull_request' && needs.deploy.outputs.missing != '0'
     runs-on: ubuntu-24.04
     concurrency:
-      # Only the newest matters: a later deploy counts what's still missing itself.
+      # Only the newest matters: a later deploy counts what's still missing itself. Pictures are kept as they're taken, so
+      # a run it stops leaves it less to do.
       group: pictures-${{ github.ref }}
       cancel-in-progress: true
     permissions:
@@ -178,3 +181,6 @@ jobs:
           newest=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
           if [ "$newest" != "$GITHUB_SHA" ]; then echo "A newer commit is deploying."; exit 0; fi
           pnpm exec wrangler deploy
+      # Fails when Media refuses them: the site has its pictures, but the next deploy would take every one again.
+      - name: Check they're kept for the next deploy
+        run: pnpm studio covers --keep --deploy

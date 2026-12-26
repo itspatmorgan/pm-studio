@@ -91,7 +91,7 @@ export default function covers() {
           const url = server.resolvedUrls?.local[0];
           if (take.length && url && !browserless) {
             try {
-              const written = await captureCovers(url, take, out, PAGES_AT_ONCE);
+              const written = await captureCovers(url, take, out, { atOnce: PAGES_AT_ONCE });
               if (written.length) out.log(`[covers] took ${take.map(r => r.label).join(', ')}`);
               await saveCovers(written, out);
             } catch (error) {

@@ -3,10 +3,13 @@
 //
 // pnpm studio covers --missing: prints how many pictures the cards want that aren't here, after fetching any a module keeps.
 //
+// pnpm studio covers --keep: takes none, and keeps the ones here with the modules that keep them for everyone. It fails
+// when they can't, so a deploy that would take every picture again next time says so.
+//
 // pnpm studio covers [--all] [--url <studio>]: takes the cover pictures index cards show (src/platform/node/lib/cover-pictures.ts),
 // and the pictures shared links show (src/platform/core/share.ts), that this studio doesn't have yet, after fetching any
 // a module keeps for everyone (ModuleBuild.covers), and keeps every picture they want with that module, so ones taken while it
-// couldn't (no access yet) reach everyone too. --all takes every one again, such as after a change to a shared component
+// couldn't (no access yet) reach everyone too. They're also kept as they're taken, so stopping it loses little. --all takes every one again, such as after a change to a shared component
 // a key doesn't follow. Run it against a running studio: pnpm dev, or pnpm build && pnpm preview
 // (--url http://localhost:4173/).
 //
@@ -18,6 +21,7 @@ import {
   COVERS_DIR,
   captureCovers,
   fetchCovers,
+  keepAsTaken,
   missingPictures,
   pictureNames,
   readyCovers,
@@ -46,6 +50,15 @@ try {
     console.log(coverRequests.filter(r => missingPictures([r]).length).length);
     process.exit(0);
   }
+  const here = () =>
+    [...new Set(coverRequests.flatMap(pictureNames))].filter(name => fs.existsSync(path.join(COVERS_DIR, name)));
+  if (args.includes('--keep')) {
+    const names = here();
+    if (!(await saveCovers(names, out)))
+      throw new Error('some pictures are only here, so the next build takes them again.');
+    console.log(`covers: ${names.length} pictures are kept for everyone.`);
+    process.exit(0);
+  }
   let take = coverRequests;
   if (!all) {
     await fetchCovers(coverRequests, out);
@@ -55,12 +68,14 @@ try {
     const answer = await fetch(new URL('prototypes/manifest.json', url)).catch(() => null);
     if (!answer?.ok) throw new Error(`No studio answered at ${url}. Start one with pnpm dev, or pass --url.`);
     console.log(`covers: taking ${take.length} of ${coverRequests.length}…`);
-    await captureCovers(url, take, out);
+    const keep = keepAsTaken(out);
+    try {
+      await captureCovers(url, take, out, { taken: keep.add });
+    } finally {
+      await keep.done();
+    }
   }
-  await saveCovers(
-    [...new Set(coverRequests.flatMap(pictureNames))].filter(name => fs.existsSync(path.join(COVERS_DIR, name))),
-    out,
-  );
+  await saveCovers(here(), out);
   const cards = coverRequests.filter(r => !r.kind).length;
   const ready = Object.keys(readyCovers(coverRequests)).length;
   console.log(
