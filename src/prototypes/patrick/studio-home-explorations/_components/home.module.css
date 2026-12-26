@@ -1,0 +1,345 @@
+/* Studio’s own neutral theme by its values, since a prototype can’t use the platform’s. UADS is assigned for its screens. */
+.home {
+  --paper: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+  --ink: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --soft: light-dark(oklch(0.5 0 0), oklch(0.708 0 0));
+  --line: light-dark(oklch(0.89 0 0), oklch(1 0 0 / 14%));
+  --focus: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
+  --edge: clamp(20px, 5.6vw, 80px);
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 15px / 1.5 "Geist Variable", system-ui, sans-serif;
+}
+.home :is(h1, h2, p, ul, figure) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home a {
+  color: inherit;
+  text-decoration: none;
+}
+.home :is(a, button, label):focus-visible,
+.search:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.light,
+.dark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dark {
+  display: none;
+}
+:is([data-color-mode="dark"], [class~="dark"]) .dark {
+  display: block;
+}
+:is([data-color-mode="dark"], [class~="dark"]) .light {
+  display: none;
+}
+
+/* What they share */
+.name {
+  margin-left: -0.05em !important;
+  font-size: clamp(52px, 7.2vw, 104px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+.says {
+  color: var(--soft);
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.4;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--soft);
+  cursor: text;
+}
+.search:hover {
+  border-color: color-mix(in oklab, var(--ink) 28%, transparent);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.home .search input:focus-visible {
+  outline: 0;
+}
+.search input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.rows {
+  /* Room for three, so a search with fewer doesn't move the page. */
+  min-height: 157px;
+}
+.rows li {
+  border-bottom: 1px solid var(--line);
+}
+.rows a,
+.none {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  padding: 14px 0;
+  line-height: 24px;
+}
+.rows a > :first-child {
+  font-size: 16px;
+  font-weight: 500;
+}
+.rows a:hover > :first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.rows a > :last-child,
+.none {
+  color: var(--soft);
+}
+.none {
+  display: block;
+}
+.featured {
+  position: relative;
+  padding: 0 24px 24px;
+}
+.featured h2 {
+  padding: 0 4px 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.featured > div {
+  display: flex;
+  gap: 16px;
+}
+.featured figure {
+  flex-basis: 0;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+/* In braille */
+.braille {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 600px) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  min-height: max(560px, 72svh);
+  padding: 88px var(--edge) 64px;
+}
+.field {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.words {
+  display: grid;
+  gap: 20px;
+}
+.words .search {
+  margin-top: 20px;
+}
+.words .rows {
+  margin-top: -12px;
+}
+
+/* On open paper */
+.open {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(0, 300px);
+  align-items: end;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 120px var(--edge) 72px;
+}
+.open::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(circle, color-mix(in oklab, var(--ink) 34%, transparent) 0.75px, transparent 1.1px) center top / 16px 16px;
+  content: "";
+  mask-image: linear-gradient(90deg, transparent 45%, black 82%), linear-gradient(black 55%, transparent);
+  mask-composite: intersect;
+}
+.mark {
+  width: 192px;
+  align-self: center;
+  justify-self: end;
+}
+
+/* Drawn today */
+.today {
+  position: relative;
+  height: max(560px, 72svh);
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--line);
+}
+.drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.drawing rect {
+  stroke: color-mix(in oklab, var(--ink) 70%, transparent);
+  stroke-width: 1;
+  animation: cut 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 14ms);
+  transform-box: fill-box;
+}
+@keyframes cut {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+}
+.cells {
+  position: absolute;
+  display: grid;
+  border: 1px solid color-mix(in oklab, var(--ink) 70%, transparent);
+  background: var(--paper);
+}
+.cells > header {
+  display: grid;
+  align-content: end;
+  gap: 16px;
+  padding: 28px;
+}
+.cells .search {
+  height: 64px;
+  padding: 0 28px;
+  border-width: 1px 0;
+  border-color: color-mix(in oklab, var(--ink) 70%, transparent);
+  border-radius: 0;
+}
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.trio a {
+  padding: 18px 28px;
+  font-weight: 500;
+}
+.trio a + a {
+  border-left: 1px solid color-mix(in oklab, var(--ink) 70%, transparent);
+}
+.trio a:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.drawn {
+  position: absolute;
+  right: 24px;
+  bottom: -34px;
+  display: flex;
+  gap: 16px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.drawn button {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* Straight to the work */
+.short {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  align-items: end;
+  gap: 24px 48px;
+  padding: 104px 28px 40px;
+}
+.short .name {
+  font-size: clamp(36px, 3.6vw, 52px);
+  letter-spacing: -0.045em;
+}
+.short .says {
+  margin-top: 12px;
+  font-size: 16px;
+}
+.short .search {
+  height: 48px;
+}
+
+@media (max-width: 860px) {
+  .braille {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 48px;
+    padding: 88px 20px 48px;
+  }
+  .braille > :last-child {
+    order: -1;
+  }
+  .open {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 112px 20px 56px;
+  }
+  .open::before {
+    mask-image: linear-gradient(90deg, transparent 35%, black 95%), linear-gradient(black, transparent 220px);
+  }
+  .mark {
+    display: none;
+  }
+  .short {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 96px 20px 32px;
+  }
+  .cells > header {
+    padding: 20px;
+  }
+  .cells .search {
+    padding: 0 20px;
+  }
+  .trio a {
+    padding: 16px 10px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .featured {
+    padding: 0 16px 16px;
+  }
+  .featured > div {
+    flex-direction: column;
+  }
+  .featured figure {
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawing rect {
+    animation: none;
+  }
+}

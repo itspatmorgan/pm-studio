@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "title": "Studio home explorations",
+  "created": "2026-12-26",
+  "cover": "auto",
+  "studioId": "a1dyk2tyvhrvgrqh",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "h3km0jrgm7p9zny3",
+  "order": [
+    "in-braille.tsx",
+    "open-paper.tsx",
+    "drawn-today.tsx",
+    "straight-to-the-work.tsx"
+  ]
+}
