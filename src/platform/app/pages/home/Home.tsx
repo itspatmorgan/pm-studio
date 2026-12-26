@@ -13,7 +13,7 @@ import { cn } from '#studio/runtime';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon } from '@hugeicons/core-free-icons';
 import { Card } from '@/platform/systems/studio/components/card';
-import { APP_NAME, TAGLINE } from '@/platform/app/data/config';
+import { APP_NAME, TAGLINE_PARTS } from '@/platform/app/data/config';
 import { homeExtensions, installedModules, sectionPath } from '@/platform/app/extensions';
 import { Board } from '@/platform/modules/prototypes/featured/Board';
 import { useMyName } from '@/platform/app/data/files';
@@ -25,6 +25,25 @@ const rootApi = getRouteApi('__root__');
 // The front page's search works in place (CommandPaletteDialog.tsx), loaded with the palette's list as the page opens.
 const loadSearch = () => import('@/platform/app/shell/CommandPaletteDialog');
 const InlineSearch = lazy(() => loadSearch().then(m => ({ default: m.InlineSearch })));
+
+// The tagline, with the names the studio links (taglineLinks in studio.config.json). Pointing at Design Studio's calls its
+// mark (MarkGrid.tsx).
+const tagline =
+  TAGLINE_PARTS.length > 0 &&
+  TAGLINE_PARTS.map(({ text, to }) =>
+    to ? (
+      <a
+        key={text}
+        href={to}
+        data-calls-mark={text === 'Design Studio' ? '' : undefined}
+        className='rounded-sm text-foreground underline decoration-foreground/25 decoration-1 underline-offset-4 transition-colors outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring'
+      >
+        {text}
+      </a>
+    ) : (
+      text
+    ),
+  );
 
 export default function Home() {
   const manifest = rootApi.useLoaderData();
@@ -88,8 +107,8 @@ export default function Home() {
             <h1 className='text-center text-[clamp(32px,1.5rem+2vw,48px)] leading-[1.1] font-semibold tracking-[-0.04em] text-balance text-foreground'>
               {heading}
             </h1>
-            {!local && TAGLINE && (
-              <p className='mt-3 text-center text-base text-balance text-muted-foreground'>{TAGLINE}</p>
+            {!local && tagline && (
+              <p className='mt-3 text-center text-base text-balance text-muted-foreground'>{tagline}</p>
             )}
             <div className='mt-8 w-full max-w-[600px]'>
               <Suspense
@@ -132,7 +151,7 @@ export default function Home() {
     <main className='mx-auto w-full max-w-xl px-4 pt-[12vh] pb-10'>
       <header className='mb-6'>
         <h1 className='text-center text-2xl font-semibold tracking-tight text-foreground'>{heading}</h1>
-        {!local && TAGLINE && <p className='mt-1.5 text-center text-sm text-muted-foreground'>{TAGLINE}</p>}
+        {!local && tagline && <p className='mt-1.5 text-center text-sm text-muted-foreground'>{tagline}</p>}
       </header>
       <Card className='gap-0 py-0 pb-1'>
         {/* The panel's first row is its search: one piece of the panel, flush with its edges and divided from the sections by a line,

@@ -4,6 +4,10 @@
   "name": "PM Studio",
   "usage": "personal",
   "tagline": "Where Patrick Morgan designs and builds, made with Design Studio",
+  "taglineLinks": {
+    "Patrick Morgan": "https://itspatmorgan.com",
+    "Design Studio": "https://itspatmorgan.com/design-studio"
+  },
   "frame": {
     "local": "studio",
     "published": "immersive"

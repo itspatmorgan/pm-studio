@@ -70,6 +70,7 @@ export function MarkGrid({ children }: { /** The words the mark stands over. */ 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const pointer = { x: 0, y: 0, on: 0, over: false };
     const lean = { x: 0, y: 0 };
+    let called = false;
     let lit = new Float32Array(0);
     let ring: { x: number; y: number; age: number } | null = null;
     let open = 0;
@@ -126,7 +127,7 @@ export function MarkGrid({ children }: { /** The words the mark stands over. */ 
           const away = Math.hypot(ax, ay);
           // The mark answers from further off than the grid does.
           let want = pointer.on * 0.16 * Math.exp(-((away / (step * 3)) ** 2));
-          if (mark) want = Math.max(want, pointer.on * Math.exp(-((away / (step * 17)) ** 3)), glimpse);
+          if (mark) want = Math.max(want, pointer.on * Math.exp(-((away / (step * 17)) ** 3)), called ? 1 : 0, glimpse);
           if (ring)
             want = Math.max(
               want,
@@ -185,6 +186,13 @@ export function MarkGrid({ children }: { /** The words the mark stands over. */ 
       ring = { x: pointer.x, y: pointer.y, age: 0 };
       go();
     };
+    // Pointing at a link marked data-calls-mark, or reaching it by keyboard, wakes the mark from wherever it is.
+    const call = ({ type, target }: Event) => {
+      if (!(target instanceof Element) || !target.closest('[data-calls-mark]')) return;
+      called = type === 'pointerover' || type === 'focusin';
+      go();
+    };
+    const calls = ['pointerover', 'pointerout', 'focusin', 'focusout'];
     const leave = () => {
       pointer.over = false;
       go();
@@ -196,6 +204,7 @@ export function MarkGrid({ children }: { /** The words the mark stands over. */ 
     theme.observe(document.documentElement, { attributes: true });
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerdown', press);
+    for (const type of calls) page.addEventListener(type, call);
     document.documentElement.addEventListener('pointerleave', leave);
     go();
     return () => {
@@ -204,6 +213,7 @@ export function MarkGrid({ children }: { /** The words the mark stands over. */ 
       theme.disconnect();
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerdown', press);
+      for (const type of calls) page.removeEventListener(type, call);
       document.documentElement.removeEventListener('pointerleave', leave);
     };
   }, []);
