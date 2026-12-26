@@ -413,8 +413,8 @@
 .aside[data-quiet] {
   outline: none;
 }
-.aside[data-quiet]:not(:hover) {
-  background: var(--background);
+.aside[data-quiet]:not(:hover)::before {
+  opacity: 0;
 }
 @media (max-width: 48rem) {
   .desk {
