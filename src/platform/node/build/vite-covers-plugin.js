@@ -10,8 +10,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COVERS_PATH, COVER_PICTURE, COVER_THEMES, coverPictureName } from '../../core/cover.ts';
-import { COVERS_DIR, captureCovers, fetchCovers, missingPictures, saveCovers } from '../lib/cover-pictures.ts';
+import { COVERS_PATH, COVER_PICTURE } from '../../core/cover.ts';
+import {
+  COVERS_DIR,
+  captureCovers,
+  fetchCovers,
+  missingPictures,
+  publishCovers,
+  saveCovers,
+} from '../lib/cover-pictures.ts';
 import { buildManifest } from './build-manifest.js';
 import { publishManifest } from './vite-manifest-watch-plugin.js';
 
@@ -91,7 +98,7 @@ export default function covers() {
           const url = server.resolvedUrls?.local[0];
           if (take.length && url && !browserless) {
             try {
-              const written = await captureCovers(url, take, out, { atOnce: PAGES_AT_ONCE });
+              const { written } = await captureCovers(url, take, out, { atOnce: PAGES_AT_ONCE });
               if (written.length) out.log(`[covers] took ${take.map(r => r.label).join(', ')}`);
               await saveCovers(written, out);
             } catch (error) {
@@ -130,17 +137,7 @@ export default function covers() {
       server.httpServer?.on('close', () => watcher.close());
     },
     closeBundle() {
-      const manifest = path.join(outDir, 'prototypes', 'manifest.json');
-      if (!outDir || !fs.existsSync(manifest)) return;
-      const keys = Object.values(JSON.parse(fs.readFileSync(manifest, 'utf8')).covers ?? {});
-      if (!keys.length) return;
-      const dir = path.join(outDir, COVERS_PATH);
-      fs.mkdirSync(dir, { recursive: true });
-      for (const key of keys)
-        for (const theme of COVER_THEMES) {
-          const name = coverPictureName(key, theme);
-          fs.copyFileSync(path.join(COVERS_DIR, name), path.join(dir, name));
-        }
+      if (outDir) publishCovers(outDir);
     },
   };
 }

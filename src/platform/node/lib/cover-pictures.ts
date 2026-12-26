@@ -1,6 +1,7 @@
 // The pictures covers.ts asks for: taking them, keeping them, and saying which are here.
 // - They sit in COVERS_DIR, outside Git and the working tree. The dev server serves them at <base>covers/ and the build
-//   copies the ones the manifest names into dist/covers/ (vite-covers-plugin.js).
+//   copies the ones the manifest names into dist/covers/ (vite-covers-plugin.js), or `pnpm studio covers --into` adds
+//   them to a build already made (publishCovers).
 // - A module that keeps files somewhere besides Git can keep them for everyone (ModuleBuild.covers): the build fetches the
 //   pictures it needs, and a picture taken here is saved there.
 // - They're taken in a browser (Playwright), on the view's own page as the app embeds it (previewUrl), once it reports it
@@ -10,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Page } from 'playwright';
+import type { BrowserContext, Page } from 'playwright';
 import {
   COVERS_PATH,
   COVER_PICTURE,
@@ -33,6 +34,8 @@ const PICTURE_WIDTH = 800;
 const DRAW_MS = 45_000;
 const SETTLE_MS = 2500;
 const QUIET_MS = 15_000;
+// How long a page is given to change colour mode, any fade included.
+const THEME_MS = 600;
 
 // An embed still drawing (PreviewHost, CanvasEmbed), and the controls over a canvas or diagram, which a picture leaves out.
 const DRAWING = '[data-preview-state="loading"], [data-canvas-opening="loading"]';
@@ -92,8 +95,8 @@ export async function fetchCovers(requests: CoverRequest[], out: Out): Promise<n
 }
 
 /** The last picture the published studio (`published`, its address) shows of each card whose own isn't here yet, by the
- * permanent ID of the file it's of, fetched so a build can publish them again. A new version of the studio then goes out
- * showing its cards as they last looked, not empty, until the new pictures are taken. */
+ * permanent ID of the file it's of, fetched so a build can publish them again: for a card whose new picture couldn't be taken in
+ * time, which then shows how it last looked, not an empty card. */
 export async function lastCovers(
   requests: CoverRequest[],
   published: string,
@@ -133,6 +136,23 @@ export async function lastCovers(
     );
   }
   return last;
+}
+
+/** Copies the pictures a build's manifest names into its covers/ folder. With `covers`, names those first. */
+export function publishCovers(outDir: string, covers?: Record<string, string>) {
+  const file = path.join(outDir, 'prototypes', 'manifest.json');
+  if (!fs.existsSync(file)) return;
+  const manifest = JSON.parse(fs.readFileSync(file, 'utf8')) as { covers?: Record<string, string> };
+  if (covers) fs.writeFileSync(file, JSON.stringify({ ...manifest, covers }));
+  const keys = Object.values(covers ?? manifest.covers ?? {});
+  if (!keys.length) return;
+  const dir = path.join(outDir, COVERS_PATH);
+  fs.mkdirSync(dir, { recursive: true });
+  for (const key of keys)
+    for (const theme of COVER_THEMES) {
+      const name = coverPictureName(key, theme);
+      fs.copyFileSync(path.join(COVERS_DIR, name), path.join(dir, name));
+    }
 }
 
 /** Keeps pictures taken here with every module that keeps them for everyone, and says whether each has them all. */
@@ -189,37 +209,60 @@ async function openBrowser() {
   }
 }
 
-/** How many pages are drawn at once: each waits more than it works, so a few share a processor well. */
-const PAGES_AT_ONCE = Math.max(2, Math.min(8, os.availableParallelism()));
+/** How many pages are drawn at once. Each waits more than it works, so there are more of them than processors. */
+const PAGES_AT_ONCE = Math.max(2, Math.min(8, os.availableParallelism() * 2));
 
-/** Takes the requests' pictures on a running studio (`base`, such as http://localhost:5173/), in both colour modes, and
- * returns the names of the files written, saying each as it's written (`taken`). A page that fails to draw is reported and skipped: its card stays live. */
+type Capture = {
+  atOnce?: number;
+  /** Told each picture's file name as it's written. */
+  taken?: (name: string) => void;
+  /** Starts no more pages after this many milliseconds. */
+  within?: number;
+};
+
+// A page to open, and the colour modes to take it in.
+type Shot = { request: CoverRequest; themes: readonly CoverTheme[] };
+
+/** Takes the requests' pictures on a running studio (`base`, such as http://localhost:5173/), in both colour modes.
+ * Returns the names of the files written, and the requests whose page failed to draw, each reported and skipped. One in
+ * neither was never started: `within` ran out. */
 export async function captureCovers(
   base: string,
   requests: CoverRequest[],
   out: Out,
-  { atOnce = PAGES_AT_ONCE, taken }: { atOnce?: number; taken?: (name: string) => void } = {},
-): Promise<string[]> {
-  if (!requests.length) return [];
+  { atOnce = PAGES_AT_ONCE, taken, within = Infinity }: Capture = {},
+): Promise<{ written: string[]; failed: CoverRequest[] }> {
+  const written: string[] = [];
+  const failed = new Set<CoverRequest>();
+  if (!requests.length) return { written, failed: [] };
   const root = new URL(base.endsWith('/') ? base : `${base}/`);
   const browser = await openBrowser();
-  const written: string[] = [];
   fs.mkdirSync(COVERS_DIR, { recursive: true });
-  const queue = requests.flatMap(request => themesOf(request).map(theme => ({ request, theme })));
-  const failed = new Set<CoverRequest>();
-  const take = async ({ request, theme }: (typeof queue)[number]) => {
-    const page = await browser.newPage({
-      viewport: { width: request.width, height: request.height },
-      colorScheme: theme,
-    });
+  // A view may be moving, so each colour mode is a load of its own, taken at the same moment. A document or canvas holds
+  // still and takes longest to open, so both come from one; they start first, so none is left running alone at the end.
+  const queue = requests
+    .flatMap((request): Shot[] =>
+      request.page
+        ? [{ request, themes: themesOf(request) }]
+        : themesOf(request).map(theme => ({ request, themes: [theme] })),
+    )
+    .sort((a, b) => Number(Boolean(b.request.page)) - Number(Boolean(a.request.page)));
+  const started = Date.now();
+  const take = async ({ request, themes }: Shot, context: BrowserContext) => {
+    const page = await context.newPage();
     try {
-      await openDrawn(page, request, theme, root);
-      const name = nameOf(request, theme);
-      const partial = path.join(COVERS_DIR, `.${name}`);
-      fs.writeFileSync(partial, await encode(await page.screenshot({ type: 'png' }), request));
-      fs.renameSync(partial, path.join(COVERS_DIR, name));
-      written.push(name);
-      taken?.(name);
+      await page.setViewportSize({ width: request.width, height: request.height });
+      await page.emulateMedia({ colorScheme: themes[0]! });
+      await openDrawn(page, request, themes[0]!, root);
+      for (const theme of themes) {
+        if (theme !== themes[0]) await changeTheme(page, theme);
+        const name = nameOf(request, theme);
+        const partial = path.join(COVERS_DIR, `.${name}`);
+        fs.writeFileSync(partial, await encode(await page.screenshot({ type: 'png' }), request));
+        fs.renameSync(partial, path.join(COVERS_DIR, name));
+        written.push(name);
+        taken?.(name);
+      }
     } catch (error) {
       const message = (error as Error).message.split('\n')[0]!.replace(/ at https?:\/\/\S+/, '');
       // The studio went away (stopped, or restarting after a change to its build): nothing more can be taken.
@@ -230,19 +273,41 @@ export async function captureCovers(
       if (!failed.has(request)) out.warn(`[covers] ${request.label}: no picture, ${message}. Its card stays live.`);
       failed.add(request);
     } finally {
+      await forget(page, root).catch(() => {});
       await page.close().catch(() => {});
     }
   };
   try {
     await Promise.all(
       Array.from({ length: Math.min(atOnce, queue.length) }, async () => {
-        for (let next = queue.shift(); next; next = queue.shift()) if (!failed.has(next.request)) await take(next);
+        // One browser profile for all the pages drawn here, so the app is downloaded once, not for every picture.
+        const context = await browser.newContext();
+        for (let next = queue.shift(); next; next = queue.shift()) {
+          if (Date.now() - started > within) return;
+          if (!failed.has(next.request)) await take(next, context);
+        }
       }),
     );
   } finally {
     await browser.close();
   }
-  return written;
+  return { written, failed: [...failed] };
+}
+
+// Shows an open page in the other colour mode, as switching it in the studio does: everything on it follows this class.
+async function changeTheme(page: Page, theme: CoverTheme) {
+  await page.emulateMedia({ colorScheme: theme });
+  await page.evaluate(`document.documentElement.classList.toggle('dark', ${theme === 'dark'})`);
+  await page.waitForTimeout(THEME_MS);
+}
+
+// Clears what a page saved in the browser, so the next one opens as if for the first time. Downloaded files stay.
+async function forget(page: Page, root: URL) {
+  const browser = await page.context().newCDPSession(page);
+  await browser.send('Storage.clearDataForOrigin', {
+    origin: root.origin,
+    storageTypes: 'cookies,local_storage,indexeddb,cache_storage',
+  });
 }
 
 // Opens what a request draws, and waits until it has drawn and settled.

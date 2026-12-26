@@ -30,7 +30,7 @@ import { isCoverSetting, resolveCover } from '../../core/cover.ts';
 import { moduleCoverRequest, moduleShareRequest, pictureRequests, shareRequest } from '../lib/covers.ts';
 import { once } from '../lib/drawn-from.ts';
 import { featuredItems } from '../../modules/prototypes/node/featured.ts';
-import { fetchCovers, lastCovers, readyCovers } from '../lib/cover-pictures.ts';
+import { fetchCovers, readyCovers } from '../lib/cover-pictures.ts';
 import { isShareSetting, resolveShare } from '../../core/share.ts';
 import { parseMaintainers } from '../../core/permissions.ts';
 import {
@@ -798,20 +798,15 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
 }
 
 /** Fetches the cover pictures the manifest's cards want from the modules that keep them (ModuleBuild.covers), and
- * writes the manifest again with the ones that came. With `published`, the address of the studio as it's published now, a
- * card whose picture nobody has taken yet keeps the last one shown there. */
-async function fetchManifestCovers({ manifest, coverRequests }, published, out = console) {
-  const fetched = await fetchCovers(coverRequests, out);
-  const last = published ? await lastCovers(coverRequests, published, out) : {};
-  const waiting = Object.keys(last).length;
-  if (waiting) out.log(`[covers] ${waiting} card(s) keep their last picture until a new one is taken`);
-  if (!fetched && !waiting) return manifest;
-  const next = { ...manifest, covers: { ...last, ...readyCovers(coverRequests) } };
+ * writes the manifest again with the ones that came. */
+async function fetchManifestCovers({ manifest, coverRequests }, out = console) {
+  if (!(await fetchCovers(coverRequests, out))) return manifest;
+  const next = { ...manifest, covers: readyCovers(coverRequests) };
   writeManifest(next);
   return next;
 }
 
-// Run as a script: node src/platform/node/build/build-manifest.js [--strict] [--deploy] [--identify] [--last-covers <published studio>]
+// Run as a script: node src/platform/node/build/build-manifest.js [--strict] [--deploy] [--identify]
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   // Modules' prepare steps (ModuleBuild.prepare), before anything reads the files.
   for (const [, build] of moduleBuilds()) await build.prepare?.({ root: ROOT, out: console });
@@ -828,8 +823,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   const built = buildManifest({ deploy: process.argv.includes('--deploy') });
   let { errors } = built;
-  const lastFrom = process.argv.indexOf('--last-covers');
-  await fetchManifestCovers(built, lastFrom >= 0 ? process.argv[lastFrom + 1] : undefined);
+  await fetchManifestCovers(built);
   if (process.argv.includes('--strict')) {
     // CI applies the same policy between commits; checking uncommitted edits here reports it before a commit.
     const { uncommittedIdentityChangeProblems } = await import('../lib/resource-identity-changes.js');
