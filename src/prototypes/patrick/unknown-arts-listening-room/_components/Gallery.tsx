@@ -39,6 +39,8 @@ const SPEAKERS = Math.atan((0.392 - 0.5) * 2 * TAKES.x);
 type Thing = 'player' | 'records' | 'film' | 'candles' | 'notebook' | null;
 /** The film on the wall, in the photograph: its middle and half its size. The shader has the same numbers. */
 const FILM_AT = { u: 0.655, v: 0.42, wide: 0.1228, high: 0.164 };
+/** The middle of the room's name on the wall, across the photograph. */
+const NAME_AT = 0.64;
 /** The room's own sound, with as much of it round the record as the desk asks for. */
 function roomFor(faders: Faders): RoomMix {
   const { mix } = sharedRoomMix.now();
@@ -62,6 +64,9 @@ const LOWERS = 0.8;
 const SLIDES = 2.6;
 /** The widest frame: nearly the whole photograph, with a little left over to look around in. */
 const fit = (wide: number) => Math.min((2 * TAKES.x * 0.88) / wide, 2 * TAKES.y * 0.88);
+
+/** Which way you face before a record is on. An upright phone can't take in the player and the name on the wall together, so it opens on the name. */
+const rests = (el: HTMLCanvasElement | null) => (el && el.clientWidth < el.clientHeight ? Math.atan((NAME_AT - 0.5) * 2 * TAKES.x) : 0);
 
 /** Which way to look, and how near to stand, to see the records on the wall. */
 function facing(wide: number) {
@@ -198,7 +203,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
   /** Where you stand when you are not up close to anything. */
   const stand = useCallback(() => {
     close.current = false;
-    Object.assign(look.current, { wantYaw: 0, wantPitch: 0, wantTight: 1 });
+    Object.assign(look.current, { wantYaw: playing.current ? 0 : rests(canvas.current), wantPitch: 0, wantTight: 1 });
     // An upright phone can't take in the player and the film together, so while a record is on it turns to the film.
     const el = canvas.current;
     if (playing.current && el && el.clientWidth < el.clientHeight) {
@@ -283,7 +288,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     sound.current?.murmur.present(true);
     if (close.current) {
       close.current = false;
-      Object.assign(look.current, { wantYaw: 0, wantPitch: 0, wantTight: 1 });
+      Object.assign(look.current, { wantYaw: rests(canvas.current), wantPitch: 0, wantTight: 1 });
     }
   }, []);
 
@@ -415,6 +420,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     const scene: Stage | null = el && stage(el, GALLERY);
     if (!el || !scene) return setArrived(true);
     const calm = still();
+    look.current.yaw = look.current.wantYaw = rests(el);
     const first = [load(room), load(night)];
     const placed = [false, false, false];
     let opened = false;
@@ -796,7 +802,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       look.current,
       nearer
         ? { wantYaw: Math.atan((FILM_AT.u - 0.5) * 2 * TAKES.x), wantPitch: Math.atan((0.5 - FILM_AT.v) * 2 * TAKES.y) - 0.035, wantTight: clamp(frame / fit(wide), 0.3, 1) }
-        : { wantYaw: 0, wantPitch: 0, wantTight: 1 },
+        : { wantYaw: rests(el), wantPitch: 0, wantTight: 1 },
     );
   };
   const move = (event: PointerEvent<HTMLCanvasElement>) => {

@@ -5,6 +5,7 @@ import { button, outlined } from '@/systems/uads/components/button';
 import { Close, Fidelity, Ground, OneLink, PatternGround, StudioAsk, Systems, Thinking, Weave } from '@/systems/uads/components/design-studio';
 import { Films } from '@/systems/uads/components/film';
 import { Cast } from '@/systems/uads/components/hatch';
+import { StudioMark } from '@/systems/uads/components/mark';
 import { Opens } from '@/systems/uads/components/opens';
 import { PageTitle } from '@/systems/uads/components/page-title';
 import { Prose } from '@/systems/uads/components/prose';
@@ -12,7 +13,7 @@ import { Item, wide } from '@/systems/uads/components/section';
 import { Signature } from '@/systems/uads/components/signature';
 import { heading, link, listed, name, Out, rowLink, serif, small } from '@/systems/uads/components/type';
 import { Copy01Icon, HugeiconsIcon } from '@/systems/uads/libraries/icons';
-import { agentText, communityTools, DEMO, installationPrompt, publishingGuide, publishingPrompt, setupGuide } from './_data/design-studio';
+import { agentText, communityTools, installationPrompt, publishingGuide, publishingPrompt, setupGuide } from './_data/design-studio';
 import { places } from './_data/films';
 import { features, MY_STUDIO, REPOSITORY } from './_data/site';
 import { GitHub } from './_components/github';
@@ -68,10 +69,7 @@ function Hero() {
       <div className={wide}>
         <div className="sm:max-w-[70%] lg:max-w-[62%]">
           <p className="flex items-center gap-3 pt-12 whitespace-nowrap md:pt-16" title="Public beta · Under active development">
-            <svg viewBox="0 0 25.1 24" className="h-[18px] w-auto" fill="currentColor" aria-hidden="true">
-              <path d="M8.914 0H0V24H8.914V0Z" />
-              <path d="M11.314 0H13.029C16.211 0 19.264 1.264 21.514 3.515C23.764 5.765 25.029 8.817 25.029 12C25.029 15.183 23.764 18.235 21.514 20.485C19.264 22.736 16.211 24 13.029 24H11.314V0Z" />
-            </svg>
+            <StudioMark label="" className="-my-2 -mr-2 -ml-2.5 size-10" />
             <span className={`${serif} text-[1.25rem] leading-none [text-box:trim-both_cap_alphabetic]`}>Design Studio <span className="text-muted-foreground">Beta</span></span>
           </p>
           {/* The page title every page has, with room between its two sentences. It's closer to what's around it than on other pages: the product's own name is over it, and what to do comes next. */}
@@ -92,7 +90,7 @@ function Hero() {
         <PatternGround pattern="harmonograph" seed={522} settings={{ weight: 0.6, ink: 0.85 }} />
         <div className="sm:mt-16 lg:mt-20">
           <div className="cs-page sc ds-figures">
-            <StudioAsk start={2} plain opens={<Opens name="Design Studio demo" label="Try the live demo" {...DEMO} />} />
+            <StudioAsk start={2} plain opens={<Opens name="My studio" label="Explore my studio" {...MY_STUDIO} />} />
           </div>
         </div>
       </div>

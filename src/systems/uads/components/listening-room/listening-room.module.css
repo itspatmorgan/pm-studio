@@ -1,0 +1,64 @@
+/* The room is a little larger than its frame, so there's some of it past each edge to look round at. */
+.view {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.05);
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.room {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.room[data-room='was'] {
+  z-index: 1;
+  opacity: 1;
+}
+
+/* It comes up over the last one, as house lights do. */
+.room[data-room='now'] {
+  z-index: 2;
+  opacity: 1;
+  animation: rise 1600ms ease-in-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The room's layers, on a square sheet of dots. They stand apart, and further apart under the pointer. */
+.layers {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.layer {
+  position: absolute;
+  top: 21%;
+  left: 5%;
+  width: 46%;
+  transform: translate(calc(var(--n) * 24%), calc(var(--n) * 4%));
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  :is(button:hover, button:focus-visible) .layer {
+    transform: translate(calc(var(--n) * 28% - 8%), calc(var(--n) * 6% - 4%));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view,
+  .layer {
+    transition: none;
+  }
+
+  .room[data-room='now'] {
+    animation: none;
+  }
+}

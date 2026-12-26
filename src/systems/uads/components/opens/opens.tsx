@@ -1,5 +1,5 @@
 import { Dialog } from '@base-ui/react/dialog';
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { usePortal } from '../provider';
 import { ArrowExpand01Icon, Cancel01Icon, HugeiconsIcon } from '../../libraries/icons';
 import { celled, cornered, outlined } from '../button';
@@ -33,7 +33,7 @@ function listen(win: Window | null, close: () => void, left = 12) {
   }
 }
 
-export function Opens({ name, src, href, label, apart, children }: { /** What opens, as its title. */ name: string; /** The page to show, in the mode this one is in. */ src: (mode: 'light' | 'dark') => string; /** Where it lives. */ href: string; /** What the tab in the corner says, with no figure. */ label?: string; /** With a label, it's a button where it's put, and not a tab in a corner. */ apart?: boolean; /** The figure, which is all of it there is to press. */ children?: ReactNode }) {
+export function Opens({ name, src, href, label, apart, trigger, children }: { /** What opens, as its title. */ name: string; /** The page to show, in the mode this one is in. */ src: (mode: 'light' | 'dark') => string; /** Where it lives. */ href: string; /** What the tab in the corner says, with no figure. */ label?: string; /** With a label, it's a button where it's put, and not a tab in a corner. */ apart?: boolean; /** A button that has its own look, such as a square in the running head, in place of a figure or a label. */ trigger?: ReactElement; /** The figure, which is all of it there is to press. */ children?: ReactNode }) {
   const tile = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const dark = useDark(tile);
@@ -51,7 +51,9 @@ export function Opens({ name, src, href, label, apart, children }: { /** What op
   };
   return (
     <Dialog.Root open={open} onOpenChange={change}>
-      {label ? (
+      {trigger ? (
+        <Dialog.Trigger ref={tile} render={trigger} />
+      ) : label ? (
         <Dialog.Trigger ref={tile} className={apart ? outlined : cornered}>
           {label}
           <HugeiconsIcon icon={ArrowExpand01Icon} size={14} aria-hidden="true" />

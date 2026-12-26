@@ -11,6 +11,8 @@ A large figure that’s used where it stands keeps its own pointer. Give `Opens`
 
 With no framed figure to be the corner of, such as a page’s introduction, give it a `label` and `apart`, and it’s the same tab with an edge all the way around, where it’s put.
 
+A button that already has a look of its own, such as the square in the running head, is given as `trigger`.
+
 Pass `src` the page to show, which is only loaded when it’s opened, and `href` where that page lives. A page from Design Studio opens with `?studio-frame=alone`, which leaves the studio off it and keeps anyone from changing it. The studio itself opens with `?studio-frame=studio`, since its navigation is part of what’s shown.
 
 Open one thing at a time and only what can be used. A picture that’s just larger doesn’t need this.

@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { Button } from '../button';
 import { trim } from '../hatch';
-import { Mark } from '../mark';
+import { Mark, StudioMark } from '../mark';
+import { Opens } from '../opens';
 import { wide } from '../section';
 import { scrollParent, useDark, useIsomorphicLayoutEffect } from '../theme-hooks';
 import { Tooltip } from '@base-ui/react/tooltip';
@@ -24,7 +25,7 @@ const ways = [['LinkedIn', social.linkedin], ['X', social.x], ['GitHub', social.
 export type Page = { id: string; name: string; /** Its view in the prototype. */ to: string };
 
 // The running head is ruled like the rest of the page: his mark in a square at one end, the light in a square at the other, and the
-// places between them. On a phone the places have a row of their own, which is the part that stays as the page is scrolled. Writing to him isn't a place, so it's in a square of its own, as the light is. One pen line marks the place you're in. It goes to the name you point at, and comes back.
+// places between them. On a phone the places have a row of their own, which is the part that stays as the page is scrolled. Writing to him isn't a place, so it's in a square of its own, as the light is, and so is the way into where the page was designed. One pen line marks the place you're in. It goes to the name you point at, and comes back.
 
 type Span = { x: number; w: number };
 
@@ -183,10 +184,11 @@ export function MailButton({ href, className = '', ...props }: { href: string; c
 
 /** A name for a square in the head, shown under it a moment after it's pointed at or reached with the keyboard, and at once when the
     pointer moves on to the next. A phone never shows one, so each square also says what it is to a screen reader. */
-function HeadTip({ label, children }: { label: ReactNode; children: ReactElement }) {
+function HeadTip({ label, into, children }: { label: ReactNode; /** What the square is the button of, if it opens something. */ into?: (square: ReactElement) => ReactNode; children: ReactElement }) {
+  const square = <Tooltip.Trigger render={children} />;
   return (
     <Tooltip.Root>
-      <Tooltip.Trigger render={children} />
+      {into ? into(square) : square}
       <Tooltip.Portal container={usePortal()}>
         <Tooltip.Positioner side="bottom" sideOffset={8} collisionPadding={8} className="z-50">
           <Tooltip.Popup className={tipLabel}>{label}</Tooltip.Popup>
@@ -196,7 +198,10 @@ function HeadTip({ label, children }: { label: ReactNode; children: ReactElement
   );
 }
 
-export function SiteShell({ home, pages, current, colophon, children }: { /** The front page's view. */ home: string; pages: Page[]; /** The place this page is in. */ current?: string; /** The view that says how the site is made, linked from the foot. */ colophon?: string; children: ReactNode }) {
+/** Where a page was designed, which opens over it: its view in the studio, with the studio around it. */
+export type Designed = { href: string; src: (mode: 'light' | 'dark') => string };
+
+export function SiteShell({ home, pages, current, colophon, tool, designed, children }: { /** The front page's view. */ home: string; pages: Page[]; /** The place this page is in. */ current?: string; /** The view that says how the site is made, linked from the foot. */ colophon?: string; /** The view about what the site is designed in, linked from the foot beside it. */ tool?: string; /** Where this page was designed. */ designed?: Designed; children: ReactNode }) {
   const Link = useLink();
   const page = useRef<HTMLDivElement>(null);
   // A page come to from another starts at its top, or at the place its address names, such as a case study's row on Work.
@@ -221,6 +226,14 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
             <HeadTip label={<>Email me <span className={styles.address}>{EMAIL.replace('mailto:', '')}</span></>}>
               <MailButton href={EMAIL} className={`${styles.end} w-12 shrink-0 border-l border-(--line) max-md:ml-auto max-md:h-12 md:w-16`} />
             </HeadTip>
+            {designed && (
+              <HeadTip label="See this page in Design Studio" into={square => <Opens name="Made in my studio" {...designed} trigger={square} />}>
+                <button type="button" aria-label="See this page in Design Studio" className={`${styles.end} grid w-12 shrink-0 cursor-pointer place-items-center border-l border-(--line) max-md:h-12 md:w-16`}>
+                  {/* Drawn to weigh what the letter and the light do, and nudged so that its weight, not its edges, is in the middle. */}
+                  <StudioMark label="" className="size-9 -translate-x-[0.75px] translate-y-[0.5px]" />
+                </button>
+              </HeadTip>
+            )}
             <HeadTip label={<ModeName />}>
               <ThemeToggle className={`${styles.end} w-12 shrink-0 border-x border-(--line) max-md:h-12 max-md:border-r-0 md:w-16`} />
             </HeadTip>
@@ -243,7 +256,8 @@ export function SiteShell({ home, pages, current, colophon, children }: { /** Th
                 <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1 max-sm:min-h-11`}>{name} <Out /></a>
               </li>
             ))}
-            {colophon && <li className="sm:ml-auto"><Link to={colophon} aria-current={current === 'colophon' ? 'page' : undefined} className={`${link} max-sm:inline-flex max-sm:min-h-11 max-sm:items-center`}>Colophon</Link></li>}
+            {tool && <li className="max-sm:col-span-2 sm:ml-auto"><Link to={tool} className={`${link} max-sm:inline-flex max-sm:min-h-11 max-sm:items-center`}>Built with Design Studio</Link></li>}
+            {colophon && <li className={tool ? undefined : 'sm:ml-auto'}><Link to={colophon} aria-current={current === 'colophon' ? 'page' : undefined} className={`${link} max-sm:inline-flex max-sm:min-h-11 max-sm:items-center`}>Colophon</Link></li>}
           </ul>
         </div>
       </footer>

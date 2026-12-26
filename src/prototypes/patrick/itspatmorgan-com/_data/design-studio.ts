@@ -2,9 +2,6 @@
 // checked 2026-12-19), word for word.
 import { REPOSITORY, SITE } from './site';
 
-export const liveDemo = `${SITE}/design-studio-demo/`;
-/** The demo, opened over the page. */
-export const DEMO = { href: liveDemo, src: () => liveDemo };
 export const agentText = `${SITE}/design-studio/agent.txt`;
 export const setupGuide = `${REPOSITORY}/blob/v0.7.1/src/platform/context/installing.md`;
 export const publishingGuide = `${REPOSITORY}/blob/main/src/platform/context/publishing.md`;

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEssays } from '@/systems/uads/components/essay-timeline';
 import { inks } from '@/systems/uads/components/ink';
+import { roomPicture } from '@/systems/uads/components/listening-room';
 import { Mark } from '@/systems/uads/components/mark';
 import { PatternArt } from '@/systems/uads/components/pattern-engine';
 import { Note, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
@@ -38,10 +39,13 @@ const lines: Line[] = [
     id: 'projects',
     name: 'Independent projects',
     says: 'Creative work I design and build on my own time',
-    note: 'Three to try: an illustrated street in Lisbon, a generative art tool and a logo that moves.',
+    note: 'Four to try: an illustrated street in Lisbon, a room that changes with its music, a generative art tool and two logos that move.',
     picture: (
       <div className="grid size-full grid-cols-[1.7fr_1fr] gap-px bg-(--line)">
-        <img src={rua} alt="" className="size-full object-cover" />
+        <div className="grid min-h-0 grid-rows-2 gap-px">
+          <img src={rua} alt="" className="size-full min-h-0 object-cover" />
+          <img src={roomPicture} alt="" className="size-full min-h-0 object-cover" />
+        </div>
         <div className="grid grid-rows-2 gap-px">
           <div className="relative">
             <PatternArt visual={{ pattern: 'harmonograph', seed: 164 }} colors={inks} fps={30} pointer={false} />

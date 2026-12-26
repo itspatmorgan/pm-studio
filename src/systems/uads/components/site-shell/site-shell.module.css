@@ -30,7 +30,7 @@
 }
 @media (min-width: 768px) {
   .place {
-    padding-inline: 0.875rem;
+    padding-inline: 0.4375rem;
   }
 }
 @media (min-width: 1024px) {
