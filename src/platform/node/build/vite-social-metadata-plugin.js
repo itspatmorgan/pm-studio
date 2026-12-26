@@ -143,6 +143,13 @@ export default function socialMetadata({ publicUrl = process.env.STUDIO_PUBLIC_U
   };
 }
 
+/** Writes the pages again for a build already made, with the pictures taken since. */
+export function writeLinkPages(outDir) {
+  const plugin = socialMetadata();
+  plugin.configResolved({ root: ROOT, base: process.env.STUDIO_BASE_PATH || '/', build: { outDir } });
+  plugin.closeBundle();
+}
+
 /** Writes each item's and system's pages into `outDir`, and copies the pictures they name into its share/ folder. */
 function writeItemPages({ outDir, address, siteUrl, card, studioName }) {
   const { siteName } = card;

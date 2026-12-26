@@ -74,7 +74,7 @@ A copy younger than `keepDays` is always kept, so nothing uploaded mid-change go
 
 ## Cached pictures
 
-Media also keeps pictures the studio can always draw again, such as captured covers (the Prototypes README, Covers), so each is taken once for everyone and the published site shows it ([node/cache.ts](node/cache.ts), `covers` in [build.ts](build.ts)). They sit under `cache/` in the bucket, named by a key the studio works out from what each is drawn from, so they need no manifest in Git. The build fetches the ones the cards want; a picture taken by the dev server or `pnpm studio covers` is saved (with push access), and so is one taken of the published site after a deploy, for a card that had none (the `pictures` job in this studio's `.github/workflows/deploy.yml`). Cleanup keeps one while the default branch's cards want its key (`pnpm studio covers --keys`), or while it's younger than `keepDays`, and `pnpm media prune` reports them on their own lines. A card whose picture went draws its page live until one is taken again.
+Media also keeps pictures the studio can always draw again, such as captured covers (the Prototypes README, Covers), so each is taken once for everyone and the published site shows it ([node/cache.ts](node/cache.ts), `covers` in [build.ts](build.ts)). They sit under `cache/` in the bucket, named by a key the studio works out from what each is drawn from, so they need no manifest in Git. The build fetches the ones the cards want; a picture taken by the dev server or `pnpm studio covers` is saved (with push access), and so is one a deploy takes just before it goes live, for a card that had none (`.github/workflows/deploy.yml`). Cleanup keeps one while the default branch's cards want its key (`pnpm studio covers --keys`), or while it's younger than `keepDays`, and `pnpm media prune` reports them on their own lines. A card whose picture went draws its page live until one is taken again.
 
 ## Access
 
@@ -84,6 +84,7 @@ The gateway ([gateway/worker.js](gateway/worker.js)) holds the bucket. The publi
 - A GitHub Actions OIDC token reads when its `repository` is the studio's and its audience is the gateway. The `scope` job in `.github/workflows/checks.yml` asks for one (`id-token: write`). A fork's pull request gets none, so it can't read the media.
 - Deleting and listing the bucket are narrower: an Admin of the repository (`pnpm media prune`, `purge`), or a GitHub Actions OIDC token from `.github/workflows/media-cleanup.yml` run from the default branch (`branch`), so a branch can't change what it deletes.
 - Cached pictures follow the same rules: reading them needs read access, keeping one needs push access, and listing and deleting them are cleanup's. One more may keep them (never files): a GitHub Actions OIDC token from `.github/workflows/deploy.yml` run from the default branch, so pictures the deploy takes of what was missing reach everyone.
+- A GitHub Actions OIDC token works for only a few minutes, less than taking many pictures does, so each request asks `authorization` ([node/media.ts](node/media.ts)) for its credential, which gets a new one before the last runs out. Never hold one across a long job.
 - Anything else gets 401. With `VISIBILITY` set to `"public"` in `wrangler.jsonc`, anyone may read; uploading still needs push access.
 
 ## Settings

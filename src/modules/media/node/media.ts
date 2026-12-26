@@ -253,12 +253,11 @@ export async function push(root: string, { gateway, log = console.log }: Options
       const known = readManifest(folder).files[name];
       if (known?.sha256 === sha256 && known.size === size) continue;
       const url = `${gateway}/files/${sha256}`;
-      const auth = await authorization(gateway);
-      const head = await fetch(url, { method: 'HEAD', headers: auth });
+      const head = await fetch(url, { method: 'HEAD', headers: await authorization(gateway) });
       if (head.status === 404) {
         const res = await fetch(url, {
           method: 'PUT',
-          headers: { ...auth, 'content-length': String(size) },
+          headers: { ...(await authorization(gateway)), 'content-length': String(size) },
           body: Readable.toWeb(fs.createReadStream(full)) as ReadableStream,
           duplex: 'half',
         } as RequestInit);
@@ -303,10 +302,9 @@ export async function pull(root: string, { gateway, log = console.log, all = fal
     }
   }
   if (!missing.length) return 0;
-  const auth = await authorization(gateway);
   await eachAtOnce(missing, async ({ folder, name, entry }) => {
     const full = path.join(folder, name);
-    const res = await fetch(`${gateway}/files/${entry.sha256}`, { headers: auth });
+    const res = await fetch(`${gateway}/files/${entry.sha256}`, { headers: await authorization(gateway) });
     if (!res.ok || !res.body) {
       throw new Error(`Downloading ${path.relative(root, full)} failed: ${res.status}. ${accessHint(res.status)}`);
     }
@@ -335,14 +333,33 @@ export function forget(file: string) {
 
 // The credential this machine already has, so readers take no step: a GitHub Actions OIDC token in CI, a token in the
 // environment (Codespaces, cloud agents), then the GitHub CLI, then git's own credential helper.
-const tokens = new Map<string, string | undefined>();
+//
+// Asked for with each request, not once for many: a GitHub Actions token is good for only a few minutes, and a job can
+// spend longer than that between one request and the next. It's looked up once and shared until it's about to run out.
+type Credential = { token?: string; /** When it stops working, in milliseconds. */ until: number };
+const credentials = new Map<string, Promise<Credential>>();
+// Replaced this long before it runs out, so none does on its way to the gateway.
+const RENEW_MS = 60_000;
 export async function authorization(gateway: string): Promise<Record<string, string>> {
-  if (!tokens.has(gateway)) tokens.set(gateway, await findToken(gateway));
-  const token = tokens.get(gateway);
+  const held = credentials.get(gateway);
+  // Requests made at once share one new credential: only the first to find it running out replaces it.
+  if ((!held || (await held).until - RENEW_MS < Date.now()) && credentials.get(gateway) === held) {
+    const found = findCredential(gateway);
+    credentials.set(gateway, found);
+    // One that couldn't be asked for is asked for again next time.
+    found.catch(() => credentials.get(gateway) === found && credentials.delete(gateway));
+  }
+  const { token } = await credentials.get(gateway)!;
   return token ? { authorization: `Bearer ${token}` } : {};
 }
 
-async function findToken(gateway: string): Promise<string | undefined> {
+async function findCredential(gateway: string): Promise<Credential> {
+  const actions = await actionsToken(gateway);
+  if (actions) return { token: actions, until: expiryOf(actions) };
+  return { token: findToken(), until: Infinity };
+}
+
+async function actionsToken(gateway: string): Promise<string | undefined> {
   const { ACTIONS_ID_TOKEN_REQUEST_URL: oidcUrl, ACTIONS_ID_TOKEN_REQUEST_TOKEN: oidcToken } = process.env;
   if (oidcUrl && oidcToken) {
     const res = await fetch(`${oidcUrl}&audience=${encodeURIComponent(new URL(gateway).origin)}`, {
@@ -350,6 +367,14 @@ async function findToken(gateway: string): Promise<string | undefined> {
     });
     if (res.ok) return ((await res.json()) as { value: string }).value;
   }
+  return undefined;
+}
+
+// When a GitHub Actions token says it expires (its `exp`, in seconds).
+const expiryOf = (token: string) =>
+  (JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as { exp: number }).exp * 1000;
+
+function findToken(): string | undefined {
   const env = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
   if (env) return env;
   const quiet = { encoding: 'utf8' as const, stdio: ['pipe', 'pipe', 'ignore'] as ['pipe', 'pipe', 'ignore'], timeout: 10_000 };
