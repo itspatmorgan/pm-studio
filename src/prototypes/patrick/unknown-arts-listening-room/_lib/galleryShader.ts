@@ -40,9 +40,11 @@ uniform vec2 uMobile, uWake;
 uniform vec3 uHand;
 uniform vec4 uDrop0, uDrop1, uDrop2, uDrop3;
 uniform vec3 uLabel, uTint;
-// Where the record takes you: how far the tide is in over the floor, how far the walls have turned, and its pictures, four in
-// one (_lib/place.ts).
-uniform float uFlood, uTurned;
+// Where the record takes you: how it gets there (0 a tide, 1 headlights, 2 a flare), how far the tide is in over the floor,
+// how far the walls have turned, whether the neon has caught, and its pictures, four in one (_lib/place.ts). Then how far the
+// day has gone down there, how many of the lights are on over the water, and how long there have been fireworks.
+uniform float uBy, uFlood, uTurned, uCaught;
+uniform vec3 uDusk;
 uniform sampler2D uPlace;
 uniform sampler2D uRoom, uNight, uFilm, uWords, uTitle, uNoir;
 
@@ -133,6 +135,7 @@ vec3 hung(vec2 q, vec2 c, float r, float turn, vec3 tint){
   return mix(vec3(1.), tint, smoothstep(r + 0.018, r - 0.018, length(v)));
 }
 float wire(vec2 p, vec2 a, vec2 b){ vec2 d = b - a; return 1. - 0.6 * smoothstep(0.016, 0.004, length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.))); }
+float indoors_ = 1.;
 // How far down the sun has gone: from high and gold to low and red.
 float sunk(){ return clamp(0.95 * (1.05 - uSunUp), -0.2, 1.); }
 vec3 sunlight(vec3 at, vec3 light, float close){
@@ -140,7 +143,8 @@ vec3 sunlight(vec3 at, vec3 light, float close){
   vec2 q = at.xy - light.xy * ((at.z + 2.) / light.z) - vec2(0.98 + 0.4 * down, 1.02 + 0.55 * down);
   // The sun is off to one side, so the window falls across the room at a slant.
   q = vec2(q.x + q.y * 0.17, q.y - q.x * 0.075);
-  float pane = edge(q.x, 1.95, 0.07) * edge(q.y, 1.12, 0.06) * (1. - 0.9 * edge(q.x - 0.65, 0.045, 0.045)) * (1. - 0.9 * edge(q.x + 0.65, 0.045, 0.045)) * (1. - 0.9 * edge(q.y - 0.3, 0.035, 0.04));
+  // Out of doors there is no window for it to come through.
+  float pane = mix(1., edge(q.x, 1.95, 0.07) * edge(q.y, 1.12, 0.06) * (1. - 0.9 * edge(q.x - 0.65, 0.045, 0.045)) * (1. - 0.9 * edge(q.x + 0.65, 0.045, 0.045)) * (1. - 0.9 * edge(q.y - 0.3, 0.035, 0.04)), indoors_);
   if (pane < 0.001) return vec3(0.);
   // A tree outside puts loose leaf shadows in the light, thickest at one top corner. It hardly stirs.
   float stir = uLeaves.y * (1. - uStill), swing = 0.035 * (0.6 + 1.4 * max(0., uLeaves.x - 0.7)), leafy = min(1.45, uLeaves.x * uLeaves.x);
@@ -380,6 +384,127 @@ void changed(vec3 d, vec2 uv, vec2 held, float t, inout vec3 lit, inout vec3 nig
   lit *= 1. - open;
 }
 
+// Noir. A car goes by outside, and its lights come in through the blinds and across the room. Wherever they have been, it is a
+// detective's office. The light is worked out from where the car is: each point of the room looks back at it through the
+// windows, so the stripes slide and lean as they do, and it is out of the same windows that the streetlight comes in.
+vec3 swept_ = vec3(0.);
+// Where the way from a light outside to a point of the room comes through the wall on the left: how far along, how high, and
+// how much of the way is left.
+vec3 throughWall(vec3 at, vec3 lamp){ float f = (WALLS.x - lamp.x) / (at.x - lamp.x); vec3 w = mix(lamp, at, f); return vec3(w.z, w.y, 1. - f); }
+float slats(float y, float soft){ return smoothstep(0.24 + soft, 0.24 - soft, abs(fract(y / 0.088) - 0.5)); }
+void sweptIn(vec3 d, vec2 uv, vec2 held, inout vec3 lit, inout vec3 night, out float gone, out float open){
+  d.xy += step(abs(d.xy), vec2(1e-4)) * 2e-4;
+  float square;
+  float wall = wallOf(d);
+  vec3 at = meets(d, vec3(0., 0., 1.), square);
+  vec3 what = parts(uv);
+  float k = uTurned / 0.9;
+  vec3 car = vec3(WALLS.x - 5., 0.75, mix(-11.5, 7., k));
+  vec3 way = throughWall(at, car);
+  // The near end of the room is lit first, and the wall the windows are in as the car turns into the street.
+  float along = wall > 0.5 && wall < 1.5 ? 0.6 + k * 17. - (at.z - 4.4) * 0.8 : min(way.x, 1.2 + k * 17.);
+  gone = uStill > 0.5 ? smoothstep(0., 1., uTurned) : smoothstep(2.35, 3.5, along + 0.3 * (rough(at.xy * 1.7 + at.z) - 0.5));
+  if (uStill < 0.5) {
+    float window = smoothstep(2.05, 2.5, along) * smoothstep(5.1, 4.3, along) * (1. - 0.55 * edge(along - 3.6, 0.05, 0.12));
+    float high = smoothstep(-0.75, -0.6, way.y) * smoothstep(1.62, 1.5, way.y);
+    float beam = window * high * mix(slats(way.y, 0.16), 0.5, 0.12) * smoothstep(0., 0.1, k) * smoothstep(1.02, 0.9, k);
+    swept_ = vec3(1., 0.9, 0.72) * beam * (wall > 0.5 && wall < 1.5 ? 0. : 0.84);
+    // The rain on the glass lights up as it comes level.
+    if (wall > 0.5 && wall < 1.5) swept_ += vec3(1., 0.88, 0.68) * what.g * exp(-pow((k - 0.42) * 4.2, 2.)) * 0.55 * gone;
+  }
+  vec3 office = there(held);
+  night = mix(night, office, gone);
+  lit = mix(lit, min(office * 2.3 + 0.03, 0.95), gone);
+  open = what.g * gone;
+  lit *= 1. - open;
+}
+
+// Child's Play. The sun flares, as it does at the start of a reel of home movies, and where it burns through there are no
+// walls, only a wooden pier in the last of the day.
+vec3 flare_ = vec3(0.);
+// How far the day has gone down. The sun's own fader can hold a little of it back, or let it go.
+float dusk(){ return clamp(uDusk.x + 0.4 * smoothstep(0.2, 0., uSunUp) - 0.5 * max(0., uSunUp - 1.) * uDusk.x, 0., 1.); }
+// The pier at one point, at this time of day.
+vec3 pier(vec2 u, vec3 what){
+  float down = dusk(), t = uTime * (1. - uStill);
+  // The sea moves, more the nearer it is.
+  float near = smoothstep(0.44, 0.62, u.y);
+  vec2 w = vec2(rough(vec2(u.x * 30. + t * 0.12, u.y * 90. - t * 0.45)), rough(vec2(u.x * 22. - t * 0.15, u.y * 80. - t * 0.6 + 9.))) - 0.5;
+  vec2 to = u + w * vec2(0.003, 0.009) * what.b * (0.35 + near);
+  u = mix(u, to, parts(to).b);
+  // And the curtain.
+  vec2 cloth = abs(u - vec2(0.848, 0.47)) - vec2(0.04, 0.28);
+  float hangs = 1. - smoothstep(0., 0.012, max(cloth.x, cloth.y));
+  if (hangs > 0.) u.x += 0.0045 * smoothstep(0.17, 0.7, u.y) * sin(t * 0.9 + u.y * 6.) * hangs * smoothstep(0.812, 0.83, u.x);
+  vec3 day = there(u), late = flooded(u);
+  // The lights over the water come on string by string, and run round the wheel once they are.
+  if (u.x < 0.135 && u.y > 0.39 && u.y < 0.55) {
+    vec2 q = (u - vec2(0.0805, 0.4565)) * vec2(PHOTO, 1.);
+    float round_ = atan(q.y, q.x) / 6.2832 * 18.;
+    float string = length(q) < 0.045 ? hash(vec2(floor(round_), 2.)) * 0.55 + 0.4 : hash(vec2(floor(u.x * 90.), 5.)) * 0.45;
+    if (u.y > 0.49) string = 0.6;
+    float on = smoothstep(string, string + 0.04, uDusk.y);
+    float runs = length(q) < 0.045 ? 0.82 + 0.3 * sin(round_ * 2.0944 - t * 2.2) : 1.;
+    // Unlit, none of it is any brighter than the sky behind it.
+    vec3 grey = vec3(0.3, 0.5, 0.2), least = u.y > 0.49 ? vec3(0.33, 0.36, 0.45) : flooded(vec2(0.012, min(u.y, 0.455))) + 0.035;
+    vec3 unlit = late * min(1., dot(least, grey) / max(dot(late, grey), 0.01));
+    late = mix(unlit, late * runs, on);
+  }
+  vec3 c = mix(day * vec3(0.93, 0.86, 0.8), late * mix(vec3(0.58, 0.58, 0.64), vec3(0.86), what.g), down);
+  // Halfway down everything goes gold, and then rose.
+  c *= mix(vec3(1.), vec3(1.1, 0.88, 0.76), 4. * down * (1. - down));
+  // Where the sea catches what is left of the sun.
+  float glint = smoothstep(0.7, 0.86, rough(vec2(u.x * 60. + t * 0.2, u.y * 260. - t * 1.3)));
+  c += mix(vec3(0.6, 0.45, 0.28), vec3(0.22, 0.16, 0.2), down) * glint * what.b * smoothstep(0.56, 0.45, u.y) * (0.5 + 0.5 * sin(t * 2. + u.x * 300.));
+  return c;
+}
+// A long way off, over the water. They make no sound.
+vec3 fireworks(vec2 uv, float sky){
+  vec3 c = vec3(0.);
+  if (uDusk.z <= 0. || sky < 0.01 || uStill > 0.5) return c;
+  for (int i = 0; i < 4; i++) {
+    float n = float(i), beat = 3.4;
+    float since = uDusk.z - n * 0.85;
+    if (since < 0.) continue;
+    float round_ = floor(since / beat), age = since - round_ * beat;
+    vec2 h = vec2(hash(vec2(n, round_)), hash(vec2(round_ + 3., n + 7.)));
+    // By turns over the rides and out at sea on the other side.
+    vec2 to = mod(n, 2.) < 0.5 ? vec2(0.085 + 0.05 * h.x, 0.19 + 0.1 * h.y) : vec2(0.9 + 0.045 * h.x, 0.27 + 0.1 * h.y);
+    vec2 q = (uv - to) * vec2(PHOTO, 1.);
+    q.y -= 0.004 * age * age;
+    float open = 0.05 * (0.7 + 0.5 * h.y) * (1. - exp(-age * 2.6)), r = length(q);
+    if (r > 0.09) continue;
+    float spoke = atan(q.y, q.x) / 6.2832 * 26.;
+    float ray = abs(fract(spoke) - 0.5) / 26. * 6.2832 * r;
+    float reach = open * (0.5 + 0.5 * hash(vec2(floor(spoke), n + round_)));
+    float spark = smoothstep(0.002, 0.0004, ray) * smoothstep(reach * 0.35, reach, r) * smoothstep(reach + 0.0015, reach, r) * (0.45 + 0.55 * hash(vec2(floor(spoke), floor(r * 260.) + floor(age * 9.))));
+    vec3 ink = h.x < 0.4 ? vec3(1., 0.8, 0.5) : h.x < 0.7 ? vec3(1., 0.62, 0.56) : vec3(0.86, 0.9, 1.);
+    float fades = exp(-age * 1.15) * smoothstep(3.3, 2.2, age);
+    c += ink * (spark * 1.9 + 0.16 * exp(-r * r / 0.0012) * exp(-age * 3.)) * fades;
+  }
+  return c * sky;
+}
+void burned(vec2 uv, vec2 held, inout vec3 lit, inout vec3 night, out float gone, out float open){
+  vec3 what = parts(uv);
+  float t = uTime * (1. - uStill);
+  if (uStill > 0.5) gone = smoothstep(0., 1., uTurned);
+  else {
+    // It comes in from the side the sun is on, in slow tongues.
+    float way = (1. - uv.x) * 0.95 + 0.3 * abs(uv.y - 0.4) + 0.5 * (rough(uv * vec2(3.4, 1.9) + vec2(t * 0.12, -t * 0.05)) - 0.5);
+    float front = uTurned * 2.05 - 0.35 - way;
+    gone = smoothstep(-0.015, 0.09, front);
+    float hot = exp(-pow(front / (front < 0. ? 0.07 : 0.19), 2.)), wide = exp(-pow(front / (front < 0. ? 0.24 : 0.46), 2.));
+    float shows = smoothstep(0., 0.08, uTurned) * smoothstep(1., 0.86, uTurned);
+    flare_ = (vec3(1., 0.86, 0.6) * hot * 0.85 + vec3(0.95, 0.36, 0.08) * wide * 0.55 + vec3(0.5, 0.06, 0.02) * wide * wide * 0.25) * shows;
+  }
+  vec3 out_ = pier(held, what) + fireworks(uv, what.g * (1. - what.b));
+  night = mix(night, out_, gone);
+  lit = mix(lit, min(there(held) * 1.12, 0.95), gone);
+  open = what.g * gone;
+  lit *= 1. - open;
+  indoors_ = 1. - gone;
+}
+
 // Whether that is still behind what the record comes out of: the top of something, or, as a negative, the bottom of it.
 bool hid(vec2 uv, vec3 how){ return how.y < 0. ? uv.y < -how.y : uv.y > how.y; }
 // Where on a flying record this is, against its edge, or well outside it if it isn't there or is still behind something.
@@ -571,7 +696,13 @@ void main(){
   vec3 lit = texture2D(uRoom, held).rgb;
   vec3 night = texture2D(uNight, held).rgb;
   float gone = 0., open_ = 0., pool_ = 0.;
-  if (uFlood + uTurned > 0.001 && aloft < 0.5) changed(d, uv, held, uTide * move, lit, night, gone, open_, pool_);
+  if (uFlood + uTurned > 0.001 && aloft < 0.5) {
+    if (uBy < 0.5) changed(d, uv, held, uTide * move, lit, night, gone, open_, pool_);
+    else if (uBy < 1.5) sweptIn(d, uv, held, lit, night, gone, open_);
+    else burned(uv, held, lit, night, gone, open_);
+  }
+  // Each of the lights below asks how much of the place it belongs to is there.
+  float sea_ = uBy < 0.5 ? gone : 0., office = uBy > 0.5 && uBy < 1.5 ? gone : 0., pier_ = uBy > 1.5 ? gone : 0.;
   // The candles in the corner: their warm light wavers a little, as flames do. Only what they light moves.
   vec2 flame = (uv - CANDLES) * vec2(PHOTO, 1.);
   float corner = smoothstep(0.03, 0., dot(flame * vec2(1., 0.8), flame * vec2(1., 0.8)) - 0.02);
@@ -663,7 +794,13 @@ void main(){
     vec3 shade = mix(lit * vec3(0.4, 0.325, 0.315), night * vec3(0.6, 0.52, 0.6), smoothstep(0.5, 1., down));
     shade = mix(shade, max(shade, night * 1.25), exp(-dot(flame, flame) / 0.006) * min(uLit, 1.));
     vec3 gold = shade + lit * mix(vec3(1., 0.68, 0.38), vec3(1., 0.4, 0.2), smoothstep(0.2, 0.9, down)) * sunlight(at, low, 1.) * square * 0.86 * smoothstep(0., 0.45, uSunUp) * mix(0.9, 1.25, smoothstep(0.7, 1.33, uSunUp));
-    gold += lit * candlelight(flame) * 0.6 * (1. + 0.12 * waver * move);
+    if (pier_ > 0.001) {
+      // Out on the pier the light is all there already, so the mobile and the leaves only take from it.
+      float day_ = 1. - dusk();
+      vec3 shadows = mix(vec3(1.), 0.5 + 0.58 * sunlight(at, low, 1.), day_ * (1. - open_) * smoothstep(0.78, 0.6, uv.y) * smoothstep(0.1, 0.2, uv.x));
+      gold = mix(gold, night * shadows * mix(1., mix(0.8, 1., min(uSunUp, 1.)), day_), pier_);
+    }
+    gold += lit * candlelight(flame) * 0.6 * (1. + 0.12 * waver * move) * mix(1., 0.35 + 0.65 * dusk(), pier_);
     // Turned up, the air is thick enough with dust for the sun to stand in it.
     float open = smoothstep(1., 2.5, uAir);
     gold = mix(gold, vec3(0.74, 0.46, 0.25), open * 0.2 * smoothstep(1.15, 0.1, length((uv - vec2(0.3, 0.38)) * vec2(1., 0.8))) * smoothstep(0., 0.45, uSunUp));
@@ -673,7 +810,7 @@ void main(){
   if (uBlinds > 0.001) {
     float t = uTime * move;
     // Water runs down the window on the right and bends what is behind it.
-    vec2 pane = vec2((uv.x - 0.8735) / 0.0235, (uv.y - 0.215) / 0.51);
+    vec2 pane = office > 0.5 ? vec2((uv.x - 0.861) / 0.036, (uv.y - 0.205) / 0.44) : vec2((uv.x - 0.8735) / 0.0235, (uv.y - 0.215) / 0.51);
     float glass = smoothstep(0., 0.06, pane.x) * smoothstep(1., 0.94, pane.x) * smoothstep(0., 0.03, pane.y) * smoothstep(1., 0.97, pane.y);
     float lane = floor(pane.x * 7.);
     float speed = 0.05 + 0.13 * hash(vec2(lane, 3.));
@@ -683,20 +820,55 @@ void main(){
     vec3 noir = snuffed(texture2D(uNoir, clamp(held + bent, 0.003, 0.997)).rgb, corner) * noirInk;
     noir = mix(noir, pressed * 0.32, close_);
     noir = mix(noir * (1. - armShade), vec3(0.62, 0.56, 0.46), arm);
+    if (office > 0.001) {
+      // The office is painted by the light there is in it, so all of it is taken down to what a night leaves, and what glows is left.
+      vec3 room_ = night;
+      float runs = 0.;
+      if (open_ > 0.01 && uv.y > 0.12) {
+        // The rain is on every window, and the street behind it swims. The blinds are on this side of it.
+        vec2 q = vec2(uv.x * 210., uv.y * 26. - uRain.y * move * 1.3);
+        runs = noise(vec3(q, 1.)) * min(1.4, 0.45 + uRain.x) * open_;
+        room_ = mix(room_, there(uv + vec2(noise(vec3(q * 0.6, 5.)) - 0.5, noise(vec3(q * 0.7, 8.)) - 0.5) * vec2(0.003, 0.01) * min(1.4, 0.45 + uRain.x) * (uv.x > 0.5 ? 1. : smoothstep(0.375, 0.4, uv.y))), open_);
+      }
+      // What is left of a cigarette goes on burning by itself.
+      if (uv.x < 0.13 && uv.y > 0.68 && uv.y < 0.81) {
+        float up_ = smoothstep(0.8, 0.7, uv.y);
+        room_ += vec3(0.1, 0.115, 0.13) * exp(-pow((uv.x - 0.0675 - 0.011 * up_ * (noise(vec3(uv.y * 30. + t * 0.5, t * 0.22, 1.)) - 0.5) * 2. - 0.004 * sin(uv.y * 40. + t * 0.8) * up_) / mix(0.0012, 0.0055, up_), 2.)) * up_ * smoothstep(0.68, 0.72, uv.y) * smoothstep(0.805, 0.79, uv.y);
+      }
+      float glows = clamp(max(warm * 1.4, max(open_ * 0.8, smoothstep(0.02, 0.12, room_.r - room_.g * 1.3) * smoothstep(0.8, 0.83, uv.x))), 0., 1.);
+      room_ = mix(room_ * (0.2 + 0.8 * dot(room_, vec3(0.333))) * vec3(0.86, 0.95, 1.06), room_ * 0.92, glows);
+      room_ += vec3(0.05, 0.06, 0.07) * smoothstep(0.7, 1., runs) * open_;
+      // The streetlight, down through the blinds and across the panels. The lower sash has none, only wet glass.
+      float square;
+      vec3 at = meets(d, vec3(0.6, -0.2, 0.75), square);
+      vec3 way = throughWall(at, vec3(WALLS.x - 3.5, 2.6, 1.));
+      float sash = 0.;
+      for (int i = 0; i < 3; i++) sash += edge(way.x - (4.62 + 0.8 * float(i)), 0.24, 0.02 + 0.05 * way.z);
+      float drawn = smoothstep(0.42, 0.5, way.y);
+      sash *= smoothstep(-0.62, -0.55, way.y) * smoothstep(1.46, 1.4, way.y) * mix(0.62 * (1. - 0.8 * edge(way.y - 0.1, 0.03, 0.04)), slats(way.y, 0.1 + 0.12 * way.z), drawn);
+      room_ += lit * vec3(0.52, 0.56, 0.58) * sash * square * 0.72 * (uv.x > 0.17 ? 1. : 0.);
+      noir = mix(noir, room_, office);
+    }
     noir += vec3(0.5, 0.14, 0.13) * glass * smoothstep(0.72, 0.9, bead) * 0.35 * uRain.x;
     noir *= 1. + warm * waver * 0.1 * move;
 
     // The neon hums. Every so often the tube catches, as an old one does.
     float bout = mod(t + 9., 27.);
     float faulty = step(bout, 0.9) * step(0.55, hash(vec2(floor(t * 11.), 5.)));
-    float neon = (1. + 0.03 * sin(t * 37.) * sin(t * 2.3) - 0.5 * faulty) * uNeon * uGlow;
+    float neon = (1. + 0.03 * sin(t * 37.) * sin(t * 2.3) - 0.5 * faulty) * uNeon * mix(uGlow, uGlow > 0. ? pow(uGlow, 0.6) : 0., office) * uCaught;
     float red = smoothstep(0.03, 0.2, noir.r - max(noir.g, noir.b) * 1.12) * smoothstep(0.79, 0.835, uv.x) * step(uv.y, 0.745)
       + smoothstep(0.02, 0.12, noir.r - noir.g * 1.4) * smoothstep(0.868, 0.878, uv.x) * step(0.745, uv.y);
-    noir *= 1. + min(red, 1.) * (neon * 1.12 - 1.);
+    noir *= 1. + min(red, 1.) * max(-0.82, neon * 1.12 - 1.);
     // Pushed, the neon reaches in from the window over the floor and the far wall.
     float away = max(0., 0.875 - uv.x) + max(0., uv.x - 0.9) * 2.;
     float spill = smoothstep(0.85, 1.33, uGlow);
     noir += lit * vec3(0.4, 0.03, 0.028) * exp(-away / mix(0.08, 0.6, spill)) * mix(0.22, 0.75, spill) * neon * (1. - glass);
+    // In the office it comes and goes across the boards under the window, and along the wall, like someone breathing.
+    if (office > 0.001) {
+      vec2 lies = (uv - vec2(0.875, 0.86)) * vec2(PHOTO, 1.) / vec2(0.36, 0.13);
+      vec2 wall_ = (uv - vec2(0.8, 0.45)) * vec2(PHOTO, 1.) / vec2(0.2, 0.36);
+      noir += lit * vec3(0.62, 0.055, 0.05) * (exp(-dot(lies, lies)) * smoothstep(0.66, 0.79, uv.y) * 1.15 + 0.3 * exp(-dot(wall_, wall_))) * neon * (0.72 + 0.28 * sin(t * 0.8)) * office;
+    }
     // A little light to see the room by, whatever else is down.
     noir = noir * 1.16 + lit * vec3(0.034, 0.031, 0.033) * (1. - glass);
     // The streetlight, through the blinds. The neon and the candles have their own light.
@@ -707,6 +879,7 @@ void main(){
     float run = noise(vec3(uv.x * 46., uv.y * 7. - uRain.y * move * 0.75, 4.)) * 0.6 + noise(vec3(uv.x * 100., uv.y * 15. - uRain.y * move * 1.5, 7.)) * 0.4;
     noir *= 1. + (smoothstep(0.3, 0.75, run) - 0.35) * (0.42 * lamplit + 0.26) * uRain.x * uRain.x * uRain.x * (1. - own) * step(uv.y, 0.8);
     noir += lit * candlelight(flame) * max(0., uLit * uLit - 0.4) * 1.1;
+    noir += (lit + 0.5 * open_ * step(uv.x, 0.2)) * swept_;
 
     // The smoke is in the projector's beam, below. Elsewhere there is only a trace of it, catching the neon by the window.
     float drift = smoke(vec3(d.xy / d.z * 5., 5.));
@@ -730,7 +903,7 @@ void main(){
     float clear_ = max(uChoose, smoothstep(-0.05, 0.12, max(behind.x, behind.y)));
     // Long swells pass over the smaller ripples, so it comes and goes the way the sea does.
     float swell = 0.62 + 0.38 * sin(at.x * 0.75 + at.z * 0.3 - t * 0.55) * sin(t * 0.21 + 1.);
-    vec3 deep = mix(night * mix(vec3(0.16, 0.42, 0.6), vec3(0.34, 0.6, 0.76), gone) + lit * vec3(0., 0.012, 0.024), night * 0.85, clamp((night.r - night.b) * 3.2, 0., 1.) * exp(-dot(flame, flame) / 0.03));
+    vec3 deep = mix(night * mix(vec3(0.16, 0.42, 0.6), vec3(0.34, 0.6, 0.76), sea_) + lit * vec3(0., 0.012, 0.024), night * 0.85, clamp((night.r - night.b) * 3.2, 0., 1.) * exp(-dot(flame, flame) / 0.03));
     float shine = clear_ > 0. ? water(q * 1.05, t) * (0.25 + square) * swell * clear_ * (1. - 0.75 * warm) : 0.;
     shine = shine * 0.98 * uShine + rings.z * 0.3 * clear_;
     deep = mix(deep * vec3(1.18) * mix(0.42, 1., uDeep), deep, clamp(warm * 1.5, 0., 1.));
@@ -756,7 +929,8 @@ void main(){
     float shut = 1. - min(uSky, 1.);
     col *= mix(1., mix(0.5, 1., exp(-dot(flame, flame) / 0.022)), shut * worn);
     col = mix(col, col * 0.12, glass * shut * worn);
-    col += sky * (glass * 0.75 * max(0., uSky - 1.) + lit * (down * 0.8 + walls * 0.26) * open) * worn;
+    // Out of doors there is no skylight, only sky.
+    col += sky * (glass * 0.75 * max(0., uSky - 1.) + lit * (down * 0.8 + walls * 0.26) * open) * worn * (1. - 0.8 * pier_);
   }
   vec3 bareWall = col;
   // Its outline is as smooth as anything else on the wall.
@@ -798,7 +972,7 @@ void main(){
   float lettering = texture2D(uTitle, clamp(s * 0.5 + 0.5, 0., 1.)).r * step(max(e.x, e.y), 0.);
   col *= 1. - 0.82 * lettering * smoothstep(0.36, 0.6, uDay) * (1. - uThrow) * smoothstep(0.22, 0., uChoose) * (1. - aloft);
   float inside = 1. - smoothstep(-0.012, 0.008, max(e.x, e.y));
-  col = mix(col, col * (0.45 + 0.55 * uDay) * (1. - 0.45 * uSun), inside * uThrow * smoothstep(0., 0.04, dot(glow, vec3(0.333))));
+  col = mix(col, col * (0.45 + 0.55 * uDay) * (1. - 0.45 * uSun), inside * uThrow * max(smoothstep(0., 0.04, dot(glow, vec3(0.333))), 0.9 * pier_ * dusk() * (1. - uSay)));
   col += lit * (thrown(s * 0.5 + 0.5, weave) + 0.02) * inside * power * dark;
 
   // The polished floor gives the screen back, blurred, and more faintly the nearer it comes to you.
@@ -809,7 +983,7 @@ void main(){
     float mirrored = smoothstep(1. + blur, 1. - blur, abs(m.x)) * smoothstep(1. + blur * 1.6, 1. - blur * 1.6, abs(m.y));
     // A rug takes the light but gives no reflection.
     float polished = 1. - 0.85 * smoothstep(0.06, 0.16, lit.r - lit.b);
-    col += lit * glow * mirrored * (0.45 + 0.3 * uAir) * polished * power * dark * (1. - 0.6 * pool_);
+    col += lit * glow * mirrored * (0.45 + 0.3 * uAir) * polished * power * dark * (1. - 0.6 * pool_) * (1. - 0.6 * pier_);
     // Standing water gives back the picture itself, broken up by the current.
     if (pool_ > 0.001) {
       vec2 p_ = vec2(uv.x * 26., below * 90.);
@@ -867,7 +1041,7 @@ void main(){
     float rays = noise(vec3(way * 9. + t * 0.04, t * 0.05, 3.)) * 0.6 + noise(vec3(way * 23. - t * 0.03, t * 0.06, 9.)) * 0.4;
     float shaft = (0.3 + smoothstep(0.3, 0.75, rays)) * edge(way, 0.6, 0.2) * smoothstep(0.045, 0.13, uv.y) * exp(-max(0., uv.y - 0.1) * 1.55);
     // Over the film it thins out, so the picture is never lost.
-    col += skyColour() * shaft * skyOpen() * 0.36 * worn * (1. - 0.86 * inside * uThrow);
+    col += skyColour() * shaft * skyOpen() * 0.36 * worn * (1. - pier_) * (1. - 0.86 * inside * uThrow);
   }
 
   // Under water, the air is water. What drifts in it goes with the current.
@@ -892,6 +1066,7 @@ void main(){
     float near_ = max(0., deskEdge(gl_FragCoord.xy + vec2(0., 0.012 * uRes.y), 0.004 * uRes.y)) / uRes.y;
     col *= 1. - uDeskOn * (1. - 0.45 * uDay) * (0.5 * exp(-near_ * 38.) + 0.2 * exp(-near_ * 9.));
   }
+  col = col * (1. - 0.55 * min(1., dot(flare_, vec3(0.4)))) + flare_;
   // The lens: darker toward the corners of the frame, more so at night.
   col *= 1. - (0.08 + 0.26 * (1. - uDay)) * pow(length(p * vec2(1. / max(wide, 1.), 1.)) * 1.45, 2.4);
   col += (hash(gl_FragCoord.xy + uTime) - 0.5) * (0.02 + 0.025 * uBlinds) * (1. - uDay);

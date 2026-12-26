@@ -37,7 +37,7 @@ export const ocean: Disc = {
     ],
   },
   words: WORDS,
-  place: { there, flooded, bare, parts },
+  place: { by: 'tide', there, flooded, bare, parts },
   desk: {
     level: measured.level,
     late: measured.late,

@@ -24,10 +24,21 @@ export type DeskSpec = {
 };
 /**
  * Another place, painted over the photograph of the room so that everything in it stands exactly where it stood. `there` is
- * the place, `flooded` the room with the sea in it, `bare` the room with nothing standing in it, for what is behind a stone
- * as it turns. `parts` says what is what: red for the things that stay, green for the openings, blue for all but the rugs.
+ * the place, and `parts` says what is what in it: red for the things that stay and green for what is seen through its
+ * openings. What brings it is one of three things, and each needs something of its own:
+ *
+ * - The `tide` comes in over the floor and the walls turn to stone. `flooded` is the room with the sea in it, and `bare` the
+ *   room with nothing standing in it, for what is behind a stone as it turns. Blue in its `parts` is all but the rugs.
+ * - `headlights` go by outside, and wherever they have been, it is the other place. It has a neon sign, which catches last.
+ * - A `flare`, as at the start of a reel of home movies, burns the walls away. `later` is the same place at dusk. The day goes
+ *   down between the two times in `dusk`, the lights of the rides come on between those in `rides`, and there are `fireworks`
+ *   from then on: all in seconds. Blue in its `parts` is the sea.
  */
-export type Place = { there: string; flooded: string; bare: string; parts: string };
+export type Place = { there: string; parts: string } & (
+  | { by: 'tide'; flooded: string; bare: string }
+  | { by: 'headlights' }
+  | { by: 'flare'; later: string; dusk: [number, number]; rides: [number, number]; fireworks: number }
+);
 export type Disc = {
   /** The name of its folder. */
   id: string;

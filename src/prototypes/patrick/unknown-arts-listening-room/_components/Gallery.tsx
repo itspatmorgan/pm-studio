@@ -16,7 +16,7 @@ import { Insert } from './Insert';
 import { Foot } from './Strip';
 import { holding, isPlain, loudness, plainFaders, roomed, type Faders } from '../_lib/automation';
 import { stage, still, type Stage } from '../_lib/gl';
-import { painted, Turning } from '../_lib/place';
+import { BY, painted, Turning } from '../_lib/place';
 import { projectorist } from '../_lib/projector';
 import { reachOf, widestAt } from '../_lib/bounds';
 import { billed, FACES, signwriter, spoken } from '../_lib/titles';
@@ -144,7 +144,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
   const [arrived, setArrived] = useState(false);
   /** The room as a night in a film noir. It is asked for when the records go up, so most visits open without waiting for it. */
   const late = useRef<HTMLImageElement | null>(null);
-  /** The place a record takes the room to, by record. Like the night, it is asked for when the records go up. */
+  /** The place a record takes the room to, by record. It is asked for when you rest on its sleeve, so that it is only ever as much as one record needs. */
   const places = useRef(new Map<Disc, Promise<HTMLCanvasElement | null>>());
   const placeFor = useCallback((disc: Disc) => {
     if (!disc.place) return null;
@@ -269,7 +269,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     const lands = carry(disc, from) * 1000;
     window.setTimeout(() => playing.current === song && (deck.current.down = true), lands);
     // On a slow line the needle waits for the room this record is played in, and then for no longer than it has to.
-    const built = disc.light === 'blinds' ? (late.current ??= load(noir)).decode().catch(() => {}) : placeFor(disc);
+    const built = Promise.all([placeFor(disc), disc.light === 'blinds' && (late.current ??= load(noir)).decode().catch(() => {})]);
     void Promise.all([song.load(), built, new Promise(go => window.setTimeout(go, lands + LOWERS * 1000))])
       .then(async () => {
         if (playing.current !== song) return;
@@ -352,7 +352,6 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       if (up) {
         wall.current.row = opensAt(platter.current);
         late.current ??= load(noir);
-        RECORDS.forEach(placeFor);
       }
       const el = canvas.current;
       if (!up || !el) {
@@ -364,7 +363,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       close.current = false;
       Object.assign(look.current, facing(el.clientWidth / Math.max(1, el.clientHeight)));
     },
-    [stand, placeFor],
+    [stand],
   );
 
   /** The button's record goes back under it, and then the button goes with the lettering. */
@@ -436,6 +435,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     /** The place the shader has the pictures of, and how far the room has turned into it. */
     let hungFor: Disc | null = null;
     let asked: Disc | null = null;
+    let sheeted: HTMLCanvasElement | null = null;
     const change = new Turning();
     let opened = false;
     // Without its pictures there is still something to press.
@@ -557,19 +557,24 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       // The building only goes where the record that is playing takes it: trying one on is a change of light.
       if (song && disc.place && asked !== disc) {
         asked = disc;
-        void placeFor(disc)!.then(sheet => {
-          if (!sheet || asked !== disc) return;
-          scene.picture('uPlace', 7, sheet);
-          hungFor = disc;
-        });
+        void placeFor(disc)!.then(sheet => asked === disc && (sheeted = sheet));
+      }
+      // One place is only changed for another while the room is all its own.
+      if (sheeted && change.back) {
+        scene.picture('uPlace', 7, sheeted);
+        scene.set('uBy', BY[disc.place!.by]);
+        hungFor = disc;
+        sheeted = null;
       }
       change.follow(song && deck.current.down && hungFor === disc && worn === disc ? disc : null, going ? at : null, dt);
       scene.set('uFlood', change.tide);
       scene.set('uTurned', change.walls);
+      scene.set('uCaught', change.neon);
+      scene.set('uDusk', change.dusk, change.rides, change.fireworks);
       // The sun takes the daylight down with it.
       const evening = worn?.light === 'sun' ? 0.3 + 0.7 * Math.min(1.25, up.sun) : 1;
       // Putting the record on takes the gallery's lights down; then the projector comes up. Lifting the needle undoes both.
-      day += ((worn ? worn.day * evening : change.walls > 0.4 ? 0.15 : reached.current && !picking ? 0.62 : 1) - day) * (1 - Math.exp(-dt * (picking ? 2 : song ? 0.9 : 1.6)));
+      day += ((worn ? worn.day * evening * (1 - change.dusk) : change.walls > 0.4 ? 0.15 : reached.current && !picking ? 0.62 : 1) - day) * (1 - Math.exp(-dt * (picking ? 2 : disc.place?.by === 'headlights' && song ? 2.2 : song ? 0.9 : 1.6)));
       beam += ((showing && !picking ? 1 : 0) - beam) * (1 - Math.exp(-dt * (picking ? 4 : showing ? 1.1 : 1.3)));
       const turns = picking ? 1.8 : 0.7;
       blinds += ((worn?.light === 'blinds' && placed[2] ? 1 : 0) - blinds) * (1 - Math.exp(-dt * (calm ? 30 : turns)));
@@ -969,7 +974,10 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
           place={shelf}
           strip={desk}
           row={wall}
-          onTry={trying => (wall.current.trying = trying)}
+          onTry={trying => {
+            wall.current.trying = trying;
+            if (trying) void placeFor(trying);
+          }}
           onSwing={turning => (wall.current.turning = turning)}
           onTake={taken => (wall.current.taken = taken)}
           onClose={() => choose(false)}
