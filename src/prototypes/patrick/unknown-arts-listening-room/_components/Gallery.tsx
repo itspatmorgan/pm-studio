@@ -570,7 +570,8 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       scene.set('uTurned', change.walls);
       scene.set('uCaught', change.neon);
       scene.set('uDusk', change.dusk, change.rides, change.fireworks);
-      scene.set('uPasses', change.car, change.someone);
+      // With less movement asked for, nobody comes and the film plays on.
+      scene.set('uPasses', change.car, calm ? 0 : change.lights, change.who, calm ? 1 : change.power);
       // The sun takes the daylight down with it.
       const evening = worn?.light === 'sun' ? 0.3 + 0.7 * Math.min(1.25, up.sun) : 1;
       // Putting the record on takes the gallery's lights down; then the projector comes up. Lifting the needle undoes both.
@@ -792,7 +793,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       scene.set('uWater', water);
       scene.set('uTint', ...film_.tint);
       scene.set('uLabel', ...(d.aboard ?? disc).label);
-      scene.set('uThrow', beam * up.lamp ** (up.lamp > 1 ? 1.2 : 0.6));
+      scene.set('uThrow', (calm ? 1 : change.projector) * beam * up.lamp ** (up.lamp > 1 ? 1.2 : 0.6));
       scene.set('uSpin', spin);
       scene.set('uTurning', turning);
       scene.set('uSay', say);

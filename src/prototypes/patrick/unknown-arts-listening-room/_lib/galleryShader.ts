@@ -45,8 +45,9 @@ uniform vec3 uLabel, uTint;
 // day has gone down there, how many of the lights are on over the water, and how long there have been fireworks.
 uniform float uBy, uFlood, uTurned, uCaught;
 uniform vec3 uDusk;
-// What goes by outside the office while the song plays: another car, and whoever that is. Each is how far across, or below 0.
-uniform vec2 uPasses;
+// What goes on outside the office while the song plays: how far across another car is, or below 0, how bright a parked one's
+// lights are, who is standing in them (0 her, 1 him), and whether the sign has power.
+uniform vec4 uPasses;
 uniform sampler2D uPlace;
 uniform sampler2D uRoom, uNight, uFilm, uWords, uTitle;
 
@@ -401,27 +402,20 @@ float beamed(vec3 way, float k, float spread){
   return window * high * max(spread, slats(way.y, 0.13)) * smoothstep(0., 0.1, k) * smoothstep(1.02, 0.9, k);
 }
 float beamed(vec3 way, float k){ return beamed(way, k, 0.); }
-// Someone outside. A car parked across the street puts its lights on, and they are standing in them. Nothing in it moves:
-// they are there, and then the lights go off. How bright the lights are, and 1 where whoever it is stands in the way.
+// Someone outside. A car parked across the street puts its lights on, and one of two people is standing in them. Nothing in it
+// moves (_lib/place.ts has when). It is a real person's outline, 1 where they stand in the way, thrown on the far wall: her on
+// the left of the picture and him on the right, each 1.8 metres across and 3.3 high from the floor.
 const float PARKED = 0.5;
-float parked(){ return uPasses.y < 0. || uStill > 0.5 ? 0. : smoothstep(0., 0.22, uPasses.y) * smoothstep(4.9, 4.55, uPasses.y); }
-// The sign goes out with them, and there is only dark for a moment.
-float blackout(){ return uPasses.y < 0. || uStill > 0.5 ? 1. : 1. - 0.96 * smoothstep(4.5, 4.6, uPasses.y) * smoothstep(6.3, 6.2, uPasses.y); }
-// It is the man on the front of the sleeve: a hat, a turned-up collar and a long coat, a little turned away.
-float someone(vec2 w){
-  vec2 q = (w - vec2(3.06, 0.36)) / 0.6;
-  float x = q.x - 0.01;
-  float head = length((q - vec2(0.01, 0.89)) * vec2(1.2, 1.)) - 0.115;
-  // The brim dips at the front, and the crown is pinched.
-  float brim = max(abs(x) - 0.215, abs(q.y - 0.965 + 0.1 * x * x + 0.1 * x) - 0.018);
-  float crown = max(abs(x) - mix(0.135, 0.1, smoothstep(0.96, 1.12, q.y)), abs(q.y - 1.045) - 0.085 + 0.3 * max(0., 0.05 - abs(x)));
-  float collar = max(abs(x) - mix(0.17, 0.11, smoothstep(0.66, 0.82, q.y)), abs(q.y - 0.73) - 0.09);
-  // Shoulders that slope, in at the waist, and out again to the hem. Below it, two legs.
-  float slope = 0.7 - 0.38 * abs(x) - 2.6 * pow(max(0., abs(x) - 0.2), 2.);
-  float wide = mix(0.3, 0.215, smoothstep(0.55, 0., q.y)) + 0.055 * smoothstep(0., -0.8, q.y);
-  float coat = max(max(abs(x) - wide, q.y - slope), -0.85 - q.y);
-  float legs = max(abs(abs(x) - 0.1) - 0.065, q.y + 0.8);
-  return smoothstep(0.03, -0.025, min(min(min(head, legs), min(brim, crown)), min(collar, coat)));
+float parked(){ return uPasses.y; }
+float someone(vec3 at){
+  vec3 lamp = carAt(PARKED);
+  vec3 far = lamp + (at - lamp) * (FAR - lamp.z) / (at.z - lamp.z);
+  vec2 p = vec2((far.x - 0.98) / 1.8, (far.y + 1.3) / 3.3);
+  if (abs(p.x) > 0.49 || p.y > 0.99) return 0.;
+  // Their feet are where the wall meets the floor, and the shadow comes a little way over the boards.
+  float over = smoothstep(-0.16, 0., p.y);
+  vec2 q = vec2((p.x + 0.5 + uPasses.z) * 0.5, 1. - max(p.y, 0.004));
+  return over * texture2D(uPlace, q * 0.5 + vec2(0., 0.5)).r;
 }
 // The streetlight: one hard lamp, high up on the left. The lower sash has no blind, only wet glass.
 vec3 lampAt(){ return vec3(WALLS.x - 3.5, 2.6, 1.); }
@@ -455,7 +449,7 @@ void sweptIn(vec3 d, vec2 uv, vec2 held, inout vec3 lit, inout vec3 night, out f
     }
     if (parked() > 0.) {
       vec3 w3 = throughWall(at, carAt(PARKED));
-      swept_ += vec3(1., 0.88, 0.66) * gone * parked() * (left ? what.g * 0.2 : beamed(w3, PARKED, 0.42) * 0.5 * (1. - 0.97 * someone(w3.xy)));
+      swept_ += vec3(1., 0.88, 0.66) * gone * parked() * (left ? what.g * 0.2 : beamed(w3, PARKED, 0.42) * 0.65 * (1. - 0.97 * someone(at)));
     }
   }
   vec3 office = there(held);
@@ -886,7 +880,7 @@ void main(){
       // The sign outside. It burns for a while and goes out, and the room goes with it.
       float beat = mod(t, 7.6), late_ = smoothstep(5.7, 5.8, beat) * smoothstep(7.6, 7.45, beat);
       float faulty = step(7.3, beat) * step(0.5, hash(vec2(floor(t * 13.), 5.)));
-      float neon = (1. + 0.03 * sin(t * 37.) * sin(t * 2.3)) * (1. - 0.93 * min(1., late_ + faulty * 0.6)) * blackout() * uNeon * (uGlow > 0. ? pow(uGlow, 0.5) : 0.) * uCaught;
+      float neon = (1. + 0.03 * sin(t * 37.) * sin(t * 2.3)) * (1. - 0.93 * min(1., late_ + faulty * 0.6) * (1. - parked())) * (0.04 + 0.96 * uPasses.w) * uNeon * (uGlow > 0. ? pow(uGlow, 0.5) : 0.) * uCaught;
       float red = smoothstep(0.02, 0.12, room_.r - room_.g * 1.3) * smoothstep(0.8, 0.83, uv.x);
       // The tube is white where it burns, and red all round.
       red = max(red, smoothstep(0.5, 0.68, room_.r) * step(0.86, uv.x) * step(uv.x, 0.91) * open_);
@@ -939,7 +933,7 @@ void main(){
           shafts += streetlit(way, 0.1) * (0.35 + 0.65 * way.z);
           if (uTurned < 0.98) cars += beamed(throughWall(q, carAt(uTurned / 0.9)), uTurned / 0.9);
           if (uPasses.x >= 0.) cars += beamed(throughWall(q, carAt(uPasses.x)), uPasses.x) * 0.7;
-          if (parked() > 0.) { vec3 from = throughWall(q, carAt(PARKED)); cars += beamed(from, PARKED, 0.42) * (1. - someone(from.xy)) * parked() * 0.7; }
+          if (parked() > 0.) { vec3 from = throughWall(q, carAt(PARKED)); cars += beamed(from, PARKED, 0.42) * (1. - someone(q)) * parked() * 0.7; }
         }
         float hangs = 0.35 + 1.1 * smoke(vec3(d.xy / d.z * 5., 5.));
         dim += (vec3(0.5, 0.42, 0.3) * shafts * street * 0.1 + vec3(0.5, 0.45, 0.34) * cars * 0.045) * hangs * (0.6 + 0.4 * min(uAir, 2.));

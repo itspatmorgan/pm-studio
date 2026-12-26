@@ -29,7 +29,7 @@ The early directions have code and media of their own, and share little with the
 
 ## Rules the room keeps
 
-- **The faders are the only thing that changes the room during a song.** They move with the arrangement, slowly, and never with the beat. A record that has a `place` also changes the building, but only as it begins and ends (`_lib/place.ts`). Two things happen outside while a song plays, and neither is a fader's: in *Child's Play* the day goes down, and in *Noir* two cars go by, and once a parked one lights up someone standing outside.
+- **The faders are the only thing that changes the room during a song.** They move with the arrangement, slowly, and never with the beat. A record that has a `place` also changes the building, but only as it begins and ends (`_lib/place.ts`). Two things happen outside while a song plays, and neither is a fader's: in *Child's Play* the day goes down, and in *Noir* a car goes by, and twice a parked one lights up someone standing outside.
 - **Nothing solid moves.** Water, cloth, smoke, leaves and light do. A place's `parts` picture says which is which, so that a frame or a railing never bends with what is behind it.
 - **While a record plays, only the music is heard.** The museum hall is for the time between records.
 - **The painting never bends.** Light, shadow, water and smoke move over it.

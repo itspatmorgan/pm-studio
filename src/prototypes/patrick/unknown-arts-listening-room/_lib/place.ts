@@ -15,14 +15,18 @@ const ramp = (at: number, from: number, to: number) => between((at - from) / (to
 const COMES = 3.8;
 const HURRIES = 2.2;
 
+/** How long the wall is empty before the lights come on, and how long it is dark after they go, in seconds. */
+const SETTLES = 1;
+const DARK = 1.5;
+
 /** What the shader calls each way of getting there. */
 export const BY = { tide: 0, headlights: 1, flare: 2 } as const satisfies Record<Place['by'], number>;
 
-/** The place's pictures, in one, each where the shader looks for it: the place, the room flooded or the place later on, the room bare, and what is what. */
+/** The place's pictures, in one, each where the shader looks for it: the place, the room flooded or the place later on, the room bare or the people outside, and what is what. */
 export async function painted(place: Place) {
   const second = place.by === 'tide' ? place.flooded : place.by === 'flare' ? place.later : null;
   const four = await Promise.all(
-    [place.there, second, place.by === 'tide' ? place.bare : null, place.parts].map(async src => {
+    [place.there, second, place.by === 'tide' ? place.bare : place.by === 'headlights' ? place.people : null, place.parts].map(async src => {
       if (!src) return null;
       const image = new Image();
       image.src = src;
@@ -48,9 +52,14 @@ export class Turning {
   dusk = 0;
   rides = 0;
   fireworks = 0;
-  /** Another car going by: how far across, 0 to 1. And someone outside, for how many seconds. Each is -1 when there is nobody. */
+  /** Another car going by: how far across, 0 to 1, or -1 when there is none. */
   car = -1;
-  someone = -1;
+  /** A parked car's lights, 0 to 1, and which of the two people is standing in them. */
+  lights = 0;
+  who = 0;
+  /** What the projector and the sign have to run on, 0 to 1. The film is out before anyone is seen, so that nothing else is on the wall. */
+  projector = 1;
+  power = 1;
 
   /** Whether the room is all its own again, so that another place can be got ready. */
   get back() {
@@ -72,10 +81,22 @@ export class Turning {
     const lit = !film || place.by !== 'headlights' ? 1 : at === null || at > film.ends ? 0 : at < film.opens ? (at > film.opens - 0.55 && at < film.opens - 0.4 ? 0.7 : 0) : 1;
     this.neon = toward(this.neon, lit, dt * (lit === 1 && !film ? 1 : 9));
     this.car = -1;
-    this.someone = -1;
+    this.lights = 0;
+    this.projector = 1;
+    this.power = 1;
     if (place?.by === 'headlights' && at !== null) {
       this.car = place.cars.map(from => (at - from) / 4.2).find(far => far >= 0 && far < 1) ?? -1;
-      if (at >= place.someone && at < place.someone + 7) this.someone = at - place.someone;
+      place.seen.forEach(({ at: from, lasts }, who) => {
+        const s = at - from;
+        const off = SETTLES + lasts;
+        const back = off + DARK;
+        if (s < 0 || s > back + 1.2) return;
+        // Nobody moves: they are there, and then the lights go off, and the sign with them.
+        this.who = who;
+        this.lights = Math.min(ramp(s, SETTLES, SETTLES + 0.16), 1 - ramp(s, off, off + 0.12));
+        this.power = 1 - Math.min(ramp(s, off, off + 0.1), 1 - ramp(s, back, back + 0.12));
+        this.projector = Math.max(1 - ramp(s, 0, 0.7), ramp(s, back + 0.2, back + 1.2));
+      });
     }
     // Until the walls are back, it stays whatever time of day it had got to.
     if (place?.by !== 'flare' || at === null) return;
