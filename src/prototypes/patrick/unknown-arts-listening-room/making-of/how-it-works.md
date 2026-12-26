@@ -29,7 +29,7 @@ The early directions have code and media of their own, and share little with the
 
 ## Rules the room keeps
 
-- **The faders are the only thing that changes the room during a song.** They move with the arrangement, slowly, and never with the beat.
+- **The faders are the only thing that changes the room during a song.** They move with the arrangement, slowly, and never with the beat. A record that has a `place` also changes the building, but only as it begins and ends (`_lib/place.ts`).
 - **While a record plays, only the music is heard.** The museum hall is for the time between records.
 - **The painting never bends.** Light, shadow, water and smoke move over it.
 - **The edge of the picture is never seen.** Past the painting, the room falls out of focus.
@@ -50,6 +50,7 @@ Large files are in `hosted-media/` folders. Git holds only a list of them, and t
 | --- | --- |
 | `_records/<record>/hosted-media/` | One record's song, instruments, film and sleeve |
 | `hosted-media/gallery/shown/` | The pictures of the room, as light copies |
+| `_records/<record>/place/` | The pictures of the place a record takes the room to, if it has one. They are small enough to be in Git |
 | `hosted-media/gallery/` | Those pictures as the model painted them |
 | `hosted-media/found/` | The museum hall, and film for the early directions |
 | `hosted-media/breakdown/` | Pictures for the Visual Breakdown |
@@ -65,7 +66,7 @@ To take a song down, remove its record and publish. It stops playing on the live
 | --- | --- |
 | The room opens | The room by day and by night, and the nearest sleeves: under 1 MB |
 | The first press | The museum hall |
-| The records go up | The room as a film noir |
+| The records go up | The room as a film noir, and the place *Ocean of Memories* goes to: about 550 KB |
 | A record goes on | Its song and its film, streamed as they play |
 | The mix is opened | That record's instruments |
 

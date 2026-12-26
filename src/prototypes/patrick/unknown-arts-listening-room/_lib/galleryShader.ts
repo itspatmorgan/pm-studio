@@ -40,6 +40,10 @@ uniform vec2 uMobile, uWake;
 uniform vec3 uHand;
 uniform vec4 uDrop0, uDrop1, uDrop2, uDrop3;
 uniform vec3 uLabel, uTint;
+// Where the record takes you: how far the tide is in over the floor, how far the walls have turned, and its pictures, four in
+// one (_lib/place.ts).
+uniform float uFlood, uTurned;
+uniform sampler2D uPlace;
 uniform sampler2D uRoom, uNight, uFilm, uWords, uTitle, uNoir;
 
 const float PHOTO = 16. / 9.;
@@ -82,6 +86,15 @@ vec3 meets(vec3 d, vec3 light, out float square){
   if (side < back && side < level) { square = max(0., d.x > 0. ? light.x : -light.x); return d * side; }
   if (level < back) { square = max(0., d.y > 0. ? light.y : -light.y); return d * level; }
   return d * back;
+}
+// Which wall that is: 0 the back, 1 the left, 2 the right, 3 the ceiling and 4 the floor.
+float wallOf(vec3 d){
+  float back = FAR / d.z;
+  float side = (d.x > 0. ? WALLS.y : WALLS.x) / d.x;
+  float level = (d.y > 0. ? WALLS.w : WALLS.z) / d.y;
+  if (side < back && side < level) return d.x > 0. ? 2. : 1.;
+  if (level < back) return d.y > 0. ? 3. : 4.;
+  return 0.;
 }
 float edge(float at, float half_, float soft){ return smoothstep(half_ + soft, half_ - soft, abs(at)); }
 
@@ -220,6 +233,151 @@ vec2 withoutArm(vec2 uv){
   was = min(was, stroke(q, vec2(0.0205, 0.0142), vec2(0.0105, 0.0185)) - 0.0022);
   if (was > 0.0034) return uv;
   return length(q) < RIM ? RECORD - q / vec2(PHOTO, 1.) : uv + vec2(0.0088 / PHOTO, 0.);
+}
+
+// Another place. The same room, built as somewhere else, so all that is worked out here is what stands at each point of it:
+// how it looks at night and what colour it is under a white light. Every light in the room then falls on it as it did.
+vec3 there(vec2 u){ return texture2D(uPlace, clamp(u, 0.002, 0.998) * 0.5).rgb; }
+vec3 flooded(vec2 u){ return texture2D(uPlace, clamp(u, 0.002, 0.998) * 0.5 + vec2(0.5, 0.)).rgb; }
+vec3 emptied(vec2 u){ return texture2D(uPlace, clamp(u, 0.002, 0.998) * 0.5 + vec2(0., 0.5)).rgb; }
+// What is what in it: the things that stay, the openings, and all but the rugs.
+vec3 parts(vec2 u){ return texture2D(uPlace, clamp(u, 0.002, 0.998) * 0.5 + 0.5).rgb; }
+vec3 whitely(vec3 c){ return min(c * 1.5 + 0.035, 1.); }
+float grit(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y);
+}
+float rough(vec2 p){ return grit(p) * 0.55 + grit(p * 2.1 + 7.) * 0.3 + grit(p * 4.3 + 3.) * 0.15; }
+vec2 seenAt(vec3 at){ return 0.5 + 0.5 * vec2(at.x, -at.y) / (at.z * LENS_TAKES); }
+// How far a place is from the player, going round the corners.
+float wayTo(vec3 at, float wall){
+  vec2 a = vec2(at.x + 1.49, at.y + 0.14);
+  float z = FAR - at.z;
+  return wall < 0.5 ? length(a) : wall < 2.5 ? length(vec2(abs(a.x) + z, a.y)) : length(vec2(a.x, abs(a.y) + z));
+}
+// Through its openings, the sea. The current moves it, and the deep is how far out you can see.
+vec3 outside(vec2 u, float t){
+  float low = smoothstep(0.505, 0.58, u.y);
+  vec2 w = vec2(rough(vec2(u.x * 26. + t * 0.25, u.y * 70. - t * 0.9)), rough(vec2(u.x * 18. - t * 0.3, u.y * 60. - t * 1.2 + 9.))) - 0.5;
+  vec2 to = u + w * vec2(0.01, 0.022) * low * (0.5 + 0.7 * uDrift);
+  to.y += 0.006 * sin(t * 0.7 + u.x * 9.) * low * (0.4 + uDrift);
+  vec3 c = there(mix(u, to, parts(to).g));
+  c = mix(c, vec3(0.36, 0.43, 0.5), 0.5 * smoothstep(0.3, 0.75, rough(vec2(u.x * 5. - t * 0.05, u.y * 7. + t * 0.02))) * mix(1.4, 0.7, min(uDeep, 1.)));
+  float crest = smoothstep(0.63, 0.8, rough(vec2(u.x * 20. + t * 0.2, u.y * 85. - t * 1.1)));
+  return c + vec3(0.5, 0.58, 0.62) * crest * smoothstep(0.52, 0.62, u.y) * 0.35 * uDrift;
+}
+// Puts it in place of the room at one point of the view, as far as it has come. "gone" comes back as how much of what is
+// there now is the other place, "open" how much is an opening in it, and "pool" how deep the point is in the water.
+void changed(vec3 d, vec2 uv, vec2 held, float t, inout vec3 lit, inout vec3 night, out float gone, out float open, out float pool){
+  // A line of sight exactly level or straight ahead never meets the walls beside it.
+  d.xy += step(abs(d.xy), vec2(1e-4)) * 2e-4;
+  float square;
+  float wall = wallOf(d);
+  vec3 at = meets(d, vec3(0., 0., 1.), square);
+  vec3 what = parts(uv);
+  float wet = smoothstep(0., 0.75, uFlood);
+  float way = wayTo(at, wall) / 9.;
+  pool = 0.;
+  // The farthest stone is over just as it gets to 1.
+  float turned = uTurned * 0.8;
+  gone = smoothstep(0., 0.14, turned - way * 0.86);
+  vec3 wasLit = lit, wasNight = night;
+  if (uStill > 0.5) {
+    // For whoever would rather nothing moved, one room simply becomes the other.
+    gone = smoothstep(0., 1., uTurned);
+    pool = wall > 3.5 ? wet : 0.;
+    night = mix(mix(night, flooded(held), wet), there(held), gone);
+    lit = mix(lit * mix(1., 0.6, pool * what.b), whitely(there(held)), gone);
+  } else if (wall > 3.5) {
+    // The tide comes in from the window first, and then over everything.
+    float front = uFlood * 1.35 - length((at.xz - vec2(3.3, 5.6)) * vec2(1., 0.8)) / 8.2 - 0.16 * (rough(at.xz * 1.3) - 0.5) - 0.012 * sin(t * 1.1 + at.x * 1.7);
+    pool = smoothstep(0., 0.035, front);
+    vec2 rip = vec2(rough(at.xz * 3.4 + vec2(t * 0.22, -t * 0.3)), rough(at.xz * 3.1 + vec2(-t * 0.26, t * 0.18) + 5.)) - 0.5;
+    vec2 u = uv + rip * vec2(0.01, 0.016) * pool * what.b * (0.3 + 0.7 * uDrift) * smoothstep(7.1, 5.6, at.z);
+    // Just ahead of the water, the floor is already dark with it.
+    float damp = 1. - 0.45 * smoothstep(-0.09, 0., front);
+    vec3 sea = there(u);
+    night = mix(night * damp, mix(flooded(u), sea, gone), pool);
+    lit = mix(lit * damp, mix(lit * mix(1., 0.55, what.b), whitely(sea), gone), pool);
+    float glint = max(0., rip.x + rip.y);
+    float lace = smoothstep(0.42, 0.72, rough(at.xz * 9. + vec2(t * 0.1, 0.)));
+    float foam = (smoothstep(-0.004, 0.006, front) * smoothstep(0.075, 0., front) * (0.35 + 0.65 * lace) + 0.35 * smoothstep(0.012, 0., abs(front - 0.11)) * lace) * step(0.001, uFlood) * step(uFlood, 0.999);
+    vec3 white = vec3(0.45, 0.56, 0.62) * glint * glint * 0.7 * (0.3 + 0.7 * uDrift) * pool + vec3(0.52, 0.6, 0.64) * foam;
+    night += white * what.b; lit += white * what.b;
+    gone *= pool;
+  } else if ((wall < 0.5 && at.x > 0.) || (wall > 1.5 && wall < 2.5)) {
+    // Plaster has no stones to turn. It goes over as a wall does when water comes through it, dark at the edge.
+    vec2 on = wall < 0.5 ? at.xy : at.zy;
+    float front = turned * 1.16 - way * 0.86 - 0.14 * rough(on * 1.6 + wall * 9.) - 0.05 * rough(on * 7.);
+    gone = smoothstep(0., 0.03, front);
+    float damp = 1. - 0.42 * smoothstep(-0.07, 0., front) * smoothstep(0.12, 0., front) * step(0.001, uTurned) * step(uTurned, 0.999);
+    vec3 sea = there(uv);
+    night = mix(mix(night, flooded(uv), wet), sea, gone) * damp;
+    lit = mix(lit, whitely(sea), gone) * damp;
+  } else {
+    // Stone by stone: each turns over where it is, first round the player and then outward.
+    vec2 on = wall < 0.5 ? at.xy : wall < 2.5 ? at.zy : at.xz;
+    vec2 size = vec2(0.56, 0.29), g = on / size;
+    g.x += 0.5 * mod(floor(g.y), 2.);
+    vec2 c = floor(g), l = fract(g) - 0.5, m = c + 0.5;
+    m.x -= 0.5 * mod(c.y, 2.);
+    m *= size;
+    vec3 middle = wall < 0.5 ? vec3(m, FAR) : wall < 2.5 ? vec3(at.x, m.y, m.x) : vec3(m.x, at.y, m.y);
+    float k = clamp((turned - wayTo(middle, wall) / 9. * 0.76 - hash(c + wall * 17.) * 0.11) / 0.13, 0., 1.);
+    gone = step(0.5, k);
+    if (k >= 1.) { night = there(uv); lit = whitely(night); }
+    else {
+      night = mix(night, flooded(uv), wet);
+      if (k > 0.) {
+        float a = k * k * (3. - 2. * k) * 3.14159265, face = cos(a), thick = sin(a);
+        vec2 q = l;
+        q.x /= max(abs(face), 0.001); q.y *= 1. + 0.35 * l.x * thick; q /= 1. + 0.06 * thick;
+        if (abs(q.x) > 0.5 || abs(q.y) > 0.5) {
+          // Between two of them, already the place behind.
+          night = mix(there(uv) * (0.55 + 0.3 * what.g), emptied(uv) * 0.3, what.r); lit = whitely(night) * 0.6; gone = 1.;
+        } else {
+          vec2 w = m + q * size;
+          vec2 u = seenAt(wall < 0.5 ? vec3(w, FAR) : wall < 2.5 ? vec3(at.x, w.y, w.x) : vec3(w.x, at.y, w.y));
+          float stood = parts(u).r;
+          vec3 plain = emptied(u);
+          if (face > 0.) {
+            night = mix(mix(texture2D(uNight, clamp(u, 0.003, 0.997)).rgb, flooded(u), wet), plain, stood);
+            lit = mix(texture2D(uRoom, clamp(u, 0.003, 0.997)).rgb, whitely(plain), stood);
+          } else { night = mix(there(u), plain * 0.7, stood); lit = whitely(night); }
+          float shade = mix(0.42, 1., abs(face)) * mix(1., mix(0.55, 1., smoothstep(0.5, 0.44, abs(q.x)) * smoothstep(0.5, 0.42, abs(q.y))), thick);
+          vec3 rim = vec3(0.2, 0.25, 0.29) * thick * smoothstep(0.43, 0.5, abs(q.x)) * 0.4;
+          night = night * shade + rim; lit = lit * shade + rim;
+        }
+      }
+    }
+  }
+  open = what.g * gone;
+  if (uStill < 0.5) {
+    // The curtain is drawn aside, and it is another curtain.
+    vec2 cloth = abs(uv - vec2(0.833, 0.44)) - vec2(0.036, 0.34);
+    float hangs = 1. - smoothstep(0., 0.006, max(cloth.x, cloth.y));
+    if (hangs > 0. && wall < 3.5) {
+      float go = clamp((turned - 0.52) / 0.2, 0., 1.);
+      go = go * go * (3. - 2. * go);
+      float line = mix(0.79, 0.885, go) + 0.006 * sin(uv.y * 17. + t * 1.3) * sin(go * 3.1416);
+      float past = smoothstep(line + 0.004, line - 0.004, uv.x);
+      vec2 u = uv;
+      u.x += 0.0035 * (uv.y - 0.1) * sin(t * 0.8 + uv.y * 4.) * turned * hangs * (1. - what.g);
+      vec3 sea = there(u);
+      night = mix(night, mix(mix(wasNight, flooded(uv), wet), sea, past), hangs);
+      lit = mix(lit, mix(wasLit, whitely(sea), past), hangs);
+      gone = mix(gone, past, hangs);
+      open = what.g * gone;
+    }
+    // What stands in the room stays where it is. Only its light changes, and its feet get wet.
+    if (what.r > 0.003) {
+      float over = smoothstep(0., 0.14, turned - way * 0.86);
+      vec3 sea = there(held);
+      night = mix(night, mix(mix(wasNight, flooded(held), wet), sea, over), what.r);
+      lit = mix(lit, mix(wasLit, min(whitely(sea), wasLit * 1.1 + 0.05), over), what.r);
+    }
+  }
+  lit *= 1. - open;
 }
 
 // Whether that is still behind what the record comes out of: the top of something, or, as a negative, the bottom of it.
@@ -412,6 +570,8 @@ void main(){
 
   vec3 lit = texture2D(uRoom, held).rgb;
   vec3 night = texture2D(uNight, held).rgb;
+  float gone = 0., open_ = 0., pool_ = 0.;
+  if (uFlood + uTurned > 0.001 && aloft < 0.5) changed(d, uv, held, uTide * move, lit, night, gone, open_, pool_);
   // The candles in the corner: their warm light wavers a little, as flames do. Only what they light moves.
   vec2 flame = (uv - CANDLES) * vec2(PHOTO, 1.);
   float corner = smoothstep(0.03, 0., dot(flame * vec2(1., 0.8), flame * vec2(1., 0.8)) - 0.02);
@@ -570,7 +730,7 @@ void main(){
     float clear_ = max(uChoose, smoothstep(-0.05, 0.12, max(behind.x, behind.y)));
     // Long swells pass over the smaller ripples, so it comes and goes the way the sea does.
     float swell = 0.62 + 0.38 * sin(at.x * 0.75 + at.z * 0.3 - t * 0.55) * sin(t * 0.21 + 1.);
-    vec3 deep = mix(night * vec3(0.16, 0.42, 0.6) + lit * vec3(0., 0.012, 0.024), night * 0.85, clamp((night.r - night.b) * 3.2, 0., 1.) * exp(-dot(flame, flame) / 0.03));
+    vec3 deep = mix(night * mix(vec3(0.16, 0.42, 0.6), vec3(0.34, 0.6, 0.76), gone) + lit * vec3(0., 0.012, 0.024), night * 0.85, clamp((night.r - night.b) * 3.2, 0., 1.) * exp(-dot(flame, flame) / 0.03));
     float shine = clear_ > 0. ? water(q * 1.05, t) * (0.25 + square) * swell * clear_ * (1. - 0.75 * warm) : 0.;
     shine = shine * 0.98 * uShine + rings.z * 0.3 * clear_;
     deep = mix(deep * vec3(1.18) * mix(0.42, 1., uDeep), deep, clamp(warm * 1.5, 0., 1.));
@@ -578,7 +738,9 @@ void main(){
     deep += lit * vec3(0.01, 0.2, 0.42) * max(0., uDeep - 1.) * (0.55 + 0.9 * uv.y) * (1. - warm);
     vec3 through = vec3(0.31, 0.83, 0.9);
     deep += lit * candlelight(flame) * (1. + 0.12 * waver * move);
-    col = mix(col, deep + lit * through * shine * 0.95, uWater * (1. - uDay));
+    deep += lit * through * shine * 0.95;
+    if (open_ > 0.001) deep = mix(deep, outside(uv, t) * vec3(0.5, 0.74, 0.88) * mix(0.55, 1., min(uDeep, 1.)), open_);
+    col = mix(col, deep, uWater * (1. - uDay));
   }
   float dark = 1. - 0.6 * uDay;
   // The skylight. The glass itself, the pool of light under it on the rug and whatever stands there, and what it leaves
@@ -647,7 +809,15 @@ void main(){
     float mirrored = smoothstep(1. + blur, 1. - blur, abs(m.x)) * smoothstep(1. + blur * 1.6, 1. - blur * 1.6, abs(m.y));
     // A rug takes the light but gives no reflection.
     float polished = 1. - 0.85 * smoothstep(0.06, 0.16, lit.r - lit.b);
-    col += lit * glow * mirrored * (0.45 + 0.3 * uAir) * polished * power * dark;
+    col += lit * glow * mirrored * (0.45 + 0.3 * uAir) * polished * power * dark * (1. - 0.6 * pool_);
+    // Standing water gives back the picture itself, broken up by the current.
+    if (pool_ > 0.001) {
+      vec2 p_ = vec2(uv.x * 26., below * 90.);
+      vec2 r_ = m + (vec2(rough(p_ + vec2(uTide * move * 0.3, 0.)), rough(p_.yx + vec2(0., uTide * move * 0.4))) - 0.5) * vec2(0.12, 0.4) * (0.4 + 0.6 * uDrift);
+      float seen_ = edge(r_.x, 1., 0.08) * edge(r_.y, 1., 0.1);
+      vec3 what_ = parts(uv);
+      col += film(r_ * 0.5 + 0.5) * seen_ * 0.34 * pool_ * what_.b * (1. - what_.r) * power * dark;
+    }
   }
 
   // What has been played keeps a little of the song's light in its grooves, from the rim in to the needle.

@@ -22,6 +22,12 @@ export type DeskSpec = {
     moves: number[];
   }[];
 };
+/**
+ * Another place, painted over the photograph of the room so that everything in it stands exactly where it stood. `there` is
+ * the place, `flooded` the room with the sea in it, `bare` the room with nothing standing in it, for what is behind a stone
+ * as it turns. `parts` says what is what: red for the things that stay, green for the openings, blue for all but the rugs.
+ */
+export type Place = { there: string; flooded: string; bare: string; parts: string };
 export type Disc = {
   /** The name of its folder. */
   id: string;
@@ -46,6 +52,8 @@ export type Disc = {
   film: { src: string; colour: boolean; tint: [number, number, number]; lettering: 'serif' | 'heavy' | 'blocks'; opens: number; ends: number; credits: number; billing: [string, ...string[]][] };
   /** Words the projector burns into the film, and when. */
   words?: { from: number; to: number; lines: string[] }[];
+  /** Where it takes you, if it takes you anywhere: the same room built as another place, which the walls turn into as it begins (_lib/place.ts). */
+  place?: Place;
   desk: DeskSpec;
   /** How much of the daylight is left while it plays, 0 to 1. */
   day: number;

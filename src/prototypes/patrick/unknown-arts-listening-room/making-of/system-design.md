@@ -58,6 +58,8 @@ If a song needs something that isn't on the menu, it's added to the room, not to
 
 An early version of the room brightened and dimmed by itself, which made it hard to tell what your own hand was doing. The rule since then is that only the faders change the room during a song.
 
+The building is the one exception, and it keeps to the film's own marks. In *Ocean of Memories* the tide comes in with the needle, the walls turn to stone while the title is up, and the last of them is over as the picture opens. They turn back at The End, and the tide goes out under the credits. In between, the faders have the new place just as they had the old one: the current moves the sea outside, and the deep is how far out you can see.
+
 ```mermaid
 flowchart LR
   accTitle: How a fader changes the sound and the room

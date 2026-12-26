@@ -7,6 +7,10 @@ import guitar from './hosted-media/parts/guitar.aac';
 import strings from './hosted-media/parts/strings.aac';
 import bass from './hosted-media/parts/bass.aac';
 import percussion from './hosted-media/parts/percussion.aac';
+import there from './place/there.webp';
+import flooded from './place/flooded.webp';
+import bare from './place/bare.webp';
+import parts from './place/parts.png';
 import { WORDS } from './words';
 import measured from './measured.json';
 
@@ -33,6 +37,7 @@ export const ocean: Disc = {
     ],
   },
   words: WORDS,
+  place: { there, flooded, bare, parts },
   desk: {
     level: measured.level,
     late: measured.late,
@@ -53,5 +58,5 @@ export const ocean: Disc = {
     ['Film', 'Cut from This Charming Couple (1950), Where the Mountains Meet the Sea (1959), Have I Told You Lately That I Love You? (1958) and Boats (1938). Public domain, from the Prelinger Archives.'],
     ['Sleeve', 'Painted by a model, Nano Banana, asked for a folk and soul record from about 1973: an upright piano, half under a calm sea.'],
   ],
-  room: 'A listening room at night, as if under the sea: everything blue and green, with rippling light moving slowly over the walls and the floor, and candles burning warm in the far corner. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman long ago, the sea at Santa Monica, and at the end a ship going away into fog.',
+  room: 'A listening room at night, as if under the sea: everything blue and green, with rippling light moving slowly over the walls and the floor, and candles burning warm in the far corner. A record turns on the wall-mounted player, and a projector behind you throws an old film onto the wall: a man and a woman long ago, the sea at Santa Monica, and at the end a ship going away into fog. As the song begins the sea comes in over the floor and the walls turn to stone, with arches open to the water, while everything in the room stays where it was. At the end they turn back.',
 };

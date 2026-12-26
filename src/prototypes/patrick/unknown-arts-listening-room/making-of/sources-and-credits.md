@@ -34,4 +34,5 @@ A record's film is `hosted-media/film.mp4` in its folder. The other files are un
 | --- | --- | --- |
 | The room in 1958, 1974 and 1996 | Nano Banana (`gemini-nano-banana-3`), from `_functions/paint-room.ts` | `hosted-media/rooms/` |
 | The records' sleeves | Nano Banana (`gemini-nano-banana-3`), from `_functions/paint-cover.ts` | `sleeve-painted.jpg` in each record's `hosted-media/` (trimmed to the card's edge as `sleeve.jpg`) |
+| Where *Ocean of Memories* takes the room: the room flooded, and the same room as a stone tower by the sea | Nano Banana 3 (`gemini-nano-banana-3`), painted over the room at night | `_records/ocean/place/` |
 | The gallery, by day and by night: first one wall, then the whole room, then the room lived in, with rugs and candles, then treated for listening, with oak slats, wool panels and beanbags, and that room again as a night in a film noir (everything in it is painted, not photographed) | Nano Banana (`gemini-nano-banana-3`), from `_functions/paint-gallery.ts` | `hosted-media/gallery/` (the room uses the lighter copies in `gallery/shown/`) |
