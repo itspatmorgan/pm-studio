@@ -36,8 +36,19 @@ export const noir: Disc = {
     ],
   },
   // The car comes with the horns. She is there when the drums and the bass have gone, he is there half a minute later, and
-  // they are the two at the end of the film. Neither is there long enough to be sure of, and he less than she is.
-  place: { by: 'headlights', there, parts, people, cars: [32], seen: [{ at: 78, holds: 0.75 }, { at: 109, holds: 0.5 }] },
+  // they are the two at the end of the film. Each is there for one beat, 0.69 seconds, with the glimpse half a beat before.
+  // Hers begins and ends on the keys. His begins on the kick and the bass, and the sign comes back as the horns come in.
+  place: {
+    by: 'headlights',
+    there,
+    parts,
+    people,
+    cars: [32],
+    seen: [
+      { glimpse: 78.98, there: 79.33, gone: 80.02, back: 81.39 },
+      { glimpse: 110, there: 110.35, gone: 111.04, back: 111.73 },
+    ],
+  },
   desk: {
     level: measured.level,
     late: measured.late,

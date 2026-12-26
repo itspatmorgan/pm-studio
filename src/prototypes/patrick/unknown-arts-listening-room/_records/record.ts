@@ -31,7 +31,8 @@ export type DeskSpec = {
  *   room with nothing standing in it, for what is behind a stone as it turns. Blue in its `parts` is all but the rugs.
  * - `headlights` go by outside, and wherever they have been, it is the other place. It has a neon sign, which catches last.
  *   Later on more `cars` go by, at these seconds. And now and then a parked one puts its lights on, and one of the two people in
- *   `people` is `seen` standing in them, first her and then him: from when, and how long the lights hold between flickers.
+ *   `people` is `seen` standing in them, first her and then him. There is a `glimpse`, then they are `there`, then they are
+ *   `gone` and the sign with them, until it comes `back`. These are in seconds too, and want to be on the song's beat.
  * - A `flare`, as at the start of a reel of home movies, burns the walls away. `later` is the same place at dusk. The day goes
  *   down between the two times in `dusk`, the lights of the rides come on between those in `rides`, and there are `fireworks`
  *   from then on: all in seconds. Blue in its `parts` is the sea,
@@ -39,7 +40,7 @@ export type DeskSpec = {
  */
 export type Place = { there: string; parts: string } & (
   | { by: 'tide'; flooded: string; bare: string }
-  | { by: 'headlights'; cars: number[]; people: string; seen: { at: number; holds: number }[] }
+  | { by: 'headlights'; cars: number[]; people: string; seen: { glimpse: number; there: number; gone: number; back: number }[] }
   | { by: 'flare'; later: string; dusk: [number, number]; rides: [number, number]; fireworks: number }
 );
 export type Disc = {
