@@ -117,7 +117,7 @@ function Rua() {
         </>
       }
     >
-      An interactive Lisbon street I made to explore Google’s AI models. Nano Banana 3 painted the houses and tiles, and Gemini 4 Neon helped build the first versions.
+      An interactive Lisbon street I made to explore Google’s AI models. Nano Banana 3 painted its houses and tiles.
     </Item>
   );
 }
@@ -134,13 +134,13 @@ function Room() {
           <ListeningRoom record={record} onRecord={setRecord} opens={<Opens name="Unknown Arts Listening Room" label="Enter the room" {...ROOM} />} />
           <Details>
             <Detail name="Choosing a record to play"><ChoosingARecord /></Detail>
-            <Detail name="A flat painting, lit layer by layer in code"><Opens name="The room, taken apart" {...ROOM_LAYERS}><RoomLayers /></Opens></Detail>
-            <Detail name="Mixing the song changes the room"><MixingTheRoom /></Detail>
+            <Detail name="A painting, lit in code"><Opens name="The room, taken apart" {...ROOM_LAYERS}><RoomLayers /></Opens></Detail>
+            <Detail name="Mixing changes the room"><MixingTheRoom /></Detail>
           </Details>
         </>
       }
     >
-      A music player I designed as a place. It looks like 3D, but it’s a flat painting, made with Nano Banana and brought to life in code. Each instrument runs a part of the room, so mixing the song changes the scene.
+      A music player I designed as a place. It’s a Nano Banana painting lit by code, and each instrument runs part of the room.
     </Item>
   );
 }
@@ -168,7 +168,7 @@ function Mark() {
         </>
       }
     >
-      The logos I designed and animated for myself and for Design Studio. Each is a letter in braille, drawn with just four shapes.
+      The logos I designed and animated for myself and Design Studio. Each is a letter in braille, made of four shapes.
     </Item>
   );
 }
