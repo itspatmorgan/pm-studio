@@ -34,7 +34,8 @@ export const noir: Disc = {
       ['Photographed by', 'John Alton'],
     ],
   },
-  place: { by: 'headlights', there, parts },
+  // The cars come with the horns. Whoever it is comes when the drums and the bass have gone, and is still there for the second car.
+  place: { by: 'headlights', there, parts, cars: [32, 109], someone: [78, 106.6] },
   desk: {
     level: measured.level,
     late: measured.late,
@@ -54,7 +55,7 @@ export const noir: Disc = {
     ['Stems', 'Ten. Trumpet, clarinet, bells, two keys, bass, 808, drums, and the returns from a long bright reverb and a delay.'],
     ['Film', 'Cut from The Big Combo (1955) and He Walked by Night (1948), both photographed by John Alton. Public domain.'],
     ['Sleeve', 'Painted by a model, Nano Banana, asked for a jazz record from about 1959: a trumpet on a wet street, cut across by one red shape.'],
-    ['Room', 'Painted again by the same model, as a night in a film noir, and then as the office of whoever has the case. The headlights, the blinds and the rain are drawn as it plays.'],
+    ['Room', 'Painted again by the same model, this time as the office of whoever has the case. The headlights, the blinds, the neon, the rain and whoever is at the window are drawn as it plays.'],
   ],
-  room: 'A listening room very late on a wet night, nearly black. A streetlight behind you lays the stripes of a venetian blind across the olive tree and the records. A projector throws old film noir onto the wall through drifting smoke: a city at night, a man in a hat, a woman stepping out of the fog. Rain runs down the tall window, and a red neon sign outside glows through it onto the curtain and the floor. Candles burn low in the corner, and a record turns on the wall-mounted player. As the song begins the lights go out, a car passes in the street, and where its headlights sweep through the blinds the room is a detective’s office: dark panelling, tall wet windows, a box of case files and a cigarette still burning. Everything of yours stays where it was. At the end the neon dies, and another car takes the office away.',
+  room: 'A listening room late on a wet night. The lights go out, and there is only a corner of candles. A car passes in the street, and where its headlights sweep through the blinds the room is a detective’s office: dark panelling, tall wet windows, a box of case files, a cigarette still burning. Everything of yours stays where it was. After that it is nearly black. A streetlight cuts through the blinds onto the panels and the records, and a red neon sign outside burns along the wall and the floor, goes out, and comes back. A projector throws old film noir onto the wall through the smoke. Later the shadow of someone at the window crosses the room. At the end the neon dies, and another car takes the office away.',
 };

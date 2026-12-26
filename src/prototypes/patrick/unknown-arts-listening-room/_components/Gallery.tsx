@@ -3,7 +3,6 @@ import { RECORDS } from '../_records';
 import type { Disc, Holds } from '../_records/record';
 import room from '../hosted-media/gallery/shown/day.webp';
 import night from '../hosted-media/gallery/shown/night.webp';
-import noir from '../hosted-media/gallery/shown/noir.webp';
 import hall from '../hosted-media/found/gallery-murmur.m4a';
 import { GALLERY } from '../_lib/galleryShader';
 import { Listening } from '../_lib/listening';
@@ -142,8 +141,6 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
   const [over, setOver] = useState<Thing>(null);
   /** The room can be seen. Until then there is nothing at all: no button on its own in the dark. */
   const [arrived, setArrived] = useState(false);
-  /** The room as a night in a film noir. It is asked for when the records go up, so most visits open without waiting for it. */
-  const late = useRef<HTMLImageElement | null>(null);
   /** The place a record takes the room to, by record. It is asked for when you rest on its sleeve, so that it is only ever as much as one record needs. */
   const places = useRef(new Map<Disc, Promise<HTMLCanvasElement | null>>());
   const placeFor = useCallback((disc: Disc) => {
@@ -269,7 +266,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     const lands = carry(disc, from) * 1000;
     window.setTimeout(() => playing.current === song && (deck.current.down = true), lands);
     // On a slow line the needle waits for the room this record is played in, and then for no longer than it has to.
-    const built = Promise.all([placeFor(disc), disc.light === 'blinds' && (late.current ??= load(noir)).decode().catch(() => {})]);
+    const built = placeFor(disc);
     void Promise.all([song.load(), built, new Promise(go => window.setTimeout(go, lands + LOWERS * 1000))])
       .then(async () => {
         if (playing.current !== song) return;
@@ -351,7 +348,6 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       Object.assign(wall.current, { up, trying: null, taken: null, turning: null });
       if (up) {
         wall.current.row = opensAt(platter.current);
-        late.current ??= load(noir);
       }
       const el = canvas.current;
       if (!up || !el) {
@@ -431,7 +427,7 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     const calm = still();
     look.current.yaw = look.current.wantYaw = rests(el);
     const first = [load(room), load(night)];
-    const placed = [false, false, false];
+    const placed = [false, false];
     /** The place the shader has the pictures of, and how far the room has turned into it. */
     let hungFor: Disc | null = null;
     let asked: Disc | null = null;
@@ -539,9 +535,9 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
         eased = now;
       }
       scene.fit(Math.min(window.devicePixelRatio || 1, sharp));
-      [...first, late.current].forEach((photo, i) => {
-        if (placed[i] || !photo?.complete || !photo.naturalWidth) return;
-        scene.picture(['uRoom', 'uNight', 'uNoir'][i]!, [1, 2, 5][i]!, photo);
+      first.forEach((photo, i) => {
+        if (placed[i] || !photo.complete || !photo.naturalWidth) return;
+        scene.picture(['uRoom', 'uNight'][i]!, [1, 2][i]!, photo);
         placed[i] = true;
       });
 
@@ -571,13 +567,14 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
       scene.set('uTurned', change.walls);
       scene.set('uCaught', change.neon);
       scene.set('uDusk', change.dusk, change.rides, change.fireworks);
+      scene.set('uPasses', change.car, change.someone);
       // The sun takes the daylight down with it.
       const evening = worn?.light === 'sun' ? 0.3 + 0.7 * Math.min(1.25, up.sun) : 1;
       // Putting the record on takes the gallery's lights down; then the projector comes up. Lifting the needle undoes both.
       day += ((worn ? worn.day * evening * (1 - change.dusk) : change.walls > 0.4 ? 0.15 : reached.current && !picking ? 0.62 : 1) - day) * (1 - Math.exp(-dt * (picking ? 2 : disc.place?.by === 'headlights' && song ? 2.2 : song ? 0.9 : 1.6)));
       beam += ((showing && !picking ? 1 : 0) - beam) * (1 - Math.exp(-dt * (picking ? 4 : showing ? 1.1 : 1.3)));
       const turns = picking ? 1.8 : 0.7;
-      blinds += ((worn?.light === 'blinds' && placed[2] ? 1 : 0) - blinds) * (1 - Math.exp(-dt * (calm ? 30 : turns)));
+      blinds += ((worn?.light === 'blinds' ? 1 : 0) - blinds) * (1 - Math.exp(-dt * (calm ? 30 : turns)));
       sun += ((worn?.light === 'sun' ? 1 : 0) - sun) * (1 - Math.exp(-dt * (calm ? 30 : turns)));
       water += ((worn?.light === 'water' ? 1 : 0) - water) * (1 - Math.exp(-dt * (calm ? 30 : turns)));
       const d = deck.current;

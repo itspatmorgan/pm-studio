@@ -30,13 +30,15 @@ export type DeskSpec = {
  * - The `tide` comes in over the floor and the walls turn to stone. `flooded` is the room with the sea in it, and `bare` the
  *   room with nothing standing in it, for what is behind a stone as it turns. Blue in its `parts` is all but the rugs.
  * - `headlights` go by outside, and wherever they have been, it is the other place. It has a neon sign, which catches last.
+ *   Later on more `cars` go by, and `someone` stops outside the windows: when, in seconds.
  * - A `flare`, as at the start of a reel of home movies, burns the walls away. `later` is the same place at dusk. The day goes
  *   down between the two times in `dusk`, the lights of the rides come on between those in `rides`, and there are `fireworks`
- *   from then on: all in seconds. Blue in its `parts` is the sea.
+ *   from then on: all in seconds. Blue in its `parts` is the sea,
+ *   and where there is no opening, the curtain that the breeze moves.
  */
 export type Place = { there: string; parts: string } & (
   | { by: 'tide'; flooded: string; bare: string }
-  | { by: 'headlights' }
+  | { by: 'headlights'; cars: number[]; someone: number[] }
   | { by: 'flare'; later: string; dusk: [number, number]; rides: [number, number]; fireworks: number }
 );
 export type Disc = {
