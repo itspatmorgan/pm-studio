@@ -5,6 +5,7 @@ import { Mark } from '@/systems/uads/components/mark';
 import { PatternArt } from '@/systems/uads/components/pattern-engine';
 import { Note, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/systems/uads/components/tooltip';
 import { Product } from '@/systems/uads/components/work-card';
+import room from '@/systems/uads/assets/images/listening-room/room-ocean.webp';
 import rua from '../assets/rua.webp';
 import styles from './site.module.css';
 import { body, listed, nameLink } from '@/systems/uads/components/type';
@@ -38,10 +39,13 @@ const lines: Line[] = [
     id: 'projects',
     name: 'Independent projects',
     says: 'Creative work I design and build on my own time',
-    note: 'Three to try: an illustrated street in Lisbon, a generative art tool and a logo that moves.',
+    note: 'Four to try: an illustrated street in Lisbon, a room that plays my music, a generative art tool and two logos that move.',
     picture: (
       <div className="grid size-full grid-cols-[1.7fr_1fr] gap-px bg-(--line)">
-        <img src={rua} alt="" className="size-full object-cover" />
+        <div className="grid min-h-0 grid-rows-2 gap-px">
+          <img src={rua} alt="" className="size-full min-h-0 object-cover" />
+          <img src={room} alt="" className="size-full min-h-0 object-cover" />
+        </div>
         <div className="grid grid-rows-2 gap-px">
           <div className="relative">
             <PatternArt visual={{ pattern: 'harmonograph', seed: 164 }} colors={inks} fps={30} pointer={false} />

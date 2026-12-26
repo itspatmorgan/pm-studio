@@ -24,11 +24,11 @@ export function Rail({ on = 'prototypes' }: { on?: string }) {
   </nav>;
 }
 
-/** The open-source Studio's mark (shell/Logo), filled with the text color. */
+/** The open-source Studio's mark, filled with the text color: a D in braille with a cursor in its empty place, as UADS's `StudioMark`
+    draws it, held still. */
 export function StudioMark({ size = 22 }: { size?: number }) {
-  return <svg viewBox="12.48 12 25.03 24" width={size} height={size} fill="currentColor" aria-hidden="true">
-    <path d="M21.3943 12H12.48V36H21.3943V12Z" />
-    <path d="M23.7944 12H25.5087C28.6913 12 31.7436 13.2643 33.994 15.5147C36.2444 17.7652 37.5087 20.8174 37.5087 24C37.5087 27.1826 36.2444 30.2348 33.994 32.4853C31.7436 34.7357 28.6913 36 25.5087 36H23.7944V12Z" />
+  return <svg viewBox="7.25 7.25 13.5 13.5" width={size} height={size} fill="currentColor" aria-hidden="true">
+    <path d="M8.75 7.25h5v5h-5zM15.75 7.25h5v5h-5zM15.75 14.25h5v5h-5zM14.25 13.75l-7 2 3.5 1.5 1.5 3.5z" />
   </svg>;
 }
 

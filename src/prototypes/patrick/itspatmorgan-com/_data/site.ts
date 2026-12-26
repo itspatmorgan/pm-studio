@@ -10,11 +10,39 @@ const inside = (prototype: string, id: string, search = '') => ({
   href: `${STUDIO}/prototypes/${prototype}/artifacts/${id}`,
   src: (mode: 'light' | 'dark') => `${here}/prototypes/${prototype}/artifacts/${id}?studio-frame=alone&studio-theme=${mode}${search && `&${search}`}`,
 });
+/** A page of Design Studio with the studio around it, for when where it's made is what's on show. */
+const within = (path: string) => ({
+  href: `${STUDIO}${path}`,
+  src: (mode: 'light' | 'dark') => `${here}${path}?studio-frame=studio&studio-theme=${mode}`,
+});
+/** Where each page of this site was designed, by the name the page gives itself. */
+const site = 'q7s1y5bs2efbmad8';
+export const DESIGNED = {
+  home: within(`/prototypes/${site}/artifacts/eraqz1r5kvftbfjp`),
+  work: within(`/prototypes/${site}/artifacts/t8xta0xmfn90ds57`),
+  'design-studio': within(`/prototypes/${site}/artifacts/01w99kx8sxvhv9ca`),
+  writing: within(`/prototypes/${site}/artifacts/vfat5bv7rvxbjkzk`),
+  essay: within(`/prototypes/${site}/artifacts/xqq9chpa0h15hx0a`),
+  principles: within(`/prototypes/${site}/artifacts/d2tyfv5vnc1cke4n`),
+  about: within(`/prototypes/${site}/artifacts/eetnt50c8jmcz957`),
+  colophon: within(`/prototypes/${site}/artifacts/8kee0r2cha41r7m1`),
+  links: within(`/prototypes/${site}/artifacts/jtcr8wjcv66rvnt9`),
+  'not-found': within(`/prototypes/${site}/artifacts/z7n6ywrkmm4xfjq3`),
+};
+
 const rua = 'fjyyzgfcb0h6dd6e';
+/** The whole project in the studio, with everything that went into it. */
+export const RUA_MADE = within(`/prototypes/${rua}`);
 export const STREET = inside(rua, 'k7m4p9r2v5w8x3z6');
 /** Every picture that makes the street, opened at the house that visitors design. */
 export const BREAKDOWN = inside(rua, 'pkggwn6fjpkafgaz', 'studio-at=3700,1980,3160,1960');
 export const MIXER = inside(rua, 'c27fcchhr1jqxt8t');
+const room = 'e7e8p5tfv5qac5f4';
+export const ROOM = inside(room, '52j87yyb55pxcc4x');
+export const ROOM_MADE = within(`/prototypes/${room}`);
+/** Every layer of the room, opened at the first drawing that takes it apart. */
+export const ROOM_LAYERS = inside(room, '42hmaghvyhtsbvhf', 'studio-at=0,2100,7000,1800');
+export const ROOM_MIXER = inside(room, '26zykykdrmam9q3b');
 /** The Pattern Engine's workbench, on the drawing that's up. */
 export const PATTERNS = (search: string) => inside('vjwrvf5t8z1cbwy3', 'tc3b4fm8y98jv6nx', search);
 /** Pixel Mark's workbench, on the mark that's up. */
@@ -25,10 +53,7 @@ export const DRAWINGS = {
   src: (mode: 'light' | 'dark') => `${here}/prototypes/z8h2z669qza76t6w?studio-frame=alone&studio-theme=${mode}`,
 };
 /** His studio itself, from its front page, with its own navigation, since there it's the whole of it that's on show. */
-export const MY_STUDIO = {
-  href: STUDIO,
-  src: (mode: 'light' | 'dark') => `${here}/?studio-frame=studio&studio-theme=${mode}`,
-};
+export const MY_STUDIO = within('/');
 /** The design system this site is built with. */
 export const UADS = `${STUDIO}/systems/h3km0jrgm7p9zny3`;
 export const REPOSITORY = 'https://github.com/itspatmorgan/design-studio';

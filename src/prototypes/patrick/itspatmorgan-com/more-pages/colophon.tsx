@@ -1,16 +1,24 @@
 /** @studio-id 8kee0r2cha41r7m1 */
 import type { ReactNode } from 'react';
+import { Link } from '@module/prototypes';
 import { PageTitle } from '@/systems/uads/components/page-title';
 import { Item, wide } from '@/systems/uads/components/section';
 import { body, listed, nameLink, Out } from '@/systems/uads/components/type';
-import { ENGINE, REPOSITORY, UADS } from '../_data/site';
+import { ENGINE, UADS } from '../_data/site';
 import { Site } from '../_components/site';
 
 // What this site is made of. It keeps the live colophon's shape, and says what's true of this one.
 
 const out = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
-const parts: { name: string; rows: { name: string; href?: string; text: ReactNode }[] }[] = [
+const parts: { name: string; rows: { name: string; href?: string; /** Another page of this site. */ to?: string; text: ReactNode }[] }[] = [
+  {
+    name: 'Design',
+    rows: [
+      { name: 'Design Studio', to: 'design-studio', text: 'Every page here was designed in it, and so were the projects. I designed and built it too, and it’s open source.' },
+      { name: 'UADS', href: UADS, text: 'The Unknown Arts Design System, which I made for this site, with every component and drawing in it open to look through.' },
+    ],
+  },
   {
     name: 'Type',
     rows: [
@@ -34,8 +42,6 @@ const parts: { name: string; rows: { name: string; href?: string; text: ReactNod
   {
     name: 'Stack',
     rows: [
-      { name: 'Design Studio', href: REPOSITORY, text: 'The environment I designed and built this site in. I made it too, and it’s open source.' },
-      { name: 'UADS', href: UADS, text: 'The Unknown Arts Design System, which I made for this site, with every component and drawing in it open to look through.' },
       { name: 'Astro', href: 'https://astro.build/', text: 'Builds every page to plain HTML ahead of time, with JavaScript only where there’s something to use.' },
       { name: 'React', href: 'https://react.dev/', text: 'The parts of a page you can use, and the drawings that move.' },
       { name: 'Tailwind CSS v4', href: 'https://tailwindcss.com/', text: 'Styling. Two inks on two paper stocks, each with a light and a dark value.' },
@@ -74,7 +80,7 @@ export default function Colophon() {
             <dl className="border-b border-(--line)">
               {part.rows.map(row => (
                 <div key={row.name} className="grid gap-x-5 gap-y-2 border-t border-(--line) py-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:items-baseline">
-                  <dt className={listed}>{row.href ? <a href={row.href} {...out} className="group inline-flex items-center gap-1.5"><span className={nameLink}>{row.name}</span> <Out className="text-muted-foreground" /></a> : row.name}</dt>
+                  <dt className={listed}>{row.to ? <Link to={row.to} className={nameLink}>{row.name}</Link> : row.href ? <a href={row.href} {...out} className="group inline-flex items-center gap-1.5"><span className={nameLink}>{row.name}</span> <Out className="text-muted-foreground" /></a> : row.name}</dt>
                   <dd className={body}>{row.text}</dd>
                 </div>
               ))}

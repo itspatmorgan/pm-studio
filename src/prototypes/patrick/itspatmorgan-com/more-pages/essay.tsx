@@ -86,7 +86,7 @@ function Essay() {
 
 export default function EssayPage() {
   return (
-    <Site in="writing">
+    <Site in="writing" view="essay">
       <Essay />
     </Site>
   );

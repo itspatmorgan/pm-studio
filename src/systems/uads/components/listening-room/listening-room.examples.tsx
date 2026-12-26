@@ -1,0 +1,15 @@
+import { useState } from 'react';
+import { ListeningRoom, RecordFilm, RoomLayers, RoomMixer, type RecordId } from './';
+
+export const WithItsRecords = () => {
+  const [record, setRecord] = useState<RecordId | null>(null);
+  return <div className="w-full max-w-[773px]"><ListeningRoom record={record} onRecord={setRecord} /></div>;
+};
+
+export const CloserLooks = () => (
+  <div className="grid w-full max-w-[773px] grid-cols-3 gap-5">
+    <RoomLayers />
+    <RecordFilm record="noir" />
+    <RoomMixer />
+  </div>
+);
