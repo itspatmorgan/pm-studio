@@ -12,7 +12,7 @@
 //
 // --into <build> [--last <published studio>] [--within <seconds>]: puts the pictures into a build already made, so it goes
 // out with them. A card left without one, because time ran out or none could be taken, shows the last one the published
-// studio did. A page that failed to draw stays live. It puts in what it has before it fails, so a deploy can go on.
+// studio did. A view whose page shows an error stays live. It puts in what it has before it fails, so a deploy can go on.
 //
 // --deploy, with any of them: what the published site's cards want, which leaves out what's archived.
 import { buildManifest } from '../build/build-manifest.js';
