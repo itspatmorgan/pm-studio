@@ -33,7 +33,7 @@ A record's film is `hosted-media/film.mp4` in its folder. The other files are un
 | What | Model | File |
 | --- | --- | --- |
 | The room in 1958, 1974 and 1996 | Nano Banana (`gemini-nano-banana-3`), from `_functions/paint-room.ts` | `hosted-media/rooms/` |
-| The records' sleeves | Nano Banana (`gemini-nano-banana-3`), from `_functions/paint-cover.ts` | `sleeve-painted.jpg` in each record's `hosted-media/` (trimmed to the card's edge as `sleeve.jpg`). *Noir*'s and *Child's Play*'s were painted again to match their rooms: `sleeve.jpg` in each one's folder. Every back is painted too, `back.webp`; on *Child's Play*'s the swing was moved over by hand |
+| The records' sleeves | Nano Banana (`gemini-nano-banana-3`), from `_functions/paint-cover.ts` | `sleeve-painted.jpg` in each record's `hosted-media/` (trimmed to the card's edge as `sleeve.jpg`). *Noir*'s and *Child's Play*'s were painted again to match their rooms: `sleeve.jpg` in each one's folder. Every back is painted too, `back.webp` |
 | Where *Ocean of Memories* takes the room: the room flooded, and the same room as a stone tower by the sea | Nano Banana 3 (`gemini-nano-banana-3`), painted over the room at night | `_records/ocean/place/` |
 | Where *Noir* takes it: a detective's office on a wet night | Nano Banana 3 (`gemini-nano-banana-3`), painted over the room at night | `_records/noir/place/` |
 | Where *Child's Play* takes it: a wooden pier in the late afternoon, and the same pier at dusk | Nano Banana 3 (`gemini-nano-banana-3`), painted over the room by day | `_records/childs-play/place/` |

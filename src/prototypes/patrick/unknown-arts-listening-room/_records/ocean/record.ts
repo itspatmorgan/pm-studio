@@ -54,7 +54,7 @@ export const ocean: Disc = {
   },
   day: 0,
   label: [1, 1, 1],
-  back: { paper: '#12222a', ink: '#f3e9d8', inks: ['#f0a98c', '#e6d3bd', '#9bd3d0', '#7fb9c9', '#d3e0cf'], painted, title, lettering: 'serif', open: 'above' },
+  back: { paper: '#12222a', ink: '#f3e9d8', sky: '#143036', inks: ['#7d2f1f', '#5c4426', '#0f5656', '#1c4166', '#2c4c3a'], painted, title, lettering: 'serif', open: 'above' },
   notes: [
     ['Music', 'Words and music by Patrick Morgan, composed in Ableton Live.'],
     ['Film', 'Cut from This Charming Couple (1950), Where the Mountains Meet the Sea (1959), Have I Told You Lately That I Love You? (1958) and Boats (1938). Public domain.'],

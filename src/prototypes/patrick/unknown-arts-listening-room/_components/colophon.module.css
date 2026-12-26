@@ -136,7 +136,7 @@
 }
 
 /* A back with a picture on it: the other side of the scene on the front, printed over in the front's heavy type. The
-   picture's left three fifths are left dark for that. One em is a thirty-eighth of the sleeve, so all of it keeps its place. */
+   picture's left three fifths are left quiet for that. One em is a thirty-eighth of the sleeve, so all of it keeps its place. */
 .painted {
   overflow-y: auto;
   padding: 2em 1.9em 1.9em;
@@ -153,6 +153,11 @@
 .painted .score,
 .painted .notes {
   mask: url('./worn-ink.webp') 0 0 / 16rem;
+}
+/* On a pale sky the words are printed dark. */
+.painted header,
+.painted .score {
+  color: var(--sky, var(--ink));
 }
 .painted h2 {
   /* The N stands on the same line as the words under it. */
@@ -294,6 +299,14 @@
   }
   .painted .score svg {
     height: calc(var(--big) * 0.066);
+  }
+  /* All of it above the horizon. */
+  .painted[data-open='above'] .score th,
+  .painted[data-open='above'] .score td {
+    height: calc(var(--big) * 0.066);
+  }
+  .painted[data-open='above'] .score svg {
+    height: calc(var(--big) * 0.054);
   }
   .painted[class] .notes {
     position: absolute;

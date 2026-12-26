@@ -51,7 +51,7 @@ export const childsPlay: Disc = {
   },
   day: 0.3,
   label: [1, 0.76, 0.2],
-  back: { paper: '#141d2c', ink: '#f3e9d8', inks: ['#e8674f', '#f0b84a', '#7fa9dc', '#8cc08f', '#f3e9d8'], painted, title, dips: 0.2, open: 'above', across: 0.675 },
+  back: { paper: '#141d2c', ink: '#f3e9d8', sky: '#3a2e26', inks: ['#a3321f', '#7d4e0c', '#2a5590', '#2b5f3d', '#4a4039'], painted, title, dips: 0.2, open: 'above', across: 0.675 },
   notes: [
     ['Music', 'Composed by Patrick Morgan in Ableton Live.'],
     ['Film', 'Cut from A Visit to Santa (1963), Coney Island, U.S.A. (1952), a Penneys toy commercial and an amateur film of an amusement park. Public domain.'],

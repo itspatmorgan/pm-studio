@@ -55,6 +55,6 @@ SLEEVE = {
 }
 
 BACK = {
-    'picture': """The other side of the scene on the front, as if you stood at the piano and turned round towards land. The same calm sea a few minutes later, dark blue-green dusk above it, the left two thirds deep, even and quiet. On the horizon at the right, far off, an old round stone tower on a low rock, its arches glowing with candlelight that lies in a thin line on the water. Nearer, low on the right, the same bottle drifts towards it.""",
+    'picture': """The other side of the scene on the front, as if you stood at the piano and turned round towards land, at the same moment and in the same faded teal and pink. On the horizon at the right, far off, an old round stone tower on a low rock, with a faint warmth in its arches. Nearer, low on the right, the same bottle drifts towards it. The left two thirds are plain sky and calm sea.""",
     'trim': (0.996, 0.002, 0.002),
 }

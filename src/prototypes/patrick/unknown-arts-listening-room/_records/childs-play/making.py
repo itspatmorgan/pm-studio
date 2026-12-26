@@ -48,6 +48,6 @@ SLEEVE = {
 }
 
 BACK = {
-    'picture': """The other side of the scene on the front, as if you stood at the rail and turned round to look back towards land, an hour later, at blue dusk. The empty pier runs away to the shore. The same swing hangs still, and beyond it, far off and small, the fairground has its lights on, under one firework just fading. The left two thirds are plain dusk sky and dark boards.""",
+    'picture': """The other side of the scene on the front, as if you stood at the rail and turned round to look back towards land, at the same moment and in the same late sun. The empty pier runs away to the shore. The same swing hangs still, and beyond it, small and pale, the fairground in daylight. The left two thirds are plain sky and boards.""",
     'trim': (0.996, 0.002, 0.002),
 }
