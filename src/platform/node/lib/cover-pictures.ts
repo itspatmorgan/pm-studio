@@ -221,11 +221,12 @@ type Capture = {
 };
 
 // A page to open, and the colour modes to take it in.
-type Shot = { request: CoverRequest; themes: readonly CoverTheme[] };
+type Shot = { request: CoverRequest; themes: readonly CoverTheme[]; again?: boolean };
+class PageError extends Error {}
 
 /** Takes the requests' pictures on a running studio (`base`, such as http://localhost:5173/), in both colour modes.
- * Returns the names of the files written, and the requests whose page failed to draw, each reported and skipped. One in
- * neither was never started: `within` ran out. */
+ * Returns the names of the files written, and the requests whose page shows an error, which no other try would change.
+ * One in neither ran out of time. */
 export async function captureCovers(
   base: string,
   requests: CoverRequest[],
@@ -239,16 +240,21 @@ export async function captureCovers(
   const browser = await openBrowser();
   fs.mkdirSync(COVERS_DIR, { recursive: true });
   // A view may be moving, so each colour mode is a load of its own, taken at the same moment. A document or canvas holds
-  // still and takes longest to open, so both come from one; they start first, so none is left running alone at the end.
-  const queue = requests
-    .flatMap((request): Shot[] =>
-      request.page
-        ? [{ request, themes: themesOf(request) }]
-        : themesOf(request).map(theme => ({ request, themes: [theme] })),
-    )
-    .sort((a, b) => Number(Boolean(b.request.page)) - Number(Boolean(a.request.page)));
+  // still, so both come from one.
+  const shots = requests.flatMap((request): Shot[] =>
+    request.page
+      ? [{ request, themes: themesOf(request) }]
+      : themesOf(request).map(theme => ({ request, themes: [theme] })),
+  );
+  // Canvases full of views are the most work to draw. Half the pages drawn at once start with them and half with the
+  // rest, so they neither crowd each other nor are left for the end.
+  const heavy = shots.filter(shot => shot.request.page);
+  const light = shots.filter(shot => !shot.request.page);
+  const next = (heavyFirst: boolean) =>
+    heavyFirst ? (heavy.shift() ?? light.shift()) : (light.shift() ?? heavy.shift());
   const started = Date.now();
-  const take = async ({ request, themes }: Shot, context: BrowserContext) => {
+  const take = async (shot: Shot, context: BrowserContext) => {
+    const { request, themes } = shot;
     const page = await context.newPage();
     try {
       await page.setViewportSize({ width: request.width, height: request.height });
@@ -258,7 +264,7 @@ export async function captureCovers(
         if (theme !== themes[0]) await changeTheme(page, theme);
         const name = nameOf(request, theme);
         const partial = path.join(COVERS_DIR, `.${name}`);
-        fs.writeFileSync(partial, await encode(await page.screenshot({ type: 'png' }), request));
+        fs.writeFileSync(partial, await encode(await page.screenshot({ type: 'png', timeout: DRAW_MS }), request));
         fs.renameSync(partial, path.join(COVERS_DIR, name));
         written.push(name);
         taken?.(name);
@@ -267,11 +273,15 @@ export async function captureCovers(
       const message = (error as Error).message.split('\n')[0]!.replace(/ at https?:\/\/\S+/, '');
       // The studio went away (stopped, or restarting after a change to its build): nothing more can be taken.
       if (/ERR_CONNECTION_REFUSED|ERR_CONNECTION_RESET|ERR_EMPTY_RESPONSE/.test(message)) {
-        queue.length = 0;
+        heavy.length = light.length = 0;
         throw new Error(`The studio at ${root.href} stopped answering, so the rest weren't taken. Run it again.`);
       }
-      if (!failed.has(request)) out.warn(`[covers] ${request.label}: no picture, ${message}. Its card stays live.`);
-      failed.add(request);
+      // One that shows an error always will. One that ran out of time may only have been crowded: it's tried once more.
+      if (error instanceof PageError) {
+        if (!failed.has(request)) out.warn(`[covers] ${request.label}: no picture, ${message}. Its card stays live.`);
+        failed.add(request);
+      } else if (!shot.again) light.push({ ...shot, again: true });
+      else out.warn(`[covers] ${request.label}: no picture, ${message}.`);
     } finally {
       await forget(page, root).catch(() => {});
       await page.close().catch(() => {});
@@ -279,12 +289,12 @@ export async function captureCovers(
   };
   try {
     await Promise.all(
-      Array.from({ length: Math.min(atOnce, queue.length) }, async () => {
+      Array.from({ length: Math.min(atOnce, shots.length) }, async (_, i) => {
         // One browser profile for all the pages drawn here, so the app is downloaded once, not for every picture.
         const context = await browser.newContext();
-        for (let next = queue.shift(); next; next = queue.shift()) {
+        for (let shot = next(i % 2 === 0); shot; shot = next(i % 2 === 0)) {
           if (Date.now() - started > within) return;
-          if (!failed.has(next.request)) await take(next, context);
+          if (!failed.has(shot.request)) await take(shot, context);
         }
       }),
     );
@@ -338,7 +348,7 @@ async function openDrawn(page: Page, request: CoverRequest, theme: CoverTheme, r
       timeout: DRAW_MS,
     });
     if ((await page.evaluate('document.documentElement.dataset.previewState')) === 'error')
-      throw new Error('its page shows an error');
+      throw new PageError('its page shows an error');
   }
   await page.evaluate('document.fonts.ready');
   await page.waitForTimeout(Math.max(SETTLE_MS, (request.still ?? 0) * 1000));
