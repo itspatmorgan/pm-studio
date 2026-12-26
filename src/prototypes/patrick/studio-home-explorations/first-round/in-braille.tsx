@@ -1,9 +1,9 @@
 /** @studio-id csfc34615abpjjq8 */
 import { useEffect, useRef, useState } from 'react';
-import { COLS, NAME as WRITTEN, ROWS } from './_components/braille';
-import { BrailleField } from './_components/braille-field';
-import { Home, LINE, NAME, Rows, Search, useSearch } from './_components/parts';
-import styles from './_components/home.module.css';
+import { COLS, NAME as WRITTEN, ROWS } from '../_components/braille';
+import { BrailleField } from '../_components/braille-field';
+import { Home, LINE, NAME, Rows, Search, useSearch } from '../_components/parts';
+import styles from '../_components/home.module.css';
 
 // The dot grid is braille, as both logos are. At rest it says the studio's name, which begins its first line with
 // Patrick's mark and its last with Design Studio's. It says whatever is typed in the search, and names a place as it's pointed at.

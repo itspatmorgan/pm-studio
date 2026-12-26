@@ -1,6 +1,6 @@
 /** @studio-id v8terf730jbhp71c */
-import { Home, LINE, NAME, Rows, Search, useSearch } from './_components/parts';
-import styles from './_components/home.module.css';
+import { Home, LINE, NAME, Rows, Search, useSearch } from '../_components/parts';
+import styles from '../_components/home.module.css';
 
 // The smallest change: the same words set as the opening of itspatmorgan.com is, on the left and large, with the places as
 // ruled rows. The dot grid is the paper showing where there are no words, and Patrick's mark stands on it.

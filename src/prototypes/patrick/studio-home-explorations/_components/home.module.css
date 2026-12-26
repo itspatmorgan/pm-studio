@@ -273,6 +273,142 @@
   cursor: pointer;
 }
 
+/* The second round: a grid of pixels, and the two marks standing on it */
+.grid {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: max(500px, 62svh);
+  padding: 72px var(--edge) 64px;
+  overflow: hidden;
+}
+.stack {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 600px;
+}
+.stack .search {
+  margin-top: 20px;
+}
+.title {
+  font-size: clamp(36px, 3.4vw, 48px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.line {
+  color: var(--soft);
+  font-size: 16px;
+}
+.line a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--ink) 25%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.line a:hover {
+  text-decoration-color: currentColor;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.chips a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--paper);
+}
+.chips a:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 28%, transparent);
+  color: var(--ink);
+}
+.chips p {
+  line-height: 32px;
+}
+.spot {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+}
+button.spot {
+  cursor: pointer;
+}
+.centered {
+  place-items: center;
+  align-content: center;
+  text-align: center;
+}
+.centered .stack {
+  justify-items: center;
+}
+.centered .search {
+  width: 100%;
+  text-align: left;
+}
+.centered .chips {
+  justify-content: center;
+}
+.centered .title {
+  margin-top: 20px;
+}
+.pair {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* Each stands in the middle of the room beside the words. */
+  padding: 0 calc((50% - 300px) / 2);
+  pointer-events: none;
+}
+.pair > * {
+  margin-inline: calc(var(--spot) / -2);
+}
+.beside {
+  grid-template-columns: minmax(0, 600px) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+}
+@media (max-width: 1099px) {
+  .pair {
+    position: static;
+    justify-content: center;
+    gap: 32px;
+    padding: 0;
+  }
+  .pair > * {
+    margin-inline: 0;
+  }
+}
+@media (max-width: 860px) {
+  .grid {
+    min-height: 0;
+    padding: 80px 20px 48px;
+  }
+  .beside {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .beside > .spot {
+    order: -1;
+  }
+}
+
 /* Straight to the work */
 .short {
   display: grid;

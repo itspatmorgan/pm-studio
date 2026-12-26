@@ -1,8 +1,8 @@
 /** @studio-id abf5hbtbhsd8a1jm */
 import { useEffect, useRef, useState } from 'react';
-import { divide, seedOf, type Rect } from './_components/divide';
-import { Home, NAME, places, Search, useSearch } from './_components/parts';
-import styles from './_components/home.module.css';
+import { divide, seedOf, type Rect } from '../_components/divide';
+import { Home, NAME, places, Search, useSearch } from '../_components/parts';
+import styles from '../_components/home.module.css';
 
 // One drawing that everything on the opening is a cell of. The rest of it divides differently each day, so Home is never quite
 // the same page twice. It's the drawing on itspatmorgan.com, in Studio's black and white.

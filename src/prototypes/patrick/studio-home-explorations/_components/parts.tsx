@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { BookOpen01Icon, CursorInWindowIcon, Shapes01Icon, HugeiconsIcon } from '@/systems/uads/libraries/icons';
 import roomDark from '../assets/room-dark.webp';
 import roomLight from '../assets/room-light.webp';
 import streetDark from '../assets/street-dark.webp';
@@ -62,6 +63,38 @@ export function Rows({ words, onPoint }: { words: string; onPoint?: (written: st
       })}
       {!rows.length && <li className={styles.none}>Nothing in the studio by that name</li>}
     </ul>
+  );
+}
+
+const icons = { Prototypes: CursorInWindowIcon, Systems: Shapes01Icon, Documentation: BookOpen01Icon } as const;
+/** The places as Home has them today, or what matches once something's typed. */
+export function Chips({ words }: { words: string }) {
+  const chips = found(words);
+  return (
+    <nav aria-label='Sections' className={styles.chips}>
+      {chips.map(chip => (
+        <a key={chip.name} href={chip.to} target='_top'>
+          {chip.name in icons && <HugeiconsIcon icon={icons[chip.name as keyof typeof icons]} size={14} />}
+          {chip.name}
+        </a>
+      ))}
+      {!chips.length && <p>Nothing in the studio by that name</p>}
+    </nav>
+  );
+}
+
+export type Whose = 'patrick' | 'studio';
+/** The studio's line, with each name a way to who it is. Pointing at one says whose mark to answer with. */
+export function Line({ onPoint }: { onPoint: (whose: Whose | null) => void }) {
+  const name = (whose: Whose, says: string, to: string) => (
+    <a href={to} target='_top' onPointerEnter={() => onPoint(whose)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(whose)} onBlur={() => onPoint(null)}>
+      {says}
+    </a>
+  );
+  return (
+    <p className={styles.line}>
+      Where {name('patrick', 'Patrick Morgan', 'https://itspatmorgan.com')} designs and builds, made with {name('studio', 'Design Studio', 'https://itspatmorgan.com/design-studio')}
+    </p>
   );
 }
 
