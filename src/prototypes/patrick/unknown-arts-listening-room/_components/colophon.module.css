@@ -166,8 +166,8 @@
   max-width: 4.1em;
   height: auto;
   max-height: 0.8em;
-  /* Its round letters dip under the line the others stand on. */
-  margin: 0 0 -0.018em 0.05em;
+  /* Round letters dip under the line the others stand on, and some go further. */
+  margin: 0 0 calc(var(--dips, 0.018) * -1em) 0.05em;
 }
 .painted header p {
   font: 600 1.05em/1 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
@@ -233,6 +233,19 @@
 .painted[data-lettering='serif'] .notes {
   width: 23em;
 }
+.painted[data-across] header,
+.painted[data-across] .score {
+  width: min(22.4em, var(--big) * var(--across) - 1.9em);
+}
+.painted[data-across] .notes {
+  width: 26.5em;
+}
+.painted[data-open='above'] .score th {
+  width: 5.6em;
+}
+.painted[data-across] h2 img {
+  max-width: calc(var(--big) * (var(--across) - 0.17));
+}
 @media (max-aspect-ratio: 1) {
   /* The same square, with less on it: the instruments take the wall under the window, and the notes stand below the
      sleeve, at a size to read. */
@@ -258,10 +271,23 @@
   .painted[data-open='above'] .score {
     width: 77%;
   }
+  .painted[data-across] header,
+  .painted[data-across] .score {
+    width: calc(var(--big) * (var(--across) - 0.052));
+  }
+  .painted[data-across] h2 img {
+    max-width: calc(var(--big) * (var(--across) - 0.19));
+  }
+  .painted[data-open='above'] .score th {
+    width: 5.9em;
+  }
+  .painted[data-open='above'] .score .what {
+    width: 5.2em;
+  }
   .painted[data-lettering='serif'] .score th {
     width: 6.5em;
   }
-  .painted[data-open='above'] h2 img {
+  .painted[data-open='above']:not([data-across]) h2 img {
     max-width: 3.85em;
   }
   .painted[data-open='above'] .score {

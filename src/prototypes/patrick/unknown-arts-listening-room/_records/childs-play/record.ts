@@ -1,7 +1,9 @@
 import type { Disc } from '../record';
 import mix from './hosted-media/mix.m4a';
 import film from './hosted-media/film.mp4';
-import cover from './hosted-media/sleeve.jpg';
+import cover from './sleeve.jpg';
+import painted from './back.webp';
+import title from './title.webp';
 import keys from './hosted-media/parts/keys.aac';
 import pad from './hosted-media/parts/pad.aac';
 import synths from './hosted-media/parts/synths.aac';
@@ -49,7 +51,7 @@ export const childsPlay: Disc = {
   },
   day: 0.3,
   label: [1, 0.76, 0.2],
-  back: { paper: '#ecdfc8', ink: '#2a211a', inks: ['#c9412f', '#dd9f1f', '#2c5aa8', '#3f8a4c', '#2a211a'] },
+  back: { paper: '#141d2c', ink: '#f3e9d8', inks: ['#e8674f', '#f0b84a', '#7fa9dc', '#8cc08f', '#f3e9d8'], painted, title, dips: 0.2, open: 'above', across: 0.675 },
   notes: [
     ['Music', 'Composed by Patrick Morgan in Ableton Live.'],
     ['Film', 'Cut from A Visit to Santa (1963), Coney Island, U.S.A. (1952), a Penneys toy commercial and an amateur film of an amusement park. Public domain.'],

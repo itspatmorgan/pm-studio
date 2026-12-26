@@ -14,7 +14,7 @@ A record is one folder here, and the folder is everything there is to it: its mu
 | `hosted-media/mix.m4a` | The song | `song.py` |
 | `hosted-media/parts/` | Its instruments, one file for each fader | `song.py` |
 | `hosted-media/film.mp4` | Its film | `film.py` |
-| `hosted-media/sleeve-painted.jpg`, `sleeve.jpg` | Its sleeve, as the model painted it and trimmed to the card. One retouched after that is `sleeve.jpg` in the record's own folder: *Noir*'s second painting, and *Ocean of Memories* with its worn ring faded | `sleeve.py` |
+| `hosted-media/sleeve-painted.jpg`, `sleeve.jpg` | Its sleeve, as the model painted it and trimmed to the card. One retouched after that is `sleeve.jpg` in the record's own folder: the second paintings of *Noir* and *Child's Play*, and *Ocean of Memories* with its worn ring faded | `sleeve.py` |
 | `back.webp` | A picture for the back of its sleeve, if it has one, with its left three fifths dark, and room for the instruments in its upper or lower half on a phone (`back.open`). The words and instruments are printed over it (`back.painted` in `record.ts`) | You |
 | `title.webp` | Its title cut out of the front, so both sides are in one hand (`back.title`) | You |
 | `words.ts` | Its poem, if it has one | You |
