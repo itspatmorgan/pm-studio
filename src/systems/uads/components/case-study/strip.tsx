@@ -1,7 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowExpand01Icon, ArrowLeft01Icon, ArrowRight01Icon, Cancel01Icon, HugeiconsIcon } from '../../libraries/icons';
-import { celled, outlined } from '../button';
+import { celled, corner, outlined } from '../button';
 import { corners } from '../figure';
 import sheet from '../opens/opens.module.css';
 import { DemoStart } from '@unknown-arts/kit/case-study/ProjectCardStage';
@@ -83,7 +83,7 @@ function Slide({ frame, product, n, of, onOpen }: { frame: Frame; product?: stri
         <span className={`relative block bg-background ${styles.frame}`}>
           <span inert className="contents">{near && <TourHost.Provider value={setTour}>{frame.cover ? <span className="absolute inset-0"><DemoStart.Provider value="loop">{frame.demo}</DemoStart.Provider></span> : <TallRoom.Provider value={false}><Fitted product={product} bare>{frame.demo}</Fitted></TallRoom.Provider>}</TourHost.Provider>}</span>
           {/* The corner Home's pictures open from, so a slide says it opens the same way. */}
-          <span aria-hidden="true" className="absolute right-0 bottom-0 z-10 grid size-8 place-items-center border-t border-l border-(--line) bg-background text-muted-foreground transition-colors group-hover:bg-(--stock) group-hover:text-(--on-stock) group-focus-visible:bg-(--stock) group-focus-visible:text-(--on-stock)">
+          <span aria-hidden="true" className={`${corner} z-10`}>
             <HugeiconsIcon icon={ArrowExpand01Icon} size={14} />
           </span>
         </span>

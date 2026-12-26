@@ -2,7 +2,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { usePortal } from '../provider';
 import { ArrowExpand01Icon, Cancel01Icon, HugeiconsIcon } from '../../libraries/icons';
-import { celled, cornered, outlined } from '../button';
+import { celled, corner, cornered, outlined } from '../button';
 import { dots } from '../figure';
 import { useDark } from '../theme-hooks';
 import { link, Out, serif } from '../type';
@@ -41,8 +41,11 @@ export function Opens({ name, src, href, label, apart, trigger, children }: { /*
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [from, setFrom] = useState('50% 50%');
+  // What it opened on. The figure goes on changing behind it, and a new address would load what's open again and lose what's been done in it.
+  const [shown, setShown] = useState({ src, href });
   const change = (next: boolean) => {
     const box = tile.current?.getBoundingClientRect();
+    if (next) setShown({ src, href });
     if (next && box) {
       setFrom(`${box.left + box.width / 2}px ${box.top + box.height / 2}px`);
       setReady(false);
@@ -61,7 +64,7 @@ export function Opens({ name, src, href, label, apart, trigger, children }: { /*
       ) : (
         <Dialog.Trigger ref={tile} aria-label={`Open ${name}`} className="group relative block w-full cursor-pointer text-left">
           {children}
-          <span aria-hidden="true" className="absolute right-0 bottom-0 grid size-8 place-items-center border-t border-l border-(--line) bg-background text-muted-foreground transition-colors group-hover:bg-(--stock) group-hover:text-(--on-stock) group-focus-visible:bg-(--stock) group-focus-visible:text-(--on-stock)">
+          <span aria-hidden="true" className={corner}>
             <HugeiconsIcon icon={ArrowExpand01Icon} size={14} />
           </span>
         </Dialog.Trigger>
@@ -72,14 +75,14 @@ export function Opens({ name, src, href, label, apart, trigger, children }: { /*
         <Dialog.Popup ref={sheet} initialFocus={sheet} className={`${styles.sheet} fixed inset-0 z-50 flex flex-col border-(--line) bg-background text-foreground outline-none md:inset-6 md:border lg:inset-x-12 lg:inset-y-8`} style={{ '--from': from } as never}>
           <header className="flex h-14 shrink-0 items-stretch gap-6 border-b border-(--line) pl-5 *:self-center">
             <Dialog.Title className={`${serif} min-w-0 truncate [white-space:nowrap]! text-[1.25rem] leading-[1.3]`}>{name}</Dialog.Title>
-            <a href={href} target="_blank" rel="noopener noreferrer" className={`${link} ml-auto inline-flex shrink-0 items-center gap-1 text-[14px]`}><span><span className="max-sm:hidden">Open in </span>Design Studio</span> <Out /></a>
+            <a href={shown.href} target="_blank" rel="noopener noreferrer" className={`${link} ml-auto inline-flex shrink-0 items-center gap-1 text-[14px]`}><span><span className="max-sm:hidden">Open in </span>Design Studio</span> <Out /></a>
             <Dialog.Close aria-label="Close" className={`${celled} self-stretch!`}>
               <HugeiconsIcon icon={Cancel01Icon} size={18} />
             </Dialog.Close>
           </header>
           <div className={`relative min-h-0 flex-1 ${dots}`}>
             <iframe
-              src={src(dark ? 'dark' : 'light')}
+              src={shown.src(dark ? 'dark' : 'light')}
               title={name}
               allow="autoplay; fullscreen; clipboard-write; web-share"
               onLoad={e => {
