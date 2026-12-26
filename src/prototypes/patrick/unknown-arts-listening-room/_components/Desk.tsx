@@ -39,6 +39,7 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
   const time = useRef<HTMLTimeElement>(null);
   const seeking = useRef(false);
   const level = useRef<HTMLInputElement>(null);
+  const loudness = useRef<HTMLDivElement>(null);
   /** Whether the volume is out. */
   const [turning, setTurning] = useState(false);
   const [stirred, setStirred] = useState(true);
@@ -81,7 +82,16 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
   }, []);
   useEffect(() => () => window.cancelAnimationFrame(glide.current), []);
   useEffect(() => {
-    if (turning) level.current?.focus({ preventScroll: true });
+    if (!turning) return;
+    level.current?.focus({ preventScroll: true });
+    // It goes when you turn to anything else.
+    const away = (event: Event) => !loudness.current?.contains(event.target as Node) && setTurning(false);
+    window.addEventListener('pointerdown', away, true);
+    window.addEventListener('focusin', away);
+    return () => {
+      window.removeEventListener('pointerdown', away, true);
+      window.removeEventListener('focusin', away);
+    };
   }, [turning]);
 
   const channels = [...record.desk.channels, { id: ROOM, name: 'Room', holds: 'sky', what: 'the skylight' }];
@@ -150,7 +160,7 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
       className={css.desk}
       aria-label="Player"
       data-light={record.light}
-      data-out={stirred || paused || open || undefined}
+      data-out={stirred || paused || open || turning || undefined}
       data-open={open || undefined}
       onKeyDown={event => {
         // The arrow keys here move what is under them, and not your head.
@@ -212,10 +222,10 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
             </div>
         </div>
         <div className={css.rail}>
-          <button type="button" className={css.main} aria-label={paused ? 'Play' : 'Pause'} title={paused ? 'Play' : 'Pause'} onClick={onToggle}>
+          <button type="button" aria-label={paused ? 'Play' : 'Pause'} title={paused ? 'Play' : 'Pause'} onClick={onToggle}>
             <Icon of={paused ? 'play' : 'pause'} />
           </button>
-          <button type="button" className={css.quiet} aria-label="Stop" title="Stop" onClick={onStop}>
+          <button type="button" className={css.apart} aria-label="Stop" title="Stop" onClick={onStop}>
             <Icon of="stop" />
           </button>
           <div className={css.song}>
@@ -244,29 +254,29 @@ export function Desk({ place, record, held: paused, through, volume, open, fader
               onPointerCancel={() => (seeking.current = false)}
             />
           </div>
-          {/* The volume slides out over the others, and they come back when you leave it, so nothing here ever moves along. */}
-          <div className={css.actions} data-turning={turning || undefined} onPointerLeave={event => event.pointerType === 'mouse' && !event.buttons && setTurning(false)} onBlur={event => !event.currentTarget.contains(event.relatedTarget) && setTurning(false)}>
-            <div className={css.others} inert={turning}>
-              <button type="button" aria-label="Mix" title="Mix" aria-expanded={open} aria-controls="mixing-desk" onClick={() => onOpen(!open)}>
-                <Icon of="faders" />
-              </button>
-              <button type="button" aria-label="Records" title="Records" onClick={onChoose}>
-                <Icon of="records" />
-              </button>
-              {/* One place for two: with the desk open it is the desk's own reset. That is still there with nothing to undo, so that you know it can be. */}
-              {open ? (
-                <button type="button" aria-label="Reset the mix" title="Reset the mix" aria-disabled={isPlain(faders)} onClick={() => !isPlain(faders) && home()}>
-                  <Icon of="reset" />
-                </button>
-              ) : (
-                <About onOpen={onAbout} />
-              )}
-            </div>
-            <input ref={level} type="range" id="volume" aria-label="Volume" inert={!turning} min={0} max={1} step={0.01} value={volume} style={{ '--at': volume } as CSSProperties} className={css.line} onChange={event => onVolume(Number(event.currentTarget.value))} />
-            <button type="button" aria-label="Volume" title="Volume" aria-expanded={turning} aria-controls="volume" onMouseDown={event => event.preventDefault()} onClick={() => setTurning(!turning)}>
+          {/* The volume stands up over its own button, so nothing else on the strip moves or goes. */}
+          <div ref={loudness} className={css.volume}>
+            <button type="button" aria-label="Volume" title="Volume" aria-expanded={turning} aria-controls="volume" onClick={() => setTurning(!turning)}>
               <Icon of="volume" />
             </button>
+            <div className={css.level} data-out={turning || undefined} inert={!turning}>
+              <input ref={level} type="range" id="volume" aria-label="Volume" aria-orientation="vertical" min={0} max={1} step={0.01} value={volume} style={{ '--at': volume } as CSSProperties} onChange={event => onVolume(Number(event.currentTarget.value))} />
+            </div>
           </div>
+          <button type="button" aria-label="Mix" title="Mix" aria-expanded={open} aria-controls="mixing-desk" onClick={() => onOpen(!open)}>
+            <Icon of="faders" />
+          </button>
+          <button type="button" aria-label="Records" title="Records" onClick={onChoose}>
+            <Icon of="records" />
+          </button>
+          {/* One place for two: with the desk open it is the desk's own reset. That is still there with nothing to undo, so that you know it can be. */}
+          {open ? (
+            <button type="button" aria-label="Reset the mix" title="Reset the mix" aria-disabled={isPlain(faders)} onClick={() => !isPlain(faders) && home()}>
+              <Icon of="reset" />
+            </button>
+          ) : (
+            <About onOpen={onAbout} />
+          )}
         </div>
       </div>
     </section>
