@@ -1,5 +1,6 @@
-// The front page's backdrop: a grid of dots that glows out from Design Studio's mark, which is hidden in it beside the
-// words (over them on a narrow page), and fades to nothing before it has an edge. The mark's dots are barely larger than
+// The front page's backdrop: a fine grid of dots with Design Studio's mark hidden in it, over the words. It's a texture
+// more than a picture: it hangs from the top of the page, widest there, its dots uneven in strength like a grain, and it's
+// gone before the words and before it has an edge. The mark's dots are barely larger than
 // the rest, since people work from this page. The pointer carries a little of the grid with it, and the dots part around
 // it. As it comes to the mark, the mark's dots come up one by one, each in its own time, and shimmer while it's near, and
 // the cursor leans toward it. The mark shows itself once, faintly, as the page opens. With reduced motion it stays still.
@@ -42,10 +43,11 @@ function markAt(x: number, y: number, lean: { x: number; y: number }) {
   return most;
 }
 
-/** A dot's size, and how strong the grid is. `rest` and `awake` are what the mark's dots add, as a part of the space between. */
-const LOOK = { dot: 1.5, faint: 0.5, rest: 0.08, awake: 0.4 };
-/** In dots: how far the grid reaches from the mark (`short` toward words under it), and how far a pointer lights and parts it. */
-const REACH = { across: 27, down: 15, short: 8, light: 9, part: 5 };
+/** A dot's size, and how strong the grid is, and the mark in it. `rest` and `awake` are what the mark's dots add, as a part of the space between. */
+const LOOK = { dot: 1.25, faint: 0.36, mark: 0.6, rest: 0.1, awake: 0.42 };
+/** How far the grid reaches from the mark: `across` as a part of the page's width, and the rest in dots, as is how far a
+ * pointer lights and parts it. */
+const REACH = { across: 0.32, least: 24, up: 24, down: 8, light: 10, part: 6 };
 /** In seconds, when the mark shows itself as the page opens, and how much of it. */
 const OPENS = { after: 0.5, lasts: 2.2, reaches: 0.55 };
 /** The mark's box, in dots. Its size on the page (the span below) sets the space between them. */
@@ -58,7 +60,7 @@ const own = (col: number, row: number) => {
   return v - Math.floor(v);
 };
 
-export function MarkGrid({ children }: { /** The words the mark stands beside, or over. */ children: ReactNode }) {
+export function MarkGrid({ children }: { /** The words the mark stands over. */ children: ReactNode }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const spot = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -99,30 +101,25 @@ export function MarkGrid({ children }: { /** The words the mark stands beside, o
       const glimpse = still ? 0 : OPENS.reaches * Math.sin(Math.PI * clamp((open - OPENS.after) / OPENS.lasts)) ** 2;
       if (ring || open < OPENS.after + OPENS.lasts) busy = 1;
 
-      // The mark's middle, between dots, so each of its pixels is a whole number of them.
+      // The grid is laid out from the mark's middle, which falls between dots, so the mark is exactly where its box is and
+      // each of its pixels is a whole number of dots.
       const box = spot.current!.getBoundingClientRect();
       const step = box.width / ACROSS;
-      // Where the page has no room beside the words, the mark stands over them.
-      const over = Math.abs(box.left + box.width / 2 - area.left - w / 2) < box.width;
-      const across = Math.ceil(w / 2 / step);
-      const onto = (v: number, from: number) => from + (Math.round((v - from) / step - 0.5) + 0.5) * step;
-      const [cx, cy] = [
-        onto(box.left + box.width / 2 - area.left, w / 2),
-        onto(box.top + box.height / 2 - area.top, step / 2),
-      ];
+      const [cx, cy] = [box.left + box.width / 2 - area.left, box.top + box.height / 2 - area.top];
+      const [before, above] = [Math.ceil(cx / step), Math.ceil(cy / step)];
       const [px, py] = [pointer.x - cx, pointer.y - cy];
       const far = Math.hypot(px, py) || 1;
       const drawn = still ? 0 : pointer.on * clamp(1.6 - far / (step * 22)) * Math.min(1, far / 40) * 1.4;
       lean.x = toward(lean.x, (px / far) * drawn, 6);
       lean.y = toward(lean.y, (py / far) * drawn, 6);
 
-      const [cols, rows] = [across * 2 + 1, Math.ceil(h / step)];
+      const [cols, rows] = [before + Math.ceil((w - cx) / step), above + Math.ceil((h - cy) / step)];
       if (lit.length !== cols * rows) lit = new Float32Array(cols * rows);
       let awake = 0;
       for (let row = 0; row < rows; row++)
         for (let col = 0; col < cols; col++) {
-          const [x, y] = [w / 2 + (col - across) * step, step / 2 + row * step];
-          const its = own(col - across, row);
+          const [x, y] = [cx + (col - before + 0.5) * step, cy + (row - above + 0.5) * step];
+          const its = own(col - before, row - above);
           const [ux, uy] = [(x - cx) / step, (y - cy) / step];
           const mark = Math.abs(ux) < 11 && Math.abs(uy) < 11 ? markAt(ux, uy, lean) : 0;
           const [ax, ay] = [x - pointer.x, y - pointer.y];
@@ -142,14 +139,14 @@ export function MarkGrid({ children }: { /** The words the mark stands beside, o
           if (mark) awake = Math.max(awake, lit[i]!);
           const on = still ? lit[i]! : lit[i]! * (1 - 0.16 * (1 + Math.sin(time / 620 + its * 6.3)) * mark);
           const glow = Math.exp(
-            -(((x - cx) / (step * REACH.across)) ** 2) -
-              ((y - cy) / (step * (over && y > cy ? REACH.short : REACH.down))) ** 2,
+            -(((x - cx) / Math.max(step * REACH.least, w * REACH.across)) ** 2) -
+              ((y - cy) / (step * (y > cy ? REACH.down : REACH.up))) ** 2,
           );
-          const light = pointer.on * 0.5 * Math.exp(-((away / (step * REACH.light)) ** 2));
+          const light = pointer.on * 0.4 * Math.exp(-((away / (step * REACH.light)) ** 2));
           const shown = Math.max(glow, light) * clamp((h - y) / 90);
           const alpha = Math.max(
-            (LOOK.faint * (0.75 + its * 0.25) + on * 0.3) * shown,
-            mark * (LOOK.faint + on * 0.3) * Math.max(shown, on),
+            (LOOK.faint * (0.45 + its * 0.55) + on * 0.3) * shown,
+            mark * (LOOK.mark + on * 0.25) * Math.max(glow, 0.8, on),
           );
           if (alpha < 0.012) continue;
           const s = LOOK.dot + step * Math.max(mark * (LOOK.rest + on * LOOK.awake), on * 0.4 * (1 - mark));
@@ -214,11 +211,7 @@ export function MarkGrid({ children }: { /** The words the mark stands beside, o
     <>
       <canvas ref={canvas} aria-hidden className='pointer-events-none absolute inset-0 -z-10 size-full' />
       <div className='relative flex w-full flex-col items-center'>
-        <span
-          ref={spot}
-          aria-hidden
-          className='pointer-events-none mb-8 size-[120px] shrink-0 min-[1200px]:absolute min-[1200px]:top-1/2 min-[1200px]:left-[calc(75%+150px)] min-[1200px]:mb-0 min-[1200px]:size-[180px] min-[1200px]:-translate-1/2'
-        />
+        <span ref={spot} aria-hidden className='pointer-events-none mb-6 size-[105px] shrink-0' />
         {children}
       </div>
     </>

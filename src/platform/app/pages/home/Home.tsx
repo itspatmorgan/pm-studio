@@ -70,9 +70,9 @@ export default function Home() {
   );
   // With a board, the front page is a welcome first and a gallery second, like an assistant's home. The first screen is
   // the greeting, one large search that works in place, and under it a row of ways in (each section on the rail), all
-  // centred over a faint grid with Design Studio's mark hidden in it (MarkGrid.tsx). With room beside the words, they stand
-  // in the middle of a first screen; without it, the mark leads and everything follows at set distances, so no height is
-  // left over at the top. The grid runs to the window's top edge, under the immersive bar (data-full-bleed, App.tsx), and
+  // centred under Design Studio's mark, which is hidden in a faint grid (MarkGrid.tsx). Everything follows at set
+  // distances, with only the room above and below growing a little with the window, so no height is left over and the
+  // board starts high. The grid runs to the window's top edge, under the immersive bar (data-full-bleed, App.tsx), and
   // the words keep clear of the bar by --studio-bar-room. The board starts just below, its first row showing under a fade
   // so the page asks to be scrolled. The fade lifts once you do.
   if (hasBoard) {
@@ -82,7 +82,7 @@ export default function Home() {
     return (
       <div data-full-bleed='' className='relative w-full'>
         {/* Not clipped: the search's results hang below it. */}
-        <section className='relative isolate z-10 flex flex-col justify-center px-5 pt-[calc(var(--studio-bar-room,2.5rem)+0.5rem)] pb-10 min-[1200px]:min-h-[calc(56svh+var(--studio-bar-room,0px))] min-[1200px]:pt-[calc(var(--studio-bar-room,0px)+3rem)]'>
+        <section className='relative isolate z-10 px-5 pt-[calc(var(--studio-bar-room,2.5rem)+0.5rem)] pb-10 sm:pt-[calc(var(--studio-bar-room,2.5rem)+clamp(0.5rem,3.5svh,3rem))] sm:pb-[clamp(2.5rem,6.5svh,5rem)]'>
           <MarkGrid>
             <span ref={top} aria-hidden className='absolute top-0 h-20 w-px' />
             <h1 className='text-center text-[clamp(32px,1.5rem+2vw,48px)] leading-[1.1] font-semibold tracking-[-0.04em] text-balance text-foreground'>
