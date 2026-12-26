@@ -28,8 +28,8 @@ export const withHeld = (letter: string, held: Holds, at: number | null = null):
   return { letter, held, at: at !== null && free.includes(at) ? at : (free[0] ?? null) };
 };
 
-/** A mark as part of an address, and back again. */
-export const markSearch = (mark: Mark) => `mark=${[mark.letter, mark.held, mark.at ?? ''].join('.')}`;
+/** A mark and what it's made of as part of an address, and the mark back again. */
+export const markSearch = (mark: Mark, made: string) => `mark=${[mark.letter, mark.held, mark.at ?? ''].join('.')}&made=${made}`;
 export function markFrom(search: URLSearchParams): Mark | null {
   const [letter = '', held = 'nothing', at] = (search.get('mark') ?? '').split('.');
   return Object.hasOwn(DOTS, letter) && holds.some(h => h === held) ? (held === 'nothing' ? { letter, held, at: null } : withHeld(letter, held as Holds, Number(at) || null)) : null;
@@ -56,8 +56,10 @@ const SHAPES: Record<Exclude<Holds, 'nothing'>, Shape> = {
   slash: four([1, 0], [0.6, 0], [0, 1], [0.4, 1]),
 };
 
-/** One of a mark's parts: its column and row from the middle of the mark, and its outline, or none if it's a pixel. */
-export type Part = { col: number; row: number; shape: Shape | null };
+/** One of a mark's parts: its column and row from the middle of the mark, and its outline, or none if it's a pixel. `skin` is which of a set it wears, such
+    as one of four tiles. It goes with the place, so a part keeps the one it has when his mark turns into Design Studio's. */
+export type Part = { col: number; row: number; shape: Shape | null; skin: number };
+const SKIN = [0, 1, 2, 3, 2, 1];
 
 /** The cursor and the quarter face the letter, so on the right they're turned over, and at the top too. */
 function heldShape(held: Exclude<Holds, 'nothing'>, letter: string, dot: number): Shape {
@@ -77,7 +79,7 @@ function heldShape(held: Exclude<Holds, 'nothing'>, letter: string, dot: number)
 /** A mark's parts, its pixels first. */
 export function partsOf(mark: Mark): Part[] {
   const middle = (rowsOf(mark.letter) - 1) / 2;
-  const at = (dot: number) => ({ col: spot(dot).col - 0.5, row: spot(dot).row - middle });
+  const at = (dot: number) => ({ col: spot(dot).col - 0.5, row: spot(dot).row - middle, skin: SKIN[dot - 1] });
   const parts: Part[] = dotsOf(mark.letter).map(dot => ({ ...at(dot), shape: null }));
   if (mark.held !== 'nothing' && mark.at !== null) parts.push({ ...at(mark.at), shape: heldShape(mark.held, mark.letter, mark.at) });
   // A letter that's all in one column, like K, stands in the middle.
@@ -102,7 +104,7 @@ export function between(a: Part, b: Part, t: number): Part {
   if (t <= 0) return a;
   if (t >= 1) return b;
   const [from, to] = [a.shape ?? PIXEL, b.shape ?? PIXEL];
-  return { col: mix(a.col, b.col, t), row: mix(a.row, b.row, t), shape: a.shape || b.shape ? from.map(([x, y], i): Pt => [mix(x, to[i][0], t), mix(y, to[i][1], t)]) : null };
+  return { col: mix(a.col, b.col, t), row: mix(a.row, b.row, t), skin: b.skin, shape: a.shape || b.shape ? from.map(([x, y], i): Pt => [mix(x, to[i][0], t), mix(y, to[i][1], t)]) : null };
 }
 
 /** A part's outline, `s` wide, onto a canvas. */

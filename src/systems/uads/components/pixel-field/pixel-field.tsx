@@ -1,100 +1,91 @@
-import { choice, pick as picture } from '../button';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { pick as picture } from '../button';
 import { Caption, Press } from '../figure';
 import { useInk } from '../ink';
 import { useDark, useReduced, held as heldStill } from '../theme-hooks';
-import { change, manners, tiles, type Colors, type Manner } from './manners';
-import { DOTS, nameOf, partsOf, PATRICK, STUDIO, Turning, WIDE, withHeld, type Mark, type Part } from './parts';
-import { PixelLetter } from './pixel-letter';
+import { change, manners, pictures, type Colors, type Manner, type Pictures } from './manners';
+import { nameOf, partsOf, PATRICK, STUDIO, Turning, WIDE, type Mark, type Part } from './parts';
 
-// Two logos from one rule, large, and beside them every way they're drawn. Each has four parts, so his turns into Design Studio's: one
-// pixel moves over and another folds into the cursor. It goes through both, and every way, by itself until somebody picks,
-// or types a letter of their own.
+// Two logos and four things they're made of, laid out as pairs, with one of them large. One thing changes at a time: a mark turns into
+// the other, or what it's made of changes under it. It goes through them all by itself until somebody picks.
 
 const marks = [PATRICK, STUDIO];
+/** What the pairs are made of. Ink is on sand, so the logo as it's most used leads. */
+const rows = [
+  { id: 'ink', says: 'in ink', sand: true },
+  { id: 'tile', says: 'in tile from Rua dos Azulejos', sand: false },
+  { id: 'contours', says: 'in contours from Pattern Engine', sand: false },
+  { id: 'relief', says: 'in relief', sand: false },
+].map(row => ({ ...row, manner: manners.find(m => m.id === row.id)! }));
+type Row = (typeof rows)[number];
+/** Down the rows and across each, turning back at the end of every one, so a step only ever changes one thing. */
+const plates = rows.flatMap((row, i) => (i % 2 ? [STUDIO, PATRICK] : [PATRICK, STUDIO]).map(mark => ({ row, mark })));
+const plateOf = (row: Row, mark: Mark) => plates.findIndex(p => p.row === row && p.mark === mark);
+
 /** From one of a mark's places to the next, in its units. */
 const PITCH = 7;
-
-const BEAT = 2800;
+const BEAT = 3400;
 const TURN = 620;
 const AFTER = 90;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-type Moment = { from: Manner; to: Manner; /** Since it began to turn. */ since: number; clock: number; lean: { x: number; y: number; on: number }; tall: number; /** The mark that's up, and the one it takes turns with when there are many. */ parts: readonly (Part & { part: number })[]; others: readonly (Part & { part: number })[]; whole: readonly Part[] };
+type Moment = { from: Manner; to: Manner; /** Since it began to turn. */ since: number; /** How much of the sheet is sand. */ sand: number; clock: number; lean: { x: number; y: number; on: number }; parts: readonly (Part & { part: number })[]; /** The space around it, in its units. */ room: number };
 
 /** The mark at one moment, filling a square. */
-function paint(canvas: HTMLCanvasElement, colors: Colors, m: Moment, images: HTMLImageElement[]) {
+function paint(canvas: HTMLCanvasElement, colors: Colors, m: Moment, images: Pictures) {
   const ctx = canvas.getContext('2d');
   const size = canvas.offsetWidth;
   if (!ctx || !size) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   if (canvas.width !== Math.round(size * dpr)) canvas.width = canvas.height = Math.round(size * dpr);
-  const whole = ease(clamp(m.since / (TURN + AFTER * 3)));
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, size, size);
-  const sand = (m.from.stock ? 1 - whole : 0) + (m.to.stock ? whole : 0);
-  if (sand > 0) {
-    ctx.globalAlpha = sand;
+  if (m.sand > 0) {
+    ctx.globalAlpha = m.sand;
     ctx.fillStyle = colors.stock;
     ctx.fillRect(0, 0, size, size);
     ctx.globalAlpha = 1;
   }
-  // Going from one to many is only standing further back.
-  const count = Math.exp(mix(Math.log(m.from.count ?? 1), Math.log(m.to.count ?? 1), whole));
-  const cell = size / count;
-  const unit = cell / mix(m.tall, 28, clamp(count - 1));
-  const swell = m.clock ? mix(m.from.swell ?? 0, m.to.swell ?? 0, whole) : 0;
-  const reach = Math.ceil(count / 2 - 0.5 + 0.001);
-  // An even number has no middle one, so the rest slide half a place over as they come in.
-  const shift = clamp(count - 1) * (Math.max(m.from.count ?? 1, m.to.count ?? 1) % 2 ? 0 : 0.5);
-  for (let row = -reach - 1; row <= reach; row++)
-    for (let col = -reach - 1; col <= reach; col++) {
-      const cx = size / 2 + (col + shift) * cell;
-      const cy = size / 2 + (row + shift) * cell;
-      if (cx < -cell / 2 || cy < -cell / 2 || cx > size + cell / 2 || cy > size + cell / 2) continue;
-      ((row + col) % 2 ? m.others : m.parts).forEach(({ col: across, row: down, shape, part: i }) => {
-        const [px, py] = [across * PITCH, down * PITCH];
-        const t = clamp((m.since - i * AFTER) / TURN);
-        let x = cx + px * unit;
-        let y = cy + py * unit;
-        // Away from the pointer, the nearest the furthest.
-        const [dx, dy] = [x / size - 0.5 - m.lean.x / 2, y / size - 0.5 - m.lean.y / 2];
-        const near = m.lean.on * Math.exp(-(dx * dx + dy * dy) / 0.05);
-        const far = Math.hypot(dx, dy) || 1;
-        x += (dx / far) * near * size * 0.035;
-        y += (dy / far) * near * size * 0.035;
-        const wave = 1 - swell * (0.5 + 0.5 * Math.sin(m.clock / 620 - (x + y) / (size / 7)));
-        const s = WIDE * unit * wave * (1 + near * 0.12);
-        if (s < 0.4) return;
-        ctx.save();
-        ctx.translate(x - s / 2, y - s / 2);
-        change(ctx, m.from, m.to, t, i, s, colors, { lean: { x: m.lean.x * m.lean.on, y: m.lean.y * m.lean.on }, tiles: images, shape, whole: m.whole });
-        ctx.restore();
-      });
-    }
+  // A mark of two rows is drawn a little larger than one of three, so the two weigh the same.
+  const down = m.parts.map(p => p.row);
+  const unit = size / ((Math.max(...down) - Math.min(...down)) * 4.5 + WIDE + m.room);
+  // Ink on sand is black by night too.
+  const drawn = m.sand > 0.5 ? { ...colors, ink: INK } : colors;
+  for (const { col, row, shape, skin, part: i } of m.parts) {
+    let x = size / 2 + col * PITCH * unit;
+    let y = size / 2 + row * PITCH * unit;
+    const from = { x: x - size / 2, y: y - size / 2 };
+    // Away from the pointer, the nearest the furthest.
+    const [dx, dy] = [x / size - 0.5 - m.lean.x / 2, y / size - 0.5 - m.lean.y / 2];
+    const near = m.lean.on * Math.exp(-(dx * dx + dy * dy) / 0.05);
+    const far = Math.hypot(dx, dy) || 1;
+    x += (dx / far) * near * size * 0.03;
+    y += (dy / far) * near * size * 0.03;
+    const s = WIDE * unit;
+    ctx.save();
+    ctx.translate(x - s / 2, y - s / 2);
+    change(ctx, m.from, m.to, clamp((m.since - i * AFTER) / TURN), skin, s, drawn, { lean: { x: m.lean.x * m.lean.on, y: m.lean.y * m.lean.on }, clock: m.clock, from, pictures: images, shape });
+    ctx.restore();
+  }
 }
 
-const numbered = (mark: Mark) => partsOf(mark).map((p, part) => ({ ...p, part }));
-const otherOf = (mark: Mark) => (mark === PATRICK ? STUDIO : PATRICK);
-const held = (manner: Manner, tall: number, mark: Mark): Moment => ({ from: manner, to: manner, since: 1e6, clock: 0, lean: { x: 0, y: 0, on: 0 }, tall, parts: numbered(mark), others: numbered(otherOf(mark)), whole: partsOf(mark) });
-
+const INK = '#1b1510';
 function useColors(dark: boolean): Colors {
   const { ink, stock, bg } = useInk(dark);
-  return { ink: dark ? '#f4eee4' : '#1b1510', line: ink, stock, onStock: '#1b1510', paper: bg };
+  return { ink: dark ? '#f4eee4' : INK, onInk: dark ? '#4a3726' : stock, line: ink, stock, paper: bg };
 }
 
-/** One way to draw it, small and still. */
-function Still({ manner, mark, dark }: { manner: Manner; mark: Mark; dark: boolean }) {
+/** One of the eight, small and still. */
+function Still({ row, mark, dark }: { row: Row; mark: Mark; dark: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const colors = useColors(dark);
-  const { ink, line, stock, onStock, paper } = colors;
+  const { ink, onInk, line, stock, paper } = useColors(dark);
   useEffect(() => {
     const el = canvas.current!;
     let live = true;
-    const draw = () => live && paint(el, { ink, line, stock, onStock, paper }, held(manner, 34, mark), images);
-    const images = tiles(draw);
+    const parts = partsOf(mark).map((p, part) => ({ ...p, part }));
+    const draw = () => live && paint(el, { ink, onInk, line, stock, paper }, { from: row.manner, to: row.manner, since: 1e6, sand: row.sand ? 1 : 0, clock: 0, lean: { x: 0, y: 0, on: 0 }, parts, room: 12 }, images);
+    const images = pictures(draw);
     const size = new ResizeObserver(draw);
     size.observe(el);
     draw();
@@ -102,21 +93,20 @@ function Still({ manner, mark, dark }: { manner: Manner; mark: Mark; dark: boole
       live = false;
       size.disconnect();
     };
-  }, [manner, mark, ink, line, stock, onStock, paper]);
+  }, [row, mark, ink, onInk, line, stock, paper]);
   return <canvas ref={canvas} aria-hidden="true" className="block size-full" />;
 }
 
-function Stage({ manner, mark, moving, colors, onNext }: { manner: Manner; mark: Mark; moving: boolean; colors: Colors; onNext: () => void }) {
+function Stage({ row, mark, moving, dark, onTurn }: { row: Row; mark: Mark; moving: boolean; dark: boolean; onTurn: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const turn = useRef({ from: manner, to: manner, at: -1e6 });
+  const turn = useRef({ from: row, to: row, at: -1e6 });
   const lean = useRef({ x: 0, y: 0, on: 0, tx: 0, ty: 0, over: false });
   const clock = useRef(0);
-  const [up] = useState(() => new Turning(mark));
-  const [other] = useState(() => new Turning(otherOf(mark)));
-  const { ink, line, stock, onStock, paper } = colors;
+  const [turning] = useState(() => new Turning(mark));
+  const { ink, onInk, line, stock, paper } = useColors(dark);
   useEffect(() => {
-    if (turn.current.to !== manner) turn.current = { from: turn.current.to, to: manner, at: performance.now() };
-  }, [manner]);
+    if (turn.current.to !== row) turn.current = { from: turn.current.to, to: row, at: performance.now() };
+  }, [row]);
   useEffect(() => {
     const el = canvas.current!;
     let raf = 0;
@@ -124,12 +114,13 @@ function Stage({ manner, mark, moving, colors, onNext }: { manner: Manner; mark:
     const draw = (now: number) => {
       const { from, to, at } = turn.current;
       const { x, y, on } = lean.current;
-      const when = moving ? now : undefined;
-      up.turn(mark, when);
-      other.turn(otherOf(mark), when);
-      paint(el, { ink, line, stock, onStock, paper }, { from, to, since: moving ? now - at : 1e6, clock: clock.current, lean: { x, y, on }, tall: 30, parts: up.parts(now), others: other.parts(now), whole: partsOf(mark) }, images);
+      turning.turn(mark, moving ? now : undefined);
+      const since = moving ? now - at : 1e6;
+      const along = ease(clamp(since / (TURN + AFTER * 3)));
+      const sand = (from.sand ? 1 - along : 0) + (to.sand ? along : 0);
+      paint(el, { ink, onInk, line, stock, paper }, { from: from.manner, to: to.manner, since, sand, clock: clock.current, lean: { x, y, on }, parts: turning.parts(now), room: 14 }, images);
     };
-    const images = tiles(() => !moving && draw(performance.now()));
+    const images = pictures(() => !moving && draw(performance.now()));
     const frame = (now: number) => {
       const dt = last ? Math.min(50, now - last) : 0;
       last = now;
@@ -150,13 +141,13 @@ function Stage({ manner, mark, moving, colors, onNext }: { manner: Manner; mark:
       cancelAnimationFrame(raf);
       size.disconnect();
     };
-  }, [manner, mark, up, other, moving, ink, line, stock, onStock, paper]);
+  }, [row, mark, turning, moving, ink, onInk, line, stock, paper]);
   return (
     <button
       type="button"
-      aria-label={`${nameOf(mark)}’s mark, ${manner.name.toLowerCase()}. Turn it into ${nameOf(otherOf(mark))}’s`}
+      aria-label={`${nameOf(mark)}’s logo, ${row.says}. Turn it into ${nameOf(mark === PATRICK ? STUDIO : PATRICK)}’s`}
       className="block size-full cursor-pointer touch-pan-y"
-      onClick={onNext}
+      onClick={onTurn}
       onPointerMove={e => {
         if (e.pointerType !== 'mouse') return;
         const box = e.currentTarget.getBoundingClientRect();
@@ -169,19 +160,12 @@ function Stage({ manner, mark, moving, colors, onNext }: { manner: Manner; mark:
   );
 }
 
-export function PixelField({ opens }: { /** The way into the workbench, in its corner, given the mark that's up. */ opens?: (mark: Mark) => ReactNode }) {
+export function PixelField({ opens }: { /** The way into the workbench, in its corner, given the mark that's up and what it's made of. */ opens?: (mark: Mark, made: string) => ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const dark = useDark(root);
   const reduced = useReduced();
-  const colors = useColors(dark);
-  // Each way is shown in one mark and then the other, so a step is one or the other turning.
-  const [step, setStep] = useState(0);
-  const at = Math.floor(step / 2) % manners.length;
-  // His, Design Studio's, and in the next way Design Studio's and then his, so only one thing changes at a time.
-  const which = [0, 1, 1, 0][step % 4];
-  // Or the letter somebody's typed, until they pick one of the two again.
-  const [own, setOwn] = useState<Mark | null>(null);
-  const mark = own ?? marks[which];
+  const [at, setAt] = useState(0);
+  const { row, mark } = plates[at];
   const [seen, setSeen] = useState(false);
   // It stops for good once somebody has picked one, and for as long as it's asked to.
   const [goes, setGoes] = useState(true);
@@ -195,68 +179,30 @@ export function PixelField({ opens }: { /** The way into the workbench, in its c
   const moving = seen && !reduced;
   useEffect(() => {
     if (!moving || !goes) return;
-    const t = window.setInterval(() => setStep(n => (n + 1) % (manners.length * 2)), BEAT);
+    const t = window.setInterval(() => setAt(n => (n + 1) % plates.length), BEAT);
     return () => window.clearInterval(t);
   }, [moving, goes]);
-  const pick = (way: number, whose: number, theirs: Mark | null = null) => {
+  const pick = (which: Row, whose: Mark) => {
     setGoes(false);
-    setOwn(theirs);
-    setStep(way * 2 + (way % 2 ? 1 - whose : whose));
-  };
-  // His letter and Design Studio's are their marks. Any other is given the cursor, as Design Studio's was.
-  const type = (text: string) => {
-    const letter = text.toLowerCase().split('').findLast(l => Object.hasOwn(DOTS, l));
-    if (!letter) return setOwn(null);
-    const whose = marks.findIndex(m => m.letter === letter);
-    pick(at, whose < 0 ? which : whose, whose < 0 ? withHeld(letter, 'cursor') : null);
+    setAt(plateOf(which, whose));
   };
   return (
     <figure ref={root}>
       <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 sm:grid-rows-4 md:gap-3">
         <div className="relative col-span-4 row-span-4 aspect-square overflow-hidden border border-(--line)">
-          <Stage manner={manners[at]} moving={moving} colors={colors} mark={mark} onNext={() => pick(at, own ? 0 : 1 - which)} />
-          {opens?.(mark)}
+          <Stage row={row} mark={mark} moving={moving} dark={dark} onTurn={() => pick(row, mark === PATRICK ? STUDIO : PATRICK)} />
+          {opens?.(mark, row.id)}
         </div>
-        {manners.map((m, i) => (
-          <button
-            key={m.id}
-            type="button"
-            aria-label={`Draw it: ${m.name.toLowerCase()}`}
-            aria-pressed={i === at}
-            onClick={() => pick(i, which, own)}
-            className={`${picture} aspect-square`}
-          >
-            <Still manner={m} mark={mark} dark={dark} />
-          </button>
-        ))}
+        {rows.flatMap(r =>
+          marks.map(m => (
+            <button key={r.id + m.letter} type="button" aria-label={`${nameOf(m)}, ${r.says}`} aria-pressed={r === row && m === mark} onClick={() => pick(r, m)} className={`${picture} aspect-square`}>
+              <Still row={r} mark={m} dark={dark} />
+            </button>
+          )),
+        )}
       </div>
-      <Caption
-        controls={
-          <>
-            <span role="group" aria-label="Mark" className="flex border border-(--line)">
-              {marks.map((m, i) => (
-                <button key={m.letter} type="button" aria-pressed={!own && i === which} onClick={() => pick(at, i)} className={`${choice} cursor-pointer border-r px-2.5 sm:px-3`}>
-                  <PixelLetter mark={m} rows={3} className="h-6 max-sm:hidden" />{nameOf(m)}
-                </button>
-              ))}
-              <label className={`${choice} cursor-text px-2.5 sm:px-3 ${own ? 'bg-(--stock) text-(--on-stock)! hover:text-(--on-stock)' : ''}`}>
-                Your letter
-                <input
-                  value={own?.letter.toUpperCase() ?? ''}
-                  placeholder="A"
-                  autoComplete="off"
-                  spellCheck={false}
-                  onFocus={e => e.target.select()}
-                  onChange={e => type(e.target.value)}
-                  className="w-5 border-b border-current bg-transparent text-center text-[16px] uppercase outline-none placeholder:text-muted-foreground/60"
-                />
-              </label>
-            </span>
-            {!reduced && <Press onClick={() => { setOwn(null); setGoes(!goes); }} className="w-20 px-0">{goes ? 'Pause' : 'Play'}</Press>}
-          </>
-        }
-      >
-        {manners[at].name}
+      <Caption controls={!reduced && <Press onClick={() => setGoes(!goes)} className="w-20 px-0">{goes ? 'Pause' : 'Play'}</Press>}>
+        {nameOf(mark)}, {row.says}
       </Caption>
     </figure>
   );

@@ -1,46 +1,35 @@
-import type { Sheet } from '@/systems/uads/components/ink';
+import { sheets, type Sheet } from '@/systems/uads/components/ink';
+import { partsOf } from '@/systems/uads/components/pixel-field';
 import { serif } from '@/systems/uads/components/type';
-import { nameOf } from '@/systems/uads/components/pixel-field';
-import { Used } from './picture';
 import type { Look } from './mark';
+import { Used } from './picture';
 
-// Everywhere the mark goes, all at once and in the look it has now: across the head of a site, in a browser's tab, as an app's icon, on
-// the card a link is shared with, and repeated as an endpaper. What's done to it on the sheet is done to it here.
+// The mark put to work, in the look it has now: larger than its sheet, beside its name, as an app, in a tab, and repeated. Each is on
+// another of the papers, starting from the one that's picked. What's done to it on the sheet is done to it here.
 
-export function InUse({ look, sheet, moves }: { look: Look; sheet: Sheet; moves: boolean }) {
-  const line = { borderColor: `color-mix(in oklab, ${sheet.line} 30%, transparent)` };
-  const name = nameOf(look.mark);
+export function InUse({ look, name, sheet, moves }: { look: Look; name: string; sheet: Sheet; moves: boolean }) {
+  const [own, next, far, last] = sheets.map((_, i) => sheets[(sheets.indexOf(sheet) + i) % sheets.length]);
   const one = { ...look, across: 1 };
+  // A letter all in one column is given less room, so its name stays beside it.
+  const slim = partsOf(look.mark).every(p => p.col === 0);
+  const on = (s: Sheet) => ({ background: s.bg, color: s.words });
   const cell = 'relative grid min-h-0 min-w-0 place-items-center overflow-hidden';
   return (
-    <div className="grid size-full grid-cols-6 grid-rows-[1.25fr_1fr]" style={{ background: sheet.bg, color: sheet.words }}>
-      <div className={`${cell} col-span-4 border-r border-b`} style={line}>
-        <div className="flex items-center gap-[4%]">
-          <Used look={{ ...one, size: 0.9 }} sheet={sheet} moves={moves} className="h-[clamp(2.5rem,7vw,6rem)] w-[clamp(2rem,5vw,4.5rem)]" />
-          <span className={`${serif} text-[clamp(1.25rem,3.4vw,3rem)] leading-none tracking-[-0.02em] [white-space:nowrap]!`}>{name}</span>
+    <div className="@container grid size-full grid-cols-12 grid-rows-[1.1fr_1fr]">
+      <div className={`${cell} col-span-5 row-span-2`} style={on(last)}>
+        <Used look={{ ...one, size: 1.02 }} sheet={last} moves={moves} className="absolute inset-0 size-full" />
+      </div>
+      <div className={`${cell} col-span-7`} style={on(own)}>
+        <div className="flex max-w-[88%] items-center gap-[3cqw]">
+          <Used look={{ ...one, size: 0.96 }} sheet={own} moves={moves} className={`${slim ? 'aspect-[2/5]' : 'aspect-[4/5]'} h-[13cqw] shrink-0`} />
+          <span className={`${serif} truncate pb-[0.1em] text-[5.2cqw] leading-none tracking-[-0.025em] [white-space:nowrap]!`}>{name}</span>
         </div>
       </div>
-      <div className={`${cell} col-span-2 border-b`} style={line}>
-        <Used look={{ ...one, size: 0.62 }} sheet={sheet} moves={moves} className="aspect-square w-[46%] rounded-[22%] shadow-[0_0_0_1px_color-mix(in_oklab,currentColor_30%,transparent)]" />
+      <div className={`${cell} col-span-2`} style={on(next)}>
+        <Used look={{ ...one, size: 0.6 }} sheet={last} moves={moves} className="aspect-square w-[62%] rounded-[23%]" />
       </div>
-      <div className={`${cell} col-span-2 place-items-end! border-r`} style={line}>
-        <div className="h-[62%] w-[88%] border-t border-l" style={line}>
-          <div className="flex h-9 items-end border-b pl-3" style={line}>
-            <span className="-mb-px flex h-7 items-center gap-2 border border-b-0 pr-4 pl-2 text-[11px] whitespace-nowrap" style={{ ...line, background: sheet.bg }}>
-              <Used look={{ ...one, size: 0.95 }} sheet={sheet} moves={moves} className="size-4" />
-              {name}
-            </span>
-          </div>
-        </div>
-      </div>
-      <div className={`${cell} col-span-2 border-r`} style={line}>
-        <div className="flex aspect-[1200/630] w-[80%] border" style={line}>
-          <Used look={{ ...one, size: 0.6 }} sheet={sheet} moves={moves} className="h-full w-[38%]" />
-          <span className={`${serif} flex items-end border-l p-[7%] text-[clamp(0.75rem,1.35vw,1.125rem)] leading-[1.1] tracking-[-0.01em]`} style={line}>{name === 'Design Studio' ? 'Design with intent' : 'Build a Design OS'}</span>
-        </div>
-      </div>
-      <div className={`${cell} col-span-2`}>
-        <Used look={{ ...look, across: Math.max(5, look.across), size: Math.max(0.5, Math.min(0.8, look.size + 0.1)) }} sheet={sheet} moves={moves} className="size-full" />
+      <div className={`${cell} col-span-5`} style={on(far)}>
+        <Used look={{ ...look, across: Math.max(6, look.across), size: 0.56 }} sheet={far} moves={moves} className="absolute inset-0 size-full" />
       </div>
     </div>
   );

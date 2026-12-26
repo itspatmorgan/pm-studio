@@ -1,29 +1,35 @@
 import { useState } from 'react';
 import { Mark, StudioMark } from '../mark';
-import { PATRICK, STUDIO } from './parts';
-import { PixelLetter } from './pixel-letter';
+import { DOTS, partsOf, PATRICK, STUDIO, WIDE } from './parts';
 import { serif } from '../type';
 
-// The two marks at work: in the tabs his site and Design Studio open in, beside their names, and as the control on his site's sidebar,
+// Where the two logos come from and where they go: the braille they're drawn on, beside their names, and as the control on a sidebar,
 // whose pixels turn into an arrow.
 
 const room = 'relative grid aspect-[4/3] w-full place-items-center overflow-hidden bg-background';
 
-/** At sixteen pixels, its smallest. */
-export function InTab() {
+/** The two letters as they're raised in braille, with the logo each becomes drawn around its dots. */
+export function InBraille() {
   return (
-    <div className={`${room} place-items-end! max-sm:aspect-[2/1]!`}>
-      <div className="h-[62%] w-[88%] border-t border-l border-foreground/25">
-        <div className="flex h-9 items-end border-b border-foreground/25 bg-foreground/4 pl-3">
-          <span className="-mb-px flex h-7 items-center gap-2 border border-b-0 border-foreground/25 bg-background pr-4 pl-2 text-[11px] whitespace-nowrap">
-            <PixelLetter mark={PATRICK} className="h-4" />Patrick Morgan
-          </span>
-          <span className="flex h-7 items-center gap-2 pl-3 text-[11px] whitespace-nowrap text-muted-foreground mask-r-from-60%">
-            <PixelLetter mark={STUDIO} className="h-3" />Design Studio
-          </span>
-        </div>
-        <p className="px-3 py-2.5 text-[11px] text-muted-foreground">itspatmorgan.com</p>
-      </div>
+    <div className={`${room} max-sm:aspect-[2/1]!`}>
+      <svg viewBox="0 0 33 19" className="w-[64%] overflow-visible max-sm:w-[44%]" fill="none" aria-hidden="true">
+        {[PATRICK, STUDIO].map((mark, n) => (
+          <g key={mark.letter} transform={`translate(${n * 21} 0)`} strokeWidth="1">
+            {[1, 2, 3, 4, 5, 6].map(dot => {
+              const [x, y] = [dot > 3 ? 7 : 0, ((dot - 1) % 3) * 7];
+              const raised = DOTS[mark.letter].includes(String(dot));
+              const drawn = mark.at === dot && partsOf(mark).at(-1)!.shape;
+              return (
+                <g key={dot} transform={`translate(${x} ${y})`}>
+                  {raised && <rect width={WIDE} height={WIDE} stroke="currentColor" strokeOpacity="0.45" vectorEffect="non-scaling-stroke" />}
+                  {drawn && <path d={`M${drawn.map(([px, py]) => `${+(px * WIDE).toFixed(3)} ${+(py * WIDE).toFixed(3)}`).join('L')}Z`} stroke="currentColor" strokeOpacity="0.45" vectorEffect="non-scaling-stroke" />}
+                  <circle cx={WIDE / 2} cy={WIDE / 2} r={raised ? 1.5 : 0.45} className={raised ? 'fill-foreground' : 'fill-foreground/35'} />
+                </g>
+              );
+            })}
+          </g>
+        ))}
+      </svg>
     </div>
   );
 }

@@ -1,15 +1,15 @@
-import type { Sheet } from '@/systems/uads/components/ink';
-import { change, manners, partsOf, PATRICK, tiles, WIDE, type Colors, type Mark, type Part } from '@/systems/uads/components/pixel-field';
+import { BROWN, type Sheet } from '@/systems/uads/components/ink';
+import { change, manners, partsOf, PATRICK, pictures, WIDE, type Colors, type Mark, type Part, type Pictures } from '@/systems/uads/components/pixel-field';
 
 // A mark as a thing that can be drawn any size, in any of its ways, on any paper, and handled. Everything that shows it draws it here:
 // the sheet, each place it's in use, and the picture that's saved.
 
-/** Every way there is to draw a pixel. Sand is one of the papers here, and repeating has a setting of its own. */
-export const ways = manners.filter(m => m.id !== 'sand' && m.id !== 'repeated');
+/** What a part can be made of. */
+export const ways = manners;
 export type Motion = 'still' | 'wave' | 'turn' | 'scatter';
 export type Look = {
   mark: Mark;
-  /** How each of its parts is drawn. There are never more than six. */
+  /** What each of its parts is made of. There are never more than six. */
   ways: string[];
   /** How much of the sheet it takes. */
   size: number;
@@ -20,19 +20,20 @@ export type Look = {
   motion: Motion;
 };
 export const all = (way: string) => Array.from({ length: 6 }, () => way);
-/** It opens in tile, the same way for every part, so it's a mark before it's anything else. It's at rest until it's handled. */
-export const began: Look = { mark: PATRICK, ways: all('tile'), size: 0.78, gap: 1, across: 1, motion: 'still' };
+/** It opens as the logo is drawn everywhere else: a pixel is 5 and the space 2. It's at rest until it's handled. */
+export const began: Look = { mark: PATRICK, ways: all('tile'), size: 0.72, gap: 2, across: 1, motion: 'still' };
 
-export const colorsOf = (s: Sheet): Colors => ({ ink: s.words, line: s.line, stock: s.stock, onStock: s.words, paper: s.bg });
+export const colorsOf = (s: Sheet): Colors => ({ ink: s.words, line: s.line, onInk: s.dark ? BROWN : s.stock, stock: s.stock, paper: s.bg });
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** How far apart a mark's places are, and how much unit there is, on a sheet this size. It's the same for a mark of two rows as for one
- * of three, so a pixel is one size in all of them. */
-export function measure(look: Look, w: number, h: number) {
+/** How far apart a mark's places are, and how much unit there is, on a sheet this size. A mark of two rows is drawn a little
+ * larger than one of three, so the two weigh the same. */
+export function measure(look: Look, w: number, h: number, parts: readonly Part[] = partsOf(look.mark)) {
   const pitch = WIDE + look.gap;
-  const tall = pitch * 2 + WIDE;
+  const down = parts.map(p => p.row);
+  const tall = pitch * (0.7 + (Math.max(...down) - Math.min(...down)) * 0.65) + WIDE;
   const many = clamp(look.across - 1);
   const cell = w / look.across;
   // The mark is taller than it's wide, so its rows are further apart than its columns.
@@ -77,13 +78,12 @@ export type Moment = {
 const wayOf = (id: string) => ways.find(w => w.id === id) ?? ways[0];
 
 /** Draws the sheet. `ctx` is already scaled, so `w` and `h` are in the page's pixels. */
-export function draw(ctx: CanvasRenderingContext2D, look: Look, sheet: Sheet, w: number, h: number, m: Moment, images: HTMLImageElement[]) {
+export function draw(ctx: CanvasRenderingContext2D, look: Look, sheet: Sheet, w: number, h: number, m: Moment, images: Pictures) {
   const colors = colorsOf(sheet);
   ctx.fillStyle = sheet.bg;
   ctx.fillRect(0, 0, w, h);
-  const { cell, row: deep, unit, pitch } = measure(look, w, h);
-  const whole = partsOf(look.mark);
-  const parts = m.parts ?? whole.map((p, part) => ({ ...p, part }));
+  const parts = m.parts ?? partsOf(look.mark).map((p, part) => ({ ...p, part }));
+  const { cell, row: deep, unit, pitch } = measure(look, w, h, parts);
   const lean = m.lean ?? { x: 0, y: 0, on: 0 };
   const cols = look.across > 1 ? Math.ceil(look.across / 2) + 1 : 0;
   const rows = look.across > 1 ? Math.ceil(h / deep / 2) + 1 : 0;
@@ -92,7 +92,7 @@ export function draw(ctx: CanvasRenderingContext2D, look: Look, sheet: Sheet, w:
     for (let col = -cols; col <= cols; col++) {
       const [cx, cy] = [w / 2 + col * cell, h / 2 + row * deep];
       if (cx < -cell || cy < -cell || cx > w + cell || cy > h + cell) continue;
-      parts.forEach(({ col: across, row: down, shape, part: i }) => {
+      parts.forEach(({ col: across, row: down, shape, skin, part: i }) => {
         const [px, py] = [across * pitch, down * pitch];
         const go = moved(look.motion, i, m.clock, ((cx + px * unit - w / 2 + cy + py * unit - h / 2) / reach) * 5);
         const pull = m.pulled?.[i];
@@ -112,7 +112,7 @@ export function draw(ctx: CanvasRenderingContext2D, look: Look, sheet: Sheet, w:
         ctx.translate(x, y);
         ctx.rotate(go.turn);
         ctx.translate(-s / 2, -s / 2);
-        change(ctx, c ? wayOf(c.from) : way, way, c?.t ?? 1, i, s, colors, { lean: { x: lean.x * lean.on, y: lean.y * lean.on }, tiles: images, shape, whole });
+        change(ctx, c ? wayOf(c.from) : way, way, c?.t ?? 1, skin, s, colors, { lean: { x: lean.x * lean.on, y: lean.y * lean.on }, clock: m.clock, from: { x: px * unit, y: py * unit }, pictures: images, shape });
         ctx.restore();
         if (m.picked === i && !row && !col) {
           const room = Math.max(5, unit * 0.45);
@@ -134,4 +134,4 @@ export function pixelAt(look: Look, w: number, h: number, x: number, y: number) 
   return i < 0 ? null : i;
 }
 
-export { tiles };
+export { pictures };

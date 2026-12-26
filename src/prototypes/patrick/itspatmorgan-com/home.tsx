@@ -11,7 +11,7 @@ import { Cast, trim } from '@/systems/uads/components/hatch';
 import { Opens } from '@/systems/uads/components/opens';
 import { Passage } from '@/systems/uads/components/ovid';
 import { PatternField } from '@/systems/uads/components/pattern-field';
-import { InLockup, InRail, InTab, markSearch, PixelField } from '@/systems/uads/components/pixel-field';
+import { InBraille, InLockup, InRail, markSearch, PixelField } from '@/systems/uads/components/pixel-field';
 import { PrintedPortrait } from '@/systems/uads/components/portrait';
 import { PrincipleDrawing, principles } from '@/systems/uads/components/principle-drawing';
 import { COLUMNS, Item, Section, wide } from '@/systems/uads/components/section';
@@ -134,16 +134,16 @@ function Mark() {
       name="Pixel Mark"
       figure={
         <>
-          <PixelField opens={mark => <Opens name="Pixel Mark" label="Open the workbench" {...MARK(markSearch(mark))} />} />
+          <PixelField opens={(mark, made) => <Opens name="Pixel Mark" label="Open the workbench" {...MARK(markSearch(mark, made))} />} />
           <Details>
-            <Detail name="In a browser’s tabs"><InTab /></Detail>
+            <Detail name="Two letters in braille"><InBraille /></Detail>
             <Detail name="Beside their names"><InLockup /></Detail>
             <Detail name="As a sidebar’s control"><InRail /></Detail>
           </Details>
         </>
       }
     >
-      A small system for making logos: a letter in braille, drawn in pixels. The P is mine. The D is Design Studio’s, with a cursor in the place braille leaves empty.
+      The logos I designed and animated for myself and for Design Studio. Each is a letter in braille, drawn with just four shapes.
     </Item>
   );
 }

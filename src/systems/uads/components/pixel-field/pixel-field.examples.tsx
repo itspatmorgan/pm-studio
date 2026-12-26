@@ -1,15 +1,15 @@
 import { Detail, Details } from '../figure';
-import { InLockup, InRail, InTab } from './in-use';
+import { InLockup, InRail, InBraille } from './in-use';
 import { holds, PATRICK, STUDIO, withHeld } from './parts';
 import { PixelField } from './pixel-field';
 import { PixelLetter } from './pixel-letter';
 
-export const EightWays = () => <div className="w-full max-w-[773px]"><PixelField /></div>;
+export const TwoLogos = () => <div className="w-full max-w-[773px]"><PixelField /></div>;
 
 export const InUse = () => (
   <div className="w-full max-w-[773px]">
     <Details>
-      <Detail name="In a browser’s tabs"><InTab /></Detail>
+      <Detail name="Two letters in braille"><InBraille /></Detail>
       <Detail name="Beside their names"><InLockup /></Detail>
       <Detail name="As a sidebar’s control"><InRail /></Detail>
     </Details>

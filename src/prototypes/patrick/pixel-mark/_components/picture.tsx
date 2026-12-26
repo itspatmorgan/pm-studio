@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Sheet } from '@/systems/uads/components/ink';
-import { Turning } from '@/systems/uads/components/pixel-field';
-import { away, draw, measure, pixelAt, tiles, type Look, type Moment } from './mark';
+import { Turning, type Pictures } from '@/systems/uads/components/pixel-field';
+import { away, draw, measure, pictures, pixelAt, type Look, type Moment } from './mark';
 
 const still = () => document.documentElement.dataset.previewSurface === 'embed';
 
 /** Runs `frame` while the canvas can be seen, or once for each change when nothing is to move. */
-function useDrawn(canvas: RefObject<HTMLCanvasElement | null>, plays: boolean, frame: (ctx: CanvasRenderingContext2D, w: number, h: number, now: number, dt: number, images: HTMLImageElement[]) => void) {
+function useDrawn(canvas: RefObject<HTMLCanvasElement | null>, plays: boolean, frame: (ctx: CanvasRenderingContext2D, w: number, h: number, now: number, dt: number, images: Pictures) => void) {
   const latest = useRef(frame);
   latest.current = frame;
   const once = useRef<() => void>(() => {});
@@ -25,7 +25,7 @@ function useDrawn(canvas: RefObject<HTMLCanvasElement | null>, plays: boolean, f
       before = now;
       latest.current(ctx, w, h, now, dt, images);
     };
-    const images = tiles(() => !plays && paint(performance.now()));
+    const images = pictures(() => !plays && paint(performance.now()));
     once.current = () => void (!plays && paint(performance.now()));
     const tick = (now: number) => {
       paint(now);
