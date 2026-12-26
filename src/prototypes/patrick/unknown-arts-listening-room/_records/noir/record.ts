@@ -2,6 +2,7 @@ import type { Disc } from '../record';
 import mix from './hosted-media/mix.m4a';
 import film from './hosted-media/film.mp4';
 import cover from './sleeve.jpg';
+import painted from './back.webp';
 import horns from './hosted-media/parts/horns.aac';
 import keys from './hosted-media/parts/keys.aac';
 import bells from './hosted-media/parts/bells.aac';
@@ -62,13 +63,13 @@ export const noir: Disc = {
   },
   day: 0,
   label: [0.78, 0.2, 0.14],
-  back: { paper: '#a92f1c', ink: '#fbf1e2', inks: ['#fbf1e2', '#1a0f0c'] },
+  // Each instrument in the light of what it holds up: the neon, the candles, the rain, the film and the streetlight.
+  back: { paper: '#0a0908', ink: '#f3e9d8', inks: ['#e2402f', '#f0a04b', '#8fa6b2', '#f3e9d8', '#d9b56c'], painted },
   notes: [
-    ['Music', 'Patrick Morgan'],
-    ['Stems', 'Ten. Trumpet, clarinet, bells, two keys, bass, 808, drums, and the returns from a long bright reverb and a delay.'],
+    ['Music', 'Composed by Patrick Morgan in Ableton Live.'],
     ['Film', 'Cut from The Big Combo (1955) and He Walked by Night (1948), both photographed by John Alton. Public domain.'],
-    ['Sleeve', 'Painted by a model, Nano Banana: a window on a wet night, red neon across the street, and somebody standing under the streetlight.'],
-    ['Room', 'Painted again by the same model, this time as the office of whoever has the case. The headlights, the blinds, the neon and the rain are drawn as it plays. The two people whose shadows you see are the two at the end of the film.'],
+    ['Room Art', 'A detective’s hideout at night, painted by Nano Banana 3. The headlights, neon and rain are drawn over it in code.'],
+    ['Album Art', 'The view from the hideout, painted by Nano Banana 3: a wet street, red neon, and someone under the streetlight.'],
   ],
-  room: 'A listening room late on a wet night. The lights go out, and there is only a corner of candles. A car passes in the street, and where its headlights sweep through the blinds the room is a detective’s office: dark panelling, tall wet windows, a box of case files, a cigarette still burning. Everything of yours stays where it was. After that it is nearly black. A streetlight cuts through the blinds onto the panels and the records, and a red neon sign outside burns along the wall and the floor, goes out, and comes back. A projector throws old film noir onto the wall through the smoke. Halfway through, the film goes dark and lights flicker on across the street, and for a second the shadow of a woman in a long coat is on the wall. The lights and the neon go out together, and when the neon comes back there is nobody. Later it happens again, and it is a man in a hat, much closer. At the end the neon dies, and another car takes the office away.',
+  room: 'A listening room late on a wet night. The lights go out, and there is only a corner of candles. A car passes in the street, and where its headlights sweep through the blinds the room is a detective’s hideout: dark panelling, tall wet windows, a box of case files, a cigarette still burning. Everything of yours stays where it was. After that it is nearly black. A streetlight cuts through the blinds onto the panels and the records, and a red neon sign outside burns along the wall and the floor, goes out, and comes back. A projector throws old film noir onto the wall through the smoke. Halfway through, the film goes dark and lights flicker on across the street, and for a second the shadow of a woman in a long coat is on the wall. The lights and the neon go out together, and when the neon comes back there is nobody. Later it happens again, and it is a man in a hat, much closer. At the end the neon dies, and another car takes the hideout away.',
 };

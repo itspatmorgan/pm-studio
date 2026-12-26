@@ -134,3 +134,118 @@
     pointer-events: none;
   }
 }
+
+/* A back with a picture on it: the other side of the scene on the front, printed over in the front's heavy type. The
+   picture's left three fifths are left dark for that. One em is a thirty-eighth of the sleeve, so all of it keeps its place. */
+.painted {
+  overflow-y: auto;
+  padding: 2em 1.9em 1.9em;
+  background: var(--picture) top / 100% var(--big) local var(--paper);
+  font: 400 calc(var(--big) / 38) / 1.42 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+}
+.painted header,
+.painted .score,
+.painted .notes {
+  width: 21.4em;
+  /* Ink on card, not light from a screen. */
+  mask: url('./worn-ink.webp') 0 0 / 16rem;
+}
+.painted h2 {
+  /* The N stands on the same line as the words under it. */
+  margin-left: -0.05em;
+  font: 800 4.4em/0.8 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.06em;
+}
+.painted header p {
+  font: 600 1.05em/1 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+.painted .score {
+  margin: 2.2em 0;
+}
+.painted .score th,
+.painted .score td {
+  height: 2.3em;
+}
+.painted .score th {
+  width: 4em;
+  font-weight: 700;
+}
+.painted .score .what {
+  width: 5.6em;
+  color: var(--part);
+  font: inherit;
+}
+.painted .score svg {
+  height: 1.85em;
+}
+.painted .notes {
+  columns: 1;
+  width: 24.6em;
+  margin: 0;
+  font-size: max(0.84em, 0.72rem);
+  line-height: 1.45;
+}
+.painted .notes > div {
+  padding: 0;
+}
+.painted .notes > div + div {
+  padding-top: 0.75em;
+}
+.painted .notes dt,
+.painted .notes dd {
+  display: inline;
+  font: inherit;
+}
+.painted .notes dt {
+  margin-right: 0.25em;
+  font-weight: 700;
+}
+.painted .notes dt::after {
+  content: ':';
+}
+@media (max-aspect-ratio: 1) {
+  /* The sleeve is taller than its picture, so the wall goes on up, with the instruments across it, and the words stand
+     beside the man in the street. */
+  .painted {
+    display: grid;
+    padding: 1.1rem 1.1rem 1.2rem;
+    background:
+      linear-gradient(var(--paper), #0000 7%) bottom / 100% var(--big) no-repeat local,
+      var(--picture) bottom / 100% var(--big) no-repeat local,
+      var(--paper);
+    font-size: 0.8rem;
+  }
+  .painted header,
+  .painted .score {
+    width: 100%;
+  }
+  .painted h2 {
+    font-size: 3.1rem;
+  }
+  .painted .score {
+    margin: 1.1rem 0;
+  }
+  .painted .score th,
+  .painted .score td {
+    height: 1.75rem;
+  }
+  .painted .score svg {
+    height: 1.4rem;
+  }
+  .painted .notes {
+    display: grid;
+    align-content: end;
+    width: 57%;
+    /* The picture starts under the instruments, however short the screen: the rest is there to scroll to. */
+    min-height: calc(var(--big) - 3rem);
+    padding: 0;
+    font-size: 0.75rem;
+  }
+  .painted .notes > div {
+    padding-bottom: 0;
+  }
+}
+.painted::after {
+  content: none;
+}
