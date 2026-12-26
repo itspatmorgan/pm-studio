@@ -42,7 +42,6 @@ export const ROOM = inside(room, '52j87yyb55pxcc4x');
 export const ROOM_MADE = within(`/prototypes/${room}`);
 /** Every layer of the room, opened at the first drawing that takes it apart. */
 export const ROOM_LAYERS = inside(room, '42hmaghvyhtsbvhf', 'studio-at=0,2100,7000,1800');
-export const ROOM_MIXER = inside(room, '26zykykdrmam9q3b');
 /** The Pattern Engine's workbench, on the drawing that's up. */
 export const PATTERNS = (search: string) => inside('vjwrvf5t8z1cbwy3', 'tc3b4fm8y98jv6nx', search);
 /** Pixel Mark's workbench, on the mark that's up. */

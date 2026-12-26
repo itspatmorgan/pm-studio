@@ -229,7 +229,8 @@ export function SiteShell({ home, pages, current, colophon, designed, children }
             {designed && (
               <HeadTip label="See this page in Design Studio" into={square => <Opens name="Made in my studio" {...designed} trigger={square} />}>
                 <button type="button" aria-label="See this page in Design Studio" className={`${styles.end} grid w-12 shrink-0 cursor-pointer place-items-center border-l border-(--line) max-md:h-12 md:w-16`}>
-                  <StudioMark label="" className="size-9 md:size-10" />
+                  {/* Drawn to weigh what the letter and the light do, and nudged so that its weight, not its edges, is in the middle. */}
+                  <StudioMark label="" className="size-9 -translate-x-[0.75px] translate-y-[0.5px]" />
                 </button>
               </HeadTip>
             )}

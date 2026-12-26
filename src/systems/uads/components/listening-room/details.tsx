@@ -4,25 +4,18 @@ import sea from '../../assets/images/listening-room/layer-sea.webp';
 import light from '../../assets/images/listening-room/layer-light.webp';
 import candles from '../../assets/images/listening-room/layer-candles.webp';
 import film from '../../assets/images/listening-room/layer-film.webp';
-import childsPlay1 from '../../assets/images/listening-room/film-childs-play-1.webp';
-import childsPlay2 from '../../assets/images/listening-room/film-childs-play-2.webp';
-import childsPlay3 from '../../assets/images/listening-room/film-childs-play-3.webp';
-import childsPlay4 from '../../assets/images/listening-room/film-childs-play-4.webp';
-import noir1 from '../../assets/images/listening-room/film-noir-1.webp';
-import noir2 from '../../assets/images/listening-room/film-noir-2.webp';
-import noir3 from '../../assets/images/listening-room/film-noir-3.webp';
-import noir4 from '../../assets/images/listening-room/film-noir-4.webp';
-import ocean1 from '../../assets/images/listening-room/film-ocean-1.webp';
-import ocean2 from '../../assets/images/listening-room/film-ocean-2.webp';
-import ocean3 from '../../assets/images/listening-room/film-ocean-3.webp';
-import ocean4 from '../../assets/images/listening-room/film-ocean-4.webp';
-import desk from '../../assets/images/listening-room/sound-design.webp';
+import drums from '../../assets/images/listening-room/part-drums.webp';
+import horns from '../../assets/images/listening-room/part-horns.webp';
+import piano from '../../assets/images/listening-room/part-piano.webp';
+import strings from '../../assets/images/listening-room/part-strings.webp';
+import flight from '../../assets/images/listening-room/flight.mp4';
+import flightStill from '../../assets/images/listening-room/flight.webp';
 import { dots } from '../figure';
+import { Loop } from '../film';
 import { useReduced, held } from '../theme-hooks';
-import type { RecordId } from './listening-room';
 import styles from './listening-room.module.css';
 
-/** What the room is made of under Ocean of Memories: the painting, then what code draws over it. */
+/** What the room is made of under the sea: the painting, then what code draws over it. */
 const layers = [painting, sea, light, candles, film];
 
 export function RoomLayers() {
@@ -33,19 +26,20 @@ export function RoomLayers() {
   );
 }
 
-const films: Record<RecordId, string[]> = {
-  ocean: [ocean1, ocean2, ocean3, ocean4],
-  noir: [noir2, noir3, noir1, noir4],
-  'childs-play': [childsPlay2, childsPlay1, childsPlay3, childsPlay4],
-};
-/** How long each shot stays up. */
-const SHOT = 2200;
+/** What each of these instruments has charge of, seen with the rest of the room turned down. */
+export const roomParts = [
+  { src: piano, says: 'The piano lights the candles' },
+  { src: horns, says: 'The horns light the neon' },
+  { src: drums, says: 'The drums bring the streetlight' },
+  { src: strings, says: 'The strings make the ripples' },
+];
+/** How long each stays up. */
+const STAYS = 2600;
 
-/** Shots from the film that's projected with a record, cut from one to the next while it's on screen. */
-export function RecordFilm({ record }: { record: RecordId }) {
+/** One instrument's part of the room after another, while it's on screen. Its caption is the part's `says`. */
+export function RoomParts({ part, onPart }: { part: number; onPart: (part: number) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const reduced = useReduced();
-  const [shot, setShot] = useState(0);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = root.current;
@@ -55,19 +49,18 @@ export function RecordFilm({ record }: { record: RecordId }) {
     return () => watch.disconnect();
   }, []);
   useEffect(() => {
-    setShot(0);
     if (!seen || reduced) return;
-    const t = window.setInterval(() => setShot(n => (n + 1) % films[record].length), SHOT);
-    return () => window.clearInterval(t);
-  }, [seen, reduced, record]);
+    const t = window.setTimeout(() => onPart((part + 1) % roomParts.length), STAYS);
+    return () => window.clearTimeout(t);
+  }, [seen, reduced, part, onPart]);
   return (
-    <div ref={root} role="img" aria-label="Shots from the film that plays with the record" className="relative aspect-square bg-black">
-      {films[record].map((src, i) => <img key={src} src={src} alt="" loading="lazy" data-on={i === shot ? '' : undefined} className={styles.frame} />)}
+    <div ref={root} role="img" aria-label={roomParts[part].says} className="relative aspect-square bg-black">
+      {roomParts.map(({ src }, i) => <img key={src} src={src} alt="" loading="lazy" data-on={i === part ? '' : undefined} className={styles.part} />)}
     </div>
   );
 }
 
-/** The tool the room's sound was mixed in, as it is. */
-export function RoomMixer() {
-  return <img src={desk} alt="" loading="lazy" className="block aspect-square w-full object-cover" />;
+/** A record going from its sleeve to the player, filmed in the room. */
+export function RecordFlight() {
+  return <Loop src={flight} poster={flightStill} label="A record leaves its sleeve, crosses the room and lands on the player" className="aspect-square object-cover" />;
 }

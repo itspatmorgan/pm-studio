@@ -8,7 +8,7 @@ import { Detail, Details } from '@/systems/uads/components/figure';
 import { FirstFeather } from '@/systems/uads/components/first-feather';
 import { Films, Loop } from '@/systems/uads/components/film';
 import { Cast, trim } from '@/systems/uads/components/hatch';
-import { ListeningRoom, RecordFilm, RoomLayers, RoomMixer, type RecordId } from '@/systems/uads/components/listening-room';
+import { ListeningRoom, RecordFlight, RoomLayers, RoomParts, roomParts, type RecordId } from '@/systems/uads/components/listening-room';
 import { Opens } from '@/systems/uads/components/opens';
 import { Passage } from '@/systems/uads/components/ovid';
 import { PatternField } from '@/systems/uads/components/pattern-field';
@@ -21,7 +21,7 @@ import { House, Street, Wall } from '@/systems/uads/components/street';
 import { useReduced } from '@/systems/uads/components/theme-hooks';
 import { caption, heading, link, listed, Out, rowLink, serif, small, statement } from '@/systems/uads/components/type';
 import { places } from './_data/films';
-import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, MY_STUDIO, PATTERNS, ROOM, ROOM_LAYERS, ROOM_MADE, ROOM_MIXER, RUA_MADE, STREET } from './_data/site';
+import { beginWith, BREAKDOWN, epigraph, features, MARK, MIXER, MY_STUDIO, PATTERNS, ROOM, ROOM_LAYERS, ROOM_MADE, RUA_MADE, STREET } from './_data/site';
 import { Career } from './_components/career';
 import { EssayLink } from './_components/essay-link';
 import { GitHub } from './_components/github';
@@ -125,6 +125,7 @@ function Rua() {
 /** The room his music plays in, silent here, with a record to put on. Under it, how it's made. */
 function Room() {
   const [record, setRecord] = useState<RecordId | null>(null);
+  const [part, setPart] = useState(0);
   return (
     <Item
       name="Unknown Arts Listening Room"
@@ -133,14 +134,14 @@ function Room() {
         <>
           <ListeningRoom record={record} onRecord={setRecord} opens={<Opens name="Unknown Arts Listening Room" label="Enter the room" {...ROOM} />} />
           <Details>
-            <Detail name="Each room is five layers"><Opens name="The room, taken apart" {...ROOM_LAYERS}><RoomLayers /></Opens></Detail>
-            <Detail name="A film cut to each song"><RecordFilm record={record ?? 'ocean'} /></Detail>
-            <Detail name="A mixer I built for its sound"><Opens name="Sound design" {...ROOM_MIXER}><RoomMixer /></Opens></Detail>
+            <Detail name="The record flies while it loads"><RecordFlight /></Detail>
+            <Detail name={roomParts[part].says}><RoomParts part={part} onPart={setPart} /></Detail>
+            <Detail name="One painting, four layers of code"><Opens name="The room, taken apart" {...ROOM_LAYERS}><RoomLayers /></Opens></Detail>
           </Details>
         </>
       }
     >
-      An interactive room for listening to my own music. Nano Banana painted it, and each record brings its own film and its own light, drawn live in code.
+      A music player I designed as a place. It looks like 3D, but it’s a flat painting, made with Nano Banana and brought to life in code. Each instrument in a song runs a part of the room.
     </Item>
   );
 }

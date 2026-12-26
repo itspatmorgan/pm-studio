@@ -3,30 +3,35 @@ import day from '../../assets/images/listening-room/room-day.webp';
 import childsPlay from '../../assets/images/listening-room/room-childs-play.webp';
 import noir from '../../assets/images/listening-room/room-noir.webp';
 import ocean from '../../assets/images/listening-room/room-ocean.webp';
+import childsPlayFilm from '../../assets/images/listening-room/room-childs-play.mp4';
+import noirFilm from '../../assets/images/listening-room/room-noir.mp4';
+import oceanFilm from '../../assets/images/listening-room/room-ocean.mp4';
 import childsPlaySleeve from '../../assets/images/listening-room/sleeve-childs-play.webp';
 import noirSleeve from '../../assets/images/listening-room/sleeve-noir.webp';
 import oceanSleeve from '../../assets/images/listening-room/sleeve-ocean.webp';
 import { pick } from '../button';
 import { Caption } from '../figure';
+import { Loop } from '../film';
 import { useReduced, held } from '../theme-hooks';
 import styles from './listening-room.module.css';
 
-// The Unknown Arts Listening Room, silent: the room as it is by day, and as each of its three records leaves it. The pictures are taken
-// in the room itself. It's daylight when you come to it, then a record goes on and the room changes, as it does in the real one.
+// The Unknown Arts Listening Room, silent: the room by day, and as each of its three records leaves it. The films are taken in the room
+// itself. It's daylight when you come to it, then a record goes on and the room changes, as it does in the real one.
 
 export type RecordId = 'ocean' | 'noir' | 'childs-play';
 type Room = RecordId | 'day';
 
-const rooms: Record<Room, { src: string; says: string }> = {
-  day: { src: day, says: 'The room by day, before a record goes on' },
-  ocean: { src: ocean, says: 'Ocean of Memories, and the room is under the sea' },
-  noir: { src: noir, says: 'Noir, and it’s a wet night with neon outside' },
-  'childs-play': { src: childsPlay, says: 'Child’s Play, and it’s the end of a sunny afternoon' },
+const rooms: Record<Room, { src: string; film?: string; says: string }> = {
+  day: { src: day, says: 'The room by day' },
+  ocean: { src: ocean, film: oceanFilm, says: 'The same room, under the sea' },
+  noir: { src: noir, film: noirFilm, says: 'The same room, on a wet night' },
+  'childs-play': { src: childsPlay, film: childsPlayFilm, says: 'The same room, late in the afternoon' },
 };
+// Named for what they do to the room. Nobody here knows the songs yet.
 const sleeves: { id: RecordId; name: string; src: string }[] = [
-  { id: 'ocean', name: 'Ocean of Memories', src: oceanSleeve },
-  { id: 'noir', name: 'Noir', src: noirSleeve },
-  { id: 'childs-play', name: 'Child’s Play', src: childsPlaySleeve },
+  { id: 'ocean', name: 'Under the sea', src: oceanSleeve },
+  { id: 'noir', name: 'A wet night', src: noirSleeve },
+  { id: 'childs-play', name: 'Late afternoon', src: childsPlaySleeve },
 ];
 /** The room under its first record, for a small picture of it. */
 export const roomPicture = rooms.ocean.src;
@@ -86,7 +91,11 @@ export function ListeningRoom({ record, onRecord, opens }: { /** The record that
         >
           <div ref={view} role="img" aria-label={rooms[on].says} className={styles.view}>
             {(Object.keys(rooms) as Room[]).map(id => (
-              <img key={id} src={rooms[id].src} alt="" loading="lazy" draggable={false} data-room={id === shown.was ? 'was' : id === shown.now ? 'now' : undefined} className={styles.room} />
+              // Once it's all the way up, the one under it can stop.
+              <div key={id} data-room={id === shown.was ? 'was' : id === shown.now ? 'now' : undefined} onAnimationEnd={() => setShown(s => ({ ...s, was: s.now }))} className={styles.room}>
+                <img src={rooms[id].src} alt="" loading="lazy" draggable={false} className="absolute inset-0 size-full max-w-none object-cover" />
+                {rooms[id].film && (id === shown.now || id === shown.was) && <Loop src={rooms[id].film} poster={rooms[id].src} label="" className="absolute inset-0 h-full object-cover" />}
+              </div>
             ))}
           </div>
         </div>
@@ -94,7 +103,7 @@ export function ListeningRoom({ record, onRecord, opens }: { /** The record that
       </div>
       <Caption
         controls={
-          <span role="group" aria-label="Records" className="flex gap-2.5">
+          <span role="group" aria-label="Put a record on" className="flex gap-2.5">
             {sleeves.map(s => (
               <button
                 key={s.id}

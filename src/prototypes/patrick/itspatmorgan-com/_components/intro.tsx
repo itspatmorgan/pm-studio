@@ -39,7 +39,7 @@ const lines: Line[] = [
     id: 'projects',
     name: 'Independent projects',
     says: 'Creative work I design and build on my own time',
-    note: 'Four to try: an illustrated street in Lisbon, a room that plays my music, a generative art tool and two logos that move.',
+    note: 'Four to try: an illustrated street in Lisbon, a room that changes with its music, a generative art tool and two logos that move.',
     picture: (
       <div className="grid size-full grid-cols-[1.7fr_1fr] gap-px bg-(--line)">
         <div className="grid min-h-0 grid-rows-2 gap-px">
