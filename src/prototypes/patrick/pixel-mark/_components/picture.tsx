@@ -1,11 +1,12 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Sheet } from '@/systems/uads/components/ink';
-import { away, draw, measure, pixelAt, tiles, type Look, type Moment } from './mark';
+import { Turning, type Pictures } from '@/systems/uads/components/pixel-field';
+import { away, draw, measure, pictures, pixelAt, type Look, type Moment } from './mark';
 
 const still = () => document.documentElement.dataset.previewSurface === 'embed';
 
 /** Runs `frame` while the canvas can be seen, or once for each change when nothing is to move. */
-function useDrawn(canvas: RefObject<HTMLCanvasElement | null>, plays: boolean, frame: (ctx: CanvasRenderingContext2D, w: number, h: number, now: number, dt: number, images: HTMLImageElement[]) => void) {
+function useDrawn(canvas: RefObject<HTMLCanvasElement | null>, plays: boolean, frame: (ctx: CanvasRenderingContext2D, w: number, h: number, now: number, dt: number, images: Pictures) => void) {
   const latest = useRef(frame);
   latest.current = frame;
   const once = useRef<() => void>(() => {});
@@ -24,7 +25,7 @@ function useDrawn(canvas: RefObject<HTMLCanvasElement | null>, plays: boolean, f
       before = now;
       latest.current(ctx, w, h, now, dt, images);
     };
-    const images = tiles(() => !plays && paint(performance.now()));
+    const images = pictures(() => !plays && paint(performance.now()));
     once.current = () => void (!plays && paint(performance.now()));
     const tick = (now: number) => {
       paint(now);
@@ -63,8 +64,8 @@ export function Used({ look, sheet, moves, className = '' }: { look: Look; sheet
 const CHANGE = 560;
 type Pull = { x: number; y: number; vx: number; vy: number };
 
-/** The mark on the sheet, to be handled. A pixel comes away when it's pulled, with the others after it, and they all spring back. */
-export function Held({ look, sheet, moves, reduced, picked, onPick, moment }: { look: Look; sheet: Sheet; moves: boolean; reduced: boolean; picked: number | null; onPick: (i: number | null) => void; /** Left holding what's on screen, for saving. */ moment: RefObject<Moment> }) {
+/** The mark on the sheet, to be handled. A part comes away when it's pulled, with the others after it, and they all spring back. Given another mark, it turns into it. */
+export function Held({ look, label, sheet, moves, reduced, picked, onPick, moment }: { look: Look; label: string; sheet: Sheet; moves: boolean; reduced: boolean; picked: number | null; onPick: (i: number | null) => void; /** Left holding what's on screen, for saving. */ moment: RefObject<Moment> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const clock = useRef(0);
   const lean = useRef({ x: 0, y: 0, on: 0, tx: 0, ty: 0, over: false });
@@ -73,8 +74,9 @@ export function Held({ look, sheet, moves, reduced, picked, onPick, moment }: { 
   const hold = useRef<{ i: number; from: { x: number; y: number }; to: { x: number; y: number }; moved: boolean } | null>(null);
   const changes = useRef(look.ways.map(way => ({ to: way, from: way, at: -1e6 })));
   const shown = useRef(look);
+  const [turning] = useState(() => new Turning(look.mark));
 
-  // Each of the four changes by itself, one just after another.
+  // Each part changes by itself, one just after another.
   useEffect(() => {
     let n = 0;
     look.ways.forEach((way, i) => {
@@ -85,6 +87,8 @@ export function Held({ look, sheet, moves, reduced, picked, onPick, moment }: { 
 
   const live = !reduced && !still();
   useDrawn(canvas, live, (ctx, w, h, now, dt, images) => {
+    turning.turn(look.mark, live ? now : undefined);
+    const parts = turning.parts(now);
     if (moves) clock.current += dt;
     const l = lean.current;
     const k = 1 - Math.exp(-dt / 110);
@@ -111,7 +115,7 @@ export function Held({ look, sheet, moves, reduced, picked, onPick, moment }: { 
         p.y += p.vy * s;
       });
     }
-    moment.current = live ? { clock: clock.current, pulled: pulls.current.map(({ x, y }) => ({ x, y })), lean: { x: l.x, y: l.y, on: l.on } } : { clock: 0 };
+    moment.current = live ? { parts, clock: clock.current, pulled: pulls.current.map(({ x, y }) => ({ x, y })), lean: { x: l.x, y: l.y, on: l.on } } : { parts, clock: 0 };
     draw(ctx, live ? now_ : { ...now_, motion: 'still' }, sheet, w, h, { ...moment.current, picked, change: live ? changes.current.map(c => ({ from: c.from, t: Math.max(0, Math.min(1, (now - c.at) / CHANGE)) })) : undefined }, images);
   });
 
@@ -123,7 +127,7 @@ export function Held({ look, sheet, moves, reduced, picked, onPick, moment }: { 
     <canvas
       ref={canvas}
       role="img"
-      aria-label="The mark, four pixels that make a P"
+      aria-label={`The mark: ${label}`}
       className="absolute inset-0 size-full touch-pan-y data-[over=pixel]:cursor-grab data-[over=held]:cursor-grabbing"
       onPointerDown={e => {
         const p = point(e);

@@ -102,18 +102,6 @@
   opacity: 1;
 }
 
-/* Sent, the plane flies off up and to the right. Back from its flight it fades in where it was, as an envelope. */
-.letter {
-  transition: opacity 0.2s ease;
-}
-.mail[data-sent] .letter {
-  opacity: 0;
-  transform: translate(10px, -10px);
-  transition:
-    transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.3s ease 0.2s;
-}
-
 /* A square's name, under it: set like the head, on the page's own paper, in a ruled box with square corners. It comes with a short
    fade from just above, and changes at once when the pointer moves to the next square. */
 .address {
@@ -169,17 +157,11 @@
   .line[data-settled],
   .shade,
   .disc,
-  .rays,
-  .letter,
-  .mail[data-sent] .letter {
+  .rays {
     transition: none;
   }
   .end::before {
     transition-duration: 0.01s;
-  }
-  .mail[data-sent] .letter {
-    opacity: 1;
-    transform: none;
   }
   .line i[data-draws] {
     animation: none;

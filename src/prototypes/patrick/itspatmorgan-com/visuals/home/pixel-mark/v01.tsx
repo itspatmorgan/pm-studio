@@ -1,10 +1,10 @@
 /** @studio-id 2gmq7280dj0wes23 */
 import { defineVisual } from '@module/visuals';
-import { PixelField } from '@/systems/uads/components/pixel-field';
+import { PixelField } from '../../_components/pixel-mark-v01/pixel-field';
 import { Sheet } from '../../_components/Sheet';
 
-// As the home page has it: the letter repeated, and the dots and the word to change.
-export const visual = defineVisual({ format: 'figure', type: 'interactive-graphic', status: 'selected', live: 'itspatmorgan.com' });
+// His letter by itself, drawn eight ways.
+export const visual = defineVisual({ format: 'figure', type: 'interactive-graphic', live: 'itspatmorgan.com' });
 
 export default function Version() {
   return (

@@ -1,40 +1,46 @@
 import { useState } from 'react';
-import { Mark } from '../mark';
+import { Mark, StudioMark } from '../mark';
+import { DOTS, partsOf, PATRICK, STUDIO, WIDE } from './parts';
 import { serif } from '../type';
 
-// The mark at work, each as it really is somewhere: the tab his site opens in, the head of every page, and the control on his site's
-// sidebar, whose pixels turn into an arrow.
+// Where the two logos come from and where they go: the braille they're drawn on, beside their names, and as the control on a sidebar,
+// whose pixels turn into an arrow.
 
 const room = 'relative grid aspect-[4/3] w-full place-items-center overflow-hidden bg-background';
 
-const Pixels = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
-    {[[8, 4.5], [15, 4.5], [8, 11.5], [8, 18.5]].map(([x, y], i) => <rect key={i} x={x} y={y} width="5" height="5" fill="currentColor" />)}
-  </svg>
-);
-
-/** At sixteen pixels, its smallest. */
-export function InTab() {
+/** The two letters as they're raised in braille, with the logo each becomes drawn around its dots. */
+export function InBraille() {
   return (
-    <div className={`${room} place-items-end! max-sm:aspect-[2/1]!`}>
-      <div className="h-[62%] w-[88%] border-t border-l border-foreground/25">
-        <div className="flex h-9 items-end border-b border-foreground/25 bg-foreground/4 pl-3">
-          <span className="-mb-px flex h-7 items-center gap-2 border border-b-0 border-foreground/25 bg-background pr-5 pl-2 text-[11px] whitespace-nowrap">
-            <Pixels className="size-4" />Patrick Morgan
-          </span>
-        </div>
-        <p className="px-3 py-2.5 text-[11px] text-muted-foreground">itspatmorgan.com</p>
-      </div>
+    <div className={`${room} max-sm:aspect-[2/1]!`}>
+      <svg viewBox="0 0 33 19" className="w-[64%] overflow-visible max-sm:w-[44%]" fill="none" aria-hidden="true">
+        {[PATRICK, STUDIO].map((mark, n) => (
+          <g key={mark.letter} transform={`translate(${n * 21} 0)`} strokeWidth="1">
+            {[1, 2, 3, 4, 5, 6].map(dot => {
+              const [x, y] = [dot > 3 ? 7 : 0, ((dot - 1) % 3) * 7];
+              const raised = DOTS[mark.letter].includes(String(dot));
+              const drawn = mark.at === dot && partsOf(mark).at(-1)!.shape;
+              return (
+                <g key={dot} transform={`translate(${x} ${y})`}>
+                  {raised && <rect width={WIDE} height={WIDE} stroke="currentColor" strokeOpacity="0.45" vectorEffect="non-scaling-stroke" />}
+                  {drawn && <path d={`M${drawn.map(([px, py]) => `${+(px * WIDE).toFixed(3)} ${+(py * WIDE).toFixed(3)}`).join('L')}Z`} stroke="currentColor" strokeOpacity="0.45" vectorEffect="non-scaling-stroke" />}
+                  <circle cx={WIDE / 2} cy={WIDE / 2} r={raised ? 1.5 : 0.45} className={raised ? 'fill-foreground' : 'fill-foreground/35'} />
+                </g>
+              );
+            })}
+          </g>
+        ))}
+      </svg>
     </div>
   );
 }
 
 export function InLockup() {
+  const says = `${serif} text-[1.0625rem] leading-none xl:text-[1.25rem] tracking-[-0.015em] whitespace-nowrap!`;
   return (
-    <div className={`${room} group`}>
-      <span className="flex items-center gap-3.5">
-        <Mark className="size-14 transition-transform duration-300 group-hover:-translate-x-1" />
-        <span className={`${serif} text-[1.375rem] leading-[1.02] tracking-[-0.015em]`}>Patrick<br />Morgan</span>
+    <div className={room}>
+      <span className="grid gap-3">
+        <span className="flex items-center gap-1 xl:gap-1.5"><Mark framed={false} className="size-9 xl:size-12" /><span className={says}>Patrick Morgan</span></span>
+        <span className="flex items-center gap-1 xl:gap-1.5"><StudioMark label="" className="size-9 xl:size-12" /><span className={says}>Design Studio</span></span>
       </span>
     </div>
   );

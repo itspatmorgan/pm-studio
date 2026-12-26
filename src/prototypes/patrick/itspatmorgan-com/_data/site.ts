@@ -17,7 +17,8 @@ export const BREAKDOWN = inside(rua, 'pkggwn6fjpkafgaz', 'studio-at=3700,1980,31
 export const MIXER = inside(rua, 'c27fcchhr1jqxt8t');
 /** The Pattern Engine's workbench, on the drawing that's up. */
 export const PATTERNS = (search: string) => inside('vjwrvf5t8z1cbwy3', 'tc3b4fm8y98jv6nx', search);
-export const MARK = inside('kxbw5ptd7sw2ttb8', 'd30j7xf8g25pp3vq');
+/** Pixel Mark's workbench, on the mark that's up. */
+export const MARK = (search: string) => inside('kxbw5ptd7sw2ttb8', 'd30j7xf8g25pp3vq', search);
 /** The studio's project of drawings, one for each principle, where each can be opened and its versions seen. */
 export const DRAWINGS = {
   href: `${STUDIO}/prototypes/z8h2z669qza76t6w`,
