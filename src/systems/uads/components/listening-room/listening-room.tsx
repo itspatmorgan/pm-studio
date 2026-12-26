@@ -94,7 +94,7 @@ export function ListeningRoom({ record, onRecord, opens }: { /** The record that
               // Once it's all the way up, the one under it can stop.
               <div key={id} data-room={id === shown.was ? 'was' : id === shown.now ? 'now' : undefined} onAnimationEnd={() => setShown(s => ({ ...s, was: s.now }))} className={styles.room}>
                 <img src={rooms[id].src} alt="" loading="lazy" draggable={false} className="absolute inset-0 size-full max-w-none object-cover" />
-                {rooms[id].film && (id === shown.now || id === shown.was) && <Loop src={rooms[id].film} poster={rooms[id].src} label="" className="absolute inset-0 h-full object-cover" />}
+                {rooms[id].film && (id === shown.now || id === shown.was) && <Loop whole src={rooms[id].film} poster={rooms[id].src} label="" className="absolute inset-0 h-full object-cover" />}
               </div>
             ))}
           </div>

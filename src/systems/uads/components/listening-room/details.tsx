@@ -25,10 +25,10 @@ export function RoomLayers() {
 
 /** Choosing what to play: the records on the wall, one turned over to read, then put on. */
 export function ChoosingARecord() {
-  return <Loop src={choosing} poster={choosingStill} label="A record is picked from the wall and turned over, and its back shows what each instrument controls in the room. Then it goes onto the player" className="aspect-square object-cover" />;
+  return <Loop whole src={choosing} poster={choosingStill} label="A record is picked from the wall and turned over, and its back shows what each instrument controls in the room. Then it goes onto the player" className="aspect-square object-cover" />;
 }
 
 /** The mixing desk open over the room. The film goes dark as its instrument is turned down, and the skylight opens as its own goes up. */
 export function MixingTheRoom() {
-  return <Loop src={mixing} poster={mixingStill} label="Faders on a mixing desk being moved. The film on the wall fades as the guitar is turned down, and the skylight brightens as the room is turned up" className="aspect-square object-cover" />;
+  return <Loop whole src={mixing} poster={mixingStill} label="Faders on a mixing desk being moved. The film on the wall fades as the guitar is turned down, and the skylight brightens as the room is turned up" className="aspect-square object-cover" />;
 }
