@@ -213,9 +213,10 @@ vec3 ring(vec2 uv, vec4 drop){
   float wave = cos(front * 3.6) * exp(-front * front * 0.75) * exp(-drop.z * 0.75) * drop.w;
   return vec3(v / r * wave, max(0., wave));
 }
-// How dark a candle's corner is once it is out: what is left there is the colour of the rest of the room.
-vec3 snuffed(vec3 c, float near){
-  vec3 cold = min(c, vec3(0.96, 0.98, 1.06) * min(c.b, 0.34));
+// How dark a candle's corner is once it is out: what is left there is the colour of the rest of the room. Outside, on the
+// pier, that is a wall the last of the sun is still on, which is warmer and far lighter.
+vec3 snuffed(vec3 c, float near, float outside){
+  vec3 cold = min(c, mix(vec3(0.96, 0.98, 1.06), vec3(1.1, 1., 1.), outside) * min(c.b, mix(0.34, 0.5, outside)));
   return mix(c, cold, near * (1. - min(uLit, 1.)));
 }
 
@@ -780,7 +781,8 @@ void main(){
   // The candles in the corner: their warm light wavers a little, as flames do. Only what they light moves.
   vec2 flame = (uv - CANDLES) * vec2(PHOTO, 1.);
   float corner = smoothstep(0.03, 0., dot(flame * vec2(1., 0.8), flame * vec2(1., 0.8)) - 0.02);
-  night = snuffed(night, corner);
+  // By day nothing there is lit by the candles, so putting them out takes nothing away.
+  night = snuffed(night, corner * (1. - pier_ * (1. - dusk())), pier_);
   float warm = smoothstep(0.02, 0.14, night.r - night.b) * exp(-dot(flame, flame) / 0.05);
   float waver = noise(vec3(uTime * 1.7, 3., 0.)) * 0.6 + noise(vec3(uTime * 5.3, 7., 0.)) * 0.4 - 0.5;
   night *= 1. + warm * waver * 0.09 * move;
