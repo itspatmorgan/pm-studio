@@ -180,12 +180,16 @@
 .painted .score td {
   height: 2.3em;
 }
+/* The words at each side take only the room they need, so the shapes get the rest and the same gap on every record. */
 .painted .score th {
-  width: 4em;
+  width: 0;
   font-weight: 700;
 }
+.painted .score .line {
+  padding: 0 1em;
+}
 .painted .score .what {
-  width: 5.6em;
+  width: 0;
   color: var(--part);
   font: inherit;
   white-space: nowrap;
@@ -227,7 +231,6 @@
   font-size: calc(var(--big) / 36);
 }
 .painted[data-lettering='serif'] .score th {
-  width: 5.3em;
   font-weight: 600;
 }
 .painted[data-lettering='serif'] .notes {
@@ -239,9 +242,6 @@
 }
 .painted[data-across] .notes {
   width: 26.5em;
-}
-.painted[data-open='above'] .score th {
-  width: 5.6em;
 }
 .painted[data-across] h2 img {
   max-width: calc(var(--big) * (var(--across) - 0.17));
@@ -278,14 +278,8 @@
   .painted[data-across] h2 img {
     max-width: calc(var(--big) * (var(--across) - 0.19));
   }
-  .painted[data-open='above'] .score th {
-    width: 5.9em;
-  }
-  .painted[data-open='above'] .score .what {
-    width: 5.2em;
-  }
-  .painted[data-lettering='serif'] .score th {
-    width: 6.5em;
+  .painted .score .line {
+    padding: 0 0.7em;
   }
   .painted[data-open='above']:not([data-across]) h2 img {
     max-width: 3.85em;
