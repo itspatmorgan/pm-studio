@@ -28,6 +28,7 @@ import {
   EmptyTitle,
 } from '@/platform/systems/studio/components/empty';
 import { cn } from '#studio/runtime';
+import { PageScroll } from '@/platform/app/shell/PageScroll';
 
 /** One card: a file, or a folder that is one artifact, with the file that opens it. */
 type Entry = { path: string; item: Artifact; folder?: PlacedFolderArtifact };
@@ -102,7 +103,7 @@ export default function PrototypeOverview({ proto }: { proto: Prototype }) {
   return (
     // A column, so the page's content fills the height and the selection bar (sticky at the bottom) rests at the foot of
     // the window even when there's little above it.
-    <main className='flex min-w-0 flex-1 flex-col overflow-y-auto'>
+    <PageScroll className='flex flex-col'>
       <div className='mx-auto w-full max-w-5xl grow px-6 pt-12 pb-16'>
         <header className='mb-8'>
           <h1 className='text-2xl font-semibold tracking-tight text-foreground'>{proto.title}</h1>
@@ -153,7 +154,7 @@ export default function PrototypeOverview({ proto }: { proto: Prototype }) {
           </div>
         </div>
       )}
-    </main>
+    </PageScroll>
   );
 }
 

@@ -29,7 +29,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
 import { canChangePrototype, revealInFinder, useFileStatus, useMe, type FileStatus, type Prototype } from '#studio/data';
-import { ActionMenu } from '#studio/ui';
+import { ActionMenu, PageScroll } from '#studio/ui';
 import {
   Button,
   Empty,
@@ -260,7 +260,7 @@ export function SavedExports({ prototype, visuals, proto }: { prototype: VisualP
   return (
     // A column, so the page's content fills the height and the selection bar (sticky at the bottom) rests at the foot of
     // the window even when there's little above it.
-    <main className='flex min-w-0 flex-1 flex-col overflow-y-auto'>
+    <PageScroll className='flex flex-col'>
       <div className='mx-auto w-full max-w-5xl grow px-6 pt-12 pb-16'>
         {/* The totals sit on the description's line, at the table's right edge, so both sides end on one baseline. */}
         <header className='mb-6 flex items-end justify-between gap-4'>
@@ -453,7 +453,7 @@ export function SavedExports({ prototype, visuals, proto }: { prototype: VisualP
           </div>
         </div>
       )}
-    </main>
+    </PageScroll>
   );
 }
 
