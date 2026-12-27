@@ -16,6 +16,7 @@ export type Format = {
 
 export const FORMATS = {
   'share-card': { label: 'Link preview', width: 1200, height: 630, note: 'The image shown when a link is shared', group: 'channel' },
+  'repository-card': { label: 'Repository preview', width: 1280, height: 640, note: 'The image GitHub shows when a repository is shared', group: 'channel' },
   slide: { label: 'Slide', width: 1920, height: 1080, note: '16:9 presentation slide', group: 'channel' },
   'social-portrait': { label: 'Social post', width: 1080, height: 1350, note: '4:5 post for X and LinkedIn', group: 'channel' },
   scene: { label: 'Scene', width: 1120, height: 720, note: 'A product scene at the size its stage is drawn, with room for its caption', group: 'channel' },
