@@ -16,6 +16,17 @@ export function pictureOf(element: ImageElement): string | null {
 
 export const isPicturePath = (value: unknown): value is string => typeof value === 'string' && PICTURE.test(value);
 
+/** The path from a canvas to a picture, given where each is in their prototype. */
+export function pictureFrom(canvas: string, picture: string): string {
+  const from = canvas.split('/').slice(0, -1);
+  const to = picture.split('/');
+  while (from.length && from[0] === to[0]) {
+    from.shift();
+    to.shift();
+  }
+  return `${from.length ? '../'.repeat(from.length) : './'}${to.join('/')}`;
+}
+
 /** Every picture in a canvas file, once each. */
 export function picturesIn(source: string): string[] {
   const { elements } = JSON.parse(source) as { elements?: ImageElement[] };

@@ -39,6 +39,7 @@ import {
 import { useCanvasOpening, CanvasOpeningSurface } from './CanvasOpening';
 import { CanvasMenu, UI_OPTIONS } from './menu';
 import { useCanvasShortcuts } from './shortcuts';
+import { useAddPictures } from './addPictures';
 import { useCanvasFile } from './useCanvasFile';
 import { usePictures } from './usePictures';
 import { useCanvasDark } from './theme';
@@ -150,6 +151,7 @@ function Editor({
     initial: { text, version, elements: loaded.elements, sceneVersion: loaded.sceneVersion },
   });
   usePictures(api, proto, item);
+  const addPictures = useAddPictures(api, proto, item);
   const onScrollChange = useRememberCamera(cameraKey(file), !alone);
   const { controlsHidden, toggleControls } = useCanvasShortcuts(api, container);
   const [itemsOnly, setItemsOnly] = useState(false);
@@ -409,6 +411,7 @@ function Editor({
             renderEmbeddable={renderEmbeddable}
             onScrollChange={onScrollChange}
             UIOptions={UI_OPTIONS}
+            {...addPictures}
             viewModeEnabled={!editable}
             theme={dark ? 'dark' : 'light'}
           >
@@ -447,7 +450,7 @@ function Editor({
             <p className='text-sm font-medium text-foreground'>This canvas is empty</p>
             <p className='mt-1.5 text-sm text-muted-foreground'>
               {editable
-                ? 'Drag a view or document from the navigation onto this canvas, press N for a sticky note, or ask your agent to lay it out for you.'
+                ? 'Drag a view or document from the navigation onto this canvas, paste or drop an image, press N for a sticky note, or ask your agent to lay it out for you.'
                 : 'Nothing has been put on it yet.'}
             </p>
           </div>

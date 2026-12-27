@@ -241,8 +241,9 @@ export type ModuleBuild<Data = unknown> = {
   sourceFiles?(data: Data | undefined, context: { root: string }): string[];
   /** A folder name whose files it keeps somewhere besides Git, and the file in such a folder that says what they are,
    *  which Git holds. Where the platform fingerprints a folder (a cover's key), that file stands for the rest, since a
-   *  clone may not have them all. */
-  keeps?: { folder: string; manifest: string };
+   *  clone may not have them all. `takesFiles` says whether a file put in such a folder now would be kept, such as once
+   *  its bucket is set up: the platform then saves an image given to the app there, and commits it otherwise. */
+  keeps?: { folder: string; manifest: string; takesFiles(): boolean };
   /** Keeps captured cover pictures for everyone, somewhere besides Git (src/platform/node/lib/cover-pictures.ts), such as
    *  a bucket. `fetch` writes the named pictures it has into `dir` and says how many; `save` keeps the named pictures from
    *  `dir` and says whether it has them all, or keeps none here. Both may skip what they can't do (no access) and say so through `out`. */

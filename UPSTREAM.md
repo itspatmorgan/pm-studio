@@ -41,6 +41,7 @@ Needs CSS fitting. A package a system keeps in its own folder is linked rather t
 A canvas shows a picture file from its own prototype by its path, so no bytes are stored in the canvas. Documented in `src/platform/modules/canvas/README.md`.
 
 - In `src/platform/modules/canvas/`: `pictures.ts` and its test, `usePictures.ts`, `vite.ts`, `loader.ts`, the `image` type in `tools.ts`, the guards in `slim.ts`, `type.ts` and `references.ts`, `format.ts`, and `skills/use-canvas/SKILL.md`.
+- Adding images in the app, with Excalidraw's own paste, drop and image button: `addPictures.ts`, `Canvas.tsx`, `menu.tsx`, `helpDialog.ts`, `useCanvasFile.ts`; `saveImage` in `src/platform/app/data/files.ts`; and `POST /__studio/image` (`src/platform/node/build/files/images.js` and its test, `http.js`, `vite-files-plugin.js`). It saves to `images/`. The route also asks `ModuleBuild.keeps` (`takesFiles`), which comes with package 9: without it, propose the route with `images/` alone. Manual: `prototypes.md`.
 - Loaded through the canvas's own `vite.ts`, which Design Studio supports since 0.7.0.
 
 ## 4. Views opened with settings

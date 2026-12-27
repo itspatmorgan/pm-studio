@@ -6,7 +6,7 @@ import { fetchCached, saveCached } from './node/cache.ts';
 // it, such as another module's check that a file it names exists, finds them where they belong. Captured covers are kept in the
 // bucket's cache (node/cache.ts), so a picture taken on one machine is shown on every other and on the published site.
 export default {
-  keeps: { folder: FOLDER, manifest: MANIFEST },
+  keeps: { folder: FOLDER, manifest: MANIFEST, takesFiles: () => Boolean(readConfig().gateway) },
   covers: {
     async fetch({ names, dir, out }) {
       const { gateway } = readConfig();
