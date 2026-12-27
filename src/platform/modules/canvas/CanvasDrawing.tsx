@@ -29,6 +29,11 @@ function block(view: SceneElement, name: string) {
   ]).map(element => ({ ...element, frameId })) as SceneElement[];
 }
 
+// Excalidraw names a picture in its drawing by the picture's ID, and looks it up by that name: letters, numbers and dashes
+// only, and different for two canvases drawn on one page that each have a "./images/wall.webp".
+const drawnId = (canvas: string, picture: string) =>
+  `${canvas}/${picture}`.replace(/[^a-z0-9]/gi, character => `-${character.charCodeAt(0)}-`);
+
 export function CanvasDrawing({ proto, item, width, height }: EmbedProps) {
   const manifest = useManifest();
   const dark = useCanvasDark();
@@ -41,20 +46,26 @@ export function CanvasDrawing({ proto, item, width, height }: EmbedProps) {
     let active = true;
     const draw = async () => {
       const elements = scene.elements.filter(element => !element.isDeleted);
-      const files = await pictureFiles(canvasPath(proto, item), [
-        ...new Set(elements.flatMap(element => pictureOf(element) ?? [])),
-      ]);
+      const canvas = canvasPath(proto, item);
+      const files = await pictureFiles(canvas, [...new Set(elements.flatMap(element => pictureOf(element) ?? []))]);
       const drawn = await exportScene({
         type: 'svg',
         data: {
           elements: elements.flatMap<SceneElement>(element => {
+            const picture = pictureOf(element);
+            if (picture) return { ...element, fileId: drawnId(canvas, picture) } as SceneElement;
             if (element.type !== 'embeddable') return element;
             const view = inspect(manifest, element.link, proto);
             const name = view.state === 'resolved' ? (view.label ?? artifactLabel(view.target.item.path)) : 'File';
             return block(element, name);
           }) as never,
           appState: { viewBackgroundColor: scene.background } as never,
-          files: Object.fromEntries(files.map(file => [file.id, file])),
+          files: Object.fromEntries(
+            files.map(file => {
+              const id = drawnId(canvas, file.id);
+              return [id, { ...file, id }];
+            }),
+          ) as never,
         },
         config: { width: 1440, height: 900, padding: 48, theme: dark ? 'dark' : 'light' },
       });

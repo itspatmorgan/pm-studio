@@ -27,6 +27,9 @@ export function pictureFrom(canvas: string, picture: string): string {
   return `${from.length ? '../'.repeat(from.length) : './'}${to.join('/')}`;
 }
 
+/** A picture's path as a relative address: a name can hold a space or a #. */
+export const pictureAddress = (picture: string) => picture.split('/').map(encodeURIComponent).join('/');
+
 /** Every picture in a canvas file, once each. */
 export function picturesIn(source: string): string[] {
   const { elements } = JSON.parse(source) as { elements?: ImageElement[] };

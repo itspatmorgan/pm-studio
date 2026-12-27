@@ -56,3 +56,12 @@ test('moving a picture updates its path, and a copied canvas keeps its own', () 
   assert.deepEqual(picturesIn(moved), ['./images/front.webp']);
   assert.equal(adapter!.copy(source, 'a.excalidraw', { target: () => assert.fail('a picture is not a link') }), source);
 });
+
+test('a canvas moved out of a folder still names its pictures, whatever their names hold', async () => {
+  const { repairText } = await import('../../node/lib/artifact-moves.js');
+  const source = JSON.stringify({ elements: [image('../images/wall.webp'), image('../images/wall #2.webp')] });
+  const before = new Map(['boards/a.excalidraw', 'images/wall.webp', 'images/wall #2.webp'].map(file => [file, file]));
+  const moves = new Map([['boards/a.excalidraw', 'a.excalidraw']]);
+  const moved = repairText(source, 'boards/a.excalidraw', 'a.excalidraw', before, moves, '/prototypes/a', references);
+  assert.deepEqual(picturesIn(moved), ['./images/wall #2.webp', './images/wall.webp']);
+});
