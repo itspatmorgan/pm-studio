@@ -21,7 +21,7 @@ So this studio differs from Design Studio on purpose. The main differences:
 - **Immersive**: any page can fill the window with the studio folded into one mark, for showing work to people meeting it for the first time.
 - **Share cards**: a link to a prototype or visual shows that item's own title and picture, and the studio has its own card.
 - **Covers**: Prototypes and Systems cards show a picture of the work.
-- **Patrick's mark**: the four-pixel P replaces Design Studio's logo in the rail and the favicons.
+- **The mark**: Design Studio's new one, a D of four dots with a cursor, in the rail and the browser icons.
 - **Deployment**: a GitHub Actions workflow rather than Cloudflare's Workers Builds, so the build can pull hosted media (below).
 
 Every change to Design Studio's own files, why it's here and whether it's meant for upstream is listed in [`UPSTREAM.md`](UPSTREAM.md), which is the record to review when taking a new release.
