@@ -162,13 +162,19 @@ function Showcase() {
           </tbody>
         </table>
       </Section>
-      <Section title="Where Rua diverges" about="A prototype can leave its system on purpose, where it makes a real difference. These two show most. Foundations has the full list.">
-        <div className="grid gap-4 expanded:grid-cols-2">
+      <Section title="Where Rua diverges" about="A prototype can leave its system on purpose, where it makes a real difference. These three show most. Foundations has the full list.">
+        <div className="flex flex-col gap-4">
           <Divergence
-            title="Sliders on the sound desk"
-            why="Shorter, because so many are in view at once."
+            title="Sliders"
+            why="Slimmer, to sit lightly over the street and fit the many on the sound desk."
             material={<Slider aria-label="Material's slider" readOnly value={0.6} className="w-full" />}
             rua={<Slider aria-label="Rua's slider" size="compact" readOnly value={0.6} className="w-full" />}
+          />
+          <Divergence
+            title="The street's bar"
+            why="52px tall instead of 64px, so more of the street shows. Its buttons stay 40px."
+            material={<Bar className="px-2 py-3" />}
+            rua={<Bar className="p-1.5" />}
           />
           <Divergence
             title="Buttons on the photo"
@@ -188,21 +194,30 @@ function Showcase() {
   );
 }
 
+function Bar({ className }: { className: string }) {
+  return (
+    <div className={cn('flex gap-1 rounded-full bg-surface-container-highest shadow-3', className)}>
+      <IconButton icon="light_mode" label="Light" />
+      <IconButton icon="volume_up" label="Sound" />
+    </div>
+  );
+}
+
 function Divergence({ title, why, material, rua }: { title: string; why: string; material: ReactNode; rua: ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 rounded-xl bg-surface-container p-6">
-      <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-4 rounded-xl bg-surface-container p-6 expanded:flex-row expanded:items-center expanded:gap-8">
+      <div className="flex flex-1 flex-col gap-1">
         <h3 className="text-title-medium">{title}</h3>
         <p className="text-body-medium text-on-surface-variant">{why}</p>
       </div>
-      <dl className="mt-auto grid grid-cols-2 gap-4">
+      <dl className="grid grid-cols-2 gap-4 expanded:w-80">
         <div className="flex flex-col gap-2">
           <dt className="text-label-large text-on-surface-variant">Material</dt>
-          <dd className="flex h-12 items-center">{material}</dd>
+          <dd className="flex h-16 items-center">{material}</dd>
         </div>
         <div className="flex flex-col gap-2">
           <dt className="text-label-large text-on-surface-variant">Rua</dt>
-          <dd className="flex h-12 items-center">{rua}</dd>
+          <dd className="flex h-16 items-center">{rua}</dd>
         </div>
       </dl>
     </div>

@@ -2320,6 +2320,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 {showVolume && (
                   <div className={styles.volumePopover}>
                     <Slider
+                      size="compact"
                       step={0.05}
                       value={muted ? 0 : volume}
                       onPointerUp={e => {
