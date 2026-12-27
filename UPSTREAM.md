@@ -18,6 +18,7 @@ Small and independent: one pull request each.
 - **The canvas takes the keyboard on a drop**, so Delete no longer reaches the row it was dragged from: `src/platform/modules/canvas/Canvas.tsx`.
 - **A canvas opens fitted when an arrow runs left or up**, which was measured as if it ran right and down, so the canvas opened off to one side: `src/platform/modules/canvas/camera.ts`.
 - **The tree's filter field, balanced.** `src/platform/app/files/FileTree.tsx`.
+- **Page not found reads as a page.** A heading in the middle of the window, and a link that says it goes Home, which it does: `src/platform/app/shell/NotFound.tsx`, with the same words for archived work in `src/platform/app/artifacts/ArtifactCard.tsx`.
 - **Tests keep their own Vite cache.** `pnpm test` replaced a running dev server's dependencies. `fixtures/vite-server.js` in `src/platform/node/lib/`, used by `src/platform/app/artifacts/resolveArtifact.test.js`, `src/platform/app/files/fileTreePolicy.test.ts`, `src/platform/app/data/mutations.test.js`, `src/platform/modules/onboarding/progress.test.ts`.
 - **Tests own their content.** A team's own items decided the release suite. In `src/platform/node/lib/`: `fixtures/section-content.js`, `fixtures/artifacts.js`, and the `artifact-foundation`, `boundaries`, `module-removal` and `onboarding` integration tests; `reference-links.test.js` follows `MODULE_DIRS`, so an enabled team module passes. `releaseKeptFiles` belongs with package 9.
 

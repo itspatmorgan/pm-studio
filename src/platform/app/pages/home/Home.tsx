@@ -98,12 +98,12 @@ export default function Home() {
               <InlineSearch className={field} placeholder='Search the studio' />
             </Suspense>
           </div>
-          <nav aria-label='Sections' className='mt-4 flex flex-wrap justify-center gap-2'>
+          <nav aria-label='Sections' className='mt-4 flex flex-wrap justify-center gap-1.5 sm:gap-2'>
             {places.map(({ spec, app }) => (
               <Link
                 key={spec.id}
                 to={sectionPath(spec) as never}
-                className='flex h-8 items-center gap-1.5 rounded-full bg-background px-3 text-[13px] text-muted-foreground ring-1 ring-border transition-colors outline-none hover:text-foreground hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring'
+                className='flex h-8 items-center gap-1.5 rounded-full bg-background px-2.5 text-[13px] sm:px-3 text-muted-foreground ring-1 ring-border transition-colors outline-none hover:text-foreground hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring'
               >
                 <HugeiconsIcon icon={app.icon} size={14} />
                 {app.navLabel ?? spec.label}

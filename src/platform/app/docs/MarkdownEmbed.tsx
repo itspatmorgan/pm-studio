@@ -1,6 +1,6 @@
 // The top of a document, small enough to see its shape: its title and first lines at a readable column's width, scaled into
 // the box. It's a picture of the words, so what a document embeds is a quiet block of the same size, not a live view.
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { MDXProvider } from '@mdx-js/react';
 import type { EmbedProps } from '@/platform/app/data/fileTypeModule';
 import type { createLoader } from '@/platform/app/data/createLoader';
@@ -9,6 +9,10 @@ import { Prose } from './Prose';
 
 /** The width the page is laid out at, its margins included. */
 const PAGE = 560;
+// A card is itself a link, so the document's own links are only drawn.
+const Linked = ({ children }: { children?: ReactNode }) => (
+  <span className='font-medium text-foreground underline'>{children}</span>
+);
 const Embedded = () => <div className='my-6 h-64 rounded-lg bg-muted' />;
 
 export function MarkdownEmbed({
@@ -43,7 +47,7 @@ export function MarkdownEmbed({
           <p className='mb-6 text-3xl font-semibold tracking-tight text-foreground'>{frontmatter.title}</p>
         )}
         <Prose>
-          <MDXProvider components={{ 'prototype-artifact': Embedded, 'mermaid-diagram': Embedded }}>
+          <MDXProvider components={{ a: Linked, 'prototype-artifact': Embedded, 'mermaid-diagram': Embedded }}>
             <Component />
           </MDXProvider>
         </Prose>
