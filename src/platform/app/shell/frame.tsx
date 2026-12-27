@@ -8,10 +8,9 @@
 //   alone       the page and nothing else, to look at: another site shows it inside a page of its own (scenes.ts)
 // The studio declares which of studio and immersive a page opens in, in a local studio and on the published site
 // (studio.config.json `frame`): typically docked locally, where you build, and floating on the published site, where
-// people view. Anyone, visitors included, can switch inside an item or a page of a section (Dock navigation on the
-// immersive bar, Float navigation on the rail), where the navigation matters; Home and a section's index are where you
-// choose what to open. The browser remembers the choice and it holds on every page, so whoever wants the navigation
-// fixed has it everywhere. It's never in an address, so every link opens as the studio or the person chose.
+// people view. Anyone, visitors included, can switch on every page (Dock navigation on the immersive bar, Float navigation
+// on the rail), and the browser remembers it for every page, so the way back is always where the choice was made. It's
+// never in an address, so every link opens as the studio or the person chose.
 import { createContext, useCallback, useContext, useState } from 'react';
 import { CONFIG } from '@/platform/app/data/config';
 import { downloaded } from '@/platform/app/data/downloaded';
@@ -22,7 +21,7 @@ export type Frame = FrameName | 'downloaded' | 'alone';
 
 type FrameState = {
   frame: Frame;
-  /** Whether this page offers switching: a page deeper than a place, not framed by its address. */
+  /** Whether switching is offered: on every page of the studio, unless its address chose the frame. */
   switchable: boolean;
   /** Switch between studio and immersive, remembered by this browser. */
   toggle: () => void;
@@ -45,11 +44,11 @@ function chosen(): FrameName | null {
 /** The frame the studio declares here: its local one in a local studio, its published one on the deployed site. */
 const declaredFrame = (): FrameName => CONFIG.frame[import.meta.env.DEV ? 'local' : 'published'];
 
-/** The frame App.tsx provides, for a page deeper than a place or not (places.ts). A screen on a canvas asks for one in
- * its address (scenes.ts), and an embedded page never takes the person's choice, which belongs to the page around it. */
-export function useFrameState(deep: boolean): FrameState {
+/** The frame App.tsx provides. A screen on a canvas asks for one in its address (scenes.ts), and an embedded page never
+ * takes the person's choice, which belongs to the page around it. */
+export function useFrameState(): FrameState {
   const asked = addressFrame();
-  const switchable = deep && !asked && !downloaded;
+  const switchable = !asked && !downloaded;
   const [choice, setChoice] = useState<FrameName | null>(() => (window.top === window ? chosen() : null));
   const own = asked ?? choice ?? declaredFrame();
   const toggle = useCallback(() => {

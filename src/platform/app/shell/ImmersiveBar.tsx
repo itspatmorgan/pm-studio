@@ -109,9 +109,8 @@ function useBarInset(bar: RefObject<HTMLElement | null>) {
 // (the menu of places named after this one; inside an item, as a design tool opens one file, only a step back up to
 // its section's index, where it has one), then the navigation's two controls side by side: the page's navigation if it
 // has one (a panel over the page, which stays until hidden) and Dock navigation, and search last, at the far right, as
-// on Home and the indexes. Each is there only where it helps: no search on a
-// page that shows the search itself (Home), and Dock navigation only where switching is offered (frame.tsx). Deeper
-// than a place the bar settles to the logo, so the work has the window: shortly after a page opens, and a moment after
+// on Home and the indexes. Dock navigation is on every page, and search on every page but one that shows the search
+// itself (Home). Deeper than a place the bar settles to the logo, so the work has the window: shortly after a page opens, and a moment after
 // the pointer leaves it. It opens the instant the pointer comes back, or on a keyboard focus, and stays open while a
 // menu or the navigation it opened is. On a touch screen a tap on the logo opens it, and a tap on the page, or a few
 // seconds without one on the bar, settles it again. It opens and settles to its contents' measured width, so the

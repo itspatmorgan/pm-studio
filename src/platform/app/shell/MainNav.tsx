@@ -14,8 +14,8 @@ import { NavButton, PlaceMenu, RailButton, RailLink, TooltipSide, type SectionNa
 // the places named after the current one, the navigation's two controls side by side (the button that opens the
 // page's navigation as a sheet below it, and Float navigation, in the spot where the immersive bar has Dock
 // navigation), and search last, at the far right.
-// Top: the logo (the front page), search, then the places: Home and the modules' sections. Bottom: Float navigation,
-// navigation visibility, the modules that sit there, and Studio settings. Light and dark follow the device, or a choice
+// Top: the logo (the front page), search, then the places: Home and the modules' sections. Bottom: navigation
+// visibility, Float navigation, the modules that sit there, and Studio settings. Light and dark follow the device, or a choice
 // in search (Appearance). Module entries come from <module folder>/app.tsx, so the rail has exactly the ones installed
 // and on. sectionNav is set only while a page has a section navigation (shell/nav/), to show or hide it.
 // A downloaded prototype (frame.tsx) has no rest of the studio to show: no rail, and on a phone only the menu button,
@@ -55,8 +55,7 @@ export default function MainNav({ sectionNav, phone, where }: MainNavProps) {
       <HugeiconsIcon icon={Settings01Icon} size={16} />
     </RailLink>
   );
-  // Gives an item the whole window (frame.tsx), remembered, where switching is offered. The immersive
-  // bar's Dock navigation comes back.
+  // Gives the page the whole window (frame.tsx), remembered. The immersive bar's Dock navigation comes back.
   const frame = useFrame();
   if (frame.frame === 'immersive') return <ImmersiveBar where={where} sectionNav={sectionNav} phone={phone} />;
   const immersiveButton = frame.switchable && (
@@ -120,8 +119,9 @@ export default function MainNav({ sectionNav, phone, where }: MainNavProps) {
       </div>
 
       <div className='mt-auto' />
-      {immersiveButton}
+      {/* The same order as the bars, and Float navigation in the same spot whether or not the page has navigation. */}
       {sectionNav && <NavButton nav={sectionNav} shortcut='⌘;' />}
+      {immersiveButton}
       {moduleLinks('bottom')}
       {settingsLink}
     </nav>
