@@ -14,6 +14,7 @@ import {
   Cancel01Icon,
   PencilEdit02Icon,
   StarOffIcon,
+  CursorInWindowIcon,
 } from '@hugeicons/core-free-icons';
 import { Link } from '@tanstack/react-router';
 import { Button, buttonVariants } from '@/platform/systems/studio/components/button';
@@ -52,7 +53,15 @@ function Work({
   interactive?: boolean;
   pictureOnly?: boolean;
 } & Box) {
-  return <LivePreview picture={feature.artifact} viewport={feature.size.width} label={feature.title} {...rest} />;
+  return (
+    <LivePreview
+      picture={feature.artifact}
+      viewport={feature.size.width}
+      label={feature.title}
+      icon={CursorInWindowIcon}
+      {...rest}
+    />
+  );
 }
 // The board's motion, for the animations run in script: an emphasized curve, and durations by what moves
 // (quick for feedback, moderate for fades, slow for an element travelling, slower for entrances), matching the duration classes on its tiles.

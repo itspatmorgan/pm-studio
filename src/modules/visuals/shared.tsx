@@ -1,5 +1,7 @@
 // What the Visuals pages share: the manifest's index, each visual's live origin, and the live preview itself.
 import { useEffect, useState } from 'react';
+import type { IconSvgElement } from '@hugeicons/react';
+import { Image02Icon } from '@hugeicons/core-free-icons';
 import { CoverPicture, LivePreview, useCoverPicture, useNear, useSize } from '#studio/ui';
 import { artifactLabel, artifactLink, contribution, type ArtifactContext, type Manifest } from '#studio/data';
 import { FORMATS, type FormatId } from './lib/formats.ts';
@@ -68,6 +70,7 @@ export function Live({
   height,
   interactive,
   still = false,
+  icon,
   at = version.format,
 }: {
   visual: Visual;
@@ -79,6 +82,8 @@ export function Live({
   // Holds the view's motion a moment after it draws, so it costs nothing while nobody is looking at it (the view
   // module's still embeds). Turning it off plays it again from where it stopped.
   still?: boolean;
+  /** What stands in for it while there's no picture and nothing drawn. */
+  icon?: IconSvgElement;
   /** The format to draw it at: its first, or one of its others, which the view reads from `?format=` (useFormat). */
   at?: FormatId;
 }) {
@@ -101,6 +106,7 @@ export function Live({
       label={`${visualName(visual)}, ${versionName(version)}`}
       width={width}
       height={height}
+      icon={icon}
       interactive={interactive}
       still={still && (!settle || reached)}
     />
@@ -137,7 +143,7 @@ export function Cover({ visual, origin, aspect = 16 / 10 }: { visual?: Visual; o
           {picture ? (
             <CoverPicture coverKey={picture} className='h-full w-full' />
           ) : (
-            near && <Live visual={visual} origin={origin} width={w} height={h} still={!playing} />
+            near && <Live visual={visual} origin={origin} width={w} height={h} still={!playing} icon={Image02Icon} />
           )}
         </div>
       )}
