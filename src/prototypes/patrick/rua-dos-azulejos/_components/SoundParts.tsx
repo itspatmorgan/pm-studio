@@ -1,11 +1,11 @@
 // Small pieces the Sound view's parts share.
 import { createContext, useContext, useEffect, useRef } from 'react';
 import { Chip } from '@/systems/material/components/chip';
-import { Slider } from '@/systems/material/components/slider';
 import { cn } from '@/systems/material/libraries/class-names';
 import type { Range } from '../_lib/soundDesk';
 import { PARAMS, plain, setting, type Mix, type Param, type SceneMix, type SoundId, type Strip, type Track } from '../_lib/soundMix';
 import { NAMES } from '../_lib/soundTake';
+import { SlimSlider } from './SlimSlider';
 import styles from './SoundApp.module.css';
 
 export const COLORS: Record<Strip, string> = { street: '#7fcfff', rain: '#80cbc4', passing: '#fdd663', guitar: '#ffb59d', touch: '#81c995', reverb: '#c58af9', all: '#e3e3e3' };
@@ -95,8 +95,7 @@ export function Setting({ id, param, label, of, upright = false, small = false }
   const even = BY_PROPORTION.includes(param);
   const shown = say(param, value);
   const slider = (
-    <Slider
-      size="compact"
+    <SlimSlider
       orientation={upright ? 'vertical' : 'horizontal'}
       aria-label={`${of} ${label.toLowerCase()}`}
       aria-valuetext={shown}

@@ -7,7 +7,6 @@ import { Chip } from '@/systems/material/components/chip';
 import { Icon } from '@/systems/material/components/icon';
 import { IconButton } from '@/systems/material/components/icon-button';
 import { Scheme } from '@/systems/material/components/scheme';
-import { Slider } from '@/systems/material/components/slider';
 import { cn } from '@/systems/material/libraries/class-names';
 import { MIX_VERSIONS } from '../_data/mixVersions';
 import { SOUND_NOTES, type SoundNote } from '../_data/soundNotes';
@@ -19,6 +18,7 @@ import type { Mix, SoundId, Strip, Track } from '../_lib/soundMix';
 import { measure } from '../_lib/soundPicture';
 import { TAKES, prepare, soundsAt, urlOf, withRain } from '../_lib/soundTake';
 import meta from '../meta.json';
+import { SlimSlider } from './SlimSlider';
 import { NoteCard, NoteForm, Versions } from './SoundPanel';
 import { Choice, MixScene, clock, inView, useFrames, type Selection } from './SoundParts';
 import { Rack } from './SoundRack';
@@ -414,7 +414,7 @@ export function SoundApp({ trying = false }: { /** Nothing’s kept, and the not
           <label className="flex items-center gap-3 text-body-medium text-on-surface-variant">
             <Icon name="headphones" size={20} />
             <span className="sr-only">Listening volume</span>
-            <Slider size="compact" step={0.01} value={volume} onChange={event => setVolume(Number(event.target.value))} title="Only here. The street keeps its own volume." />
+            <SlimSlider step={0.01} value={volume} onChange={event => setVolume(Number(event.target.value))} title="Only here. The street keeps its own volume." />
           </label>
           {volume !== 0.25 && (
             <Button variant="text" onClick={() => setVolume(0.25)}>

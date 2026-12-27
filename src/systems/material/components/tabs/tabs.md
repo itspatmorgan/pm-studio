@@ -8,6 +8,6 @@ docs: https://m3.material.io/components/tabs/overview
 
 Use tabs to switch between related views at the same level. Keep labels to one or two words, and use an icon on every tab or on none.
 
-The icon can be any 24px picture. Rua dos Azulejos shows what's been chosen so far in each step's tab.
+The icon can be any 24px picture. In a form with steps, it can show what's been chosen so far.
 
 Arrow keys move between tabs. Give each `Tab` and its `TabPanel` the same `value`.

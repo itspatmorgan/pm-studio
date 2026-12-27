@@ -8,4 +8,4 @@ Join class names with `cn` from `libraries/class-names`, not the one in `#studio
 
 Values come from Google's published tokens, except where Foundations says otherwise. When adding a component, take its measurements from Material Web's tokens for it (`tokens/versions/latest/sass/_md-comp-<name>.scss`), name that source in the file, and follow [m3.material.io](https://m3.material.io) for behavior and wording. Add one when a prototype needs it, not ahead of time.
 
-In a prototype, use what Material provides first, lightly customized. A prototype can diverge on purpose where it makes a meaningful difference: add it, with its reason, to Foundations and to the overview (`intro.tsx`).
+In a prototype, use what Material provides first, lightly customized. A prototype can diverge on purpose where it makes a meaningful difference. Build and explain the divergence in the prototype. This system describes only what it provides to any prototype, so nothing in it names one or records how one differs.

@@ -4,7 +4,6 @@ import { Icon } from '@/systems/material/components/icon';
 import { IconButton } from '@/systems/material/components/icon-button';
 import { LinearProgress } from '@/systems/material/components/linear-progress';
 import { Scheme } from '@/systems/material/components/scheme';
-import { Slider } from '@/systems/material/components/slider';
 import { Snackbar } from '@/systems/material/components/snackbar';
 import { Tooltip, TooltipGroup } from '@/systems/material/components/tooltip';
 import type { PigmentSwatch } from '../_data/azulejos';
@@ -63,6 +62,7 @@ import { isEmbedded, PaintedWall, SIGN_WORDS, WALLS } from './PaintedWall';
 import { PartyWall } from './PartyWall';
 import { PostcardBar } from './PostcardBar';
 import { RoofSky } from './RoofSky';
+import { SlimSlider } from './SlimSlider';
 import { TiledHouse } from './TiledHouse';
 import { TourCard } from './TourCard';
 import { WallSheet } from './WallSheet';
@@ -2319,8 +2319,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
                 {showVolume && (
                   <div className={styles.volumePopover}>
-                    <Slider
-                      size="compact"
+                    <SlimSlider
                       step={0.05}
                       value={muted ? 0 : volume}
                       onPointerUp={e => {

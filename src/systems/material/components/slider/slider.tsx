@@ -5,22 +5,22 @@ interface SliderProps extends Omit<ComponentProps<'input'>, 'type' | 'size' | 'v
   value: number;
   min?: number;
   max?: number;
-  /** Compact is shorter than Google publishes, for a tool with many sliders in view. */
-  size?: 'standard' | 'compact';
+  /** The measures across the slider, in pixels. Left alone, they're Google's extra small. */
+  track?: number;
+  handle?: number;
+  /** The clear space on either side of the handle. */
+  gap?: number;
   /** Vertical runs from the bottom up. */
   orientation?: 'horizontal' | 'vertical';
 }
 
-// Standard is md.comp.slider, extra-small: a 16px track, and a handle 4 by 44px with 6px clear on either side.
-const SIZES = {
-  standard: { track: 16, handle: 44, gap: 6, stop: true },
-  compact: { track: 6, handle: 20, gap: 4, stop: false },
-};
+// From md.comp.slider: a handle 4px wide, and a 4px stop at the end of the track with 4px around it. The defaults below are
+// its extra small size.
 const HANDLE = 4;
+const STOP = 4;
 
 /** Picks a value along a range. It's a native range input, so give it an aria-label or put it in a <label>. */
-export function Slider({ value, min = 0, max = 1, size = 'standard', orientation = 'horizontal', className, ...props }: SliderProps) {
-  const { track, handle, gap, stop } = SIZES[size];
+export function Slider({ value, min = 0, max = 1, track = 16, handle = 44, gap = 6, orientation = 'horizontal', className, ...props }: SliderProps) {
   const at = max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0;
   const vertical = orientation === 'vertical';
   // Where the handle starts. Everything is measured along the slider, so upright only turns the writing direction.
@@ -63,7 +63,7 @@ export function Slider({ value, min = 0, max = 1, size = 'standard', orientation
           borderEndEndRadius: outer,
         }}
       >
-        {stop && <span className="size-1 shrink-0 rounded-full bg-primary" style={{ marginInlineEnd: 4 }} />}
+        {track >= STOP * 3 && <span className="size-1 shrink-0 rounded-full bg-primary" style={{ marginInlineEnd: STOP }} />}
       </span>
       <span
         aria-hidden

@@ -75,20 +75,9 @@ Add the `state-layer` class to anything clickable. It gives hover, focus and pre
 
 Spacing follows a 4px grid. Breakpoints are Material's window sizes: `medium:` (600px), `expanded:` (840px), `large:` (1200px) and `extra-large:` (1600px).
 
-## How Rua dos Azulejos uses it
+## Leaving the system
 
-The street is the system's working example.
-
-- Its controls are the system's components, in a `Scheme` that follows the light: the light scheme by day and at golden hour, the dark one in the blue hour and at night. The street's scenery has its own colors, which come from photographs.
-- The sound desk is in the dark scheme at any hour, with one color for each layer of sound.
-- Cards, the form and sheets are `surface-container-low` with `rounded-xl`. The bar that floats over the street is `surface-container`, as Material's floating toolbar is.
-
-Take what Material provides first. A prototype can diverge on purpose, where it makes a meaningful difference. Rua does in four places. The overview shows the first three beside Material's own:
-
-- Its sliders are the `compact` size, which Google doesn't publish. They're lighter over the street, and the sound desk has many in view at once.
-- The street's bar is 52px tall where Material's floating toolbar is 64px, so more of the street shows. Its buttons keep their full 40px.
-- Buttons straight on a photo, such as Tour the street, are white on `scrim`. A Material button there would compete with Design your house.
-- On a phone, the bar wraps onto two rows, so every control stays in reach.
+Take what Material provides first. A prototype can leave it on purpose, where that makes a meaningful difference. The difference and its reason belong to the prototype, so keep both there.
 
 ## Where it came from
 
