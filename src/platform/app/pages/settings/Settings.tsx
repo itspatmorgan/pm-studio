@@ -37,8 +37,8 @@ const moduleGroups = [
 const fields = ['name', 'tagline', 'frame', 'usage', 'defaultSystem', 'assetLimitKB', 'modules', 'admins'] as const;
 
 const frames = [
-  { value: 'immersive', label: 'Immersive' },
-  { value: 'studio', label: 'Studio' },
+  { value: 'immersive', label: 'Navigation floating' },
+  { value: 'studio', label: 'Navigation docked' },
 ];
 function Section({
   id,
@@ -203,8 +203,8 @@ export default function Settings() {
                     ))}
                   </div>
                   <p id='frame-description' className='text-xs text-muted-foreground'>
-                    Immersive gives a page the whole window, with a small floating bar for getting around. Studio keeps
-                    the rail and navigation docked beside it. Anyone can switch, and their browser remembers it.
+                    Floating gives a page the whole window, with a small bar over it for getting around. Docked keeps
+                    the navigation beside it. Anyone can switch on any page, and their browser remembers it.
                   </p>
                 </fieldset>
                 <div className='space-y-2'>

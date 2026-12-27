@@ -24,7 +24,7 @@ export default function App() {
   const colorModeState = useMemo(() => ({ preference, setPreference }), [preference, setPreference]);
   // What of the studio is around the page (frame.tsx): the rail, the immersive bar, or a downloaded prototype's menu.
   const where = useWhere();
-  const frame = useFrameState(where.deep);
+  const frame = useFrameState();
   const phone = usePhone();
   // The section navigation is a sheet over the page on a phone, a panel floating over it immersive, and a column docked
   // beside it in the studio (appPrefs.ts).

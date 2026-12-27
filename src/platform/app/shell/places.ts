@@ -1,6 +1,5 @@
-// Where the person is in the studio, for the main navigation and the frame (frame.tsx): the places it goes to (Home,
-// each module's section, Studio settings), the current one, and whether the page is deeper than it (an item, or a
-// page in a section), like a file opened from a design tool's home. A step back up is offered only where the level
+// Where the person is in the studio, for the main navigation: the places it goes to (Home, each module's section, Studio
+// settings), the current one, and whether the page is deeper than it (an item, or a page in a section), like a file opened from a design tool's home. A step back up is offered only where the level
 // above is a page of its own: a section's index lists what's in it, but Documentation's address only opens its first
 // page, so from a Manual page there is nothing to step up to. The router says which, so nothing has to declare it twice.
 import { Home01Icon, Settings01Icon } from '@hugeicons/core-free-icons';
