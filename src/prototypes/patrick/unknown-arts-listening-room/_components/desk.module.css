@@ -3,6 +3,7 @@
 .desk {
   --ink: #f1ebe0;
   --cap: #b9bcbd;
+  --metal: #2b2926;
   position: absolute;
   right: 1rem;
   bottom: calc(1rem + env(safe-area-inset-bottom));
@@ -19,12 +20,15 @@
 }
 .desk[data-light='water'] {
   --cap: #7f9aa9;
+  --metal: #1d2a31;
 }
 .desk[data-light='blinds'] {
   --cap: #85796f;
+  --metal: #251c1a;
 }
 .desk[data-light='sun'] {
   --cap: #b99a80;
+  --metal: #6d5945;
 }
 .desk[data-out],
 .desk:has(:focus-visible) {
@@ -34,7 +38,7 @@
 }
 .body {
   box-sizing: border-box;
-  width: min(54rem, 100%);
+  width: min(50rem, 100%);
 }
 .desk[data-out] .body {
   pointer-events: auto;
@@ -53,9 +57,9 @@
 .rail {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 3.5rem;
-  padding: 0 0.6rem;
+  gap: 0;
+  min-height: 4.5rem;
+  padding: 0 0.5rem;
 }
 .rail button {
   display: inline-flex;
@@ -78,54 +82,116 @@
   background: #00000047;
   box-shadow: inset 0 1px 3px #00000080, 0 1px #ffffff1f;
 }
-/* The same width, so that the strip holds still as one gives way to the other. */
-.rail .reset,
-.rail .about {
-  min-width: 5.6rem;
-}
-.rail .reset[aria-disabled='true'] {
-  animation: none;
+.rail button[aria-disabled='true'] {
   background: none;
   box-shadow: none;
   cursor: default;
   opacity: 0.4;
 }
+/* The song: its sleeve, its name and its line are one thing, and the line runs under all of it. There is as much metal
+   over the sleeve as under the line, and as much to one side of the song as to the other. */
 .song {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
-  column-gap: 0.6rem;
-  align-items: baseline;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+  align-items: center;
   min-width: 0;
-  margin: 0 1.5rem 0 0.8rem;
+  margin: 0 1.25rem;
+}
+.song img {
+  grid-row: span 2;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 1px;
+  object-fit: cover;
+  box-shadow: 0 0.15rem 0.4rem #0009;
+}
+.song strong,
+.song span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .song strong {
-  overflow: hidden;
-  font: 400 1.05rem/1.2 Newsreader, Georgia, serif;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.song em {
-  overflow: hidden;
-  font: italic 400 0.9rem/1.2 Newsreader, Georgia, serif;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  align-self: end;
+  font: 500 1.1rem/1.2 Newsreader, Georgia, serif;
 }
 .song span {
-  font-variant-numeric: tabular-nums;
+  grid-area: 2 / 2;
+  align-self: start;
+  font-size: 0.8rem;
+  opacity: 0.75;
 }
+/* How far in, for when you want to know: it comes when your hand is on the song. */
+.song time {
+  grid-area: 2 / 3;
+  align-self: start;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.song:is(:hover, :focus-within) time {
+  opacity: 0.75;
+}
+/* The line is thin, but the place to press is taller, and it thickens under your hand. Where the light stops is where you
+   are, so nothing has to stand on it. */
 .song .line {
   grid-column: 1 / -1;
   height: 1.25rem;
+  margin-block: 0 -0.5rem;
 }
+.song:is(:hover, :focus-within) .line {
+  --thick: 4px;
+}
+/* Its level stands over the button, on a piece of the same metal. A phone or a tablet has buttons of its own for this. */
 .volume {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-right: 1rem;
+  position: relative;
 }
-.volume .line {
-  width: 4.5rem;
+.level {
+  position: absolute;
+  bottom: calc(100% + 1.375rem);
+  left: 0;
+  width: 2.75rem;
+  height: 8rem;
+  border-radius: 2px;
+  background: repeating-linear-gradient(#ffffff08 0 1px, #0000 1px 3px), var(--metal);
+  box-shadow: inset 0 0 0 1px #ffffff1f, 0 0.5rem 1.25rem #0008;
+  opacity: 0;
+  transform: translateY(0.35rem);
+  transition: opacity 0.18s, transform 0.18s;
+}
+.level[data-out] {
+  opacity: 1;
+  transform: none;
+}
+.level input {
+  position: absolute;
+  inset: 0.9rem 0;
+  width: 100%;
+  height: calc(100% - 1.8rem);
+  margin: 0;
+  appearance: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 50% 100% / 3px calc(var(--at) * 100%) no-repeat,
+    linear-gradient(#ffffff40, #ffffff40) 50% 0 / 3px 100% no-repeat;
+  cursor: pointer;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  touch-action: none;
+}
+.level input::-webkit-slider-thumb {
+  width: 2.75rem;
+  height: 1px;
+  appearance: none;
+  opacity: 0;
+}
+.level input::-moz-range-thumb {
+  width: 2.75rem;
+  height: 1px;
+  border: 0;
+  opacity: 0;
 }
 .line {
   display: block;
@@ -134,24 +200,21 @@
   margin: 0;
   appearance: none;
   background:
-    linear-gradient(var(--ink), var(--ink)) 0 50% / calc(var(--at, 0) * 100%) 2px no-repeat,
-    linear-gradient(#ffffff59, #ffffff59) 0 50% / 100% 1px no-repeat;
+    linear-gradient(var(--ink), var(--ink)) 0 50% / calc(var(--at, 0) * 100%) var(--thick, 2px) no-repeat,
+    linear-gradient(#ffffff40, #ffffff40) 0 50% / 100% var(--thick, 2px) no-repeat;
   cursor: pointer;
 }
 .line::-webkit-slider-thumb {
-  width: 0.45rem;
-  height: 0.95rem;
+  width: 1px;
+  height: 1.25rem;
   appearance: none;
-  border: 0;
-  border-radius: 1px;
-  background: var(--ink);
+  opacity: 0;
 }
 .line::-moz-range-thumb {
-  width: 0.45rem;
-  height: 0.95rem;
+  width: 1px;
+  height: 1.25rem;
   border: 0;
-  border-radius: 1px;
-  background: var(--ink);
+  opacity: 0;
 }
 
 /* The same metal, cut to what stands on it. */
@@ -416,6 +479,11 @@
 .aside[data-quiet]:not(:hover)::before {
   opacity: 0;
 }
+@media (hover: none) {
+  .volume {
+    display: none;
+  }
+}
 @media (max-width: 48rem) {
   .desk {
     right: 0.5rem;
@@ -424,33 +492,16 @@
   }
   .rail {
     flex-wrap: wrap;
-    padding: 0.6rem 0.4rem 0.3rem;
+    padding: 0.75rem 0.4rem 0.3rem;
   }
   .song {
     flex: 1 0 100%;
     order: -1;
-    margin: 0 0.6rem;
     max-width: calc(100% - 1.2rem);
+    margin: 0 0.6rem;
   }
-  .volume {
-    margin-left: auto;
-  }
-  .volume .line {
-    width: 3.5rem;
-  }
-  .rail .said span {
-    display: none;
-  }
-  .rail {
-    gap: 0.15rem;
-  }
-  .rail .about,
-  .rail .reset {
-    min-width: 3.4rem;
-    padding: 0 0.4rem;
-  }
-  .volume {
-    margin-right: 0.4rem;
+  .apart {
+    margin-right: auto;
   }
   .channels {
     grid-template-columns: repeat(6, 1fr);

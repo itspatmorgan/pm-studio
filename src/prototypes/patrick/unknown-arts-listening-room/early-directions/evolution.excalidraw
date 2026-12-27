@@ -1,0 +1,7158 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "studioVersion": 1,
+  "studioId": "0smf2fscn21b33s9",
+  "elements": [
+    {
+      "id": "evo0001",
+      "type": "text",
+      "x": 0.0,
+      "y": 0.0,
+      "width": 3045.0,
+      "height": 253.75,
+      "seed": 128260215,
+      "version": 1,
+      "versionNonce": 420796172,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 203.0,
+      "lineHeight": 1.25,
+      "text": "How the Listening Room evolved",
+      "originalText": "How the Listening Room evolved",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "index": "b00",
+      "boundElements": []
+    },
+    {
+      "id": "evo0002",
+      "type": "text",
+      "x": 0.0,
+      "y": 269.5,
+      "width": 2058.0,
+      "height": 105.0,
+      "seed": 508555607,
+      "version": 1,
+      "versionNonce": 902676204,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 84.0,
+      "lineHeight": 1.25,
+      "text": "Follow the arrows. Each one says why we moved on.",
+      "originalText": "Follow the arrows. Each one says why we moved on.",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#868e96",
+      "index": "b01",
+      "boundElements": []
+    },
+    {
+      "id": "evo0003",
+      "type": "text",
+      "x": 0.0,
+      "y": 831.5,
+      "width": 1764.0,
+      "height": 157.5,
+      "seed": 906617139,
+      "version": 1,
+      "versionNonce": 938599063,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 126.0,
+      "lineHeight": 1.25,
+      "text": "First, a place for the music",
+      "originalText": "First, a place for the music",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "index": "b02",
+      "boundElements": []
+    },
+    {
+      "id": "evo0005",
+      "type": "image",
+      "x": 70.0,
+      "y": 1209.5,
+      "width": 861.0,
+      "height": 484.32,
+      "seed": 771422511,
+      "version": 1,
+      "versionNonce": 381893957,
+      "fileId": "../assets/evolution/radio.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0004",
+      "link": "/prototypes/e7e8p5tfv5qac5f4/artifacts/tfd0e8dpsd9qrd8t",
+      "customData": {
+        "viewport": 1440
+      },
+      "index": "b03",
+      "boundElements": []
+    },
+    {
+      "id": "evo0006",
+      "type": "text",
+      "x": 70.0,
+      "y": 1709.22,
+      "width": 181.1,
+      "height": 64.68,
+      "seed": 116866140,
+      "version": 1,
+      "versionNonce": 294176001,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "A radio",
+      "originalText": "A radio",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0004",
+      "index": "b04",
+      "boundElements": []
+    },
+    {
+      "id": "evo0007",
+      "type": "arrow",
+      "x": 954.8,
+      "y": 1451.66,
+      "width": 417.2,
+      "height": 0.0,
+      "seed": 443826903,
+      "version": 1,
+      "versionNonce": 608409638,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          417.2,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0004",
+      "index": "b05",
+      "boundElements": []
+    },
+    {
+      "id": "evo0008",
+      "type": "line",
+      "x": 1400.0,
+      "y": 1451.66,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 1031849713,
+      "version": 1,
+      "versionNonce": 731350724,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0004",
+      "index": "b06",
+      "boundElements": []
+    },
+    {
+      "id": "evo0009",
+      "type": "text",
+      "x": 957.95,
+      "y": 1253.21,
+      "width": 438.9,
+      "height": 173.25,
+      "seed": 94730581,
+      "version": 1,
+      "versionNonce": 385832217,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 46.2,
+      "lineHeight": 1.25,
+      "text": "It played the song.\nIt said nothing\nabout it.",
+      "originalText": "It played the song.\nIt said nothing\nabout it.",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0004",
+      "index": "b07",
+      "boundElements": []
+    },
+    {
+      "id": "evo0010",
+      "type": "image",
+      "x": 1423.8,
+      "y": 1209.5,
+      "width": 861.0,
+      "height": 484.32,
+      "seed": 859772711,
+      "version": 1,
+      "versionNonce": 396821554,
+      "fileId": "../assets/evolution/flooded.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0004",
+      "link": "/prototypes/e7e8p5tfv5qac5f4/artifacts/jyxa9fadtrfgq6k7",
+      "customData": {
+        "viewport": 1440
+      },
+      "index": "b08",
+      "boundElements": []
+    },
+    {
+      "id": "evo0011",
+      "type": "text",
+      "x": 1423.8,
+      "y": 1709.22,
+      "width": 362.21,
+      "height": 64.68,
+      "seed": 600849811,
+      "version": 1,
+      "versionNonce": 95473542,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "A flooded room",
+      "originalText": "A flooded room",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0004",
+      "index": "b09",
+      "boundElements": []
+    },
+    {
+      "id": "evo0012",
+      "type": "arrow",
+      "x": 2308.6,
+      "y": 1451.66,
+      "width": 417.2,
+      "height": 0.0,
+      "seed": 564154572,
+      "version": 1,
+      "versionNonce": 64644237,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          417.2,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0004",
+      "index": "b0A",
+      "boundElements": []
+    },
+    {
+      "id": "evo0013",
+      "type": "line",
+      "x": 2753.8,
+      "y": 1451.66,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 967717401,
+      "version": 1,
+      "versionNonce": 984247655,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0004",
+      "index": "b0B",
+      "boundElements": []
+    },
+    {
+      "id": "evo0014",
+      "type": "text",
+      "x": 2357.95,
+      "y": 1310.96,
+      "width": 346.5,
+      "height": 115.5,
+      "seed": 368339476,
+      "version": 1,
+      "versionNonce": 60290392,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 46.2,
+      "lineHeight": 1.25,
+      "text": "Everywhere, and\nnowhere",
+      "originalText": "Everywhere, and\nnowhere",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0004",
+      "index": "b0C",
+      "boundElements": []
+    },
+    {
+      "id": "evo0015",
+      "type": "image",
+      "x": 2777.6,
+      "y": 1209.5,
+      "width": 861.0,
+      "height": 484.32,
+      "seed": 643654353,
+      "version": 1,
+      "versionNonce": 959353842,
+      "fileId": "../assets/evolution/house.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0004",
+      "link": "/prototypes/e7e8p5tfv5qac5f4/artifacts/qny3w9k2r5rzh096",
+      "customData": {
+        "viewport": 1440
+      },
+      "index": "b0D",
+      "boundElements": []
+    },
+    {
+      "id": "evo0016",
+      "type": "text",
+      "x": 2777.6,
+      "y": 1709.22,
+      "width": 569.18,
+      "height": 64.68,
+      "seed": 343685167,
+      "version": 1,
+      "versionNonce": 537459061,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "A house that remembers",
+      "originalText": "A house that remembers",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0004",
+      "index": "b0E",
+      "boundElements": []
+    },
+    {
+      "id": "evo0017",
+      "type": "arrow",
+      "x": 3662.4,
+      "y": 1451.66,
+      "width": 417.2,
+      "height": 0.0,
+      "seed": 338105996,
+      "version": 1,
+      "versionNonce": 533624952,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          417.2,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0004",
+      "index": "b0F",
+      "boundElements": []
+    },
+    {
+      "id": "evo0018",
+      "type": "line",
+      "x": 4107.6,
+      "y": 1451.66,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 746445839,
+      "version": 1,
+      "versionNonce": 1032352974,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0004",
+      "index": "b0G",
+      "boundElements": []
+    },
+    {
+      "id": "evo0019",
+      "type": "text",
+      "x": 3677.1,
+      "y": 1310.96,
+      "width": 415.8,
+      "height": 115.5,
+      "seed": 942565540,
+      "version": 1,
+      "versionNonce": 1029499660,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 46.2,
+      "lineHeight": 1.25,
+      "text": "More about decades\nthan the song",
+      "originalText": "More about decades\nthan the song",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0004",
+      "index": "b0H",
+      "boundElements": []
+    },
+    {
+      "id": "evo0020",
+      "type": "image",
+      "x": 4131.4,
+      "y": 1209.5,
+      "width": 861.0,
+      "height": 484.32,
+      "seed": 550081142,
+      "version": 1,
+      "versionNonce": 477274054,
+      "fileId": "../assets/evolution/cities.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0004",
+      "link": "/prototypes/e7e8p5tfv5qac5f4/artifacts/cyf2gz7mt8qj4hj7",
+      "customData": {
+        "viewport": 1440
+      },
+      "index": "b0I",
+      "boundElements": []
+    },
+    {
+      "id": "evo0021",
+      "type": "text",
+      "x": 4131.4,
+      "y": 1709.22,
+      "width": 698.54,
+      "height": 64.68,
+      "seed": 760495417,
+      "version": 1,
+      "versionNonce": 166474223,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "A film through three cities",
+      "originalText": "A film through three cities",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0004",
+      "index": "b0J",
+      "boundElements": []
+    },
+    {
+      "id": "evo0022",
+      "type": "arrow",
+      "x": 5016.2,
+      "y": 1451.66,
+      "width": 417.2,
+      "height": 0.0,
+      "seed": 349515870,
+      "version": 1,
+      "versionNonce": 666740226,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          417.2,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0004",
+      "index": "b0K",
+      "boundElements": []
+    },
+    {
+      "id": "evo0023",
+      "type": "line",
+      "x": 5461.4,
+      "y": 1451.66,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 603124335,
+      "version": 1,
+      "versionNonce": 328262661,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0004",
+      "index": "b0L",
+      "boundElements": []
+    },
+    {
+      "id": "evo0024",
+      "type": "text",
+      "x": 5019.35,
+      "y": 1253.21,
+      "width": 438.9,
+      "height": 173.25,
+      "seed": 836875775,
+      "version": 1,
+      "versionNonce": 1040581319,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 46.2,
+      "lineHeight": 1.25,
+      "text": "Real faces moved us\nmost. They needed a\nwhole film.",
+      "originalText": "Real faces moved us\nmost. They needed a\nwhole film.",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0004",
+      "index": "b0M",
+      "boundElements": []
+    },
+    {
+      "id": "evo0025",
+      "type": "image",
+      "x": 5485.2,
+      "y": 1209.5,
+      "width": 861.0,
+      "height": 484.32,
+      "seed": 54230022,
+      "version": 1,
+      "versionNonce": 610744687,
+      "fileId": "../assets/evolution/board.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0004",
+      "link": "/prototypes/e7e8p5tfv5qac5f4/artifacts/vgk303e06bf2m2v0",
+      "customData": {
+        "viewport": 1440
+      },
+      "index": "b0N",
+      "boundElements": []
+    },
+    {
+      "id": "evo0026",
+      "type": "text",
+      "x": 5485.2,
+      "y": 1709.22,
+      "width": 310.46,
+      "height": 64.68,
+      "seed": 488035909,
+      "version": 1,
+      "versionNonce": 532842559,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "A storyboard",
+      "originalText": "A storyboard",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0004",
+      "index": "b0O",
+      "boundElements": []
+    },
+    {
+      "id": "evo0027",
+      "type": "arrow",
+      "x": 6370.0,
+      "y": 1451.66,
+      "width": 417.2,
+      "height": 0.0,
+      "seed": 315933525,
+      "version": 1,
+      "versionNonce": 374353272,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          417.2,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0004",
+      "index": "b0P",
+      "boundElements": []
+    },
+    {
+      "id": "evo0028",
+      "type": "line",
+      "x": 6815.2,
+      "y": 1451.66,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 390768083,
+      "version": 1,
+      "versionNonce": 137475907,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0004",
+      "index": "b0Q",
+      "boundElements": []
+    },
+    {
+      "id": "evo0029",
+      "type": "text",
+      "x": 6361.6,
+      "y": 1310.96,
+      "width": 462.0,
+      "height": 115.5,
+      "seed": 867940766,
+      "version": 1,
+      "versionNonce": 849388794,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 46.2,
+      "lineHeight": 1.25,
+      "text": "You could follow it,\nnot be in it",
+      "originalText": "You could follow it,\nnot be in it",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0004",
+      "index": "b0R",
+      "boundElements": []
+    },
+    {
+      "id": "evo0030",
+      "type": "image",
+      "x": 6839.0,
+      "y": 1209.5,
+      "width": 861.0,
+      "height": 484.32,
+      "seed": 509876081,
+      "version": 1,
+      "versionNonce": 313648402,
+      "fileId": "../assets/evolution/verse.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0004",
+      "link": "/prototypes/e7e8p5tfv5qac5f4/artifacts/7rnd7mzw81f4v7z1",
+      "customData": {
+        "viewport": 1440
+      },
+      "index": "b0S",
+      "boundElements": []
+    },
+    {
+      "id": "evo0031",
+      "type": "text",
+      "x": 6839.0,
+      "y": 1709.22,
+      "width": 439.82,
+      "height": 64.68,
+      "seed": 547468371,
+      "version": 1,
+      "versionNonce": 102035538,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "Verse into chorus",
+      "originalText": "Verse into chorus",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0004",
+      "index": "b0T",
+      "boundElements": []
+    },
+    {
+      "id": "evo0004",
+      "type": "frame",
+      "x": 0.0,
+      "y": 1139.5,
+      "width": 7770.0,
+      "height": 704.4,
+      "seed": 646071691,
+      "version": 1,
+      "versionNonce": 945084241,
+      "name": "Ways into one song",
+      "index": "b0U",
+      "boundElements": []
+    },
+    {
+      "id": "evo0033",
+      "type": "text",
+      "x": 8470.0,
+      "y": 952.0,
+      "width": 1295.0,
+      "height": 175.0,
+      "seed": 459646301,
+      "version": 1,
+      "versionNonce": 747537873,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 70.0,
+      "lineHeight": 1.25,
+      "text": "“If I did an art exhibit of my music,\nhow would I do it?”",
+      "originalText": "“If I did an art exhibit of my music,\nhow would I do it?”",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0032",
+      "index": "b0V",
+      "boundElements": []
+    },
+    {
+      "id": "evo0034",
+      "type": "image",
+      "x": 8470.0,
+      "y": 1162.0,
+      "width": 1400.0,
+      "height": 787.5,
+      "seed": 439333617,
+      "version": 1,
+      "versionNonce": 184867316,
+      "fileId": "../assets/evolution/wall-film.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0032",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b0W",
+      "boundElements": []
+    },
+    {
+      "id": "evo0035",
+      "type": "text",
+      "x": 8470.0,
+      "y": 1964.9,
+      "width": 638.4,
+      "height": 66.5,
+      "seed": 778078869,
+      "version": 1,
+      "versionNonce": 754156957,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 53.2,
+      "lineHeight": 1.25,
+      "text": "A wall, a player, a film",
+      "originalText": "A wall, a player, a film",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0032",
+      "index": "b0X",
+      "boundElements": []
+    },
+    {
+      "id": "evo0032",
+      "type": "frame",
+      "x": 8400.0,
+      "y": 882.0,
+      "width": 1540.0,
+      "height": 1219.4,
+      "seed": 602349758,
+      "version": 1,
+      "versionNonce": 525608362,
+      "name": "The turning point",
+      "index": "b0Y",
+      "boundElements": []
+    },
+    {
+      "id": "evo0036",
+      "type": "arrow",
+      "x": 7805.0,
+      "y": 1451.66,
+      "width": 498.4,
+      "height": 0.0,
+      "seed": 734880528,
+      "version": 1,
+      "versionNonce": 365827471,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          498.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b0Z",
+      "boundElements": []
+    },
+    {
+      "id": "evo0037",
+      "type": "line",
+      "x": 8365.0,
+      "y": 1451.66,
+      "width": 84.7,
+      "height": 93.17,
+      "seed": 123461859,
+      "version": 1,
+      "versionNonce": 624015580,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -84.7,
+          -46.59
+        ],
+        [
+          -84.7,
+          46.59
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "index": "b0a",
+      "boundElements": []
+    },
+    {
+      "id": "evo0038",
+      "type": "text",
+      "x": 7813.05,
+      "y": 1215.41,
+      "width": 543.9,
+      "height": 194.25,
+      "seed": 329110080,
+      "version": 1,
+      "versionNonce": 754615771,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.8,
+      "lineHeight": 1.25,
+      "text": "All of them floated\nin the dark. The song\nneeded a place.",
+      "originalText": "All of them floated\nin the dark. The song\nneeded a place.",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#1e1e1e",
+      "index": "b0b",
+      "boundElements": []
+    },
+    {
+      "id": "evo0040",
+      "type": "image",
+      "x": 70.0,
+      "y": 2757.22,
+      "width": 1015.0,
+      "height": 570.93,
+      "seed": 236597532,
+      "version": 1,
+      "versionNonce": 236863203,
+      "fileId": "../hosted-media/gallery/lit.jpg",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0039",
+      "index": "b0c",
+      "boundElements": []
+    },
+    {
+      "id": "evo0041",
+      "type": "text",
+      "x": 70.0,
+      "y": 3343.55,
+      "width": 206.98,
+      "height": 64.68,
+      "seed": 826418310,
+      "version": 1,
+      "versionNonce": 397787712,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "One wall",
+      "originalText": "One wall",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0039",
+      "index": "b0d",
+      "boundElements": []
+    },
+    {
+      "id": "evo0042",
+      "type": "arrow",
+      "x": 1108.8,
+      "y": 3042.68,
+      "width": 568.4,
+      "height": 0.0,
+      "seed": 722574676,
+      "version": 1,
+      "versionNonce": 388700807,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          568.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0039",
+      "index": "b0e",
+      "boundElements": []
+    },
+    {
+      "id": "evo0043",
+      "type": "line",
+      "x": 1705.2,
+      "y": 3042.68,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 293342084,
+      "version": 1,
+      "versionNonce": 808476552,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0039",
+      "index": "b0f",
+      "boundElements": []
+    },
+    {
+      "id": "evo0044",
+      "type": "text",
+      "x": 1164.45,
+      "y": 2901.98,
+      "width": 485.1,
+      "height": 115.5,
+      "seed": 385263283,
+      "version": 1,
+      "versionNonce": 832779550,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 46.2,
+      "lineHeight": 1.25,
+      "text": "You looked at it. You\nweren’t in it.",
+      "originalText": "You looked at it. You\nweren’t in it.",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0039",
+      "index": "b0g",
+      "boundElements": []
+    },
+    {
+      "id": "evo0045",
+      "type": "image",
+      "x": 1729.0,
+      "y": 2757.22,
+      "width": 1015.0,
+      "height": 570.93,
+      "seed": 595910231,
+      "version": 1,
+      "versionNonce": 1059859160,
+      "fileId": "../assets/evolution/stand-film.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0039",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b0h",
+      "boundElements": []
+    },
+    {
+      "id": "evo0046",
+      "type": "text",
+      "x": 1729.0,
+      "y": 3343.55,
+      "width": 465.7,
+      "height": 64.68,
+      "seed": 982700332,
+      "version": 1,
+      "versionNonce": 652373382,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "Somewhere to stand",
+      "originalText": "Somewhere to stand",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0039",
+      "index": "b0i",
+      "boundElements": []
+    },
+    {
+      "id": "evo0047",
+      "type": "arrow",
+      "x": 2767.8,
+      "y": 3042.68,
+      "width": 568.4,
+      "height": 0.0,
+      "seed": 364052763,
+      "version": 1,
+      "versionNonce": 671140678,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          568.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0039",
+      "index": "b0j",
+      "boundElements": []
+    },
+    {
+      "id": "evo0048",
+      "type": "line",
+      "x": 3364.2,
+      "y": 3042.68,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 905617347,
+      "version": 1,
+      "versionNonce": 259112779,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0039",
+      "index": "b0k",
+      "boundElements": []
+    },
+    {
+      "id": "evo0049",
+      "type": "text",
+      "x": 2811.9,
+      "y": 2901.98,
+      "width": 508.2,
+      "height": 115.5,
+      "seed": 1029690618,
+      "version": 1,
+      "versionNonce": 163922995,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 46.2,
+      "lineHeight": 1.25,
+      "text": "Turn your head and the\nroom ran out",
+      "originalText": "Turn your head and the\nroom ran out",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0039",
+      "index": "b0l",
+      "boundElements": []
+    },
+    {
+      "id": "evo0050",
+      "type": "image",
+      "x": 3388.0,
+      "y": 2757.22,
+      "width": 1015.0,
+      "height": 570.93,
+      "seed": 236939290,
+      "version": 1,
+      "versionNonce": 969841699,
+      "fileId": "../hosted-media/gallery/wide.jpg",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0039",
+      "index": "b0m",
+      "boundElements": []
+    },
+    {
+      "id": "evo0051",
+      "type": "text",
+      "x": 3388.0,
+      "y": 3343.55,
+      "width": 310.46,
+      "height": 64.68,
+      "seed": 1036278212,
+      "version": 1,
+      "versionNonce": 397240748,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "A whole room",
+      "originalText": "A whole room",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0039",
+      "index": "b0n",
+      "boundElements": []
+    },
+    {
+      "id": "evo0052",
+      "type": "arrow",
+      "x": 4426.8,
+      "y": 3042.68,
+      "width": 568.4,
+      "height": 0.0,
+      "seed": 262371280,
+      "version": 1,
+      "versionNonce": 128776259,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          568.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0039",
+      "index": "b0o",
+      "boundElements": []
+    },
+    {
+      "id": "evo0053",
+      "type": "line",
+      "x": 5023.2,
+      "y": 3042.68,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 573424879,
+      "version": 1,
+      "versionNonce": 145961552,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0039",
+      "index": "b0p",
+      "boundElements": []
+    },
+    {
+      "id": "evo0054",
+      "type": "text",
+      "x": 4470.9,
+      "y": 2901.98,
+      "width": 508.2,
+      "height": 115.5,
+      "seed": 884105070,
+      "version": 1,
+      "versionNonce": 61654604,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 46.2,
+      "lineHeight": 1.25,
+      "text": "Complete, but an empty\nshowroom",
+      "originalText": "Complete, but an empty\nshowroom",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0039",
+      "index": "b0q",
+      "boundElements": []
+    },
+    {
+      "id": "evo0055",
+      "type": "image",
+      "x": 5047.0,
+      "y": 2757.22,
+      "width": 1015.0,
+      "height": 570.93,
+      "seed": 52755683,
+      "version": 1,
+      "versionNonce": 322959,
+      "fileId": "../assets/evolution/lamp-night.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0039",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b0r",
+      "boundElements": []
+    },
+    {
+      "id": "evo0056",
+      "type": "text",
+      "x": 5047.0,
+      "y": 3343.55,
+      "width": 491.57,
+      "height": 64.68,
+      "seed": 981166715,
+      "version": 1,
+      "versionNonce": 685384901,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "Somebody lives here",
+      "originalText": "Somebody lives here",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0039",
+      "index": "b0s",
+      "boundElements": []
+    },
+    {
+      "id": "evo0057",
+      "type": "arrow",
+      "x": 6085.8,
+      "y": 3042.68,
+      "width": 568.4,
+      "height": 0.0,
+      "seed": 282469671,
+      "version": 1,
+      "versionNonce": 631162072,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          568.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0039",
+      "index": "b0t",
+      "boundElements": []
+    },
+    {
+      "id": "evo0058",
+      "type": "line",
+      "x": 6682.2,
+      "y": 3042.68,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 340396233,
+      "version": 1,
+      "versionNonce": 248892739,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0039",
+      "index": "b0u",
+      "boundElements": []
+    },
+    {
+      "id": "evo0059",
+      "type": "text",
+      "x": 6106.8,
+      "y": 2901.98,
+      "width": 554.4,
+      "height": 115.5,
+      "seed": 221657036,
+      "version": 1,
+      "versionNonce": 509526907,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 46.2,
+      "lineHeight": 1.25,
+      "text": "The lamp fought the film\nfor the light",
+      "originalText": "The lamp fought the film\nfor the light",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0039",
+      "index": "b0v",
+      "boundElements": []
+    },
+    {
+      "id": "evo0060",
+      "type": "image",
+      "x": 6706.0,
+      "y": 2757.22,
+      "width": 1015.0,
+      "height": 570.93,
+      "seed": 522479166,
+      "version": 1,
+      "versionNonce": 960721492,
+      "fileId": "../hosted-media/gallery/home-dark.jpg",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0039",
+      "index": "b0w",
+      "boundElements": []
+    },
+    {
+      "id": "evo0061",
+      "type": "text",
+      "x": 6706.0,
+      "y": 3343.55,
+      "width": 491.57,
+      "height": 64.68,
+      "seed": 824344169,
+      "version": 1,
+      "versionNonce": 129132311,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "Candles, not a lamp",
+      "originalText": "Candles, not a lamp",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0039",
+      "index": "b0x",
+      "boundElements": []
+    },
+    {
+      "id": "evo0062",
+      "type": "arrow",
+      "x": 7744.8,
+      "y": 3042.68,
+      "width": 568.4,
+      "height": 0.0,
+      "seed": 28376814,
+      "version": 1,
+      "versionNonce": 965187470,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          568.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0039",
+      "index": "b0y",
+      "boundElements": []
+    },
+    {
+      "id": "evo0063",
+      "type": "line",
+      "x": 8341.2,
+      "y": 3042.68,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 691345141,
+      "version": 1,
+      "versionNonce": 642309779,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0039",
+      "index": "b0z",
+      "boundElements": []
+    },
+    {
+      "id": "evo0064",
+      "type": "text",
+      "x": 7754.25,
+      "y": 2901.98,
+      "width": 577.5,
+      "height": 115.5,
+      "seed": 401783317,
+      "version": 1,
+      "versionNonce": 334653708,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 46.2,
+      "lineHeight": 1.25,
+      "text": "It looked like a gallery,\nnot a listening room",
+      "originalText": "It looked like a gallery,\nnot a listening room",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0039",
+      "index": "b10",
+      "boundElements": []
+    },
+    {
+      "id": "evo0065",
+      "type": "image",
+      "x": 8365.0,
+      "y": 2619.4,
+      "width": 1505.0,
+      "height": 846.57,
+      "seed": 530389973,
+      "version": 1,
+      "versionNonce": 218509224,
+      "fileId": "../assets/evolution/treated-night.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0039",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b11",
+      "boundElements": []
+    },
+    {
+      "id": "evo0066",
+      "type": "text",
+      "x": 8365.0,
+      "y": 3481.37,
+      "width": 646.8,
+      "height": 64.68,
+      "seed": 866269200,
+      "version": 1,
+      "versionNonce": 908647879,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 51.74,
+      "lineHeight": 1.25,
+      "text": "A room made for listening",
+      "originalText": "A room made for listening",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0039",
+      "index": "b12",
+      "boundElements": []
+    },
+    {
+      "id": "evo0067",
+      "type": "text",
+      "x": 8365.0,
+      "y": 3550.24,
+      "width": 1096.97,
+      "height": 51.74,
+      "seed": 255100023,
+      "version": 1,
+      "versionNonce": 298134412,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 41.4,
+      "lineHeight": 1.25,
+      "text": "Oak, wool and linen, painted. Only the light is code.",
+      "originalText": "Oak, wool and linen, painted. Only the light is code.",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#868e96",
+      "frameId": "evo0039",
+      "index": "b13",
+      "boundElements": []
+    },
+    {
+      "id": "evo0039",
+      "type": "frame",
+      "x": 0.0,
+      "y": 2549.4,
+      "width": 9940.0,
+      "height": 1122.58,
+      "seed": 489480492,
+      "version": 1,
+      "versionNonce": 671879316,
+      "name": "Painting the room",
+      "index": "b14",
+      "boundElements": []
+    },
+    {
+      "id": "evo0068",
+      "type": "arrow",
+      "x": 9170.0,
+      "y": 2136.4,
+      "width": 8592.5,
+      "height": 211.4,
+      "seed": 117472735,
+      "version": 1,
+      "versionNonce": 1008470568,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          147.0
+        ],
+        [
+          -8592.5,
+          147.0
+        ],
+        [
+          -8592.5,
+          211.4
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b15",
+      "boundElements": []
+    },
+    {
+      "id": "evo0069",
+      "type": "line",
+      "x": 577.5,
+      "y": 2409.4,
+      "width": 93.17,
+      "height": 84.7,
+      "seed": 174198144,
+      "version": 1,
+      "versionNonce": 385797050,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -46.59,
+          -84.7
+        ],
+        [
+          46.59,
+          -84.7
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "index": "b16",
+      "boundElements": []
+    },
+    {
+      "id": "evo0070",
+      "type": "text",
+      "x": 3990.0,
+      "y": 2167.9,
+      "width": 1960.0,
+      "height": 87.5,
+      "seed": 52897435,
+      "version": 1,
+      "versionNonce": 953267042,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 70.0,
+      "lineHeight": 1.25,
+      "text": "A place feels real when it is painted, so we painted one",
+      "originalText": "A place feels real when it is painted, so we painted one",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#1e1e1e",
+      "index": "b17",
+      "boundElements": []
+    },
+    {
+      "id": "evo0071",
+      "type": "text",
+      "x": 336.0,
+      "y": 4021.98,
+      "width": 1575.0,
+      "height": 157.5,
+      "seed": 85715052,
+      "version": 1,
+      "versionNonce": 870503332,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 126.0,
+      "lineHeight": 1.25,
+      "text": "Then, five things at once",
+      "originalText": "Then, five things at once",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "index": "b18",
+      "boundElements": []
+    },
+    {
+      "id": "evo0072",
+      "type": "text",
+      "x": 5411.0,
+      "y": 4021.98,
+      "width": 1323.0,
+      "height": 157.5,
+      "seed": 623359180,
+      "version": 1,
+      "versionNonce": 752030022,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 126.0,
+      "lineHeight": 1.25,
+      "text": "Last, the room itself",
+      "originalText": "Last, the room itself",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "index": "b19",
+      "boundElements": []
+    },
+    {
+      "id": "evo0074",
+      "type": "image",
+      "x": 406.0,
+      "y": 4399.98,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 594496171,
+      "version": 1,
+      "versionNonce": 507060887,
+      "fileId": "../assets/evolution/lamp-day.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0073",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b1A",
+      "boundElements": []
+    },
+    {
+      "id": "evo0075",
+      "type": "text",
+      "x": 406.0,
+      "y": 4750.07,
+      "width": 504.9,
+      "height": 54.88,
+      "seed": 946689869,
+      "version": 1,
+      "versionNonce": 574180568,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "Everything made a noise",
+      "originalText": "Everything made a noise",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0073",
+      "index": "b1B",
+      "boundElements": []
+    },
+    {
+      "id": "evo0076",
+      "type": "arrow",
+      "x": 1024.8,
+      "y": 4567.32,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 465671060,
+      "version": 1,
+      "versionNonce": 156466722,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0073",
+      "index": "b1C",
+      "boundElements": []
+    },
+    {
+      "id": "evo0077",
+      "type": "line",
+      "x": 1309.7,
+      "y": 4567.32,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 901774690,
+      "version": 1,
+      "versionNonce": 776815348,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0073",
+      "index": "b1D",
+      "boundElements": []
+    },
+    {
+      "id": "evo0078",
+      "type": "text",
+      "x": 1039.85,
+      "y": 4444.12,
+      "width": 254.8,
+      "height": 98.0,
+      "seed": 13219572,
+      "version": 1,
+      "versionNonce": 298574335,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "It competed\nwith the song",
+      "originalText": "It competed\nwith the song",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0073",
+      "index": "b1E",
+      "boundElements": []
+    },
+    {
+      "id": "evo0079",
+      "type": "image",
+      "x": 1333.5,
+      "y": 4399.98,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 134456713,
+      "version": 1,
+      "versionNonce": 936060022,
+      "fileId": "../assets/evolution/stand-film.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0073",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b1F",
+      "boundElements": []
+    },
+    {
+      "id": "evo0080",
+      "type": "text",
+      "x": 1333.5,
+      "y": 4750.07,
+      "width": 307.33,
+      "height": 54.88,
+      "seed": 123053936,
+      "version": 1,
+      "versionNonce": 570629697,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "Only the music",
+      "originalText": "Only the music",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0073",
+      "index": "b1G",
+      "boundElements": []
+    },
+    {
+      "id": "evo0081",
+      "type": "arrow",
+      "x": 1952.3,
+      "y": 4567.32,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 596305525,
+      "version": 1,
+      "versionNonce": 784124680,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0073",
+      "index": "b1H",
+      "boundElements": []
+    },
+    {
+      "id": "evo0082",
+      "type": "line",
+      "x": 2237.2,
+      "y": 4567.32,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 211026204,
+      "version": 1,
+      "versionNonce": 141372647,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0073",
+      "index": "b1I",
+      "boundElements": []
+    },
+    {
+      "id": "evo0083",
+      "type": "text",
+      "x": 1947.75,
+      "y": 4444.12,
+      "width": 294.0,
+      "height": 98.0,
+      "seed": 308296508,
+      "version": 1,
+      "versionNonce": 210474457,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "Dead before you\npressed play",
+      "originalText": "Dead before you\npressed play",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0073",
+      "index": "b1J",
+      "boundElements": []
+    },
+    {
+      "id": "evo0084",
+      "type": "image",
+      "x": 2261.0,
+      "y": 4399.98,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 998711088,
+      "version": 1,
+      "versionNonce": 997767759,
+      "fileId": "../assets/evolution/steel-unit.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0073",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b1K",
+      "boundElements": []
+    },
+    {
+      "id": "evo0085",
+      "type": "text",
+      "x": 2261.0,
+      "y": 4750.07,
+      "width": 307.33,
+      "height": 54.88,
+      "seed": 988836389,
+      "version": 1,
+      "versionNonce": 161054397,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "A far-off hush",
+      "originalText": "A far-off hush",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0073",
+      "index": "b1L",
+      "boundElements": []
+    },
+    {
+      "id": "evo0086",
+      "type": "arrow",
+      "x": 2879.8,
+      "y": 4567.32,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 842163503,
+      "version": 1,
+      "versionNonce": 427224173,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0073",
+      "index": "b1M",
+      "boundElements": []
+    },
+    {
+      "id": "evo0087",
+      "type": "line",
+      "x": 3164.7,
+      "y": 4567.32,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 36154702,
+      "version": 1,
+      "versionNonce": 1812992,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0073",
+      "index": "b1N",
+      "boundElements": []
+    },
+    {
+      "id": "evo0088",
+      "type": "text",
+      "x": 2894.85,
+      "y": 4444.12,
+      "width": 254.8,
+      "height": 98.0,
+      "seed": 461303399,
+      "version": 1,
+      "versionNonce": 662571689,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "Pressing play\nwas a jolt",
+      "originalText": "Pressing play\nwas a jolt",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0073",
+      "index": "b1O",
+      "boundElements": []
+    },
+    {
+      "id": "evo0089",
+      "type": "image",
+      "x": 3188.5,
+      "y": 4399.98,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 596714002,
+      "version": 1,
+      "versionNonce": 439281684,
+      "fileId": "../assets/evolution/sound-board.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0073",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b1P",
+      "boundElements": []
+    },
+    {
+      "id": "evo0090",
+      "type": "text",
+      "x": 3188.5,
+      "y": 4750.07,
+      "width": 526.85,
+      "height": 54.88,
+      "seed": 24083163,
+      "version": 1,
+      "versionNonce": 851255696,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "A board to mix it by ear",
+      "originalText": "A board to mix it by ear",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0073",
+      "index": "b1Q",
+      "boundElements": []
+    },
+    {
+      "id": "evo0091",
+      "type": "arrow",
+      "x": 3807.3,
+      "y": 4567.32,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 675578880,
+      "version": 1,
+      "versionNonce": 322037006,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0073",
+      "index": "b1R",
+      "boundElements": []
+    },
+    {
+      "id": "evo0092",
+      "type": "line",
+      "x": 4092.2,
+      "y": 4567.32,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 515987908,
+      "version": 1,
+      "versionNonce": 997189208,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0073",
+      "index": "b1S",
+      "boundElements": []
+    },
+    {
+      "id": "evo0093",
+      "type": "text",
+      "x": 3822.35,
+      "y": 4493.12,
+      "width": 254.8,
+      "height": 49.0,
+      "seed": 331028356,
+      "version": 1,
+      "versionNonce": 145279121,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "Too much echo",
+      "originalText": "Too much echo",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0073",
+      "index": "b1T",
+      "boundElements": []
+    },
+    {
+      "id": "evo0094",
+      "type": "image",
+      "x": 4116.0,
+      "y": 4399.98,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 290020629,
+      "version": 1,
+      "versionNonce": 154790176,
+      "fileId": "../assets/evolution/sound-now.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0073",
+      "link": "/prototypes/e7e8p5tfv5qac5f4/artifacts/26zykykdrmam9q3b",
+      "customData": {
+        "viewport": 1440
+      },
+      "index": "b1U",
+      "boundElements": []
+    },
+    {
+      "id": "evo0095",
+      "type": "text",
+      "x": 4116.0,
+      "y": 4750.07,
+      "width": 548.8,
+      "height": 54.88,
+      "seed": 289428663,
+      "version": 1,
+      "versionNonce": 462602320,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "The mix now, warm and dry",
+      "originalText": "The mix now, warm and dry",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0073",
+      "index": "b1V",
+      "boundElements": []
+    },
+    {
+      "id": "evo0073",
+      "type": "frame",
+      "x": 336.0,
+      "y": 4329.98,
+      "width": 4445.0,
+      "height": 544.96,
+      "seed": 174744871,
+      "version": 1,
+      "versionNonce": 429497430,
+      "name": "The sound",
+      "index": "b1W",
+      "boundElements": []
+    },
+    {
+      "id": "evo0097",
+      "type": "image",
+      "x": 406.0,
+      "y": 5091.95,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 70514845,
+      "version": 1,
+      "versionNonce": 623404439,
+      "fileId": "../assets/evolution/film-ocean.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0096",
+      "index": "b1X",
+      "boundElements": []
+    },
+    {
+      "id": "evo0098",
+      "type": "text",
+      "x": 406.0,
+      "y": 5442.04,
+      "width": 285.38,
+      "height": 54.88,
+      "seed": 240725916,
+      "version": 1,
+      "versionNonce": 1047736107,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "Found footage",
+      "originalText": "Found footage",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0096",
+      "index": "b1Y",
+      "boundElements": []
+    },
+    {
+      "id": "evo0099",
+      "type": "arrow",
+      "x": 1024.8,
+      "y": 5259.29,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 78369403,
+      "version": 1,
+      "versionNonce": 195794281,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0096",
+      "index": "b1Z",
+      "boundElements": []
+    },
+    {
+      "id": "evo0100",
+      "type": "line",
+      "x": 1309.7,
+      "y": 5259.29,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 130600912,
+      "version": 1,
+      "versionNonce": 1011957904,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0096",
+      "index": "b1a",
+      "boundElements": []
+    },
+    {
+      "id": "evo0101",
+      "type": "text",
+      "x": 1030.05,
+      "y": 5136.09,
+      "width": 274.4,
+      "height": 98.0,
+      "seed": 1006330127,
+      "version": 1,
+      "versionNonce": 323708445,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "It looked like\na dozen films",
+      "originalText": "It looked like\na dozen films",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0096",
+      "index": "b1b",
+      "boundElements": []
+    },
+    {
+      "id": "evo0102",
+      "type": "image",
+      "x": 1333.5,
+      "y": 5091.95,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 911093848,
+      "version": 1,
+      "versionNonce": 210316258,
+      "fileId": "../assets/evolution/film-noir.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0096",
+      "index": "b1c",
+      "boundElements": []
+    },
+    {
+      "id": "evo0103",
+      "type": "text",
+      "x": 1333.5,
+      "y": 5442.04,
+      "width": 526.85,
+      "height": 54.88,
+      "seed": 721958839,
+      "version": 1,
+      "versionNonce": 111157419,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "One look for each record",
+      "originalText": "One look for each record",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0096",
+      "index": "b1d",
+      "boundElements": []
+    },
+    {
+      "id": "evo0104",
+      "type": "arrow",
+      "x": 1952.3,
+      "y": 5259.29,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 1006967740,
+      "version": 1,
+      "versionNonce": 124628553,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0096",
+      "index": "b1e",
+      "boundElements": []
+    },
+    {
+      "id": "evo0105",
+      "type": "line",
+      "x": 2237.2,
+      "y": 5259.29,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 421120871,
+      "version": 1,
+      "versionNonce": 265724714,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0096",
+      "index": "b1f",
+      "boundElements": []
+    },
+    {
+      "id": "evo0106",
+      "type": "text",
+      "x": 1957.55,
+      "y": 5136.09,
+      "width": 274.4,
+      "height": 98.0,
+      "seed": 150297510,
+      "version": 1,
+      "versionNonce": 422318776,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "It stopped\nafter a minute",
+      "originalText": "It stopped\nafter a minute",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0096",
+      "index": "b1g",
+      "boundElements": []
+    },
+    {
+      "id": "evo0107",
+      "type": "image",
+      "x": 2261.0,
+      "y": 5091.95,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 306145879,
+      "version": 1,
+      "versionNonce": 130724840,
+      "fileId": "../assets/evolution/film-child.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0096",
+      "index": "b1h",
+      "boundElements": []
+    },
+    {
+      "id": "evo0108",
+      "type": "text",
+      "x": 2261.0,
+      "y": 5442.04,
+      "width": 548.8,
+      "height": 54.88,
+      "seed": 753567155,
+      "version": 1,
+      "versionNonce": 325756086,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "A film for the whole song",
+      "originalText": "A film for the whole song",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0096",
+      "index": "b1i",
+      "boundElements": []
+    },
+    {
+      "id": "evo0109",
+      "type": "arrow",
+      "x": 2879.8,
+      "y": 5259.29,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 130527120,
+      "version": 1,
+      "versionNonce": 975312783,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0096",
+      "index": "b1j",
+      "boundElements": []
+    },
+    {
+      "id": "evo0110",
+      "type": "line",
+      "x": 3164.7,
+      "y": 5259.29,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 783503539,
+      "version": 1,
+      "versionNonce": 937029885,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0096",
+      "index": "b1k",
+      "boundElements": []
+    },
+    {
+      "id": "evo0111",
+      "type": "text",
+      "x": 2904.65,
+      "y": 5136.09,
+      "width": 235.2,
+      "height": 98.0,
+      "seed": 421520356,
+      "version": 1,
+      "versionNonce": 236147789,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "The old film\njuddered",
+      "originalText": "The old film\njuddered",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0096",
+      "index": "b1l",
+      "boundElements": []
+    },
+    {
+      "id": "evo0112",
+      "type": "image",
+      "x": 3188.5,
+      "y": 5091.95,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 862710093,
+      "version": 1,
+      "versionNonce": 696774165,
+      "fileId": "../assets/evolution/film-slow.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0096",
+      "index": "b1m",
+      "boundElements": []
+    },
+    {
+      "id": "evo0113",
+      "type": "text",
+      "x": 3188.5,
+      "y": 5442.04,
+      "width": 395.14,
+      "height": 54.88,
+      "seed": 273044187,
+      "version": 1,
+      "versionNonce": 86572102,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "Smooth, on purpose",
+      "originalText": "Smooth, on purpose",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0096",
+      "index": "b1n",
+      "boundElements": []
+    },
+    {
+      "id": "evo0114",
+      "type": "arrow",
+      "x": 3807.3,
+      "y": 5259.29,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 136919480,
+      "version": 1,
+      "versionNonce": 389267096,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0096",
+      "index": "b1o",
+      "boundElements": []
+    },
+    {
+      "id": "evo0115",
+      "type": "line",
+      "x": 4092.2,
+      "y": 5259.29,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 608355453,
+      "version": 1,
+      "versionNonce": 53642969,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0096",
+      "index": "b1p",
+      "boundElements": []
+    },
+    {
+      "id": "evo0116",
+      "type": "text",
+      "x": 3822.35,
+      "y": 5136.09,
+      "width": 254.8,
+      "height": 98.0,
+      "seed": 446730458,
+      "version": 1,
+      "versionNonce": 584995376,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "No beginning,\nno end",
+      "originalText": "No beginning,\nno end",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0096",
+      "index": "b1q",
+      "boundElements": []
+    },
+    {
+      "id": "evo0117",
+      "type": "image",
+      "x": 4116.0,
+      "y": 5091.95,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 1067609937,
+      "version": 1,
+      "versionNonce": 849586914,
+      "fileId": "../assets/evolution/noir-first.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0096",
+      "index": "b1r",
+      "boundElements": []
+    },
+    {
+      "id": "evo0118",
+      "type": "text",
+      "x": 4116.0,
+      "y": 5442.04,
+      "width": 460.99,
+      "height": 54.88,
+      "seed": 108938831,
+      "version": 1,
+      "versionNonce": 588425542,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "A title and an ending",
+      "originalText": "A title and an ending",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0096",
+      "index": "b1s",
+      "boundElements": []
+    },
+    {
+      "id": "evo0096",
+      "type": "frame",
+      "x": 336.0,
+      "y": 5021.95,
+      "width": 4445.0,
+      "height": 544.96,
+      "seed": 162083187,
+      "version": 1,
+      "versionNonce": 155196060,
+      "name": "The films",
+      "index": "b1t",
+      "boundElements": []
+    },
+    {
+      "id": "evo0120",
+      "type": "image",
+      "x": 406.0,
+      "y": 5783.91,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 468749820,
+      "version": 1,
+      "versionNonce": 756787788,
+      "fileId": "../assets/evolution/paper-sleeve.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0119",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b1u",
+      "boundElements": []
+    },
+    {
+      "id": "evo0121",
+      "type": "text",
+      "x": 406.0,
+      "y": 6134.0,
+      "width": 373.18,
+      "height": 54.88,
+      "seed": 730524898,
+      "version": 1,
+      "versionNonce": 94778593,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "A sheet of lyrics",
+      "originalText": "A sheet of lyrics",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0119",
+      "index": "b1v",
+      "boundElements": []
+    },
+    {
+      "id": "evo0122",
+      "type": "arrow",
+      "x": 1024.8,
+      "y": 5951.25,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 197361313,
+      "version": 1,
+      "versionNonce": 492487721,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0119",
+      "index": "b1w",
+      "boundElements": []
+    },
+    {
+      "id": "evo0123",
+      "type": "line",
+      "x": 1309.7,
+      "y": 5951.25,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 823707400,
+      "version": 1,
+      "versionNonce": 430397382,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0119",
+      "index": "b1x",
+      "boundElements": []
+    },
+    {
+      "id": "evo0124",
+      "type": "text",
+      "x": 1069.25,
+      "y": 5828.05,
+      "width": 196.0,
+      "height": 98.0,
+      "seed": 46251052,
+      "version": 1,
+      "versionNonce": 1067132249,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "Nothing to\nchoose",
+      "originalText": "Nothing to\nchoose",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0119",
+      "index": "b1y",
+      "boundElements": []
+    },
+    {
+      "id": "evo0125",
+      "type": "image",
+      "x": 1333.5,
+      "y": 5783.91,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 465649928,
+      "version": 1,
+      "versionNonce": 352541824,
+      "fileId": "../assets/evolution/crate.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0119",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b1z",
+      "boundElements": []
+    },
+    {
+      "id": "evo0126",
+      "type": "text",
+      "x": 1333.5,
+      "y": 6134.0,
+      "width": 153.66,
+      "height": 54.88,
+      "seed": 177791905,
+      "version": 1,
+      "versionNonce": 353488644,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "A crate",
+      "originalText": "A crate",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0119",
+      "index": "b20",
+      "boundElements": []
+    },
+    {
+      "id": "evo0127",
+      "type": "arrow",
+      "x": 1952.3,
+      "y": 5951.25,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 870928372,
+      "version": 1,
+      "versionNonce": 26729836,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0119",
+      "index": "b21",
+      "boundElements": []
+    },
+    {
+      "id": "evo0128",
+      "type": "line",
+      "x": 2237.2,
+      "y": 5951.25,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 319864722,
+      "version": 1,
+      "versionNonce": 1070001490,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0119",
+      "index": "b22",
+      "boundElements": []
+    },
+    {
+      "id": "evo0129",
+      "type": "text",
+      "x": 1996.75,
+      "y": 5828.05,
+      "width": 196.0,
+      "height": 98.0,
+      "seed": 197451727,
+      "version": 1,
+      "versionNonce": 770080690,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "It hid the\nrecords",
+      "originalText": "It hid the\nrecords",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0119",
+      "index": "b23",
+      "boundElements": []
+    },
+    {
+      "id": "evo0130",
+      "type": "image",
+      "x": 2261.0,
+      "y": 5783.91,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 592387866,
+      "version": 1,
+      "versionNonce": 692846945,
+      "fileId": "../assets/evolution/shelf-dimmed.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0119",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b24",
+      "boundElements": []
+    },
+    {
+      "id": "evo0131",
+      "type": "text",
+      "x": 2261.0,
+      "y": 6134.0,
+      "width": 153.66,
+      "height": 54.88,
+      "seed": 250920027,
+      "version": 1,
+      "versionNonce": 286529375,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "A shelf",
+      "originalText": "A shelf",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0119",
+      "index": "b25",
+      "boundElements": []
+    },
+    {
+      "id": "evo0132",
+      "type": "arrow",
+      "x": 2879.8,
+      "y": 5951.25,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 686308931,
+      "version": 1,
+      "versionNonce": 341255916,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0119",
+      "index": "b26",
+      "boundElements": []
+    },
+    {
+      "id": "evo0133",
+      "type": "line",
+      "x": 3164.7,
+      "y": 5951.25,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 858313486,
+      "version": 1,
+      "versionNonce": 22965316,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0119",
+      "index": "b27",
+      "boundElements": []
+    },
+    {
+      "id": "evo0134",
+      "type": "text",
+      "x": 2894.85,
+      "y": 5828.05,
+      "width": 254.8,
+      "height": 98.0,
+      "seed": 1070752573,
+      "version": 1,
+      "versionNonce": 682206549,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "It dimmed the\nroom",
+      "originalText": "It dimmed the\nroom",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0119",
+      "index": "b28",
+      "boundElements": []
+    },
+    {
+      "id": "evo0135",
+      "type": "image",
+      "x": 3188.5,
+      "y": 5783.91,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 689344929,
+      "version": 1,
+      "versionNonce": 454481846,
+      "fileId": "../assets/evolution/shelf-on-wall.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0119",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b29",
+      "boundElements": []
+    },
+    {
+      "id": "evo0136",
+      "type": "text",
+      "x": 3188.5,
+      "y": 6134.0,
+      "width": 482.94,
+      "height": 54.88,
+      "seed": 400854694,
+      "version": 1,
+      "versionNonce": 983223100,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "On the room’s own wall",
+      "originalText": "On the room’s own wall",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0119",
+      "index": "b2A",
+      "boundElements": []
+    },
+    {
+      "id": "evo0137",
+      "type": "arrow",
+      "x": 3807.3,
+      "y": 5951.25,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 655688663,
+      "version": 1,
+      "versionNonce": 687160209,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0119",
+      "index": "b2B",
+      "boundElements": []
+    },
+    {
+      "id": "evo0138",
+      "type": "line",
+      "x": 4092.2,
+      "y": 5951.25,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 1063420361,
+      "version": 1,
+      "versionNonce": 414036199,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0119",
+      "index": "b2C",
+      "boundElements": []
+    },
+    {
+      "id": "evo0139",
+      "type": "text",
+      "x": 3822.35,
+      "y": 5828.05,
+      "width": 254.8,
+      "height": 98.0,
+      "seed": 207817510,
+      "version": 1,
+      "versionNonce": 858117486,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "It vanished,\nthen appeared",
+      "originalText": "It vanished,\nthen appeared",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0119",
+      "index": "b2D",
+      "boundElements": []
+    },
+    {
+      "id": "evo0140",
+      "type": "image",
+      "x": 4116.0,
+      "y": 5783.91,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 466049075,
+      "version": 1,
+      "versionNonce": 737563259,
+      "fileId": "../assets/breakdown/flight-2.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0119",
+      "index": "b2E",
+      "boundElements": []
+    },
+    {
+      "id": "evo0141",
+      "type": "text",
+      "x": 4116.0,
+      "y": 6134.0,
+      "width": 482.94,
+      "height": 54.88,
+      "seed": 761354306,
+      "version": 1,
+      "versionNonce": 978839880,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "You watch it fly there",
+      "originalText": "You watch it fly there",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0119",
+      "index": "b2F",
+      "boundElements": []
+    },
+    {
+      "id": "evo0119",
+      "type": "frame",
+      "x": 336.0,
+      "y": 5713.91,
+      "width": 4445.0,
+      "height": 544.96,
+      "seed": 40512887,
+      "version": 1,
+      "versionNonce": 118116757,
+      "name": "The records",
+      "index": "b2G",
+      "boundElements": []
+    },
+    {
+      "id": "evo0143",
+      "type": "image",
+      "x": 406.0,
+      "y": 6475.88,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 50696926,
+      "version": 1,
+      "versionNonce": 870416257,
+      "fileId": "../assets/evolution/lamp-night.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0142",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b2H",
+      "boundElements": []
+    },
+    {
+      "id": "evo0144",
+      "type": "text",
+      "x": 406.0,
+      "y": 6825.97,
+      "width": 373.18,
+      "height": 54.88,
+      "seed": 918928132,
+      "version": 1,
+      "versionNonce": 1013249900,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "Light on the beat",
+      "originalText": "Light on the beat",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0142",
+      "index": "b2I",
+      "boundElements": []
+    },
+    {
+      "id": "evo0145",
+      "type": "arrow",
+      "x": 1024.8,
+      "y": 6643.22,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 950132991,
+      "version": 1,
+      "versionNonce": 50299984,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0142",
+      "index": "b2J",
+      "boundElements": []
+    },
+    {
+      "id": "evo0146",
+      "type": "line",
+      "x": 1309.7,
+      "y": 6643.22,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 597174259,
+      "version": 1,
+      "versionNonce": 265995483,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0142",
+      "index": "b2K",
+      "boundElements": []
+    },
+    {
+      "id": "evo0147",
+      "type": "text",
+      "x": 1030.05,
+      "y": 6520.02,
+      "width": 274.4,
+      "height": 98.0,
+      "seed": 190255169,
+      "version": 1,
+      "versionNonce": 753194402,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "It looked like\na visualizer",
+      "originalText": "It looked like\na visualizer",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0142",
+      "index": "b2L",
+      "boundElements": []
+    },
+    {
+      "id": "evo0148",
+      "type": "image",
+      "x": 1333.5,
+      "y": 6475.88,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 866679656,
+      "version": 1,
+      "versionNonce": 1047491560,
+      "fileId": "../assets/evolution/grey-desk.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0142",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b2M",
+      "boundElements": []
+    },
+    {
+      "id": "evo0149",
+      "type": "text",
+      "x": 1333.5,
+      "y": 6825.97,
+      "width": 285.38,
+      "height": 54.88,
+      "seed": 744030455,
+      "version": 1,
+      "versionNonce": 295672997,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "A mixing desk",
+      "originalText": "A mixing desk",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0142",
+      "index": "b2N",
+      "boundElements": []
+    },
+    {
+      "id": "evo0150",
+      "type": "arrow",
+      "x": 1952.3,
+      "y": 6643.22,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 911889656,
+      "version": 1,
+      "versionNonce": 733180642,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0142",
+      "index": "b2O",
+      "boundElements": []
+    },
+    {
+      "id": "evo0151",
+      "type": "line",
+      "x": 2237.2,
+      "y": 6643.22,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 470971494,
+      "version": 1,
+      "versionNonce": 5124438,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0142",
+      "index": "b2P",
+      "boundElements": []
+    },
+    {
+      "id": "evo0152",
+      "type": "text",
+      "x": 1957.55,
+      "y": 6569.02,
+      "width": 274.4,
+      "height": 49.0,
+      "seed": 845065124,
+      "version": 1,
+      "versionNonce": 892321262,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "A slab of gray",
+      "originalText": "A slab of gray",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0142",
+      "index": "b2Q",
+      "boundElements": []
+    },
+    {
+      "id": "evo0153",
+      "type": "image",
+      "x": 2261.0,
+      "y": 6475.88,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 290264126,
+      "version": 1,
+      "versionNonce": 389945814,
+      "fileId": "../assets/evolution/desk-lit.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0142",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b2R",
+      "boundElements": []
+    },
+    {
+      "id": "evo0154",
+      "type": "text",
+      "x": 2261.0,
+      "y": 6825.97,
+      "width": 329.28,
+      "height": 54.88,
+      "seed": 873114198,
+      "version": 1,
+      "versionNonce": 336291043,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "Lit by the room",
+      "originalText": "Lit by the room",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0142",
+      "index": "b2S",
+      "boundElements": []
+    },
+    {
+      "id": "evo0155",
+      "type": "arrow",
+      "x": 2879.8,
+      "y": 6643.22,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 632313975,
+      "version": 1,
+      "versionNonce": 726503466,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0142",
+      "index": "b2T",
+      "boundElements": []
+    },
+    {
+      "id": "evo0156",
+      "type": "line",
+      "x": 3164.7,
+      "y": 6643.22,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 74766972,
+      "version": 1,
+      "versionNonce": 1006277879,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0142",
+      "index": "b2U",
+      "boundElements": []
+    },
+    {
+      "id": "evo0157",
+      "type": "text",
+      "x": 2885.05,
+      "y": 6471.02,
+      "width": 274.4,
+      "height": 147.0,
+      "seed": 902421934,
+      "version": 1,
+      "versionNonce": 287303054,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "Did I do that,\nor did the\nroom?",
+      "originalText": "Did I do that,\nor did the\nroom?",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0142",
+      "index": "b2V",
+      "boundElements": []
+    },
+    {
+      "id": "evo0158",
+      "type": "image",
+      "x": 3188.5,
+      "y": 6475.88,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 676758513,
+      "version": 1,
+      "versionNonce": 195407714,
+      "fileId": "../hosted-media/breakdown/ocean-piano.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0142",
+      "index": "b2W",
+      "boundElements": []
+    },
+    {
+      "id": "evo0159",
+      "type": "text",
+      "x": 3188.5,
+      "y": 6825.97,
+      "width": 439.04,
+      "height": 54.88,
+      "seed": 845716452,
+      "version": 1,
+      "versionNonce": 294803303,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "Piano up, candles up",
+      "originalText": "Piano up, candles up",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0142",
+      "index": "b2X",
+      "boundElements": []
+    },
+    {
+      "id": "evo0160",
+      "type": "arrow",
+      "x": 3807.3,
+      "y": 6643.22,
+      "width": 256.9,
+      "height": 0.0,
+      "seed": 640686316,
+      "version": 1,
+      "versionNonce": 579856441,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          256.9,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0142",
+      "index": "b2Y",
+      "boundElements": []
+    },
+    {
+      "id": "evo0161",
+      "type": "line",
+      "x": 4092.2,
+      "y": 6643.22,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 314453876,
+      "version": 1,
+      "versionNonce": 1013215509,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0142",
+      "index": "b2Z",
+      "boundElements": []
+    },
+    {
+      "id": "evo0162",
+      "type": "text",
+      "x": 3832.15,
+      "y": 6471.02,
+      "width": 235.2,
+      "height": 147.0,
+      "seed": 739162999,
+      "version": 1,
+      "versionNonce": 773861577,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "You couldn’t\nsee the room\nopen up",
+      "originalText": "You couldn’t\nsee the room\nopen up",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0142",
+      "index": "b2a",
+      "boundElements": []
+    },
+    {
+      "id": "evo0163",
+      "type": "image",
+      "x": 4116.0,
+      "y": 6475.88,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 260631816,
+      "version": 1,
+      "versionNonce": 79110872,
+      "fileId": "../assets/evolution/skylight.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0142",
+      "crop": {
+        "x": 115.55555555555554,
+        "y": 0.0,
+        "width": 728.8888888888889,
+        "height": 410.0,
+        "naturalWidth": 960,
+        "naturalHeight": 410
+      },
+      "index": "b2b",
+      "boundElements": []
+    },
+    {
+      "id": "evo0164",
+      "type": "text",
+      "x": 4116.0,
+      "y": 6825.97,
+      "width": 460.99,
+      "height": 54.88,
+      "seed": 757448377,
+      "version": 1,
+      "versionNonce": 533527377,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "It opens the skylight",
+      "originalText": "It opens the skylight",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0142",
+      "index": "b2c",
+      "boundElements": []
+    },
+    {
+      "id": "evo0142",
+      "type": "frame",
+      "x": 336.0,
+      "y": 6405.88,
+      "width": 4445.0,
+      "height": 544.96,
+      "seed": 297853977,
+      "version": 1,
+      "versionNonce": 954681040,
+      "name": "Conducting",
+      "index": "b2d",
+      "boundElements": []
+    },
+    {
+      "id": "evo0166",
+      "type": "image",
+      "x": 406.0,
+      "y": 7167.84,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 572502786,
+      "version": 1,
+      "versionNonce": 992949735,
+      "fileId": "../assets/evolution/wall-day.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0165",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b2e",
+      "boundElements": []
+    },
+    {
+      "id": "evo0167",
+      "type": "text",
+      "x": 406.0,
+      "y": 7517.93,
+      "width": 439.04,
+      "height": 54.88,
+      "seed": 691969400,
+      "version": 1,
+      "versionNonce": 733628920,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "A button on the wall",
+      "originalText": "A button on the wall",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0165",
+      "index": "b2f",
+      "boundElements": []
+    },
+    {
+      "id": "evo0168",
+      "type": "arrow",
+      "x": 1024.8,
+      "y": 7335.18,
+      "width": 1184.4,
+      "height": 0.0,
+      "seed": 1026610032,
+      "version": 1,
+      "versionNonce": 279471733,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1184.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0165",
+      "index": "b2g",
+      "boundElements": []
+    },
+    {
+      "id": "evo0169",
+      "type": "line",
+      "x": 2237.2,
+      "y": 7335.18,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 421309673,
+      "version": 1,
+      "versionNonce": 252709009,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0165",
+      "index": "b2h",
+      "boundElements": []
+    },
+    {
+      "id": "evo0170",
+      "type": "text",
+      "x": 1386.0,
+      "y": 7260.98,
+      "width": 490.0,
+      "height": 49.0,
+      "seed": 379669698,
+      "version": 1,
+      "versionNonce": 158772661,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "It belonged to a web page",
+      "originalText": "It belonged to a web page",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0165",
+      "index": "b2i",
+      "boundElements": []
+    },
+    {
+      "id": "evo0171",
+      "type": "image",
+      "x": 2261.0,
+      "y": 7167.84,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 259524024,
+      "version": 1,
+      "versionNonce": 766453395,
+      "fileId": "../assets/evolution/control-object.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0165",
+      "crop": {
+        "x": 160.5,
+        "y": 0.0,
+        "width": 288.0,
+        "height": 162.0,
+        "naturalWidth": 609,
+        "naturalHeight": 162
+      },
+      "index": "b2j",
+      "boundElements": []
+    },
+    {
+      "id": "evo0172",
+      "type": "text",
+      "x": 2261.0,
+      "y": 7517.93,
+      "width": 351.23,
+      "height": 54.88,
+      "seed": 281953118,
+      "version": 1,
+      "versionNonce": 534439705,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "A piece of hi-fi",
+      "originalText": "A piece of hi-fi",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0165",
+      "index": "b2k",
+      "boundElements": []
+    },
+    {
+      "id": "evo0173",
+      "type": "arrow",
+      "x": 2879.8,
+      "y": 7335.18,
+      "width": 1184.4,
+      "height": 0.0,
+      "seed": 335067760,
+      "version": 1,
+      "versionNonce": 831201247,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1184.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0165",
+      "index": "b2l",
+      "boundElements": []
+    },
+    {
+      "id": "evo0174",
+      "type": "line",
+      "x": 4092.2,
+      "y": 7335.18,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 339752842,
+      "version": 1,
+      "versionNonce": 350338263,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0165",
+      "index": "b2m",
+      "boundElements": []
+    },
+    {
+      "id": "evo0175",
+      "type": "text",
+      "x": 3221.4,
+      "y": 7260.98,
+      "width": 529.2,
+      "height": 49.0,
+      "seed": 933522620,
+      "version": 1,
+      "versionNonce": 449484477,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 39.2,
+      "lineHeight": 1.25,
+      "text": "Lovely, but always in front",
+      "originalText": "Lovely, but always in front",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0165",
+      "index": "b2n",
+      "boundElements": []
+    },
+    {
+      "id": "evo0176",
+      "type": "image",
+      "x": 4116.0,
+      "y": 7167.84,
+      "width": 595.0,
+      "height": 334.68,
+      "seed": 371100730,
+      "version": 1,
+      "versionNonce": 453074980,
+      "fileId": "../assets/evolution/bar-child.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0165",
+      "index": "b2o",
+      "boundElements": []
+    },
+    {
+      "id": "evo0177",
+      "type": "text",
+      "x": 4116.0,
+      "y": 7517.93,
+      "width": 482.94,
+      "height": 54.88,
+      "seed": 600071653,
+      "version": 1,
+      "versionNonce": 893545442,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 43.9,
+      "lineHeight": 1.25,
+      "text": "A bar that steps aside",
+      "originalText": "A bar that steps aside",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0165",
+      "index": "b2p",
+      "boundElements": []
+    },
+    {
+      "id": "evo0165",
+      "type": "frame",
+      "x": 336.0,
+      "y": 7097.84,
+      "width": 4445.0,
+      "height": 544.96,
+      "seed": 717156082,
+      "version": 1,
+      "versionNonce": 109780446,
+      "name": "The controls",
+      "index": "b2q",
+      "boundElements": []
+    },
+    {
+      "id": "evo0178",
+      "type": "arrow",
+      "x": 9117.5,
+      "y": 3706.98,
+      "width": 8998.5,
+      "height": 3628.2,
+      "seed": 157342148,
+      "version": 1,
+      "versionNonce": 253715133,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          147.0
+        ],
+        [
+          -8998.5,
+          147.0
+        ],
+        [
+          -8998.5,
+          3628.2
+        ],
+        [
+          -8878.1,
+          3628.2
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b2r",
+      "boundElements": []
+    },
+    {
+      "id": "evo0179",
+      "type": "line",
+      "x": 301.0,
+      "y": 7335.18,
+      "width": 84.7,
+      "height": 93.17,
+      "seed": 406543498,
+      "version": 1,
+      "versionNonce": 685839134,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -84.7,
+          -46.59
+        ],
+        [
+          -84.7,
+          46.59
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "index": "b2s",
+      "boundElements": []
+    },
+    {
+      "id": "evo0180",
+      "type": "arrow",
+      "x": 119.0,
+      "y": 4567.32,
+      "width": 120.4,
+      "height": 0.0,
+      "seed": 462840295,
+      "version": 1,
+      "versionNonce": 178428217,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          120.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b2t",
+      "boundElements": []
+    },
+    {
+      "id": "evo0181",
+      "type": "line",
+      "x": 301.0,
+      "y": 4567.32,
+      "width": 84.7,
+      "height": 93.17,
+      "seed": 283540982,
+      "version": 1,
+      "versionNonce": 335607748,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -84.7,
+          -46.59
+        ],
+        [
+          -84.7,
+          46.59
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "index": "b2u",
+      "boundElements": []
+    },
+    {
+      "id": "evo0182",
+      "type": "arrow",
+      "x": 119.0,
+      "y": 5259.29,
+      "width": 120.4,
+      "height": 0.0,
+      "seed": 261153984,
+      "version": 1,
+      "versionNonce": 142715114,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          120.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b2v",
+      "boundElements": []
+    },
+    {
+      "id": "evo0183",
+      "type": "line",
+      "x": 301.0,
+      "y": 5259.29,
+      "width": 84.7,
+      "height": 93.17,
+      "seed": 593694749,
+      "version": 1,
+      "versionNonce": 925354469,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -84.7,
+          -46.59
+        ],
+        [
+          -84.7,
+          46.59
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "index": "b2w",
+      "boundElements": []
+    },
+    {
+      "id": "evo0184",
+      "type": "arrow",
+      "x": 119.0,
+      "y": 5951.25,
+      "width": 120.4,
+      "height": 0.0,
+      "seed": 259919873,
+      "version": 1,
+      "versionNonce": 636532779,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          120.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b2x",
+      "boundElements": []
+    },
+    {
+      "id": "evo0185",
+      "type": "line",
+      "x": 301.0,
+      "y": 5951.25,
+      "width": 84.7,
+      "height": 93.17,
+      "seed": 1031872517,
+      "version": 1,
+      "versionNonce": 834891151,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -84.7,
+          -46.59
+        ],
+        [
+          -84.7,
+          46.59
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "index": "b2y",
+      "boundElements": []
+    },
+    {
+      "id": "evo0186",
+      "type": "arrow",
+      "x": 119.0,
+      "y": 6643.22,
+      "width": 120.4,
+      "height": 0.0,
+      "seed": 705816244,
+      "version": 1,
+      "versionNonce": 996964585,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          120.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b2z",
+      "boundElements": []
+    },
+    {
+      "id": "evo0187",
+      "type": "line",
+      "x": 301.0,
+      "y": 6643.22,
+      "width": 84.7,
+      "height": 93.17,
+      "seed": 318646674,
+      "version": 1,
+      "versionNonce": 752508565,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -84.7,
+          -46.59
+        ],
+        [
+          -84.7,
+          46.59
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "index": "b30",
+      "boundElements": []
+    },
+    {
+      "id": "evo0188",
+      "type": "text",
+      "x": 3832.5,
+      "y": 3738.48,
+      "width": 2275.0,
+      "height": 87.5,
+      "seed": 718109612,
+      "version": 1,
+      "versionNonce": 496471523,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 70.0,
+      "lineHeight": 1.25,
+      "text": "With a room to put it in, everything else could grow side by side",
+      "originalText": "With a room to put it in, everything else could grow side by side",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#1e1e1e",
+      "index": "b31",
+      "boundElements": []
+    },
+    {
+      "id": "evo0190",
+      "type": "image",
+      "x": 7595.0,
+      "y": 4399.98,
+      "width": 997.5,
+      "height": 561.09,
+      "seed": 242308740,
+      "version": 1,
+      "versionNonce": 523624161,
+      "fileId": "../assets/evolution/sea-turning.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "link": "/prototypes/e7e8p5tfv5qac5f4/artifacts/643tmmavs7x7wawx",
+      "customData": {
+        "viewport": 1440
+      },
+      "index": "b32",
+      "boundElements": []
+    },
+    {
+      "id": "evo0191",
+      "type": "text",
+      "x": 7595.0,
+      "y": 4976.47,
+      "width": 380.8,
+      "height": 56.0,
+      "seed": 50981742,
+      "version": 1,
+      "versionNonce": 374268576,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 44.8,
+      "lineHeight": 1.25,
+      "text": "The tide comes in",
+      "originalText": "The tide comes in",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b33",
+      "boundElements": []
+    },
+    {
+      "id": "evo0192",
+      "type": "image",
+      "x": 8872.5,
+      "y": 4399.98,
+      "width": 997.5,
+      "height": 561.09,
+      "seed": 414022139,
+      "version": 1,
+      "versionNonce": 873020921,
+      "fileId": "../assets/evolution/sea-playing.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "crop": {
+        "x": 0.0,
+        "y": 61.5,
+        "width": 960,
+        "height": 540.0,
+        "naturalWidth": 960,
+        "naturalHeight": 663
+      },
+      "index": "b34",
+      "boundElements": []
+    },
+    {
+      "id": "evo0193",
+      "type": "text",
+      "x": 8872.5,
+      "y": 4976.47,
+      "width": 380.8,
+      "height": 56.0,
+      "seed": 363342832,
+      "version": 1,
+      "versionNonce": 212322586,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 44.8,
+      "lineHeight": 1.25,
+      "text": "Ocean of Memories",
+      "originalText": "Ocean of Memories",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b35",
+      "boundElements": []
+    },
+    {
+      "id": "evo0194",
+      "type": "arrow",
+      "x": 8616.3,
+      "y": 4680.53,
+      "width": 187.6,
+      "height": 0.0,
+      "seed": 976808338,
+      "version": 1,
+      "versionNonce": 840174210,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          187.6,
+          0.0
+        ]
+      ],
+      "strokeWidth": 11.2,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0189",
+      "index": "b36",
+      "boundElements": []
+    },
+    {
+      "id": "evo0195",
+      "type": "line",
+      "x": 8848.7,
+      "y": 4680.53,
+      "width": 61.6,
+      "height": 67.76,
+      "seed": 646787727,
+      "version": 1,
+      "versionNonce": 589681035,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -61.6,
+          -33.88
+        ],
+        [
+          -61.6,
+          33.88
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0189",
+      "index": "b37",
+      "boundElements": []
+    },
+    {
+      "id": "evo0196",
+      "type": "image",
+      "x": 7595.0,
+      "y": 5088.47,
+      "width": 997.5,
+      "height": 561.09,
+      "seed": 261564079,
+      "version": 1,
+      "versionNonce": 488319784,
+      "fileId": "../assets/evolution/pier-flare.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "link": "/prototypes/e7e8p5tfv5qac5f4/artifacts/52j87yyb55pxcc4x",
+      "customData": {
+        "viewport": 1440
+      },
+      "index": "b38",
+      "boundElements": []
+    },
+    {
+      "id": "evo0197",
+      "type": "text",
+      "x": 7595.0,
+      "y": 5664.97,
+      "width": 336.0,
+      "height": 56.0,
+      "seed": 985214432,
+      "version": 1,
+      "versionNonce": 198087102,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 44.8,
+      "lineHeight": 1.25,
+      "text": "The film flares",
+      "originalText": "The film flares",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b39",
+      "boundElements": []
+    },
+    {
+      "id": "evo0198",
+      "type": "image",
+      "x": 8872.5,
+      "y": 5088.47,
+      "width": 997.5,
+      "height": 561.09,
+      "seed": 925220767,
+      "version": 1,
+      "versionNonce": 496875527,
+      "fileId": "../assets/evolution/pier-dusk.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "index": "b3A",
+      "boundElements": []
+    },
+    {
+      "id": "evo0199",
+      "type": "text",
+      "x": 8872.5,
+      "y": 5664.97,
+      "width": 268.8,
+      "height": 56.0,
+      "seed": 767490888,
+      "version": 1,
+      "versionNonce": 536761797,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 44.8,
+      "lineHeight": 1.25,
+      "text": "Child’s Play",
+      "originalText": "Child’s Play",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b3B",
+      "boundElements": []
+    },
+    {
+      "id": "evo0200",
+      "type": "arrow",
+      "x": 8616.3,
+      "y": 5369.02,
+      "width": 187.6,
+      "height": 0.0,
+      "seed": 57785889,
+      "version": 1,
+      "versionNonce": 175201673,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          187.6,
+          0.0
+        ]
+      ],
+      "strokeWidth": 11.2,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0189",
+      "index": "b3C",
+      "boundElements": []
+    },
+    {
+      "id": "evo0201",
+      "type": "line",
+      "x": 8848.7,
+      "y": 5369.02,
+      "width": 61.6,
+      "height": 67.76,
+      "seed": 1042561357,
+      "version": 1,
+      "versionNonce": 10744252,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -61.6,
+          -33.88
+        ],
+        [
+          -61.6,
+          33.88
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0189",
+      "index": "b3D",
+      "boundElements": []
+    },
+    {
+      "id": "evo0202",
+      "type": "image",
+      "x": 7595.0,
+      "y": 5776.97,
+      "width": 997.5,
+      "height": 561.09,
+      "seed": 765744775,
+      "version": 1,
+      "versionNonce": 272888599,
+      "fileId": "../assets/evolution/noir-turn.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "link": "/prototypes/e7e8p5tfv5qac5f4/artifacts/52j87yyb55pxcc4x",
+      "customData": {
+        "viewport": 1440
+      },
+      "index": "b3E",
+      "boundElements": []
+    },
+    {
+      "id": "evo0203",
+      "type": "text",
+      "x": 7595.0,
+      "y": 6353.47,
+      "width": 470.4,
+      "height": 56.0,
+      "seed": 789167057,
+      "version": 1,
+      "versionNonce": 827074119,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 44.8,
+      "lineHeight": 1.25,
+      "text": "Headlights sweep past",
+      "originalText": "Headlights sweep past",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b3F",
+      "boundElements": []
+    },
+    {
+      "id": "evo0204",
+      "type": "image",
+      "x": 8872.5,
+      "y": 5776.97,
+      "width": 997.5,
+      "height": 561.09,
+      "seed": 633445355,
+      "version": 1,
+      "versionNonce": 557204189,
+      "fileId": "../assets/evolution/noir-now.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "index": "b3G",
+      "boundElements": []
+    },
+    {
+      "id": "evo0205",
+      "type": "text",
+      "x": 8872.5,
+      "y": 6353.47,
+      "width": 89.6,
+      "height": 56.0,
+      "seed": 1014214248,
+      "version": 1,
+      "versionNonce": 74753312,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 44.8,
+      "lineHeight": 1.25,
+      "text": "Noir",
+      "originalText": "Noir",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b3H",
+      "boundElements": []
+    },
+    {
+      "id": "evo0206",
+      "type": "arrow",
+      "x": 8616.3,
+      "y": 6057.52,
+      "width": 187.6,
+      "height": 0.0,
+      "seed": 781365510,
+      "version": 1,
+      "versionNonce": 853566537,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          187.6,
+          0.0
+        ]
+      ],
+      "strokeWidth": 11.2,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0189",
+      "index": "b3I",
+      "boundElements": []
+    },
+    {
+      "id": "evo0207",
+      "type": "line",
+      "x": 8848.7,
+      "y": 6057.52,
+      "width": 61.6,
+      "height": 67.76,
+      "seed": 973605785,
+      "version": 1,
+      "versionNonce": 1010491154,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -61.6,
+          -33.88
+        ],
+        [
+          -61.6,
+          33.88
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0189",
+      "index": "b3J",
+      "boundElements": []
+    },
+    {
+      "id": "evo0208",
+      "type": "image",
+      "x": 5481.0,
+      "y": 4775.34,
+      "width": 546.0,
+      "height": 307.12,
+      "seed": 263759094,
+      "version": 1,
+      "versionNonce": 15018714,
+      "fileId": "../assets/evolution/place-a1.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "index": "b3K",
+      "boundElements": []
+    },
+    {
+      "id": "evo0209",
+      "type": "text",
+      "x": 5481.0,
+      "y": 5097.86,
+      "width": 127.4,
+      "height": 45.5,
+      "seed": 567243342,
+      "version": 1,
+      "versionNonce": 755193868,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36.4,
+      "lineHeight": 1.25,
+      "text": "A tower",
+      "originalText": "A tower",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b3L",
+      "boundElements": []
+    },
+    {
+      "id": "evo0210",
+      "type": "image",
+      "x": 6069.0,
+      "y": 4775.34,
+      "width": 546.0,
+      "height": 307.12,
+      "seed": 357947123,
+      "version": 1,
+      "versionNonce": 875824556,
+      "fileId": "../assets/evolution/place-c1.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "index": "b3M",
+      "boundElements": []
+    },
+    {
+      "id": "evo0211",
+      "type": "text",
+      "x": 6069.0,
+      "y": 5097.86,
+      "width": 200.2,
+      "height": 45.5,
+      "seed": 817144872,
+      "version": 1,
+      "versionNonce": 999101895,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36.4,
+      "lineHeight": 1.25,
+      "text": "A pump room",
+      "originalText": "A pump room",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b3N",
+      "boundElements": []
+    },
+    {
+      "id": "evo0212",
+      "type": "image",
+      "x": 5481.0,
+      "y": 5215.46,
+      "width": 546.0,
+      "height": 307.12,
+      "seed": 917639152,
+      "version": 1,
+      "versionNonce": 229895000,
+      "fileId": "../assets/evolution/place-b1.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "index": "b3O",
+      "boundElements": []
+    },
+    {
+      "id": "evo0213",
+      "type": "text",
+      "x": 5481.0,
+      "y": 5537.99,
+      "width": 200.2,
+      "height": 45.5,
+      "seed": 996533859,
+      "version": 1,
+      "versionNonce": 750272043,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36.4,
+      "lineHeight": 1.25,
+      "text": "A boathouse",
+      "originalText": "A boathouse",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b3P",
+      "boundElements": []
+    },
+    {
+      "id": "evo0214",
+      "type": "image",
+      "x": 6069.0,
+      "y": 5215.46,
+      "width": 546.0,
+      "height": 307.12,
+      "seed": 824495688,
+      "version": 1,
+      "versionNonce": 606894547,
+      "fileId": "../assets/evolution/place-a2.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "index": "b3Q",
+      "boundElements": []
+    },
+    {
+      "id": "evo0215",
+      "type": "text",
+      "x": 6069.0,
+      "y": 5537.99,
+      "width": 218.4,
+      "height": 45.5,
+      "seed": 584900765,
+      "version": 1,
+      "versionNonce": 790443905,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36.4,
+      "lineHeight": 1.25,
+      "text": "A glasshouse",
+      "originalText": "A glasshouse",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b3R",
+      "boundElements": []
+    },
+    {
+      "id": "evo0216",
+      "type": "image",
+      "x": 5481.0,
+      "y": 5655.59,
+      "width": 546.0,
+      "height": 307.12,
+      "seed": 19200251,
+      "version": 1,
+      "versionNonce": 1030804147,
+      "fileId": "../assets/evolution/place-c2.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "index": "b3S",
+      "boundElements": []
+    },
+    {
+      "id": "evo0217",
+      "type": "text",
+      "x": 5481.0,
+      "y": 5978.11,
+      "width": 364.0,
+      "height": 45.5,
+      "seed": 541195678,
+      "version": 1,
+      "versionNonce": 852252127,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36.4,
+      "lineHeight": 1.25,
+      "text": "A house in the dunes",
+      "originalText": "A house in the dunes",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b3T",
+      "boundElements": []
+    },
+    {
+      "id": "evo0218",
+      "type": "image",
+      "x": 6069.0,
+      "y": 5655.59,
+      "width": 546.0,
+      "height": 307.12,
+      "seed": 893432338,
+      "version": 1,
+      "versionNonce": 393309166,
+      "fileId": "../assets/evolution/place-b2.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0189",
+      "index": "b3U",
+      "boundElements": []
+    },
+    {
+      "id": "evo0219",
+      "type": "text",
+      "x": 6069.0,
+      "y": 5978.11,
+      "width": 127.4,
+      "height": 45.5,
+      "seed": 142385839,
+      "version": 1,
+      "versionNonce": 608261740,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 36.4,
+      "lineHeight": 1.25,
+      "text": "A vault",
+      "originalText": "A vault",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0189",
+      "index": "b3V",
+      "boundElements": []
+    },
+    {
+      "id": "evo0220",
+      "type": "arrow",
+      "x": 7189.0,
+      "y": 5369.02,
+      "width": 337.4,
+      "height": 688.49,
+      "seed": 638583311,
+      "version": 1,
+      "versionNonce": 126536269,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -688.49
+        ],
+        [
+          337.4,
+          -688.49
+        ]
+      ],
+      "strokeWidth": 11.2,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0189",
+      "index": "b3W",
+      "boundElements": []
+    },
+    {
+      "id": "evo0221",
+      "type": "line",
+      "x": 7571.2,
+      "y": 4680.53,
+      "width": 61.6,
+      "height": 67.76,
+      "seed": 10483631,
+      "version": 1,
+      "versionNonce": 720013587,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -61.6,
+          -33.88
+        ],
+        [
+          -61.6,
+          33.88
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0189",
+      "index": "b3X",
+      "boundElements": []
+    },
+    {
+      "id": "evo0222",
+      "type": "arrow",
+      "x": 7189.0,
+      "y": 5369.02,
+      "width": 337.4,
+      "height": 688.49,
+      "seed": 906325583,
+      "version": 1,
+      "versionNonce": 577007008,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          688.49
+        ],
+        [
+          337.4,
+          688.49
+        ]
+      ],
+      "strokeWidth": 11.2,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0189",
+      "index": "b3Y",
+      "boundElements": []
+    },
+    {
+      "id": "evo0223",
+      "type": "line",
+      "x": 7571.2,
+      "y": 6057.52,
+      "width": 61.6,
+      "height": 67.76,
+      "seed": 964212709,
+      "version": 1,
+      "versionNonce": 923538958,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -61.6,
+          -33.88
+        ],
+        [
+          -61.6,
+          33.88
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0189",
+      "index": "b3Z",
+      "boundElements": []
+    },
+    {
+      "id": "evo0224",
+      "type": "arrow",
+      "x": 6638.8,
+      "y": 5369.02,
+      "width": 887.6,
+      "height": 0.0,
+      "seed": 8799399,
+      "version": 1,
+      "versionNonce": 169293095,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          887.6,
+          0.0
+        ]
+      ],
+      "strokeWidth": 11.2,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0189",
+      "index": "b3a",
+      "boundElements": []
+    },
+    {
+      "id": "evo0225",
+      "type": "line",
+      "x": 7571.2,
+      "y": 5369.02,
+      "width": 61.6,
+      "height": 67.76,
+      "seed": 1037268260,
+      "version": 1,
+      "versionNonce": 666891550,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -61.6,
+          -33.88
+        ],
+        [
+          -61.6,
+          33.88
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0189",
+      "index": "b3b",
+      "boundElements": []
+    },
+    {
+      "id": "evo0226",
+      "type": "text",
+      "x": 6638.8,
+      "y": 5103.02,
+      "width": 462.0,
+      "height": 231.0,
+      "seed": 443207039,
+      "version": 1,
+      "versionNonce": 622660138,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 46.2,
+      "lineHeight": 1.25,
+      "text": "Six other rooms felt\nlike changing the\nchannel. So this one\nchanges.",
+      "originalText": "Six other rooms felt\nlike changing the\nchannel. So this one\nchanges.",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0189",
+      "index": "b3c",
+      "boundElements": []
+    },
+    {
+      "id": "evo0189",
+      "type": "frame",
+      "x": 5411.0,
+      "y": 4329.98,
+      "width": 4529.0,
+      "height": 2149.48,
+      "seed": 692059559,
+      "version": 1,
+      "versionNonce": 645956866,
+      "name": "Somewhere else, without leaving",
+      "index": "b3d",
+      "boundElements": []
+    },
+    {
+      "id": "evo0227",
+      "type": "arrow",
+      "x": 4809.0,
+      "y": 4567.32,
+      "width": 182.0,
+      "height": 801.7,
+      "seed": 130352886,
+      "version": 1,
+      "versionNonce": 15996896,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          182.0,
+          0.0
+        ],
+        [
+          182.0,
+          801.7
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b3e",
+      "boundElements": []
+    },
+    {
+      "id": "evo0228",
+      "type": "arrow",
+      "x": 4809.0,
+      "y": 5259.29,
+      "width": 182.0,
+      "height": 109.73,
+      "seed": 119034246,
+      "version": 1,
+      "versionNonce": 864113195,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          182.0,
+          0.0
+        ],
+        [
+          182.0,
+          109.73
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b3f",
+      "boundElements": []
+    },
+    {
+      "id": "evo0229",
+      "type": "arrow",
+      "x": 4809.0,
+      "y": 5951.25,
+      "width": 182.0,
+      "height": 582.23,
+      "seed": 529357339,
+      "version": 1,
+      "versionNonce": 782445617,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          182.0,
+          0.0
+        ],
+        [
+          182.0,
+          -582.23
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b3g",
+      "boundElements": []
+    },
+    {
+      "id": "evo0230",
+      "type": "arrow",
+      "x": 4809.0,
+      "y": 6643.22,
+      "width": 182.0,
+      "height": 1274.2,
+      "seed": 1061361717,
+      "version": 1,
+      "versionNonce": 238462949,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          182.0,
+          0.0
+        ],
+        [
+          182.0,
+          -1274.2
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b3h",
+      "boundElements": []
+    },
+    {
+      "id": "evo0231",
+      "type": "arrow",
+      "x": 4809.0,
+      "y": 7335.18,
+      "width": 182.0,
+      "height": 1966.16,
+      "seed": 118570,
+      "version": 1,
+      "versionNonce": 230728428,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          182.0,
+          0.0
+        ],
+        [
+          182.0,
+          -1966.16
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b3i",
+      "boundElements": []
+    },
+    {
+      "id": "evo0232",
+      "type": "arrow",
+      "x": 4991.0,
+      "y": 5369.02,
+      "width": 323.4,
+      "height": 0.0,
+      "seed": 139029336,
+      "version": 1,
+      "versionNonce": 886068467,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          323.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b3j",
+      "boundElements": []
+    },
+    {
+      "id": "evo0233",
+      "type": "line",
+      "x": 5376.0,
+      "y": 5369.02,
+      "width": 84.7,
+      "height": 93.17,
+      "seed": 718760964,
+      "version": 1,
+      "versionNonce": 297951041,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -84.7,
+          -46.59
+        ],
+        [
+          -84.7,
+          46.59
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "index": "b3k",
+      "boundElements": []
+    },
+    {
+      "id": "evo0235",
+      "type": "image",
+      "x": 5481.0,
+      "y": 7135.28,
+      "width": 560.0,
+      "height": 315.0,
+      "seed": 628068424,
+      "version": 1,
+      "versionNonce": 910950590,
+      "fileId": "../assets/evolution/noir-slide.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0234",
+      "index": "b3l",
+      "boundElements": []
+    },
+    {
+      "id": "evo0236",
+      "type": "text",
+      "x": 5481.0,
+      "y": 7465.68,
+      "width": 381.02,
+      "height": 52.92,
+      "seed": 4187788,
+      "version": 1,
+      "versionNonce": 317006425,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 42.34,
+      "lineHeight": 1.25,
+      "text": "A shadow that slid",
+      "originalText": "A shadow that slid",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0234",
+      "index": "b3m",
+      "boundElements": []
+    },
+    {
+      "id": "evo0237",
+      "type": "arrow",
+      "x": 6064.8,
+      "y": 7292.78,
+      "width": 477.4,
+      "height": 0.0,
+      "seed": 366178289,
+      "version": 1,
+      "versionNonce": 691865119,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          477.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0234",
+      "index": "b3n",
+      "boundElements": []
+    },
+    {
+      "id": "evo0238",
+      "type": "line",
+      "x": 6570.2,
+      "y": 7292.78,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 179851133,
+      "version": 1,
+      "versionNonce": 889505542,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0234",
+      "index": "b3o",
+      "boundElements": []
+    },
+    {
+      "id": "evo0239",
+      "type": "text",
+      "x": 6147.4,
+      "y": 7220.33,
+      "width": 340.2,
+      "height": 47.25,
+      "seed": 1027500312,
+      "version": 1,
+      "versionNonce": 237817465,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 37.8,
+      "lineHeight": 1.25,
+      "text": "People don’t slide",
+      "originalText": "People don’t slide",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0234",
+      "index": "b3p",
+      "boundElements": []
+    },
+    {
+      "id": "evo0240",
+      "type": "image",
+      "x": 6594.0,
+      "y": 7135.28,
+      "width": 560.0,
+      "height": 315.0,
+      "seed": 442074671,
+      "version": 1,
+      "versionNonce": 629361194,
+      "fileId": "../assets/evolution/noir-drawn.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0234",
+      "index": "b3q",
+      "boundElements": []
+    },
+    {
+      "id": "evo0241",
+      "type": "text",
+      "x": 6594.0,
+      "y": 7465.68,
+      "width": 402.19,
+      "height": 52.92,
+      "seed": 704727663,
+      "version": 1,
+      "versionNonce": 402559188,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 42.34,
+      "lineHeight": 1.25,
+      "text": "A man drawn in code",
+      "originalText": "A man drawn in code",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0234",
+      "index": "b3r",
+      "boundElements": []
+    },
+    {
+      "id": "evo0242",
+      "type": "arrow",
+      "x": 7177.8,
+      "y": 7292.78,
+      "width": 477.4,
+      "height": 0.0,
+      "seed": 33970278,
+      "version": 1,
+      "versionNonce": 99517706,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          477.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0234",
+      "index": "b3s",
+      "boundElements": []
+    },
+    {
+      "id": "evo0243",
+      "type": "line",
+      "x": 7683.2,
+      "y": 7292.78,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 172162622,
+      "version": 1,
+      "versionNonce": 672157503,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0234",
+      "index": "b3t",
+      "boundElements": []
+    },
+    {
+      "id": "evo0244",
+      "type": "text",
+      "x": 7298.2,
+      "y": 7220.33,
+      "width": 264.6,
+      "height": 47.25,
+      "seed": 976890027,
+      "version": 1,
+      "versionNonce": 475840292,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 37.8,
+      "lineHeight": 1.25,
+      "text": "He looked fake",
+      "originalText": "He looked fake",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0234",
+      "index": "b3u",
+      "boundElements": []
+    },
+    {
+      "id": "evo0245",
+      "type": "image",
+      "x": 7707.0,
+      "y": 7135.28,
+      "width": 560.0,
+      "height": 315.0,
+      "seed": 674507344,
+      "version": 1,
+      "versionNonce": 678305822,
+      "fileId": "../assets/evolution/noir-ending.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0234",
+      "index": "b3v",
+      "boundElements": []
+    },
+    {
+      "id": "evo0246",
+      "type": "text",
+      "x": 7707.0,
+      "y": 7465.68,
+      "width": 656.21,
+      "height": 52.92,
+      "seed": 945319630,
+      "version": 1,
+      "versionNonce": 595816154,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 42.34,
+      "lineHeight": 1.25,
+      "text": "Two people from Noir’s own film",
+      "originalText": "Two people from Noir’s own film",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0234",
+      "index": "b3w",
+      "boundElements": []
+    },
+    {
+      "id": "evo0247",
+      "type": "arrow",
+      "x": 8290.8,
+      "y": 7292.78,
+      "width": 477.4,
+      "height": 0.0,
+      "seed": 589844577,
+      "version": 1,
+      "versionNonce": 1008306406,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          477.4,
+          0.0
+        ]
+      ],
+      "strokeWidth": 7.0,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "frameId": "evo0234",
+      "index": "b3x",
+      "boundElements": []
+    },
+    {
+      "id": "evo0248",
+      "type": "line",
+      "x": 8796.2,
+      "y": 7292.78,
+      "width": 38.5,
+      "height": 42.35,
+      "seed": 111267505,
+      "version": 1,
+      "versionNonce": 619415085,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -38.5,
+          -21.18
+        ],
+        [
+          -38.5,
+          21.18
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "frameId": "evo0234",
+      "index": "b3y",
+      "boundElements": []
+    },
+    {
+      "id": "evo0249",
+      "type": "text",
+      "x": 8354.5,
+      "y": 7220.33,
+      "width": 378.0,
+      "height": 47.25,
+      "seed": 438227137,
+      "version": 1,
+      "versionNonce": 87428774,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 37.8,
+      "lineHeight": 1.25,
+      "text": "They stayed too long",
+      "originalText": "They stayed too long",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#495057",
+      "frameId": "evo0234",
+      "index": "b3z",
+      "boundElements": []
+    },
+    {
+      "id": "evo0250",
+      "type": "image",
+      "x": 8820.0,
+      "y": 6997.47,
+      "width": 1050.0,
+      "height": 590.62,
+      "seed": 601407809,
+      "version": 1,
+      "versionNonce": 477997575,
+      "fileId": "../assets/evolution/noir-him-large.webp",
+      "scale": [
+        1,
+        1
+      ],
+      "status": "saved",
+      "frameId": "evo0234",
+      "index": "b40",
+      "boundElements": []
+    },
+    {
+      "id": "evo0251",
+      "type": "text",
+      "x": 8820.0,
+      "y": 7603.49,
+      "width": 317.52,
+      "height": 52.92,
+      "seed": 699356451,
+      "version": 1,
+      "versionNonce": 587016213,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 42.34,
+      "lineHeight": 1.25,
+      "text": "There, and gone",
+      "originalText": "There, and gone",
+      "textAlign": "left",
+      "verticalAlign": "top",
+      "containerId": null,
+      "frameId": "evo0234",
+      "index": "b41",
+      "boundElements": []
+    },
+    {
+      "id": "evo0234",
+      "type": "frame",
+      "x": 5411.0,
+      "y": 6927.47,
+      "width": 4529.0,
+      "height": 798.94,
+      "seed": 479208054,
+      "version": 1,
+      "versionNonce": 172834173,
+      "name": "Magical realism",
+      "index": "b42",
+      "boundElements": []
+    },
+    {
+      "id": "evo0252",
+      "type": "arrow",
+      "x": 9371.25,
+      "y": 6514.47,
+      "width": 3610.25,
+      "height": 211.4,
+      "seed": 201082732,
+      "version": 1,
+      "versionNonce": 282721902,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          147.0
+        ],
+        [
+          -3610.25,
+          147.0
+        ],
+        [
+          -3610.25,
+          211.4
+        ]
+      ],
+      "strokeWidth": 15.4,
+      "strokeColor": "#1e1e1e",
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "elbowed": false,
+      "index": "b43",
+      "boundElements": []
+    },
+    {
+      "id": "evo0253",
+      "type": "line",
+      "x": 5761.0,
+      "y": 6787.47,
+      "width": 93.17,
+      "height": 84.7,
+      "seed": 1055126216,
+      "version": 1,
+      "versionNonce": 298047713,
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          -46.59,
+          -84.7
+        ],
+        [
+          46.59,
+          -84.7
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#1e1e1e",
+      "fillStyle": "solid",
+      "strokeWidth": 1.4,
+      "roughness": 0,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "startBinding": null,
+      "endBinding": null,
+      "index": "b44",
+      "boundElements": []
+    },
+    {
+      "id": "evo0254",
+      "type": "text",
+      "x": 6889.92,
+      "y": 6566.97,
+      "width": 1352.4,
+      "height": 73.5,
+      "seed": 694302161,
+      "version": 1,
+      "versionNonce": 540937662,
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 58.8,
+      "lineHeight": 1.25,
+      "text": "It still needed someone out there in the night",
+      "originalText": "It still needed someone out there in the night",
+      "textAlign": "center",
+      "verticalAlign": "top",
+      "containerId": null,
+      "strokeColor": "#1e1e1e",
+      "index": "b45",
+      "boundElements": []
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff",
+    "gridSize": 20
+  },
+  "files": {}
+}

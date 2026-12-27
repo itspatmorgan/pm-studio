@@ -1,10 +1,13 @@
 // The records on the wall, for choosing one. Three hang there at a time, however many there are: the row slides, and only
 // those in view are drawn. Here is where each hangs in the photograph, and the one picture their covers and names are
 // drawn into for the shader to hang there.
+import ledge from '../_components/ledge.webp';
 import { RECORDS } from '../_records';
 
 const CELL = 640;
 const NAMES = 213;
+/** The oak ledge they stand on, painted: a strip along the foot of the picture. */
+const LEDGE = 59;
 /** The photograph is this much wider than it is tall. */
 export const PHOTO = 16 / 9;
 /** How many are in view, and how many places the picture has: one more, for the one arriving as another leaves. */
@@ -16,6 +19,8 @@ export const LAST = Math.max(0, RECORDS.length - VIEW);
 /** Where one hangs, `from` places from the middle: side by side on the bare wall, or in a column with the names beside. */
 export const hangAt = (from: number, narrow: boolean) =>
   narrow ? { u: 0.615, v: 0.41 + from * 0.152, half: 0.066 } : { u: 0.655 + from * 0.099, v: 0.4, half: 0.074 };
+/** The ledge under a row of them: where its middle is, and half its length against half a sleeve. */
+export const LEDGE_AT = { ...hangAt(0, false), long: ((Math.min(VIEW, RECORDS.length) - 1) / 2) * ((0.099 * PHOTO) / 0.074) + 1.22 };
 /** How far one is from the middle, with the row slid to `row`. */
 export const fromMiddle = (i: number, row: number) => i - row - (Math.min(VIEW, RECORDS.length) - 1) / 2;
 /** Where to stand to see them: which way to look, and how much of the photograph to take in. */
@@ -27,13 +32,19 @@ export class Sleeves {
   /** Which record is in each place of the picture. */
   private held: (number | null)[] = Array.from({ length: SLOTS }, () => null);
   private covers = new Map<number, HTMLImageElement>();
+  private wood = new Image();
   private done: (picture: HTMLCanvasElement) => void;
 
   constructor(done: (picture: HTMLCanvasElement) => void) {
     this.done = done;
     this.picture.width = CELL * SLOTS;
-    this.picture.height = CELL + NAMES;
+    this.picture.height = CELL + NAMES + LEDGE;
     this.pen = this.picture.getContext('2d')!;
+    this.wood.onload = () => {
+      this.pen.drawImage(this.wood, 0, CELL + NAMES, CELL * SLOTS, LEDGE);
+      done(this.picture);
+    };
+    this.wood.src = ledge;
     // The typefaces may still be on their way; letter them again once they are here.
     void Promise.all([document.fonts.load('66px Newsreader'), document.fonts.load("38px 'Geist Variable'")]).then(
       () => {

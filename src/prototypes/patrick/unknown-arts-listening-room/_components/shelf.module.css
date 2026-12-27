@@ -212,6 +212,45 @@ li:has(:focus-visible) > .corner {
     padding: calc(var(--big) * 0.06) 0 0;
     transform: translateY(calc(var(--out) * -1));
   }
+  /* A back with a picture is as square as its front, and its notes stand under it: small enough that both fit, and
+     where a screen is too short for that, they scroll. */
+  .hands[data-painted] {
+    --big: max(17rem, min(100vw - 2rem, 100dvh - 21.5rem));
+    padding-top: 0;
+    place-content: start center;
+    overflow-y: auto;
+    background: #0d0a08a6;
+    animation-name: darken;
+  }
+  /* The other records are out of focus behind the notes, so the words have nothing to compete with. The strip at the
+     foot is drawn in the room too, and stays sharp. */
+  .hands[data-painted]::before {
+    position: absolute;
+    inset: 0 0 4.85rem;
+    backdrop-filter: blur(1.1rem);
+    content: '';
+    mask: linear-gradient(#000 calc(100% - 0.5rem), #0000);
+    transition: opacity 0.3s;
+    animation: dim 0.5s both;
+  }
+  .hands[data-painted][data-leaving]::before {
+    opacity: 0;
+    animation: none;
+  }
+  .hands[data-painted][data-leaving] {
+    background: #0d0a0800;
+  }
+  .hands[data-painted] > * {
+    /* Room above for the record, and where the screen is tall, what is left over is shared above and below. */
+    margin-top: max(5rem, (100dvh - var(--big) - 13rem) / 2);
+  }
+  .hands[data-painted] .card {
+    height: var(--big);
+  }
+  .hands[data-painted] .record {
+    --out: 17%;
+    padding-top: calc(var(--big) * 0.035);
+  }
 }
 @keyframes ready {
   from {
@@ -222,6 +261,11 @@ li:has(:focus-visible) > .corner {
   from {
     opacity: 0;
     transform: none;
+  }
+}
+@keyframes darken {
+  from {
+    background: #0d0a0800;
   }
 }
 @keyframes dim {

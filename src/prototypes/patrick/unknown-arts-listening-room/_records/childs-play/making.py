@@ -43,6 +43,11 @@ FILM = {
 }
 
 SLEEVE = {
-    'picture': """A strange, joyful electronic record from about 1977, from a tiny label in Eastern Europe or Japan. A cut-paper and gouache picture made as if by a brilliant illustrator remembering being six: a lopsided stack of wooden blocks and simple shapes that is also a creature, or a synthesizer, or a small city, balanced impossibly high, with one round eye, a paper moon beside it and a tiny ladder leaning on it. Mustard, tomato red, cobalt, leaf green and black on warm unbleached paper; visible scissor edges, brush drag and overlapping torn tissue. Generous empty paper around it. The title in wobbly hand-cut paper letters, each a different colour, along the bottom: "Child’s Play". Small, in one neat typewritten line: "Patrick Morgan".""",
-    'trim': (0.968, 0.013, 0.016),
+    'picture': """One real colour photograph, about 1977 in its film stock. A plain wooden swing on two long ropes hangs over the very end of an old seaside pier, caught at the top of its arc out over the sea, empty, as if someone had jumped off a moment ago. The ropes go straight up into the open evening sky, held by nothing. Weathered boards and a peeling sea-green rail low in the frame, a vast pale sky in the last hour of a summer day, a Ferris wheel tiny on the far shore. On the boards at the bottom, in wobbly hand-cut letters of one warm cream paper: "Child’s Play". Small under it, in one neat typewritten line: "Patrick Morgan".""",
+    'trim': (0.977, 0.0107, 0.0107),
+}
+
+BACK = {
+    'picture': """The other side of the scene on the front, as if you stood at the rail and turned round to look back towards land, at the same moment and in the same late sun. The empty pier runs away to the shore. The same swing hangs still, and beyond it, small and pale, the fairground in daylight. The left two thirds are plain sky and boards.""",
+    'trim': (0.996, 0.002, 0.002),
 }

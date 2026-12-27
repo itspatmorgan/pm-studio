@@ -53,7 +53,18 @@ FILM = {
     ],
 }
 
+# The second sleeve, painted once the room was finished so that the two share one light. The first one (a trumpet on a wet
+# street, cut across by a flat red shape) went with the request, for its lettering, and so did a picture of the room, for its
+# light and colour. The painted ring wear was then retouched down to a trace. The finished sleeve is sleeve.jpg in this
+# folder; the ones in hosted-media/ are the first.
 SLEEVE = {
-    'picture': """A jazz record from about 1959, from a small European label. Stark, high-contrast black-and-white photography, printed very black: a trumpet lying on its side on a wet night street, close and low, with streetlight on its bell and rain on its brass, and far behind it, small and out of focus, the silhouette of a figure under a lamp in fog. One flat vermilion red shape cuts across the picture at an angle, like a neon sign's light or a slashed blind, overprinted so the photograph shows through it. Very large, tightly set, bold grotesque type in warm off-white, cropped close to the bottom edge, in the manner of the best Swiss and jazz designers: "Noir". Small, set beside it: "Patrick Morgan".""",
-    'trim': (0.984, 0.008, 0.008),
+    'picture': """One photograph from a late 1950s film noir, printed beautifully on card: nearly black, with warm amber light and deep red neon, restrained, dangerous and seductive. Looking out from inside a completely dark room through a tall window running with rain. The wet glass is in focus, beads and runs of water; beyond it, out of focus, a red neon sign with no readable letters melts and smears down the glass, and one amber streetlight glows. Under the streetlight, small and blurred, somebody stands looking up at this window. The dark window frame and the edge of a half-raised blind hold the picture at the sides. Very large, tightly set, bold grotesque type in warm off-white at the bottom left: "Noir". Small, set beside it: "Patrick Morgan".""",
+    'trim': (0.977, 0.012, 0.012),
+}
+
+# The back is the same moment from the street, painted from the front and printed over in code (_components/Colophon.tsx), so
+# that the words and the shapes of the instruments stay exact. The picture asked for no lettering.
+BACK = {
+    'picture': """The other side of the scene on the front, as if you had walked down into that street and turned round to look up at the window. The left two thirds are the plain dark brick side of the building, wet and almost black. High up on the right, one tall sash window is lit from inside with warm amber light through half-lowered blinds. Far below it, small, the man in the hat and long coat stands on the wet pavement with his back to us, looking up at it. Red neon glows on the wet wall and pavement along the right edge.""",
+    'trim': (0.977, 0.012, 0.012),
 }

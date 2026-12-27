@@ -243,7 +243,7 @@ export function Shelf({ place, row, strip, playing, first, onTry, onTake, onSwin
         ))}
       </ul>
       {taken && (
-        <div ref={hands} className={css.hands} data-page data-leaving={leaving || undefined} onClick={event => event.target === event.currentTarget && putBack()}>
+        <div ref={hands} className={css.hands} data-page data-leaving={leaving || undefined} data-painted={!!taken.back.painted || undefined} onClick={event => event.target === event.currentTarget && putBack()}>
           {/* The record, half out of its sleeve. */}
           <button
             ref={play}

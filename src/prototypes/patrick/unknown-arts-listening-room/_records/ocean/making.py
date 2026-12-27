@@ -53,3 +53,8 @@ SLEEVE = {
     'picture': """A folk and soul record from about 1973. A surreal, tender photographic collage: a calm dark teal sea at dusk under a huge pale sky, and rising out of the water, standing alone on the horizon, a small wooden upright piano, half submerged, with a glass bottle floating in front of it catching the last light. Two inks and a third accidental one: deep sea green, faded cyan and a warm coral blush where the sun was. Vast empty space above. At the top, in a loose, elegant, hand-drawn 1970s serif in cream: "Ocean of Memories". Small beneath it, in the same hand: "Patrick Morgan".""",
     'trim': (0.903, 0.0475, 0.049),
 }
+
+BACK = {
+    'picture': """The other side of the scene on the front, as if you stood at the piano and turned round towards land, at the same moment and in the same faded teal and pink. On the horizon at the right, far off, an old round stone tower on a low rock, with a faint warmth in its arches. Nearer, low on the right, the same bottle drifts towards it. The left two thirds are plain sky and calm sea.""",
+    'trim': (0.996, 0.002, 0.002),
+}

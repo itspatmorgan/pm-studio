@@ -39,18 +39,18 @@ function answer(ctx: BaseAudioContext, seconds: number) {
   return out;
 }
 
-/** Somewhere vast and stone: it swells before it falls away, over about six seconds, and takes longest over the low notes. */
-function cavern(ctx: BaseAudioContext) {
+/** Somewhere vast and stone: it swells before it falls away, over about `seconds`, and takes longest over the low notes. */
+function cavern(ctx: BaseAudioContext, seconds = 6) {
   const rate = ctx.sampleRate;
-  const length = Math.floor(rate * 6);
+  const length = Math.floor(rate * seconds);
   const out = ctx.createBuffer(2, length, rate);
   for (let side = 0; side < 2; side++) {
     const data = out.getChannelData(side);
     let held = 0;
     for (let i = 0; i < length; i++) {
       const t = i / rate;
-      const cutoff = 900 + 5200 * Math.exp(-0.9 * t);
-      held += (1 - Math.exp((-2 * Math.PI * cutoff) / rate)) * ((Math.random() * 2 - 1) * Math.min(1, t / 0.09) * 10 ** (-0.5 * t) - held);
+      const cutoff = 900 + 5200 * Math.exp((-5.4 * t) / seconds);
+      held += (1 - Math.exp((-2 * Math.PI * cutoff) / rate)) * ((Math.random() * 2 - 1) * Math.min(1, t / 0.09) * 10 ** ((-3 * t) / seconds) - held);
       data[i] = held;
     }
   }
@@ -121,6 +121,9 @@ export class Speakers {
   private vast: GainNode;
   private front: GainNode;
   private far: ConvolverNode;
+  /** What the last notes of a record ring on in, if they are to ring on. */
+  private last: GainNode;
+  private after: ConvolverNode;
   /** The walls closed in: the two sides draw together, and the top goes as it does behind a shut door. */
   private sides: GainNode;
   private shut: BiquadFilterNode;
@@ -141,6 +144,9 @@ export class Speakers {
     thin.frequency.value = 160;
     this.vast = ctx.createGain();
     this.vast.gain.value = 0;
+    this.last = ctx.createGain();
+    this.last.gain.value = 0;
+    this.after = ctx.createConvolver();
     this.front = ctx.createGain();
     this.far = ctx.createConvolver();
     this.shut = ctx.createBiquadFilter();
@@ -178,6 +184,7 @@ export class Speakers {
     thin.connect(this.wash).connect(space.reverb);
     thin.connect(this.echo).connect(space.echo);
     thin.connect(this.vast).connect(this.far).connect(ctx.destination);
+    thin.connect(this.last).connect(this.after).connect(ctx.destination);
     this.settle(mix);
   }
 
@@ -200,6 +207,12 @@ export class Speakers {
     this.sides.gain.setTargetAtTime(0.5 * near, now, 0.08);
     this.shut.frequency.setTargetAtTime(650 * (20000 / 650) ** near, now, 0.08);
     this.front.gain.setTargetAtTime(1 - 0.5 * wide, now, 0.08);
+  }
+
+  /** Lets what is played from now on ring for longer than it was recorded to, or stops doing so. What is ringing already goes on. */
+  linger(on: boolean) {
+    if (on) this.after.buffer ??= cavern(this.space.ctx, 9);
+    this.last.gain.setTargetAtTime(on ? 0.6 : 0, this.space.ctx.currentTime, on ? 1 : 0.2);
   }
 
   /** The needle comes down across the room, and the music comes forward from there. */
