@@ -7,3 +7,5 @@ Use its components and role names (`bg-surface-container`, `text-on-surface-vari
 Join class names with `cn` from `libraries/class-names`, not the one in `#studio/runtime`, which mistakes `text-label-large` for a color.
 
 Values come from Google's published tokens, except where Foundations says otherwise. When adding a component, take its measurements from Material Web's tokens for it (`tokens/versions/latest/sass/_md-comp-<name>.scss`), name that source in the file, and follow [m3.material.io](https://m3.material.io) for behavior and wording. Add one when a prototype needs it, not ahead of time.
+
+In a prototype, use what Material provides first, lightly customized. A prototype can diverge on purpose where it makes a meaningful difference: add it, with its reason, to Foundations and to the overview (`intro.tsx`).

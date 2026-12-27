@@ -95,17 +95,16 @@ export function NoteForm({ title, note, selection, onSave, onCancel, onStatus }:
           </Chip>
         ))}
       </div>
-      <textarea
-        aria-label="Note"
+      <TextField
+        label="Note"
         rows={3}
         value={text}
+        supportingText="What you hear, or what you’d like instead"
         onChange={event => setText(event.target.value)}
         onKeyDown={event => {
           if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) onSave(tags, text);
           if (event.key === 'Escape') onCancel();
         }}
-        placeholder="What you hear, or what you’d like instead"
-        className="w-full resize-y rounded-xs border border-outline bg-transparent p-3 text-body-large outline-none placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary"
       />
       {note?.reply && <p className="border-l-2 border-outline-variant pl-3 text-body-medium text-on-surface-variant">{note.reply}</p>}
       <div className="flex flex-wrap items-center gap-2">

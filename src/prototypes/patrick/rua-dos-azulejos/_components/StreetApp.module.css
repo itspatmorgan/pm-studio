@@ -103,14 +103,14 @@
 }
 
 /* The controls stand in front of the houses, so nothing covers a house but its own button. In a wide window the houses
-   lift only as far as that needs: the bar's top is 72px up (20px from the bottom, 52px tall), so the walls end 8px over
-   it at 80px, and the pavement in front of them, 7.1% of the street's height, already makes up most of that. What's
+   lift only as far as that needs: the bar's top is 84px up (20px from the bottom, 64px tall), so the walls end 8px over
+   it at 92px, and the pavement in front of them, 7.1% of the street's height, already makes up most of that. What's
    left is road, and in a tall window there's none. Held upright, the street stands as tall as a whole house and a
    little of each neighbor fill the width (UPRIGHT_UNDER in StreetApp.tsx), and the room that leaves is the sky over it
    and the road in front of it, and an open house keeps its tile in front of it. The street only changes size for the
    form, which needs all of the house in view above it. */
 .root {
-  --below: max(0px, calc((80px - 7.1dvh) / 0.929));
+  --below: max(0px, calc((92px - 7.1dvh) / 0.929));
 }
 
 .upright {
@@ -936,25 +936,24 @@
   opacity: 0;
 }
 
-/* Beside the house the opening ends on, and quieter than its button. It comes a moment later, and leaves with the house. */
-.explore {
+/* A button straight on the photo. No surface role knows what's under it, so it's white on Material's scrim. */
+.overPhoto {
   background: color-mix(in srgb, var(--color-scrim) 60%, transparent);
   color: #fff;
+}
+
+.root button.overPhoto:focus-visible {
+  outline-color: #fff;
+}
+
+/* Beside the house the opening ends on, and quieter than its button. It comes a moment later, and leaves with the house. */
+.explore {
   position: absolute;
   top: 43.1%;
   right: 24px;
   z-index: 24;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 14px 0 18px;
-  border: 0;
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-  cursor: pointer;
   transform: translateY(-50%);
-  transition: opacity 500ms ease 500ms, translate 900ms var(--ease-standard) 500ms, background-color 200ms ease;
+  transition: opacity 500ms ease 500ms, translate 900ms var(--ease-standard) 500ms;
 }
 
 /* In a wide window it stands on the page rather than the house, so it's 43.1% down the street, which ends --below the
@@ -963,40 +962,15 @@
   top: calc((100% - var(--below)) * 0.431);
 }
 
-.explore:hover {
-  background: color-mix(in srgb, var(--color-scrim) 76%, transparent);
-}
-
-.explore:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
-}
-
 /* Only where the browser holds the sound back, so it waits a moment for the sound to start by itself. */
 .soundHint {
-  background: color-mix(in srgb, var(--color-scrim) 60%, transparent);
-  color: #fff;
   position: absolute;
   bottom: max(28px, env(safe-area-inset-bottom));
   left: 50%;
   z-index: 24;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 20px 0 16px;
-  border: 0;
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-  cursor: pointer;
   transform: translateX(-50%);
   animation: soundHintArrives 500ms ease 900ms backwards;
   transition: opacity 300ms ease, visibility 0s;
-}
-
-.soundHint:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
 }
 
 .soundHintHidden {
@@ -1013,20 +987,10 @@
 
 /* Only in a local studio. It fades back while the street is as visitors see it, so a demo shows just the street. */
 .makerButton {
-  background: color-mix(in srgb, var(--color-scrim) 60%, transparent);
-  color: #fff;
   position: absolute;
   top: 16px;
   right: 16px;
   z-index: 24;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px 0 10px;
-  border: 0;
-  border-radius: var(--radius-full);
-  cursor: pointer;
   transition: opacity 200ms ease;
 }
 
@@ -1035,13 +999,8 @@
 }
 
 .makerButton:hover,
-.makerButton:focus-visible {
+.makerButton:focus-within {
   opacity: 1;
-}
-
-.makerButton:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
 }
 
 .exploreHidden {
@@ -1541,8 +1500,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  /* The round end needs a little more room than the button at the start */
-  padding: 6px 10px 6px 6px;
+  /* Material's floating toolbar (md.comp.toolbar-floating): 64px tall around 40px buttons, 8px at the ends */
+  padding: 12px 8px;
 }
 
 /* Opens and closes as you leave the first house and come back, and the bar with it. Hidden, it gives back its gap too. */

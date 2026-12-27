@@ -93,7 +93,7 @@ const IN_USE = [
   { part: 'The form and every card', from: 'Tabs, Switch, Text field', tokens: 'surface-container-low, extra large corners' },
   { part: 'A chosen tile or color', from: 'Icon', tokens: 'primary, on-primary' },
   { part: 'Building a house', from: 'Linear progress, Snackbar', tokens: 'primary, secondary-container, inverse-surface' },
-  { part: 'The sound desk', from: 'Slider, Chip, Scheme', tokens: 'the dark scheme, all day' },
+  { part: 'The sound desk', from: 'Slider, Chip, Text field, Scheme', tokens: 'the dark scheme, all day' },
   { part: 'The light on the street', from: 'Scheme', tokens: 'light by day, dark from the blue hour' },
 ];
 
@@ -162,6 +162,49 @@ function Showcase() {
           </tbody>
         </table>
       </Section>
+      <Section title="Where Rua diverges" about="A prototype can leave its system on purpose, where it makes a real difference. These two show most. Foundations has the full list.">
+        <div className="grid gap-4 expanded:grid-cols-2">
+          <Divergence
+            title="Sliders on the sound desk"
+            why="Shorter, because so many are in view at once."
+            material={<Slider aria-label="Material's slider" readOnly value={0.6} className="w-full" />}
+            rua={<Slider aria-label="Rua's slider" size="compact" readOnly value={0.6} className="w-full" />}
+          />
+          <Divergence
+            title="Buttons on the photo"
+            why="White on a scrim, so the street shows through and Design your house stays the main action."
+            material={<Button variant="elevated">Tour the street</Button>}
+            rua={
+              <span className="rounded-full bg-scrim/60 text-[#fff]">
+                <Button variant="text" className="text-inherit">
+                  Tour the street
+                </Button>
+              </span>
+            }
+          />
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+function Divergence({ title, why, material, rua }: { title: string; why: string; material: ReactNode; rua: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-4 rounded-xl bg-surface-container p-6">
+      <div className="flex flex-col gap-1">
+        <h3 className="text-title-medium">{title}</h3>
+        <p className="text-body-medium text-on-surface-variant">{why}</p>
+      </div>
+      <dl className="mt-auto grid grid-cols-2 gap-4">
+        <div className="flex flex-col gap-2">
+          <dt className="text-label-large text-on-surface-variant">Material</dt>
+          <dd className="flex h-12 items-center">{material}</dd>
+        </div>
+        <div className="flex flex-col gap-2">
+          <dt className="text-label-large text-on-surface-variant">Rua</dt>
+          <dd className="flex h-12 items-center">{rua}</dd>
+        </div>
+      </dl>
     </div>
   );
 }

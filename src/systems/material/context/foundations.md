@@ -83,10 +83,11 @@ The street is the system's working example.
 - The sound desk is in the dark scheme at any hour, with one color for each layer of sound.
 - Cards, the form and sheets are `surface-container-low` with `rounded-xl`. The bar that floats over the street is `surface-container`, as Material's floating toolbar is.
 
-It differs from Google's guidance in two places, on purpose:
+Take what Material provides first. A prototype can diverge on purpose, where it makes a meaningful difference. Rua does in three places. The overview shows the first two beside Material's own:
 
-- The bar is 52px tall where a floating toolbar is 64px, to leave more of the street in view. Its buttons keep their full 40px.
 - The sound desk uses the `compact` slider, which Google doesn't publish, because so many are in view at once.
+- Buttons straight on a photo, such as Tour the street, are white on `scrim`. A Material button there would compete with Design your house.
+- On a phone, the street's bar wraps onto two rows, so every control stays in reach. Elsewhere it's Material's floating toolbar, 64px tall.
 
 ## Where it came from
 

@@ -19,6 +19,10 @@ export const WithAction = () => (
   />
 );
 
+export const LongerAnswer = () => (
+  <TextField label="Note" rows={3} supportingText="What you hear, or what you’d like instead" className="max-w-sm" />
+);
+
 export const WithError = () => (
   <TextField label="Year" defaultValue="Tomorrow" error="Use a year, such as 1755" className="max-w-sm" />
 );

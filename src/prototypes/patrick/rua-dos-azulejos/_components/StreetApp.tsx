@@ -1908,14 +1908,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
   /** From the first house, the way on to the others. A phone has room for it only on the house itself. */
   const tourButton = !isEmbedded() && (
-    <button
-      type="button"
-      className={`${styles.explore} text-label-large ${viewState === 'street' && place === 'wall' ? '' : styles.exploreHidden}`}
-      onClick={() => goToStop(0)}
-    >
-      Tour the street
-      <Icon name="arrow_forward" size={20} />
-    </button>
+    <div className={`${styles.explore} ${viewState === 'street' && place === 'wall' ? '' : styles.exploreHidden}`}>
+      <Button variant="text" className={styles.overPhoto} onClick={() => goToStop(0)}>
+        Tour the street
+        <Icon name="arrow_forward" size={20} />
+      </Button>
+    </div>
   );
 
   return (
@@ -2182,22 +2180,21 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
       {/* The browser is holding the sound back until someone touches the street. Any tap will do: this says so. */}
       {arrival !== 'done' && (
-        <button
-          type="button"
-          className={`${styles.soundHint} text-label-large ${soundPlaying ? styles.soundHintHidden : ''}`}
-        >
-          <Icon name="volume_up" size={20} />
-          Turn on sound
-        </button>
+        <div className={`${styles.soundHint} ${soundPlaying ? styles.soundHintHidden : ''}`}>
+          <Button variant="text" icon="volume_up" className={styles.overPhoto}>
+            Turn on sound
+          </Button>
+        </div>
       )}
 
       {isBeside && tourButton}
 
       {HAS_MODEL && !isEmbedded() && arrival === 'done' && viewState === 'street' && (
-        <button type="button" className={`${styles.makerButton} text-label-large ${isMaker ? '' : styles.makerButtonQuiet}`} onClick={() => setViewState('maker')}>
-          <Icon name="construction" size={20} />
-          {queue.running ? 'Building…' : 'Maker'}
-        </button>
+        <div className={`${styles.makerButton} ${isMaker ? '' : styles.makerButtonQuiet}`}>
+          <Button variant="text" icon="construction" className={styles.overPhoto} onClick={() => setViewState('maker')}>
+            {queue.running ? 'Building…' : 'Maker'}
+          </Button>
+        </div>
       )}
 
       {/* ONE PERSISTENT MORPHING BOTTOM M3 DOCK (Stroll <-> Inspect <-> Create <-> Status) */}

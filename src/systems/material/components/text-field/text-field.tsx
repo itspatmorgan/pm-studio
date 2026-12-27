@@ -8,6 +8,8 @@ interface TextFieldProps extends Omit<ComponentProps<'input'>, 'placeholder'> {
   supportingText?: string;
   /** What's wrong, in place of the hint. */
   error?: string;
+  /** Room for this many lines, for a longer answer. It grows as they're filled. */
+  rows?: number;
   /** An action at the end of the field, such as a text Button or an IconButton. */
   trailing?: ReactNode;
 }
@@ -15,20 +17,24 @@ interface TextFieldProps extends Omit<ComponentProps<'input'>, 'placeholder'> {
 // From md.comp.outlined-text-field. The outline is a fieldset and the gap for the label is its legend, so the field
 // works on any background.
 /** Material's outlined text field. */
-export function TextField({ label, supportingText, error, trailing, className, id, ...props }: TextFieldProps) {
+export function TextField({ label, supportingText, error, trailing, rows, className, id, ...props }: TextFieldProps) {
   const ownId = useId();
   const fieldId = id ?? ownId;
   const note = error ?? supportingText;
+  // One field either way. A textarea takes the same props the field uses.
+  const Field = (rows ? 'textarea' : 'input') as 'input';
   return (
     <div className={cn('group min-w-0', className)}>
-      <div className="relative flex h-14 items-center">
-        <input
+      <div className={cn('relative flex items-center', !rows && 'h-14')}>
+        <Field
+          {...(rows && { rows })}
           id={fieldId}
           placeholder=" "
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? `${fieldId}-note` : undefined}
           className={cn(
             'peer h-full w-full min-w-0 flex-1 bg-transparent px-4 text-body-large text-on-surface caret-primary outline-none disabled:text-on-surface/38',
+            rows && 'field-sizing-content resize-none py-4',
             error && 'caret-error',
           )}
           {...props}
