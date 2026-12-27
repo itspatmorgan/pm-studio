@@ -140,7 +140,7 @@ function Room() {
         </>
       }
     >
-      A music player I designed as a place. Put a record on and the room becomes somewhere else, painted by Nano Banana and lit in code.
+      A music player you step inside. Nano Banana 3 painted a place for each record, and every instrument runs part of it.
     </Item>
   );
 }
