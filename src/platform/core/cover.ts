@@ -44,7 +44,17 @@ export const COVER_THEMES = ['light', 'dark'] as const;
 export type CoverTheme = (typeof COVER_THEMES)[number];
 /** A picture's file name: its key and colour mode. */
 export const coverPictureName = (key: string, theme: CoverTheme) => `${key}-${theme}.webp`;
-export const COVER_PICTURE = /^([0-9a-f]{64})-(light|dark)\.webp$/;
+/** A view shown small in another file, such as on a canvas, also has a small copy of its picture, so a canvas seen from
+ * far away loads and holds little. */
+export const smallPictureName = (key: string, theme: CoverTheme) => `${key}-${theme}small.webp`;
+export const COVER_PICTURE = /^([0-9a-f]{64})-(light|dark)(small)?\.webp$/;
+
+/** The tallest page pictured for an embed: WebP holds at most 16383 pixels a side. */
+export const EMBED_PICTURE_MOST = 16_000;
+/** Where the manifest's `covers` has the picture of a view as an embed shows it: the file's permanent ID and the size of
+ * the page it's laid out at. */
+export const embedPictureId = (artifactId: string, { width, height }: { width: number; height: number }) =>
+  `${artifactId}@${width}x${height}`;
 
 /** A picture a card wants: what to draw, at what size, under which key. */
 export type CoverRequest = {
@@ -65,8 +75,9 @@ export type CoverRequest = {
   height: number;
   /** Seconds to let it move before it's taken, past the recipe's settle: a view's declared still moment. */
   still?: number;
-  /** A picture for a shared link instead of a card (src/platform/core/share.ts): one, in light mode, at 1200 × 630. */
-  kind?: 'share';
+  /** What it's for, when not a card. `share`: a shared link (src/platform/core/share.ts): one, in light mode, at
+   *  1200 × 630. `embed`: a view another file shows (FileTypeSpec.shows), kept at the page's own size, with a small copy. */
+  kind?: 'share' | 'embed';
   /** Taken before the rest: a gallery's own card, which more people meet than any one prototype's Overview. */
   first?: boolean;
   /** A page of the studio itself to take instead of a view's: a document's or canvas's own, or, for a share picture, the

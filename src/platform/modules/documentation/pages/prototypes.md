@@ -25,9 +25,9 @@ Views run in their own browser document, with their assigned components, fonts, 
 
 While an agent changes files, the last working preview may remain visible. **Out of date** means it has not caught up with those changes. If an edit fails, give the error to your agent; source editing remains available. Repairing the files updates the preview.
 
-Ordinary edits preserve interaction state when possible. Opening another artifact or reloading can reset it. Live previews retained offscreen on a canvas continue updating; previews released to save memory start fresh when you return.
+Ordinary edits preserve interaction state when possible. Opening another artifact or reloading can reset it. A view on a canvas starts fresh each time you select it.
 
-Canvas and document previews are pictures of the working view. Open the original to interact with it. On a canvas, views hold still once loaded so large canvases stay smooth; select one view to watch its motion.
+Canvas and document previews are pictures of the working view. Open the original to interact with it. On a canvas, each view is a saved picture, so large canvases stay smooth; select one to run it live. A view you've just changed shows live until its new picture is ready, a few seconds later.
 
 Preview separation contains styles and overlays. It does not make untrusted prototype code safe to run.
 

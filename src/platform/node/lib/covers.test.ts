@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { coverKey, pictureRequests } from './covers.ts';
-import { readyCovers } from './cover-pictures.ts';
+import { coverKey, embedRequests, pictureRequests } from './covers.ts';
+import { pictureNames, readyCovers } from './cover-pictures.ts';
 
 const entry = (fileType = 'view') => ({
   id: 'demo',
@@ -136,6 +136,48 @@ test('the files of a folder that is one artifact are pictured by its module, bes
     const ids = (cover?: string) => pictureRequests({ ...prototype, cover }, dir).map(r => r.target.artifactId);
     assert.deepEqual(ids(), []);
     assert.deepEqual(ids('cccccccccccccccc'), ['cccccccccccccccc']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('each view a canvas shows wants one picture for each page size it is shown at, with a small copy', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-covers-'));
+  try {
+    const shown = (id: string, height: number) => ({
+      type: 'embeddable',
+      link: `/prototypes/aaaaaaaaaaaaaaaa/artifacts/${id}`,
+      width: 482,
+      height,
+      customData: { viewport: 1440 },
+    });
+    const view = 'bbbbbbbbbbbbbbbb';
+    const elements = [
+      shown(view, 338),
+      shown(view, 338),
+      shown(view, 638),
+      // Taller than a picture can be, and a file that isn't here: both stay live or not found.
+      shown(view, 9000),
+      shown('dddddddddddddddd', 338),
+    ];
+    fs.writeFileSync(path.join(dir, 'main.tsx'), 'export default () => null;');
+    fs.writeFileSync(path.join(dir, 'board.excalidraw'), JSON.stringify({ elements }));
+    const demo = entry();
+    demo.artifacts.push({ path: 'board.excalidraw', studioId: 'cccccccccccccccc', fileType: 'canvas' });
+    const requests = embedRequests(demo, dir);
+    assert.deepEqual(
+      requests.map(r => [r.kind, r.target.artifactId, r.width, r.height]),
+      [
+        ['embed', view, 1440, 900],
+        ['embed', view, 1440, 1800],
+      ],
+    );
+    assert.equal(new Set(requests.map(r => r.key)).size, 2);
+    const { key } = requests[0]!;
+    assert.deepEqual(
+      pictureNames(requests[0]!),
+      ['light', 'lightsmall', 'dark', 'darksmall'].map(end => `${key}-${end}.webp`),
+    );
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

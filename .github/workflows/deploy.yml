@@ -78,7 +78,7 @@ jobs:
         continue-on-error: true
         env:
           STUDIO_PUBLIC_URL: https://studio.itspatmorgan.com/
-        run: pnpm studio covers --deploy --into dist ${{ github.event_name == 'pull_request' && '--here --within 120' || '--last --within 240' }}
+        run: pnpm studio covers --deploy --into dist ${{ github.event_name == 'pull_request' && '--here --within 300' || '--last --within 480' }}
       - name: Deploy
         if: github.event_name != 'pull_request'
         env:

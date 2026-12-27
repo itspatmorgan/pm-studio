@@ -21,9 +21,11 @@ import {
   normalizeEmbeds,
   onlyItemsSelected,
   openingEmbedIds,
+  pictureOf,
   playingId,
   renderFlags,
   validateEmbed,
+  wantsSharp,
 } from './embeds';
 import { parseCanvas } from './format';
 import { useHelpDialogPruning } from './helpDialog';
@@ -231,6 +233,21 @@ function Editor({
     return () => el.removeEventListener('wheel', onWheel, true);
   }, [api, container]);
 
+  // Safari reports a trackpad pinch as gesture events. Excalidraw zooms by them but, unlike its wheel zoom, draws every
+  // label and image again at each step. This asks it to keep them until the pinch ends, as the wheel zoom does.
+  useEffect(() => {
+    const el = container.current;
+    if (!el || !api) return;
+    const keep = (kept: boolean) => () => api.updateScene({ appState: { shouldCacheIgnoreZoom: kept } });
+    const [start, end] = [keep(true), keep(false)];
+    el.addEventListener('gesturestart', start);
+    el.addEventListener('gestureend', end);
+    return () => {
+      el.removeEventListener('gesturestart', start);
+      el.removeEventListener('gestureend', end);
+    };
+  }, [api, container]);
+
   // For an agent with a browser: the canvas tools (agent.ts), dev only. Loaded on demand, so the
   // deployed site doesn't carry them.
   const editableRef = useRef(editable);
@@ -286,13 +303,18 @@ function Editor({
   const budget = useRef(liveBudget());
   // With a small budget, only what's on screen goes live, not the margin around it, so the views someone is looking
   // at get the room.
-  const liveMargin = useRef(budget.current.area < Infinity ? 0 : undefined);
+  const liveMargin = useRef(budget.current.tap ? 0 : undefined);
   // Each live preview's page area, for the budget.
   const liveArea = useRef(new Map<string, number>());
   const admitTimer = useRef(0);
-  // On a phone, only the view tapped (selected) goes live (MOBILE_BUDGET.tap); everywhere else, anything on screen.
+  // Which views go live (inFocus). One view at a time is the selected one, and it waits for the pointer to let go, so
+  // picking a view up to move it doesn't start its page under the drag.
   const focusedOn = (element: ExcalidrawElement, appState: AppState) =>
-    inFocus(Boolean(appState.selectedElementIds[element.id]), budget.current);
+    inFocus(
+      playingId(appState) === element.id && (appState.cursorButton === 'up' || lastSeen.current.has(element.id)),
+      Boolean(pictureOf(element, manifestRef.current)),
+      budget.current,
+    );
   // A tapped view shows itself even zoomed far out, where the rest show their names: a phone opens a canvas that far out.
   const flagsOf = (element: ExcalidrawElement, appState: AppState, margin?: number) => {
     const flags = renderFlags(element, appState, margin);
@@ -330,10 +352,13 @@ function Editor({
           mounted={lastSeen.current.has(element.id)}
           waiting={!focused}
           playing={playingId(appState) === element.id}
+          picture={pictureOf(element, manifest)}
+          sharp={!offscreen && wantsSharp(element, appState)}
+          dark={dark}
         />
       );
     },
-    [manifest, proto, epoch],
+    [manifest, proto, epoch, dark],
   ); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A still canvas doesn't re-render, so what's visible is re-read on a timer.
@@ -354,10 +379,12 @@ function Editor({
           if (seen.has(el.id)) seen.set(el.id, now);
         }
       }
+      // One with a picture stops running once it's no longer the selected one, as if it had left the canvas.
+      const live = embeds.filter(el => focusedOn(el, state) || !pictureOf(el, manifestRef.current));
       const evict = pickEvictions({
         lastSeen: seen,
         visible,
-        onCanvas: new Set(embeds.map(el => el.id)),
+        onCanvas: new Set(live.map(el => el.id)),
         now,
         budget: budget.current,
         areas,

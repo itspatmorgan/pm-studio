@@ -3,7 +3,7 @@
 // calls `renderEmbeddable` for each one, and that is where the link becomes a live preview (if
 // the item's file type has an Embed), or a card (if it doesn't), or a "not found" card (if the
 // link points at nothing). This file knows nothing about any file type: it asks the registry.
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { inspectArtifact } from '#studio/data';
 import { ArtifactHost } from '#studio/ui';
 import { CaptureUpdateAction, newElementWith } from '@excalidraw/excalidraw';
@@ -15,8 +15,10 @@ import { ITEM_CARD_HEIGHT } from '@/platform/app/artifacts/ArtifactCard';
 import { appPathOf } from '@/platform/app/artifacts/artifactLinks';
 import { screenBox } from './tools';
 
-import { EMBED_HEADER_HEIGHT as HEADER_HEIGHT } from '@/platform/app/artifacts/EmbedFrame';
-const BORDER = 2; // 1px each side
+import { coverPictureName, embedPictureId, smallPictureName } from '@/platform/core/cover';
+import { pictureSrc } from '@/platform/app/items/ItemCover';
+import { BORDER, HEADER_HEIGHT, viewPage } from './viewPage';
+
 const DEFAULT_WIDTH = 480;
 const DEFAULT_BODY_HEIGHT = 300;
 
@@ -150,6 +152,44 @@ export function openingEmbedIds(
     .map(element => element.id);
 }
 
+/** The key of the picture of a view as this element shows it, when one has been taken of it as it is now
+ * (FileTypeSpec.shows). A canvas shows that picture, and draws the view live only while it's selected. */
+export function pictureOf(element: ExcalidrawElement, manifest: Manifest): string | undefined {
+  const page = element.type === 'embeddable' && element.link ? viewPage(element) : null;
+  const artifact = page && /\/artifacts\/([0-9a-z]{16})(?:[?#]|$)/.exec(element.link!)?.[1];
+  return artifact ? manifest.covers?.[embedPictureId(artifact, page)] : undefined;
+}
+
+/** Whether an element is drawn larger than the small copy of its picture. */
+export function wantsSharp(element: ExcalidrawElement, appState: AppState) {
+  const page = viewPage(element);
+  return Boolean(page && element.width * appState.zoom.value * (window.devicePixelRatio || 1) > page.width / 4);
+}
+
+// The small copy is there from the start and stays under the full one, which loads only while it's drawn large enough to
+// tell. An image moves with the canvas at the cost of an image; a live page is laid out and painted again.
+function ViewPicture({ picture, dark, sharp }: { picture: string; dark: boolean; sharp: boolean }) {
+  const [shown, setShown] = useState(false);
+  const theme = dark ? 'dark' : 'light';
+  const names = [smallPictureName(picture, theme), ...(sharp ? [coverPictureName(picture, theme)] : [])];
+  return (
+    <div data-canvas-picture={shown ? 'shown' : 'loading'} className='absolute inset-0 bg-muted'>
+      {names.map(name => (
+        <img
+          key={name}
+          src={pictureSrc(name)}
+          alt=''
+          decoding='async'
+          draggable={false}
+          onLoad={() => setShown(true)}
+          onError={() => setShown(true)}
+          className='absolute inset-0 h-full w-full max-w-none'
+        />
+      ))}
+    </div>
+  );
+}
+
 type ItemProps = {
   element: ExcalidrawElement;
   manifest: Manifest;
@@ -163,6 +203,10 @@ type ItemProps = {
   waiting: boolean;
   // The one selected item plays its motion; every other preview holds still once rendered.
   playing: boolean;
+  // Its picture's key, when there is one, and whether it's drawn large enough to need the full one.
+  picture: string | undefined;
+  sharp: boolean;
+  dark: boolean;
 };
 
 function CanvasItemInner({
@@ -175,6 +219,9 @@ function CanvasItemInner({
   mounted,
   waiting,
   playing,
+  picture,
+  sharp,
+  dark,
 }: ItemProps) {
   const link = element.type === 'embeddable' ? element.link : null;
   const resolution = inspect(manifest, link, current);
@@ -189,10 +236,11 @@ function CanvasItemInner({
         viewport={typeof element.customData?.viewport === 'number' ? element.customData.viewport : undefined}
         interaction='inert'
         mounted={mounted}
-        hidden={offscreen || overview}
+        hidden={offscreen || (overview && !picture)}
+        standin={picture && !offscreen ? <ViewPicture picture={picture} dark={dark} sharp={sharp} /> : undefined}
         still={!playing}
       >
-        {(overview || (waiting && !mounted)) && !offscreen && (
+        {!picture && (overview || (waiting && !mounted)) && !offscreen && (
           <div className='canvas-overview'>
             <span>
               {resolution.state === 'resolved'
@@ -222,7 +270,10 @@ export const CanvasItem = memo(
     a.overview === b.overview &&
     a.mounted === b.mounted &&
     a.waiting === b.waiting &&
-    a.playing === b.playing,
+    a.playing === b.playing &&
+    a.picture === b.picture &&
+    a.sharp === b.sharp &&
+    a.dark === b.dark,
 );
 
 // The item that plays its motion: the only selected element.

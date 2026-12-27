@@ -1,5 +1,6 @@
 import { canvasIdentity } from './identity.ts';
 import { pictureOf } from './pictures.ts';
+import { viewsIn } from './viewPage.ts';
 // A canvas: a page you can arrange things on. Views and documents from its own prototype sit on it
 // beside sticky notes, text, and arrows, drawn with Excalidraw. The file is Excalidraw's own
 // format (an .excalidraw file is JSON), so its name, without the extension, is the canvas's name
@@ -19,6 +20,7 @@ export default defineFileType({
   identity: canvasIdentity,
   extensions: ['.excalidraw'],
   language: 'json',
+  shows: viewsIn,
 
   template: () =>
     `${JSON.stringify(

@@ -27,7 +27,7 @@ import {
 import { STATUSES, forDeploy, linksToArchived, parseStatus } from '../../core/archive.ts';
 import { byOrder, parseOrder } from '../../core/order.ts';
 import { isCoverSetting, resolveCover } from '../../core/cover.ts';
-import { moduleCoverRequest, moduleShareRequest, pictureRequests, shareRequest } from '../lib/covers.ts';
+import { embedRequests, moduleCoverRequest, moduleShareRequest, pictureRequests, shareRequest } from '../lib/covers.ts';
 import { once } from '../lib/drawn-from.ts';
 import { featuredItems } from '../../modules/prototypes/node/featured.ts';
 import { fetchCovers, readyCovers } from '../lib/cover-pictures.ts';
@@ -714,7 +714,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     for (const entry of items()) {
       if (!shown.has(entry.studioId)) continue;
       const dir = path.join(ROOT, 'src', rootOf(entry.contributorKey, entry.id));
-      coverRequests.push(...pictureRequests(entry, dir));
+      coverRequests.push(...pictureRequests(entry, dir), ...embedRequests(entry, dir));
       const share = shareRequest(entry, dir);
       if (share) coverRequests.push(share);
     }

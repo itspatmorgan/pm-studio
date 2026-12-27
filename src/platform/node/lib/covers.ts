@@ -9,7 +9,13 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COVER_RECIPE, type CoverRequest, type ModuleCoverRequest } from '../../core/cover.ts';
+import {
+  COVER_RECIPE,
+  EMBED_PICTURE_MOST,
+  embedPictureId,
+  type CoverRequest,
+  type ModuleCoverRequest,
+} from '../../core/cover.ts';
 import { itemAddress, resourceId } from '../../core/resourceIdentity.ts';
 import type { FileTypeSpec } from '../../core/fileTypes.ts';
 import { folderArtifactOf, type PlacedFolderArtifact } from '../../core/modules/index.ts';
@@ -75,6 +81,32 @@ export function pictureRequests(entry: PrototypeEntry, dir: string, aspect = 16 
     return request ? { ...request, page: `${request.href}?studio-frame=alone` } : [];
   });
 }
+
+/** The pictures of the views a prototype's other files show (FileTypeSpec.shows), such as a canvas's: each at the size of
+ * the page it's laid out at, once however many files show it so. */
+export function embedRequests(entry: PrototypeEntry, dir: string): CoverRequest[] {
+  const wanted = new Map<string, CoverRequest>();
+  for (const { path: file, fileType } of entry.artifacts) {
+    const { shows } = (FILE_TYPES as Record<string, FileTypeSpec>)[fileType] ?? {};
+    if (!shows) continue;
+    for (const { reference, width, height } of shows(fs.readFileSync(path.join(dir, file), 'utf8'))) {
+      const view = entry.artifacts.find(a => a.studioId && reference.endsWith(`/artifacts/${a.studioId}`));
+      if (!view?.studioId || coverOf(view.fileType) !== 'preview') continue;
+      if (!(width > 0 && height > 0 && height <= EMBED_PICTURE_MOST)) continue;
+      const id = embedPictureId(view.studioId, { width, height });
+      if (wanted.has(id)) continue;
+      const request = itemCoverRequest(
+        entry,
+        { path: view.path, studioId: view.studioId },
+        { width, height, parts: [EMBED_RECIPE], inputs: [path.join(dir, view.path)] },
+      );
+      if (request) wanted.set(id, { ...request, label: `${request.label} (${width} × ${height})`, kind: 'embed' });
+    }
+  }
+  return [...wanted.values()];
+}
+// How an embed's pictures are kept. Changing it takes them all again.
+const EMBED_RECIPE = 'embed/1 webp q82 1x + quarter';
 
 /** The picture a link to an item shows when it's shared (src/platform/core/share.ts), when it's of a file: a view at its
  * item's first screen's width, or the page of the studio a file stands for (FileTypeSpec.cover), at the card's shape. An

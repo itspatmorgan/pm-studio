@@ -17,6 +17,8 @@ import {
   COVER_PICTURE,
   COVER_THEMES,
   coverPictureName,
+  embedPictureId,
+  smallPictureName,
   type CoverRequest,
   type CoverTheme,
 } from '../../core/cover.ts';
@@ -48,16 +50,23 @@ const themesOf = (request: CoverRequest) => (request.kind === 'share' ? (['light
 const nameOf = (request: CoverRequest, theme: CoverTheme) =>
   request.kind === 'share' ? sharePictureName(request.key) : coverPictureName(request.key, theme);
 /** The file names of the pictures a request wants. */
-export const pictureNames = (request: CoverRequest) => themesOf(request).map(theme => nameOf(request, theme));
+export const pictureNames = (request: CoverRequest) =>
+  themesOf(request).flatMap(theme => [
+    nameOf(request, theme),
+    ...(request.kind === 'embed' ? [smallPictureName(request.key, theme)] : []),
+  ]);
+/** Where the manifest's `covers` has a card's or embed's picture. */
+const pictureId = (request: CoverRequest) =>
+  request.kind === 'embed' ? embedPictureId(request.target.artifactId!, request) : request.target.artifactId!;
 const kept = (name: string) => fs.existsSync(path.join(COVERS_DIR, name));
 
-/** The covers cards can show: the key of each request with a picture in every colour mode here, by the permanent ID of
- * the file it's of (the manifest's `covers`). */
+/** The pictures cards and embeds can show: the key of each request with a picture in every colour mode here, by the
+ * permanent ID of the file it's of, and for an embed its page's size too (the manifest's `covers`). */
 export const readyCovers = (requests: CoverRequest[]): Record<string, string> =>
   Object.fromEntries(
     requests
-      .filter(r => !r.kind && r.target.artifactId && pictureNames(r).every(kept))
-      .map(r => [r.target.artifactId!, r.key])
+      .filter(r => r.kind !== 'share' && r.target.artifactId && pictureNames(r).every(kept))
+      .map(r => [pictureId(r), r.key])
       .sort(([a], [b]) => a!.localeCompare(b!)),
   );
 
@@ -137,7 +146,7 @@ export async function fetchPublished(requests: CoverRequest[], published: string
     published,
     covers =>
       requests
-        .filter(r => missingPictures([r]).length && (r.kind === 'share' || covers[r.target.artifactId!] === r.key))
+        .filter(r => missingPictures([r]).length && (r.kind === 'share' || covers[pictureId(r)] === r.key))
         .map(r => ({
           names: pictureNames(r),
           folder: r.kind === 'share' ? SHARE_PATH : COVERS_PATH,
@@ -195,15 +204,14 @@ export function publishCovers(outDir: string, covers?: Record<string, string>) {
   if (!fs.existsSync(file)) return;
   const manifest = JSON.parse(fs.readFileSync(file, 'utf8')) as { covers?: Record<string, string> };
   if (covers) fs.writeFileSync(file, JSON.stringify({ ...manifest, covers }));
-  const keys = Object.values(covers ?? manifest.covers ?? {});
-  if (!keys.length) return;
+  const pictures = Object.entries(covers ?? manifest.covers ?? {});
+  if (!pictures.length) return;
   const dir = path.join(outDir, COVERS_PATH);
   fs.mkdirSync(dir, { recursive: true });
-  for (const key of keys)
-    for (const theme of COVER_THEMES) {
-      const name = coverPictureName(key, theme);
-      fs.copyFileSync(path.join(COVERS_DIR, name), path.join(dir, name));
-    }
+  for (const [id, key] of pictures)
+    for (const theme of COVER_THEMES)
+      for (const name of [coverPictureName(key, theme), ...(id.includes('@') ? [smallPictureName(key, theme)] : [])])
+        fs.copyFileSync(path.join(COVERS_DIR, name), path.join(dir, name));
 }
 
 /** Keeps pictures taken here with every module that keeps them for everyone, and says whether each has them all. */
@@ -315,12 +323,16 @@ export async function captureCovers(
       await openDrawn(page, request, themes[0]!, root);
       for (const theme of themes) {
         if (theme !== themes[0]) await changeTheme(page, theme);
-        const name = nameOf(request, theme);
-        const partial = path.join(COVERS_DIR, `.${name}`);
-        fs.writeFileSync(partial, await encode(await page.screenshot({ type: 'png', timeout: DRAW_MS }), request));
-        fs.renameSync(partial, path.join(COVERS_DIR, name));
-        written.push(name);
-        taken?.(name);
+        const shot = await page.screenshot({ type: 'png', timeout: DRAW_MS });
+        const files = [[nameOf(request, theme), await encode(shot, request)] as const];
+        if (request.kind === 'embed') files.push([smallPictureName(request.key, theme), await encodeSmall(shot)]);
+        for (const [name, bytes] of files) {
+          const partial = path.join(COVERS_DIR, `.${name}`);
+          fs.writeFileSync(partial, bytes);
+          fs.renameSync(partial, path.join(COVERS_DIR, name));
+          written.push(name);
+          taken?.(name);
+        }
       }
     } catch (error) {
       const message = (error as Error).message.split('\n')[0]!.replace(/ at https?:\/\/\S+/, '');
@@ -405,9 +417,23 @@ async function openDrawn(page: Page, request: CoverRequest, theme: CoverTheme, r
   }
   await page.evaluate('document.fonts.ready');
   await page.waitForTimeout(Math.max(SETTLE_MS, (request.still ?? 0) * 1000));
+  // The dev server lays an error in any file over every open page.
+  if (await page.locator('vite-error-overlay').count()) throw new PageError('the dev server shows an error over it');
 }
 
-// A share picture is a JPEG at exactly the card's size, which every service that draws link cards reads.
+// The small copy of an embed's picture is a quarter of its size each way.
+async function encodeSmall(shot: Buffer): Promise<Buffer> {
+  const { default: sharp } = await import('sharp');
+  const image = sharp(shot);
+  const { width } = await image.metadata();
+  return image
+    .resize({ width: Math.max(1, Math.round(width / 4)) })
+    .webp({ quality: 80, effort: 4 })
+    .toBuffer();
+}
+
+// A share picture is a JPEG at exactly the card's size, which every service that draws link cards reads. An embed's stays
+// at its page's own size: its effort is lower, since a page can be fifteen thousand pixels tall.
 async function encode(shot: Buffer, request: CoverRequest): Promise<Buffer> {
   const { default: sharp } = await import('sharp');
   return request.kind === 'share'
@@ -415,8 +441,10 @@ async function encode(shot: Buffer, request: CoverRequest): Promise<Buffer> {
         .resize({ width: SHARE_WIDTH, height: SHARE_HEIGHT, fit: 'cover' })
         .jpeg({ quality: 85, mozjpeg: true })
         .toBuffer()
-    : sharp(shot)
-        .resize({ width: PICTURE_WIDTH, withoutEnlargement: true })
-        .webp({ quality: 82, effort: 6, smartSubsample: true })
-        .toBuffer();
+    : request.kind === 'embed'
+      ? sharp(shot).webp({ quality: 82, effort: 4, smartSubsample: true }).toBuffer()
+      : sharp(shot)
+          .resize({ width: PICTURE_WIDTH, withoutEnlargement: true })
+          .webp({ quality: 82, effort: 6, smartSubsample: true })
+          .toBuffer();
 }
