@@ -22,7 +22,7 @@ export default function DesignSystem() {
       <div className="mx-auto flex max-w-[880px] flex-col gap-16">
         <header className="flex flex-col gap-4">
           <h1 className="text-headline-large">Design system</h1>
-          <p className="max-w-[640px] text-body-large text-on-surface-variant">
+          <p className="text-body-large text-on-surface-variant">
             Rua is mostly a place: pictures, light, weather, sound, and a tile you can hold. The controls are one part of it, and Material 3 is their foundation.
           </p>
         </header>
@@ -32,7 +32,7 @@ export default function DesignSystem() {
             <img src={day} width={1200} height={750} alt="The street by day, with a light bar and a deep blue button" className="w-full rounded-lg" />
             <img src={night} width={1200} height={750} alt="The street at night, with a dark bar and a pale blue button" className="w-full rounded-lg" />
           </div>
-          <figcaption className="max-w-[640px] text-body-medium text-on-surface-variant">
+          <figcaption className="text-body-medium text-on-surface-variant">
             The controls follow the light in Lisbon: Material’s light scheme by day, and its dark one from the blue hour.
           </figcaption>
         </figure>
@@ -52,7 +52,7 @@ export default function DesignSystem() {
         <section className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <h2 className="text-title-large">Where it diverges</h2>
-            <p className="max-w-[640px] text-body-medium text-on-surface-variant">On purpose, to keep the street in view and the controls quiet.</p>
+            <p className="text-body-medium text-on-surface-variant">On purpose, to keep the street in view and the controls quiet.</p>
           </div>
           <Difference
             title="Sliders"

@@ -16,7 +16,7 @@ function Section({ title, about, children }: { title: string; about: string; chi
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-title-large">{title}</h2>
-        <p className="max-w-160 text-body-medium text-on-surface-variant">{about}</p>
+        <p className="text-body-medium text-on-surface-variant">{about}</p>
       </div>
       {children}
     </section>
