@@ -81,7 +81,10 @@ const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 // so it holds its place among the tokens.
 const GROUP = '--studio-group';
 const markGroups = (css: string) =>
-  css.replace(/\/\*\s*@group\s+([^:*;{}]+?)\s*(?::\s*([^*;{}]*?)\s*)?\*\//g, (_, name, about = '') => `${GROUP}: ${name}|${about};`);
+  css.replace(
+    /\/\*\s*@group\s+([^:*;{}]+?)\s*(?::\s*([^*;{}]*?)\s*)?\*\//g,
+    (_, name, about = '') => `${GROUP}: ${name}|${about};`,
+  );
 
 type Block = { selector: string; body: string };
 
