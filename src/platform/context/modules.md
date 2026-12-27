@@ -187,7 +187,7 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `useActions` | app | 0.x | Entries it adds to an item's "…" menu, on its card and in its navigation. A hook, called for every item menu. |
 | `artifactActions` | app | 0.x | Entries it adds to a file's menu in the navigation, for file types it doesn't own, with IDs that start with its own. |
 | `useFileStatus` | app | experimental | How files it keeps somewhere besides Git stand (a label and a tone: `done`, `pending` or `problem`), by repository path, such as "In the cloud". A hook; pages read every module's answer with `useFileStatus` from `#studio/data`. |
-| `overview` | app | 0.x | A block of its own on the front page, usually a few of its items. |
+| `overview` | app | 0.x | A block of its own on the front page, below the search: a `HomeSection` (`#studio/ui`), usually a few of its items as cards. It shows whether or not the studio has a Featured board. |
 | `homeOrder` | app | 0.x | Where its front page block sits, locally and on the published site, when that differs from `order`. |
 | `palette` | app | 0.x | Groups of its own in the ⌘K palette and the front page's search, in `order`, each entry a `PaletteItem` (`#studio/ui`), found by its label and keywords. The shell draws the dividers, and lists every section the navigation goes to under Places. |
 | `folderArtifact` | app | experimental | The browser half of its [folder artifact](#folder-artifacts) (members below). |

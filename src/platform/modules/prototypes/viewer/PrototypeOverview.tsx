@@ -16,7 +16,7 @@ import { FILE_TYPES, fileTypeModules } from '@/platform/app/data/fileTypes';
 import type { Artifact, Prototype } from '@/platform/app/data/types';
 import { folderArtifactAt, folderArtifactApp } from '@/platform/app/extensions';
 import { CollectionCard } from '@/platform/app/items/CollectionCard';
-import { ItemCover, drawsCovers, useCoverPicture } from '@/platform/app/items/ItemCover';
+import { CoverIcon, ItemCover, drawsCovers, useCoverPicture } from '@/platform/app/items/ItemCover';
 import { ItemGrid } from '@/platform/app/items/ItemGrid';
 import { ContributorAvatar } from '@/platform/app/shell/ContributorAvatar';
 import { Button } from '@/platform/systems/studio/components/button';
@@ -201,16 +201,13 @@ const Type = ({ icon, label }: { icon: IconSvgElement; label?: string }) => (
 );
 
 // A file's picture on its card: the one taken of it. Until there is one, a file a card can show is drawn live, as on the
-// gallery, and any other shows its type's icon.
+// gallery, and any other (a plain file) shows its type's icon.
 function ArtifactPicture({ proto, item }: { proto: Prototype; item: Artifact }) {
   const picture = useCoverPicture(item.studioId);
-  if (picture || (drawsCovers && FILE_TYPES[item.fileType]?.cover))
-    return <ItemCover item={proto} file={item.studioId} />;
-  return (
-    <div className='grid aspect-[16/10] place-items-center text-muted-foreground' aria-hidden>
-      <HugeiconsIcon icon={iconOf(item)} size={24} strokeWidth={1.5} />
-    </div>
-  );
+  const type = FILE_TYPES[item.fileType];
+  if (picture || (drawsCovers && (type?.cover || type?.capabilities.embeds.includes('prototypes/card'))))
+    return <ItemCover item={proto} file={item.studioId} icon={iconOf(item)} />;
+  return <CoverIcon icon={iconOf(item)} />;
 }
 
 // ─── Selecting ────────────────────────────────────────────────────────────────────────────────────────────────────────

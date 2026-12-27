@@ -283,7 +283,7 @@ export const markdownFileType: FileTypeSpec = {
   label: 'Document',
   systemUsage: 'independent',
   identity: markdownIdentity,
-  capabilities: { source: true, create: true, fidelity: false, embeds: [], actions: [] },
+  capabilities: { source: true, create: true, fidelity: false, embeds: ['prototypes/card'], actions: [] },
   inPrototype: true,
   inSystemContent: false,
   fallback: false,

@@ -31,6 +31,7 @@ import type { ArtifactContext } from '@/platform/app/data/fileTypeModule';
 import { useMe } from '@/platform/app/data/files';
 import { withItems } from '@/platform/app/data/manifest';
 import type { Manifest } from '@/platform/app/data/types';
+import { HomeSection } from '@/platform/app/items/HomeSection';
 import { useCoverPicture } from '@/platform/app/items/ItemCover';
 import { LivePreview, useHover, useNear, useSize } from '@/platform/app/items/LivePreview';
 import { cn } from '#studio/runtime';
@@ -879,8 +880,7 @@ export function Board({ manifest }: { manifest: Manifest }) {
   }, [tiles.length]);
   if (!tiles.length) return null;
   return (
-    <section aria-label='Featured' className='mx-auto w-full max-w-[1600px] px-4 pb-20 sm:px-6'>
-      <h2 className='mb-4 px-1 text-sm font-medium text-foreground'>Featured</h2>
+    <HomeSection title='Featured'>
       <div ref={grid} className='flex flex-col gap-3 sm:gap-4'>
         {rowsOf(tiles).map(row => (
           <div key={row[0]!.tile.id} className='flex flex-col gap-3 sm:gap-4 lg:flex-row'>
@@ -940,6 +940,6 @@ export function Board({ manifest }: { manifest: Manifest }) {
           onClosed={closed}
         />
       )}
-    </section>
+    </HomeSection>
   );
 }

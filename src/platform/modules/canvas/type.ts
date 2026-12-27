@@ -10,7 +10,7 @@ import { defineFileType } from '#studio/files';
 const KNOWN_VERSION = 1;
 
 export default defineFileType({
-  capabilities: { source: true, create: true, fidelity: false, embeds: ['document'], actions: [] },
+  capabilities: { source: true, create: true, fidelity: false, embeds: ['document', 'prototypes/card'], actions: [] },
   systemUsage: 'independent',
   inPrototype: true,
   inSystemContent: false,

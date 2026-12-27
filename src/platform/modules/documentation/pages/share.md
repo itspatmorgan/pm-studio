@@ -53,7 +53,7 @@ Studio has no built-in sign-in. Restricted access depends on the hosting service
 
 Select **Home** on the rail, or the logo above it, to return to it. On a phone, Home is in the menu at the top. With the navigation floating, as the published site opens, the logo in the small bar at the top left goes Home, and the menu beside it lists the other places. It offers search and links supplied by enabled modules.
 
-Below the search is **Featured**, a board of the work this studio leads with, once an Admin has featured something. Select a tile for a closer look and its links. Without a board, Home lists your prototypes first, alongside recent team work and systems. On the published site, it shows the studio name, optional tagline, and links to available work without identifying the viewer.
+Below the search is **Featured**, a board of the work this studio leads with, once an Admin has featured something. Select a tile for a closer look and its links. Without a board, the newest prototypes are there instead, on the same page: in a local studio your own first, then the team's. Either way the work shows itself, as a picture or, until one is taken, drawn live. On the published site, it shows the studio name, optional tagline, and links to available work without identifying the viewer.
 
 An item missing from Home may still be available in its collection or through search.
 

@@ -30,8 +30,6 @@ export { menuGroups } from '../app/shell/menuGroups.ts';
 export { ContributorAvatar } from '../app/shell/ContributorAvatar.tsx';
 /** A module's block on the home page, with a link to its section. */
 export { HomeSection } from '../app/items/HomeSection.tsx';
-/** A short hint for an empty home block. */
-export { HomeHint } from '../app/items/HomeSection.tsx';
 /** A section's list of items as cards or rows, with its view toggle and archived heading. */
 export { Collection, ViewToggle, ArchivedHeading } from '../app/items/Collection.tsx';
 /** One item in a Collection's card view. */
