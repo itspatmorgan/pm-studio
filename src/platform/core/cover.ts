@@ -67,6 +67,8 @@ export type CoverRequest = {
   still?: number;
   /** A picture for a shared link instead of a card (src/platform/core/share.ts): one, in light mode, at 1200 × 630. */
   kind?: 'share';
+  /** Taken before the rest: a gallery's own card, which more people meet than any one prototype's Overview. */
+  first?: boolean;
   /** A page of the studio itself to take instead of a view's: a document's or canvas's own, or, for a share picture, the
    *  one a screen shows. It's taken in the picture's colour mode (?studio-theme=). */
   page?: string;

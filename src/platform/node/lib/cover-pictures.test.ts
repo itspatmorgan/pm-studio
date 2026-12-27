@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import type { CoverRequest } from '../../core/cover.ts';
-import { COVERS_DIR, captureCovers, keepAsTaken, lastCovers, publishCovers } from './cover-pictures.ts';
+import { COVERS_DIR, captureCovers, fetchPublished, keepAsTaken, lastCovers, publishCovers } from './cover-pictures.ts';
 
 // Keys no real cover has: each is a hash, and these are one character over and over.
 const [OLD, GONE, NEW] = ['a', 'b', 'c'].map(c => c.repeat(64)) as [string, string, string];
@@ -43,6 +43,37 @@ test('a card whose picture is still to be taken keeps the last one the published
   assert.deepEqual(last, { shown: OLD }, 'only a card with both of its pictures there');
   assert.equal(fs.readFileSync(path.join(COVERS_DIR, `${OLD}-dark.webp`), 'utf8'), 'picture');
   assert.equal(fs.existsSync(path.join(COVERS_DIR, `${GONE}-light.webp`)), false);
+});
+
+test('a picture the published studio shows now is fetched, and one drawn from something else is not', async t => {
+  const asked: string[] = [];
+  const server = http.createServer((req, res) => {
+    if (req.url === '/prototypes/manifest.json')
+      return res.end(JSON.stringify({ covers: { same: OLD, changed: GONE } }));
+    asked.push(req.url!);
+    if (req.url!.endsWith('.webp')) return res.setHeader('content-type', 'image/webp').end('picture');
+    if (req.url === `/share/${OLD}-share.jpg`) return res.setHeader('content-type', 'image/jpeg').end('picture');
+    res.setHeader('content-type', 'text/html').end('<html>');
+  });
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const names = [`${OLD}-light.webp`, `${OLD}-dark.webp`, `${OLD}-share.jpg`];
+  t.after(() => {
+    server.close();
+    for (const name of names) fs.rmSync(path.join(COVERS_DIR, name), { force: true });
+  });
+  const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+  const share = (key: string) => ({ ...request('same', key), kind: 'share' as const });
+  assert.equal(
+    await fetchPublished([request('same', OLD), request('changed'), share(OLD), share(NEW)], url, quiet),
+    2,
+    'the card and the link that have not changed',
+  );
+  for (const name of names) assert.equal(fs.readFileSync(path.join(COVERS_DIR, name), 'utf8'), 'picture');
+  assert.equal(fs.existsSync(path.join(COVERS_DIR, `${NEW}-share.jpg`)), false, 'not the page a host answers with');
+  assert.equal(
+    asked.some(address => address.includes(GONE)),
+    false,
+  );
 });
 
 test('a published studio that does not answer leaves cards to draw their pages', async () => {
