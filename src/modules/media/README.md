@@ -115,7 +115,7 @@ Done once by whoever turns the module on. Viewers never do this.
 
 Media knows no other module, and none imports it. What it offers any module is a contract, all of it through the platform:
 
-- **The folder.** A file a module writes into a `hosted-media/` folder is hosted while Media is on. The folder name is the whole interface.
+- **The folder.** A file a module writes into a `hosted-media/` folder is hosted while Media is on. The folder name is the whole interface. An image added to a canvas in the app goes to its prototype's `hosted-media/` once the gateway is set up (`keeps.takesFiles` in `build.ts`), and to `images/` in Git before that.
 - **How a file stands.** `useFileStatus` (`#studio/data`) answers for hosted files: In the cloud, Uploading, Not on this computer. With Media off it answers nothing, and a page shows no marks.
 - **Files before the build.** `prepare` pulls hosted files before any module's `build.ts` runs, so a module's check can require a file that lives in a `hosted-media/` folder.
 - **Staying on while used.** `uses.ts` refuses turning Media off or removing it while any manifest lists files.

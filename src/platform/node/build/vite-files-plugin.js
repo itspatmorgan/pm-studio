@@ -13,6 +13,7 @@ import { documentationSources, sourceFile } from './files/source.js';
 //        (reserved contributor "system-content" reads a system-owned Context or Skills section)
 //   GET  /__studio/file?contributor=<key>&prototype=<id>&path=<file>   an item's text and its version
 //   POST /__studio/write   { contributor, prototype, path, content, base }  save an item you own, or a system content file (Source view)
+//   POST /__studio/image?contributor=<key>&prototype=<id>&name=<name>   save the image in the body into a prototype you own
 //   POST /__studio/reveal   { contributor, prototype, path }  show a file in Finder
 //   POST /__studio/op       { contributor, prototype, op, ... }  change files, in your folder only:
 //        create   { path: folder, name, dir? }   a new file (from its type's template, by extension) or folder
@@ -78,7 +79,9 @@ import {
   systemOf,
   versionOf,
 } from './files/paths.js';
-import { readJson, sameOrigin, send } from './files/http.js';
+import { IMAGE_FOLDER, MAX_IMAGE_BYTES, saveImage } from './files/images.js';
+import { moduleBuilds } from '../lib/module-builds.js';
+import { readBytes, readJson, sameOrigin, send } from './files/http.js';
 import { canChange, canWriteSource, ownedPrototype, ownerError, owns } from './files/policy.js';
 import { reveal, runOp, trash } from './files/ops.js';
 
@@ -269,6 +272,28 @@ export default function filesPlugin() {
               rel.endsWith(`/${SKILL_FILE}`);
             const warnings = skill ? skillProblems(rel.split('/')[0], frontmatter(content)) : [];
             return send(res, 200, { version: versionOf(content), warnings });
+          }
+          if (req.method === 'POST' && url.pathname === '/image') {
+            const bytes = await readBytes(req, MAX_IMAGE_BYTES);
+            const [contributor, prototype, name] = ['contributor', 'prototype', 'name'].map(k =>
+              url.searchParams.get(k),
+            );
+            const owned = ownedPrototype(contributor, prototype, me());
+            if (owned.error) return send(res, owned.status, { error: owned.error });
+            if (!bytes) return send(res, 413, { error: 'This image is over 25 MB. Make it smaller and add it again.' });
+            // A module that keeps files outside Git takes it when it can; otherwise it's committed like any other file.
+            const kept = moduleBuilds().find(([, build]) => build.keeps?.takesFiles())?.[1].keeps;
+            try {
+              const saved = saveImage(owned.dir, {
+                folder: kept?.folder ?? IMAGE_FOLDER,
+                name,
+                bytes,
+                limitKB: kept ? MAX_IMAGE_BYTES / 1024 : readPersistedStudioConfig(ROOT).config.assetLimitKB,
+              });
+              return send(res, 200, { path: saved });
+            } catch (e) {
+              return send(res, 400, { error: e.message });
+            }
           }
           if (req.method === 'POST' && url.pathname === '/op') {
             const body = await readJson(req);

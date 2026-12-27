@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { picturesIn, pictureOf } from './pictures.ts';
+import { pictureFrom, picturesIn, pictureOf } from './pictures.ts';
 import references from './references.ts';
 import { stringifyScene } from './slim.ts';
 import { run } from './tools.ts';
@@ -15,6 +15,12 @@ test('an image is a picture only when it names a file in reach', () => {
   assert.equal(pictureOf(image('../wall.jpg')), '../wall.jpg');
   for (const other of ['0a1b2c3d', 'https://example.com/a.png', '/a.png', './a.svg'])
     assert.equal(pictureOf(image(other)), null);
+});
+
+test('a picture is reached from wherever its canvas is', () => {
+  assert.equal(pictureFrom('board.excalidraw', 'images/wall.webp'), './images/wall.webp');
+  assert.equal(pictureFrom('lofi/deep/board.excalidraw', 'images/wall.webp'), '../../images/wall.webp');
+  assert.equal(pictureFrom('images/board.excalidraw', 'images/wall.webp'), './wall.webp');
 });
 
 test('a saved canvas keeps pictures by path and drops pasted images', () => {

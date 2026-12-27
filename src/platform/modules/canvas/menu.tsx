@@ -15,11 +15,6 @@ export const UI_OPTIONS: ExcalidrawProps['UIOptions'] = {
     export: false,
     toggleTheme: false, // also disables its shortcut; the `theme` prop follows the app
   },
-  // No pasting images in: Excalidraw stores an image's bytes inside the canvas file, and a few
-  // pasted screenshots would bloat the repo. This one flag also turns off the toolbar button, the
-  // 9 shortcut, and dropping images. Pictures come from files in the prototype instead (pictures.ts).
-  // The other guards: slim.ts (never saved), type.ts (the build fails on one).
-  tools: { image: false },
   // The desktop layout at every size. A canvas is often narrow because it sits beside an agent's
   // sidebars, and Excalidraw's phone layout (a bottom bar, a pop-up menu) is harder to use there.
   getFormFactor: () => 'desktop',

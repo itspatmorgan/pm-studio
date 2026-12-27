@@ -36,8 +36,14 @@ Canvas declares `systemUsage: 'independent'`. Its scene remains readable locally
   changes everywhere it's shown. Its bytes are never in the canvas file. The file is in the canvas's own prototype, in any
   folder, including one a module keeps outside Git. In dev the picture loads from where it is. The build publishes the
   pictures its canvases show and stops if one is missing. Moving a picture or a canvas in the app updates the path.
-  Agents add one with `create`'s `image` type. Pasting or dropping an image in stays off, since its bytes would have to
-  be stored.
+  Agents add one with `create`'s `image` type.
+- **Adding an image is Excalidraw's own:** paste, drop, **Insert image** (9), and crop. Excalidraw would store the bytes in the
+  canvas file, so `addPictures.ts` saves each image as a file first, through `generateIdForFile`, and that file's path
+  is the `fileId`. An image is made WebP, at most 2400 px on its longest side and smaller if the studio's size limit needs it;
+  a GIF is kept as it is. It goes to the prototype's `images/` folder, or to a module's folder for files kept outside Git
+  when that module can take it (`ModuleBuild.keeps`), so this works the same with no such module. The same image added twice
+  is one file. Images pasted with shapes from another canvas are saved here too. Taking an image off a canvas leaves its
+  file, so undo works and other artifacts can go on using it.
 - **Agents** use the tools in tools.ts, live in the open canvas or on the file (src/platform/modules/canvas/skills/use-canvas/SKILL.md). Tools select artifacts by source filename and store permanent links. CLI mutations require the owner or an Admin and an active prototype; read-only tools preserve the file.
 - **Dev:** edits save to the file through the same file layer as the Source view, and changes made to the
   file from outside (an agent) are taken in live. **Deployed:** the committed file, read-only.
@@ -62,6 +68,7 @@ Canvas declares `systemUsage: 'independent'`. Its scene remains readable locally
 | `canvas.css` | The app's theme for Excalidraw's UI, from the app's tokens, and how its top row compacts when the canvas is narrow |
 | `format.ts` | The file format: slim and stable so canvases diff cleanly. No deleted elements, no image bytes, defaults dropped, numbers rounded, keys sorted, links stored as app paths |
 | `pictures.ts`, `usePictures.ts`, `vite.ts` | Pictures by path: which element shows which file, handing their addresses to Excalidraw, and publishing them |
+| `addPictures.ts` | Saves an image pasted, dropped or inserted as a file in the prototype, for Excalidraw to show by its path |
 | `useCanvasFile.ts` | Saving and taking in changes: debounce, one save at a time, base version and conflict merge, retry with backoff, flush on leaving |
 | `mergeRemote.ts` | Merging a changed file into unsaved edits |
 | `embeds.tsx` | How an artifact renders on a canvas; sizing rules for new ones; culling off-screen ones |
