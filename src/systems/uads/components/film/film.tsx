@@ -104,9 +104,13 @@ export function Films({ places, note, opens }: { places: Place[]; /** The way in
 /**
  * A film with nothing to tell but itself: silent, looping while it's on screen. `whole` is for a small film that's served with the page.
  * It's fetched in one piece before it plays, because Safari only plays from an address that will send part of a file, and a site's own
- * host may not.
+ * host may not. `from` is for one that begins with something that only happens once: at its end it goes back to there, in seconds.
  */
-export function Loop({ src, poster, label, whole, className = '' }: { src: string; poster: string; label: string; whole?: boolean; className?: string }) {
+export function Loop({ src, poster, label, whole, from, className = '' }: { src: string; poster: string; label: string; whole?: boolean; from?: number; className?: string }) {
+  const again = (el: HTMLVideoElement) => {
+    el.currentTime = from ?? 0;
+    void el.play().catch(() => {});
+  };
   const video = useRef<HTMLVideoElement>(null);
   const reduced = useReduced();
   const [fetched, setFetched] = useState<string>();
@@ -142,5 +146,5 @@ export function Loop({ src, poster, label, whole, className = '' }: { src: strin
     seen.observe(el);
     return () => seen.disconnect();
   }, [file, reduced]);
-  return <video ref={video} src={file} poster={poster} muted loop playsInline preload="metadata" aria-label={label} className={`block w-full ${className}`} />;
+  return <video ref={video} src={file} poster={poster} muted loop={from === undefined} onEnded={from === undefined ? undefined : e => again(e.currentTarget)} playsInline preload="metadata" aria-label={label} className={`block w-full ${className}`} />;
 }

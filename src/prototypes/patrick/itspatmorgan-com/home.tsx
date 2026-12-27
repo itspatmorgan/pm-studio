@@ -134,13 +134,13 @@ function Room() {
           <ListeningRoom record={record} onRecord={setRecord} opens={<Opens name="Unknown Arts Listening Room" label="Enter the room" {...ROOM} />} />
           <Details>
             <Detail name="Choosing a record to play"><ChoosingARecord /></Detail>
-            <Detail name="A painting, lit in code"><Opens name="The room, taken apart" {...ROOM_LAYERS}><RoomLayers /></Opens></Detail>
+            <Detail name="Paintings, lit in code"><Opens name="The room, taken apart" {...ROOM_LAYERS}><RoomLayers /></Opens></Detail>
             <Detail name="Mixing changes the room"><MixingTheRoom /></Detail>
           </Details>
         </>
       }
     >
-      A music player I designed as a place. It’s a Nano Banana painting lit by code, and each instrument runs part of the room.
+      A music player you step inside. Nano Banana 3 painted a place for each record, and every instrument runs part of it.
     </Item>
   );
 }

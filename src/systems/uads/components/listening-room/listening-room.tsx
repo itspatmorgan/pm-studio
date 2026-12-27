@@ -3,6 +3,9 @@ import day from '../../assets/images/listening-room/room-day.webp';
 import childsPlay from '../../assets/images/listening-room/room-childs-play.webp';
 import noir from '../../assets/images/listening-room/room-noir.webp';
 import ocean from '../../assets/images/listening-room/room-ocean.webp';
+import childsPlayTurns from '../../assets/images/listening-room/turns-childs-play.webp';
+import noirTurns from '../../assets/images/listening-room/turns-noir.webp';
+import oceanTurns from '../../assets/images/listening-room/turns-ocean.webp';
 import childsPlayFilm from '../../assets/images/listening-room/room-childs-play.mp4';
 import noirFilm from '../../assets/images/listening-room/room-noir.mp4';
 import oceanFilm from '../../assets/images/listening-room/room-ocean.mp4';
@@ -15,31 +18,34 @@ import { Loop } from '../film';
 import { useReduced, held } from '../theme-hooks';
 import styles from './listening-room.module.css';
 
-// The Unknown Arts Listening Room, silent: the room by day, and as each of its three records leaves it. The films are taken in the room
-// itself. It's daylight when you come to it, then the records go on one after another and the room changes with each, as it does in the real one.
+// The Unknown Arts Listening Room, silent: the room by day, and the place each of its three records turns it into. The films are taken
+// in the room itself. It's daylight when you come to it, then the records go on one after another and it turns with each, as the real one does.
 
 export type RecordId = 'ocean' | 'noir' | 'childs-play';
 type Room = RecordId | 'day';
 
-const rooms: Record<Room, { src: string; film?: string; says: string }> = {
+/** `src` is the place it ends as. `turns` is the picture its film begins on: still the room, with the lights down. */
+const rooms: Record<Room, { src: string; turns?: string; film?: string; says: string }> = {
   day: { src: day, says: 'The room by day' },
-  ocean: { src: ocean, film: oceanFilm, says: 'Under the sea' },
-  noir: { src: noir, film: noirFilm, says: 'On a wet night' },
-  'childs-play': { src: childsPlay, film: childsPlayFilm, says: 'Late afternoon' },
+  ocean: { src: ocean, turns: oceanTurns, film: oceanFilm, says: 'A tower by the sea' },
+  noir: { src: noir, turns: noirTurns, film: noirFilm, says: 'A hideout at night' },
+  'childs-play': { src: childsPlay, turns: childsPlayTurns, film: childsPlayFilm, says: 'The end of a pier' },
 };
-// Named for what they do to the room. Nobody here knows the songs yet.
+/** Where in each film, in seconds, the room has finished turning. It goes on from there for as long as the record's on. */
+const THERE = 6;
+// Named for where they take the room. Nobody here knows the songs yet.
 const sleeves: { id: RecordId; name: string; src: string }[] = [
-  { id: 'ocean', name: 'Under the sea', src: oceanSleeve },
-  { id: 'noir', name: 'On a wet night', src: noirSleeve },
-  { id: 'childs-play', name: 'Late afternoon', src: childsPlaySleeve },
+  { id: 'ocean', name: 'A tower by the sea', src: oceanSleeve },
+  { id: 'noir', name: 'A hideout at night', src: noirSleeve },
+  { id: 'childs-play', name: 'The end of a pier', src: childsPlaySleeve },
 ];
 /** The room under its first record, for a small picture of it. */
 export const roomPicture = rooms.ocean.src;
 /** The room by day, then under each record, and round again. */
 const ORDER: (RecordId | null)[] = [null, 'ocean', 'noir', 'childs-play'];
-/** How long the room stays as it is by day, and then under each record, in milliseconds. */
+/** How long the room stays as it is by day, and then with each record on, in milliseconds. */
 const BY_DAY = 2400;
-const UNDER_ONE = 5200;
+const UNDER_ONE = 10400;
 
 export function ListeningRoom({ record, onRecord, opens }: { /** The record that's on, or none. */ record: RecordId | null; onRecord: (record: RecordId | null) => void; /** The way into the real one, in its corner. */ opens?: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -53,12 +59,18 @@ export function ListeningRoom({ record, onRecord, opens }: { /** The record that
   // They play through by themselves while the room's on screen, until somebody picks one. That one stays.
   const [seen, setSeen] = useState(false);
   const [picked, setPicked] = useState(false);
+  // Held still, or with less motion asked for, it's shown already turned.
+  const [holds, setHolds] = useState(false);
+  const still = (id: Room) => (reduced || holds ? undefined : rooms[id].turns) ?? rooms[id].src;
   const put = useRef(onRecord);
   put.current = onRecord;
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    if (held()) return put.current('ocean');
+    if (held()) {
+      setHolds(true);
+      return put.current('ocean');
+    }
     const watch = new IntersectionObserver(([e]) => setSeen(e.intersectionRatio >= 0.5), { threshold: [0, 0.5, 1] });
     watch.observe(el);
     return () => watch.disconnect();
@@ -93,8 +105,8 @@ export function ListeningRoom({ record, onRecord, opens }: { /** The record that
             {(Object.keys(rooms) as Room[]).map(id => (
               // Once it's all the way up, the one under it can stop.
               <div key={id} data-room={id === shown.was ? 'was' : id === shown.now ? 'now' : undefined} onAnimationEnd={() => setShown(s => ({ ...s, was: s.now }))} className={styles.room}>
-                <img src={rooms[id].src} alt="" loading="lazy" draggable={false} className="absolute inset-0 size-full max-w-none object-cover" />
-                {rooms[id].film && (id === shown.now || id === shown.was) && <Loop whole src={rooms[id].film} poster={rooms[id].src} label="" className="absolute inset-0 h-full object-cover" />}
+                <img src={still(id)} alt="" loading="lazy" draggable={false} className="absolute inset-0 size-full max-w-none object-cover" />
+                {rooms[id].film && (id === shown.now || id === shown.was) && <Loop whole src={rooms[id].film} poster={still(id)} from={THERE} label="" className="absolute inset-0 h-full object-cover" />}
               </div>
             ))}
           </div>
