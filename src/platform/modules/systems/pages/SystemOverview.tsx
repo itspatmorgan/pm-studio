@@ -90,6 +90,12 @@ export default function SystemOverview({
           </details>
         )}
 
+      {sys.intro && (
+        <ThemeScope themeClass={sys.scopeClass} className='mb-12 bg-transparent! text-foreground'>
+          {sys.intro}
+        </ThemeScope>
+      )}
+
       <div className='mb-4 grid gap-4'>
         <section
           className='min-w-0 rounded-xl border border-border/50 bg-muted/40 p-6'
@@ -170,12 +176,6 @@ export default function SystemOverview({
           )}
         </div>
       </section>
-
-      {sys.intro && (
-        <ThemeScope themeClass={sys.scopeClass} className='mt-10 text-foreground'>
-          {sys.intro}
-        </ThemeScope>
-      )}
     </>
   );
 }

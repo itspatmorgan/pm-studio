@@ -22,12 +22,12 @@ export function TourCard({ stops, at, onGo, designLabel, onDesign, onClose }: To
     <section className={styles.card} aria-label="Tour of the street">
       <header className={styles.header}>
         <div key={at} className={styles.arrives}>
-          <p className={styles.when}>{era ? era.period : 'The end of the street'}</p>
-          <h2>{era ? era.name : 'Five centuries of tiles'}</h2>
+          <p className={`${styles.when} text-body-medium`}>{era ? era.period : 'The end of the street'}</p>
+          <h2 className="text-title-large">{era ? era.name : 'Five centuries of tiles'}</h2>
         </div>
         <IconButton icon="close" label="End the tour" className={styles.close} onClick={onClose} />
       </header>
-      <p key={at} className={`${styles.story} ${styles.arrives}`} aria-live="polite">
+      <p key={at} className={`${styles.story} ${styles.arrives} text-body-medium`} aria-live="polite">
         {era ? `${era.inShort} ${era.lookFor}` : 'Back at the start, one house is still blank. The next one is yours.'}
       </p>
       <div className={styles.controls}>

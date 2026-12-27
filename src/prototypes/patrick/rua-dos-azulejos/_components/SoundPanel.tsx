@@ -1,7 +1,9 @@
 // Beside the desk, when it's wanted: notes on moments in a take, and mixes worth keeping.
 import { useState } from 'react';
 import { Button } from '@/systems/material/components/button';
+import { Chip } from '@/systems/material/components/chip';
 import { IconButton } from '@/systems/material/components/icon-button';
+import { TextField } from '@/systems/material/components/text-field';
 import { cn } from '@/systems/material/libraries/class-names';
 import type { MixVersion } from '../_data/mixVersions';
 import { TAGS, type SoundNote } from '../_data/soundNotes';
@@ -18,19 +20,18 @@ export function Versions({ versions, scene, sceneName, comparing, onCompare, onU
           onKeep(name.trim());
           setName('');
         }}
-        className="flex items-center gap-2"
       >
-        <input
-          aria-label="Name for this version"
+        <TextField
+          label="Name this mix"
           value={name}
           maxLength={60}
           onChange={event => setName(event.target.value)}
-          placeholder="Name this mix to keep it"
-          className="h-10 min-w-0 flex-1 rounded-xs border border-outline bg-transparent px-3 text-body-medium outline-none placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary"
+          trailing={
+            <Button type="submit" variant="text" disabled={!name.trim()}>
+              Keep
+            </Button>
+          }
         />
-        <Button type="submit" variant="tonal" disabled={!name.trim()}>
-          Keep
-        </Button>
       </form>
       {versions.map(version => (
         <article key={version.id} className="flex flex-col gap-2 rounded-md bg-surface-container p-3">
@@ -85,28 +86,25 @@ export function NoteForm({ title, note, selection, onSave, onCancel, onStatus }:
       </div>
       <div role="group" aria-label="What you heard" className="flex flex-wrap gap-2">
         {TAGS.map(tag => (
-          <button
+          <Chip
             key={tag}
-            type="button"
-            aria-pressed={tags.includes(tag)}
+            selected={tags.includes(tag)}
             onClick={() => setTags(all => (all.includes(tag) ? all.filter(each => each !== tag) : [...all, tag]))}
-            className="state-layer h-8 cursor-pointer rounded-sm border border-outline-variant px-3 text-label-large text-on-surface-variant aria-pressed:border-transparent aria-pressed:bg-secondary-container aria-pressed:text-on-secondary-container"
           >
             {tag}
-          </button>
+          </Chip>
         ))}
       </div>
-      <textarea
-        aria-label="Note"
+      <TextField
+        label="Note"
         rows={3}
         value={text}
+        supportingText="What you hear, or what you’d like instead"
         onChange={event => setText(event.target.value)}
         onKeyDown={event => {
           if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) onSave(tags, text);
           if (event.key === 'Escape') onCancel();
         }}
-        placeholder="What you hear, or what you’d like instead"
-        className="w-full resize-y rounded-xs border border-outline bg-transparent p-3 text-body-large outline-none placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary"
       />
       {note?.reply && <p className="border-l-2 border-outline-variant pl-3 text-body-medium text-on-surface-variant">{note.reply}</p>}
       <div className="flex flex-wrap items-center gap-2">

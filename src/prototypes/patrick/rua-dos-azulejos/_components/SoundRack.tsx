@@ -1,5 +1,6 @@
 // The chosen track's settings, in the order its sound goes through them.
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Chip } from '@/systems/material/components/chip';
 import { IconButton } from '@/systems/material/components/icon-button';
 import { cn } from '@/systems/material/libraries/class-names';
 import { SILENCE, soundDesk } from '../_lib/soundDesk';
@@ -51,22 +52,20 @@ export function Rack({ take, strip, onStrip, sound, onSound }: { take: Take; str
   const clip = sound && take.clips.find(each => each.id === sound);
   return (
     <section aria-label={`${name} settings`} className="flex shrink-0 flex-col gap-3 border-t border-outline-variant px-5 py-3">
-      <div role="group" aria-label="Track" className="flex flex-wrap items-center gap-x-1">
+      <div role="group" aria-label="Track" className="flex flex-wrap items-center gap-2">
         {take.strips.map(each => (
-          <button
+          <Chip
             key={each}
-            type="button"
-            aria-pressed={each === strip}
+            selected={each === strip}
             title={NAMES[each].about}
             onClick={() => {
               onStrip(each);
               onSound(null);
             }}
-            className="state-layer flex h-8 cursor-pointer items-center gap-2 rounded-full px-3 text-label-large text-on-surface-variant aria-pressed:bg-surface-container-highest aria-pressed:text-on-surface"
           >
             <span aria-hidden className="size-2.5 rounded-full" style={{ background: COLORS[each] }} />
             {NAMES[each].label}
-          </button>
+          </Chip>
         ))}
       </div>
       <div className={styles.rack}>

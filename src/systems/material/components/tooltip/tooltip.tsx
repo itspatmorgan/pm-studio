@@ -21,14 +21,13 @@ interface TooltipProps {
 
 /** Material's plain tooltip: a short label for a control, such as an icon button. */
 export function Tooltip({ label, children, side = 'top', disabled = false }: TooltipProps) {
-  // Opened inside the nearest place that sets its own colors (marked data-tooltips), or else the system's theme, so it's
-  // drawn in the inverse of whatever the control sits on.
+  // Opened inside the nearest theme or Scheme, so it's drawn in the inverse of whatever the control sits on.
   const [container, setContainer] = useState<HTMLElement | null>(null);
   return (
     <Base.Root disabled={disabled}>
       <Base.Trigger
         render={cloneElement(children, { title: undefined })}
-        ref={(el: HTMLElement | null) => setContainer(el?.closest<HTMLElement>('[data-tooltips], .material-theme') ?? null)}
+        ref={(el: HTMLElement | null) => setContainer(el?.closest<HTMLElement>('.material-theme') ?? null)}
       />
       <Base.Portal container={container ?? undefined}>
         <Base.Positioner side={side} sideOffset={8} className="z-50">

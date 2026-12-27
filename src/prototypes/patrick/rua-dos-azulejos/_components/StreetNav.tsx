@@ -136,7 +136,7 @@ export function StreetNav({ houses, activeId, onHouse }: StreetNavProps) {
                       <img key={house.id} src={house.tileUrl} alt="" className={styles.houseStackBack} style={{ '--i': behind.length - k } as CSSProperties} />
                     ))}
                   <img src={shown.tileUrl} alt="" className={`${styles.houseThumb} ${styles.houseStackFront}`} />
-                  <span className={styles.houseStackCount} aria-hidden="true">
+                  <span className={`${styles.houseStackCount} text-label-small`} aria-hidden="true">
                     {group.houses.length}
                   </span>
                 </span>
@@ -156,9 +156,9 @@ export function StreetNav({ houses, activeId, onHouse }: StreetNavProps) {
           style={{ '--tray-wide': across(tray.houses.length, ROW.wide), '--tray-narrow': across(tray.houses.length, ROW.narrow) } as CSSProperties}
           onKeyDown={onTrayKey}
         >
-          <div className={styles.houseTrayHead}>
+          <div className={`${styles.houseTrayHead} text-title-small`}>
             <p>
-              {NAMES[tray.id]} <span className={styles.houseTrayCount}>{tray.houses.length}</span>
+              {NAMES[tray.id]} <span className={`${styles.houseTrayCount} text-body-medium`}>{tray.houses.length}</span>
             </p>
             <IconButton icon="close" label="Close" className={styles.houseTrayClose} onClick={() => close(true)} />
           </div>
@@ -169,7 +169,7 @@ export function StreetNav({ houses, activeId, onHouse }: StreetNavProps) {
                 type="button"
                 style={{ '--k': Math.min(k, 12) } as CSSProperties}
                 data-house
-                className={`${styles.houseTrayItem} ${house.id === activeId ? styles.houseTrayItemActive : ''}`}
+                className={`${styles.houseTrayItem} state-layer ${house.id === activeId ? styles.houseTrayItemActive : ''}`}
                 aria-current={house.id === activeId ? 'true' : undefined}
                 onClick={() => {
                   setOpen(null);
@@ -177,8 +177,8 @@ export function StreetNav({ houses, activeId, onHouse }: StreetNavProps) {
                 }}
               >
                 <img src={house.tileUrl} alt="" className={styles.houseTrayTile} />
-                <span className={styles.houseTrayName}>{house.title}</span>
-                <span className={styles.houseTrayDetail}>{house.detail}</span>
+                <span className={`${styles.houseTrayName} text-label-medium`}>{house.title}</span>
+                <span className="text-label-small font-regular whitespace-nowrap text-on-surface-variant">{house.detail}</span>
               </button>
             ))}
           </div>
@@ -207,7 +207,7 @@ function Stop({ ref, label, tip, name, detail, active, expanded, onClick, childr
     <button
       ref={ref}
       type="button"
-      className={`${styles.houseNavBtn} ${active ? styles.houseNavBtnActive : ''} ${expanded ? styles.houseNavBtnOpen : ''}`}
+      className={`${styles.houseNavBtn} state-layer text-label-large ${active ? styles.houseNavBtnActive : ''} ${expanded ? styles.houseNavBtnOpen : ''}`}
       onClick={onClick}
       aria-label={label}
       aria-current={active ? 'true' : undefined}
@@ -218,7 +218,7 @@ function Stop({ ref, label, tip, name, detail, active, expanded, onClick, childr
       {active && (
         <span className={styles.houseNavMeta}>
           <span className={styles.houseNavName}>{name}</span>
-          <span className={styles.houseNavYear}>{detail}</span>
+          <span className="text-body-small">{detail}</span>
         </span>
       )}
     </button>

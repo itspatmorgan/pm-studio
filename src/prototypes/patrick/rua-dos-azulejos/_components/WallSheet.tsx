@@ -49,12 +49,12 @@ export function WallSheet({
     <div className={styles.inspectInner}>
       <div className={styles.inspectHeader}>
         <div className={styles.inspectTitleGroup}>
-          <h2 className={styles.inspectTitle}>{title}</h2>
-          <p className={styles.origin}>{houseName(choice)}</p>
+          <h2 className={`${styles.inspectTitle} text-title-large`}>{title}</h2>
+          <p className={`${styles.origin} text-body-medium`}>{houseName(choice)}</p>
         </div>
         <IconButton icon="close" label="Back to street" onClick={onClose} />
       </div>
-      <p className={styles.inspectMeaning}>{about}</p>
+      <p className={`${styles.inspectMeaning} text-body-medium`}>{about}</p>
       {whose === 'mine' && (
         <TextField
           label="Your name"
@@ -66,7 +66,7 @@ export function WallSheet({
         />
       )}
       {whose === 'mine' && next.kind === 'send' && next.error && (
-        <p role="alert" className={styles.wallLink}>
+        <p role="alert" className={`${styles.wallLink} text-body-medium text-error`}>
           {next.error}
         </p>
       )}

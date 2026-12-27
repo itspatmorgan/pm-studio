@@ -13,6 +13,7 @@ export type ThemeToken = {
   value: string; // as the theme writes it, for when the browser has no value of its own (an @theme inline one)
   group: TokenGroup;
   subgroup: string | null; // colors only: "Surfaces", "Blue", ... (null: no name to give it)
+  about?: string; // what the subgroup is for, set (or empty) only when the theme names its own with a `@group` comment
   dark: boolean; // it has its own dark value
 };
 
@@ -74,6 +75,16 @@ export const KNOWN_COLORS: Record<string, KnownColor> = Object.fromEntries(
 const NAME = /^--[a-z0-9_-]+$/i;
 
 const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+// A theme can name its color groups itself, with a comment above each: `/* @group Primary: The main action. */`. It
+// covers the declarations after it, up to the next. Each is kept as a declaration of its own while comments are dropped,
+// so it holds its place among the tokens.
+const GROUP = '--studio-group';
+const markGroups = (css: string) =>
+  css.replace(
+    /\/\*\s*@group\s+([^:*;{}]+?)\s*(?::\s*([^*;{}]*?)\s*)?\*\//g,
+    (_, name, about = '') => `${GROUP}: ${name}|${about};`,
+  );
 
 type Block = { selector: string; body: string };
 
@@ -163,6 +174,7 @@ export function themeTokens(css: string, scope: string | { light: string; dark: 
   const light = new Map<string, string>();
   const dark = new Set<string>();
   const darkValues = new Map<string, string>();
+  const named = new Map<string, { subgroup: string; about: string }>();
   const visit = (blocks: Block[]) => {
     for (const { selector, body } of blocks) {
       if (selector.startsWith('@theme')) {
@@ -174,7 +186,18 @@ export function themeTokens(css: string, scope: string | { light: string; dark: 
         continue;
       } // @media, @layer, ...
       const selectors = selector.split(',').map(s => s.trim());
-      if (selectors.includes(where.light)) for (const [n, v] of declarationsOf(body)) light.set(n, v);
+      if (selectors.includes(where.light)) {
+        let group: { subgroup: string; about: string } | undefined;
+        for (const [n, v] of declarationsOf(body)) {
+          if (n === GROUP) {
+            const [subgroup, about] = v.split('|');
+            group = { subgroup, about: about ?? '' };
+            continue;
+          }
+          light.set(n, v);
+          if (group) named.set(n, group);
+        }
+      }
       if (selectors.includes(where.dark))
         for (const [n, v] of declarationsOf(body)) {
           dark.add(n);
@@ -182,7 +205,7 @@ export function themeTokens(css: string, scope: string | { light: string; dark: 
         }
     }
   };
-  visit(blocksOf(stripComments(css)));
+  visit(blocksOf(stripComments(markGroups(css))));
   // A token only the dark block sets still counts (its light value is the app's).
   const values = new Map([...darkValues, ...light]);
   const tokens: ThemeToken[] = [];
@@ -196,6 +219,7 @@ export function themeTokens(css: string, scope: string | { light: string; dark: 
       value,
       group,
       subgroup: group === 'colors' ? colorSubgroup(name) : null,
+      ...(group === 'colors' && named.get(name)),
       dark: dark.has(name),
     });
   }

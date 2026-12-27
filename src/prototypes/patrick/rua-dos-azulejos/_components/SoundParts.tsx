@@ -1,9 +1,11 @@
 // Small pieces the Sound view's parts share.
 import { createContext, useContext, useEffect, useRef } from 'react';
+import { Chip } from '@/systems/material/components/chip';
 import { cn } from '@/systems/material/libraries/class-names';
 import type { Range } from '../_lib/soundDesk';
 import { PARAMS, plain, setting, type Mix, type Param, type SceneMix, type SoundId, type Strip, type Track } from '../_lib/soundMix';
 import { NAMES } from '../_lib/soundTake';
+import { SlimSlider } from './SlimSlider';
 import styles from './SoundApp.module.css';
 
 export const COLORS: Record<Strip, string> = { street: '#7fcfff', rain: '#80cbc4', passing: '#fdd663', guitar: '#ffb59d', touch: '#81c995', reverb: '#c58af9', all: '#e3e3e3' };
@@ -22,15 +24,9 @@ export function Choice({ label, options, value, onChange }: { label: string; opt
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {options.map(option => (
-        <button
-          key={option.id}
-          type="button"
-          aria-pressed={option.id === value}
-          onClick={() => onChange(option.id)}
-          className="state-layer h-8 cursor-pointer rounded-sm border border-outline-variant px-3 text-label-large text-on-surface-variant aria-pressed:border-transparent aria-pressed:bg-secondary-container aria-pressed:text-on-secondary-container"
-        >
+        <Chip key={option.id} selected={option.id === value} onClick={() => onChange(option.id)}>
           {option.label}
-        </button>
+        </Chip>
       ))}
     </div>
   );
@@ -99,8 +95,8 @@ export function Setting({ id, param, label, of, upright = false, small = false }
   const even = BY_PROPORTION.includes(param);
   const shown = say(param, value);
   const slider = (
-    <input
-      type="range"
+    <SlimSlider
+      orientation={upright ? 'vertical' : 'horizontal'}
       aria-label={`${of} ${label.toLowerCase()}`}
       aria-valuetext={shown}
       min={even ? 0 : min}
@@ -110,7 +106,7 @@ export function Setting({ id, param, label, of, upright = false, small = false }
       disabled={locked}
       onChange={event => set(even ? min * (max / min) ** Number(event.target.value) : Number(event.target.value))}
       onDoubleClick={() => set(at)}
-      className={upright ? styles.fader : styles.slider}
+      className={upright ? 'self-center' : 'w-full'}
     />
   );
   if (upright) return slider;

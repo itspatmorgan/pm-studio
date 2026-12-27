@@ -104,6 +104,8 @@ Theme pages come from custom properties in the theme. No separate theme-page fil
 | Color values | Colors |
 | Remaining tokens | Other tokens |
 
+The Colors page groups shadcn/ui's token names, and other colors by name. A theme can name its own groups instead, with a comment ahead of the tokens each one holds: `/* @group Surface: Backgrounds, lowest to highest. */`. The groups show in the theme's order, with the words after the colon under the heading. A group runs to the next one or the end of the rule, and dark mode's values join the group of the token they override.
+
 A system's theme is its declared inventory. Declare only the theme tokens it provides, including values matching upstream defaults. Omission intentionally excludes a token or an entire family. Studio and Product follow the same contract: neither receives the rest of Tailwind's catalog. Theme pages show declarations from the theme entry point, including mode overrides; generated resets and utility mappings are not documentation tokens.
 
 Declare `styling: 'tailwind'` or `styling: 'custom'` in `system.ts`. Tailwind declarations live directly on the unconditional system boundary in `styles/theme.css`; dark mode overrides those base values. Missing referenced tokens, inherited theme tokens, and dark-only declarations fail validation. There is no full-catalog completeness requirement. Adding a token is an intentional system change, alongside any component or example that needs it.

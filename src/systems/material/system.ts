@@ -1,6 +1,6 @@
 import type { SystemSpec } from '#studio/system';
 
-// Material 3: Google's published tokens and a few core components, for prototypes built on its design language.
+// Material 3 in Google's blue: its published tokens and core components, for prototypes built on its design language.
 export default {
   status: 'active',
   role: 'prototype',
@@ -21,9 +21,16 @@ export default {
       id: 'material-web',
       label: 'Material Web tokens',
       version: '2.5.0',
-      description: "Google's published values for color, type, shape, motion and component sizes",
+      description: "Google's published values for type, shape, motion, states and component sizes",
       docs: 'https://github.com/material-components/material-web',
-      components: ['button', 'icon-button', 'tabs', 'checkbox', 'switch', 'text-field', 'tooltip'],
+      components: ['button', 'checkbox', 'chip', 'icon-button', 'linear-progress', 'slider', 'snackbar', 'switch', 'tabs', 'text-field', 'tooltip'],
+    },
+    {
+      kind: 'source',
+      id: 'chromium-palette',
+      label: "Chromium's color palettes",
+      description: "The blue palettes Google's own products use, published in Chrome's source, that the color roles are drawn from",
+      docs: 'https://source.chromium.org/chromium/chromium/src/+/main:ui/color/ref_color_mixer.cc',
     },
     {
       kind: 'source',

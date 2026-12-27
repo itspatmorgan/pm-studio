@@ -2,6 +2,9 @@ import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, u
 import { Button } from '@/systems/material/components/button';
 import { Icon } from '@/systems/material/components/icon';
 import { IconButton } from '@/systems/material/components/icon-button';
+import { LinearProgress } from '@/systems/material/components/linear-progress';
+import { Scheme } from '@/systems/material/components/scheme';
+import { Snackbar } from '@/systems/material/components/snackbar';
 import { Tooltip, TooltipGroup } from '@/systems/material/components/tooltip';
 import type { PigmentSwatch } from '../_data/azulejos';
 import { ERAS, SUN_PRESETS, type SunPreset } from '../_data/eras';
@@ -22,7 +25,7 @@ import { drawPanorama, drawPostcard, drawPostcardParts, goldenHouse, POSTMARK_IN
 import { loadImage, tiledLayer } from '../_lib/tiledHouse';
 import { drawForeground, type Foreground } from '../_lib/foreground';
 import { tintCutout } from '../_lib/tinted';
-import { registerUiColors } from '../_lib/uiColors';
+import { registerUiColors, UI_COLOR_FADE } from '../_lib/uiColors';
 import drainpipe1 from '../hosted-media/pictures/drainpipe-1.webp';
 import drainpipe2 from '../hosted-media/pictures/drainpipe-2.webp';
 import lantern from '../hosted-media/pictures/lantern.webp';
@@ -59,6 +62,7 @@ import { isEmbedded, PaintedWall, SIGN_WORDS, WALLS } from './PaintedWall';
 import { PartyWall } from './PartyWall';
 import { PostcardBar } from './PostcardBar';
 import { RoofSky } from './RoofSky';
+import { SlimSlider } from './SlimSlider';
 import { TiledHouse } from './TiledHouse';
 import { TourCard } from './TourCard';
 import { WallSheet } from './WallSheet';
@@ -1895,25 +1899,30 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   // Share and About open above the bar, as a stack's tray does, and the bar stays.
   const barPanel = viewState === 'share' || viewState === 'about' ? viewState : null;
 
+  const workingOn =
+    viewState === 'crafting'
+      ? '1 of 3 · Painting your tile'
+      : viewState === 'kiln'
+        ? '2 of 3 · Firing in the kiln'
+        : '3 of 3 · Laying tiles onto the facade';
+
   /** From the first house, the way on to the others. A phone has room for it only on the house itself. */
   const tourButton = !isEmbedded() && (
-    <button
-      type="button"
-      className={`${styles.explore} ${viewState === 'street' && place === 'wall' ? '' : styles.exploreHidden}`}
-      onClick={() => goToStop(0)}
-    >
-      Tour the street
-      <Icon name="arrow_forward" size={20} />
-    </button>
+    <div className={`${styles.explore} ${viewState === 'street' && place === 'wall' ? '' : styles.exploreHidden}`}>
+      <Button variant="text" className={styles.overPhoto} onClick={() => goToStop(0)}>
+        Tour the street
+        <Icon name="arrow_forward" size={20} />
+      </Button>
+    </div>
   );
 
   return (
+    // The controls take the street's light, and their tooltips with them.
+    <Scheme mode={sunId === 'dusk' || sunId === 'night' ? 'dark' : 'light'}>
     <div
       ref={rootRef}
-      // Its controls have their own colors by the light (.uiDark), so their tooltips open here, in the inverse of them.
-      data-tooltips=""
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${sunId === 'dusk' || sunId === 'night' ? styles.uiDark : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
-      style={{ ...cutouts?.style, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
+      style={{ ...cutouts?.style, transition: UI_COLOR_FADE, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
       {/* Held upright, the street is a band across the window, with its sky above. The road in front scrolls with it. */}
       <div ref={worldRef} className={styles.world}>
@@ -1984,7 +1993,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               if (!streetDragRef.current.moved) openFirstHouse();
             }}
           />
-          <span className={`${styles.emptyLotPill} ${viewState !== 'street' ? styles.emptyLotPillHidden : ''}`}>
+          <span className={`${styles.emptyLotPill} text-title-medium ${viewState !== 'street' ? styles.emptyLotPillHidden : ''}`}>
             {!whose && <Icon name="format_paint" size={20} />}
             {wallLabel}
           </span>
@@ -2171,27 +2180,26 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
       {/* The browser is holding the sound back until someone touches the street. Any tap will do: this says so. */}
       {arrival !== 'done' && (
-        <button
-          type="button"
-          className={`${styles.soundHint} ${soundPlaying ? styles.soundHintHidden : ''}`}
-        >
-          <Icon name="volume_up" size={20} />
-          Turn on sound
-        </button>
+        <div className={`${styles.soundHint} ${soundPlaying ? styles.soundHintHidden : ''}`}>
+          <Button variant="text" icon="volume_up" className={styles.overPhoto}>
+            Turn on sound
+          </Button>
+        </div>
       )}
 
       {isBeside && tourButton}
 
       {HAS_MODEL && !isEmbedded() && arrival === 'done' && viewState === 'street' && (
-        <button type="button" className={`${styles.makerButton} ${isMaker ? '' : styles.makerButtonQuiet}`} onClick={() => setViewState('maker')}>
-          <Icon name="construction" size={20} />
-          {queue.running ? 'Building…' : 'Maker'}
-        </button>
+        <div className={`${styles.makerButton} ${isMaker ? '' : styles.makerButtonQuiet}`}>
+          <Button variant="text" icon="construction" className={styles.overPhoto} onClick={() => setViewState('maker')}>
+            {queue.running ? 'Building…' : 'Maker'}
+          </Button>
+        </div>
       )}
 
       {/* ONE PERSISTENT MORPHING BOTTOM M3 DOCK (Stroll <-> Inspect <-> Create <-> Status) */}
       <div className={styles.dockAnchor}>
-        <p role="status" className={`${styles.lightNote} ${lightNote && viewState === 'street' ? styles.lightNoteShown : ''}`}>
+        <p role="status" className={`${styles.lightNote} text-body-medium ${lightNote && viewState === 'street' ? styles.lightNoteShown : ''}`}>
           {noteOf === 'rain'
             ? chosenRain === null
               ? `${isRaining ? 'Raining' : 'Dry'} in Lisbon now`
@@ -2201,21 +2209,21 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             : `${chosenSun ? sunLabel : lisbonNow(now).note}${chosenRain === null && isRaining ? ', and raining' : ''}`}
         </p>
         {undo && (viewState === 'street' || viewState === 'studio' || viewState === 'tour') && (
-          <p role="status" className={styles.undoNote}>
-            {undo.note}
-            <button
-              type="button"
-              onClick={() => {
+          <Snackbar
+            className={styles.note}
+            action={{
+              label: undo.action ?? 'Undo',
+              onClick: () => {
                 undo.run();
                 setUndo(null);
-              }}
-            >
-              {undo.action ?? 'Undo'}
-            </button>
-          </p>
+              },
+            }}
+          >
+            {undo.note}
+          </Snackbar>
         )}
         {viewState === 'street' && saveError && (
-          <p role="alert" className={styles.errorNote}>
+          <p role="alert" className={`${styles.note} rounded-md bg-error-container px-4 py-3 text-body-medium text-on-error-container`}>
             {saveError}
           </p>
         )}
@@ -2223,7 +2231,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         <div
           key={isWorking ? 'working' : isTouring && viewState !== 'postcard' ? 'tour' : barPanel ? 'street' : viewState}
           ref={sheetRef}
-          className={`${styles.dockSurface} ${isDockExpanded ? styles.dockSurfaceExpanded : ''}`}
+          className={`${styles.dockSurface} ${isDockExpanded ? styles.dockSurfaceExpanded : ''} ${viewState === 'street' || barPanel ? styles.dockBar : ''}`}
         >
           {/* STATE 1: STROLL BAR */}
           {(viewState === 'street' || barPanel) && (
@@ -2311,10 +2319,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
                 {showVolume && (
                   <div className={styles.volumePopover}>
-                    <input
-                      type="range"
-                      min={0}
-                      max={1}
+                    <SlimSlider
                       step={0.05}
                       value={muted ? 0 : volume}
                       onPointerUp={e => {
@@ -2328,7 +2333,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                         getAudio().setMuted(isZero);
                         getAudio().setVolume(v);
                       }}
-                      className={styles.volumeSlider}
                       aria-label="Soundscape volume"
                     />
                   </div>
@@ -2385,8 +2389,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             <div className={styles.inspectInner}>
               <div className={styles.inspectHeader}>
                 <div className={styles.inspectTitleGroup}>
-                  <h2 className={styles.inspectTitle}>{activeBuilding.title}</h2>
-                  <p className={styles.origin}>
+                  <h2 className={`${styles.inspectTitle} text-title-large`}>{activeBuilding.title}</h2>
+                  <p className={`${styles.origin} text-body-medium`}>
                     {activeBuilding.own
                       ? activeBuilding.own.name
                         ? houseName(activeBuilding.own.choice)
@@ -2412,9 +2416,9 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 <IconButton icon="close" label="Back to street" onClick={returnToStreet} />
               </div>
 
-              <p className={styles.inspectMeaning}>{activeBuilding.meaning}</p>
+              <p className={`${styles.inspectMeaning} text-body-medium`}>{activeBuilding.meaning}</p>
               {(activeBuilding.own || activeBuilding.id === justMade) && (
-                <p role="status" className={styles.madeNote}>
+                <p role="status" className="text-body-medium text-on-surface">
                   {!activeBuilding.own
                     ? 'Yours, and on the street for everyone.'
                     : activeBuilding.own.sent
@@ -2442,7 +2446,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                       title={swatch.mineral}
                     />
                   ))}
-                  {hoveredMineral && <span className={styles.pigmentLabel}>{hoveredMineral}</span>}
+                  {hoveredMineral && <span className={`${styles.pigmentLabel} text-body-small`}>{hoveredMineral}</span>}
                 </div>
 
                 <div className={styles.actionGroup}>
@@ -2583,28 +2587,16 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
           {/* STATE 4: CONTINUOUS 3-ACT GLAZE PROGRESS BAR (NO BLINKING DOTS) */}
           {isWorking && (
             <div className={styles.craftProgressCard}>
-              <div className={styles.craftProgressTop} role="status">
-                <span className={styles.craftProgressLabel}>
-                  {viewState === 'crafting'
-                    ? '1 of 3 · Painting your tile'
-                    : viewState === 'kiln'
-                      ? '2 of 3 · Firing in the kiln'
-                      : '3 of 3 · Laying tiles onto the facade'}
-                </span>
-                {pendingPreview?.title && (
-                  <span className={styles.craftProgressTitle}>{pendingPreview.title}</span>
-                )}
+              <div className="flex items-baseline justify-between gap-3" role="status">
+                <span className="text-label-large text-on-surface">{workingOn}</span>
+                {pendingPreview?.title && <span className="text-body-medium text-primary">{pendingPreview.title}</span>}
               </div>
-              <div className={styles.craftProgressTrack}>
-                <div
-                  className={`${styles.craftProgressFill} ${viewState === 'kiln' ? styles.craftProgressFillKiln : ''}`}
-                  style={{ width: `${Math.min(100, Math.round(buildProgress))}%` }}
-                />
-              </div>
+              <LinearProgress value={buildProgress} label={workingOn} />
             </div>
           )}
         </div>
       </div>
     </div>
+    </Scheme>
   );
 }

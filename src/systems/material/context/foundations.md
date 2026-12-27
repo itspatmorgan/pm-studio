@@ -1,6 +1,6 @@
 ---
 title: Foundations
-description: What each part of the Material 3 theme is for, how a prototype sets its own colors, and where the values came from.
+description: What each part of the Material 3 theme is for, how a prototype uses it, and where the values came from.
 ---
 
 ## Color
@@ -18,19 +18,26 @@ Colors are named for their job, and come in pairs: text on `primary` is `on-prim
 
 Material separates layers with surface colors first. Use a shadow only for something that floats.
 
-### A prototype's own colors
+The scheme is the blue Google's own products use, in place of the purple Material shows as its baseline. Each accent is a palette of tones, and a role is one tone from it:
 
-The theme carries Material's baseline purple. To give a prototype its own colors, set the roles again on its outermost element:
+| Role | Light | Dark |
+| --- | --- | --- |
+| `primary`, `secondary`, `tertiary`, `error` | 40 | 80 |
+| `on-` those | 100 | 20 |
+| Their `-container` | 90 | 30 |
+| `on-` those containers | 10 | 90 |
 
-```css
-.root {
-  --primary: #0b57d0;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #d3e3fd;
-}
-```
+The Colors page shows every role by group, with what each group is for. In CSS, a role is `--color-<role>`, except `--primary` and `--secondary`.
 
-In CSS, every role is `--color-<role>` except `--primary` and `--secondary`. Set a role and its pair together, and set them for dark mode too, or for both modes if the prototype always looks the same. [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/) makes a full set from one color.
+### Light, dark, or part of a page
+
+A page follows the studio's color mode. To put part of it in one mode whatever the rest is in, wrap it in [`Scheme`](../components/scheme/scheme.md), and everything inside changes together, tooltips too. Don't copy the dark values into a prototype.
+
+### Colors in a prototype
+
+Use the roles, and keep raw colors for the content itself: a photograph, a pigment, a waveform. A control over a photo takes `scrim` at 60% behind white, since no surface role knows what's under it.
+
+If the work needs a different scheme, change it here, in `styles/theme.css`, so the system and the prototype can't drift apart. [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/) makes a full set from one color.
 
 ## Type
 
@@ -43,7 +50,7 @@ Google's baseline font is Roboto. This system uses Google Sans, as Google's own 
 | Class | Corner | Common use |
 | --- | --- | --- |
 | `rounded-xs` | 4px | Text fields |
-| `rounded-sm` | 8px | Chips, and buttons while pressed |
+| `rounded-sm` | 8px | Chips, tiles to pick, and buttons while pressed |
 | `rounded-md` | 12px | Cards |
 | `rounded-lg` | 16px | Larger cards, floating buttons |
 | `rounded-xl` | 28px | Dialogs and sheets |
@@ -68,10 +75,15 @@ Add the `state-layer` class to anything clickable. It gives hover, focus and pre
 
 Spacing follows a 4px grid. Breakpoints are Material's window sizes: `medium:` (600px), `expanded:` (840px), `large:` (1200px) and `extra-large:` (1600px).
 
+## Leaving the system
+
+Take what Material provides first. A prototype can leave it on purpose, where that makes a meaningful difference. The difference and its reason belong to the prototype, so keep both there.
+
 ## Where it came from
 
-- Token values: [Material Web](https://github.com/material-components/material-web) 2.5.0, design system version 34.0.21, `tokens/versions/latest`, taken in December 2026. Springs are drawn as CSS curves from Google's stiffness and damping.
+- Type, shape, elevation, motion, states and component sizes: [Material Web](https://github.com/material-components/material-web) 2.5.0, design system version 34.0.21, `tokens/versions/latest`, taken in December 2026. Springs are drawn as CSS curves from Google's stiffness and damping.
+- Color: the palettes in Chrome's source, [`ref_color_mixer.cc`](https://source.chromium.org/chromium/chromium/src/+/main:ui/color/ref_color_mixer.cc), at the tones Material gives each role. The surface containers, `surface-dim` and dark's `surface-bright` aren't in that file, or in any source we found, so check them first if Google publishes a set.
 - Icons: [Material Symbols](https://fonts.google.com/icons), rounded, weight 400. Filled icons aren't included.
 - Components are written for this studio from Google's component tokens and guidelines. They aren't Google's code.
 
-Not here yet: Slider, Card, Chip, Dialog, Menu, Navigation and the rest of Material's components, and the high-contrast color sets.
+Not here yet: Card, Dialog, Menu, Navigation and the rest of Material's components, and the high-contrast color sets.
