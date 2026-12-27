@@ -514,7 +514,8 @@ export function Gallery({ howItWasMade, sources }: { howItWasMade: string; sourc
     let dark = 0;
 
     const draw = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      // The first frame can be stamped before the room was ready, and time must not run backwards: that hangs the records.
+      const dt = clamp((now - last) / 1000, 0, 0.05);
       last = now;
       clock += dt;
       const song = playing.current;
