@@ -1,9 +1,9 @@
 // Captured covers in the dev server and the build (src/platform/node/lib/cover-pictures.ts).
 //
-// pnpm dev serves the pictures kept here at <base>covers/, and takes a cover's picture again a few seconds after the
-// files it's drawn from change, saving it with the modules that keep pictures for everyone (ModuleBuild.covers). Only
-// covers that change while it runs are taken: `pnpm studio covers` takes the rest. A picture written by that command
-// reaches the app the same way, through a fresh manifest.
+// pnpm dev serves the pictures kept here at <base>covers/, and takes the ones the studio wants and doesn't have, saving
+// them with the modules that keep pictures for everyone (ModuleBuild.covers): a cover whose files change, a few seconds
+// later, and everything else once nobody has changed a file for a while, a few at a time. A picture written by
+// `pnpm studio covers`, which takes them all now, reaches the app the same way, through a fresh manifest.
 //
 // pnpm build copies the pictures the manifest names (its `covers`) into dist/covers/, so the published site never
 // draws a card's page unless it has no picture.
@@ -36,8 +36,11 @@ const QUIET_MS = 4000;
 // Few at once, so it stays out of the way of the work it follows.
 const PAGES_AT_ONCE = 2;
 // More than this at once is a change to something they all share, such as a theme, often one of many while someone tunes
-// it: those wait for `pnpm studio covers`, or for the deploy, rather than taking every picture on every save.
+// it: those wait for the quiet below, rather than taking every picture on every save.
 const MOST = 24;
+// How long files must stay still before the rest are taken, and how many are taken between looks at what's wanted now.
+const IDLE_MS = 60_000;
+const AT_A_TIME = 8;
 
 export default function covers() {
   let outDir = '';
@@ -60,43 +63,33 @@ export default function covers() {
 
       const logger = server.config.logger;
       const out = { log: message => logger.info(message), warn: message => logger.warn(message) };
-      // Keys already handled: the ones the manifest had when the server started, and each one taken (or tried) since, so
-      // a cover is taken once per change and one whose page fails isn't tried again until it changes.
-      const startup = buildManifest({ write: false, quiet: true }).coverRequests;
-      const handled = new Set(startup.map(r => r.key));
-      let lastKeys = startup.map(r => r.key).join();
+      // The keys wanted when last looked, so a cover that has changed since is told from one that was missing already.
+      let known = new Set(buildManifest({ write: false, quiet: true }).coverRequests.map(r => r.key));
+      // Each is tried once, so one whose page fails isn't tried again until it changes.
+      const tried = new Set();
       let browserless = false;
       let timer = null;
       let running = false;
       let again = false;
       const refresh = () => publishManifest(server, buildManifest({ quiet: true }).manifest);
-      const cycle = async () => {
+      const cycle = async idle => {
         if (running) return void (again = true);
         running = true;
+        let more = false;
         try {
-          const seen = handled;
           const { coverRequests } = buildManifest({ quiet: true });
-          // A key that changed to one with a picture already (an edit undone) needs only a fresh manifest.
-          const keys = coverRequests.map(r => r.key).join();
-          const moved = keys !== lastKeys;
-          lastKeys = keys;
-          const changed = coverRequests.filter(r => !seen.has(r.key) && missingPictures([r]).length);
-          if (!changed.length) {
-            if (moved) refresh();
-            return;
-          }
-          for (const r of changed) seen.add(r.key);
-          // Someone may have taken it already (the same change on another machine, or a revert).
-          await fetchCovers(changed, out);
-          let take = changed.filter(r => missingPictures([r]).length);
-          if (take.length > MOST) {
-            out.log(
-              `[covers] ${take.length} pictures are out of date, so their cards draw their pages. pnpm studio covers takes them.`,
-            );
-            take = [];
-          }
+          const before = known;
+          known = new Set(coverRequests.map(r => r.key));
           const url = server.resolvedUrls?.local[0];
-          if (take.length && url && !browserless) {
+          const wanted = url ? coverRequests.filter(r => !tried.has(r.key) && missingPictures([r]).length) : [];
+          const changed = wanted.filter(r => !before.has(r.key));
+          const next = idle ? wanted.slice(0, AT_A_TIME) : changed.length > MOST ? [] : changed;
+          more = wanted.length > next.length;
+          for (const r of next) tried.add(r.key);
+          // Someone may have taken it already (the same change on another machine, or a revert).
+          if (next.length) await fetchCovers(next, out);
+          const take = next.filter(r => missingPictures([r]).length);
+          if (take.length && !browserless) {
             try {
               const { written } = await captureCovers(url, take, out, { atOnce: PAGES_AT_ONCE });
               if (written.length) out.log(`[covers] took ${take.map(r => r.label).join(', ')}`);
@@ -107,21 +100,24 @@ export default function covers() {
               out.warn(`[covers] ${error.message} Cards draw their pages until then.`);
             }
           }
-          refresh();
+          // A key that changed to one with a picture already (an edit undone) needs only a fresh manifest.
+          if (next.length || known.size !== before.size || [...known].some(key => !before.has(key))) refresh();
         } catch (error) {
           out.warn(`[covers] ${error.message}`);
         } finally {
           running = false;
-          if (again) {
-            again = false;
-            schedule();
-          }
+          if (again) schedule();
+          else if (more && !browserless) rest(idle ? 0 : IDLE_MS);
+          again = false;
         }
       };
-      const schedule = () => {
+      const after = (ms, idle) => {
         clearTimeout(timer);
-        timer = setTimeout(() => void cycle(), QUIET_MS).unref();
+        timer = setTimeout(() => void cycle(idle), ms).unref();
       };
+      const schedule = () => after(QUIET_MS, false);
+      const rest = ms => after(ms, true);
+      rest(IDLE_MS);
       for (const kind of ['add', 'change', 'unlink']) server.watcher.on(kind, file => drawnFrom(file) && schedule());
 
       // Pictures written by `pnpm studio covers` (or fetched by another process): show them.

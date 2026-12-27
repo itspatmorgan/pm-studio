@@ -38,6 +38,23 @@ Choose a host that can serve the static files in `dist/`. Your team configures h
 
 Ask your agent to help configure the chosen host when you are ready. Supply the destination and access requirements. Keep credentials in the host's or CI service's secret settings.
 
+## Cards' pictures
+
+Cards on the front page, in the gallery and on a prototype's Overview show pictures, and so do shared links. A card without one draws its whole page, which is slow in a studio of any size. Take the missing ones after the build and before the upload, on a machine with Chrome, which GitHub's runners have:
+
+```sh
+pnpm build
+pnpm studio covers --deploy --into dist --last --within 240
+```
+
+The command serves the build on that machine, takes what's missing and adds it to `dist/`. It needs no hosting account and no module that stores files.
+
+- With `STUDIO_PUBLIC_URL` set, or `--published <address>`, it first fetches the pictures the published studio still has right, so each deploy takes only what changed. If the published studio needs a sign-in, the command can't read it: keep `node_modules/.cache/studio-covers/` between runs instead, such as with GitHub's cache action.
+- `--within <seconds>` caps the wait. `--last` gives a card it didn't reach the picture the published studio showed last. Leave `--last` out for a pull request's preview, so nobody reviews an old picture.
+- A module that keeps pictures for everyone gets the ones taken. `--here` keeps them on that machine only, for a preview.
+
+It fails after adding what it has, so a workflow can publish anyway (`continue-on-error`).
+
 ## Social link previews
 
 The initial HTML includes Open Graph and Twitter large-image metadata. The studio's card is declared in `studio.config.json` as `share`: an image in `public/` (a PNG or JPEG at 1200 × 630) and its `alt`, shown with the studio's `name` and `tagline`. Without it, the card is Design Studio's own artwork, `public/images/design-studio-social.png`; asset variants and editable artwork are listed in the [Studio system README](../systems/studio/README.md#platform-brand-assets).

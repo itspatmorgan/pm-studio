@@ -745,6 +745,11 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     }
   });
 
+  // A gallery's own cards first, since more people meet them than any one prototype's Overview, and a run may be cut short.
+  const covering = new Set(items().map(entry => entry.cover));
+  for (const r of coverRequests) if (!r.kind && covering.has(r.target.artifactId)) r.first = true;
+  coverRequests.sort((a, b) => Number(b.first ?? false) - Number(a.first ?? false));
+
   // The front page's board (src/platform/modules/prototypes/featured/).
   const board = featuredItems({ root: ROOT, prototypes, describes: artifactDescriptions, out });
   errors += board.errors;
