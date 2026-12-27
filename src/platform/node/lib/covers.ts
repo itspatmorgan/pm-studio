@@ -89,18 +89,19 @@ export function embedRequests(entry: PrototypeEntry, dir: string): CoverRequest[
   for (const { path: file, fileType } of entry.artifacts) {
     const { shows } = (FILE_TYPES as Record<string, FileTypeSpec>)[fileType] ?? {};
     if (!shows) continue;
-    for (const { reference, width, height } of shows(fs.readFileSync(path.join(dir, file), 'utf8'))) {
+    for (const { reference, width, height, whole } of shows(fs.readFileSync(path.join(dir, file), 'utf8'))) {
       const view = entry.artifacts.find(a => a.studioId && reference.endsWith(`/artifacts/${a.studioId}`));
       if (!view?.studioId || coverOf(view.fileType) !== 'preview') continue;
       if (!(width > 0 && height > 0 && height <= EMBED_PICTURE_MOST)) continue;
-      const id = embedPictureId(view.studioId, { width, height });
+      const id = embedPictureId(view.studioId, whole ? { width } : { width, height });
       if (wanted.has(id)) continue;
       const request = itemCoverRequest(
         entry,
         { path: view.path, studioId: view.studioId },
-        { width, height, parts: [EMBED_RECIPE], inputs: [path.join(dir, view.path)] },
+        { width, height, parts: [EMBED_RECIPE, ...(whole ? ['whole'] : [])], inputs: [path.join(dir, view.path)] },
       );
-      if (request) wanted.set(id, { ...request, label: `${request.label} (${width} × ${height})`, kind: 'embed' });
+      const label = `${request?.label} (${width}${whole ? ', whole' : ` × ${height}`})`;
+      if (request) wanted.set(id, { ...request, label, kind: 'embed', ...(whole && { whole }) });
     }
   }
   return [...wanted.values()];

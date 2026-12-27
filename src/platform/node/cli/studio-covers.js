@@ -16,6 +16,7 @@
 // --within <seconds>: starts no more after that long. A card not reached draws its page.
 // --last, with a published studio: a card not reached shows the last picture that studio did instead.
 // --here: keeps them on this computer only, for a build nobody keeps, such as a pull request's.
+// --browser: only makes sure this computer has a browser to take pictures with, and gets one when it has none.
 // --deploy: what the published site's cards want, which leaves out what's archived.
 import { buildManifest } from '../build/build-manifest.js';
 import { writeLinkPages } from '../build/vite-social-metadata-plugin.js';
@@ -24,11 +25,13 @@ import path from 'node:path';
 import {
   COVERS_DIR,
   captureCovers,
+  ensureBrowser,
   fetchCovers,
   fetchPublished,
   keepAsTaken,
   lastCovers,
   missingPictures,
+  pageHeights,
   pictureNames,
   publishCovers,
   readyCovers,
@@ -49,6 +52,10 @@ const published = option('published') ?? process.env.STUDIO_PUBLIC_URL;
 const out = { log: message => console.log(message), warn: message => console.warn(message) };
 
 try {
+  if (args.includes('--browser')) {
+    await ensureBrowser(out);
+    process.exit(0);
+  }
   const { coverRequests } = buildManifest({ write: false, quiet: true, deploy });
   if (args.includes('--keys')) {
     for (const key of new Set(coverRequests.map(r => r.key))) console.log(key);
@@ -94,7 +101,7 @@ try {
     const waiting = coverRequests.filter(r => !tried.has(r));
     const shown = args.includes('--last') && published ? await lastCovers(waiting, published, out) : {};
     if (Object.keys(shown).length) console.log(`covers: ${Object.keys(shown).length} cards show their last picture.`);
-    publishCovers(into, { ...shown, ...readyCovers(coverRequests) });
+    publishCovers(into, { ...shown, ...readyCovers(coverRequests) }, pageHeights(coverRequests));
     writeLinkPages(into);
   }
   const of = kind => coverRequests.filter(r => r.kind === kind);

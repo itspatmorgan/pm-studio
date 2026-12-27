@@ -13,12 +13,18 @@ import { useFrame } from '@/platform/app/shell/frame';
 import { addressPart } from '@/platform/app/shell/scenes';
 import { useManifest } from '@/platform/app/data/useManifest';
 import type { Artifact, Prototype } from '@/platform/app/data/types';
+import { PICTURES_UNAVAILABLE, PICTURES_WANTED } from '@/platform/core/cover';
+import { toast } from '@/platform/systems/studio/components/toast';
 import './canvas.css';
 import { cameraKey, initialCamera, useRememberCamera } from './camera';
 import { ControlTooltip } from './ControlTooltip';
 import {
   CanvasItem,
+  fitToPages,
+  heardOverflow,
   normalizeEmbeds,
+  settleViews,
+  unpictured,
   onlyItemsSelected,
   openingEmbedIds,
   pictureOf,
@@ -26,6 +32,8 @@ import {
   renderFlags,
   validateEmbed,
   wantsSharp,
+  type LivePage,
+  type WholeViews,
 } from './embeds';
 import { parseCanvas } from './format';
 import { useHelpDialogPruning } from './helpDialog';
@@ -76,6 +84,7 @@ function OpenCanvas({ proto, item, text, version }: Props) {
   const me = useMe();
   const alone = useFrame().frame === 'alone';
   const manifest = useManifest();
+  const opened = useRef(manifest).current;
   const dark = useCanvasDark();
   const container = useRef<HTMLDivElement>(null);
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
@@ -84,9 +93,10 @@ function OpenCanvas({ proto, item, text, version }: Props) {
   const loaded = useMemo<Loaded | { error: string }>(() => {
     try {
       const parsed = parseCanvas(text);
-      const elements = restoreElements(parsed.elements as never, null, {
-        refreshDimensions: true,
-      }) as ExcalidrawElement[];
+      const elements = fitToPages(
+        restoreElements(parsed.elements as never, null, { refreshDimensions: true }) as ExcalidrawElement[],
+        opened.pages,
+      ) as ExcalidrawElement[];
       return { parsed, elements, sceneVersion: getSceneVersion(elements) };
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) };
@@ -137,9 +147,18 @@ function Editor({
   loaded: Loaded;
 }) {
   useHelpDialogPruning();
+  // How tall views' pages are: as pictured, or as a live view with no picture yet has said (heardOverflow).
+  const livePages = useRef(new Map<string, LivePage>());
+  const pages = () => ({
+    ...Object.fromEntries([...livePages.current].map(([id, page]) => [id, page.height])),
+    ...manifest.pages,
+  });
+  const pagesRef = useRef(pages);
+  pagesRef.current = pages;
   const alone = useFrame().frame === 'alone';
   const {
     onChange: saveChanges,
+    rearrange,
     persist,
     saveState,
     blocker,
@@ -150,6 +169,7 @@ function Editor({
     item,
     api,
     editable,
+    arrange: elements => fitToPages(elements, pages()),
     initial: { text, version, elements: loaded.elements, sceneVersion: loaded.sceneVersion },
   });
   usePictures(api, proto, item);
@@ -200,6 +220,46 @@ function Editor({
     if (!api) return;
     if (editable) normalizeEmbeds(api, api.getSceneElementsIncludingDeleted(), manifestRef.current, proto);
   }, [api, editable]);
+
+  // A page's height arrives with its picture, and changes as the page does.
+  useEffect(() => {
+    for (const id of livePages.current.keys()) if (manifest.pages?.[id]) livePages.current.delete(id);
+    if (api && api.getAppState().cursorButton === 'up') rearrange();
+  }, [api, manifest, rearrange]);
+  useEffect(() => {
+    const el = container.current;
+    if (!el || !api) return undefined;
+    const onOverflow = (event: Event) => {
+      const id = (event.target as Element).closest<HTMLElement>('[data-canvas-embed-id]')?.dataset.canvasEmbedId;
+      const element = id && api.getSceneElements().find(e => e.id === id);
+      if (!element) return;
+      const said = (event as CustomEvent<{ more: number; height: number }>).detail;
+      if (
+        heardOverflow(element, said, manifestRef.current, livePages.current) &&
+        api.getAppState().cursorButton === 'up'
+      )
+        rearrange();
+    };
+    el.addEventListener('studio:page-overflow', onOverflow);
+    return () => el.removeEventListener('studio:page-overflow', onOverflow);
+  }, [api, container, rearrange]);
+
+  // In dev, the pictures this canvas is missing are taken first, so opening one that has none doesn't leave its pages live.
+  useEffect(() => {
+    const hot = import.meta.hot;
+    if (!api || !hot || !revealed) return undefined;
+    const missing = unpictured(api.getSceneElements(), api.getAppState(), manifestRef.current);
+    if (missing.length) hot.send(PICTURES_WANTED, { artifacts: missing });
+    const unavailable = () =>
+      toast.add({
+        id: 'pictures-unavailable',
+        type: 'error',
+        title: 'This canvas will be slow: there is no browser to take its pictures with.',
+        description: 'Install Chrome, or ask your agent to run pnpm studio covers --browser.',
+      });
+    hot.on(PICTURES_UNAVAILABLE, unavailable);
+    return () => hot.off(PICTURES_UNAVAILABLE, unavailable);
+  }, [api, revealed]);
 
   // Frame headers remain clickable, but their wheel gestures belong to Excalidraw. Its native
   // handler ignores HTML links; forward these to the drawing surface for the same pan/zoom behavior.
@@ -276,6 +336,7 @@ function Editor({
   }, [api]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lastVersion = useRef(0);
+  const wholeViews = useRef<WholeViews>(new Map());
   const onChange = useCallback(
     (elements: readonly ExcalidrawElement[], appState: AppState) => {
       if (!api) return;
@@ -284,10 +345,12 @@ function Editor({
       setItemsOnly(onlyItemsSelected(elements, appState));
       setEmpty(!elements.some(el => !el.isDeleted));
       saveChanges(elements, appState);
+      if (appState.cursorButton !== 'up' || appState.isResizing) return;
       const version = getSceneVersion(elements);
       if (editable && version !== lastVersion.current) {
         lastVersion.current = version;
         normalizeEmbeds(api, elements, manifestRef.current, proto);
+        settleViews(api, api.getSceneElementsIncludingDeleted(), wholeViews.current, pagesRef.current());
       }
     },
     [api, editable, saveChanges],

@@ -95,6 +95,8 @@ export type Manifest = {
   // The cover pictures there are, as their key by the permanent ID of the file each is of, served at
   // <base>covers/<key>-<theme>.webp (src/platform/node/lib/covers.ts). Read it with `coverPicture`.
   covers: Record<string, string>;
+  // How tall the page of each view shown whole is, by its picture's place in `covers` (core/cover.ts embedPictureId).
+  pages: Record<string, number>;
   skillCatalog: {
     owner: NonNullable<PrototypeInfo['owner']>;
     folder: string;

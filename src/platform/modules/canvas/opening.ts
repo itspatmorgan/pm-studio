@@ -14,7 +14,7 @@ export function settledEmbeds(container: HTMLElement) {
   for (const embed of container.querySelectorAll<HTMLElement>('[data-canvas-embed-id]')) {
     if (
       embed.querySelector(
-        '[data-canvas-picture="shown"], [data-preview-state="ready"], [data-preview-state="error"], [data-artifact-phase="ready"], [data-artifact-phase="error"], [role="alert"]',
+        '[data-canvas-picture="shown"], [data-canvas-picture="card"], [data-preview-state="ready"], [data-preview-state="error"], [data-artifact-phase="ready"], [data-artifact-phase="error"], [role="alert"]',
       )
     ) {
       settled.add(embed.dataset.canvasEmbedId!);

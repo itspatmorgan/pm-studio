@@ -94,6 +94,13 @@ export default defineFileType({
           !(Number.isInteger(viewport) && (viewport as number) >= 200 && (viewport as number) <= 4096)
         );
       });
+      const misfit = (canvas.elements as { customData?: { fit?: unknown } }[]).filter(
+        el => el?.customData?.fit !== undefined && el.customData.fit !== 'page',
+      );
+      if (misfit.length)
+        problems.push(
+          `customData "fit" can only be "page", which keeps a view as tall as its page. Leave it out for a view that keeps its height.`,
+        );
       if (unsized.length)
         problems.push(
           `${unsized.length} view${unsized.length === 1 ? " doesn't" : "s don't"} say which screen ${unsized.length === 1 ? 'it is' : 'they are'} shown at. Give each view's element "customData": { "viewport": <screen width> }, a width from 200 to 4096 such as its system's first screen (system.ts screens), or set it with the canvas update tool's \`screen\`.`,

@@ -13,6 +13,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { artifactSlug, type FileTypeSpec } from '../../core/fileTypes.ts';
 import { itemAddress, parseItemAddress, resourceId } from '../../core/resourceIdentity.ts';
 import { itemSection } from '../../core/roots.ts';
+import { embedPictureId } from '../../core/cover.ts';
+import { fitPages } from './pageFit.ts';
 import { FORMAT_VERSION, stringifyScene } from './slim.ts';
 import { help, run, ToolError, type Ctx, type El, type ArtifactInfo } from './tools.ts';
 import type { ArtifactDescription } from '#studio/module';
@@ -105,6 +107,7 @@ const [{ identifyAuthored }, { INSTALLED_FILE_TYPES }, { resolveContributor }, {
         prototypes: PrototypeRef[];
         sections?: Record<string, PrototypeRef[]>;
         artifactDescriptions: Record<string, ArtifactDescription>;
+        pages: Record<string, number>;
       };
     };
   },
@@ -194,7 +197,13 @@ try {
     const { layoutMermaid } = await import('./mermaid.ts');
     args = { ...(args as object), diagram: await layoutMermaid((args as { source?: unknown }).source) };
   }
-  const result = run(scene!.elements!, tool, args, ctx);
+  // Views shown whole are as tall as their pages, here as in the open canvas.
+  const fitted = (elements: El[]) =>
+    fitPages(elements, (link, width) => {
+      const id = addressed(link)?.artifactId;
+      return id ? manifest.pages[embedPictureId(id, { width })] : undefined;
+    }) as El[];
+  const result = run(fitted(scene!.elements!), tool, args, ctx);
   if (!['describe', 'help', 'artifacts'].includes(tool)) {
     const { resolveContributor } = await import(
       pathToFileURL(path.join(ROOT, 'src/platform/node/cli/resolve-contributor.js')).href
@@ -211,7 +220,7 @@ try {
     resourceId(canvasIdentity.read(text));
     if (fs.readFileSync(real, 'utf8') !== text)
       fail('The canvas changed. Read it again before applying this operation.');
-    const next = stringifyScene(result.elements, scene!.appState, undefined, canvasIdentity.read(text));
+    const next = stringifyScene(fitted(result.elements), scene!.appState, undefined, canvasIdentity.read(text));
     const tmp = `${real}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, next);
     fs.renameSync(tmp, real);

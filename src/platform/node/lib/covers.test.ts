@@ -159,6 +159,7 @@ test('each view a canvas shows wants one picture for each page size it is shown 
       // Taller than a picture can be, and a file that isn't here: both stay live or not found.
       shown(view, 9000),
       shown('dddddddddddddddd', 338),
+      { ...shown(view, 700), customData: { viewport: 390, fit: 'page' } },
     ];
     fs.writeFileSync(path.join(dir, 'main.tsx'), 'export default () => null;');
     fs.writeFileSync(path.join(dir, 'board.excalidraw'), JSON.stringify({ elements }));
@@ -166,13 +167,14 @@ test('each view a canvas shows wants one picture for each page size it is shown 
     demo.artifacts.push({ path: 'board.excalidraw', studioId: 'cccccccccccccccc', fileType: 'canvas' });
     const requests = embedRequests(demo, dir);
     assert.deepEqual(
-      requests.map(r => [r.kind, r.target.artifactId, r.width, r.height]),
+      requests.map(r => [r.kind, r.target.artifactId, r.width, r.height, r.whole]),
       [
-        ['embed', view, 1440, 900],
-        ['embed', view, 1440, 1800],
+        ['embed', view, 1440, 900, undefined],
+        ['embed', view, 1440, 1800, undefined],
+        ['embed', view, 390, 900, true],
       ],
     );
-    assert.equal(new Set(requests.map(r => r.key)).size, 2);
+    assert.equal(new Set(requests.map(r => r.key)).size, 3);
     const { key } = requests[0]!;
     assert.deepEqual(
       pictureNames(requests[0]!),

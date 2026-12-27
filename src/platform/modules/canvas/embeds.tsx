@@ -15,9 +15,11 @@ import { ITEM_CARD_HEIGHT } from '@/platform/app/artifacts/ArtifactCard';
 import { appPathOf } from '@/platform/app/artifacts/artifactLinks';
 import { screenBox } from './tools';
 
-import { coverPictureName, embedPictureId, smallPictureName } from '@/platform/core/cover';
+import { EMBED_PICTURE_MOST, coverPictureName, embedPictureId, smallPictureName } from '@/platform/core/cover';
 import { pictureSrc } from '@/platform/app/items/ItemCover';
-import { BORDER, HEADER_HEIGHT, viewPage } from './viewPage';
+import { nextWindow } from '@/platform/modules/view/preview/overflow';
+import { fitPages, heightOfPage, isWhole, type PageHeight } from './pageFit';
+import { BORDER, HEADER_HEIGHT, SCREEN_HEIGHT, viewPage } from './viewPage';
 
 const DEFAULT_WIDTH = 480;
 const DEFAULT_BODY_HEIGHT = 300;
@@ -42,7 +44,8 @@ const embedOf = (manifest: Manifest, link: string | null, current: Prototype) =>
   return result.state === 'resolved' && result.preview.available;
 };
 
-// A new embed: a view is its default screen, scaled, and records that screen's width (customData.viewport); another
+// A new embed: a view is its default screen, scaled, and records that screen's width (customData.viewport). It's shown
+// whole (customData.fit), unless it's drawn at one fixed size; another
 // preview is a desktop-sized box, and a card is a compact row.
 function defaultPlacement(manifest: Manifest, link: string | null, current: Prototype) {
   const result = inspect(manifest, link, current);
@@ -52,6 +55,7 @@ function defaultPlacement(manifest: Manifest, link: string | null, current: Prot
     return {
       size: screenBox(screen),
       viewport: screen.width,
+      whole: !screen.height,
     };
   return {
     size: {
@@ -86,7 +90,7 @@ export function normalizeEmbeds(
     elements: api.getSceneElementsIncludingDeleted().map(el => {
       if (!ids.has(el.id)) return el;
       const fresh = !el.customData?.frame;
-      const { size, viewport } = defaultPlacement(manifest, el.type === 'embeddable' ? el.link : null, current);
+      const { size, viewport, whole } = defaultPlacement(manifest, el.type === 'embeddable' ? el.link : null, current);
       const placed = fresh ? { ...size, x: el.x - size.width / 2, y: el.y - size.height / 2 } : {};
       // hideLinkIcon is read by our Excalidraw patch (patches/README.md).
       return newElementWith(el, {
@@ -97,12 +101,46 @@ export function normalizeEmbeds(
           ...el.customData,
           frame: true,
           hideLinkIcon: true,
-          ...(fresh && viewport !== undefined && { viewport }),
+          ...(fresh && viewport !== undefined && { viewport, ...(whole && { fit: 'page' }) }),
         },
       });
     }),
     captureUpdate: CaptureUpdateAction.NEVER,
   });
+}
+
+/** The whole views as they last were at rest, by element, with how tall their pages are: what a resize is told from. */
+export type WholeViews = Map<string, { width: number; height: number; page: number }>;
+
+/** Settles the views once the pointer lets go. One shown whole whose top or bottom edge alone was dragged becomes a crop,
+ * which keeps the height it was given. Back at its page's height, by hand or by undo, it's whole again. Any other resize
+ * only scales it, so it stays as tall as its page. */
+export function settleViews(
+  api: ExcalidrawImperativeAPI,
+  elements: readonly ExcalidrawElement[],
+  whole: WholeViews,
+  pages: Pages,
+) {
+  const next = elements.map(el => {
+    const was = whole.get(el.id);
+    if (!was || el.isDeleted || !el.customData) return el;
+    const full = heightOfPage(el, was.page);
+    const isFull = Math.abs(full - el.height) <= Math.max(2, full * 0.03);
+    if (!isWhole(el))
+      return isFull ? newElementWith(el, { height: full, customData: { ...el.customData, fit: 'page' } }) : el;
+    if (isFull || Math.abs(was.width - el.width) > 1 || Math.abs(was.height - el.height) <= 1) return el;
+    const { fit: _, ...customData } = el.customData;
+    return newElementWith(el, { customData });
+  });
+  const settled = fitToPages(next, pages, false);
+  // Out of undo's history: undoing the resize brings the old height back, and this settles it again.
+  if (settled.some((el, i) => el !== elements[i]))
+    api.updateScene({ elements: settled, captureUpdate: CaptureUpdateAction.NEVER });
+  for (const el of settled) {
+    if (!isWhole(el)) continue;
+    const page = pageHeightIn(pages)((el as { link: string }).link, el.customData!.viewport);
+    if (page) whole.set(el.id, { width: el.width, height: el.height, page });
+  }
 }
 
 // True when every selected element is an item (they aren't styleable, so the style panel hides).
@@ -156,8 +194,53 @@ export function openingEmbedIds(
  * (FileTypeSpec.shows). A canvas shows that picture, and draws the view live only while it's selected. */
 export function pictureOf(element: ExcalidrawElement, manifest: Manifest): string | undefined {
   const page = element.type === 'embeddable' && element.link ? viewPage(element) : null;
-  const artifact = page && /\/artifacts\/([0-9a-z]{16})(?:[?#]|$)/.exec(element.link!)?.[1];
-  return artifact ? manifest.covers?.[embedPictureId(artifact, page)] : undefined;
+  const artifact = page && artifactIdIn(element.link!);
+  return artifact
+    ? manifest.covers?.[embedPictureId(artifact, isWhole(element) ? { width: page.width } : page)]
+    : undefined;
+}
+const artifactIdIn = (link: string) => /\/artifacts\/([0-9a-z]{16})(?:[?#]|$)/.exec(link)?.[1];
+
+/** How tall views' pages are, by embedPictureId: the manifest's `pages`, and what live views have said since. */
+export type Pages = Record<string, number>;
+const pageHeightIn =
+  (pages: Pages): PageHeight =>
+  (link, width) => {
+    const artifact = artifactIdIn(link);
+    return artifact ? pages[embedPictureId(artifact, { width })] : undefined;
+  };
+
+/** The canvas's elements with every view shown whole as tall as its page (pageFit.ts). */
+export const fitToPages = (elements: readonly ExcalidrawElement[], pages: Pages, makeRoom = true) =>
+  fitPages(elements, pageHeightIn(pages), makeRoom) as readonly ExcalidrawElement[];
+
+/** How tall a live view's page is, as far as it has said. */
+export type LivePage = { height: number; look: number; done: boolean };
+
+/** Takes in how much of its page a live view leaves out, for one the studio hasn't pictured yet, so a view dropped on a
+ * canvas is as tall as its page as soon as it draws. Returns whether that says anything new. */
+export function heardOverflow(
+  element: ExcalidrawElement,
+  { more, height }: { more: number; height: number },
+  manifest: Manifest,
+  live: Map<string, LivePage>,
+): boolean {
+  const artifact = isWhole(element) && element.type === 'embeddable' && element.link && artifactIdIn(element.link);
+  if (!artifact || more <= 1) return false;
+  const id = embedPictureId(artifact, { width: element.customData!.viewport });
+  const last = live.get(id);
+  if (manifest.pages?.[id] || last?.done) return false;
+  const look = (last?.look ?? 0) + 1;
+  live.set(id, { look, ...nextWindow({ look, height, more, screen: SCREEN_HEIGHT, most: EMBED_PICTURE_MOST }) });
+  return true;
+}
+
+/** The views on the canvas that a picture could stand for and has none yet, the ones on screen first. */
+export function unpictured(elements: readonly ExcalidrawElement[], appState: AppState, manifest: Manifest): string[] {
+  const views = elements.filter(el => isItem(el) && viewPage(el) && !pictureOf(el, manifest));
+  const seen = (el: ExcalidrawElement) => Number(renderFlags(el, appState, 0).offscreen);
+  const ids = views.sort((a, b) => seen(a) - seen(b)).map(el => artifactIdIn((el as { link: string }).link));
+  return [...new Set(ids.filter(id => id !== undefined))];
 }
 
 /** Whether an element is drawn larger than the small copy of its picture. */
@@ -168,12 +251,26 @@ export function wantsSharp(element: ExcalidrawElement, appState: AppState) {
 
 // The small copy is there from the start and stays under the full one, which loads only while it's drawn large enough to
 // tell. An image moves with the canvas at the cost of an image; a live page is laid out and painted again.
-function ViewPicture({ picture, dark, sharp }: { picture: string; dark: boolean; sharp: boolean }) {
+// `card` is the picture its card on the prototype's Overview shows, the top of the same page: it stands in while a view that
+// has no picture of its own here yet, such as one just dropped, starts.
+function ViewPicture({
+  picture,
+  card,
+  dark,
+  sharp,
+}: {
+  picture?: string;
+  card?: string;
+  dark: boolean;
+  sharp: boolean;
+}) {
   const [shown, setShown] = useState(false);
   const theme = dark ? 'dark' : 'light';
-  const names = [smallPictureName(picture, theme), ...(sharp ? [coverPictureName(picture, theme)] : [])];
+  const names = picture
+    ? [smallPictureName(picture, theme), ...(sharp ? [coverPictureName(picture, theme)] : [])]
+    : [coverPictureName(card!, theme)];
   return (
-    <div data-canvas-picture={shown ? 'shown' : 'loading'} className='absolute inset-0 bg-muted'>
+    <div data-canvas-picture={!shown ? 'loading' : picture ? 'shown' : 'card'} className='absolute inset-0 bg-muted'>
       {names.map(name => (
         <img
           key={name}
@@ -183,7 +280,7 @@ function ViewPicture({ picture, dark, sharp }: { picture: string; dark: boolean;
           draggable={false}
           onLoad={() => setShown(true)}
           onError={() => setShown(true)}
-          className='absolute inset-0 h-full w-full max-w-none'
+          className='absolute inset-x-0 top-0 w-full max-w-none'
         />
       ))}
     </div>
@@ -225,6 +322,11 @@ function CanvasItemInner({
 }: ItemProps) {
   const link = element.type === 'embeddable' ? element.link : null;
   const resolution = inspect(manifest, link, current);
+  // Cards are drawn at the first screen's width, so only a view at that one is the same page.
+  const card =
+    !picture && link && element.customData?.viewport === current.screens[0]?.width
+      ? manifest.covers?.[artifactIdIn(link) ?? '']
+      : undefined;
   return (
     <div data-canvas-embed-id={element.id} className='h-full w-full'>
       <ArtifactHost
@@ -237,7 +339,11 @@ function CanvasItemInner({
         interaction='inert'
         mounted={mounted}
         hidden={offscreen || (overview && !picture)}
-        standin={picture && !offscreen ? <ViewPicture picture={picture} dark={dark} sharp={sharp} /> : undefined}
+        standin={
+          (picture || card) && !offscreen ? (
+            <ViewPicture picture={picture} card={card} dark={dark} sharp={sharp} />
+          ) : undefined
+        }
         still={!playing}
       >
         {!picture && (overview || (waiting && !mounted)) && !offscreen && (

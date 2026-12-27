@@ -147,9 +147,11 @@ export type FileTypeSpec = {
   // reads that page's address, in light mode, and its width from the file's text, or null when it names none.
   cover?: 'preview' | ((source: string) => { address: string; width: number } | null);
   // The views a file of this type shows, each with the size of the page it lays the view out at, read from the file's text.
+  // `whole` is a view shown as tall as its page is: `height` is then the window it opens in, and the manifest's `pages` says
+  // how tall the page turned out.
   // The studio keeps a picture of each at that size (src/platform/node/lib/covers.ts), so the file can show pictures and
   // draw a view live only when someone is using it. Leave it out for a type that shows none, or shows them live.
-  shows?: (source: string) => { reference: string; width: number; height: number }[];
+  shows?: (source: string) => { reference: string; width: number; height: number; whole?: boolean }[];
   // The contents of a new file called `name` ("user-settings.tsx"). Without it, the "+" menu
   // doesn't offer to make this type.
   template?: (name: string) => string;

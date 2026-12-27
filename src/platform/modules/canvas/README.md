@@ -25,14 +25,18 @@ Canvas declares `systemUsage: 'independent'`. Its scene remains readable locally
   the manifest (`src/platform/app/artifacts/artifactLinks.ts`) to a prototype and an artifact, and the artifact's file type
   decides how it looks: a type that declares the canvas surface in `capabilities.embeds` and provides an `Embed` (views and diagrams on canvases) shows live, any other
   type shows a card (`src/platform/app/artifacts/ArtifactCard.tsx`), and a link to nothing shows "Not found".
-- **Views are pictures.** A view is laid out at a screen width and scaled down to the element's width,
-  cropped at the bottom. Each view element states its screen width in `customData.viewport`; the check
-  fails a view without one. The canvas writes its system's first screen (`screens` in system.ts) when a view is
-  placed, and the agent tools' `screen` sets another of its screens or any width, only when asked. New views are
-  a third of their screen width and 900 px of height, so views at different screens compare at one scale.
-  Resizing the element changes the crop, not the screen. Nothing in it takes clicks.
-  A view is shown as a saved picture of that page, and runs live only while it's the one selected. See
-  [Pictures of views](#pictures-of-views).
+- **Views are pictures.** A view is laid out at a screen width and scaled down to the element's width. Each view element
+  states its screen width in `customData.viewport`; the check fails a view without one. The canvas writes its system's
+  first screen (`screens` in system.ts) when a view is placed, and the agent tools' `screen` sets another of its screens or
+  any width, only when asked. New views are a third of their screen width, so views at different screens compare at one
+  scale. Nothing in it takes clicks. A view is shown as a saved picture of that page, and runs live only while it's the one
+  selected. See [Pictures of views](#pictures-of-views).
+- **A view is as tall as its page.** `customData.fit: "page"` says so, and new views have it. Their height follows the page
+  as it changes, and what a taller one would cover moves down, a row at a time ([`pageFit.ts`](pageFit.ts)). An app whose
+  page doesn't scroll as a whole is one screen, 900 px tall. The canvas works heights out from the file and the pages each
+  time, so opening one never writes it: a new height is saved with the next edit. Dragging the top or bottom edge alone
+  makes a view a crop that keeps its height, and drops `fit`; undo, or the agent tools' `height: "page"`, makes it whole
+  again. A view drawn at one fixed size keeps that shape.
 - **Pictures are files.** An Excalidraw `image` whose `fileId` is a picture's path from the canvas
   (`./images/wall.webp`) shows that file, so a canvas, a view and a document can share one, and a changed file
   changes everywhere it's shown. Its bytes are never in the canvas file. The file is in the canvas's own prototype, in any
@@ -75,6 +79,7 @@ Canvas declares `systemUsage: 'independent'`. Its scene remains readable locally
 | `mergeRemote.ts` | Merging a changed file into unsaved edits |
 | `embeds.tsx` | How an artifact renders on a canvas; sizing rules for new ones; culling off-screen ones |
 | `liveViews.ts` | Preview admission and retention |
+| `pageFit.ts` | Keeps whole views as tall as their pages, and makes room below them |
 | `viewPage.ts` | The page each view is laid out at, and every view in a canvas file, for its pictures |
 | `opening.ts` | The bounded opening wait and shared renderer readiness inspection |
 | `CanvasOpening.tsx` | The shared opening lifecycle and status surface for pages and document embeds |
@@ -103,10 +108,11 @@ Fitted, read-only canvases in Markdown use the same quiet opening surface, bound
 
 Moving a canvas has to cost what moving images costs. A live view is a whole page that the browser lays out and paints again as the canvas pans and zooms, even when it holds still, and a canvas can hold a dozen full-length ones: Safari stopped answering on one. So a canvas shows a picture of each view, and draws the page itself only when someone selects it.
 
-- **What's pictured:** `type.ts` declares `shows` (`viewsIn` in `viewPage.ts`): each view on the canvas, at the page size its element lays it out at. The studio takes and keeps those with the pictures cards show (`embedRequests` in [`covers.ts`](../../node/lib/covers.ts)), in both colour modes, under a key that changes with what the view is drawn from. `viewPage` is the one place that size is worked out, for the picture and the live view.
+- **What's pictured:** `type.ts` declares `shows` (`viewsIn` in `viewPage.ts`): each view on the canvas, whole or at the page size its element lays it out at. A whole one's page is measured as its picture is taken, and the manifest's `pages` says how tall it is. The studio takes and keeps those with the pictures cards show (`embedRequests` in [`covers.ts`](../../node/lib/covers.ts)), in both colour modes, under a key that changes with what the view is drawn from. `viewPage` is the one place that size is worked out, for the picture and the live view.
 - **Two sizes:** the page at its own size, and a small copy a quarter of that each way. Seen from far away a canvas holds only small copies; the full one loads over it once the view is drawn large enough to tell, and is let go again after. On a high-density screen a desktop view stays sharp to about 150%.
 - **Live when selected:** the selected view starts once the pointer lets go, over its picture, and stops when it's deselected. This is the same on a phone.
-- **Without a picture** a view is drawn live, within the budget below: one that just changed, was just resized, is taller than 16,000 px, or is in a studio with no browser to take pictures in. The dev server takes its picture a few seconds later. Diagrams and a module's own embeds have no picture and are always live.
+- **Just placed,** a view shows its card's picture at once, says how tall its page is as it draws (`studio:page-overflow`), and is that tall before it appears.
+- **Without a picture** a view is drawn live, within the budget below: one that just changed, was just cropped, or is in a studio with no browser to take pictures with. The dev server takes its picture a few seconds later, and an open canvas asks for the ones it's missing first (`PICTURES_WANTED`). With no browser, the canvas says so and how to get one: `pnpm studio covers --browser`. Diagrams and a module's own embeds have no picture and are always live.
 
 ### Preview lifetime
 

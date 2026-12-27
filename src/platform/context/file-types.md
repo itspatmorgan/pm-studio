@@ -83,7 +83,7 @@ Source viewing remains available without edit permission. It does not depend on 
 
 ### Views it shows
 
-A type whose files show views at a screen's width, as a canvas does, can declare `shows`: a plain function that reads the file and returns each view's address (`reference`) with the `width` and `height` of the page it's laid out at. The studio keeps a picture of each at that size, with a small copy a quarter of it each way, in the manifest's `covers` under `embedPictureId` ([`src/platform/core/cover.ts`](../core/cover.ts)). Show the picture through `ArtifactHost`'s `standin`, and mount the live view only when someone uses it.
+A type whose files show views at a screen's width, as a canvas does, can declare `shows`: a plain function that reads the file and returns each view's address (`reference`) with the `width` and `height` of the page it's laid out at. A view shown as tall as its page is adds `whole: true`, and its `height` is the window it opens in: the manifest's `pages` then says how tall the page is. The studio keeps a picture of each at that size, with a small copy a quarter of it each way, in the manifest's `covers` under `embedPictureId` ([`src/platform/core/cover.ts`](../core/cover.ts)). Show the picture through `ArtifactHost`'s `standin`, and mount the live view only when someone uses it.
 
 ### Covers
 
