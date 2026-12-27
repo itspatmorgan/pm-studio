@@ -55,6 +55,8 @@ Canvas declares `systemUsage: 'independent'`. Its scene remains readable locally
 | `open.tsx` | Icon, and `load`: the file's text (from the file layer in dev, bundled in production). Loads `Canvas` lazily, so Excalidraw isn't in the main bundle |
 | `loader.ts` | The glob of canvas files for the deployed site |
 | `CanvasEmbed.tsx` | Read-only, fitted document preview; no saving or editor tools |
+| `CanvasDrawing.tsx` | A canvas on a card: one drawing of the whole of it, its views as named blocks; no editor and no live views |
+| `useScene.ts` | A canvas file as a scene to show, kept current, for both |
 | `Canvas.tsx` | Wires the pieces into `<Excalidraw>` |
 | `theme.ts` | Shares Studio's current color mode between the editor and canvas previews |
 | `canvas.css` | The app's theme for Excalidraw's UI, from the app's tokens, and how its top row compacts when the canvas is narrow |

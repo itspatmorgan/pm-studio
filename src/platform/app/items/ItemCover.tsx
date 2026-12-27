@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { CursorInWindowIcon } from '@hugeicons/core-free-icons';
 import { ArtifactHost } from '@/platform/app/artifacts/ArtifactHost';
 import { embeddedPicture } from '@/platform/app/data/downloaded';
 import { arrivalClass, useArrival, useDrawn } from '@/platform/app/items/arrival';
@@ -21,17 +23,30 @@ const SETTLE = 2500;
 const EMBEDDED = typeof window !== 'undefined' && window.self !== window.top;
 /** Whether cards on this page draw covers: not inside an embedded page. */
 export const drawsCovers = !EMBEDDED;
-export function ItemCover({ item, file = item.cover, aspect = 16 / 10 }: ItemCoverProps) {
+export function ItemCover({ item, file = item.cover, icon = CursorInWindowIcon, aspect = ASPECT }: ItemCoverProps) {
   const picture = useCoverPicture(file);
   if (picture) return <CoverPicture coverKey={picture} aspect={aspect} />;
-  return <LiveCover item={item} file={file} aspect={aspect} />;
+  return <LiveCover item={item} file={file} icon={icon} aspect={aspect} />;
 }
 type ItemCoverProps = {
   item: PrototypeInfo;
   /** The file it shows, by its permanent ID, in place of the item's cover (an artifact's card on the Overview). */
   file?: string;
+  /** What it is, shown in its place until it has drawn. */
+  icon?: IconSvgElement;
   aspect?: number;
 };
+const ASPECT = 16 / 10;
+
+/** A cover's box with what the item is in it: for one with nothing to draw, beside others that have, and under a live one
+ * until it has drawn. */
+export function CoverIcon({ icon, aspect = ASPECT }: { icon: IconSvgElement; aspect?: number }) {
+  return (
+    <div className='grid place-items-center text-muted-foreground' style={{ aspectRatio: aspect }} aria-hidden>
+      <HugeiconsIcon icon={icon} size={24} strokeWidth={1.5} />
+    </div>
+  );
+}
 
 /** The key of the picture of a file, by its permanent ID, when one has been taken of it as it is now. */
 export function useCoverPicture(studioId: string | undefined): string | undefined {
@@ -83,7 +98,12 @@ function Picture({ src, className }: { src: string; className: string }) {
   );
 }
 
-function LiveCover({ item, file: shown, aspect }: { item: PrototypeInfo; file?: string; aspect: number }) {
+function LiveCover({
+  item,
+  file: shown,
+  icon,
+  aspect,
+}: Required<Pick<ItemCoverProps, 'item' | 'icon' | 'aspect'>> & { file?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [near, setNear] = useState(false);
@@ -129,9 +149,14 @@ function LiveCover({ item, file: shown, aspect }: { item: PrototypeInfo; file?: 
       ref={box}
       onPointerEnter={() => setPlaying(true)}
       onPointerLeave={() => setPlaying(false)}
-      className='relative overflow-hidden bg-muted'
+      className='relative overflow-hidden bg-muted/50'
       style={{ aspectRatio: aspect }}
     >
+      {!drawn && (
+        <div className='absolute inset-0'>
+          <CoverIcon icon={icon} aspect={aspect} />
+        </div>
+      )}
       {live && (
         <ArtifactHost
           request={{ reference: origin!.item.path.split('/').at(-1)!, origin: origin!, surface: 'prototypes/card' }}
@@ -141,7 +166,7 @@ function LiveCover({ item, file: shown, aspect }: { item: PrototypeInfo; file?: 
           chrome='bare'
           interaction='inert'
           still={settled && !playing}
-          className={cn('h-full w-full', arrivalClass(drawn))}
+          className={cn('relative h-full w-full', arrivalClass(drawn))}
         />
       )}
     </div>

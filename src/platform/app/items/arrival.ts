@@ -37,20 +37,21 @@ export function whole(root: Element | Document) {
   ]);
 }
 
-// A preview has drawn once it reports ready, or an error to show (the same signal Canvas waits on).
-const SETTLED =
-  '[data-preview-state="ready"], [data-preview-state="error"], [data-artifact-phase="ready"], [data-artifact-phase="error"], [role="alert"]';
+// A preview has drawn once it reports ready (the same signal Canvas waits on). One that failed never does.
+const READY = '[data-preview-state="ready"], [data-artifact-phase="ready"]';
+const FAILED = '[data-preview-state="error"], [data-artifact-phase="error"], [role="alert"]';
 const SETTLED_ATTRIBUTES = ['data-preview-state', 'data-artifact-phase', 'role'];
 
-/** Whether the live preview inside `frame` has drawn, pictures and all, since `live` last put one there. */
-export function useDrawn(frame: RefObject<HTMLElement | null>, live: boolean) {
+/** Whether the live preview inside `frame` has drawn, pictures and all, since `live` last put one there. One that failed
+ * hasn't, so a card keeps what's under it; `errors` counts it as drawn, where someone is there to read what went wrong. */
+export function useDrawn(frame: RefObject<HTMLElement | null>, live: boolean, { errors = false } = {}) {
   const [drawn, setDrawn] = useState(false);
   // A preview taken away and put back starts again from nothing, so it's waited for again.
   if (!live && drawn) setDrawn(false);
   useEffect(() => {
     const el = frame.current;
     if (!live || drawn || !el) return;
-    const settled = () => Boolean(el.querySelector(SETTLED));
+    const settled = () => Boolean(el.querySelector(errors ? `${READY}, ${FAILED}` : READY));
     let started = false;
     let cancelled = false;
     // A view that reports ready often still has work to finish (its first drawing), on the page's own thread since its frame
@@ -77,7 +78,7 @@ export function useDrawn(frame: RefObject<HTMLElement | null>, live: boolean) {
       if ('cancelIdleCallback' in window) cancelIdleCallback(idle as number);
       else clearTimeout(idle);
     };
-  }, [frame, live, drawn]);
+  }, [frame, live, drawn, errors]);
   return drawn;
 }
 

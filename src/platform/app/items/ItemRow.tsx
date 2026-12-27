@@ -4,7 +4,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/platform/systems/studio/components/item';
 import { cn } from '#studio/runtime';
 
-// The row for anything in a section: on the front page (HomeSection.tsx) and in a collection's list view (Collection.tsx). It is
+// The row for anything in a section, in a collection's list view (Collection.tsx). It is
 // the design system's Item, rendered as a link, with a neutral tile holding the module's rail icon, so all of a section's
 // rows look alike. `link` is a link from manifest.ts (prototypeLink, artifactLink). `menu` is drawn beside the link
 // (PrototypeCardMenu, inline), so the row sits in a "card-wrap" group.

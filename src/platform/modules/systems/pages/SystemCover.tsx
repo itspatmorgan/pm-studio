@@ -151,7 +151,8 @@ function Specimen({ system, label, tokens, components }: SpecimenProps) {
   return (
     // Spacing in pixels, not the system's spacing scale, so every system's specimen is laid out alike.
     <div className='flex h-full flex-col' style={{ padding: 32, gap: 24 }}>
-      <div className='flex shrink-0 items-start justify-between' style={{ gap: 24 }}>
+      {/* The swatches follow the name, clear of the top right corner, where the card's menu is. */}
+      <div className='flex shrink-0 items-start' style={{ gap: 24, paddingRight: 72 }}>
         <span
           className='min-w-0 truncate leading-tight font-medium tracking-tight'
           style={{ fontSize: 44, fontFamily: display && `var(${display})` }}

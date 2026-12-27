@@ -4,8 +4,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ArtifactHost } from '@/platform/app/artifacts/ArtifactHost';
 import type { ArtifactContext } from '@/platform/app/data/fileTypeModule';
+import type { IconSvgElement } from '@hugeicons/react';
 import { useDrawn } from '@/platform/app/items/arrival';
-import { CoverPicture, useCoverPicture } from '@/platform/app/items/ItemCover';
+import { CoverIcon, CoverPicture, useCoverPicture } from '@/platform/app/items/ItemCover';
 import { cn } from '#studio/runtime';
 
 // A ref that also re-renders when its element attaches, so what measures or watches it starts whenever that happens:
@@ -80,6 +81,7 @@ export function LivePreview({
   viewport,
   search,
   label,
+  icon,
   width,
   height,
   interactive = false,
@@ -95,6 +97,8 @@ export function LivePreview({
   /** The query it opens with (EmbedProps.search). */
   search?: string;
   label: string;
+  /** What it is, shown in its place while there's neither a picture nor a drawing. */
+  icon?: IconSvgElement;
   width: number;
   height: number;
   interactive?: boolean;
@@ -103,20 +107,23 @@ export function LivePreview({
   /** Show only its picture for now, so the live view can start when nothing else is moving. */
   pictureOnly?: boolean;
 }) {
-  // Its picture shows until the preview has drawn, or without one a quiet placeholder, and the preview fades in over it
-  // once it has drawn, its pictures included (or failed, so an error shows). Either stays underneath, so the fade never passes through an
+  // Its picture shows until the preview has drawn, or without one a quiet placeholder with its icon, and the preview fades
+  // in over it once it has drawn, its pictures included. One that fails leaves it there, except where it's worked on
+  // (`interactive`), which shows the error. Either stays underneath, so the fade never passes through an
   // empty frame. The picture arrives long before the preview can, so the work shows at once and the live view takes over
   // in place.
   const picture = useCoverPicture(pictured);
   const frame = useRef<HTMLDivElement>(null);
   const live = Boolean(origin && width && !pictureOnly);
-  const drawn = useDrawn(frame, live);
+  const drawn = useDrawn(frame, live, { errors: interactive });
   return (
     <div ref={frame} className='relative h-full w-full'>
       {picture ? (
         <CoverPicture coverKey={picture} className='absolute inset-0 h-full w-full' />
       ) : (
-        <div aria-hidden className='absolute inset-0 bg-muted' />
+        <div aria-hidden className='absolute inset-0 grid place-items-center bg-muted'>
+          {icon && <CoverIcon icon={icon} />}
+        </div>
       )}
       {live && (
         <div
