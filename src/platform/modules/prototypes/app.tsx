@@ -79,7 +79,8 @@ function Overview({ manifest }: { manifest: Manifest }) {
   const cards = (title: string, list: typeof live, first = true) =>
     list.length > 0 && (
       <HomeSection title={title} to='/prototypes' action={first && me && <NewPrototypeButton quiet />}>
-        <ItemGrid>
+        {/* Two fill the row, as two of Featured's tiles do. */}
+        <ItemGrid columns={Math.min(list.length, shown) === 2 ? 2 : 3}>
           {list.slice(0, shown).map(p => (
             <li key={`${p.contributorKey}/${p.id}`}>
               <PrototypeCard prototype={p} covers={covers} />
