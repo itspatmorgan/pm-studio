@@ -254,7 +254,7 @@ function Editor({
       toast.add({
         id: 'pictures-unavailable',
         type: 'error',
-        title: 'This canvas will be slow: there is no browser to take its pictures with.',
+        title: 'This canvas may be slow: there is no browser to take its pictures with.',
         description: 'Install Chrome, or ask your agent to run pnpm studio covers --browser.',
       });
     hot.on(PICTURES_UNAVAILABLE, unavailable);

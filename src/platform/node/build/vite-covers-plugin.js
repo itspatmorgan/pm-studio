@@ -110,7 +110,8 @@ export default function covers() {
             try {
               const { written } = await captureCovers(url, take, out, {
                 atOnce: waiting.length ? PAGES_AT_ONCE_WAITED_FOR : PAGES_AT_ONCE,
-                taken: waiting.length ? showSoon : undefined,
+                // Someone may open a canvas while others are being taken, and it shows each of its own as it arrives.
+                taken: () => asked.length && showSoon(),
               });
               if (written.length) out.log(`[covers] took ${take.map(r => r.label).join(', ')}`);
               await saveCovers(written, out);

@@ -18,7 +18,7 @@ import { screenBox } from './tools';
 import { EMBED_PICTURE_MOST, coverPictureName, embedPictureId, smallPictureName } from '@/platform/core/cover';
 import { pictureSrc } from '@/platform/app/items/ItemCover';
 import { nextWindow } from '@/platform/modules/view/preview/overflow';
-import { fitPages, heightOfPage, isWhole, type PageHeight } from './pageFit';
+import { fitPages, isWhole, type PageHeight, isRounding, settleView, type Settled } from './pageFit';
 import { BORDER, HEADER_HEIGHT, SCREEN_HEIGHT, viewPage } from './viewPage';
 
 const DEFAULT_WIDTH = 480;
@@ -109,12 +109,11 @@ export function normalizeEmbeds(
   });
 }
 
-/** The whole views as they last were at rest, by element, with how tall their pages are: what a resize is told from. */
-export type WholeViews = Map<string, { width: number; height: number; page: number }>;
+/** The whole views as they last were at rest, by element: what a resize is told from. */
+export type WholeViews = Map<string, Settled>;
 
-/** Settles the views once the pointer lets go. One shown whole whose top or bottom edge alone was dragged becomes a crop,
- * which keeps the height it was given. Back at its page's height, by hand or by undo, it's whole again. Any other resize
- * only scales it, so it stays as tall as its page. */
+/** Settles the views once the pointer lets go: one whose height someone changed becomes a crop, one back at its page's
+ * height is whole again (settleView), and every whole one is as tall as its page. */
 export function settleViews(
   api: ExcalidrawImperativeAPI,
   elements: readonly ExcalidrawElement[],
@@ -123,14 +122,9 @@ export function settleViews(
 ) {
   const next = elements.map(el => {
     const was = whole.get(el.id);
-    if (!was || el.isDeleted || !el.customData) return el;
-    const full = heightOfPage(el, was.page);
-    const isFull = Math.abs(full - el.height) <= Math.max(2, full * 0.03);
-    if (!isWhole(el))
-      return isFull ? newElementWith(el, { height: full, customData: { ...el.customData, fit: 'page' } }) : el;
-    if (isFull || Math.abs(was.width - el.width) > 1 || Math.abs(was.height - el.height) <= 1) return el;
-    const { fit: _, ...customData } = el.customData;
-    return newElementWith(el, { customData });
+    if (!was || el.type !== 'embeddable' || !el.link || !el.customData) return el;
+    const page = pageHeightIn(pages)(el.link, el.customData.viewport) ?? was.page;
+    return settleView(el, was, page) as ExcalidrawElement;
   });
   const settled = fitToPages(next, pages, false);
   // Out of undo's history: undoing the resize brings the old height back, and this settles it again.
@@ -226,7 +220,7 @@ export function heardOverflow(
   live: Map<string, LivePage>,
 ): boolean {
   const artifact = isWhole(element) && element.type === 'embeddable' && element.link && artifactIdIn(element.link);
-  if (!artifact || more <= 1) return false;
+  if (!artifact || isRounding(element, more)) return false;
   const id = embedPictureId(artifact, { width: element.customData!.viewport });
   const last = live.get(id);
   if (manifest.pages?.[id] || last?.done) return false;

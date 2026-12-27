@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { El } from './elements.ts';
-import { fitPages } from './pageFit.ts';
+import { fitPages, isRounding, settleView } from './pageFit.ts';
 
 const view = (id: string, x: number, y: number, more: El = {}): El => ({
   id,
@@ -72,4 +72,24 @@ test('a section grows with the view in it, and moves the next section with what 
   assert.equal(at(next, 's1').y + at(next, 's1').height, 1038 + 60);
   assert.ok(at(next, 's2').y >= 1098 + 80);
   assert.equal(at(next, 'in2').y - at(next, 's2').y, 60);
+});
+
+test('only a height someone changed makes a crop', () => {
+  const was = { width: 482, height: 1038, page: 3000 };
+  const whole = view('a', 0, 0, { height: 1038 });
+  const crop = settleView({ ...whole, height: 600 }, was, 3000);
+  assert.deepEqual([crop.height, crop.customData], [600, { viewport: 1440 }]);
+  assert.equal(settleView(crop, was, 3000), crop, 'and it stays one');
+  assert.equal(settleView({ ...crop, height: 1036 }, was, 3000).customData!.fit, 'page', 'until it is all shown again');
+  const scaled = { ...whole, width: 722, height: 1560 };
+  assert.equal(settleView(scaled, was, 3000), scaled, 'scaling is not cropping');
+  const shorter = { ...whole, height: 338 };
+  assert.equal(settleView(shorter, was, 900), shorter, 'nor is following a page that got shorter');
+  assert.equal(settleView(whole, was, 900), whole, 'or that is about to');
+});
+
+test('what is left out within a pixel of the view is rounding, however small the view', () => {
+  assert.equal(isRounding(view('a', 0, 0), 3), true);
+  assert.equal(isRounding(view('a', 0, 0), 40), false);
+  assert.equal(isRounding(view('a', 0, 0, { width: 1440 }), 3), false);
 });

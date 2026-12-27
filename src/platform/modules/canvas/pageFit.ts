@@ -22,6 +22,25 @@ export const isWhole = (el: El) => el.type === 'embeddable' && !el.isDeleted && 
 export const heightOfPage = (el: El, page: number) =>
   HEADER_HEIGHT + BORDER + Math.round(((el.width - BORDER) * page) / el.customData!.viewport);
 
+/** A view at rest, and how tall its page was then. */
+export type Settled = { width: number; height: number; page: number };
+
+/** A view after a change, given how it was at rest and how tall its page is now. One whose top or bottom edge alone was
+ * dragged becomes a crop, which keeps the height it was given. One at its page's height, by hand or by undo, is whole. Any
+ * other resize only scales it, and a height that changed with its page isn't a resize. */
+export function settleView(el: El, was: Settled, page: number): El {
+  if (el.isDeleted) return el;
+  const full = heightOfPage(el, page);
+  const isFull = [full, heightOfPage(el, was.page)].some(h => Math.abs(h - el.height) <= Math.max(SAME, h * 0.03));
+  if (!isWhole(el)) return isFull ? bump(el, { height: full, customData: { ...el.customData, fit: 'page' } }) : el;
+  if (isFull || Math.abs(was.width - el.width) > 1 || Math.abs(was.height - el.height) <= 1) return el;
+  const { fit: _, ...customData } = el.customData!;
+  return bump(el, { customData });
+}
+
+/** Whether what a live view leaves out of its page is only rounding: a pixel of the view is a few of its page. */
+export const isRounding = (el: El, more: number) => more <= 1 + el.customData!.viewport / el.width;
+
 /** The elements with every whole view as tall as its page; the same array when they all are. `makeRoom` moves what a
  * taller view would cover. */
 export function fitPages(elements: readonly El[], pageHeight: PageHeight, makeRoom = true): readonly El[] {
