@@ -14,6 +14,8 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../..');
+// How long a download waits for pictures of a prototype that has none yet.
+const PICTURES_MS = 60_000;
 const validId = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]*$/i.test(value);
 
 // Builds the prototype and returns the page. Takes about as long as pnpm build.
@@ -52,9 +54,11 @@ function run(out, only) {
 export async function buildDownload(out) {
   const { build: viteBuild } = await import('vite');
   const { buildManifest } = await import('../../../node/build/build-manifest.js');
-  const { COVERS_DIR } = await import('../../../node/lib/cover-pictures.ts');
+  const { COVERS_DIR, captureCovers, fetchCovers, missingPictures, readyCovers, serveBuild } = await import(
+    '../../../node/lib/cover-pictures.ts'
+  );
   const { COVER_THEMES, coverPictureName } = await import('../../../core/cover.ts');
-  const { manifest, errors } = buildManifest({ deploy: true, write: false, quiet: true });
+  const { manifest, errors, coverRequests } = buildManifest({ deploy: true, write: false, quiet: true });
   if (errors) throw new Error('The prototype has problems; run pnpm build to see them.');
   await viteBuild({
     configFile: path.join(ROOT, 'vite.config.ts'),
@@ -70,6 +74,26 @@ export async function buildDownload(out) {
       rolldownOptions: { output: { codeSplitting: false } },
     },
   });
+  // Its cards' pictures, taken now if this computer doesn't have them, on the build just made, which works as a site of its
+  // own once it has a manifest. Without them (no browser, or no time) a card draws its page.
+  const cards = coverRequests.filter(r => !r.kind);
+  const quiet = { log() {}, warn: message => console.warn(message) };
+  await fetchCovers(cards, quiet);
+  const missing = cards.filter(r => missingPictures([r]).length);
+  if (missing.length) {
+    fs.mkdirSync(path.join(out, 'prototypes'), { recursive: true });
+    fs.writeFileSync(path.join(out, 'prototypes', 'manifest.json'), JSON.stringify(manifest));
+    let served;
+    try {
+      served = await serveBuild(out, '/');
+      await captureCovers(served.url, missing, quiet, { within: PICTURES_MS });
+    } catch (error) {
+      console.warn(`[covers] ${error.message}`);
+    } finally {
+      await served?.close();
+    }
+  }
+  manifest.covers = readyCovers(cards);
   const assets = path.join(out, 'assets');
   const read = file => fs.readFileSync(path.join(assets, path.basename(file)), 'utf8');
   // Keep the text safe inside <script> and <style>, and drop links to files that aren't in the page.

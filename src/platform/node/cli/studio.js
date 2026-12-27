@@ -18,6 +18,8 @@ const HELP = `Usage: pnpm studio <command> [options]
   duplicate <prototype-folder> [--title "..."] [--system <id> | --no-system]
                                       the prototype menu's Rename and Duplicate, for a prototype you own
   covers [--all] [--url <studio>]     take the cover pictures cards show that this studio lacks; --all retakes every one
+  covers --into <build> [--published <studio>] [--within <seconds>] [--last]
+                                      add the pictures a build lacks to it before it's published
   covers --keys                       print the keys of the pictures cards want now, one a line
   identity-audit [--json]             inspect existing and missing IDs; never writes
   identify <prototype-folder> [--yes] [--json]

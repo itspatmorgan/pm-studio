@@ -38,6 +38,23 @@ Choose a host that can serve the static files in `dist/`. Your team configures h
 
 Ask your agent to help configure the chosen host when you are ready. Supply the destination and access requirements. Keep credentials in the host's or CI service's secret settings.
 
+## Cards' pictures
+
+Cards on the front page, in the gallery and on a prototype's Overview show pictures, and so do shared links. A card without one draws its whole page, which is slow in a studio of any size. Take the missing ones after the build and before the upload, on a machine with Chrome, which GitHub's runners have:
+
+```sh
+pnpm build
+pnpm studio covers --deploy --into dist --last --within 240
+```
+
+The command serves the build on that machine, takes what's missing and adds it to `dist/`. It needs no hosting account and no module that stores files.
+
+- With `STUDIO_PUBLIC_URL` set, or `--published <address>`, it first fetches the pictures the published studio still has right, so each deploy takes only what changed. If the published studio needs a sign-in, the command can't read it: keep `node_modules/.cache/studio-covers/` between runs instead, such as with GitHub's cache action.
+- `--within <seconds>` caps the wait. `--last` gives a card it didn't reach the picture the published studio showed last. Leave `--last` out for a pull request's preview, so nobody reviews an old picture.
+- A module that keeps pictures for everyone gets the ones taken. `--here` keeps them on that machine only, for a preview.
+
+It fails after adding what it has, so a workflow can publish anyway (`continue-on-error`).
+
 ## Social link previews
 
 The initial HTML includes Open Graph and Twitter large-image metadata. The studio's card is declared in `studio.config.json` as `share`: an image in `public/` (a PNG or JPEG at 1200 × 630) and its `alt`, shown with the studio's `name` and `tagline`. Without it, the card is Design Studio's own artwork, `public/images/design-studio-social.png`; asset variants and editable artwork are listed in the [Studio system README](../systems/studio/README.md#platform-brand-assets).
@@ -74,9 +91,9 @@ Configure caching at the chosen host:
 | Cards' pictures under `covers/` | Long-lived caching, the same. Each is named by what it's drawn from, so one never changes, and an index someone comes back to shows its cards at once. |
 | Other public files | Choose a policy for their actual update frequency. |
 
-Publish complete output atomically when supported. Retain previous hashed assets during rollout when the host allows it. Do not return HTML for missing asset URLs; use the app fallback only for application routes.
+Publish complete output atomically when supported. Retain previous hashed assets during rollout when the host allows it. Do not return HTML for missing asset URLs; use the app fallback only for application routes. A host's single-page-app setting often does, and with the long-lived rule above a browser that asks during a rollout then keeps the page as that asset, and opens to a blank page from then on. Answer a missing asset with a 404 and `Cache-Control: no-store`.
 
-The production page installs recovery before its entry module loads. A missing entry or lazy chunk can trigger one refresh with a cache-busting query while preserving the route, search, and hash. Retries are bounded for one minute, including when browser storage is unavailable. Offline failures do not trigger automatic refresh. Recovery helps with replaced assets but does not repair a missing upload or incorrect base path. Hosts with a Content Security Policy must allow the generated inline bootstrap, for example through its hash.
+The production page installs recovery before its entry module loads. A missing entry or lazy chunk can trigger one refresh with a cache-busting query while preserving the route, search, and hash. Retries are bounded for one minute, including when browser storage is unavailable. Offline failures do not trigger automatic refresh. Before refreshing, it fetches afresh any asset the browser is holding as an HTML page. When a retry is not due and the app never started, the page says it could not load instead of staying blank. Recovery helps with replaced assets but does not repair a missing upload or incorrect base path. Hosts with a Content Security Policy must allow the generated inline bootstrap, for example through its hash.
 
 ## Verify the viewing link
 

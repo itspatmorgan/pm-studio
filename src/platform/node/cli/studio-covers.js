@@ -1,20 +1,22 @@
 // pnpm studio covers --keys: prints the key of every picture the studio's cards want now, one a line, for a module that
 // keeps pictures and deletes the ones nothing wants (its cleanup), without importing the manifest build.
 //
-// pnpm studio covers --missing: prints how many pictures the cards want that aren't here, after fetching any a module keeps.
-//
 // pnpm studio covers [--all] [--url <studio>]: takes the cover pictures index cards show (src/platform/node/lib/cover-pictures.ts),
 // and the pictures shared links show (src/platform/core/share.ts), that this studio doesn't have yet, after fetching any
 // a module keeps for everyone (ModuleBuild.covers), and keeps every picture they want with that module, so ones taken while it
 // couldn't (no access yet) reach everyone too. They're also kept as they're taken, so stopping it loses little. --all takes every one again, such as after a change to a shared component
-// a key doesn't follow. Run it against a running studio: pnpm dev, or pnpm build && pnpm preview
-// (--url http://localhost:4173/).
+// a key doesn't follow. Run it against a running studio: pnpm dev.
 //
-// --into <build> [--last <published studio>] [--within <seconds>]: puts the pictures into a build already made, so it goes
-// out with them. A card left without one, because time ran out or none could be taken, shows the last one the published
-// studio did. A view whose page shows an error stays live. It puts in what it has before it fails, so a deploy can go on.
+// --into <build>: puts the pictures into a build already made, so it goes out with them. It takes them on that build,
+// which it serves on this computer while it needs to, unless --url names a studio. A view whose page shows an error stays
+// live. It puts in what it has before it fails, so a deploy can go on.
 //
-// --deploy, with any of them: what the published site's cards want, which leaves out what's archived.
+// --published <studio>, STUDIO_PUBLIC_URL unless it's given: first fetches the pictures that studio shows and this one
+// still wants, so only what changed since it was published is taken.
+// --within <seconds>: starts no more after that long. A card not reached draws its page.
+// --last, with a published studio: a card not reached shows the last picture that studio did instead.
+// --here: keeps them on this computer only, for a build nobody keeps, such as a pull request's.
+// --deploy: what the published site's cards want, which leaves out what's archived.
 import { buildManifest } from '../build/build-manifest.js';
 import { writeLinkPages } from '../build/vite-social-metadata-plugin.js';
 import fs from 'node:fs';
@@ -23,6 +25,7 @@ import {
   COVERS_DIR,
   captureCovers,
   fetchCovers,
+  fetchPublished,
   keepAsTaken,
   lastCovers,
   missingPictures,
@@ -31,6 +34,7 @@ import {
   readyCovers,
   readyShares,
   saveCovers,
+  serveBuild,
 } from '../lib/cover-pictures.ts';
 
 const args = process.argv.slice(3);
@@ -40,7 +44,8 @@ const option = name => {
 };
 const all = args.includes('--all');
 const deploy = args.includes('--deploy');
-const url = option('url') ?? 'http://localhost:5173/';
+const into = option('into') && path.resolve(option('into'));
+const published = option('published') ?? process.env.STUDIO_PUBLIC_URL;
 const out = { log: message => console.log(message), warn: message => console.warn(message) };
 
 try {
@@ -49,46 +54,48 @@ try {
     for (const key of new Set(coverRequests.map(r => r.key))) console.log(key);
     process.exit(0);
   }
-  if (args.includes('--missing')) {
-    await fetchCovers(coverRequests, { log() {}, warn: out.warn });
-    console.log(coverRequests.filter(r => missingPictures([r]).length).length);
-    process.exit(0);
-  }
   const here = () =>
     [...new Set(coverRequests.flatMap(pictureNames))].filter(name => fs.existsSync(path.join(COVERS_DIR, name)));
+  const keeps = !args.includes('--here');
   let take = coverRequests;
   if (!all) {
     await fetchCovers(coverRequests, out);
+    if (published) {
+      const came = await fetchPublished(coverRequests, published, out);
+      if (came) console.log(`covers: ${came} came from the published studio.`);
+    }
     take = coverRequests.filter(r => missingPictures([r]).length);
   }
-  const into = option('into');
-  const last = option('last');
   const problems = [];
   let failed = [];
   if (take.length) {
     console.log(`covers: taking ${take.length} of ${coverRequests.length}…`);
-    const keep = keepAsTaken(out);
+    const keep = keeps ? keepAsTaken(out) : undefined;
+    let served;
     try {
+      if (into && !option('url')) served = await serveBuild(into);
+      const url = served?.url ?? option('url') ?? 'http://localhost:5173/';
       const answer = await fetch(new URL('prototypes/manifest.json', url)).catch(() => null);
       if (!answer?.ok) throw new Error(`No studio answered at ${url}. Start one with pnpm dev, or pass --url.`);
       const within = option('within') ? Number(option('within')) * 1000 : undefined;
-      ({ failed } = await captureCovers(url, take, out, { taken: keep.add, within }));
+      ({ failed } = await captureCovers(url, take, out, { taken: keep?.add, within }));
     } catch (error) {
       if (!into) throw error;
       problems.push(error.message);
     } finally {
-      await keep.done();
+      await keep?.done();
+      await served?.close();
     }
   }
-  if (!(await saveCovers(here(), out)) && into)
+  if (keeps && !(await saveCovers(here(), out)) && into)
     problems.push("the pictures couldn't be kept, so the next deploy takes them again.");
   if (into) {
     const tried = new Set(failed);
     const waiting = coverRequests.filter(r => !tried.has(r));
-    const shown = last ? await lastCovers(waiting, last, out) : {};
+    const shown = args.includes('--last') && published ? await lastCovers(waiting, published, out) : {};
     if (Object.keys(shown).length) console.log(`covers: ${Object.keys(shown).length} cards show their last picture.`);
-    publishCovers(path.resolve(into), { ...shown, ...readyCovers(coverRequests) });
-    writeLinkPages(path.resolve(into));
+    publishCovers(into, { ...shown, ...readyCovers(coverRequests) });
+    writeLinkPages(into);
   }
   const cards = coverRequests.filter(r => !r.kind).length;
   const ready = Object.keys(readyCovers(coverRequests)).length;

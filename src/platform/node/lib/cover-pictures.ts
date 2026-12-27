@@ -21,7 +21,7 @@ import {
   type CoverTheme,
 } from '../../core/cover.ts';
 import type { CoverStore } from '../../core/modules/index.ts';
-import { SHARE_HEIGHT, SHARE_WIDTH, sharePictureName } from '../../core/share.ts';
+import { SHARE_HEIGHT, SHARE_PATH, SHARE_WIDTH, sharePictureName } from '../../core/share.ts';
 import { previewUrl, type Config } from '../../modules/view/preview/address.ts';
 import { moduleBuilds } from './module-builds.js';
 
@@ -94,36 +94,30 @@ export async function fetchCovers(requests: CoverRequest[], out: Out): Promise<n
   return fetched;
 }
 
-/** The last picture the published studio (`published`, its address) shows of each card whose own isn't here yet, by the
- * permanent ID of the file it's of, fetched so a build can publish them again: for a card whose new picture couldn't be taken in
- * time, which then shows how it last looked, not an empty card. */
-export async function lastCovers(
-  requests: CoverRequest[],
+// Brings pictures the published studio (`published`, its address) shows into COVERS_DIR. `wanted` picks them, given its
+// manifest's `covers`: each is the file names one card or link needs, under the published studio's folder they're in.
+async function bringPublished(
   published: string,
+  wanted: (covers: Record<string, string>) => { names: string[]; folder: string; came?: () => void }[],
   out: Out,
-): Promise<Record<string, string>> {
+) {
   const root = new URL(published.endsWith('/') ? published : `${published}/`);
-  const last: Record<string, string> = {};
   try {
     const answer = await fetch(new URL('prototypes/manifest.json', root));
     if (!answer.ok) throw new Error(`its manifest answered ${answer.status}`);
     const { covers = {} } = (await answer.json()) as { covers?: Record<string, string> };
     fs.mkdirSync(COVERS_DIR, { recursive: true });
-    const queue = requests.filter(r => !r.kind && r.target.artifactId && missingPictures([r]).length);
-    const bring = async ({ target }: CoverRequest) => {
-      const key = covers[target.artifactId!];
-      if (!key) return;
-      const names = COVER_THEMES.map(theme => coverPictureName(key, theme));
-      if (!names.every(name => COVER_PICTURE.test(name))) return;
+    const queue = wanted(covers);
+    const bring = async ({ names, folder, came }: (typeof queue)[number]) => {
       for (const name of names.filter(name => !kept(name))) {
-        const picture = await fetch(new URL(`${COVERS_PATH}/${name}`, root));
+        const picture = await fetch(new URL(`${folder}/${name}`, root));
         // A host may answer for a file it doesn't have with the app's own page.
-        if (!picture.ok || !picture.headers.get('content-type')?.startsWith('image/webp')) return;
+        if (!picture.ok || !picture.headers.get('content-type')?.startsWith('image/')) return;
         const partial = path.join(COVERS_DIR, `.${name}`);
         fs.writeFileSync(partial, Buffer.from(await picture.arrayBuffer()));
         fs.renameSync(partial, path.join(COVERS_DIR, name));
       }
-      last[target.artifactId!] = key;
+      came?.();
     };
     await Promise.all(
       Array.from({ length: 8 }, async () => {
@@ -131,11 +125,68 @@ export async function lastCovers(
       }),
     );
   } catch (error) {
-    out.warn(
-      `[covers] couldn't read every last picture from ${root.href}: ${(error as Error).message}. Those cards draw their pages.`,
-    );
+    out.warn(`[covers] couldn't read every picture from ${root.href}: ${(error as Error).message}.`);
   }
+}
+
+/** Fetches the pictures missing here that the published studio shows now, so only what changed since is taken, and says
+ * how many cards and links they're for. A studio needs no module that keeps pictures for this: its own site has them. */
+export async function fetchPublished(requests: CoverRequest[], published: string, out: Out): Promise<number> {
+  let came = 0;
+  await bringPublished(
+    published,
+    covers =>
+      requests
+        .filter(r => missingPictures([r]).length && (r.kind === 'share' || covers[r.target.artifactId!] === r.key))
+        .map(r => ({
+          names: pictureNames(r),
+          folder: r.kind === 'share' ? SHARE_PATH : COVERS_PATH,
+          came: () => void came++,
+        })),
+    out,
+  );
+  return came;
+}
+
+/** The last picture the published studio shows of each card whose own isn't here yet, by the permanent ID of the file
+ * it's of, fetched so a build can publish them again: for a card whose new picture couldn't be taken in time, which then
+ * shows how it last looked, not an empty card. */
+export async function lastCovers(
+  requests: CoverRequest[],
+  published: string,
+  out: Out,
+): Promise<Record<string, string>> {
+  const last: Record<string, string> = {};
+  await bringPublished(
+    published,
+    covers =>
+      requests
+        .filter(r => !r.kind && r.target.artifactId && covers[r.target.artifactId] && missingPictures([r]).length)
+        .map(r => {
+          const key = covers[r.target.artifactId!]!;
+          return {
+            names: COVER_THEMES.map(theme => coverPictureName(key, theme)),
+            folder: COVERS_PATH,
+            came: () => void (last[r.target.artifactId!] = key),
+          };
+        })
+        .filter(({ names }) => names.every(name => COVER_PICTURE.test(name))),
+    out,
+  );
   return last;
+}
+
+/** Serves a build made for `base`, for taking pictures on, at an address only this computer has. */
+export async function serveBuild(outDir: string, base = process.env.STUDIO_BASE_PATH || '/') {
+  const { preview } = await import('vite');
+  const server = await preview({
+    configFile: path.join(ROOT, 'vite.config.ts'),
+    base: `/${base.replace(/^\/+|\/+$/g, '')}/`.replace('//', '/'),
+    logLevel: 'error',
+    build: { outDir },
+    preview: { host: '127.0.0.1', port: 0, open: false },
+  });
+  return { url: server.resolvedUrls!.local[0]!, close: () => server.close() };
 }
 
 /** Copies the pictures a build's manifest names into its covers/ folder. With `covers`, names those first. */
@@ -247,11 +298,13 @@ export async function captureCovers(
       : themesOf(request).map(theme => ({ request, themes: [theme] })),
   );
   // Canvases full of views are the most work to draw. Half the pages drawn at once start with them and half with the
-  // rest, so they neither crowd each other nor are left for the end.
+  // rest, so they neither crowd each other nor are left for the end. The ones wanted first come before either.
   const heavy = shots.filter(shot => shot.request.page);
   const light = shots.filter(shot => !shot.request.page);
-  const next = (heavyFirst: boolean) =>
-    heavyFirst ? (heavy.shift() ?? light.shift()) : (light.shift() ?? heavy.shift());
+  const next = (heavyFirst: boolean) => {
+    const queues = heavyFirst ? [heavy, light] : [light, heavy];
+    return (queues.find(queue => queue[0]?.request.first) ?? queues.find(queue => queue.length))?.shift();
+  };
   const started = Date.now();
   const take = async (shot: Shot, context: BrowserContext) => {
     const { request, themes } = shot;
