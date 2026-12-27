@@ -4,7 +4,7 @@ import type { BinaryFileData, ExcalidrawImperativeAPI } from '@excalidraw/excali
 import type { Artifact, Prototype } from '@/platform/app/data/types';
 import { rootOf } from '@/platform/core/roots';
 import { canvasPictures } from './loader';
-import { pictureOf } from './pictures';
+import { pictureAddress, pictureOf } from './pictures';
 
 export const canvasPath = (proto: Prototype, item: Artifact) =>
   `/${rootOf(proto.contributorKey, proto.id)}/${item.path}`;
@@ -15,7 +15,7 @@ export async function pictureFiles(canvas: string, pictures: readonly string[]) 
   const published = import.meta.env.DEV ? undefined : await canvasPictures[canvas]?.();
   const addressOf = (picture: string) =>
     import.meta.env.DEV
-      ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${new URL(picture, `http://canvas${encodeURI(canvas)}`).pathname}`
+      ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${new URL(pictureAddress(picture), `http://canvas${encodeURI(canvas)}`).pathname}`
       : published?.[picture];
   // Excalidraw sets an image's source to `dataURL`, so an address does as well as the bytes.
   return pictures

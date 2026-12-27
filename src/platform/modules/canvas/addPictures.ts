@@ -15,6 +15,8 @@ const SIDES = [2400, 1600, 1000];
 // Kept as they are when they fit: a GIF may move, and the others are already small for what they show.
 const KEEP = new Set(['image/gif', 'image/webp', 'image/avif']);
 
+const UNREADABLE = 'This image couldn’t be read. Save it as a PNG or JPEG and add it again.';
+
 const encode = (canvas: HTMLCanvasElement, type: string) =>
   new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, 0.85));
 
@@ -27,7 +29,9 @@ async function shrink(image: Blob): Promise<Blob> {
   try {
     const source = new Image();
     source.src = url;
-    await source.decode();
+    await source.decode().catch(() => {
+      throw new Error(UNREADABLE);
+    });
     const longest = Math.max(source.naturalWidth, source.naturalHeight);
     if (KEEP.has(image.type) && longest <= SIDES[0]! && image.size <= limit) return image;
     let best: Blob | null = null;
@@ -46,7 +50,7 @@ async function shrink(image: Blob): Promise<Blob> {
       }
       if (best && best.size <= limit) break;
     }
-    if (!best) throw new Error('This image couldn’t be read. Save it as a PNG or JPEG and add it again.');
+    if (!best) throw new Error(UNREADABLE);
     return best;
   } finally {
     URL.revokeObjectURL(url);

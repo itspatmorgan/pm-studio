@@ -1,5 +1,5 @@
 import { defineReferenceAdapter, type CopyReferenceContext } from '#studio/references';
-import { pictureOf } from './pictures.ts';
+import { pictureAddress, pictureOf } from './pictures.ts';
 
 function rewrite(
   source: string,
@@ -29,7 +29,11 @@ export default [
     extensions: ['.excalidraw'],
     move(source, _path, context) {
       try {
-        return rewrite(source, context.appTarget, {}, context.relativeTarget);
+        return rewrite(source, context.appTarget, {}, picture => {
+          const next = decodeURIComponent(context.relativeTarget(pictureAddress(picture)));
+          // Coming up out of a folder drops the "./" that makes this a picture's path.
+          return next.startsWith('.') ? next : `./${next}`;
+        });
       } catch {
         return source;
       } // Retain the existing move behavior for a broken scene.
