@@ -3,8 +3,8 @@ import { Still } from '@/systems/uads/components/theme-hooks';
 import { serif, statement } from '@/systems/uads/components/type';
 import { MarkWindow } from './MarkWindow';
 
-// The picture GitHub shows when the repository is shared, and at a link preview's size the one a studio of anyone's shows until it has its own: the product's name and what it is, set as its page sets them, beside its mark,
-// made from the thread its page opens with. Both keep well away from the edges, since apps crop them.
+// The product's name and what it is, set as its page sets them, beside its mark, made from the thread its page opens with. Both keep well
+// away from the edges, since apps crop them.
 
 export const THREAD = { pattern: 'harmonograph', seed: 522, settings: { weight: 0.6, ink: 0.55 } };
 /** UADS's two stocks and two inks, held here because the picture is one file for light and dark. */
