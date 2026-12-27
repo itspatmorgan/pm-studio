@@ -97,12 +97,17 @@ try {
     publishCovers(into, { ...shown, ...readyCovers(coverRequests) });
     writeLinkPages(into);
   }
-  const cards = coverRequests.filter(r => !r.kind).length;
-  const ready = Object.keys(readyCovers(coverRequests)).length;
-  console.log(
-    `covers: ${ready} of ${cards} cards have a picture${ready < cards ? '; the rest draw their pages' : ''}.`,
-  );
-  const links = coverRequests.length - cards;
+  const of = kind => coverRequests.filter(r => r.kind === kind);
+  const report = (requests, what, rest) => {
+    const ready = Object.keys(readyCovers(requests)).length;
+    if (requests.length)
+      console.log(
+        `covers: ${ready} of ${requests.length} ${what} have a picture${ready < requests.length ? `; the rest ${rest}` : ''}.`,
+      );
+  };
+  report(of(undefined), 'cards', 'draw their pages');
+  report(of('embed'), 'views on a canvas', 'are live');
+  const links = of('share').length;
   const shared = Object.keys(readyShares(coverRequests)).length;
   if (links)
     console.log(
