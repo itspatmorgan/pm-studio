@@ -118,36 +118,40 @@ export function TokenRow({ name, utility, role }: { name: string; utility?: stri
   );
 }
 
-// The color tokens in groups: shadcn/ui's first, in their usual order, then any others by the
-// group their name gives them (a ramp like blue-500 is "Blue"), then the rest.
+// The color tokens in groups: the theme's own where it names them (`@group`), in its order. Otherwise shadcn/ui's first,
+// in their usual order, then any others by the group their name gives them (a ramp like blue-500 is "Blue"), then the rest.
 const KNOWN_ORDER = ['Surfaces', 'Actions', 'Charts', 'Sidebar'];
-function colorGroups(tokens: Pick<ThemeToken, 'name' | 'subgroup'>[]) {
-  const groups = new Map<string, string[]>();
+function colorGroups(tokens: ThemeToken[]) {
+  const groups = new Map<string, ThemeToken[]>();
   for (const t of tokens) {
     const heading = t.subgroup ?? 'Other colors';
-    groups.set(heading, [...(groups.get(heading) ?? []), t.name.slice(2)]);
+    groups.set(heading, [...(groups.get(heading) ?? []), t]);
   }
-  const rank = (heading: string) =>
-    KNOWN_ORDER.includes(heading) ? KNOWN_ORDER.indexOf(heading) : heading === 'Other colors' ? 99 : 50;
-  return [...groups].sort(([a], [b]) => rank(a) - rank(b));
+  const rank = ([heading, [first]]: [string, ThemeToken[]]) =>
+    first.about !== undefined
+      ? -1
+      : KNOWN_ORDER.includes(heading)
+        ? KNOWN_ORDER.indexOf(heading)
+        : heading === 'Other colors'
+          ? 99
+          : 50;
+  return [...groups].sort((a, b) => rank(a) - rank(b));
 }
 
 // Token rows inherit the selected system's page boundary.
 export function ColorTokens({ tokens }: { tokens: ThemeToken[] }) {
   return (
     <div className={styles.sections}>
-      {colorGroups(tokens.filter(t => t.group === 'colors')).map(([heading, names]) => (
+      {colorGroups(tokens.filter(t => t.group === 'colors')).map(([heading, group]) => (
         <div key={heading}>
           <h3 className={styles.sectionTitle}>{heading}</h3>
+          {group[0].about && <p className={styles.note}>{group[0].about}</p>}
           <div className='divide-y divide-border/60'>
-            {names.map(name => (
-              <TokenRow
-                key={name}
-                name={name}
-                utility={KNOWN_COLORS[name.replace(/^color-/, '')]?.utility}
-                role={KNOWN_COLORS[name.replace(/^color-/, '')]?.role}
-              />
-            ))}
+            {group.map(({ name, about }) => {
+              // The usual roles belong to the usual names. A theme with its own groups may mean something else by them.
+              const known = about === undefined ? KNOWN_COLORS[name.slice(2).replace(/^color-/, '')] : undefined;
+              return <TokenRow key={name} name={name.slice(2)} utility={known?.utility} role={known?.role} />;
+            })}
           </div>
         </div>
       ))}

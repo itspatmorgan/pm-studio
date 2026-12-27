@@ -21,6 +21,8 @@ Small and independent: one pull request each.
 - **Page not found reads as a page.** A heading in the middle of the window, and a link that says it goes Home, which it does: `src/platform/app/shell/NotFound.tsx`, with the same words for archived work in `src/platform/app/artifacts/ArtifactCard.tsx`.
 - **Tests keep their own Vite cache.** `pnpm test` replaced a running dev server's dependencies. `fixtures/vite-server.js` in `src/platform/node/lib/`, used by `src/platform/app/artifacts/resolveArtifact.test.js`, `src/platform/app/files/fileTreePolicy.test.ts`, `src/platform/app/data/mutations.test.js`, `src/platform/modules/onboarding/progress.test.ts`.
 - **Tests own their content.** A team's own items decided the release suite. In `src/platform/node/lib/`: `fixtures/section-content.js`, `fixtures/artifacts.js`, and the `artifact-foundation`, `boundaries`, `module-removal` and `onboarding` integration tests; `reference-links.test.js` follows `MODULE_DIRS`, so an enabled team module passes. `releaseKeptFiles` belongs with package 9.
+- **A system shows itself first.** A system's own overview content (`intro` in `intro.tsx`) comes ahead of the counts, where it came after them: `pages/SystemOverview.tsx` and `context/interface.md` in `src/platform/modules/systems/`.
+- **A theme names its own color groups.** A `@group` comment in `theme.css` makes a section of the Colors page, with a line on what it's for, so a system with its own color roles isn't sorted by guesswork. `themeTokens.ts` and its test, and `pages/foundations.tsx`, in `src/platform/modules/systems/`; documented in its README (Theme).
 
 ## 2. CSS fitting
 

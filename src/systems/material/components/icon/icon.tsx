@@ -4,7 +4,7 @@ interface IconProps {
   /** Any Material Symbol, by the name Google lists it under, such as "close" or "photo_camera". */
   name: string;
   /** In pixels. */
-  size?: 20 | 24 | 40;
+  size?: 18 | 20 | 24 | 40;
   className?: string;
 }
 

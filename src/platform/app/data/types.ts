@@ -140,6 +140,6 @@ export type DesignSystem = {
   label: string;
   dir: string; // where its components live, e.g. "src/platform/systems/studio/components/"
   scopeClass: string; // the class its theme is set under, or "" when it's set on the page (studio)
-  intro?: ReactNode; // optional system-owned content shown directly below the overview
+  intro?: ReactNode; // optional system-owned content, shown first on the overview
   icons?: { library: string; href: string; snippet: string; grid: ReactNode };
 };

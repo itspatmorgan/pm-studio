@@ -35,12 +35,12 @@ export function ShareSheet({ link, drawStreet, onClose }: ShareSheetProps) {
       </div>
       <div className={styles.inspectHeader}>
         <div>
-          <h2 className={styles.inspectTitle}>Share the street</h2>
-          <p className={styles.inspectMeaning}>Anyone with the link can walk it, and design a house of their own.</p>
+          <h2 className={`${styles.inspectTitle} text-title-large`}>Share the street</h2>
+          <p className={`${styles.inspectMeaning} text-body-medium`}>Anyone with the link can walk it, and design a house of their own.</p>
         </div>
         <IconButton icon="close" label="Back to street" onClick={onClose} />
       </div>
-      <div className={styles.shareLink}>
+      <div className={`${styles.shareLink} text-body-medium`}>
         <a href={link} target="_blank" rel="noreferrer">
           {link.replace(/^https?:\/\//, '')}
         </a>
@@ -49,7 +49,7 @@ export function ShareSheet({ link, drawStreet, onClose }: ShareSheetProps) {
         </Button>
       </div>
       {copied === 'failed' && (
-        <p role="alert" className={styles.inspectMeaning}>
+        <p role="alert" className={`${styles.inspectMeaning} text-body-medium`}>
           The link couldn’t be copied here. Select it above instead.
         </p>
       )}

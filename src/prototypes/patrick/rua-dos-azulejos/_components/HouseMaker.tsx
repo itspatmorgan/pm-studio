@@ -31,6 +31,8 @@ interface HouseMakerProps {
   onClose: () => void;
 }
 
+/** A tile or color to pick, with its name under it. */
+const CHOICE = `${styles.choice} text-body-small aria-pressed:font-medium`;
 
 const wheelOf = (colors: string[]): CSSProperties => ({
   background: `conic-gradient(${colors.map((hex, i) => `${hex} ${(i / colors.length) * 100}% ${((i + 1) / colors.length) * 100}%`).join(', ')})`,
@@ -118,7 +120,7 @@ export function HouseMaker({
 
   return (
     <form
-      className={styles.maker}
+      className={`${styles.maker} text-body-medium`}
       onSubmit={event => {
         event.preventDefault();
         if (step < steps.length - 1) goTo(step + 1);
@@ -126,7 +128,7 @@ export function HouseMaker({
       }}
     >
       <header className={styles.header}>
-        <h2>Design your house</h2>
+        <h2 className='text-title-large medium:text-headline-small'>Design your house</h2>
         <span className={styles.headerActions}>
           {onStartOver && (
             <Button
@@ -157,7 +159,7 @@ export function HouseMaker({
         {step === 0 && (
           <>
             <div className={styles.question}>
-              <h3>{choice.blending ? 'Which two traditions should it blend?' : 'Which tradition should it follow?'}</h3>
+              <h3 className='text-title-small expanded:text-title-medium'>{choice.blending ? 'Which two traditions should it blend?' : 'Which tradition should it follow?'}</h3>
               <label className={styles.switchRow}>
                 Blend two
                 <Switch
@@ -173,13 +175,13 @@ export function HouseMaker({
                 <button
                   key={era.id}
                   type='button'
-                  className={styles.choice}
+                  className={CHOICE}
                   aria-pressed={!isBlank && choice.styleIds.includes(era.id)}
                   onClick={() => pickTradition(era.id)}
                 >
                   <img src={tiles[era.id]} alt='' draggable={false} />
                   <span>{era.name}</span>
-                  <small>{era.period}</small>
+                  <small className='text-label-small font-regular'>{era.period}</small>
                 </button>
               ))}
             </div>
@@ -189,7 +191,7 @@ export function HouseMaker({
         {step === 1 && !drawing && (
           <>
             <div className={styles.question}>
-              <h3>
+              <h3 className='text-title-small expanded:text-title-medium'>
                 {painter ? `What should the ${painter} tiles show?` : paints ? 'What should be painted on it?' : 'Which pattern should it have?'}
               </h3>
               {isBlend && <p>{painter ? `The ${traditions.find(era => era.name !== painter)!.name} tiles stay as they are.` : 'It goes on half the tiles. The rest stay as they are.'}</p>}
@@ -197,7 +199,7 @@ export function HouseMaker({
             <div className={`${styles.grid} ${styles.eight}`}>
               <button
                 type='button'
-                className={styles.choice}
+                className={CHOICE}
                 aria-pressed={!isBlank && isTraditional}
                 onClick={() => set({ subject: 'traditional' })}
               >
@@ -212,7 +214,7 @@ export function HouseMaker({
                 <button
                   key={one.id}
                   type='button'
-                  className={styles.choice}
+                  className={CHOICE}
                   aria-pressed={choice.subject === one.id}
                   onClick={() => set({ subject: one.id })}
                 >
@@ -246,7 +248,7 @@ export function HouseMaker({
               onStroke={onStroke}
             />
             <div>
-              <h3>Draw on the tile</h3>
+              <h3 className='text-title-small expanded:text-title-medium'>Draw on the tile</h3>
               <p>Each stroke repeats around the middle, as on a tile. A rough idea is enough.</p>
               <div className={styles.buttons}>
                 <Button variant='tonal' onClick={() => setDrawing(false)}>
@@ -283,11 +285,11 @@ export function HouseMaker({
             'Pick one to start tiling.'
           ) : subjectName ? (
             <>
-              <strong>{subjectName}</strong>
+              <strong className='font-medium'>{subjectName}</strong>
               {isBlend ? houseName(choice).slice(houseName(choice).indexOf(' in ')) : ` in ${traditionNames}`}
             </>
           ) : (
-            <strong>{traditionNames}</strong>
+            <strong className='font-medium'>{traditionNames}</strong>
           )}
           {choice.colors.length > 0 && `, ${inWords(choice.colors.map(colorName))}`}
         </p>
@@ -338,13 +340,13 @@ function Colors({ choice, ownColors, set }: ColorsProps) {
   return (
     <>
       <div className={styles.question}>
-        <h3>Which colors should it use?</h3>
+        <h3 className='text-title-small expanded:text-title-medium'>Which colors should it use?</h3>
         <p>{full ? `That’s all ${MOST_COLORS}. Take one away to change it.` : `Keep the tradition’s own, or pick up to ${MOST_COLORS} for the whole wall.`}</p>
       </div>
       <div className={`${styles.grid} ${styles.eight} ${styles.colors}`}>
         <button
           type='button'
-          className={styles.choice}
+          className={CHOICE}
           aria-pressed={colors.length === 0}
           onClick={() => set({ colors: [] })}
         >
@@ -355,7 +357,7 @@ function Colors({ choice, ownColors, set }: ColorsProps) {
           <button
             key={glaze.hex}
             type='button'
-            className={styles.choice}
+            className={CHOICE}
             aria-pressed={colors.includes(glaze.hex)}
             disabled={full && !colors.includes(glaze.hex)}
             onClick={() => toggle(glaze.hex)}
@@ -364,8 +366,10 @@ function Colors({ choice, ownColors, set }: ColorsProps) {
             <span>{glaze.name}</span>
           </button>
         ))}
-        <label className={`${styles.choice} ${full ? styles.choiceOff : ''}`}>
-          <i className={styles.anyColor}>+</i>
+        <label className={`${CHOICE} ${full ? styles.choiceOff : ''}`}>
+          <i className={styles.anyColor}>
+            <Icon name='add' />
+          </i>
           <span>Any color</span>
           <input ref={pickerRef} type='color' defaultValue='#3f8f8a' disabled={full} onChange={event => mix(event.target.value)} />
         </label>

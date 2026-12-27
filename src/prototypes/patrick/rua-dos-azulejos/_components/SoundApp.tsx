@@ -3,8 +3,11 @@
 import { callFunction } from '@module/functions';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/systems/material/components/button';
+import { Chip } from '@/systems/material/components/chip';
 import { Icon } from '@/systems/material/components/icon';
 import { IconButton } from '@/systems/material/components/icon-button';
+import { Scheme } from '@/systems/material/components/scheme';
+import { Slider } from '@/systems/material/components/slider';
 import { cn } from '@/systems/material/libraries/class-names';
 import { MIX_VERSIONS } from '../_data/mixVersions';
 import { SOUND_NOTES, type SoundNote } from '../_data/soundNotes';
@@ -266,14 +269,16 @@ export function SoundApp({ trying = false }: { /** Nothing’s kept, and the not
 
   return (
     <MixScene.Provider value={scene}>
+      {/* Dark, as a room for listening, in both modes: the pictures of the sound read best against it. */}
+      <Scheme mode="dark">
       <div className={cn(styles.root, 'flex min-h-dvh flex-col expanded:h-dvh')}>
-        <header className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 pt-4 pb-3">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 pt-4 pb-3">
           <h1 className="text-title-large">Sound Design</h1>
           <Choice label="Light" options={TAKES} value={takeId} onChange={chooseTake} />
           {canRain && (
-            <Button variant={raining ? 'tonal' : 'text'} icon="rainy" aria-pressed={raining} onClick={toggleRain} title="The same take while it rains: the rain, and the street quieter under it">
+            <Chip selected={raining} onClick={toggleRain} title="The same take while it rains: the rain, and the street quieter under it">
               Rain
-            </Button>
+            </Chip>
           )}
           <div className="ml-auto flex items-center">
             <IconButton icon="undo" label="Undo" onClick={sharedMix.undo} disabled={!shared.undo || Boolean(comparing)} />
@@ -409,7 +414,7 @@ export function SoundApp({ trying = false }: { /** Nothing’s kept, and the not
           <label className="flex items-center gap-3 text-body-medium text-on-surface-variant">
             <Icon name="headphones" size={20} />
             <span className="sr-only">Listening volume</span>
-            <input type="range" min={0} max={1} step={0.01} value={volume} onChange={event => setVolume(Number(event.target.value))} className={cn(styles.slider, 'w-28')} title="Only here. The street keeps its own volume." />
+            <Slider size="compact" step={0.01} value={volume} onChange={event => setVolume(Number(event.target.value))} title="Only here. The street keeps its own volume." />
           </label>
           {volume !== 0.25 && (
             <Button variant="text" onClick={() => setVolume(0.25)}>
@@ -428,6 +433,7 @@ export function SoundApp({ trying = false }: { /** Nothing’s kept, and the not
           </div>
         </footer>
       </div>
+      </Scheme>
     </MixScene.Provider>
   );
 }
