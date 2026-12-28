@@ -33,7 +33,7 @@ export default function About() {
       <div className="relative isolate">
       <i aria-hidden="true" className={styles.dots} />
       <div className={wide}>
-        <PageTitle title="I’m a software designer who took the long road.">Before design I was a brand strategist and a software engineer. With AI, I get to use all of it.</PageTitle>
+        <PageTitle title="I’m a product designer who took the long road.">Before design I was a brand strategist and a software engineer. With AI, I get to use all of it.</PageTitle>
       </div>
       <Vane />
 

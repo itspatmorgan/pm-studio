@@ -5,9 +5,9 @@ title: "The Design Studio product page"
 
 Written from the [storyboard](./storyboard.excalidraw). Change it there and this follows.
 
-## Design with intent. Build with an agent.
+## The open-source home for all your prototypes
 
-An open-source prototype sandbox for designers and product managers who build with agents.
+Design Studio gives you and your agent one place to sketch, build, compare and share.
 
 ![Hero](./product-page/hero/v02.tsx)
 

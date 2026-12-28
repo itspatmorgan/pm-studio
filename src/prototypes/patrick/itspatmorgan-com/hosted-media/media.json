@@ -59,6 +59,10 @@
       "sha256": "8d285b5722289be917dec0ee8f6664ca68c060f2219895d5bd4457904f684193",
       "size": 62649
     },
+    "exports/visuals-share-cards-about-v03-1200x630.jpg": {
+      "sha256": "aa7f96a6c0513180707231f7fcf8937a22d1709a680d529131dbf34f150bdf52",
+      "size": 58184
+    },
     "exports/visuals-share-cards-colophon-v02-1200x630.jpg": {
       "sha256": "70e125d52a28d05f8e09a0b9798c3b03f52a84adb127e65cf2ed55dd78fb62ff",
       "size": 41737
@@ -70,6 +74,10 @@
     "exports/visuals-share-cards-design-studio-v02-1200x630.jpg": {
       "sha256": "eba51b1df0d3c08f81b282afde46bd1a55d445cb1743d1cfbbd047e3b237801a",
       "size": 100780
+    },
+    "exports/visuals-share-cards-design-studio-v03-1200x630.jpg": {
+      "sha256": "69ffb4ca3fc847664958fc2b1d58a5f60c22fe843c1c7daf9644c0abcb35523d",
+      "size": 94659
     },
     "exports/visuals-share-cards-home-v03-1200x630.jpg": {
       "sha256": "a655f33da752ca53f32429e7e8e95172bbbe6131d43bf409b1ea83d526ed6d1a",

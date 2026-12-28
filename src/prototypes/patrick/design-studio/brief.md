@@ -24,7 +24,7 @@ Designers and product managers who already build with a coding agent, or want to
 
 ## The message
 
-Design with intent, build with an agent: one place where you and your agent make real prototypes, in your own design system. Every visual should show what someone could do with it today.
+The open-source home for all your prototypes: one place where you and your agent sketch, build, compare and share them, in your own design system. Every visual should show what someone could do with it today.
 
 This is a product page, not the case study. The case study tells how I made Design Studio at Sublime, and what changed for that team. This page is about the person reading it, and what they'd get.
 
