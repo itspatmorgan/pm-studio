@@ -1,0 +1,20 @@
+{
+  "formatVersion": 1,
+  "title": "Social assets",
+  "created": "2026-12-28",
+  "cover": "auto",
+  "studioId": "rt17yc7qkw7yfdhz",
+  "ownerContributorId": "g0t182676p1re4fm",
+  "systemId": "h3km0jrgm7p9zny3",
+  "order": [
+    "start-here.md",
+    "in-place.tsx",
+    "linkedin",
+    "linkedin/banner",
+    "linkedin/website-card",
+    "linkedin/design-studio-card",
+    "linkedin/newsletter-card",
+    "x",
+    "x/header"
+  ]
+}
