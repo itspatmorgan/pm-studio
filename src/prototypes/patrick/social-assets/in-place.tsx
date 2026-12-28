@@ -2,37 +2,46 @@
 import { useState, type ComponentType } from 'react';
 import { patrick } from '@/systems/uads/components/portrait';
 import { small } from '@/systems/uads/components/type';
+import LinkedIn1 from './linkedin/banner/v01';
+import LinkedIn9 from './linkedin/banner/v09';
 import LinkedIn10 from './linkedin/banner/v10';
 import LinkedIn11 from './linkedin/banner/v11';
 import LinkedIn12 from './linkedin/banner/v12';
 import LinkedIn13 from './linkedin/banner/v13';
 import LinkedIn14 from './linkedin/banner/v14';
-import Studio3 from './linkedin/design-studio-card/v03';
+import LinkedIn15 from './linkedin/banner/v15';
 import Studio4 from './linkedin/design-studio-card/v04';
-import Newsletter4 from './linkedin/newsletter-card/v04';
-import Newsletter5 from './linkedin/newsletter-card/v05';
-import Website4 from './linkedin/website-card/v04';
+import Studio5 from './linkedin/design-studio-card/v05';
+import Newsletter8 from './linkedin/newsletter-card/v08';
+import Newsletter9 from './linkedin/newsletter-card/v09';
 import Website5 from './linkedin/website-card/v05';
+import Website6 from './linkedin/website-card/v06';
+import X1 from './x/header/v01';
+import X9 from './x/header/v09';
 import X10 from './x/header/v10';
 import X11 from './x/header/v11';
 import X12 from './x/header/v12';
 import X13 from './x/header/v13';
 import X14 from './x/header/v14';
+import X15 from './x/header/v15';
 
 // The pictures still in the running, where they'll be seen: under the profile photo and at the size each site shows them. It draws
 // only what sits around them, in the sites' own light colors, from Patrick's profiles on 2026-12-28.
 
 const banners = [
+  { name: 'v15 Plan to feathers', linkedin: LinkedIn15, x: X15 },
+  { name: 'v01 Plan to wings', linkedin: LinkedIn1, x: X1 },
+  { name: 'v09 Open wings, turned', linkedin: LinkedIn9, x: X9 },
   { name: 'v10 One line', linkedin: LinkedIn10, x: X10 },
   { name: 'v11 In pixels', linkedin: LinkedIn11, x: X11 },
   { name: 'v12 Thread at night', linkedin: LinkedIn12, x: X12 },
   { name: 'v13 Real work', linkedin: LinkedIn13, x: X13 },
   { name: 'v14 Sheet of textures', linkedin: LinkedIn14, x: X14 },
 ];
-// Each card counts its own versions, so a set is named for what its cards share.
+// Each card counts its own versions, so a set is named for what sets it apart.
 const cards = [
-  { name: 'A pattern each', set: [Website4, Studio3, Newsletter4] },
-  { name: 'A quiet backdrop', set: [Website5, Studio4, Newsletter5] },
+  { name: 'Smaller titles', set: [Website6, Studio5, Newsletter9] },
+  { name: 'Larger titles', set: [Website5, Studio4, Newsletter8] },
 ];
 const LINKS = [
   ['My website', 'itspatmorgan.com'],
@@ -98,8 +107,8 @@ function XProfile({ Banner, phone }: { Banner: ComponentType; phone?: boolean })
 }
 
 export default function InPlace() {
-  const [banner, setBanner] = useState(1);
-  const [card, setCard] = useState(1);
+  const [banner, setBanner] = useState(0);
+  const [card, setCard] = useState(0);
   const { linkedin, x } = banners[banner];
   const { set } = cards[card];
   return (

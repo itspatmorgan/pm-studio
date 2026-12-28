@@ -9,13 +9,15 @@ import { paper } from './Banner';
 // wide, a third of its size, with LinkedIn's own title under it, so there are few words and they're large. The three are one set, each
 // on its own paper, so they read as three places from across the row.
 
-export function FeaturedCard({ on, mark, title, line, words = 560, children }: {
+export function FeaturedCard({ on, mark, title, line, words = 560, size = '6.75rem', children }: {
   on: Sheet['id'];
   mark: ReactNode;
   title: ReactNode;
   line: ReactNode;
   /** How wide the words' side is. */
   words?: number;
+  /** The title's size. */
+  size?: string;
   children: ReactNode;
 }) {
   const sheet = paper(on);
@@ -25,7 +27,7 @@ export function FeaturedCard({ on, mark, title, line, words = 560, children }: {
       <div className="relative flex h-full flex-col justify-between p-14" style={{ width: words }}>
         <div className="h-16">{mark}</div>
         <div>
-          <p className={`${statement} -ml-[0.03em] text-[6.75rem] leading-[1.06]`}>{title}</p>
+          <p className={`${statement} -ml-[0.03em] leading-[1.06]`} style={{ fontSize: size }}>{title}</p>
           <p className={`${serif} mt-7 text-[2.375rem] leading-[1.25]`} style={{ color: sheet.dark ? sheet.line : '#4a3726' }}>{line}</p>
         </div>
       </div>
