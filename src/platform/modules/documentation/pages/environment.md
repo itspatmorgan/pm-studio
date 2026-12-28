@@ -42,6 +42,16 @@ If you cannot find it, ask the agent to locate your existing studio before creat
 
 To take a newer Studio release, see [updating a customized studio](/documentation/manual/customize#how-do-i-update-my-studio).
 
+## Can an agent work in the cloud?
+
+Yes, on its own copy of your repository. It commits under its own name, so Studio can't tell from Git who it works for, and won't let it change your prototypes' permanent IDs or your settings. Add this to the cloud environment's variables, with your file name from the `contributors` folder:
+
+```
+STUDIO_CONTRIBUTOR=sam
+```
+
+Every agent in that environment can then do what you can in Studio, without asking first. Commits still carry the agent's name, and what it can do on GitHub doesn't change. Set it only for yourself.
+
 ## How do I join a team studio?
 
 Ask a teammate for access to the team's repository, then ask your agent to open a local copy and register you as a contributor. Keep the team's existing systems and settings.
