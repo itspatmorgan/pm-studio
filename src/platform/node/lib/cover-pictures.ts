@@ -20,6 +20,7 @@ import {
   coverPictureName,
   EMBED_PICTURE_MOST,
   embedPictureId,
+  nextWindow,
   smallPictureName,
   type CoverRequest,
   type CoverTheme,
@@ -27,7 +28,7 @@ import {
 import type { CoverStore } from '../../core/modules/index.ts';
 import { SHARE_HEIGHT, SHARE_PATH, SHARE_WIDTH, sharePictureName } from '../../core/share.ts';
 import { previewUrl, type Config } from '../../modules/view/preview/address.ts';
-import { nextWindow, pageOverflow } from '../../modules/view/preview/overflow.ts';
+import { pageOverflow } from '../../modules/view/preview/overflow.ts';
 import { moduleBuilds } from './module-builds.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
