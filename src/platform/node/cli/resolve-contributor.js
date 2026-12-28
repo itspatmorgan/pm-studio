@@ -26,8 +26,18 @@ export function keyForGithub(login, contributors = loadContributors()) {
   return matches.length === 1 ? matches[0] : null;
 }
 
-/** Current contributor's key: Git email first, with unambiguous alternatives for unavailable email. */
+/**
+ * Current contributor's key: the one this machine is declared to work for (STUDIO_CONTRIBUTOR), then Git email, with
+ * unambiguous alternatives for unavailable email.
+ */
 export function resolveContributor(contributors = loadContributors()) {
+  const declared = process.env.STUDIO_CONTRIBUTOR?.trim();
+  if (declared) {
+    if (Object.hasOwn(contributors, declared)) return declared;
+    // Never falls back to Git: a mistyped declaration must not quietly become someone else.
+    console.error(`STUDIO_CONTRIBUTOR is "${declared}", which isn't a contributor here. Use a key from contributors/.`);
+    return null;
+  }
   const email = run('git', ['config', 'user.email']).toLowerCase();
   const byEmail = Object.keys(contributors).filter(key => email && contributors[key].email?.toLowerCase() === email);
   if (byEmail.length === 1) return byEmail[0];

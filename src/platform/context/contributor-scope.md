@@ -15,6 +15,14 @@ Personal studios give the resolved registered contributor Admin authority. Team 
 
 For missing registration, follow [setup-contributor](../skills/setup-contributor/SKILL.md). Use `pnpm join` for registration. Profiles contain identity and preferences, never authority. Do not overwrite another person's profile or change identity to obtain their scope.
 
+### A machine that works for a contributor
+
+A cloud machine or coding agent often commits under its own name, so Git doesn't say whose work it does. The person who runs it declares that with `STUDIO_CONTRIBUTOR=<key>` in the machine's environment, where `<key>` is their file name in `contributors/`. Studio's tools then resolve them ahead of Git, with their scope and no more. Commits keep the agent's name, and GitHub access is unchanged.
+
+- Only the person it names, or an Admin, sets it. An agent never sets it for itself, for a session or for one command.
+- A key that isn't registered resolves to no one, rather than falling back to Git.
+- The CI scope check doesn't read it. It uses the pull request's GitHub author.
+
 Outside the person's direct scope, prepare a pull request proposal for the relevant owner to review. A specific Admin authorization covers necessary shared implementation. Preserve existing user work and do not change another owner's working branch by default. Maintainer system renames may repair configuration and dependent prototypes outside their normal scope. Use the managed rename operation and include those repairs in a reviewed proposal.
 
 Prototype `ownerContributorId` must match the permanent contributor ID declared for its source folder. Moving a folder cannot grant ownership. Central grants persist IDs independently of source keys and display names. Local app and CLI actions resolve current source locations and recheck grants. Personal studios skip team Git scope checks; identity invariants still apply. CI checks team identities, assignments, and active system status from the before-side revision so proposed changes cannot grant themselves authority. Reviewed pull requests may propose changes anywhere. Repository protection and required reviews remain the Admin's responsibility.

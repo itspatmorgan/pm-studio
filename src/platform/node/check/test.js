@@ -10,6 +10,9 @@ const files = [...new Set(fs.globSync(patterns))]
   .filter(file => args.includes('--release') || !file.endsWith('.integration.test.js'))
   .sort();
 if (!files.length) throw new Error('No retained regression tests found.');
-const result = spawnSync(process.execPath, ['--test', ...files], { stdio: 'inherit' });
+// Tests set up their own contributors, so who this machine works for must not reach them.
+const env = { ...process.env };
+delete env.STUDIO_CONTRIBUTOR;
+const result = spawnSync(process.execPath, ['--test', ...files], { stdio: 'inherit', env });
 if (result.error) throw result.error;
 process.exit(result.status ?? 1);
