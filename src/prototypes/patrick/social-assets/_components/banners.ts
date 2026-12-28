@@ -1,8 +1,10 @@
+import { braille } from './braille';
 import { inOrder } from './in-order';
 import { oneFeather } from './one-feather';
 import { openWings } from './open-wings';
 import { planToLines } from './plan-to-lines';
 import { planToWings } from './plan-to-wings';
+import { thread } from './thread';
 import { twoInFlight } from './two-in-flight';
 import { wingsToTheRight } from './wings-to-the-right';
 import type { Draw } from './drawing';
@@ -17,5 +19,7 @@ export const banners = {
   openWings: { draw: openWings(), on: 'paper' },
   inOrder: { draw: inOrder, on: 'paper' },
   planToLines: { draw: planToLines(), on: 'paper' },
+  braille: { draw: braille, on: 'paper' },
+  thread: { draw: thread, on: 'night' },
   flight: { draw: twoInFlight, on: 'night' },
 } satisfies Record<string, { draw: Draw; on: Sheet['id'] }>;

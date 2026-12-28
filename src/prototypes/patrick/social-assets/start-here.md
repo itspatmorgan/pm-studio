@@ -23,10 +23,10 @@ Each one under the profile photo and at the size the site shows it, on a compute
 
 ## What they share
 
-- The banners have no words, since the name and headline are right under them. What matters is on the right.
+- The name and headline are right under the banners, so they need few words or none. What matters is on the right.
 - Each picture has its own paper, whatever mode the studio is in, since it's one file for everyone.
 - The three cards are one set: the website on paper, Design Studio at night, the newsletter on sand.
-- From v03, the cards also share one layout: the same window in the same place. The paper, the mark, the words and the pattern behind the window are each card's own.
+- From v03, the cards also share one layout: the same window in the same place. The paper, the mark and the words are each card's own, and so is the hatch behind the window: diagonal for his work, dots for tools, rules for writing. The hatch only holds the window, so it stays quiet.
 - The window always shows, literally, what the link opens: the site, Design Studio at work, or an issue of the newsletter to read.
 - A version that's been reviewed stays as it was. Its next iteration is the next version, so the two can be compared.
 - The newsletter's address is unknownarts.com.
