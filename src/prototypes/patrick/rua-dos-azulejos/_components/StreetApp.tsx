@@ -151,6 +151,11 @@ const SEED_PHOTOS: Record<string, { photoUrl: string; windowsUrl: string; width:
   'maria-keil-modernist': { photoUrl: street1960, windowsUrl: street1960Windows, width: 960, level: { roof: 57, ground: 1227 } },
 };
 
+/** Nothing to see, in the shape of a photo that's still to come. Safari gives a picture with no source no shape, and the
+ * houses without theirs stood thousands of pixels wide. */
+const emptyPhoto = (width = 960) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="1280"/>`)}`;
+
 const EMPTY_LEVEL: Level = { roof: 61, ground: 1208 };
 /** Each side of the empty house's photo shows a sliver of its neighbors. */
 const EMPTY_CROP = 0.0325;
@@ -664,9 +669,14 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       // The street's own height, which on an upright window is less than the window's.
       const { clientWidth: width, clientHeight: tall } = root;
       const height = stage.clientHeight;
-      along = openingScroll(signSlot, lot, width);
+      // Tried out on the street itself, at its own width: it settles on the first house (scroll-snap), up to half a pixel
+      // from where it's sent, and the camera has to end on that very pixel.
+      world.style.right = '';
+      street.scrollTo({ left: openingScroll(signSlot, lot, width), behavior: 'instant' });
+      along = street.scrollLeft;
       close = closeOnSign(signSlot.offsetLeft, SIGN_WORDS[sign], width, height, stage.offsetTop, tall);
       world.style.right = `${-along}px`;
+      street.scrollTo({ left: 0, behavior: 'instant' });
       // From where it will end, so nothing shifts as the opening lands.
       setPast(signSlot, along, width, height);
       passWires(along);
@@ -763,7 +773,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
   const handleStreetScroll = () => {
     const container = streetRef.current;
-    if (!container) return;
+    // The camera has the street until it's done, wires and all.
+    if (!container || arrival !== 'done') return;
 
     passWires(container.scrollLeft);
 
@@ -1762,7 +1773,8 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     measure();
     const size = new ResizeObserver(measure);
     size.observe(street);
-    size.observe(end);
+    // Any house that changes width moves the end.
+    for (const slot of street.children) if (slot !== road) size.observe(slot);
     return () => size.disconnect();
   }, [buildings.length]);
 
@@ -2089,7 +2101,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             <div className={styles.housePhotoFrame}>
               <div style={levelStyle(house.level)}>
                 <img
-                  src={(isPhotoWanted(index) && house.photoUrl) || undefined}
+                  src={(isPhotoWanted(index) && house.photoUrl) || emptyPhoto(house.width)}
                   decoding="async"
                   alt={`${house.title} — Lisbon`}
                   className={styles.housePhoto}

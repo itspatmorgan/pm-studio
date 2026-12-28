@@ -15,12 +15,11 @@ export const isWideStreet = (width: number, height: number) => width / height >=
 
 /**
  * How far along the street to stand: always with the first house in the middle, as near as the street's beginning allows.
- * In whole pixels, and from the slots' own fractional widths, which is where the scroller comes to rest: `offsetLeft`
- * rounds them, and the street then moved by up to a pixel as the camera handed over to the scroller.
+ * From the slots' own fractional widths, since `offsetLeft` rounds them.
  */
 export const openingScroll = (sign: HTMLElement, house: HTMLElement, width: number) => {
   const wide = (slot: HTMLElement) => Number.parseFloat(getComputedStyle(slot).width);
-  return Math.round(Math.max(0, wide(sign) + wide(house) / 2 - width / 2));
+  return Math.max(0, wide(sign) + wide(house) / 2 - width / 2);
 };
 
 /** How many houses after the first are in view where the opening ends: the first stands in the middle, and the narrowest

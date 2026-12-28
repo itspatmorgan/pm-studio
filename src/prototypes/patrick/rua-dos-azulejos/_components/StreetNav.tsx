@@ -178,7 +178,10 @@ export function StreetNav({ houses, activeId, onHouse }: StreetNavProps) {
               >
                 <img src={house.tileUrl} alt="" className={styles.houseTrayTile} />
                 <span className={`${styles.houseTrayName} text-label-medium`}>{house.title}</span>
-                <span className="text-label-small font-regular whitespace-nowrap text-on-surface-variant">{house.detail}</span>
+                {/* A maker's name takes a second line if it needs one; a date stays whole. */}
+                <span className={`text-label-small font-regular text-on-surface-variant ${house.group === 'new' ? 'text-balance' : 'whitespace-nowrap'}`}>
+                  {house.detail}
+                </span>
               </button>
             ))}
           </div>
