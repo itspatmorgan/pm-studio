@@ -59,26 +59,31 @@
   pointer-events: none;
 }
 
-.dockAnchor {
-  transition: opacity 700ms var(--ease-standard), translate 900ms var(--ease-standard);
-}
-
 .arriving .dockAnchor,
 .arriving .emptyLotPill,
 .arriving .explore {
   opacity: 0;
-  translate: 0 20px;
 }
 
 .arriving .dockSurface {
   pointer-events: none;
 }
 
-/* Once the camera stops, the controls come in as one: the same fade and rise. Afterwards each has its own timing. */
-.landing .emptyLotPill,
-.landing .explore,
-.landing .lightNote {
-  transition: opacity 700ms var(--ease-standard), translate 900ms var(--ease-standard);
+/* The controls come in as one while the camera slows, and are there when it stops. It's an animation from the moment the
+   camera leaves, so nothing has to be worked out in between. */
+.comingIn .dockAnchor,
+.comingIn .emptyLotPill,
+.comingIn .explore {
+  animation: controlsArrive var(--controls-take) cubic-bezier(0.4, 0, 0.4, 1) var(--controls-at) both;
+}
+
+@keyframes controlsArrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* The street itself. On a phone it gives way to the form while the first house is designed. */
@@ -547,6 +552,11 @@
   background: #1c2026;
 }
 
+/* Out of the opening's sight: drawn once the camera has stopped, so it has less to carry. */
+.offstage {
+  visibility: hidden;
+}
+
 /* Their words sit a little to one side of the photo's middle, and a phone has room only for the words. */
 .startSlot {
   scroll-margin-left: -2.2vh;
@@ -625,6 +635,8 @@
 .nearWall {
   position: relative;
   height: 100%;
+  /* Keeps the pillar's shade on the wall. Without it, Safari's engine can draw the shade itself, in white. */
+  isolation: isolate;
 }
 
 /* After sunset the picture's pillar keeps the light it was painted in, where the houses' takes the hour's color and
@@ -664,9 +676,8 @@
   width: auto;
   transform-origin: 0 0;
   translate: calc(-3% + var(--past, 0) * -11%) -1%;
+  /* The opening's camera moves this from its closest (NEAR in StreetApp.tsx) */
   scale: 1.08;
-  /* In step with the camera (pullBack in _lib/arrival.ts) */
-  transition: scale 3600ms cubic-bezier(0.65, 0, 0.35, 1);
   animation:
     branchSways 11s ease-in-out infinite alternate,
     leavesStir 4.7s ease-in-out infinite alternate;
@@ -939,8 +950,10 @@
   color: var(--color-on-primary);
   white-space: nowrap;
   transform: translate(-50%, -50%);
-  transition: opacity 240ms ease, translate 900ms var(--ease-standard);
+  transition: opacity 240ms ease;
   pointer-events: none;
+  /* Always a layer of its own, so the street around it isn't drawn again as it comes and goes */
+  will-change: opacity;
 }
 
 .emptyLotPillHidden {
@@ -964,7 +977,8 @@
   right: 24px;
   z-index: 24;
   transform: translateY(-50%);
-  transition: opacity 500ms ease 500ms, translate 900ms var(--ease-standard) 500ms;
+  transition: opacity 500ms ease 500ms;
+  will-change: opacity;
 }
 
 /* In a wide window it stands on the page rather than the house, so it's 43.1% down the street, which ends --below the
@@ -988,6 +1002,11 @@
   visibility: hidden;
   opacity: 0;
   transition: opacity 300ms ease, visibility 0s 300ms;
+}
+
+/* It makes way for the controls. */
+.comingIn .soundHintHidden {
+  transition: opacity 500ms ease calc(var(--controls-at) - 500ms), visibility 0s var(--controls-at);
 }
 
 @keyframes soundHintArrives {
@@ -1055,9 +1074,11 @@
 }
 
 /* Continuous Foreground Atmosphere */
+/* This and the wires keep the width they had in the opening, --led pixels wider than the window (StreetApp.tsx). Fitted to
+   the window again as it lands, they'd change shape in view. */
 .sunWashOverlay {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 calc(-1 * var(--led, 0px));
   z-index: 7;
   pointer-events: none;
   background: linear-gradient(
@@ -1073,7 +1094,7 @@
 .tramWireOverlay {
   position: absolute;
   top: 0;
-  left: 0;
+  left: calc(-1 * var(--led, 0px));
   right: 0;
   height: 36%;
   z-index: 8;
@@ -1170,9 +1191,7 @@
 .dockSurface {
   position: relative;
   pointer-events: auto;
-  background: color-mix(in srgb, var(--color-surface-container-low) 96%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--color-surface-container-low);
   box-shadow: var(--shadow-3);
   border-radius: var(--radius-xl);
   transform-origin: bottom center;
@@ -1182,7 +1201,7 @@
 
 /* A floating toolbar, a step up from the sheets it opens */
 .dockBar {
-  background: color-mix(in srgb, var(--color-surface-container) 96%, transparent);
+  background: var(--color-surface-container);
 }
 
 .dockSurfaceExpanded {
@@ -1990,11 +2009,6 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-on-surface) 14%, transparent);
   cursor: pointer;
   padding: 0;
-}
-
-.pigmentLabel {
-  color: var(--color-on-surface-variant);
-  margin-left: 2px;
 }
 
 .actionGroup {

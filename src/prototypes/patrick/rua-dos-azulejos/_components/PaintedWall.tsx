@@ -233,13 +233,15 @@ interface PaintedWallProps {
   holds?: boolean;
   light: SunPreset['id'];
   raining?: boolean;
-  /** Its pictures are here, and the brush has started. */
+  /** Its pictures are here. */
+  onHere?: () => void;
+  /** The brush has started. */
   onPainting?: () => void;
   onPainted?: () => void;
 }
 
 /** A wall with words painted on its tiles. */
-export function PaintedWall({ wall, paints, holds = false, light, raining = false, onPainting, onPainted }: PaintedWallProps) {
+export function PaintedWall({ wall, paints, holds = false, light, raining = false, onHere, onPainting, onPainted }: PaintedWallProps) {
   const look: Look = raining ? `${light}-rain` : light;
   const { as: Frame, alt, pictures, depth, level, width, strokes }: Wall = WALLS[wall];
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -299,6 +301,7 @@ export function PaintedWall({ wall, paints, holds = false, light, raining = fals
         decoded({ painted, blank }, behind).then(
           () => {
             if (!live) return;
+            onHere?.();
             setBrushedId(topId);
             setStage('painting');
           },

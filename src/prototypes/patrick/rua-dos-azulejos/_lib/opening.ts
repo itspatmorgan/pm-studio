@@ -37,16 +37,30 @@ export function whenQuiet(then: () => void): () => void {
 }
 
 /**
- * Waits until the page keeps time: a few frames in a row, each on the heels of the last. The first time a browser draws
- * something new it can stop for most of a second to get ready, and that should happen in the dark, not under the brush.
+ * Waits until the page is ready to move: every picture in the window is here, nothing on the page has changed for a
+ * moment, and frames come one on the heels of the last. The first time a browser draws something it can stop for most of
+ * a second to get ready, and that should happen in the dark, not under the brush.
  */
-export async function untilSteady(frames = 6, most = 1500) {
+export async function untilSettled(quiet = 200, most = 2500) {
   const nextFrame = () => new Promise<number>(resolve => requestAnimationFrame(resolve));
+  const isHere = (img: HTMLImageElement) => {
+    if (img.complete) return true;
+    const { left, right, width } = img.getBoundingClientRect();
+    return !width || right <= 0 || left >= window.innerWidth;
+  };
+  let hasChanged = false;
+  const changes = new MutationObserver(() => {
+    hasChanged = true;
+  });
+  changes.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'style', 'class'] });
   const start = await nextFrame();
   let last = start;
-  for (let steady = 0; steady < frames && last - start < most; ) {
+  let since = start;
+  while (last - since < quiet && last - start < most) {
     const now = await nextFrame();
-    steady = now - last < 40 ? steady + 1 : 0;
+    if (now - last > 40 || hasChanged || ![...document.images].every(isHere)) since = now;
+    hasChanged = false;
     last = now;
   }
+  changes.disconnect();
 }

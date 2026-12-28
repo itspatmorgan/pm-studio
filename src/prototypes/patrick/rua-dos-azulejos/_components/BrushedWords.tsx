@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { untilSteady } from '../_lib/opening';
+import { untilSettled } from '../_lib/opening';
 import { loadImage } from '../_lib/tiledHouse';
 import styles from './StreetApp.module.css';
 
@@ -86,7 +86,7 @@ export function BrushedWords({ painted, strokes, width, onStart, onPainted }: Br
       const words = await createImageBitmap(photo, box.left * across, box.top * across, (box.right - box.left) * across, (box.bottom - box.top) * across);
       if (!live) return;
       const brushes = strokes.map(s => brushOf(s.to - s.from + SIDE, s.width));
-      await untilSteady();
+      await untilSettled();
       if (!live) return;
       onStart?.();
       let started = 0;

@@ -15,7 +15,7 @@ import { decodeHouse, type SharedHouse } from '../_data/houseLink';
 import { guestHouses } from '../_data/guestHouses';
 import { SAVED_HOUSES } from '../_data/savedHouses';
 import { SEED_TILES } from '../_data/tiles';
-import { closeOnSign, isWideStreet, openingScroll, pullBack, setPast, shotText } from '../_lib/arrival';
+import { closeOnSign, drift, isWideStreet, housesInShot, openingScroll, type Progress, pullBack, setPast, shotAt, shotText, sizeAt } from '../_lib/arrival';
 import { type BuiltHouse, keepHouse, lightHouse, loadTileCanvas, type PaintedTile, paintTile, photographHouse, type ReliefMode } from '../_lib/houseBuilder';
 import { type Level, levelStyle } from '../_lib/level';
 import { StreetSound } from '../_lib/streetSound';
@@ -220,7 +220,13 @@ const TOUR = [...ERAS].reverse();
 const SETTLES = 1000;
 /** How quickly the street follows a house being opened: it closes about two thirds of the distance left in this many ms. */
 const FOLLOWS = 96;
-/** How long the controls take to come in once the camera has stopped, in ms (.landing). */
+/** The camera's way back from the sign, in ms, and the controls coming in as it slows, so one ends in the other. The
+ * second set is for when it's hurried. */
+const PULL = { lasts: 3800, controlsAt: 2300, controlsTake: 1500 };
+const HURRIED = { lasts: 1200, controlsAt: 500, controlsTake: 800 };
+/** The branch in front of the opening, up close and at rest (.nearBranch). */
+const NEAR = { from: 1.34, to: 1.08 };
+/** How long after the camera has stopped the page is left alone, in ms. */
 const LANDS = 1000;
 const eased = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
@@ -367,8 +373,13 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     return () => window.clearTimeout(id);
   }, [arrival]);
   useEffect(() => () => setOpening(false), []);
-  // The sign is the first thing anyone sees, so the houses' photos wait until it's here.
-  const arePhotosWanted = arrival !== 'dark';
+  const leave = () => setArrival(at => (at === 'dark' || at === 'close' ? 'leaving' : at));
+  // The sign is the first thing anyone sees, so the houses' photos wait until it's here. Then those the opening ends on
+  // come, still behind the dark. The rest wait until the camera has stopped: a photo that arrives while it moves makes the
+  // browser draw the street again.
+  const [isSignHere, setIsSignHere] = useState(arrival === 'done');
+  const [inShot] = useState(() => housesInShot(window.innerWidth, window.innerHeight));
+  const isPhotoWanted = (index: number) => !isLanding || (isSignHere && index < inShot);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   /** The street and, on an upright window, its sky and road: everything the camera moves as one. */
@@ -391,11 +402,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   // Says what the light is doing, on arrival and whenever it's changed, and then leaves.
   // The rain follows Lisbon's too, until it's turned on or off here. A still picture of the street is always dry.
   const { rain: lisbonRain, known: isWeatherKnown } = useLisbonRain(!isEmbedded());
-  // The sign is painted in the weather the street will have, so the light doesn't change under the brush. Not for long,
-  // though: the dark is all there is to see meanwhile.
-  const [isWeatherLate, setIsWeatherLate] = useState(false);
+  // The sign is painted in the weather the street will have, and with everyone's houses on it, so nothing changes under
+  // the brush. Not for long, though: the dark is all there is to see meanwhile.
+  const [areGuestsKnown, setAreGuestsKnown] = useState(false);
+  const [isLate, setIsLate] = useState(false);
   useEffect(() => {
-    const id = window.setTimeout(() => setIsWeatherLate(true), 1500);
+    const id = window.setTimeout(() => setIsLate(true), 1500);
     return () => window.clearTimeout(id);
   }, []);
   const [chosenRain, setChosenRain] = useState<boolean | null>(null);
@@ -405,18 +417,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const [noteOf, setNoteOf] = useState<'light' | 'rain'>('light');
   // biome-ignore lint/correctness/useExhaustiveDependencies: another choice gets its full time on screen.
   useEffect(() => {
-    if (!lightNote) return undefined;
+    if (!lightNote || arrival !== 'done') return undefined;
     const id = window.setTimeout(() => setLightNote(false), chosenSun ? 2500 : 9000);
     return () => window.clearTimeout(id);
-  }, [lightNote, chosenSun]);
+  }, [lightNote, chosenSun, arrival]);
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(START_VOLUME);
   const [showVolume, setShowVolume] = useState(false);
   const pressedSilentRef = useRef(false);
   const [reticleVisible, setReticleVisible] = useState(false);
-
-  // Inspect state
-  const [hoveredMineral, setHoveredMineral] = useState<string | null>(null);
 
   // What's been chosen for the next house. It's kept when the form closes, until the house is built.
   const [choice, setChoice] = useState(FIRST_CHOICE);
@@ -625,6 +634,14 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const hurriedRef = useRef(false);
+  const cameraRef = useRef<Progress>({ at: 0, speed: 0 });
+  /** The wires pass more slowly than the houses, by whole pixels of the screen: between two, they'd blur and sharpen. */
+  const passWires = (scroll: number) => {
+    const wires = tramSvgRef.current;
+    const by = Math.round(((scroll * 0.12) % 360) * window.devicePixelRatio) / window.devicePixelRatio;
+    if (wires) wires.style.transform = `translate3d(${-by}px, 0, 0)`;
+  };
   // Holds the camera on the sign, at any window size, until it leaves. The street stays at its beginning for this shot,
   // and its world is wider than the window by as far as the camera will travel along it.
   useLayoutEffect(() => {
@@ -635,64 +652,69 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const lot = emptyLotRef.current;
     const street = streetRef.current;
     if (arrival === 'done' || !root || !stage || !world || !signSlot || !lot || !street) return undefined;
-    let pull: Animation | undefined;
-    const frame = () => {
+    const branches = [...signSlot.querySelectorAll<HTMLElement>(`.${styles.nearBranch}`)];
+    let close = { x: 0, y: 0, scale: 1 };
+    let along = 0;
+    let at = arrival === 'dark' ? 1 : cameraRef.current.at;
+    const place = () => {
+      world.style.transform = shotText(shotAt(close, along, at));
+      for (const branch of branches) branch.style.scale = String(sizeAt(NEAR.from, NEAR.to, at));
+    };
+    const measure = () => {
       // The street's own height, which on an upright window is less than the window's.
       const { clientWidth: width, clientHeight: tall } = root;
       const height = stage.clientHeight;
-      const along = openingScroll(signSlot, lot, width);
+      along = openingScroll(signSlot, lot, width);
+      close = closeOnSign(signSlot.offsetLeft, SIGN_WORDS[sign], width, height, stage.offsetTop, tall);
       world.style.right = `${-along}px`;
       // From where it will end, so nothing shifts as the opening lands.
       setPast(signSlot, along, width, height);
-      return { close: closeOnSign(signSlot.offsetLeft, SIGN_WORDS[sign], width, height, stage.offsetTop, tall), along };
+      passWires(along);
+      place();
     };
-    const release = () => {
-      world.style.transform = '';
-      world.style.right = '';
-    };
-    if (arrival === 'leaving') {
-      const { close, along } = frame();
-      pull = world.animate(pullBack(close, along), {
-        duration: hurriedRef.current ? 1100 : 3600,
-        easing: 'linear',
-        fill: 'forwards',
-      });
-      pull.onfinish = () => {
-        release();
-        street.scrollTo({ left: along, behavior: 'instant' });
-        pull?.cancel();
-        setArrival('done');
-        setLightNote(true);
-      };
-      return () => {
-        pull?.cancel();
-        release();
-      };
-    }
-    const hold = () => {
-      world.style.transform = shotText(frame().close);
-    };
-    // Drawn first at the size it lands at, behind the dark: a layer keeps the sharpness it's first drawn with, so the
-    // street isn't drawn again as the camera moves or stops.
-    let frames = 0;
+    measure();
+    const size = new ResizeObserver(measure);
+    size.observe(root);
     let next = 0;
-    const size = new ResizeObserver(hold);
-    const start = () => {
-      if (arrival === 'dark' && frames++ < 3) next = requestAnimationFrame(start);
-      else {
-        hold();
-        size.observe(root);
-      }
-    };
-    start();
-    return () => {
+    const release = () => {
       cancelAnimationFrame(next);
       size.disconnect();
-      release();
+      world.style.transform = '';
+      world.style.right = '';
+      for (const branch of branches) branch.style.scale = '';
     };
+    // Behind the dark the street stands where it will end, so everything is drawn at the size it rests at. The browser
+    // keeps that drawing while the camera moves, as long as each frame only says where it is: told of the whole move
+    // ahead, as an animation, it draws all of the street again at the largest size it will reach, and again at the end.
+    if (arrival === 'dark') return release;
+    if (arrival === 'leaving') setLightNote(true); // It comes in with the controls.
+    const from = cameraRef.current;
+    const { lasts } = hurriedRef.current ? HURRIED : PULL;
+    let started = 0;
+    const step = (now: number) => {
+      started ||= now;
+      const seconds = (now - started) / 1000;
+      if (arrival === 'close') {
+        cameraRef.current = drift(seconds);
+        at = cameraRef.current.at;
+      } else {
+        const t = Math.min(1, (seconds * 1000) / lasts);
+        at = pullBack(from, t, lasts / 1000);
+        if (t === 1) {
+          release();
+          world.style.setProperty('--led', `${along}px`);
+          street.scrollTo({ left: along, behavior: 'instant' });
+          setArrival('done');
+          return;
+        }
+      }
+      place();
+      next = requestAnimationFrame(step);
+    };
+    next = requestAnimationFrame(step);
+    return release;
   }, [arrival, sign]);
 
-  const hurriedRef = useRef(false);
   /** When the first touch asked for sound, since one tap is several events. */
   const soundAskedRef = useRef<number | null>(null);
   useEffect(() => {
@@ -704,7 +726,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         if (soundAskedRef.current !== null && event.timeStamp - soundAskedRef.current < 600) return;
       }
       hurriedRef.current = true;
-      setArrival('leaving');
+      leave();
     };
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     for (const event of events) window.addEventListener(event, hurry, { passive: true });
@@ -743,10 +765,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const container = streetRef.current;
     if (!container) return;
 
-    if (tramSvgRef.current) {
-      const parallaxOffset = -(container.scrollLeft * 0.12) % 360;
-      tramSvgRef.current.style.transform = `translate3d(${parallaxOffset}px, 0, 0)`;
-    }
+    passWires(container.scrollLeft);
 
     // The opening's near and far parts move by different amounts, as they would past a camera.
     // The street's height, not the scroller's, which on an upright window also holds the road in front.
@@ -807,7 +826,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       setIsSettling(false);
       setActiveBuildingId(building.id);
       setPlace('house');
-      setHoveredMineral(null);
       setViewState('inspect');
 
       if (engine) {
@@ -911,7 +929,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const street = streetRef.current;
     window.clearTimeout(stepRef.current);
     setReticleVisible(false);
-    setHoveredMineral(null);
     followedRef.current = null;
     const isOpen = viewState === 'inspect';
     if (isOpen) putTileBack(middleOf(houseRefs.current.get(activeBuildingId), street?.scrollLeft ?? 0));
@@ -941,7 +958,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     cancelAnimationFrame(glideRef.current);
     setTour(null);
     setViewState('street');
-    setHoveredMineral(null);
     if (viewState !== 'inspect') {
       engineRef.current?.setHeroOnly(true);
       engineRef.current?.setMode('wall');
@@ -1252,19 +1268,23 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   const [arrivals, setArrivals] = useState<StreetBuilding[]>([]);
   useEffect(() => {
     if (isEmbedded()) return;
-    void guestHouses().then(houses =>
-      setArrivals(
-        houses.map(house => ({
-          ...onTheStreet(house, house.creatorName),
-          creatorUrl: house.creatorUrl,
-          width: SHAPE_WIDTHS[house.layout.width],
-        })),
-      ),
-    );
+    void guestHouses()
+      .then(houses =>
+        setArrivals(
+          houses.map(house => ({
+            ...onTheStreet(house, house.creatorName),
+            creatorUrl: house.creatorUrl,
+            width: SHAPE_WIDTHS[house.layout.width],
+          })),
+        ),
+      )
+      .catch(() => {}) // The street opens without them.
+      .finally(() => setAreGuestsKnown(true));
   }, []);
   useLayoutEffect(() => {
-    // Never while the camera is on its way: a house would appear out of nowhere.
-    if (!arrivals.length || arrival === 'leaving' || (arrival === 'done' && viewState !== 'street')) return;
+    // Never in view: before the opening, or once you've walked on from the first house. They stand right beside it, and
+    // one would appear out of nowhere.
+    if (!arrivals.length || (arrival !== 'dark' && (arrival !== 'done' || viewState !== 'street' || place === 'wall'))) return;
     setArrivals([]);
     const root = rootRef.current?.getBoundingClientRect();
     if (root && arrival === 'done') {
@@ -1282,7 +1302,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       built.sort((a, b) => b.id.localeCompare(a.id));
       return [...prev.filter(house => house.own), ...built, ...prev.filter(house => !house.own && !house.isRemix)];
     });
-  }, [arrivals, arrival, viewState]);
+  }, [arrivals, arrival, viewState, place]);
+  // Fetched during the opening, and shown after it.
+  useEffect(() => {
+    if (arrival !== 'close') return;
+    for (const { photoUrl } of buildings.slice(inShot)) if (photoUrl) new Image().src = photoUrl;
+  }, [arrival, buildings, inShot]);
 
   // An invite says so once the street has opened.
   const [isInvited] = useState(() => !isEmbedded() && openInvite());
@@ -1921,7 +1946,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
   const sunClass = { day: styles.sunDay, golden: styles.sunGolden, dusk: styles.sunDusk, night: `${styles.sunDusk} ${styles.sunNight}` }[sunId];
 
-  const isNight = sunId === 'night' && arePhotosWanted;
+  const isNight = sunId === 'night' && isSignHere;
 
   const isInspectOrKiln = viewState === 'inspect' || viewState === 'postcard' || viewState === 'kiln' || viewState === 'building';
 
@@ -1963,13 +1988,16 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     </div>
   );
 
+  const isComingIn = arrival === 'leaving' || (arrival === 'done' && isLanding);
+  const comingIn = hurriedRef.current ? HURRIED : PULL;
+
   return (
     // The controls take the street's light, and their tooltips with them.
     <Scheme mode={sunId === 'dusk' || sunId === 'night' ? 'dark' : 'light'}>
     <div
       ref={rootRef}
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${arrival === 'done' ? '' : styles.arriving} ${arrival === 'done' && isLanding ? styles.landing : ''} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
-      style={{ ...cutouts?.style, transition: UI_COLOR_FADE, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${arrival === 'done' ? '' : styles.arriving} ${isComingIn ? styles.comingIn : ''} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
+      style={{ ...cutouts?.style, transition: UI_COLOR_FADE, ...(isComingIn && { '--controls-at': `${comingIn.controlsAt}ms`, '--controls-take': `${comingIn.controlsTake}ms` }), '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
       {/* Held upright, the street is a band across the window, with its sky above. The road in front scrolls with it. */}
       <div ref={worldRef} className={styles.world}>
@@ -2003,11 +2031,12 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             key={sign}
             wall={sign}
             paints={arrivingAtSign}
-            holds={!isWeatherKnown && !isWeatherLate}
+            holds={!(isWeatherKnown && areGuestsKnown) && !isLate}
+            onHere={() => setIsSignHere(true)}
             light={sunId}
             raining={isRaining}
             onPainting={arrivingAtSign ? () => setArrival(at => (at === 'dark' ? 'close' : at)) : undefined}
-            onPainted={() => setArrival(at => (at === 'done' ? at : 'leaving'))}
+            onPainted={leave}
           />
           <PartyWall />
         </div>
@@ -2048,19 +2077,19 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
           {!isBeside && tourButton}
           <PartyWall />
         </div>
-        {buildings.map(house => (
+        {buildings.map((house, index) => (
           <article
             key={house.id}
             ref={el => {
               if (el) houseRefs.current.set(house.id, el);
               else houseRefs.current.delete(house.id);
             }}
-            className={`${styles.houseSlot} ${styles.lit} ${isHouseKept && house.id === activeBuildingId ? styles.openHouse : ''}`}
+            className={`${styles.houseSlot} ${styles.lit} ${isLanding && index >= inShot ? styles.offstage : ''} ${isHouseKept && house.id === activeBuildingId ? styles.openHouse : ''}`}
           >
             <div className={styles.housePhotoFrame}>
               <div style={levelStyle(house.level)}>
                 <img
-                  src={(arePhotosWanted && house.photoUrl) || undefined}
+                  src={(isPhotoWanted(index) && house.photoUrl) || undefined}
                   decoding="async"
                   alt={`${house.title} — Lisbon`}
                   className={styles.housePhoto}
@@ -2071,7 +2100,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               {isRaining && <span className={styles.wetSheen} aria-hidden="true" />}
               {house.windowsUrl && <Windows url={house.windowsUrl} level={house.level} isNight={isNight} />}
             </div>
-            {isRaining && arePhotosWanted && house.photoUrl && (
+            {isRaining && isPhotoWanted(index) && house.photoUrl && (
               <Puddle>
                 <div className={styles.housePhotoFrame}>
                   <div style={levelStyle(house.level)}>
@@ -2081,7 +2110,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 </div>
               </Puddle>
             )}
-            <RoofSky photoUrl={(arePhotosWanted && house.photoUrl) || null} level={house.level} className={styles.roofCut} />
+            <RoofSky photoUrl={(isPhotoWanted(index) && house.photoUrl) || null} level={house.level} className={styles.roofCut} />
             <button
               type="button"
               className={styles.houseHitButton}
@@ -2102,7 +2131,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             <PartyWall />
           </article>
         ))}
-        <div ref={endRef} className={`${styles.houseSlot} ${styles.endSlot}`}>
+        <div ref={endRef} className={`${styles.houseSlot} ${styles.endSlot} ${isLanding ? styles.offstage : ''}`}>
           <PaintedWall wall="end" paints light={sunId} raining={isRaining} />
         </div>
         {/* The pavement along the houses and the road in front of them scroll with the houses, as one. */}
@@ -2129,7 +2158,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
         <span />
       </div>
       </div>
-      {isRaining && arePhotosWanted && (
+      {isRaining && isSignHere && (
         <RainFall
           light={sunId}
           className={isStreetAway ? styles.rainAway : undefined}
@@ -2228,7 +2257,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
       {/* The browser is holding the sound back until someone touches the street. Any tap will do: this says so. */}
       {(arrival !== 'done' || isLanding) && (
-        <div className={`${styles.soundHint} ${soundPlaying || arrival === 'done' ? styles.soundHintHidden : ''}`}>
+        <div className={`${styles.soundHint} ${soundPlaying || isComingIn ? styles.soundHintHidden : ''}`}>
           <Button variant="text" icon="volume_up" className={styles.overPhoto}>
             Turn on sound
           </Button>
@@ -2477,25 +2506,20 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
               )}
 
               <div className={styles.inspectFooter}>
-                <div
-                  className={styles.pigmentStrip}
-                  onMouseLeave={() => setHoveredMineral(null)}
-                >
-                  {activeBuilding.palette.map(swatch => (
-                    <button
-                      key={swatch.name}
-                      type="button"
-                      className={styles.pigmentDotBtn}
-                      style={{ backgroundColor: swatch.hex }}
-                      onMouseEnter={() => setHoveredMineral(swatch.mineral)}
-                      onFocus={() => setHoveredMineral(swatch.mineral)}
-                      onClick={() => setHoveredMineral(swatch.mineral)}
-                      aria-label={swatch.mineral}
-                      title={swatch.mineral}
-                    />
-                  ))}
-                  {hoveredMineral && <span className={`${styles.pigmentLabel} text-body-small`}>{hoveredMineral}</span>}
-                </div>
+                <TooltipGroup>
+                  <div className={styles.pigmentStrip}>
+                    {activeBuilding.palette.map(swatch => (
+                      <Tooltip key={swatch.name} label={swatch.mineral} side="bottom">
+                        <button
+                          type="button"
+                          className={styles.pigmentDotBtn}
+                          style={{ backgroundColor: swatch.hex }}
+                          aria-label={swatch.mineral}
+                        />
+                      </Tooltip>
+                    ))}
+                  </div>
+                </TooltipGroup>
 
                 <div className={styles.actionGroup}>
                   <Button
