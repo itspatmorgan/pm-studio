@@ -417,8 +417,10 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     from: ViewState;
     /** A card that's just been mailed comes in its layers, to be put together in front of you. */
     parts?: PostcardParts;
-    /** Its house couldn't be sent, so it isn't postmarked. */
-    isUnsent?: boolean;
+    /** Its house, when it couldn't be sent: it isn't postmarked until it is. */
+    unsentId?: string;
+    /** It was sent on another try, so it's postmarked right away. */
+    isResent?: boolean;
     leaving?: boolean;
   } | null>(null);
   /** A snapshot's flash, over where it's taken. */
@@ -1169,17 +1171,17 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   };
 
   /** A new house's card rises over the street, and is stamped, and postmarked if it went. */
-  const mailCard = ({ name, parts }: { name: string; parts: PostcardParts }, isUnsent = false) => {
+  const mailCard = ({ name, parts }: { name: string; parts: PostcardParts }, unsentId?: string) => {
     setUndo(null);
     setReticleVisible(false);
-    setPostcard({ name, url: parts.url, from: 'street', parts, isUnsent });
+    setPostcard({ name, url: parts.url, from: 'street', parts, unsentId });
     setViewState('postcard');
     for (const id of mailRef.current) window.clearTimeout(id);
     mailRef.current = prefersStill()
       ? [window.setTimeout(() => getAudio().stampDown(), 200)]
       : [
           window.setTimeout(() => getAudio().stampDown(), MAILING.stamp - MAILING.flash),
-          ...(isUnsent ? [] : [window.setTimeout(() => getAudio().stampDown(true), MAILING.postmark - MAILING.flash)]),
+          ...(unsentId ? [] : [window.setTimeout(() => getAudio().stampDown(true), MAILING.postmark - MAILING.flash)]),
         ];
   };
 
@@ -1304,7 +1306,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     setUndo(null);
     setJustMade(house.id);
     if (card) {
-      mailCard(card, sent !== null);
+      mailCard(card, sent === null ? undefined : house.id);
       return;
     }
     setViewState('street');
@@ -1319,9 +1321,19 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       await sendToStreet(house.own);
       setSending({ isSending: false, error: null });
       keepOwn(buildings.map(each => (each.id === house.id ? { ...each, own: { ...house.own!, sent: true } } : each)));
+      return true;
     } catch (error) {
       setSending({ isSending: false, error: whyNotSent(error) });
+      return false;
     }
+  };
+
+  /** Sends a house again from its postcard, which is postmarked once it goes. */
+  const sendAgain = async (house: StreetBuilding) => {
+    if (!(await sendOwn(house))) return;
+    setPostcard(open => open && { ...open, unsentId: undefined, isResent: true });
+    // The card may have been put away meanwhile.
+    if (viewStateRef.current === 'postcard') getAudio().stampDown(true);
   };
 
   /** What was just taken away, for a moment, in case it wasn't meant. */
@@ -1763,6 +1775,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       live = false;
     };
   }, [foreground]);
+  const unsentHouse = postcard?.unsentId ? buildings.find(house => house.id === postcard.unsentId) : undefined;
   const isHouseOpen = viewState === 'inspect' || (viewState === 'postcard' && postcard?.from === 'inspect');
   const follows = isDesigning ? 'wall' : isHouseOpen && (isBeside || isUpright) ? activeBuildingId : null;
 
@@ -2145,11 +2158,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
                 className={`${styles.postcardCard} ${styles.postcardMailed}`}
                 role="img"
                 aria-label={`Postcard: ${postcard.name}`}
-                style={{ '--postmark-ink': POSTMARK_INK, '--stamp-at': `${MAILING.stamp - MAILING.flash}ms`, '--postmark-at': `${MAILING.postmark - MAILING.flash}ms` } as CSSProperties}
+                style={{ '--postmark-ink': POSTMARK_INK, '--stamp-at': `${MAILING.stamp - MAILING.flash}ms`, '--postmark-at': `${postcard.isResent ? 0 : MAILING.postmark - MAILING.flash}ms` } as CSSProperties}
               >
                 {(['card', 'photo', 'stamp', 'postmark'] as const).map(part => {
                   const { src, box } = postcard.parts![part];
-                  if (part === 'postmark' && postcard.isUnsent) return null;
+                  if (part === 'postmark' && postcard.unsentId) return null;
                   return (
                     <img
                       key={part}
@@ -2529,6 +2542,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             <PostcardBar
               name={postcard.name}
               url={postcard.url}
+              unsent={unsentHouse ? { ...sending, onSend: () => void sendAgain(unsentHouse) } : null}
               onClose={closePostcard}
             />
           )}

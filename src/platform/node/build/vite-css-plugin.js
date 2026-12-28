@@ -7,7 +7,7 @@ import { scopePolicy } from '../lib/scope.js';
 import { systemTheme, fitPackageCss } from '../lib/css-fit.js';
 import { ownPackageOf } from '../lib/system-dependencies.js';
 // Fills in the two lists in the app's stylesheet (src/platform/app/styles.css) that depend on what is installed,
-// so adding a design system or a module needs no edit to it. fonts.css beside it takes the themes too, for their fonts. CSS can't be given a list at run time, so the stylesheet
+// so adding a design system or a module needs no edit to it. CSS can't be given a list at run time, so the stylesheet
 // has a marker where each goes and this puts the lines in as the file is read:
 //   /* @studio:system-themes */   an @import of each design system's styles/theme.css (in either system root, src/platform/core/roots.ts)
 //   /* @studio:data-files */      an @source not for each folder of prototype-shaped folders' meta.json files, which
@@ -20,9 +20,6 @@ import { systemRegistered } from '../../core/config.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const STYLESHEET = path.join(ROOT, 'src', 'platform', 'app', 'styles.css');
-// The themes' fonts, apart from the styles, which are replaced as someone works (see the file).
-const FONTS = path.join(ROOT, 'src', 'platform', 'app', 'fonts.css');
-const fileOf = id => path.resolve(id.split('?')[0]);
 const packageProblem = () => scopePolicy({ root: ROOT, systems: PROTOTYPE_SYSTEMS, modules: [] }).packageProblem;
 // Where each system's theme loads from: theme.css as written, or its fitted copy (src/platform/node/lib/css-fit.js).
 /** A system's theme as Studio uses it: fitted when the system declares cssFitting 'fit', with its tokens flattened. */
@@ -111,7 +108,7 @@ export default function css() {
     transform(code, id) {
       const packageCss = fitImportedPackageCss(code, id);
       if (packageCss) return { code: packageCss, map: null };
-      if (![STYLESHEET, FONTS].includes(fileOf(id))) return null;
+      if (path.resolve(id.split('?')[0]) !== STYLESHEET) return null;
       const problem = validateThemes();
       if (problem) this.error(problem);
       for (const system of Object.values(SYSTEM_SPECS))
@@ -132,28 +129,6 @@ export default function css() {
       };
     },
   };
-}
-
-// Runs once the imports are in: fonts.css keeps only the @font-face rules, and styles.css has none.
-export function fontsApart() {
-  return {
-    name: 'studio-fonts-apart',
-    transform(code, id) {
-      const file = fileOf(id);
-      if (file !== STYLESHEET && file !== FONTS) return null;
-      return { code: splitFonts(code, file === FONTS ? 'fonts' : 'styles'), map: null };
-    },
-  };
-}
-
-/** A stylesheet's font registrations alone, or everything but them. */
-export function splitFonts(code, keep) {
-  const root = postcss.parse(code);
-  const fonts = [];
-  root.walkAtRules(/^font-face$/i, rule => {
-    fonts.push(rule.remove());
-  });
-  return keep === 'fonts' ? postcss.root({ nodes: fonts }).toString() : root.toString();
 }
 
 export function scopedUtilities() {

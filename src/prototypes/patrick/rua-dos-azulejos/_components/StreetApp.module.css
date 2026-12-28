@@ -1487,6 +1487,18 @@
   -webkit-user-select: all;
 }
 
+/* Beside the buttons where there's room, and above them on a phone. */
+.postcardUnsent {
+  align-self: center;
+  padding: 8px 16px;
+  text-align: center;
+}
+
+.postcardButtons {
+  display: flex;
+  gap: 8px;
+}
+
 .postcardBar {
   display: flex;
   flex-wrap: wrap;
