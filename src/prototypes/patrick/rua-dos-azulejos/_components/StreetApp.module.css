@@ -42,7 +42,7 @@
   pointer-events: none;
 }
 
-.beforeDawn .dawn {
+.beforeDawn {
   /* Not quite 1: behind something solid the browser skips drawing the street, and would start on it as the dark lifts */
   opacity: 0.99;
 }
@@ -67,23 +67,6 @@
 
 .arriving .dockSurface {
   pointer-events: none;
-}
-
-/* The controls come in as one while the camera slows, and are there when it stops. It's an animation from the moment the
-   camera leaves, so nothing has to be worked out in between. */
-.comingIn .dockAnchor,
-.comingIn .emptyLotPill,
-.comingIn .explore {
-  animation: controlsArrive var(--controls-take) cubic-bezier(0.4, 0, 0.4, 1) var(--controls-at) both;
-}
-
-@keyframes controlsArrive {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 
 /* The street itself. On a phone it gives way to the form while the first house is designed. */
@@ -683,11 +666,6 @@
     leavesStir 4.7s ease-in-out infinite alternate;
 }
 
-/* Close to the sign the branch is closer still, so it falls away fastest as the camera pulls back. */
-.upClose .nearBranch {
-  scale: 1.34;
-}
-
 @keyframes cloudsPass {
   from {
     transform: translateX(-2.2%);
@@ -1005,10 +983,6 @@
 }
 
 /* It makes way for the controls. */
-.comingIn .soundHintHidden {
-  transition: opacity 500ms ease calc(var(--controls-at) - 500ms), visibility 0s var(--controls-at);
-}
-
 @keyframes soundHintArrives {
   from {
     opacity: 0;

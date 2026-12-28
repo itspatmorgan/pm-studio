@@ -361,7 +361,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   }, []);
   const sign = isWideStreet(windowSize.width, windowSize.height) ? 'signWide' : 'sign';
   // The first shot: close on the sign while it's painted, then back to the street. Any click, key or scroll hurries it.
-  const [arrival, setArrival] = useState<'dark' | 'close' | 'leaving' | 'done'>(() =>
+  const [arrival, setArrival] = useState<'dark' | 'close' | 'done'>(() =>
     arrivingAtSign && !isEmbedded() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'dark' : 'done',
   );
   // The opening has the page to itself until the controls have come in.
@@ -374,11 +374,34 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const id = window.setTimeout(() => {
       setIsLanding(false);
       setOpening(false);
+      for (const fade of fadesRef.current) fade.cancel();
     }, LANDS);
     return () => window.clearTimeout(id);
   }, [arrival]);
   useEffect(() => () => setOpening(false), []);
-  const leave = () => setArrival(at => (at === 'dark' || at === 'close' ? 'leaving' : at));
+  /** What the camera is doing: waiting in the dark, drifting under the brush, or on its way back to the street. */
+  const shotRef = useRef<{ phase: 'dark' | 'close' | 'leaving'; since: number; from: Progress; lasts: number }>({
+    phase: 'dark',
+    since: 0,
+    from: { at: 0, speed: 0 },
+    lasts: 0,
+  });
+  const fadesRef = useRef<Animation[]>([]);
+  // The camera is moving when it leaves, so nothing is rendered then: working out the whole page again took Safari a
+  // seventh of a second, and the picture froze. The camera reads a ref, and only the controls are told, one by one.
+  const leave = (pace = PULL) => {
+    const root = rootRef.current;
+    if (!root || shotRef.current.phase === 'leaving') return;
+    shotRef.current = { phase: 'leaving', since: 0, from: cameraRef.current, lasts: pace.lasts };
+    setArrival(at => (at === 'dark' ? 'close' : at)); // Nothing, unless it leaves before the first stroke.
+    const controls = root.querySelectorAll(`.${styles.dockAnchor}, .${styles.emptyLotPill}, .${styles.explore}`);
+    const hint = root.querySelector(`.${styles.soundHint}`);
+    // They come in as one while the camera slows, are there when it stops, and hold until the page has caught up.
+    fadesRef.current = [...controls].map(control =>
+      control.animate({ opacity: [0, 1] }, { delay: pace.controlsAt, duration: pace.controlsTake, easing: 'cubic-bezier(0.4, 0, 0.4, 1)', fill: 'both' }),
+    );
+    if (hint) fadesRef.current.push(hint.animate({ opacity: 0 }, { delay: pace.controlsAt - 500, duration: 500, easing: 'ease', fill: 'forwards' }));
+  };
   // The sign is the first thing anyone sees, so the houses' photos wait until it's here. Then those the opening ends on
   // come, still behind the dark. The rest wait until the camera has stopped: a photo that arrives while it moves makes the
   // browser draw the street again.
@@ -417,7 +440,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   }, []);
   const [chosenRain, setChosenRain] = useState<boolean | null>(null);
   const isRaining = chosenRain ?? lisbonRain;
-  const [lightNote, setLightNote] = useState(() => !isEmbedded() && arrival === 'done');
+  const [lightNote, setLightNote] = useState(() => !isEmbedded());
   /** What the note says: the light, or the rain when that was the last thing changed. */
   const [noteOf, setNoteOf] = useState<'light' | 'rain'>('light');
   // biome-ignore lint/correctness/useExhaustiveDependencies: another choice gets its full time on screen.
@@ -639,7 +662,6 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const hurriedRef = useRef(false);
   const cameraRef = useRef<Progress>({ at: 0, speed: 0 });
   /** The wires pass more slowly than the houses, by whole pixels of the screen: between two, they'd blur and sharpen. */
   const passWires = (scroll: number) => {
@@ -649,6 +671,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
   };
   // Holds the camera on the sign, at any window size, until it leaves. The street stays at its beginning for this shot,
   // and its world is wider than the window by as far as the camera will travel along it.
+  const isArriving = arrival !== 'done';
   useLayoutEffect(() => {
     const root = rootRef.current;
     const stage = stageRef.current;
@@ -656,11 +679,11 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     const signSlot = signRef.current;
     const lot = emptyLotRef.current;
     const street = streetRef.current;
-    if (arrival === 'done' || !root || !stage || !world || !signSlot || !lot || !street) return undefined;
+    if (!isArriving || !root || !stage || !world || !signSlot || !lot || !street) return undefined;
     const branches = [...signSlot.querySelectorAll<HTMLElement>(`.${styles.nearBranch}`)];
     let close = { x: 0, y: 0, scale: 1 };
     let along = 0;
-    let at = arrival === 'dark' ? 1 : cameraRef.current.at;
+    let at = shotRef.current.phase === 'dark' ? 1 : cameraRef.current.at;
     const place = () => {
       world.style.transform = shotText(shotAt(close, along, at));
       for (const branch of branches) branch.style.scale = String(sizeAt(NEAR.from, NEAR.to, at));
@@ -696,20 +719,16 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     // Behind the dark the street stands where it will end, so everything is drawn at the size it rests at. The browser
     // keeps that drawing while the camera moves, as long as each frame only says where it is: told of the whole move
     // ahead, as an animation, it draws all of the street again at the largest size it will reach, and again at the end.
-    if (arrival === 'dark') return release;
-    if (arrival === 'leaving') setLightNote(true); // It comes in with the controls.
-    const from = cameraRef.current;
-    const { lasts } = hurriedRef.current ? HURRIED : PULL;
-    let started = 0;
     const step = (now: number) => {
-      started ||= now;
-      const seconds = (now - started) / 1000;
-      if (arrival === 'close') {
+      next = requestAnimationFrame(step);
+      const shot = shotRef.current;
+      if (shot.phase === 'dark') return;
+      shot.since ||= now;
+      const seconds = (now - shot.since) / 1000;
+      if (shot.phase === 'close') {
         cameraRef.current = drift(seconds);
-        at = cameraRef.current.at;
       } else {
-        const t = Math.min(1, (seconds * 1000) / lasts);
-        at = pullBack(from, t, lasts / 1000);
+        const t = Math.min(1, (seconds * 1000) / shot.lasts);
         if (t === 1) {
           release();
           world.style.setProperty('--led', `${along}px`);
@@ -717,26 +736,27 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
           setArrival('done');
           return;
         }
+        cameraRef.current = { at: pullBack(shot.from, t, shot.lasts / 1000), speed: 0 };
       }
+      at = cameraRef.current.at;
       place();
-      next = requestAnimationFrame(step);
     };
     next = requestAnimationFrame(step);
     return release;
-  }, [arrival, sign]);
+  }, [isArriving, sign]);
 
   /** When the first touch asked for sound, since one tap is several events. */
   const soundAskedRef = useRef<number | null>(null);
   useEffect(() => {
-    if (arrival !== 'dark' && arrival !== 'close') return undefined;
+    if (arrival === 'done') return undefined;
     const hurry = (event?: Event) => {
+      if (shotRef.current.phase === 'leaving') return;
       // Where the browser held the sound back, the first touch turns it on, and the opening plays on with it.
       if (event && event.type !== 'wheel') {
         if (soundAskedRef.current === null && !getAudio().playing) soundAskedRef.current = event.timeStamp;
         if (soundAskedRef.current !== null && event.timeStamp - soundAskedRef.current < 600) return;
       }
-      hurriedRef.current = true;
-      leave();
+      leave(HURRIED);
     };
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     for (const event of events) window.addEventListener(event, hurry, { passive: true });
@@ -2000,16 +2020,13 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
     </div>
   );
 
-  const isComingIn = arrival === 'leaving' || (arrival === 'done' && isLanding);
-  const comingIn = hurriedRef.current ? HURRIED : PULL;
-
   return (
     // The controls take the street's light, and their tooltips with them.
     <Scheme mode={sunId === 'dusk' || sunId === 'night' ? 'dark' : 'light'}>
     <div
       ref={rootRef}
-      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${arrival === 'done' ? '' : styles.arriving} ${isComingIn ? styles.comingIn : ''} ${arrival === 'dark' ? styles.beforeDawn : ''}`}
-      style={{ ...cutouts?.style, transition: UI_COLOR_FADE, ...(isComingIn && { '--controls-at': `${comingIn.controlsAt}ms`, '--controls-take': `${comingIn.controlsTake}ms` }), '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
+      className={`${styles.root} ${isDesigning ? styles.designing : ''} ${isBesideHouse ? styles.besideHouse : ''} ${isHouseKept ? styles.houseKept : ''} ${isUpright ? styles.upright : ''} ${cutouts ? styles.cutouts : ''} ${viewState === 'tour' ? styles.touring : ''} ${isTouring && isBeside ? (tour < TOUR.length ? styles.tourBeside : styles.tourEnd) : ''} ${isSettling ? styles.settling : ''} ${isRaining ? styles.raining : ''} ${arrival === 'done' ? '' : styles.arriving}`}
+      style={{ ...cutouts?.style, transition: UI_COLOR_FADE, '--sheet': `${sheetHeight}px`, ...(isTouring && viewState === 'tour' && { '--beside': `${besideWidth()}px` }) } as CSSProperties}
     >
       {/* Held upright, the street is a band across the window, with its sky above. The road in front scrolls with it. */}
       <div ref={worldRef} className={styles.world}>
@@ -2038,7 +2055,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
           setReticleVisible(false);
         }}
       >
-        <div ref={signRef} className={`${styles.houseSlot} ${sign === 'sign' ? styles.startSlot : styles.startSlotWide} ${arrival === 'dark' || arrival === 'close' ? styles.upClose : ''}`}>
+        <div ref={signRef} className={`${styles.houseSlot} ${sign === 'sign' ? styles.startSlot : styles.startSlotWide}`}>
           <PaintedWall
             key={sign}
             wall={sign}
@@ -2047,8 +2064,15 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
             onHere={() => setIsSignHere(true)}
             light={sunId}
             raining={isRaining}
-            onPainting={arrivingAtSign ? () => setArrival(at => (at === 'dark' ? 'close' : at)) : undefined}
-            onPainted={leave}
+            onPainting={
+              arrivingAtSign
+                ? () => {
+                    if (shotRef.current.phase === 'dark') shotRef.current.phase = 'close';
+                    setArrival(at => (at === 'dark' ? 'close' : at));
+                  }
+                : undefined
+            }
+            onPainted={() => leave()}
           />
           <PartyWall />
         </div>
@@ -2184,7 +2208,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
       )}
       </div>
 
-      <div className={styles.dawn} aria-hidden="true" />
+      <div className={`${styles.dawn} ${arrival === 'dark' ? styles.beforeDawn : ''}`} aria-hidden="true" />
 
       {/* Google Lens–Style Luminous Tile Viewfinder Reticle */}
       <div
@@ -2269,7 +2293,7 @@ export function StreetApp({ initialEraId, sharedHouse, address, howItWasMade, so
 
       {/* The browser is holding the sound back until someone touches the street. Any tap will do: this says so. */}
       {(arrival !== 'done' || isLanding) && (
-        <div className={`${styles.soundHint} ${soundPlaying || isComingIn ? styles.soundHintHidden : ''}`}>
+        <div className={`${styles.soundHint} ${soundPlaying || arrival === 'done' ? styles.soundHintHidden : ''}`}>
           <Button variant="text" icon="volume_up" className={styles.overPhoto}>
             Turn on sound
           </Button>
