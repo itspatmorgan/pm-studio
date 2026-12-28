@@ -247,9 +247,8 @@ export function PaintedWall({ wall, paints, holds = false, light, raining = fals
     paints && !isEmbedded() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'waiting' : 'painted',
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: said once, as each stage starts.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: said once.
   useEffect(() => {
-    if (stage === 'painting') onPainting?.();
     if (stage === 'painted') onPainted?.();
   }, [stage]);
 
@@ -333,7 +332,7 @@ export function PaintedWall({ wall, paints, holds = false, light, raining = fals
               width={width}
             />
             {layer.id === brushedId && (
-              <BrushedWords painted={pictures[layer.look].painted} strokes={strokes} width={width} onPainted={() => setStage('painted')} />
+              <BrushedWords painted={pictures[layer.look].painted} strokes={strokes} width={width} onStart={onPainting} onPainted={() => setStage('painted')} />
             )}
           </div>
         ))}

@@ -43,7 +43,8 @@
 }
 
 .beforeDawn .dawn {
-  opacity: 1;
+  /* Not quite 1: behind something solid the browser skips drawing the street, and would start on it as the dark lifts */
+  opacity: 0.99;
 }
 
 .world {

@@ -35,3 +35,18 @@ export function whenQuiet(then: () => void): () => void {
     waiting.delete(run);
   };
 }
+
+/**
+ * Waits until the page keeps time: a few frames in a row, each on the heels of the last. The first time a browser draws
+ * something new it can stop for most of a second to get ready, and that should happen in the dark, not under the brush.
+ */
+export async function untilSteady(frames = 6, most = 1500) {
+  const nextFrame = () => new Promise<number>(resolve => requestAnimationFrame(resolve));
+  const start = await nextFrame();
+  let last = start;
+  for (let steady = 0; steady < frames && last - start < most; ) {
+    const now = await nextFrame();
+    steady = now - last < 40 ? steady + 1 : 0;
+    last = now;
+  }
+}

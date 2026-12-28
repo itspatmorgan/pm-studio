@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { untilSteady } from '../_lib/opening';
 import { loadImage } from '../_lib/tiledHouse';
 import styles from './StreetApp.module.css';
 
@@ -19,6 +20,12 @@ const SOFT = 34;
 /** How soft the brush's sides are. */
 const SIDE = 6;
 
+/**
+ * Drawn without the graphics card, which stops to prepare the first time it's asked to draw a new way. These pictures are
+ * too small to need it.
+ */
+const PLAIN: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+
 /** Slow to touch the wall and to leave it, and steady between, as a hand writes. */
 const eased = (t: number) => {
   const x = Math.min(1, Math.max(0, t));
@@ -30,7 +37,7 @@ function brushOf(length: number, height: number) {
   const canvas = document.createElement('canvas');
   canvas.width = length + REACH + SOFT;
   canvas.height = height;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', PLAIN)!;
   let ends = 0.5;
   for (let y = 0; y < height; y++) {
     ends = Math.min(1, Math.max(0, ends + (Math.random() - 0.5) * 0.34));
@@ -50,6 +57,8 @@ interface BrushedWordsProps {
   strokes: Stroke[];
   /** The photograph's width, for a height of 1280. */
   width: number;
+  /** The browser is ready, and the first stroke is about to start. */
+  onStart?: () => void;
   onPainted: () => void;
 }
 
@@ -57,7 +66,7 @@ interface BrushedWordsProps {
  * The words, brushed onto a blank wall. Only a small picture of the words is drawn, at the photograph's own size, and
  * the browser enlarges it with the wall: the brush costs the same however close the camera stands.
  */
-export function BrushedWords({ painted, strokes, width, onPainted }: BrushedWordsProps) {
+export function BrushedWords({ painted, strokes, width, onStart, onPainted }: BrushedWordsProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const box = {
     left: Math.min(...strokes.map(s => s.from)),
@@ -71,12 +80,15 @@ export function BrushedWords({ painted, strokes, width, onPainted }: BrushedWord
     let frame = 0;
     let live = true;
     void loadImage(painted).then(async photo => {
-      const ctx = canvasRef.current?.getContext('2d');
+      const ctx = canvasRef.current?.getContext('2d', PLAIN);
       if (!ctx) return;
       const across = photo.naturalWidth / width;
       const words = await createImageBitmap(photo, box.left * across, box.top * across, (box.right - box.left) * across, (box.bottom - box.top) * across);
       if (!live) return;
       const brushes = strokes.map(s => brushOf(s.to - s.from + SIDE, s.width));
+      await untilSteady();
+      if (!live) return;
+      onStart?.();
       let started = 0;
       const draw = (now: number) => {
         started ||= now;
