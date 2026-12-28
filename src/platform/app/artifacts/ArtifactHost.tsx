@@ -17,7 +17,7 @@ export type ArtifactHostProps = {
   label?: string;
   presentation?: 'preview' | 'card';
   // frame: the shared embed frame, with the item's name and an open link. bare: the preview alone, for a host that
-  // draws its own chrome (a board of visuals). A card still shows when no preview is available.
+  // draws its own chrome (a card). A card still shows when no preview is available.
   chrome?: 'frame' | 'bare';
   interaction?: 'inert' | 'interactive';
   mounted?: boolean;

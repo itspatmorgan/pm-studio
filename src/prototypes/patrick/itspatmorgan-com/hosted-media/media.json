@@ -1,5 +1,5 @@
 {
-  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/platform/modules/media/README.md.",
   "files": {
     "ds-home-dark.jpg": {
       "sha256": "3eda07c2f3a9c34fff24e70039e7102b6d3c3a51c1cf9687bd1cedcd106098a4",

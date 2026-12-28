@@ -16,10 +16,9 @@ import {
   type CoverRequest,
   type ModuleCoverRequest,
 } from '../../core/cover.ts';
-import { itemAddress, resourceId } from '../../core/resourceIdentity.ts';
+import { artifactAddress, resourceId } from '../../core/resourceIdentity.ts';
 import type { FileTypeSpec } from '../../core/fileTypes.ts';
 import { folderArtifactOf, type PlacedFolderArtifact } from '../../core/modules/index.ts';
-import { itemSection } from '../../core/roots.ts';
 import { SHARE_HEIGHT, SHARE_RECIPE, SHARE_WIDTH, type ShareSource } from '../../core/share.ts';
 import { PLATFORM_ID, SYSTEM_SPECS } from '../../modules/systems/node/systems.js';
 import { FILE_TYPES, coverOf } from './file-types.js';
@@ -27,7 +26,6 @@ import { drawnFrom } from './drawn-from.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const STYLES = path.join(ROOT, 'src', 'platform', 'app', 'styles.css');
-const APP = path.join(ROOT, 'src', 'platform', 'app');
 /** A cover's key: the recipe, what it draws (`parts`), and what it's drawn from (drawn-from.ts). Paths are taken relative to
  * the studio, so the same files give the same key on every machine. */
 export const coverKey = (parts: unknown[], inputs: string[], importsOf: string[] = []): string =>
@@ -65,22 +63,20 @@ const imagesIn = (text: string, source: string, dir: string) =>
  * among them (ItemCover), each at its first screen's width, cropped to the card's shape.
  * - A view is drawn as the app embeds it. A file that is a page of its own (a document, a canvas) is pictured as that page,
  *   alone, and follows the file and the artifacts and images it names.
- * - A file that stands for a page of the studio itself (FileTypeSpec.cover as a function) follows no folder, so its card
- *   stays live. A plain file has only its type's icon.
+ * - A plain file has only its type's icon, and a view whose design system is gone can't be drawn until it's rebuilt.
  * - The files of a folder that is one artifact (ModuleSpec.folderArtifact) are pictured by its module, besides a cover. */
 export function pictureRequests(entry: PrototypeEntry, dir: string, aspect = 16 / 10): CoverRequest[] {
   const sized = (width: number) => ({ width, height: Math.round(width / aspect) });
   const size = sized(entry.screens[0]?.width ?? 1440);
   return entry.artifacts.flatMap(({ path: file, studioId, fileType }) => {
     if (!studioId || (folderArtifactOf(entry.folders, file) && studioId !== entry.cover)) return [];
-    const cover = coverOf(fileType);
     const source = path.join(dir, file);
-    if (cover === 'preview')
+    if (coverOf(fileType))
       return (
         (!entry.systemMissing && itemCoverRequest(entry, { path: file, studioId }, { ...size, inputs: [source] })) || []
       );
     const spec = (FILE_TYPES as Record<string, FileTypeSpec>)[fileType];
-    if (cover || !spec || spec.fallback) return [];
+    if (!spec || spec.fallback) return [];
     const text = fs.readFileSync(source, 'utf8');
     // A canvas names an artifact by its permanent ID, and a document may name one by its file.
     const named = entry.artifacts.filter(
@@ -92,7 +88,7 @@ export function pictureRequests(entry: PrototypeEntry, dir: string, aspect = 16 
       { path: file, studioId },
       { ...(spec.language === 'markdown' ? sized(READING) : size), inputs },
     );
-    return request ? { ...request, page: `${request.href}?studio-frame=alone` } : [];
+    return request ? { ...request, page: true as const } : [];
   });
 }
 
@@ -123,31 +119,23 @@ export function embedRequests(entry: PrototypeEntry, dir: string): CoverRequest[
 // How an embed's pictures are kept. Changing it takes them all again.
 const EMBED_RECIPE = 'embed/1 webp q82 1x + quarter';
 
-/** The picture a link to an item shows when it's shared (src/platform/core/share.ts), when it's of a file: a view at its
- * item's first screen's width, or the page of the studio a file stands for (FileTypeSpec.cover), at the card's shape. An
- * image file or the studio's card needs no picture taken. */
+/** The picture a link to a prototype shows when it's shared (src/platform/core/share.ts), when it's of a view: drawn at the
+ * prototype's first screen width, at the card's shape. An image file or the studio's card needs no picture taken. */
 export function shareRequest(entry: PrototypeEntry, dir: string): CoverRequest | undefined {
   const picked = entry.share && 'view' in entry.share ? entry.share.view : undefined;
   const file = picked && !entry.systemMissing ? entry.artifacts.find(a => a.studioId === picked) : undefined;
   if (!file?.studioId) return undefined;
+  const width = entry.screens[0]?.width ?? 1440;
+  const height = Math.round((width * SHARE_HEIGHT) / SHARE_WIDTH);
   const artifact = { path: file.path, studioId: file.studioId };
-  const drawn = (width: number) => ({ width, height: Math.round((width * SHARE_HEIGHT) / SHARE_WIDTH) });
-  const cover = coverOf(file.fileType);
-  if (typeof cover !== 'function')
-    return asShare(entry, artifact, { ...drawn(entry.screens[0]?.width ?? 1440), inputs: [path.join(dir, file.path)] });
-  const source = path.join(dir, file.path);
-  const page = cover(fs.readFileSync(source, 'utf8'));
-  if (!page) return undefined;
-  // It follows the file and the app's own pages.
-  const request = asShare(entry, artifact, { ...drawn(page.width), parts: [page.address], inputs: [source, APP] });
-  return request && { ...request, page: page.address };
+  return asShare(entry, artifact, { width, height, inputs: [path.join(dir, file.path)] });
 }
 
-/** Finishes a module's request for a picture of a file in one of its section's items or a prototype (ModuleCoverRequest). */
+/** Finishes a module's request for a picture of a file in a prototype (ModuleBuild.manifest `covers`). */
 export const moduleCoverRequest = (entry: PrototypeEntry, request: ModuleCoverRequest) =>
   itemCoverRequest(entry, request.artifact, request);
 
-/** Finishes a module's request for the picture a link to one of its items shows (ModuleBuild.manifest `shares`). */
+/** Finishes a module's request for the picture a link to a prototype shows (ModuleBuild.manifest `shares`). */
 export const moduleShareRequest = (entry: PrototypeEntry, request: ModuleCoverRequest) =>
   asShare(entry, request.artifact, request);
 
@@ -172,14 +160,17 @@ function itemCoverRequest(
     artifact: file.path,
     artifactId: file.studioId,
   };
-  const address = itemAddress(itemSection(entry.contributorKey), resourceId(entry.studioId), resourceId(file.studioId));
+  const address = artifactAddress(resourceId(entry.studioId), resourceId(file.studioId));
   const href = search ? `${address}?${search}` : address;
-  const specs = SYSTEM_SPECS as Record<string, { dir: string; themeClass?: string; cssFitting?: string }>;
+  const specs = SYSTEM_SPECS as Record<string, { dir: string; themeClass?: string }>;
   const system = specs[entry.system] ?? specs[PLATFORM_ID as string]!;
   // Of its system, only the theme is on every page: the parts a page uses come with its imports.
   const theme = path.join(ROOT, system.dir, 'styles', 'theme.css');
-  const look = [system.themeClass, system.cssFitting];
-  const key = coverKey([target, href, width, height, look, ...parts], [...inputs, theme, STYLES], importsOf);
+  const key = coverKey(
+    [target, href, width, height, system.themeClass, ...parts],
+    [...inputs, theme, STYLES],
+    importsOf,
+  );
   return {
     key,
     label: `${entry.contributorKey}/${entry.id}/${file.path}`,

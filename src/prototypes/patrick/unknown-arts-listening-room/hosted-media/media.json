@@ -1,5 +1,5 @@
 {
-  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/modules/media/README.md.",
+  "about": "The files in this folder are kept in the studio's media bucket, not in Git, and are downloaded on pnpm dev or pnpm build. See src/platform/modules/media/README.md.",
   "files": {
     "board/above.jpg": {
       "sha256": "3f32798683b0e205a161656323a849eaa53f0ca3142c13f45a17a8383aefc952",

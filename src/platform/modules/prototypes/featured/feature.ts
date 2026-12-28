@@ -27,8 +27,7 @@ export type FeaturedChange =
 // Resolves whether the change was saved.
 export async function changeFeatured(change: FeaturedChange) {
   try {
-    const result = (await callModule('prototypes', 'featured', change)) as { ok?: boolean; error?: string };
-    if (!result?.ok) throw new Error(result?.error ?? 'Couldn’t change the front page.');
+    await callModule<{ ok: true }>('prototypes', 'featured', change);
     if (change.op === 'add') toast.add({ title: 'Added to Featured' });
     if (change.op === 'remove') toast.add({ title: 'Removed from Featured' });
     if (change.op === 'edit') toast.add({ title: 'Saved' });

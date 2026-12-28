@@ -26,7 +26,7 @@ export default defineFileType({
     source: true,
     create: true,
     fidelity: true,
-    embeds: ['document', 'canvas'],
+    embeds: ['document', 'canvas', 'prototypes/card'],
     actions: [],
   },
   systemUsage: 'assigned',

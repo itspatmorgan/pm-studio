@@ -1,12 +1,12 @@
 // "New prototype" on the Prototypes page, in dev: the same as pnpm new, from the app.
 // It creates the folder in your space (src/platform/modules/prototypes/node/create.js) and opens it.
 import { useState } from 'react';
+import { isScene } from '@/platform/app/shell/scenes';
 import { useNavigate } from '@tanstack/react-router';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Add01Icon } from '@hugeicons/core-free-icons';
 import { createPrototype, useMe } from '#studio/data';
 import { findPrototype, prototypeLink } from '@/platform/app/data/manifest';
-import { isScene } from '#studio/ui';
 import { defaultSystemKey, getSystems } from '#studio/systems';
 const DEFAULT_SYSTEM = defaultSystemKey();
 const ACTIVE_PROTOTYPE_SYSTEMS = getSystems({ role: 'prototype', status: 'active' });
@@ -31,7 +31,8 @@ import {
 export default function NewPrototypeButton({
   quiet = false,
 }: {
-  /** Beside other work, rather than the page's main action. */ quiet?: boolean;
+  /** Beside other work, rather than the page's main action. */
+  quiet?: boolean;
 }) {
   // Dev only: in the build, this is false and the rest is left out of the deployed site.
   if (!import.meta.env.DEV) return null;

@@ -5,7 +5,7 @@
 //
 // meta.json "share" declares the picture, as one of:
 //   "auto"            a picture of its cover, or of its first view without one; what a missing field means too
-//   "<permanent ID>"  a picture of that view, or of the page of the studio that file stands for
+//   "<permanent ID>"  a picture of that view
 //   "<path>"          an image in its folder, such as "assets/share.jpg": a PNG or JPEG, best at 1200 × 630
 //   null              the studio's own card
 // A picture of a view is taken like a cover (src/platform/node/lib/covers.ts): at its first screen's width, in light
@@ -29,7 +29,8 @@ const IMAGE = /^(?!\/)(?!.*(?:^|\/)\.\.?(?:\/|$))[\w ./-]+\.(?:png|jpe?g)$/i;
 
 type ShareSetting = 'auto' | string | null;
 /** What a link shows: a picture of a view, an image file in the item's folder (and its path in the studio, once the
- * build has found it), or the studio's card. */
+ * build has found it), or the studio's card. `auto` marks a view nobody chose, so a module can show its own artifact at a
+ * better shape (ModuleBuild.manifest `shares`). */
 export type ShareSource = { view: string; auto?: true } | { image: string; file?: string } | null;
 
 export const isShareSetting = (value: unknown): value is ShareSetting =>
@@ -45,12 +46,10 @@ export function resolveShare(
   cover?: string,
 ): ShareSource {
   if (setting === null) return null;
-  // Whatever a cover can be; on its own, only a file drawn on the preview page (a view).
+  // Whatever a cover can be.
   const views = artifacts.filter(a => a.studioId && coverOf(a.fileType));
-  const firstView = views.find(a => coverOf(a.fileType) === 'preview');
   if (typeof setting === 'string' && IMAGE.test(setting)) return { image: setting };
   if (isResourceId(setting) && views.some(a => a.studioId === setting)) return { view: setting };
-  // Marked, so a module can draw its items' own (ModuleBuild.manifest `shares`).
-  const auto = views.find(a => a.studioId === cover) ?? firstView;
+  const auto = views.find(a => a.studioId === cover) ?? views[0];
   return auto?.studioId ? { view: auto.studioId, auto: true } : null;
 }

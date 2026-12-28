@@ -102,11 +102,6 @@ let sectionKeys: ReadonlySet<string> = new Set();
 export const setSections = (keys: Iterable<string>) => {
   sectionKeys = new Set(keys);
 };
-// The registered sections' keys, for the code that walks their folders (src/<key>/<item>/), such as the identity audit.
-export const prototypeSectionKeys = (): string[] => [...sectionKeys];
-// Whether a key is a module's section of prototype-shaped folders (not Systems or the system content), whose items, like
-// prototypes, are addressed only by their permanent identities.
-export const isModuleSection = (key: string) => sectionKeys.has(key);
 
 // The system content's sections: the folders in each system, in the order they're shown. The shape of
 // each is checked by src/platform/modules/systems/content/node/content-check.js.
@@ -126,10 +121,6 @@ export const isSystemContentSection = (id: string): id is keyof typeof SYSTEM_CO
 
 // The key of the section that holds everyone's prototypes (the Prototypes module): /prototypes.
 export const PROTOTYPES_KEY = 'prototypes';
-
-// The section an item is addressed under, by the key it's filed under: a module section's own, or, for a person's,
-// Prototypes. With its permanent ID, this gives its address (itemAddress, resourceIdentity.ts).
-export const itemSection = (key: string) => (isModuleSection(key) ? key : PROTOTYPES_KEY);
 
 // Whether a key names a section (systemContent, systems, or a module section) rather than a person. The first part of an item's
 // address is a section's key, or, for a prototype, "prototypes" and then the person's.

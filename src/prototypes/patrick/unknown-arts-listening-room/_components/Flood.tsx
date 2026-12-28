@@ -192,7 +192,7 @@ export function Flood() {
             : 'A small frame of old film on a dark wall, seen only where your light falls: a street, a car, a woman laughing.'
         }
       />
-      <video ref={video} src={FILM.src} muted loop playsInline preload="auto" hidden />
+      <video ref={video} crossOrigin="anonymous" src={FILM.src} muted loop playsInline preload="auto" hidden />
       <p className={css.line} style={{ opacity: said ? 1 : 0 }} aria-live="polite">
         {words?.lines.map(text => <span key={text}>{text}</span>)}
       </p>

@@ -4,7 +4,7 @@ import { PrintedPortrait } from '@/systems/uads/components/portrait';
 import { serif, statement } from '@/systems/uads/components/type';
 
 // The name beside the portrait, for a link a person sends about themself, with the portrait Home has now and his line as it's set there.
-export const visual = defineVisual({ format: 'share-card', type: 'link-preview', status: 'selected', live: 'the link preview for itspatmorgan.com and /links' });
+export const visual = defineVisual({ format: 'link-preview', type: 'link-preview', status: 'selected', live: 'the link preview for itspatmorgan.com and /links' });
 
 export default function Version() {
   return (

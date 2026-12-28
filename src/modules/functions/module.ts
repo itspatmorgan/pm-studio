@@ -10,6 +10,8 @@ export default {
   requires: '0.5.0',
   description: 'Server code for prototypes, such as calling a model with a secret key, kept in the prototype’s folder.',
   optional: true,
+  // Wrangler runs published functions on Cloudflare, and deploys the site.
+  dependencies: { wrangler: '^4.171.0' },
   settings: { group: 'prototyping', order: 7 },
   instructions: [
     {

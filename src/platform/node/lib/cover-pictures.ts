@@ -2,12 +2,11 @@
 // - They sit in COVERS_DIR, outside Git and the working tree. The dev server serves them at <base>covers/ and the build
 //   copies the ones the manifest names into dist/covers/ (vite-covers-plugin.js), or `pnpm studio covers --into` adds
 //   them to a build already made (publishCovers).
-// - A module that keeps files somewhere besides Git can keep them for everyone (ModuleBuild.covers): the build fetches the
-//   pictures it needs, and a picture taken here is saved there.
 // - They're taken in a browser (Playwright), on the view's own page as the app embeds it (previewUrl), once it reports it
 //   has drawn and has settled, in both colour modes: by the dev server, a few seconds after a cover's files change, and
 //   by `pnpm studio covers` for any that are missing.
-import { spawnSync } from 'node:child_process';
+// - A module can keep them for everyone (ModuleBuild.pictures): one missing here is fetched before it's taken, and one
+//   taken here is saved there.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,11 +24,12 @@ import {
   type CoverRequest,
   type CoverTheme,
 } from '../../core/cover.ts';
-import type { CoverStore } from '../../core/modules/index.ts';
+import type { ModuleBuild, PictureStore } from '../../core/modules/index.ts';
 import { SHARE_HEIGHT, SHARE_PATH, SHARE_WIDTH, sharePictureName } from '../../core/share.ts';
 import { previewUrl, type Config } from '../../modules/view/preview/address.ts';
 import { pageOverflow } from '../../modules/view/preview/overflow.ts';
 import { moduleBuilds } from './module-builds.js';
+import { openBrowser } from './browser.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 /** Where pictures are kept on this machine. */
@@ -114,12 +114,12 @@ export const missingPictures = (requests: CoverRequest[]) =>
   [...new Set(requests.flatMap(pictureNames))].filter(name => !kept(name));
 
 const stores = () =>
-  (moduleBuilds() as [string, { covers?: CoverStore }][]).flatMap(([id, build]) =>
-    build.covers ? [[id, build.covers] as const] : [],
+  (moduleBuilds() as [string, ModuleBuild][]).flatMap(([id, { pictures }]): [string, PictureStore][] =>
+    pictures ? [[id, pictures]] : [],
   );
 
-/** Fetches pictures missing here from the modules that keep them (ModuleBuild.covers), and says how many came. */
-export async function fetchCovers(requests: CoverRequest[], out: Out): Promise<number> {
+/** Fetches the pictures missing here from the modules that keep them for everyone, and says how many came. */
+export async function fetchKept(requests: CoverRequest[], out: Out): Promise<number> {
   let fetched = 0;
   for (const [id, store] of stores()) {
     const names = missingPictures(requests);
@@ -132,6 +132,46 @@ export async function fetchCovers(requests: CoverRequest[], out: Out): Promise<n
     }
   }
   return fetched;
+}
+
+/** Saves the named pictures with every module that keeps them for everyone, and says whether each has them all now. Ones
+ * just `taken` replace what's kept, so `pnpm studio covers --all` reaches everyone. */
+export async function saveForAll(names: string[], out: Out, { taken = false } = {}): Promise<boolean> {
+  let all = true;
+  if (!names.length) return all;
+  for (const [id, store] of stores()) {
+    try {
+      all = (await store.save({ names, dir: COVERS_DIR, out, taken })) && all;
+    } catch (error) {
+      all = false;
+      out.warn(`[covers] ${id} couldn't keep pictures: ${(error as Error).message}`);
+    }
+  }
+  return all;
+}
+
+// How many pictures are taken before they're saved.
+const SAVE_EVERY = 24;
+
+/** Saves pictures for everyone while more are being taken, so a run that's stopped partway loses only the last few. `add`
+ * never waits; `done` does. The first time they can't be saved, it stops trying, so that's said once. */
+export function savingAsTaken(out: Out, save = saveForAll) {
+  const waiting: string[] = [];
+  let last: Promise<boolean> = Promise.resolve(true);
+  const flush = () => {
+    const names = waiting.splice(0);
+    if (names.length) last = last.then(able => able && save(names, out, { taken: true }));
+  };
+  return {
+    add(name: string) {
+      waiting.push(name);
+      if (waiting.length >= SAVE_EVERY) flush();
+    },
+    done() {
+      flush();
+      return last;
+    },
+  };
 }
 
 // Brings pictures the published studio (`published`, its address) shows into COVERS_DIR. `wanted` picks them, given its
@@ -170,7 +210,7 @@ async function bringPublished(
 }
 
 /** Fetches the pictures missing here that the published studio shows now, so only what changed since is taken, and says
- * how many cards and links they're for. A studio needs no module that keeps pictures for this: its own site has them. */
+ * how many cards and links they're for. */
 export async function fetchPublished(requests: CoverRequest[], published: string, out: Out): Promise<number> {
   let came = 0;
   await bringPublished(
@@ -243,79 +283,6 @@ export function publishCovers(outDir: string, covers?: Record<string, string>, p
     for (const theme of COVER_THEMES)
       for (const name of [coverPictureName(key, theme), ...(id.includes('@') ? [smallPictureName(key, theme)] : [])])
         fs.copyFileSync(path.join(COVERS_DIR, name), path.join(dir, name));
-}
-
-/** Keeps pictures taken here with every module that keeps them for everyone, and says whether each has them all. */
-export async function saveCovers(names: string[], out: Out): Promise<boolean> {
-  let all = true;
-  if (!names.length) return all;
-  for (const [id, store] of stores()) {
-    try {
-      if (!(await store.save({ names, dir: COVERS_DIR, out }))) all = false;
-    } catch (error) {
-      all = false;
-      out.warn(`[covers] ${id} couldn't keep pictures: ${(error as Error).message}`);
-    }
-  }
-  return all;
-}
-
-// How many pictures are taken before they're kept.
-const KEEP_EVERY = 24;
-
-/** Keeps pictures while more are being taken, a few at a time, so a run that's stopped partway loses only the last of
- * them. `add` never waits; `done` does. The first time they can't be kept, it stops trying. */
-export function keepAsTaken(out: Out, save = saveCovers) {
-  const waiting: string[] = [];
-  let last: Promise<boolean> = Promise.resolve(true);
-  const flush = () => {
-    const names = waiting.splice(0);
-    last = last.then(able => able && save(names, out));
-  };
-  return {
-    add(name: string) {
-      waiting.push(name);
-      if (waiting.length >= KEEP_EVERY) flush();
-    },
-    done() {
-      flush();
-      return last;
-    },
-  };
-}
-
-// Playwright's browser, one of your own (CHROME_PATH), or the Chrome this computer has.
-async function openBrowser() {
-  const { chromium } = await import('playwright');
-  const own = process.env.CHROME_PATH;
-  try {
-    return await chromium.launch({ executablePath: own || undefined });
-  } catch (error) {
-    const chrome = own ? undefined : await chromium.launch({ channel: 'chrome' }).catch(() => undefined);
-    if (chrome) return chrome;
-    throw new Error(
-      `No browser to take covers with (${(error as Error).message.split('\n')[0]}). Install Chrome, or run pnpm studio covers --browser.`,
-    );
-  }
-}
-
-/** Makes sure this computer has a browser to take pictures with, and gets Playwright's when it has none. */
-export async function ensureBrowser(out: Out): Promise<void> {
-  try {
-    await (await openBrowser()).close();
-    return out.log('covers: this computer has a browser to take pictures with.');
-  } catch (error) {
-    if (process.env.CHROME_PATH) throw error;
-  }
-  out.log("covers: no browser to take pictures with, so getting Playwright's.");
-  const got = spawnSync('pnpm', ['exec', 'playwright', 'install', '--only-shell', 'chromium'], {
-    cwd: ROOT,
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  });
-  if (got.status !== 0) throw new Error("Playwright's browser couldn't be downloaded. Install Chrome instead.");
-  await (await openBrowser()).close();
-  out.log('covers: ready.');
 }
 
 /** How many pages are drawn at once. Each waits more than it works, so there are more of them than processors. */
@@ -441,14 +408,23 @@ async function forget(page: Page, root: URL) {
   });
 }
 
+// Runs in the browser before a page of the studio does: it opens floating with its navigation closed (frame.tsx,
+// appPrefs.ts), and nothing on it can save, so taking a picture of a canvas never changes the canvas.
+const ALONE = `
+  localStorage.setItem('design-studio:frame', 'immersive');
+  localStorage.setItem('design-studio:floating-panel', 'closed');
+  const send = window.fetch;
+  window.fetch = (input, init) =>
+    (init?.method ?? 'GET') === 'GET' ? send(input, init) : Promise.reject(new Error('A picture is being taken.'));
+`;
+
 // Opens what a request draws, and waits until it has drawn and settled.
 async function openDrawn(page: Page, request: CoverRequest, theme: CoverTheme, root: URL) {
   if (request.page) {
-    // A page of the studio itself: it has drawn when the network goes quiet, or it's been given long enough, since one
-    // that shows live cards may never.
-    const address = new URL(request.page.slice(1), root);
-    address.searchParams.set('studio-theme', theme);
-    await page.goto(address.href, { timeout: DRAW_MS });
+    // The file's own page in the studio, with nothing of the studio around it and without a way to change a file. It has
+    // drawn when the network goes quiet, or it's been given long enough.
+    await page.addInitScript(ALONE);
+    await page.goto(new URL(request.href.slice(1), root).href, { timeout: DRAW_MS });
     await page.waitForLoadState('networkidle', { timeout: QUIET_MS }).catch(() => {});
     // What it embeds (a document's or canvas's views) is on it once each says it has drawn.
     await page.waitForFunction(`!document.querySelector('${DRAWING}')`, null, { timeout: DRAW_MS }).catch(() => {});

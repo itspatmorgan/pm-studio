@@ -2,8 +2,9 @@
 // the whole of it and how it stands. Built from the collection pieces, as the gallery is:
 //
 // - The header: its title and byline (whose it is, when it started).
-// - The artifacts as cards. A folder that is one artifact (ModuleSpec.folderArtifact) is one card, whose picture, menu and
-//   mark its module draws. Each names its type beside the icon it has in the navigation. Artifacts in a folder are grouped under the folder's name.
+// - The artifacts as cards, each naming its type beside the icon it has in the navigation. A folder that is one artifact
+//   (ModuleSpec.folderArtifact) is one card, whose picture, menu and mark its module draws. Artifacts in any other folder
+//   are grouped under the folder's name.
 // - In a running studio, artifacts whose module can do something with several at once can be selected (the card's
 //   checkbox, ⌘- or shift-click; ⌘A all, Esc none), and a bar holds what it does (ModuleApp.folderArtifact Selection).
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
@@ -16,7 +17,7 @@ import { FILE_TYPES, fileTypeModules } from '@/platform/app/data/fileTypes';
 import type { Artifact, Prototype } from '@/platform/app/data/types';
 import { folderArtifactAt, folderArtifactApp } from '@/platform/app/extensions';
 import { CollectionCard } from '@/platform/app/items/CollectionCard';
-import { CoverIcon, ItemCover, drawsCovers, useCoverPicture } from '@/platform/app/items/ItemCover';
+import { CoverIcon, ItemCover, useCoverPicture } from '@/platform/app/items/ItemCover';
 import { ItemGrid } from '@/platform/app/items/ItemGrid';
 import { ContributorAvatar } from '@/platform/app/shell/ContributorAvatar';
 import { Button } from '@/platform/systems/studio/components/button';
@@ -206,7 +207,7 @@ const Type = ({ icon, label }: { icon: IconSvgElement; label?: string }) => (
 function ArtifactPicture({ proto, item }: { proto: Prototype; item: Artifact }) {
   const picture = useCoverPicture(item.studioId);
   const type = FILE_TYPES[item.fileType];
-  if (picture || (drawsCovers && (type?.cover || type?.capabilities.embeds.includes('prototypes/card'))))
+  if (picture || type?.capabilities.embeds.includes('prototypes/card'))
     return <ItemCover item={proto} file={item.studioId} icon={iconOf(item)} />;
   return <CoverIcon icon={iconOf(item)} />;
 }

@@ -1,4 +1,4 @@
-// Puts an artifact on a canvas from outside it, such as a version from a visual's menu (Add to canvas). It runs the
+// Puts an artifact on a canvas from outside it (FileTypeModule.place), such as from another module's menu. It runs the
 // canvas's own `create` tool (tools.ts), the one an agent uses, on the canvas file: the artifact goes to the right of the
 // last artifact placed there, so things added one after another line up in a row to compare, or below everything on a
 // canvas with none yet. The file is written against the version that was read, so a canvas changed in between isn't
@@ -7,7 +7,8 @@ import { inspectArtifact } from '@/platform/app/artifacts/resolveArtifact';
 import { readSource, writeSource } from '@/platform/app/data/files';
 import type { Artifact, Manifest, Prototype } from '@/platform/app/data/types';
 import { artifactLabel } from '@/platform/app/data/manifest';
-import { appPathOf, artifactPath, itemAddress } from '@/platform/app/artifacts/artifactLinks';
+import { appPathOf, artifactPath } from '@/platform/app/artifacts/artifactLinks';
+import { prototypeAddress, resourceId } from '#studio/files';
 import { canvasIdentity } from './identity';
 import { stringifyScene } from './slim';
 import { run, type Ctx, type El } from './tools';
@@ -20,7 +21,7 @@ export async function addToCanvas(manifest: Manifest, proto: Prototype, canvas: 
   };
   if (!Array.isArray(scene.elements)) throw new Error(`${artifactLabel(canvas.path)} isn't a canvas Studio can read.`);
   const ctx: Ctx = {
-    base: itemAddress(proto),
+    base: prototypeAddress(resourceId(proto.studioId)),
     artifact(path) {
       const resolution = inspectArtifact(
         { reference: path, origin: { proto, item: canvas }, surface: 'canvas' },

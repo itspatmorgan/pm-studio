@@ -6,7 +6,7 @@ import { artifactSlug } from '@/platform/core/fileTypes';
 import { leadOf } from '@/platform/core/modules';
 import { nameFrom } from '@/platform/core/names';
 import { resourceId } from '@/platform/core/resourceIdentity';
-import { SYSTEM_CONTENT_KEY, isModuleSection, isSectionKey, contentSection, addressOf } from '@/platform/core/roots';
+import { SYSTEM_CONTENT_KEY, isSectionKey, contentSection, addressOf } from '@/platform/core/roots';
 import type { Artifact, Manifest, Prototype, PrototypeInfo, PrototypeRef } from '@/platform/app/data/types';
 import { embeddedManifest } from '@/platform/app/data/downloaded';
 
@@ -46,14 +46,8 @@ export const allPrototypes = (m: Manifest): PrototypeRef[] => [
   ...m.systemContent,
 ];
 
-// An item of a module's section is found by its permanent identity, as its address names it (/<section>/<studioId>);
-// anything else by its folder's name.
 export const findPrototype = (m: Manifest, contributor: string, prototype: string): PrototypeRef | undefined =>
-  allPrototypes(m).find(
-    p =>
-      p.contributorKey === contributor &&
-      (isModuleSection(contributor) ? p.studioId === prototype : p.id === prototype),
-  );
+  allPrototypes(m).find(p => p.contributorKey === contributor && p.id === prototype);
 
 // A prototype's artifacts, fetched the first time they're needed (the deployed manifest leaves them out:
 // src/platform/node/build/build-manifest.js) and then kept on the manifest's entry for it. One fetch per prototype,
@@ -149,38 +143,23 @@ export const newestFirst = (a: PrototypeInfo, b: PrototypeInfo) => (b.created ??
 export const prototypeLink = (p: Pick<PrototypeInfo, 'contributorKey' | 'id' | 'studioId'>) =>
   p.contributorKey === SYSTEM_CONTENT_KEY
     ? ({ to: contentAddress(p.contributorKey, p.id) } as never)
-    : isModuleSection(p.contributorKey)
-      ? // A module section's item is addressed by its permanent identity, as a prototype is.
-        linkOptions({
-          to: '/$contributor/$prototype',
-          params: { contributor: p.contributorKey, prototype: resourceId(p.studioId) },
-        })
-      : isSectionKey(p.contributorKey)
-        ? linkOptions({ to: '/$contributor/$prototype', params: { contributor: p.contributorKey, prototype: p.id } })
-        : linkOptions({ to: '/prototypes/$prototype', params: { prototype: resourceId(p.studioId) } });
+    : isSectionKey(p.contributorKey)
+      ? linkOptions({ to: '/$contributor/$prototype', params: { contributor: p.contributorKey, prototype: p.id } })
+      : linkOptions({ to: '/prototypes/$prototype', params: { prototype: resourceId(p.studioId) } });
 
 // An artifact's URL: the prototype's, plus the artifact's path without its extension.
 export const artifactLink = (p: PrototypeInfo, item: Artifact) =>
   p.contributorKey === SYSTEM_CONTENT_KEY
     ? ({ to: contentAddress(p.contributorKey, p.id) + '/' + artifactSlug(item.path) } as never)
-    : isModuleSection(p.contributorKey)
+    : isSectionKey(p.contributorKey)
       ? linkOptions({
-          to: '/$contributor/$prototype/artifacts/$artifact',
-          params: {
-            contributor: p.contributorKey,
-            prototype: resourceId(p.studioId),
-            artifact: resourceId(item.studioId),
-          },
+          to: '/$contributor/$prototype/$',
+          params: { contributor: p.contributorKey, prototype: p.id, _splat: artifactSlug(item.path) },
         })
-      : isSectionKey(p.contributorKey)
-        ? linkOptions({
-            to: '/$contributor/$prototype/$',
-            params: { contributor: p.contributorKey, prototype: p.id, _splat: artifactSlug(item.path) },
-          })
-        : linkOptions({
-            to: '/prototypes/$prototype/artifacts/$artifact',
-            params: { prototype: resourceId(p.studioId), artifact: resourceId(item.studioId) },
-          });
+      : linkOptions({
+          to: '/prototypes/$prototype/artifacts/$artifact',
+          params: { prototype: resourceId(p.studioId), artifact: resourceId(item.studioId) },
+        });
 
 export { matchesSystem, systemUsage } from './prototypeUsage';
 

@@ -5,7 +5,7 @@ import { compatible } from '../../core/modules';
 import { FILE_TYPES } from '../data/fileTypeSpecs';
 import { artifactAvailability, type EmbedSurface, type HostSurfaceSpec } from '../../core/fileTypes';
 import { parsePrototypeAddress } from '../../core/resourceIdentity';
-import { SYSTEM_CONTENT_KEY } from '../../core/roots';
+import { isSectionKey } from '../../core/roots';
 import { allPrototypes, describedArtifact, loadManifest, withItems } from '../data/manifest';
 import type { ArtifactContext } from '../data/fileTypeModule';
 import type { Manifest, Prototype, PrototypeRef } from '../data/types';
@@ -32,7 +32,7 @@ export type ArtifactResolution =
       presentation: 'preview' | 'card';
       preview: { available: boolean; code?: AvailabilityCode; message?: string };
       // The screens a live preview of it can be laid out at: its system's, for a type that uses one, or the one fixed size
-      // its section declares for it (a visual at its format, with its height). The first is the default.
+      // its section declares for it (with its height). The first is the default.
       screens?: Readonly<{ name: string; width: number; height?: number }[]>;
       // Its name where it's shown on its own, when its section gives one (extensions.ts).
       label?: string;
@@ -41,7 +41,8 @@ export type ArtifactResolution =
 const CARD: EmbedSurface = 'prototypes/card';
 const hosts: HostSurfaceSpec[] = [
   { id: 'document', scopes: ['prototype'], references: 'same-prototype' },
-  { id: CARD, scopes: ['prototype'], references: 'same-prototype' },
+  // A card on the gallery or a prototype's Overview (ItemCover).
+  { id: 'prototypes/card', scopes: ['prototype'], references: 'same-prototype' },
   ...MODULES.filter(m => compatible(m) && isEnabled(m.id)).flatMap(m => m.hosts ?? []),
 ];
 const unavailable = (code: AvailabilityCode, message: string): ArtifactResolution => ({
@@ -54,10 +55,7 @@ const same = (a: PrototypeRef, b: PrototypeRef) =>
 function locate(request: ArtifactRequest, manifest: Manifest) {
   const origin = allPrototypes(manifest).find(p => same(p, request.origin.proto));
   if (!origin) return { error: unavailable('unavailable', 'The origin prototype is unavailable.') };
-  // A module's section of prototype-shaped folders holds prototypes, so only the systems' own content is systemContent,
-  // as the item page and the source editor decide it.
-  const scope: 'prototype' | 'systemContent' =
-    origin.contributorKey === SYSTEM_CONTENT_KEY ? 'systemContent' : 'prototype';
+  const scope: 'prototype' | 'systemContent' = isSectionKey(origin.contributorKey) ? 'systemContent' : 'prototype';
   const host = hosts.find(h => h.id === request.surface);
   if (!host) return { error: unavailable('unsupported_surface', 'This artifact host is unavailable.') };
   if (!host.scopes.includes(scope))
@@ -75,14 +73,14 @@ function locate(request: ArtifactRequest, manifest: Manifest) {
     const target = resolveArtifactPath(manifest, path);
     if (target && !same(target.proto, origin))
       return { error: unavailable('unsupported_scope', 'Choose an artifact inside this prototype.') };
-    return { target, origin, scope, host };
+    return { target, origin, scope };
   }
   const folder = originItem.path.includes('/') ? originItem.path.slice(0, originItem.path.lastIndexOf('/')) : '';
   const base = `/prototypes/${origin.contributorKey}/${origin.id}${folder ? '/' + folder : ''}`;
   const reference = artifactReference(request.reference, base);
   if (!reference) return { error: unavailable('invalid_reference', 'Choose a file inside this prototype.') };
   const item = origin.artifacts.find(i => i.path === reference.path);
-  return { target: item ? { proto: origin as Prototype, item } : null, origin, scope, host };
+  return { target: item ? { proto: origin as Prototype, item } : null, origin, scope };
 }
 export function inspectArtifact(request: ArtifactRequest, manifest: Manifest): ArtifactResolution {
   const found = locate(request, manifest);

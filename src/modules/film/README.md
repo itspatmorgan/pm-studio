@@ -114,23 +114,26 @@ both: it can't be told from what was rendered, at under half the size.
 Takes and edits are text, and go in Git. Everything a film is made with, and every cut, stays in `films/<film>/` on this computer,
 which Git ignores; `--clear` deletes the footage once a film is done (about 250 MB for the first reel) and keeps the cuts.
 
-Film saves nothing itself. With Visuals on, the stages are versions of one visual of the type Reel or Demo clip, shown from `renders/` as
-they're made and kept with **Save to cloud** like any other visual ([Visuals](../visuals/README.md#films)). Save an approved
-film: it can't be made again exactly once the pages it shows have changed. Film knows nothing of Visuals; `renders/` is all they share.
+**A view shows a film from its prototype's `hosted-media/films/`**, like any video there. `--to` puts it there as a stage is made:
+
+```sh
+node src/modules/film/node/make.ts home-visuals --rough --to patrick/design-studio/visuals-v02
+```
+
+It copies the cut to `hosted-media/films/visuals-v02.mp4`, or the storyboard to `visuals-v02.json` with its pictures inside. With
+[Media](../../platform/modules/media/README.md) on, the dev server uploads it, so everyone has it and the published studio plays it.
+The library, `@module/film`, has what draws them: `Film` (silent, looping, still for anyone who asked for less motion, with the
+player's controls on hover) and `Storyboard` (every shot on one sheet, each opening large). Both take the file's address and the size to
+lay it out at. Each stage is a version of one visual of the type Reel or Demo clip, which are skills in UADS (`src/systems/uads/skills/`).
 
 When a round of films is done, close it the same way each time:
 
-1. **Save every version, not only the last.** A studio that's published shows a project's versions to anyone browsing it, and
-   a version that isn't saved plays only on the computer that made it. `node src/modules/visuals/node/export.ts <version IDs…> --save`
-   saves a project's films at once; with a dev server running Media uploads them, and `pnpm media` says what isn't up yet
-   (`pnpm media push` sends it).
-2. **Clear the footage** with `--clear` on each film. It can be filmed again from its takes; the cuts stay.
-3. **Delete what no version shows**: contact sheets (`*-sheet.jpg`), a storyboard or cut no version names, test clips.
-   Keep the cuts versions name, since they're what this computer plays.
-4. **Leave Media's cleanup to Media.** A hosted file nothing uses (an earlier encode, an export removed from Exports) is deleted
-   by the weekly cleanup once it's 30 days old; `pnpm media prune` shows what it would delete.
+1. **Keep every version, not only the last.** `pnpm media` says what isn't uploaded yet, and `pnpm media push` sends it. An approved
+   film can't be made again exactly once the pages it shows have changed.
+2. **Clear the footage** with `--clear` on each film. It can be filmed again from its takes; the cuts stay in `renders/`.
+3. **Delete from `renders/` what isn't needed**: contact sheets, test clips, and cuts the prototype has.
 
-The home page films' first round, for scale: 28 versions saved (56 MB in the cloud), and 466 MB cleared from this computer.
+The home page films' first round, for scale: 28 versions kept (56 MB in the cloud), and 466 MB cleared from this computer.
 
 ## What we've learned
 

@@ -43,17 +43,7 @@ function fixture(t) {
         label: 'Notes',
         optional: true,
         instructions: [{ path: 'rules/notes.md', when: 'When making notes' }],
-        section: {
-          items: {
-            noun: { one: 'note', many: 'notes' },
-            authority: 'maintainers',
-            grouping: 'none',
-            system: 'none',
-            actions: ['copyLink'],
-            files: { offer: 'all', last: [], heading: 'Artifacts', data: [] },
-          },
-          folder: 'src/notes',
-        },
+        section: { items: 'prototypes', folder: 'src/notes' },
       },
     ],
   };

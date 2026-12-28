@@ -137,3 +137,13 @@ test('the manifest plays a prototype’s cover, or the artifact named, and leave
   write([{ artifact: HERO }]);
   assert.equal(build().errors, 1);
 });
+
+test('a board file that can’t be read stops the build and is never written over', async () => {
+  const { root, call } = studio();
+  const file = path.join(root, 'src/prototypes/featured.json');
+  fs.writeFileSync(file, '{ "featured": ');
+  assert.equal((await call(ADA, { op: 'add', prototype: LAUNCH })).status, 400);
+  assert.equal(fs.readFileSync(file, 'utf8'), '{ "featured": ');
+  const out = { warn: () => undefined, error: () => undefined };
+  assert.equal(featuredItems({ root, prototypes: [], describes: {}, out }).errors, 1);
+});

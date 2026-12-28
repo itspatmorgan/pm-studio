@@ -29,10 +29,12 @@
     "contributors": true,
     "dialkit": true,
     "visuals": true,
-    "screens": true,
     "media": true,
+    "screens": true,
     "functions": true,
-    "film": true
+    "film": true,
+    "story": true,
+    "shelf": true
   },
   "systems": [
     "website",

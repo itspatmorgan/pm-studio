@@ -50,10 +50,10 @@ Team modules (`src/modules/<id>/`) and team systems (`src/systems/<id>/`) import
 | `#studio/system` | `SystemSpec`, `SystemLibrary`, `SystemIntro`, and the types inside them. | Types anywhere. |
 | `#studio/files` | File-type declarations, capabilities, generic identity, Markdown declarations, and permanent resource IDs and prototype/artifact/system addresses. | Application and Node. |
 | `#studio/data` | Reading content in the app: the manifest, `contribution<Data>`, the studio identity (`APP_NAME`, `TAGLINE`, read-only `CONFIG`), a prototype's files, the current contributor and edit permissions, `callModule`, structured `ClientError` failures, lazy build assets, and what a file type's `loader.ts` and `open.tsx` implement. | Application. |
-| `#studio/ui` | Browser app contributions, section navigation, home blocks, collections, any item's action menu (`ActionMenu`), documents, source editing, shared Mermaid rendering, artifact hosting, file navigation with owner policies, copyable file errors, and the authorized `useStudioSettings` client. | Application. |
+| `#studio/ui` | Browser app contributions, section navigation, home blocks, collections, any item's action menu (`ActionMenu`), pictures and live previews of a prototype's files, documents, source editing, shared Mermaid rendering, artifact hosting, file navigation with owner policies, copyable file errors, and the authorized `useStudioSettings` client. | Application. |
 | `#studio/components` | Studio's interface components, such as `Button`, `Dialog`, `Input`, `Tooltip`, menus, and `toast`. | Application. |
 | `#studio/preferences` | Authorized, versioned reads and writes of declared contributor module namespaces. | Node only. |
-| `#studio/server` | `callRoute`: runs a module's route with a made-up asker and repository folder, as the dev server does, for the module's tests. | Node only. |
+| `#studio/server` | `callRoute`, which runs a module's route with a made-up asker and repository folder, as the dev server does, for the module's tests; `previewUrl`, a view's own page, for drawing it outside the app; `openBrowser`, the browser covers are drawn with; `prototypeSystems`, the design systems prototypes can use; and `moduleEnabled`. | Node only. |
 | `#studio/references` | Node source adapters, resolution context types and shared code, Markdown and CSS source grammars. | Node only. |
 | `#studio/lifecycle` | Renderer-neutral source, preparation and displayed revision state, input digests and DOM evidence. | Application and Node. |
 | `#studio/runtime` | `cn`, `PortalContext`, `usePortalContainer`, and `useColorMode` for shared class names, themed overlays, and the current color mode. | Application and runtime. |
@@ -67,7 +67,7 @@ Permanent address helpers validate ID-based public addresses; they do not resolv
 `API_POLICY` in `src/platform/core/modules/boundaries.ts` is the single inventory of entries and executable environments:
 
 - **Application:** Studio's browser contributions and system overviews.
-- **Node:** module declarations, `type.ts`, `server.ts`, `check.ts`, `build.ts`, `references.ts`, `cli.ts`, module `node/` helpers, and system declarations.
+- **Node:** module declarations, `type.ts`, `server.ts`, `check.ts`, `uses.ts`, `build.ts`, `references.ts`, `cli.ts`, module `node/` helpers, and system declarations.
 - **Runtime:** prototype code, system components and libraries, shared utilities, and public module libraries. Existing runtime scopes still apply. `#studio/runtime` is the narrow executable entry for these consumers; application services and Node tooling remain unavailable.
 
 Explicit type-only imports and re-exports from public entries are available in every environment. They do not load the implementation. Private imports remain invalid even when they import only types.
@@ -105,7 +105,8 @@ These source contracts are 0.x. Review release guidance when updating them.
 | `server.ts` | Local routes at `POST /__studio/<module>/<route>`, declared with `defineRoutes`. See [Module routes](#module-routes). |
 | `check.ts` | Module validation while enabled. |
 | `vite.ts` | Default export: a function returning Vite plugins, added to the dev server and build while the module is on and read once as Vite starts, such as DialKit's helper that saves tuned values into source. Experimental. |
-| `build.ts` | Optional manifest contribution while enabled: `manifest({ root, enabled, out })` returns `{ data, errors }`, stored as `manifest.contributions[<id>]` (its printed problems count as manifest errors); `watch` lists folders whose Markdown changes rebuild the manifest in development; `sourceFiles(data, { root })` lists repo-relative files the Documentation surface may edit. Experimental. |
+| `uses.ts` | What still needs the module, as sentences. While there are any, turning it off and removing it are refused. |
+| `build.ts` | Optional work in the build while enabled: `prepare` runs before anything reads the files; `manifest({ root, enabled, includes, out })` returns `{ data, errors }` (and, for a module that adds artifacts, [more](#folder-artifacts)), with `data` stored as `manifest.contributions[<id>]` (its printed problems count as manifest errors); `watch` lists folders whose Markdown changes rebuild the manifest in development; `sourceFiles(data, { root })` lists repo-relative files the Documentation surface may edit. Experimental. |
 | `lib/index.ts(x)` | Public entry exposed when `lib: true`. |
 | `lib/off.ts(x)` | The public entry while the module is off: the same exports with no Studio behavior. |
 | `detach.ts` | Node: default export `(source: string) => string` that rewrites one file's use of the library into plain code, run by removal. |
@@ -118,30 +119,13 @@ A page that fills the window by itself marks its element `data-full-bleed`. With
 
 Every module declares `optional` and `lib` as booleans. Omission cannot silently determine removability or expose a public library.
 
-A section can declare a content folder, prototype-shaped items, contributor grouping, editing policy, and the studio-wide files it keeps at its top (`owns`, changed only by Admins).
+A section can declare a content folder, prototype-shaped items, contributor grouping, editing policy, and the studio-wide files it keeps at its top (`owns`, changed only by Admins). How its pages open is the studio's `frame` setting ([Frames](../modules/prototypes/README.md#frames)), not the section's.
 
 The core page key `settings` is reserved. Modules and contributors cannot use it as a section or contributor key.
 
 Use the TypeScript declaration for exact fields. See the [file-type contract](file-types.md) for artifact capability declarations, browser implementations, availability, and module-owned file actions.
 
 Design systems are content in `src/systems/` (and Studio's own interface system in `src/platform/systems/`), not platform modules. Their [contract](../modules/systems/README.md) defines system structure.
-
-## Item types
-
-A section of items declares its item type in `module.ts` (`section.items`, `ItemType` in `src/platform/core/modules/index.ts`), as literal data that Node and CI read as the app does. Every field is written out:
-
-- `noun`: what one item is called and many, which menus and dialogs say ("Rename board").
-- `authority`: who changes an item. `maintainers` are the people its `meta.json` lists, as it was before the change. `owner` is the person whose folder holds it, only for the section grouped by person. Admins aren't an item's maintainers: in the app and in routes an item is its maintainers', though CI lets Admins change any file.
-- `grouping`: `none` keeps one folder per item, opening by its permanent ID; `by-person` is the Prototypes section's.
-- `system`: `assigned` when each item is drawn with a design system it's assigned, shown and chosen like a prototype's; `none` when items use no system, so none is shown.
-- `actions`: the platform's item actions its menus offer, listed in full so a new one never appears unasked.
-- `files`: what an item's "+" offers (`"all"`, or file type IDs and `"folder"`), the folders kept last and fixed, the heading over its files, and `data`: the files beside each item's `meta.json` that the module's `build.ts` reads (a board's `references.json`). An edit to one rebuilds the manifest in the dev server, as an edit to `meta.json` does, so the app shows it at once.
-
-`section.owns` lists files at the section's top that the module keeps, which only Admins change.
-
-An item opens in the prototype viewer. `itemTypeOf`, `itemSectionKey` and `offersAction` on `#studio/data` read an item's type. Where an item's files are shown elsewhere (an embed, a canvas), its module's build names them and gives a fixed size for a file drawn at one: `describes`, returned beside its data by `ModuleBuild.manifest`, keyed by file ID. The app and the canvas command line both read it, so a file is sized the same everywhere.
-
-The dev server reads declarations once, as it starts: after editing a `module.ts`, restart it.
 
 ## Folder artifacts
 
@@ -150,8 +134,13 @@ A module can add an artifact type to prototypes that is a folder of files rather
 - `folderArtifact` in `module.ts` declares its `data`, the files beside a prototype's `meta.json` that the build reads. An edit to one rebuilds the manifest in the dev server.
 - `folders`, returned by `ModuleBuild.manifest`, says which folders are one, by the prototype's permanent ID. Each names its `lead` (the file that stands for it), its `label`, a `description` and its `standing`. A folder holds its lead, and none is inside another; the manifest build refuses anything else.
 - `folderArtifact` in `app.tsx` is the browser half: its icon, the `Page` that opens one, and optionally how one is made and what its card shows and offers.
+- `covers` and `shares`, returned beside `folders`, ask for the pictures its cards and its prototypes' links show, at the size each file is drawn at. The studio takes them with the rest ([Covers](../modules/prototypes/README.md#covers)).
 
 The platform then treats the folder as one artifact: one row in the navigation, one card on the prototype's Overview, its lead where the prototype's cover is asked for, and the module's page at the address of any file in it. Nothing else can be dragged into it. The files stay ordinary artifacts with their own permanent IDs, so links, moves and copies work as they do for any file, and `?mode=viewer` opens one in the ordinary viewer. With the module off, the folder is an ordinary folder.
+
+A module's build can also say how a file reads where it's shown elsewhere, such as in a document or on a canvas: `describes`, by the file's permanent ID, gives its name and, for a file drawn at one fixed size, that size. The app and the canvas command line read the same entries, so a file is named and sized the same everywhere.
+
+The dev server reads declarations once, as it starts. After editing a `module.ts`, restart it.
 
 ## Module routes
 
@@ -160,7 +149,7 @@ A module's `server.ts` exports `defineRoutes({ … })` from `#studio/module`. Th
 - `allow`: who may call it. `anyone`, `contributor` (a registered contributor), `item-editor` (someone who may change the item it names, as its `meta.json` says before the change: a section item's maintainers, or a prototype's owner and the Admins), or `admin`.
 - `input(body: unknown)`: a plain check that returns the request typed or throws a `RouteError`. Annotate the parameter so the input's type reaches `run`.
 - `item(input)`: optionally, the permanent ID of the item it is about: one of its section's or, for a module with a [folder artifact](#folder-artifacts), a prototype. The platform finds the item and hands it to `run`, with its `path` in the repository and `files`, which reads and writes inside its folder.
-- `run({ input, asker, item, content, root })`: its work. It returns the JSON to answer with, or throws `RouteError(sentence, status, fields)`.
+- `run({ input, asker, item, content, root, isEnabled })`: its work. It returns the JSON to answer with, or throws `RouteError(sentence, status, fields)`.
 
 `content` holds the module's section files. Reading is open. Writes are atomic, stay inside the section folder, and follow the section's authority, the same rules CI checks (`check-scope.js`):
 
@@ -226,12 +215,12 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 
 | Point | Runs in | Status | What it does |
 | --- | --- | --- | --- |
-| `prepare` | node | experimental | Runs once before the manifest is built for `pnpm dev` or `pnpm build`, before anything reads the working tree, such as downloading files kept outside Git that other modules check for. |
-| `manifest` | node | experimental | Returns the module's data for the manifest, read in the app with `contribution<Data>`, `describes`: its items' files' names and fixed sizes, for embeds and canvases, and `folders`: the folders of prototypes that are its [folder artifacts](#folder-artifacts). |
-| `covers` | node | experimental | Keeps captured cover pictures for everyone (`fetch` and `save`, by key, which says whether it has them all), so a build shows ones another computer took. |
-| `keeps` | node | experimental | The folder name and manifest file of what it keeps outside Git, so a cover's key follows the manifest (a file's entry in its `files`, where it has one) and is the same whether or not the files are here. `takesFiles()` says whether a file put in such a folder now would be kept: an image added in the app is saved there then, and in the prototype's `images/` otherwise. |
+| `manifest` | node | experimental | Returns the module's data for the manifest, read in the app with `contribution<Data>`, and what it says of prototypes' files: `folders`, `describes`, `covers` and `shares` ([Folder artifacts](#folder-artifacts)). |
 | `watch` | dev server | experimental | Folders whose Markdown changes rebuild the manifest. |
 | `sourceFiles` | node | experimental | Files of its data the Documentation surface may open for editing. |
+| `prepare` | node | experimental | Runs once before the manifest is built, for `pnpm dev` and `pnpm build`, such as downloading files kept outside Git. With `deploy` true, throwing stops the build. |
+| `keeps` | node | experimental | A folder name whose files it keeps outside Git, and the manifest in each that Git holds. An image given to the app goes there once `takesFiles()` says so, and a card's picture counts such a file by its manifest entry. |
+| `pictures` | node | experimental | Keeps cards' pictures for everyone, outside Git (`PictureStore`): `fetch` brings the named ones it has before anything is taken, and `save` keeps the ones taken here (`taken` ones replace what it has). Neither fails a build: what one can't do, it says. |
 | `assets` | node | experimental | Named JSON assets built apart from the manifest and loaded lazily in the app (`loadModuleAsset`). |
 
 ### Files the platform runs whole
@@ -241,17 +230,16 @@ Platform code reads what modules contribute one way, `extensions(point)` in `src
 | `type.ts` | node | 0.x | A file type it owns: its extensions, capabilities, checks and template (`defineFileType`). |
 | `server.ts` | dev server | 0.x | Local routes at `POST /__studio/<module>/<route>` (`defineRoutes`): who may call each, its input check, and its work with the asker, its item and the section's files. Reloads on edit; the published site has no server. |
 | `check.ts` | node | 0.x | Its own problems, added to `pnpm check` while it is on. |
-| `uses.ts` | node | experimental | What still needs it beyond code importing its library, each as a sentence saying how to release it, such as files it keeps outside Git. Turning it off and removing it are refused while any remain. |
-| `vite.ts` | dev server and build | experimental | A default export returning Vite plugins, added while it is on and read once as Vite starts, such as one that pulls files kept outside Git. |
+| `uses.ts` | node | 0.x | What still needs it, as sentences saying how to let go. While there are any, turning it off and removing it are refused. |
+| `vite.ts` | dev server and build | experimental | A default export returning Vite plugins, added while it is on and read once as Vite starts, such as DialKit's helper that saves tuned values into source. |
 | `references.ts` | node | 0.x | How moving or copying a file rewrites references in the source formats it adds. |
 | `detach.ts` | node | 0.x | Rewrites one file's use of its library into plain code, run by removal. |
 | `lib/index.ts` | app | 0.x | Its public library, as `@module/<id>`, when it declares `lib: true`. |
 | `lib/off.ts` | app | 0.x | The same library while the module is off: the same exports, no Studio behavior. |
 
-
 ## Configuration and commands
 
-`studio.config.json` holds identity, personal or team use, enabled modules, and the default system. Each installed module has an explicit true/false entry, and each of the team's installed systems appears in `systems`; Studio's own system is always available and is never listed. Omitted declarations fail validation. Other customization happens in code.
+`studio.config.json` holds identity, personal or team use, how pages open (`frame`), enabled modules, and the default system. Each installed module has an explicit true/false entry, and each of the team's installed systems appears in `systems`; Studio's own system is always available and is never listed. Omitted declarations fail validation. Other customization happens in code.
 
 ```sh
 pnpm studio list
@@ -268,7 +256,7 @@ Remove and create commands preview changes. Applying them requires `--yes`. Use 
 
 Studio commands register and unregister capabilities, manage config module flags and module-owned routing in the generated `AGENTS.md`. The [manage-modules skill](../skills/manage-modules/SKILL.md) governs agent execution.
 
-Disabling retains files. A module whose library is imported must ship `lib/off.ts(x)` to be turned off, and `detach.ts` to be removed (see [Conventions](#conventions)); otherwise both are refused while code imports it. Both are also refused while the module's `uses.ts` names something that still needs it, such as files it keeps outside Git. Removal deletes the module, including its context and skills, and refreshes project exposure. External content remains unless removal includes `--content`.
+Disabling retains files. A module whose library is imported must ship `lib/off.ts(x)` to be turned off, and `detach.ts` to be removed (see [Conventions](#conventions)); otherwise both are refused while code imports it. Removal deletes the module, including its context and skills, and refreshes project exposure. External content remains unless removal includes `--content`.
 
 Packages remain installed after removal. Remove them only when no retained code uses them.
 

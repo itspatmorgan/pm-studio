@@ -29,10 +29,8 @@ import { useRenamePrototype } from '@/platform/modules/prototypes/viewer/useRena
 import { usePrototypeActions, type Action } from '@/platform/modules/prototypes/viewer/usePrototypeActions';
 import { downloaded } from '@/platform/app/data/downloaded';
 import { NavHeader } from '@/platform/app/shell/nav';
-import { isSectionKey } from '@/platform/core/roots';
-import { itemTypeOf, offersAction } from '#studio/data';
 import { menuGroups } from '@/platform/app/shell/menuGroups';
-import { isScene } from '#studio/ui';
+import { isScene } from '@/platform/app/shell/scenes';
 import { Link } from '@tanstack/react-router';
 import PrototypeRebuildNotice from './PrototypeRebuildNotice';
 import { getSystems, systemPath } from '#studio/systems';
@@ -79,8 +77,6 @@ export default function PrototypeHeader({ proto }: { proto: Prototype }) {
   const [renaming, setRenaming] = useState(false);
   const [showAll, toggleShowAll] = useShowAllFiles();
   const system = proto.system === null ? undefined : PROTOTYPE_SYSTEMS[proto.system];
-  // A module section's item isn't a prototype, so its menu is named plainly.
-  const actionsLabel = isSectionKey(proto.contributorKey) ? 'Actions' : 'Prototype actions';
 
   async function rename(title: string | null) {
     setRenaming(false);
@@ -100,8 +96,7 @@ export default function PrototypeHeader({ proto }: { proto: Prototype }) {
   const groups = menuGroups<Action>([
     [
       local &&
-        proto.status !== 'archived' &&
-        offersAction(proto.contributorKey, 'showAllFiles') && {
+        proto.status !== 'archived' && {
           label: showAll ? 'Hide other files' : 'Show all files',
           icon: showAll ? ViewOffSlashIcon : ViewIcon,
           onSelect: toggleShowAll,
@@ -171,42 +166,39 @@ export default function PrototypeHeader({ proto }: { proto: Prototype }) {
                   <TooltipTrigger
                     render={
                       <DropdownMenuTrigger
-                        aria-label={actionsLabel}
+                        aria-label='Prototype actions'
                         className='inline-flex size-7 shrink-0 items-center justify-center rounded-md text-sidebar-foreground/70 transition-colors hover:bg-sidebar-foreground/5 hover:text-sidebar-accent-foreground'
                       />
                     }
                   >
                     <HugeiconsIcon icon={MoreHorizontalIcon} size={14} />
                   </TooltipTrigger>
-                  <TooltipContent side='bottom'>{actionsLabel}</TooltipContent>
+                  <TooltipContent side='bottom'>Prototype actions</TooltipContent>
                 </Tooltip>
-                <DropdownMenuContent align='end' className='w-auto min-w-44'>
+                <DropdownMenuContent align='end' className='min-w-44'>
                   {menuItems(DropdownMenuItem, DropdownMenuSeparator, DropdownMenuShortcut)}
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
           </div>
-          {/* An item type that uses no design system (ItemType.system) shows none. */}
-          {itemTypeOf(proto.contributorKey)?.system !== 'none' && (
-            <div className='mt-1 mb-2 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground'>
-              <span>System ·</span>
-              {system && downloaded ? (
-                <span>{system.label}</span>
-              ) : system ? (
-                <Link
-                  to={systemPath(proto.system!) as never}
-                  className='min-w-0 truncate rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring'
-                  aria-label={`Open ${system.label} system`}
-                >
-                  {system.label} ↗
-                </Link>
-              ) : proto.system === null ? (
-                <span title='This prototype uses its own components and CSS'>None</span>
-              ) : (
-                <span title={`Assigned system: ${proto.system}`}>System unavailable</span>
-              )}
-            </div>
-          )}
+          <div className='mt-1 mb-2 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground'>
+            <span>System ·</span>
+            {system && downloaded ? (
+              <span>{system.label}</span>
+            ) : system ? (
+              <Link
+                to={systemPath(proto.system!) as never}
+                className='min-w-0 truncate rounded-sm hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring'
+                aria-label={`Open ${system.label} system`}
+              >
+                {system.label} ↗
+              </Link>
+            ) : proto.system === null ? (
+              <span title='This prototype uses its own components and CSS'>None</span>
+            ) : (
+              <span title={`Assigned system: ${proto.system}`}>System unavailable</span>
+            )}
+          </div>
           <PrototypeRebuildNotice proto={proto} />
           {proto.status === 'archived' && (
             <p

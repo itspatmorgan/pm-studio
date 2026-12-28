@@ -14,8 +14,8 @@ const COLORS = {
   night: { card: 'bg-[#110d0a] text-[#f4eee4]', quiet: 'text-[#dccbad]', mark: '#dccbad', thread: '#4a3726' },
 };
 
-export function RepositoryCard({ on, format = 'repository-card' }: { on: keyof typeof COLORS; format?: FormatId }) {
-  const wide = format === 'repository-card';
+export function RepositoryCard({ on, format = 'repository-preview' }: { on: keyof typeof COLORS; format?: FormatId }) {
+  const wide = format === 'repository-preview';
   const { card, quiet, mark, thread } = COLORS[on];
   return (
     <Frame format={format} className={card}>

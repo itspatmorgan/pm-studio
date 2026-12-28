@@ -162,7 +162,7 @@ export function Ocean() {
   return (
     <main className={css.scene} tabIndex={-1} onKeyDown={keys}>
       <canvas ref={canvas} className={`${css.canvas} ${css.look}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="A sea at night, moving with the song. Old films are reflected in it." role="img" />
-      <video ref={video} src={reel} muted loop playsInline preload="auto" hidden />
+      <video ref={video} crossOrigin="anonymous" src={reel} muted loop playsInline preload="auto" hidden />
       <div className={`${css.handoff} ${on ? css.gone : ''}`} aria-hidden={on}>
         <Radio bare onPower={begin} />
       </div>

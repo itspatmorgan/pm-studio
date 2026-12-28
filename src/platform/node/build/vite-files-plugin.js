@@ -4,6 +4,7 @@ import { watchMoves } from './files/watch-moves.js';
 import { moveUpdates } from './files/move-updates.js';
 import { canonicalDirectory } from '../lib/safe-paths.js';
 import { configurationRestartPending } from './vite-settings-plugin.js';
+import { readPersistedStudioConfig } from '../lib/persisted-studio-config.js';
 import { documentationSources, sourceFile } from './files/source.js';
 // The file layer behind the prototype navigation's file tree, during `pnpm dev` only.
 // (The deployed site is static, so this doesn't exist there.)
@@ -43,10 +44,9 @@ import { documentationSources, sourceFile } from './files/source.js';
 // may change what), ops.js (the changes), and http.js (reading and answering requests).
 import fs from 'node:fs';
 import path from 'node:path';
-import { readPersistedStudioConfig } from '../lib/persisted-studio-config.js';
-import { studioRole } from '../../core/config.ts';
-import { callRoute } from '../lib/module-routes.ts';
 import { ROOT } from './files/paths.js';
+import { studioRole } from '../../core/permissions.ts';
+import { callRoute } from '../lib/module-routes.ts';
 import { buildManifest } from './build-manifest.js';
 import { createPrototype, renamePrototype } from '../../modules/prototypes/node/create.js';
 import { downloadPrototype } from '../../modules/prototypes/node/download.js';

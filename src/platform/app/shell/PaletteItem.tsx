@@ -13,7 +13,7 @@ export function PaletteItem({
   detail,
   onSelect,
 }: {
-  /** Unique among all the palette's entries: start it with the module's ID ("prototypes:patrick/tide"). */
+  /** Unique among all the palette's entries: start it with the module's ID ("prototypes:parker/echo"). */
   id: string;
   label: string;
   /** Other words it is found by, such as a project's line. */

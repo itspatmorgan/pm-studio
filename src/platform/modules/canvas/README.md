@@ -40,20 +40,18 @@ Canvas declares `systemUsage: 'independent'`. Its scene remains readable locally
 - **Pictures are files.** An Excalidraw `image` whose `fileId` is a picture's path from the canvas
   (`./images/wall.webp`) shows that file, so a canvas, a view and a document can share one, and a changed file
   changes everywhere it's shown. Its bytes are never in the canvas file. The file is in the canvas's own prototype, in any
-  folder, including one a module keeps outside Git. In dev the picture loads from where it is. The build publishes the
-  pictures its canvases show and stops if one is missing. Moving a picture or a canvas in the app updates the path.
+  folder. In dev the picture loads from where it is, and one that's gone shows Excalidraw's placeholder. The build
+  publishes the pictures its canvases show and stops if one is missing. Moving a picture or a canvas updates the path.
   Agents add one with `create`'s `image` type.
 - **Adding an image is Excalidraw's own:** paste, drop, **Insert image** (9), and crop. Excalidraw would store the bytes in the
   canvas file, so `addPictures.ts` saves each image as a file first, through `generateIdForFile`, and that file's path
-  is the `fileId`. An image is made WebP, at most 2400 px on its longest side and smaller if the studio's size limit needs it;
-  a GIF is kept as it is. It goes to the prototype's `images/` folder, or to a module's folder for files kept outside Git
-  when that module can take it (`ModuleBuild.keeps`), so this works the same with no such module. The same image added twice
-  is one file. Images pasted with shapes from another canvas are saved here too. Taking an image off a canvas leaves its
-  file, so undo works and other artifacts can go on using it.
+  is the `fileId`. An image is made WebP, at most 2400 px on its longest side and smaller if the studio's `assetLimitKB`
+  needs it; a GIF is kept as it is. It goes to the prototype's `images/` folder, or to `hosted-media/` once [Media](../media/README.md) is set up, and adding the same file twice keeps one.
+  Images pasted with shapes from another canvas are saved here too. Taking an image off a canvas leaves its file, so undo
+  works and other artifacts can go on using it.
 - **Agents** use the tools in tools.ts, live in the open canvas or on the file (src/platform/modules/canvas/skills/use-canvas/SKILL.md). Tools select artifacts by source filename and store permanent links. CLI mutations require the owner or an Admin and an active prototype; read-only tools preserve the file.
 - **Dev:** edits save to the file through the same file layer as the Source view, and changes made to the
   file from outside (an agent) are taken in live. **Deployed:** the committed file, read-only.
-- **Alone:** a canvas another site shows inside its own page (`?studio-frame=alone`, `src/platform/app/shell/frame.tsx`) is read-only in dev too and remembers no camera. `?studio-at=x,y,width,height` opens any canvas fitted to that part of it, in its own coordinates.
 - **Opening:** the route prepares the canvas code, text, and local contributor identity before mounting. Development pre-bundles Excalidraw and embedded UI primitives to avoid dependency-discovery reloads. One quiet surface hides scene initialization and staggered preview mounting. Its status appears after 200 ms as a subtle, theme-aware text shimmer. The animation uses CSS and becomes static text for reduced motion. Once the opening camera has painted, the initial visible live embeds can hold the reveal for at most 2 seconds from editor readiness. Committed previews and errors settle the wait. Offscreen embeds and overview cards do not hold it. The scene reveals once with a 160 ms fade, disabled for reduced motion. Later panning and updates keep the canvas visible. Preview admission and retention remain unchanged.
 - **Color mode:** the editor and canvas previews follow Studio's mode, including on refresh. The mode subscription rechecks after mounting to catch saved preferences applied by the shell. Excalidraw controls use Studio tokens in both modes; embedded views keep their assigned system's mode rules.
 - **Floating controls:** the menu, the tools, zoom, panels and the save status are drawn as Studio's floating chrome, the immersive bar's family: a surface with a hairline edge and a raised shadow, 12px from the edges. A row of controls is 44px high, a rounded rectangle at the chrome's radius with its buttons nested inside; a panel or menu keeps the app's radius. Immersive, the menu sits beside the bar and follows it (`--studio-bar-inset`).
@@ -67,8 +65,6 @@ Canvas declares `systemUsage: 'independent'`. Its scene remains readable locally
 | `open.tsx` | Icon, and `load`: the file's text (from the file layer in dev, bundled in production). Loads `Canvas` lazily, so Excalidraw isn't in the main bundle |
 | `loader.ts` | The glob of canvas files for the deployed site |
 | `CanvasEmbed.tsx` | Read-only, fitted document preview; no saving or editor tools |
-| `CanvasDrawing.tsx` | A canvas on a card: one drawing of the whole of it, its views as named blocks; no editor and no live views |
-| `useScene.ts` | A canvas file as a scene to show, kept current, for both |
 | `Canvas.tsx` | Wires the pieces into `<Excalidraw>` |
 | `theme.ts` | Shares Studio's current color mode between the editor and canvas previews |
 | `canvas.css` | The app's theme for Excalidraw's UI, from the app's tokens, and how its top row compacts when the canvas is narrow |

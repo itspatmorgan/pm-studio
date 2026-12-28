@@ -1,8 +1,8 @@
 // Captured covers in the dev server and the build (src/platform/node/lib/cover-pictures.ts).
 //
-// pnpm dev serves the pictures kept here at <base>covers/, and takes the ones the studio wants and doesn't have, saving
-// them with the modules that keep pictures for everyone (ModuleBuild.covers): a cover whose files change, a few seconds
-// later, the ones a canvas someone has open is missing, and everything else once nobody has changed a file for a while, a few at a time. A picture written by
+// pnpm dev serves the pictures kept here at <base>covers/, and takes the ones the studio wants and doesn't have: a cover
+// whose files change, a few seconds later, the ones a canvas someone has open is missing, and everything else once nobody
+// has changed a file for a while, a few at a time. A picture written by
 // `pnpm studio covers`, which takes them all now, reaches the app the same way, through a fresh manifest.
 //
 // pnpm build copies the pictures the manifest names (its `covers`) into dist/covers/, so the published site never
@@ -15,10 +15,10 @@ import { isResourceId } from '../../core/resourceIdentity.ts';
 import {
   COVERS_DIR,
   captureCovers,
-  fetchCovers,
+  fetchKept,
   missingPictures,
   publishCovers,
-  saveCovers,
+  saveForAll,
 } from '../lib/cover-pictures.ts';
 import { buildManifest } from './build-manifest.js';
 import { publishManifest } from './vite-manifest-watch-plugin.js';
@@ -103,8 +103,8 @@ export default function covers() {
           const next = [...new Set([...waiting, ...others])];
           more = wanted.length > next.length;
           for (const r of next) tried.add(r.key);
-          // Someone may have taken it already (the same change on another machine, or a revert).
-          if (next.length) await fetchCovers(next, out);
+          // Someone may have taken it already: the same change on another machine, or an edit undone.
+          if (next.length) await fetchKept(next, out);
           const take = next.filter(r => missingPictures([r]).length);
           if (take.length && !browserless) {
             try {
@@ -114,7 +114,7 @@ export default function covers() {
                 taken: () => asked.length && showSoon(),
               });
               if (written.length) out.log(`[covers] took ${take.map(r => r.label).join(', ')}`);
-              await saveCovers(written, out);
+              await saveForAll(written, out, { taken: true });
             } catch (error) {
               // Without a browser, nothing more is tried until the server restarts.
               if (error.message.startsWith('No browser')) {
@@ -159,7 +159,7 @@ export default function covers() {
       rest(IDLE_MS);
       for (const kind of ['add', 'change', 'unlink']) server.watcher.on(kind, file => drawnFrom(file) && schedule());
 
-      // Pictures written by `pnpm studio covers` (or fetched by another process): show them.
+      // Pictures written by `pnpm studio covers` (another process): show them.
       fs.mkdirSync(COVERS_DIR, { recursive: true });
       const watcher = fs.watch(COVERS_DIR, (_, name) => {
         if (!running && name && COVER_PICTURE.test(name)) showSoon();

@@ -11,7 +11,7 @@ This is Patrick's personal studio, and it doubles as the lab for Design Studio (
 
 [`UPSTREAM.md`](UPSTREAM.md) lists every change this studio carries to upstream-owned paths, grouped into packages in the order to propose them, and what stays here. Read it before merging a Design Studio release, changing a platform file, or proposing something upstream, and update it in the same change.
 
-Platform code, comments and documents name no team module (Visuals, Media, Screens, Film, Functions) and nothing about Patrick's content. When the platform needs to know something a module decides, add a declaration to the module contract (`src/platform/context/modules.md`) instead of naming the module.
+Platform code, comments and documents name no team module (Screens, Film, Functions, Story, Public shelf) and nothing about Patrick's content. When the platform needs to know something a module decides, add a declaration to the module contract (`src/platform/context/modules.md`) instead of naming the module.
 
 ## PM Studio's own identity
 

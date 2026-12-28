@@ -10,7 +10,6 @@
 // To add a type, see src/platform/context/file-types.md. This file stays free of browser and React dependencies, so Node scripts can
 // load it directly.
 
-import { nameFrom } from './names.ts';
 import { markdownIdentity } from './resourceIdentity.ts';
 import type { IdentityMetadata } from './resourceIdentity.ts';
 export {
@@ -142,10 +141,9 @@ export type FileTypeSpec = {
     isLofi(source: string): boolean;
     setLofi(source: string, on: boolean): string;
   };
-  // Set if a card or a shared link can show a picture of a file of this type (core/cover.ts): 'preview' for one drawn on
-  // the platform's preview page (a view), or, for one that stands for a page of the studio itself, a plain function that
-  // reads that page's address, in light mode, and its width from the file's text, or null when it names none.
-  cover?: 'preview' | ((source: string) => { address: string; width: number } | null);
+  // 'preview' if a file of this type can be a prototype's cover or a shared link's picture (core/cover.ts): it's drawn on
+  // the platform's preview page, as a view is.
+  cover?: 'preview';
   // The views a file of this type shows, each with the size of the page it lays the view out at, read from the file's text.
   // `whole` is a view shown as tall as its page is: `height` is then the window it opens in, and the manifest's `pages` says
   // how tall the page turned out.
@@ -166,8 +164,6 @@ export type FileTypeSpec = {
       contributor: string;
       id: string;
       studioId?: string;
-      /** Its permanent address, such as /prototypes/<id>, or /<section>/<id> for an item of a module's section. */
-      address?: string;
       artifacts?: readonly { studioId?: string; systemUsage: 'assigned' | 'independent' }[];
     };
   }) => string[];
@@ -220,8 +216,8 @@ export const defineFileType = (spec: FileTypeSpec) => {
     throw new Error(`File type ${spec.label}: fidelity capability must match its fidelity implementation.`);
   if (spec.shows !== undefined && typeof spec.shows !== 'function')
     throw new Error(`File type ${spec.label}: shows must be a function, or left out.`);
-  if (spec.cover !== undefined && spec.cover !== 'preview' && typeof spec.cover !== 'function')
-    throw new Error(`File type ${spec.label}: cover must be 'preview' or a function, or left out.`);
+  if (spec.cover !== undefined && spec.cover !== 'preview')
+    throw new Error(`File type ${spec.label}: cover must be 'preview', or left out.`);
   return spec;
 };
 
@@ -285,7 +281,13 @@ export const isHelper = (name: string) => name.startsWith('_');
 
 // Markdown presentation is shared by prototype Documents and the system content.
 // "problem-framing.md" → "Problem Framing"
-const titleOf = (name: string) => nameFrom(name.replace(/\.md$/, ''));
+const titleOf = (name: string) =>
+  name
+    .replace(/\.md$/, '')
+    .split(/[-_]/)
+    .filter(Boolean)
+    .map(w => w[0].toUpperCase() + w.slice(1))
+    .join(' ');
 
 export const markdownFileType: FileTypeSpec = {
   label: 'Document',

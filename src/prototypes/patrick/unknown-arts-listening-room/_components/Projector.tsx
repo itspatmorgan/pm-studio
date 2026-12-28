@@ -207,8 +207,8 @@ export function Projector() {
         role="img"
         aria-label={`Old home movies, projected. ${here.name}, ${here.year}. Again and again they give way to someone looking back at the camera.`}
       />
-      <video ref={reel} src={REEL.src} muted loop playsInline preload="auto" hidden />
-      <video ref={looks} src={LOOKS.src} muted loop playsInline preload="auto" hidden />
+      <video ref={reel} crossOrigin="anonymous" src={REEL.src} muted loop playsInline preload="auto" hidden />
+      <video ref={looks} crossOrigin="anonymous" src={LOOKS.src} muted loop playsInline preload="auto" hidden />
       <p className={`${css.card} ${words ? css.shown : ''}`} aria-live="polite">
         {(words ?? CARDS[Math.max(0, card)])?.lines.map(line => <span key={line}>{line}</span>)}
       </p>

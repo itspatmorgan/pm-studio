@@ -22,7 +22,7 @@ import { NotFound } from '@/platform/app/shell/NotFound';
 import Home from '@/platform/app/pages/home/Home';
 import PrototypeLayout from '@/platform/modules/prototypes/viewer/PrototypeLayout';
 import PrototypeOverview from '@/platform/modules/prototypes/viewer/PrototypeOverview';
-import { isModuleSection, isSectionKey, rootOf, SYSTEM_CONTENT_KEY } from '@/platform/core/roots';
+import { isSectionKey, rootOf, SYSTEM_CONTENT_KEY } from '@/platform/core/roots';
 import {
   findArtifact,
   findArtifactByIdentity,
@@ -513,9 +513,7 @@ const itemRoute = createRoute({
   notFoundComponent: NotFound,
 });
 
-// Only registered sections use these routes. Old contributor routes fail. A module section's item is addressed by its
-// permanent identity, as a prototype is (/<section>/<studioId>), and its files by theirs (/…/artifacts/<studioId>); a
-// folder's name or a file's path names nothing there. The system content keeps its addresses by path.
+// Only registered module sections use these routes. Old contributor routes fail.
 const sectionItemRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '$contributor/$prototype',
@@ -537,30 +535,11 @@ const sectionItemIndexRoute = createRoute({
   component: () => <ItemPage data={sectionItemIndexRoute.useLoaderData()} />,
   notFoundComponent: NotFound,
 });
-// A module section item's file, by its permanent identity.
-const sectionItemArtifactRoute = createRoute({
-  getParentRoute: () => sectionItemRoute,
-  path: 'artifacts/$artifact',
-  loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: async ({ params, deps }) => {
-    const { proto } = await loadProto(params);
-    const item = findArtifactByIdentity(proto, params.artifact);
-    if (!item) throw notFound();
-    return itemLoader(params, deps.mode);
-  },
-  head: titleOf,
-  component: () => <ItemPage data={sectionItemArtifactRoute.useLoaderData()} />,
-  notFoundComponent: NotFound,
-});
-// The system content's files, by path.
 const sectionItemSplatRoute = createRoute({
   getParentRoute: () => sectionItemRoute,
   path: '$',
   loaderDeps: ({ search }) => ({ mode: search.mode }),
-  loader: ({ params, deps }) => {
-    if (isModuleSection(params.contributor)) throw notFound();
-    return itemLoader(params, deps.mode);
-  },
+  loader: ({ params, deps }) => itemLoader(params, deps.mode),
   head: titleOf,
   component: () => <ItemPage data={sectionItemSplatRoute.useLoaderData()} />,
   notFoundComponent: NotFound,
@@ -574,7 +553,7 @@ const coreRoutes = [
   documentationRoute,
   contextRoute.addChildren([contextIndexRoute, ownerRoute, ownerReferenceRoute, contextPageRoute, contextItemRoute]),
   prototypeRoute.addChildren([prototypeIndexRoute, prototypePageRoute, itemRoute]),
-  sectionItemRoute.addChildren([sectionItemIndexRoute, sectionItemArtifactRoute, sectionItemSplatRoute]),
+  sectionItemRoute.addChildren([sectionItemIndexRoute, sectionItemSplatRoute]),
 ] as const;
 const routeTree = rootRoute.addChildren([
   ...coreRoutes,

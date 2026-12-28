@@ -13,7 +13,7 @@ import type { Status } from '@/platform/core/archive';
 import { toast } from '@/platform/systems/studio/components/toast';
 import { requestJson } from './client';
 import { requestMutation } from './mutations';
-import { allPrototypes } from './manifest';
+import { findPrototype, allPrototypes } from './manifest';
 import { resourceId, type ResourceId } from '../../core/resourceIdentity';
 import { ClientError } from '../../core/client-error';
 
@@ -175,8 +175,7 @@ export const canEditSource = (path: string, me: string | null) =>
 const subject = (p: PrototypeInfo, me: string | null) => ({ me, key: p.contributorKey, maintainers: p.maintainers });
 const policyOf = (p: PrototypeInfo) => policyFor(p.contributorKey, MODULES);
 export const ownsPrototype = (p: PrototypeInfo, me: string | null) =>
-  policyOf(p) !== 'open' &&
-  (canOwn(policyOf(p), subject(p, me)) || canPerform(CONFIG, me, me ? [me] : [], { kind: 'platform' }, 'edit'));
+  policyOf(p) !== 'open' && (canOwn(policyOf(p), subject(p, me)) || isAdmin(me));
 // Whether someone is one of this studio's Admins (everyone in a personal studio): the platform's own edit permission. For
 // what changes the whole studio rather than one item, such as what its front page features.
 export const isAdmin = (me: string | null) => canPerform(CONFIG, me, me ? [me] : [], { kind: 'platform' }, 'edit');
@@ -270,10 +269,8 @@ export async function writeSource(p: PrototypeInfo, path: string, content: strin
 }
 
 type PrototypeMutationResult = { contributor: string; prototype: string; prototypeId: ResourceId; manifest: Manifest };
-// The reply names the item by its folder, for a section item as for a prototype, so it's found by folder here rather
-// than by findPrototype, which reads a section item's address (its permanent ID).
 function prototypeResult(reply: PrototypeMutationResult, contributor: string) {
-  const proto = allPrototypes(reply.manifest).find(p => p.contributorKey === contributor && p.id === reply.prototype);
+  const proto = findPrototype(reply.manifest, contributor, reply.prototype);
   if (!proto?.studioId)
     throw new ClientError('invalid_response', 'Studio mutation reply is missing the prototype identity.');
   return { ...reply, contributor, prototypeId: resourceId(proto.studioId) };

@@ -3,10 +3,10 @@
 //
 // - Every page carries the studio's card: studio.config.json `share` (its image in public/ and the image's alt, with the
 //   studio's name and tagline), or Design Studio's own without one.
-// - The build also writes a page for each item's addresses, /prototypes/<id> and /<section>/<id> and each of their files'
-//   /…/artifacts/<id>, as <address>.html beside the app (dist/prototypes/<id>.html), naming the item and its own picture
+// - The build also writes a page for each prototype's addresses, /prototypes/<id> and each of its files' /…/artifacts/<id>,
+//   as <address>.html beside the app (dist/prototypes/<id>.html), naming the prototype and its own picture
 //   (src/platform/core/share.ts). It's the same app: a host that serves <address>.html for <address>, as Cloudflare,
-//   Netlify and GitHub Pages do, gives a crawler the item's card and a person the item. A host that doesn't serves the app
+//   Netlify and GitHub Pages do, gives a crawler the prototype's card and a person the prototype. A host that doesn't serves the app
 //   fallback, with the studio's card, as before. Each system's page (/systems/<id>) is named the same way.
 // - A picture of a view is taken like a cover and kept with them (src/platform/node/lib/covers.ts); the build copies the
 //   ones its pages name into dist/share/. An item whose picture isn't taken yet shows the studio's card.
@@ -185,24 +185,18 @@ function writeItemPages({ outDir, address, siteUrl, card, studioName }) {
   };
   let pages = 0;
   let own = 0;
-  const sections = Object.entries(manifest.sections ?? {});
-  const items = [
-    ...manifest.prototypes.map(item => ['prototypes', item]),
-    ...sections.flatMap(([key, list]) => list.map(item => [key, item])),
-  ];
-  for (const [section, item] of items) {
+  for (const item of manifest.prototypes) {
     if (!item.studioId) continue;
     const picture = pictureOf(item);
     if (picture) own++;
-    const description = item.description || card.description;
-    const route = `${section}/${item.studioId}`;
+    const route = `prototypes/${item.studioId}`;
     const head = url => ({
       documentTitle: `${item.title} — ${studioName}`,
-      description,
+      description: card.description,
       tags: cardTags({
         siteName,
         title: item.title,
-        description,
+        description: card.description,
         image: address(picture?.file ?? card.image),
         imageFile: picture?.file ?? card.image,
         alt: picture?.alt ?? card.alt,

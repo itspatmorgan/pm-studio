@@ -1,5 +1,5 @@
-// Cover keys: a picture is shown only while what it's drawn from is unchanged, so its key must change with the item's
-// files and stay put otherwise, and only a view's cover is taken (a screen shows the studio itself).
+// Cover keys: a picture is shown only while what it's drawn from is unchanged, so its key must change with what
+// it draws and stay put otherwise.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,15 +7,16 @@ import os from 'node:os';
 import path from 'node:path';
 import { coverKey, embedRequests, pictureRequests } from './covers.ts';
 import { pictureNames, readyCovers } from './cover-pictures.ts';
+import { ENABLED_MODULES } from './modules.js';
 
-const entry = (fileType = 'view') => ({
+const entry = () => ({
   id: 'demo',
   contributorKey: 'someone',
   studioId: 'aaaaaaaaaaaaaaaa',
   cover: 'bbbbbbbbbbbbbbbb',
   system: 'no-such-system',
   screens: [{ width: 1280 }],
-  artifacts: [{ path: 'main.tsx', studioId: 'bbbbbbbbbbbbbbbb', fileType }],
+  artifacts: [{ path: 'main.tsx', studioId: 'bbbbbbbbbbbbbbbb', fileType: 'view' }],
 });
 
 test('a cover key follows the files a cover is drawn from, and nothing else', () => {
@@ -29,12 +30,6 @@ test('a cover key follows the files a cover is drawn from, and nothing else', ()
     fs.writeFileSync(path.join(dir, 'main.tsx'), 'export default () => <p />;');
     const edited = coverKey(['a'], [dir]);
     assert.notEqual(edited, first);
-    // Hosted files stand by their manifest, so fetching one doesn't change a key.
-    fs.mkdirSync(path.join(dir, 'hosted-media'));
-    fs.writeFileSync(path.join(dir, 'hosted-media', 'clip.mp4'), 'bytes');
-    assert.equal(coverKey(['a'], [dir]), edited);
-    fs.writeFileSync(path.join(dir, 'hosted-media', 'media.json'), '{"files":{}}');
-    assert.notEqual(coverKey(['a'], [dir]), edited);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -92,7 +87,10 @@ test('a file brings what it imports, and only what changes the picture changes t
   }
 });
 
-test("each of a prototype's artifacts wants a picture, at its first screen, in a card's shape", () => {
+const canvasOff = !ENABLED_MODULES.some((m: { id: string }) => m.id === 'canvas') && 'Canvases is off in this studio';
+test("each of a prototype's artifacts wants a picture, at its first screen, in a card's shape", {
+  skip: canvasOff,
+}, () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-covers-'));
   const canvas = { path: 'flow.excalidraw', studioId: 'cccccccccccccccc', fileType: 'canvas' };
   const write = (name: string, text: string) => fs.writeFileSync(path.join(dir, name), text);
@@ -107,7 +105,8 @@ test("each of a prototype's artifacts wants a picture, at its first screen, in a
     assert.equal(view.href, '/prototypes/aaaaaaaaaaaaaaaa/artifacts/bbbbbbbbbbbbbbbb');
     assert.equal(view.page, undefined);
     // A canvas is pictured as its own page, and changes with the artifacts it names, not with the others.
-    assert.equal(page.page, '/prototypes/aaaaaaaaaaaaaaaa/artifacts/cccccccccccccccc?studio-frame=alone');
+    assert.equal(page.page, true);
+    assert.equal(page.href, '/prototypes/aaaaaaaaaaaaaaaa/artifacts/cccccccccccccccc');
     const canvasKey = () => pictureRequests(prototype, dir)[1]!.key;
     write('main.tsx', 'export default () => <p />;');
     assert.equal(canvasKey(), page.key);
@@ -126,27 +125,8 @@ test("each of a prototype's artifacts wants a picture, at its first screen, in a
       pictureRequests({ ...prototype, systemMissing: { label: 'Gone' } }, dir).map(r => r.target.artifact),
       ['flow.excalidraw'],
     );
-    // A screen shows the studio itself, which no folder stands for.
-    assert.deepEqual(pictureRequests(entry('screens'), dir), []);
     // No picture taken yet: the card draws its page.
     assert.deepEqual(readyCovers([view]), {});
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('the files of a folder that is one artifact are pictured by its module, besides the cover', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-covers-'));
-  const file = (name: string, studioId: string) => ({ path: `hero/${name}.tsx`, studioId, fileType: 'view' });
-  const artifacts = [file('v01', 'bbbbbbbbbbbbbbbb'), file('v02', 'cccccccccccccccc')];
-  const folder = { path: 'hero', lead: 'cccccccccccccccc', label: 'Hero', description: '', standing: '', module: 'm' };
-  try {
-    fs.mkdirSync(path.join(dir, 'hero'));
-    for (const a of artifacts) fs.writeFileSync(path.join(dir, a.path), 'export default () => null;');
-    const prototype = { ...entry(), artifacts, folders: [folder] };
-    const ids = (cover?: string) => pictureRequests({ ...prototype, cover }, dir).map(r => r.target.artifactId);
-    assert.deepEqual(ids(), []);
-    assert.deepEqual(ids('cccccccccccccccc'), ['cccccccccccccccc']);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -191,6 +171,23 @@ test('each view a canvas shows wants one picture for each page size it is shown 
       pictureNames(requests[0]!),
       ['light', 'lightsmall', 'dark', 'darksmall'].map(end => `${key}-${end}.webp`),
     );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the files of a folder that is one artifact are pictured by its module, besides the cover', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-covers-'));
+  const file = (name: string, studioId: string) => ({ path: `hero/${name}.tsx`, studioId, fileType: 'view' });
+  const artifacts = [file('v01', 'bbbbbbbbbbbbbbbb'), file('v02', 'cccccccccccccccc')];
+  const folder = { path: 'hero', lead: 'cccccccccccccccc', label: 'Hero', description: '', standing: '', module: 'm' };
+  try {
+    fs.mkdirSync(path.join(dir, 'hero'));
+    for (const a of artifacts) fs.writeFileSync(path.join(dir, a.path), 'export default () => null;');
+    const prototype = { ...entry(), artifacts, folders: [folder] };
+    const ids = (cover?: string) => pictureRequests({ ...prototype, cover }, dir).map(r => r.target.artifactId);
+    assert.deepEqual(ids(), []);
+    assert.deepEqual(ids('cccccccccccccccc'), ['cccccccccccccccc']);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

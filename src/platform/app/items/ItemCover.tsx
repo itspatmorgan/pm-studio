@@ -19,11 +19,6 @@ import { cn } from '#studio/runtime';
 // until a picture is taken: it mounts only near the screen and lets go well off it, so an index keeps a screenful or two
 // alive, plays its entrance for SETTLE ms, then holds still, and plays again while the pointer is on it.
 const SETTLE = 2500;
-// A cover never draws inside an embedded page (a screen of the gallery on a canvas), which would show the gallery's own
-// covers again, inside themselves.
-const EMBEDDED = typeof window !== 'undefined' && window.self !== window.top;
-/** Whether cards on this page draw covers: not inside an embedded page. */
-export const drawsCovers = !EMBEDDED;
 export function ItemCover({ item, file = item.cover, icon = CursorInWindowIcon, aspect = ASPECT }: ItemCoverProps) {
   const picture = useCoverPicture(file);
   if (picture) return <CoverPicture coverKey={picture} aspect={aspect} />;
@@ -66,14 +61,12 @@ export function CoverPicture({
   className,
 }: {
   coverKey: string;
+  /** Its shape, unless the page gives it one with `className`. */
   aspect?: number;
   className?: string;
 }) {
   return (
-    <div
-      className={cn('relative overflow-hidden bg-muted', className)}
-      style={aspect ? { aspectRatio: aspect } : undefined}
-    >
+    <div className={cn('relative overflow-hidden bg-muted', className)} style={{ aspectRatio: aspect }}>
       {COVER_THEMES.map(theme => {
         const src = pictureSrc(coverPictureName(coverKey, theme));
         return <Picture key={src} src={src} className={theme === 'light' ? 'dark:hidden' : 'hidden dark:block'} />;
