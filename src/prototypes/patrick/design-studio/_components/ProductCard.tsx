@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Frame, type FormatId } from '@module/visuals';
 import { PatternArt } from '@/systems/uads/components/pattern-engine';
 import { StudioMark } from '@/systems/uads/components/mark';
@@ -31,7 +32,7 @@ function Window({ image, width, className = '' }: { image: string; width?: numbe
   );
 }
 
-export function ProductCard({ layout, screen = 'board', format }: { layout: 'thread' | 'under'; screen?: keyof typeof SCREENS; format: FormatId }) {
+export function ProductCard({ layout, screen = 'board', format, line = LINE }: { layout: 'thread' | 'under'; screen?: keyof typeof SCREENS; format: FormatId; /** What's said under the name. */ line?: ReactNode }) {
   const colors = { bg: '#1b1510', ink: '#dccbad' };
   return (
     <Frame format={format} className="bg-[#faf8f4] text-[#1b1510]">
@@ -39,7 +40,7 @@ export function ProductCard({ layout, screen = 'board', format }: { layout: 'thr
         <div className="relative h-full">
           <div className="flex items-center justify-between px-16 pt-12">
             <p className={`${statement} -ml-4 flex items-center gap-2 text-[4.75rem] leading-none whitespace-nowrap`}><StudioMark label="" className="size-28" />Design Studio</p>
-            <p className={`${serif} w-[470px] text-[1.625rem] leading-[1.35] text-[#4a3726]`}>{LINE}</p>
+            <p className={`${serif} w-[470px] text-[1.625rem] leading-[1.35] text-[#4a3726]`}>{line}</p>
           </div>
           <Window image={SCREENS[screen].image} className="top-[200px] right-16 left-16" />
         </div>
@@ -49,7 +50,7 @@ export function ProductCard({ layout, screen = 'board', format }: { layout: 'thr
             <Still value><MarkWindow size={132} ground="#1b1510" ink="#dccbad" art={THREAD} /></Still>
             <div>
               <p className={`${statement} -ml-[0.03em] text-[4.75rem] leading-[1.06] whitespace-nowrap`}>Design Studio</p>
-              <p className={`${serif} mt-5 text-[1.75rem] leading-[1.35] text-[#4a3726]`}>{LINE}</p>
+              <p className={`${serif} mt-5 text-[1.75rem] leading-[1.35] text-[#4a3726]`}>{line}</p>
             </div>
           </div>
           <div className="relative ml-14 min-w-0 flex-1 overflow-hidden bg-[#1b1510]">
