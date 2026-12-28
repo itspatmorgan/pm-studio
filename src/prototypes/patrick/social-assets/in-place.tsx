@@ -3,46 +3,28 @@ import { useState, type ComponentType } from 'react';
 import { patrick } from '@/systems/uads/components/portrait';
 import { small } from '@/systems/uads/components/type';
 import LinkedIn1 from './linkedin/banner/v01';
-import LinkedIn9 from './linkedin/banner/v09';
-import LinkedIn10 from './linkedin/banner/v10';
-import LinkedIn11 from './linkedin/banner/v11';
-import LinkedIn12 from './linkedin/banner/v12';
-import LinkedIn13 from './linkedin/banner/v13';
-import LinkedIn14 from './linkedin/banner/v14';
 import LinkedIn15 from './linkedin/banner/v15';
-import Studio4 from './linkedin/design-studio-card/v04';
+import LinkedIn16 from './linkedin/banner/v16';
+import LinkedIn17 from './linkedin/banner/v17';
 import Studio5 from './linkedin/design-studio-card/v05';
-import Newsletter8 from './linkedin/newsletter-card/v08';
 import Newsletter9 from './linkedin/newsletter-card/v09';
-import Website5 from './linkedin/website-card/v05';
 import Website6 from './linkedin/website-card/v06';
 import X1 from './x/header/v01';
-import X9 from './x/header/v09';
-import X10 from './x/header/v10';
-import X11 from './x/header/v11';
-import X12 from './x/header/v12';
-import X13 from './x/header/v13';
-import X14 from './x/header/v14';
 import X15 from './x/header/v15';
+import X16 from './x/header/v16';
+import X17 from './x/header/v17';
 
 // The pictures still in the running, where they'll be seen: under the profile photo and at the size each site shows them. It draws
 // only what sits around them, in the sites' own light colors, from Patrick's profiles on 2026-12-28.
 
 const banners = [
+  { name: 'v16 Crossfade', linkedin: LinkedIn16, x: X16 },
+  { name: 'v17 Crossfade to plumage', linkedin: LinkedIn17, x: X17 },
   { name: 'v15 Plan to feathers', linkedin: LinkedIn15, x: X15 },
   { name: 'v01 Plan to wings', linkedin: LinkedIn1, x: X1 },
-  { name: 'v09 Open wings, turned', linkedin: LinkedIn9, x: X9 },
-  { name: 'v10 One line', linkedin: LinkedIn10, x: X10 },
-  { name: 'v11 In pixels', linkedin: LinkedIn11, x: X11 },
-  { name: 'v12 Thread at night', linkedin: LinkedIn12, x: X12 },
-  { name: 'v13 Real work', linkedin: LinkedIn13, x: X13 },
-  { name: 'v14 Sheet of textures', linkedin: LinkedIn14, x: X14 },
 ];
-// Each card counts its own versions, so a set is named for what sets it apart.
-const cards = [
-  { name: 'Smaller titles', set: [Website6, Studio5, Newsletter9] },
-  { name: 'Larger titles', set: [Website5, Studio4, Newsletter8] },
-];
+// The cards are final for now.
+const cards = [Website6, Studio5, Newsletter9];
 const LINKS = [
   ['My website', 'itspatmorgan.com'],
   ['Design Studio', 'itspatmorgan.com'],
@@ -108,19 +90,16 @@ function XProfile({ Banner, phone }: { Banner: ComponentType; phone?: boolean })
 
 export default function InPlace() {
   const [banner, setBanner] = useState(0);
-  const [card, setCard] = useState(0);
   const { linkedin, x } = banners[banner];
-  const { set } = cards[card];
   return (
     <main className="min-h-screen bg-background px-5 py-20 text-foreground md:px-12">
       <div className="mb-10 grid gap-3">
         <Choose label="Banner" names={banners.map(b => b.name)} at={banner} set={setBanner} />
-        <Choose label="Cards" names={cards.map(c => c.name)} at={card} set={setCard} />
       </div>
       <div className="flex flex-wrap items-start gap-x-14 gap-y-12">
         {/* A phone has no room for these two at their real size. */}
-        <section className="hidden w-full max-w-[804px] md:block"><h2 className={`${small} mb-3`}>LinkedIn</h2><LinkedInProfile Banner={linkedin} set={set} /></section>
-        <section className="w-full max-w-[390px]"><h2 className={`${small} mb-3`}>LinkedIn on a phone</h2><LinkedInProfile Banner={linkedin} set={set} phone /></section>
+        <section className="hidden w-full max-w-[804px] md:block"><h2 className={`${small} mb-3`}>LinkedIn</h2><LinkedInProfile Banner={linkedin} set={cards} /></section>
+        <section className="w-full max-w-[390px]"><h2 className={`${small} mb-3`}>LinkedIn on a phone</h2><LinkedInProfile Banner={linkedin} set={cards} phone /></section>
         <section className="hidden w-full max-w-[600px] md:block"><h2 className={`${small} mb-3`}>X</h2><XProfile Banner={x} /></section>
         <section className="w-full max-w-[390px]"><h2 className={`${small} mb-3`}>X on a phone</h2><XProfile Banner={x} phone /></section>
       </div>

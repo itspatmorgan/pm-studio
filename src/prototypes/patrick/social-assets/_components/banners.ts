@@ -1,4 +1,5 @@
 import { braille } from './braille';
+import { crossfade } from './crossfade';
 import { inOrder } from './in-order';
 import { oneFeather } from './one-feather';
 import { openWings } from './open-wings';
@@ -23,5 +24,7 @@ export const banners = {
   braille: { draw: braille, on: 'paper' },
   thread: { draw: thread, on: 'night' },
   planToFeathers: { draw: planToFeathers(), on: 'paper' },
+  crossfade: { draw: crossfade({ along: 0.36, across: 0.15, long: 0.32 }), on: 'paper' },
+  crossfadeToPlumage: { draw: crossfade({ along: 0.2, across: 0.085, long: 0.38 }), on: 'paper' },
   flight: { draw: twoInFlight, on: 'night' },
 } satisfies Record<string, { draw: Draw; on: Sheet['id'] }>;
