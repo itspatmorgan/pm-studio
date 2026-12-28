@@ -26,8 +26,8 @@ import livingRoom from './assets/photos/living-room.jpg';
 // goes with it, and how to begin. It's an Unknown Arts project too, so it has the site's page title, type, buttons and drawings. A hairline
 // that opens into a weave comes between the parts, lighter than the title blocks, which are for pages about him, and there's no part of Ovid's story. It has one
 // large drawing, in the opening, made of the same thread as the weaves. Everywhere else the product is the most there is to look at. The people it's for
-// are visual, so pictures carry it, and words are only there when a picture can't say it. What an agent reads is agent.txt, made from
-// _data/agent-guide.ts.
+// are visual, so pictures carry it, and words are only there when a picture can't say it. What an agent reads is the site's
+// agent.txt.
 
 /** A link that leaves, in a run of words. */
 function Away({ href, children }: { href: string; children: ReactNode }) {

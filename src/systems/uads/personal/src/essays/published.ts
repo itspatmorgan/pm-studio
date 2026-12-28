@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import copy from './published.json';
 
 // The essays itspatmorgan.com has, newest first, from the list it publishes at /writing/essays.json, which it builds from its essays
-// collection (fed by Patrick's Obsidian vault). What's drawn first is the copy seen last, so a page is never empty, and it matches
+// collection (Markdown files in the site's repository). What's drawn first is the copy seen last, so a page is never empty, and it matches
 // the site once the answer comes. The site's `pnpm studio:essays` refreshes the copy.
 
 export type PublishedEssay = { date: string; slug: string; title: string; about: string; pattern: string; seed: number; theme: string; featured: boolean };
