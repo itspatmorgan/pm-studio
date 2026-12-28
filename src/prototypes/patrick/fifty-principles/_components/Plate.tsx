@@ -4,13 +4,13 @@ import { PrincipleDrawing, principles, type Drawing } from '@/systems/uads/compo
 
 const embedded = document.documentElement.dataset.previewSurface === 'embed';
 
-/** One principle's drawing, by its number, over its name. It runs from before to after along the pointer. `draw` is another drawing being tried for it. */
-export function Plate({ format, number, draw }: { format: FormatId; number: number; draw?: Drawing }) {
+/** One principle's drawing, by its number, over its name. It runs from before to after along the pointer. `draw` is another drawing being tried for it, and `rest` the moment its card holds. */
+export function Plate({ format, number, draw, rest = 0.85 }: { format: FormatId; number: number; draw?: Drawing; rest?: number }) {
   return (
     <Frame format={format} className="bg-background text-foreground">
       <figure className="flex h-full flex-col px-11 py-8">
         <div className="grid min-h-0 flex-1 place-items-center border border-foreground/20">
-          <PrincipleDrawing i={number - 1} draw={draw} at={embedded ? 0.85 : undefined} className="w-[700px]" />
+          <PrincipleDrawing i={number - 1} draw={draw} at={embedded ? rest : undefined} className="w-[700px]" />
         </div>
         <Caption>{principles[number - 1].title}</Caption>
       </figure>

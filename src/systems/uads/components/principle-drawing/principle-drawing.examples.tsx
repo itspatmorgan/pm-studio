@@ -14,6 +14,6 @@ export const Four = () => (
 
 export const AllFifty = () => (
   <div className="grid w-full grid-cols-5 gap-2 sm:grid-cols-10">
-    {principles.map((p, i) => <PrincipleSheet key={p.title} i={i} t={0.85} className="w-full border border-(--line) p-1 text-(--pen)" />)}
+    {principles.map((p, i) => <PrincipleSheet key={p.title} i={i} t={1} className="w-full border border-(--line) p-1 text-(--pen)" />)}
   </div>
 );

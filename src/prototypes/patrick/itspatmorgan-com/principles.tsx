@@ -53,7 +53,7 @@ function Row({ i }: { i: number }) {
 /** All fifty, a line for each part. Each runs along under the pointer, and goes to its place below. */
 function Contents({ go }: { go: (id: string) => void }) {
   const [at, setAt] = useState<number | null>(null);
-  const [across, setAcross] = useState(0.85);
+  const [across, setAcross] = useState(1);
   return (
     <TooltipProvider delay={0}>
       <ol className="border-t border-(--line)">
@@ -78,7 +78,7 @@ function Contents({ go }: { go: (id: string) => void }) {
                         }}
                         className={`block w-full cursor-pointer border p-1 transition-[background-color,color,border-color] duration-150 ${at === i ? 'border-(--pen) bg-(--stock) text-(--on-stock)' : 'border-(--line) text-(--pen)'}`}
                       >
-                        <PrincipleSheet i={i} t={at === i ? across : 0.85} className="w-full" />
+                        <PrincipleSheet i={i} t={at === i ? across : 1} className="w-full" />
                       </TooltipTrigger>
                       <TooltipContent>{p.title}</TooltipContent>
                     </Tooltip>
