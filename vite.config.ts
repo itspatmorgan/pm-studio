@@ -24,13 +24,14 @@ import covers from './src/platform/node/build/vite-covers-plugin.js';
 import spa404 from './src/platform/node/build/vite-spa-404-plugin.js';
 import socialMetadata from './src/platform/node/build/vite-social-metadata-plugin.js';
 import deploymentRecovery from './src/platform/node/build/vite-deployment-recovery-plugin.js';
+import startup from './src/platform/node/build/vite-startup-plugin.js';
 import previewTheme from './src/platform/node/build/vite-preview-theme-plugin.js';
 import files from './src/platform/node/build/vite-files-plugin.js';
 import settings from './src/platform/node/build/vite-settings-plugin.js';
 import markdownRefresh from './src/platform/node/build/vite-markdown-refresh-plugin.js';
 import buildAssets from './src/platform/node/build/vite-build-assets-plugin.js';
 import globs from './src/platform/node/build/vite-globs-plugin.js';
-import css, { scopedUtilities } from './src/platform/node/build/vite-css-plugin.js';
+import css, { fontsApart, scopedUtilities } from './src/platform/node/build/vite-css-plugin.js';
 import { optimizedDependencies } from './src/platform/core/modules/index.ts';
 import { SYSTEM_GLOB_ROOTS } from './src/platform/core/roots.ts';
 import { ENABLED_MODULES, LIBRARY_MODULES, MODULE_DIRS } from './src/platform/node/lib/modules.js';
@@ -165,6 +166,7 @@ export default defineConfig({
     },
     css(),
     tailwindcss(),
+    fontsApart(),
     globs(),
     moduleEntries(),
     resourceDirectoryPlugin(),
@@ -175,6 +177,7 @@ export default defineConfig({
     buildAssets(),
     spa404(),
     socialMetadata(),
+    startup(),
     deploymentRecovery(),
     previewTheme(),
     ...modulePlugins,
