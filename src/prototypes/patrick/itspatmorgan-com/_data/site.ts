@@ -5,12 +5,13 @@ export const ENGINE = `${STUDIO}/prototypes/vjwrvf5t8z1cbwy3/artifacts/tc3b4fm8y
 
 // A page of Design Studio that opens over this one. In a studio it's that studio's own, and on his site it's the published one. They have to
 // share a domain, since a browser won't let a page inside another site's keep anything, and the studio needs to.
+// A thing to use opens alone (inside). How something was made opens with the studio's navigation beside it (within).
 const here = typeof location === 'undefined' || /(^|\.)itspatmorgan\.com$/.test(location.hostname) ? STUDIO : location.origin + import.meta.env.BASE_URL.replace(/\/$/, '');
 const inside = (prototype: string, id: string, search = '') => ({
   href: `${STUDIO}/prototypes/${prototype}/artifacts/${id}`,
   src: (mode: 'light' | 'dark') => `${here}/prototypes/${prototype}/artifacts/${id}?studio-frame=alone&studio-theme=${mode}${search && `&${search}`}`,
 });
-/** A page of Design Studio with the studio around it, for when where it's made is what's on show. */
+/** A page of Design Studio with the studio's navigation fixed beside it, for when how it was made is what's on show. */
 const within = (path: string) => ({
   href: `${STUDIO}${path}`,
   src: (mode: 'light' | 'dark') => `${here}${path}?studio-frame=studio&studio-theme=${mode}`,
@@ -47,10 +48,7 @@ export const PATTERNS = (search: string) => inside('vjwrvf5t8z1cbwy3', 'tc3b4fm8
 /** Pixel Mark's workbench, on the mark that's up. */
 export const MARK = (search: string) => inside('kxbw5ptd7sw2ttb8', 'd30j7xf8g25pp3vq', search);
 /** The studio's project of drawings, one for each principle, where each can be opened and its versions seen. */
-export const DRAWINGS = {
-  href: `${STUDIO}/prototypes/z8h2z669qza76t6w`,
-  src: (mode: 'light' | 'dark') => `${here}/prototypes/z8h2z669qza76t6w?studio-frame=alone&studio-theme=${mode}`,
-};
+export const DRAWINGS = within('/prototypes/z8h2z669qza76t6w');
 /** His studio itself, from its front page, with its own navigation, since there it's the whole of it that's on show. */
 export const MY_STUDIO = within('/');
 /** The design system this site is built with. */
