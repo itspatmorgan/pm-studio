@@ -20,6 +20,8 @@ export const FORMATS = {
   slide: { label: 'Slide', width: 1920, height: 1080 },
   'social-portrait': { label: 'Portrait post', width: 1080, height: 1350 },
   'social-square': { label: 'Square post', width: 1080, height: 1080 },
+  'linkedin-banner': { label: 'LinkedIn banner', width: 1584, height: 396 },
+  'x-header': { label: 'X header', width: 1500, height: 500 },
   'video-screen': { label: 'Screen video', width: 1920, height: 1200 },
   story: { label: 'Story', width: 1080, height: 1920 },
 } as const satisfies Record<string, Format>;

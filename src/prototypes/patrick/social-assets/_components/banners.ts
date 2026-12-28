@@ -1,0 +1,13 @@
+import { oneFeather } from './one-feather';
+import { planToWings } from './plan-to-wings';
+import { twoInFlight } from './two-in-flight';
+import type { Draw } from './drawing';
+import type { Sheet } from '@/systems/uads/components/ink';
+
+/** The directions both banners are drawn in, so LinkedIn and X can match. */
+export const banners = {
+  planOnPaper: { draw: planToWings(), on: 'paper' },
+  planAtNight: { draw: planToWings(), on: 'night' },
+  featherOnSand: { draw: oneFeather({ from: [-0.02, 1.02], bend: [0.6, 1.0], to: [1.04, -0.12], wide: 0.46, barbs: 34 }), on: 'sand' },
+  flight: { draw: twoInFlight, on: 'night' },
+} satisfies Record<string, { draw: Draw; on: Sheet['id'] }>;

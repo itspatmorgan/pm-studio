@@ -37,9 +37,9 @@ An address can open a declared state of the studio (`?studio-scene=`), a color m
 
 - `src/platform/app/shell/scenes.ts`, read by `appPrefs.ts`, `frame.tsx`, `CommandPalette.tsx`, `NewPrototypeDialog.tsx`, `PrototypeHeader.tsx` and `src/platform/node/build/vite-preview-theme-plugin.js`; a canvas opened alone, at one part of it (`Canvas.tsx`, `src/platform/modules/canvas/camera.ts`); `installStillness` on `#studio/runtime` (`src/platform/api/runtime.ts`).
 
-## 4. Screen video
+## 4. More formats
 
-A visual can be drawn at `video-screen` (1920 by 1200), for a film of a screen set in a page: `src/platform/modules/visuals/lib/formats.ts`. To settle first: whether a studio should add formats in a file of its own, as its design systems add visual types.
+A visual can be drawn at `video-screen` (1920 by 1200), for a film of a screen set in a page, and at `linkedin-banner` (1584 by 396) and `x-header` (1500 by 500), for a profile's banner: `src/platform/modules/visuals/lib/formats.ts`. To settle first: whether a studio should add formats in a file of its own, as its design systems add visual types.
 
 ## Stays here
 
