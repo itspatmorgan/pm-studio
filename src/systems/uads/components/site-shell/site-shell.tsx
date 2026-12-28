@@ -48,6 +48,8 @@ function Places({ pages, current }: { pages: Page[]; current?: string }) {
   const at = over ?? here;
   // Where it was last, so that with nowhere to go back to it fades where it is.
   const last = useRef<Span>({ x: 0, w: 0 });
+  // Coming from nowhere, as on the front page, which isn't one of the places, it's a new line, drawn under the name you point at. The
+  // old one would slide there from wherever it was last.
   const [drawn, setDrawn] = useState(0);
   const shown = useRef(false);
   // Each page has its own head, so a new one opens with its line already in place: drawn by the stylesheet under the current place until
@@ -66,9 +68,9 @@ function Places({ pages, current }: { pages: Page[]; current?: string }) {
   const point = (e: { currentTarget: HTMLElement }) => setOver(span(e.currentTarget));
   const follows = { onPointerEnter: point, onFocus: point };
   return (
-    <nav ref={nav} aria-label="Main" data-measured={here ? '' : undefined} onPointerLeave={() => setOver(null)} onBlur={() => setOver(null)} className={`${styles.places} ${serif} relative flex flex-1 items-stretch justify-between px-3 max-md:order-last max-md:h-12 max-md:basis-full max-md:border-t max-md:border-(--line) text-[0.9375rem] md:justify-end md:text-[1.125rem]`}>
+    <nav ref={nav} aria-label="Main" data-measured={here ? '' : undefined} onPointerLeave={() => setOver(null)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(null); }} className={`${styles.places} ${serif} relative flex flex-1 items-stretch justify-between px-3 max-md:order-last max-md:h-12 max-md:basis-full max-md:border-t max-md:border-(--line) text-[0.9375rem] md:justify-end md:text-[1.125rem]`}>
       {pages.map(p => <Link key={p.id} to={p.to} aria-current={current === p.id ? 'page' : undefined} className={styles.place} {...follows}><span>{p.name}</span></Link>)}
-      <span aria-hidden="true" className={styles.line} data-on={at ? '' : undefined} data-settled={settled ? '' : undefined} style={{ width: line.w, transform: `translateX(${line.x}px)` }}><i key={drawn} data-draws={drawn ? '' : undefined} /></span>
+      <span key={drawn} aria-hidden="true" className={styles.line} data-on={at ? '' : undefined} data-settled={settled ? '' : undefined} style={{ width: line.w, transform: `translateX(${line.x}px)` }}><i data-draws={drawn ? '' : undefined} /></span>
     </nav>
   );
 }
