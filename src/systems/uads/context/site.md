@@ -44,4 +44,5 @@ The bar: would the people who lead design at the best product teams look at this
 - Say "agent harness" for where someone works with their coding agent. The harness logos are examples, not choices to install.
 - Link to Design Studio's own [installation guide](https://github.com/itspatmorgan/design-studio/blob/main/src/platform/context/installing.md) and [publishing guide](https://github.com/itspatmorgan/design-studio/blob/main/src/platform/context/publishing.md) rather than writing another. Leave plugins out.
 - Installing and publishing are two separate steps, and publishing is optional. Vercel, Netlify and Cloudflare are examples: any static host works.
-- Keep the Human and Agent sides of the page (`_data/agent-guide.ts`) saying the same thing. The release they name is the site's, in `_data/release.ts`: Design Studio's releases set it there, so don't change it here.
+- The site also gives agents a plain-text guide, `/design-studio/agent.txt`, kept in its own repository. When the page changes what it says about installing or publishing, that guide changes with it.
+- The release they name comes from `_data/release.ts`. Design Studio's releases set the site's copy, so don't write a version anywhere else.
