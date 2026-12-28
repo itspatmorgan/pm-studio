@@ -43,7 +43,7 @@ A visual can be drawn at `video-screen` (1920 by 1200), for a film of a screen s
 
 ## 5. User flows
 
-A skill that lays out a prototype's views as a user flow on a canvas, from a walk through the working prototype: `src/platform/modules/canvas/skills/organize-flow/`, its line in `src/platform/modules/canvas/module.ts` and `README.md`. Guidance only, with no change to the canvas itself. To settle first: whether the flows it makes are useful enough to keep (the trial is `trying-design-studio` in the itspatmorgan.com prototype).
+A skill that lays out a prototype's views as a user flow on a canvas, from a walk through the working prototype: `src/platform/modules/canvas/skills/organize-flow/`, its line in `src/platform/modules/canvas/module.ts` and `README.md`. Guidance only, with no change to the canvas itself. To settle first: whether the flows it makes are useful enough to keep (the trials are `trying-design-studio` in the itspatmorgan.com prototype, across many views, and `designing-a-house` in Rua dos Azulejos, inside one).
 
 ## Stays here
 

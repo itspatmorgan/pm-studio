@@ -1,0 +1,1233 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "studioVersion": 1,
+  "studioId": "fdknpy6j2t169c4y",
+  "elements": [
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 80,
+      "height": 100,
+      "id": "my7i0dvoafiwdx",
+      "lineHeight": 1.25,
+      "originalText": "Designing a house for the street",
+      "seed": 68408103,
+      "text": "Designing a house for the street",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 843209533,
+      "verticalAlign": "top",
+      "width": 1800,
+      "x": 0,
+      "y": -420
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 36,
+      "height": 45,
+      "id": "my7i0dvp108cbv",
+      "lineHeight": 1.25,
+      "originalText": "From arriving on Rua dos Azulejos to a house of your own next door, sent in to join the street.",
+      "seed": 419227065,
+      "strokeColor": "#868e96",
+      "text": "From arriving on Rua dos Azulejos to a house of your own next door, sent in to join the street.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1206402176,
+      "verticalAlign": "top",
+      "width": 2200,
+      "x": 4,
+      "y": -300
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvq13lr14",
+          "type": "arrow"
+        }
+      ],
+      "customData": {
+        "frame": true,
+        "hideLinkIcon": true,
+        "viewport": 1440
+      },
+      "height": 300,
+      "id": "my7i0dvpnb4fti",
+      "link": "/prototypes/fjyyzgfcb0h6dd6e/artifacts/k7m4p9r2v5w8x3z6",
+      "seed": 1371676578,
+      "strokeColor": "transparent",
+      "type": "embeddable",
+      "version": 2,
+      "versionNonce": 1557956085,
+      "width": 480,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvq13lr14",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvq4s6tsq",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "./images/design-a-house/tradition.webp",
+      "height": 300,
+      "id": "my7i0dvpckz8ls",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1447241025,
+      "status": "saved",
+      "type": "image",
+      "version": 3,
+      "versionNonce": 692580208,
+      "width": 480,
+      "x": 800,
+      "y": 0
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvq4s6tsq",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvq8ikvt3",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvqclbq1f",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "./images/design-a-house/picture.webp",
+      "height": 300,
+      "id": "my7i0dvp94xfmi",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 77059515,
+      "status": "saved",
+      "type": "image",
+      "version": 4,
+      "versionNonce": 2058835845,
+      "width": 480,
+      "x": 1600,
+      "y": 0
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvq8ikvt3",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvqtto117",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvrmuuicn",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "./images/design-a-house/colors.webp",
+      "height": 300,
+      "id": "my7i0dvplwj5q",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 1924190815,
+      "status": "saved",
+      "type": "image",
+      "version": 4,
+      "versionNonce": 1929445725,
+      "width": 480,
+      "x": 2400,
+      "y": 0
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvqtto117",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvqs60b1u",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "./images/design-a-house/your-house.webp",
+      "height": 300,
+      "id": "my7i0dvpmmi1a0",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 714150345,
+      "status": "saved",
+      "type": "image",
+      "version": 3,
+      "versionNonce": 487214369,
+      "width": 480,
+      "x": 3200,
+      "y": 0
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvpmq8kke",
+          "type": "text"
+        },
+        {
+          "id": "my7i0dvqs60b1u",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvqbiqfml",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvralu0se",
+          "type": "arrow"
+        }
+      ],
+      "height": 200,
+      "id": "my7i0dvpe9jk0c",
+      "seed": 501854683,
+      "type": "diamond",
+      "version": 4,
+      "versionNonce": 1738655953,
+      "width": 260,
+      "x": 4040,
+      "y": 50
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvpe9jk0c",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 60,
+      "id": "my7i0dvpmq8kke",
+      "lineHeight": 1.25,
+      "originalText": "Did it send?",
+      "seed": 472262953,
+      "text": "Did it\nsend?",
+      "textAlign": "center",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1495402538,
+      "verticalAlign": "middle",
+      "width": 65.4,
+      "x": 4137.3,
+      "y": 120
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvqbiqfml",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvqos05i3",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "./images/design-a-house/sent.webp",
+      "height": 300,
+      "id": "my7i0dvq3kdbwz",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 919705588,
+      "status": "saved",
+      "type": "image",
+      "version": 3,
+      "versionNonce": 385536936,
+      "width": 480,
+      "x": 4560,
+      "y": 0
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvqos05i3",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvrnhc1x0",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "./images/design-a-house/next-door.webp",
+      "height": 300,
+      "id": "my7i0dvq1w5nmo",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 104437315,
+      "status": "saved",
+      "type": "image",
+      "version": 3,
+      "versionNonce": 1536320703,
+      "width": 480,
+      "x": 5320,
+      "y": 0
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvqclbq1f",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvrmuuicn",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "./images/design-a-house/draw-your-own.webp",
+      "frameId": "my7i0dvq1o0hr4",
+      "height": 300,
+      "id": "my7i0dvq59hkdn",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 550690361,
+      "status": "saved",
+      "type": "image",
+      "version": 4,
+      "versionNonce": 1782921491,
+      "width": 480,
+      "x": 1600,
+      "y": 620
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvralu0se",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvr4iuw5w",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "./images/design-a-house/not-sent.webp",
+      "frameId": "my7i0dvqly25yg",
+      "height": 300,
+      "id": "my7i0dvqwaik8k",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 2128526518,
+      "status": "saved",
+      "type": "image",
+      "version": 4,
+      "versionNonce": 1630676565,
+      "width": 480,
+      "x": 3930,
+      "y": 620
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvr4iuw5w",
+          "type": "arrow"
+        },
+        {
+          "id": "my7i0dvrnhc1x0",
+          "type": "arrow"
+        }
+      ],
+      "fileId": "./images/design-a-house/not-sent-card.webp",
+      "frameId": "my7i0dvqly25yg",
+      "height": 300,
+      "id": "my7i0dvqll8ts5",
+      "scale": [
+        1,
+        1
+      ],
+      "seed": 253109623,
+      "status": "saved",
+      "type": "image",
+      "version": 4,
+      "versionNonce": 2027115822,
+      "width": 480,
+      "x": 4800,
+      "y": 620
+    },
+    {
+      "height": 420,
+      "id": "my7i0dvq1o0hr4",
+      "name": "Own picture",
+      "seed": 1999510276,
+      "type": "frame",
+      "version": 1,
+      "versionNonce": 1937511668,
+      "width": 600,
+      "x": 1540,
+      "y": 560
+    },
+    {
+      "height": 420,
+      "id": "my7i0dvqly25yg",
+      "name": "Not sent",
+      "seed": 1386767369,
+      "type": "frame",
+      "version": 1,
+      "versionNonce": 420209268,
+      "width": 1470,
+      "x": 3870,
+      "y": 560
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvqd3ai3c",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvpckz8ls",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 0,
+      "id": "my7i0dvq13lr14",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          320,
+          0
+        ]
+      ],
+      "seed": 597500225,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvpnb4fti",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 356942269,
+      "width": 320,
+      "x": 480,
+      "y": 150
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvq13lr14",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 30,
+      "id": "my7i0dvqd3ai3c",
+      "lineHeight": 1.25,
+      "originalText": "Design your house",
+      "seed": 1447631122,
+      "text": "Design your house",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1783897714,
+      "verticalAlign": "middle",
+      "width": 209.91,
+      "x": 535.04,
+      "y": 135
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvq88d8g",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvp94xfmi",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 0,
+      "id": "my7i0dvq4s6tsq",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          320,
+          0
+        ]
+      ],
+      "seed": 1543732771,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvpckz8ls",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 1543482282,
+      "width": 320,
+      "x": 1280,
+      "y": 150
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvq4s6tsq",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 60,
+      "id": "my7i0dvq88d8g",
+      "lineHeight": 1.25,
+      "originalText": "Picks a tradition,\nthen Next",
+      "seed": 2078020636,
+      "text": "Picks a tradition,\nthen Next",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 334787803,
+      "verticalAlign": "middle",
+      "width": 185.7,
+      "x": 1347.15,
+      "y": 120
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvqj4hv8z",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvplwj5q",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 0,
+      "id": "my7i0dvq8ikvt3",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          320,
+          0
+        ]
+      ],
+      "seed": 424040647,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvp94xfmi",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 1842073415,
+      "width": 320,
+      "x": 2080,
+      "y": 150
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvq8ikvt3",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 60,
+      "id": "my7i0dvqj4hv8z",
+      "lineHeight": 1.25,
+      "originalText": "Picks a picture,\nthen Next",
+      "seed": 2039830060,
+      "text": "Picks a picture,\nthen Next",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 757697610,
+      "verticalAlign": "middle",
+      "width": 168.48,
+      "x": 2155.76,
+      "y": 120
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvq2kxr0s",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvpmmi1a0",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 0,
+      "id": "my7i0dvqtto117",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          320,
+          0
+        ]
+      ],
+      "seed": 637345992,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvplwj5q",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 529476283,
+      "width": 320,
+      "x": 2880,
+      "y": 150
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvqtto117",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 30,
+      "id": "my7i0dvq2kxr0s",
+      "lineHeight": 1.25,
+      "originalText": "Finish",
+      "seed": 1589320427,
+      "text": "Finish",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1334756930,
+      "verticalAlign": "middle",
+      "width": 66.14,
+      "x": 3006.93,
+      "y": 135
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvqidbmbs",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvpe9jk0c",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 0,
+      "id": "my7i0dvqs60b1u",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          360,
+          0
+        ]
+      ],
+      "seed": 79191943,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvpmmi1a0",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 1191502222,
+      "width": 360,
+      "x": 3680,
+      "y": 150
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvqs60b1u",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 60,
+      "id": "my7i0dvqidbmbs",
+      "lineHeight": 1.25,
+      "originalText": "Send to\nthe street",
+      "seed": 141396383,
+      "text": "Send to\nthe street",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1293008132,
+      "verticalAlign": "middle",
+      "width": 108.58,
+      "x": 3805.71,
+      "y": 120
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvqkzhsm4",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvq3kdbwz",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 0,
+      "id": "my7i0dvqbiqfml",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "seed": 1140102360,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvpe9jk0c",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 201551851,
+      "width": 260,
+      "x": 4300,
+      "y": 150
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvqbiqfml",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 30,
+      "id": "my7i0dvqkzhsm4",
+      "lineHeight": 1.25,
+      "originalText": "Yes",
+      "seed": 1283375101,
+      "text": "Yes",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 412475530,
+      "verticalAlign": "middle",
+      "width": 40.19,
+      "x": 4409.91,
+      "y": 135
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvqosvsxa",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvq1w5nmo",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 0,
+      "id": "my7i0dvqos05i3",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          280,
+          0
+        ]
+      ],
+      "seed": 1342311982,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvq3kdbwz",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 1373753082,
+      "width": 280,
+      "x": 5040,
+      "y": 150
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvqos05i3",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 30,
+      "id": "my7i0dvqosvsxa",
+      "lineHeight": 1.25,
+      "originalText": "Close",
+      "seed": 1627004471,
+      "text": "Close",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 722743667,
+      "verticalAlign": "middle",
+      "width": 63.65,
+      "x": 5148.18,
+      "y": 135
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvqceyzxz",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvq59hkdn",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 320,
+      "id": "my7i0dvqclbq1f",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          320
+        ]
+      ],
+      "seed": 362606964,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvp94xfmi",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 344954351,
+      "width": 0,
+      "x": 1840,
+      "y": 300
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvqclbq1f",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 30,
+      "id": "my7i0dvqceyzxz",
+      "lineHeight": 1.25,
+      "originalText": "Draw your own",
+      "seed": 794508585,
+      "text": "Draw your own",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 504935267,
+      "verticalAlign": "middle",
+      "width": 174.72,
+      "x": 1752.64,
+      "y": 445
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvrs7nohy",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvplwj5q",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 620,
+      "id": "my7i0dvrmuuicn",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          320,
+          -620
+        ]
+      ],
+      "seed": 1281842601,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvq59hkdn",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 1041306844,
+      "width": 320,
+      "x": 2080,
+      "y": 770
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvrmuuicn",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 30,
+      "id": "my7i0dvrs7nohy",
+      "lineHeight": 1.25,
+      "originalText": "Done, then Next",
+      "seed": 934644748,
+      "text": "Done, then Next",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 401837230,
+      "verticalAlign": "middle",
+      "width": 183.46,
+      "x": 2148.27,
+      "y": 445
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvr663eqd",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvqwaik8k",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 370,
+      "id": "my7i0dvralu0se",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          370
+        ]
+      ],
+      "seed": 1035760437,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvpe9jk0c",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "strokeColor": "#e03131",
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 2023406517,
+      "width": 0,
+      "x": 4170,
+      "y": 250
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvralu0se",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 30,
+      "id": "my7i0dvr663eqd",
+      "lineHeight": 1.25,
+      "originalText": "No",
+      "seed": 1288316155,
+      "text": "No",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1101240954,
+      "verticalAlign": "middle",
+      "width": 32.45,
+      "x": 4153.78,
+      "y": 420
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvr1fxx58",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvqll8ts5",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 0,
+      "id": "my7i0dvr4iuw5w",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          390,
+          0
+        ]
+      ],
+      "seed": 1460328742,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvqwaik8k",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 1813963467,
+      "width": 390,
+      "x": 4410,
+      "y": 770
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvr4iuw5w",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 60,
+      "id": "my7i0dvr1fxx58",
+      "lineHeight": 1.25,
+      "originalText": "Close, then opens\nthe new house",
+      "seed": 94417053,
+      "text": "Close, then opens\nthe new house",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 834070157,
+      "verticalAlign": "middle",
+      "width": 201.18,
+      "x": 4504.41,
+      "y": 740
+    },
+    {
+      "boundElements": [
+        {
+          "id": "my7i0dvr1gmjzp",
+          "type": "text"
+        }
+      ],
+      "elbowed": false,
+      "endArrowhead": "arrow",
+      "endBinding": {
+        "elementId": "my7i0dvq1w5nmo",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "height": 320,
+      "id": "my7i0dvrnhc1x0",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          520,
+          -320
+        ]
+      ],
+      "seed": 611993366,
+      "startArrowhead": null,
+      "startBinding": {
+        "elementId": "my7i0dvqll8ts5",
+        "fixedPoint": [
+          0.5,
+          0.5
+        ],
+        "mode": "orbit"
+      },
+      "type": "arrow",
+      "version": 2,
+      "versionNonce": 1425089193,
+      "width": 520,
+      "x": 5040,
+      "y": 620
+    },
+    {
+      "autoResize": true,
+      "containerId": "my7i0dvrnhc1x0",
+      "fontFamily": 6,
+      "fontSize": 24,
+      "height": 60,
+      "id": "my7i0dvr1gmjzp",
+      "lineHeight": 1.25,
+      "originalText": "Send to the street,\nand it goes through",
+      "seed": 2090124245,
+      "text": "Send to the street,\nand it goes through",
+      "textAlign": "center",
+      "type": "text",
+      "version": 2,
+      "versionNonce": 1646911480,
+      "verticalAlign": "middle",
+      "width": 220.15,
+      "x": 5189.93,
+      "y": 430
+    },
+    {
+      "autoResize": true,
+      "fontFamily": 6,
+      "fontSize": 32,
+      "height": 40,
+      "id": "my7i0dvr2eo09j",
+      "lineHeight": 1.25,
+      "originalText": "What this is based on",
+      "seed": 1087664282,
+      "text": "What this is based on",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 91063724,
+      "verticalAlign": "top",
+      "width": 326.81,
+      "x": 0,
+      "y": 1080
+    },
+    {
+      "autoResize": false,
+      "fontFamily": 6,
+      "fontSize": 26,
+      "height": 162.5,
+      "id": "my7i0dvsoe5vdw",
+      "lineHeight": 1.25,
+      "originalText": "Seen working on Dec 28, 2026, by designing a house on a copy of the published street. Every arrow was clicked. The answers to sending, yes and no, were set for the test, so nothing reached the real street.\nThe street is one page that changes, so only the first step is live. The others are pictures taken on that walk.\nWorth fixing: when a design doesn’t send, the postcard looks almost the same, only without its postmark. Nothing says it failed until you open the house.\nLeft out: blending two traditions, choosing colors, keeping editing, remixing, saving the postcard, the tour, and arriving by a shared link.",
+      "seed": 661694520,
+      "text": "Seen working on Dec 28, 2026, by designing a house on a copy of the published street. Every arrow was clicked. The answers to sending, yes and no, were set for the test, so nothing\nreached the real street.\nThe street is one page that changes, so only the first step is live. The others are pictures taken on that walk.\nWorth fixing: when a design doesn’t send, the postcard looks almost the same, only without its postmark. Nothing says it failed until you open the house.\nLeft out: blending two traditions, choosing colors, keeping editing, remixing, saving the postcard, the tour, and arriving by a shared link.",
+      "textAlign": "left",
+      "type": "text",
+      "version": 1,
+      "versionNonce": 1826993399,
+      "verticalAlign": "top",
+      "width": 2300,
+      "x": 0,
+      "y": 1140
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  },
+  "files": {}
+}
