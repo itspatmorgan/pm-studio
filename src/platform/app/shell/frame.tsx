@@ -47,7 +47,8 @@ const declaredFrame = (): FrameName => CONFIG.frame[import.meta.env.DEV ? 'local
 /** The frame App.tsx provides. A screen on a canvas asks for one in its address (scenes.ts), and an embedded page never
  * takes the person's choice, which belongs to the page around it. */
 export function useFrameState(): FrameState {
-  const asked = addressFrame();
+  // Read once, as the page loads: links inside the studio don't carry it, and the frame holds as you follow them.
+  const [asked] = useState(addressFrame);
   const switchable = !asked && !downloaded;
   const [choice, setChoice] = useState<FrameName | null>(() => (window.top === window ? chosen() : null));
   const own = asked ?? choice ?? declaredFrame();
