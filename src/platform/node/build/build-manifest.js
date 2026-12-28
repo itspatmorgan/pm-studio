@@ -27,10 +27,10 @@ import {
 import { STATUSES, forDeploy, linksToArchived, parseStatus } from '../../core/archive.ts';
 import { byOrder, parseOrder } from '../../core/order.ts';
 import { isCoverSetting, resolveCover } from '../../core/cover.ts';
-import { moduleCoverRequest, moduleShareRequest, pictureRequests, shareRequest } from '../lib/covers.ts';
+import { embedRequests, moduleCoverRequest, moduleShareRequest, pictureRequests, shareRequest } from '../lib/covers.ts';
 import { once } from '../lib/drawn-from.ts';
 import { featuredItems } from '../../modules/prototypes/node/featured.ts';
-import { fetchCovers, readyCovers } from '../lib/cover-pictures.ts';
+import { fetchCovers, pageHeights, readyCovers } from '../lib/cover-pictures.ts';
 import { isShareSetting, resolveShare } from '../../core/share.ts';
 import { parseMaintainers } from '../../core/permissions.ts';
 import {
@@ -714,7 +714,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     for (const entry of items()) {
       if (!shown.has(entry.studioId)) continue;
       const dir = path.join(ROOT, 'src', rootOf(entry.contributorKey, entry.id));
-      coverRequests.push(...pictureRequests(entry, dir));
+      coverRequests.push(...pictureRequests(entry, dir), ...embedRequests(entry, dir));
       const share = shareRequest(entry, dir);
       if (share) coverRequests.push(share);
     }
@@ -789,6 +789,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
     skillCatalog: skillCatalog(ROOT, knowledgeOwners(ENABLED_MODULES, SYSTEM_SOURCES)),
     // The cover keys with a picture here, which cards show instead of drawing the page (ItemCover).
     covers: readyCovers(coverRequests),
+    pages: pageHeights(coverRequests),
   };
   if (write) writeManifest(manifest);
   out.log(
@@ -806,7 +807,7 @@ export function buildManifest({ deploy = false, write = true, quiet = false, tou
  * writes the manifest again with the ones that came. */
 async function fetchManifestCovers({ manifest, coverRequests }, out = console) {
   if (!(await fetchCovers(coverRequests, out))) return manifest;
-  const next = { ...manifest, covers: readyCovers(coverRequests) };
+  const next = { ...manifest, covers: readyCovers(coverRequests), pages: pageHeights(coverRequests) };
   writeManifest(next);
   return next;
 }

@@ -84,6 +84,7 @@
     },
     {
       "customData": {
+        "fit": "page",
         "frame": true,
         "hideLinkIcon": true,
         "viewport": 1440
@@ -94,8 +95,8 @@
       "seed": 155469194,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 1,
-      "versionNonce": 1285428214,
+      "version": 2,
+      "versionNonce": 1929587346,
       "width": 480,
       "x": 0,
       "y": 12
@@ -121,6 +122,7 @@
     },
     {
       "customData": {
+        "fit": "page",
         "frame": true,
         "hideLinkIcon": true,
         "viewport": 1440
@@ -131,8 +133,8 @@
       "seed": 476513608,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 1,
-      "versionNonce": 1092674051,
+      "version": 2,
+      "versionNonce": 396665373,
       "width": 480,
       "x": 560,
       "y": 12
@@ -158,6 +160,7 @@
     },
     {
       "customData": {
+        "fit": "page",
         "frame": true,
         "hideLinkIcon": true,
         "viewport": 1440
@@ -168,8 +171,8 @@
       "seed": 414489168,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 1,
-      "versionNonce": 1456980194,
+      "version": 2,
+      "versionNonce": 1084527688,
       "width": 480,
       "x": 1120,
       "y": 12
@@ -195,6 +198,7 @@
     },
     {
       "customData": {
+        "fit": "page",
         "frame": true,
         "hideLinkIcon": true,
         "viewport": 1440
@@ -205,8 +209,8 @@
       "seed": 1739609937,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 1,
-      "versionNonce": 910897497,
+      "version": 2,
+      "versionNonce": 2033636188,
       "width": 480,
       "x": 1680,
       "y": 12
@@ -252,6 +256,7 @@
     },
     {
       "customData": {
+        "fit": "page",
         "frame": true,
         "hideLinkIcon": true,
         "viewport": 1440
@@ -262,8 +267,8 @@
       "seed": 1211257479,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 1,
-      "versionNonce": 1840813843,
+      "version": 2,
+      "versionNonce": 149639522,
       "width": 480,
       "x": 0,
       "y": 928
@@ -289,6 +294,7 @@
     },
     {
       "customData": {
+        "fit": "page",
         "frame": true,
         "hideLinkIcon": true,
         "viewport": 1440
@@ -299,8 +305,8 @@
       "seed": 1922791059,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 1,
-      "versionNonce": 909850276,
+      "version": 2,
+      "versionNonce": 1575157848,
       "width": 480,
       "x": 560,
       "y": 928
@@ -326,6 +332,7 @@
     },
     {
       "customData": {
+        "fit": "page",
         "frame": true,
         "hideLinkIcon": true,
         "viewport": 1440
@@ -336,8 +343,8 @@
       "seed": 795514817,
       "strokeColor": "transparent",
       "type": "embeddable",
-      "version": 1,
-      "versionNonce": 972149888,
+      "version": 2,
+      "versionNonce": 685400571,
       "width": 480,
       "x": 1120,
       "y": 928
